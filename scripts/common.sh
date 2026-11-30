@@ -19,6 +19,13 @@ if [ -z "${TMP:-}" ] || [ -z "${TEMP:-}" ]; then
     export TMP="$ROOT/build/tmp" TEMP="$ROOT/build/tmp"
 fi
 
+# BozoEngine: BOZO_ENGINE_DIR (a checkout, for engine work not released yet), else the release cmake/bozo_engine.json
+# pins, fetched into BozoEngine/ (nothing is downloaded while BozoEngine/.release matches the pin).
+ENGINE="${BOZO_ENGINE_DIR:-$ROOT/BozoEngine}"
+fetch_engine() {
+    [ -n "${BOZO_ENGINE_DIR:-}" ] || cmake -P "$ROOT/cmake/bozo_engine_fetch.cmake"
+}
+
 configure_game() {
     cmake -S "$ROOT" -B "$GAME_BUILD" -G Ninja -DCMAKE_BUILD_TYPE="${BUILD_TYPE:-Release}" "$@"
 }

@@ -146,8 +146,13 @@ disc files (game/) ──► tools/dc_bozo_prepare.py ──► resident ELF + T
 - The top-level build generates code and converts textures automatically, then links the windowed `dc` and
   `dc-headless` runners. Game-derived output stays in the ignored build directory.
 
-[BozoEngine](https://github.com/TheBozos/BozoEngine) is the sole engine submodule. Game-specific addresses, formats,
-hook choices and module layouts stay in DC_Recomp; engine changes must be generic and reusable by other recompiles.
+[BozoEngine](https://github.com/TheBozos/BozoEngine) is the sole engine. The build uses the BozoEngine release
+`cmake/bozo_engine.json` pins (version and the SHA-256 of its archive): `cmake/bozo_engine_fetch.cmake` downloads it
+into `BozoEngine/` once and checks the hash, and a release's `source\BozoEngine` carries it, so a player's build stays
+offline. An engine bump changes that file to a newer release; engine work not released yet is built on a local
+BozoEngine checkout with `-DBOZO_ENGINE_DIR=<it>` (or `tools/dc_build.py --engine <it>`, `BOZO_ENGINE_DIR=<it>` for
+`scripts/`), never by pinning a commit. Game-specific addresses, formats, hook choices and module layouts stay in
+DC_Recomp; engine changes must be generic and reusable by other recompiles.
 
 ## Requirements
 
@@ -177,8 +182,9 @@ With an extracted release, use `kit/python/python.exe -I -X utf8 source/tools/dc
 ### Developer build and regression suites
 
 ```bash
-git clone --recurse-submodules https://github.com/TheBozos/DC_Recomp.git
+git clone https://github.com/TheBozos/DC_Recomp.git
 cd DC_Recomp
+cmake -P cmake/bozo_engine_fetch.cmake   # the pinned BozoEngine release into BozoEngine/ (configure does it too)
 scripts/extract_iso.sh "/path/to/Dark Cloud (USA).iso"
 scripts/bench_run.sh --alone 20 "native build" scripts/build_runtime.sh Release \
     -DDC_ISO="D:/path/to/Dark Cloud (USA).iso"
@@ -338,7 +344,7 @@ scripts/bench_run.sh --alone 20 "runner build" scripts/build_runtime.sh
 
 | Path | Contents |
 |---|---|
-| `BozoEngine/` | Sole engine submodule: native recompiler/runtime |
+| `BozoEngine/` | The pinned BozoEngine release (`cmake/bozo_engine.json`, fetched, not in git): native recompiler/runtime |
 | `runtime/` | DC render, audio, frame, menu and cheat adapters |
 | `recomp/` | Function maps and guarded native adaptations |
 | `scripts/` | Extraction, generation, builds, runs, tests and bench lock |

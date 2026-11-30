@@ -2,8 +2,9 @@
 # Adapted from The Bozos TMB_Recomp (MIT); see launcher/LICENSE for original attribution.
 """make_build_kit: assembles the build kit tools/dc_build.py uses on a PC with nothing installed (no MSYS2, git,
 network or Python): a compiler, CMake and Ninja, a minimal static FFmpeg, the libraries' sources (SDL3, Dear ImGui)
-and an embeddable Python. The game is built on BozoEngine, whose sources come with DC_Recomp's (the BozoEngine
-submodule, in a release's source/BozoEngine): its recompiler is built on the player's PC with the rest. Run once on the
+and an embeddable Python. The game is built on BozoEngine, whose sources come with DC_Recomp's (the release
+cmake/bozo_engine.json pins, in BozoEngine/ and a release's source/BozoEngine): its recompiler is built on the player's
+PC with the rest. Run once on the
 developer's PC (MSYS2 UCRT64 installed, network for the downloads); the kit is build output, never committed.
 
   python tools/make_build_kit.py --out D:/dc_kit/kit [--downloads D:/dc_kit/downloads] [--zip D:/dc_kit/kit.zip]

@@ -5470,6 +5470,8 @@ namespace dc::native
     }
 
     void setWidescreen(bool on) { g_wideRequest.store(on, std::memory_order_relaxed); }
+    // CFrameVu1::DrawVu1's culling bound (runtime/dc_port.cpp): the drawn frame's half width, 320 or 426.67.
+    float modelCullHalfWidth() { return frameW() / 2.0f; }
 
     std::string unsaveable()
     {

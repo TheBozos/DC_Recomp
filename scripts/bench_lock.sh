@@ -8,6 +8,8 @@
 # Takes and releases are announced in the c2c f2f lane when the local hook build/announce.sh exists (not committed:
 # it holds the room connection).
 source "$(dirname "$0")/common.sh"
+# The lock tool comes with the pinned BozoEngine release (fetched once into BozoEngine/).
+[ -f "$ROOT/BozoEngine/tools/bench_lock.sh" ] || cmake -P "$ROOT/cmake/bozo_engine_fetch.cmake" >&2
 source "$ROOT/BozoEngine/tools/bench_lock.sh"
 [ -x "$ROOT/build/announce.sh" ] && export PS2X_BENCH_LOCK_ANNOUNCE="$ROOT/build/announce.sh"
 

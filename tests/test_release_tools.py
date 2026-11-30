@@ -3,6 +3,7 @@ import contextlib
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import io
@@ -22,7 +23,7 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 REQUIRED = (
-    'DC Launcher.exe', 'README.txt', 'CHANGELOG.md', 'LICENSES/TMB_Recomp/LICENSE',
+    'DC Launcher.exe', 'README.txt', 'CHANGELOG.md', 'recomplauncher.json', 'LICENSES/TMB_Recomp/LICENSE',
     'LICENSES/BozoEngine/LICENSE', 'LICENSES/DC_Recomp/LICENSE', 'source/VERSION', 'source/release.ini', 'kit/kit_manifest.json',
     'kit/python/python.exe', 'source/tools/dc_build.py', 'source/BozoEngine/CMakeLists.txt',
     'kit/deps/sdl3-src/CMakeLists.txt', 'kit/deps/imgui-src/imgui.cpp',
@@ -402,5 +403,103 @@ class ApplyUpdateTests(unittest.TestCase):
                     with self.assertRaises(apply_update.UpdateError):
                         self.apply(zip_path, sha, '9.9.9', install)
             self.assertEqual(sorted(p.name for p in install.rglob('*') if p.is_file()), [])
+
+class RecompLauncherTests(unittest.TestCase):
+    """recomplauncher.json (RecompLauncher's manifest, recomplauncher.com/sdk) and what it runs."""
+
+    def manifest(self):
+        return json.loads((ROOT / 'recomplauncher.json').read_text(encoding='utf-8'))
+
+    def test_progress_lines_follow_the_steps(self):
+        self.assertEqual(dc_build.progress_line(('PROGRESS', 'verify', '1/8', 'Checking the disc')),
+                         'progress 0.000 Checking the disc')
+        before = sum(dc_build.STEP_WEIGHTS[s] for s in dc_build.STEPS[:dc_build.STEPS.index('packs')])
+        half = (before + dc_build.STEP_WEIGHTS['packs'] / 2) / sum(dc_build.STEP_WEIGHTS.values())
+        self.assertEqual(dc_build.progress_line(('PERCENT', 'packs', 50)),
+                         'progress %.3f Converting textures (50%%)' % half)
+        for other in (('SKIP', 'verify', '1/8'), ('DONE', 'stage', '8/8', 1.0), ('INFO', 'total', '1 s'),
+                      ('ERROR', 'compile', 'x')):
+            self.assertIsNone(dc_build.progress_line(other))
+        self.assertEqual(set(dc_build.STEP_WEIGHTS), set(dc_build.STEPS))
+        shares = []
+        for step in dc_build.STEPS:
+            for parts in (('PROGRESS', step, '', ''), ('PERCENT', step, 37), ('PERCENT', step, 100)):
+                shares.append(float(dc_build.progress_line(parts).split()[1]))
+        self.assertEqual(shares, sorted(shares))
+        self.assertTrue(0 <= shares[0] and shares[-1] < 1)
+
+    def test_a_missing_disc_says_why_and_an_earlier_build_keeps_one(self):
+        with tempfile.TemporaryDirectory() as folder:
+            def run(*extra):
+                return subprocess.run([sys.executable, '-I', '-X', 'utf8', str(ROOT / 'tools' / 'dc_build.py'),
+                                       '--out', str(Path(folder) / 'build'), '--game', str(Path(folder) / 'game')]
+                                      + list(extra), capture_output=True, text=True, encoding='utf-8')
+            r = run('--progress-lines')
+            self.assertEqual(r.returncode, 1)
+            self.assertIn('ERROR verify no disc image given', r.stdout.strip().splitlines()[-1])
+            # No --disc: the disc image an earlier build kept in the game folder (keeps_copy). Here it is not a disc.
+            (Path(folder) / 'game').mkdir()
+            (Path(folder) / 'game' / 'disc.iso').write_bytes(b'\0' * 65536)
+            r = run('--check')
+            self.assertEqual(r.returncode, 1)
+            self.assertIn('ERROR verify disc.iso', r.stdout)
+
+    def test_manifest_runs_what_the_release_ships(self):
+        m = self.manifest()
+        self.assertEqual(m['format'], 1)
+        disc = m['inputs'][0]
+        self.assertEqual(disc['id'], 'game')
+        self.assertEqual(disc['check']['iso9660'], dc_build.ELF_NAME)
+        self.assertEqual(disc['check']['ids'], ['SCUS-97111'])
+        # Redump's Dark Cloud (USA), SCUS-97111 v1.02: its one dump, a DVD-5 (redump.org/disc/5435).
+        self.assertEqual(disc['dumps'], [{'name': 'USA', 'size': 1797980160, 'crc32': 'fe4adb70'}])
+        prepare, start = m['prepare'], m['start']
+        self.assertEqual(prepare['program'], ['kit/python/python.exe'])
+        self.assertIn('kit/python/python.exe', REQUIRED)
+        self.assertIn('{install}/source/tools/dc_build.py', prepare['args'])
+        self.assertIn('source/tools/dc_build.py', REQUIRED)
+        # The disc as one argument: RecompLauncher leaves it out when the player's copy is gone (keeps_copy).
+        self.assertTrue(prepare['keeps_copy'])
+        self.assertEqual([a for a in prepare['args'] if '{input:game}' in a], ['--disc={input:game}'])
+        help_text = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'dc_build.py'), '--help'],
+                                   capture_output=True, text=True, check=True).stdout
+        for flag in (a.split('=', 1)[0] for a in prepare['args'] if a.startswith('--')):
+            self.assertIn(flag, help_text)
+        self.assertIn('--progress-lines', prepare['args'])
+        self.assertEqual(prepare['done'], ['{install}/game/built_from.ini'])
+        self.assertEqual(start['program'], ['game/' + dc_build.GAME_EXE + '.exe'])
+        self.assertEqual(start['args'], ['--elf', '{install}/game/' + dc_build.ELF_NAME, '--iso', '{install}/game/disc.iso'])
+        # Everything the game writes (cards, settings, logs, save states) in RecompLauncher's {data}.
+        self.assertEqual(start['env'], {'PS2X_USER_DIR': '{data}'})
+        self.assertEqual(m['saves'], ['{data}/mc0', '{data}/mc1'])
+
+    def test_settings_are_keys_the_game_reads(self):
+        m = self.manifest()
+        self.assertEqual(m['config'], [{'format': 'ini', 'file': [{'path': '{data}/video.ini'}]}])
+        source = (ROOT / 'BozoEngine' / 'runtime' / 'app' / 'video_settings.cpp').read_text(encoding='utf-8')
+        written = set(re.findall(r'<< "([a-z_]+) = "', source))
+        self.assertIn('widescreen', written)
+        ids = [s['id'] for s in m['settings']]
+        self.assertEqual(len(ids), len(set(ids)))
+        for setting in m['settings']:
+            keys = set(setting['defaults'])
+            for choice in setting['choices']:
+                self.assertEqual(set(choice['set']), keys, setting['id'])
+            for key in keys:
+                section, name = key.split('/')
+                self.assertEqual(section, 'video')
+                self.assertIn(name, written)
+            values = [c['set'][k] for c in setting['choices'] for k in keys]
+            self.assertEqual(len(values), len(set(values)), setting['id'])
+            self.assertIn(setting['defaults'], [c['set'] for c in setting['choices']], setting['id'])
+
+    def test_release_zip_carries_the_manifest_at_its_top(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'no_manifest.zip'
+            with zipfile.ZipFile(path, 'w') as archive:
+                for name in REQUIRED:
+                    if name != 'recomplauncher.json':
+                        archive.writestr('DC_Recomp_Bozo/' + name, b'fixture')
+            self.assertIn('DC_Recomp_Bozo/recomplauncher.json is missing', make_release.verify_zip(path))
 
 if __name__ == '__main__': unittest.main()

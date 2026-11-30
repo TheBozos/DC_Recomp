@@ -44,6 +44,12 @@ updates. Existing development saves are kept separately; copy only the desired c
 The in-game pause menu includes **Graphics** (widescreen, anti-aliasing and more), **Cheats**, **Travel** and **Quit Game**. Updates offer a rebuild when the source changes.
 See [CHANGELOG.md](CHANGELOG.md) for release changes and the checked routes above for current coverage.
 
+**RecompLauncher.** Releases carry a [`recomplauncher.json`](recomplauncher.json), so
+[RecompLauncher](https://recomplauncher.com) can install DC_Recomp, check your disc, prepare the game with the
+same build (its setup step), show the video settings on the game's page and back up the memory cards. A game
+set up there keeps its saves, settings and logs in its own `recompdata` folder, not in `%APPDATA%\DC_Recomp`:
+copy `mc0` across to bring saves from DC Launcher.
+
 ## Status
 
 **Playable Windows port, under active gameplay testing.** Checked routes include Norune,

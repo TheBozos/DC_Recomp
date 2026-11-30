@@ -1,5 +1,9 @@
 """Player-facing migration and timing regression checks; no game data required."""
 import configparser
+import contextlib
+import hashlib
+import json
+import os
 import sys
 import tempfile
 import io
@@ -11,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+import apply_update
 import make_release
 import make_build_kit
 import dc_build
@@ -129,6 +134,102 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue((root / 'tools/linked').exists())
 
 
+    @staticmethod
+    def release_source(folder, files):
+        """A release's source folder: the files, dated as an unzip of the release zip dates them, and its listing."""
+        root = Path(folder) / 'source'
+        for name, data in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_bytes(data)
+        (root / 'release_files.txt').write_text(''.join(n + '\n' for n in sorted(files)) + 'release_files.txt\n',
+                                                encoding='utf-8')
+        return root
+
+    @staticmethod
+    def date(root, ns):
+        for p in root.rglob('*'):
+            if p.is_file():
+                os.utime(p, ns=(ns, ns))
+
+    def settle(self, root, out, now, kit=None):
+        with patch.object(dc_build, 'ROOT', str(root)), contextlib.redirect_stdout(io.StringIO()):
+            dc_build.settle_source_times(str(out), kit, now_ns=now)
+
+    def test_source_dated_in_the_future_is_dated_now(self):
+        # Issue 60: the zip's commit time, read as local time west of UTC, is hours ahead; ninja then never settles.
+        now = 1_800_000_000 * 10**9
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.release_source(folder, {'CMakeLists.txt': b'project', 'runtime/a.cpp': b'a'})
+            kit = Path(folder) / 'kit'
+            (kit / 'deps/sdl3-src').mkdir(parents=True)
+            (kit / 'deps/sdl3-src/CMakeLists.txt').write_bytes(b'sdl')
+            module = kit / 'ucrt64/share/cmake/Modules/FindPython.cmake'  # build.ninja's input too
+            module.parent.mkdir(parents=True)
+            module.write_bytes(b'module')
+            self.date(root, now + 3 * 3600 * 10**9)
+            self.date(kit, now + 3 * 3600 * 10**9)
+            out = Path(folder) / 'build'
+            out.mkdir()
+            self.settle(root, out, now, str(kit))
+            for p in (root / 'CMakeLists.txt', root / 'runtime/a.cpp', kit / 'deps/sdl3-src/CMakeLists.txt', module):
+                self.assertEqual(p.stat().st_mtime_ns, now)
+            record = json.loads((out / dc_build.SOURCE_TIMES).read_text(encoding='utf-8'))
+            self.assertIn('source/runtime/a.cpp', record)
+            self.assertIn('deps/sdl3-src/CMakeLists.txt', record)
+
+    def test_first_build_keeps_past_times(self):
+        now = 1_800_000_000 * 10**9
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.release_source(folder, {'runtime/a.cpp': b'a'})
+            self.date(root, now - 10**12)
+            out = Path(folder) / 'build'
+            out.mkdir()
+            self.settle(root, out, now)
+            self.assertEqual((root / 'runtime/a.cpp').stat().st_mtime_ns, now - 10**12)
+
+    def test_update_dates_changed_files_now_and_restores_unchanged_ones(self):
+        # An update unzipped over a game built after the update's commit: its files are older than the build's.
+        built, commit, now = 1_800_000_000 * 10**9, 1_799_990_000 * 10**9, 1_800_100_000 * 10**9
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.release_source(folder, {'runtime/same.cpp': b'same', 'runtime/fixed.cpp': b'old'})
+            self.date(root, built - 10**12)
+            out = Path(folder) / 'build'
+            out.mkdir()
+            self.settle(root, out, built)
+            (root / 'runtime/fixed.cpp').write_bytes(b'new')
+            (root / 'runtime/added.cpp').write_bytes(b'added')
+            with open(root / 'release_files.txt', 'a', encoding='utf-8') as f:
+                f.write('runtime/added.cpp\n')
+            self.date(root, commit)
+            self.settle(root, out, now)
+            self.assertEqual((root / 'runtime/same.cpp').stat().st_mtime_ns, built - 10**12)
+            self.assertEqual((root / 'runtime/fixed.cpp').stat().st_mtime_ns, now)
+            self.assertEqual((root / 'runtime/added.cpp').stat().st_mtime_ns, now)
+
+    def test_update_without_a_record_over_a_build_rebuilds_everything(self):
+        # 0.5.1 and earlier wrote no record: an update over their build cannot tell what changed.
+        commit, now = 1_799_990_000 * 10**9, 1_800_100_000 * 10**9
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.release_source(folder, {'runtime/a.cpp': b'a'})
+            self.date(root, commit)
+            out = Path(folder) / 'build'
+            (out / 'build').mkdir(parents=True)
+            (out / 'build/build.ninja').write_bytes(b'')
+            self.settle(root, out, now)
+            self.assertEqual((root / 'runtime/a.cpp').stat().st_mtime_ns, now)
+
+    def test_checkout_is_left_alone(self):
+        now = 1_800_000_000 * 10**9
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / 'source'
+            root.mkdir()
+            (root / 'CMakeLists.txt').write_bytes(b'project')
+            os.utime(root / 'CMakeLists.txt', ns=(now + 10**12, now + 10**12))
+            self.settle(root, Path(folder), now)
+            self.assertEqual((root / 'CMakeLists.txt').stat().st_mtime_ns, now + 10**12)
+            self.assertFalse((Path(folder) / dc_build.SOURCE_TIMES).exists())
+
+
     def test_only_native_engine_is_a_submodule(self):
         config = configparser.ConfigParser()
         config.read(ROOT / '.gitmodules')
@@ -230,5 +331,69 @@ class CleanEnvironmentTests(unittest.TestCase):
             for name in ('SYSTEMROOT','WINDIR','COMSPEC'): self.assertEqual(env[name],values[name])
             self.assertNotIn('MSYSTEM',env)
             self.assertNotIn('msys64',env['PATH'])
+
+
+class ApplyUpdateTests(unittest.TestCase):
+    """tools/apply_update.py, which the launcher's Update button runs from the installed source (launcher/src/main.cpp)."""
+
+    def release_zip(self, folder, version, extra=()):
+        path = Path(folder) / ('DC_Recomp-%s-bozo.zip' % version)
+        with zipfile.ZipFile(path, 'w') as archive:
+            archive.writestr('DC_Recomp_Bozo/DC Launcher.exe', b'launcher ' + version.encode())
+            archive.writestr('DC_Recomp_Bozo/source/release.ini', 'version = %s\ncommit = abc\n' % version)
+            archive.writestr('DC_Recomp_Bozo/source/runtime/a.cpp', b'new code')
+            for name, data in extra:
+                archive.writestr(name, data)
+        sha = Path(str(path) + '.sha256')
+        sha.write_text('%s *%s\n' % (hashlib.sha256(path.read_bytes()).hexdigest(), path.name), encoding='utf-8')
+        return path, sha
+
+    def apply(self, zip_path, sha, version, install):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            apply_update.main(['--zip', str(zip_path), '--sha256', str(sha), '--version', version, '--install', str(install)])
+        return out.getvalue().splitlines()
+
+    def test_the_launcher_runs_it_from_the_installed_source(self):
+        main_cpp = (ROOT / 'launcher/src/main.cpp').read_text(encoding='utf-8')
+        self.assertIn('L"tools" / L"apply_update.py"', main_cpp)
+        self.assertTrue((ROOT / 'tools/apply_update.py').is_file())
+        self.assertIn('"%s"' % apply_update.ASIDE, main_cpp)
+        self.assertEqual(apply_update.TOP, make_release.TOP + '/')
+
+    def test_update_installs_over_the_release_and_keeps_player_folders(self):
+        with tempfile.TemporaryDirectory() as folder:
+            install = Path(folder) / 'install'
+            for name, data in (('DC Launcher.exe', b'old'), ('source/runtime/a.cpp', b'old code'),
+                               ('build/dc_build_state.json', b'{}'), ('game/dc.exe', b'game')):
+                (install / name).parent.mkdir(parents=True, exist_ok=True)
+                (install / name).write_bytes(data)
+            (install / 'update').mkdir()
+            zip_path, sha = self.release_zip(install / 'update', '9.9.9')
+            lines = self.apply(zip_path, sha, '9.9.9', install)
+            self.assertEqual(lines[-1], 'done 9.9.9')
+            self.assertEqual((install / 'DC Launcher.exe').read_bytes(), b'launcher 9.9.9')
+            self.assertEqual((install / 'source/runtime/a.cpp').read_bytes(), b'new code')
+            self.assertEqual((install / 'game/dc.exe').read_bytes(), b'game')
+            self.assertEqual((install / 'build/dc_build_state.json').read_bytes(), b'{}')
+            self.assertFalse(zip_path.exists())
+            self.assertFalse((install / 'update/staging').exists())
+
+    def test_damaged_wrong_or_unsafe_zips_install_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            install = Path(folder) / 'install'
+            install.mkdir()
+            zip_path, sha = self.release_zip(folder, '9.9.9')
+            with self.assertRaisesRegex(apply_update.UpdateError, 'not \'9.9.8\''):
+                self.apply(zip_path, sha, '9.9.8', install)
+            sha.write_text('0' * 64 + '\n', encoding='utf-8')
+            with self.assertRaisesRegex(apply_update.UpdateError, 'damaged'):
+                self.apply(zip_path, sha, '9.9.9', install)
+            for bad in ('DC_Recomp_Bozo/game/dc.exe', 'DC_Recomp_Bozo/../escape.txt', 'Other/file.txt'):
+                with tempfile.TemporaryDirectory() as sub:
+                    zip_path, sha = self.release_zip(sub, '9.9.9', [(bad, b'x')])
+                    with self.assertRaises(apply_update.UpdateError):
+                        self.apply(zip_path, sha, '9.9.9', install)
+            self.assertEqual(sorted(p.name for p in install.rglob('*') if p.is_file()), [])
 
 if __name__ == '__main__': unittest.main()

@@ -12,6 +12,7 @@ namespace dc::native
     void publish();
     void fishLineVertex(uint8_t *, R5900Context *, Runtime *);
     void debugFontBoundary(uint8_t *, R5900Context *, Runtime *, uint32_t);
+    float modelCullHalfWidth();
 } // namespace dc::native
 namespace dc
 {
@@ -30,6 +31,16 @@ namespace dc
         if (pc == 0x0012C57Cu) // ld a0,0(a0)
         {
             ctx->r[4].ud[0] = 0x100008Cu;
+            return true;
+        }
+        // CFrameVu1::DrawVu1's model culling, lui v0,0x43a0 (320.0, the frame's half width): the half width of the
+        // frame drawn, wider in widescreen, so models on its wider sides are not skipped.
+        if (pc == 0x00129AB4u || pc == 0x00129AE4u)
+        {
+            const float half = dc::native::modelCullHalfWidth();
+            uint32_t bits;
+            std::memcpy(&bits, &half, 4);
+            ctx->r[2].ud[0] = bits;
             return true;
         }
         if (pc == 0x0013DFA8u || pc == 0x0013DFF0u || pc == 0x0013E314u || pc == 0x0013E420u)

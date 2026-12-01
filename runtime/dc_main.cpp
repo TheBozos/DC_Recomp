@@ -46,6 +46,10 @@ int main(int argc, char **argv)
 #ifdef DC_WITH_WINDOW
     window = true;
     bozo::app::setIdentity({"Dark Cloud", "DC_Recomp", "dc-recomp", "SCUS_971.11"});
+    // What the game prints goes on to its console or pipe as before, and also into <user folder>/logs/<name>.log (the
+    // launcher's "Open game logs", RecompLauncher's Logs); a crash writes <user folder>/crashes/crash-<time>.txt.
+    bozo::app::startLogging();
+    bozo::app::installCrashHandler();
     bozo::app::WindowOptions windowOptions;
     windowOptions.title = "Dark Cloud - BozoEngine";
     windowOptions.width = 960;

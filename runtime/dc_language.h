@@ -28,6 +28,12 @@ namespace dc::language
     // file or the key is missing.
     std::string readIni(const std::filesystem::path &file);
 
+    // Writes game.ini with that language (as the launcher writes it); false when it cannot.
+    bool writeIni(const std::filesystem::path &file, const Choice &choice);
+
+    // The choice LanguageCode in guest memory holds, or nullptr (Spanish, or a code no choice has).
+    const Choice *current(const uint8_t *ram);
+
     // The game's language for its next loads: LanguageCode in guest memory (before the first frame).
     void apply(uint8_t *ram, const Choice &choice);
 } // namespace dc::language

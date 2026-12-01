@@ -3,6 +3,8 @@
 #include "../runtime/dc_ingame_cheats.h"
 #include "../runtime/dc_cheats.h"
 #include "../runtime/dc_warp.h"
+#include "../runtime/dc_language.h"
+#include <filesystem>
 #include "bozo/port.h"
 #include "bozo/runtime.h"
 #include "bozo/render/renderer.h"
@@ -147,6 +149,21 @@ int main(){
     check(postCalls==2 && posted.mode==video::WindowMode::Borderless && posted.width==1280 && posted.height==960,
           "Borderless keeps the window size it returns to");
     const int exitsBefore=exitCalls;tap(*rt,p,0x20);tap(*rt,p,0x20);finishFade(*rt,p);check(exitCalls==exitsBefore+1,"Options still closes after Graphics");
+    // Language: the fifth entry. Without game.ini's place (headless) it only explains; with it, Cross saves the choice
+    // for the next start and leaves the running game's LanguageCode alone.
+    write<uint32_t>(r,dc::language::kLanguageCode,1);
+    call(*rt,p,initPc);finishFade(*rt,p);for(int i=0;i<4;++i)tap(*rt,p,0x4000);tap(*rt,p,0x40); // Root -> Language
+    tap(*rt,p,0x4000);tap(*rt,p,0x40);draw(*rt,p);const auto noFile=bozo::render::Renderer::instance().published();
+    check(noFile && noFile->batches.size()>=2,"Language without game.ini's place draws its notice");
+    const auto ini=std::filesystem::temp_directory_path()/"dc_menu_language_test.ini";std::filesystem::remove(ini);
+    dc::cheats::setLanguageFile(ini);tap(*rt,p,0x20);tap(*rt,p,0x40); // back to Root, Language again: opens on English
+    tap(*rt,p,0x4000);tap(*rt,p,0x40); // Francais
+    check(dc::language::readIni(ini)=="fr","Cross on Francais saves language = fr");
+    check(read<uint32_t>(r,dc::language::kLanguageCode)==1,"the running game keeps its language until it starts again");
+    tap(*rt,p,0x20);tap(*rt,p,0x40); // reopened: the cursor is on the saved choice
+    tap(*rt,p,0x4000);tap(*rt,p,0x40);check(dc::language::readIni(ini)=="de","the page opens on the saved choice (Down from Francais is Deutsch)");
+    draw(*rt,p);const auto langPage=bozo::render::Renderer::instance().published();check(langPage && langPage->batches.size()>=2,"Language page draws native text and board");
+    tap(*rt,p,0x20);tap(*rt,p,0x20);finishFade(*rt,p);std::filesystem::remove(ini);dc::cheats::setLanguageFile({});
     std::memset(r+record+8,0,32);call(*rt,p,initPc);finishFade(*rt,p);const int fallback=drawCalls;draw(*rt,p);
     check(drawCalls==fallback+1,"missing font falls back to original Options without trapping input");
     for(int i=0;i<4;++i)dc::cheats::setEnabled(static_cast<dc::cheats::Cheat>(i),false);

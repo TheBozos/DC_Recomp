@@ -45,6 +45,33 @@ namespace dc::language
         return value;
     }
 
+    bool writeIni(const std::filesystem::path &file, const Choice &choice)
+    {
+        const std::filesystem::path tmp = file.string() + ".tmp";
+        {
+            std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+            out << "# Dark Cloud's own settings (the launcher and RecompLauncher write this file; the game reads it when it starts).\n"
+                   "# language: en (English), fr (French), de (German) or it (Italian), from the disc's own text and menus.\n"
+                   "\n[game]\nlanguage = "
+                << choice.key << "\n";
+            if (!out)
+                return false;
+        }
+        std::error_code ec;
+        std::filesystem::rename(tmp, file, ec);
+        return !ec;
+    }
+
+    const Choice *current(const uint8_t *ram)
+    {
+        uint32_t code = 0;
+        std::memcpy(&code, ram + kLanguageCode, sizeof(code));
+        for (const Choice &c : choices())
+            if (c.code == code)
+                return &c;
+        return nullptr;
+    }
+
     void apply(uint8_t *ram, const Choice &choice)
     {
         std::memcpy(ram + kLanguageCode, &choice.code, sizeof(choice.code));

@@ -227,7 +227,7 @@ an update, use the game's own memory-card saves. `--save-state FILE --save-state
 `--load-state FILE [--load-state-at FRAME]` do the same from the command line.
 
 The game's **Options** entry page offers **Game Options** (the original settings), **Graphics**, **Cheats**,
-**Travel** and **Quit Game**. Up/Down selects rows, Cross confirms and Circle goes back. **Graphics** sets the display
+**Travel**, **Language** and **Quit Game**. Up/Down selects rows, Cross confirms and Circle goes back. **Graphics** sets the display
 mode, resolution, render scale, frame rate, widescreen, anti-aliasing and texture smoothing; **Apply and save** writes
 them to `video.ini` (shared with the launcher's Settings and **F2 → Video**). **Widescreen** shows a 16:9 picture
 with more of the scene at the sides; the HUD moves to the screen's edges while menus and full-screen pictures stay
@@ -267,9 +267,9 @@ map and advances the story to a chosen chapter. Each request waits until you wal
 game's own fade and loading. Save before advancing the story: it is meant for testing.
 
 **Language.** The USA disc also carries the European release's French, German and Italian text and menus, and its
-program still picks them by a language code. The launcher's **Settings → Game language** (and RecompLauncher's
-**Language**) writes `language = en`, `fr`, `de` or `it` to `game.ini` in the user folder; the game reads it when it
-starts. `--language fr` does the same for one run. Spanish is not offered: the USA disc lacks about half its story
+program still picks them by a language code. The launcher's **Settings → Game language**, the game's own
+**Options → Language** and RecompLauncher's **Language** write `language = en`, `fr`, `de` or `it` to `game.ini` in
+the user folder; the game reads it when it starts, so a change made in the game applies at its next start. `--language fr` does the same for one run. Spanish is not offered: the USA disc lacks about half its story
 text. Some European texts are longer than their English boxes (the name entry's help, for one) and run past them.
 
 ### Memory cards and data paths

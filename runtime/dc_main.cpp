@@ -326,6 +326,8 @@ int main(int argc, char **argv)
         windowOptions.videoSettings = true;
         bozo::app::video::offerWidescreen(true); // the Video tab's Widescreen (see the frame hook)
         dc::cheats::setGraphicsAccess(&bozo::app::video::shared, &bozo::app::video::post);
+        if (!bozo::app::userDirectory().empty()) // Options -> Language saves game.ini for the next start
+            dc::cheats::setLanguageFile(bozo::app::userDirectory() / "game.ini");
         bozo::app::Game game;
         game.run = run;
         game.stop = [&] { host.requestStop(); };

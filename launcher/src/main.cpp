@@ -1305,6 +1305,8 @@ static void drawSettings(App &app, float inner)
         }
     }
     gap(6);
+    const float settingsRowY = ImGui::GetCursorPosY();
+    ImGui::BeginGroup(); // Resolution, with Game language beside it
     ui::text(L("Resolution", "Résolution"), 17, ui::color::inkFaint);
     const auto sizes = offeredResolutions(win::monitorWidth(), win::monitorHeight());
     auto label = [&](int w, int h)
@@ -1340,24 +1342,14 @@ static void drawSettings(App &app, float inner)
         }
         ImGui::PopFont();
     }
-    if (changed)
-    {
-        VideoConfig out = v;
-        if (out.width == 0) // the runner's own default size, written out
-        {
-            out.width = 640;
-            out.height = 448;
-        }
-        out.save(app.p.videoIni);
-        app.video.exists = true;
-    }
-    if (v.exists)
-        ui::text(L("Saved. The game uses it the next time it starts.", "Enregistré. Le jeu l'utilisera au prochain démarrage."), 16,
-                 ui::color::good);
-    gap(12);
-    // The game's language (game.ini): the disc's own English, French, German and Italian text and menus.
+    ImGui::EndGroup();
+    // The game's language (game.ini): the disc's own English, French, German and Italian text and menus, level
+    // with Resolution (placed, not SameLine: a same-line label would take the combo's baseline offset).
+    const float belowResolution = ImGui::GetCursorPosY();
+    ImGui::SetCursorPos(ImVec2(ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + S(56), settingsRowY));
+    ImGui::BeginGroup();
     ui::text(L("Game language", "Langue du jeu"), 17, ui::color::inkFaint);
-    static const char *gameLanguages[4][2] = {{"en", "English"}, {"fr", "FranÃ§" "ais"}, {"de", "Deutsch"}, {"it", "Italiano"}};
+    static const char *gameLanguages[4][2] = {{"en", "English"}, {"fr", "Français"}, {"de", "Deutsch"}, {"it", "Italiano"}};
     for (int i = 0; i < 4; ++i)
     {
         if (i)
@@ -1370,7 +1362,20 @@ static void drawSettings(App &app, float inner)
             app.gameCfgSaved = app.gameCfg.save(app.p.gameIni);
         }
     }
-    if (app.gameCfgSaved)
+    ImGui::EndGroup();
+    ImGui::SetCursorPosY(std::max(belowResolution, ImGui::GetCursorPosY()));
+    if (changed)
+    {
+        VideoConfig out = v;
+        if (out.width == 0) // the runner's own default size, written out
+        {
+            out.width = 640;
+            out.height = 448;
+        }
+        out.save(app.p.videoIni);
+        app.video.exists = true;
+    }
+    if (v.exists || app.gameCfgSaved)
         ui::text(L("Saved. The game uses it the next time it starts.", "Enregistré. Le jeu l'utilisera au prochain démarrage."), 16,
                  ui::color::good);
     gap(12);

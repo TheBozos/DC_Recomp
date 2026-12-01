@@ -342,7 +342,7 @@ struct Paths
 {
     std::string release, source, kit, python, script, buildOut, buildLogs, game, gameExe, elf, iso;
     std::string releaseIni, builtFrom; // the source's release stamp, and the one of the code the game was built from
-    std::string user, launcherIni, videoIni, logs, crashes;
+    std::string user, launcherIni, videoIni, gameIni, logs, crashes;
 };
 
 struct App
@@ -350,6 +350,8 @@ struct App
     Paths p;
     LauncherConfig cfg;
     VideoConfig video;
+    GameConfig gameCfg;
+    bool gameCfgSaved = false;
     Phase phase = Phase::Welcome;
     Tab tab = Tab::Play;
     std::string missingPart; // Incomplete: what is not there
@@ -440,12 +442,14 @@ struct App
         const fs::path u = plat::path(p.user);
         p.launcherIni = plat::str(u / L"launcher.ini");
         p.videoIni = plat::str(u / L"video.ini");
+        p.gameIni = plat::str(u / L"game.ini");
         p.logs = plat::str(u / L"logs");
         p.crashes = plat::str(u / L"crashes");
 
         cfg.load(p.launcherIni);
         g_fr = (cfg.language.empty() ? plat::systemLanguage() : cfg.language) == "fr";
         video.load(p.videoIni);
+        gameCfg.load(p.gameIni);
 
         if (!exists(p.script))
             missingPart = "source\\tools\\dc_build.py";
@@ -1301,6 +1305,8 @@ static void drawSettings(App &app, float inner)
         }
     }
     gap(6);
+    const float settingsRowY = ImGui::GetCursorPosY();
+    ImGui::BeginGroup(); // Resolution, with Game language beside it
     ui::text(L("Resolution", "Résolution"), 17, ui::color::inkFaint);
     const auto sizes = offeredResolutions(win::monitorWidth(), win::monitorHeight());
     auto label = [&](int w, int h)
@@ -1336,6 +1342,28 @@ static void drawSettings(App &app, float inner)
         }
         ImGui::PopFont();
     }
+    ImGui::EndGroup();
+    // The game's language (game.ini): the disc's own English, French, German and Italian text and menus, level
+    // with Resolution (placed, not SameLine: a same-line label would take the combo's baseline offset).
+    const float belowResolution = ImGui::GetCursorPosY();
+    ImGui::SetCursorPos(ImVec2(ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + S(56), settingsRowY));
+    ImGui::BeginGroup();
+    ui::text(L("Game language", "Langue du jeu"), 17, ui::color::inkFaint);
+    static const char *gameLanguages[4][2] = {{"en", "English"}, {"fr", "Français"}, {"de", "Deutsch"}, {"it", "Italiano"}};
+    for (int i = 0; i < 4; ++i)
+    {
+        if (i)
+            ImGui::SameLine(0, S(8));
+        char langId[64];
+        std::snprintf(langId, sizeof(langId), "%s##game-%s", gameLanguages[i][1], gameLanguages[i][0]);
+        if (ui::pill(langId, app.gameCfg.language == gameLanguages[i][0], 18) && app.gameCfg.language != gameLanguages[i][0])
+        {
+            app.gameCfg.language = gameLanguages[i][0];
+            app.gameCfgSaved = app.gameCfg.save(app.p.gameIni);
+        }
+    }
+    ImGui::EndGroup();
+    ImGui::SetCursorPosY(std::max(belowResolution, ImGui::GetCursorPosY()));
     if (changed)
     {
         VideoConfig out = v;
@@ -1347,7 +1375,7 @@ static void drawSettings(App &app, float inner)
         out.save(app.p.videoIni);
         app.video.exists = true;
     }
-    if (v.exists)
+    if (v.exists || app.gameCfgSaved)
         ui::text(L("Saved. The game uses it the next time it starts.", "Enregistré. Le jeu l'utilisera au prochain démarrage."), 16,
                  ui::color::good);
     gap(12);

@@ -2,6 +2,7 @@
 // text buffers, menu-table extensions, save-format changes or console packets.
 #include "dc_ingame_cheats.h"
 #include "dc_cheats.h"
+#include "dc_language.h"
 #include "dc_warp.h"
 #include "bozo/port.h"
 #include "bozo/runtime.h"
@@ -14,6 +15,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <iterator>
 #include <memory>
 #include <stdexcept>
@@ -28,7 +30,7 @@ constexpr uint32_t kPhase=0x1da8a50,kFade=0x1da8a54,kLoaded=0x1da8ac4,kPad=0x1cb
 constexpr uint32_t kUp=0x1000,kDown=0x4000,kLeft=0x8000,kRight=0x2000,kCross=0x40,kCircle=0x20;
 constexpr uint32_t kL1=4,kR1=8,kL2=1,kR2=2;
 constexpr float identity[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
-enum class Page { Root, Game, Graphics, Cheats, Quit, Travel }; // Travel last: saved states keep their values
+enum class Page { Root, Game, Graphics, Cheats, Quit, Travel, Language }; // new pages last: saved states keep their values
 struct Menu {
     bool active=false,queued=false;
     Page page=Page::Root;
@@ -40,9 +42,14 @@ struct Menu {
     bozo::app::video::Settings graphics;
     const char *graphicsStatus="";
 } menu;
-constexpr int rootCount=5;
-const char *const rootLabels[rootCount]={"Game Options","Graphics","Cheats","Travel","Quit Game"};
-const Page rootPages[rootCount]={Page::Game,Page::Graphics,Page::Cheats,Page::Travel,Page::Quit};
+constexpr int rootCount=6;
+const char *const rootLabels[rootCount]={"Game Options","Graphics","Cheats","Travel","Language","Quit Game"};
+const Page rootPages[rootCount]={Page::Game,Page::Graphics,Page::Cheats,Page::Travel,Page::Language,Page::Quit};
+// Language: game.ini's choice (dc_language.h), read by the game when it starts; the page saves it for the next start
+// (what the game has loaded stays in the language it started in). Not in save states: it is set again on opening.
+std::filesystem::path languageFile; // set by the windowed build before the game thread starts; empty: unavailable
+struct LanguagePage { int row=0; const language::Choice *running=nullptr,*saved=nullptr; const char *status=""; } languagePage;
+const char *const languageLabels[]={"English","Francais","Deutsch","Italiano"}; // the menu font is ASCII
 enum GraphicsRow { Display, Resolution, RenderScale, FrameRate, Widescreen, AntiAliasing, Smoothing, ApplyGraphics, GraphicsRowEnd };
 constexpr int antiAliasings[]={0,2,4,8},smoothings[]={0,1,2,4,8,16};
 constexpr float renderScales[]={0.5f,0.75f,1.f,1.5f,2.f};
@@ -268,16 +275,30 @@ void travelKey(uint32_t pressed)
     else if(travel.row==World){dc::warp::requestWorld();travel.note="Queued: opened when play resumes";}
     else if(travel.row==Advance){dc::warp::requestChapter(travel.chapter);travel.note="Queued: applied when play resumes";}
 }
+void drawLanguage(std::vector<bozo::render::Vertex> &v,uint32_t white,uint32_t gold,uint32_t dim)
+{
+    const auto &list=language::choices();
+    for(int i=0;i<int(list.size());++i){
+        const float y=130.f+i*34;const auto c=i==languagePage.row?gold:white;
+        text(v,languageLabels[i],164,y,1.5f,c);if(i==languagePage.row)text(v,">",132,y,1.5f,c);
+        const char *note=&list[i]==languagePage.running?"in use":&list[i]==languagePage.saved?"next start":"";
+        text(v,note,526-float(std::strlen(note))*10,y+4,1.25f,dim);
+    }
+    text(v,"Text and menus change when the game",128,282,1,white);
+    text(v,"starts again. Spanish is incomplete on disc.",128,300,1,white);
+    const char *help=languageFile.empty()?"Needs the game window; O: Back":*languagePage.status?languagePage.status:"X: Choose for the next start   O: Back";
+    text(v,help,112,354,1,white);
+}
 void drawPage(int alpha)
 {
     if(prepareScene)prepareScene();panel(alpha);
     std::vector<bozo::render::Vertex> v;
     const uint32_t white=colour(0x808080,alpha),gold=colour(0x207080,alpha),dim=colour(0x484848,alpha);
     const auto heading=menu.page==Page::Root?"OPTIONS":menu.page==Page::Quit?"QUIT GAME?":menu.page==Page::Graphics?"GRAPHICS":
-                       menu.page==Page::Travel?"TRAVEL":"CHEATS";
+                       menu.page==Page::Travel?"TRAVEL":menu.page==Page::Language?"LANGUAGE":"CHEATS";
     text(v,heading,320-float(std::strlen(heading))*8,76,2,gold);
     if(menu.page==Page::Root){
-        for(int i=0;i<rootCount;++i){const float y=126.f+i*40;const auto c=i==menu.root?gold:white;text(v,rootLabels[i],164,y,1.5f,c);if(i==menu.root)text(v,">",132,y,1.5f,c);}
+        for(int i=0;i<rootCount;++i){const float y=120.f+i*36;const auto c=i==menu.root?gold:white;text(v,rootLabels[i],164,y,1.5f,c);if(i==menu.root)text(v,">",132,y,1.5f,c);}
         text(v,"D-pad: Select   X: Open   O: Back",120,352,1,white);
     }else if(menu.page==Page::Quit){
         text(v,"Close the game?",200,150,1.5f,white);
@@ -289,6 +310,8 @@ void drawPage(int alpha)
         drawGraphics(v,white,gold,dim);
     }else if(menu.page==Page::Travel){
         drawTravel(v,white,gold,dim);
+    }else if(menu.page==Page::Language){
+        drawLanguage(v,white,gold,dim);
     }else{
         const char *labels[]={"Infinite health","Weapon durability","Infinite thirst","Combo stamina",
             "Equipped weapon ATK","Apply weapon ATK","Weapon ABS multiplier","Gilda","Apply Gilda",
@@ -357,6 +380,14 @@ void init(uint8_t *r,R5900Context *c,Runtime *rt)
     refreshPlayer(r,c);menu={};menu.active=true;menu.font=fontFromGame(r);if(!menu.font)menu.page=Page::Game;
     originalInit(r,c,rt);
 }
+void openLanguage(const uint8_t *r)
+{
+    languagePage={};languagePage.running=language::current(r);
+    languagePage.saved=languageFile.empty()?nullptr:language::find(language::readIni(languageFile));
+    if(!languagePage.saved)languagePage.saved=languagePage.running;
+    const auto &list=language::choices();
+    for(int i=0;i<int(list.size());++i)if(&list[i]==languagePage.saved)languagePage.row=i;
+}
 void exit(uint8_t *r,R5900Context *c,Runtime *rt){applyPlayerEdits(r,c);menu={};originalExit(r,c,rt);}
 void key(uint8_t *r,R5900Context *c,Runtime *rt)
 {
@@ -367,7 +398,7 @@ void key(uint8_t *r,R5900Context *c,Runtime *rt)
         return;
     }
     if(pressed&kCircle){
-        if(menu.page==Page::Cheats || menu.page==Page::Graphics || menu.page==Page::Quit || menu.page==Page::Travel){menu.page=Page::Root;menu.held=menu.ticks=0;done(c);}
+        if(menu.page==Page::Cheats || menu.page==Page::Graphics || menu.page==Page::Quit || menu.page==Page::Travel || menu.page==Page::Language){menu.page=Page::Root;menu.held=menu.ticks=0;done(c);}
         else {
             // The original Circle boundary starts this fade. Do not also run
             // hidden Game Options navigation if Circle and a direction coincide.
@@ -378,7 +409,8 @@ void key(uint8_t *r,R5900Context *c,Runtime *rt)
     if(menu.page==Page::Root){
         if(pressed&kUp)menu.root=(menu.root+rootCount-1)%rootCount;else if(pressed&kDown)menu.root=(menu.root+1)%rootCount;
         if(pressed&kCross){menu.page=rootPages[menu.root];travel.note="";
-            menu.graphics=windowSettings().applied;menu.graphicsRow=0;menu.graphicsStatus="";menu.quitChoice=0;menu.held=menu.ticks=0;menu.attack=std::max(0,equippedWeaponAttack());menu.gold=std::max(0,gilda());menu.capacity=std::clamp(inventorySize(),1,100);menu.quantity=std::max(1,activeConsumable(menu.slot).quantity);menu.queued=false;}
+            menu.graphics=windowSettings().applied;menu.graphicsRow=0;menu.graphicsStatus="";menu.quitChoice=0;menu.held=menu.ticks=0;menu.attack=std::max(0,equippedWeaponAttack());menu.gold=std::max(0,gilda());menu.capacity=std::clamp(inventorySize(),1,100);menu.quantity=std::max(1,activeConsumable(menu.slot).quantity);menu.queued=false;
+            if(menu.page==Page::Language)openLanguage(r);}
     }else if(menu.page==Page::Graphics){
         const video::Shared shared=windowSettings();
         if(shared.open){
@@ -394,6 +426,17 @@ void key(uint8_t *r,R5900Context *c,Runtime *rt)
         }
     }else if(menu.page==Page::Travel){
         travelKey(pressed);
+    }else if(menu.page==Page::Language){
+        const int count=int(language::choices().size());
+        if(pressed&kUp)languagePage.row=(languagePage.row+count-1)%count;else if(pressed&kDown)languagePage.row=(languagePage.row+1)%count;
+        if(pressed&(kUp|kDown))languagePage.status="";
+        if((pressed&kCross) && !languageFile.empty()){
+            const language::Choice &choice=language::choices()[languagePage.row];
+            if(language::writeIni(languageFile,choice)){
+                languagePage.saved=&choice;
+                languagePage.status=&choice==languagePage.running?"Saved; already in use":"Saved; restart the game to apply";
+            }else languagePage.status="Could not save game.ini";
+        }
     }else if(menu.page==Page::Quit){
         if(pressed&(kUp|kDown|kLeft|kRight))menu.quitChoice^=1;
         if(pressed&kCross){if(menu.quitChoice)quitRequested.store(true,std::memory_order_relaxed);else menu.page=Page::Root;}
@@ -473,8 +516,10 @@ void menuState(bozo::state::Archive &a,const uint8_t *ram)
     if(!a.loading())return;
     menu.font=menu.active?fontFromGame(ram):nullptr;
     menu.graphicsStatus="";
+    if(menu.active && menu.page==Page::Language)openLanguage(ram);
     quitRequested.store(false,std::memory_order_relaxed);
 }
+void setLanguageFile(const std::filesystem::path &file){languageFile=file;}
 void setGraphicsAccess(bozo::app::video::Shared (*shared)(),void (*post)(const bozo::app::video::Settings &,bool))
 {videoPost.store(post,std::memory_order_release);videoShared.store(shared,std::memory_order_release);}
 }

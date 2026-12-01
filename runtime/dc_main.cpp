@@ -6,6 +6,7 @@
 #include "dc_functions.h"
 #include "dc_cheats.h"
 #include "dc_ingame_cheats.h"
+#include "dc_language.h"
 #include "dc_pad.h"
 #include "dc_state.h"
 #include "dc_warp.h"
@@ -59,7 +60,7 @@ int main(int argc, char **argv)
     options.iso = DC_DEFAULT_ISO;
     options.frames = window ? 0 : 120;
     options.printGameOutput = true;
-    std::string wav, livePad, assetDir, dumpRam;
+    std::string wav, livePad, assetDir, dumpRam, language; // language: --language, else game.ini's
     for (int i = 1; i < argc; ++i)
     {
         const std::string a = argv[i];
@@ -81,6 +82,8 @@ int main(int argc, char **argv)
             options.iso = argv[++i];
         else if (a == "--wav" && i + 1 < argc)
             wav = argv[++i];
+        else if (a == "--language" && i + 1 < argc) // en, fr, de, it (dc_language.h)
+            language = argv[++i];
         else if (a == "--headless")
             window = false;
         else if (a == "--profile-io")
@@ -118,7 +121,7 @@ int main(int argc, char **argv)
                                  "          [--out FILE] [--capture-dir DIR] [--capture-frame N] [--profile-io]\n"
                                  "          [--fullscreen] [--hidden] [--mute] [--no-vsync] [--dump-ram FILE]\n"
                                  "          [--load-state FILE [--load-state-at FRAME]] [--save-state FILE --save-state-at FRAME]\n"
-                                 "          [--cheat-script FILE]\n");
+                                 "          [--cheat-script FILE] [--language en|fr|de|it]\n");
             return a == "--help" ? 0 : 2;
         }
     }
@@ -168,6 +171,33 @@ int main(int argc, char **argv)
         d.runtime().functions.addModule(0x1dabd00, 0x1f00000, d.runtime().memory.ram() + 0x1dabd00, std::move(id),
                                         table, count, resume, resumes);
     };
+    // The game's language (dc_language.h): --language, else <user folder>/game.ini (the launcher's and RecompLauncher's
+    // Game language), else English. The program is in memory now and has not run: its first file loads use it.
+    bool languageFromIni = false;
+#ifdef DC_WITH_WINDOW
+    if (language.empty() && window && !bozo::app::userDirectory().empty())
+    {
+        language = dc::language::readIni(bozo::app::userDirectory() / "game.ini");
+        languageFromIni = !language.empty();
+    }
+#endif
+    if (!language.empty())
+    {
+        const dc::language::Choice *choice = dc::language::find(language);
+        if (!choice && !languageFromIni)
+        {
+            std::fprintf(stderr, "--language %s: not one of en, fr, de, it\n", language.c_str());
+            return 2;
+        }
+        if (!choice)
+            std::fprintf(stderr, "[dc] game.ini: language '%s' is not one of en, fr, de, it; English\n", language.c_str());
+        else
+        {
+            dc::language::apply(d.runtime().memory.ram(), *choice);
+            if (choice->code != 1)
+                std::printf("[dc] language: %s (%s)\n", choice->name, choice->key);
+        }
+    }
     module("title", title_function_table, title_function_count, title_resume_table, title_resume_count);
     module("dun", dun_function_table, dun_function_count, dun_resume_table, dun_resume_count);
     bozo::app::FramePacer pacer;
@@ -296,6 +326,8 @@ int main(int argc, char **argv)
         windowOptions.videoSettings = true;
         bozo::app::video::offerWidescreen(true); // the Video tab's Widescreen (see the frame hook)
         dc::cheats::setGraphicsAccess(&bozo::app::video::shared, &bozo::app::video::post);
+        if (!bozo::app::userDirectory().empty()) // Options -> Language saves game.ini for the next start
+            dc::cheats::setLanguageFile(bozo::app::userDirectory() / "game.ini");
         bozo::app::Game game;
         game.run = run;
         game.stop = [&] { host.requestStop(); };

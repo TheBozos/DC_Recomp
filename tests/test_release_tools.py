@@ -475,10 +475,16 @@ class RecompLauncherTests(unittest.TestCase):
 
     def test_settings_are_keys_the_game_reads(self):
         m = self.manifest()
-        self.assertEqual(m['config'], [{'format': 'ini', 'file': [{'path': '{data}/video.ini'}]}])
+        self.assertEqual(m['config'], [{'format': 'ini', 'file': [{'path': '{data}/video.ini'}]},
+                                       {'id': 'game', 'format': 'ini', 'file': [{'path': '{data}/game.ini'}]}])
         source = (ROOT / 'BozoEngine' / 'runtime' / 'app' / 'video_settings.cpp').read_text(encoding='utf-8')
         written = set(re.findall(r'<< "([a-z_]+) = "', source))
         self.assertIn('widescreen', written)
+        # game.ini (the game's language): the keys runtime/dc_language.cpp reads, the values it accepts.
+        language = (ROOT / 'runtime' / 'dc_language.cpp').read_text(encoding='utf-8')
+        self.assertIn('"language"', language)
+        accepted = set(re.findall(r'\{"([a-z]{2})", "', language))
+        self.assertEqual(accepted, {'en', 'fr', 'de', 'it'})
         ids = [s['id'] for s in m['settings']]
         self.assertEqual(len(ids), len(set(ids)))
         for setting in m['settings']:
@@ -487,6 +493,11 @@ class RecompLauncherTests(unittest.TestCase):
                 self.assertEqual(set(choice['set']), keys, setting['id'])
             for key in keys:
                 section, name = key.split('/')
+                if setting.get('in') == 'game':
+                    self.assertEqual(key, 'game/language')
+                    self.assertTrue({c['set'][key] for c in setting['choices']} <= accepted)
+                    continue
+                self.assertNotIn('in', setting)
                 self.assertEqual(section, 'video')
                 self.assertIn(name, written)
             values = [c['set'][k] for c in setting['choices'] for k in keys]

@@ -36,6 +36,15 @@ struct VideoConfig
     bool save(const std::string &file) const;
 };
 
+// The game's own settings (game.ini in the user folder, read by the game when it starts; RecompLauncher writes it too).
+struct GameConfig
+{
+    std::string language = "en"; // en, fr, de, it: the text and menus the game shows (runtime/dc_language.h)
+
+    bool load(const std::string &file);
+    bool save(const std::string &file) const;
+};
+
 // The sizes the game's Video tab offers on this monitor (ps2_video::resolutions): common 4:3 and 16:9 ones that fit,
 // and the monitor's own.
 std::vector<std::pair<int, int>> offeredResolutions(int monitorWidth, int monitorHeight);

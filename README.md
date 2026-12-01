@@ -38,7 +38,7 @@ You need Windows 10 version 1903 or newer (or Windows 11), an AVX2/FMA CPU, Open
 Only the unmodified `SCUS-97111` version 1.02 disc is supported; the executable and both overlays are verified.
 The unsigned launcher may trigger Windows SmartScreen. Game files and generated game code are never distributed.
 
-Use the launcher's **Settings** for display options, logs, maintenance and updates. **F2** opens the game's
+Use the launcher's **Settings** for display options, the game's language, logs, maintenance and updates. **F2** opens the game's
 settings. Saves, controls, video settings and cheats are stored in `%APPDATA%\DC_Recomp` and survive launcher
 updates. Existing development saves are kept separately; copy only the desired card files into that directory.
 The in-game pause menu includes **Graphics** (widescreen, anti-aliasing and more), **Cheats**, **Travel** and **Quit Game**. Updates offer a rebuild when the source changes.
@@ -46,7 +46,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release changes and the checked routes abov
 
 **RecompLauncher.** Releases carry a [`recomplauncher.json`](recomplauncher.json), so
 [RecompLauncher](https://recomplauncher.com) can install DC_Recomp, check your disc, prepare the game with the
-same build (its setup step), show the video settings on the game's page and back up the memory cards. A game
+same build (its setup step), show the language and video settings on the game's page and back up the memory cards. A game
 set up there keeps its saves, settings and logs in its own `recompdata` folder, not in `%APPDATA%\DC_Recomp`:
 copy `mc0` across to bring saves from DC Launcher.
 
@@ -75,6 +75,7 @@ A complete story playthrough and full visual parity remain unverified.
 | Complete story played by hand, all companions, locations and effects | 🔧 |
 | Linux build | ⏳ |
 | Widescreen, with the HUD at the screen's edges | ✅ |
+| French, German and Italian text and menus, from the disc's own European translations | 🔧 |
 | Travel: any town, area, dungeon floor and story chapter (cheats, scripted runs) | ✅ |
 
 **Native port.** Models, textures, camera, lights and drawing routines feed native PC draws.
@@ -264,6 +265,12 @@ ABS at 1× and movement at 100%. See [the cheat reference](docs/CHEATS.md) for l
 (boss floors included) and next to the floor's monsters; it also unlocks every georama part, opens the whole world
 map and advances the story to a chosen chapter. Each request waits until you walk freely, then goes through the
 game's own fade and loading. Save before advancing the story: it is meant for testing.
+
+**Language.** The USA disc also carries the European release's French, German and Italian text and menus, and its
+program still picks them by a language code. The launcher's **Settings → Game language** (and RecompLauncher's
+**Language**) writes `language = en`, `fr`, `de` or `it` to `game.ini` in the user folder; the game reads it when it
+starts. `--language fr` does the same for one run. Spanish is not offered: the USA disc lacks about half its story
+text. Some European texts are longer than their English boxes (the name entry's help, for one) and run past them.
 
 ### Memory cards and data paths
 

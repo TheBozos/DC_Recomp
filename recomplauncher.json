@@ -31,8 +31,22 @@
     "logs": [{ "path": "{data}/logs" }]
   },
   "saves": ["{data}/mc0", "{data}/mc1"],
-  "config": [{ "format": "ini", "file": [{ "path": "{data}/video.ini" }] }],
+  "config": [
+    { "format": "ini", "file": [{ "path": "{data}/video.ini" }] },
+    { "id": "game", "format": "ini", "file": [{ "path": "{data}/game.ini" }] }
+  ],
   "settings": [
+    {
+      "id": "language", "label": "Language", "in": "game",
+      "help": "The game's text and menus: the disc's own English, or the European release's French, German or Italian, which the USA disc also carries.",
+      "choices": [
+        { "label": "English", "set": { "game/language": "en" } },
+        { "label": "Français", "set": { "game/language": "fr" } },
+        { "label": "Deutsch", "set": { "game/language": "de" } },
+        { "label": "Italiano", "set": { "game/language": "it" } }
+      ],
+      "defaults": { "game/language": "en" }
+    },
     {
       "id": "mode", "label": "Display mode",
       "choices": [

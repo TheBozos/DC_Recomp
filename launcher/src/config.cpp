@@ -126,6 +126,26 @@ bool VideoConfig::save(const std::string &file) const
     return writeAtomically(file, text);
 }
 
+bool GameConfig::load(const std::string &file)
+{
+    std::map<std::string, std::string> v;
+    if (!readIni(file, v, true))
+        return false;
+    const std::string l = v["language"];
+    if (l == "en" || l == "fr" || l == "de" || l == "it")
+        language = l;
+    return true;
+}
+
+bool GameConfig::save(const std::string &file) const
+{
+    std::string text = "# Dark Cloud's own settings (the launcher and RecompLauncher write this file; the game reads it when it starts).\n"
+                       "# language: en (English), fr (French), de (German) or it (Italian), from the disc's own text and menus.\n"
+                       "\n[game]\n";
+    text += "language = " + language + "\n";
+    return writeAtomically(file, text);
+}
+
 std::vector<std::pair<int, int>> offeredResolutions(int monitorWidth, int monitorHeight)
 {
     static const std::pair<int, int> kCommon[] = {

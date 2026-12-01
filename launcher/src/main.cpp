@@ -342,7 +342,7 @@ struct Paths
 {
     std::string release, source, kit, python, script, buildOut, buildLogs, game, gameExe, elf, iso;
     std::string releaseIni, builtFrom; // the source's release stamp, and the one of the code the game was built from
-    std::string user, launcherIni, videoIni, logs, crashes;
+    std::string user, launcherIni, videoIni, gameIni, logs, crashes;
 };
 
 struct App
@@ -350,6 +350,8 @@ struct App
     Paths p;
     LauncherConfig cfg;
     VideoConfig video;
+    GameConfig gameCfg;
+    bool gameCfgSaved = false;
     Phase phase = Phase::Welcome;
     Tab tab = Tab::Play;
     std::string missingPart; // Incomplete: what is not there
@@ -440,12 +442,14 @@ struct App
         const fs::path u = plat::path(p.user);
         p.launcherIni = plat::str(u / L"launcher.ini");
         p.videoIni = plat::str(u / L"video.ini");
+        p.gameIni = plat::str(u / L"game.ini");
         p.logs = plat::str(u / L"logs");
         p.crashes = plat::str(u / L"crashes");
 
         cfg.load(p.launcherIni);
         g_fr = (cfg.language.empty() ? plat::systemLanguage() : cfg.language) == "fr";
         video.load(p.videoIni);
+        gameCfg.load(p.gameIni);
 
         if (!exists(p.script))
             missingPart = "source\\tools\\dc_build.py";
@@ -1348,6 +1352,25 @@ static void drawSettings(App &app, float inner)
         app.video.exists = true;
     }
     if (v.exists)
+        ui::text(L("Saved. The game uses it the next time it starts.", "Enregistré. Le jeu l'utilisera au prochain démarrage."), 16,
+                 ui::color::good);
+    gap(12);
+    // The game's language (game.ini): the disc's own English, French, German and Italian text and menus.
+    ui::text(L("Game language", "Langue du jeu"), 17, ui::color::inkFaint);
+    static const char *gameLanguages[4][2] = {{"en", "English"}, {"fr", "FranÃ§" "ais"}, {"de", "Deutsch"}, {"it", "Italiano"}};
+    for (int i = 0; i < 4; ++i)
+    {
+        if (i)
+            ImGui::SameLine(0, S(8));
+        char langId[64];
+        std::snprintf(langId, sizeof(langId), "%s##game-%s", gameLanguages[i][1], gameLanguages[i][0]);
+        if (ui::pill(langId, app.gameCfg.language == gameLanguages[i][0], 18) && app.gameCfg.language != gameLanguages[i][0])
+        {
+            app.gameCfg.language = gameLanguages[i][0];
+            app.gameCfgSaved = app.gameCfg.save(app.p.gameIni);
+        }
+    }
+    if (app.gameCfgSaved)
         ui::text(L("Saved. The game uses it the next time it starts.", "Enregistré. Le jeu l'utilisera au prochain démarrage."), 16,
                  ui::color::good);
     gap(12);

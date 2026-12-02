@@ -145,6 +145,9 @@ int main(int argc, char **argv)
     bozo::host::FreeHost host(options);
     bozo::ee::Dispatcher d(host);
     dc::installAudio(host.libraries());
+    // Disc reads without the PS2 drive's time: the PC reads at once. With it, a load leapt the game's clock 0.7-0.9 s in
+    // one frame, the MIDI driver's music with it, and the real-time sound cut the leap: the music skipped at loads.
+    host.libraries().cd.driveTime = false;
     d.setFunctions(dc_function_table, dc_function_count, dc_resume_table, dc_resume_count);
     bozo::port::Registry registry;
     dc::install(d.runtime(), registry);

@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- The music no longer skips ahead at loads, in the attract demo after the title as in play. Each disc read was charged a PS2 drive's time, so a load moved the game's clock 0.7 to 0.9 s ahead in one frame; the music driver followed that clock, and the part made too early was cut to stay in time with the PC. Reads now take no drive time, as the PC reads the disc at once.
+
+### Changed
+- BozoEngine moves from 0.5.0 to 0.7.12, which adds the option to read the disc without the drive's time.
+
 ## [0.7.0] - 2026-12-01
 
 ### Added

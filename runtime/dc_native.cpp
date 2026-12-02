@@ -254,8 +254,11 @@ namespace dc::native
             // cheats' sentinel, 0x80000) lie on the minimap.
             if ((caller >= 0x001D7AA0u && caller < 0x001D7C78u) || caller == 0x00080000u)
                 return g_mapShift;
-            // DUN's MainDraw draws the weapon-ready plate itself (beside the attack gauge, bottom left).
-            if (g_hudScope > 0 || caller == 0x01DB019Cu)
+            // DUN's MainDraw draws the weapon-ready plate itself (beside the attack gauge, bottom left), from four calls:
+            // the plate (0x01DB019C, 0x01DB01F0) and, after an attack, the charge's frame and fill in its place
+            // (0x01DB0270, 0x01DB02C0). All four move with it: the plate alone moved, so attacking swapped it with a
+            // gauge at the 4:3 place, the plate jumping back and forth.
+            if (g_hudScope > 0 || caller == 0x01DB019Cu || caller == 0x01DB01F0u || caller == 0x01DB0270u || caller == 0x01DB02C0u)
                 return thirdShift(gameLo, gameHi);
             return 0.0f;
         }

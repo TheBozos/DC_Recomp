@@ -4,11 +4,11 @@
 
 # DC_Recomp
 
-**A native Windows port of *Dark Cloud* (NTSC-U, `SCUS-97111`), made by statically recompiling the game's PlayStation 2 code to C++ on BozoEngine.**<br>
+**A native Windows and Linux port of *Dark Cloud* (NTSC-U, `SCUS-97111`), made by statically recompiling the game's PlayStation 2 code to C++ on BozoEngine.**<br>
 The game's own MIPS R5900 code runs as a PC program, drawing and playing sound through native PC services.
-BozoEngine replaces the PS2Recomp fork completely; there is no emulation fallback. A Linux build is planned.
+BozoEngine replaces the PS2Recomp fork completely; there is no emulation fallback.
 
-![Platform](https://img.shields.io/badge/platform-Windows-1b8cff)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-1b8cff)
 ![Compiler](https://img.shields.io/badge/compiler-GCC%20%7C%20Clang-1b8cff)
 ![Based on](https://img.shields.io/badge/based%20on-BozoEngine-17a35b)
 ![Status](https://img.shields.io/badge/status-gameplay%20testing-e6a700)
@@ -26,7 +26,7 @@ BozoEngine replaces the PS2Recomp fork completely; there is no emulation fallbac
 > | `TITLE.BIN` | `8da27dd6a4f8d2090216b17d5d64a0c142cfd6d5` |
 > | `DUN.BIN` | `ab7e56a4eeb69e178638088de6e57857d48f1d98` |
 
-## For players (Windows)
+## For players (Windows and Linux)
 
 Download **`DC_Recomp-0.7.1-bozo.zip`** from [Releases](https://github.com/TheBozos/DC_Recomp/releases/latest),
 check its `.sha256`, and extract it to a writable folder such as `D:\Games\DC_Recomp_Bozo`.
@@ -49,6 +49,20 @@ See [CHANGELOG.md](CHANGELOG.md) for release changes and the checked routes abov
 same build (its setup step), show the language and video settings on the game's page and back up the memory cards. A game
 set up there keeps its saves, settings and logs in its own `recompdata` folder, not in `%APPDATA%\DC_Recomp`:
 copy `mc0` across to bring saves from DC Launcher.
+
+**Linux.** Download `DC_Recomp-<version>-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
+(`dc-launcher`), our code and the SDL3 and Dear ImGui sources, but no compiler: the game is built with your system's.
+Install GCC, CMake, Ninja, pkg-config, Python 3 and the FFmpeg (`libavcodec`, `libavutil`), X11 or Wayland, OpenGL
+and audio development files; on Debian or Ubuntu:
+
+```bash
+sudo apt install build-essential cmake ninja-build pkg-config python3 libavcodec-dev libavutil-dev libx11-dev   libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libxfixes-dev libxkbcommon-dev   libwayland-dev libdecor-0-dev libegl-dev libgl-dev libpipewire-0.3-dev libpulse-dev libasound2-dev libudev-dev
+```
+
+On Fedora, Arch or openSUSE, **Prepare the game** names the packages when one is missing. Then `tar xzf` it anywhere
+with about 10 GB free, run `DC_Recomp_Bozo/dc-launcher`, select your disc image, **Prepare the game** and **Play**.
+The disc picker is your desktop's file dialog (xdg-desktop-portal) or zenity. Saves and settings are in
+`~/.local/share/dc_recomp`; Update installs the next Linux release. RecompLauncher installs the Linux download too.
 
 ## Status
 
@@ -73,7 +87,7 @@ A complete story playthrough and full visual parity remain unverified.
 | New-game opening on the current engine | 🔧 |
 | Scripted run of the whole story: every boss through the game's own fights and scenes, the ending, the cleared save ([docs/playthrough.cheat](docs/playthrough.cheat)) | ✅ |
 | Complete story played by hand, all companions, locations and effects | 🔧 |
-| Linux build | ⏳ |
+| Linux build: the launcher prepares the game from the disc with the system's tools; it plays as on Windows (the same game memory over a 60,000-frame route; Ubuntu 26.04 under WSL2) | 🧪 |
 | Widescreen, with the HUD at the screen's edges | ✅ |
 | French, German and Italian text and menus, from the disc's own European translations | 🔧 |
 | Travel: any town, area, dungeon floor and story chapter (cheats, scripted runs) | ✅ |
@@ -123,7 +137,7 @@ Captured from the current build at 960x720.
 ## Goal
 
 A fully playable *Dark Cloud* as a native PC program, from the opening to the ending, drawing and playing
-sound directly from the game's data. Accuracy and complete gameplay coverage come first; Linux and additional
+sound directly from the game's data. Accuracy and complete gameplay coverage come first; additional
 presentation options follow.
 
 ## How it works
@@ -163,7 +177,8 @@ DC_Recomp; engine changes must be generic and reusable by other recompiles.
 
 ## Requirements
 
-- Windows 10/11 with [MSYS2](https://www.msys2.org/) (UCRT64, see below); Linux is not qualified yet
+- Windows 10/11 with [MSYS2](https://www.msys2.org/) (UCRT64, see below), or a 64-bit Linux with X11 or Wayland (GCC 13
+  or newer); Windows is the most tested
 - CMake 3.21+, Ninja, GCC with C++20 support; development builds currently use MSYS2 GCC
 - FFmpeg development libraries (`libavcodec`, `libavutil`) through `pkg-config`, or a compatible build supplied with `BOZO_FFMPEG_ROOT`
 - `bsdtar` (libarchive) to extract the disc, Python 3; the offline texture converter uses only the standard library

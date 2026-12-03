@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **A Linux download**, `DC_Recomp-<version>-linux.tar.gz`: the same launcher for Linux (`dc-launcher`), the code and the SDL3 and Dear ImGui sources. It builds the game with your system's compiler, Python and FFmpeg; **Prepare the game** names the packages to install for your distribution when one is missing, and the Update button installs the next Linux release. Saves and settings are in `~/.local/share/dc_recomp`. The Linux build plays exactly as the Windows one: the same game memory, byte for byte, after a 60,000-frame scripted route from a new game through Norune into Divine Beast Cave.
+- RecompLauncher can install and run the Linux download too (`recomplauncher.json`: `kit/python3`, the system's, for the setup step; `game/dc` to play).
+
+### Fixed
+- The game starts faster: its converted textures file (about 380 MB) is mapped instead of read whole at start, so only the textures drawn are read from the disk. Reading it held the start for 10 s and more on Linux under WSL, and the game could not be closed until it ended.
+
+### Known limits
+- Linux is checked on Ubuntu 26.04 under WSL2 (Mesa's software OpenGL): the release archive, its install, the launcher's self-check and whole flow, preparing from the disc with the system's tools, and the game it builds. A Linux PC with its own graphics driver, a controller and sound are unverified.
+
 ## [0.7.1] - 2026-12-03
 
 ### Fixed

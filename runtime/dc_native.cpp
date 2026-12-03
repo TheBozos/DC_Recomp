@@ -21,6 +21,7 @@
 
 #include "dc_native_api.h"
 #include "dc_visibility.h"
+#include "dc_mapped_file.h"
 #include "bozo/state.h"
 #include "bozo/render/renderer.h"
 #include "bozo/hash.h"
@@ -845,7 +846,7 @@ namespace dc::native
             uint32_t width = 0, height = 0, offset = 0;
             uint32_t texelHash = 0; // CRC-32 of all its texels in GS order (version 3; 0 unknown)
         };
-        std::vector<uint8_t> g_store;
+        dc::MappedFile g_store;
         std::unordered_map<std::string, std::vector<StoredTexture>> g_storeIndex;
         std::unordered_map<std::string, std::vector<StoredTexture>> g_storeByName; // every palette of a name
         bool g_storeLoaded = false;
@@ -884,17 +885,17 @@ namespace dc::native
             const char *path = std::getenv("DC_TEXTURES");
             const auto fallback = assetDirectory.empty() ? std::filesystem::path(DC_DEFAULT_TEXTURES)
                                                        : std::filesystem::path(assetDirectory) / "dc_textures.bin";
-            std::ifstream file(path && *path ? std::filesystem::path(path) : fallback, std::ios::binary);
-            if (!file)
+            // Mapped, not read: the file is about 380 MB, and reading it whole stalled the boot for 10 s and more
+            // (WSL's /mnt/d), a stall during which the game could not even be closed. Only the textures drawn are read.
+            if (!g_store.open(path && *path ? std::filesystem::path(path) : fallback))
             {
                 std::fprintf(stderr, "[dc:native] no converted textures (run tools/dc_texconv.py game build/textures/dc_textures.bin): "
                                      "8-bit textures draw untextured\n");
                 return;
             }
-            g_store.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
             if (g_store.size() < 12u || std::memcmp(g_store.data(), "DCTX", 4) != 0)
             {
-                g_store.clear();
+                g_store.close();
                 return;
             }
             uint32_t version = 0, count = 0;

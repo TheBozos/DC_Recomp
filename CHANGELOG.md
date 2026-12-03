@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.0] - 2026-12-03
 
 ### Added
 - **A Linux download**, `DC_Recomp-<version>-linux.tar.gz`: the same launcher for Linux (`dc-launcher`), the code and the SDL3 and Dear ImGui sources. It builds the game with your system's compiler, Python and FFmpeg; **Prepare the game** names the packages to install for your distribution when one is missing, and the Update button installs the next Linux release. Saves and settings are in `~/.local/share/dc_recomp`. The Linux build plays exactly as the Windows one: the same game memory, byte for byte, after a 60,000-frame scripted route from a new game through Norune into Divine Beast Cave.

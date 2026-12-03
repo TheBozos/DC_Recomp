@@ -253,6 +253,105 @@ class ReleaseTests(unittest.TestCase):
                     archive.writestr('DC_Recomp_Bozo/' + name, b'fixture')
                 archive.writestr('DC_Recomp_Bozo/source/hidden.dat', b'\x7fELF' + b'\0' * 100)
             self.assertTrue(any('an ELF file' in error for error in make_release.verify_zip(path)))
+    def test_no_bytecode_cache_in_a_release(self):
+        with tempfile.TemporaryDirectory() as folder:
+            stage = Path(folder) / 'stage'
+            (stage / 'source/tools/__pycache__').mkdir(parents=True)
+            (stage / 'source/tools/__pycache__/dc_build.cpython-314.pyc').write_bytes(b'cache')
+            (stage / 'source/tools/dc_build.py').write_text('x')
+            make_release.remove_bytecode_caches(str(stage))
+            self.assertFalse((stage / 'source/tools/__pycache__').exists())
+            self.assertTrue((stage / 'source/tools/dc_build.py').exists())
+            path = Path(folder) / 'cached.zip'
+            with zipfile.ZipFile(path, 'w') as archive:
+                for name in REQUIRED:
+                    archive.writestr('DC_Recomp_Bozo/' + name, b'fixture')
+                archive.writestr('DC_Recomp_Bozo/source/tools/__pycache__/dc_build.cpython-314.pyc', b'cache')
+            self.assertTrue(any('bytecode cache' in p for p in make_release.verify_zip(str(path))))
+            tar = self.linux_release(folder, [('source/tools/__pycache__/x.pyc', b'cache')])
+            self.assertTrue(any('bytecode cache' in p for p in make_release.verify_tar(str(tar))))
+
+    def linux_release(self, folder, extra=()):
+        stage = Path(folder) / 'stage'
+        for name in make_release.LINUX_REQUIRED:
+            file = stage / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b'\x7fELF launcher' if name == 'dc-launcher' else b'version = 0.1.1\n')
+        (stage / 'dc-launcher').chmod(0o755)
+        for name, data in extra:
+            (stage / name).parent.mkdir(parents=True, exist_ok=True)
+            (stage / name).write_bytes(data)
+        path = Path(folder) / 'DC_Recomp-0.1.1-linux.tar.gz'
+        make_release.tar_dir(str(stage), str(path), 'DC_Recomp_Bozo', 1700000000)
+        return path
+
+    def test_linux_release_has_one_folder_the_launcher_and_no_other_elf(self):
+        with tempfile.TemporaryDirectory() as folder:
+            good = self.linux_release(folder)
+            self.assertEqual(make_release.verify_tar(str(good)), [])
+            with tarfile.open(good) as tf:
+                if sys.platform != 'win32':
+                    self.assertEqual(tf.getmember('DC_Recomp_Bozo/dc-launcher').mode, 0o755)
+                self.assertEqual(tf.getmember('DC_Recomp_Bozo/README.txt').mode, 0o644)
+            bad = self.linux_release(folder, [('source/tool', b'\x7fELF other'), ('game/SCUS_971.11', b'x')])
+            problems = make_release.verify_tar(str(bad))
+            self.assertTrue(any('source/tool: an ELF file' in p for p in problems), problems)
+            self.assertTrue(any('SCUS_971.11' in p for p in problems), problems)
+
+    def test_linux_release_is_reproducible(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            self.assertEqual(self.linux_release(a).read_bytes(), self.linux_release(b).read_bytes())
+
+    def test_update_installs_a_linux_release_with_its_launcher_executable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.linux_release(folder)
+            make_release.write_sha256(str(path))
+            install = Path(folder) / 'install'
+            (install / 'game').mkdir(parents=True)
+            (install / 'game/keep.txt').write_bytes(b'player')
+            out = subprocess.run([sys.executable, '-I', str(ROOT / 'tools/apply_update.py'), '--zip', str(path),
+                                  '--sha256', str(path) + '.sha256', '--version', '0.1.1', '--install', str(install),
+                                  '--keep-zip'], stdout=subprocess.PIPE, universal_newlines=True)
+            self.assertEqual(out.returncode, 0, out.stdout)
+            self.assertIn('done 0.1.1', out.stdout)
+            self.assertTrue(os.access(install / 'dc-launcher', os.X_OK) or sys.platform == 'win32')
+            self.assertEqual((install / 'game/keep.txt').read_bytes(), b'player')
+
+    def test_update_refuses_a_link_in_a_linux_release(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'linked.tar.gz'
+            with tarfile.open(path, 'w:gz') as tf:
+                link = tarfile.TarInfo('DC_Recomp_Bozo/source/escape')
+                link.type, link.linkname = tarfile.SYMTYPE, '/etc'
+                tf.addfile(link)
+            with self.assertRaises(apply_update.UpdateError):
+                apply_update.Archive(str(path))
+
+
+class LinuxBuildTests(unittest.TestCase):
+    def test_missing_tools_are_named_with_the_distribution_command(self):
+        with patch.object(dc_build.shutil, 'which', lambda name, **_k: None if name == 'ninja' else '/usr/bin/' + name), \
+                patch.object(dc_build.subprocess, 'run', lambda cmd, **_k: SimpleNamespace(
+                    returncode=1 if cmd[-1] in ('libavutil', 'x11', 'wayland-client') else 0)):
+            missing = dc_build.linux_missing()
+        self.assertEqual(missing, ['ninja', 'FFmpeg (libavutil)', 'X11 or Wayland (x11 or wayland-client)'])
+        with patch.object(dc_build, 'linux_family', lambda: 'fedora'):
+            self.assertIn('sudo dnf install', dc_build.linux_missing_message(missing))
+        with patch.object(dc_build, 'linux_family', lambda: None):
+            self.assertIn('sudo apt install', dc_build.linux_missing_message(missing))
+
+    def test_a_linux_kit_gives_the_libraries_sources_and_keeps_the_system_toolchain(self):
+        with tempfile.TemporaryDirectory() as folder:
+            kit = Path(folder) / 'kit'
+            (kit / 'deps').mkdir(parents=True)
+            (kit / 'kit_manifest.json').write_text('{"platform": "linux"}')
+            args = SimpleNamespace(out=str(Path(folder) / 'out'), game=None, toolchain=None, fetch_cache=None,
+                                   debug_info=None, kit=str(kit), no_kit=False)
+            build = dc_build.Build(args)
+            self.assertEqual(build.kit, str(kit))
+            self.assertIsNone(args.toolchain)
+            self.assertIsNone(build.ffmpeg_root)
+            self.assertEqual(args.fetch_cache, str(kit / 'deps'))
 
 
 
@@ -454,8 +553,11 @@ class RecompLauncherTests(unittest.TestCase):
         # Redump's Dark Cloud (USA), SCUS-97111 v1.02: its one dump, a DVD-5 (redump.org/disc/5435).
         self.assertEqual(disc['dumps'], [{'name': 'USA', 'size': 1797980160, 'crc32': 'fe4adb70'}])
         prepare, start = m['prepare'], m['start']
-        self.assertEqual(prepare['program'], ['kit/python/python.exe'])
+        # Windows: the kit's Python; Linux: kit/python3, the system's (the first that exists runs).
+        self.assertEqual(prepare['program'], ['kit/python/python.exe', 'kit/python3'])
         self.assertIn('kit/python/python.exe', REQUIRED)
+        self.assertIn('kit/python3', make_release.LINUX_REQUIRED)
+        self.assertTrue(make_release.LINUX_PYTHON3.startswith('#!/bin/sh'))
         self.assertIn('{install}/source/tools/dc_build.py', prepare['args'])
         self.assertIn('source/tools/dc_build.py', REQUIRED)
         # The disc as one argument: RecompLauncher leaves it out when the player's copy is gone (keeps_copy).
@@ -467,7 +569,8 @@ class RecompLauncherTests(unittest.TestCase):
             self.assertIn(flag, help_text)
         self.assertIn('--progress-lines', prepare['args'])
         self.assertEqual(prepare['done'], ['{install}/game/built_from.ini'])
-        self.assertEqual(start['program'], ['game/' + dc_build.GAME_EXE + '.exe'])
+        self.assertEqual(start['program'], ['game/' + dc_build.GAME_EXE + '.exe', 'game/' + dc_build.GAME_EXE])
+        self.assertEqual(set(m['system']), {'windows', 'linux'})
         self.assertEqual(start['args'], ['--elf', '{install}/game/' + dc_build.ELF_NAME, '--iso', '{install}/game/disc.iso'])
         # Everything the game writes (cards, settings, logs, save states) in RecompLauncher's {data}.
         self.assertEqual(start['env'], {'PS2X_USER_DIR': '{data}'})

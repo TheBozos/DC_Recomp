@@ -83,7 +83,7 @@ namespace dc::warp
 
         // ---- requests ----
         enum class Kind { Place, Dungeon, Monster, Georama, World, Chapter, Cheat, Flag, IntFlag, Where, Talk, Wait, Peek,
-                          Event, Kill, Party, Item, Press, Until, TownEvent };
+                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent };
         struct Command
         {
             Kind kind;
@@ -723,6 +723,25 @@ namespace dc::warp
                     finish("Item " + std::to_string(g_current.a) + " x" + std::to_string(std::max(1, g_current.b)));
                 }
                 return;
+            case Kind::Slot:
+                // slot <n> <item>: the dungeon's active item slot n (0..2) holds that item (CDngStatusData + 0x4362, the
+                // ids DngActiveItemTextureCopy reads); its icon is copied when the item menu is next left, as the game does.
+                if (idle && mainMode(ram) == 3 && userStatus(ram) != 0u)
+                {
+                    wr<int16_t>(ram, userStatus(ram) + 0x4362u + static_cast<uint32_t>(std::clamp(g_current.a, 0, 2)) * 2u,
+                                static_cast<int16_t>(g_current.b));
+                    finish("Slot " + std::to_string(g_current.a) + " = item " + std::to_string(g_current.b));
+                }
+                return;
+            case Kind::Status16:
+                // status16 <offset> <value>: a half-word of the dungeon's CDngStatusData (+ 0x06 Toan's maximum health, + 0x12
+                // his health), for tests of what the HUD draws.
+                if (idle && mainMode(ram) == 3 && userStatus(ram) != 0u)
+                {
+                    wr<int16_t>(ram, userStatus(ram) + static_cast<uint32_t>(g_current.a), static_cast<int16_t>(g_current.b));
+                    finish("Status + " + std::to_string(g_current.a) + " = " + std::to_string(g_current.b));
+                }
+                return;
             case Kind::Until:
                 // until intflag <i> <value>: wait (up to the frames given, else 20 minutes) for a story counter
                 if (rd<int32_t>(ram, kSaveData + 0x10668u + static_cast<uint32_t>(g_current.a) * 4u) >= g_current.b)
@@ -833,6 +852,10 @@ namespace dc::warp
                     out.b = 1;
                 return out.kind = Kind::Item, true;
             }
+            if (word == "status16" && (in >> out.a >> out.b))
+                return out.kind = Kind::Status16, true;
+            if (word == "slot" && (in >> out.a >> out.b))
+                return out.kind = Kind::Slot, true;
             if (word == "until" && (in >> out.text))
             {
                 if (out.text == "intflag" && (in >> out.a >> out.b))

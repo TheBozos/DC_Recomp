@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.2] - 2026-12-04
 
 ### Fixed
 - The dungeon HUD's three item slots show the items set in them, and the box at the bottom left shows the weapon; they kept their empty box.

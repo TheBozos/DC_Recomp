@@ -28,7 +28,7 @@ BozoEngine replaces the PS2Recomp fork completely; there is no emulation fallbac
 
 ## For players (Windows and Linux)
 
-Download **`DC_Recomp-0.8.0-bozo.zip`** from [Releases](https://github.com/TheBozos/DC_Recomp/releases/latest),
+Download **`DC_Recomp-0.8.1-bozo.zip`** from [Releases](https://github.com/TheBozos/DC_Recomp/releases/latest),
 check its `.sha256`, and extract it to a writable folder such as `D:\Games\DC_Recomp_Bozo`.
 Open **DC Launcher.exe**, select your own USA disc image (`.iso` or `.bin`/`.cue`), click **Prepare the game**,
 then **Play**. Preparation runs locally with the bundled offline tools; no developer software is needed.
@@ -50,7 +50,7 @@ same build (its setup step), show the language and video settings on the game's 
 set up there keeps its saves, settings and logs in its own `recompdata` folder, not in `%APPDATA%\DC_Recomp`:
 copy `mc0` across to bring saves from DC Launcher.
 
-**Linux.** Download `DC_Recomp-0.8.0-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
+**Linux.** Download `DC_Recomp-0.8.1-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
 (`dc-launcher`), our code and the SDL3 and Dear ImGui sources, but no compiler: the game is built with your system's.
 Install GCC, CMake, Ninja, pkg-config, Python 3 and the FFmpeg (`libavcodec`, `libavutil`), X11 or Wayland, OpenGL
 and audio development files; on Debian or Ubuntu:
@@ -338,7 +338,7 @@ licences and corresponding toolchain sources, and audits the archives for game d
 ```bash
 python tools/make_build_kit.py --out D:/dc_kit/kit
 scripts/bench_run.sh --alone 20 "release package" python tools/make_release.py \
-    --version 0.8.0 --kit D:/dc_kit/kit --out D:/dc_release --with-sources
+    --version 0.8.1 --kit D:/dc_kit/kit --out D:/dc_release --with-sources
 ```
 
 Only committed source is exported. Follow [the release checklist](docs/RELEASE_CHECKLIST.md) before publishing;

@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.1] - 2026-12-04
 
 ### Fixed
 - Toan's sweat drop when Macho and Komacho's house is finished (Norune) no longer draws as a black box. The drop and the item-get picture share one place in the PS2's video memory, and the drop was drawn from the item-get picture; event sprites and the message windows' picture copies now take the picture the game last sent there.

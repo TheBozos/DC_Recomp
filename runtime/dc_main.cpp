@@ -209,6 +209,7 @@ int main(int argc, char **argv)
     host.onFrame = [&](uint64_t f, const R5900Context *ctx)
     {
         dc::warp::onFrame(f);
+        dc::native::setHostFrame(f);
         if (dc::cheats::takeIngameQuitRequest()) host.requestStop();
 #ifdef DC_WITH_WINDOW
         // Fast-forward always on runs at the Video tab's fast-forward speed (the one the engine's hold uses).

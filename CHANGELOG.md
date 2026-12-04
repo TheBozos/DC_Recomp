@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- The dungeon HUD's three item slots show the items set in them, and the box at the bottom left shows the weapon; they kept their empty box.
+- Widescreen: the top-left health, weapon and water gauges move to the screen's edge as one piece. With 120 HP or more, or many water drops, their last digit or drops stayed in the middle of the screen.
+- Widescreen: the dungeons' torch flames burn on the torches again. Only a thin, cut-off strip of each flame showed, beside the torch.
+
 ## [0.8.1] - 2026-12-04
 
 ### Fixed

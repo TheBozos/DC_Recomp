@@ -229,6 +229,7 @@ namespace dc::native
         // in installWideHud), a piece in the left third of the game's frame moves to the left edge, one in its right
         // third to the right edge; the middle stays. Menus, dialogue and pictures stay centred.
         int g_hudScope = 0;
+        uint32_t g_hudRoutine = 0; // the HUD routine whose scope it is (its address)
         // The minimap moves as one piece (its large centred view stays centred): its first piece decides, and the
         // monster symbols drawn on it after (DrawMapSymbol, the key finder's marker) take the same shift.
         int g_mapScope = 0;
@@ -255,6 +256,12 @@ namespace dc::native
             // cheats' sentinel, 0x80000) lie on the minimap.
             if ((caller >= 0x001D7AA0u && caller < 0x001D7C78u) || caller == 0x00080000u)
                 return g_mapShift;
+            // topStatusInfo's top-left block (health, weapon, water: its code below 0x1B1100, with the numbers ValuePrint
+            // draws for it, 0x1B0060..) moves as one piece: the bars grow with the maximum health and durability, the
+            // numbers start where they end and the water drops add up, so their last pieces cross into the middle third
+            // (a 120 HP "0", the last drops of a long row) and stayed there, away from the rest.
+            if (g_hudScope > 0 && g_hudRoutine == 0x001B04F0u && caller >= 0x001B0060u && caller < 0x001B1100u)
+                return -(frameW() - 640.0f) / 2.0f;
             // DUN's MainDraw draws the weapon-ready plate itself (beside the attack gauge, bottom left), from four calls:
             // the plate (0x01DB019C, 0x01DB01F0) and, after an attack, the charge's frame and fill in its place
             // (0x01DB0270, 0x01DB02C0). All four move with it: the plate alone moved, so attacking swapped it with a
@@ -1591,6 +1598,7 @@ namespace dc::native
             if (g_toggles.opaqueModels)
                 material.blend = bozo::render::Material::Blend::Opaque;
             float madeU = 1.0f, madeV = 1.0f; // a made picture's texture coordinates (see the record lookup below)
+            float madeU0 = 0.0f; // and where its texels start in the frame's u (widescreen: 640 game pixels within the wider frame)
             material.fog = setup.fog;
             material.fogColour = setup.fogColour;
             g_fogColour = setup.fogColour;
@@ -1634,6 +1642,7 @@ namespace dc::native
                     material.fromFrame = 0;
                     material.source = 0;
                     madeU = madeV = 1.0f;
+                    madeU0 = 0.0f;
                     static const bool s_noMadeModels = std::getenv("DC_NO_MADE_MODELS") != nullptr; // diagnosis
                     // Only an actual native producer establishes a work image.
                     // A matching legacy place is not provenance for the previous
@@ -1647,7 +1656,8 @@ namespace dc::native
                             material.source = made.source;
                             material.frameWidth = made.frameWidth;
                             material.frameHeight = made.frameHeight;
-                            madeU = static_cast<float>(1u << ((material.tex0 >> 26) & 0xFu)) / static_cast<float>(made.frameWidth);
+                            madeU = static_cast<float>(1u << ((material.tex0 >> 26) & 0xFu)) / frameW();
+                            madeU0 = frameU(1728.0f);
                             madeV = static_cast<float>(1u << ((material.tex0 >> 30) & 0xFu)) / static_cast<float>(made.frameHeight);
                         }
                     }
@@ -1705,7 +1715,7 @@ namespace dc::native
                     v.x = m.f(positions + pi * 16u);
                     v.y = m.f(positions + pi * 16u + 4u);
                     v.z = m.f(positions + pi * 16u + 8u);
-                    v.u = m.f(uvs + ti * 16u) * uvScale * madeU;
+                    v.u = madeU0 + m.f(uvs + ti * 16u) * uvScale * madeU;
                     v.v = m.f(uvs + ti * 16u + 4u) * uvScale * madeV;
                     float colour[4];
                     if (stride == 4u)
@@ -2708,9 +2718,13 @@ namespace dc::native
                     int &scope = pc == 0x001C3180u ? g_mapScope : g_hudScope;
                     if (pc == 0x001C3180u)
                         g_mapDecided = false;
+                    const uint32_t outer = g_hudRoutine;
+                    if (pc != 0x001C3180u)
+                        g_hudRoutine = pc;
                     ++scope;
                     hook.original(rdram, ctx, runtime);
                     --scope;
+                    g_hudRoutine = outer;
                     return;
                 }
         }
@@ -3380,7 +3394,10 @@ namespace dc::native
                 k[i].x = p[i].x;
                 k[i].y = p[i].y;
                 k[i].z = p[i].z;
-                k[i].u = u[i] / tw;
+                // A made picture's texels are the frame's pixels (as the 2D sprites of one, frameU): under widescreen
+                // its 640 game pixels are within the wider frame's, so u / 640 read the wrong part of it (the torches'
+                // flames were a thin cut-off strip beside each torch).
+                k[i].u = fromMade ? frameU(1728.0f + u[i]) : u[i] / tw;
                 k[i].v = v[i] / th;
                 k[i].fog = p[i].fog;
                 k[i].rgba = flat ? flatColour(rgba[i], rgba[i] >> 8, rgba[i] >> 16, rgba[i] >> 24) : rgba[i];
@@ -3814,6 +3831,14 @@ namespace dc::native
                 }
             }
             patched->version = ++g_textureVersion;
+            // A fixed texture (EnterFixTexture: the menus' and the dungeon HUD's sheets) is pinned, sent to GS memory once
+            // and in no group ReloadTexture sends again: the copy stays in it until it is sent anew. The dungeon HUD's item
+            // slot and weapon icons are copies into "itempack" (setItemToReserved), and the slots drew their empty box.
+            if (const auto pinned = g_pinned.find(dst); pinned != g_pinned.end() && pinned->second.texture == to)
+            {
+                pinned->second.texture = patched;
+                return;
+            }
             auto &slot = g_decoded[dst];
             if (slot.second == to)
             {

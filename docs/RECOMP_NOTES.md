@@ -515,6 +515,32 @@ from the ELF's own symbols.
   the place ("[dc:resident] unknown"), with the host frame (--capture-frame's); DC_PLACE_NEWEST=1 restores the old
   rule to compare. Checked over the town events, the house completions and the whole scripted playthrough: 223
   "guess", 0 "unknown"; only the drop changes on screen (the face and portrait copies took the resident already).
+- The dungeon HUD's item slots and the widescreen HUD (2026-12-04, a player's report on 0.8.1): the three item slots
+  (top middle) drew their empty box with items set, and under widescreen a "0" of 120 HP, and the last drops of a long
+  water row, stood in the middle of the screen. The slots' icons are copies: in the Item screen (ActiveItemDraw) and on
+  leaving the dungeon menu (ExitDunEnterMenu), DngActiveItemTextureCopy (0x22A5A0) and DngActiveWeaponTextureCopy
+  (0x22A6B0) copy each icon from "itemicon" / "wepicon" (itemlst.img, the menu's temporary block 0x28) into the HUD's
+  "itempack" through setItemToReserved (0x1B1EF0) and MoveImageTest. "itempack" is a fixed texture (EnterFixTexture,
+  group 0xFFFF, which ReloadTexture never sends again): its decoded picture is pinned (g_pinned), and patchTexture
+  kept a copy only in g_decoded, so the copy was made and dropped. A copy into a pinned picture now replaces it. The
+  widescreen HUD moved each piece by the third its middle is in; topStatusInfo's health / weapon / water block grows
+  to the right (the bars with the maximum, the numbers after them, the drops), so its last pieces stayed centred. Its
+  code below 0x1B1100 (with ValuePrint's digits, 0x1B0060..) now moves to the left edge as one piece. Checked from a
+  Wise Owl Forest state with 120 / 120 HP and three items set (the cheat script's slot and status16, then Triangle,
+  Cross, Circle, Circle): the slots show their icons in 4:3 and widescreen, "120/120" stays whole; the same run before
+  showed empty boxes and the floating "0". In PCSX2 (the first dungeon, a natural entry) the texture table holds no
+  "itemicon" outside the menu either. The bottom-left weapon box (topStatusInfo draws itempack's 0,32 square in
+  "wepready", caller 0x1B18E8) is the same kind of copy: DngActiveWeaponTextureCopy copies the weapon's icon from
+  "wepicon" when a dungeon is entered (three squares: 32,0 to 0,0 and 0,32, 0,0 to 32,32). From the state with a
+  warp into the Divine Beast Cave (the cheat script's dungeon 0 1), the box shows the dagger in 4:3 and widescreen; the
+  state's own box stayed blank, its entry copy made before the fix.
+- The torch flames under widescreen (2026-12-04): each flame showed as a thin strip beside its torch, cut on its left.
+  blendTextuer draws the flame into its own target (kBlendedPlace) through the screen's mapping, which under widescreen
+  spans GS x 1621..2475 (frameLeft, frameW), so its 128 game pixels land at 0.127..0.275 of the target's width; the
+  "blender" 3D sprite sampled it at u / 640 (0.003..0.197): the flame's left part, at the sprite's right. The 3D
+  sprites now take a made picture's u as the 2D sprites do (frameU(1728 + u)), and the models that sample one too
+  (madeU0, madeU = 2^TW / frameW); in 4:3 both are the same as before. Checked on the route (the first dungeon's
+  tutorial, the Mayor leaving): the flames sit on the torches in widescreen; the "lightling" glows were in place.
 - The balloons' parchment (2026-11-01): MakeFukidashi (0x151AD0) clears the balloon picture, draws the shape grey 0xBF
   with alpha 0x80, then tiles "fuki256" (0x299A88, 128 x 128, opaque) as 5 x 4 Myset2DSprites over the picture (128 x 64
   GS pixels each, alpha the window's fade + 0x16D4) under the destination alpha test (TEST DATE 1, DATM 1): the

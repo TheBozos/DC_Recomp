@@ -90,6 +90,8 @@ all recreated, and an advanced save is not the same as a played one.
 | `wait <frames>` | The next command that many frames later |
 | `party <1-6>` | The allies up to that many, as their join scenes give them (the party size, each ally's weapon, its default weapon selected) |
 | `item <n> [count]` | A story or bag item by the scripts' item number, through the game's own give-item routine |
+| `slot <0-2> <item>` | In a dungeon: that active item slot (the HUD's three, top middle) holds the item, its icon shows once the item menu is next left (tests) |
+| `status16 <offset> <value>` | In a dungeon: a half-word of the dungeon's status (`6` Toan's maximum health, `18` his health), for tests of the HUD |
 | `event <n>` | In a dungeon: start that dungeon event as the game's triggers do (500: the boss's start in Divine Beast Cave, Wise Owl Forest and the Moon Sea; 403: King's Curse's) |
 | `kill` | In a dungeon: defeat every live monster of the floor, bosses included, through the game's own poison tick (its countdown at 1, its strength past the HP): the death, the kill count and a boss's defeat scene follow as from a blow. Waits up to two minutes for free play with a live monster |
 | `until intflag <n> <value>`, `until flag <n>` | Wait (up to 20 minutes) for the story to set that counter or flag |

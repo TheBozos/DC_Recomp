@@ -2782,6 +2782,7 @@ namespace dc::native
         // the game last set: setAlphaFlag / MGSetGsALPHA), Z test ALWAYS, no Z write. The CRect is (x, y, w, h).
         uint64_t g_alpha2D = 0x44; // (Cs - Cd) As + Cd
         uint64_t g_publishedFrames = 0; // frames published (publish)
+        std::atomic<uint64_t> g_hostFrame{0}; // the host's frame (setHostFrame), for diagnostic lines
         // The game's gp (SetEnv's, each frame). The sprite routines write TEX1 = linear << 5 | 0x41: MMAG from the
         // game's linear (gp - 0x7908), 0 nearest; MMIN 1 (linear, but the 2D is drawn 1:1).
         uint32_t g_gp = 0;
@@ -3226,19 +3227,66 @@ namespace dc::native
         {
             ctx->pc = getRegU32(ctx, 31);
         }
-        // The texture record a TEX0 belongs to (sprite tables keep a TEX0, not the CTexture): the newest record with that
-        // TBP, CBP and format, from the texture manager's own records.
-        uint32_t recordOfTex0(const uint8_t *rdram, uint64_t tex0)
+        // GS memory's residents: the record ReloadTexture last sent to each place (TBP0 and PSM). Places are shared (Toan's
+        // face and a piece of his house), and the game sends a group's textures again before drawing them.
+        constexpr uint64_t kTexturePlace = 0x3FFFull | 0x3Full << 20; // TBP0, PSM
+        std::unordered_map<uint64_t, uint32_t> g_resident;
+        // The record at a GS place (the TEX0 bits in mask: TBP0 and PSM, with CBP for sprite tables), for the hooks that
+        // know only where a texture is, not which: the one ReloadTexture last sent there, as GS memory holds it; else the
+        // newest record there. Places are shared by many records (an event's sprite and the item-get sheet; the face
+        // expressions' sheet and other pictures), and the newest is often not the one in GS memory.
+        // DC_CHECK_RESIDENT=1 (checking runs): each time the two rules give records with other pixels, once per pair,
+        // "[dc:resident] guess" (the resident chosen) or, with no resident known, "[dc:resident] unknown" (the newest
+        // chosen, another record there too): the draws a wrong pick would break. DC_PLACE_NEWEST=1 (diagnosis): the
+        // newest always, the rule before, to compare.
+        uint32_t recordAtPlace(const uint8_t *rdram, uint64_t tex0, uint64_t mask, const char *who)
         {
-            constexpr uint64_t kMask = 0x3FFFull | 0x3Full << 20 | 0x3FFFull << 37; // TBP0, PSM, CBP
+            const auto named = [&](uint32_t r) { return rdram[(r + 8u) & 0x1FFFFFFu] != 0u; };
+            static const bool s_newest = std::getenv("DC_PLACE_NEWEST") != nullptr;
+            uint32_t resident = 0u;
+            if (const auto found = g_resident.find(tex0 & kTexturePlace); !s_newest && found != g_resident.end() &&
+                (rd64(rdram, found->second + 0x28u) & mask) == (tex0 & mask) && named(found->second))
+                resident = found->second;
+            static const bool s_check = std::getenv("DC_CHECK_RESIDENT") != nullptr;
+            if (resident != 0u && !s_check)
+                return resident;
             const int32_t count = static_cast<int32_t>(rd32(rdram, kTextureManager));
+            uint32_t newest = 0u, other = 0u;
             for (int32_t i = std::min(count, 1023); i >= 0; --i)
             {
                 const uint32_t record = kTextureManager + 0x10F8u + static_cast<uint32_t>(i) * 0x50u;
-                if ((rd64(rdram, record + 0x28u) & kMask) == (tex0 & kMask) && rdram[(record + 8u) & 0x1FFFFFFu] != 0u)
-                    return record;
+                if ((rd64(rdram, record + 0x28u) & mask) != (tex0 & mask) || !named(record))
+                    continue;
+                if (newest == 0u)
+                    newest = record;
+                else if (other == 0u && rd32(rdram, record + 0x38u) != rd32(rdram, newest + 0x38u))
+                    other = record;
+                if (!s_check)
+                    break;
             }
-            return 0u;
+            if (s_check)
+            {
+                static std::unordered_set<uint64_t> s_logged;
+                const auto name = [&](uint32_t r) { return reinterpret_cast<const char *>(rdram + ((r + 8u) & 0x1FFFFFFu)); };
+                if (resident != 0u && resident != newest && rd32(rdram, resident + 0x38u) != rd32(rdram, newest + 0x38u) &&
+                    s_logged.insert(static_cast<uint64_t>(resident) << 32 | newest).second)
+                    std::fprintf(stderr, "[dc:resident] guess %s frame %llu caller %08x place %016llx: GS holds %08x \"%.32s\", newest %08x \"%.32s\"\n",
+                                 who, static_cast<unsigned long long>(g_hostFrame.load(std::memory_order_relaxed)), g_2dCaller, static_cast<unsigned long long>(tex0 & mask),
+                                 resident, name(resident), newest, name(newest));
+                else if (resident == 0u && other != 0u && s_logged.insert(static_cast<uint64_t>(newest) << 32 | other).second)
+                    std::fprintf(stderr, "[dc:resident] unknown %s frame %llu caller %08x place %016llx: newest %08x \"%.32s\", also %08x \"%.32s\"\n",
+                                 who, static_cast<unsigned long long>(g_hostFrame.load(std::memory_order_relaxed)), g_2dCaller, static_cast<unsigned long long>(tex0 & mask),
+                                 newest, name(newest), other, name(other));
+            }
+            return resident != 0u ? resident : newest;
+        }
+        // The texture record a TEX0 belongs to (sprite tables keep a TEX0, not the CTexture): the record GS memory holds
+        // there, the one ReloadTexture last sent; else the newest record with that TBP, CBP and format. Many records share
+        // one place: an event's sprite ("extex", Toan's sweat drop) and the item-get texture loaded after it ("iget")
+        // both go to the same place, and the newest one drew the item-get sheet, black around it, for the drop.
+        uint32_t recordOfTex0(const uint8_t *rdram, uint64_t tex0)
+        {
+            return recordAtPlace(rdram, tex0, kTexturePlace | 0x3FFFull << 37, "sprite table"); // TBP0, PSM, CBP
         }
         // CSpriteTable::DrawTable (0x12BA20, a0 the table): the game's sprite lists (+ 4 the count, + 0xC the lists'
         // first entries, + 0x4C their ends). An entry: shorts x, y, w, h (DC's view), u, v, uw, vh, r, g, b, a, TEX0 at
@@ -3431,12 +3479,8 @@ namespace dc::native
         // hash changes), as GS memory would keep the copy. Copies from or to a place no record holds (the frame: the
         // water's refraction copy) are not made.
         void patchTexture(const uint8_t *rdram, uint32_t src, const Rect &r, uint32_t dst, int32_t dx, int32_t dy);
-        // GS memory's residents: the record ReloadTexture last sent to each place (TBP0 and PSM), and the records holding
-        // a copy MGMoveImage made into them. Places are shared (Toan's face and a piece of his house), and the game sends
-        // a group's textures again before drawing them: a copy into the face's place must patch the face, and is undone
-        // for whatever record is sent there next.
-        constexpr uint64_t kTexturePlace = 0x3FFFull | 0x3Full << 20; // TBP0, PSM
-        std::unordered_map<uint64_t, uint32_t> g_resident;
+        // g_resident (above recordOfTex0) also holds the records holding a copy MGMoveImage made into them: a copy into
+        // the face's place must patch the face, and is undone for whatever record is sent there next.
         std::unordered_set<uint32_t> g_patchedRecords;
         RecompiledFunction g_cleanupTextureList = nullptr;
         void cleanupTextureListHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
@@ -3662,21 +3706,11 @@ namespace dc::native
                 drawScreen(made, vertices);
                 return;
             }
-            uint32_t dst = 0u;
-            if (const auto resident = g_resident.find(dstTex0 & kTexturePlace);
-                resident != g_resident.end() && (rd64(rdram, resident->second + 0x28u) & kTexturePlace) == (dstTex0 & kTexturePlace))
-                dst = resident->second;
-            else
-                dst = recordAt(dstTex0);
+            const uint32_t dst = recordAtPlace(rdram, dstTex0, kTexturePlace, "MGMoveImage");
             // The source too is what was sent to its place last: places are shared (the face expressions' sheet with
             // other pictures), and the first record of that place copied another picture's transparent black onto
             // Toan's jaw.
-            uint32_t src = 0u;
-            if (const auto resident = g_resident.find(srcTex0 & kTexturePlace);
-                resident != g_resident.end() && (rd64(rdram, resident->second + 0x28u) & kTexturePlace) == (srcTex0 & kTexturePlace))
-                src = resident->second;
-            else
-                src = recordAt(srcTex0);
+            const uint32_t src = recordAtPlace(rdram, srcTex0, kTexturePlace, "MGMoveImage");
             if (g_dump2D)
                 std::fprintf(stderr, "[dc:dump] texture copy (%d,%d %dx%d) from %08x \"%.16s\" (first at its place %08x) to %08x \"%.16s\" (first %08x) at %d,%d\n",
                              r.x, r.y, r.w, r.h, src, src != 0u ? reinterpret_cast<const char *>(rdram + ((src + 8u) & 0x1FFFFFFu)) : "", recordAt(srcTex0), dst,
@@ -4001,16 +4035,9 @@ namespace dc::native
         void moveImageTestHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
             ctx->pc = getRegU32(ctx, 31);
-            auto recordAt = [&](uint32_t base, uint32_t psm) {
-                const int32_t count = static_cast<int32_t>(rd32(rdram, kTextureManager));
-                for (int32_t i = std::min(count, 1023); i >= 0; --i)
-                {
-                    const uint32_t record = kTextureManager + 0x10F8u + static_cast<uint32_t>(i) * 0x50u;
-                    const uint64_t tex0 = rd64(rdram, record + 0x28u);
-                    if ((tex0 & 0x3FFFu) == base && ((tex0 >> 20) & 0x3Fu) == psm && rdram[(record + 8u) & 0x1FFFFFFu] != 0u)
-                        return record;
-                }
-                return 0u;
+            // Its places as MGMoveImage's: what GS memory holds there.
+            const auto recordAt = [&](uint32_t base, uint32_t psm) {
+                return recordAtPlace(rdram, base | static_cast<uint64_t>(psm) << 20, kTexturePlace, "MoveImageTest");
             };
             const uint32_t src = recordAt(getRegU32(ctx, 5) & 0x3FFFu, getRegU32(ctx, 7) & 0x3Fu);
             const uint32_t dst = recordAt(getRegU32(ctx, 9) & 0x3FFFu, getRegU32(ctx, 11) & 0x3Fu);
@@ -5474,6 +5501,7 @@ namespace dc::native
     }
 
     void setWidescreen(bool on) { g_wideRequest.store(on, std::memory_order_relaxed); }
+    void setHostFrame(uint64_t frame) { g_hostFrame.store(frame, std::memory_order_relaxed); }
     // CFrameVu1::DrawVu1's culling bound (runtime/dc_port.cpp): the drawn frame's half width, 320 or 426.67.
     float modelCullHalfWidth() { return frameW() / 2.0f; }
 

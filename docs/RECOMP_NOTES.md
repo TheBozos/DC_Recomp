@@ -504,6 +504,17 @@ from the ELF's own symbols.
   row (16 of 64): the triangle's rows 0, 4, 8, 12. Rows are now read at the record's width; any texture narrower
   than 64 texels (128 for 8-bit) decoded wrong before. The user compared live: the triangle is right.
   DC_PROBE_COPIES=1 also logs the triangle's corners and writes its texture (build/syst04.pam).
+- The sweat drop (2026-12-04, a player's report): when Macho and Komacho's house is finished (Norune, town event 201)
+  Toan's sweat drop drew as a black box. The event's sprites go through CSpriteTable::DrawTable, whose entries keep a
+  TEX0, not a texture record; recordOfTex0 took the newest record with that TBP, CBP and format, and the item-get
+  sheet ("iget", loaded after the event's "extex") shares that place, so the drop drew iget's black corner. Places are
+  shared by many records, and the game sends a record with ReloadTexture before drawing it: recordAtPlace now takes
+  the record ReloadTexture last sent there (g_resident, as GS memory holds it), else the newest, for the sprite table,
+  MGMoveImage and MoveImageTest alike. DC_CHECK_RESIDENT=1 logs, once per pair, each time the two rules give records
+  with other pixels ("[dc:resident] guess", the resident taken) or no record was sent there yet and another shares
+  the place ("[dc:resident] unknown"), with the host frame (--capture-frame's); DC_PLACE_NEWEST=1 restores the old
+  rule to compare. Checked over the town events, the house completions and the whole scripted playthrough: 223
+  "guess", 0 "unknown"; only the drop changes on screen (the face and portrait copies took the resident already).
 - The balloons' parchment (2026-11-01): MakeFukidashi (0x151AD0) clears the balloon picture, draws the shape grey 0xBF
   with alpha 0x80, then tiles "fuki256" (0x299A88, 128 x 128, opaque) as 5 x 4 Myset2DSprites over the picture (128 x 64
   GS pixels each, alpha the window's fade + 0x16D4) under the destination alpha test (TEST DATE 1, DATM 1): the

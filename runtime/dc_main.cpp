@@ -7,6 +7,9 @@
 #include "dc_cheats.h"
 #include "dc_ingame_cheats.h"
 #include "dc_language.h"
+#include "dc_text.h"
+#include "bozo/text/translation.h"
+#include "bozo/libs/libraries.h"
 #include "dc_pad.h"
 #include "dc_state.h"
 #include "dc_warp.h"
@@ -61,6 +64,8 @@ int main(int argc, char **argv)
     options.frames = window ? 0 : 120;
     options.printGameOutput = true;
     std::string wav, livePad, assetDir, dumpRam, language; // language: --language, else game.ini's
+    std::string exportText, translationDir; // --export-text LANGUAGE FILE; --translations DIR (docs/TRANSLATIONS.md)
+    std::string exportLanguage;
     for (int i = 1; i < argc; ++i)
     {
         const std::string a = argv[i];
@@ -82,8 +87,15 @@ int main(int argc, char **argv)
             options.iso = argv[++i];
         else if (a == "--wav" && i + 1 < argc)
             wav = argv[++i];
-        else if (a == "--language" && i + 1 < argc) // en, fr, de, it (dc_language.h)
+        else if (a == "--language" && i + 1 < argc) // en, fr, de, it, es or a translation file's (dc_language.h)
             language = argv[++i];
+        else if (a == "--translations" && i + 1 < argc)
+            translationDir = argv[++i];
+        else if (a == "--export-text" && i + 2 < argc)
+        {
+            exportLanguage = argv[++i];
+            exportText = argv[++i];
+        }
         else if (a == "--headless")
             window = false;
         else if (a == "--profile-io")
@@ -121,7 +133,8 @@ int main(int argc, char **argv)
                                  "          [--out FILE] [--capture-dir DIR] [--capture-frame N] [--profile-io]\n"
                                  "          [--fullscreen] [--hidden] [--mute] [--no-vsync] [--dump-ram FILE]\n"
                                  "          [--load-state FILE [--load-state-at FRAME]] [--save-state FILE --save-state-at FRAME]\n"
-                                 "          [--cheat-script FILE] [--language en|fr|de|it]\n");
+                                 "          [--cheat-script FILE] [--language en|fr|de|it|es|KEY] [--translations DIR]\n"
+                                 "          [--export-text en|fr|de|it|es FILE]\n");
             return a == "--help" ? 0 : 2;
         }
     }
@@ -174,6 +187,55 @@ int main(int argc, char **argv)
         d.runtime().functions.addModule(0x1dabd00, 0x1f00000, d.runtime().memory.ram() + 0x1dabd00, std::move(id),
                                         table, count, resume, resumes);
     };
+    // Translation files (dc_text.h, docs/TRANSLATIONS.md): the release's (translations/ beside the game, else the
+    // source tree's), the player's (<user folder>/translations), then --translations; a later one's text wins.
+    std::vector<std::filesystem::path> translationFolders;
+    {
+        const auto beside = std::filesystem::absolute(argv[0]).parent_path() / "translations";
+        translationFolders.push_back(std::filesystem::is_directory(beside) ? beside : std::filesystem::path(DC_TRANSLATIONS_DIR));
+#ifdef DC_WITH_WINDOW
+        if (!bozo::app::userDirectory().empty())
+            translationFolders.push_back(bozo::app::userDirectory() / "translations");
+#endif
+        if (!translationDir.empty())
+            translationFolders.push_back(translationDir);
+    }
+    std::vector<std::string> translationErrors;
+    const auto translations = bozo::text::loadAll(translationFolders, "SCUS-97111", translationErrors);
+    for (const auto &e : translationErrors)
+        std::fprintf(stderr, "[dc] translation file %s\n", e.c_str());
+    for (const auto &t : translations)
+        if (!dc::language::find(t.language) && !dc::language::addCustom(t.language, t.name, t.base.empty() ? "en" : t.base))
+            std::fprintf(stderr, "[dc] translation '%s': its base '%s' is not one of %s; left out\n", t.language.c_str(),
+                         t.base.c_str(), dc::language::keys().c_str());
+    auto &disc = host.libraries().cd.disc;
+    const auto openDisc = [&]
+    {
+        std::string why;
+        if (!disc.isOpen() && !disc.open(host.libraries().cd.imagePath, why))
+            std::fprintf(stderr, "[dc] %s\n", why.c_str());
+        return disc.isOpen();
+    };
+    if (!exportText.empty())
+    {
+        // A template for translators: a language's text as it is on the player's own disc.
+        const dc::language::Choice *from = dc::language::find(exportLanguage);
+        std::string json, why;
+        if (!from || from->custom)
+        {
+            std::fprintf(stderr, "--export-text %s: not one of the game's languages\n", exportLanguage.c_str());
+            return 2;
+        }
+        if (!openDisc() || !dc::text::exportMessages(disc, from->code, json, why))
+        {
+            std::fprintf(stderr, "--export-text: %s\n", why.c_str());
+            return 2;
+        }
+        std::ofstream(exportText, std::ios::binary) << json;
+        std::printf("[dc] %s's text written to %s\n", from->name.c_str(), exportText.c_str());
+        return 0;
+    }
+
     // The game's language (dc_language.h): --language, else <user folder>/game.ini (the launcher's and RecompLauncher's
     // Game language), else English. The program is in memory now and has not run: its first file loads use it.
     bool languageFromIni = false;
@@ -184,21 +246,40 @@ int main(int argc, char **argv)
         languageFromIni = !language.empty();
     }
 #endif
+    const dc::language::Choice *choice = dc::language::find("en");
     if (!language.empty())
     {
-        const dc::language::Choice *choice = dc::language::find(language);
-        if (!choice && !languageFromIni)
+        if (const auto *found = dc::language::find(language))
+            choice = found;
+        else if (!languageFromIni)
         {
-            std::fprintf(stderr, "--language %s: not one of en, fr, de, it\n", language.c_str());
+            std::fprintf(stderr, "--language %s: not one of %s\n", language.c_str(), dc::language::keys().c_str());
             return 2;
         }
-        if (!choice)
-            std::fprintf(stderr, "[dc] game.ini: language '%s' is not one of en, fr, de, it; English\n", language.c_str());
         else
+            std::fprintf(stderr, "[dc] game.ini: language '%s' is not one of %s; English\n", language.c_str(),
+                         dc::language::keys().c_str());
+    }
+    dc::language::apply(d.runtime().memory.ram(), *choice);
+    if (choice->code != 1 || choice->custom)
+        std::printf("[dc] language: %s (%s)\n", choice->name.c_str(), choice->key.c_str());
+    // Its text laid over the disc before the game reads its file index: the files the disc lacks (Spanish's), and
+    // its translation file's messages. English's own fixes, if a file gives some, too.
+    {
+        const auto t = std::find_if(translations.begin(), translations.end(),
+                                    [&](const bozo::text::Translation &x) { return dc::language::find(x.language) == choice; });
+        const bozo::text::Translation *translation = t == translations.end() ? nullptr : &*t;
+        if ((choice->code != 1 || translation) && openDisc())
         {
-            dc::language::apply(d.runtime().memory.ram(), *choice);
-            if (choice->code != 1)
-                std::printf("[dc] language: %s (%s)\n", choice->name, choice->key);
+            dc::text::Report report;
+            const bool laid = dc::text::lay(disc, choice->code, 1, translation, report);
+            for (const auto &note : report.notes)
+                std::fprintf(stderr, "[dc] text: %s\n", note.c_str());
+            if (laid && (report.added || report.replaced))
+                std::printf("[dc] text: %d message files added, %d replaced, %d messages translated%s%s\n", report.added,
+                            report.replaced, report.messages,
+                            report.fallback ? (", " + std::to_string(report.fallback) + " left in English").c_str() : "",
+                            translation ? (" (" + translation->sources.back().filename().string() + ")").c_str() : "");
         }
     }
     module("title", title_function_table, title_function_count, title_resume_table, title_resume_count);

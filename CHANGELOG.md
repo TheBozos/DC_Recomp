@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Spanish.** The USA disc carries the European release's Spanish text and menus, but lacks 48 of its message files (most story scenes after Norune, Steve's last lessons, the opening narration). The game now builds them when it starts, from your disc's English files and the release's `translations/es.json`, a Spanish translation of them written for the port: no European disc is needed. Choose **Español** in the launcher's **Settings → Game language**, the game's **Options → Language** or RecompLauncher's **Language** (`--language es` for one run). The "ride the submarine?" choice, which the USA disc's Spanish file keeps under the wrong number, has its text too.
+- **Translation files**: UTF-8 JSON in the user folder's `translations/` can change any message of any of the game's languages, or add a language of its own on top of one of them. `--export-text <language> <file>` writes a language's text from your disc as a file to start from. See [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md).
+
+### Changed
+- BozoEngine moves from 0.7.12 to 0.7.27, which adds translation files and files laid over the disc image.
+
 ## [0.8.2] - 2026-12-04
 
 ### Fixed

@@ -541,6 +541,20 @@ from the ELF's own symbols.
   sprites now take a made picture's u as the 2D sprites do (frameU(1728 + u)), and the models that sample one too
   (madeU0, madeU = 2^TW / frameW); in 4:3 both are the same as before. Checked on the route (the first dungeon's
   tutorial, the Mayor leaving): the flames sit on the torches in widescreen; the "lightling" glows were in place.
+- Spanish and translation files (2026-12-05): LanguageCode (0x2A1E88) 6 is Spanish; the game asks for
+  `<name>_6.mes` in DATA.DAT, and the USA disc lacks 48 of them (Steve07_1..5, gedit s01 / s30..s41 / s88..s99 / s1001,
+  i02h* / i03h* / i04h*, opdat\optext). Its s25_6 holds its one choice as message 155 where the game asks for 100.
+  InitCDFile (0x13F210) reads DATA.HD2 (32-byte records: name, three words, DAT offset, size, first sector, sectors)
+  into a stack buffer of 0x4B020 bytes, and create_word_tree (0x13EFD0) builds the names' tree in 0x40000 bytes at
+  0x1C7B0C0. dc_text::lay builds the language's missing files from English with the translation file's messages
+  (translations/es.json, written for the port from the English; none of the European disc's text), lays them after
+  the disc's last sector (BozoEngine DiscImage::addData) and replaces DATA.HD2 (replaceFile) with an index that has
+  their records; the game opens "cdrom0:\DATA.HD2;1" through the engine's findFile, so nothing else changes. The
+  message files: u16 count, u16 end of text (after a zero unit, at a multiple of 4), entries (id, where: units after
+  them, minus count + 1), each message FF01 FF00 then its units to the next FF01, then 31,752 bytes of workspace. The
+  font's letters were taken from the five languages' words (ankfont.img is not it); meswin/system* draw with another
+  font, whose accented range holds pairs of letters. Checked headless from boot: "48 message files added, 1 replaced,
+  1407 messages translated", the opening narration in Spanish with its accents.
 - The balloons' parchment (2026-11-01): MakeFukidashi (0x151AD0) clears the balloon picture, draws the shape grey 0xBF
   with alpha 0x80, then tiles "fuki256" (0x299A88, 128 x 128, opaque) as 5 x 4 Myset2DSprites over the picture (128 x 64
   GS pixels each, alpha the window's fade + 0x16D4) under the destination alpha test (TEST DATE 1, DATM 1): the

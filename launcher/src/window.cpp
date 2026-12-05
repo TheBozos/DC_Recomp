@@ -1,6 +1,6 @@
 // The launcher's window (window.h): SDL3, an OpenGL 3.3 core context, Dear ImGui's SDL3 and OpenGL 3 backends.
 // The few GL calls of its own (clear, viewport, the screenshot's read-back) are loaded through SDL, so nothing links
-// opengl32 directly; the screenshot is written by BozoEngine's dependency-free PNG writer (bozo/app/png.h).
+// opengl32 directly; the screenshot is written by BozoEngine's dependency-free PNG writer (bozo/app/png.h, bozo/render/png_write.cpp).
 
 #include "window.h"
 #include "platform.h"

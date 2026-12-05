@@ -36,7 +36,7 @@ if(NOT LAUNCHER_BOZO_DIR OR launcher_engine_given STREQUAL launcher_engine_in_re
     set(LAUNCHER_BOZO_DIR "${bozo_engine_tree}")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../cmake/bozo_engine.json")
 endif()
-if(NOT EXISTS "${LAUNCHER_BOZO_DIR}/runtime/app/png.cpp")
+if(NOT EXISTS "${LAUNCHER_BOZO_DIR}/runtime/render/png_write.cpp")
     message(FATAL_ERROR "No BozoEngine at ${LAUNCHER_BOZO_DIR}")
 endif()
 
@@ -117,7 +117,7 @@ list(JOIN LAUNCHER_VERSION_NUMBERS "," LAUNCHER_FILEVERSION)
 set(LAUNCHER_EXO2 "${_font_dir}/exo2.ttf")
 set(LAUNCHER_OFL "${_font_dir}/OFL.txt")
 set(LAUNCHER_SOURCES src/main.cpp src/ui.cpp src/window.cpp src/build_model.cpp src/config.cpp
-    "${LAUNCHER_BOZO_DIR}/runtime/app/png.cpp")
+    "${LAUNCHER_BOZO_DIR}/runtime/render/png_write.cpp")
 
 if(WIN32)
     set(LAUNCHER_ICON "${_icon}")

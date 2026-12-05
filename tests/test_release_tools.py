@@ -244,6 +244,17 @@ class ReleaseTests(unittest.TestCase):
         for cmake in ('CMakeLists.txt', 'launcher/CMakeLists.txt', 'tests/native_lifetime/CMakeLists.txt'):
             self.assertIn('bozo_engine_fetch.cmake', (ROOT / cmake).read_text(encoding='utf-8'), cmake)
 
+    def test_launcher_names_files_the_pinned_engine_has(self):
+        # The launcher compiles a few of the engine's files itself; a pin bump past a move broke the 0.8.3 release
+        # (the PNG writer left runtime/app/png.cpp for runtime/render/png_write.cpp in 0.7.13).
+        pin = json.loads((ROOT / 'cmake/bozo_engine.json').read_text(encoding='utf-8'))
+        engine = ROOT / 'BozoEngine'
+        self.assertEqual((engine / '.release').read_text(encoding='utf-8').split(), [pin['version'], pin['sha256']])
+        named = re.findall(r'\$\{LAUNCHER_BOZO_DIR\}/([A-Za-z0-9_./-]+)', (ROOT / 'launcher/CMakeLists.txt').read_text(encoding='utf-8'))
+        self.assertTrue(named)
+        for path in named:
+            self.assertTrue((engine / path).exists(), path)
+
 
     def test_release_rejects_game_executables(self):
         with tempfile.TemporaryDirectory() as folder:

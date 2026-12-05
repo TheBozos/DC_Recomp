@@ -281,11 +281,18 @@ ABS at 1× and movement at 100%. See [the cheat reference](docs/CHEATS.md) for l
 map and advances the story to a chosen chapter. Each request waits until you walk freely, then goes through the
 game's own fade and loading. Save before advancing the story: it is meant for testing.
 
-**Language.** The USA disc also carries the European release's French, German and Italian text and menus, and its
-program still picks them by a language code. The launcher's **Settings → Game language**, the game's own
-**Options → Language** and RecompLauncher's **Language** write `language = en`, `fr`, `de` or `it` to `game.ini` in
-the user folder; the game reads it when it starts, so a change made in the game applies at its next start. `--language fr` does the same for one run. Spanish is not offered: the USA disc lacks about half its story
-text. Some European texts are longer than their English boxes (the name entry's help, for one) and run past them.
+**Language.** The USA disc also carries the European release's French, German, Italian and Spanish text and menus,
+and its program still picks them by a language code. The launcher's **Settings → Game language**, the game's own
+**Options → Language** and RecompLauncher's **Language** write `language = en`, `fr`, `de`, `it` or `es` to
+`game.ini` in the user folder; the game reads it when it starts, so a change made in the game applies at its next
+start. `--language fr` does the same for one run. The USA disc lacks 48 of Spanish's message files (most story
+scenes after Norune): the game builds them when it starts from your disc's English ones and the release's Spanish
+translation file, written for the port, so no European disc is needed. Some European texts are longer than their
+English boxes (the name entry's help, for one) and run past them.
+
+**Translations.** Text can also come from your own translation files (UTF-8 JSON in the user folder's
+`translations/`): fixes to any language's messages, or a new language on top of one of the game's. The format, the
+font's characters and how to export a language's text to start from are in [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md).
 
 ### Memory cards and data paths
 

@@ -49,7 +49,6 @@ const Page rootPages[rootCount]={Page::Game,Page::Graphics,Page::Cheats,Page::Tr
 // (what the game has loaded stays in the language it started in). Not in save states: it is set again on opening.
 std::filesystem::path languageFile; // set by the windowed build before the game thread starts; empty: unavailable
 struct LanguagePage { int row=0; const language::Choice *running=nullptr,*saved=nullptr; const char *status=""; } languagePage;
-const char *const languageLabels[]={"English","Francais","Deutsch","Italiano"}; // the menu font is ASCII
 enum GraphicsRow { Display, Resolution, RenderScale, FrameRate, Widescreen, AntiAliasing, Smoothing, ApplyGraphics, GraphicsRowEnd };
 constexpr int antiAliasings[]={0,2,4,8},smoothings[]={0,1,2,4,8,16};
 constexpr float renderScales[]={0.5f,0.75f,1.f,1.5f,2.f};
@@ -277,15 +276,19 @@ void travelKey(uint32_t pressed)
 }
 void drawLanguage(std::vector<bozo::render::Vertex> &v,uint32_t white,uint32_t gold,uint32_t dim)
 {
+    // Five rows of the game's languages, then translation files' own: the rows close up, and past seven the list
+    // scrolls with the selection (the menu font is ASCII: each choice's label).
     const auto &list=language::choices();
-    for(int i=0;i<int(list.size());++i){
-        const float y=130.f+i*34;const auto c=i==languagePage.row?gold:white;
-        text(v,languageLabels[i],164,y,1.5f,c);if(i==languagePage.row)text(v,">",132,y,1.5f,c);
+    const int count=int(list.size()),shown=std::min(count,7),top=std::clamp(languagePage.row-shown+1,0,count-shown);
+    const float step=count<=4?34.f:22.f;
+    for(int k=0;k<shown;++k){
+        const int i=top+k;const float y=124.f+k*step;const auto c=i==languagePage.row?gold:white;
+        text(v,list[i].label.c_str(),164,y,count<=4?1.5f:1.25f,c);if(i==languagePage.row)text(v,">",132,y,count<=4?1.5f:1.25f,c);
         const char *note=&list[i]==languagePage.running?"in use":&list[i]==languagePage.saved?"next start":"";
-        text(v,note,526-float(std::strlen(note))*10,y+4,1.25f,dim);
+        text(v,note,526-float(std::strlen(note))*10,y+2,1.25f,dim);
     }
     text(v,"Text and menus change when the game",128,282,1,white);
-    text(v,"starts again. Spanish is incomplete on disc.",128,300,1,white);
+    text(v,"starts again.",128,300,1,white);
     const char *help=languageFile.empty()?"Needs the game window; O: Back":*languagePage.status?languagePage.status:"X: Choose for the next start   O: Back";
     text(v,help,112,354,1,white);
 }

@@ -7,21 +7,65 @@
 
 namespace dc::language
 {
-    const std::vector<Choice> &choices()
+    namespace
     {
-        static const std::vector<Choice> list = {
-            {"en", "English", 1}, {"fr", "Fran\xC3\xA7" "ais", 3}, {"de", "Deutsch", 4}, {"it", "Italiano", 5}};
-        return list;
+        std::deque<Choice> &list()
+        {
+            static std::deque<Choice> l = {{"en", "English", "English", 1},
+                                           {"fr", "Fran\xC3\xA7" "ais", "Francais", 3},
+                                           {"de", "Deutsch", "Deutsch", 4},
+                                           {"it", "Italiano", "Italiano", 5},
+                                           {"es", "Espa\xC3\xB1ol", "Espanol", 6}};
+            return l;
+        }
+        const Choice *applied = nullptr;
+
+        std::string lower(std::string k)
+        {
+            std::transform(k.begin(), k.end(), k.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+            return k;
+        }
+    } // namespace
+
+    const std::deque<Choice> &choices() { return list(); }
+
+    bool addCustom(const std::string &key, const std::string &name, const std::string &base)
+    {
+        const Choice *on = find(base);
+        if (key.empty() || find(key) || !on)
+            return false;
+        // The menu's ASCII: Latin-1's accented letters without their accents, anything else beyond ASCII as '?'.
+        static const char latin1[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTsaaaaaaaceeeeiiiidnooooo/ouuuuyty";
+        std::string label;
+        const std::string shown = name.empty() ? key : name;
+        for (size_t i = 0; i < shown.size(); ++i)
+        {
+            const auto c = static_cast<unsigned char>(shown[i]);
+            if (c < 0x80) label += char(c);
+            else if (c == 0xC3 && i + 1 < shown.size() && static_cast<unsigned char>(shown[i + 1]) >= 0x80 &&
+                     static_cast<unsigned char>(shown[i + 1]) < 0xC0)
+                label += latin1[static_cast<unsigned char>(shown[++i]) - 0x80];
+            else if ((c & 0xC0) == 0xC0) label += '?';
+        }
+        list().push_back({lower(key), shown, label, on->code, true});
+        return true;
     }
 
     const Choice *find(const std::string &key)
     {
-        std::string k = key;
-        std::transform(k.begin(), k.end(), k.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+        const std::string k = lower(key);
         for (const Choice &c : choices())
             if (k == c.key)
                 return &c;
         return nullptr;
+    }
+
+    std::string keys()
+    {
+        std::string s;
+        for (const Choice &c : choices())
+            s += (s.empty() ? "" : ", ") + c.key;
+        return s;
     }
 
     std::string readIni(const std::filesystem::path &file)
@@ -51,7 +95,8 @@ namespace dc::language
         {
             std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
             out << "# Dark Cloud's own settings (the launcher and RecompLauncher write this file; the game reads it when it starts).\n"
-                   "# language: en (English), fr (French), de (German) or it (Italian), from the disc's own text and menus.\n"
+                   "# language: en (English), fr (French), de (German), it (Italian) or es (Spanish), or a translation\n"
+                   "# file's own (docs/TRANSLATIONS.md).\n"
                    "\n[game]\nlanguage = "
                 << choice.key << "\n";
             if (!out)
@@ -66,6 +111,8 @@ namespace dc::language
     {
         uint32_t code = 0;
         std::memcpy(&code, ram + kLanguageCode, sizeof(code));
+        if (applied && applied->code == code)
+            return applied;
         for (const Choice &c : choices())
             if (c.code == code)
                 return &c;
@@ -75,5 +122,6 @@ namespace dc::language
     void apply(uint8_t *ram, const Choice &choice)
     {
         std::memcpy(ram + kLanguageCode, &choice.code, sizeof(choice.code));
+        applied = &choice;
     }
 } // namespace dc::language

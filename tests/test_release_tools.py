@@ -587,7 +587,7 @@ class RecompLauncherTests(unittest.TestCase):
         language = (ROOT / 'runtime' / 'dc_language.cpp').read_text(encoding='utf-8')
         self.assertIn('"language"', language)
         accepted = set(re.findall(r'\{"([a-z]{2})", "', language))
-        self.assertEqual(accepted, {'en', 'fr', 'de', 'it'})
+        self.assertEqual(accepted, {'en', 'fr', 'de', 'it', 'es'})
         ids = [s['id'] for s in m['settings']]
         self.assertEqual(len(ids), len(set(ids)))
         for setting in m['settings']:

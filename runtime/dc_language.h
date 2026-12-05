@@ -1,13 +1,14 @@
 #pragma once
-// The game's language. The USA disc carries the European release's French, German and Italian text and menus next
-// to the English ones (message files <name>_<n>.mes, menu folders commenu/a_<lang>), and its program still has the
-// European language code: LanguageCode (0x2A1E88, 1 on the USA disc) picks the files when the game loads them. The
-// port sets it at boot from --language or <user folder>/game.ini. Spanish (6) is not offered: the USA disc lacks 42
-// of its 90 story text files.
+// The game's language. The USA disc carries the European release's French, German, Italian and Spanish text and
+// menus next to the English ones (message files <name>_<n>.mes, menu folders commenu/a_<lang>), and its program still
+// has the European language code: LanguageCode (0x2A1E88, 1 on the USA disc) picks the files when the game loads
+// them. The port sets it at boot from --language or <user folder>/game.ini. The USA disc lacks 48 of Spanish's (6)
+// message files: the port builds them from the English ones and the release's Spanish translation file (dc_text.h).
+// Translation files can also add languages of their own, on top of one of these (their "base").
 #include <cstdint>
+#include <deque>
 #include <filesystem>
 #include <string>
-#include <vector>
 
 namespace dc::language
 {
@@ -15,14 +16,23 @@ namespace dc::language
 
     struct Choice
     {
-        const char *key;  // in game.ini and --language
-        const char *name; // in its own language
-        uint32_t code;    // LanguageCode
+        std::string key;   // in game.ini and --language
+        std::string name;  // in its own language (UTF-8)
+        std::string label; // the name in ASCII (the in-game menu's font)
+        uint32_t code;     // LanguageCode
+        bool custom = false; // from a translation file
     };
-    const std::vector<Choice> &choices(); // English (1), French (3), German (4), Italian (5)
+    // English (1), French (3), German (4), Italian (5), Spanish (6), then those translation files added (addCustom).
+    const std::deque<Choice> &choices();
 
-    // A choice by key ("en", "fr", "de", "it"; any case), or nullptr.
+    // A language of a translation file's own, on top of the choice `base`; false when `key` is taken or `base` is
+    // not a choice. Call before anything holds a choice (the list's elements stay where they are all the same).
+    bool addCustom(const std::string &key, const std::string &name, const std::string &base);
+
+    // A choice by key ("en", "fr", "de", "it", "es" or a translation file's; any case), or nullptr.
     const Choice *find(const std::string &key);
+    // The keys, as "en, fr, de, it, es" (for messages).
+    std::string keys();
 
     // game.ini's "language" value: name = value lines, '#' and ';' start comments, [sections] are skipped; "" when the
     // file or the key is missing.
@@ -31,7 +41,8 @@ namespace dc::language
     // Writes game.ini with that language (as the launcher writes it); false when it cannot.
     bool writeIni(const std::filesystem::path &file, const Choice &choice);
 
-    // The choice LanguageCode in guest memory holds, or nullptr (Spanish, or a code no choice has).
+    // The language the game started in (the choice given to apply(), else the one LanguageCode in guest memory
+    // holds), or nullptr.
     const Choice *current(const uint8_t *ram);
 
     // The game's language for its next loads: LanguageCode in guest memory (before the first frame).

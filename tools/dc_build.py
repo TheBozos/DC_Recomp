@@ -371,7 +371,7 @@ class Build:
                                tree_stamp(os.path.join(ENGINE,'tools','native_irx'), SOURCE_EXTS))
         if step == 'packs': return fingerprint(prev('configure'), *[file_stamp(os.path.join(ROOT,'tools',n)) for n in ('dc_texconv.py','gs_layout.py')])
         if step == 'compile': return fingerprint(prev('recompile'),prev('packs'),tree_stamp(os.path.join(ROOT,'runtime'),SOURCE_EXTS),tree_stamp(os.path.join(ENGINE,'runtime'),SOURCE_EXTS))
-        if step == 'stage': return fingerprint(prev('compile'),self.game)
+        if step == 'stage': return fingerprint(prev('compile'),self.game,tree_stamp(os.path.join(ROOT,'translations')))
         raise AssertionError(step)
 
     def step_verify(self):
@@ -643,6 +643,14 @@ class Build:
         os.makedirs(os.path.join(self.game,'native_images'),exist_ok=True)
         for name in ('title.identity','dun.identity'):
             shutil.copy2(os.path.join(self.cmake_build,'dc_gen',name),os.path.join(self.game,'native_images',name))
+        # The release's translation files (docs/TRANSLATIONS.md), beside the game: ours replaced, any other left alone
+        # (a player's own belong in the user folder's translations/, which updates never touch).
+        source = os.path.join(ROOT, 'translations')
+        if os.path.isdir(source):
+            os.makedirs(os.path.join(self.game, 'translations'), exist_ok=True)
+            for name in sorted(os.listdir(source)):
+                if name.lower().endswith('.json'):
+                    shutil.copy2(os.path.join(source, name), os.path.join(self.game, 'translations', name))
         # Remove obsolete dynamic compiler runtimes from a previous build.
         for old in ('libstdc++-6.dll', 'libgcc_s_seh-1.dll', 'libwinpthread-1.dll'):
             p = os.path.join(self.game, old)

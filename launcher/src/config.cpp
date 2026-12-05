@@ -131,8 +131,10 @@ bool GameConfig::load(const std::string &file)
     std::map<std::string, std::string> v;
     if (!readIni(file, v, true))
         return false;
+    // en, fr, de, it, es, or a translation file's own language (docs/TRANSLATIONS.md): any short key, kept as is.
     const std::string l = v["language"];
-    if (l == "en" || l == "fr" || l == "de" || l == "it")
+    if (!l.empty() && l.size() <= 16 &&
+        l.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") == std::string::npos)
         language = l;
     return true;
 }
@@ -140,7 +142,8 @@ bool GameConfig::load(const std::string &file)
 bool GameConfig::save(const std::string &file) const
 {
     std::string text = "# Dark Cloud's own settings (the launcher and RecompLauncher write this file; the game reads it when it starts).\n"
-                       "# language: en (English), fr (French), de (German) or it (Italian), from the disc's own text and menus.\n"
+                       "# language: en (English), fr (French), de (German), it (Italian) or es (Spanish), or a translation\n"
+                       "# file's own (docs/TRANSLATIONS.md).\n"
                        "\n[game]\n";
     text += "language = " + language + "\n";
     return writeAtomically(file, text);

@@ -38,12 +38,13 @@
   "settings": [
     {
       "id": "language", "label": "Language", "in": "game",
-      "help": "The game's text and menus: the disc's own English, or the European release's French, German or Italian, which the USA disc also carries.",
+      "help": "The game's text and menus: the disc's own English, or the European release's French, German, Italian or Spanish, which the USA disc also carries (Spanish's missing scenes from the port's own translation).",
       "choices": [
         { "label": "English", "set": { "game/language": "en" } },
         { "label": "Français", "set": { "game/language": "fr" } },
         { "label": "Deutsch", "set": { "game/language": "de" } },
-        { "label": "Italiano", "set": { "game/language": "it" } }
+        { "label": "Italiano", "set": { "game/language": "it" } },
+        { "label": "Español", "set": { "game/language": "es" } }
       ],
       "defaults": { "game/language": "en" }
     },

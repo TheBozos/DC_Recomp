@@ -1366,14 +1366,16 @@ static void drawSettings(App &app, float inner)
         ImGui::PopFont();
     }
     ImGui::EndGroup();
-    // The game's language (game.ini): the disc's own English, French, German and Italian text and menus, level
+    // The game's language (game.ini): the disc's own English, French, German, Italian and Spanish text and menus
+    // (Spanish's missing files built from the release's translation file), level
     // with Resolution (placed, not SameLine: a same-line label would take the combo's baseline offset).
     const float belowResolution = ImGui::GetCursorPosY();
     ImGui::SetCursorPos(ImVec2(ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + S(56), settingsRowY));
     ImGui::BeginGroup();
     ui::text(L("Game language", "Langue du jeu"), 17, ui::color::inkFaint);
-    static const char *gameLanguages[4][2] = {{"en", "English"}, {"fr", "Français"}, {"de", "Deutsch"}, {"it", "Italiano"}};
-    for (int i = 0; i < 4; ++i)
+    static const char *gameLanguages[5][2] = {{"en", "English"}, {"fr", "Français"}, {"de", "Deutsch"}, {"it", "Italiano"},
+                                              {"es", "Español"}};
+    for (int i = 0; i < 5; ++i)
     {
         if (i)
             ImGui::SameLine(0, S(8));

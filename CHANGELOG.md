@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- After an update, the game could still be the previous version's: DC Launcher's Play started the game built before the
+  update until you pressed Rebuild now, and RecompLauncher did not build it again at all, so the update's fixes
+  were missing. Play now builds the game again first (only what changed), and RecompLauncher rebuilds it after each
+  update.
+
 ## [0.8.3] - 2026-12-05
 
 ### Added

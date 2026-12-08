@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.4] - 2026-12-08
 
 ### Fixed
 - After an update, the game could still be the previous version's: DC Launcher's Play started the game built before the

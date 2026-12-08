@@ -7,6 +7,12 @@
   update until you pressed Rebuild now, and RecompLauncher did not build it again at all, so the update's fixes
   were missing. Play now builds the game again first (only what changed), and RecompLauncher rebuilds it after each
   update.
+- F9 starts a capture burst (ten pictures a second into the user folder's `captures`) without any sign on screen, so a
+  handheld button mapped to F9 could start one unseen; the waits it adds distorted the music. The burst now says so
+  when it starts and stops, and shows "Capturing: N pictures (F9 stops)" at the top right while it runs.
+
+### Changed
+- BozoEngine moves from 0.7.27 to 0.7.41.
 
 ## [0.8.3] - 2026-12-05
 

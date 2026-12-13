@@ -3,140 +3,245 @@
 #include "bozo/app/settings_tabs.h"
 #include "imgui.h"
 #include <algorithm>
+#include <cstdio>
 
+// The Cheats and Travel tabs of the settings window (F2), in its look (bozo/app/settings_tabs.h): each setting a row,
+// its label and what it does on the left, its control on the right.
 namespace dc::cheats
 {
-    void registerMenu()
+    namespace
     {
-        bozo::app::ui::registerTab("Cheats", [] {
-            auto toggle = [](const char *label, Cheat cheat, const char *description) {
-                bool on = enabled(cheat);
-                if (ImGui::Checkbox(label, &on)) setEnabled(cheat, on);
-                ImGui::TextDisabled("%s", description);
-                ImGui::Spacing();
-            };
-            toggle("Infinite health", Cheat::InfiniteHealth, "Keeps your party's HP full.");
-            toggle("Infinite weapon durability", Cheat::InfiniteWeaponDurability, "Keeps equipped weapons at full WHP.");
-            toggle("Infinite thirst", Cheat::InfiniteThirst, "Keeps your party's thirst gauges full.");
-            toggle("Infinite stamina", Cheat::InfiniteStamina, "Keeps the bottom-left attack/combo gauge full.");
-            ImGui::Separator();
+        namespace ui = bozo::app::ui;
+
+        float buttonWidth(const char *label)
+        {
+            return ImGui::CalcTextSize(label, nullptr, true).x + 2.0f * ImGui::GetStyle().FramePadding.x;
+        }
+
+        bool cheatRow(const char *label, Cheat cheat, const char *description)
+        {
+            bool on = enabled(cheat);
+            if (!ui::toggleRow(label, description, &on))
+                return false;
+            setEnabled(cheat, on);
+            return true;
+        }
+
+        // The row's control side: `button` (when given) at its right, the rest of the width for the control before it.
+        float controlWidth(const char *button)
+        {
+            const float rest = button ? buttonWidth(button) + ImGui::GetStyle().ItemSpacing.x : 0.0f;
+            return std::max(60.0f, ui::rowWidth() - rest);
+        }
+
+        // The button after a row's control (or alone, at the right): true when pressed while enabled.
+        bool rowButton(const char *button, bool enabled, bool &focused)
+        {
+            ImGui::BeginDisabled(!enabled);
+            const bool pressed = ui::button(button, true);
+            focused = focused || ImGui::IsItemFocused();
+            ImGui::EndDisabled();
+            return pressed && enabled;
+        }
+
+        // A number typed in (kept within lo..hi), with a button at its right: true when the button is pressed.
+        bool numberRow(const char *label, const char *description, int *value, int lo, int hi, int step, int stepFast,
+                       const char *button, bool enabled)
+        {
+            ui::beginRow(label, description);
+            ImGui::SetNextItemWidth(controlWidth(button));
+            ImGui::InputInt("##value", value, step, stepFast);
+            bool focused = ImGui::IsItemFocused();
+            *value = std::clamp(*value, lo, hi);
+            ImGui::SameLine();
+            const bool pressed = rowButton(button, enabled, focused);
+            ui::endRow(focused);
+            return pressed;
+        }
+
+        // One of a list too long for side by side choices (a drop-down), with an optional button at its right: true
+        // when the button is pressed.
+        template <class Name>
+        bool listRow(const char *label, const char *description, int *index, int count, Name name, const char *button)
+        {
+            ui::beginRow(label, description);
+            ImGui::SetNextItemWidth(controlWidth(button));
+            if (ImGui::BeginCombo("##list", name(*index)))
+            {
+                for (int i = 0; i < count; ++i)
+                    if (ImGui::Selectable(name(i), i == *index))
+                        *index = i;
+                ImGui::EndCombo();
+            }
+            bool focused = ImGui::IsItemFocused(), pressed = false;
+            if (button)
+            {
+                ImGui::SameLine();
+                pressed = rowButton(button, true, focused);
+            }
+            ui::endRow(focused);
+            return pressed;
+        }
+
+        // A row whose control is one button, at its right.
+        bool actionRow(const char *label, const char *description, const char *button, bool enabled = true)
+        {
+            ui::beginRow(label, description);
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            ImGui::SetCursorScreenPos(ImVec2(at.x + ui::rowWidth() - buttonWidth(button), at.y));
+            bool focused = false;
+            const bool pressed = rowButton(button, enabled, focused);
+            ui::endRow(focused);
+            return pressed;
+        }
+
+        void note(const char *text)
+        {
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::palette().dim));
+            ImGui::TextWrapped("%s", text);
+            ImGui::PopStyleColor();
+        }
+
+        void drawCheats()
+        {
+            char line[192];
+            ui::heading("Party");
+            cheatRow("Infinite health", Cheat::InfiniteHealth, "Keeps your party's HP full.");
+            cheatRow("Infinite weapon durability", Cheat::InfiniteWeaponDurability, "Keeps equipped weapons at full WHP.");
+            cheatRow("Infinite thirst", Cheat::InfiniteThirst, "Keeps your party's thirst gauges full.");
+            cheatRow("Infinite stamina", Cheat::InfiniteStamina, "Keeps the bottom-left attack/combo gauge full.");
+            cheatRow("No damage taken", Cheat::NoDamageTaken, "Monster attacks never land: no damage, knock-down or theft.");
+
+            ui::heading("Combat");
+            int abs = absMultiplier();
+            if (ui::sliderRow("Weapon ABS multiplier", "The ABS your weapon earns in combat, multiplied.", &abs, 1, 16, "%dx"))
+                setAbsMultiplier(abs);
+            int damage = damageMultiplier();
+            if (ui::sliderRow("Damage multiplier", "The damage your party deals to monsters, multiplied.", &damage, 1, 16, "%dx"))
+                setDamageMultiplier(damage);
+            cheatRow("One-hit kills", Cheat::OneHitKills, "Any hit that deals damage defeats the monster; immunities still apply.");
+
+            ui::heading("Equipped weapon");
             const int current = equippedWeaponAttack();
-            if (current >= 0) ImGui::Text("Equipped weapon ATK: %d", current);
-            else ImGui::TextDisabled("No equipped weapon available.");
             static int attack = 100;
-            ImGui::SetNextItemWidth(220);
-            ImGui::InputInt("Weapon ATK (0-999)", &attack);
-            attack = std::clamp(attack,0,999);
-            ImGui::BeginDisabled(current < 0);
-            if (ImGui::Button("Apply to equipped weapon")) requestWeaponAttack(attack);
-            ImGui::EndDisabled();
-            ImGui::TextWrapped("Applies when gameplay resumes. The edited ATK is included when you save your game.");
-            ImGui::Separator();
-            int abs=absMultiplier();if(ImGui::SliderInt("Weapon ABS multiplier",&abs,1,16,"%dx"))setAbsMultiplier(abs);
-            int damage=damageMultiplier();if(ImGui::SliderInt("Damage multiplier",&damage,1,16,"%dx"))setDamageMultiplier(damage);
-            toggle("One-hit kills", Cheat::OneHitKills, "Any hit that deals damage defeats the monster; immunities still apply.");
-            toggle("No damage taken", Cheat::NoDamageTaken, "Monster attacks never land: no damage, knock-down or theft.");
-            toggle("Key finder", Cheat::KeyFinder, "The monster carrying the floor's key blinks gold on the map.");
-            int speed=movementPercent();if(ImGui::SliderInt("Movement speed",&speed,50,200,"%d%%"))setMovementPercent(speed);
-            toggle("Freeze time of day",Cheat::FreezeTimeOfDay,"Holds sky and lighting; game timers continue.");
-            static int gold=1000;
-            ImGui::Text("Current Gilda: %d",gilda());ImGui::InputInt("Gilda (0-65535)",&gold,100,1000);gold=std::clamp(gold,0,65535);
-            ImGui::BeginDisabled(gilda()<0);if(ImGui::Button("Apply Gilda"))requestGilda(gold);ImGui::EndDisabled();
-            static int slot=0,quantity=1;
-            ImGui::SliderInt("Active consumable slot",&slot,0,2,"%d (0=left)");
-            const auto item=activeConsumable(slot);
-            if(item.id>=0)ImGui::Text("Item ID %d: %d held, maximum %d",item.id,item.quantity,item.maximum);
-            else ImGui::TextDisabled("Equip a consumable in this HUD slot first.");
-            ImGui::InputInt("Quantity",&quantity);quantity=std::clamp(quantity,1,std::max(1,item.maximum));
-            ImGui::BeginDisabled(item.id<0 || item.maximum<1);if(ImGui::Button("Apply quantity"))requestConsumableQuantity(slot,quantity);ImGui::EndDisabled();
-            static int capacity=50;
-            ImGui::Text("Inventory: %d slots; minimum occupied size: %d",inventorySize(),minimumInventorySize());
-            ImGui::InputInt("Inventory size (1-100)",&capacity);capacity=std::clamp(capacity,std::min(100,minimumInventorySize()),100);
-            ImGui::BeginDisabled(inventorySize()<0);if(ImGui::Button("Apply inventory size"))requestInventorySize(capacity);ImGui::EndDisabled();
-            ImGui::TextWrapped("Inventory edits apply when gameplay resumes and are included in game saves. Existing items are never discarded by resizing.");
-            ImGui::Separator();
-            ImGui::BeginDisabled(current < 0);
-            if (ImGui::Button("Level up equipped weapon")) requestWeaponLevelUp();
-            ImGui::EndDisabled();
-            ImGui::TextDisabled("Fills its ABS; choose Level up in the weapon menu. Not for default weapons.");
-            toggle("Reveal floor map", Cheat::RevealFloorMap, "Shows the whole dungeon floor on the map, chests and Atla included.");
-            toggle("Fish always bite", Cheat::FishingHelper, "Fish near the bait take it and stay hooked until you reel in.");
+            if (current >= 0)
+                std::snprintf(line, sizeof line, "Now %d. Applies when gameplay resumes; the edited ATK is included when you save your game.", current);
+            else
+                std::snprintf(line, sizeof line, "No equipped weapon available.");
+            if (numberRow("Weapon ATK (0-999)", line, &attack, 0, 999, 1, 10, "Apply", current >= 0))
+                requestWeaponAttack(attack);
+            if (actionRow("Level up equipped weapon", "Fills its ABS; choose Level up in the weapon menu. Not for default weapons.",
+                          "Fill ABS", current >= 0))
+                requestWeaponLevelUp();
+
+            ui::heading("Items and Gilda");
+            static int gold = 1000;
+            std::snprintf(line, sizeof line, "Now %d.", gilda());
+            if (numberRow("Gilda (0-65535)", line, &gold, 0, 65535, 100, 1000, "Apply", gilda() >= 0))
+                requestGilda(gold);
+            static int slot = 0, quantity = 1;
+            const char *const slots[] = {"Left", "Middle", "Right"};
+            ui::choiceRow("Active consumable slot", "One of the dungeon HUD's three item slots (top middle).", &slot, slots, 3);
+            const auto item = activeConsumable(slot);
+            if (item.id >= 0)
+                std::snprintf(line, sizeof line, "Item ID %d: %d held, maximum %d. Applies when gameplay resumes; included in game saves.", item.id, item.quantity, item.maximum);
+            else
+                std::snprintf(line, sizeof line, "Equip a consumable in this HUD slot first.");
+            if (numberRow("Quantity", line, &quantity, 1, std::max(1, item.maximum), 1, 10, "Apply", item.id >= 0 && item.maximum >= 1))
+                requestConsumableQuantity(slot, quantity);
+            static int capacity = 50;
+            std::snprintf(line, sizeof line, "%d slots now; the items held need at least %d. Applies when gameplay resumes; included in game saves. Existing items are never discarded.",
+                          inventorySize(), minimumInventorySize());
+            if (numberRow("Inventory size (1-100)", line, &capacity, std::min(100, minimumInventorySize()), 100, 1, 10, "Apply",
+                          inventorySize() >= 0))
+                requestInventorySize(capacity);
             static int spawn = 0, spawnCount = 1;
             const int items = spawnItemCount();
             if (items)
             {
                 spawn = std::clamp(spawn, 0, items - 1);
-                if (ImGui::BeginCombo("Spawn item", spawnItem(spawn).name))
-                {
-                    for (int i = 0; i < items; ++i)
-                        if (ImGui::Selectable(spawnItem(i).name, i == spawn)) spawn = i;
-                    ImGui::EndCombo();
-                }
-                ImGui::SliderInt("Spawn count", &spawnCount, 1, 10);
-                if (ImGui::Button("Give item")) requestSpawn(spawnItem(spawn).id, spawnCount);
-                ImGui::TextDisabled("Given when gameplay resumes, while there is room. Story and key items are excluded.");
+                listRow("Spawn item", "Story and key items are excluded.", &spawn, items, [](int i) { return spawnItem(i).name; }, nullptr);
+                ui::beginRow("Spawn count", "Given when gameplay resumes, while there is room.");
+                ImGui::SetNextItemWidth(controlWidth("Give item"));
+                ImGui::SliderInt("##count", &spawnCount, 1, 10);
+                bool focused = ImGui::IsItemFocused();
+                ImGui::SameLine();
+                if (rowButton("Give item", true, focused))
+                    requestSpawn(spawnItem(spawn).id, spawnCount);
+                ui::endRow(focused);
             }
-            else ImGui::TextDisabled("Item names appear once the game has loaded its messages.");
-            ImGui::Separator();
-            toggle("Fast-forward always on", Cheat::FastForwardLock,
-                   "At the Video tab's fast-forward speed. Or hold the Fast forward binding (Controls tab: ` or the touchpad). Sound is muted.");
-            ImGui::Separator();
-            ImGui::TextWrapped("Cheats reset each launch: toggles off, ABS 1x, movement 100%.");
-        });
+            else
+                note("Item names appear once the game has loaded its messages.");
+
+            ui::heading("Dungeons and the world");
+            cheatRow("Key finder", Cheat::KeyFinder, "The monster carrying the floor's key blinks gold on the map.");
+            cheatRow("Reveal floor map", Cheat::RevealFloorMap, "Shows the whole dungeon floor on the map, chests and Atla included.");
+            int speed = movementPercent();
+            if (ui::sliderRow("Movement speed", "How fast your party walks and runs.", &speed, 50, 200, "%d%%"))
+                setMovementPercent(speed);
+            cheatRow("Freeze time of day", Cheat::FreezeTimeOfDay, "Holds sky and lighting; game timers continue.");
+            cheatRow("Fish always bite", Cheat::FishingHelper, "Fish near the bait take it and stay hooked until you reel in.");
+            cheatRow("Fast-forward always on", Cheat::FastForwardLock,
+                     "At the Video tab's fast-forward speed. Or hold the Fast forward binding (Controls tab: ` or the touchpad). Sound is muted.");
+
+            ImGui::Spacing();
+            note("Cheats reset each launch: toggles off, ABS 1x, movement 100%.");
+        }
+
         // Travel and progress (dc_warp.h): carried out when the game is idle (a town's free walk, a dungeon's free
         // play), through the game's own fades and loads.
-        bozo::app::ui::registerTab("Travel", [] {
-            ImGui::TextWrapped("Status: %s", dc::warp::status().c_str());
-            ImGui::TextDisabled("Each runs as soon as you are walking freely in a town or a dungeon (not in a menu, a talk or an interior).");
-            ImGui::Separator();
+        void drawTravel()
+        {
+            ui::beginRow("Status", "Each runs as soon as you are walking freely in a town or a dungeon (not in a menu, a talk or an interior).");
+            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + ui::rowWidth());
+            ImGui::TextWrapped("%s", dc::warp::status().c_str());
+            ImGui::PopTextWrapPos();
+            ui::endRow();
+
+            ui::heading("Places");
             static int place = 0;
-            if (ImGui::BeginCombo("Town or area", dc::warp::place(place).name))
-            {
-                for (int i = 0; i < dc::warp::placeCount(); ++i)
-                    if (ImGui::Selectable(dc::warp::place(i).name, i == place))
-                        place = i;
-                ImGui::EndCombo();
-            }
-            if (ImGui::Button("Warp there"))
+            if (listRow("Town or area", "At its default entrance.", &place, dc::warp::placeCount(),
+                        [](int i) { return dc::warp::place(i).name; }, "Warp there"))
                 dc::warp::requestPlace(dc::warp::place(place).map);
-            ImGui::Separator();
             static int dungeon = 0, floor = 1;
-            if (ImGui::BeginCombo("Dungeon", dc::warp::dungeon(dungeon).name))
-            {
-                for (int i = 0; i < dc::warp::dungeonCount(); ++i)
-                    if (ImGui::Selectable(dc::warp::dungeon(i).name, i == dungeon))
-                        dungeon = i;
-                ImGui::EndCombo();
-            }
-            ImGui::SliderInt("Floor", &floor, 1, dc::warp::dungeon(dungeon).floors);
-            floor = std::clamp(floor, 1, dc::warp::dungeon(dungeon).floors);
-            if (ImGui::Button("Warp to that floor"))
+            listRow("Dungeon", nullptr, &dungeon, dc::warp::dungeonCount(), [](int i) { return dc::warp::dungeon(i).name; }, nullptr);
+            const int floors = dc::warp::dungeon(dungeon).floors;
+            floor = std::clamp(floor, 1, floors);
+            ui::beginRow("Floor", "The last floor is the boss's. A floor reached by warp counts as reached on the entrance menu.");
+            ImGui::SetNextItemWidth(controlWidth("Warp to that floor"));
+            ImGui::SliderInt("##floor", &floor, 1, floors);
+            floor = std::clamp(floor, 1, floors);
+            bool focused = ImGui::IsItemFocused();
+            ImGui::SameLine();
+            if (rowButton("Warp to that floor", true, focused))
                 dc::warp::requestDungeon(dungeon, floor - 1);
-            ImGui::TextDisabled("The last floor is the boss's. A floor reached by warp counts as reached on the entrance menu.");
-            if (ImGui::Button("Teleport to the next monster"))
+            ui::endRow(focused);
+            if (actionRow("Next monster", "In a dungeon: next to the next live monster of the floor, in turn.", "Teleport"))
                 dc::warp::requestMonster();
-            ImGui::TextDisabled("In a dungeon: next to the next live monster of the floor, in turn.");
-            ImGui::Separator();
-            if (ImGui::Button("Unlock every georama part"))
+
+            ui::heading("Progress");
+            if (actionRow("Unlock every georama part",
+                          "Every town's buildings, villagers and elements, as if every Atla were opened. The dungeons' Atla are then empty.",
+                          "Unlock"))
                 dc::warp::requestGeorama();
-            ImGui::TextDisabled("Every town's buildings, villagers and elements, as if every Atla were opened. The dungeons' Atla are then empty.");
-            if (ImGui::Button("Open the whole world map"))
+            if (actionRow("Open the whole world map", "Every town and dungeon on the world map, and the World Map item.", "Open"))
                 dc::warp::requestWorld();
-            ImGui::TextDisabled("Every town and dungeon on the world map, and the World Map item.");
-            ImGui::Separator();
-            static int chapter = 2;
-            if (ImGui::BeginCombo("Story chapter", dc::warp::chapterName(chapter)))
-            {
-                for (int i = 1; i <= dc::warp::chapterCount(); ++i)
-                    if (ImGui::Selectable(dc::warp::chapterName(i), i == chapter))
-                        chapter = i;
-                ImGui::EndCombo();
-            }
-            if (ImGui::Button("Advance the story to that chapter"))
+            static int chapter = 2; // 1-based, as the warp counts them
+            int index = std::clamp(chapter, 1, dc::warp::chapterCount()) - 1;
+            const bool advance = listRow("Story chapter",
+                                         "Sets the story state a playthrough has when that chapter starts (allies and their weapons, the "
+                                         "dungeons before it cleared, the places visited). It never moves the story back. Save first: "
+                                         "it is meant for testing, and skipped key items and house events are not all recreated.",
+                                         &index, dc::warp::chapterCount(), [](int i) { return dc::warp::chapterName(i + 1); }, "Advance");
+            chapter = index + 1;
+            if (advance)
                 dc::warp::requestChapter(chapter);
-            ImGui::TextWrapped("Sets the story state a playthrough has when that chapter starts (allies and their weapons, the "
-                               "dungeons before it cleared, the places visited). It never moves the story back. Save first: "
-                               "it is meant for testing, and skipped key items and house events are not all recreated.");
-        });
+        }
+    }
+
+    void registerMenu()
+    {
+        ui::registerTab("Cheats", drawCheats);
+        ui::registerTab("Travel", drawTravel);
     }
 }

@@ -2091,6 +2091,15 @@ namespace dc::native
             std::vector<bozo::render::Vertex> vertices;
         };
         std::vector<ShadowDraw> g_shadowDraws;
+        // The last shadow frame's origin (its CFrame position, + 0x220) MGDrawShadow / Fast / Fast2 were given. Their
+        // drawing may finish after the hook returns (a checkpoint leaves and resumes it), so it is not cleared: a shadow
+        // draw takes it when the plane's point (+ 0x2B0) is below or above it, the same x and z (every caller moves the
+        // point along y only).
+        struct
+        {
+            bool set = false;
+            float at[3] = {};
+        } g_shadowOrigin;
 
         // A shadow-mode draw: the MDT's triangles (CreateVUdataShadow's reading: each primitive's index tuples taken
         // three by three as triangles; a strip's when the primitive is one), positions only.
@@ -2099,28 +2108,47 @@ namespace dc::native
             const uint32_t mdt = m.mdt;
             ShadowDraw draw;
             // DrawVu1's own projection for every shadow draw (its SetShadowData): clip x view x RenderInfo + 0x2D0 x the
-            // object. + 0x2D0 is the scene light's shadow matrix (EdSetLightParam in the towns): shadows are cast along the
-            // light, turning with the time of day. Its plane lies 12.8 below the shadow model's origin (its translation
-            // column, (-12.8 kx, -12.8, -12.8 kz)), and the characters' shadows landed a body's height below their feet, off
-            // the screen; PCSX2 shows them at the feet (short at noon, long and to one side at dusk). For MGDrawShadowFast /
-            // MGDrawShadow (+ 0x320 = 1 / 2) the plane is put through the model's origin, the feet. (Matched against PCSX2;
-            // the microprogram's own handling of the 12.8 is not traced. DrawVu1 copies + 0x2B0 / + 0x2C0, the point
-            // 12.8 lower and the normal DrawShadow gives, and does not use them.) MGDrawShade (+ 0x320 = 8, the buildings'
-            // shades: CMapObject::DrawShade) draws a flat mesh laid on the ground under the building through the same
-            // matrix, whatever the last shadow left there: through the plane 12.8 below, it was pushed along the light
-            // (a dark rectangle in front of the stairs) and under the ground (hidden by the ground's depth). Its plane is
-            // put through its origin too: the mesh stays where it lies.
+            // object. + 0x2D0 is ShadowMatrix's (0x128F00): along the scene light (+ 0x110, turning with the time of day)
+            // onto the plane through + 0x2B0 with the normal + 0x2C0, the point and normal MGDrawShadowFast / Fast2 /
+            // MGDrawShadow are given. Their callers put the shadow frame at the object's origin and the point below it:
+            // CCharacter::DrawShadow (NPCs too) 12.8 lower (gp - 0x7F68), a monster its own height lower, a map object
+            // + 0xE0 off. Through that point the characters' shadows landed a body's height below their feet, off the
+            // screen; PCSX2 shows them at the feet (short at noon, long and to one side at dusk). The plane is put through
+            // the shadow frame's origin (blobShadowHook notes it): the feet, at whatever height the ground is, as the Sun &
+            // Moon Temple's floors are (with the plane through the world's origin, as before, every shadow lay at height
+            // 0: issue #92). (The microprogram's own handling of the point is not traced; DrawVu1 copies + 0x2B0 / + 0x2C0
+            // and does not use them.) MGDrawShade (+ 0x320 = 8, the buildings' shades: CMapObject::DrawShade) draws a flat
+            // mesh laid on the ground under the building through the same matrix, whatever the last shadow left there:
+            // through that plane it was pushed along the light (a dark rectangle in front of the stairs) and under the
+            // ground. Its plane is put through the mesh's own origin: the mesh stays where it lies.
             Matrix shadowMatrix = load(rdram, renderInfo + 0x2D0u);
             if (const uint32_t mode = rd32(rdram, renderInfo + 0x320u); mode == 1u || mode == 2u || mode == 8u)
             {
-                shadowMatrix.m[12] = 0.0f;
-                shadowMatrix.m[13] = 0.0f;
-                shadowMatrix.m[14] = 0.0f;
+                const bool frame = mode != 8u && g_shadowOrigin.set && g_shadowOrigin.at[0] == rdf(rdram, renderInfo + 0x2B0u) &&
+                                   g_shadowOrigin.at[2] == rdf(rdram, renderInfo + 0x2B8u);
+                const float origin[3] = {frame ? g_shadowOrigin.at[0] : localToWorld.m[12], frame ? g_shadowOrigin.at[1] : localToWorld.m[13],
+                                         frame ? g_shadowOrigin.at[2] : localToWorld.m[14]};
+                float n[3], nn = 0.0f, toOrigin = 0.0f;
+                for (int i = 0; i < 3; ++i)
+                {
+                    n[i] = rdf(rdram, renderInfo + 0x2C0u + 4u * i);
+                    nn += n[i] * n[i];
+                    toOrigin += n[i] * (origin[i] - rdf(rdram, renderInfo + 0x2B0u + 4u * i));
+                }
+                // The same projection with the plane moved by s (along the normal, to the origin): T(s) x M x T(-s).
+                if (nn > 0.0f)
+                    for (int r = 0; r < 3; ++r)
+                    {
+                        float moved = n[r] * toOrigin / nn;
+                        for (int c = 0; c < 3; ++c)
+                            moved -= shadowMatrix.m[c * 4 + r] * n[c] * toOrigin / nn;
+                        shadowMatrix.m[12 + r] += moved;
+                    }
             }
             static int s_logged = 0;
             if (std::getenv("DC_PROBE_SHADOW") && s_logged++ < 6)
-                std::fprintf(stderr, "[dc:shadow] mode %u point (%g %g %g) normal (%g %g %g) local t (%g %g %g) 0x2D0 columns (%g %g %g %g | %g %g %g %g | %g %g %g %g | %g %g %g %g)\n",
-                             rd32(rdram, renderInfo + 0x320u), rdf(rdram, renderInfo + 0x2B0u), rdf(rdram, renderInfo + 0x2B4u), rdf(rdram, renderInfo + 0x2B8u),
+                std::fprintf(stderr, "[dc:shadow] mode %u origin %d (%g %g %g) point (%g %g %g) normal (%g %g %g) local t (%g %g %g) 0x2D0 columns (%g %g %g %g | %g %g %g %g | %g %g %g %g | %g %g %g %g)\n",
+                             rd32(rdram, renderInfo + 0x320u), g_shadowOrigin.set, g_shadowOrigin.at[0], g_shadowOrigin.at[1], g_shadowOrigin.at[2], rdf(rdram, renderInfo + 0x2B0u), rdf(rdram, renderInfo + 0x2B4u), rdf(rdram, renderInfo + 0x2B8u),
                              rdf(rdram, renderInfo + 0x2C0u), rdf(rdram, renderInfo + 0x2C4u), rdf(rdram, renderInfo + 0x2C8u), localToWorld.m[12], localToWorld.m[13],
                              localToWorld.m[14], rdf(rdram, renderInfo + 0x2D0u), rdf(rdram, renderInfo + 0x2D4u), rdf(rdram, renderInfo + 0x2D8u),
                              rdf(rdram, renderInfo + 0x2DCu), rdf(rdram, renderInfo + 0x2E0u), rdf(rdram, renderInfo + 0x2E4u), rdf(rdram, renderInfo + 0x2E8u),
@@ -4429,6 +4457,13 @@ namespace dc::native
         void blobShadowHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
         {
             const uint64_t saved = g_alpha2D;
+            // The frame the shadow is drawn from (not MGDrawShade's: it is given none): its origin is the shadow plane's.
+            if (const uint32_t frame = getRegU32(ctx, 4); ctx->pc != 0x00130760u && frame != 0u)
+            {
+                g_shadowOrigin.set = true;
+                for (int i = 0; i < 3; ++i)
+                    g_shadowOrigin.at[i] = rdf(rdram, frame + 0x220u + 4u * i);
+            }
             for (ShadowCall &call : g_shadowCalls)
                 if (call.address == ctx->pc && call.original)
                 {

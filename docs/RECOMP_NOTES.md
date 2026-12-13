@@ -359,12 +359,19 @@ from the ELF's own symbols.
   then Toan's 14 pieces): its marks and darkening now wait for the end of the frame's 3D (flushShadows, before the
   first 2D draw or at the frame's end) and the marks are depth-tested against the finished scene (the work target
   shares the frame's depth), so a character in front of a shadow is not darkened (the house's shadow over Toan).
-  (2) Position: DrawVu1 projects every shadow with clip x view x RenderInfo + 0x2D0 x the object; + 0x2D0 is the scene
-  light's projection (EdSetLightParam), which turns with the time of day. Its plane lies 12.8 below the shadow model's
-  origin, so the characters' shadows landed a body's height below their feet (off the screen in the save's Norune
-  spot: GS y 2183-2191, the frame ending at 2160). PCSX2 shows them at the feet (short at noon, long to one side at
-  dusk): for MGDrawShadowFast / MGDrawShadow the plane is put through the model's origin. Matched against PCSX2; how
-  the microprogram handles the 12.8 is not traced (DrawVu1 copies + 0x2B0 / + 0x2C0 and does not use them).
+  (2) Position: DrawVu1 projects every shadow with clip x view x RenderInfo + 0x2D0 x the object; + 0x2D0 is
+  ShadowMatrix's (0x128F00): along the scene light (+ 0x110, EdSetLightParam, turning with the time of day) onto the
+  plane through + 0x2B0 with the normal + 0x2C0 (RenderInfo is 0x1C75520: MGDrawShadowFast / Fast2 / MGDrawShadow copy
+  their point and normal there). The callers put the shadow frame at the object's origin and the point below it
+  (CCharacter::DrawShadow, NPCs too: 12.8, gp - 0x7F68, a constant; monsters their own height; map objects + 0xE0), so
+  the characters' shadows landed a body's height below their feet (off the screen in the save's Norune spot). PCSX2
+  shows them at the feet (short at noon, long to one side at dusk). The plane is put through the shadow frame's origin
+  (+ 0x220, noted by the shadow calls' hook; the draw may finish after the hook returns, at a checkpoint, so it is
+  matched by the point's x and z). Until 2026-12-13 the plane went through the world's origin (the translation zeroed),
+  right only where the ground is at height 0: on the Sun & Moon Temple's upper floor (feet at 48) and parts of Norune and
+  Queens the shadows were under the floor (issue #92). MGDrawShade's flat mesh (+ 0x320 = 8) is put through the mesh's
+  own origin. How the microprogram handles the point is not traced (DrawVu1 copies + 0x2B0 / + 0x2C0 and does not use
+  them).
   (3) Diagnosis: DC_PROBE_SHADOW=1 (the pass, the vectors, where the shadow lands), DC_PROBE_SEQ=1 now with B / D / E.
 - Test runs from the user's save (2026-11-01): build/load.pad (Start at 20, 23, 24 s, then Cross every 3 s: the menu
   opens on CONTINUE when a save exists) loads straight into Norune. The card is game/mc0 (gitignored); a copy of the

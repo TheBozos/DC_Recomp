@@ -13,6 +13,7 @@
 #include "dc_pad.h"
 #include "dc_state.h"
 #include "dc_warp.h"
+#include "dc_camera.h"
 #include <string>
 #include <cstdlib>
 #include <vector>
@@ -166,6 +167,7 @@ int main(int argc, char **argv)
     dc::install(d.runtime(), registry);
     dc::cheats::install(d.runtime(), registry);
     dc::warp::install(d.runtime(), registry);
+    dc::camera::install(d.runtime(), registry);
     dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu);
     dc::pad::install(registry);
     // Save states: DC's own part (the engine saves its runtime, libraries and host).
@@ -413,6 +415,8 @@ int main(int argc, char **argv)
         dc::cheats::setGraphicsAccess(&bozo::app::video::shared, &bozo::app::video::post);
         if (!bozo::app::userDirectory().empty()) // Options -> Language saves game.ini for the next start
             dc::cheats::setLanguageFile(bozo::app::userDirectory() / "game.ini");
+        if (!bozo::app::userDirectory().empty()) // the Video tab's Camera (dc_camera.h)
+            dc::camera::setSettingsFile(bozo::app::userDirectory() / "camera.ini");
         bozo::app::Game game;
         game.run = run;
         game.stop = [&] { host.requestStop(); };

@@ -1,5 +1,6 @@
 #include "dc_cheats.h"
 #include "dc_warp.h"
+#include "dc_camera.h"
 #include "bozo/app/settings_tabs.h"
 #include "imgui.h"
 #include <algorithm>
@@ -243,5 +244,15 @@ namespace dc::cheats
     {
         ui::registerTab("Cheats", drawCheats);
         ui::registerTab("Travel", drawTravel);
+        // After the Video tab's picture options: the dungeon camera (dc_camera.h).
+        ui::registerVideoOptions([] {
+            ui::heading("Camera");
+            bool walls = dc::camera::avoidWalls();
+            if (ui::toggleRow("Camera in front of walls",
+                              "In dungeons, a wall or pillar between the camera and your party brings the camera in front "
+                              "of it. Off: as the game, which lets them hide your party.",
+                              &walls))
+                dc::camera::setAvoidWalls(walls);
+        });
     }
 }

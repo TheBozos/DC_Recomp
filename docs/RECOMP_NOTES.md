@@ -569,6 +569,22 @@ from the ELF's own symbols.
   for the destination alpha: the clear writes the near end, the shape the far end, the parchment is drawn with the
   depth test at the far end. Compared with a PCSX2 shot of the same scene: the parchment's mean colour 164/150/121
   against 160/146/117. DC_PROBE_BALLOON=1 also logs the parchment texture's alpha range and the fade.
+- The camera in front of walls (2026-12-14, issue #91; an option, off by default): the dungeon's camera is the
+  CCameraFollow at 0x1DC45E0, aimed by script commands (_SET_FOLLOW_CAMERA, _ADD_CAMERA_ANGLE / DIST / HEIGHT);
+  CCameraFollow::Step (0x1247D0) puts its next position at the target + (d sin a, h, d cos a) and CCamera::Step
+  (0x123F30) eases the position (+ 0x260) toward it, the target the point it looks at (+ 0x270). No wall is tested
+  (the towns' EdMoveChara does: CheckCameraWidth, CameraAutoMove). dc_camera.cpp hooks the follow step: once it came
+  back, for that camera, in play (main mode 3, BtGameMode 1, no event), the line from + 0x270 to + 0x260 is tested
+  against the walls gathered as checkCollision (0x1AB740) gathers them for the party: the scratch allocator
+  (gp - 0x7468: base, + 8 units used, + 0xC capacity, 16-byte units; BufferAllClear puts its base at address 0)
+  emptied, 0x500 units taken (256 entries of 0x50: three corners at + 0, + 0x10, + 0x20, the normal + 0x30, flags
+  short + 0x46, mask 4 skipped by CheckHit (0x149D50) for moves), setCollisionData (0x1C0FC0)(the floor's
+  CDungeonMap at gp - 0x6338, the entries, the centre, 20, 1.5) for boxes every 30 units along the line. The scratch
+  is still in use then (2000 of 2048 units on Shipwreck floor 2): its bytes and units used are kept aside and put
+  back. A wall on the line puts the position 3 in front of it (never nearer than 6); the next step eases it back out.
+  Shipwreck floor 2, the same walk with the option off and on: two of 18 pictures had the camera inside a pillar
+  (the screen dark), with it on Toan in view. DC_CAMERA_WALLS=0 / 1 for a run; DC_PROBE_CAMERA=1 logs the line, the
+  boxes, the walls tested and the nearest hit. <user folder>/camera.ini keeps the setting (F2 Video, Camera).
 
 ### Native continuation: graphics DMA boundary (2026-11-05)
 

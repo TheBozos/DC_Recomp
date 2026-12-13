@@ -281,6 +281,10 @@ ABS at 1× and movement at 100%. See [the cheat reference](docs/CHEATS.md) for l
 map and advances the story to a chosen chapter. Each request waits until you walk freely, then goes through the
 game's own fade and loading. Save before advancing the story: it is meant for testing.
 
+**Camera.** In dungeons the game's camera keeps its distance through walls and pillars, which can hide your party.
+**F2 → Video → Camera in front of walls** (off by default, kept in `camera.ini` in the user folder) brings the
+camera in front of a wall between it and the party, using the game's own wall collision.
+
 **Language.** The USA disc also carries the European release's French, German, Italian and Spanish text and menus,
 and its program still picks them by a language code. The launcher's **Settings → Game language**, the game's own
 **Options → Language** and RecompLauncher's **Language** write `language = en`, `fr`, `de`, `it` or `es` to

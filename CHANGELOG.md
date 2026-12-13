@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- The settings window (F2) is BozoEngine's new one, made for a controller as well as the mouse: its sections in a
+  column, each setting a row with what it does, LB / RB to change section. The Cheats and Travel tabs follow it,
+  grouped under headings, each label beside its control. The Video tab gains a VSync setting, and the window a Quit
+  game button.
+- BozoEngine moves from 0.7.41 to 0.7.60.
+
 ## [0.8.4] - 2026-12-08
 
 ### Fixed

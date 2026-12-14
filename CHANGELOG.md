@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+- Shadows lay at one height whatever the ground's (issue #92): every character's, NPC's and monster's shadow was cast
+  on the ground at the level of the world's origin, so on higher ground (the Sun & Moon Temple's upper floors and
+  stairs, parts of Norune and Queens) it was hidden under the floor or drawn on a lower one. Shadows are now cast at the
+  feet, at whatever height they stand, as on the PS2. They stay flat there, as the game draws them: they do not bend
+  over steps.
+
 ### Changed
 - The settings window (F2) is BozoEngine's new one, made for a controller as well as the mouse: its sections in a
   column, each setting a row with what it does, LB / RB to change section. The Cheats and Travel tabs follow it,

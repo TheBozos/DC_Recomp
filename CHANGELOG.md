@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+- Camera in front of walls (**F2 → Video → Camera**, off by default; issue #91): in dungeons, a wall or pillar
+  between the camera and your party brings the camera in front of it instead of hiding the party, and the camera
+  eases back out once the way is clear. The game's own wall collision decides what is a wall.
+
 ### Fixed
 - Shadows lay at one height whatever the ground's (issue #92): every character's, NPC's and monster's shadow was cast
   on the ground at the level of the world's origin, so on higher ground (the Sun & Moon Temple's upper floors and

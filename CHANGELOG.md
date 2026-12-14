@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.5] - 2026-12-14
 
 ### Added
 - Camera in front of walls (**F2 → Video → Camera**, off by default; issue #91): in dungeons, a wall or pillar

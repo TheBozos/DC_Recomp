@@ -59,7 +59,10 @@ DISC_HASHES = {'SCUS_971.11': ELF_SHA1, 'TITLE.BIN': '8da27dd6a4f8d2090216b17d5d
                'DUN.BIN': 'ab7e56a4eeb69e178638088de6e57857d48f1d98'}
 STEPS = ['verify', 'extract', 'configure', 'tools', 'recompile', 'packs', 'compile', 'stage']
 # FetchContent sources (BozoEngine's runtime/CMakeLists.txt): <name>-src in the kit's deps/.
-FETCH_NAMES = ['sdl3', 'imgui']
+FETCH_NAMES = ['sdl3', 'imgui', 'wyrmyon']
+# Online co-op's invite codes: wyrmyon's UDP bridge (BozoEngine's bozo_add_invites), loaded at run time, so staged beside
+# the game by name. A kit of an older release has no deps/wyrmyon-src: the game is built without invite codes then.
+INVITE_LIBS = ['wyrmyon_link_udp.dll', 'libwyrmyon_link_udp.so']
 GAME_EXE = 'dc'
 EXE = '.exe' if os.name == 'nt' else ''
 KIT_MANIFEST = 'kit_manifest.json'
@@ -570,6 +573,9 @@ class Build:
             d = os.path.join(cache, n + '-src')
             if os.path.isdir(d):
                 out.append('-DFETCHCONTENT_SOURCE_DIR_%s=%s' % (n.upper(), d.replace('\\', '/')))
+            elif n == 'wyrmyon':
+                if self.kit:
+                    out.append('-DBOZO_INVITES=OFF')
             elif self.kit:
                 raise BuildError('the build kit has no deps/%s-src: the kit is incomplete or of an older release' % n)
         return out
@@ -652,6 +658,13 @@ class Build:
             for dll in runtime_dlls(exe, [os.path.dirname(exe), self.find_toolchain()]):
                 shutil.copy2(dll, os.path.join(self.game, os.path.basename(dll)))
                 staged.append(dll)
+        for lib in INVITE_LIBS:
+            src, dst = os.path.join(self.cmake_build, lib), os.path.join(self.game, lib)
+            if os.path.isfile(src):
+                shutil.copy2(src, dst)
+                staged.append(src)
+            elif os.path.isfile(dst):
+                os.remove(dst)  # a build without invite codes: no stale library from an earlier one
         shutil.copy2(self.elf(), os.path.join(self.game, ELF_NAME))
         shutil.copy2(os.path.join(self.cmake_build,'textures','dc_textures.bin'),os.path.join(self.game,'dc_textures.bin'))
         os.makedirs(os.path.join(self.game,'native_images'),exist_ok=True)

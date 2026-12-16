@@ -70,7 +70,8 @@ int main(int argc, char **argv)
     std::string wav, livePad, assetDir, dumpRam, language; // language: --language, else game.ini's
     std::string exportText, translationDir; // --export-text LANGUAGE FILE; --translations DIR (docs/TRANSLATIONS.md)
     std::string exportLanguage;
-    // Online co-op (BozoEngine's lockstep, its docs/netplay.md): --net-host [port], --net-join addr, --net-delay n ...
+    // Online co-op (BozoEngine's lockstep, its docs/netplay.md): --net-host [port], --net-invite [file] (host with an
+    // invite code), --net-join <addr:port or code>, --net-delay n ...
     bozo::net::CommandLine net;
     for (int i = 1; i < argc; ++i)
     {

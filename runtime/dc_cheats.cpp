@@ -1,6 +1,7 @@
 // Session-only cheat options. The UI touches atomic options; only the game
 // thread accesses guest state, at the actual resource-update boundaries.
 #include "dc_cheats.h"
+#include "bozo/net/rules.h"
 #include "bozo/port.h"
 #include "bozo/runtime.h"
 #include <array>
@@ -546,7 +547,8 @@ namespace dc::cheats
             returnVoid(ctx);
         }
     }
-    bool enabled(Cheat cheat) { return options[static_cast<size_t>(cheat)].load(std::memory_order_relaxed); }
+    // Online co-op: every cheat rests on both machines (they must compute the same game); the choices come back after.
+    bool enabled(Cheat cheat) { return !bozo::net::live() && options[static_cast<size_t>(cheat)].load(std::memory_order_relaxed); }
     void setEnabled(Cheat cheat, bool on) {
         if(options[static_cast<size_t>(cheat)].exchange(on,std::memory_order_relaxed)!=on && cheat==Cheat::FreezeTimeOfDay)
             timeGeneration.fetch_add(1,std::memory_order_relaxed);
@@ -580,7 +582,7 @@ namespace dc::cheats
     SpawnItem spawnItem(int index){std::lock_guard lock(spawnMutex);return index>=0 && index<int(spawnList.size())?spawnList[size_t(index)]:SpawnItem{};}
     void requestSpawn(int id,int count){if(spawnable(id))pendingSpawn.store(uint32_t(id)|uint32_t(std::clamp(count,1,10))<<16,std::memory_order_relaxed);}
     void refreshPlayer(const uint8_t *r,const R5900Context *c){publishPlayer(r,playerStatus(r,c));buildSpawnList(r);}
-    void applyPlayerEdits(uint8_t *r,const R5900Context *c){editPlayer(r,playerStatus(r,c));}
+    void applyPlayerEdits(uint8_t *r,const R5900Context *c){if(!bozo::net::live())editPlayer(r,playerStatus(r,c));}
     void install(Runtime &runtime, bozo::port::Registry &registry)
     {
         addLife = runtime.functions.generated(kAddLife); setLife = runtime.functions.generated(kSetLife);

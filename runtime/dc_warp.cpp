@@ -13,6 +13,7 @@
 #include "dc_warp.h"
 #include "dc_cheats.h"
 #include "dc_pad.h"
+#include "bozo/net/rules.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -904,16 +905,47 @@ namespace dc::warp
         return kShort[std::clamp(chapter, 1, 7)];
     }
 
-    void requestPlace(int map) { push({Kind::Place, map}); }
+    // A travel asked on one machine would take only that player's game away: not during online co-op. (A --cheat-script
+    // still runs: given to both machines, it moves both games on the same frame.)
+    bool online()
+    {
+        if (!bozo::net::live())
+            return false;
+        say("travel is off during online co-op");
+        return true;
+    }
+    void requestPlace(int map)
+    {
+        if (!online())
+            push({Kind::Place, map});
+    }
     void requestDungeon(int d, int floor)
     {
+        if (online())
+            return;
         d = std::clamp(d, 0, dungeonCount() - 1);
         push({Kind::Dungeon, d, std::clamp(floor, 0, kDungeons[d].floors - 1)});
     }
-    void requestMonster() { push({Kind::Monster}); }
-    void requestGeorama() { push({Kind::Georama}); }
-    void requestWorld() { push({Kind::World}); }
-    void requestChapter(int chapter) { push({Kind::Chapter, chapter}); }
+    void requestMonster()
+    {
+        if (!online())
+            push({Kind::Monster});
+    }
+    void requestGeorama()
+    {
+        if (!online())
+            push({Kind::Georama});
+    }
+    void requestWorld()
+    {
+        if (!online())
+            push({Kind::World});
+    }
+    void requestChapter(int chapter)
+    {
+        if (!online())
+            push({Kind::Chapter, chapter});
+    }
     std::string status()
     {
         std::lock_guard<std::mutex> lock(g_mutex);

@@ -4,6 +4,7 @@
 #include "dc_cheats.h"
 #include "dc_language.h"
 #include "dc_warp.h"
+#include "bozo/net/rules.h"
 #include "bozo/port.h"
 #include "bozo/runtime.h"
 #include "bozo/app/video_settings.h"
@@ -266,6 +267,7 @@ void travelKey(uint32_t pressed)
     if(travel.row==FloorChoice && delta)travel.floor=std::clamp(travel.floor+delta,1,dc::warp::dungeon(travel.dungeon).floors);
     if(travel.row==ChapterChoice && delta)travel.chapter=std::clamp(travel.chapter+(delta>0?1:-1),1,dc::warp::chapterCount());
     if(!(pressed&kCross))return;
+    if(bozo::net::live()){travel.note="Not during online co-op";return;}
     const char *queued="Queued: close Options to go";
     if(travel.row==WarpTown){dc::warp::requestPlace(dc::warp::place(travel.place).map);travel.note=queued;}
     else if(travel.row==WarpFloor){dc::warp::requestDungeon(travel.dungeon,travel.floor-1);travel.note=queued;}

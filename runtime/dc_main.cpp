@@ -2,6 +2,7 @@
 #include "bozo/audio/wav.h"
 #include "bozo/ee/dispatcher.h"
 #include "bozo/host/free_host.h"
+#include "bozo/net/lockstep.h"
 #include "bozo/port.h"
 #include "dc_functions.h"
 #include "dc_cheats.h"
@@ -35,6 +36,7 @@
 #include "bozo/app/device_pad.h"
 #include "bozo/app/video_settings.h"
 #include "bozo/app/window.h"
+#include "bozo/net/netplay_tab.h"
 #endif
 namespace dc
 {
@@ -67,9 +69,12 @@ int main(int argc, char **argv)
     std::string wav, livePad, assetDir, dumpRam, language; // language: --language, else game.ini's
     std::string exportText, translationDir; // --export-text LANGUAGE FILE; --translations DIR (docs/TRANSLATIONS.md)
     std::string exportLanguage;
+    // Online co-op (BozoEngine's lockstep, its docs/netplay.md): --net-host [port], --net-join addr, --net-delay n ...
+    bozo::net::CommandLine net;
     for (int i = 1; i < argc; ++i)
     {
         const std::string a = argv[i];
+        const auto value = [&]() -> std::string { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
         if (a == "--frames" && i + 1 < argc)
             options.frames = std::stoul(argv[++i]);
         else if (a == "--pad-script" && i + 1 < argc)
@@ -99,6 +104,9 @@ int main(int argc, char **argv)
         }
         else if (a == "--headless")
             window = false;
+        else if (a.rfind("--net-", 0) == 0 && net.consume(a, value))
+        {
+        }
         else if (a == "--profile-io")
             options.profileIo = true;
         else if (a == "--dump-ram" && i + 1 < argc)
@@ -111,6 +119,8 @@ int main(int argc, char **argv)
             options.saveState = argv[++i];
         else if (a == "--save-state-at" && i + 1 < argc)
             options.saveStateFrame = std::stoul(argv[++i]);
+        else if (a == "--cheat-script" && i + 1 < argc) // travel/progress commands by frame (dc_warp.cpp)
+            cheatScript = argv[++i];
 #ifdef DC_WITH_WINDOW
         else if (a == "--no-vsync")
             windowOptions.vsync = false;
@@ -118,8 +128,6 @@ int main(int argc, char **argv)
             windowOptions.fullscreen = true;
         else if (a == "--hidden") // never shown, and silent; captures read the game's offscreen picture
             windowOptions.hidden = mute = true;
-        else if (a == "--cheat-script" && i + 1 < argc) // travel/progress commands by frame (dc_warp.cpp)
-            cheatScript = argv[++i];
         else if (a == "--mute") // no sound device (a --wav recording still gets every sample)
             mute = true;
         else if (a == "--capture-dir" && i + 1 < argc)
@@ -173,6 +181,25 @@ int main(int argc, char **argv)
     // Save states: DC's own part (the engine saves its runtime, libraries and host).
     host.stateSections()->add({"dc", [&](bozo::state::Archive &a) { dc::state::serialize(a, d.runtime()); },
                                [] { return dc::state::unsaveable(); }});
+    // Online co-op: off until a player starts a session (F2's Online co-op tab, or --net-host / --net-join). Both
+    // machines run the game from the host's state on the same inputs; EE RAM is compared every second.
+    bozo::net::NetplayOptions netOptions;
+    netOptions.gameTag = options.gameTag;
+    netOptions.portVersion = DC_PORT_VERSION;
+    netOptions.cardFolder = options.cardDir;
+    netOptions.hold = net.hold;
+    netOptions.notify = [window](const std::string &line)
+    {
+#ifdef DC_WITH_WINDOW
+        if (window)
+        {
+            bozo::app::notify(line);
+            return;
+        }
+#endif
+        std::fprintf(stderr, "[dc:net] %s\n", line.c_str());
+    };
+    bozo::net::Lockstep lockstep(host, netOptions);
     std::string error;
     if (!host.setUp(d, dc_external_table, dc_external_count, &registry, error))
     {
@@ -359,6 +386,11 @@ int main(int argc, char **argv)
             audio.open();
 #endif
         uint64_t frames = 0;
+        if (std::string error; !net.start(lockstep, error))
+        {
+            std::fprintf(stderr, "[dc:net] %s\n", error.c_str());
+            return 2;
+        }
         try
         {
             frames = host.run();
@@ -368,6 +400,7 @@ int main(int argc, char **argv)
             std::fprintf(stderr, "[dc] native failure: %s\n", e.what());
             return 1;
         }
+        lockstep.finish();
         if (!dumpRam.empty())
             if (FILE *f = std::fopen(dumpRam.c_str(), "wb"))
             {
@@ -405,6 +438,7 @@ int main(int argc, char **argv)
     if (window)
     {
         dc::cheats::registerMenu();
+        bozo::net::registerNetplayTab(lockstep); // F2's Online co-op tab
         // video.ini (the launcher's Settings, the F2 Video tab and the in-game Graphics page) over the defaults, and the
         // environment over the file; --fullscreen keeps its meaning, the monitor as it is.
         bozo::app::video::loadAtStartup(windowOptions.width, windowOptions.height);

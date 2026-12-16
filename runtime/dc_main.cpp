@@ -212,6 +212,13 @@ int main(int argc, char **argv)
         std::fprintf(stderr, "[dc:net] %s\n", line.c_str());
     };
     bozo::net::Lockstep lockstep(host, netOptions);
+    // Online, each PC's picture follows its own player: the session's pad slot this PC plays (dc_coop).
+    static bozo::net::Lockstep *s_lockstep = nullptr;
+    s_lockstep = &lockstep;
+    dc::coop::setLocalPlayer([] {
+        const bozo::net::LockstepStatus status = s_lockstep->status();
+        return status.live ? static_cast<int>(status.session.localSlot) : -1;
+    });
     std::string error;
     if (!host.setUp(d, dc_external_table, dc_external_count, &registry, error))
     {

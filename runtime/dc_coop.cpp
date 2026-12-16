@@ -84,6 +84,7 @@
 // Only for that step: the game's auto camera (autoCamTrial) works from its own values each frame, so they are put back.
 #include "dc_coop.h"
 #include "dc_native_api.h"
+#include "dc_camera.h"
 #include "bozo/ram_size.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/net/rules.h"
@@ -239,6 +240,11 @@ namespace dc::coop
             uint32_t oneRevive;        // frames a standing player has been beside them
             uint32_t oneRise;          // frames of getting up left
             uint32_t oneThen;          // the game's next task when they fell (0xC9: the run's end, 0xCA: another character)
+            // Each player's own view (ownView): how far its eye may be from what it looks at, before a wall (0: no limit).
+            float reach[kPlayers];
+            // And where that eye is, as a move of the shared camera's eye (bit p of views: player p has one).
+            float view[kPlayers][3];
+            uint32_t views;
         };
         // A WEAPON_HAVE (0xF8 bytes) the game's routines see as NowWeaponHave while they wear another character's weapon.
         constexpr uint32_t kWearCopy = kShared + 0x1000u;
@@ -2473,6 +2479,7 @@ namespace dc::coop
         constexpr float kPullBack = 0.5f;     // of that drawn back, and as much risen: a steeper view, over the walls of
         constexpr float kRise = 1.0f;         // the narrow caves rather than into them
         constexpr float kEase = 0.08f;        // of the way to the wanted distance a frame
+        void ownReach(uint8_t *ram, const R5900Context *ctx, Runtime *rt); // below: each player's own view
         RecompiledFunction g_followStep = nullptr;
         void followStepHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
@@ -2522,10 +2529,132 @@ namespace dc::coop
                     std::memcpy(ram + camera + 0x2C0u, kept, sizeof kept);
                     ctx->cycles = c.cycles, ctx->checkpoints = c.checkpoints;
                     ctx->pc = ctx->r[31].uw[0];
+                    if (c.pc == kReturnSentinel && !c.leaving)
+                        ownReach(ram, ctx, rt);
                     return;
                 }
             }
+            const uint32_t back = ctx->r[31].uw[0];
             g_followStep(ram, ctx, rt);
+            if (camera == kCamera && enabled() && rt->functions.generated(kDunResident) && !ctx->leaving && ctx->pc == back)
+                ownReach(ram, ctx, rt);
+        }
+
+        // Each PC's own view (dc_native's ViewProvider): online, the picture follows this PC's player. The game's camera
+        // stays the shared one above (it is the game's: its memory is the same on every PC, and the sticks go by it);
+        // only the picture is drawn from another eye, looking the same way: behind this PC's player, at the distance the
+        // shared camera has before it is drawn back. Looking the same way, from a point within the shared view, it sees
+        // only what the shared view holds, which the game draws.
+        constexpr float kOwnMargin = 3.0f, kOwnWallNearest = 6.0f; // in front of a wall, as dc_camera's
+        int (*g_localPlayer)() = nullptr;
+        int ownPlayer()
+        {
+            static const int forced = [] {
+                const char *v = std::getenv("DC_OWN_VIEW");
+                return v && *v >= '0' && *v <= '4' && !v[1] ? *v - '1' : -2; // -1: off ("0"), -2: as the session says
+            }();
+            if (forced != -2)
+                return forced;
+            return bozo::net::live() && g_localPlayer ? g_localPlayer() : -1;
+        }
+        // Player p's own eye: what it looks at (the shared camera's look point moved as far as p is from the follow
+        // point), the way back to the eye (the shared camera's, a unit vector) and how far: the game's own distance
+        // (+0x2D0, which followStepHook only lends more for its step). False when p is not playing or the dungeon's
+        // camera is not in use.
+        struct OwnEye
+        {
+            float look[3], back[3], distance;
+        };
+        bool ownEye(const uint8_t *ram, uint32_t p, OwnEye &out)
+        {
+            if (p >= kPlayers || !freePlay(ram) || rd32(ram, kCamera + 0x2E0u) == 0u)
+                return false;
+            const float tx = rdf(ram, kCharaMain + 0x10u), ty = rdf(ram, kCharaMain + 0x14u), tz = rdf(ram, kCharaMain + 0x18u);
+            float lo[3] = {tx, ty, tz}, hi[3] = {tx, ty, tz}, own[3] = {tx, ty, tz};
+            bool mine = p == 0u;
+            for (uint32_t q = 1; q < kPlayers; ++q)
+                if (const State s = stateOf(ram, q); joined(s))
+                {
+                    const float at[3] = {s.x, s.y, s.z};
+                    for (int i = 0; i < 3; ++i)
+                        lo[i] = std::min(lo[i], at[i]), hi[i] = std::max(hi[i], at[i]);
+                    if (q == p)
+                        own[0] = s.x, own[1] = s.y, own[2] = s.z, mine = true;
+                }
+            if (!mine)
+                return false;
+            const float eye[3] = {rdf(ram, kCamera + 0x260u), rdf(ram, kCamera + 0x264u), rdf(ram, kCamera + 0x268u)};
+            const float look[3] = {rdf(ram, kCamera + 0x270u), rdf(ram, kCamera + 0x274u), rdf(ram, kCamera + 0x278u)};
+            const float d[3] = {eye[0] - look[0], eye[1] - look[1], eye[2] - look[2]};
+            const float length = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+            if (!(length > 1e-3f) || !std::isfinite(length))
+                return false;
+            const float gameDistance = rdf(ram, kCamera + 0x2D0u);
+            out.distance = std::isfinite(gameDistance) && gameDistance > kOwnWallNearest ? std::min(length, gameDistance) : length;
+            for (int i = 0; i < 3; ++i)
+                out.look[i] = look[i] + own[i] - (lo[i] + hi[i]) / 2.0f, out.back[i] = d[i] / length;
+            return true;
+        }
+        // Player k's eye, as a move of the shared camera's: `reach` the most it may be from what it looks at (0: no limit).
+        bool eyeShift(const uint8_t *ram, uint32_t k, float reach, float shift[3])
+        {
+            OwnEye e;
+            if (!ownEye(ram, k, e))
+                return false;
+            const float distance = reach > 0.0f ? std::min(e.distance, reach) : e.distance;
+            for (int i = 0; i < 3; ++i)
+                shift[i] = e.look[i] + e.back[i] * distance - rdf(ram, kCamera + 0x260u + static_cast<uint32_t>(i) * 4u);
+            return true;
+        }
+        // The simulation's part, after the camera's step, the same on every PC: how far each player's eye may go before a
+        // wall (dc_camera's test, the floor's walls), kept in the shared area for the picture.
+        void ownReach(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
+        {
+            Shared h = loadShared(ram);
+            for (uint32_t p = 0; p < kPlayers; ++p)
+            {
+                h.reach[p] = 0.0f;
+                OwnEye e;
+                if (!ownEye(ram, p, e))
+                    continue;
+                float to[3];
+                for (int i = 0; i < 3; ++i)
+                    to[i] = e.look[i] + e.back[i] * e.distance;
+                const float wall = dc::camera::wallAlong(ram, ctx, rt, e.look, to);
+                if (wall < 1.0f)
+                    h.reach[p] = std::max(kOwnWallNearest, wall * e.distance - kOwnMargin);
+            }
+            h.views = 0u;
+            for (uint32_t p = 0; p < kPlayers; ++p)
+                if (eyeShift(ram, p, h.reach[p], h.view[p]))
+                    h.views |= 1u << p;
+            storeShared(ram, h);
+        }
+        // The picture's part (dc_native's ViewProvider): this PC's player's eye.
+        bool ownView(const uint8_t *ram, float shift[3])
+        {
+            const int k = ownPlayer();
+            if (k < 0 || !enabled())
+                return false;
+            Shared h;
+            std::memcpy(&h, ram + kShared, sizeof h);
+            return eyeShift(ram, static_cast<uint32_t>(k), h.magic == kMagic ? h.reach[k] : 0.0f, shift);
+        }
+        // The game's part (dc_native's CullViews): every player's eye, as the camera's step left them (ownReach), on
+        // every PC alike (online, or any own view asked for by DC_OWN_VIEW): the game leaves out only what none sees.
+        int ownViews(const uint8_t *ram, float (*shifts)[3])
+        {
+            if (!enabled() || (!bozo::net::live() && ownPlayer() < 0) || !freePlay(ram) || rd32(ram, kCamera + 0x2E0u) == 0u)
+                return 0;
+            Shared h;
+            std::memcpy(&h, ram + kShared, sizeof h);
+            if (h.magic != kMagic)
+                return 0;
+            int n = 0;
+            for (uint32_t k = 0; k < kPlayers; ++k)
+                if (h.views & (1u << k))
+                    std::memcpy(shifts[n++], h.view[k], sizeof h.view[k]);
+            return n;
         }
 
         RecompiledFunction g_topStatus = nullptr;
@@ -2560,8 +2689,12 @@ namespace dc::coop
         return probe || bozo::net::live();
     }
 
+    void setLocalPlayer(int (*localPlayer)()) { g_localPlayer = localPlayer; }
+
     void install(Runtime &runtime, bozo::port::Registry &registry)
     {
+        dc::native::setViewProvider(&ownView);
+        dc::native::setCullViews(&ownViews);
         g_draw = registry.find(kDraw);
         if (!g_draw)
             g_draw = runtime.functions.generated(kDraw);

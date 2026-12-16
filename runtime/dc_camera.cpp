@@ -1,5 +1,6 @@
 // Camera in front of walls (dc_camera.h).
 #include "dc_camera.h"
+#include "bozo/net/rules.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -179,7 +180,7 @@ namespace dc::camera
             g_followStep(ram, ctx, rt);
             // Only once the step came back (an event due may make it leave and go on later), for the dungeon camera in
             // play (not an event's camera).
-            if (!g_on.load(std::memory_order_relaxed) || camera != kCamera || ctx->leaving || ctx->pc != back)
+            if (!g_on.load(std::memory_order_relaxed) || bozo::net::live() || camera != kCamera || ctx->leaving || ctx->pc != back)
                 return;
             if (static_cast<int32_t>(rd32(ram, kMainMode)) != 3 || static_cast<int32_t>(rd32(ram, kBtGameMode)) != 1 ||
                 rd32(ram, kBtEventMode) != 0u)
@@ -222,6 +223,10 @@ namespace dc::camera
     }
 
     bool avoidWalls() { return g_on.load(std::memory_order_relaxed); }
+    float wallAlong(uint8_t *ram, const R5900Context *ctx, Runtime *rt, const float from[3], const float to[3])
+    {
+        return nearestWall(ram, ctx, rt, {from[0], from[1], from[2]}, {to[0], to[1], to[2]});
+    }
     void setAvoidWalls(bool on)
     {
         if (g_on.exchange(on) != on)

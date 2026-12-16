@@ -28,6 +28,7 @@
 #include "bozo/hash.h"
 #include "bozo/libs/guest.h"
 #include "bozo/runtime_api.h"
+#include "bozo/net/rules.h"
 
 #include <array>
 #include <algorithm>
@@ -56,7 +57,38 @@ namespace dc::native
     namespace
     {
         constexpr uint32_t kVisualDrawVu1 = 0x00135000u;      // CVisualVu1::DrawVu1(uint *, float (*)[4], RenderInfo *, ...)
+        dc::native::CullViews g_cullViews = nullptr; // online co-op's players' views (setCullViews)
         uint64_t g_nativeFrameDraws = 0, g_nativeFrameMemberDraws = 0;
+        // Online co-op's own views (g_cullViews): CFrameVu1::DrawVu1 (0x129400) keeps a piece only if its box is in the
+        // game's camera's frame, unless the frame's +0xE0 is clear. With more than that frame seen (each PC its own
+        // player's view), the frames under the one drawn (+0x138 the first child, +0x13C the next) have it cleared for the
+        // draw: none is left out by it, the same on every PC (it writes RenderInfo's flags).
+        struct BoxTests
+        {
+            uint32_t frames[512];
+            uint8_t kept[512];
+            uint32_t count = 0;
+        };
+        void clearBoxTests(uint8_t *rdram, uint32_t frame, BoxTests &out)
+        {
+            uint32_t stack[64];
+            uint32_t depth = 0;
+            stack[depth++] = frame;
+            while (depth && out.count < 512u)
+            {
+                const uint32_t f = stack[--depth];
+                uint8_t *const test = rdram + ((f + 0xE0u) & bozo::kRamMask);
+                if (*test)
+                    out.frames[out.count] = f, out.kept[out.count++] = *test, *test = 0u;
+                auto word = [rdram](uint32_t a) {
+                    uint32_t v;
+                    std::memcpy(&v, rdram + (a & bozo::kRamMask), 4);
+                    return v;
+                };
+                for (uint32_t c = word(f + 0x138u), n = 0; c && n < 256u && depth < 64u; c = word(c + 0x13Cu), ++n)
+                    stack[depth++] = c;
+            }
+        }
         // The raw frame methods retain DC's hierarchy, LOD and lighting work.
         // Their output pointer only reaches native material/visual draws, which
         // return zero packet words. The outer wrappers no longer need a packet.
@@ -81,7 +113,18 @@ namespace dc::native
                 ctx->r[6] = {};
                 ctx->r[6].uw[0] = 0x01C75520u;
             }
+            static BoxTests s_boxTests; // the game's thread
+            s_boxTests.count = 0;
+            float shifts[4][3];
+            if (method == 0x00129400u && g_cullViews && g_cullViews(rdram, shifts) > 0)
+                clearBoxTests(rdram, frame, s_boxTests);
+            const uint32_t cleared = s_boxTests.count;
+            uint32_t keptFrames[512];
+            uint8_t kept[512];
+            std::memcpy(keptFrames, s_boxTests.frames, cleared * 4u), std::memcpy(kept, s_boxTests.kept, cleared);
             bozo_call_indirect(rdram, ctx, runtime, method);
+            for (uint32_t i = 0; i < cleared; ++i)
+                rdram[(keptFrames[i] + 0xE0u) & bozo::kRamMask] = kept[i];
             if (ctx->pc == caller && !ctx->leaving && ctx->r[2].uw[0] != 0u)
                 throw std::runtime_error("native frame draw: unexpected console output words");
         }
@@ -317,6 +360,127 @@ namespace dc::native
                     out.m[c * 4 + r] = a.m[0 * 4 + r] * b.m[c * 4 + 0] + a.m[1 * 4 + r] * b.m[c * 4 + 1] +
                                        a.m[2 * 4 + r] * b.m[c * 4 + 2] + a.m[3 * 4 + r] * b.m[3 + c * 4];
             return out;
+        }
+        // The inverse (Gauss-Jordan, partial pivoting); false for a singular matrix.
+        bool invert(const Matrix &in, Matrix &out)
+        {
+            double a[4][8];
+            for (int r = 0; r < 4; ++r)
+                for (int c = 0; c < 4; ++c)
+                    a[r][c] = in.m[c * 4 + r], a[r][c + 4] = r == c ? 1.0 : 0.0;
+            for (int c = 0; c < 4; ++c)
+            {
+                int pivot = c;
+                for (int r = c + 1; r < 4; ++r)
+                    if (std::fabs(a[r][c]) > std::fabs(a[pivot][c]))
+                        pivot = r;
+                if (std::fabs(a[pivot][c]) < 1e-12)
+                    return false;
+                for (int k = 0; k < 8; ++k)
+                    std::swap(a[c][k], a[pivot][k]);
+                const double d = a[c][c];
+                for (int k = 0; k < 8; ++k)
+                    a[c][k] /= d;
+                for (int r = 0; r < 4; ++r)
+                    if (r != c && a[r][c] != 0.0)
+                    {
+                        const double f = a[r][c];
+                        for (int k = 0; k < 8; ++k)
+                            a[r][k] -= f * a[c][k];
+                    }
+            }
+            for (int r = 0; r < 4; ++r)
+                for (int c = 0; c < 4; ++c)
+                    out.m[c * 4 + r] = static_cast<float>(a[r][c + 4]);
+            return true;
+        }
+
+        // Online co-op's own view (setViewProvider): the scene (RenderInfo 0x1C75520, and any other with its camera, as
+        // the one the game draws a piece that crosses the screen's edge with) drawn from an eye moved by `shift`, looking
+        // the same way: its world moved by -shift before the camera. The sky is drawn around the eye
+        // (left as it is), the screen-space program's pieces are not in the world. The effects' sprites, which the game
+        // projects itself, are taken back through the scene's projection and out through the moved one (`resprite`).
+        constexpr uint32_t kMainRenderInfo = 0x01C75520u;
+        dc::native::ViewProvider g_viewProvider = nullptr;
+        bool g_screenSpaceDraw = false;
+        struct OwnView
+        {
+            uint64_t frame = ~0ull; // the frame it was asked for (g_ownViewFrame)
+            bool on = false;
+            float shift[3] = {};
+            bool sprites = false;   // resprite is good (the scene's projection could be inverted)
+            Matrix resprite{};      // GS screen (x, y, Z, 1) of the game's view -> of the own view
+        };
+        OwnView g_ownView;
+        uint64_t g_ownViewFrame = 0; // frames published (publish)
+        Matrix shifted(const Matrix &m, const float (&s)[3])
+        {
+            Matrix out = m;
+            for (int c = 0; c < 4; ++c)
+                for (int r = 0; r < 3; ++r)
+                    out.m[c * 4 + r] -= s[r] * m.m[c * 4 + 3];
+            return out;
+        }
+        void refreshOwnView(const uint8_t *rdram)
+        {
+            if (g_ownView.frame == g_ownViewFrame)
+                return;
+            g_ownView.frame = g_ownViewFrame;
+            g_ownView.on = g_viewProvider && g_viewProvider(rdram, g_ownView.shift);
+            g_ownView.sprites = false;
+            if (!g_ownView.on)
+                return;
+            const Matrix toScreen = mul(load(rdram, kMainRenderInfo + 0x270u),
+                                        mul(load(rdram, kMainRenderInfo + 0x230u), load(rdram, kMainRenderInfo + 0x10u)));
+            Matrix back;
+            if (invert(toScreen, back))
+                g_ownView.resprite = mul(shifted(toScreen, g_ownView.shift), back), g_ownView.sprites = true;
+        }
+        // The numbers over a hit (CHitValue::Draw, 0x1B6560: a0 the entry, its point +0 in the world, or from its frame
+        // +0x10's place +0x220): the game projects the point itself (MGRotTransPers2D, the scene's view 0x1C75530, its
+        // scale 0x1C756C0, y twice for the 448 lines of the 2D rectangles). In the own view their sprites move as far as
+        // the point does on the screen.
+        constexpr uint32_t kHitValueDraw = 0x001B6560u;
+        RecompiledFunction g_hitValueDraw = nullptr;
+        bool g_hitMove = false;
+        int32_t g_hitDx = 0, g_hitDy = 0;
+        void hitValueDrawHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
+        {
+            refreshOwnView(rdram);
+            g_hitMove = false;
+            if (g_ownView.on)
+            {
+                const uint32_t entry = getRegU32(ctx, 4), frame = rd32(rdram, entry + 0x10u);
+                float p[3];
+                for (uint32_t i = 0; i < 3u; ++i)
+                    p[i] = rdf(rdram, entry + i * 4u) + (frame ? rdf(rdram, frame + 0x220u + i * 4u) : 0.0f);
+                const Matrix v = load(rdram, 0x01C75530u);
+                auto screen = [&](const float (&q)[3], float &x, float &y) {
+                    float o[3];
+                    for (int r = 0; r < 3; ++r)
+                        o[r] = v.m[r] * q[0] + v.m[4 + r] * q[1] + v.m[8 + r] * q[2] + v.m[12 + r];
+                    const float z = 1.0f / std::max(o[2], 1.0f);
+                    x = o[0] * z * rdf(rdram, 0x01C756C0u), y = 2.0f * o[1] * z * rdf(rdram, 0x01C756C4u);
+                };
+                const float own[3] = {p[0] - g_ownView.shift[0], p[1] - g_ownView.shift[1], p[2] - g_ownView.shift[2]};
+                float x0, y0, x1, y1;
+                screen(p, x0, y0), screen(own, x1, y1);
+                if (std::isfinite(x1 - x0) && std::isfinite(y1 - y0))
+                    g_hitMove = true, g_hitDx = static_cast<int32_t>(std::lround(x1 - x0)), g_hitDy = static_cast<int32_t>(std::lround(y1 - y0));
+            }
+            g_hitValueDraw(rdram, ctx, runtime);
+            g_hitMove = false;
+        }
+        // A piece's local-to-world matrix as the own view draws it.
+        Matrix ownView(const uint8_t *rdram, uint32_t renderInfo, const Matrix &localToWorld)
+        {
+            if (!g_viewProvider || g_inSky || g_screenSpaceDraw)
+                return localToWorld;
+            if (renderInfo != kMainRenderInfo &&
+                std::memcmp(rdram + (renderInfo & bozo::kRamMask) + 0x10u, rdram + kMainRenderInfo + 0x10u, 64u) != 0)
+                return localToWorld;
+            refreshOwnView(rdram);
+            return g_ownView.on ? shifted(localToWorld, g_ownView.shift) : localToWorld;
         }
 
         // VU1 skips every program it is asked to run: it runs no microcode. The counters below count the skipped
@@ -1253,7 +1417,7 @@ namespace dc::native
                 }
             }
             DrawSetup setup;
-            setup.clip = mul(mul(load(rdram, renderInfo + 0x230u), load(rdram, renderInfo + 0x10u)), localToWorld);
+            setup.clip = mul(mul(load(rdram, renderInfo + 0x230u), load(rdram, renderInfo + 0x10u)), ownView(rdram, renderInfo, localToWorld));
             setup.toScreen = mul(load(rdram, renderInfo + 0x270u), setup.clip);
             setup.lighting = lightingFor(g_lights, localToWorld);
             setup.uvScale = g_lights.uvScale;
@@ -1953,7 +2117,9 @@ namespace dc::native
                 g_objectState.valid = false;
                 return;
             }
+            g_screenSpaceDraw = screenSpace;
             drawModel(rdram, model, load(rdram, localToWorld), renderInfo, !shadow && !screenSpace);
+            g_screenSpaceDraw = false;
             if (shadow)
                 noteShadow(rdram, model, load(rdram, localToWorld), renderInfo, false); // a model drawn in the shadow pass
             g_objectState.valid = false;
@@ -2159,7 +2325,8 @@ namespace dc::native
                              rdf(rdram, renderInfo + 0x2ECu), rdf(rdram, renderInfo + 0x2F0u), rdf(rdram, renderInfo + 0x2F4u), rdf(rdram, renderInfo + 0x2F8u),
                              rdf(rdram, renderInfo + 0x2FCu), rdf(rdram, renderInfo + 0x300u), rdf(rdram, renderInfo + 0x304u), rdf(rdram, renderInfo + 0x308u),
                              rdf(rdram, renderInfo + 0x30Cu));
-            const Matrix clip = mul(mul(mul(load(rdram, renderInfo + 0x230u), load(rdram, renderInfo + 0x10u)), shadowMatrix), localToWorld);
+            const Matrix clip = mul(mul(load(rdram, renderInfo + 0x230u), load(rdram, renderInfo + 0x10u)),
+                                    ownView(rdram, renderInfo, mul(shadowMatrix, localToWorld)));
             draw.toScreen = mul(load(rdram, renderInfo + 0x270u), clip);
             // The marks are depth-tested against the scene (endShadowHook); lying on the ground, they are pulled 0.05 %
             // nearer (GS Z, larger nearer) so the ground's own depth does not hide them where the two are equal.
@@ -2765,33 +2932,44 @@ namespace dc::native
         // far one (0x1C756F8), 8 / 4 above / below the frame (y within 112 of the centre 0x1C756D4), 2 / 1 left / right
         // of it (x within 320 of the centre 0x1C756D0). Behind the camera (w <= 0) the tests reverse, as the game's do.
         // Widescreen culls against the wider frame's half width instead, so what its sides show is drawn.
+        // Online co-op (g_cullViews): the flags common to every player's own view (the point moved by -shift: the game's
+        // camera moved there), so what any of them sees is kept, a box (whose corners' flags the game ANDs) as well.
         void clipVertexHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
             ctx->pc = getRegU32(ctx, 31);
             const Matrix m = load(rdram, 0x01C755F0u);
             const uint32_t point = getRegU32(ctx, 4);
-            float in[4], out[4];
+            float in[4];
             for (uint32_t k = 0; k < 4u; ++k)
                 in[k] = rdf(rdram, point + k * 4u);
-            for (int r = 0; r < 4; ++r)
-                out[r] = m.m[r] * in[0] + m.m[4 + r] * in[1] + m.m[8 + r] * in[2] + m.m[12 + r] * in[3];
-            float w = out[3];
-            if (w == 0.0f)
-                w = 1.0f;
-            const float x = out[0] * (1.0f / w) - rdf(rdram, 0x01C756D0u), y = out[1] * (1.0f / w) - rdf(rdram, 0x01C756D4u);
-            const float halfW = frameW() / 2.0f;
-            uint32_t flags = 0;
-            if (w < rdf(rdram, 0x01C756E8u))
-                flags = 0x20u;
-            if (rdf(rdram, 0x01C756F8u) < w)
-                flags |= 0x10u;
-            if (0.0f < w)
+            const float nearW = rdf(rdram, 0x01C756E8u), farW = rdf(rdram, 0x01C756F8u);
+            const float cx = rdf(rdram, 0x01C756D0u), cy = rdf(rdram, 0x01C756D4u), halfW = frameW() / 2.0f;
+            auto flagsAt = [&](const float (&p)[4]) {
+                float out[4];
+                for (int r = 0; r < 4; ++r)
+                    out[r] = m.m[r] * p[0] + m.m[4 + r] * p[1] + m.m[8 + r] * p[2] + m.m[12 + r] * p[3];
+                float w = out[3];
+                if (w == 0.0f)
+                    w = 1.0f;
+                const float x = out[0] * (1.0f / w) - cx, y = out[1] * (1.0f / w) - cy;
+                uint32_t flags = 0;
+                if (w < nearW)
+                    flags = 0x20u;
+                if (farW < w)
+                    flags |= 0x10u;
+                if (0.0f < w)
+                    flags |= (y < -112.0f ? 8u : 0u) | (112.0f < y ? 4u : 0u) | (x < -halfW ? 2u : 0u) | (halfW < x ? 1u : 0u);
+                else
+                    flags |= (-112.0f < y ? 8u : 0u) | (y < 112.0f ? 4u : 0u) | (-halfW < x ? 2u : 0u) | (x < halfW ? 1u : 0u);
+                return flags;
+            };
+            uint32_t flags = flagsAt(in);
+            float shifts[4][3];
+            const int views = flags && g_cullViews ? g_cullViews(rdram, shifts) : 0;
+            for (int v = 0; v < views && flags; ++v)
             {
-                flags |= (y < -112.0f ? 8u : 0u) | (112.0f < y ? 4u : 0u) | (x < -halfW ? 2u : 0u) | (halfW < x ? 1u : 0u);
-            }
-            else
-            {
-                flags |= (-112.0f < y ? 8u : 0u) | (y < 112.0f ? 4u : 0u) | (-halfW < x ? 2u : 0u) | (x < halfW ? 1u : 0u);
+                const float p[4] = {in[0] - shifts[v][0] * in[3], in[1] - shifts[v][1] * in[3], in[2] - shifts[v][2] * in[3], in[3]};
+                flags &= flagsAt(p);
             }
             setRegU64(ctx, 2, flags);
         }
@@ -3123,7 +3301,10 @@ namespace dc::native
             const uint32_t texture = getRegU32(ctx, 5);
             if (texture == 0u)
                 return;
-            const Rect d = rectAt(rdram, getRegU32(ctx, 6)), src = rectAt(rdram, getRegU32(ctx, 7));
+            Rect d = rectAt(rdram, getRegU32(ctx, 6));
+            const Rect src = rectAt(rdram, getRegU32(ctx, 7));
+            if (g_hitMove) // the numbers over a hit, in the own view
+                d.x += g_hitDx, d.y += g_hitDy;
             uint32_t rgba = 0x80808080u;
             if (entry == 0x0015C310u)
                 rgba = 0x00808080u | (getRegU32(ctx, 8) & 0xFFu) << 24;
@@ -3421,11 +3602,23 @@ namespace dc::native
             const float tw = texture ? static_cast<float>(texture->width) : fromMade ? 640.0f : 1.0f,
                         th = texture ? static_cast<float>(texture->height) : fromMade ? static_cast<float>(made.frameHeight) : 1.0f;
             bozo::render::Vertex k[4];
+            refreshOwnView(rdram);
             for (int i = 0; i < 4; ++i)
             {
                 k[i].x = p[i].x;
                 k[i].y = p[i].y;
                 k[i].z = p[i].z;
+                if (g_ownView.on && g_ownView.sprites)
+                {
+                    // Back through the game's projection, out through the own view's.
+                    const float in[4] = {p[i].x, p[i].y, p[i].z, 1.0f};
+                    float o[4];
+                    for (int r = 0; r < 4; ++r)
+                        o[r] = g_ownView.resprite.m[r] * in[0] + g_ownView.resprite.m[4 + r] * in[1] +
+                               g_ownView.resprite.m[8 + r] * in[2] + g_ownView.resprite.m[12 + r] * in[3];
+                    if (o[3] > 1e-6f)
+                        k[i].x = o[0] / o[3], k[i].y = o[1] / o[3], k[i].z = std::clamp(o[2] / o[3], 0.0f, 16777215.0f);
+                }
                 // A made picture's texels are the frame's pixels (as the 2D sprites of one, frameU): under widescreen
                 // its 640 game pixels are within the wider frame's, so u / 640 read the wrong part of it (the torches'
                 // flames were a thin cut-off strip beside each torch).
@@ -4806,9 +4999,19 @@ namespace dc::native
         }
     }
 
+    void setViewProvider(ViewProvider provider) { g_viewProvider = provider; }
+    void setCullViews(CullViews views) { g_cullViews = views; }
+
     void queryVisibility(Runtime &runtime, R5900Context &ctx)
     {
         ++g_visibilityBatches;
+        // Online, the answers go into the game's memory, which must be the same on every PC: not from this PC's picture
+        // (its own view, and a depth tile that comes when the present thread reads it), but as headless gives them.
+        if (bozo::net::live())
+        {
+            resolveVisibility(runtime, ctx, [](int32_t, int32_t) { return 0u; });
+            return;
+        }
         auto &renderer = bozo::render::Renderer::instance();
         bool requested = false;
         resolveVisibility(runtime, ctx, [&](int32_t x, int32_t y) {
@@ -5011,6 +5214,8 @@ namespace dc::native
                     registry.registerFunction(hook.address, &countHook);
         registry.registerFunction(kVisualDrawVu1, &drawVu1Hook);
         registry.registerFunction(0x0012ED80u, &frameDrawHook);
+        if ((g_hitValueDraw = registry.find(kHitValueDraw)) || (g_hitValueDraw = runtime.functions.generated(kHitValueDraw)))
+            registry.registerFunction(kHitValueDraw, &hitValueDrawHook);
         registry.registerFunction(0x0012A110u, &frameDrawHook);
         registry.registerFunction(0x00134BC0u, &drawVu1Hook);
         registry.registerFunction(kCreateFromMdt, &createFromMdtHook);
@@ -5156,6 +5361,7 @@ namespace dc::native
             return;
         bozo::render::Renderer &renderer = bozo::render::Renderer::instance();
         ++g_publishedFrames;
+        ++g_ownViewFrame;
         if (g_extentRam)
             extentCheck(g_extentRam);
         static uint32_t s_frames = 0;

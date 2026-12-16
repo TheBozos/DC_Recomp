@@ -4,13 +4,13 @@ ramhash.py ram.bin              -> "ram <16 hex> masked <16 hex>"
 ramhash.py a.bin b.bin          -> the byte ranges where the two dumps differ, the stack's marked
 
 ram: sha256 of the 32 MB of EE RAM (what build/tmp/np/run.sh prints). masked: the same with the main thread's stack
-(0x1F00000-0x1F80000, crt0's _stack 0x1F80000, 512 KB) zeroed: what a decompiled routine leaves different there is
-dead data under sp (the recompiled original's frames and temporaries).
+(0x1F80000-0x2000000: crt0's _stack 0x1F80000 and its 512 KB, the game's code running near the top, sp 0x1FFFxxx)
+zeroed: what a decompiled routine leaves different there is dead data under sp (the recompiled original's frames).
 """
 import hashlib, sys
 
 RAM = 32 * 1024 * 1024
-STACK = (0x1F00000, 0x1F80000)
+STACK = (0x1F80000, 0x2000000)
 
 def load(path):
     with open(path, 'rb') as f:

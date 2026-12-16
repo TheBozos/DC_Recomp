@@ -10,7 +10,7 @@ exe=$1 tag=$2 frames=$3; shift 3
 R=${DC_REF_DIR:-D:/DC_Recomp/build}
 export TMP=$R/tmp TEMP=$R/tmp PS2X_DETERMINISTIC=1
 O=$R/tmp/decomp/$tag; rm -rf "$O" "$O-cards"; mkdir -p "$O"; cp -r "$R/re/map/cards" "$O-cards"
-"$exe" --frames "$frames" --card-dir "$O-cards" --load-state "$R/re/map/dun.state" --pad-script "$R/tmp/np/walk.pad" \
+"$exe" --frames "$frames" --card-dir "$O-cards" --load-state "$R/re/map/dun.state" --pad-script "${DC_REF_PAD:-$R/tmp/np/walk.pad}" \
     --dump-ram "$O/ram.bin" "$@" > "$O.log" 2>&1
 code=$?
 rm -rf "$O-cards"

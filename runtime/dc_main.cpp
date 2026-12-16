@@ -112,6 +112,8 @@ int main(int argc, char **argv)
             options.saveState = argv[++i];
         else if (a == "--save-state-at" && i + 1 < argc)
             options.saveStateFrame = std::stoul(argv[++i]);
+        else if (a == "--cheat-script" && i + 1 < argc) // travel/progress commands by frame (dc_warp.cpp)
+            cheatScript = argv[++i];
 #ifdef DC_WITH_WINDOW
         else if (a == "--no-vsync")
             windowOptions.vsync = false;
@@ -119,8 +121,6 @@ int main(int argc, char **argv)
             windowOptions.fullscreen = true;
         else if (a == "--hidden") // never shown, and silent; captures read the game's offscreen picture
             windowOptions.hidden = mute = true;
-        else if (a == "--cheat-script" && i + 1 < argc) // travel/progress commands by frame (dc_warp.cpp)
-            cheatScript = argv[++i];
         else if (a == "--mute") // no sound device (a --wav recording still gets every sample)
             mute = true;
         else if (a == "--capture-dir" && i + 1 < argc)

@@ -40,8 +40,11 @@ call to it, direct or indirect, reaches the decompiled routine.
   included: dead by the ABI, a temporary can still reach memory (a later routine spills a dead register into its
   frame: a2 after `sceVu0CopyVector` ended up in a stack word of the main thread at 0x1fff4c8, nothing else changed),
   and then the run's RAM is no longer the reference's. Set them with `Call::leave*` in a block of their own, after
-  the routine's real work, with a comment saying where they come from. VU0's registers and flags are free (no spill of
-  them seen; the game clears VU0's sticky flags before it reads them). The dead stack under sp is not reproduced.
+  the routine's real work, with a comment saying where they come from. VU0's registers are not compared by the check
+  but are not all dead: `pre_trance_normal` loads a matrix into vf10-vf13 that `trance_normal` reads in later calls,
+  and a VU0 register stored whole after a partial write carries its stale fields to memory (`trance_normal`'s normal
+  gets vf22's old w). Read and leave those with `Call::readVf`/`leaveVf`; the RAM hash catches a miss. VU0's flags
+  are free (the game clears the sticky ones before it reads them). The dead stack under sp is not reproduced.
 - PS2 floats are not IEEE: arithmetic must go through `ps2float.h` (BozoEngine's `bozo::ps2f`), never the host's float
   unit: the FPU's add and sub truncate, VU0's (`ps2::vu`) round to nearest. Plain copies of float values are fine.
 - EE time: a leaf (`Kind::leaf`) charges none. A routine that calls others (`Kind::calls`) charges what the original
@@ -59,28 +62,34 @@ Three checks, all needed before a routine counts as done:
 1. **Binding alone changes nothing.** `DC_DECOMP=off` binds every routine but calls the recompiled original (a
    `Kind::calls` one on a copy of the context, as `GuestCall` does): the reference hashes must be the baseline's, bit
    for bit.
-2. **Per call, differential.** `DC_DECOMP=check`: at the first 64 calls of each routine and every 256th after
-   (`DC_DECOMP_EVERY=1`: every call), the state (RAM, scratchpad, registers) is kept, the decompiled routine runs, the
+2. **Per call, differential.** `DC_DECOMP=check`: at the first 64 calls of each routine, every 256th after up to
+   1,000 checks, then every 65,536th (`DC_DECOMP_EVERY=1`: every call), the state (RAM, scratchpad, registers) is kept, the decompiled routine runs, the
    state is put back and the recompiled original runs (the decompiled routines it calls run their originals too), and
    the two outcomes are compared: all of memory except the dead stack under the caller's sp, every GPR (128 bits) and
    FPR, HI/LO, FCR31, the return address, and the EE time charged (cycles and checkpoints). VU0's state is counted
    apart. The run goes on from the original's outcome. At exit it prints each routine's calls, checks and failures;
    mismatches are printed as they happen (40, or `DC_DECOMP_REPORTS=n`).
-3. **The whole run.** With the routines on (the default), the reference's RAM must be the baseline's, bit for bit;
-   `ramhash.py a.bin b.bin` lists the ranges that differ. To find which routine moves it: `DC_DECOMP_ONLY=a,b` (symbol
-   parts or 0x addresses) keeps only those decompiled, `DC_DECOMP_SKIP=a,b` the other way.
+3. **The whole run.** With the routines on (the default), the reference's RAM must be the baseline's with the game
+   thread's stack masked (`ramhash.py`'s `masked`: 0x1F80000-0x2000000, where its dead frames are), and bit for bit
+   (`ram`) as long as no routine calls guest code: one that does (through `GuestCall`) does not write the original's
+   own frame (its saved ra, s0...), which only leaves dead words under sp. `ramhash.py a.bin b.bin` lists the ranges
+   that differ. To find which routine moves it: `DC_DECOMP_ONLY=a,b` (symbol parts or 0x addresses) keeps only those
+   decompiled, `DC_DECOMP_SKIP=a,b` the other way; `DC_DECOMP_TRACE=a,b` prints the first calls' sp and ra.
 
-The references (local inputs, not in the repo: `build/re/map/dun.state`, its memory cards, `build/tmp/np/walk.pad`),
-from the dungeon state walking with a pad script, deterministic:
+The references (local inputs, not in the repo: `build/re/map/dun.state`, its memory cards, `build/tmp/np/walk.pad`;
+for the town, `build/re/decomp/town.cheat` and `town.pad`), deterministic: r3 and r2 walk the dungeon state with a
+pad script; `t` warps from it to Norune with the port's cheat script (`54010 place 0`), walks, talks and opens menus
+for 2,900 frames. `decomp/tools/verify.sh <build>/dc-headless.exe [tag]` runs all three, on and in check mode.
 
-```
-bash decomp/tools/ref.sh <build>/dc-headless.exe r3 54600   # ram 051db307a44527b2 masked 4fdcdb6a4dc90c28
-bash decomp/tools/ref.sh <build>/dc-headless.exe r2 54062   # ram 1e64422bdcde0da8 masked f01544cd9cc3651a
-DC_DECOMP=check bash decomp/tools/ref.sh <build>/dc-headless.exe r3c 54600   # then grep dc:decomp in its log
-```
+| Reference | Frames | `ram` (baseline) | `masked` |
+|---|---|---|---|
+| r3 | 54,600 | 051db307a44527b2 | 1a319f23ab4f7468 |
+| r2 | 54,062 | 1e64422bdcde0da8 | 9d464a12d889b613 |
+| t (town) | 57,400 | cff6d1c9c3d67a6f | 0ec0831c356293b2 |
 
-(the 32 MB RAM build; `build/tmp/np/run.sh` gives the same `ram` hashes from `build/bozo`). A routine the reference
-never calls is not verified by it: the check's summary lists the called ones.
+(the 32 MB RAM build; `build/tmp/np/run.sh` gives the same r3/r2 `ram` hashes from `build/bozo`; the town needs
+`--cheat-script`, which the headless build now takes too.) A routine the references never call is not verified by
+them: the check's summary lists the called ones.
 
 ## Choosing what to do next
 
@@ -89,23 +98,32 @@ DC_DECOMP_PROBES=<file>` writes the counts at exit. A probe build is for countin
 others defers the stops it calls for to its return, which moves the deterministic timing (the hashes change). The
 first probe run (1,134 routines of at most 0x80 bytes) found 152 called by the r3 reference; the hottest are the
 vector and matrix helpers (`VectorMaxMin`, `DistVector`, `MulMatrix`, `ApplyMatrixN`), `CFrame`'s transforms, the
-script VM's stack (`CRunScript::push/pop`) and `CTextureManager::GetTexture`.
+script VM's stack (`CRunScript::push/pop`) and `CTextureManager::GetTexture`. The second (2,035 routines of at most
+0x200 bytes, the libraries below 0x121000 left out: some are bound by name to native code) found 270 called by r3
+and 868 by the town walk; the ranking is in `build/tmp/decomp/probe-rank.txt` (local).
 
 ## Done
 
-74 routines bound: 64 leaves and 10 that call others. "Checked" is the per-call differential check on r3 (54,600
-frames, 25,940 checks) and r2, temporaries included, 0 failed; the whole run with them on gives the baseline's RAM, bit
-for bit, on both.
+112 routines bound: 94 leaves and 18 that call others (7 of them guest code through `GuestCall`). All but 28 `CObject`
+accessors are reached by the references; the check gives 0 failed on all three (r3 27,046 checks, r2 23,242, town
+31,219), and the whole runs give the baseline's `masked` RAM.
 
-| File | Routines | Called by the references (checked, 0 failed) |
+| File | Routines | Reached |
 |---|---|---|
-| `src/vector.cpp` | libvu0 `sceVu0CopyVector`, `sceVu0SubVector`; `DistVector(v)`, `DistVector(a, b)`, `vuabs`; `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all 10 (5.6 million calls per r3 run) |
-| `src/camera.cpp` | `CCamera`: `SetPos` (both), `SetNextPos`, `SetNextRef`, `GetDir`, `SetSpeed`, `GetAngleH`, `GetPos`, `GetRef`; `CCameraFollow`: `Get`/`Add` `Angle`, `Distance`, `Height` | all 15 (`SetPos(CFrame *, fff)` inside `SetPos(float *)`) |
-| `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable` | all 14 (`AxisCalibration` and the int getters only inside the float getters, checked as part of them) |
-| `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=` | 3 (`SetPosition(fff)`, `SetRotation(fff)`, `GetRotation(float *)`); the other 32 are not reached by the dungeon walk: written from the recompiled code, not yet checked |
+| `src/vector.cpp` (+ `vector.h`, the math as C++) | libvu0: `sceVu0CopyVector`, `CopyVectorXYZ`, `AddVector`, `SubVector`, `ScaleVector`, `ScaleVectorXYZ`, `InterVectorXYZ`, `InnerProduct`, `OuterProduct`, `Normalize`, `ApplyMatrix`, `CopyMatrix`, `UnitMatrix`, `TransposeMatrix`, `InversMatrix`, `TransMatrix`; `MulMatrix`, `ApplyMatrixN`, `DistVector` (both), `vuabs`, `StretchBind2`, `pre_trance_normal`, `trance_normal`, `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all (about 20 million calls per run) |
+| `src/camera.cpp` | `CCamera`: `SetPos` (both), `SetNextPos`, `SetNextRef`, `GetDir`, `SetSpeed`, `GetAngleH`, `GetPos`, `GetRef`; `CCameraFollow`: `Get`/`Add` `Angle`, `Distance`, `Height` | all |
+| `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable` | all (`AxisCalibration` and the int getters checked inside their callers) |
+| `src/frame.cpp` | `QuatToMat`; `CFrame`: `SetTransMatrix`, `SetPosition` (both), `SetRotation(fff)`, `GetInverseMatrix` (`GetLWMatrix` as guest code) | all |
+| `src/texture.cpp` | `CTextureManager`: `GetTexture(int)`, `GetTexture(char *, int)`, `GetTextureHandle` (its lookup as guest code) | all |
+| `src/runscript.cpp` | `CRunScript`: `check_stack`, `push`, `push_int`, `push_float`, `push_ptr`, `pop`; `GetStackFloat`, `SetStack` | all |
+| `src/loading.cpp` | `check_now_loading`, `check_now_loading_vsync_end` | both (47 million calls in the town walk) |
+| `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=` | 7 (`SetPosition(fff)`, `SetRotation(fff)`, `GetRotation(float *)`, `SetScale(fff)`, `Initialize`, `SetVelocity`, `GetVelocity(CVector3 *)`); the other 28 written from the recompiled code, not yet checked |
 
 ## Next
 
-- More references: one that reaches object creation (`CObject::Initialize`), the town, the menus; a boot-to-dungeon
-  run from no state.
+- More references: combat, a boot from no state (title, new game), the other towns and dungeons (`place`,
+  `dungeon` in the cheat script).
+- The probe ranking's next: the remaining `CFrame` methods (`GetWorldPosition`, `SetScale`, `GetRotation`, the
+  matrix getters), `CEditPartsInfo`/`CEditGround` (town), `CSaveData` getters, `Sinf`/`Cosf`/`RotMatrixY`,
+  `IntersectionPoint_line_poly3`, `Check_Point_Poly3_XYZ`, `CHitPointMark`/`CHitValue`.
 - Then the native state (step 3 above), once a class's every reader and writer is ported.

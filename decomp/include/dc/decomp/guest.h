@@ -46,8 +46,16 @@ namespace dc::decomp
     struct alignas(16) Vec4
     {
         float x, y, z, w;
+        float &operator[](int i) { return (&x)[i]; }
+        float operator[](int i) const { return (&x)[i]; }
     };
     static_assert(sizeof(Vec4) == 16);
+    // sceVu0FMATRIX: four rows of four floats (a point is a row: p' = p.x * row[0] + ... + p.w * row[3]).
+    struct alignas(16) Mat4
+    {
+        Vec4 row[4];
+    };
+    static_assert(sizeof(Mat4) == 64);
 
     // The calling convention (CodeWarrior's EE ABI), as a decompiled routine sees it: integer and pointer arguments in
     // a0-a3 then t0-t3, floats in f12-f19, results in v0 (and v1) or f0; s0-s7, fp, gp, sp, ra and f20-f31 survive a
@@ -81,7 +89,14 @@ namespace dc::decomp
         void leaveCopy(int to, int from) const { ctx->r[to] = ctx->r[from]; } // a 128-bit move (paddub/por)
         void leaveF(int f, float v) const { std::memcpy(&ctx->fu[f], &v, 4); }
         void leaveFBits(int f, uint32_t bits) const { ctx->fu[f] = bits; }
+        // The FPU's condition bit (FCR31.C), as a c.*.s compare leaves it.
+        void leaveCondition(bool c) const { ctx->fcr31 = c ? (ctx->fcr31 | (1u << 23)) : (ctx->fcr31 & ~(1u << 23)); }
+        // A VU0 register the original leaves for a later routine to read (pre_trance_normal's matrix in vf10-vf13).
+        void leaveVf(int vf, const void *q) const { std::memcpy(&ctx->vu0_vf[vf], q, 16); }
+        void readVf(int vf, void *q) const { std::memcpy(q, &ctx->vu0_vf[vf], 16); }
         uint32_t sp() const { return ctx->r[29].uw[0]; }
+        // A global the game addresses from gp (its small-data area): gp + offset, the offset as in the instruction.
+        uint32_t gpRelative(int16_t offset) const { return ctx->r[28].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(offset)); }
 
         // The EE time the original charges at one of its calls (its `bozo::checkpoint(..., cycles, ...)` there): a
         // decompiled routine charges the same, call by call, so the clock moves as the original's (decomp/README.md,

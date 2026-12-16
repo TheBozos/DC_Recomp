@@ -75,7 +75,20 @@ namespace dc::decomp::ps2
             return value(bozo::ps2f::mul(bits(a), bits(b), flags));
         }
         inline float sqrt(float a) { return ps2::sqrt(a); }
+        inline float div(float a, float b) { return ps2::div(a, b); }
+        // a / sqrt(b) (VRSQRT).
+        inline float rsqrt(float a, float b)
+        {
+            uint32_t flags = 0;
+            return value(bozo::ps2f::rsqrt(bits(a), bits(b), flags));
+        }
+        // The accumulator forms: the product rounded first, then the sum (VMADD, VMSUB, and the OPMULA/OPMSUB pair).
+        inline float madd(float acc, float a, float b) { return add(acc, mul(a, b)); }
+        inline float msub(float acc, float a, float b) { return sub(acc, mul(a, b)); }
     }
+
+    // c.eq.s: equal in the PS2's order (+0 and -0 equal).
+    inline bool equal(float a, float b) { return bozo::ps2f::eq(bits(a), bits(b)); }
 
     // VU0's MAX and MINI, a field: the larger / smaller in the PS2's order (sign and magnitude).
     inline float max(float a, float b) { return value(bozo::ps2f::max(bits(a), bits(b))); }

@@ -34,7 +34,8 @@ namespace dc::decomp
             Routine *routine;
             RecompiledFunction original;
             uint64_t calls = 0, checked = 0, skipped = 0, failed = 0;
-            bool skip = false; // DC_DECOMP_SKIP: the original runs, as with DC_DECOMP=off (to find a routine by halves)
+            bool skip = false;
+            bool trace = false; // DC_DECOMP_SKIP: the original runs, as with DC_DECOMP=off (to find a routine by halves)
         };
         std::vector<Bound> g_bound; // sorted by address
 
@@ -118,9 +119,13 @@ namespace dc::decomp
 
         bool g_every = false; // DC_DECOMP_EVERY=1: check every call, not a sample
 
+        // The first 64 calls, then every 256th up to 1,000 checks, then every 65,536th: each check copies all of RAM
+        // three times, and the hottest routines are called millions of times a run.
         bool sampled(const Bound &b)
         {
-            return g_every || b.calls <= 64 || (b.calls & 255u) == 0;
+            if (g_every || b.calls <= 64)
+                return true;
+            return b.checked + b.skipped < 1000 ? (b.calls & 255u) == 0 : (b.calls & 65535u) == 0;
         }
 
         bool sameMemory(const uint8_t *a, const uint8_t *b, uint32_t sp, uint32_t &where)
@@ -232,6 +237,9 @@ namespace dc::decomp
             if (!b)
                 std::abort();
             ++b->calls;
+            if (b->trace && b->calls <= 16) // DC_DECOMP_TRACE=a,b: the first calls' sp and ra (which thread, which caller)
+                std::fprintf(stderr, "[dc:decomp] trace %s call %" PRIu64 ": sp 0x%08x ra 0x%08x\n", b->routine->symbol,
+                             b->calls, ctx->r[29].uw[0], ctx->r[31].uw[0]);
             if (b->routine->kind == Kind::probe)
             {
                 b->original(ram, ctx, rt);
@@ -319,9 +327,13 @@ namespace dc::decomp
             fault("a call to", target_, copy->pc);
         *regs_ = *copy;
         delete copy;
-        // The thread's clock and what the callee leaves besides the GPRs and FPRs (VU0, HI/LO, FCR31) as if it ran in
-        // place.
+        // What the callee leaves, as if it ran in place: the registers (all but sp and ra, which the caller has as
+        // they were once it returns), HI/LO, FCR31, VU0; the thread's clock.
         R5900Context &t = *call_.ctx;
+        for (int r = 1; r < 32; ++r)
+            if (r != 29 && r != 31)
+                t.r[r] = regs_->r[r];
+        std::memcpy(t.fu, regs_->fu, sizeof t.fu);
         t.cycles = regs_->cycles;
         t.checkpoints = regs_->checkpoints;
         t.hi = regs_->hi, t.lo = regs_->lo, t.hi1 = regs_->hi1, t.lo1 = regs_->lo1, t.sa = regs_->sa;
@@ -381,8 +393,12 @@ namespace dc::decomp
             return false;
         };
         const char *skipList = std::getenv("DC_DECOMP_SKIP"), *onlyList = std::getenv("DC_DECOMP_ONLY");
+        const char *traceList = std::getenv("DC_DECOMP_TRACE");
         for (Bound &b : g_bound)
+        {
             b.skip = listed(skipList, *b.routine) || (onlyList && !listed(onlyList, *b.routine));
+            b.trace = listed(traceList, *b.routine);
+        }
         g_every = std::getenv("DC_DECOMP_EVERY") != nullptr;
         std::sort(g_bound.begin(), g_bound.end(),
                   [](const Bound &a, const Bound &b) { return a.routine->address < b.routine->address; });

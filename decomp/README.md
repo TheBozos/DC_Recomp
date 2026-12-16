@@ -104,7 +104,7 @@ and 868 by the town walk; the ranking is in `build/tmp/decomp/probe-rank.txt` (l
 
 ## Done
 
-121 routines bound: 101 leaves and 20 that call others (7 of them guest code through `GuestCall`). All but 28 `CObject`
+135 routines bound: 109 leaves and 26 that call others (9 of them guest code through `GuestCall`). All but 28 `CObject`
 accessors are reached by the references; the check gives 0 failed on all three (r3 27,046 checks, r2 23,242, town
 31,219), and the whole runs give the baseline's `masked` RAM.
 
@@ -113,9 +113,11 @@ accessors are reached by the references; the check gives 0 failed on all three (
 | `src/vector.cpp` (+ `vector.h`, the math as C++) | libvu0: `sceVu0CopyVector`, `CopyVectorXYZ`, `AddVector`, `SubVector`, `ScaleVector`, `ScaleVectorXYZ`, `InterVectorXYZ`, `InnerProduct`, `OuterProduct`, `Normalize`, `ApplyMatrix`, `CopyMatrix`, `UnitMatrix`, `TransposeMatrix`, `InversMatrix`, `TransMatrix`; `MulMatrix`, `ApplyMatrixN`, `DistVector` (both), `vuabs`, `StretchBind2`, `pre_trance_normal`, `trance_normal`, `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all (about 20 million calls per run) |
 | `src/camera.cpp` | `CCamera`: `SetPos` (both), `SetNextPos`, `SetNextRef`, `GetDir`, `SetSpeed`, `GetAngleH`, `GetPos`, `GetRef`; `CCameraFollow`: `Get`/`Add` `Angle`, `Distance`, `Height` | all |
 | `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable` | all (`AxisCalibration` and the int getters checked inside their callers) |
-| `src/frame.cpp` | `QuatToMat`; `CFrame`: `SetTransMatrix`, `SetPosition` (both), `SetRotation(fff)`, `GetInverseMatrix` (`GetLWMatrix` as guest code) | all |
+| `src/frame.cpp` | `QuatToMat`; `CFrame`: `SetTransMatrix`, `SetPosition` (both), `SetRotation(fff)`, `GetRotation(f*)`, `SetRotType`, `SetScale` (both), `GetInverseMatrix` and `GetWorldPosition` (`GetLWMatrix` as guest code) | all |
 | `src/texture.cpp` | `CTextureManager`: `GetTexture(int)`, `GetTexture(char *, int)`, `GetTextureHandle` (its lookup as guest code) | all |
 | `src/runscript.cpp` | `CRunScript`: `check_stack`, `push`, `push_int`, `push_float`, `push_ptr`, `pop`; `GetStackFloat`, `SetStack` | all |
+| `src/savedata.cpp` | `CSaveData` `GetDngStatus`, `GetConfigData`, `GetMapFlag`; `EdGetMapFlag` | all but `GetMapFlag` (reached only through `EdGetMapFlag`) |
+| `src/editparts.cpp` | `CEditPartsInfo` `GetPartsInfo`, `CheckComplete`; `CheckPartsInfo`; `CEditGround::GetPartsObject`; `GetSprite` | town |
 | `src/globals.cpp` | `Get`/`Set` `EscapeDngFlag`, `InteriorOutFlag`; `EdSetKeyMode`, `check_key_mode`; `PlayTimeCountFlag`, `PlayTimeCount`, `CSaveData::AddPlayTime` | all but `GetEscapeDngFlag` |
 | `src/loading.cpp` | `check_now_loading`, `check_now_loading_vsync_end` | both (47 million calls in the town walk) |
 | `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=` | 7 (`SetPosition(fff)`, `SetRotation(fff)`, `GetRotation(float *)`, `SetScale(fff)`, `Initialize`, `SetVelocity`, `GetVelocity(CVector3 *)`); the other 28 written from the recompiled code, not yet checked |

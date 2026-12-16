@@ -17,13 +17,13 @@ namespace dc::game
         uint8_t unknown000[0x190];
         Mat4 inverse;           // + 0x190: GetInverseMatrix's result
         Mat4 local;             // + 0x1D0: the local matrix (SetTransMatrix: rotation from a quaternion, row 3 kept)
-        uint8_t unknown210[0x10];
+        Vec4 scale;             // + 0x210 (x, y, z)
         Vec4 position;          // + 0x220 (x, y, z)
         float rotation[3];      // + 0x230: Euler angles
         uint32_t unknown23c;
         uint32_t matrixValid;   // + 0x240: cleared when the transform changes
-        uint32_t unknown244;
-        uint32_t changed;       // + 0x248: bit 0 set when the rotation changes
+        uint32_t noRotation;    // + 0x244: GetRotation(float *) gives zeros while set
+        uint32_t rotType;       // + 0x248: SetRotType's type; bit 0 also set when the rotation changes
         uint32_t touched;       // + 0x24C: set by every setter
     };
     static_assert(offsetof(CFrame, local) == 0x1D0);
@@ -123,6 +123,90 @@ namespace dc::game
         call.leaveF(0, p[2]); // read again after the stores (the same value unless p overlaps the frame)
     }
 
+    // void CFrame::SetScale(float x, float y, float z), SetScale(float *): as SetPosition, without `touched`.
+    DC_ROUTINE(0x127f50, "SetScale__6CFrameFfff", leaf, none)
+    {
+        CFrame &frame = *call.ptr<CFrame>(0);
+        const float x = call.farg(0), y = call.farg(1), z = call.farg(2);
+        bool unchanged = same(call, frame.scale.x, x);
+        call.leaveF(0, frame.scale.x);
+        if (unchanged)
+            unchanged = same(call, frame.scale.y, y), call.leaveF(0, frame.scale.y);
+        if (unchanged)
+            unchanged = same(call, frame.scale.z, z), call.leaveF(0, frame.scale.z);
+        if (!unchanged)
+        {
+            frame.scale.x = x, frame.scale.y = y, frame.scale.z = z;
+            frame.matrixValid = 0;
+        }
+    }
+    DC_ROUTINE(0x127fb0, "SetScale__6CFrameFPf", leaf, none)
+    {
+        CFrame &frame = *call.ptr<CFrame>(0);
+        const float *p = reinterpret_cast<const float *>(at(call.ram, call.arg(1), 12));
+        call.leaveF(2, p[0]);
+        bool unchanged = same(call, frame.scale.x, p[0]);
+        if (unchanged)
+            call.leaveF(1, frame.scale.y), unchanged = same(call, frame.scale.y, p[1]);
+        if (unchanged)
+            call.leaveF(1, frame.scale.z), unchanged = same(call, frame.scale.z, p[2]);
+        if (!unchanged)
+        {
+            frame.scale.x = p[0], frame.scale.y = p[1], frame.scale.z = p[2];
+            frame.matrixValid = 0;
+        }
+        call.leaveF(0, p[2]);
+    }
+
+    // void CFrame::GetRotation(float *out): the Euler angles (16 bytes, sceVu0CopyVector), or zeros.
+    DC_ROUTINE(0x128e30, "GetRotation__6CFrameFPf", calls, none)
+    {
+        const CFrame &frame = *call.ptr<CFrame>(0);
+        const uint32_t self = call.arg(0), out = call.arg(1);
+        call.leaveCopy(6, 4);
+        call.leave(3, frame.noRotation);
+        if (frame.noRotation)
+        {
+            for (uint32_t i = 0; i < 4; ++i)
+                *Ptr<uint32_t>{call.ram, out + 4 * i} = 0;
+            return;
+        }
+        call.leaveCopy(4, 5);
+        call.leave(5, self + offsetof(CFrame, rotation));
+        call.charge(8);
+        copyVector(call, out, self + offsetof(CFrame, rotation));
+    }
+
+    // void CFrame::SetRotType(int type): bit 1 of the type also sets bit 0.
+    DC_ROUTINE(0x128e80, "SetRotType__6CFrameFi", leaf, none)
+    {
+        CFrame &frame = *call.ptr<CFrame>(0);
+        frame.rotType = call.arg(1);
+        const uint64_t bit = call.ctx->r[5].ud[0] & 2;
+        call.leave64(3, bit);
+        if (bit)
+        {
+            frame.rotType |= 1;
+            call.leave(3, frame.rotType);
+        }
+    }
+
+    // void CFrame::GetWorldPosition(float *out, float *local): local (w set to 1) through the frame's world matrix
+    // (GetLWMatrix, guest code, into a matrix on the stack; then sceVu0ApplyMatrix).
+    DC_ROUTINE(0x128d60, "GetWorldPosition__6CFrameFPfPf", calls, none)
+    {
+        constexpr uint32_t kGetLWMatrix = 0x1281b0, kApplyMatrix = 0x121588, kFrame = 0x70;
+        const uint32_t self = call.arg(0), local = call.arg(2);
+        const auto outRegister = call.ctx->r[5], localRegister = call.ctx->r[6]; // kept in s1, s0 across the call
+        *Ptr<float>{call.ram, local + 0xc} = 1.0f;
+        call.leave(2, 0x3f800000u);
+        const uint32_t world = call.sp() - kFrame + 0x30;
+        GuestCall(call, kGetLWMatrix, 0x128d8c, 8).arg(0, self).arg(1, world).frame(kFrame).run();
+        call.ctx->r[4] = outRegister, call.ctx->r[6] = localRegister;
+        call.leave(5, world);
+        GuestCall(call, kApplyMatrix, 0x128da0, 8).frame(kFrame).run(); // a0-a2 already in place
+    }
+
     // void CFrame::SetRotation(float x, float y, float z): Euler angles; a new rotation invalidates the matrix and
     // sets `changed` bit 0.
     DC_ROUTINE(0x128dc0, "SetRotation__6CFrameFfff", leaf, none)
@@ -130,7 +214,7 @@ namespace dc::game
         CFrame &frame = *call.ptr<CFrame>(0);
         const float x = call.farg(0), y = call.farg(1), z = call.farg(2);
         frame.touched = 1;
-        frame.unknown244 = 0;
+        frame.noRotation = 0;
         frame.unknown23c = 0;
         call.leave(3, 1);
         bool unchanged = same(call, frame.rotation[0], x);
@@ -142,8 +226,8 @@ namespace dc::game
         if (!unchanged)
         {
             frame.matrixValid = 0;
-            frame.changed |= 1;
-            call.leave(3, frame.changed);
+            frame.rotType |= 1;
+            call.leave(3, frame.rotType);
             frame.rotation[0] = x, frame.rotation[1] = y, frame.rotation[2] = z;
         }
     }

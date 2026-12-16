@@ -53,7 +53,17 @@
 // Their own character: Select gives them the party's next (as the battle menu lists them; each keeps their own life).
 // When it is not player 1's, its model and the weapon it has equipped are loaded as the dungeon loads Toan's, into the
 // free top of the floor's monster pool, and drawn with texture groups of their own; their life and defence are that
-// character's, their blows that weapon's. Only Toan's combo is theirs yet: the others' attacks are to come.
+// character's, their blows that weapon's.
+// Their attacks are that character's, as its routine plays the player's (GoroKey_Play, UngagaKey_Play,
+// BattleActionPlay_Jinn / _Ruby / _Ozumond): its motions, its windows of motion time, the button held or let go, their
+// own attack gauge filled as motionDrive fills the player's. Goro's blow (held: a charge, then the smash and its wave),
+// Ungaga's three blows (held: shots), Xiao's pebble (held: aimed), Ruby's shot (held: a charge, then one or two stronger),
+// Osmond's gun (held: bullets and flashes, the gauge running down). Spheres at their weapon's frames as they are drawn,
+// with their weapon's values (element, status, the monsters it hurts more); pebbles and bullets of their own (kShots),
+// stepped with them, the pebbles drawn as the game draws the player's (a hook on draw__5CSHOT). The shots that are
+// effects (Goro's wave, Ungaga's and Ruby's shots, Osmond's flashes) use their weapon's effect, loaded with their model
+// (Get_Main_EffectPtr's file, Entry2 as MainChara_Effect enters the player's, a texture group of its own), stepped with
+// them and drawn after player 1's (a hook on CSHOT_EFFECT::Draw); as player 1's character, player 1's effect.
 // Monsters and player 2 stop each other as they do Toan: MoveCheck keeps them out of a monster's body, and a monster that
 // came into theirs is put back on its edge (MoveCheck2's test; it is called directly, so no hook).
 //
@@ -106,7 +116,6 @@ namespace dc::coop
         constexpr uint32_t kNowColData = 0x002A35E0u;                     // CCollisionData *: the frame's hit spheres
         constexpr uint32_t kCollisionSet = 0x001B57A0u;                   // CCollisionData::Set
         constexpr uint32_t kKickBack = 0x001B5AE0u;                       // CCollisionData::SetKickBack
-        constexpr uint32_t kBasicDamage = 0x00241370u;                    // basic_damage(int, int)
         constexpr uint32_t kGetFramePos = 0x001B6F30u;                    // getFramePos(CFrameVu1 *, char *, float *)
         constexpr uint32_t kTipName = 0x0029FD78u;                        // "dcol1"
         constexpr uint32_t kFirstSwing = 0x24u, kSwings = 5u;
@@ -216,8 +225,29 @@ namespace dc::coop
             uint32_t failed;     // chara + 1 that could not be loaded on this pool (poolBase): not tried again
             int32_t lives[6];    // each character's life while another plays (livesSet: bits by character)
             uint32_t livesSet;
+            // The other characters' attacks (s.swing 1 while one plays).
+            uint32_t act;        // the attack's motion playing
+            float gauge;         // their attack gauge, 0-100 (the game's 0x1DC44C8 for its player)
+            uint32_t released;   // the attack button let go since the attack (or its part) began
+            int32_t charge;      // frames charged (Goro, Ruby), frames to the next shot (Ungaga)
+            int32_t cool;        // Ungaga: frames before another combo
+            uint32_t over;       // Osmond: the gauge emptied (he fires again once it is full)
+            uint32_t glow;       // Ruby's charging glow: its effect slot + 1 (0: none)
+            int32_t burst, flash; // Osmond: frames to the next bullet, to the next muzzle flash
+            float t;             // the motion time the attack works from this frame
         };
         static_assert(sizeof(State) <= kScratch - kState);
+        // Their shots in flight (Xiao's pebbles, Osmond's bullets), after the polygons.
+        struct Shot
+        {
+            float x, y, z, vx, vy, vz;
+            int32_t life;     // frames left (a bullet: frames flown)
+            uint16_t kind;    // kPebble, kBullet (0: none)
+            int16_t damage;
+        };
+        constexpr uint32_t kShots = 0x01FAA000u, kShotCount = 16u;
+        constexpr uint16_t kPebble = 1u, kBullet = 2u;
+        static_assert(kPolys + kPolyMax * kPolySize <= kShots && kShots + kShotCount * sizeof(Shot) <= 0x01FB4000u);
         static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= kPolys);
         static_assert(kPolys + kPolyMax * kPolySize <= 0x01FB4000u);
         static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= 0x01FB4000u);
@@ -592,13 +622,21 @@ namespace dc::coop
         constexpr uint32_t kCharaFiles = 0x00293BD0u;    // charaFile: "01d", "04b", ... by character
         constexpr uint32_t kBaseCfg = 0x01DC3168u, kHandFrame = 0x01DC30E0u; // DUN: "base.cfg", "weapon"
         constexpr uint32_t kBodyTextures = 0x41u, kBodyWeaponTextures = 0x42u; // groups no floor loads
+        constexpr uint32_t kBodyEffectTextures = 0x43u;
         constexpr uint32_t kBodyMagic = 0x48433250u;     // "P2CH"
         constexpr uint32_t kTexAnimes = 0x40u, kTexAnimeSize = 0x58u; // as LoadChara2 gives Toan (0x1F05040)
+        // Their weapon's effect (MainChara_Effect's for the player: Goro's wave, Ungaga's and Ruby's shots, Osmond's
+        // muzzle flash): a CSHOT_EFFECT, its BT_SHOT_EFFECT (its file's name first) by character and element.
+        constexpr uint32_t kEffectSize = 0xA160u;
+        constexpr uint32_t kEffectCtor = 0x00143680u, kEffectInit = 0x001AE440u;
+        constexpr uint32_t kEffectEntry = 0x001AD260u;   // CSHOT_EFFECT::Entry2(BT_SHOT_EFFECT *, file, textures, pool, n)
+        constexpr uint32_t kMainEffectPtr = 0x01DBA060u; // DUN: Get_Main_EffectPtr(character, element)
         // The block: its head (magic, character, weapon), the body, its texture animations, the weapon, a frame
-        // attribute, names; the packs' data after it.
+        // attribute, names, the effect; the packs' data after it.
         constexpr uint32_t kBlockBody = 0x10u, kBlockAnimes = kBlockBody + kSize;
         constexpr uint32_t kBlockWeapon = kBlockAnimes + kTexAnimes * kTexAnimeSize, kBlockAttr = kBlockWeapon + kSize;
-        constexpr uint32_t kBlockNames = kBlockAttr + 0x80u, kBlockSize = kBlockNames + 0x100u;
+        constexpr uint32_t kBlockNames = kBlockAttr + 0x80u, kBlockEffect = kBlockNames + 0x100u;
+        constexpr uint32_t kBlockSize = kBlockEffect + kEffectSize;
         constexpr uint32_t kFileRoom = 0x00240000u;      // the largest file (Xiao's, 0x218220) and some
 
         uint32_t weaponOf(const uint8_t *ram, uint32_t status, uint32_t character)
@@ -716,6 +754,28 @@ namespace dc::coop
             }
             else
                 std::memset(ram + weapon, 0, kSize);
+            // Their weapon's effect, as MainChara_Effect enters the player's (its own texture group); its file after the
+            // weapon's.
+            const uint32_t effect = next + kBlockEffect;
+            call(rt, ram, ctx, kEffectCtor, {effect}, {});
+            call(rt, ram, ctx, kEffectInit, {effect}, {});
+            if (s.chara >= 2u)
+            {
+                const uint32_t have = weaponHave(ram, status, s.chara);
+                uint32_t bt = 0u;
+                call(rt, ram, ctx, kMainEffectPtr, {s.chara, ram[(have + 0x16u) & 0x1FFFFFFu]}, {}, &bt);
+                const std::string name = bt ? guestString(ram, bt) : std::string();
+                const uint32_t at = weaponRoot ? (buffer + rd32(ram, sizeAt) + 0x3Fu) & ~0x3Fu : buffer;
+                if (!name.empty() && at < end)
+                {
+                    loadPath(ram, names + 0xC0u, "dun/mainchara/wep_eff/", name.c_str(), ".chr");
+                    if (call(rt, ram, ctx, kLoadFile, {names + 0xC0u, at, sizeAt}, {}) && at + rd32(ram, sizeAt) <= end)
+                    {
+                        call(rt, ram, ctx, kDeleteTextures, {kTextureManager, kBodyEffectTextures}, {});
+                        call(rt, ram, ctx, kEffectEntry, {effect, bt, at, kBodyEffectTextures, kBodyPool, 6u}, {});
+                    }
+                }
+            }
             const uint32_t after = base + rd32(ram, kBodyPool + 8u) * 16u;
             if (after >= buffer)
                 return false; // it ran into the file: given up (the pool's next stays: nothing of the game's there)
@@ -749,6 +809,284 @@ namespace dc::coop
             return bodyOf(ram, s);
         }
 
+        // The other characters' attacks, as their routines play them (GoroKey_Play, UngagaKey_Play, BattleActionPlay_Jinn,
+        // _Ruby, _Ozumond), with player 2's button, motion time and gauge: the motion to play, when it ends, what the
+        // button does. What needs their pose (the blows, the shots) strike() does as they are drawn, from s.t.
+        constexpr uint32_t kSeqSound = 0x0015AF20u;      // SndSeSeqPlayStop(sound, frames, .): a sound kept playing
+        constexpr uint32_t kGoroCharge = 0xDu, kGoroSmash = 0xEu, kCharged = 45;
+        constexpr uint32_t kAim = 0xBu, kHold = 0xCu, kLoose = 0xDu;         // Xiao's (Ruby's and Osmond's first)
+        constexpr uint32_t kRubyCharge = 0xEu, kRubyRelease = 0x10u, kRubyFull = 60;
+        constexpr uint32_t kUngagaCharge = 0xDu, kUngagaShoot = 0xEu, kUngagaRest = 0xFu;
+        constexpr uint32_t kEventShot = 1u, kEventBullet = 2u, kEventEnd = 4u; // s.hit for the others
+        constexpr uint32_t kSpeedAt = 8u, kMagicAt = 10u;  // WEAPON_HAVE: speed, magic
+
+        constexpr uint32_t kElementAttr = 0x001B69F0u;   // GetWeaponElementAttr(element)
+        constexpr uint32_t kCheckCollision = 0x001AB740u; // checkCollision(radius, out, pos, move, 2: walls, monsters)
+        constexpr uint32_t kHitSpark = 0x001AE980u, kSparks = 0x01EFC000u; // CHIT_MACHINGUN_EFFECT::Set(pos), the game's
+        constexpr uint32_t kShotScratch = kScratch + 0x1A0u; // a shot's place, its move, a hit's place, a target, zero
+        static_assert(kShotScratch + 0x50u <= kClothArea);
+
+        // The sphere just set (CCollisionData's last, +0x3D80) given their weapon (as basic_damage gives the player's):
+        // what monsters it hurts more, its status, its element, and two kinds.
+        void weaponFields(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t col, uint32_t have, uint32_t kind,
+                          uint32_t kind2)
+        {
+            const uint32_t e = col + rd32(ram, col + 0x3D80u) * 0xA0u;
+            uint32_t attr = 0u;
+            call(rt, ram, ctx, kElementAttr, {ram[(have + 0x16u) & 0x1FFFFFFu]}, {}, &attr);
+            wr32(ram, e + 100u, have + 0x1Cu);
+            wr32(ram, e + 0x6Cu, static_cast<uint32_t>(static_cast<int32_t>(rd16s(ram, have + 0xEEu))));
+            wr32(ram, e + 0x50u, attr), wr32(ram, e + 0x58u, kind), wr32(ram, e + 0x60u, kind2);
+        }
+
+        // Their shots in flight: Xiao's pebbles as step__5CSHOT moves the player's (a hit, a wall: a sphere where it is),
+        // Osmond's bullets as CSHOT_MACHINGUN::Step (a wall: the game's spark; a monster: a sphere), their weapon's.
+        void stepShots(uint8_t *ram, const R5900Context *ctx, Runtime *rt, const State &s)
+        {
+            const uint32_t status = rd32(ram, kDungeonInfo), col = rd32(ram, kNowColData);
+            const uint32_t pos = kShotScratch, move = pos + 0x10u, out = pos + 0x20u;
+            for (uint32_t i = 0; i < kShotCount; ++i)
+            {
+                Shot shot;
+                std::memcpy(&shot, ram + kShots + i * sizeof shot, sizeof shot);
+                if (!shot.kind)
+                    continue;
+                const uint32_t have = status ? weaponHave(ram, status, shot.kind == kPebble ? 1u : 5u) : 0u;
+                wrf(ram, pos, shot.x), wrf(ram, pos + 4u, shot.y), wrf(ram, pos + 8u, shot.z), wrf(ram, pos + 12u, 1.0f);
+                wrf(ram, move, shot.vx), wrf(ram, move + 4u, shot.vy), wrf(ram, move + 8u, shot.vz), wrf(ram, move + 12u, 1.0f);
+                uint32_t hit = 0u, index = 0xFFFFFFFFu;
+                if (shot.kind == kPebble)
+                {
+                    call(rt, ram, ctx, kCheckCollision, {out, pos, move, 2u}, {2.0f}, &hit);
+                    if (!hit)
+                        shot.x += shot.vx, shot.y += shot.vy, shot.z += shot.vz;
+                    else
+                    {
+                        if (col && have)
+                            call(rt, ram, ctx, kCollisionSet, {col, pos, static_cast<uint32_t>(shot.damage), 1u, 2u, 2u, 0u, 0u},
+                                 {3.0f, 0.0f}, &index);
+                        if (index < 0x60u)
+                            weaponFields(ram, ctx, rt, col, have, 1u, 0u);
+                        shot.kind = 0u;
+                    }
+                    if (--shot.life < 1)
+                        shot.kind = 0u;
+                }
+                else if (++shot.life < 0xF0)
+                {
+                    call(rt, ram, ctx, kCheckCollision, {pos, pos, move, 2u}, {2.0f}, &hit);
+                    shot.x = rdf(ram, pos), shot.y = rdf(ram, pos + 4u), shot.z = rdf(ram, pos + 8u);
+                    if (hit == 1u)
+                        call(rt, ram, ctx, kHitSpark, {kSparks, pos}, {}), shot.kind = 0u;
+                    else if (hit == 3u)
+                    {
+                        if (col && have)
+                            call(rt, ram, ctx, kCollisionSet, {col, pos, static_cast<uint32_t>(shot.damage), 2u, 2u, 2u, 0u, 0u},
+                                 {4.0f, 1.0f}, &index);
+                        if (index < 0x60u)
+                            weaponFields(ram, ctx, rt, col, have, 5u, 6u);
+                        shot.kind = 0u;
+                    }
+                    shot.x += shot.vx, shot.y += shot.vy, shot.z += shot.vz;
+                }
+                else
+                    shot.kind = 0u;
+                std::memcpy(ram + kShots + i * sizeof shot, &shot, sizeof shot);
+            }
+        }
+        void addShot(uint8_t *ram, uint16_t kind, const float (&at)[3], const float (&move)[3], int32_t life, int32_t damage)
+        {
+            for (uint32_t i = 0; i < kShotCount; ++i)
+            {
+                Shot shot;
+                std::memcpy(&shot, ram + kShots + i * sizeof shot, sizeof shot);
+                if (shot.kind)
+                    continue;
+                shot = {at[0], at[1], at[2], move[0], move[1], move[2], life, kind,
+                        static_cast<int16_t>(std::clamp<int32_t>(damage, 0, 0x7FFF))};
+                std::memcpy(ram + kShots + i * sizeof shot, &shot, sizeof shot);
+                return;
+            }
+        }
+
+        // The gauge refills as motionDrive refills the player's: the weapon's speed / 30 a frame (at least 1), halved in
+        // goo, doubled strong, then Toan's and Ungaga's a quarter (none while attacking), Xiao's and Ruby's 1.5 times,
+        // Osmond's half once it ran out (none before: he fires it down).
+        void fillGauge(const uint8_t *ram, State &s, uint32_t character, uint32_t have)
+        {
+            if (!have || static_cast<int32_t>(s.gauge) >= 100)
+                return;
+            float rate = static_cast<float>(rd16s(ram, have + kSpeedAt)) / 30.0f;
+            if (s.ailments & kGoo)
+                rate /= 2.0f;
+            if (s.ailments & kStrong)
+                rate *= 2.0f;
+            rate = std::max(rate, 1.0f);
+            if (character == 0u || character == 4u)
+                rate = s.swing ? 0.0f : rate * 0.25f;
+            else if (character == 1u || character == 3u)
+                rate *= 1.5f;
+            else if (character == 5u)
+                rate = s.over ? rate * 0.5f : 0.0f;
+            s.gauge += rate;
+            if (static_cast<int32_t>(s.gauge) > 99)
+                s.gauge = 100.0f, s.over = 0u;
+        }
+
+        void attackStep(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s, uint32_t character, bool pressed,
+                        bool held, bool &turn)
+        {
+            const auto sound = [&](uint32_t id) { call(rt, ram, ctx, kSoundPlay, {id, 0xFFFFFFFFu, 0u}, {}); };
+            const float t = s.t;
+            const uint32_t info = rd32(ram, posed(ram, s) + 0x2E0u + 0x64u);
+            const auto ending = [&](uint32_t m, float within) {
+                const float end = info ? static_cast<float>(static_cast<int32_t>(rd32(ram, info + m * 0x10u + 4u))) : 0.0f;
+                return end - within <= t && t <= end;
+            };
+            const auto begin = [&](uint32_t m) { s.swing = 1u, s.act = m, s.released = 0u, s.queued = 0u, s.lunge = 0.0f, turn = true; };
+            const auto finish = [&] { s.swing = 0u, s.act = 0u, s.lunge = 0.0f, s.queued = 0u; };
+            if (!s.swing)
+            {
+                if (!pressed)
+                    return;
+                if (character == 1u && static_cast<int32_t>(s.gauge) == 100)
+                    begin(kAim), s.gauge = 0.0f, sound(0x190u);
+                else if (character == 2u && s.gauge >= 100.0f)
+                    begin(kFirstSwing), s.gauge = 0.0f;
+                else if (character == 3u && static_cast<int32_t>(s.gauge) == 100)
+                    begin(kAim), s.gauge = 0.0f, s.charge = 0;
+                else if (character == 4u && s.cool < 1)
+                    begin(0x25u);
+                else if (character == 5u && !s.over)
+                    begin(kAim), sound(0x1A4u);
+                return;
+            }
+            if (!held)
+                s.released = 1u;
+            switch (character)
+            {
+            case 1u: // Xiao: aim, held (turning), loosed at the release (s.charge: the pebble flew)
+                if (s.act == kAim && ending(kAim, 2.0f))
+                    s.act = s.released ? kLoose : kHold, s.charge = 0;
+                else if (s.act == kHold && s.released)
+                    s.act = kLoose, s.charge = 0;
+                else if (s.act == kLoose && ending(kLoose, 2.0f))
+                    finish();
+                break;
+            case 2u: // Goro: the blow (held at its height: a charge), the charged smash
+                if (s.act == kFirstSwing)
+                {
+                    if (94.5f <= t && t <= 95.0f)
+                        s.lunge = 0.25f;
+                    if (95.0f <= t && t <= 95.5f && !s.released)
+                        s.act = kGoroCharge, s.charge = 0, s.lunge = 0.0f;
+                    else if (ending(kFirstSwing, 1.0f))
+                        finish();
+                }
+                else if (s.act == kGoroCharge)
+                {
+                    s.charge = std::min<int32_t>(s.charge + 1, kCharged + 1);
+                    if (!held)
+                    {
+                        if (s.charge < static_cast<int32_t>(kCharged))
+                            begin(kFirstSwing), s.gauge -= 15.0f;
+                        else
+                            s.act = kGoroSmash, s.gauge = 0.0f, sound(0x108u);
+                    }
+                }
+                else if (s.act == kGoroSmash && ending(kGoroSmash, 1.0f))
+                    finish();
+                break;
+            case 3u: // Ruby: a shot, or held: charging (turning), a stronger one at the release
+                if (s.act == kAim)
+                {
+                    if (126.0f <= t && t < 126.3f && !s.released)
+                        s.act = kRubyCharge, s.charge = 0;
+                    else if (ending(kAim, 1.0f))
+                        finish();
+                }
+                else if (s.act == kRubyCharge)
+                {
+                    call(rt, ram, ctx, kSeqSound, {0x193u, 5u, 0u}, {});
+                    s.charge = std::min<int32_t>(s.charge + 1, kRubyFull);
+                    if (s.released)
+                        s.act = kRubyRelease, s.gauge = 0.0f;
+                }
+                else if (s.act == kRubyRelease && ending(kRubyRelease, 1.0f))
+                    finish();
+                break;
+            case 4u: // Ungaga: three blows while the button comes again (and the gauge allows), or held: shots
+                if (pressed && (s.act == 0x25u || s.act == 0x26u) && s.gauge >= 40.0f)
+                    s.queued = 1u;
+                if (s.act == 0x25u && ending(0x25u, 1.0f))
+                {
+                    if (s.queued)
+                        s.gauge = std::max(s.gauge - 20.0f, 0.0f), s.act = 0x26u, s.queued = 0u, s.released = 0u, turn = true;
+                    else if (!s.released)
+                        s.act = kUngagaCharge;
+                    else
+                        finish(), s.cool = 20;
+                }
+                else if (s.act == 0x26u)
+                {
+                    if (679.0f <= t && t <= 679.5f)
+                        s.lunge = 0.25f;
+                    if (ending(0x26u, 0.5f))
+                    {
+                        if (s.queued)
+                            s.gauge = std::max(s.gauge - 20.0f, 0.0f), s.act = 0x27u, s.queued = 0u;
+                        else
+                            finish();
+                    }
+                }
+                else if (s.act == 0x27u)
+                {
+                    if (699.0f <= t && t <= 699.5f)
+                        s.lunge = 0.0f;
+                    if (ending(0x27u, 1.0f))
+                        finish();
+                }
+                else if (s.act == kUngagaCharge)
+                {
+                    if (s.released)
+                        finish();
+                    else if (ending(kUngagaCharge, 2.0f))
+                        s.act = kUngagaShoot, s.charge = 0, sound(0x1A6u);
+                }
+                else if (s.act == kUngagaShoot)
+                {
+                    if (++s.charge > 0x1D)
+                        s.charge = 0, s.hit |= kEventShot;
+                    if (s.released)
+                        s.act = kUngagaRest;
+                }
+                else if (s.act == kUngagaRest && ending(kUngagaRest, 2.0f))
+                    finish(), s.hit |= kEventEnd;
+                break;
+            case 5u: // Osmond: fires while held (turning), the gauge running down
+            {
+                call(rt, ram, ctx, kSeqSound, {0x190u, 5u, 0u}, {});
+                const uint32_t status = rd32(ram, kDungeonInfo);
+                const float speed = status ? static_cast<float>(rd16s(ram, weaponHave(ram, status, 5u) + kSpeedAt)) : 0.0f;
+                s.gauge -= 1.5f - 0.01f * speed;
+                if (s.gauge <= 0.0f)
+                {
+                    finish(), s.over = 1u;
+                    break;
+                }
+                if (++s.flash > 9)
+                    s.flash = 0, s.hit |= kEventShot;
+                if (++s.burst > 9)
+                    s.burst = 0, s.hit |= kEventBullet;
+                if (s.released)
+                    finish(), s.hit |= kEventEnd;
+                break;
+            }
+            default:
+                finish();
+            }
+        }
+
         void step(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s)
         {
             const float px = rdf(ram, kCharaMain + 0x10u), py = rdf(ram, kCharaMain + 0x14u), pz = rdf(ram, kCharaMain + 0x18u);
@@ -766,6 +1104,7 @@ namespace dc::coop
                     s.chara = old.chara, s.block = old.block, s.blockEnd = old.blockEnd, s.poolBase = old.poolBase;
                     s.blockChara = old.blockChara, s.blockWeapon = old.blockWeapon, s.failed = old.failed;
                     std::memcpy(s.lives, old.lives, sizeof s.lives), s.livesSet = old.livesSet;
+                    s.gauge = old.gauge, s.over = old.over, s.cool = old.cool, s.glow = old.glow; // a glow: put out
                     s.toanValid = old.toanValid;
                     std::memcpy(s.toanState, old.toanState, kMotionStateSize);
                     std::memcpy(s.toanFields, old.toanFields, kMotionFieldsSize);
@@ -838,10 +1177,27 @@ namespace dc::coop
             {
                 // Hit: no control until the motion is over, the knock-back slowing.
                 amount = 0.0f, pressed = false;
-                s.swing = 0u, s.queued = 0u, s.lunge = 0.0f;
+                s.swing = 0u, s.queued = 0u, s.lunge = 0.0f, s.act = 0u;
             }
+            if ((s.ailments & kFrozen) && character != 0u)
+                s.swing = 0u, s.act = 0u, s.lunge = 0.0f; // their held attacks end (Toan's swing plays out)
+            // Their attacks need their own model (or player 1's, the same character): its motions.
+            if (static_cast<int32_t>(character) != who && !(bodyOf(ram, s) && s.blockChara == s.chara))
+                pressed = false, s.swing = 0u, s.act = 0u, s.lunge = 0.0f;
+            std::memcpy(&s.t, s.motionState, 4);
+            fillGauge(ram, s, character, status ? weaponHave(ram, status, character) : 0u);
+            if (s.cool > 0)
+                --s.cool;
             bool turn = false; // a swing starts: it faces the stick, as Toan's do
-            if (s.swing)
+            // Aiming (Xiao's held shot, Ruby's charge, Osmond firing): they turn with the stick, without a step.
+            bool aim = false;
+            if (character != 0u)
+            {
+                attackStep(ram, ctx, rt, s, character, pressed, (pad.buttons & attack) != 0u, turn);
+                aim = s.swing && ((character == 1u && (s.act == kAim || s.act == kHold)) ||
+                                  (character == 3u && (s.act == kAim || s.act == kRubyCharge)) || character == 5u);
+            }
+            else if (s.swing)
             {
                 // Toan's combo: the swing's end (its motion's last frame) goes on to the next if the button came again.
                 float t;
@@ -880,7 +1236,7 @@ namespace dc::coop
                 dx = fwx * ay + rgx * ax, dz = fwz * ay + rgz * ax;
                 const float scale = kSpeed * std::fmin(amount, 1.0f) / amount * (s.ailments & kGoo ? 0.5f : 1.0f);
                 dx *= scale, dz *= scale;
-                if (!s.swing || turn)
+                if (!s.swing || turn || aim)
                     s.yaw = std::atan2(dx, dz);
             }
             if (s.swing)
@@ -888,7 +1244,8 @@ namespace dc::coop
                 dx = s.lunge * std::sin(s.yaw), dz = s.lunge * std::cos(s.yaw), amount = 0.0f;
             if (s.hurt || still)
                 dx = s.kx, dz = s.kz, s.kx *= kKnockDecay, s.kz *= kKnockDecay;
-            s.motion = still ? still : s.hurt ? kHurt : s.swing ? kFirstSwing + s.swing - 1u : amount < 0.01f ? kStanding : kRunning;
+            const uint32_t attackMotion = character == 0u ? kFirstSwing + s.swing - 1u : s.act;
+            s.motion = still ? still : s.hurt ? kHurt : s.swing ? attackMotion : amount < 0.01f ? kStanding : kRunning;
             // As MoveChara moves Toan: the walls stop it, it falls at the game's gravity (at most 10 a frame) and
             // lands on floors.
             // Monsters stop them as they stop Toan (MoveCheck: no step into a monster's body).
@@ -928,7 +1285,7 @@ namespace dc::coop
                     if (kl > 0.001f)
                         s.yaw = std::atan2(-kx, -kz); // facing the blow
                     s.hurt = kHurtFrames, s.spared = kSpared;
-                    s.swing = 0u, s.queued = 0u, s.lunge = 0.0f;
+                    s.swing = 0u, s.queued = 0u, s.lunge = 0.0f, s.act = 0u;
                     // The damage: the attack less the defence (half their life for the 0x80000 attacks).
                     const int32_t defence = static_cast<int32_t>(rd32(ram, status + character * 4u + 0x4348u));
                     int32_t damage = static_cast<int32_t>(rd32(ram, sphere + 0x34u)) - (s.ailments & kStrong ? defence * 2 : defence);
@@ -971,6 +1328,7 @@ namespace dc::coop
             if (status)
                 heal(ram, ctx, rt, s, status, lifeMax, item);
             keepOut(ram, s);
+            stepShots(ram, ctx, rt, s);
         }
 
         // Whether the monster the unit is stepping goes for the second player (the nearer one, kept until the other is
@@ -1130,9 +1488,292 @@ namespace dc::coop
             wrf(ram, from, s.x), wrf(ram, from + 4u, s.y), wrf(ram, from + 8u, s.z), wrf(ram, from + 12u, 1.0f);
             const int16_t attackValue = static_cast<int16_t>(rd16s(ram, have + 4u) * (s.ailments & kStrong ? 2 : 1));
             const uint32_t damage = static_cast<uint32_t>(static_cast<int32_t>(static_cast<float>(attackValue) * w.damage));
-            call(rt, ram, ctx, kCollisionSet, {col, tip, damage, 1u, 2u, 2u, 0u, 0u}, {w.radius, 0.0f});
-            call(rt, ram, ctx, kBasicDamage, {0u, 0u}, {});
+            uint32_t index = 0xFFFFFFFFu;
+            call(rt, ram, ctx, kCollisionSet, {col, tip, damage, 1u, 2u, 2u, 0u, 0u}, {w.radius, 0.0f}, &index);
+            if (index < 0x60u)
+                weaponFields(ram, ctx, rt, col, have, 0u, 0u); // basic_damage(0, 0)'s, their weapon's
             call(rt, ram, ctx, kKickBack, {col, from, 2u}, {w.push, w.lift});
+        }
+
+        // The other characters' blows and shots, as their routines make them at these motion times: from their body's
+        // and weapon's frames as they are now posed (as they are drawn), with their weapon's values, and their effect
+        // (0: none loaded).
+        constexpr uint32_t kEffectSet = 0x001ADD60u;     // CSHOT_EFFECT::Set(pos, target, kind, element, ., frame, .)
+        constexpr uint32_t kEffectDmg = 0x001AE310u, kEffectAttribute = 0x001AE350u, kEffectWepStatus = 0x001AE380u;
+        constexpr uint32_t kEffectVsMonster = 0x001AE3C0u, kEffectWait = 0x001AE1C0u, kEffectLoop = 0x001ADD20u;
+        constexpr uint32_t kEffectRandom = 0x001AE250u, kEffectQuiet = 0x001AE210u;
+        constexpr uint32_t kEffectOff = 0x001ACC10u, kEffectEnd = 0x001ACB30u; // OffEffect(slot; -1 all), EndEffect
+        constexpr uint32_t kWorldPosition = 0x00128D60u; // CFrame::GetWorldPosition(out, offset)
+        constexpr uint32_t kTipFrame = 0x0029FD80u, kWeaponFrame = 0x0029FD88u; // "dcol0", "weapon"
+        constexpr uint32_t kSlingFrame = 0x01DC3398u, kItemFrame = 0x01DC3390u; // DUN: "eff30", "item"
+        constexpr uint32_t kNoGlow = 0xFFu;
+        constexpr uint32_t kEffectStep = 0x001AC180u, kEffectDraw = 0x001ABF20u; // CSHOT_EFFECT::Step, ::Draw
+        constexpr uint32_t kNowMainEffect = 0x002A34ECu; // the player's CSHOT_EFFECT *
+        void strike(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s, uint32_t body, uint32_t weapon,
+                    uint32_t effect, bool own)
+        {
+            const uint32_t character = s.chara < 6u ? s.chara : 0u;
+            const uint32_t status = rd32(ram, kDungeonInfo), col = rd32(ram, kNowColData);
+            if (character == 0u)
+            {
+                if (weapon)
+                    swingHit(ram, ctx, rt, s, weapon);
+                return;
+            }
+            if (!status)
+                return;
+            const bool fx = effect && rd32(ram, effect);
+            // Ruby's glow, once her charge is over.
+            if (s.glow && !(character == 3u && (s.act == kRubyCharge || s.act == kRubyRelease)))
+            {
+                if (fx && s.glow != kNoGlow)
+                    call(rt, ram, ctx, kEffectOff, {effect, s.glow - 1u}, {});
+                s.glow = 0u;
+            }
+            const uint32_t have = weaponHave(ram, status, character);
+            const uint32_t root = rd32(ram, body + 0xBCu), weaponRoot = weapon ? rd32(ram, weapon + 0xBCu) : 0u;
+            const int32_t attack = rd16s(ram, have + 4u) * (s.ailments & kStrong ? 2 : 1);
+            const int32_t magic = ((rd16s(ram, have + 4u) >> 1) + (rd16s(ram, have + kMagicAt) >> 1)) * (s.ailments & kStrong ? 2 : 1);
+            const float t = s.t;
+            const uint32_t pos = kShotScratch, target = pos + 0x30u, zero = pos + 0x40u, from = pos + 0x10u;
+            const float ahead[3] = {std::sin(s.yaw), 0.0f, std::cos(s.yaw)}; // getCharacterVector's, from their facing
+            const auto sound = [&](uint32_t id) { call(rt, ram, ctx, kSoundPlay, {id, 0xFFFFFFFFu, 0u}, {}); };
+            const auto within = [&](float a, float b) { return a <= t && t < b; };
+            const auto frame = [&](uint32_t tree, uint32_t name) {
+                uint32_t f = 0u;
+                if (tree)
+                    call(rt, ram, ctx, kSearchFrame, {tree, name}, {}, &f);
+                return f;
+            };
+            // A frame's place (none: their middle).
+            const auto place = [&](uint32_t tree, uint32_t name) {
+                wrf(ram, zero, 0.0f), wrf(ram, zero + 4u, 0.0f), wrf(ram, zero + 8u, 0.0f), wrf(ram, zero + 12u, 1.0f);
+                if (const uint32_t f = frame(tree, name))
+                    call(rt, ram, ctx, kWorldPosition, {f, pos, zero}, {});
+                else
+                    wrf(ram, pos, s.x), wrf(ram, pos + 4u, s.y + 10.0f), wrf(ram, pos + 8u, s.z);
+                wrf(ram, pos + 12u, 1.0f);
+            };
+            const auto aheadOf = [&] {
+                for (uint32_t i = 0; i < 3u; ++i)
+                    wrf(ram, target + i * 4u, rdf(ram, pos + i * 4u) + ahead[i]);
+                wrf(ram, target + 12u, 1.0f);
+            };
+            const auto sphere = [&](uint32_t name, float radius, int32_t damage, uint32_t kind, uint32_t kind2, float push) {
+                if (!col || !frame(weaponRoot, name))
+                    return;
+                place(weaponRoot, name);
+                uint32_t index = 0xFFFFFFFFu;
+                call(rt, ram, ctx, kCollisionSet, {col, pos, static_cast<uint32_t>(damage), 1u, 2u, 2u, 0u, 0u}, {radius, 0.0f}, &index);
+                if (index >= 0x60u)
+                    return;
+                weaponFields(ram, ctx, rt, col, have, kind, kind2);
+                if (push > 0.0f)
+                {
+                    wrf(ram, from, s.x), wrf(ram, from + 4u, s.y), wrf(ram, from + 8u, s.z), wrf(ram, from + 12u, 1.0f);
+                    call(rt, ram, ctx, kKickBack, {col, from, 2u}, {push, rdf(ram, kGravity)});
+                }
+            };
+            const auto fire = [&](uint32_t kind, uint32_t element, uint32_t on, uint32_t last) {
+                uint32_t slot = 0xFFFFFFFFu;
+                call(rt, ram, ctx, kEffectSet, {effect, pos, target, kind, element, 0u, on, last}, {}, &slot);
+                return slot;
+            };
+            const auto arm = [&](int32_t damage, bool attr) {
+                call(rt, ram, ctx, kEffectWepStatus, {effect, static_cast<uint32_t>(static_cast<int32_t>(rd16s(ram, have + 0xEEu)))}, {});
+                call(rt, ram, ctx, kEffectVsMonster, {effect, have + 0x1Cu}, {});
+                call(rt, ram, ctx, kEffectDmg, {effect, static_cast<uint32_t>(damage)}, {});
+                if (attr)
+                {
+                    uint32_t a = 0u;
+                    call(rt, ram, ctx, kElementAttr, {ram[(have + 0x16u) & 0x1FFFFFFu]}, {}, &a);
+                    call(rt, ram, ctx, kEffectAttribute, {effect, a}, {});
+                }
+            };
+            switch (character)
+            {
+            case 1u: // Xiao: the pebble, from the sling's eff30, 5 a frame along their facing
+                if (s.act == kLoose && !s.charge && 251.0f < t && t < 255.0f)
+                {
+                    s.charge = 1;
+                    sound(0x191u), sound(0x1A5u);
+                    place(weaponRoot, kSlingFrame);
+                    const float at[3] = {rdf(ram, pos), rdf(ram, pos + 4u), rdf(ram, pos + 8u)};
+                    addShot(ram, kPebble, at, {ahead[0] * 5.0f, 0.0f, ahead[2] * 5.0f}, 0x78, attack);
+                }
+                break;
+            case 2u: // Goro
+                if (s.act == kFirstSwing)
+                {
+                    if (within(98.0f, 98.3f))
+                        sound(0x1A4u);
+                    if (99.0f <= t && t <= 102.0f)
+                        sphere(kTipFrame, 5.0f, attack, 2u, 0u, 2.5f);
+                }
+                else if (s.act == kGoroSmash)
+                {
+                    if (462.0f <= t && t <= 482.0f)
+                        sphere(kTipFrame, 5.0f, static_cast<int32_t>(static_cast<double>(attack) * 1.5), 2u, 1u, 0.0f);
+                    if (within(482.0f, 482.4f) && fx)
+                    {
+                        // The wave along the floor (its target as GoroKey_Play's: up).
+                        place(weaponRoot, kTipFrame);
+                        wrf(ram, target, 0.001f), wrf(ram, target + 4u, 1.0f), wrf(ram, target + 8u, 0.001f), wrf(ram, target + 12u, 1.0f);
+                        fire(2u, 0xFFFFFFFFu, 0u, 0xFFFFFFFFu);
+                        arm(static_cast<int32_t>(1.2f * static_cast<float>(attack)), true);
+                        call(rt, ram, ctx, kEffectWait, {effect, 0x2Du}, {});
+                    }
+                    if (within(471.0f, 471.4f))
+                        sound(0x1A5u), sound(0x192u);
+                    if (within(478.0f, 478.4f))
+                        sound(0x192u);
+                    if (within(481.0f, 481.4f))
+                        sound(0x193u);
+                }
+                break;
+            case 3u: // Ruby
+            {
+                const uint32_t element = ram[(have + 0x16u) & 0x1FFFFFFu];
+                // A ball from her hand's weapon frame along her facing (BattleActionShotRuby); its twin wavers.
+                const auto ball = [&](float times, bool twin) {
+                    if (!fx)
+                        return;
+                    if (!twin)
+                        place(root, kHandFrame), aheadOf();
+                    if (fire(3u, element, 0u, 1u) == 0xFFFFFFFFu)
+                        return;
+                    call(rt, ram, ctx, kEffectWepStatus, {effect, static_cast<uint32_t>(static_cast<int32_t>(rd16s(ram, have + 0xEEu)))}, {});
+                    call(rt, ram, ctx, kEffectVsMonster, {effect, have + 0x1Cu}, {});
+                    call(rt, ram, ctx, kEffectDmg, {effect, static_cast<uint32_t>(static_cast<int32_t>(static_cast<float>(magic) * times))}, {});
+                    if (twin)
+                        call(rt, ram, ctx, kEffectRandom, {effect}, {2.0f}), call(rt, ram, ctx, kEffectQuiet, {effect}, {});
+                };
+                if (s.act == kRubyCharge && !s.glow)
+                {
+                    s.glow = kNoGlow;
+                    if (fx)
+                    {
+                        place(root, kItemFrame);
+                        wrf(ram, target, rdf(ram, pos)), wrf(ram, target + 4u, rdf(ram, pos + 4u)), wrf(ram, target + 8u, rdf(ram, pos + 8u));
+                        wrf(ram, target + 12u, 1.0f);
+                        const uint32_t slot = fire(3u, element, own ? frame(root, kItemFrame) : 0u, 0u);
+                        call(rt, ram, ctx, kEffectLoop, {effect, 1u}, {});
+                        if (slot < kNoGlow)
+                            s.glow = slot + 1u;
+                    }
+                }
+                if (s.act == kAim && within(128.0f, 128.3f))
+                    ball(1.0f, false), sound(0x190u), sound(0x1A4u);
+                if (s.act == kRubyRelease)
+                {
+                    const bool full = s.charge >= static_cast<int32_t>(kRubyFull);
+                    if (s.glow && within(full ? 216.0f : 216.5f, 217.5f))
+                    {
+                        if (fx && s.glow != kNoGlow)
+                            call(rt, ram, ctx, kEffectOff, {effect, s.glow - 1u}, {});
+                        s.glow = 0u;
+                    }
+                    if (full && within(216.0f, 216.4f))
+                        ball(2.2f, false), ball(2.2f, true), sound(0x190u), sound(0x1A6u);
+                    else if (!full && within(216.5f, 216.9f))
+                        ball(1.5f, false), sound(0x190u), sound(0x1A6u);
+                }
+                break;
+            }
+            case 4u: // Ungaga: each blow two spheres (both ends of the spear), and the held shots
+                if (s.act >= 0x25u && s.act <= 0x27u)
+                {
+                    const float push = 674.0f <= t && t <= 677.0f ? 1.2f : 686.0f <= t && t <= 692.0f ? 1.5f
+                                     : 700.0f <= t && t <= 704.0f                                   ? 2.0f : 0.0f;
+                    if (push > 0.0f)
+                        sphere(kTipFrame, 6.0f, attack, 4u, 0u, push), sphere(kTipName, 6.0f, attack, 4u, 0u, push);
+                    if (within(675.0f, 675.3f))
+                        sound(0x1A4u);
+                    if (within(687.0f, 687.3f) || within(700.0f, 700.3f))
+                        sound(0x1A5u);
+                }
+                if ((s.hit & kEventShot) && fx)
+                {
+                    call(rt, ram, ctx, kSeqSound, {0x192u, 0x1Eu, 1u}, {});
+                    place(root, kWeaponFrame), aheadOf();
+                    fire(4u, 2u, 0u, 0xFFFFFFFFu);
+                    arm(static_cast<int32_t>(static_cast<float>(attack) * 1.5f), true);
+                    call(rt, ram, ctx, kEffectWait, {effect, 0x2Du}, {});
+                }
+                if ((s.hit & kEventEnd) && fx)
+                    call(rt, ram, ctx, kEffectEnd, {effect}, {});
+                break;
+            case 5u: // Osmond: the muzzle's flash, the bullets (10 a frame along their facing)
+                if (s.hit & (kEventShot | kEventBullet))
+                    place(weaponRoot, kTipFrame), aheadOf();
+                if ((s.hit & kEventShot) && fx)
+                    fire(0xFFFFFFFFu, 0xFFFFFFFFu, own ? frame(weaponRoot, kTipFrame) : 0u, 0xFFFFFFFFu);
+                if (s.hit & kEventBullet)
+                {
+                    const float at[3] = {rdf(ram, pos), rdf(ram, pos + 4u), rdf(ram, pos + 8u)};
+                    addShot(ram, kBullet, at, {ahead[0] * 10.0f, 0.0f, ahead[2] * 10.0f}, 1, magic);
+                }
+                if ((s.hit & kEventEnd) && fx)
+                    call(rt, ram, ctx, kEffectOff, {effect, 0xFFFFFFFFu}, {});
+                break;
+            }
+        }
+
+        // Their own effect, when they play their own body (another character than player 1's).
+        uint32_t ownEffect(const uint8_t *ram, const State &s)
+        {
+            const uint32_t status = rd32(ram, kDungeonInfo);
+            if (!status || static_cast<int32_t>(s.chara) == static_cast<int8_t>(ram[(status + 4u) & 0x1FFFFFFu]))
+                return 0u;
+            if (!bodyOf(ram, s) || s.blockChara != s.chara || !rd32(ram, s.block + kBlockEffect))
+                return 0u;
+            return s.block + kBlockEffect;
+        }
+
+        // The game draws player 1's weapon effect: player 2's first (it reloads its own textures, as each does).
+        RecompiledFunction g_effectDraw = nullptr, g_shotDraw = nullptr;
+        void effectDrawHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            if (enabled() && rt->functions.generated(kDunResident) && ctx->r[4].uw[0] == rd32(ram, kNowMainEffect))
+            {
+                const State s = load(ram);
+                if (s.magic == kMagic && s.active)
+                    if (const uint32_t effect = ownEffect(ram, s))
+                    {
+                        R5900Context c = *ctx;
+                        c.r[4].ud[0] = effect;
+                        c.r[31].ud[0] = kReturnSentinel;
+                        c.pc = kEffectDraw;
+                        c.leaving = false;
+                        g_effectDraw(ram, &c, rt);
+                        ctx->cycles = c.cycles, ctx->checkpoints = c.checkpoints;
+                    }
+            }
+            g_effectDraw(ram, ctx, rt);
+        }
+        // The game draws the player's pebbles (draw__5CSHOT): player 2's first, as it draws them (basefx01's cell for
+        // their sling).
+        constexpr uint32_t kShotDraw = 0x001ABC40u, kCellModel = 0x001ABB00u; // set3DCellModel(scale, pos, name, u, v, w, h, a)
+        constexpr uint32_t kShotTexture = 0x0029B4C8u;  // "basefx01"
+        void shotDrawHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t status = rd32(ram, kDungeonInfo);
+            if (enabled() && rt->functions.generated(kDunResident) && status)
+            {
+                const int32_t id = static_cast<int32_t>(weaponOf(ram, status, 1u)) - 300;
+                const uint32_t cell = static_cast<uint32_t>(id < 1 ? 0 : id);
+                const uint32_t pos = kShotScratch;
+                for (uint32_t i = 0; i < kShotCount; ++i)
+                {
+                    Shot shot;
+                    std::memcpy(&shot, ram + kShots + i * sizeof shot, sizeof shot);
+                    if (shot.kind != kPebble)
+                        continue;
+                    wrf(ram, pos, shot.x), wrf(ram, pos + 4u, shot.y), wrf(ram, pos + 8u, shot.z), wrf(ram, pos + 12u, 1.0f);
+                    call(rt, ram, ctx, kCellModel, {pos, kShotTexture, (cell & 3u) << 5, (cell >> 2) << 5, 0x20u, 0x20u, 0x80u}, {1.0f});
+                }
+            }
+            g_shotDraw(ram, ctx, rt);
         }
 
         // Their own body: their motion state on it, a step poses it and its cloths, drawn in their light with its
@@ -1170,9 +1811,9 @@ namespace dc::coop
                 call(rt, ram, ctx, kStep, {weapon}, {});
                 call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kBodyWeaponTextures}, {});
                 call(rt, ram, ctx, kDraw, {weapon}, {});
-                if (playing)
-                    swingHit(ram, ctx, rt, s, weapon);
             }
+            if (playing)
+                strike(ram, ctx, rt, s, body, rd32(ram, weapon + 0xBCu) ? weapon : 0u, ownEffect(ram, s), true);
             call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kCharaTextures}, {});
             call(rt, ram, ctx, kSetAmbient, {saved}, {});
         }
@@ -1188,6 +1829,8 @@ namespace dc::coop
             if (const uint32_t body = ensureBody(ram, ctx, rt, s))
             {
                 drawBody(ram, ctx, rt, s, body, playing);
+                if (const uint32_t effect = ownEffect(ram, s); effect && playing)
+                    call(rt, ram, ctx, kEffectStep, {effect}, {}); // the game steps player 1's (motionDrive)
                 s.toanValid = 0u;
                 store(ram, s);
                 return;
@@ -1248,8 +1891,12 @@ namespace dc::coop
                 call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kWeaponTextures}, {});
                 call(rt, ram, ctx, rd32(ram, rd32(ram, weapon + 0xA0u) + 0xACu), {weapon}, {});
                 call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kCharaTextures}, {});
-                if (playing)
-                    swingHit(ram, ctx, rt, s, weapon);
+            }
+            if (playing)
+            {
+                // Player 1's character: player 1's weapon and effect.
+                const bool shown = weapon && rd32(ram, weapon + 0xBCu) && rd32(ram, kWeaponShown);
+                strike(ram, ctx, rt, s, kCharaMain, shown ? weapon : 0u, rd32(ram, kNowMainEffect), false);
             }
             call(rt, ram, ctx, kSetAmbient, {toanLight}, {}); // Toan's light back for his own draw
             for (uint32_t i = 0; i < kCloths; ++i)
@@ -1432,6 +2079,16 @@ namespace dc::coop
             g_followStep = runtime.functions.generated(kFollowStep);
         if (g_followStep)
             registry.registerFunction(kFollowStep, &followStepHook);
+        g_effectDraw = registry.find(kEffectDraw);
+        if (!g_effectDraw)
+            g_effectDraw = runtime.functions.generated(kEffectDraw);
+        if (g_effectDraw)
+            registry.registerFunction(kEffectDraw, &effectDrawHook);
+        g_shotDraw = registry.find(kShotDraw);
+        if (!g_shotDraw)
+            g_shotDraw = runtime.functions.generated(kShotDraw);
+        if (g_shotDraw)
+            registry.registerFunction(kShotDraw, &shotDrawHook);
         g_topStatus = registry.find(kTopStatus);
         if (!g_topStatus)
             g_topStatus = runtime.functions.generated(kTopStatus);

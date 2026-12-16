@@ -2,15 +2,22 @@
 //
 // What the game has: one player, CharaMain (a CCharacter of 0x11B0 bytes at 0x1EA1D20), loaded by the dungeon's
 // LoadChara2 into the character pool (CDataAlloc2 0x1F06660: Toan takes 1.76 MB of its 3.36 MB) with its textures in
-// block 0x11, moved by MoveChara and drawn by Draw_MainUnit (ReloadTexture(0x11), TextureAnime, Draw). Its pose: the
-// motion banks at +0xC20 (eight pointers into the model's data, each with its MOTION_STATE) are applied by
-// CCharacter::Step to the frame tree at +0xBC, also model data. So a second CCharacter sharing Toan's model shares his
-// pose too; a figure with its own pose needs its own motion banks (or its own model).
+// block 0x11, moved by MoveChara and drawn by Draw_MainUnit (ReloadTexture(0x11), TextureAnime, Draw). Its pose:
+// CCharacter::Step applies the motion bank (Toan has one, embedded at +0x2E0; its MOTION_STATE at +0x2F0..+0x340: the
+// time, the blend to a new motion, the motion and the previous one) to the frame tree at +0xBC, which is model data.
+// +0xC68 picks the motion (0 standing, 1 running, 36 a swing...). The pose is a function of that state alone, so one
+// model serves two figures if each has its own state and the tree is posed for each before it is drawn.
 //
 // This probe: the second player's state is in game RAM (kState, above the stack's top, unused by the game), so save
 // states and an online session's RAM hashes cover it, and it moves with player 2's pad only (the same input on every
-// machine). Each frame, as Draw_MainUnit draws Toan, Toan is first moved to the second player's place, drawn there, and
-// put back.
+// machine). Each frame, as Draw_MainUnit draws Toan: CharaMain is set aside, given the second player's place and
+// motion state, stepped (the tree takes its pose, its time goes on) and drawn; then CharaMain is put back and Toan's
+// pose is applied again: his motion state as the game's own Step found it this frame (kept by a hook on Step), stepped
+// under the game's MotionStopFlag, which poses without moving time on: the pose the game gave him.
+//
+// Toan's poncho: CCloth objects (CharaMain+0xC74, up to four) simulated in world space by ClothStep after Step (the
+// dungeon's motionDrive) and drawn by Draw. The second player has its own copy of their simulation (kClothArea),
+// swapped in around its step and draw, set at rest on its bones when it appears (ClothStep with -1).
 #include "dc_coop.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/net/rules.h"
@@ -19,6 +26,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
+#include <vector>
 
 namespace dc::coop
 {
@@ -32,6 +40,16 @@ namespace dc::coop
         constexpr uint32_t kCamera = 0x01DC45E0u;                         // the dungeon's CCameraFollow (eye +0x260, look +0x270)
         constexpr uint32_t kMainMode = 0x002A2534u, kBtGameMode = 0x002A355Cu, kBtEventMode = 0x002A3608u;
         constexpr uint32_t kGameTask = 0x002A35ECu;                       // MoveChara's task: 0 free play
+        constexpr uint32_t kStep = 0x00138530u;                           // CCharacter::Step
+        constexpr uint32_t kMotionStop = 0x002A2478u;                     // CCharacter::MotionStopFlag: Step poses, time stays
+        constexpr uint32_t kSize = 0x11B0u;                               // sizeof(CCharacter)
+        constexpr uint32_t kMotionState = 0x2F0u, kMotionStateSize = 0x50u; // the embedded bank's MOTION_STATE
+        constexpr uint32_t kMotionFields = 0xC60u, kMotionFieldsSize = 0x14u; // speed, flags, motion (+0xC68), status
+        constexpr uint32_t kStanding = 0u, kRunning = 1u;                 // Toan's motions
+        constexpr uint32_t kClothStep = 0x00138E50u;                      // CCharacter::ClothStep(int): -1 rest, 0 a step
+        constexpr uint32_t kClothList = 0xC74u;                           // CharaMain: its CCloth pointers (four)
+        constexpr uint32_t kCloths = 4u;
+        constexpr uint32_t kClothBegin = 0x40u, kClothEnd = 0x8550u;      // a CCloth's simulation (sizeof(CCloth) 0x8550)
         constexpr uint32_t kReturnSentinel = 0x00080000u;                 // not code: a routine's jr ra lands here
         constexpr int kPlayer = 1;                                        // player 2's pad, on every machine
 
@@ -39,17 +57,28 @@ namespace dc::coop
         // used up to 0x1FB4000 in a dungeon.
         constexpr uint32_t kState = 0x01F80000u;
         constexpr uint32_t kMagic = 0x504F4F43u; // "COOP"
+        constexpr uint32_t kClothArea = kState + 0x400u; // the second player's cloths, kClothEnd - kClothBegin each
         struct State
         {
             uint32_t magic, active;
             float x, y, z, yaw;
+            uint32_t motion, unused;
+            uint8_t motionState[kMotionStateSize];
+            uint8_t motionFields[kMotionFieldsSize];
+            // Toan's motion state as the game's Step found it this frame (valid: kept since the last draw).
+            uint32_t toanValid;
+            uint8_t toanState[kMotionStateSize];
+            uint8_t toanFields[kMotionFieldsSize];
+            uint32_t clothValid; // kClothArea holds the second player's cloths (else: put at rest)
         };
+        static_assert(sizeof(State) <= 0x400u);
+        static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= 0x01FB4000u);
 
-        constexpr float kSpeed = 1.2f;     // per frame, about Toan's walk
+        constexpr float kSpeed = 1.45f;    // per frame, Toan's run
         constexpr float kSpawn = 12.0f;    // beside player 1
         constexpr float kLeash = 300.0f;   // farther (another floor, a teleport): back beside player 1
 
-        RecompiledFunction g_draw = nullptr;
+        RecompiledFunction g_draw = nullptr, g_step = nullptr;
 
         uint32_t rd32(const uint8_t *ram, uint32_t a)
         {
@@ -104,7 +133,16 @@ namespace dc::coop
             const float fx = s.x - px, fz = s.z - pz;
             if (s.magic != kMagic || !s.active || !std::isfinite(s.x) || fx * fx + fz * fz > kLeash * kLeash)
             {
-                s = {kMagic, 1u, px + kSpawn, py, pz, rdf(ram, kCharaMain + 0x64u)};
+                const State old = s;
+                s = {kMagic, 1u, px + kSpawn, py, pz, rdf(ram, kCharaMain + 0x64u), kStanding, 0u, {}, {}, 0u, {}, {}, 0u};
+                if (old.magic == kMagic)
+                {
+                    s.toanValid = old.toanValid;
+                    std::memcpy(s.toanState, old.toanState, kMotionStateSize);
+                    std::memcpy(s.toanFields, old.toanFields, kMotionFieldsSize);
+                }
+                std::memcpy(s.motionState, ram + kCharaMain + kMotionState, kMotionStateSize);
+                std::memcpy(s.motionFields, ram + kCharaMain + kMotionFields, kMotionFieldsSize);
                 return;
             }
             auto &libraries = rt->port->libraries();
@@ -119,6 +157,7 @@ namespace dc::coop
                 ax = sx, ay = sy;
             const float amount = std::sqrt(ax * ax + ay * ay);
             s.y = py; // the dungeons' floors are flat: player 1's height
+            s.motion = amount < 0.01f ? kStanding : kRunning;
             if (amount < 0.01f)
                 return;
             // The camera's forward on the floor.
@@ -138,6 +177,23 @@ namespace dc::coop
 
         void second(uint8_t *ram, R5900Context *ctx, Runtime *rt);
 
+        // The game steps Toan (MoveChara...): the motion state it starts from, kept for second()'s re-pose.
+        void stepHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            if (ctx->r[4].uw[0] == kCharaMain && enabled())
+            {
+                State s = load(ram);
+                if (s.magic == kMagic)
+                {
+                    s.toanValid = 1u;
+                    std::memcpy(s.toanState, ram + kCharaMain + kMotionState, kMotionStateSize);
+                    std::memcpy(s.toanFields, ram + kCharaMain + kMotionFields, kMotionFieldsSize);
+                    store(ram, s);
+                }
+            }
+            g_step(ram, ctx, rt);
+        }
+
         void drawHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             // Before Toan's own draw: the hook's context is an outcall's, so the original leaves for the runtime at its
@@ -148,24 +204,91 @@ namespace dc::coop
             g_draw(ram, ctx, rt);
         }
 
+        // Toan's cloths (0: none).
+        void cloths(const uint8_t *ram, uint32_t (&out)[kCloths])
+        {
+            const uint32_t list = rd32(ram, kCharaMain + kClothList);
+            for (uint32_t i = 0; i < kCloths; ++i)
+            {
+                const uint32_t c = list ? rd32(ram, list + i * 4u) & 0x1FFFFFFu : 0u;
+                out[i] = c && c + kClothEnd <= 0x02000000u ? c : 0u;
+            }
+        }
+
         void second(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             State s = load(ram);
-            if (freePlay(ram))
-            {
+            const bool playing = freePlay(ram);
+            if (playing)
                 step(ram, rt, s);
-                store(ram, s);
-            }
             if (s.magic != kMagic || !s.active)
                 return;
-            // Toan where the second player stands, drawn, then back.
+            uint8_t *const chara = ram + kCharaMain;
+            uint8_t toan[kSize];
+            std::memcpy(toan, chara, kSize);
             const float x = rdf(ram, kCharaMain + 0x10u), y = rdf(ram, kCharaMain + 0x14u), z = rdf(ram, kCharaMain + 0x18u);
             const float rx = rdf(ram, kCharaMain + 0x60u), ry = rdf(ram, kCharaMain + 0x64u), rz = rdf(ram, kCharaMain + 0x68u);
+            const uint32_t stop = rd32(ram, kMotionStop);
+            constexpr uint32_t clothSize = kClothEnd - kClothBegin;
+            uint32_t cloth[kCloths];
+            cloths(ram, cloth);
+            static std::vector<uint8_t> toanCloth(kCloths * clothSize);
+            for (uint32_t i = 0; i < kCloths; ++i)
+                if (cloth[i])
+                    std::memcpy(toanCloth.data() + i * clothSize, ram + cloth[i] + kClothBegin, clothSize);
+
+            // The second player: its place, its motion state, its cloths; a step poses the tree and the cloth follows
+            // (both run their time while the game plays: out of free play they hold, as Toan's do), then it is drawn.
+            std::memcpy(chara + kMotionState, s.motionState, kMotionStateSize);
+            std::memcpy(chara + kMotionFields, s.motionFields, kMotionFieldsSize);
+            std::memcpy(chara + 0xC68u, &s.motion, 4);
             call(rt, ram, ctx, kSetPosition, {kCharaMain}, {s.x, s.y, s.z});
             call(rt, ram, ctx, kSetRotation, {kCharaMain}, {rx, s.yaw, rz});
+            if (!playing)
+                std::memset(ram + kMotionStop, 1, 1);
+            call(rt, ram, ctx, kStep, {kCharaMain}, {});
+            if (s.clothValid)
+                for (uint32_t i = 0; i < kCloths; ++i)
+                    if (cloth[i])
+                        std::memcpy(ram + cloth[i] + kClothBegin, ram + kClothArea + i * clothSize, clothSize);
+            if (!s.clothValid && playing)
+            {
+                call(rt, ram, ctx, kClothStep, {kCharaMain, 0xFFFFFFFFu}, {});
+                s.clothValid = 1u;
+            }
+            call(rt, ram, ctx, kClothStep, {kCharaMain, 0u}, {});
+            std::memcpy(ram + kMotionStop, &stop, 4);
+            std::memcpy(s.motionState, chara + kMotionState, kMotionStateSize);
+            std::memcpy(s.motionFields, chara + kMotionFields, kMotionFieldsSize);
+            if (s.clothValid)
+                for (uint32_t i = 0; i < kCloths; ++i)
+                    if (cloth[i])
+                        std::memcpy(ram + kClothArea + i * clothSize, ram + cloth[i] + kClothBegin, clothSize);
+            store(ram, s);
+            // ClothStep may have moved the object (it reads the root's world place back): the second player's place.
+            call(rt, ram, ctx, kSetPosition, {kCharaMain}, {s.x, s.y, s.z});
             call(rt, ram, ctx, kDraw, {kCharaMain}, {});
+            for (uint32_t i = 0; i < kCloths; ++i)
+                if (cloth[i])
+                    std::memcpy(ram + cloth[i] + kClothBegin, toanCloth.data() + i * clothSize, clothSize);
+
+            // Toan back: his object as it was, his place, and his pose as the game made it this frame, from the motion
+            // state its Step started from (without it: his state now, one frame on), with time held (the object once
+            // more afterwards: that step's other effects, fades and sound timers, are undone).
+            std::memcpy(chara, toan, kSize);
+            if (s.toanValid)
+            {
+                std::memcpy(chara + kMotionState, s.toanState, kMotionStateSize);
+                std::memcpy(chara + kMotionFields, s.toanFields, kMotionFieldsSize);
+            }
             call(rt, ram, ctx, kSetPosition, {kCharaMain}, {x, y, z});
             call(rt, ram, ctx, kSetRotation, {kCharaMain}, {rx, ry, rz});
+            std::memset(ram + kMotionStop, 1, 1);
+            call(rt, ram, ctx, kStep, {kCharaMain}, {});
+            std::memcpy(ram + kMotionStop, &stop, 4);
+            std::memcpy(chara, toan, kSize);
+            s.toanValid = 0u;
+            store(ram, s);
         }
     }
 
@@ -183,7 +306,13 @@ namespace dc::coop
         g_draw = registry.find(kDraw);
         if (!g_draw)
             g_draw = runtime.functions.generated(kDraw);
-        if (g_draw)
+        g_step = registry.find(kStep);
+        if (!g_step)
+            g_step = runtime.functions.generated(kStep);
+        if (g_draw && g_step)
+        {
             registry.registerFunction(kDraw, &drawHook);
+            registry.registerFunction(kStep, &stepHook);
+        }
     }
 }

@@ -2,7 +2,7 @@
 # All the references at once (decomp/README.md, "Verifying"): r3, r2 and the town walk, each with the routines on and
 # in check mode. Prints each run's hash line, each check's summary and its first mismatches; the expected hashes are
 # in the README.
-#   decomp/tools/verify.sh <dc-headless.exe> [tag prefix]
+#   decomp/tools/verify.sh <dc-headless.exe> [tag prefix]      (DC_VERIFY_MODES="off on check": which modes; default on check)
 set -u
 exe=$1 p=${2:-v}
 here=$(dirname "$0")
@@ -13,13 +13,15 @@ run() { # tag frames env...
     if [ "${tag#*-t}" != "$tag" ]; then env "$@" DC_REF_PAD=$R/re/decomp/town.pad bash "$here/ref.sh" "$exe" "$tag" "$frames" $town
     else env "$@" bash "$here/ref.sh" "$exe" "$tag" "$frames"; fi
 }
-for v in on check; do
+modes=${DC_VERIFY_MODES:-on check}
+for v in $modes; do
     run $p-$v-r3 54600 DC_DECOMP=$v > "$R/tmp/decomp/$p-$v-r3.line" &
     run $p-$v-r2 54062 DC_DECOMP=$v > "$R/tmp/decomp/$p-$v-r2.line" &
     run $p-$v-t 57400 DC_DECOMP=$v > "$R/tmp/decomp/$p-$v-t.line" &
 done
 wait
-for v in on check; do for r in r3 r2 t; do cat "$R/tmp/decomp/$p-$v-$r.line"; done; done
+for v in $modes; do for r in r3 r2 t; do cat "$R/tmp/decomp/$p-$v-$r.line"; done; done
+case " $modes " in *" check "*) ;; *) exit 0;; esac
 for r in r3 r2 t; do
     grep -h "\] check:" "$R/tmp/decomp/$p-check-$r.log" | sed "s/^/$r /"
     grep -h MISMATCH "$R/tmp/decomp/$p-check-$r.log" | head -5

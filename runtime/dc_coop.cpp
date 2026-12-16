@@ -28,6 +28,12 @@
 // pose, it is in their hand. The shadow: a second model (CharaMain+0xC0) that ShadowStep poses from the body's motion
 // state and DrawShadow lays on the floor at the object's place; a hook on DrawShadow draws the second player's first
 // (their place and motion state, ShadowStep, DrawShadow), then poses Toan's again.
+//
+// Attacks: Toan's sword combo as ToanKey_Play plays it. The attack button (PadInput_OK) starts swing 1 (motion 0x24);
+// pressed again during a swing, the next follows at its end (up to 0x28), else the player stands. In each swing's
+// window of motion time a hit sphere is set at the weapon's tip (its frame dcol1) in NowColData, with the weapon's
+// attack, basic_damage's attributes and a knock-back from the player: the monsters take it at their next step
+// (motionDrive steps them, then retires the spheres), as they take Toan's.
 #include "dc_coop.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/net/rules.h"
@@ -63,6 +69,30 @@ namespace dc::coop
         constexpr uint32_t kCharaTextures = 0x11u, kWeaponTextures = 0x1Du;
         constexpr uint32_t kWeapon = 0x002A34F0u;                         // the weapon's CCharacter (0: none)
         constexpr uint32_t kWeaponShown = 0x01DC44D8u;                    // DUN: Draw_MainUnit draws the weapon
+        // Attacks (ToanKey_Play's).
+        constexpr uint32_t kPadInputOk = 0x002A348Cu;                     // the attack button, as the game's pad masks
+        constexpr uint32_t kNowColData = 0x002A35E0u;                     // CCollisionData *: the frame's hit spheres
+        constexpr uint32_t kNowWeaponHave = 0x002A34F4u;                  // WEAPON_HAVE *: +4 the attack (short)
+        constexpr uint32_t kCollisionSet = 0x001B57A0u;                   // CCollisionData::Set
+        constexpr uint32_t kKickBack = 0x001B5AE0u;                       // CCollisionData::SetKickBack
+        constexpr uint32_t kBasicDamage = 0x00241370u;                    // basic_damage(int, int)
+        constexpr uint32_t kGetFramePos = 0x001B6F30u;                    // getFramePos(CFrameVu1 *, char *, float *)
+        constexpr uint32_t kTipName = 0x0029FD78u;                        // "dcol1"
+        constexpr uint32_t kFirstSwing = 0x24u, kSwings = 5u;
+        constexpr float kLunge = 0.17f;     // from swing 1's start (0x2A1C98)...
+        constexpr float kLungeEnd = 867.5f; // ...to swing 5's end (0x2A1CA4), when the combo goes on
+        struct Swing
+        {
+            float from, to;       // the hit window, in motion time
+            float radius;
+            float push, lift;     // SetKickBack's
+            float damage;         // times the weapon's attack
+        };
+        constexpr Swing kSwing[kSwings] = {{825.0f, 828.0f, 2.8f, 1.2f, 0.2f, 1.0f},
+                                           {833.0f, 835.0f, 5.3f, 1.2f, 0.2f, 1.0f},
+                                           {842.0f, 844.0f, 6.2f, 1.5f, 0.3f, 1.0f},
+                                           {851.0f, 854.0f, 6.2f, 2.0f, 0.4f, 1.0f},
+                                           {862.0f, 866.0f, 6.2f, 3.0f, 0.3f, 1.8f}};
         constexpr uint32_t kClothStep = 0x00138E50u;                      // CCharacter::ClothStep(int): -1 rest, 0 a step
         constexpr uint32_t kClothList = 0xC74u;                           // CharaMain: its CCloth pointers (four)
         constexpr uint32_t kCloths = 4u;
@@ -102,6 +132,11 @@ namespace dc::coop
             uint8_t toanFields[kMotionFieldsSize];
             uint32_t clothValid; // kClothArea holds the second player's cloths (else: put at rest)
             float vy;            // falling speed (MoveChara's 0x1DC2554 for Toan)
+            uint32_t buttons;    // the pad's buttons last frame (presses)
+            uint32_t swing;      // 1-5: the combo's swing playing (0: none)
+            uint32_t queued;     // the attack pressed during it: the next swing follows
+            uint32_t hit;        // 1-5: this frame's swing is in its hit window (second() sets the sphere)
+            float lunge;         // the combo's step forward, a frame (ToanKey_Play's 0x1DC4590)
         };
         static_assert(sizeof(State) <= kScratch - kState);
         static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= kPolys);
@@ -307,6 +342,38 @@ namespace dc::coop
             if (sx * sx + sy * sy > 0.09f)
                 ax = sx, ay = sy;
             float amount = std::sqrt(ax * ax + ay * ay);
+            // The attack button: the game's masks are the pad's bytes swapped (0x40: Cross, 0x800: Start).
+            const uint32_t okMask = rd32(ram, kPadInputOk) & 0xFFFFu;
+            const uint32_t attack = ((okMask & 0xFFu) << 8) | (okMask >> 8);
+            const bool pressed = (pad.buttons & attack) && !(s.buttons & attack);
+            s.buttons = pad.buttons;
+            s.hit = 0u;
+            bool turn = false; // a swing starts: it faces the stick, as Toan's do
+            if (s.swing)
+            {
+                // Toan's combo: the swing's end (its motion's last frame) goes on to the next if the button came again.
+                float t;
+                std::memcpy(&t, s.motionState, 4);
+                const uint32_t info = rd32(ram, kCharaMain + 0x2E0u + 0x64u);
+                const float end = info ? static_cast<float>(static_cast<int32_t>(rd32(ram, info + s.motion * 0x10u + 4u))) : 0.0f;
+                const Swing &w = kSwing[s.swing - 1u];
+                if (w.from <= t && t <= w.to)
+                    s.hit = s.swing;
+                if (pressed)
+                    s.queued = 1u;
+                if (s.swing == kSwings && t >= kLungeEnd)
+                    s.lunge = 0.0f;
+                if (end - 1.0f <= t && t <= end)
+                {
+                    if (s.queued && s.swing < kSwings)
+                        ++s.swing, turn = true;
+                    else
+                        s.swing = 0u, s.lunge = 0.0f;
+                    s.queued = 0u;
+                }
+            }
+            else if (pressed)
+                s.swing = 1u, s.queued = 0u, s.lunge = kLunge, turn = true;
             // The camera's forward on the floor.
             const float cx = rdf(ram, kCamera + 0x270u) - rdf(ram, kCamera + 0x260u);
             const float cz = rdf(ram, kCamera + 0x278u) - rdf(ram, kCamera + 0x268u);
@@ -321,9 +388,13 @@ namespace dc::coop
                 dx = fwx * ay + rgx * ax, dz = fwz * ay + rgz * ax;
                 const float scale = kSpeed * std::fmin(amount, 1.0f) / amount;
                 dx *= scale, dz *= scale;
-                s.yaw = std::atan2(dx, dz);
+                if (!s.swing || turn)
+                    s.yaw = std::atan2(dx, dz);
             }
-            s.motion = amount < 0.01f ? kStanding : kRunning;
+            if (s.swing)
+                // Swinging: no running, the combo's lunge along their facing.
+                dx = s.lunge * std::sin(s.yaw), dz = s.lunge * std::cos(s.yaw), amount = 0.0f;
+            s.motion = s.swing ? kFirstSwing + s.swing - 1u : amount < 0.01f ? kStanding : kRunning;
             // As MoveChara moves Toan: the walls stop it, it falls at the game's gravity (at most 10 a frame) and
             // lands on floors.
             float at[3] = {s.x, s.y, s.z};
@@ -459,6 +530,21 @@ namespace dc::coop
                 call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kWeaponTextures}, {});
                 call(rt, ram, ctx, rd32(ram, rd32(ram, weapon + 0xA0u) + 0xACu), {weapon}, {});
                 call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kCharaTextures}, {});
+                // A swing's hit: a sphere at the weapon's tip, as it is now in their hand.
+                const uint32_t have = rd32(ram, kNowWeaponHave), col = rd32(ram, kNowColData);
+                if (s.hit && playing && have && col)
+                {
+                    const Swing &w = kSwing[s.hit - 1u];
+                    const uint32_t tip = kScratch + 0x100u, from = kScratch + 0x110u;
+                    call(rt, ram, ctx, kGetFramePos, {rd32(ram, weapon + 0xBCu), kTipName, tip}, {});
+                    wrf(ram, tip + 12u, 1.0f);
+                    wrf(ram, from, s.x), wrf(ram, from + 4u, s.y), wrf(ram, from + 8u, s.z), wrf(ram, from + 12u, 1.0f);
+                    const int16_t attackValue = rd16s(ram, have + 4u);
+                    const uint32_t damage = static_cast<uint32_t>(static_cast<int32_t>(static_cast<float>(attackValue) * w.damage));
+                    call(rt, ram, ctx, kCollisionSet, {col, tip, damage, 1u, 2u, 2u, 0u, 0u}, {w.radius, 0.0f});
+                    call(rt, ram, ctx, kBasicDamage, {0u, 0u}, {});
+                    call(rt, ram, ctx, kKickBack, {col, from, 2u}, {w.push, w.lift});
+                }
             }
             for (uint32_t i = 0; i < kCloths; ++i)
                 if (cloth[i])

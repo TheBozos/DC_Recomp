@@ -48,6 +48,8 @@
 // life. Their gauge: Toan's heart row as topStatusInfo draws it, under his rows (a hook on it draws it first).
 // Healing as Toan's: the floor's heal zones and healing water fill their life, and Square eats the quick item shown
 // (food: its life, one taken from the slot).
+// Monsters and player 2 stop each other as they do Toan: MoveCheck keeps them out of a monster's body, and a monster that
+// came into theirs is put back on its edge (MoveCheck2's test; it is called directly, so no hook).
 //
 // Camera: the dungeon's CCameraFollow follows the point MoveChara gives it each frame (SetFollow: Toan's place, 13.5
 // up), from its distance (+0x2D0) and height (+0x2D4). A hook before its Step moves that point halfway to the second
@@ -454,6 +456,31 @@ namespace dc::coop
             call(rt, ram, ctx, kDelActiveItem, {static_cast<uint32_t>(slot)}, {});
         }
 
+        // And they stop monsters as Toan does (MoveCheck2, in each monster's Step, called directly: no hook): a monster
+        // that came within its radius and 6 of them, below their head (18 up), is put back on that edge.
+        constexpr uint32_t kMonsterMoveCheck = 0x001DC820u; // CMonstorUnit::MoveCheck(pos, move, lockedOn)
+        void keepOut(uint8_t *ram, const State &s)
+        {
+            const uint32_t unit = rd32(ram, kMonsterUnit) & 0x1FFFFFFu;
+            if (!unit || s.down || s.rising)
+                return;
+            for (uint32_t i = 0; i < kMonsters; ++i)
+            {
+                if (rd32(ram, unit + 0x1E3D0u + i * 400u) != 2u || !rd16s(ram, unit + 0x1E4A4u + i * 400u))
+                    continue; // not up and about (MoveCheck's test)
+                const uint32_t at = unit + 0x1FCE0u + i * 0x3510u;
+                const float mx = rdf(ram, at), my = rdf(ram, at + 4u), mz = rdf(ram, at + 8u);
+                const float edge = rdf(ram, unit + 0x1E414u + i * 400u) + 6.0f;
+                const float dx = mx - s.x, dz = mz - s.z, d = std::sqrt(dx * dx + dz * dz);
+                if (!(d < edge) || !(my < s.y + 18.0f) || !(edge > 0.0f))
+                    continue;
+                if (d > 0.001f)
+                    wrf(ram, at, s.x + dx / d * edge), wrf(ram, at + 8u, s.z + dz / d * edge);
+                else
+                    wrf(ram, at, s.x + std::sin(s.yaw) * edge), wrf(ram, at + 8u, s.z + std::cos(s.yaw) * edge);
+            }
+        }
+
         void step(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s)
         {
             const float px = rdf(ram, kCharaMain + 0x10u), py = rdf(ram, kCharaMain + 0x14u), pz = rdf(ram, kCharaMain + 0x18u);
@@ -574,6 +601,15 @@ namespace dc::coop
             s.motion = still ? still : s.hurt ? kHurt : s.swing ? kFirstSwing + s.swing - 1u : amount < 0.01f ? kStanding : kRunning;
             // As MoveChara moves Toan: the walls stop it, it falls at the game's gravity (at most 10 a frame) and
             // lands on floors.
+            // Monsters stop them as they stop Toan (MoveCheck: no step into a monster's body).
+            if (const uint32_t unit = rd32(ram, kMonsterUnit); unit && (dx != 0.0f || dz != 0.0f))
+            {
+                const uint32_t pos = kScratch + 0x160u, move = kScratch + 0x170u;
+                wrf(ram, pos, s.x), wrf(ram, pos + 4u, s.y), wrf(ram, pos + 8u, s.z), wrf(ram, pos + 12u, 1.0f);
+                wrf(ram, move, dx), wrf(ram, move + 4u, s.vy), wrf(ram, move + 8u, dz), wrf(ram, move + 12u, 1.0f);
+                if (call(rt, ram, ctx, kMonsterMoveCheck, {unit, pos, move, 0u}, {}))
+                    dx = rdf(ram, move), dz = rdf(ram, move + 8u);
+            }
             float at[3] = {s.x, s.y, s.z};
             const bool ground = collide(ram, ctx, rt, at, {dx, s.vy, dz});
             s.x = at[0], s.y = at[1], s.z = at[2];
@@ -622,6 +658,7 @@ namespace dc::coop
             }
             if (status)
                 heal(ram, ctx, rt, s, status, lifeMax, item);
+            keepOut(ram, s);
         }
 
         // Whether the monster the unit is stepping goes for the second player (the nearer one, kept until the other is

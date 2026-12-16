@@ -36,27 +36,39 @@ call to it, direct or indirect, reaches the decompiled routine.
   function (CodeWarrior C++ names, `nm`).
 - Name what is understood (members, constants); keep what the game does even where it looks like a mistake, with a
   comment (`CObject::Initialize` gives its vectors a stale stack word as w).
-- Do exactly what the original does to memory and to the registers a caller can see: v0/v1 or f0, and nothing else
-  that survives a call. Temporaries are free. The dead stack under sp is not reproduced.
-- PS2 floats are not IEEE: arithmetic must go through `bozo::ps2f` (BozoEngine `ops_fpu.h`), never the host's float
-  unit. Plain copies of float values are fine.
-- EE time: a leaf charges none. A routine that calls others must charge what the original charges at each call
-  (`bozo::checkpoint`) or the deterministic timing moves; not needed yet (`Kind::leaf` only so far).
+- Do exactly what the original does to memory and to every general and floating-point register, temporaries
+  included: dead by the ABI, a temporary can still reach memory (a later routine spills a dead register into its
+  frame: a2 after `sceVu0CopyVector` ended up in a stack word of the main thread at 0x1fff4c8, nothing else changed),
+  and then the run's RAM is no longer the reference's. Set them with `Call::leave*` in a block of their own, after
+  the routine's real work, with a comment saying where they come from. VU0's registers and flags are free (no spill of
+  them seen; the game clears VU0's sticky flags before it reads them). The dead stack under sp is not reproduced.
+- PS2 floats are not IEEE: arithmetic must go through `ps2float.h` (BozoEngine's `bozo::ps2f`), never the host's float
+  unit: the FPU's add and sub truncate, VU0's (`ps2::vu`) round to nearest. Plain copies of float values are fine.
+- EE time: a leaf (`Kind::leaf`) charges none. A routine that calls others (`Kind::calls`) charges what the original
+  charges at each of its calls (`call.charge(n)`, n from the original's `bozo::checkpoint(..., n, ...)` there: 8 at a
+  plain call), in the same order, whether it calls a decompiled routine as C++ or guest code through `GuestCall`.
+  `GuestCall` runs guest code to its return on a copy of the context, where it takes no event and makes no stop
+  (BozoEngine kernel.md section 3b, guest code under an override); the events due wait for the thread's next
+  checkpoint, as they do when the original routine is bound. A routine that may block (waits on a semaphore, a
+  thread, the DMA) cannot be one of ours.
 
 ## Verifying
 
 Three checks, all needed before a routine counts as done:
 
-1. **Binding alone changes nothing.** `DC_DECOMP=off` binds every routine but calls the recompiled original: the
-   reference hashes must be the baseline's, bit for bit (the externals' call path charges the same EE time).
-2. **Per call, differential.** `DC_DECOMP=check`: at the first 64 calls of each routine and every 256th after, the
-   state (RAM, scratchpad, registers) is kept, the decompiled routine runs, the state is put back and the recompiled
-   original runs, and the two outcomes are compared: all of memory except the dead stack under the caller's sp, the
-   registers a caller may read (v0, v1, s0-s7, gp, sp, fp, ra in full 128 bits; f0, f20-f31), the return address,
-   and the EE time charged (cycles and checkpoints). The run goes on from the original's outcome. At exit it prints
-   each routine's calls, checks and failures; every mismatch is printed as it happens.
-3. **The whole run.** With the routines on (the default), the reference's RAM must match the baseline's, the main
-   stack masked (`ramhash.py`'s `masked`); `ramhash.py a.bin b.bin` lists the ranges that differ.
+1. **Binding alone changes nothing.** `DC_DECOMP=off` binds every routine but calls the recompiled original (a
+   `Kind::calls` one on a copy of the context, as `GuestCall` does): the reference hashes must be the baseline's, bit
+   for bit.
+2. **Per call, differential.** `DC_DECOMP=check`: at the first 64 calls of each routine and every 256th after
+   (`DC_DECOMP_EVERY=1`: every call), the state (RAM, scratchpad, registers) is kept, the decompiled routine runs, the
+   state is put back and the recompiled original runs (the decompiled routines it calls run their originals too), and
+   the two outcomes are compared: all of memory except the dead stack under the caller's sp, every GPR (128 bits) and
+   FPR, HI/LO, FCR31, the return address, and the EE time charged (cycles and checkpoints). VU0's state is counted
+   apart. The run goes on from the original's outcome. At exit it prints each routine's calls, checks and failures;
+   mismatches are printed as they happen (40, or `DC_DECOMP_REPORTS=n`).
+3. **The whole run.** With the routines on (the default), the reference's RAM must be the baseline's, bit for bit;
+   `ramhash.py a.bin b.bin` lists the ranges that differ. To find which routine moves it: `DC_DECOMP_ONLY=a,b` (symbol
+   parts or 0x addresses) keeps only those decompiled, `DC_DECOMP_SKIP=a,b` the other way.
 
 The references (local inputs, not in the repo: `build/re/map/dun.state`, its memory cards, `build/tmp/np/walk.pad`),
 from the dungeon state walking with a pad script, deterministic:
@@ -81,23 +93,19 @@ script VM's stack (`CRunScript::push/pop`) and `CTextureManager::GetTexture`.
 
 ## Done
 
-58 routines bound, all leaves. "Checked" is the per-call differential check on r3 (54,600 frames) and r2; the whole
-run with them on gives the baseline's RAM, bit for bit (not only masked), on both.
+74 routines bound: 64 leaves and 10 that call others. "Checked" is the per-call differential check on r3 (54,600
+frames, 25,940 checks) and r2, temporaries included, 0 failed; the whole run with them on gives the baseline's RAM, bit
+for bit, on both.
 
 | File | Routines | Called by the references (checked, 0 failed) |
 |---|---|---|
-| `src/vector.cpp` | `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all 5 (1.6 million calls per r3 run) |
-| `src/camera.cpp` | `CCamera`: `SetPos`, `SetNextPos`, `SetNextRef`, `GetDir`, `SetSpeed`, `GetAngleH`; `CCameraFollow`: `Get`/`Add` `Angle`, `Distance`, `Height` | all 12 |
-| `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `On`, `On2`, `Down`, `Down2`, `VibrationEnable` | all 6 |
+| `src/vector.cpp` | libvu0 `sceVu0CopyVector`, `sceVu0SubVector`; `DistVector(v)`, `DistVector(a, b)`, `vuabs`; `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all 10 (5.6 million calls per r3 run) |
+| `src/camera.cpp` | `CCamera`: `SetPos` (both), `SetNextPos`, `SetNextRef`, `GetDir`, `SetSpeed`, `GetAngleH`, `GetPos`, `GetRef`; `CCameraFollow`: `Get`/`Add` `Angle`, `Distance`, `Height` | all 15 (`SetPos(CFrame *, fff)` inside `SetPos(float *)`) |
+| `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable` | all 14 (`AxisCalibration` and the int getters only inside the float getters, checked as part of them) |
 | `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=` | 3 (`SetPosition(fff)`, `SetRotation(fff)`, `GetRotation(float *)`); the other 32 are not reached by the dungeon walk: written from the recompiled code, not yet checked |
 
 ## Next
 
-- Routines that call others: their calls must go through the runtime as the generated code's do (the checkpoint's
-  EE time, an event taken at it, the stop it may call for). A stop inside a decompiled routine resumes in the
-  recompiled original's labels, so a non-leaf routine needs either to never stop (calls in place, as a port override
-  already runs guest code) or its own resume points. To settle before the hot non-leaf helpers (`DistVector(a, b)`,
-  `CObject::GetDistance`, `CGamePad::GetLX`...).
 - More references: one that reaches object creation (`CObject::Initialize`), the town, the menus; a boot-to-dungeon
   run from no state.
 - Then the native state (step 3 above), once a class's every reader and writer is ported.

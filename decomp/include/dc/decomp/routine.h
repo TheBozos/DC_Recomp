@@ -27,6 +27,7 @@ namespace dc::decomp
     enum class Kind
     {
         leaf,  // touches only RAM/scratchpad and registers; calls nothing; charges no EE time
+        calls, // calls other routines (natively, or guest code through GuestCall) and charges the original's EE time
         probe, // no C++ yet: bound to count its calls (DC_PROBE), the recompiled original runs
     };
     // What the routine returns: the result registers a caller reads after it (the others are temporaries).

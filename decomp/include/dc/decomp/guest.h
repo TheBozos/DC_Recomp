@@ -72,5 +72,52 @@ namespace dc::decomp
         void retFloat(float f) const { std::memcpy(&ctx->fu[0], &f, 4); }
 
         uint32_t returnAddress() const { return ctx->r[31].uw[0]; }
+
+        // The temporaries the original leaves (see install.cpp, "The differential check": a dead register can reach
+        // memory). Kept apart from the reading code, in a block of their own at the routine's end.
+        void leave(int r, uint32_t v) const { ctx->r[r].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        void leave64(int r, uint64_t v) const { ctx->r[r].ud[0] = v; }
+        void leaveQuad(int r, const void *q) const { std::memcpy(&ctx->r[r], q, 16); }
+        void leaveCopy(int to, int from) const { ctx->r[to] = ctx->r[from]; } // a 128-bit move (paddub/por)
+        void leaveF(int f, float v) const { std::memcpy(&ctx->fu[f], &v, 4); }
+        void leaveFBits(int f, uint32_t bits) const { ctx->fu[f] = bits; }
+        uint32_t sp() const { return ctx->r[29].uw[0]; }
+
+        // The EE time the original charges at one of its calls (its `bozo::checkpoint(..., cycles, ...)` there): a
+        // decompiled routine charges the same, call by call, so the clock moves as the original's (decomp/README.md,
+        // "Routines that call others"). No event is taken here: they wait for the caller's next checkpoint, as they
+        // do when the original runs inside a binding.
+        void charge(uint32_t cycles) const
+        {
+            ctx->cycles += cycles;
+            ++ctx->checkpoints;
+        }
+    };
+
+    // A call to guest code (a recompiled routine, or anything bound at the address) from a decompiled routine, the
+    // way its original makes it: the original's charge at the call site, then the routine run to its return on a copy
+    // of the context, so it never stops or leaves half-way (BozoEngine kernel.md section 3b: guest code on an
+    // override's own context takes no event and makes no stop; the events due wait for the thread's next checkpoint).
+    // The EE time it charged is then the thread's. Registers start as the caller's (s0-s7, gp, fp as they are);
+    // set the arguments, run, read the results.
+    class GuestCall
+    {
+    public:
+        // `cycles`: the original's charge at the call; `site`: the original's return address there (ra for the call).
+        GuestCall(const Call &call, uint32_t target, uint32_t site, uint32_t cycles);
+        ~GuestCall();
+        GuestCall &arg(int i, uint32_t v);
+        GuestCall &farg(int i, float v);
+        // The callee's sp: the original's frame (`addiu sp, sp, -size` at its entry), so the callee's frame is where
+        // the original's callee had it.
+        GuestCall &frame(uint32_t size);
+        GuestCall &run();
+        uint32_t v0() const;
+        float f0() const;
+
+    private:
+        const Call &call_;
+        R5900Context *regs_;
+        uint32_t target_, site_, cycles_;
     };
 }

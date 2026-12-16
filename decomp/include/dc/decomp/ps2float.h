@@ -42,6 +42,41 @@ namespace dc::decomp::ps2
         return value(bozo::ps2f::mul(bits(a), bits(b), flags));
     }
 
+    inline float div(float a, float b)
+    {
+        uint32_t flags = 0;
+        return value(bozo::ps2f::div(bits(a), bits(b), flags));
+    }
+    inline float sqrt(float a)
+    {
+        uint32_t flags = 0;
+        return value(bozo::ps2f::sqrt(bits(a), flags));
+    }
+    // cvt.s.w: an int to a float, rounded to nearest.
+    inline float fromInt(int32_t i) { return value(bozo::ps2f::fromInt(static_cast<uint32_t>(i))); }
+
+    // VU0 in macro mode (vadd, vsub, vmul a field): add and sub round to nearest, as mul does. VU0's flags are not
+    // kept (the game clears them before it reads them).
+    namespace vu
+    {
+        inline float add(float a, float b)
+        {
+            uint32_t flags = 0;
+            return value(bozo::ps2f::addNearest(bits(a), bits(b), flags));
+        }
+        inline float sub(float a, float b)
+        {
+            uint32_t flags = 0;
+            return value(bozo::ps2f::subNearest(bits(a), bits(b), flags));
+        }
+        inline float mul(float a, float b)
+        {
+            uint32_t flags = 0;
+            return value(bozo::ps2f::mul(bits(a), bits(b), flags));
+        }
+        inline float sqrt(float a) { return ps2::sqrt(a); }
+    }
+
     // VU0's MAX and MINI, a field: the larger / smaller in the PS2's order (sign and magnitude).
     inline float max(float a, float b) { return value(bozo::ps2f::max(bits(a), bits(b))); }
     inline float min(float a, float b) { return value(bozo::ps2f::min(bits(a), bits(b))); }

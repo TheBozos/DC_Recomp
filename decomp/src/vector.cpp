@@ -1,23 +1,27 @@
 // The game's vector helpers (0x122ff0-0x123800 in SCUS_971.11): VU0 macro code on 4-float vectors. The bounding-box
 // helpers here take the field-wise largest and smallest of their vectors (all four fields, w included).
-#include "dc/decomp/ps2float.h"
+#include "vector.h"
+
 #include "dc/decomp/routine.h"
 
 namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        Vec4 max(const Vec4 &a, const Vec4 &b)
-        {
-            return {ps2::max(a.x, b.x), ps2::max(a.y, b.y), ps2::max(a.z, b.z), ps2::max(a.w, b.w)};
-        }
-        Vec4 min(const Vec4 &a, const Vec4 &b)
-        {
-            return {ps2::min(a.x, b.x), ps2::min(a.y, b.y), ps2::min(a.z, b.z), ps2::min(a.w, b.w)};
-        }
-    }
+    // void sceVu0CopyVector(float *to, float *from) (libvu0): 16 bytes.
+    DC_ROUTINE(0x121830, "sceVu0CopyVector", leaf, none) { copyVector(call, call.arg(0), call.arg(1)); }
+
+    // void sceVu0SubVector(float *out, float *a, float *b) (libvu0): a - b, all four fields.
+    DC_ROUTINE(0x1217b8, "sceVu0SubVector", leaf, none) { *call.quad(0) = sub(*call.quad(1), *call.quad(2)); }
+
+    // float DistVector(float *v): the length of v (x, y, z).
+    DC_ROUTINE(0x123560, "DistVector__FPf", leaf, f0) { retThroughV0(call, length(*call.quad(0))); }
+
+    // float DistVector(float *a, float *b): the distance from a to b.
+    DC_ROUTINE(0x123590, "DistVector__FPfPf", leaf, f0) { retThroughV0(call, distance(*call.quad(0), *call.quad(1))); }
+
+    // float vuabs(float *v): the same as DistVector(v), a second copy of the code.
+    DC_ROUTINE(0x13b450, "vuabs__FPf", leaf, f0) { retThroughV0(call, length(*call.quad(0))); }
 
     // void VectorMax(float *out, float *a, float *b, float *c, float *d).
     DC_ROUTINE(0x122ff0, "VectorMax__FPfPfPfPfPf", leaf, none)

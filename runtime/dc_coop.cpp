@@ -45,8 +45,11 @@
 //
 // Life: the second player has their own, up to Toan's maximum (the same character); a hit takes the monster's attack
 // less Toan's defence, as BtCheckDamageProc counts it, and shows the number over them. At 0 they fall (Toan's motions
-// 4 then 5) and lie out of the fight (the monsters leave them) for kDownFrames, then get up (motion 7) with half their
-// life. Their gauge: Toan's heart row as topStatusInfo draws it, under his rows (a hook on it draws it first).
+// 4 then 5) and lie out of the fight (the monsters leave them) until a standing player has stood beside them for
+// three seconds; then they get up (motion 7) with half their life. A Revival Powder in a quick slot spares them the
+// fall, as it does the player. Player 1 goes down the same way while another player stands (oneDown): the game's own
+// end (the run over, or another character to choose) comes only once every player is down. Back in town, everyone is
+// up with their whole life, as the game gives its own characters. Their gauge: Toan's heart row as topStatusInfo draws it, under his rows (a hook on it draws it first).
 // Healing as Toan's: the floor's heal zones and healing water fill their life, and Square eats the quick item shown
 // (food: its life, one taken from the slot; the cures).
 // Statuses as Toan's: a blow's (frozen, goo, poison; an amulet in a quick slot wards one off), timed out as his, and
@@ -148,6 +151,14 @@ namespace dc::coop
                                           0x001E1D00u,  // _GET_DISTANCE
                                           0x001E2220u}; // _CHK_USER_INNER_PRODUCT
         constexpr uint32_t kBuiltinCount = sizeof kBuiltins / sizeof kBuiltins[0];
+        // Knocked out: a player stays down until a standing player has been beside them for kReviveFrames (within
+        // kReviveRange), or a Revival Powder in a quick slot brings them back at once (as it does the player).
+        constexpr float kReviveRange = 25.0f;
+        constexpr uint32_t kReviveFrames = 180u, kRevivalPowder = 0xB0u;
+        // Player 1 down: MoveChara's task (gp-0x6204) 200 plays the fall (a powder: back at once), then 0xC9 (the run's
+        // end) or 0xCA (another character, if one lives). Unknown tasks do nothing in MoveChara (its monsters, motionDrive,
+        // still run): two of co-op's own hold player 1 lying, then getting up.
+        constexpr uint32_t kFallTask = 200u, kHeldTask = 0x5C0u, kRisingTask = 0x5C1u;
         constexpr float kSwitch = 30.0f;                                  // nearer by this much: the other player
         constexpr uint32_t kCheckHitUser = 0x001B5920u;                   // CCollisionData::CheckHitUser(pos, mask, h)
         constexpr uint32_t kGetAmbient = 0x0012DD30u, kSetAmbient = 0x0012DD00u; // MGGetAmbient / MGSetAmbient(float *)
@@ -159,7 +170,7 @@ namespace dc::coop
         constexpr uint32_t kHitValues = 0x002A35D0u;                      // CHitValue *: the numbers over a hit
         constexpr uint32_t kHitValueEntry = 0x001B6300u;                  // HitValueEntry(pos, value, kind, frame)
         constexpr uint32_t kFall = 4u, kLying = 5u, kGetUp = 7u;          // Toan's motions
-        constexpr uint32_t kFallFrames = 15u, kDownFrames = 600u, kGetUpFrames = 67u;
+        constexpr uint32_t kFallFrames = 15u, kDownFrames = 600u, kGetUpFrames = 67u; // down: kDownFrames, less the fall's frames
         // Their gauge (topStatusInfo's heart row).
         constexpr uint32_t kTopStatus = 0x001B04F0u;                      // topStatusInfo(y, ., .)
         constexpr uint32_t kGetTexture = 0x001312D0u, kSprite = 0x0015C310u, kSpriteC4 = 0x0015E120u;
@@ -223,6 +234,11 @@ namespace dc::coop
             uint8_t toanFields[kMotionFieldsSize];
             float back;                // the camera: how far it is drawn back for all (eased)
             uint8_t whom[kMonsters];   // 0: player 1, else that player (1-3)
+            // Player 1 knocked out while another player stands: held lying (kHeldTask), then getting up (kRisingTask).
+            uint32_t oneDown;          // 0, kHeldTask or kRisingTask
+            uint32_t oneRevive;        // frames a standing player has been beside them
+            uint32_t oneRise;          // frames of getting up left
+            uint32_t oneThen;          // the game's next task when they fell (0xC9: the run's end, 0xCA: another character)
         };
         // A WEAPON_HAVE (0xF8 bytes) the game's routines see as NowWeaponHave while they wear another character's weapon.
         constexpr uint32_t kWearCopy = kShared + 0x1000u;
@@ -231,7 +247,8 @@ namespace dc::coop
         {
             uint32_t magic, active;
             float x, y, z, yaw;
-            uint32_t motion, unused;
+            uint32_t motion;
+            uint32_t revive;     // knocked out: frames a standing player has been beside them
             uint8_t motionState[kMotionStateSize];
             uint8_t motionFields[kMotionFieldsSize];
             uint32_t clothValid; // their cloth area holds their cloths (else: put at rest)
@@ -298,8 +315,8 @@ namespace dc::coop
         // Their weapons' wear and ABS (as the game's for the player): BattleSubWeaponDmg(amount, extra) wears the
         // character's equipped weapon (UserStatus+4's, its stats as NowWeaponHave holds them); its only caller,
         // SwordDmgCheck1 (DUN), runs it for the player's hits (CheckDmg) and shots. A kill counts at AddKills (CheckDmg).
-        constexpr uint32_t kWear = 0x001B5D90u, kAddKills = 0x001BF700u;
-        RecompiledFunction g_wear = nullptr, g_addKills = nullptr;
+        constexpr uint32_t kWear = 0x001B5D90u, kAddKills = 0x001BF700u, kLostGateKey = 0x001BDBC0u;
+        RecompiledFunction g_wear = nullptr, g_addKills = nullptr, g_lostGateKey = nullptr;
 
         uint32_t rd32(const uint8_t *ram, uint32_t a)
         {
@@ -476,7 +493,9 @@ namespace dc::coop
         bool freePlay(const uint8_t *ram)
         {
             return static_cast<int32_t>(rd32(ram, kMainMode)) == 3 && static_cast<int32_t>(rd32(ram, kBtGameMode)) == 1 &&
-                   rd32(ram, kBtEventMode) == 0u && rd32(ram, kGameTask) == 0u;
+                   rd32(ram, kBtEventMode) == 0u &&
+                   (rd32(ram, kGameTask) == 0u || rd32(ram, kGameTask) == kFallTask || rd32(ram, kGameTask) == kHeldTask ||
+                    rd32(ram, kGameTask) == kRisingTask);
         }
 
         // One frame of the second player: spawn beside player 1, walk with the d-pad or the left stick, relative to
@@ -565,6 +584,52 @@ namespace dc::coop
                 }
             return false;
         }
+        // A Revival Powder in a quick slot, taken (as MoveChara takes it for the player): true if there was one.
+        bool revival(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t status)
+        {
+            for (uint32_t i = 0; i < 3u; ++i)
+                if (static_cast<uint16_t>(rd16s(ram, status + 0x4362u + i * 2u)) == kRevivalPowder)
+                {
+                    call(rt, ram, ctx, kDelActiveItem, {i + 1u}, {});
+                    return true;
+                }
+            return false;
+        }
+        // Player 1 stands: free play (or getting up) with life left, not held down.
+        bool oneStands(const uint8_t *ram)
+        {
+            const uint32_t status = rd32(ram, kDungeonInfo);
+            if (!status || rd32(ram, kGameTask) != 0u)
+                return false;
+            const int32_t chara = static_cast<int8_t>(ram[(status + 4u) & bozo::kRamMask]);
+            return rd16s(ram, status + static_cast<uint32_t>(chara) * 2u + 0x12u) > 0;
+        }
+        // A standing player other than `except` (0: player 1) within kReviveRange of x, z.
+        bool standingBeside(const uint8_t *ram, uint32_t except, float x, float z)
+        {
+            const auto near = [&](float px, float pz) { return (px - x) * (px - x) + (pz - z) * (pz - z) <= kReviveRange * kReviveRange; };
+            if (except != 0u && oneStands(ram) && near(rdf(ram, kCharaMain + 0x10u), rdf(ram, kCharaMain + 0x18u)))
+                return true;
+            for (uint32_t p = 1; p < kPlayers; ++p)
+            {
+                const State o = stateOf(ram, p);
+                if (p != except && joined(o) && !o.down && !o.rising && o.life > 0 && near(o.x, o.z))
+                    return true;
+            }
+            return false;
+        }
+        // Any player still standing but player 1.
+        bool othersStand(const uint8_t *ram)
+        {
+            for (uint32_t p = 1; p < kPlayers; ++p)
+            {
+                const State o = stateOf(ram, p);
+                if (joined(o) && !o.down && o.life > 0)
+                    return true;
+            }
+            return false;
+        }
+
         // The blow of the sphere: its statuses, on one roll of 100 (BtCheckDamageProc's order).
         void blowStatuses(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s, uint32_t status, uint32_t flags)
         {
@@ -753,6 +818,7 @@ namespace dc::coop
             return static_cast<int8_t>(ram[(status + 4u) & bozo::kRamMask]);
         }
         // DC_PROBE_COOP=1: their weapons' wear and ABS, as they are counted.
+        uint32_t frameOf(Runtime *rt) { return static_cast<uint32_t>(rt->port->libraries().framesEnded); }
         bool probe()
         {
             static const bool on = std::getenv("DC_PROBE_COOP") != nullptr;
@@ -1315,6 +1381,19 @@ namespace dc::coop
             }
         }
 
+        // Knocked out: down until revived, or a Revival Powder brings them back at once with half their life.
+        void knockOut(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s, uint32_t status, int32_t lifeMax)
+        {
+            s.hurt = 0u, s.ailments = 0u, s.ailTime = 0, s.revive = 0u;
+            const bool powder = status && revival(ram, ctx, rt, status);
+            if (powder)
+                s.life = std::max(1, lifeMax / 2), s.spared = kSpared;
+            else
+                s.spared = 0u, s.down = kDownFrames;
+            if (probe())
+                std::fprintf(stderr, "[dc:coop] %u: player %u knocked out%s\n", frameOf(rt), g_player + 1u, powder ? ": a Revival Powder" : "");
+        }
+
         void step(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s)
         {
             const float px = rdf(ram, kCharaMain + 0x10u), py = rdf(ram, kCharaMain + 0x14u), pz = rdf(ram, kCharaMain + 0x18u);
@@ -1394,9 +1473,21 @@ namespace dc::coop
             uint32_t still = 0u; // a motion that holds them: knocked down, lying, getting up
             if (s.down)
             {
+                // The fall, then lying until a standing player has been beside them long enough.
                 still = kDownFrames - s.down < kFallFrames ? kFall : kLying;
-                if (!--s.down)
-                    s.rising = kGetUpFrames;
+                if (kDownFrames - s.down < kFallFrames)
+                    --s.down;
+                else if (standingBeside(ram, g_player, s.x, s.z))
+                {
+                    if (++s.revive >= kReviveFrames)
+                    {
+                        s.down = 0u, s.revive = 0u, s.rising = kGetUpFrames;
+                        if (probe())
+                            std::fprintf(stderr, "[dc:coop] %u: player %u revived\n", frameOf(rt), g_player + 1u);
+                    }
+                }
+                else
+                    s.revive = 0u;
             }
             else if (s.rising)
             {
@@ -1536,7 +1627,7 @@ namespace dc::coop
                         call(rt, ram, ctx, kHitValueEntry, {values, mark, static_cast<uint32_t>(damage), 2u, 0u}, {});
                     }
                     if (s.life == 0)
-                        s.hurt = 0u, s.spared = 0u, s.down = kDownFrames, s.ailments = 0u, s.ailTime = 0; // knocked out
+                        knockOut(ram, ctx, rt, s, status, lifeMax);
                 }
             }
             // Statuses run their time (motionDrive's and BtStatusErrStep's).
@@ -1557,7 +1648,7 @@ namespace dc::coop
                         call(rt, ram, ctx, kHitValueEntry, {values, mark, static_cast<uint32_t>(loss), 2u, 0u}, {});
                     }
                     if (s.life == 0)
-                        s.hurt = 0u, s.spared = 0u, s.down = kDownFrames, s.ailments = 0u, s.ailTime = 0;
+                        knockOut(ram, ctx, rt, s, status, lifeMax);
                 }
             }
             if (status)
@@ -1591,7 +1682,7 @@ namespace dc::coop
             const uint32_t at = unit + 0x1FCE0u + i * 0x3510u;
             const float mx = rdf(ram, at), mz = rdf(ram, at + 8u);
             float distance[kPlayers];
-            bool in[kPlayers] = {true};
+            bool in[kPlayers] = {!h.oneDown};
             const float tx = rdf(ram, kCharaMain + 0x10u) - mx, tz = rdf(ram, kCharaMain + 0x18u) - mz;
             distance[0] = std::sqrt(tx * tx + tz * tz);
             for (uint32_t p = 1; p < kPlayers; ++p)
@@ -1601,10 +1692,11 @@ namespace dc::coop
                 const float sx = s.x - mx, sz = s.z - mz;
                 distance[p] = in[p] ? std::sqrt(sx * sx + sz * sz) : 0.0f;
             }
-            uint32_t now = h.whom[i] < kPlayers && in[h.whom[i]] ? h.whom[i] : 0u, best = 0u;
+            uint32_t best = 0u;
             for (uint32_t p = 1; p < kPlayers; ++p)
-                if (in[p] && distance[p] < distance[best])
+                if (in[p] && (!in[best] || distance[p] < distance[best]))
                     best = p;
+            uint32_t now = h.whom[i] < kPlayers && in[h.whom[i]] ? h.whom[i] : best;
             if (distance[best] + kSwitch < distance[now])
                 now = best;
             h.whom[i] = static_cast<uint8_t>(now);
@@ -1644,11 +1736,104 @@ namespace dc::coop
         void second(uint8_t *ram, R5900Context *ctx, Runtime *rt);
 
         // The game steps Toan (MoveChara...): the motion state it starts from, kept for second()'s re-pose.
+        // Player 1 knocked out while another player stands (their Step, after MoveChara's task this frame): when the fall
+        // is over (200 has gone on to 0xC9 or 0xCA) they are held lying instead, out of the fight, until a standing player
+        // has been beside them for kReviveFrames: then they get up with half their life (as a Revival Powder gives it),
+        // spared a while (MoveChara's 0xA0 after a powder). Once no other player stands, the game goes on as it would
+        // have: the run's end, or another character.
+        constexpr uint32_t kSpareFrames = 0x01DC44A4u;      // MoveChara: frames no hit lands on the player
+        constexpr uint32_t kGameMotion = 0x01DC448Cu;       // MoveChara: the player's motion to play
+        constexpr uint32_t kStatusShown = 0x01EA7690u;      // the HUD's status (0 while the player is down)
+        constexpr uint32_t kDownFlags = 0x01DC44ECu;        // MoveChara: the player is down
+        constexpr uint32_t kAmbient = 0x01DC1000u;          // DUN: setUnitAmbientAnime(r, g, b, a, time)
+        void oneDown(uint8_t *ram, const R5900Context *ctx, Runtime *rt, Shared &h)
+        {
+            const uint32_t status = rd32(ram, kDungeonInfo), task = rd32(ram, kGameTask);
+            if (!status)
+                return;
+            const int32_t chara = static_cast<int8_t>(ram[(status + 4u) & bozo::kRamMask]);
+            const uint32_t life = status + static_cast<uint32_t>(chara) * 2u + 0x12u, most = life - 0xCu;
+            if (!h.oneDown && (task == 0xC9u || task == 0xCAu) && othersStand(ram))
+            {
+                h.oneDown = kHeldTask, h.oneRevive = 0u, h.oneThen = task;
+                wr32(ram, kGameTask, kHeldTask);
+                if (probe())
+                    std::fprintf(stderr, "[dc:coop] %u: player 1 knocked out: held (the game's next: 0x%X)\n", frameOf(rt), task);
+                return;
+            }
+            if (h.oneDown == kHeldTask && task == kHeldTask)
+            {
+                if (!othersStand(ram))
+                {
+                    h.oneDown = 0u;
+                    wr32(ram, kGameTask, h.oneThen);
+                    if (probe())
+                        std::fprintf(stderr, "[dc:coop] %u: every player down: the game's 0x%X\n", frameOf(rt), h.oneThen);
+                    return;
+                }
+                if (!standingBeside(ram, 0u, rdf(ram, kCharaMain + 0x10u), rdf(ram, kCharaMain + 0x18u)))
+                    h.oneRevive = 0u;
+                else if (++h.oneRevive >= kReviveFrames)
+                {
+                    wr16(ram, life, static_cast<int16_t>(std::max(1, rd16s(ram, most) >> 1)));
+                    // Getting up: the motion from its start, played (the fall left it held on its last frame).
+                    wrf(ram, kCharaMain + kMotionFields, 1.0f), wr32(ram, kCharaMain + kMotionFields + 4u, 0u);
+                    wr32(ram, kCharaMain + 0xC68u, kGetUp), wr32(ram, kGameMotion, kGetUp);
+                    h.oneDown = kRisingTask, h.oneRise = kGetUpFrames;
+                    wr32(ram, kGameTask, kRisingTask);
+                    if (probe())
+                        std::fprintf(stderr, "[dc:coop] %u: player 1 revived\n", frameOf(rt));
+                }
+                return;
+            }
+            if (h.oneDown == kRisingTask && task == kRisingTask)
+            {
+                if (--h.oneRise)
+                    return;
+                // As MoveChara's return from a Revival Powder (0x213): status, HUD and play back.
+                wr32(ram, status + kZone - 4u, 0u); // +0x8B0C: the status steps again
+                wr32(ram, kStatusShown, 1u), wr32(ram, kDownFlags, 0u);
+                wr32(ram, kGameMotion, kStanding), wr32(ram, kSpareFrames, 0xA0u);
+                call(rt, ram, ctx, kAmbient, {}, {160.0f, 1.0f, 255.0f, 0.0f, 0.0f});
+                h.oneDown = 0u;
+                wr32(ram, kGameTask, 0u);
+                return;
+            }
+            if (h.oneDown && task != h.oneDown)
+                h.oneDown = 0u; // the game took them elsewhere (a floor left, a warp)
+        }
+
+        // The dungeon left (GameLoop's end, LostGateKey first): for town (DUN 0x1D567F8 0) the game gives every character
+        // their whole life back and clears their statuses; the other players too, up again.
+        constexpr uint32_t kNextFloor = 0x01D567F8u; // DUN: GameLoop ends for the next floor (else: for town)
+        void lostGateKeyHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            if (enabled() && rt->functions.generated(kDunResident))
+            {
+                Shared h = loadShared(ram);
+                h.oneDown = 0u;
+                storeShared(ram, h);
+                if (rd32(ram, kNextFloor) == 0u)
+                    for (uint32_t p = 1; p < kPlayers; ++p)
+                    {
+                        State s = stateOf(ram, p);
+                        if (s.magic != kMagic)
+                            continue;
+                        s.lifeSet = 0u, s.livesSet = 0u, s.down = 0u, s.rising = 0u, s.revive = 0u;
+                        s.ailments = 0u, s.ailTime = 0, s.poisonCount = 0u, s.hurt = 0u;
+                        std::memcpy(ram + areaOf(p), &s, sizeof s);
+                    }
+            }
+            g_lostGateKey(ram, ctx, rt);
+        }
+
         void stepHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             if (ctx->r[4].uw[0] == kCharaMain && enabled())
             {
                 Shared h = loadShared(ram);
+                if (rt->functions.generated(kDunResident))
+                    oneDown(ram, ctx, rt, h);
                 h.toanValid = 1u;
                 std::memcpy(h.toanState, ram + kCharaMain + kMotionState, kMotionStateSize);
                 std::memcpy(h.toanFields, ram + kCharaMain + kMotionFields, kMotionFieldsSize);
@@ -2424,6 +2609,11 @@ namespace dc::coop
             g_addKills = runtime.functions.generated(kAddKills);
         if (g_addKills)
             registry.registerFunction(kAddKills, &killHook);
+        g_lostGateKey = registry.find(kLostGateKey);
+        if (!g_lostGateKey)
+            g_lostGateKey = runtime.functions.generated(kLostGateKey);
+        if (g_lostGateKey)
+            registry.registerFunction(kLostGateKey, &lostGateKeyHook);
         constexpr RecompiledFunction hooks[kBuiltinCount] = {&builtinHook<0>, &builtinHook<1>, &builtinHook<2>};
         for (uint32_t i = 0; i < kBuiltinCount; ++i)
         {

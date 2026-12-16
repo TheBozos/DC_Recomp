@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# The deterministic reference run (decomp/README.md, "Verifying"): dc-headless from a save state with a pad script,
+# PS2X_DETERMINISTIC=1, the RAM dumped after <frames> frames. Prints the RAM hash, and the same hash with the main
+# thread's stack masked (the dead frames below sp, which a decompiled routine does not reproduce).
+#   decomp/tools/ref.sh <dc-headless.exe> <tag> <frames> [extra dc-headless args]
+# Local inputs (not in the repo): DC_REF_DIR (default D:/DC_Recomp/build) holding re/map/dun.state, re/map/cards and
+# tmp/np/walk.pad. Output in $DC_REF_DIR/tmp/decomp/<tag> (ram.bin, the log).
+set -u
+exe=$1 tag=$2 frames=$3; shift 3
+R=${DC_REF_DIR:-D:/DC_Recomp/build}
+export TMP=$R/tmp TEMP=$R/tmp PS2X_DETERMINISTIC=1
+O=$R/tmp/decomp/$tag; rm -rf "$O" "$O-cards"; mkdir -p "$O"; cp -r "$R/re/map/cards" "$O-cards"
+"$exe" --frames "$frames" --card-dir "$O-cards" --load-state "$R/re/map/dun.state" --pad-script "$R/tmp/np/walk.pad" \
+    --dump-ram "$O/ram.bin" "$@" > "$O.log" 2>&1
+code=$?
+rm -rf "$O-cards"
+py=${DC_PYTHON:-/c/Users/thoma/AppData/Local/Python/pythoncore-3.14-64/python.exe}
+echo "$tag exit $code $("$py" -I "$(dirname "$0")/ramhash.py" "$O/ram.bin")"

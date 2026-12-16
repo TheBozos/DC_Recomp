@@ -36,6 +36,7 @@
 #include "bozo/app/video_settings.h"
 #include "bozo/app/window.h"
 #endif
+#include "dc/decomp/routine.h"
 namespace dc
 {
     void installAudio(bozo::libs::Libraries &);
@@ -170,6 +171,8 @@ int main(int argc, char **argv)
     dc::camera::install(d.runtime(), registry);
     dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu);
     dc::pad::install(registry);
+    // The decompiled routines (decomp/README.md), last: none may replace one of the port's own overrides.
+    dc::decomp::install(d.runtime(), registry);
     // Save states: DC's own part (the engine saves its runtime, libraries and host).
     host.stateSections()->add({"dc", [&](bozo::state::Archive &a) { dc::state::serialize(a, d.runtime()); },
                                [] { return dc::state::unsaveable(); }});

@@ -44,6 +44,8 @@ add_custom_command(OUTPUT ${dc_images}
   DEPENDS tools/dc_bozo_prepare.py tools/wrap_elf.py tools/symtab_map.py
           ${DC_GAME_DIR}/SCUS_971.11 ${DC_GAME_DIR}/TITLE.BIN ${DC_GAME_DIR}/DUN.BIN recomp/maps/dc_title.csv recomp/maps/dc_dun.csv
   COMMENT "Preparing the resident and overlay ELF images offline")
+# Dark Cloud's decompiled routines (decomp/README.md): an object library, so each routine's self-registration is linked.
+file(GLOB_RECURSE dc_decomp_sources CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/decomp/*.cpp)
 set(dc_externals ${dc_gen}/dc_externals.txt)
 set(dc_overlay_externals ${dc_gen}/dc_overlay_externals.txt)
 add_custom_command(OUTPUT ${dc_externals} ${dc_overlay_externals}
@@ -52,7 +54,7 @@ add_custom_command(OUTPUT ${dc_externals} ${dc_overlay_externals}
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/tools/dc_bozo_externals.py ${dc_gen}/native_externals.txt ${dc_externals} ${dc_overlay_externals}
   DEPENDS bozo-externals ${CMAKE_SOURCE_DIR}/tools/dc_bozo_externals.py ${CMAKE_SOURCE_DIR}/runtime/dc_native.cpp
           ${CMAKE_SOURCE_DIR}/runtime/dc_port.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_cheats.cpp
-          ${CMAKE_SOURCE_DIR}/runtime/dc_ingame_cheats.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_warp.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_camera.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_pad.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_sound.cpp ${DC_GAME_DIR}/SCUS_971.11)
+          ${CMAKE_SOURCE_DIR}/runtime/dc_ingame_cheats.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_warp.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_camera.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_pad.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_sound.cpp ${dc_decomp_sources} ${DC_GAME_DIR}/SCUS_971.11)
 set(dc_sources)
 foreach(image dc title dun)
   set(chunks 32)
@@ -121,8 +123,14 @@ target_include_directories(dc_text PUBLIC ${CMAKE_SOURCE_DIR}/runtime)
 target_link_libraries(dc_text PUBLIC bozo_port)
 add_library(dc_sound STATIC runtime/dc_sound.cpp)
 target_link_libraries(dc_sound PUBLIC bozo_host)
+add_library(dc_decomp OBJECT ${dc_decomp_sources})
+target_include_directories(dc_decomp PUBLIC ${CMAKE_SOURCE_DIR}/decomp/include)
+target_link_libraries(dc_decomp PUBLIC bozo_host)
+target_compile_options(dc_decomp PRIVATE -fno-strict-aliasing) # views read guest bytes in place
 add_executable(dc-headless runtime/dc_main.cpp runtime/dc_state.cpp runtime/dc_port.cpp runtime/dc_sound.cpp runtime/dc_native.cpp runtime/dc_mapped_file.cpp)
 target_link_libraries(dc-headless PRIVATE dc_game bozo_host dc_cheats dc_ingame_cheats dc_warp dc_camera dc_pad dc_language dc_text)
+target_sources(dc-headless PRIVATE $<TARGET_OBJECTS:dc_decomp>)
+target_include_directories(dc-headless PRIVATE ${CMAKE_SOURCE_DIR}/decomp/include)
 if(MINGW)
   target_link_options(dc-headless PRIVATE -static)
 endif()
@@ -158,6 +166,8 @@ add_dependencies(dc-headless dc_native_audio)
 if(DC_WINDOW)
   add_executable(dc runtime/dc_main.cpp runtime/dc_state.cpp runtime/dc_port.cpp runtime/dc_sound.cpp runtime/dc_native.cpp runtime/dc_mapped_file.cpp runtime/dc_audio.cpp runtime/dc_cheats_ui.cpp $<TARGET_OBJECTS:dc_audio_code>)
   target_link_libraries(dc PRIVATE dc_game bozo_host bozo_app dc_cheats dc_ingame_cheats dc_warp dc_camera dc_pad dc_language dc_text)
+  target_sources(dc PRIVATE $<TARGET_OBJECTS:dc_decomp>)
+  target_include_directories(dc PRIVATE ${CMAKE_SOURCE_DIR}/decomp/include)
   if(WIN32)
     enable_language(RC)
     string(REPLACE "." "," DC_FILEVERSION "${PROJECT_VERSION}.0")

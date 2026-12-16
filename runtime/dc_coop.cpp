@@ -40,10 +40,17 @@
 // clearly nearer): for the second player's, hooks on those built-ins run them on a copy of the context with the second
 // player's place there, then put Toan's back. Their hits (CheckDmg's spheres, which BtCheckDamageProc tests Toan
 // against) are tested against the second player too: one that lands is used up, and they are knocked back, play the
-// damage motion and are spared for a while. They have no life of their own yet.
+// damage motion and are spared for a while, as Toan is.
+//
+// Life: the second player has their own, up to Toan's maximum (the same character); a hit takes the monster's attack
+// less Toan's defence, as BtCheckDamageProc counts it, and shows the number over them. At 0 they fall (Toan's motions
+// 4 then 5) and lie out of the fight (the monsters leave them) for kDownFrames, then get up (motion 7) with half their
+// life. Their gauge: Toan's heart row as topStatusInfo draws it, under his rows (a hook on it draws it first).
 #include "dc_coop.h"
+#include "dc_native_api.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/net/rules.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -111,8 +118,20 @@ namespace dc::coop
         constexpr uint32_t kCheckHitUser = 0x001B5920u;                   // CCollisionData::CheckHitUser(pos, mask, h)
         constexpr uint32_t kHitHeights = 0x01DC1B40u;                     // DUN: the characters' heights for it
         constexpr uint32_t kHurt = 6u;                                    // Toan's damage motion
-        constexpr uint32_t kHurtFrames = 30u, kSpared = 60u;
-        constexpr float kKnock = 2.0f, kKnockDecay = 0.85f;
+        constexpr uint32_t kHurtFrames = 128u, kSpared = 160u;          // motion 6 to t 333; BtCheckDamageProc's 0xA0
+        constexpr float kKnock = 1.0f, kKnockDecay = 0.95f;               // about Toan's 21 units
+        // Life.
+        constexpr uint32_t kHitValues = 0x002A35D0u;                      // CHitValue *: the numbers over a hit
+        constexpr uint32_t kHitValueEntry = 0x001B6300u;                  // HitValueEntry(pos, value, kind, frame)
+        constexpr uint32_t kFall = 4u, kLying = 5u, kGetUp = 7u;          // Toan's motions
+        constexpr uint32_t kFallFrames = 15u, kDownFrames = 600u, kGetUpFrames = 67u;
+        // Their gauge (topStatusInfo's heart row).
+        constexpr uint32_t kTopStatus = 0x001B04F0u;                      // topStatusInfo(y, ., .)
+        constexpr uint32_t kGetTexture = 0x001312D0u, kSprite = 0x0015C310u, kSpriteC4 = 0x0015E120u;
+        constexpr uint32_t kValuePrint = 0x001B0060u, kStatusPal = 0x001B03F0u, kStatusPal2 = 0x001B0470u;
+        constexpr uint32_t kStatusTexture = 0x0029B550u, kSlashTexture = 0x0029B540u;
+        constexpr uint32_t kAlarmRate = 0x002A2B90u, kGaugeScale = 0x002A1E00u, kAlarmLevel = 0x002A1D0Cu;
+        constexpr int32_t kGaugeRow = 0x36;                               // under Toan's three rows
         constexpr uint32_t kClothStep = 0x00138E50u;                      // CCharacter::ClothStep(int): -1 rest, 0 a step
         constexpr uint32_t kClothList = 0xC74u;                           // CharaMain: its CCloth pointers (four)
         constexpr uint32_t kCloths = 4u;
@@ -161,6 +180,10 @@ namespace dc::coop
             uint32_t hurt;       // frames of the damage motion left
             uint32_t spared;     // frames no hit lands
             float kx, kz;        // the knock-back, a frame
+            int32_t life;        // their life (lifeSet: counted)
+            uint32_t lifeSet;
+            uint32_t down;       // frames lying left (0: up)
+            uint32_t rising;     // frames of getting up left
         };
         static_assert(sizeof(State) <= kScratch - kState);
         static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= kPolys);
@@ -348,6 +371,7 @@ namespace dc::coop
                 s = {kMagic, 1u, at[0], at[1], at[2], rdf(ram, kCharaMain + 0x64u), kStanding, 0u, {}, {}, 0u, {}, {}, 0u, 0.0f};
                 if (old.magic == kMagic)
                 {
+                    s.life = old.life, s.lifeSet = old.lifeSet, s.down = old.down, s.rising = old.rising;
                     s.toanValid = old.toanValid;
                     std::memcpy(s.toanState, old.toanState, kMotionStateSize);
                     std::memcpy(s.toanFields, old.toanFields, kMotionFieldsSize);
@@ -375,10 +399,31 @@ namespace dc::coop
             s.hit = 0u;
             if (s.spared)
                 --s.spared;
-            if (s.hurt)
+            const uint32_t status = rd32(ram, kDungeonInfo);
+            const int8_t who = status ? static_cast<int8_t>(ram[(status + 4u) & 0x1FFFFFFu]) : 0;
+            const uint32_t character = static_cast<uint32_t>(who >= 0 && who < 6 ? who : 0);
+            const int32_t lifeMax = status ? std::max<int32_t>(1, rd16s(ram, status + character * 2u + 6u)) : 1;
+            if (!s.lifeSet)
+                s.life = lifeMax, s.lifeSet = 1u;
+            s.life = std::min(s.life, lifeMax);
+            uint32_t still = 0u; // a motion that holds them: knocked down, lying, getting up
+            if (s.down)
             {
-                // Hit: no control until the damage motion is over, the knock-back slowing.
+                still = kDownFrames - s.down < kFallFrames ? kFall : kLying;
+                if (!--s.down)
+                    s.rising = kGetUpFrames;
+            }
+            else if (s.rising)
+            {
+                still = kGetUp;
+                if (!--s.rising)
+                    s.life = std::max(1, lifeMax / 2), s.spared = kSpared;
+            }
+            if (s.hurt)
                 --s.hurt;
+            if (still || s.hurt)
+            {
+                // Hit: no control until the motion is over, the knock-back slowing.
                 amount = 0.0f, pressed = false;
                 s.swing = 0u, s.queued = 0u, s.lunge = 0.0f;
             }
@@ -428,9 +473,9 @@ namespace dc::coop
             if (s.swing)
                 // Swinging: no running, the combo's lunge along their facing.
                 dx = s.lunge * std::sin(s.yaw), dz = s.lunge * std::cos(s.yaw), amount = 0.0f;
-            if (s.hurt)
+            if (s.hurt || still)
                 dx = s.kx, dz = s.kz, s.kx *= kKnockDecay, s.kz *= kKnockDecay;
-            s.motion = s.hurt ? kHurt : s.swing ? kFirstSwing + s.swing - 1u : amount < 0.01f ? kStanding : kRunning;
+            s.motion = still ? still : s.hurt ? kHurt : s.swing ? kFirstSwing + s.swing - 1u : amount < 0.01f ? kStanding : kRunning;
             // As MoveChara moves Toan: the walls stop it, it falls at the game's gravity (at most 10 a frame) and
             // lands on floors.
             float at[3] = {s.x, s.y, s.z};
@@ -438,13 +483,12 @@ namespace dc::coop
             s.x = at[0], s.y = at[1], s.z = at[2];
             s.vy = ground ? 0.0f : std::fmax(s.vy - rdf(ram, kGravity), -10.0f);
             // The monsters' hits, as BtCheckDamageProc tests Toan's place.
-            const uint32_t col = rd32(ram, kNowColData), info = rd32(ram, kDungeonInfo);
-            if (!s.spared && col && info)
+            const uint32_t col = rd32(ram, kNowColData);
+            if (!s.spared && !s.down && !s.rising && col && status)
             {
                 const uint32_t at4 = kScratch + 0x120u;
                 wrf(ram, at4, s.x), wrf(ram, at4 + 4u, s.y), wrf(ram, at4 + 8u, s.z), wrf(ram, at4 + 12u, 1.0f);
-                const int8_t who = static_cast<int8_t>(ram[(info + 4u) & 0x1FFFFFFu]);
-                const float height = rdf(ram, kHitHeights + static_cast<uint32_t>(who >= 0 && who < 5 ? who : 0) * 4u);
+                const float height = rdf(ram, kHitHeights + std::min(character, 4u) * 4u);
                 uint32_t hit = 0xFFFFFFFFu;
                 call(rt, ram, ctx, kCheckHitUser, {col, at4, 1u}, {height}, &hit);
                 if (hit < 0x60u)
@@ -463,6 +507,21 @@ namespace dc::coop
                         s.yaw = std::atan2(-kx, -kz); // facing the blow
                     s.hurt = kHurtFrames, s.spared = kSpared;
                     s.swing = 0u, s.queued = 0u, s.lunge = 0.0f;
+                    // The damage: the attack less the defence (half their life for the 0x80000 attacks).
+                    int32_t damage = static_cast<int32_t>(rd32(ram, sphere + 0x34u)) -
+                                     static_cast<int32_t>(rd32(ram, status + character * 4u + 0x4348u));
+                    damage = std::max(damage, 0);
+                    if (rd32(ram, sphere + 0x50u) & 0x80000u)
+                        damage = lifeMax >> 1;
+                    s.life = std::max(s.life - damage, 0);
+                    const uint32_t values = rd32(ram, kHitValues), mark = kScratch + 0x130u;
+                    if (values)
+                    {
+                        wrf(ram, mark, s.x), wrf(ram, mark + 4u, s.y + height), wrf(ram, mark + 8u, s.z), wrf(ram, mark + 12u, 1.0f);
+                        call(rt, ram, ctx, kHitValueEntry, {values, mark, static_cast<uint32_t>(damage), 2u, 0u}, {});
+                    }
+                    if (s.life == 0)
+                        s.hurt = 0u, s.spared = 0u, s.down = kDownFrames; // knocked out
                 }
             }
         }
@@ -477,6 +536,8 @@ namespace dc::coop
             const uint32_t i = rd32(ram, unit + 0x90u);
             if (i >= kMonsters)
                 return false;
+            if (s.down || s.rising)
+                return s.target[i] = 0u, false; // out of the fight
             const uint32_t at = unit + 0x1FCE0u + i * 0x3510u;
             const float mx = rdf(ram, at), mz = rdf(ram, at + 8u);
             const float tx = rdf(ram, kCharaMain + 0x10u) - mx, tz = rdf(ram, kCharaMain + 0x18u) - mz;
@@ -688,6 +749,79 @@ namespace dc::coop
         }
     }
 
+    namespace
+    {
+        // The second player's gauge: Toan's heart row as topStatusInfo draws it (its sprites, bar and numbers), lower.
+        void gauge(uint8_t *ram, const R5900Context *ctx, Runtime *rt, int32_t y, const State &s)
+        {
+            const uint32_t status = rd32(ram, kDungeonInfo);
+            if (!status)
+                return;
+            constexpr uint32_t packet = 0u; // as topStatusInfo passes it: the sprites go to the game's packet
+            const int8_t who = static_cast<int8_t>(ram[(status + 4u) & 0x1FFFFFFu]);
+            const uint32_t character = static_cast<uint32_t>(who >= 0 && who < 6 ? who : 0);
+            const float max = static_cast<float>(std::max<int32_t>(1, rd16s(ram, status + character * 2u + 6u)));
+            const float now = static_cast<float>(std::min<int32_t>(s.life, static_cast<int32_t>(max)));
+            uint32_t frame = 0, slash = 0;
+            call(rt, ram, ctx, kGetTexture, {kTextureManager, kStatusTexture, 0xFFFFFFFFu}, {}, &frame);
+            call(rt, ram, ctx, kGetTexture, {kTextureManager, kSlashTexture, 0xFFFFFFFFu}, {}, &slash);
+            if (!frame || !slash)
+                return;
+            const float scale = rdf(ram, kGaugeScale);
+            const int32_t width = std::max(2, static_cast<int32_t>(scale * max));
+            const int32_t pieces = std::max(2, (width >> 2) + 1);
+            const uint32_t alpha = rdf(ram, kAlarmLevel) * max < now ? 0x80u : (rd32(ram, kAlarmRate) & 0xFFu);
+            uint32_t pal = 0, pal2 = 0;
+            call(rt, ram, ctx, kStatusPal, {0u}, {max, now}, &pal);
+            call(rt, ram, ctx, kStatusPal2, {0u}, {max, now}, &pal2);
+            const uint32_t dst = kScratch + 0x140u, src = kScratch + 0x150u;
+            const auto rect = [&](uint32_t at, int32_t x, int32_t ry, int32_t w, int32_t h) {
+                const int32_t v[4] = {x, ry, w, h};
+                std::memcpy(ram + at, v, sizeof v);
+            };
+            const auto sprite = [&](uint32_t texture, int32_t x, int32_t ry, int32_t w, int32_t h, int32_t u, int32_t v) {
+                rect(dst, x, ry, w, h), rect(src, u, v, w, h);
+                call(rt, ram, ctx, kSprite, {packet, texture, dst, src, alpha}, {});
+            };
+            const int32_t top = y - 10;
+            sprite(frame, 0x30, top, 4, 0x10, 0x68, 0x70);
+            for (int32_t i = 0; i < pieces - 2; ++i)
+                sprite(frame, i * 4 + 0x34, top, 4, 0x10, 0x6C, 0x70);
+            const int32_t end = (pieces - 1) * 4;
+            sprite(frame, end + 0x30, top, 4, 0x10, 0x70, 0x70);
+            if (now > 0.0f && pal && pal2)
+            {
+                rect(dst, 0x34, top + 5, static_cast<int32_t>(scale * now) - 2, 6);
+                call(rt, ram, ctx, kSpriteC4, {packet, dst, pal, pal2, pal, pal2}, {});
+            }
+            int32_t x = end + 0x38;
+            uint32_t digits = 0;
+            call(rt, ram, ctx, kValuePrint, {static_cast<uint32_t>(x), static_cast<uint32_t>(top + 7), static_cast<uint32_t>(now), 0u, alpha}, {}, &digits);
+            x += static_cast<int32_t>(digits) * 10;
+            sprite(slash, x, top + 7, 0xC, 0xC, 0x78, 0xB0);
+            call(rt, ram, ctx, kValuePrint, {static_cast<uint32_t>(x + 10), static_cast<uint32_t>(top + 7), static_cast<uint32_t>(max), 0u, alpha}, {});
+            sprite(frame, 0x20, top, 0x10, 0x10, 0x40, 0xA0); // the heart
+            sprite(slash, 0x13, top + 3, 0xC, 0xC, 2 * 0xC, 0xB0); // whose: a "2" (ValuePrint's digit) before it
+        }
+
+        RecompiledFunction g_topStatus = nullptr;
+        void topStatusHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            if (enabled() && rt->functions.generated(kDunResident))
+            {
+                const State s = load(ram);
+                if (s.magic == kMagic && s.active && s.lifeSet)
+                {
+                    // Under widescreen it goes to the left edge with Toan's rows.
+                    dc::native::setStatusBlock(true);
+                    gauge(ram, ctx, rt, static_cast<int32_t>(ctx->r[4].uw[0]) + kGaugeRow, s);
+                    dc::native::setStatusBlock(false);
+                }
+            }
+            g_topStatus(ram, ctx, rt);
+        }
+    }
+
     bool enabled()
     {
         static const bool probe = [] {
@@ -714,6 +848,11 @@ namespace dc::coop
             registry.registerFunction(kStep, &stepHook);
             registry.registerFunction(kDrawShadow, &shadowHook);
         }
+        g_topStatus = registry.find(kTopStatus);
+        if (!g_topStatus)
+            g_topStatus = runtime.functions.generated(kTopStatus);
+        if (g_topStatus)
+            registry.registerFunction(kTopStatus, &topStatusHook);
         constexpr RecompiledFunction hooks[kBuiltinCount] = {&builtinHook<0>, &builtinHook<1>, &builtinHook<2>};
         for (uint32_t i = 0; i < kBuiltinCount; ++i)
         {

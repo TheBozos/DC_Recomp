@@ -230,6 +230,7 @@ namespace dc::native
         // third to the right edge; the middle stays. Menus, dialogue and pictures stay centred.
         int g_hudScope = 0;
         uint32_t g_hudRoutine = 0; // the HUD routine whose scope it is (its address)
+        bool g_statusBlock = false; // setStatusBlock: drawing more of topStatusInfo's top-left block
         // The minimap moves as one piece (its large centred view stays centred): its first piece decides, and the
         // monster symbols drawn on it after (DrawMapSymbol, the key finder's marker) take the same shift.
         int g_mapScope = 0;
@@ -245,6 +246,8 @@ namespace dc::native
         {
             if (!g_wideFrame)
                 return 0.0f;
+            if (g_statusBlock)
+                return -(frameW() - 640.0f) / 2.0f;
             const uint32_t caller = g_2dCallerSeen;
             if (g_mapScope > 0)
             {
@@ -5561,6 +5564,7 @@ namespace dc::native
     }
 
     void setWidescreen(bool on) { g_wideRequest.store(on, std::memory_order_relaxed); }
+    void setStatusBlock(bool on) { g_statusBlock = on; }
     void setHostFrame(uint64_t frame) { g_hostFrame.store(frame, std::memory_order_relaxed); }
     // CFrameVu1::DrawVu1's culling bound (runtime/dc_port.cpp): the drawn frame's half width, 320 or 426.67.
     float modelCullHalfWidth() { return frameW() / 2.0f; }

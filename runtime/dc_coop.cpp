@@ -606,8 +606,10 @@ namespace dc::coop
         // loads Toan's (LoadChara2, LoadWeapon2: the file, CCharacter::LoadPackData2 / 3's ReadInfo from it, its textures a group
         // of their own), into the free top of the floor's pool after the map's (kBodyPool, the monsters'), allocated
         // there as the game allocates (the pool's next moved on: what the game loads afterwards goes after it). The
-        // file is read to the pool's top end, which the model is built below. Another floor (the pool's base moved, or
-        // its next back before the block, or the block's head gone) loads it again; so do another character or weapon.
+        // files are read into the floor's read buffer, above the pool, as the dungeon reads its own (LoadChara2's,
+        // MainChara_Effect's): between the floor's loads it only holds what was read last, nothing read again. Another
+        // floor (the pool's base moved, or its next back before the block, or the block's head gone) loads it again; so
+        // do another character or weapon.
         constexpr uint32_t kBodyPool = 0x01F066D0u;      // CDataAlloc2: base, 0, used and size in 16-byte units
         constexpr uint32_t kCharaCtor = 0x00143530u, kCharaInit = 0x001399D0u;
         constexpr uint32_t kLoadFile = 0x0013F360u;      // LoadFile(path, buffer, int *size)
@@ -638,6 +640,9 @@ namespace dc::coop
         constexpr uint32_t kBlockNames = kBlockAttr + 0x80u, kBlockEffect = kBlockNames + 0x100u;
         constexpr uint32_t kBlockSize = kBlockEffect + kEffectSize;
         constexpr uint32_t kFileRoom = 0x00240000u;      // the largest file (Xiao's, 0x218220) and some
+        constexpr uint32_t kReadBuffer = 0x002A2384u;    // DUN: the read buffer (the pool's end on every floor)
+        constexpr uint32_t kReadBufferEnd = 0x01C70000u; // its room's end, below the first static past it (0x1C74990)
+        constexpr uint32_t kDataRoom = 0x00040000u;      // past the body's data (about its file's size): weapon, effect
 
         uint32_t weaponOf(const uint8_t *ram, uint32_t status, uint32_t character)
         {
@@ -692,21 +697,21 @@ namespace dc::coop
             if (s.block && base == s.poolBase && next == s.blockEnd)
                 next = s.block;
             s.block = 0u;
-            const uint32_t end = base + size * 16u, buffer = (end - kFileRoom) & ~0x3Fu;
-            if (!base || next + kBlockSize >= buffer || end > 0x02000000u)
+            const uint32_t end = base + size * 16u, buffer = rd32(ram, kReadBuffer);
+            if (!base || next + kBlockSize >= end || end > buffer || buffer + kFileRoom > kReadBufferEnd)
                 return false;
             const uint32_t file = rd32(ram, kCharaFiles + s.chara * 4u);
             if (!file)
                 return false;
-            // The pool's free part, cleared (as a fresh pool is), the file at its end.
-            std::memset(ram + next, 0, buffer - next);
+            // The pool's free part, cleared (as a fresh pool is).
+            std::memset(ram + next, 0, end - next);
             const uint32_t names = next + kBlockNames, sizeAt = names + 0xFCu;
             loadPath(ram, names, "dun/mainchara/c", guestString(ram, file).c_str(), ".chr");
             if (!call(rt, ram, ctx, kLoadFile, {names, buffer, sizeAt}, {}))
                 return false;
             const uint32_t bytes = rd32(ram, sizeAt);
-            // Its data takes about the file's size (Toan's: 1.09 times): room for it and the weapon, or nothing.
-            if (bytes > kFileRoom || next + kBlockSize + bytes + bytes / 4u + 0x80000u >= buffer)
+            // Its data takes about the file's size (0.9 to 1.12 times): room for it, the weapon and the effect, or nothing.
+            if (bytes > kFileRoom || next + kBlockSize + bytes + bytes / 4u + kDataRoom >= end)
                 return false;
             wr32(ram, kBodyPool + 8u, (next + kBlockSize - base) / 16u);
             const uint32_t body = next + kBlockBody, animes = next + kBlockAnimes, weapon = next + kBlockWeapon;
@@ -766,10 +771,10 @@ namespace dc::coop
                 call(rt, ram, ctx, kMainEffectPtr, {s.chara, ram[(have + 0x16u) & 0x1FFFFFFu]}, {}, &bt);
                 const std::string name = bt ? guestString(ram, bt) : std::string();
                 const uint32_t at = weaponRoot ? (buffer + rd32(ram, sizeAt) + 0x3Fu) & ~0x3Fu : buffer;
-                if (!name.empty() && at < end)
+                if (!name.empty() && at + kFileRoom <= kReadBufferEnd)
                 {
                     loadPath(ram, names + 0xC0u, "dun/mainchara/wep_eff/", name.c_str(), ".chr");
-                    if (call(rt, ram, ctx, kLoadFile, {names + 0xC0u, at, sizeAt}, {}) && at + rd32(ram, sizeAt) <= end)
+                    if (call(rt, ram, ctx, kLoadFile, {names + 0xC0u, at, sizeAt}, {}) && rd32(ram, sizeAt) <= kFileRoom)
                     {
                         call(rt, ram, ctx, kDeleteTextures, {kTextureManager, kBodyEffectTextures}, {});
                         call(rt, ram, ctx, kEffectEntry, {effect, bt, at, kBodyEffectTextures, kBodyPool, 6u}, {});
@@ -777,8 +782,8 @@ namespace dc::coop
                 }
             }
             const uint32_t after = base + rd32(ram, kBodyPool + 8u) * 16u;
-            if (after >= buffer)
-                return false; // it ran into the file: given up (the pool's next stays: nothing of the game's there)
+            if (after > end)
+                return false; // past the pool: given up (the pool's next stays: nothing of the game's there)
             wr32(ram, next, kBodyMagic), wr32(ram, next + 4u, s.chara), wr32(ram, next + 8u, id);
             s.block = next, s.blockEnd = after, s.poolBase = base, s.blockChara = s.chara, s.blockWeapon = id;
             return true;

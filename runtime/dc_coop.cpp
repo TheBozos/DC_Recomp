@@ -46,6 +46,8 @@
 // less Toan's defence, as BtCheckDamageProc counts it, and shows the number over them. At 0 they fall (Toan's motions
 // 4 then 5) and lie out of the fight (the monsters leave them) for kDownFrames, then get up (motion 7) with half their
 // life. Their gauge: Toan's heart row as topStatusInfo draws it, under his rows (a hook on it draws it first).
+// Healing as Toan's: the floor's heal zones and healing water fill their life, and Square eats the quick item shown
+// (food: its life, one taken from the slot).
 //
 // Camera: the dungeon's CCameraFollow follows the point MoveChara gives it each frame (SetFollow: Toan's place, 13.5
 // up), from its distance (+0x2D0) and height (+0x2D4). A hook before its Step moves that point halfway to the second
@@ -191,6 +193,7 @@ namespace dc::coop
             uint32_t down;       // frames lying left (0: up)
             uint32_t rising;     // frames of getting up left
             float back;          // the camera: how far it is drawn back for both (eased)
+            uint32_t healing;    // in a heal zone or healing water last frame
         };
         static_assert(sizeof(State) <= kScratch - kState);
         static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= kPolys);
@@ -366,6 +369,91 @@ namespace dc::coop
 
         // One frame of the second player: spawn beside player 1, walk with the d-pad or the left stick, relative to
         // the camera (up: away from it).
+        // Healing as Toan's. The floor's heal zones and healing water (HealingWater, from CheckHealZone and
+        // CheckHealingWater at his place) fill his life in about ten frames, its sound as it starts; Square uses the quick
+        // item the HUD shows (usedActiveItem: food's life from ITEM_LIST, DelActiveItem taking one).
+        constexpr uint32_t kSoundPlay = 0x0015A6B0u;     // SndSePlay(sound, -1, 0)
+        constexpr uint32_t kHealEffectOn = 0x01EC5050u;  // the heal effect (CHealEffect 0x1EC4B40, drawn at Toan) playing
+        constexpr uint32_t kHealSound = 0x1B8u, kItemSound = 0x13u;
+        constexpr uint32_t kActiveItems = 0x01EC7870u;   // CActiveItemPack: the quick slot shown (1-3)
+        constexpr uint32_t kItemList = 0x0027D0A0u;      // ITEM_LIST: 0x14 bytes an item from 0x51
+        constexpr uint32_t kDelActiveItem = 0x01DBF9D0u; // DelActiveItem(slot) (DUN)
+        constexpr uint32_t kSquare = 1u << 15;           // the pad's Square (the game's 0x80, as Toan uses the item)
+        constexpr int kGrid = 20;                        // the floor's 20 x 20 parts of 160
+        int32_t rd32s(const uint8_t *ram, uint32_t a) { return static_cast<int32_t>(rd32(ram, a)); }
+        bool healingAt(const uint8_t *ram, float x, float y, float z)
+        {
+            const uint32_t map = rd32(ram, kDungeonMap) & 0x1FFFFFFu;
+            if (!map)
+                return false;
+            auto part = [&](int gx, int gz) -> uint32_t {
+                const int32_t i = rd32s(ram, map + 0x9C50u + static_cast<uint32_t>(gx + gz * kGrid) * 16u);
+                return i == -1 ? 0u : map + static_cast<uint32_t>(i) * 0x1D0u;
+            };
+            // CheckHealZone: the zone of the part they stand on, under its top.
+            const int gx = static_cast<int>((x + 80.0f) / 160.0f), gz = static_cast<int>((z + 80.0f) / 160.0f);
+            if (gx >= 0 && gx < kGrid && gz >= 0 && gz < kGrid)
+                if (const uint32_t p = part(gx, gz); p && rd32(ram, p + 0x638u))
+                {
+                    const float cx = rdf(ram, p + 0x620u) + gx * 160.0f, top = rdf(ram, p + 0x624u), cz = rdf(ram, p + 0x628u) + gz * 160.0f;
+                    const float w = rdf(ram, p + 0x630u) / 2.0f, d = rdf(ram, p + 0x634u) / 2.0f;
+                    if (!(x < cx - w || cx + w < x || z < cz - d || cz + d <= z || top <= y))
+                        return true;
+                }
+            // CheckHealingWater: the nearest part with water (its 16 x 16 first), inside its box, under its surface.
+            float best = 160.0f;
+            uint32_t water = 0u;
+            int wx = 0, wz = 0;
+            for (int j = 0; j < 16; ++j)
+                for (int i = 0; i < 16; ++i)
+                    if (const uint32_t p = part(i, j); p && rd32(ram, p + 0x520u))
+                    {
+                        const float dx = x - i * 160.0f, dy = y - rdf(ram, p + 0x534u), dz = z - j * 160.0f;
+                        const float dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+                        if (dist < best)
+                            best = dist, water = p, wx = i, wz = j;
+                    }
+            if (!water)
+                return false;
+            const float ox = wx * 160.0f, oz = wz * 160.0f;
+            return !(x < ox + rdf(ram, water + 0x530u) || ox + rdf(ram, water + 0x560u) <= x || z < oz + rdf(ram, water + 0x538u) ||
+                     oz + rdf(ram, water + 0x568u) <= z || rdf(ram, water + 0x534u) <= y);
+        }
+        void heal(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s, uint32_t status, int32_t lifeMax, bool item)
+        {
+            if (s.down || s.rising)
+                return; // knocked out: up again first
+            if (s.life < lifeMax && healingAt(ram, s.x, s.y, s.z))
+            {
+                if (!s.healing && !rd32(ram, kHealEffectOn))
+                    call(rt, ram, ctx, kSoundPlay, {kHealSound, 0xFFFFFFFFu, 0u}, {});
+                s.life = std::min(lifeMax, s.life + std::max(1, lifeMax / 10));
+                s.healing = 1u;
+            }
+            else
+                s.healing = 0u;
+            if (!item || s.swing || s.hurt || s.life >= lifeMax)
+                return;
+            const int32_t slot = rd32s(ram, kActiveItems);
+            if (slot < 1 || slot > 3)
+                return;
+            const uint32_t at = status + 0x4360u + static_cast<uint32_t>(slot) * 2u;
+            const uint32_t id = static_cast<uint16_t>(rd16s(ram, at));
+            if (rd16s(ram, at + 6u) < 1 || id < 0x51u || id == 0xFFFFu)
+                return;
+            const uint32_t entry = kItemList + (id - 0x51u) * 0x14u;
+            int32_t amount = 0;
+            if (id == 0xAAu)
+                amount = 200;
+            else if ((static_cast<uint16_t>(rd16s(ram, entry + 8u)) & 4u) && (rd32(ram, entry + 4u) & 0x40u))
+                amount = rd16s(ram, entry + 10u);
+            if (amount <= 0)
+                return; // not food: the cures are for statuses player 2 does not get
+            s.life = std::min(lifeMax, s.life + amount);
+            call(rt, ram, ctx, kSoundPlay, {kItemSound, 0xFFFFFFFFu, 0u}, {});
+            call(rt, ram, ctx, kDelActiveItem, {static_cast<uint32_t>(slot)}, {});
+        }
+
         void step(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s)
         {
             const float px = rdf(ram, kCharaMain + 0x10u), py = rdf(ram, kCharaMain + 0x14u), pz = rdf(ram, kCharaMain + 0x18u);
@@ -402,6 +490,7 @@ namespace dc::coop
             const uint32_t okMask = rd32(ram, kPadInputOk) & 0xFFFFu;
             const uint32_t attack = ((okMask & 0xFFu) << 8) | (okMask >> 8);
             bool pressed = (pad.buttons & attack) && !(s.buttons & attack);
+            const bool item = (pad.buttons & kSquare) && !(s.buttons & kSquare);
             s.buttons = pad.buttons;
             s.hit = 0u;
             if (s.spared)
@@ -531,6 +620,8 @@ namespace dc::coop
                         s.hurt = 0u, s.spared = 0u, s.down = kDownFrames; // knocked out
                 }
             }
+            if (status)
+                heal(ram, ctx, rt, s, status, lifeMax, item);
         }
 
         // Whether the monster the unit is stepping goes for the second player (the nearer one, kept until the other is

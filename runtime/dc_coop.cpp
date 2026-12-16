@@ -22,6 +22,12 @@
 // Walls and floors: MoveChara's own collision for the second player. The polygons near it (the map's parts, its
 // objects, CDungeonMap::CreateCollision, and on fixed floors CDranMapField::AddCollision) are gathered into a buffer
 // of the co-op area as MoveChara gathers them around Toan, then MoveCheck moves it, falling at the game's gravity.
+//
+// The weapon: its own CCharacter (gp-0x6300), its root frame referring to Toan's hand frame (EquipReAttach), drawn by
+// Draw_MainUnit after Toan with texture block 0x1D. Drawn right after the second player, while the tree holds their
+// pose, it is in their hand. The shadow: a second model (CharaMain+0xC0) that ShadowStep poses from the body's motion
+// state and DrawShadow lays on the floor at the object's place; a hook on DrawShadow draws the second player's first
+// (their place and motion state, ShadowStep, DrawShadow), then poses Toan's again.
 #include "dc_coop.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/net/rules.h"
@@ -50,6 +56,13 @@ namespace dc::coop
         constexpr uint32_t kMotionState = 0x2F0u, kMotionStateSize = 0x50u; // the embedded bank's MOTION_STATE
         constexpr uint32_t kMotionFields = 0xC60u, kMotionFieldsSize = 0x14u; // speed, flags, motion (+0xC68), status
         constexpr uint32_t kStanding = 0u, kRunning = 1u;                 // Toan's motions
+        constexpr uint32_t kShadowStep = 0x00138C90u;                     // CCharacter::ShadowStep
+        constexpr uint32_t kDrawShadow = 0x00139700u;                     // CCharacter::DrawShadow
+        constexpr uint32_t kReloadTexture = 0x00133070u;                  // CTextureManager::ReloadTexture(packet, block)
+        constexpr uint32_t kTextureManager = 0x01C75870u, kTexturePacket = 0x002A23C4u; // DUN's, and its packet
+        constexpr uint32_t kCharaTextures = 0x11u, kWeaponTextures = 0x1Du;
+        constexpr uint32_t kWeapon = 0x002A34F0u;                         // the weapon's CCharacter (0: none)
+        constexpr uint32_t kWeaponShown = 0x01DC44D8u;                    // DUN: Draw_MainUnit draws the weapon
         constexpr uint32_t kClothStep = 0x00138E50u;                      // CCharacter::ClothStep(int): -1 rest, 0 a step
         constexpr uint32_t kClothList = 0xC74u;                           // CharaMain: its CCloth pointers (four)
         constexpr uint32_t kCloths = 4u;
@@ -99,7 +112,7 @@ namespace dc::coop
         constexpr float kSpawn = 12.0f;    // beside player 1 (a wall in the way: as far as it lets)
         constexpr float kLeash = 300.0f;   // farther (another floor, a teleport): back beside player 1
 
-        RecompiledFunction g_draw = nullptr, g_step = nullptr;
+        RecompiledFunction g_draw = nullptr, g_step = nullptr, g_shadow = nullptr;
 
         uint32_t rd32(const uint8_t *ram, uint32_t a)
         {
@@ -121,11 +134,16 @@ namespace dc::coop
         }
         void store(uint8_t *ram, const State &s) { std::memcpy(ram + kState, &s, sizeof s); }
 
-        // A routine run on a copy of the context; its v0 in *result.
+        // A routine run on a copy of the context; its v0 in *result. It is reached as a call reaches it (the port's
+        // override first: the native graphics and textures), except the ones hooked here: their originals.
         bool call(Runtime *rt, uint8_t *ram, const R5900Context *ctx, uint32_t address, std::initializer_list<uint32_t> ints,
                   std::initializer_list<float> floats, uint32_t *result = nullptr)
         {
-            RecompiledFunction routine = rt->functions.generated(address);
+            bool isOverride = false;
+            RecompiledFunction routine = address == kDraw         ? g_draw
+                                         : address == kStep       ? g_step
+                                         : address == kDrawShadow ? g_shadow
+                                                                  : rt->functions.callTarget(address, isOverride);
             if (!routine)
                 return false;
             R5900Context c = *ctx;
@@ -136,6 +154,7 @@ namespace dc::coop
             for (const float v : floats)
                 c.f[f++] = v;
             c.r[31].ud[0] = kReturnSentinel;
+            c.pc = address;
             c.leaving = false;
             routine(ram, &c, rt);
             if (result)
@@ -332,6 +351,31 @@ namespace dc::coop
             g_step(ram, ctx, rt);
         }
 
+        // The game draws Toan's shadow: the second player's first.
+        void shadowHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            const State s = load(ram);
+            if (ctx->r[4].uw[0] == kCharaMain && enabled() && rt->functions.generated(kDunResident) && s.magic == kMagic &&
+                s.active)
+            {
+                uint8_t *const chara = ram + kCharaMain;
+                uint8_t toan[kSize];
+                std::memcpy(toan, chara, kSize);
+                std::memcpy(chara + kMotionState, s.motionState, kMotionStateSize);
+                std::memcpy(chara + kMotionFields, s.motionFields, kMotionFieldsSize);
+                std::memcpy(chara + 0xC68u, &s.motion, 4);
+                wrf(ram, kCharaMain + 0x10u, s.x), wrf(ram, kCharaMain + 0x14u, s.y), wrf(ram, kCharaMain + 0x18u, s.z);
+                wrf(ram, kCharaMain + 0x64u, s.yaw);
+                call(rt, ram, ctx, kShadowStep, {kCharaMain}, {});
+                call(rt, ram, ctx, kDrawShadow, {kCharaMain}, {});
+                // Toan's shadow posed again from his own state (ShadowStep copies the body's state afresh).
+                std::memcpy(chara, toan, kSize);
+                call(rt, ram, ctx, kShadowStep, {kCharaMain}, {});
+                std::memcpy(chara, toan, kSize);
+            }
+            g_shadow(ram, ctx, rt);
+        }
+
         void drawHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             // Before Toan's own draw: the hook's context is an outcall's, so the original leaves for the runtime at its
@@ -406,6 +450,16 @@ namespace dc::coop
             // ClothStep may have moved the object (it reads the root's world place back): the second player's place.
             call(rt, ram, ctx, kSetPosition, {kCharaMain}, {s.x, s.y, s.z});
             call(rt, ram, ctx, kDraw, {kCharaMain}, {});
+            // Their weapon, in their hand (as Draw_MainUnit draws Toan's: its textures, its Draw), then Toan's textures
+            // back for his own draw.
+            const uint32_t weapon = rd32(ram, kWeapon);
+            if (weapon && rd32(ram, weapon + 0xBCu) && rd32(ram, kWeaponShown))
+            {
+                const uint32_t packet = rd32(ram, kTexturePacket);
+                call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kWeaponTextures}, {});
+                call(rt, ram, ctx, rd32(ram, rd32(ram, weapon + 0xA0u) + 0xACu), {weapon}, {});
+                call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kCharaTextures}, {});
+            }
             for (uint32_t i = 0; i < kCloths; ++i)
                 if (cloth[i])
                     std::memcpy(ram + cloth[i] + kClothBegin, toanCloth.data() + i * clothSize, clothSize);
@@ -447,10 +501,14 @@ namespace dc::coop
         g_step = registry.find(kStep);
         if (!g_step)
             g_step = runtime.functions.generated(kStep);
-        if (g_draw && g_step)
+        g_shadow = registry.find(kDrawShadow);
+        if (!g_shadow)
+            g_shadow = runtime.functions.generated(kDrawShadow);
+        if (g_draw && g_step && g_shadow)
         {
             registry.registerFunction(kDraw, &drawHook);
             registry.registerFunction(kStep, &stepHook);
+            registry.registerFunction(kDrawShadow, &shadowHook);
         }
     }
 }

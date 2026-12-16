@@ -46,6 +46,12 @@
 // less Toan's defence, as BtCheckDamageProc counts it, and shows the number over them. At 0 they fall (Toan's motions
 // 4 then 5) and lie out of the fight (the monsters leave them) for kDownFrames, then get up (motion 7) with half their
 // life. Their gauge: Toan's heart row as topStatusInfo draws it, under his rows (a hook on it draws it first).
+//
+// Camera: the dungeon's CCameraFollow follows the point MoveChara gives it each frame (SetFollow: Toan's place, 13.5
+// up), from its distance (+0x2D0) and height (+0x2D4). A hook before its Step moves that point halfway to the second
+// player and draws the camera back and up (a steeper view, over the caves' walls) as far as it takes to keep both in
+// the picture, eased; out again once player 2 is gone.
+// Only for that step: the game's auto camera (autoCamTrial) works from its own values each frame, so they are put back.
 #include "dc_coop.h"
 #include "dc_native_api.h"
 #include "bozo/libs/libraries.h"
@@ -184,6 +190,7 @@ namespace dc::coop
             uint32_t lifeSet;
             uint32_t down;       // frames lying left (0: up)
             uint32_t rising;     // frames of getting up left
+            float back;          // the camera: how far it is drawn back for both (eased)
         };
         static_assert(sizeof(State) <= kScratch - kState);
         static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= kPolys);
@@ -804,6 +811,58 @@ namespace dc::coop
             sprite(slash, 0x13, top + 3, 0xC, 0xC, 2 * 0xC, 0xB0); // whose: a "2" (ValuePrint's digit) before it
         }
 
+        // The camera on both players: the follow point between them, drawn back as they part.
+        constexpr uint32_t kFollowStep = 0x001247D0u;                     // CCameraFollow::Step(int)
+        constexpr float kHalfView = 0.36f;    // the picture's half width over the distance (about 28 at 80)
+        constexpr float kFrameMargin = 15.0f; // room kept around the players
+        constexpr float kFarthest = 220.0f;   // the farthest it goes (the leash is 300)
+        constexpr float kPullBack = 0.5f;     // of that drawn back, and as much risen: a steeper view, over the walls of
+        constexpr float kRise = 1.0f;         // the narrow caves rather than into them
+        constexpr float kEase = 0.08f;        // of the way to the wanted distance a frame
+        RecompiledFunction g_followStep = nullptr;
+        void followStepHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t camera = ctx->r[4].uw[0];
+            if (camera == kCamera && enabled() && rt->functions.generated(kDunResident) && freePlay(ram) &&
+                rd32(ram, camera + 0x2E0u) != 0u)
+            {
+                State s = load(ram);
+                if (s.magic == kMagic && (s.active || s.back > 0.0f))
+                {
+                    // Player 2 gone: the camera eases back in.
+                    const float tx = rdf(ram, kCharaMain + 0x10u), ty = rdf(ram, kCharaMain + 0x14u), tz = rdf(ram, kCharaMain + 0x18u);
+                    const float ox = s.active ? (s.x - tx) / 2.0f : 0.0f, oy = s.active ? (s.y - ty) / 2.0f : 0.0f,
+                                oz = s.active ? (s.z - tz) / 2.0f : 0.0f;
+                    const float apart = std::sqrt(ox * ox + oz * oz);
+                    const float wanted = std::min((apart + kFrameMargin) / kHalfView, kFarthest);
+                    const float distance = rdf(ram, camera + 0x2D0u);
+                    s.back += (std::max(s.active ? wanted - distance : 0.0f, 0.0f) - s.back) * kEase;
+                    if (s.back < 0.01f)
+                        s.back = 0.0f;
+                    store(ram, s);
+                    // The game's own follow point, distance and height (its auto camera works from them each frame):
+                    // ours only for this step's placing of the camera, then the game's again.
+                    uint8_t kept[0x18];
+                    std::memcpy(kept, ram + camera + 0x2C0u, sizeof kept);
+                    wrf(ram, camera + 0x2C0u, rdf(ram, camera + 0x2C0u) + ox);
+                    wrf(ram, camera + 0x2C4u, rdf(ram, camera + 0x2C4u) + oy);
+                    wrf(ram, camera + 0x2C8u, rdf(ram, camera + 0x2C8u) + oz);
+                    wrf(ram, camera + 0x2D0u, distance + s.back * kPullBack);
+                    wrf(ram, camera + 0x2D4u, rdf(ram, camera + 0x2D4u) + s.back * kRise);
+                    R5900Context c = *ctx;
+                    c.r[31].ud[0] = kReturnSentinel;
+                    c.pc = kFollowStep;
+                    c.leaving = false;
+                    g_followStep(ram, &c, rt);
+                    std::memcpy(ram + camera + 0x2C0u, kept, sizeof kept);
+                    ctx->cycles = c.cycles, ctx->checkpoints = c.checkpoints;
+                    ctx->pc = ctx->r[31].uw[0];
+                    return;
+                }
+            }
+            g_followStep(ram, ctx, rt);
+        }
+
         RecompiledFunction g_topStatus = nullptr;
         void topStatusHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
@@ -848,6 +907,12 @@ namespace dc::coop
             registry.registerFunction(kStep, &stepHook);
             registry.registerFunction(kDrawShadow, &shadowHook);
         }
+        // After dc::camera's hook (walls): it pulls in what this one pushed back.
+        g_followStep = registry.find(kFollowStep);
+        if (!g_followStep)
+            g_followStep = runtime.functions.generated(kFollowStep);
+        if (g_followStep)
+            registry.registerFunction(kFollowStep, &followStepHook);
         g_topStatus = registry.find(kTopStatus);
         if (!g_topStatus)
             g_topStatus = runtime.functions.generated(kTopStatus);

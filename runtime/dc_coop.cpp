@@ -18,6 +18,10 @@
 // Toan's poncho: CCloth objects (CharaMain+0xC74, up to four) simulated in world space by ClothStep after Step (the
 // dungeon's motionDrive) and drawn by Draw. The second player has its own copy of their simulation (kClothArea),
 // swapped in around its step and draw, set at rest on its bones when it appears (ClothStep with -1).
+//
+// Walls and floors: MoveChara's own collision for the second player. The polygons near it (the map's parts, its
+// objects, CDungeonMap::CreateCollision, and on fixed floors CDranMapField::AddCollision) are gathered into a buffer
+// of the co-op area as MoveChara gathers them around Toan, then MoveCheck moves it, falling at the game's gravity.
 #include "dc_coop.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/net/rules.h"
@@ -50,6 +54,18 @@ namespace dc::coop
         constexpr uint32_t kClothList = 0xC74u;                           // CharaMain: its CCloth pointers (four)
         constexpr uint32_t kCloths = 4u;
         constexpr uint32_t kClothBegin = 0x40u, kClothEnd = 0x8550u;      // a CCloth's simulation (sizeof(CCloth) 0x8550)
+        // Collision (MoveChara's): routines, and the globals it reads (GP-relative: _gp 0x2A97F0).
+        constexpr uint32_t kFrameSetRotation = 0x00128DC0u;               // CFrame::SetRotation(float, float, float)
+        constexpr uint32_t kFrameSetPosition = 0x00127E80u;               // CFrame::SetPosition(float, float, float)
+        constexpr uint32_t kFrameSetPositionV = 0x00127EE0u;              // CFrame::SetPosition(float *)
+        constexpr uint32_t kPickUpNearPoly = 0x0012A390u;                 // CFrame::PickUpNearPoly(CCPoly *, CBoxVu0 &)
+        constexpr uint32_t kCreateCollision = 0x001C5270u;                // CDungeonMap::CreateCollision(CCPoly *, box, n)
+        constexpr uint32_t kAddCollision = 0x001CD510u;                   // CDranMapField::AddCollision(CCPoly *, n, box)
+        constexpr uint32_t kMoveCheck = 0x0014A680u;                      // MoveCheck(pos, move, out, info, polys, n, flags)
+        constexpr uint32_t kDungeonMap = 0x002A34B8u, kMapField = 0x002A34BCu, kDungeonInfo = 0x002A3468u;
+        constexpr uint32_t kGravity = 0x002A1870u, kPi = 0x002A18A0u;
+        constexpr uint32_t kCollisionOn = 0x01D56474u;                    // DUN: 0, MoveChara moves without collision
+        constexpr uint32_t kPolySize = 0x50u, kPolyMax = 400u;            // a CCPoly; MoveChara's buffer holds 400
         constexpr uint32_t kReturnSentinel = 0x00080000u;                 // not code: a routine's jr ra lands here
         constexpr int kPlayer = 1;                                        // player 2's pad, on every machine
 
@@ -57,7 +73,9 @@ namespace dc::coop
         // used up to 0x1FB4000 in a dungeon.
         constexpr uint32_t kState = 0x01F80000u;
         constexpr uint32_t kMagic = 0x504F4F43u; // "COOP"
+        constexpr uint32_t kScratch = kState + 0x200u;   // collision arguments: position, move, result, box, info
         constexpr uint32_t kClothArea = kState + 0x400u; // the second player's cloths, kClothEnd - kClothBegin each
+        constexpr uint32_t kPolys = 0x01FA2000u;          // the polygons near the second player (kPolyMax)
         struct State
         {
             uint32_t magic, active;
@@ -70,12 +88,15 @@ namespace dc::coop
             uint8_t toanState[kMotionStateSize];
             uint8_t toanFields[kMotionFieldsSize];
             uint32_t clothValid; // kClothArea holds the second player's cloths (else: put at rest)
+            float vy;            // falling speed (MoveChara's 0x1DC2554 for Toan)
         };
-        static_assert(sizeof(State) <= 0x400u);
+        static_assert(sizeof(State) <= kScratch - kState);
+        static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= kPolys);
+        static_assert(kPolys + kPolyMax * kPolySize <= 0x01FB4000u);
         static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= 0x01FB4000u);
 
         constexpr float kSpeed = 1.45f;    // per frame, Toan's run
-        constexpr float kSpawn = 12.0f;    // beside player 1
+        constexpr float kSpawn = 12.0f;    // beside player 1 (a wall in the way: as far as it lets)
         constexpr float kLeash = 300.0f;   // farther (another floor, a teleport): back beside player 1
 
         RecompiledFunction g_draw = nullptr, g_step = nullptr;
@@ -100,8 +121,9 @@ namespace dc::coop
         }
         void store(uint8_t *ram, const State &s) { std::memcpy(ram + kState, &s, sizeof s); }
 
+        // A routine run on a copy of the context; its v0 in *result.
         bool call(Runtime *rt, uint8_t *ram, const R5900Context *ctx, uint32_t address, std::initializer_list<uint32_t> ints,
-                  std::initializer_list<float> floats)
+                  std::initializer_list<float> floats, uint32_t *result = nullptr)
         {
             RecompiledFunction routine = rt->functions.generated(address);
             if (!routine)
@@ -116,7 +138,115 @@ namespace dc::coop
             c.r[31].ud[0] = kReturnSentinel;
             c.leaving = false;
             routine(ram, &c, rt);
+            if (result)
+                *result = c.r[2].uw[0];
             return c.pc == kReturnSentinel && !c.leaving;
+        }
+
+        void wrf(uint8_t *ram, uint32_t a, float v) { std::memcpy(ram + (a & 0x1FFFFFFu), &v, 4); }
+        int16_t rd16s(const uint8_t *ram, uint32_t a)
+        {
+            int16_t v;
+            std::memcpy(&v, ram + (a & 0x1FFFFFFu), 2);
+            return v;
+        }
+
+        // A map part's frame turned as MoveChara turns it (k quarter turns; 3 is -1).
+        void turn(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t frame, int k)
+        {
+            if (k > 3)
+                k -= 3;
+            if (k == 3)
+                k = -1;
+            const float angle = rdf(ram, kPi) * static_cast<float>(k) * -90.0f / 180.0f;
+            call(rt, ram, ctx, kFrameSetRotation, {frame}, {0.0f, angle, 0.0f});
+        }
+        // The frame's polygons in the box, added to the buffer.
+        void pick(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t frame, uint32_t box, uint32_t &count)
+        {
+            if (count >= kPolyMax)
+                return;
+            uint32_t n = 0;
+            call(rt, ram, ctx, kPickUpNearPoly, {frame, kPolys + count * kPolySize, box}, {}, &n);
+            count += n;
+        }
+
+        // MoveChara's collision: from `pos`, `move` (y: the fall) as far as walls let; true on the ground.
+        bool collide(uint8_t *ram, const R5900Context *ctx, Runtime *rt, float (&pos)[3], const float (&move)[3])
+        {
+            const uint32_t map = rd32(ram, kDungeonMap);
+            if (!map || !rd32(ram, kCollisionOn))
+            {
+                for (int i = 0; i < 3; ++i)
+                    pos[i] += move[i];
+                return false;
+            }
+            const uint32_t at = kScratch, step = kScratch + 0x10u, out = kScratch + 0x20u, box = kScratch + 0x30u,
+                           info = kScratch + 0x50u;
+            std::memset(ram + kScratch, 0, 0x150u);
+            for (int i = 0; i < 3; ++i)
+            {
+                wrf(ram, at + i * 4u, pos[i]);
+                wrf(ram, step + i * 4u, move[i]);
+            }
+            wrf(ram, at + 12u, 1.0f);
+            wrf(ram, box, pos[0] + 20.0f), wrf(ram, box + 4u, pos[1] + 20.0f), wrf(ram, box + 8u, pos[2] + 20.0f);
+            wrf(ram, box + 16u, pos[0] - 20.0f), wrf(ram, box + 20u, pos[1] - 40.0f), wrf(ram, box + 24u, pos[2] - 20.0f);
+            auto word = [&](uint32_t index) { return rd32(ram, map + index * 4u); };
+            uint32_t count = 0;
+            const bool generated = word(0x2F7Bu) == 1u; // a random floor: a 20 x 20 grid of 160-unit tiles
+            if (generated)
+            {
+                for (uint32_t r = 0; r < 20u; ++r)
+                    for (uint32_t c = 0; c < 20u; ++c)
+                    {
+                        const uint32_t tile = c + r * 20u;
+                        const int32_t part = static_cast<int32_t>(word(tile * 4u + 0x2714u));
+                        const uint32_t frame = part == -1 ? 0u : word(static_cast<uint32_t>(part) * 0x74u + 0x127u);
+                        // MoveChara takes the tiles within 240 of Toan (+0x2716: each tile's distance from him, kept
+                        // by the map); the second player's: within 240 of it.
+                        const float tx = static_cast<float>(c) * 160.0f - pos[0], tz = static_cast<float>(r) * 160.0f - pos[2];
+                        if (!frame || !(tx * tx + tz * tz <= 240.0f * 240.0f))
+                            continue;
+                        const int quarter = part == -1 ? 0 : rd16s(ram, map + (static_cast<uint32_t>(part) * 0x74u + 0x128u) * 4u);
+                        turn(ram, ctx, rt, frame, static_cast<int32_t>(word(tile * 4u + 0x2715u)) + quarter);
+                        call(rt, ram, ctx, kFrameSetPosition, {frame}, {static_cast<float>(c) * 160.0f, 0.0f, static_cast<float>(r) * 160.0f});
+                        pick(ram, ctx, rt, frame, box, count);
+                    }
+            }
+            else
+            {
+                for (uint32_t part = 0; word(part * 0x74u + 400u) != 0u && part < 4096u; ++part)
+                {
+                    const uint32_t frame = word(part * 0x74u + 0x127u);
+                    if (!frame)
+                        continue;
+                    turn(ram, ctx, rt, frame,
+                         static_cast<int>(rdf(ram, map + (part * 0x74u + 0x180u) * 4u)) +
+                             rd16s(ram, map + (part * 0x74u + 0x128u) * 4u));
+                    call(rt, ram, ctx, kFrameSetPositionV, {frame, map + (part * 0x74u + 0x168u) * 4u}, {});
+                    pick(ram, ctx, rt, frame, box, count);
+                }
+            }
+            for (uint32_t i = 0; i < 0x18u; ++i) // the floor's objects
+                if (word(i * 0x10u + 0x2D98u))
+                {
+                    const uint32_t frame = word(0x2F1Bu);
+                    call(rt, ram, ctx, kFrameSetPositionV, {frame, map + (i * 0x10u + 0x2D9Cu) * 4u}, {});
+                    pick(ram, ctx, rt, frame, box, count);
+                }
+            if (count < kPolyMax)
+                call(rt, ram, ctx, kCreateCollision, {map, kPolys, box, count}, {}, &count);
+            if (!generated && count < kPolyMax)
+                call(rt, ram, ctx, kAddCollision, {rd32(ram, kMapField), kPolys, count, box}, {}, &count);
+            if (count > kPolyMax)
+                count = kPolyMax;
+            const uint32_t dinfo = rd32(ram, kDungeonInfo);
+            const uint32_t flags = dinfo && ram[(dinfo + 4u) & 0x1FFFFFFu] == 5u ? 8u : 1u;
+            call(rt, ram, ctx, kMoveCheck, {at, step, out, info, kPolys, count, flags}, {});
+            for (int i = 0; i < 3; ++i)
+                pos[i] = rdf(ram, out + i * 4u);
+            return rd32(ram, info) != 0u;
         }
 
         bool freePlay(const uint8_t *ram)
@@ -127,14 +257,16 @@ namespace dc::coop
 
         // One frame of the second player: spawn beside player 1, walk with the d-pad or the left stick, relative to
         // the camera (up: away from it).
-        void step(uint8_t *ram, Runtime *rt, State &s)
+        void step(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s)
         {
             const float px = rdf(ram, kCharaMain + 0x10u), py = rdf(ram, kCharaMain + 0x14u), pz = rdf(ram, kCharaMain + 0x18u);
             const float fx = s.x - px, fz = s.z - pz;
             if (s.magic != kMagic || !s.active || !std::isfinite(s.x) || fx * fx + fz * fz > kLeash * kLeash)
             {
                 const State old = s;
-                s = {kMagic, 1u, px + kSpawn, py, pz, rdf(ram, kCharaMain + 0x64u), kStanding, 0u, {}, {}, 0u, {}, {}, 0u};
+                float at[3] = {px, py, pz};
+                collide(ram, ctx, rt, at, {kSpawn, 0.0f, 0.0f});
+                s = {kMagic, 1u, at[0], at[1], at[2], rdf(ram, kCharaMain + 0x64u), kStanding, 0u, {}, {}, 0u, {}, {}, 0u, 0.0f};
                 if (old.magic == kMagic)
                 {
                     s.toanValid = old.toanValid;
@@ -155,24 +287,30 @@ namespace dc::coop
             const float sx = (pad.lx - 128.0f) / 127.0f, sy = (128.0f - pad.ly) / 127.0f;
             if (sx * sx + sy * sy > 0.09f)
                 ax = sx, ay = sy;
-            const float amount = std::sqrt(ax * ax + ay * ay);
-            s.y = py; // the dungeons' floors are flat: player 1's height
-            s.motion = amount < 0.01f ? kStanding : kRunning;
-            if (amount < 0.01f)
-                return;
+            float amount = std::sqrt(ax * ax + ay * ay);
             // The camera's forward on the floor.
             const float cx = rdf(ram, kCamera + 0x270u) - rdf(ram, kCamera + 0x260u);
             const float cz = rdf(ram, kCamera + 0x278u) - rdf(ram, kCamera + 0x268u);
             const float cl = std::sqrt(cx * cx + cz * cz);
             if (!(cl > 0.001f))
-                return;
-            const float fwx = cx / cl, fwz = cz / cl;  // forward
-            const float rgx = -fwz, rgz = fwx;         // right
-            float dx = fwx * ay + rgx * ax, dz = fwz * ay + rgz * ax;
-            const float scale = kSpeed * std::fmin(amount, 1.0f) / amount;
-            dx *= scale, dz *= scale;
-            s.x += dx, s.z += dz;
-            s.yaw = std::atan2(dx, dz);
+                amount = 0.0f;
+            float dx = 0.0f, dz = 0.0f;
+            if (amount >= 0.01f)
+            {
+                const float fwx = cx / cl, fwz = cz / cl; // forward
+                const float rgx = -fwz, rgz = fwx;        // right
+                dx = fwx * ay + rgx * ax, dz = fwz * ay + rgz * ax;
+                const float scale = kSpeed * std::fmin(amount, 1.0f) / amount;
+                dx *= scale, dz *= scale;
+                s.yaw = std::atan2(dx, dz);
+            }
+            s.motion = amount < 0.01f ? kStanding : kRunning;
+            // As MoveChara moves Toan: the walls stop it, it falls at the game's gravity (at most 10 a frame) and
+            // lands on floors.
+            float at[3] = {s.x, s.y, s.z};
+            const bool ground = collide(ram, ctx, rt, at, {dx, s.vy, dz});
+            s.x = at[0], s.y = at[1], s.z = at[2];
+            s.vy = ground ? 0.0f : std::fmax(s.vy - rdf(ram, kGravity), -10.0f);
         }
 
         void second(uint8_t *ram, R5900Context *ctx, Runtime *rt);
@@ -220,7 +358,7 @@ namespace dc::coop
             State s = load(ram);
             const bool playing = freePlay(ram);
             if (playing)
-                step(ram, rt, s);
+                step(ram, ctx, rt, s);
             if (s.magic != kMagic || !s.active)
                 return;
             uint8_t *const chara = ram + kCharaMain;

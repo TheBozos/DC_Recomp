@@ -34,6 +34,13 @@
 // window of motion time a hit sphere is set at the weapon's tip (its frame dcol1) in NowColData, with the weapon's
 // attack, basic_damage's attributes and a knock-back from the player: the monsters take it at their next step
 // (motionDrive steps them, then retires the spheres), as they take Toan's.
+//
+// Monsters: their scripts see the player through built-ins that read Toan's place (CharaMain+0x10): _GET_POSITION,
+// _GET_DISTANCE, _CHK_USER_INNER_PRODUCT. Each monster goes for the nearer player (switching only when the other is
+// clearly nearer): for the second player's, hooks on those built-ins run them on a copy of the context with the second
+// player's place there, then put Toan's back. Their hits (CheckDmg's spheres, which BtCheckDamageProc tests Toan
+// against) are tested against the second player too: one that lands is used up, and they are knocked back, play the
+// damage motion and are spared for a while. They have no life of their own yet.
 #include "dc_coop.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/net/rules.h"
@@ -93,6 +100,19 @@ namespace dc::coop
                                            {842.0f, 844.0f, 6.2f, 1.5f, 0.3f, 1.0f},
                                            {851.0f, 854.0f, 6.2f, 2.0f, 0.4f, 1.0f},
                                            {862.0f, 866.0f, 6.2f, 3.0f, 0.3f, 1.8f}};
+        // Monsters.
+        constexpr uint32_t kMonsterUnit = 0x002A34D0u;                    // CMonstorUnit *: +0x90 the monster stepping
+        constexpr uint32_t kMonsters = 16u;
+        constexpr uint32_t kBuiltins[] = {0x001E1DF0u,  // _GET_POSITION
+                                          0x001E1D00u,  // _GET_DISTANCE
+                                          0x001E2220u}; // _CHK_USER_INNER_PRODUCT
+        constexpr uint32_t kBuiltinCount = sizeof kBuiltins / sizeof kBuiltins[0];
+        constexpr float kSwitch = 30.0f;                                  // nearer by this much: the other player
+        constexpr uint32_t kCheckHitUser = 0x001B5920u;                   // CCollisionData::CheckHitUser(pos, mask, h)
+        constexpr uint32_t kHitHeights = 0x01DC1B40u;                     // DUN: the characters' heights for it
+        constexpr uint32_t kHurt = 6u;                                    // Toan's damage motion
+        constexpr uint32_t kHurtFrames = 30u, kSpared = 60u;
+        constexpr float kKnock = 2.0f, kKnockDecay = 0.85f;
         constexpr uint32_t kClothStep = 0x00138E50u;                      // CCharacter::ClothStep(int): -1 rest, 0 a step
         constexpr uint32_t kClothList = 0xC74u;                           // CharaMain: its CCloth pointers (four)
         constexpr uint32_t kCloths = 4u;
@@ -137,6 +157,10 @@ namespace dc::coop
             uint32_t queued;     // the attack pressed during it: the next swing follows
             uint32_t hit;        // 1-5: this frame's swing is in its hit window (second() sets the sphere)
             float lunge;         // the combo's step forward, a frame (ToanKey_Play's 0x1DC4590)
+            uint8_t target[kMonsters]; // the monsters that go for the second player
+            uint32_t hurt;       // frames of the damage motion left
+            uint32_t spared;     // frames no hit lands
+            float kx, kz;        // the knock-back, a frame
         };
         static_assert(sizeof(State) <= kScratch - kState);
         static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= kPolys);
@@ -148,6 +172,7 @@ namespace dc::coop
         constexpr float kLeash = 300.0f;   // farther (another floor, a teleport): back beside player 1
 
         RecompiledFunction g_draw = nullptr, g_step = nullptr, g_shadow = nullptr;
+        RecompiledFunction g_builtin[kBuiltinCount] = {};
 
         uint32_t rd32(const uint8_t *ram, uint32_t a)
         {
@@ -345,9 +370,18 @@ namespace dc::coop
             // The attack button: the game's masks are the pad's bytes swapped (0x40: Cross, 0x800: Start).
             const uint32_t okMask = rd32(ram, kPadInputOk) & 0xFFFFu;
             const uint32_t attack = ((okMask & 0xFFu) << 8) | (okMask >> 8);
-            const bool pressed = (pad.buttons & attack) && !(s.buttons & attack);
+            bool pressed = (pad.buttons & attack) && !(s.buttons & attack);
             s.buttons = pad.buttons;
             s.hit = 0u;
+            if (s.spared)
+                --s.spared;
+            if (s.hurt)
+            {
+                // Hit: no control until the damage motion is over, the knock-back slowing.
+                --s.hurt;
+                amount = 0.0f, pressed = false;
+                s.swing = 0u, s.queued = 0u, s.lunge = 0.0f;
+            }
             bool turn = false; // a swing starts: it faces the stick, as Toan's do
             if (s.swing)
             {
@@ -394,13 +428,97 @@ namespace dc::coop
             if (s.swing)
                 // Swinging: no running, the combo's lunge along their facing.
                 dx = s.lunge * std::sin(s.yaw), dz = s.lunge * std::cos(s.yaw), amount = 0.0f;
-            s.motion = s.swing ? kFirstSwing + s.swing - 1u : amount < 0.01f ? kStanding : kRunning;
+            if (s.hurt)
+                dx = s.kx, dz = s.kz, s.kx *= kKnockDecay, s.kz *= kKnockDecay;
+            s.motion = s.hurt ? kHurt : s.swing ? kFirstSwing + s.swing - 1u : amount < 0.01f ? kStanding : kRunning;
             // As MoveChara moves Toan: the walls stop it, it falls at the game's gravity (at most 10 a frame) and
             // lands on floors.
             float at[3] = {s.x, s.y, s.z};
             const bool ground = collide(ram, ctx, rt, at, {dx, s.vy, dz});
             s.x = at[0], s.y = at[1], s.z = at[2];
             s.vy = ground ? 0.0f : std::fmax(s.vy - rdf(ram, kGravity), -10.0f);
+            // The monsters' hits, as BtCheckDamageProc tests Toan's place.
+            const uint32_t col = rd32(ram, kNowColData), info = rd32(ram, kDungeonInfo);
+            if (!s.spared && col && info)
+            {
+                const uint32_t at4 = kScratch + 0x120u;
+                wrf(ram, at4, s.x), wrf(ram, at4 + 4u, s.y), wrf(ram, at4 + 8u, s.z), wrf(ram, at4 + 12u, 1.0f);
+                const int8_t who = static_cast<int8_t>(ram[(info + 4u) & 0x1FFFFFFu]);
+                const float height = rdf(ram, kHitHeights + static_cast<uint32_t>(who >= 0 && who < 5 ? who : 0) * 4u);
+                uint32_t hit = 0xFFFFFFFFu;
+                call(rt, ram, ctx, kCheckHitUser, {col, at4, 1u}, {height}, &hit);
+                if (hit < 0x60u)
+                {
+                    const uint32_t sphere = col + hit * 0xA0u;
+                    if (rd32(ram, sphere + 0x48u) != 3u)
+                        std::memset(ram + ((col + hit * 4u + 0x3C00u) & 0x1FFFFFFu), 0, 4);
+                    float kx = s.x - rdf(ram, sphere), kz = s.z - rdf(ram, sphere + 8u);
+                    const float kl = std::sqrt(kx * kx + kz * kz);
+                    if (kl > 0.001f)
+                        kx /= kl, kz /= kl;
+                    else
+                        kx = -std::sin(s.yaw), kz = -std::cos(s.yaw);
+                    s.kx = kx * kKnock, s.kz = kz * kKnock;
+                    if (kl > 0.001f)
+                        s.yaw = std::atan2(-kx, -kz); // facing the blow
+                    s.hurt = kHurtFrames, s.spared = kSpared;
+                    s.swing = 0u, s.queued = 0u, s.lunge = 0.0f;
+                }
+            }
+        }
+
+        // Whether the monster the unit is stepping goes for the second player (the nearer one, kept until the other is
+        // clearly nearer).
+        bool chasesSecond(const uint8_t *ram, State &s)
+        {
+            const uint32_t unit = rd32(ram, kMonsterUnit) & 0x1FFFFFFu;
+            if (!unit)
+                return false;
+            const uint32_t i = rd32(ram, unit + 0x90u);
+            if (i >= kMonsters)
+                return false;
+            const uint32_t at = unit + 0x1FCE0u + i * 0x3510u;
+            const float mx = rdf(ram, at), mz = rdf(ram, at + 8u);
+            const float tx = rdf(ram, kCharaMain + 0x10u) - mx, tz = rdf(ram, kCharaMain + 0x18u) - mz;
+            const float sx = s.x - mx, sz = s.z - mz;
+            const float toan = std::sqrt(tx * tx + tz * tz), second = std::sqrt(sx * sx + sz * sz);
+            if (!s.target[i] && second + kSwitch < toan)
+                s.target[i] = 1u;
+            else if (s.target[i] && toan + kSwitch < second)
+                s.target[i] = 0u;
+            return s.target[i] != 0u;
+        }
+
+        // A monster script's built-in that reads the player's place: the second player's for the monsters after them.
+        template <uint32_t N>
+        void builtinHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            if (enabled() && rt->functions.generated(kDunResident) && freePlay(ram))
+            {
+                State s = load(ram);
+                if (s.magic == kMagic && s.active)
+                {
+                    const bool second = chasesSecond(ram, s);
+                    store(ram, s);
+                    if (second)
+                    {
+                        uint8_t toan[12];
+                        std::memcpy(toan, ram + kCharaMain + 0x10u, sizeof toan);
+                        wrf(ram, kCharaMain + 0x10u, s.x), wrf(ram, kCharaMain + 0x14u, s.y), wrf(ram, kCharaMain + 0x18u, s.z);
+                        R5900Context c = *ctx;
+                        c.r[31].ud[0] = kReturnSentinel;
+                        c.pc = kBuiltins[N];
+                        c.leaving = false;
+                        g_builtin[N](ram, &c, rt);
+                        std::memcpy(ram + kCharaMain + 0x10u, toan, sizeof toan);
+                        ctx->r[2] = c.r[2], ctx->r[3] = c.r[3], ctx->f[0] = c.f[0];
+                        ctx->cycles = c.cycles, ctx->checkpoints = c.checkpoints;
+                        ctx->pc = ctx->r[31].uw[0];
+                        return;
+                    }
+                }
+            }
+            g_builtin[N](ram, ctx, rt);
         }
 
         void second(uint8_t *ram, R5900Context *ctx, Runtime *rt);
@@ -595,6 +713,15 @@ namespace dc::coop
             registry.registerFunction(kDraw, &drawHook);
             registry.registerFunction(kStep, &stepHook);
             registry.registerFunction(kDrawShadow, &shadowHook);
+        }
+        constexpr RecompiledFunction hooks[kBuiltinCount] = {&builtinHook<0>, &builtinHook<1>, &builtinHook<2>};
+        for (uint32_t i = 0; i < kBuiltinCount; ++i)
+        {
+            g_builtin[i] = registry.find(kBuiltins[i]);
+            if (!g_builtin[i])
+                g_builtin[i] = runtime.functions.generated(kBuiltins[i]);
+            if (g_builtin[i])
+                registry.registerFunction(kBuiltins[i], hooks[i]);
         }
     }
 }

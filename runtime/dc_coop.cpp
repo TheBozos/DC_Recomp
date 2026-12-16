@@ -65,6 +65,12 @@
 // effects (Goro's wave, Ungaga's and Ruby's shots, Osmond's flashes) use their weapon's effect, loaded with their model
 // (Get_Main_EffectPtr's file, Entry2 as MainChara_Effect enters the player's, a texture group of its own), stepped with
 // them and drawn after player 1's (a hook on CSHOT_EFFECT::Draw); as player 1's character, player 1's effect.
+// Their weapon is their character's, the party's (as player 1's own character, the same one): it wears and grows as the
+// player's does, by the game's own routine and counts. Their blows wear it as CheckDmg wears the player's (a hook tells
+// a sphere of another character from player 1's), their shots as the character's routine does when it fires; a kill
+// gives it the monster's ABS (or takes it, in the zone that drains it), as the game's Step gives the player's.
+// The Limited Zones hold them as they hold player 1: one for a single character makes them that character (Select shut);
+// the one that drains thirst five times faster has nothing to drain (they have no thirst).
 // Monsters and player 2 stop each other as they do Toan: MoveCheck keeps them out of a monster's body, and a monster that
 // came into theirs is put back on its edge (MoveCheck2's test; it is called directly, so no hook).
 //
@@ -218,6 +224,9 @@ namespace dc::coop
             float back;                // the camera: how far it is drawn back for all (eased)
             uint8_t whom[kMonsters];   // 0: player 1, else that player (1-3)
         };
+        // A WEAPON_HAVE (0xF8 bytes) the game's routines see as NowWeaponHave while they wear another character's weapon.
+        constexpr uint32_t kWearCopy = kShared + 0x1000u;
+        static_assert(sizeof(Shared) <= 0x1000u && 0x1000u + 0x100u <= kAreas - kCoop);
         struct State
         {
             uint32_t magic, active;
@@ -286,6 +295,11 @@ namespace dc::coop
 
         RecompiledFunction g_draw = nullptr, g_step = nullptr, g_shadow = nullptr;
         RecompiledFunction g_builtin[kBuiltinCount] = {};
+        // Their weapons' wear and ABS (as the game's for the player): BattleSubWeaponDmg(amount, extra) wears the
+        // character's equipped weapon (UserStatus+4's, its stats as NowWeaponHave holds them); its only caller,
+        // SwordDmgCheck1 (DUN), runs it for the player's hits (CheckDmg) and shots. A kill counts at AddKills (CheckDmg).
+        constexpr uint32_t kWear = 0x001B5D90u, kAddKills = 0x001BF700u;
+        RecompiledFunction g_wear = nullptr, g_addKills = nullptr;
 
         uint32_t rd32(const uint8_t *ram, uint32_t a)
         {
@@ -332,6 +346,7 @@ namespace dc::coop
             RecompiledFunction routine = address == kDraw         ? g_draw
                                          : address == kStep       ? g_step
                                          : address == kDrawShadow ? g_shadow
+                                         : address == kWear       ? g_wear
                                                                   : rt->functions.callTarget(address, isOverride);
             if (!routine)
                 return false;
@@ -723,6 +738,141 @@ namespace dc::coop
             return status + character * 0xAA8u + static_cast<uint32_t>(slot) * 0xF8u + 0x450Cu;
         }
 
+        // Their weapon wears as the player's does, by the game's own routine: UserStatus+4 and NowWeaponHave are the
+        // character's for the call (its stats as SetWeaponAttachStatus builds them), then player 1's again. What it does
+        // is the game's: the WHP, its warnings, a repair powder used, a broken weapon given up (their model then loads
+        // the next one). Kept from player 1's: the character's weapon is the party's, so as player 1's own character
+        // (the same weapon) it is the player's routine, SwordDmgCheck1 (player 1's weapon model too).
+        constexpr uint32_t kNowWeaponHave = 0x002A34F4u; // WEAPON_HAVE *: the player's weapon's stats
+        constexpr uint32_t kAttachStatus = 0x00225AA0u;  // SetWeaponAttachStatus(WEAPON_HAVE *)
+        constexpr uint32_t kSwordDmgCheck = 0x01DB9B30u; // DUN: SwordDmgCheck1(amount, extra)
+        constexpr uint32_t kZone = 0x8B10u;              // UserStatus: the Limited Zone (-1 none, 0-5 one character, 10, 11)
+        void wr16(uint8_t *ram, uint32_t a, int16_t v) { std::memcpy(ram + (a & bozo::kRamMask), &v, 2); }
+        int32_t playerChara(const uint8_t *ram, uint32_t status)
+        {
+            return static_cast<int8_t>(ram[(status + 4u) & bozo::kRamMask]);
+        }
+        // DC_PROBE_COOP=1: their weapons' wear and ABS, as they are counted.
+        bool probe()
+        {
+            static const bool on = std::getenv("DC_PROBE_COOP") != nullptr;
+            return on;
+        }
+        void wearAs(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t character, float amount, uint32_t extra)
+        {
+            const uint32_t status = rd32(ram, kDungeonInfo);
+            if (!status || character > 5u)
+                return;
+            const uint8_t was = ram[(status + 4u) & bozo::kRamMask];
+            const uint32_t now = rd32(ram, kNowWeaponHave);
+            ram[(status + 4u) & bozo::kRamMask] = static_cast<uint8_t>(character);
+            wr32(ram, kNowWeaponHave, kWearCopy);
+            std::memset(ram + kWearCopy, 0, 0xF8u);
+            call(rt, ram, ctx, kAttachStatus, {kWearCopy}, {});
+            const uint32_t have = weaponHave(ram, status, character);
+            const float before = rdf(ram, have + 0x10u);
+            call(rt, ram, ctx, kWear, {extra}, {amount});
+            if (probe())
+                std::fprintf(stderr, "[dc:coop] wear: character %u weapon 0x%x WHP %.2f -> %.2f (amount %.2f, extra %d)\n", character,
+                             static_cast<uint16_t>(rd16s(ram, have)), before, rdf(ram, have + 0x10u), amount, static_cast<int32_t>(extra));
+            ram[(status + 4u) & bozo::kRamMask] = was;
+            wr32(ram, kNowWeaponHave, now);
+        }
+        // A shot of theirs, as the character's routine wears the player's weapon for it (BattleActionPlay_Jinn 1,
+        // _Ruby 0.8 / 1.2 / 1.8, _Ozumond 0.5 a bullet, UngagaKey_Play 0.8 a shot, GoroKey_Play 2 a smash; extra 0).
+        void wearShot(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t character, float amount)
+        {
+            const uint32_t status = rd32(ram, kDungeonInfo);
+            if (!status)
+                return;
+            if (playerChara(ram, status) == static_cast<int32_t>(character))
+                call(rt, ram, ctx, kSwordDmgCheck, {0u}, {amount});
+            else
+                wearAs(ram, ctx, rt, character, amount, 0u);
+        }
+
+        // Their blows: CheckDmg wears the player's weapon for each one that lands (SwordDmgCheck1, called at 0x1DAE9C
+        // and 0x1DB390). The sphere that landed (CheckDmg's s1, which SwordDmgCheck1 keeps at sp+0x20; or its s6) has
+        // its character at +0x58: another than player 1's is another player's, and wears their weapon. SwordDmgCheck1 is
+        // then told nothing broke (what it does then is for player 1's weapon model).
+        void wearHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t status = rd32(ram, kDungeonInfo), col = rd32(ram, kNowColData);
+            if (enabled() && status && col && ctx->r[31].uw[0] == 0x01DB9BC4u && rt->functions.generated(kDunResident))
+            {
+                const uint32_t sp = ctx->r[29].uw[0], outer = rd32(ram, sp + 0x30u);
+                const uint32_t at = outer == 0x001DAE9Cu   ? rd32(ram, sp + 0x20u)
+                                    : outer == 0x001DB390u ? ctx->r[22].uw[0]
+                                                           : 0xFFFFFFFFu;
+                const int32_t kind = at < 0x10000u ? static_cast<int32_t>(rd32(ram, col + at + 0x58u)) : -1;
+                if (kind >= 0 && kind < 6 && kind != playerChara(ram, status))
+                {
+                    wearAs(ram, ctx, rt, static_cast<uint32_t>(kind), ctx->f[12], ctx->r[4].uw[0]);
+                    ctx->r[2].ud[0] = 0u;
+                    ctx->pc = ctx->r[31].uw[0];
+                    return;
+                }
+            }
+            g_wear(ram, ctx, rt);
+        }
+
+        // Their kills: CheckDmg counts one at AddKills (returning to 0x1DC484: its s5 the monster unit, s3 the landed
+        // sphere's character, which it keeps as the killer); at the monster's end the game's Step gives the player's
+        // weapon ABS if the killer is the player's character. Another character's kill gives that character's weapon the
+        // same, now: none for a default weapon (or the Serpent Sword before its story flag), the monster's ABS (doubled
+        // in a unit that doubles it, times 1.2 for one so marked), up to the weapon's next level (its message), or taken
+        // away in the Limited Zone that drains ABS (10).
+        constexpr uint32_t kCheckDefault = 0x001BE4B0u, kMaxExp = 0x00232080u, kGameFlag = 0x00158200u;
+        constexpr uint32_t kItemMessage = 0x001D1000u, kSaveData = 0x002A250Cu, kAbsBonus = 0x002A1AF8u;
+        void killHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t returnTo = ctx->r[31].uw[0], unit = ctx->r[21].uw[0];
+            const int32_t kind = static_cast<int32_t>(ctx->r[19].uw[0]);
+            g_addKills(ram, ctx, rt);
+            const uint32_t status = rd32(ram, kDungeonInfo);
+            if (!enabled() || returnTo != 0x001DC484u || !status || kind < 0 || kind > 5 || kind == playerChara(ram, status) ||
+                !rt->functions.generated(kDunResident))
+                return;
+            const uint32_t have = weaponHave(ram, status, static_cast<uint32_t>(kind));
+            const int16_t id = rd16s(ram, have);
+            uint32_t notDefault = 0u, flag = 1u, maximum = 0u, message = 0u;
+            call(rt, ram, ctx, kCheckDefault, {status, static_cast<uint32_t>(kind)}, {}, &notDefault);
+            if (id == 0x10C)
+                call(rt, ram, ctx, kGameFlag, {rd32(ram, kSaveData), 0x30u}, {}, &flag);
+            if (!notDefault || !flag)
+                return;
+            call(rt, ram, ctx, kMaxExp, {have}, {}, &maximum);
+            const int32_t most = static_cast<int32_t>(maximum);
+            const uint32_t monster = rd32(ram, unit + 0x90u);
+            int32_t reward = static_cast<int32_t>(rd32(ram, unit + monster * 400u + 0x1E480u));
+            if (rd32(ram, unit + 0x44u))
+                reward <<= 1;
+            if (rd32(ram, unit + monster * 0x510u + 0x55754u) & 0x2000u)
+                reward = static_cast<int32_t>(static_cast<float>(reward) * rdf(ram, kAbsBonus));
+            const int16_t abs = rd16s(ram, have + 0x14u);
+            if (probe())
+                std::fprintf(stderr, "[dc:coop] kill: character %d weapon 0x%x ABS %d + %d (next level at %d)\n", kind,
+                             static_cast<uint16_t>(id), abs, reward, most);
+            if (static_cast<int32_t>(rd32(ram, status + kZone)) == 10)
+            {
+                const int16_t left = static_cast<int16_t>(abs - static_cast<int16_t>(reward));
+                wr16(ram, have + 0x14u, left < 1 ? int16_t(0) : left);
+            }
+            else if (abs < most)
+            {
+                if (abs + reward < most)
+                    wr16(ram, have + 0x14u, static_cast<int16_t>(abs + reward));
+                else
+                {
+                    wr16(ram, have + 0x14u, static_cast<int16_t>(most));
+                    call(rt, ram, ctx, kItemMessage, {static_cast<uint32_t>(static_cast<int32_t>(id))}, {}, &message);
+                    wr32(ram, 0x01EA769Cu, message);
+                    wr32(ram, 0x01EA76A4u, static_cast<uint32_t>(static_cast<int32_t>(rd16s(ram, have + 2u))));
+                    wr32(ram, 0x01EA76B4u, 0x96u), wr32(ram, 0x01EA7694u, 0x1E0u), wr32(ram, 0x01EA76ACu, 0u);
+                }
+            }
+        }
+
         // The player whose block it is.
         uint32_t ownerOf(uint32_t block) { return (block - kRegions) / kRegionSize + 1u; }
         // Their loaded body (0: none, or no longer there: its head, or its records renewed by the game).
@@ -1069,7 +1219,7 @@ namespace dc::coop
                         if (s.charge < static_cast<int32_t>(kCharged))
                             begin(kFirstSwing), s.gauge -= 15.0f;
                         else
-                            s.act = kGoroSmash, s.gauge = 0.0f, sound(0x108u);
+                            s.act = kGoroSmash, s.gauge = 0.0f, sound(0x108u), wearShot(ram, ctx, rt, 2u, 2.0f);
                     }
                 }
                 else if (s.act == kGoroSmash && ending(kGoroSmash, 1.0f))
@@ -1216,19 +1366,26 @@ namespace dc::coop
             const int8_t who = status ? static_cast<int8_t>(ram[(status + 4u) & bozo::kRamMask]) : 0;
             (void)who;
             // Select: the next character of the party (as the battle menu's change lists them), when nothing holds them.
-            if (status && (pad.buttons & kSelect) && !(previous & kSelect) && !s.swing && !s.hurt && !s.down && !s.rising &&
-                !(s.ailments & kFrozen))
-            {
-                const int8_t party = static_cast<int8_t>(ram[(status + 5u) & bozo::kRamMask]);
+            // A Limited Zone for one character (0-5) holds them to it as it holds player 1 (the battle menu's change shut):
+            // Select does nothing, and they become that character as soon as nothing holds them.
+            const bool idle = status && !s.swing && !s.hurt && !s.down && !s.rising && !(s.ailments & kFrozen);
+            const int8_t party = status ? static_cast<int8_t>(ram[(status + 5u) & bozo::kRamMask]) : 1;
+            const int32_t zone = status ? static_cast<int32_t>(rd32(ram, status + kZone)) : -1;
+            const bool locked = zone >= 0 && zone < std::min<int32_t>(party, 6);
+            const auto become = [&](uint32_t c) {
                 // Each has their own life, as the party's have theirs (a character not played yet: full).
                 if (s.chara < 6u && s.lifeSet)
                     s.lives[s.chara] = s.life, s.livesSet |= 1u << s.chara;
-                s.chara = party > 1 ? (s.chara + 1u) % static_cast<uint32_t>(std::min<int8_t>(party, 6)) : 0u;
+                s.chara = c;
                 if (s.livesSet & (1u << s.chara))
                     s.life = s.lives[s.chara];
                 else
                     s.lifeSet = 0u;
-            }
+            };
+            if (idle && locked && s.chara != static_cast<uint32_t>(zone))
+                become(static_cast<uint32_t>(zone));
+            else if (idle && !locked && (pad.buttons & kSelect) && !(previous & kSelect))
+                become(party > 1 ? (s.chara + 1u) % static_cast<uint32_t>(std::min<int8_t>(party, 6)) : 0u);
             const uint32_t character = s.chara < 6u ? s.chara : 0u;
             const int32_t lifeMax = status ? std::max<int32_t>(1, rd16s(ram, status + character * 2u + 6u)) : 1;
             if (!s.lifeSet)
@@ -1708,6 +1865,7 @@ namespace dc::coop
                     place(weaponRoot, kSlingFrame);
                     const float at[3] = {rdf(ram, pos), rdf(ram, pos + 4u), rdf(ram, pos + 8u)};
                     addShot(ram, kPebble, at, {ahead[0] * 5.0f, 0.0f, ahead[2] * 5.0f}, 0x78, attack);
+                    wearShot(ram, ctx, rt, 1u, 1.0f);
                 }
                 break;
             case 2u: // Goro
@@ -1771,7 +1929,7 @@ namespace dc::coop
                     }
                 }
                 if (s.act == kAim && within(128.0f, 128.3f))
-                    ball(1.0f, false), sound(0x190u), sound(0x1A4u);
+                    ball(1.0f, false), sound(0x190u), sound(0x1A4u), wearShot(ram, ctx, rt, 3u, 0.8f);
                 if (s.act == kRubyRelease)
                 {
                     const bool full = s.charge >= static_cast<int32_t>(kRubyFull);
@@ -1782,9 +1940,9 @@ namespace dc::coop
                         s.glow = 0u;
                     }
                     if (full && within(216.0f, 216.4f))
-                        ball(2.2f, false), ball(2.2f, true), sound(0x190u), sound(0x1A6u);
+                        ball(2.2f, false), ball(2.2f, true), sound(0x190u), sound(0x1A6u), wearShot(ram, ctx, rt, 3u, 1.8f);
                     else if (!full && within(216.5f, 216.9f))
-                        ball(1.5f, false), sound(0x190u), sound(0x1A6u);
+                        ball(1.5f, false), sound(0x190u), sound(0x1A6u), wearShot(ram, ctx, rt, 3u, 1.2f);
                 }
                 break;
             }
@@ -1800,6 +1958,8 @@ namespace dc::coop
                     if (within(687.0f, 687.3f) || within(700.0f, 700.3f))
                         sound(0x1A5u);
                 }
+                if (s.hit & kEventShot)
+                    wearShot(ram, ctx, rt, 4u, 0.8f);
                 if ((s.hit & kEventShot) && fx)
                 {
                     call(rt, ram, ctx, kSeqSound, {0x192u, 0x1Eu, 1u}, {});
@@ -1820,6 +1980,7 @@ namespace dc::coop
                 {
                     const float at[3] = {rdf(ram, pos), rdf(ram, pos + 4u), rdf(ram, pos + 8u)};
                     addShot(ram, kBullet, at, {ahead[0] * 10.0f, 0.0f, ahead[2] * 10.0f}, 1, magic);
+                    wearShot(ram, ctx, rt, 5u, 0.5f);
                 }
                 if ((s.hit & kEventEnd) && fx)
                     call(rt, ram, ctx, kEffectOff, {effect, 0xFFFFFFFFu}, {});
@@ -2252,6 +2413,17 @@ namespace dc::coop
             g_topStatus = runtime.functions.generated(kTopStatus);
         if (g_topStatus)
             registry.registerFunction(kTopStatus, &topStatusHook);
+        // After dc::cheats' (infinite durability): its wear runs for the others' weapons too.
+        g_wear = registry.find(kWear);
+        if (!g_wear)
+            g_wear = runtime.functions.generated(kWear);
+        if (g_wear)
+            registry.registerFunction(kWear, &wearHook);
+        g_addKills = registry.find(kAddKills);
+        if (!g_addKills)
+            g_addKills = runtime.functions.generated(kAddKills);
+        if (g_addKills)
+            registry.registerFunction(kAddKills, &killHook);
         constexpr RecompiledFunction hooks[kBuiltinCount] = {&builtinHook<0>, &builtinHook<1>, &builtinHook<2>};
         for (uint32_t i = 0; i < kBuiltinCount; ++i)
         {

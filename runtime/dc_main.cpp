@@ -195,8 +195,10 @@ int main(int argc, char **argv)
     bozo::net::NetplayOptions netOptions;
     netOptions.gameTag = options.gameTag;
     netOptions.portVersion = DC_PORT_VERSION;
+    netOptions.maxPlayers = 4; // co-op: player 1 and three more (dc_coop)
     netOptions.cardFolder = options.cardDir;
     netOptions.hold = net.hold;
+    netOptions.holdPlayers = net.holdPlayers;
     netOptions.notify = [window](const std::string &line)
     {
 #ifdef DC_WITH_WINDOW
@@ -413,7 +415,7 @@ int main(int argc, char **argv)
         if (!dumpRam.empty())
             if (FILE *f = std::fopen(dumpRam.c_str(), "wb"))
             {
-                std::fwrite(d.runtime().memory.ram(), 1, 0x2000000u, f);
+                std::fwrite(d.runtime().memory.ram(), 1, bozo::kRamSize, f);
                 std::fclose(f);
             }
         std::printf("[dc] frames=%llu end=%s\n", (unsigned long long)frames, host.endReason().c_str());

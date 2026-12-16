@@ -27,6 +27,8 @@ option(DC_AUDIT_INDIRECT "Instrument generated register transfers for local audi
 set(BOZO_APP ${DC_WINDOW} CACHE BOOL "" FORCE)
 set(BOZO_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(BOZO_REQUIRE_FFMPEG ON CACHE BOOL "Native movie decoding is required by this port" FORCE)
+# 64 MB of EE RAM: the game keeps its own 32 MB; the co-op's other players (their models, their files) live above it.
+set(BOZO_EE_RAM_MB 64 CACHE STRING "" FORCE)
 set(DC_ISO "${CMAKE_SOURCE_DIR}/Dark Cloud (USA).iso" CACHE FILEPATH "User-owned NTSC-U disc image")
 add_subdirectory("${BOZO_ENGINE_DIR}" BozoEngine)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)

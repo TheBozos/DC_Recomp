@@ -7,6 +7,7 @@
 // engine's PadInput (the window's devices, or a script in checks) and its rumble goes back to it. CGamePad::Init's
 // scePadInit and scePadPortOpen calls are retired by guarded patches (recomp/dc_native.patches).
 #include "dc_pad.h"
+#include "bozo/ram_size.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/port.h"
 #include "bozo/runtime.h"
@@ -18,9 +19,9 @@ constexpr uint32_t kReadPad=0x12a900,kStep=0x12b140;
 // The handshake's end as the original leaves it: phase 99 (ready), state 6 (stable), mode IDs 7 (DualShock 2).
 constexpr uint32_t kReady=99,kStable=6,kDualShock=7;
 
-uint32_t rd32(const uint8_t *ram,uint32_t at){uint32_t v;std::memcpy(&v,ram+(at&0x1ffffffu),4);return v;}
-void wr32(uint8_t *ram,uint32_t at,uint32_t v){std::memcpy(ram+(at&0x1ffffffu),&v,4);}
-void wr8(uint8_t *ram,uint32_t at,uint8_t v){ram[at&0x1ffffffu]=v;}
+uint32_t rd32(const uint8_t *ram,uint32_t at){uint32_t v;std::memcpy(&v,ram+(at&bozo::kRamMask),4);return v;}
+void wr32(uint8_t *ram,uint32_t at,uint32_t v){std::memcpy(ram+(at&bozo::kRamMask),&v,4);}
+void wr8(uint8_t *ram,uint32_t at,uint8_t v){ram[at&bozo::kRamMask]=v;}
 void returnVoid(R5900Context *c){c->pc=c->r[31].uw[0];}
 uint16_t g_extraButtons=0; // dc::pad::press (the cheat script's dialogue advance)
 
@@ -61,7 +62,7 @@ void step(uint8_t *ram,R5900Context *c,Runtime *rt)
     }
     if(rt->port){
         auto &libraries=rt->port->libraries();
-        if(libraries.pad.input)libraries.pad.input->rumble(0,ram[(pad+0x2c)&0x1ffffffu]!=0,ram[(pad+0x2d)&0x1ffffffu]);
+        if(libraries.pad.input)libraries.pad.input->rumble(0,ram[(pad+0x2c)&bozo::kRamMask]!=0,ram[(pad+0x2d)&bozo::kRamMask]);
     }
     returnVoid(c);
 }

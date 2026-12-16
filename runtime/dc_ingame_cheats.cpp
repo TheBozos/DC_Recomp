@@ -4,6 +4,7 @@
 #include "dc_cheats.h"
 #include "dc_language.h"
 #include "dc_warp.h"
+#include "bozo/ram_size.h"
 #include "bozo/net/rules.h"
 #include "bozo/port.h"
 #include "bozo/runtime.h"
@@ -90,8 +91,8 @@ std::shared_ptr<const bozo::render::Texture> fontFromGame(const uint8_t *ram)
         const uint32_t record=0x1c76968+uint32_t(i)*80;
         if(std::memcmp(ram+record+8,"ankfnt24",9)!=0)continue;
         const uint32_t w=read<uint32_t>(ram,record)>>16,h=read<uint32_t>(ram,record+4)&65535;
-        const uint32_t kind=read<uint32_t>(ram,record+4)>>16,p=read<uint32_t>(ram,record+0x38)&0x1ffffff;
-        if(w!=128 || h!=128 || (kind!=3 && kind!=4) || !p || p>0x2000000-w*h*kind || read<uint32_t>(ram,record+0x4c))return {};
+        const uint32_t kind=read<uint32_t>(ram,record+4)>>16,p=read<uint32_t>(ram,record+0x38)&bozo::kRamMask;
+        if(w!=128 || h!=128 || (kind!=3 && kind!=4) || !p || p>bozo::kRamSize-w*h*kind || read<uint32_t>(ram,record+0x4c))return {};
         auto font=std::make_shared<bozo::render::Texture>();font->width=160;font->height=144;
         font->key=0x4443434845415446ull;font->version=++fontVersion;font->rgba.resize(font->width*font->height);
         // The game's ASCII atlas is white coverage on black RGB. Turn that

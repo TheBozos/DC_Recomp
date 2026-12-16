@@ -49,17 +49,17 @@ namespace dc::camera
         uint32_t rd32(const uint8_t *ram, uint32_t address)
         {
             uint32_t v;
-            std::memcpy(&v, ram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&v, ram + (address & bozo::kRamMask), 4);
             return v;
         }
         float rdf(const uint8_t *ram, uint32_t address)
         {
             float v;
-            std::memcpy(&v, ram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&v, ram + (address & bozo::kRamMask), 4);
             return v;
         }
-        void wr32(uint8_t *ram, uint32_t address, uint32_t v) { std::memcpy(ram + (address & 0x1FFFFFFu), &v, 4); }
-        void wrf(uint8_t *ram, uint32_t address, float v) { std::memcpy(ram + (address & 0x1FFFFFFu), &v, 4); }
+        void wr32(uint8_t *ram, uint32_t address, uint32_t v) { std::memcpy(ram + (address & bozo::kRamMask), &v, 4); }
+        void wrf(uint8_t *ram, uint32_t address, float v) { std::memcpy(ram + (address & bozo::kRamMask), &v, 4); }
 
         struct V
         {
@@ -129,7 +129,7 @@ namespace dc::camera
                 return 1.0f;
             // The whole scratch (a box with more than 256 walls writes past its entries, as the party's own test may).
             static std::vector<uint8_t> s_kept;
-            s_kept.assign(ram + (base & 0x1FFFFFFu), ram + (base & 0x1FFFFFFu) + size_t(capacity) * 16u);
+            s_kept.assign(ram + (base & bozo::kRamMask), ram + (base & bozo::kRamMask) + size_t(capacity) * 16u);
             const uint32_t centre = base + kEntryUnits * 16u; // the box's centre, after the entries
             const V d = to - from;
             const float length = std::sqrt(dot(d, d));
@@ -162,7 +162,7 @@ namespace dc::camera
                         nearest = t;
                 }
             }
-            std::memcpy(ram + (base & 0x1FFFFFFu), s_kept.data(), s_kept.size());
+            std::memcpy(ram + (base & bozo::kRamMask), s_kept.data(), s_kept.size());
             wr32(ram, allocator + 8u, used);
             if (probe())
             {

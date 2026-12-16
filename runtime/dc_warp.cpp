@@ -13,6 +13,7 @@
 #include "dc_warp.h"
 #include "dc_cheats.h"
 #include "dc_pad.h"
+#include "bozo/ram_size.h"
 #include "bozo/net/rules.h"
 #include <algorithm>
 #include <atomic>
@@ -127,12 +128,12 @@ namespace dc::warp
         template <typename T> T rd(const uint8_t *ram, uint32_t address)
         {
             T value;
-            std::memcpy(&value, ram + (address & 0x1FFFFFFu), sizeof(T));
+            std::memcpy(&value, ram + (address & bozo::kRamMask), sizeof(T));
             return value;
         }
         template <typename T> void wr(uint8_t *ram, uint32_t address, T value)
         {
-            std::memcpy(ram + (address & 0x1FFFFFFu), &value, sizeof(T));
+            std::memcpy(ram + (address & bozo::kRamMask), &value, sizeof(T));
         }
         // A compiled game routine on a copy of the hook's context: its frame below the current stack, its return to a
         // sentinel; false when it did not come back there (never for the routines called here).
@@ -171,11 +172,11 @@ namespace dc::warp
             return mainMode(ram) == 2 && rd<int32_t>(ram, kTownGameMode) == 0xC && rd<int32_t>(ram, kInnerGameMode) == 0 &&
                    rd<int32_t>(ram, kFadeInOut) == 0;
         }
-        uint32_t userStatus(const uint8_t *ram) { return rd<uint32_t>(ram, kUserStatus) & 0x1FFFFFFu; }
+        uint32_t userStatus(const uint8_t *ram) { return rd<uint32_t>(ram, kUserStatus) & bozo::kRamMask; }
         bool dungeonIdle(const uint8_t *ram, Runtime *rt)
         {
             const uint32_t s = userStatus(ram);
-            return mainMode(ram) == 3 && rt->functions.generated(kDunResident) && s != 0u && s < 0x2000000u &&
+            return mainMode(ram) == 3 && rt->functions.generated(kDunResident) && s != 0u && s < bozo::kRamSize &&
                    rd<int32_t>(ram, kBtGameMode) == 1 && rd<int32_t>(ram, kGameTask) == 0 && rd<int32_t>(ram, kBtEventMode) == 0 &&
                    rd<int32_t>(ram, kExistFlag) == 0 && rd<int32_t>(ram, kFadeInOut) == 0 && rd<int32_t>(ram, kBtUra) == 0 &&
                    rd<int32_t>(ram, kBtMapJumpFloor) == -1 && rd<int32_t>(ram, kBtActBusy) == 0;
@@ -201,7 +202,7 @@ namespace dc::warp
                               rd<int32_t>(ram, kBtMapJumpFloor), rd<int32_t>(ram, kBtActBusy), rd<int8_t>(ram, userStatus(ram) + 4u));
                 out += line;
                 // The floor's monsters: slot:HP for each one present (-1 empty slots left out).
-                const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & 0x1FFFFFFu;
+                const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & bozo::kRamMask;
                 out += " monsters";
                 for (uint32_t i = 0; unit && i < 16u; ++i)
                     if (rd<int32_t>(ram, unit + 0x1E3D0u + i * 400u) != -1)
@@ -375,7 +376,7 @@ namespace dc::warp
         // the player stood, through CCharacter::SetPosition (its attached frames follow), the camera snapped there.
         void teleportToMonster(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
         {
-            const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & 0x1FFFFFFu;
+            const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & bozo::kRamMask;
             if (!unit)
                 return finish("No monster unit");
             for (int k = 0; k < 16; ++k)
@@ -415,7 +416,7 @@ namespace dc::warp
             int parts = 0, chips = 0;
             for (uint32_t t = 0; t < 6u; ++t)
             {
-                const uint32_t rows = rd<uint32_t>(ram, kAtlaRows + t * 4u) & 0x1FFFFFFu;
+                const uint32_t rows = rd<uint32_t>(ram, kAtlaRows + t * 4u) & bozo::kRamMask;
                 if (!rows)
                     continue;
                 std::vector<int> wanted(60, 0);
@@ -670,14 +671,14 @@ namespace dc::warp
                 // its scene, or the story may pass through another map on the way.
                 if (mainMode(ram) == 3 && rt->functions.generated(kDunResident) && rd<int32_t>(ram, kGameTask) == 0 &&
                     [&] {
-                        const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & 0x1FFFFFFu;
+                        const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & bozo::kRamMask;
                         for (uint32_t i = 0; unit && i < 16u; ++i)
                             if (rd<int32_t>(ram, unit + 0x1E3D0u + i * 400u) != -1 && rd<int32_t>(ram, unit + 0x1E3F4u + i * 400u) > 0)
                                 return true;
                         return false;
                     }())
                 {
-                    const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & 0x1FFFFFFu;
+                    const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & bozo::kRamMask;
                     int poisoned = 0;
                     for (uint32_t i = 0; unit && i < 16u; ++i)
                     {

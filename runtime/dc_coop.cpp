@@ -1,4 +1,4 @@
-// Co-op probe: a second player in the dungeon (dc_coop.h).
+// Co-op: up to three more players in the dungeon (dc_coop.h). "The second player" below is each of them in turn.
 //
 // What the game has: one player, CharaMain (a CCharacter of 0x11B0 bytes at 0x1EA1D20), loaded by the dungeon's
 // LoadChara2 into the character pool (CDataAlloc2 0x1F06660: Toan takes 1.76 MB of its 3.36 MB) with its textures in
@@ -8,15 +8,16 @@
 // +0xC68 picks the motion (0 standing, 1 running, 36 a swing...). The pose is a function of that state alone, so one
 // model serves two figures if each has its own state and the tree is posed for each before it is drawn.
 //
-// This probe: the second player's state is in game RAM (kState, above the stack's top, unused by the game), so save
-// states and an online session's RAM hashes cover it, and it moves with player 2's pad only (the same input on every
-// machine). Each frame, as Draw_MainUnit draws Toan: CharaMain is set aside, given the second player's place and
+// Players 2 to 4: their states, their models and files in the RAM past the console's 32 MB (the engine's
+// BOZO_EE_RAM_MB 64; the game never reaches it), so save states and an online session's RAM hashes cover them. Each
+// moves with their own pad only (pad slots 1-3: the same input on every machine); they take part online as the
+// session's players, here player 2 always (DC_COOP=1) and players 3 and 4 with a pad. Each frame, as Draw_MainUnit draws Toan: CharaMain is set aside, given the second player's place and
 // motion state, stepped (the tree takes its pose, its time goes on) and drawn; then CharaMain is put back and Toan's
 // pose is applied again: his motion state as the game's own Step found it this frame (kept by a hook on Step), stepped
 // under the game's MotionStopFlag, which poses without moving time on: the pose the game gave him.
 //
 // Toan's poncho: CCloth objects (CharaMain+0xC74, up to four) simulated in world space by ClothStep after Step (the
-// dungeon's motionDrive) and drawn by Draw. The second player has its own copy of their simulation (kClothArea),
+// dungeon's motionDrive) and drawn by Draw. The second player has its own copy of their simulation (g_clothArea),
 // swapped in around its step and draw, set at rest on its bones when it appears (ClothStep with -1).
 //
 // Walls and floors: MoveChara's own collision for the second player. The polygons near it (the map's parts, its
@@ -59,7 +60,7 @@
 // own attack gauge filled as motionDrive fills the player's. Goro's blow (held: a charge, then the smash and its wave),
 // Ungaga's three blows (held: shots), Xiao's pebble (held: aimed), Ruby's shot (held: a charge, then one or two stronger),
 // Osmond's gun (held: bullets and flashes, the gauge running down). Spheres at their weapon's frames as they are drawn,
-// with their weapon's values (element, status, the monsters it hurts more); pebbles and bullets of their own (kShots),
+// with their weapon's values (element, status, the monsters it hurts more); pebbles and bullets of their own (g_shots),
 // stepped with them, the pebbles drawn as the game draws the player's (a hook on draw__5CSHOT). The shots that are
 // effects (Goro's wave, Ungaga's and Ruby's shots, Osmond's flashes) use their weapon's effect, loaded with their model
 // (Get_Main_EffectPtr's file, Entry2 as MainChara_Effect enters the player's, a texture group of its own), stepped with
@@ -74,6 +75,7 @@
 // Only for that step: the game's auto camera (autoCamTrial) works from its own values each frame, so they are put back.
 #include "dc_coop.h"
 #include "dc_native_api.h"
+#include "bozo/ram_size.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/net/rules.h"
 #include <algorithm>
@@ -158,7 +160,7 @@ namespace dc::coop
         constexpr uint32_t kValuePrint = 0x001B0060u, kStatusPal = 0x001B03F0u, kStatusPal2 = 0x001B0470u;
         constexpr uint32_t kStatusTexture = 0x0029B550u, kSlashTexture = 0x0029B540u;
         constexpr uint32_t kAlarmRate = 0x002A2B90u, kGaugeScale = 0x002A1E00u, kAlarmLevel = 0x002A1D0Cu;
-        constexpr int32_t kGaugeRow = 0x36;                               // under Toan's three rows
+        constexpr int32_t kGaugeRow = 0x36, kGaugeStep = 0x14;            // under Toan's three rows, one a player
         constexpr uint32_t kClothStep = 0x00138E50u;                      // CCharacter::ClothStep(int): -1 rest, 0 a step
         constexpr uint32_t kClothList = 0xC74u;                           // CharaMain: its CCloth pointers (four)
         constexpr uint32_t kCloths = 4u;
@@ -176,15 +178,46 @@ namespace dc::coop
         constexpr uint32_t kCollisionOn = 0x01D56474u;                    // DUN: 0, MoveChara moves without collision
         constexpr uint32_t kPolySize = 0x50u, kPolyMax = 400u;            // a CCPoly; MoveChara's buffer holds 400
         constexpr uint32_t kReturnSentinel = 0x00080000u;                 // not code: a routine's jr ra lands here
-        constexpr int kPlayer = 1;                                        // player 2's pad, on every machine
 
-        // The second player, in game RAM: 0x1F80000 is _stack (the stack grows down from it) and nothing above it is
-        // used up to 0x1FB4000 in a dungeon.
-        constexpr uint32_t kState = 0x01F80000u;
+        // Players 2 to 4, in the RAM past the console's 32 MB (the engine's BOZO_EE_RAM_MB 64): the game never reaches
+        // it, save states and an online session's hashes cover it. A header shared by all, then each player's area
+        // (their state, scratch for the routines called for them, their cloths, the polygons near them, their shots),
+        // then each player's region: the pool their own model is loaded into and the buffer its files are read into.
+        constexpr uint32_t kPlayers = 4u;                                 // player 1 (the game's) and three more
+        constexpr uint32_t kCoop = bozo::kConsoleRamSize;
+        static_assert(bozo::kRamSize >= kCoop + 0x2000000u, "co-op: the engine's BOZO_EE_RAM_MB 64");
+        constexpr uint32_t kShared = kCoop;
+        constexpr uint32_t kAreas = kCoop + 0x10000u, kAreaSize = 0x40000u;
+        constexpr uint32_t kScratchAt = 0x200u, kClothAt = 0x400u, kPolysAt = 0x22000u, kShotsAt = 0x2A000u;
+        constexpr uint32_t kPoolAt = 0x2B000u;                            // their pool's CDataAlloc2 (16 bytes)
+        constexpr uint32_t kRegions = kCoop + 0x100000u, kRegionSize = 0xA00000u;
+        constexpr uint32_t kPoolSize = 0x580000u, kFilesSize = kRegionSize - kPoolSize;
+        static_assert(kAreas + (kPlayers - 1u) * kAreaSize <= kRegions);
+        static_assert(kRegions + (kPlayers - 1u) * kRegionSize <= kCoop + 0x2000000u);
         constexpr uint32_t kMagic = 0x504F4F43u; // "COOP"
-        constexpr uint32_t kScratch = kState + 0x200u;   // collision arguments: position, move, result, box, info
-        constexpr uint32_t kClothArea = kState + 0x400u; // the second player's cloths, kClothEnd - kClothBegin each
-        constexpr uint32_t kPolys = 0x01FA2000u;          // the polygons near the second player (kPolyMax)
+
+        // The player the routines below work for (1-3), and their area's parts.
+        uint32_t g_player = 1u, g_state = kAreas, g_scratch = kAreas + kScratchAt, g_clothArea = kAreas + kClothAt;
+        uint32_t g_polys = kAreas + kPolysAt, g_shots = kAreas + kShotsAt, g_pool = kAreas + kPoolAt;
+        uint32_t areaOf(uint32_t p) { return kAreas + (p - 1u) * kAreaSize; }
+        uint32_t regionOf(uint32_t p) { return kRegions + (p - 1u) * kRegionSize; }
+        void use(uint32_t p)
+        {
+            g_player = p, g_state = areaOf(p), g_scratch = g_state + kScratchAt, g_clothArea = g_state + kClothAt;
+            g_polys = g_state + kPolysAt, g_shots = g_state + kShotsAt, g_pool = g_state + kPoolAt;
+        }
+
+        // What all players share: player 1's motion state as the game's Step found it this frame (valid: kept since
+        // the last draw), the camera drawn back, the player each monster goes for.
+        struct Shared
+        {
+            uint32_t magic;
+            uint32_t toanValid;
+            uint8_t toanState[kMotionStateSize];
+            uint8_t toanFields[kMotionFieldsSize];
+            float back;                // the camera: how far it is drawn back for all (eased)
+            uint8_t whom[kMonsters];   // 0: player 1, else that player (1-3)
+        };
         struct State
         {
             uint32_t magic, active;
@@ -192,18 +225,13 @@ namespace dc::coop
             uint32_t motion, unused;
             uint8_t motionState[kMotionStateSize];
             uint8_t motionFields[kMotionFieldsSize];
-            // Toan's motion state as the game's Step found it this frame (valid: kept since the last draw).
-            uint32_t toanValid;
-            uint8_t toanState[kMotionStateSize];
-            uint8_t toanFields[kMotionFieldsSize];
-            uint32_t clothValid; // kClothArea holds the second player's cloths (else: put at rest)
+            uint32_t clothValid; // their cloth area holds their cloths (else: put at rest)
             float vy;            // falling speed (MoveChara's 0x1DC2554 for Toan)
             uint32_t buttons;    // the pad's buttons last frame (presses)
             uint32_t swing;      // 1-5: the combo's swing playing (0: none)
             uint32_t queued;     // the attack pressed during it: the next swing follows
             uint32_t hit;        // 1-5: this frame's swing is in its hit window (second() sets the sphere)
             float lunge;         // the combo's step forward, a frame (ToanKey_Play's 0x1DC4590)
-            uint8_t target[kMonsters]; // the monsters that go for the second player
             uint32_t hurt;       // frames of the damage motion left
             uint32_t spared;     // frames no hit lands
             float kx, kz;        // the knock-back, a frame
@@ -211,18 +239,17 @@ namespace dc::coop
             uint32_t lifeSet;
             uint32_t down;       // frames lying left (0: up)
             uint32_t rising;     // frames of getting up left
-            float back;          // the camera: how far it is drawn back for both (eased)
             uint32_t healing;    // in a heal zone or healing water last frame
             uint32_t ailments;   // their statuses, the game's bits (kFrozen, kGoo, kPoison, kStrong)
             int32_t ailTime;     // frames left of kFrozen / kStrong (then all clear, as the game's)
             uint32_t poisonCount;
             uint32_t seed;       // their rolls (the game rolls rand(); a generator of their own leaves its sequence be)
             uint32_t chara;      // their character (0 Toan, 1 Xiao, 2 Goro, 3 Ruby, 4 Ungaga, 5 Osmond)
-            uint32_t block;      // their own model's block in kBodyPool (0: none), as loaded for blockChara / blockWeapon
-            uint32_t blockEnd;   // the pool's next after it (the pool's allocations after it are the game's)
-            uint32_t poolBase;   // the pool's base then (another floor: another base)
+            uint32_t block;      // their own model's block, their region's start (0: none), loaded for blockChara / blockWeapon
+            uint32_t records[3]; // its first texture record of each kind (body, weapon, effect; 0: none), parked
+            uint32_t poolBase;   // the floor's pool's base when a load failed (another floor: another base)
             uint32_t blockChara, blockWeapon;
-            uint32_t failed;     // chara + 1 that could not be loaded on this pool (poolBase): not tried again
+            uint32_t failed;     // chara + 1 that could not be loaded on this floor (poolBase): not tried again
             int32_t lives[6];    // each character's life while another plays (livesSet: bits by character)
             uint32_t livesSet;
             // The other characters' attacks (s.swing 1 while one plays).
@@ -236,7 +263,7 @@ namespace dc::coop
             int32_t burst, flash; // Osmond: frames to the next bullet, to the next muzzle flash
             float t;             // the motion time the attack works from this frame
         };
-        static_assert(sizeof(State) <= kScratch - kState);
+        static_assert(sizeof(State) <= kScratchAt && sizeof(Shared) <= kAreas - kShared);
         // Their shots in flight (Xiao's pebbles, Osmond's bullets), after the polygons.
         struct Shot
         {
@@ -245,16 +272,17 @@ namespace dc::coop
             uint16_t kind;    // kPebble, kBullet (0: none)
             int16_t damage;
         };
-        constexpr uint32_t kShots = 0x01FAA000u, kShotCount = 16u;
+        constexpr uint32_t kShotCount = 16u;
         constexpr uint16_t kPebble = 1u, kBullet = 2u;
-        static_assert(kPolys + kPolyMax * kPolySize <= kShots && kShots + kShotCount * sizeof(Shot) <= 0x01FB4000u);
-        static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= kPolys);
-        static_assert(kPolys + kPolyMax * kPolySize <= 0x01FB4000u);
-        static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= 0x01FB4000u);
+        static_assert(kClothAt + kCloths * (kClothEnd - kClothBegin) <= kPolysAt);
+        static_assert(kPolysAt + kPolyMax * kPolySize <= kShotsAt && kShotsAt + kShotCount * sizeof(Shot) <= kPoolAt);
+        static_assert(kPoolAt + 16u <= kAreaSize);
 
         constexpr float kSpeed = 1.45f;    // per frame, Toan's run
         constexpr float kSpawn = 12.0f;    // beside player 1 (a wall in the way: as far as it lets)
         constexpr float kLeash = 300.0f;   // farther (another floor, a teleport): back beside player 1
+        // Where each appears beside player 1: player 2 on one side, 3 on the other, 4 behind.
+        constexpr float kSpawnAt[kPlayers][2] = {{0.0f, 0.0f}, {kSpawn, 0.0f}, {-kSpawn, 0.0f}, {0.0f, -kSpawn}};
 
         RecompiledFunction g_draw = nullptr, g_step = nullptr, g_shadow = nullptr;
         RecompiledFunction g_builtin[kBuiltinCount] = {};
@@ -262,22 +290,38 @@ namespace dc::coop
         uint32_t rd32(const uint8_t *ram, uint32_t a)
         {
             uint32_t v;
-            std::memcpy(&v, ram + (a & 0x1FFFFFFu), 4);
+            std::memcpy(&v, ram + (a & bozo::kRamMask), 4);
             return v;
         }
         float rdf(const uint8_t *ram, uint32_t a)
         {
             float v;
-            std::memcpy(&v, ram + (a & 0x1FFFFFFu), 4);
+            std::memcpy(&v, ram + (a & bozo::kRamMask), 4);
             return v;
         }
         State load(const uint8_t *ram)
         {
             State s;
-            std::memcpy(&s, ram + kState, sizeof s);
+            std::memcpy(&s, ram + g_state, sizeof s);
             return s;
         }
-        void store(uint8_t *ram, const State &s) { std::memcpy(ram + kState, &s, sizeof s); }
+        void store(uint8_t *ram, const State &s) { std::memcpy(ram + g_state, &s, sizeof s); }
+        State stateOf(const uint8_t *ram, uint32_t p)
+        {
+            State s;
+            std::memcpy(&s, ram + areaOf(p), sizeof s);
+            return s;
+        }
+        bool joined(const State &s) { return s.magic == kMagic && s.active; }
+        Shared loadShared(uint8_t *ram)
+        {
+            Shared h;
+            std::memcpy(&h, ram + kShared, sizeof h);
+            if (h.magic != kMagic)
+                h = Shared{}, h.magic = kMagic;
+            return h;
+        }
+        void storeShared(uint8_t *ram, const Shared &h) { std::memcpy(ram + kShared, &h, sizeof h); }
 
         // A routine run on a copy of the context; its v0 in *result. It is reached as a call reaches it (the port's
         // override first: the native graphics and textures), except the ones hooked here: their originals.
@@ -307,12 +351,12 @@ namespace dc::coop
             return c.pc == kReturnSentinel && !c.leaving;
         }
 
-        void wrf(uint8_t *ram, uint32_t a, float v) { std::memcpy(ram + (a & 0x1FFFFFFu), &v, 4); }
-        void wr32(uint8_t *ram, uint32_t a, uint32_t v) { std::memcpy(ram + (a & 0x1FFFFFFu), &v, 4); }
+        void wrf(uint8_t *ram, uint32_t a, float v) { std::memcpy(ram + (a & bozo::kRamMask), &v, 4); }
+        void wr32(uint8_t *ram, uint32_t a, uint32_t v) { std::memcpy(ram + (a & bozo::kRamMask), &v, 4); }
         int16_t rd16s(const uint8_t *ram, uint32_t a)
         {
             int16_t v;
-            std::memcpy(&v, ram + (a & 0x1FFFFFFu), 2);
+            std::memcpy(&v, ram + (a & bozo::kRamMask), 2);
             return v;
         }
 
@@ -332,7 +376,7 @@ namespace dc::coop
             if (count >= kPolyMax)
                 return;
             uint32_t n = 0;
-            call(rt, ram, ctx, kPickUpNearPoly, {frame, kPolys + count * kPolySize, box}, {}, &n);
+            call(rt, ram, ctx, kPickUpNearPoly, {frame, g_polys + count * kPolySize, box}, {}, &n);
             count += n;
         }
 
@@ -346,9 +390,9 @@ namespace dc::coop
                     pos[i] += move[i];
                 return false;
             }
-            const uint32_t at = kScratch, step = kScratch + 0x10u, out = kScratch + 0x20u, box = kScratch + 0x30u,
-                           info = kScratch + 0x50u;
-            std::memset(ram + kScratch, 0, 0x150u);
+            const uint32_t at = g_scratch, step = g_scratch + 0x10u, out = g_scratch + 0x20u, box = g_scratch + 0x30u,
+                           info = g_scratch + 0x50u;
+            std::memset(ram + g_scratch, 0, 0x150u);
             for (int i = 0; i < 3; ++i)
             {
                 wrf(ram, at + i * 4u, pos[i]);
@@ -401,14 +445,14 @@ namespace dc::coop
                     pick(ram, ctx, rt, frame, box, count);
                 }
             if (count < kPolyMax)
-                call(rt, ram, ctx, kCreateCollision, {map, kPolys, box, count}, {}, &count);
+                call(rt, ram, ctx, kCreateCollision, {map, g_polys, box, count}, {}, &count);
             if (!generated && count < kPolyMax)
-                call(rt, ram, ctx, kAddCollision, {rd32(ram, kMapField), kPolys, count, box}, {}, &count);
+                call(rt, ram, ctx, kAddCollision, {rd32(ram, kMapField), g_polys, count, box}, {}, &count);
             if (count > kPolyMax)
                 count = kPolyMax;
             const uint32_t dinfo = rd32(ram, kDungeonInfo);
-            const uint32_t flags = dinfo && ram[(dinfo + 4u) & 0x1FFFFFFu] == 5u ? 8u : 1u;
-            call(rt, ram, ctx, kMoveCheck, {at, step, out, info, kPolys, count, flags}, {});
+            const uint32_t flags = dinfo && ram[(dinfo + 4u) & bozo::kRamMask] == 5u ? 8u : 1u;
+            call(rt, ram, ctx, kMoveCheck, {at, step, out, info, g_polys, count, flags}, {});
             for (int i = 0; i < 3; ++i)
                 pos[i] = rdf(ram, out + i * 4u);
             return rd32(ram, info) != 0u;
@@ -437,7 +481,7 @@ namespace dc::coop
         int32_t rd32s(const uint8_t *ram, uint32_t a) { return static_cast<int32_t>(rd32(ram, a)); }
         bool healingAt(const uint8_t *ram, float x, float y, float z)
         {
-            const uint32_t map = rd32(ram, kDungeonMap) & 0x1FFFFFFu;
+            const uint32_t map = rd32(ram, kDungeonMap) & bozo::kRamMask;
             if (!map)
                 return false;
             auto part = [&](int gx, int gz) -> uint32_t {
@@ -581,7 +625,7 @@ namespace dc::coop
         constexpr uint32_t kMonsterMoveCheck = 0x001DC820u; // CMonstorUnit::MoveCheck(pos, move, lockedOn)
         void keepOut(uint8_t *ram, const State &s)
         {
-            const uint32_t unit = rd32(ram, kMonsterUnit) & 0x1FFFFFFu;
+            const uint32_t unit = rd32(ram, kMonsterUnit) & bozo::kRamMask;
             if (!unit || s.down || s.rising)
                 return;
             for (uint32_t i = 0; i < kMonsters; ++i)
@@ -603,16 +647,19 @@ namespace dc::coop
 
 
         // Their own character: when it is not the one player 1 plays, its model and its weapon, loaded as the dungeon
-        // loads Toan's (LoadChara2, LoadWeapon2: the file, CCharacter::LoadPackData2 / 3's ReadInfo from it, its textures a group
-        // of their own), into the free top of the floor's pool after the map's (kBodyPool, the monsters'), allocated
-        // there as the game allocates (the pool's next moved on: what the game loads afterwards goes after it). The
-        // files are read into the floor's read buffer, above the pool, as the dungeon reads its own (LoadChara2's,
-        // MainChara_Effect's): between the floor's loads it only holds what was read last, nothing read again. Another
-        // floor (the pool's base moved, or its next back before the block, or the block's head gone) loads it again; so
-        // do another character or weapon.
-        constexpr uint32_t kBodyPool = 0x01F066D0u;      // CDataAlloc2: base, 0, used and size in 16-byte units
+        // loads Toan's (LoadChara2, LoadWeapon2: the file, CCharacter::LoadPackData2 / 3's ReadInfo from it), into a
+        // pool of their own (a CDataAlloc2 over their region, past the console's RAM), the files read into their
+        // region's top. The textures: the manager has 0x48 groups, few free, so each kind (body, weapon, effect) is
+        // loaded into a staging group (kStaging) and its records then parked under a number of that player's, which no
+        // ReloadTexture asks for; each draw takes them back into the staging group for its ReloadTexture, then parks
+        // them again. The game's floors renew the manager's records: records not theirs where they were parked (or a
+        // block's head gone) load it again; so do another character or weapon.
+        constexpr uint32_t kBodyPool = 0x01F066D0u;      // the floor's CDataAlloc2 (the monsters'): base, 0, used, size
         constexpr uint32_t kCharaCtor = 0x00143530u, kCharaInit = 0x001399D0u;
         constexpr uint32_t kLoadFile = 0x0013F360u;      // LoadFile(path, buffer, int *size)
+        // LoadFile2 stops the game for a buffer past the console's 32 MB, its address taken as signed: theirs is given
+        // as its KSEG0 view (the same RAM), which passes.
+        uint32_t kseg0(uint32_t at) { return at | 0x80000000u; }
         // CCharacter::LoadPackData3(pack, config, pool, textures, pool, keep textures, vertex type): LoadPackData2's
         // ReadInfo (it passes keep 0), reached here as the weapon's is (LoadPackData2 is in ReadInfo's audited span).
         constexpr uint32_t kLoadPack3 = 0x00139890u;
@@ -623,8 +670,8 @@ namespace dc::coop
         constexpr uint32_t kWeaponNames = 0x001B73B0u;   // BtGetWeaponNamePath3(pack name, config name, weapon)
         constexpr uint32_t kCharaFiles = 0x00293BD0u;    // charaFile: "01d", "04b", ... by character
         constexpr uint32_t kBaseCfg = 0x01DC3168u, kHandFrame = 0x01DC30E0u; // DUN: "base.cfg", "weapon"
-        constexpr uint32_t kBodyTextures = 0x41u, kBodyWeaponTextures = 0x42u; // groups no floor loads
-        constexpr uint32_t kBodyEffectTextures = 0x43u;
+        constexpr int16_t kStaging[3] = {0x41, 0x42, 0x43}; // body, weapon, effect: groups no floor loads
+        constexpr uint32_t kRecords = kTextureManager + 0x10F8u, kRecordSize = 0x50u, kRecordCount = 0xC4u;
         constexpr uint32_t kBodyMagic = 0x48433250u;     // "P2CH"
         constexpr uint32_t kTexAnimes = 0x40u, kTexAnimeSize = 0x58u; // as LoadChara2 gives Toan (0x1F05040)
         // Their weapon's effect (MainChara_Effect's for the player: Goro's wave, Ungaga's and Ruby's shots, Osmond's
@@ -640,31 +687,54 @@ namespace dc::coop
         constexpr uint32_t kBlockNames = kBlockAttr + 0x80u, kBlockEffect = kBlockNames + 0x100u;
         constexpr uint32_t kBlockSize = kBlockEffect + kEffectSize;
         constexpr uint32_t kFileRoom = 0x00240000u;      // the largest file (Xiao's, 0x218220) and some
-        constexpr uint32_t kReadBuffer = 0x002A2384u;    // DUN: the read buffer (the pool's end on every floor)
-        constexpr uint32_t kReadBufferEnd = 0x01C70000u; // its room's end, below the first static past it (0x1C74990)
         constexpr uint32_t kDataRoom = 0x00040000u;      // past the body's data (about its file's size): weapon, effect
+        static_assert(2u * kFileRoom <= kFilesSize && kBlockSize + kFileRoom * 5u / 4u + kDataRoom < kPoolSize);
+
+        // Their texture records of one kind, parked: a group number of theirs, past the manager's.
+        int16_t parked(uint32_t p, uint32_t kind) { return static_cast<int16_t>(0x100u + p * 4u + kind); }
+        uint32_t recordGroup(const uint8_t *ram, uint32_t record) { return static_cast<uint16_t>(rd16s(ram, record)); }
+        // The records of group `from` given group `to`; the first one's address.
+        uint32_t retag(uint8_t *ram, int16_t from, int16_t to)
+        {
+            uint32_t first = 0u;
+            for (uint32_t i = 1; i < kRecordCount; ++i)
+            {
+                const uint32_t record = kRecords + i * kRecordSize;
+                if (rd16s(ram, record) != from)
+                    continue;
+                std::memcpy(ram + record, &to, 2);
+                if (!first)
+                    first = record;
+            }
+            return first;
+        }
+        // A ReloadTexture of the staging group even when it is the current one (another player's were just sent).
+        void sendStaging(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t kind);
 
         uint32_t weaponOf(const uint8_t *ram, uint32_t status, uint32_t character)
         {
-            const int8_t slot = static_cast<int8_t>(ram[(status + character + 0x4340u) & 0x1FFFFFFu]);
+            const int8_t slot = static_cast<int8_t>(ram[(status + character + 0x4340u) & bozo::kRamMask]);
             return static_cast<uint16_t>(rd16s(ram, status + character * 0xAA8u + static_cast<uint32_t>(slot) * 0xF8u + 0x450Cu));
         }
         // Their WEAPON_HAVE (+4 its attack).
         uint32_t weaponHave(const uint8_t *ram, uint32_t status, uint32_t character)
         {
-            const int8_t slot = static_cast<int8_t>(ram[(status + character + 0x4340u) & 0x1FFFFFFu]);
+            const int8_t slot = static_cast<int8_t>(ram[(status + character + 0x4340u) & bozo::kRamMask]);
             return status + character * 0xAA8u + static_cast<uint32_t>(slot) * 0xF8u + 0x450Cu;
         }
 
-        // Their loaded body (0: none, or no longer there).
+        // The player whose block it is.
+        uint32_t ownerOf(uint32_t block) { return (block - kRegions) / kRegionSize + 1u; }
+        // Their loaded body (0: none, or no longer there: its head, or its records renewed by the game).
         uint32_t bodyOf(const uint8_t *ram, const State &s)
         {
-            if (!s.block)
+            if (!s.block || rd32(ram, s.block) != kBodyMagic || rd32(ram, s.block + 4u) != s.blockChara)
                 return 0u;
-            const uint32_t base = rd32(ram, kBodyPool), next = base + rd32(ram, kBodyPool + 8u) * 16u;
-            if (base != s.poolBase || next < s.blockEnd || rd32(ram, s.block) != kBodyMagic ||
-                rd32(ram, s.block + 4u) != s.blockChara)
-                return 0u;
+            const uint32_t p = ownerOf(s.block);
+            for (uint32_t kind = 0; kind < 3u; ++kind)
+                if (s.records[kind] && (recordGroup(ram, s.records[kind]) != static_cast<uint16_t>(parked(p, kind)) ||
+                                        !ram[s.records[kind] + 8u]))
+                    return 0u;
             return s.block + kBlockBody;
         }
 
@@ -684,49 +754,56 @@ namespace dc::coop
         std::string guestString(const uint8_t *ram, uint32_t at)
         {
             std::string out;
-            for (uint32_t i = 0; i < 0x40u && ram[(at + i) & 0x1FFFFFFu]; ++i)
-                out += static_cast<char>(ram[(at + i) & 0x1FFFFFFu]);
+            for (uint32_t i = 0; i < 0x40u && ram[(at + i) & bozo::kRamMask]; ++i)
+                out += static_cast<char>(ram[(at + i) & bozo::kRamMask]);
             return out;
+        }
+
+        // Their texture records of every kind, gone (DeleteTextureBlock of the staging group they are taken into).
+        void dropTextures(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t p)
+        {
+            for (uint32_t kind = 0; kind < 3u; ++kind)
+            {
+                retag(ram, parked(p, kind), kStaging[kind]);
+                call(rt, ram, ctx, kDeleteTextures, {kTextureManager, static_cast<uint32_t>(kStaging[kind])}, {});
+            }
         }
 
         bool loadBody(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s, uint32_t status)
         {
-            const uint32_t base = rd32(ram, kBodyPool), used = rd32(ram, kBodyPool + 8u), size = rd32(ram, kBodyPool + 12u);
-            // Our last block, the pool's last allocation: its room again.
-            uint32_t next = base + used * 16u;
-            if (s.block && base == s.poolBase && next == s.blockEnd)
-                next = s.block;
+            const uint32_t p = g_player, block = regionOf(p), pool = g_pool, buffer = block + kPoolSize;
+            dropTextures(ram, ctx, rt, p);
             s.block = 0u;
-            const uint32_t end = base + size * 16u, buffer = rd32(ram, kReadBuffer);
-            if (!base || next + kBlockSize >= end || end > buffer || buffer + kFileRoom > kReadBufferEnd)
-                return false;
+            std::memset(s.records, 0, sizeof s.records);
             const uint32_t file = rd32(ram, kCharaFiles + s.chara * 4u);
             if (!file)
                 return false;
-            // The pool's free part, cleared (as a fresh pool is).
-            std::memset(ram + next, 0, end - next);
-            const uint32_t names = next + kBlockNames, sizeAt = names + 0xFCu;
+            // Their pool, empty (as a fresh pool is) after the block's head and objects.
+            std::memset(ram + block, 0, kPoolSize);
+            const uint32_t head[4] = {block, 0u, kBlockSize / 16u, kPoolSize / 16u};
+            std::memcpy(ram + pool, head, sizeof head);
+            const uint32_t names = block + kBlockNames, sizeAt = names + 0xFCu;
             loadPath(ram, names, "dun/mainchara/c", guestString(ram, file).c_str(), ".chr");
-            if (!call(rt, ram, ctx, kLoadFile, {names, buffer, sizeAt}, {}))
+            if (!call(rt, ram, ctx, kLoadFile, {names, kseg0(buffer), sizeAt}, {}))
                 return false;
             const uint32_t bytes = rd32(ram, sizeAt);
-            // Its data takes about the file's size (0.9 to 1.12 times): room for it, the weapon and the effect, or nothing.
-            if (bytes > kFileRoom || next + kBlockSize + bytes + bytes / 4u + kDataRoom >= end)
+            // Its data takes about the file's size (0.9 to 1.12 times): room for it, the weapon and the effect, or nothing
+            // (the pool's Alloc stops the game when it runs out).
+            if (bytes > kFileRoom || kBlockSize + bytes + bytes / 4u + kDataRoom >= kPoolSize)
                 return false;
-            wr32(ram, kBodyPool + 8u, (next + kBlockSize - base) / 16u);
-            const uint32_t body = next + kBlockBody, animes = next + kBlockAnimes, weapon = next + kBlockWeapon;
+            const uint32_t body = block + kBlockBody, animes = block + kBlockAnimes, weapon = block + kBlockWeapon;
             call(rt, ram, ctx, kCharaCtor, {body}, {});
             call(rt, ram, ctx, kCharaInit, {body}, {});
             for (uint32_t i = 0; i < kTexAnimes; ++i)
                 call(rt, ram, ctx, kTexAnimeInit, {animes + i * kTexAnimeSize}, {});
             call(rt, ram, ctx, kSetTexAnimes, {body, animes, kTexAnimes}, {});
-            call(rt, ram, ctx, kDeleteTextures, {kTextureManager, kBodyTextures}, {});
-            call(rt, ram, ctx, kLoadPack3, {body, buffer, kBaseCfg, kBodyPool, kBodyTextures, kBodyPool, 0u, 0u}, {});
+            call(rt, ram, ctx, kLoadPack3, {body, buffer, kBaseCfg, pool, static_cast<uint32_t>(kStaging[0]), pool, 0u, 0u}, {});
+            s.records[0] = retag(ram, kStaging[0], parked(p, 0u));
             const uint32_t root = rd32(ram, body + 0xBCu);
             if (!root)
-                return false;
+                return dropTextures(ram, ctx, rt, p), false;
             // LoadChara2's frame attribute for the root (CFrameAttr, +0xC 1: its light).
-            const uint32_t attr = next + kBlockAttr;
+            const uint32_t attr = block + kBlockAttr;
             call(rt, ram, ctx, kFrameAttr, {attr}, {});
             ram[attr + 0x8u] = 0u, ram[attr + 0xBu] = 0u, ram[attr + 0xCu] = 1u;
             call(rt, ram, ctx, kSetAttr, {root, attr, 1u, 4u}, {});
@@ -738,12 +815,12 @@ namespace dc::coop
             if (!pack.empty() && !config.empty())
             {
                 loadPath(ram, names + 0x80u, "commenu/weapon/", pack.c_str(), "");
-                if (call(rt, ram, ctx, kLoadFile, {names + 0x80u, buffer, sizeAt}, {}))
+                if (call(rt, ram, ctx, kLoadFile, {names + 0x80u, kseg0(buffer), sizeAt}, {}) && rd32(ram, sizeAt) <= kFileRoom)
                 {
                     call(rt, ram, ctx, kCharaCtor, {weapon}, {});
                     call(rt, ram, ctx, kCharaInit, {weapon}, {});
-                    call(rt, ram, ctx, kDeleteTextures, {kTextureManager, kBodyWeaponTextures}, {});
-                    call(rt, ram, ctx, kLoadPack3, {weapon, buffer, names + 0x40u, kBodyPool, kBodyWeaponTextures, kBodyPool, 1u, 0u}, {});
+                    call(rt, ram, ctx, kLoadPack3, {weapon, buffer, names + 0x40u, pool, static_cast<uint32_t>(kStaging[1]), pool, 1u, 0u}, {});
+                    s.records[1] = retag(ram, kStaging[1], parked(p, 1u));
                     weaponRoot = rd32(ram, weapon + 0xBCu);
                 }
             }
@@ -759,33 +836,29 @@ namespace dc::coop
             }
             else
                 std::memset(ram + weapon, 0, kSize);
-            // Their weapon's effect, as MainChara_Effect enters the player's (its own texture group); its file after the
-            // weapon's.
-            const uint32_t effect = next + kBlockEffect;
+            // Their weapon's effect, as MainChara_Effect enters the player's; its file after the weapon's.
+            const uint32_t effect = block + kBlockEffect;
             call(rt, ram, ctx, kEffectCtor, {effect}, {});
             call(rt, ram, ctx, kEffectInit, {effect}, {});
             if (s.chara >= 2u)
             {
                 const uint32_t have = weaponHave(ram, status, s.chara);
                 uint32_t bt = 0u;
-                call(rt, ram, ctx, kMainEffectPtr, {s.chara, ram[(have + 0x16u) & 0x1FFFFFFu]}, {}, &bt);
+                call(rt, ram, ctx, kMainEffectPtr, {s.chara, ram[(have + 0x16u) & bozo::kRamMask]}, {}, &bt);
                 const std::string name = bt ? guestString(ram, bt) : std::string();
                 const uint32_t at = weaponRoot ? (buffer + rd32(ram, sizeAt) + 0x3Fu) & ~0x3Fu : buffer;
-                if (!name.empty() && at + kFileRoom <= kReadBufferEnd)
+                if (!name.empty() && at + kFileRoom <= buffer + kFilesSize)
                 {
                     loadPath(ram, names + 0xC0u, "dun/mainchara/wep_eff/", name.c_str(), ".chr");
-                    if (call(rt, ram, ctx, kLoadFile, {names + 0xC0u, at, sizeAt}, {}) && rd32(ram, sizeAt) <= kFileRoom)
+                    if (call(rt, ram, ctx, kLoadFile, {names + 0xC0u, kseg0(at), sizeAt}, {}) && rd32(ram, sizeAt) <= kFileRoom)
                     {
-                        call(rt, ram, ctx, kDeleteTextures, {kTextureManager, kBodyEffectTextures}, {});
-                        call(rt, ram, ctx, kEffectEntry, {effect, bt, at, kBodyEffectTextures, kBodyPool, 6u}, {});
+                        call(rt, ram, ctx, kEffectEntry, {effect, bt, at, static_cast<uint32_t>(kStaging[2]), pool, 6u}, {});
+                        s.records[2] = retag(ram, kStaging[2], parked(p, 2u));
                     }
                 }
             }
-            const uint32_t after = base + rd32(ram, kBodyPool + 8u) * 16u;
-            if (after > end)
-                return false; // past the pool: given up (the pool's next stays: nothing of the game's there)
-            wr32(ram, next, kBodyMagic), wr32(ram, next + 4u, s.chara), wr32(ram, next + 8u, id);
-            s.block = next, s.blockEnd = after, s.poolBase = base, s.blockChara = s.chara, s.blockWeapon = id;
+            wr32(ram, block, kBodyMagic), wr32(ram, block + 4u, s.chara), wr32(ram, block + 8u, id);
+            s.block = block, s.blockChara = s.chara, s.blockWeapon = id;
             return true;
         }
 
@@ -795,7 +868,7 @@ namespace dc::coop
             const uint32_t status = rd32(ram, kDungeonInfo);
             if (!status)
                 return 0u;
-            const int8_t who = static_cast<int8_t>(ram[(status + 4u) & 0x1FFFFFFu]);
+            const int8_t who = static_cast<int8_t>(ram[(status + 4u) & bozo::kRamMask]);
             if (static_cast<int32_t>(s.chara) == who)
                 return 0u;
             const uint32_t id = weaponOf(ram, status, s.chara);
@@ -828,8 +901,8 @@ namespace dc::coop
         constexpr uint32_t kElementAttr = 0x001B69F0u;   // GetWeaponElementAttr(element)
         constexpr uint32_t kCheckCollision = 0x001AB740u; // checkCollision(radius, out, pos, move, 2: walls, monsters)
         constexpr uint32_t kHitSpark = 0x001AE980u, kSparks = 0x01EFC000u; // CHIT_MACHINGUN_EFFECT::Set(pos), the game's
-        constexpr uint32_t kShotScratch = kScratch + 0x1A0u; // a shot's place, its move, a hit's place, a target, zero
-        static_assert(kShotScratch + 0x50u <= kClothArea);
+        uint32_t g_shotScratch() { return g_scratch + 0x1A0u; } // a shot's place, its move, a hit's place, a target, zero
+        static_assert(0x1A0u + 0x50u <= kClothAt - kScratchAt);
 
         // The sphere just set (CCollisionData's last, +0x3D80) given their weapon (as basic_damage gives the player's):
         // what monsters it hurts more, its status, its element, and two kinds.
@@ -838,7 +911,7 @@ namespace dc::coop
         {
             const uint32_t e = col + rd32(ram, col + 0x3D80u) * 0xA0u;
             uint32_t attr = 0u;
-            call(rt, ram, ctx, kElementAttr, {ram[(have + 0x16u) & 0x1FFFFFFu]}, {}, &attr);
+            call(rt, ram, ctx, kElementAttr, {ram[(have + 0x16u) & bozo::kRamMask]}, {}, &attr);
             wr32(ram, e + 100u, have + 0x1Cu);
             wr32(ram, e + 0x6Cu, static_cast<uint32_t>(static_cast<int32_t>(rd16s(ram, have + 0xEEu))));
             wr32(ram, e + 0x50u, attr), wr32(ram, e + 0x58u, kind), wr32(ram, e + 0x60u, kind2);
@@ -849,11 +922,11 @@ namespace dc::coop
         void stepShots(uint8_t *ram, const R5900Context *ctx, Runtime *rt, const State &s)
         {
             const uint32_t status = rd32(ram, kDungeonInfo), col = rd32(ram, kNowColData);
-            const uint32_t pos = kShotScratch, move = pos + 0x10u, out = pos + 0x20u;
+            const uint32_t pos = g_shotScratch(), move = pos + 0x10u, out = pos + 0x20u;
             for (uint32_t i = 0; i < kShotCount; ++i)
             {
                 Shot shot;
-                std::memcpy(&shot, ram + kShots + i * sizeof shot, sizeof shot);
+                std::memcpy(&shot, ram + g_shots + i * sizeof shot, sizeof shot);
                 if (!shot.kind)
                     continue;
                 const uint32_t have = status ? weaponHave(ram, status, shot.kind == kPebble ? 1u : 5u) : 0u;
@@ -896,7 +969,7 @@ namespace dc::coop
                 }
                 else
                     shot.kind = 0u;
-                std::memcpy(ram + kShots + i * sizeof shot, &shot, sizeof shot);
+                std::memcpy(ram + g_shots + i * sizeof shot, &shot, sizeof shot);
             }
         }
         void addShot(uint8_t *ram, uint16_t kind, const float (&at)[3], const float (&move)[3], int32_t life, int32_t damage)
@@ -904,12 +977,12 @@ namespace dc::coop
             for (uint32_t i = 0; i < kShotCount; ++i)
             {
                 Shot shot;
-                std::memcpy(&shot, ram + kShots + i * sizeof shot, sizeof shot);
+                std::memcpy(&shot, ram + g_shots + i * sizeof shot, sizeof shot);
                 if (shot.kind)
                     continue;
                 shot = {at[0], at[1], at[2], move[0], move[1], move[2], life, kind,
                         static_cast<int16_t>(std::clamp<int32_t>(damage, 0, 0x7FFF))};
-                std::memcpy(ram + kShots + i * sizeof shot, &shot, sizeof shot);
+                std::memcpy(ram + g_shots + i * sizeof shot, &shot, sizeof shot);
                 return;
             }
         }
@@ -1100,26 +1173,26 @@ namespace dc::coop
             {
                 const State old = s;
                 float at[3] = {px, py, pz};
-                collide(ram, ctx, rt, at, {kSpawn, 0.0f, 0.0f});
-                s = {kMagic, 1u, at[0], at[1], at[2], rdf(ram, kCharaMain + 0x64u), kStanding, 0u, {}, {}, 0u, {}, {}, 0u, 0.0f};
+                collide(ram, ctx, rt, at, {kSpawnAt[g_player][0], 0.0f, kSpawnAt[g_player][1]});
+                s = State{};
+                s.magic = kMagic, s.active = 1u, s.x = at[0], s.y = at[1], s.z = at[2], s.yaw = rdf(ram, kCharaMain + 0x64u);
+                s.motion = kStanding;
                 if (old.magic == kMagic)
                 {
                     s.life = old.life, s.lifeSet = old.lifeSet, s.down = old.down, s.rising = old.rising;
                     s.ailments = old.ailments, s.ailTime = old.ailTime, s.poisonCount = old.poisonCount, s.seed = old.seed;
-                    s.chara = old.chara, s.block = old.block, s.blockEnd = old.blockEnd, s.poolBase = old.poolBase;
+                    s.chara = old.chara, s.block = old.block, s.poolBase = old.poolBase;
+                    std::memcpy(s.records, old.records, sizeof s.records);
                     s.blockChara = old.blockChara, s.blockWeapon = old.blockWeapon, s.failed = old.failed;
                     std::memcpy(s.lives, old.lives, sizeof s.lives), s.livesSet = old.livesSet;
                     s.gauge = old.gauge, s.over = old.over, s.cool = old.cool, s.glow = old.glow; // a glow: put out
-                    s.toanValid = old.toanValid;
-                    std::memcpy(s.toanState, old.toanState, kMotionStateSize);
-                    std::memcpy(s.toanFields, old.toanFields, kMotionFieldsSize);
                 }
                 std::memcpy(s.motionState, ram + kCharaMain + kMotionState, kMotionStateSize);
                 std::memcpy(s.motionFields, ram + kCharaMain + kMotionFields, kMotionFieldsSize);
                 return;
             }
             auto &libraries = rt->port->libraries();
-            const bozo::libs::PadInputState pad = libraries.pad.peek(kPlayer, static_cast<uint32_t>(libraries.framesEnded));
+            const bozo::libs::PadInputState pad = libraries.pad.peek(static_cast<int>(g_player), static_cast<uint32_t>(libraries.framesEnded));
             float ax = 0.0f, ay = 0.0f; // right, up
             if (pad.buttons & (1u << 4)) ay += 1.0f;
             if (pad.buttons & (1u << 6)) ay -= 1.0f;
@@ -1140,13 +1213,13 @@ namespace dc::coop
             if (s.spared)
                 --s.spared;
             const uint32_t status = rd32(ram, kDungeonInfo);
-            const int8_t who = status ? static_cast<int8_t>(ram[(status + 4u) & 0x1FFFFFFu]) : 0;
+            const int8_t who = status ? static_cast<int8_t>(ram[(status + 4u) & bozo::kRamMask]) : 0;
             (void)who;
             // Select: the next character of the party (as the battle menu's change lists them), when nothing holds them.
             if (status && (pad.buttons & kSelect) && !(previous & kSelect) && !s.swing && !s.hurt && !s.down && !s.rising &&
                 !(s.ailments & kFrozen))
             {
-                const int8_t party = static_cast<int8_t>(ram[(status + 5u) & 0x1FFFFFFu]);
+                const int8_t party = static_cast<int8_t>(ram[(status + 5u) & bozo::kRamMask]);
                 // Each has their own life, as the party's have theirs (a character not played yet: full).
                 if (s.chara < 6u && s.lifeSet)
                     s.lives[s.chara] = s.life, s.livesSet |= 1u << s.chara;
@@ -1256,7 +1329,7 @@ namespace dc::coop
             // Monsters stop them as they stop Toan (MoveCheck: no step into a monster's body).
             if (const uint32_t unit = rd32(ram, kMonsterUnit); unit && (dx != 0.0f || dz != 0.0f))
             {
-                const uint32_t pos = kScratch + 0x160u, move = kScratch + 0x170u;
+                const uint32_t pos = g_scratch + 0x160u, move = g_scratch + 0x170u;
                 wrf(ram, pos, s.x), wrf(ram, pos + 4u, s.y), wrf(ram, pos + 8u, s.z), wrf(ram, pos + 12u, 1.0f);
                 wrf(ram, move, dx), wrf(ram, move + 4u, s.vy), wrf(ram, move + 8u, dz), wrf(ram, move + 12u, 1.0f);
                 if (call(rt, ram, ctx, kMonsterMoveCheck, {unit, pos, move, 0u}, {}))
@@ -1270,7 +1343,7 @@ namespace dc::coop
             const uint32_t col = rd32(ram, kNowColData);
             if (!s.spared && !s.down && !s.rising && col && status)
             {
-                const uint32_t at4 = kScratch + 0x120u;
+                const uint32_t at4 = g_scratch + 0x120u;
                 wrf(ram, at4, s.x), wrf(ram, at4 + 4u, s.y), wrf(ram, at4 + 8u, s.z), wrf(ram, at4 + 12u, 1.0f);
                 const float height = rdf(ram, kHitHeights + std::min(character, 4u) * 4u);
                 uint32_t hit = 0xFFFFFFFFu;
@@ -1279,7 +1352,7 @@ namespace dc::coop
                 {
                     const uint32_t sphere = col + hit * 0xA0u;
                     if (rd32(ram, sphere + 0x48u) != 3u)
-                        std::memset(ram + ((col + hit * 4u + 0x3C00u) & 0x1FFFFFFu), 0, 4);
+                        std::memset(ram + ((col + hit * 4u + 0x3C00u) & bozo::kRamMask), 0, 4);
                     float kx = s.x - rdf(ram, sphere), kz = s.z - rdf(ram, sphere + 8u);
                     const float kl = std::sqrt(kx * kx + kz * kz);
                     if (kl > 0.001f)
@@ -1299,7 +1372,7 @@ namespace dc::coop
                     if (rd32(ram, sphere + 0x50u) & 0x80000u)
                         damage = lifeMax >> 1;
                     s.life = std::max(s.life - damage, 0);
-                    const uint32_t values = rd32(ram, kHitValues), mark = kScratch + 0x130u;
+                    const uint32_t values = rd32(ram, kHitValues), mark = g_scratch + 0x130u;
                     if (values)
                     {
                         wrf(ram, mark, s.x), wrf(ram, mark + 4u, s.y + height), wrf(ram, mark + 8u, s.z), wrf(ram, mark + 12u, 1.0f);
@@ -1319,7 +1392,7 @@ namespace dc::coop
                 {
                     const int32_t loss = static_cast<int32_t>(0.04 * static_cast<double>(lifeMax));
                     s.life = std::max(s.life - loss, 0);
-                    const uint32_t values = rd32(ram, kHitValues), mark = kScratch + 0x130u;
+                    const uint32_t values = rd32(ram, kHitValues), mark = g_scratch + 0x130u;
                     if (values)
                     {
                         const float height = rdf(ram, kHitHeights + std::min(character, 4u) * 4u);
@@ -1336,57 +1409,76 @@ namespace dc::coop
             stepShots(ram, ctx, rt, s);
         }
 
-        // Whether the monster the unit is stepping goes for the second player (the nearer one, kept until the other is
-        // clearly nearer).
-        bool chasesSecond(const uint8_t *ram, State &s)
+        // Whether player p (1-3) takes part: online, a player of the session (its pad slot); here, player 2 always
+        // (DC_COOP=1), players 3 and 4 with a pad (a gamepad or a script).
+        bool present(Runtime *rt, uint32_t p)
         {
-            const uint32_t unit = rd32(ram, kMonsterUnit) & 0x1FFFFFFu;
-            if (!unit)
-                return false;
-            const uint32_t i = rd32(ram, unit + 0x90u);
-            if (i >= kMonsters)
-                return false;
-            if (s.down || s.rising)
-                return s.target[i] = 0u, false; // out of the fight
-            const uint32_t at = unit + 0x1FCE0u + i * 0x3510u;
-            const float mx = rdf(ram, at), mz = rdf(ram, at + 8u);
-            const float tx = rdf(ram, kCharaMain + 0x10u) - mx, tz = rdf(ram, kCharaMain + 0x18u) - mz;
-            const float sx = s.x - mx, sz = s.z - mz;
-            const float toan = std::sqrt(tx * tx + tz * tz), second = std::sqrt(sx * sx + sz * sz);
-            if (!s.target[i] && second + kSwitch < toan)
-                s.target[i] = 1u;
-            else if (s.target[i] && toan + kSwitch < second)
-                s.target[i] = 0u;
-            return s.target[i] != 0u;
+            if (bozo::net::live())
+                return ((bozo::net::playerMask() >> p) & 1u) != 0u;
+            if (p == 1u)
+                return true;
+            auto &libraries = rt->port->libraries();
+            return libraries.pad.peek(static_cast<int>(p), static_cast<uint32_t>(libraries.framesEnded)).connected;
         }
 
-        // A monster script's built-in that reads the player's place: the second player's for the monsters after them.
+        // The player the monster the unit is stepping goes for (0: player 1): the nearest one in the fight, kept until
+        // another is clearly nearer.
+        uint32_t whom(const uint8_t *ram, Shared &h)
+        {
+            const uint32_t unit = rd32(ram, kMonsterUnit) & bozo::kRamMask;
+            if (!unit)
+                return 0u;
+            const uint32_t i = rd32(ram, unit + 0x90u);
+            if (i >= kMonsters)
+                return 0u;
+            const uint32_t at = unit + 0x1FCE0u + i * 0x3510u;
+            const float mx = rdf(ram, at), mz = rdf(ram, at + 8u);
+            float distance[kPlayers];
+            bool in[kPlayers] = {true};
+            const float tx = rdf(ram, kCharaMain + 0x10u) - mx, tz = rdf(ram, kCharaMain + 0x18u) - mz;
+            distance[0] = std::sqrt(tx * tx + tz * tz);
+            for (uint32_t p = 1; p < kPlayers; ++p)
+            {
+                const State s = stateOf(ram, p);
+                in[p] = joined(s) && !s.down && !s.rising; // knocked out: out of the fight
+                const float sx = s.x - mx, sz = s.z - mz;
+                distance[p] = in[p] ? std::sqrt(sx * sx + sz * sz) : 0.0f;
+            }
+            uint32_t now = h.whom[i] < kPlayers && in[h.whom[i]] ? h.whom[i] : 0u, best = 0u;
+            for (uint32_t p = 1; p < kPlayers; ++p)
+                if (in[p] && distance[p] < distance[best])
+                    best = p;
+            if (distance[best] + kSwitch < distance[now])
+                now = best;
+            h.whom[i] = static_cast<uint8_t>(now);
+            return now;
+        }
+
+        // A monster script's built-in that reads the player's place: another player's for the monsters after them.
         template <uint32_t N>
         void builtinHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             if (enabled() && rt->functions.generated(kDunResident) && freePlay(ram))
             {
-                State s = load(ram);
-                if (s.magic == kMagic && s.active)
+                Shared h = loadShared(ram);
+                const uint32_t p = whom(ram, h);
+                storeShared(ram, h);
+                if (p)
                 {
-                    const bool second = chasesSecond(ram, s);
-                    store(ram, s);
-                    if (second)
-                    {
-                        uint8_t toan[12];
-                        std::memcpy(toan, ram + kCharaMain + 0x10u, sizeof toan);
-                        wrf(ram, kCharaMain + 0x10u, s.x), wrf(ram, kCharaMain + 0x14u, s.y), wrf(ram, kCharaMain + 0x18u, s.z);
-                        R5900Context c = *ctx;
-                        c.r[31].ud[0] = kReturnSentinel;
-                        c.pc = kBuiltins[N];
-                        c.leaving = false;
-                        g_builtin[N](ram, &c, rt);
-                        std::memcpy(ram + kCharaMain + 0x10u, toan, sizeof toan);
-                        ctx->r[2] = c.r[2], ctx->r[3] = c.r[3], ctx->f[0] = c.f[0];
-                        ctx->cycles = c.cycles, ctx->checkpoints = c.checkpoints;
-                        ctx->pc = ctx->r[31].uw[0];
-                        return;
-                    }
+                    const State s = stateOf(ram, p);
+                    uint8_t toan[12];
+                    std::memcpy(toan, ram + kCharaMain + 0x10u, sizeof toan);
+                    wrf(ram, kCharaMain + 0x10u, s.x), wrf(ram, kCharaMain + 0x14u, s.y), wrf(ram, kCharaMain + 0x18u, s.z);
+                    R5900Context c = *ctx;
+                    c.r[31].ud[0] = kReturnSentinel;
+                    c.pc = kBuiltins[N];
+                    c.leaving = false;
+                    g_builtin[N](ram, &c, rt);
+                    std::memcpy(ram + kCharaMain + 0x10u, toan, sizeof toan);
+                    ctx->r[2] = c.r[2], ctx->r[3] = c.r[3], ctx->f[0] = c.f[0];
+                    ctx->cycles = c.cycles, ctx->checkpoints = c.checkpoints;
+                    ctx->pc = ctx->r[31].uw[0];
+                    return;
                 }
             }
             g_builtin[N](ram, ctx, rt);
@@ -1399,46 +1491,48 @@ namespace dc::coop
         {
             if (ctx->r[4].uw[0] == kCharaMain && enabled())
             {
-                State s = load(ram);
-                if (s.magic == kMagic)
-                {
-                    s.toanValid = 1u;
-                    std::memcpy(s.toanState, ram + kCharaMain + kMotionState, kMotionStateSize);
-                    std::memcpy(s.toanFields, ram + kCharaMain + kMotionFields, kMotionFieldsSize);
-                    store(ram, s);
-                }
+                Shared h = loadShared(ram);
+                h.toanValid = 1u;
+                std::memcpy(h.toanState, ram + kCharaMain + kMotionState, kMotionStateSize);
+                std::memcpy(h.toanFields, ram + kCharaMain + kMotionFields, kMotionFieldsSize);
+                storeShared(ram, h);
             }
             g_step(ram, ctx, rt);
         }
 
-        // The game draws Toan's shadow: the second player's first.
+        // The game draws Toan's shadow: the other players' first.
         void shadowHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
-            const State s = load(ram);
-            const uint32_t own = s.magic == kMagic && s.active && rt->functions.generated(kDunResident) ? posed(ram, s) : 0u;
-            if (ctx->r[4].uw[0] == kCharaMain && enabled() && own && own != kCharaMain)
-            {
-                // Their own body, as second() last posed it.
-                call(rt, ram, ctx, kShadowStep, {own}, {});
-                call(rt, ram, ctx, kDrawShadow, {own}, {});
-            }
-            else if (ctx->r[4].uw[0] == kCharaMain && enabled() && own)
-            {
-                uint8_t *const chara = ram + kCharaMain;
-                uint8_t toan[kSize];
-                std::memcpy(toan, chara, kSize);
-                std::memcpy(chara + kMotionState, s.motionState, kMotionStateSize);
-                std::memcpy(chara + kMotionFields, s.motionFields, kMotionFieldsSize);
-                std::memcpy(chara + 0xC68u, &s.motion, 4);
-                wrf(ram, kCharaMain + 0x10u, s.x), wrf(ram, kCharaMain + 0x14u, s.y), wrf(ram, kCharaMain + 0x18u, s.z);
-                wrf(ram, kCharaMain + 0x64u, s.yaw);
-                call(rt, ram, ctx, kShadowStep, {kCharaMain}, {});
-                call(rt, ram, ctx, kDrawShadow, {kCharaMain}, {});
-                // Toan's shadow posed again from his own state (ShadowStep copies the body's state afresh).
-                std::memcpy(chara, toan, kSize);
-                call(rt, ram, ctx, kShadowStep, {kCharaMain}, {});
-                std::memcpy(chara, toan, kSize);
-            }
+            if (ctx->r[4].uw[0] == kCharaMain && enabled() && rt->functions.generated(kDunResident))
+                for (uint32_t p = 1; p < kPlayers; ++p)
+                {
+                    use(p);
+                    const State s = load(ram);
+                    const uint32_t own = joined(s) ? posed(ram, s) : 0u;
+                    if (own && own != kCharaMain)
+                    {
+                        // Their own body, as second() last posed it.
+                        call(rt, ram, ctx, kShadowStep, {own}, {});
+                        call(rt, ram, ctx, kDrawShadow, {own}, {});
+                    }
+                    else if (own)
+                    {
+                        uint8_t *const chara = ram + kCharaMain;
+                        uint8_t toan[kSize];
+                        std::memcpy(toan, chara, kSize);
+                        std::memcpy(chara + kMotionState, s.motionState, kMotionStateSize);
+                        std::memcpy(chara + kMotionFields, s.motionFields, kMotionFieldsSize);
+                        std::memcpy(chara + 0xC68u, &s.motion, 4);
+                        wrf(ram, kCharaMain + 0x10u, s.x), wrf(ram, kCharaMain + 0x14u, s.y), wrf(ram, kCharaMain + 0x18u, s.z);
+                        wrf(ram, kCharaMain + 0x64u, s.yaw);
+                        call(rt, ram, ctx, kShadowStep, {kCharaMain}, {});
+                        call(rt, ram, ctx, kDrawShadow, {kCharaMain}, {});
+                        // Toan's shadow posed again from his own state (ShadowStep copies the body's state afresh).
+                        std::memcpy(chara, toan, kSize);
+                        call(rt, ram, ctx, kShadowStep, {kCharaMain}, {});
+                        std::memcpy(chara, toan, kSize);
+                    }
+                }
             g_shadow(ram, ctx, rt);
         }
 
@@ -1448,7 +1542,16 @@ namespace dc::coop
             // first inner return and ends later; routines run on a copy of it (call) come back.
             if (ctx->r[4].uw[0] == kCharaMain && ctx->r[31].uw[0] == kDrawReturn && enabled() &&
                 rt->functions.generated(kDunResident))
-                second(ram, ctx, rt);
+            {
+                for (uint32_t p = 1; p < kPlayers; ++p)
+                {
+                    use(p);
+                    second(ram, ctx, rt);
+                }
+                Shared h = loadShared(ram);
+                h.toanValid = 0u;
+                storeShared(ram, h);
+            }
             g_draw(ram, ctx, rt);
         }
 
@@ -1458,8 +1561,8 @@ namespace dc::coop
             const uint32_t list = rd32(ram, kCharaMain + kClothList);
             for (uint32_t i = 0; i < kCloths; ++i)
             {
-                const uint32_t c = list ? rd32(ram, list + i * 4u) & 0x1FFFFFFu : 0u;
-                out[i] = c && c + kClothEnd <= 0x02000000u ? c : 0u;
+                const uint32_t c = list ? rd32(ram, list + i * 4u) & bozo::kRamMask : 0u;
+                out[i] = c && c + kClothEnd <= bozo::kRamSize ? c : 0u;
             }
         }
 
@@ -1467,9 +1570,9 @@ namespace dc::coop
         // blow's), or their status's colour (BtStatusErrColorSet's, its last one). Toan's light is kept at saved.
         void lightUp(uint8_t *ram, const R5900Context *ctx, Runtime *rt, const State &s, uint32_t saved)
         {
-            const uint32_t light = kScratch + 0x190u;
+            const uint32_t light = g_scratch + 0x190u;
             call(rt, ram, ctx, kGetAmbient, {saved}, {});
-            std::memcpy(ram + light, ram + ((ctx->r[29].uw[0] + 0x1D0u) & 0x1FFFFFFu), 16);
+            std::memcpy(ram + light, ram + ((ctx->r[29].uw[0] + 0x1D0u) & bozo::kRamMask), 16);
             struct Tint { uint32_t bit; float r, g, b; };
             static constexpr Tint kTints[] = {{kFrozen, 127.5f, 127.5f, 127.5f}, {kGoo, 50.0f, 75.0f, 127.5f},
                                               {kPoison, 47.0f, 0.5f, 63.75f}, {kStrong, 127.5f, 80.0f, 15.0f}};
@@ -1487,7 +1590,7 @@ namespace dc::coop
                 return;
             const uint32_t have = weaponHave(ram, status, s.chara < 6u ? s.chara : 0u);
             const Swing &w = kSwing[s.hit - 1u];
-            const uint32_t tip = kScratch + 0x100u, from = kScratch + 0x110u;
+            const uint32_t tip = g_scratch + 0x100u, from = g_scratch + 0x110u;
             call(rt, ram, ctx, kGetFramePos, {rd32(ram, weapon + 0xBCu), kTipName, tip}, {});
             wrf(ram, tip + 12u, 1.0f);
             wrf(ram, from, s.x), wrf(ram, from + 4u, s.y), wrf(ram, from + 8u, s.z), wrf(ram, from + 12u, 1.0f);
@@ -1540,7 +1643,7 @@ namespace dc::coop
             const int32_t attack = rd16s(ram, have + 4u) * (s.ailments & kStrong ? 2 : 1);
             const int32_t magic = ((rd16s(ram, have + 4u) >> 1) + (rd16s(ram, have + kMagicAt) >> 1)) * (s.ailments & kStrong ? 2 : 1);
             const float t = s.t;
-            const uint32_t pos = kShotScratch, target = pos + 0x30u, zero = pos + 0x40u, from = pos + 0x10u;
+            const uint32_t pos = g_shotScratch(), target = pos + 0x30u, zero = pos + 0x40u, from = pos + 0x10u;
             const float ahead[3] = {std::sin(s.yaw), 0.0f, std::cos(s.yaw)}; // getCharacterVector's, from their facing
             const auto sound = [&](uint32_t id) { call(rt, ram, ctx, kSoundPlay, {id, 0xFFFFFFFFu, 0u}, {}); };
             const auto within = [&](float a, float b) { return a <= t && t < b; };
@@ -1591,7 +1694,7 @@ namespace dc::coop
                 if (attr)
                 {
                     uint32_t a = 0u;
-                    call(rt, ram, ctx, kElementAttr, {ram[(have + 0x16u) & 0x1FFFFFFu]}, {}, &a);
+                    call(rt, ram, ctx, kElementAttr, {ram[(have + 0x16u) & bozo::kRamMask]}, {}, &a);
                     call(rt, ram, ctx, kEffectAttribute, {effect, a}, {});
                 }
             };
@@ -1638,7 +1741,7 @@ namespace dc::coop
                 break;
             case 3u: // Ruby
             {
-                const uint32_t element = ram[(have + 0x16u) & 0x1FFFFFFu];
+                const uint32_t element = ram[(have + 0x16u) & bozo::kRamMask];
                 // A ball from her hand's weapon frame along her facing (BattleActionShotRuby); its twin wavers.
                 const auto ball = [&](float times, bool twin) {
                     if (!fx)
@@ -1728,23 +1831,35 @@ namespace dc::coop
         uint32_t ownEffect(const uint8_t *ram, const State &s)
         {
             const uint32_t status = rd32(ram, kDungeonInfo);
-            if (!status || static_cast<int32_t>(s.chara) == static_cast<int8_t>(ram[(status + 4u) & 0x1FFFFFFu]))
+            if (!status || static_cast<int32_t>(s.chara) == static_cast<int8_t>(ram[(status + 4u) & bozo::kRamMask]))
                 return 0u;
             if (!bodyOf(ram, s) || s.blockChara != s.chara || !rd32(ram, s.block + kBlockEffect))
                 return 0u;
             return s.block + kBlockEffect;
         }
 
-        // The game draws player 1's weapon effect: player 2's first (it reloads its own textures, as each does).
+        void sendStaging(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t kind)
+        {
+            wr32(ram, kTextureManager + 0xCu, 0xFFFFFFFFu); // no current group: it is sent
+            call(rt, ram, ctx, kReloadTexture, {kTextureManager, rd32(ram, kTexturePacket), static_cast<uint32_t>(kStaging[kind])}, {});
+        }
+
+        // The game draws player 1's weapon effect: the other players' first (each sends its own textures, theirs
+        // taken back into the staging group for it).
         RecompiledFunction g_effectDraw = nullptr, g_shotDraw = nullptr;
         void effectDrawHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             if (enabled() && rt->functions.generated(kDunResident) && ctx->r[4].uw[0] == rd32(ram, kNowMainEffect))
-            {
-                const State s = load(ram);
-                if (s.magic == kMagic && s.active)
+                for (uint32_t p = 1; p < kPlayers; ++p)
+                {
+                    use(p);
+                    const State s = load(ram);
+                    if (!joined(s))
+                        continue;
                     if (const uint32_t effect = ownEffect(ram, s))
                     {
+                        retag(ram, parked(p, 2u), kStaging[2]);
+                        wr32(ram, kTextureManager + 0xCu, 0xFFFFFFFFu);
                         R5900Context c = *ctx;
                         c.r[4].ud[0] = effect;
                         c.r[31].ud[0] = kReturnSentinel;
@@ -1752,12 +1867,13 @@ namespace dc::coop
                         c.leaving = false;
                         g_effectDraw(ram, &c, rt);
                         ctx->cycles = c.cycles, ctx->checkpoints = c.checkpoints;
+                        retag(ram, kStaging[2], parked(p, 2u));
                     }
-            }
+                }
             g_effectDraw(ram, ctx, rt);
         }
-        // The game draws the player's pebbles (draw__5CSHOT): player 2's first, as it draws them (basefx01's cell for
-        // their sling).
+        // The game draws the player's pebbles (draw__5CSHOT): the other players' first, as it draws them (basefx01's cell
+        // for their sling).
         constexpr uint32_t kShotDraw = 0x001ABC40u, kCellModel = 0x001ABB00u; // set3DCellModel(scale, pos, name, u, v, w, h, a)
         constexpr uint32_t kShotTexture = 0x0029B4C8u;  // "basefx01"
         void shotDrawHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
@@ -1767,15 +1883,19 @@ namespace dc::coop
             {
                 const int32_t id = static_cast<int32_t>(weaponOf(ram, status, 1u)) - 300;
                 const uint32_t cell = static_cast<uint32_t>(id < 1 ? 0 : id);
-                const uint32_t pos = kShotScratch;
-                for (uint32_t i = 0; i < kShotCount; ++i)
+                for (uint32_t p = 1; p < kPlayers; ++p)
                 {
-                    Shot shot;
-                    std::memcpy(&shot, ram + kShots + i * sizeof shot, sizeof shot);
-                    if (shot.kind != kPebble)
-                        continue;
-                    wrf(ram, pos, shot.x), wrf(ram, pos + 4u, shot.y), wrf(ram, pos + 8u, shot.z), wrf(ram, pos + 12u, 1.0f);
-                    call(rt, ram, ctx, kCellModel, {pos, kShotTexture, (cell & 3u) << 5, (cell >> 2) << 5, 0x20u, 0x20u, 0x80u}, {1.0f});
+                    use(p);
+                    const uint32_t pos = g_shotScratch();
+                    for (uint32_t i = 0; i < kShotCount; ++i)
+                    {
+                        Shot shot;
+                        std::memcpy(&shot, ram + g_shots + i * sizeof shot, sizeof shot);
+                        if (shot.kind != kPebble)
+                            continue;
+                        wrf(ram, pos, shot.x), wrf(ram, pos + 4u, shot.y), wrf(ram, pos + 8u, shot.z), wrf(ram, pos + 12u, 1.0f);
+                        call(rt, ram, ctx, kCellModel, {pos, kShotTexture, (cell & 3u) << 5, (cell >> 2) << 5, 0x20u, 0x20u, 0x80u}, {1.0f});
+                    }
                 }
             }
             g_shotDraw(ram, ctx, rt);
@@ -1806,16 +1926,22 @@ namespace dc::coop
             std::memcpy(s.motionState, b + kMotionState, kMotionStateSize);
             std::memcpy(s.motionFields, b + kMotionFields, kMotionFieldsSize);
             call(rt, ram, ctx, kSetPosition, {body}, {s.x, s.y, s.z});
-            const uint32_t saved = kScratch + 0x180u, packet = rd32(ram, kTexturePacket);
+            const uint32_t saved = g_scratch + 0x180u, packet = rd32(ram, kTexturePacket);
             lightUp(ram, ctx, rt, s, saved);
-            call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kBodyTextures}, {});
+            // Their textures, taken back into the staging groups for these draws.
+            const uint32_t p = ownerOf(s.block);
+            retag(ram, parked(p, 0u), kStaging[0]);
+            sendStaging(ram, ctx, rt, 0u);
             call(rt, ram, ctx, kDraw, {body}, {});
+            retag(ram, kStaging[0], parked(p, 0u));
             const uint32_t weapon = s.block + kBlockWeapon;
             if (rd32(ram, weapon + 0xBCu))
             {
                 call(rt, ram, ctx, kStep, {weapon}, {});
-                call(rt, ram, ctx, kReloadTexture, {kTextureManager, packet, kBodyWeaponTextures}, {});
+                retag(ram, parked(p, 1u), kStaging[1]);
+                sendStaging(ram, ctx, rt, 1u);
                 call(rt, ram, ctx, kDraw, {weapon}, {});
+                retag(ram, kStaging[1], parked(p, 1u));
             }
             if (playing)
                 strike(ram, ctx, rt, s, body, rd32(ram, weapon + 0xBCu) ? weapon : 0u, ownEffect(ram, s), true);
@@ -1823,20 +1949,31 @@ namespace dc::coop
             call(rt, ram, ctx, kSetAmbient, {saved}, {});
         }
 
+        // One frame of player g_player (1-3): stepped in free play, then drawn. A player gone (they left the session, or
+        // their pad went) is no longer stepped, drawn or gone for; back, they appear beside player 1 as they were.
         void second(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             State s = load(ram);
+            if (!present(rt, g_player))
+            {
+                if (joined(s))
+                {
+                    s.active = 0u, s.swing = 0u, s.act = 0u;
+                    std::memset(ram + g_shots, 0, kShotCount * sizeof(Shot));
+                    store(ram, s);
+                }
+                return;
+            }
             const bool playing = freePlay(ram);
             if (playing)
                 step(ram, ctx, rt, s);
-            if (s.magic != kMagic || !s.active)
+            if (!joined(s))
                 return;
             if (const uint32_t body = ensureBody(ram, ctx, rt, s))
             {
                 drawBody(ram, ctx, rt, s, body, playing);
                 if (const uint32_t effect = ownEffect(ram, s); effect && playing)
                     call(rt, ram, ctx, kEffectStep, {effect}, {}); // the game steps player 1's (motionDrive)
-                s.toanValid = 0u;
                 store(ram, s);
                 return;
             }
@@ -1867,7 +2004,7 @@ namespace dc::coop
             if (s.clothValid)
                 for (uint32_t i = 0; i < kCloths; ++i)
                     if (cloth[i])
-                        std::memcpy(ram + cloth[i] + kClothBegin, ram + kClothArea + i * clothSize, clothSize);
+                        std::memcpy(ram + cloth[i] + kClothBegin, ram + g_clothArea + i * clothSize, clothSize);
             if (!s.clothValid && playing)
             {
                 call(rt, ram, ctx, kClothStep, {kCharaMain, 0xFFFFFFFFu}, {});
@@ -1880,11 +2017,11 @@ namespace dc::coop
             if (s.clothValid)
                 for (uint32_t i = 0; i < kCloths; ++i)
                     if (cloth[i])
-                        std::memcpy(ram + kClothArea + i * clothSize, ram + cloth[i] + kClothBegin, clothSize);
+                        std::memcpy(ram + g_clothArea + i * clothSize, ram + cloth[i] + kClothBegin, clothSize);
             store(ram, s);
             // ClothStep may have moved the object (it reads the root's world place back): the second player's place.
             call(rt, ram, ctx, kSetPosition, {kCharaMain}, {s.x, s.y, s.z});
-            const uint32_t toanLight = kScratch + 0x180u;
+            const uint32_t toanLight = g_scratch + 0x180u;
             lightUp(ram, ctx, rt, s, toanLight);
             call(rt, ram, ctx, kDraw, {kCharaMain}, {});
             // Their weapon, in their hand (as Draw_MainUnit draws Toan's: its textures, its Draw), then Toan's textures
@@ -1912,10 +2049,10 @@ namespace dc::coop
             // state its Step started from (without it: his state now, one frame on), with time held (the object once
             // more afterwards: that step's other effects, fades and sound timers, are undone).
             std::memcpy(chara, toan, kSize);
-            if (s.toanValid)
+            if (const Shared h = loadShared(ram); h.toanValid)
             {
-                std::memcpy(chara + kMotionState, s.toanState, kMotionStateSize);
-                std::memcpy(chara + kMotionFields, s.toanFields, kMotionFieldsSize);
+                std::memcpy(chara + kMotionState, h.toanState, kMotionStateSize);
+                std::memcpy(chara + kMotionFields, h.toanFields, kMotionFieldsSize);
             }
             call(rt, ram, ctx, kSetPosition, {kCharaMain}, {x, y, z});
             call(rt, ram, ctx, kSetRotation, {kCharaMain}, {rx, ry, rz});
@@ -1923,15 +2060,15 @@ namespace dc::coop
             call(rt, ram, ctx, kStep, {kCharaMain}, {});
             std::memcpy(ram + kMotionStop, &stop, 4);
             std::memcpy(chara, toan, kSize);
-            s.toanValid = 0u;
             store(ram, s);
         }
     }
 
     namespace
     {
-        // The second player's gauge: Toan's heart row as topStatusInfo draws it (its sprites, bar and numbers), lower.
-        void gauge(uint8_t *ram, const R5900Context *ctx, Runtime *rt, int32_t y, const State &s)
+        // A player's gauge: Toan's heart row as topStatusInfo draws it (its sprites, bar and numbers), lower, with their
+        // number before it.
+        void gauge(uint8_t *ram, const R5900Context *ctx, Runtime *rt, int32_t y, const State &s, uint32_t number)
         {
             const uint32_t status = rd32(ram, kDungeonInfo);
             if (!status)
@@ -1952,7 +2089,7 @@ namespace dc::coop
             uint32_t pal = 0, pal2 = 0;
             call(rt, ram, ctx, kStatusPal, {0u}, {max, now}, &pal);
             call(rt, ram, ctx, kStatusPal2, {0u}, {max, now}, &pal2);
-            const uint32_t dst = kScratch + 0x140u, src = kScratch + 0x150u;
+            const uint32_t dst = g_scratch + 0x140u, src = g_scratch + 0x150u;
             const auto rect = [&](uint32_t at, int32_t x, int32_t ry, int32_t w, int32_t h) {
                 const int32_t v[4] = {x, ry, w, h};
                 std::memcpy(ram + at, v, sizeof v);
@@ -1979,7 +2116,7 @@ namespace dc::coop
             sprite(slash, x, top + 7, 0xC, 0xC, 0x78, 0xB0);
             call(rt, ram, ctx, kValuePrint, {static_cast<uint32_t>(x + 10), static_cast<uint32_t>(top + 7), static_cast<uint32_t>(max), 0u, alpha}, {});
             sprite(frame, 0x20, top, 0x10, 0x10, 0x40, 0xA0); // the heart
-            sprite(slash, 0x13, top + 3, 0xC, 0xC, 2 * 0xC, 0xB0); // whose: a "2" (ValuePrint's digit) before it
+            sprite(slash, 0x13, top + 3, 0xC, 0xC, static_cast<int32_t>(number) * 0xC, 0xB0); // whose: ValuePrint's digit
         }
 
         // The camera on both players: the follow point between them, drawn back as they part.
@@ -1997,20 +2134,31 @@ namespace dc::coop
             if (camera == kCamera && enabled() && rt->functions.generated(kDunResident) && freePlay(ram) &&
                 rd32(ram, camera + 0x2E0u) != 0u)
             {
-                State s = load(ram);
-                if (s.magic == kMagic && (s.active || s.back > 0.0f))
+                Shared h = loadShared(ram);
+                // The players in the picture: player 1 and those in, their box's middle the follow point.
+                const float tx = rdf(ram, kCharaMain + 0x10u), ty = rdf(ram, kCharaMain + 0x14u), tz = rdf(ram, kCharaMain + 0x18u);
+                float lo[3] = {tx, ty, tz}, hi[3] = {tx, ty, tz};
+                bool any = false;
+                for (uint32_t p = 1; p < kPlayers; ++p)
+                    if (const State s = stateOf(ram, p); joined(s))
+                    {
+                        any = true;
+                        const float at[3] = {s.x, s.y, s.z};
+                        for (int i = 0; i < 3; ++i)
+                            lo[i] = std::min(lo[i], at[i]), hi[i] = std::max(hi[i], at[i]);
+                    }
+                if (any || h.back > 0.0f)
                 {
-                    // Player 2 gone: the camera eases back in.
-                    const float tx = rdf(ram, kCharaMain + 0x10u), ty = rdf(ram, kCharaMain + 0x14u), tz = rdf(ram, kCharaMain + 0x18u);
-                    const float ox = s.active ? (s.x - tx) / 2.0f : 0.0f, oy = s.active ? (s.y - ty) / 2.0f : 0.0f,
-                                oz = s.active ? (s.z - tz) / 2.0f : 0.0f;
-                    const float apart = std::sqrt(ox * ox + oz * oz);
+                    // All gone: the camera eases back in.
+                    const float ox = (lo[0] + hi[0]) / 2.0f - tx, oy = (lo[1] + hi[1]) / 2.0f - ty, oz = (lo[2] + hi[2]) / 2.0f - tz;
+                    const float ex = (hi[0] - lo[0]) / 2.0f, ez = (hi[2] - lo[2]) / 2.0f;
+                    const float apart = std::sqrt(ex * ex + ez * ez);
                     const float wanted = std::min((apart + kFrameMargin) / kHalfView, kFarthest);
                     const float distance = rdf(ram, camera + 0x2D0u);
-                    s.back += (std::max(s.active ? wanted - distance : 0.0f, 0.0f) - s.back) * kEase;
-                    if (s.back < 0.01f)
-                        s.back = 0.0f;
-                    store(ram, s);
+                    h.back += (std::max(any ? wanted - distance : 0.0f, 0.0f) - h.back) * kEase;
+                    if (h.back < 0.01f)
+                        h.back = 0.0f;
+                    storeShared(ram, h);
                     // The game's own follow point, distance and height (its auto camera works from them each frame):
                     // ours only for this step's placing of the camera, then the game's again.
                     uint8_t kept[0x18];
@@ -2018,8 +2166,8 @@ namespace dc::coop
                     wrf(ram, camera + 0x2C0u, rdf(ram, camera + 0x2C0u) + ox);
                     wrf(ram, camera + 0x2C4u, rdf(ram, camera + 0x2C4u) + oy);
                     wrf(ram, camera + 0x2C8u, rdf(ram, camera + 0x2C8u) + oz);
-                    wrf(ram, camera + 0x2D0u, distance + s.back * kPullBack);
-                    wrf(ram, camera + 0x2D4u, rdf(ram, camera + 0x2D4u) + s.back * kRise);
+                    wrf(ram, camera + 0x2D0u, distance + h.back * kPullBack);
+                    wrf(ram, camera + 0x2D4u, rdf(ram, camera + 0x2D4u) + h.back * kRise);
                     R5900Context c = *ctx;
                     c.r[31].ud[0] = kReturnSentinel;
                     c.pc = kFollowStep;
@@ -2039,13 +2187,18 @@ namespace dc::coop
         {
             if (enabled() && rt->functions.generated(kDunResident))
             {
-                const State s = load(ram);
-                if (s.magic == kMagic && s.active && s.lifeSet)
+                // Under widescreen they go to the left edge with Toan's rows; a row each, in the players' order.
+                int32_t row = kGaugeRow;
+                for (uint32_t p = 1; p < kPlayers; ++p)
                 {
-                    // Under widescreen it goes to the left edge with Toan's rows.
+                    use(p);
+                    const State s = load(ram);
+                    if (!joined(s) || !s.lifeSet)
+                        continue;
                     dc::native::setStatusBlock(true);
-                    gauge(ram, ctx, rt, static_cast<int32_t>(ctx->r[4].uw[0]) + kGaugeRow, s);
+                    gauge(ram, ctx, rt, static_cast<int32_t>(ctx->r[4].uw[0]) + row, s, p + 1u);
                     dc::native::setStatusBlock(false);
+                    row += kGaugeStep;
                 }
             }
             g_topStatus(ram, ctx, rt);

@@ -22,6 +22,7 @@
 #include "dc_native_api.h"
 #include "dc_visibility.h"
 #include "dc_mapped_file.h"
+#include "bozo/ram_size.h"
 #include "bozo/state.h"
 #include "bozo/render/renderer.h"
 #include "bozo/hash.h"
@@ -97,7 +98,7 @@ namespace dc::native
         uint32_t extentWord(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&value, rdram + (address & bozo::kRamMask), 4);
             return value;
         }
         struct ExtentCanary { uint32_t data = 0, bytes = 0, visual = 0, vtable = 0; uint64_t frame = 0; const char *kind = ""; bool reported = false; };
@@ -110,7 +111,7 @@ namespace dc::native
         {
             if (!extentProbe() || bytes == 0u || bytes > 0x400000u) return;
             g_extentRam = rdram;
-            for (uint32_t i = 0; i < bytes; ++i) rdram[(data + i) & 0x1FFFFFFu] = extentPattern(data + i);
+            for (uint32_t i = 0; i < bytes; ++i) rdram[(data + i) & bozo::kRamMask] = extentPattern(data + i);
             // A rebuild of the same buffer starts its watch again.
             std::erase_if(g_extentCanaries, [&](const ExtentCanary &c) { return c.data == data; });
             g_extentCanaries.push_back({data, bytes, visual, extentWord(rdram, visual + 8u), g_extentFrame, kind});
@@ -126,7 +127,7 @@ namespace dc::native
                 ++g_extentChecked;
                 if (c.reported) continue;
                 for (uint32_t i = 0; i < c.bytes; ++i)
-                    if (rdram[(c.data + i) & 0x1FFFFFFu] != extentPattern(c.data + i))
+                    if (rdram[(c.data + i) & bozo::kRamMask] != extentPattern(c.data + i))
                     {
                         c.reported = true;
                         ++g_extentChanged;
@@ -136,7 +137,7 @@ namespace dc::native
                         if (live) ++g_extentLive;
                         if (live)
                         {
-                            const uint32_t at = (c.data + (i & ~15u)) & 0x1FFFFFFu;
+                            const uint32_t at = (c.data + (i & ~15u)) & bozo::kRamMask;
                             std::fprintf(stderr, "[dc:extent]   new bytes at +0x%x: %08x %08x %08x %08x; visual +0x18 %08x +0x1c %08x\n",
                                          i & ~15u, extentWord(rdram, at), extentWord(rdram, at + 4u), extentWord(rdram, at + 8u),
                                          extentWord(rdram, at + 12u), extentWord(rdram, c.visual + 0x18u), extentWord(rdram, c.visual + 0x1Cu));
@@ -168,27 +169,27 @@ namespace dc::native
         uint32_t rd32(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value = 0;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), sizeof(value));
+            std::memcpy(&value, rdram + (address & bozo::kRamMask), sizeof(value));
             return value;
         }
 
         float rdf(const uint8_t *rdram, uint32_t address)
         {
             float value = 0.0f;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), sizeof(value));
+            std::memcpy(&value, rdram + (address & bozo::kRamMask), sizeof(value));
             return value;
         }
 
         uint64_t rd64(const uint8_t *rdram, uint32_t address)
         {
             uint64_t value = 0;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), sizeof(value));
+            std::memcpy(&value, rdram + (address & bozo::kRamMask), sizeof(value));
             return value;
         }
 
         void wr64(uint8_t *rdram, uint32_t address, uint64_t value)
         {
-            std::memcpy(rdram + (address & 0x1FFFFFFu), &value, sizeof(value));
+            std::memcpy(rdram + (address & bozo::kRamMask), &value, sizeof(value));
         }
 
         // Widescreen (the engine's Settings::widescreen, posted each frame by dc_main): the frame is 16:9, 853.33 GS
@@ -400,7 +401,7 @@ namespace dc::native
             uint8_t u8(uint32_t address) const
             {
                 if (!copy)
-                    return rdram[address & 0x1FFFFFFu];
+                    return rdram[address & bozo::kRamMask];
                 const uint32_t offset = address - mdt;
                 return offset < copy->size() ? (*copy)[offset] : 0u;
             }
@@ -474,7 +475,7 @@ namespace dc::native
             const uint32_t size = model.size;
             auto copy = std::make_shared<std::vector<uint8_t>>(size);
             for (uint32_t i = 0; i < size; ++i)
-                (*copy)[i] = rdram[(mdt + i) & 0x1FFFFFFu];
+                (*copy)[i] = rdram[(mdt + i) & bozo::kRamMask];
             std::shared_ptr<std::vector<TextureBinding>> records;
             if (bind)
             {
@@ -769,12 +770,12 @@ namespace dc::native
                 uint32_t k = 0;
                 for (; k < 32u; ++k)
                 {
-                    const uint8_t a = rdram[(name + k) & 0x1FFFFFFu], b = rdram[(record + 8u + k) & 0x1FFFFFFu];
+                    const uint8_t a = rdram[(name + k) & bozo::kRamMask], b = rdram[(record + 8u + k) & bozo::kRamMask];
                     if (a != b || a == 0u)
                         break;
                 }
-                if (k < 32u && rdram[(name + k) & 0x1FFFFFFu] == 0u && rdram[(record + 8u + k) & 0x1FFFFFFu] == 0u &&
-                    rdram[(record + 8u) & 0x1FFFFFFu] != 0u)
+                if (k < 32u && rdram[(name + k) & bozo::kRamMask] == 0u && rdram[(record + 8u + k) & bozo::kRamMask] == 0u &&
+                    rdram[(record + 8u) & bozo::kRamMask] != 0u)
                     return record;
             }
             return 0u;
@@ -865,7 +866,7 @@ namespace dc::native
         {
             uint32_t hash = 0x811C9DC5u;
             for (uint32_t i = 0; i < bytes; ++i)
-                hash = (hash ^ rdram[(address + i) & 0x1FFFFFFu]) * 0x01000193u;
+                hash = (hash ^ rdram[(address + i) & bozo::kRamMask]) * 0x01000193u;
             return hash;
         }
 
@@ -885,7 +886,7 @@ namespace dc::native
             }();
             uint32_t crc = 0xFFFFFFFFu;
             for (uint32_t i = 0; i < bytes; ++i)
-                crc = table[(crc ^ rdram[(address + i) & 0x1FFFFFFu]) & 0xFFu] ^ (crc >> 8);
+                crc = table[(crc ^ rdram[(address + i) & bozo::kRamMask]) & 0xFFu] ^ (crc >> 8);
             return crc ^ 0xFFFFFFFFu;
         }
 
@@ -996,7 +997,7 @@ namespace dc::native
                 loadStore();
             char name[33] = {};
             for (uint32_t k = 0; k < 32u; ++k)
-                name[k] = static_cast<char>(rdram[(record + 8u + k) & 0x1FFFFFFu]);
+                name[k] = static_cast<char>(rdram[(record + 8u + k) & bozo::kRamMask]);
             const uint32_t palette = paletteOf(rdram, record);
             if (palette == 0u)
                 return nullptr;
@@ -1057,7 +1058,7 @@ namespace dc::native
             // lookup. A serial multiply per word dominated Dran's house; XXH64
             // checks the same ranges with four independent lanes. This key is
             // local to g_decoded, unrelated to the offline store's identities.
-            constexpr uint32_t ramBytes = 0x2000000u;
+            constexpr uint32_t ramBytes = bozo::kRamSize;
             uint32_t at = address & (ramBytes - 1u);
             while (bytes)
             {
@@ -1178,17 +1179,17 @@ namespace dc::native
                     {
                         // 24-bit (the title's backdrop "bg"): RGB as stored, opaque.
                         const uint32_t at = pixels + (y * rowTexels + x) * 3u;
-                        texel = rdram[at & 0x1FFFFFFu] | rdram[(at + 1u) & 0x1FFFFFFu] << 8 | rdram[(at + 2u) & 0x1FFFFFFu] << 16 | 0x80000000u;
+                        texel = rdram[at & bozo::kRamMask] | rdram[(at + 1u) & bozo::kRamMask] << 8 | rdram[(at + 2u) & bozo::kRamMask] << 16 | 0x80000000u;
                     }
                     else
                     {
                         uint32_t index = 0;
                         if (psm == 0x13u)
-                            index = rdram[(pixels + y * rowTexels + x) & 0x1FFFFFFu];
+                            index = rdram[(pixels + y * rowTexels + x) & bozo::kRamMask];
                         else
                         {
                             const uint32_t at = y * rowTexels + x;
-                            index = (rdram[(pixels + at / 2u) & 0x1FFFFFFu] >> ((at & 1u) * 4u)) & 0xFu;
+                            index = (rdram[(pixels + at / 2u) & bozo::kRamMask] >> ((at & 1u) * 4u)) & 0xFu;
                         }
                         const uint32_t entry = psm == 0x13u ? (index & 0xE7u) | ((index & 0x08u) << 1) | ((index & 0x10u) >> 1)
                                                             : csa * 16u + index;
@@ -1538,10 +1539,10 @@ namespace dc::native
             {
                 const uint32_t candidate = kTextureManager + 0x10F8u + static_cast<uint32_t>(i) * 0x50u;
                 uint32_t k = 0;
-                for (; k < name.size() && rdram[(candidate + 8u + k) & 0x1FFFFFFu] == static_cast<uint8_t>(name[k]); ++k)
+                for (; k < name.size() && rdram[(candidate + 8u + k) & bozo::kRamMask] == static_cast<uint8_t>(name[k]); ++k)
                 {
                 }
-                if (!name.empty() && k == name.size() && rdram[(candidate + 8u + k) & 0x1FFFFFFu] == 0u)
+                if (!name.empty() && k == name.size() && rdram[(candidate + 8u + k) & bozo::kRamMask] == 0u)
                     record = candidate;
             }
             return record;
@@ -1679,7 +1680,7 @@ namespace dc::native
                     {
                         s_levelsSeen[record] = true;
                         std::fprintf(stderr, "[dc:levels] %08x \"%.32s\" %ux%u kind %u tex0 %016llx +30 %016llx levels %08x %08x %08x %08x\n", record,
-                                     reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)), rd32(rdram, record) >> 16,
+                                     reinterpret_cast<const char *>(rdram + ((record + 8u) & bozo::kRamMask)), rd32(rdram, record) >> 16,
                                      rd32(rdram, record + 4u) & 0xFFFFu, rd32(rdram, record + 4u) >> 16,
                                      static_cast<unsigned long long>(rd64(rdram, record + 0x28u)),
                                      static_cast<unsigned long long>(rd64(rdram, record + 0x30u)), rd32(rdram, record + 0x38u),
@@ -1693,7 +1694,7 @@ namespace dc::native
                         s_untex[record] = true;
                         char name[33] = {};
                         for (uint32_t k = 0; record != 0u && k < 32u; ++k)
-                            name[k] = static_cast<char>(rdram[(record + 8u + k) & 0x1FFFFFFu]);
+                            name[k] = static_cast<char>(rdram[(record + 8u + k) & bozo::kRamMask]);
                         const uint64_t tex0 = record != 0u ? rd64(rdram, record + 0x28u) : 0u;
                         std::fprintf(stderr, "[dc:untex] record %08x \"%s\" kind %u psm 0x%x %ux%u flag %u pixels %08x palette %08x\n", record,
                                      name, record != 0u ? rd32(rdram, record + 4u) >> 16 : 0u, static_cast<unsigned>((tex0 >> 20) & 0x3Fu),
@@ -1800,9 +1801,9 @@ namespace dc::native
         void waterCreateHook(uint8_t *rdram, R5900Context *ctx, Runtime *)
         {
             const uint32_t water = getRegU32(ctx, 4), data = getRegU32(ctx, 5);
-            std::memcpy(rdram + ((water + 0x88u) & 0x1FFFFFFu), &data, 4);
+            std::memcpy(rdram + ((water + 0x88u) & bozo::kRamMask), &data, 4);
             const uint32_t none = 0;
-            std::memcpy(rdram + ((water + 0x8Cu) & 0x1FFFFFFu), &none, 4);
+            std::memcpy(rdram + ((water + 0x8Cu) & bozo::kRamMask), &none, 4);
             {
                 std::lock_guard<std::mutex> lock(g_waterMutex);
                 g_waterOfVisual[water + 0x70u] = water;
@@ -2464,7 +2465,7 @@ namespace dc::native
                         value = std::min(std::max(value, 0.0f), static_cast<float>(haze));
                         uint32_t bits = 0;
                         std::memcpy(&bits, &value, 4);
-                        std::memcpy(rdram + ((walk + row * 4u + column * 0x3Cu) & 0x1FFFFFFu), &bits, 4);
+                        std::memcpy(rdram + ((walk + row * 4u + column * 0x3Cu) & bozo::kRamMask), &bits, 4);
                     }
             }
             const uint32_t secondAlpha = haze > 0 ? 0x80u : static_cast<uint32_t>(alpha);
@@ -2921,7 +2922,7 @@ namespace dc::native
             // DC_PROBE_COPIES=1 (diagnosis): the message windows' more-text triangle ("syst04"), each change of its
             // corners, and its decoded texture once (build/syst04.pam).
             static const bool s_probeTriangle = std::getenv("DC_PROBE_COPIES") != nullptr;
-            if (s_probeTriangle && record != 0u && std::strncmp(reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)), "syst04", 7) == 0)
+            if (s_probeTriangle && record != 0u && std::strncmp(reinterpret_cast<const char *>(rdram + ((record + 8u) & bozo::kRamMask)), "syst04", 7) == 0)
             {
                 static float s_last[4] = {};
                 if (s_last[0] != c[0].x || s_last[1] != c[0].y || s_last[2] != c[3].x || s_last[3] != c[3].y)
@@ -2944,7 +2945,7 @@ namespace dc::native
             }
             if (g_dump2D)
                 std::fprintf(stderr, "[dc:dump] caller %08x hud %d sprite %08x \"%.32s\" tex0 %016llx pixels %08x (%.1f %.1f)-(%.1f %.1f) uv (%.0f %.0f)-(%.0f %.0f) rgba %08x alpha %llx flat %d\n",
-                             g_2dCaller, g_hudScope, record, record ? reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)) : "",
+                             g_2dCaller, g_hudScope, record, record ? reinterpret_cast<const char *>(rdram + ((record + 8u) & bozo::kRamMask)) : "",
                              record ? static_cast<unsigned long long>(rd64(rdram, record + 0x28u)) : 0ull, record ? rd32(rdram, record + 0x38u) : 0u,
                              c[0].x, c[0].y, c[3].x, c[3].y, c[0].u, c[0].v, c[3].u, c[3].v, c[0].rgba, static_cast<unsigned long long>(g_alpha2D), flat ? 1 : 0);
             bozo::render::Material made;
@@ -2978,7 +2979,7 @@ namespace dc::native
                 if (std::getenv("DC_PROBE_2D") &&
                     (made.source == bozo::render::Material::kPreviousFrame ? s_logged++ < 12 : (++s_loggedTargets <= 12 || s_loggedTargets % 1200 == 0)))
                     std::fprintf(stderr, "[dc:2d] sprite of record %08x \"%.32s\" tex0 %016llx pixels %08x kind %u samples source %u: (%.1f %.1f)-(%.1f %.1f) uv (%.0f %.0f)-(%.0f %.0f) rgba %08x alpha %llx\n",
-                                 record, reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)),
+                                 record, reinterpret_cast<const char *>(rdram + ((record + 8u) & bozo::kRamMask)),
                                  static_cast<unsigned long long>(rd64(rdram, record + 0x28u)), rd32(rdram, record + 0x38u),
                                  rd32(rdram, record + 4u) >> 16, made.source, c[0].x, c[0].y, c[3].x, c[3].y,
                                  c[0].u, c[0].v, c[3].u, c[3].v, c[0].rgba, static_cast<unsigned long long>(g_alpha2D));
@@ -3014,7 +3015,7 @@ namespace dc::native
                 s_seen2D[record] = true;
                 char name[33] = {};
                 for (uint32_t k = 0; k < 32u; ++k)
-                    name[k] = static_cast<char>(rdram[(record + 8u + k) & 0x1FFFFFFu]);
+                    name[k] = static_cast<char>(rdram[(record + 8u + k) & bozo::kRamMask]);
                 const uint64_t tex0 = rd64(rdram, record + 0x28u);
                 std::fprintf(stderr, "[dc:2d] record %08x \"%s\" kind %u psm 0x%x %ux%u tw %u th %u csa %u flag %u: %s\n", record, name,
                              rd32(rdram, record + 4u) >> 16, static_cast<unsigned>((tex0 >> 20) & 0x3Fu), rd32(rdram, record) >> 16,
@@ -3030,7 +3031,7 @@ namespace dc::native
             static const char *s_probePalette = std::getenv("DC_PROBE_PALETTE");
             static bool s_paletteLogged = false;
             if (s_probePalette && record != 0u && !s_paletteLogged &&
-                std::strncmp(reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)), s_probePalette, 32) == 0)
+                std::strncmp(reinterpret_cast<const char *>(rdram + ((record + 8u) & bozo::kRamMask)), s_probePalette, 32) == 0)
             {
                 s_paletteLogged = true;
                 const uint32_t palette = rd32(rdram, record + 0x48u);
@@ -3040,7 +3041,7 @@ namespace dc::native
                     std::fprintf(stderr, " %08x", rd32(rdram, palette + k * 4u));
                 std::fprintf(stderr, " | pixels");
                 for (uint32_t k = 0; k < 8u; ++k)
-                    std::fprintf(stderr, " %02x", rdram[(rd32(rdram, record + 0x38u) + 64u * 128u + 64u + k) & 0x1FFFFFFu]);
+                    std::fprintf(stderr, " %02x", rdram[(rd32(rdram, record + 0x38u) + 64u * 128u + 64u + k) & bozo::kRamMask]);
                 std::fputc('\n', stderr);
             }
             if (record != 0u && !texture)
@@ -3286,7 +3287,7 @@ namespace dc::native
         // newest always, the rule before, to compare.
         uint32_t recordAtPlace(const uint8_t *rdram, uint64_t tex0, uint64_t mask, const char *who)
         {
-            const auto named = [&](uint32_t r) { return rdram[(r + 8u) & 0x1FFFFFFu] != 0u; };
+            const auto named = [&](uint32_t r) { return rdram[(r + 8u) & bozo::kRamMask] != 0u; };
             static const bool s_newest = std::getenv("DC_PLACE_NEWEST") != nullptr;
             uint32_t resident = 0u;
             if (const auto found = g_resident.find(tex0 & kTexturePlace); !s_newest && found != g_resident.end() &&
@@ -3312,7 +3313,7 @@ namespace dc::native
             if (s_check)
             {
                 static std::unordered_set<uint64_t> s_logged;
-                const auto name = [&](uint32_t r) { return reinterpret_cast<const char *>(rdram + ((r + 8u) & 0x1FFFFFFu)); };
+                const auto name = [&](uint32_t r) { return reinterpret_cast<const char *>(rdram + ((r + 8u) & bozo::kRamMask)); };
                 if (resident != 0u && resident != newest && rd32(rdram, resident + 0x38u) != rd32(rdram, newest + 0x38u) &&
                     s_logged.insert(static_cast<uint64_t>(resident) << 32 | newest).second)
                     std::fprintf(stderr, "[dc:resident] guess %s frame %llu caller %08x place %016llx: GS holds %08x \"%.32s\", newest %08x \"%.32s\"\n",
@@ -3442,7 +3443,7 @@ namespace dc::native
                     for (uint32_t texel : texture->rgba)
                         alphaLo = std::min(alphaLo, texel >> 24), alphaHi = std::max(alphaHi, texel >> 24);
                 std::fprintf(stderr, "[dc:dump] 3D sprite \"%.16s\" tex0 %016llx %ux%u alpha %u..%u uv (%.0f %.0f)-(%.0f %.0f) rgba %08x ALPHA %llx blend %d fog %d at (%.0f %.0f)\n",
-                             record != 0u ? reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)) : "", static_cast<unsigned long long>(material.tex0),
+                             record != 0u ? reinterpret_cast<const char *>(rdram + ((record + 8u) & bozo::kRamMask)) : "", static_cast<unsigned long long>(material.tex0),
                              texture ? texture->width : 0u, texture ? texture->height : 0u, alphaLo, alphaHi, u[0], v[0], u[3], v[3], rgba[0],
                              static_cast<unsigned long long>(g_alpha2D), static_cast<int>(material.blend), fog ? 1 : 0, p[0].x, p[0].y);
             }
@@ -3726,7 +3727,7 @@ namespace dc::native
                 for (int32_t i = std::min(count, 1023); i >= 0; --i)
                 {
                     const uint32_t record = kTextureManager + 0x10F8u + static_cast<uint32_t>(i) * 0x50u;
-                    if ((rd64(rdram, record + 0x28u) & kPlace) == (tex0 & kPlace) && rdram[(record + 8u) & 0x1FFFFFFu] != 0u)
+                    if ((rd64(rdram, record + 0x28u) & kPlace) == (tex0 & kPlace) && rdram[(record + 8u) & bozo::kRamMask] != 0u)
                         return record;
                 }
                 return 0u;
@@ -3761,15 +3762,15 @@ namespace dc::native
             const uint32_t src = recordAtPlace(rdram, srcTex0, kTexturePlace, "MGMoveImage");
             if (g_dump2D)
                 std::fprintf(stderr, "[dc:dump] texture copy (%d,%d %dx%d) from %08x \"%.16s\" (first at its place %08x) to %08x \"%.16s\" (first %08x) at %d,%d\n",
-                             r.x, r.y, r.w, r.h, src, src != 0u ? reinterpret_cast<const char *>(rdram + ((src + 8u) & 0x1FFFFFFu)) : "", recordAt(srcTex0), dst,
-                             dst != 0u ? reinterpret_cast<const char *>(rdram + ((dst + 8u) & 0x1FFFFFFu)) : "", recordAt(dstTex0), dx, dy);
+                             r.x, r.y, r.w, r.h, src, src != 0u ? reinterpret_cast<const char *>(rdram + ((src + 8u) & bozo::kRamMask)) : "", recordAt(srcTex0), dst,
+                             dst != 0u ? reinterpret_cast<const char *>(rdram + ((dst + 8u) & bozo::kRamMask)) : "", recordAt(dstTex0), dx, dy);
             // DC_PROBE_COPIES=1 (diagnosis): every copy between two records (the face expressions), with the frame.
             static const bool s_probeCopies = std::getenv("DC_PROBE_COPIES") != nullptr;
             if (s_probeCopies && src != 0u && dst != 0u)
                 std::fprintf(stderr, "[dc:copies] frame %llu: (%d,%d %dx%d) of \"%.16s\" %08x to \"%.16s\" %08x at %d,%d\n",
                              static_cast<unsigned long long>(g_publishedFrames), r.x, r.y, r.w, r.h,
-                             reinterpret_cast<const char *>(rdram + ((src + 8u) & 0x1FFFFFFu)), src,
-                             reinterpret_cast<const char *>(rdram + ((dst + 8u) & 0x1FFFFFFu)), dst, dx, dy);
+                             reinterpret_cast<const char *>(rdram + ((src + 8u) & bozo::kRamMask)), src,
+                             reinterpret_cast<const char *>(rdram + ((dst + 8u) & bozo::kRamMask)), dst, dx, dy);
             if (g_toggles.noCopies)
                 return;
             if (src == 0u || dst == 0u)
@@ -3843,7 +3844,7 @@ namespace dc::native
                     if (FILE *out = pixels != 0u && w * h <= 0x100000u ? std::fopen(path, "wb") : nullptr)
                     {
                         for (uint32_t i = 0; i < w * h; ++i)
-                            std::fputc(rdram[(pixels + i) & 0x1FFFFFFu], out);
+                            std::fputc(rdram[(pixels + i) & bozo::kRamMask], out);
                         std::fclose(out);
                     }
                 }
@@ -4284,7 +4285,7 @@ namespace dc::native
                     for (uint32_t texel : texture->rgba)
                         alphaLo = std::min(alphaLo, texel >> 24), alphaHi = std::max(alphaHi, texel >> 24);
                 std::fprintf(stderr, "[dc:dump] haze (%d,%d %dx%d) of the frame, mask %08x \"%.16s\" %s alpha %u..%u from (%d,%d %dx%d) to (%d,%d %dx%d)\n",
-                             frame.x, frame.y, frame.w, frame.h, mask, mask != 0u ? reinterpret_cast<const char *>(rdram + ((mask + 8u) & 0x1FFFFFFu)) : "",
+                             frame.x, frame.y, frame.w, frame.h, mask, mask != 0u ? reinterpret_cast<const char *>(rdram + ((mask + 8u) & bozo::kRamMask)) : "",
                              texture ? "decoded" : "NOT decoded", alphaLo, alphaHi, maskFrom.x, maskFrom.y, maskFrom.w, maskFrom.h, maskTo.x, maskTo.y,
                              maskTo.w, maskTo.h);
             }
@@ -4378,7 +4379,7 @@ namespace dc::native
                         }
                     const Rect &to = record == textureA ? toA : toB, &from = record == textureA ? fromA : fromB;
                     std::fprintf(stderr, "[dc:dump] blendTextuer place %x target %u: %s \"%.16s\" tex0 %016llx %ux%u alpha %u..%u rgb max %u, ALPHA %llx, from (%d,%d %dx%d) to (%d,%d %dx%d)\n",
-                                 place, target, record == textureA ? "A" : "B", record != 0u ? reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)) : "",
+                                 place, target, record == textureA ? "A" : "B", record != 0u ? reinterpret_cast<const char *>(rdram + ((record + 8u) & bozo::kRamMask)) : "",
                                  record != 0u ? static_cast<unsigned long long>(rd64(rdram, record + 0x28u)) : 0ull, texture ? texture->width : 0u,
                                  texture ? texture->height : 0u, alphaLo, alphaHi, rgbHi, static_cast<unsigned long long>(g_alpha2D), from.x, from.y,
                                  from.w, from.h, to.x, to.y, to.w, to.h);
@@ -4658,7 +4659,7 @@ namespace dc::native
             const uint32_t record = pixels != 0u ? textureRecord(rdram, name) : 0u;
             if (record == 0u)
                 return;
-            auto wr32 = [rdram](uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1FFFFFFu), &value, 4); };
+            auto wr32 = [rdram](uint32_t address, uint32_t value) { std::memcpy(rdram + (address & bozo::kRamMask), &value, 4); };
             const uint32_t keptPixels = rd32(rdram, record + 0x38u), keptPalette = rd32(rdram, record + 0x48u), keptOrder = rd32(rdram, record + 0x4Cu);
             wr32(record + 0x38u, pixels);
             wr32(record + 0x48u, palette);
@@ -4675,7 +4676,7 @@ namespace dc::native
             static int s_logged = 0;
             if (std::getenv("DC_PROBE_2D") && s_logged++ < 40)
                 std::fprintf(stderr, "[dc:2d] fixed texture \"%.32s\" record %08x kind %u %ux%u gs order %u: %s\n",
-                             reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)), record, rd32(rdram, record + 4u) >> 16,
+                             reinterpret_cast<const char *>(rdram + ((record + 8u) & bozo::kRamMask)), record, rd32(rdram, record + 4u) >> 16,
                              rd32(rdram, record) >> 16, rd32(rdram, record + 4u) & 0xFFFFu, gsOrder != 0u ? 1u : 0u,
                              texture ? "decoded" : "NOT decoded");
         }
@@ -4712,10 +4713,10 @@ namespace dc::native
             if (record == 0u)
             {
                 std::fprintf(stderr, "[dc:2d] fixed Z texture \"%.32s\" from file %08x: no record of that name\n",
-                             reinterpret_cast<const char *>(rdram + ((file + 0x10u) & 0x1FFFFFFu)), file);
+                             reinterpret_cast<const char *>(rdram + ((file + 0x10u) & bozo::kRamMask)), file);
                 return;
             }
-            auto wr32 = [rdram](uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1FFFFFFu), &value, 4); };
+            auto wr32 = [rdram](uint32_t address, uint32_t value) { std::memcpy(rdram + (address & bozo::kRamMask), &value, 4); };
             const uint32_t keptPixels = rd32(rdram, record + 0x38u), keptPalette = rd32(rdram, record + 0x48u), keptOrder = rd32(rdram, record + 0x4Cu);
             wr32(record + 0x38u, pixels);
             wr32(record + 0x48u, palette);
@@ -4731,7 +4732,7 @@ namespace dc::native
                 g_pinned[record] = {keptPixels, rd64(rdram, record + 0x28u), texture};
             if (std::getenv("DC_PROBE_2D"))
                 std::fprintf(stderr, "[dc:2d] fixed Z texture \"%.32s\" record %08x: %s\n",
-                             reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)), record, texture ? "decoded" : "NOT decoded");
+                             reinterpret_cast<const char *>(rdram + ((record + 8u) & bozo::kRamMask)), record, texture ? "decoded" : "NOT decoded");
         }
         // LoadTexture(TM2_head *, CTexture *, tbp, cbp) and LoadTexture(char *, u8 *, CTexture *, tbp, cbp).
         void finishTextureLoad(uint8_t *ram, R5900Context *ctx, Runtime *rt, uint32_t record, uint32_t tbp, uint32_t cbp, uint32_t caller)
@@ -5345,7 +5346,7 @@ namespace dc::native
             char name[33] = {};
             for (uint32_t k = 0; k < 32u; ++k)
             {
-                const char c = static_cast<char>(rdram[(entry + k) & 0x1FFFFFFu]);
+                const char c = static_cast<char>(rdram[(entry + k) & bozo::kRamMask]);
                 name[k] = (c >= 32 && c < 127) ? c : '.';
             }
             std::fprintf(stderr, "[dc:probe]  %3u tbp %5u tbw %2u psm 0x%02x tw %u th %u cbp %5u  %s\n", i,

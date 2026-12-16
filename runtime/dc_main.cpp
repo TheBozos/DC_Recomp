@@ -15,6 +15,7 @@
 #include "dc_state.h"
 #include "dc_warp.h"
 #include "dc_camera.h"
+#include "dc_coop.h"
 #include <string>
 #include <cstdlib>
 #include <vector>
@@ -78,7 +79,14 @@ int main(int argc, char **argv)
         if (a == "--frames" && i + 1 < argc)
             options.frames = std::stoul(argv[++i]);
         else if (a == "--pad-script" && i + 1 < argc)
-            options.padScript = argv[++i];
+        {
+            // FILE for player 1; N=FILE for player N (2-4: the co-op probe's player 2, dc_coop.h).
+            const std::string v = argv[++i];
+            if (v.size() > 2 && v[1] == '=' && v[0] >= '1' && v[0] <= '4')
+                (v[0] == '1' ? options.padScript : options.playerScripts[static_cast<size_t>(v[0] - '2')]) = v.substr(2);
+            else
+                options.padScript = v;
+        }
         else if (a == "--live-pad" && i + 1 < argc)
             livePad = argv[++i];
         else if (a == "--card-dir" && i + 1 < argc)
@@ -176,6 +184,7 @@ int main(int argc, char **argv)
     dc::cheats::install(d.runtime(), registry);
     dc::warp::install(d.runtime(), registry);
     dc::camera::install(d.runtime(), registry);
+    dc::coop::install(d.runtime(), registry);
     dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu);
     dc::pad::install(registry);
     // Save states: DC's own part (the engine saves its runtime, libraries and host).

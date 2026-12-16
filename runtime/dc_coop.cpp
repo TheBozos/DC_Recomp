@@ -47,7 +47,9 @@
 // 4 then 5) and lie out of the fight (the monsters leave them) for kDownFrames, then get up (motion 7) with half their
 // life. Their gauge: Toan's heart row as topStatusInfo draws it, under his rows (a hook on it draws it first).
 // Healing as Toan's: the floor's heal zones and healing water fill their life, and Square eats the quick item shown
-// (food: its life, one taken from the slot).
+// (food: its life, one taken from the slot; the cures).
+// Statuses as Toan's: a blow's (frozen, goo, poison; an amulet in a quick slot wards one off), timed out as his, and
+// their own colour when drawn (BtStatusErrColorSet's; Toan's no longer lights them).
 // Monsters and player 2 stop each other as they do Toan: MoveCheck keeps them out of a monster's body, and a monster that
 // came into theirs is put back on its edge (MoveCheck2's test; it is called directly, so no hook).
 //
@@ -126,6 +128,7 @@ namespace dc::coop
         constexpr uint32_t kBuiltinCount = sizeof kBuiltins / sizeof kBuiltins[0];
         constexpr float kSwitch = 30.0f;                                  // nearer by this much: the other player
         constexpr uint32_t kCheckHitUser = 0x001B5920u;                   // CCollisionData::CheckHitUser(pos, mask, h)
+        constexpr uint32_t kGetAmbient = 0x0012DD30u, kSetAmbient = 0x0012DD00u; // MGGetAmbient / MGSetAmbient(float *)
         constexpr uint32_t kHitHeights = 0x01DC1B40u;                     // DUN: the characters' heights for it
         constexpr uint32_t kHurt = 6u;                                    // Toan's damage motion
         constexpr uint32_t kHurtFrames = 128u, kSpared = 160u;          // motion 6 to t 333; BtCheckDamageProc's 0xA0
@@ -196,6 +199,10 @@ namespace dc::coop
             uint32_t rising;     // frames of getting up left
             float back;          // the camera: how far it is drawn back for both (eased)
             uint32_t healing;    // in a heal zone or healing water last frame
+            uint32_t ailments;   // their statuses, the game's bits (kFrozen, kGoo, kPoison, kStrong)
+            int32_t ailTime;     // frames left of kFrozen / kStrong (then all clear, as the game's)
+            uint32_t poisonCount;
+            uint32_t seed;       // their rolls (the game rolls rand(); a generator of their own leaves its sequence be)
         };
         static_assert(sizeof(State) <= kScratch - kState);
         static_assert(kClothArea + kCloths * (kClothEnd - kClothBegin) <= kPolys);
@@ -421,6 +428,56 @@ namespace dc::coop
             return !(x < ox + rdf(ram, water + 0x530u) || ox + rdf(ram, water + 0x560u) <= x || z < oz + rdf(ram, water + 0x538u) ||
                      oz + rdf(ram, water + 0x568u) <= z || rdf(ram, water + 0x534u) <= y);
         }
+        // Statuses as Toan's (UserStatus + char * 4 + 0x42C8): a monster's blow gives them (BtCheckDamageProc), an amulet
+        // in a quick slot wards one off (its charge used), BtSetStatusErr sets them, motionDrive times them out. Frozen: no
+        // control for 300 frames; goo: half speed; poison: 4 % of their life every 180 frames; kStrong (the stamina
+        // drink's): attack and defence doubled for 1800 frames. The curse only locks the battle menu's weapons: not theirs.
+        constexpr uint32_t kFrozen = 4u, kStrong = 8u, kPoison = 0x10u, kGoo = 0x40u;
+        constexpr uint32_t kStatusSound = 0x6Bu;
+        void afflict(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s, uint32_t what)
+        {
+            const auto sound = [&] { call(rt, ram, ctx, kSoundPlay, {kStatusSound, 0xFFFFFFFFu, 0u}, {}); };
+            if (what == kGoo && !(s.ailments & 0x1Cu))
+                s.ailments |= kGoo, sound();
+            else if (what == kPoison && !(s.ailments & 0x0Cu))
+                s.ailments = (s.ailments | kPoison) & ~kGoo, sound();
+            else if (what == kStrong && !(s.ailments & kFrozen))
+                s.ailments |= kStrong, s.ailTime = 1800;
+            else if (what == kFrozen)
+                s.ailments = (s.ailments | kFrozen) & ~0x58u, s.ailTime = 300, sound();
+        }
+        // CheckActItemSlot: an amulet in a quick slot takes the status instead, a charge used (the last empties it).
+        bool warded(uint8_t *ram, const R5900Context *ctx, Runtime *rt, uint32_t status, uint32_t amulet)
+        {
+            for (uint32_t i = 0; i < 3u; ++i)
+                if (static_cast<uint16_t>(rd16s(ram, status + 0x4362u + i * 2u)) == amulet)
+                {
+                    const uint32_t charge = status + 0x8B14u + i * 4u;
+                    const int32_t left = rd32s(ram, charge) - 1;
+                    std::memcpy(ram + charge, &left, 4);
+                    if (left < 1)
+                        call(rt, ram, ctx, kDelActiveItem, {i + 1u}, {});
+                    return true;
+                }
+            return false;
+        }
+        // The blow of the sphere: its statuses, on one roll of 100 (BtCheckDamageProc's order).
+        void blowStatuses(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s, uint32_t status, uint32_t flags)
+        {
+            s.seed = s.seed * 1103515245u + 12345u;
+            const uint32_t roll = (s.seed >> 16) % 100u;
+            if ((flags & 0x1000u) && roll < 65u)
+                afflict(ram, ctx, rt, s, kStrong);
+            if (flags & 0x100000u)
+                afflict(ram, ctx, rt, s, kFrozen);
+            if ((flags & 0x100u) && roll < 65u && !warded(ram, ctx, rt, status, 0x84u))
+                afflict(ram, ctx, rt, s, kFrozen);
+            if ((flags & 0x200u) && roll < 65u && !(s.ailments & kPoison) && !warded(ram, ctx, rt, status, 0x87u))
+                afflict(ram, ctx, rt, s, kPoison);
+            if ((flags & 0x800u) && roll < 65u && !(s.ailments & kGoo) && !warded(ram, ctx, rt, status, 0x86u))
+                afflict(ram, ctx, rt, s, kGoo);
+        }
+
         void heal(uint8_t *ram, const R5900Context *ctx, Runtime *rt, State &s, uint32_t status, int32_t lifeMax, bool item)
         {
             if (s.down || s.rising)
@@ -434,8 +491,8 @@ namespace dc::coop
             }
             else
                 s.healing = 0u;
-            if (!item || s.swing || s.hurt || s.life >= lifeMax)
-                return;
+            if (!item || s.swing || s.hurt || (s.ailments & kFrozen))
+                return; // frozen: the game takes no item either (0x1DC4518)
             const int32_t slot = rd32s(ram, kActiveItems);
             if (slot < 1 || slot > 3)
                 return;
@@ -443,15 +500,33 @@ namespace dc::coop
             const uint32_t id = static_cast<uint16_t>(rd16s(ram, at));
             if (rd16s(ram, at + 6u) < 1 || id < 0x51u || id == 0xFFFFu)
                 return;
+            // Whether it does anything (checkItemUsed): food at less than full life, a cure for a status they have.
+            bool usable = false;
+            switch (id)
+            {
+            case 0xAAu: case 0x9Bu: case 0x95u: case 0x94u: usable = s.life < lifeMax; break;
+            case 0x9Au: usable = (s.ailments & 0x74u) != 0u; break;
+            case 0x99u: usable = (s.ailments & kGoo) != 0u; break;
+            case 0x97u: usable = (s.ailments & kPoison) != 0u; break;
+            case 0x96u: usable = true; break;
+            default: break; // water (they have no thirst), the amulets, the rest
+            }
+            if (!usable)
+                return;
+            // What it does (usedActiveItem).
             const uint32_t entry = kItemList + (id - 0x51u) * 0x14u;
-            int32_t amount = 0;
+            const uint32_t kind = static_cast<uint16_t>(rd16s(ram, entry + 8u)), flags = rd32(ram, entry + 4u);
             if (id == 0xAAu)
-                amount = 200;
-            else if ((static_cast<uint16_t>(rd16s(ram, entry + 8u)) & 4u) && (rd32(ram, entry + 4u) & 0x40u))
-                amount = rd16s(ram, entry + 10u);
-            if (amount <= 0)
-                return; // not food: the cures are for statuses player 2 does not get
-            s.life = std::min(lifeMax, s.life + amount);
+                s.life = std::min(lifeMax, s.life + 200);
+            else if ((kind & 4u) && (flags & 0x40u))
+                s.life = std::min(lifeMax, s.life + rd16s(ram, entry + 10u));
+            if (id != 0xAAu && (kind & 1u))
+            {
+                if (flags & 0x1000u)
+                    afflict(ram, ctx, rt, s, kStrong), call(rt, ram, ctx, kSoundPlay, {0x6Fu, 0xFFFFFFFFu, 0u}, {});
+                if (((flags & 0x20000u) && (s.ailments & kGoo)) || ((flags & 0x8000u) && (s.ailments & kPoison)) || (flags & 0x3C000u))
+                    s.ailments = 0u, s.ailTime = 0;
+            }
             call(rt, ram, ctx, kSoundPlay, {kItemSound, 0xFFFFFFFFu, 0u}, {});
             call(rt, ram, ctx, kDelActiveItem, {static_cast<uint32_t>(slot)}, {});
         }
@@ -494,6 +569,7 @@ namespace dc::coop
                 if (old.magic == kMagic)
                 {
                     s.life = old.life, s.lifeSet = old.lifeSet, s.down = old.down, s.rising = old.rising;
+                    s.ailments = old.ailments, s.ailTime = old.ailTime, s.poisonCount = old.poisonCount, s.seed = old.seed;
                     s.toanValid = old.toanValid;
                     std::memcpy(s.toanState, old.toanState, kMotionStateSize);
                     std::memcpy(s.toanFields, old.toanFields, kMotionFieldsSize);
@@ -544,6 +620,8 @@ namespace dc::coop
             }
             if (s.hurt)
                 --s.hurt;
+            if (s.ailments & kFrozen)
+                amount = 0.0f, pressed = false, s.queued = 0u; // frozen: no step, no blow (a swing playing ends)
             if (still || s.hurt)
             {
                 // Hit: no control until the motion is over, the knock-back slowing.
@@ -588,7 +666,7 @@ namespace dc::coop
                 const float fwx = cx / cl, fwz = cz / cl; // forward
                 const float rgx = -fwz, rgz = fwx;        // right
                 dx = fwx * ay + rgx * ax, dz = fwz * ay + rgz * ax;
-                const float scale = kSpeed * std::fmin(amount, 1.0f) / amount;
+                const float scale = kSpeed * std::fmin(amount, 1.0f) / amount * (s.ailments & kGoo ? 0.5f : 1.0f);
                 dx *= scale, dz *= scale;
                 if (!s.swing || turn)
                     s.yaw = std::atan2(dx, dz);
@@ -640,8 +718,9 @@ namespace dc::coop
                     s.hurt = kHurtFrames, s.spared = kSpared;
                     s.swing = 0u, s.queued = 0u, s.lunge = 0.0f;
                     // The damage: the attack less the defence (half their life for the 0x80000 attacks).
-                    int32_t damage = static_cast<int32_t>(rd32(ram, sphere + 0x34u)) -
-                                     static_cast<int32_t>(rd32(ram, status + character * 4u + 0x4348u));
+                    const int32_t defence = static_cast<int32_t>(rd32(ram, status + character * 4u + 0x4348u));
+                    int32_t damage = static_cast<int32_t>(rd32(ram, sphere + 0x34u)) - (s.ailments & kStrong ? defence * 2 : defence);
+                    blowStatuses(ram, ctx, rt, s, status, rd32(ram, sphere + 0x50u));
                     damage = std::max(damage, 0);
                     if (rd32(ram, sphere + 0x50u) & 0x80000u)
                         damage = lifeMax >> 1;
@@ -653,7 +732,28 @@ namespace dc::coop
                         call(rt, ram, ctx, kHitValueEntry, {values, mark, static_cast<uint32_t>(damage), 2u, 0u}, {});
                     }
                     if (s.life == 0)
-                        s.hurt = 0u, s.spared = 0u, s.down = kDownFrames; // knocked out
+                        s.hurt = 0u, s.spared = 0u, s.down = kDownFrames, s.ailments = 0u, s.ailTime = 0; // knocked out
+                }
+            }
+            // Statuses run their time (motionDrive's and BtStatusErrStep's).
+            if ((s.ailments & (kFrozen | kStrong)) && s.ailTime > 0 && !--s.ailTime)
+                s.ailments = 0u;
+            if (++s.poisonCount > 179u)
+            {
+                s.poisonCount = 0u;
+                if ((s.ailments & kPoison) && !s.down && !s.rising && s.life > 0)
+                {
+                    const int32_t loss = static_cast<int32_t>(0.04 * static_cast<double>(lifeMax));
+                    s.life = std::max(s.life - loss, 0);
+                    const uint32_t values = rd32(ram, kHitValues), mark = kScratch + 0x130u;
+                    if (values)
+                    {
+                        const float height = rdf(ram, kHitHeights + std::min(character, 4u) * 4u);
+                        wrf(ram, mark, s.x), wrf(ram, mark + 4u, s.y + height), wrf(ram, mark + 8u, s.z), wrf(ram, mark + 12u, 1.0f);
+                        call(rt, ram, ctx, kHitValueEntry, {values, mark, static_cast<uint32_t>(loss), 2u, 0u}, {});
+                    }
+                    if (s.life == 0)
+                        s.hurt = 0u, s.spared = 0u, s.down = kDownFrames, s.ailments = 0u, s.ailTime = 0;
                 }
             }
             if (status)
@@ -834,6 +934,18 @@ namespace dc::coop
             store(ram, s);
             // ClothStep may have moved the object (it reads the root's world place back): the second player's place.
             call(rt, ram, ctx, kSetPosition, {kCharaMain}, {s.x, s.y, s.z});
+            // Their light: the scene's (Draw_MainUnit keeps it at its sp + 0x1D0 while Toan is drawn in his status's or
+            // his blow's), or their status's colour (BtStatusErrColorSet's, its last one).
+            const uint32_t toanLight = kScratch + 0x180u, light = kScratch + 0x190u;
+            call(rt, ram, ctx, kGetAmbient, {toanLight}, {});
+            std::memcpy(ram + light, ram + ((ctx->r[29].uw[0] + 0x1D0u) & 0x1FFFFFFu), 16);
+            struct Tint { uint32_t bit; float r, g, b; };
+            static constexpr Tint kTints[] = {{kFrozen, 127.5f, 127.5f, 127.5f}, {kGoo, 50.0f, 75.0f, 127.5f},
+                                              {kPoison, 47.0f, 0.5f, 63.75f}, {kStrong, 127.5f, 80.0f, 15.0f}};
+            for (const Tint &t : kTints)
+                if (s.ailments & t.bit)
+                    wrf(ram, light, t.r), wrf(ram, light + 4u, t.g), wrf(ram, light + 8u, t.b);
+            call(rt, ram, ctx, kSetAmbient, {light}, {});
             call(rt, ram, ctx, kDraw, {kCharaMain}, {});
             // Their weapon, in their hand (as Draw_MainUnit draws Toan's: its textures, its Draw), then Toan's textures
             // back for his own draw.
@@ -853,13 +965,14 @@ namespace dc::coop
                     call(rt, ram, ctx, kGetFramePos, {rd32(ram, weapon + 0xBCu), kTipName, tip}, {});
                     wrf(ram, tip + 12u, 1.0f);
                     wrf(ram, from, s.x), wrf(ram, from + 4u, s.y), wrf(ram, from + 8u, s.z), wrf(ram, from + 12u, 1.0f);
-                    const int16_t attackValue = rd16s(ram, have + 4u);
+                    const int16_t attackValue = static_cast<int16_t>(rd16s(ram, have + 4u) * (s.ailments & kStrong ? 2 : 1));
                     const uint32_t damage = static_cast<uint32_t>(static_cast<int32_t>(static_cast<float>(attackValue) * w.damage));
                     call(rt, ram, ctx, kCollisionSet, {col, tip, damage, 1u, 2u, 2u, 0u, 0u}, {w.radius, 0.0f});
                     call(rt, ram, ctx, kBasicDamage, {0u, 0u}, {});
                     call(rt, ram, ctx, kKickBack, {col, from, 2u}, {w.push, w.lift});
                 }
             }
+            call(rt, ram, ctx, kSetAmbient, {toanLight}, {}); // Toan's light back for his own draw
             for (uint32_t i = 0; i < kCloths; ++i)
                 if (cloth[i])
                     std::memcpy(ram + cloth[i] + kClothBegin, toanCloth.data() + i * clothSize, clothSize);

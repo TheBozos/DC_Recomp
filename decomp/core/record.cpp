@@ -35,68 +35,50 @@ namespace dc::decomp
                 // Its first host page taken whole: the other bytes there, before the block, are never touched in a run
                 // (else only the block's whole pages move, and the bytes on its partial pages stay in guest RAM).
                 bool head;
+                int chunks = 1; // its blocks: equal whole host pages each (the last one shorter)
             };
-            constexpr Spec kSpecs[kSpecBlocks + 1] = {
-                // CSaveData (save_data). The page after it is the sound driver's (msinBf), touched all the time.
-                {"save record", 0x1CD4140u, 0x131C0u, true},
-                // EdVillager: the town's villagers (CNPCharacter, 0x4CC bytes each).
-                {"villagers", 0x1D25B90u, 0xCE40u, false},
-                // def_vrtx: the bone matrices the motions make (64 bytes each, 16 per motion step).
-                {"bones", 0x1CECF00u, 0xBB80u, false},
-                // SystemMessage (a ClsMes), mes_data and mes_buff: the system message's window, the messages read and
-                // their buffer.
-                {"messages", 0x1CFB630u, 0x1D350u, false},
-                // anime_data: the characters' animation data.
-                {"anime data", 0x1D41970u, 0x6E00u, false},
-                // InteriorParts and MotionParts: the inside view's parts, the motions' parts.
-                {"parts", 0x1D4D5F0u, 0x6100u, false},
-                // buildMapDat and buildMapWork: the dungeon map's build data and work.
-                {"map build", 0x1D56DA0u, 0xED80u, false},
-                // argStrBuff and argValBuff: the scripts' string and value arguments.
-                {"script args", 0x1D65C20u, 0x1C200u, false},
-                // BeeTbl and MonsterTexAnim: the bees' table, the monsters' texture animations.
-                {"monster anime", 0x1D87380u, 0x8700u, false},
-                // DngWeaponFrm: the dungeon's weapon frames.
-                {"dungeon weapons", 0x1D91630u, 0xD440u, false},
-                // header_buff: the pack files' headers (their names' tree, read by strcasecmp; 256 KB).
-                {"pack headers", 0x1C7B0C0u, 0x40000u, false},
-                // sq_inf_tbl and se_inf_tbl: the sound driver's sequence and sound effect tables (GetSeNo's).
+            constexpr Spec kSpecs[] = {
+                // The main program's .bss after the data arena, to the overlays (0x1C74990..0x1DABD00), in chunks:
+                // the texture manager (TexManager), the pack files' headers (header_buff, the names' tree strcasecmp
+                // searches), the system messages (SystemMesBuffer, read at boot), the save record (CSaveData,
+                // save_data), the bone matrices (def_vrtx), the messages (SystemMessage, mes_data, mes_buff), the
+                // loading screen (now_load), the town editor's and the menus' message windows (EditMes1..,
+                // CommonMenuMes1.., AtoraNameMes), the town's villagers (EdVillager), the characters' animations and
+                // texture animations (anime_data, CharaTexAnimeData), the inside view's and the motions' parts, the
+                // dungeon map's build data, the scripts' arguments (argStrBuff, argValBuff), the map's animated objects
+                // (FrameObjAnim), the files' paths, the bees' table and the monsters' texture animations, the dungeon's
+                // weapon frames (DngWeaponFrm), the save files' table (SaveFileInfo) and the rest of the game's tables.
+                // Two places stay in guest RAM, where the engine's services reach them every frame: the pad's buffers
+                // (GamePad, 0x1CBC540..0x1CBC9B0: the pad library reads into them) and the sound driver's (msinCtx..
+                // transData, 0x1CE7570..0x1CECF00: ezTransToIOP sends them), but for its sequence and sound effect
+                // tables (sq_inf_tbl, se_inf_tbl: GetSeNo's) between them.
+                {"bss a", 0x1C74990u, 0x47BB0u, false, 4},   // to GamePad
+                {"bss b", 0x1CBC9B0u, 0x2ABC0u, false, 3},   // RunScript to msinCtx
                 {"sound tables", 0x1CE8640u, 0x4800u, false},
-                // FrameObjAnim: the map's animated objects' sequences (OBJ_ANIME_SEQ).
-                {"object anime", 0x1D81F20u, 0x1B00u, false},
-                // SaveFileInfo: the save files' table the memory card menus fill.
-                {"save files", 0x1D9EF80u, 0x18C0u, false},
-                // EditMes2, EditEventMes1/2, EditNameMes, EditSystemMes, EditHelpMes: the town editor's message windows
-                // (ClsMes, 0x17C0 bytes each).
-                {"editor messages", 0x1D1CD10u, 0x8E80u, false},
-                // CommonMenuMes1-3 and AtoraNameMes: the menus' message windows (ClsMes).
-                {"menu messages", 0x1DA0B90u, 0x5F00u, false},
-                // CharaTexAnimeData: the characters' texture animations (CTextureAnime's slots).
-                {"chara tex anime", 0x1D37450u, 0x2C00u, false},
-                // SystemMesBuffer: the system messages read at boot (sceCdRead fills it, once).
-                {"system messages", 0x1CBCA00u, 0x17740u, false},
-                // The dungeon overlay's .bss: its shot effects (ShotEffect, 0x326F0 bytes), monsters (MainMonstorUnit),
-                // the characters' effects (CharaMainEffect, CharaMainEffectCrash), the map field (DranMapField), the
-                // NPCs (NPCUnit), the hit marks (HitMark) and the collision data (CColData). The title overlay, loaded
-                // at the same addresses, reaches them only through the decompiled routines too.
-                {"shot effects", 0x1EC8940u, 0x326F0u, false},
-                {"monster units", 0x1DF87D0u, 0x10DE0u, false},
-                {"chara effects", 0x1E8DA60u, 0x142C0u, false},
-                {"map field", 0x1DE6200u, 0x9C00u, false},
-                {"npc units", 0x1EA8460u, 0x7BC0u, false},
-                {"hit marks", 0x1EBE140u, 0x6600u, false},
-                {"collision data", 0x1EFC140u, 0x3D90u, false},
-                // TexManager: the CTextureManager every model's material finds its texture in (its records' names,
-                // sizes and GS places; the port's texture hooks and the in-game menu's font read them through home).
-                {"texture manager", 0x1C75870u, 0x4E50u, false},
+                {"bss c", 0x1CECF00u, 0xBEE00u, false, 14}, // def_vrtx to the overlays
+                // The overlays' data: the dungeon overlay's .bss (_dun_bss_start..its end, 0x1DC4414..0x1F06B00: its
+                // shot effects, ShotEffect, monsters, MainMonstorUnit, the characters' effects, CharaMainEffect and
+                // CharaMainEffectCrash, the map field, DranMapField, the NPCs, NPCUnit, the hit marks, HitMark, the
+                // collision data, CColData, and the rest), where the title overlay, loaded at the same addresses, has
+                // its .data and .bss. Both reach them only through their decompiled routines; loading an overlay
+                // (sceCdRead) takes its chunks out once. Its text, before, stays in guest RAM.
+                {"overlay", 0x1DC4414u, 0x1426ECu, false, 10},
                 // GlobalDataBuffer: the data arena (CDataAlloc<1, 0x1690000> and the allocators InitializeDataBuffer
-                // carves after it: models, textures, motions, maps, scripts), in kArenaChunks blocks of equal whole
+                // carves after it: models, textures, motions, maps, scripts), in 32 blocks of equal whole
                 // host pages: the engine's file reads into it and its sound transfers from it take one chunk out.
                 // DC_ARENA=0 leaves it in guest RAM. The range starts at SinTable (0x2AA010) so that the host page
                 // with the allocators themselves (VisualData..ActiveData1, 0x2AB010..0x2AB080: each a CDataAlloc's
                 // base, top and size, passed as `this`) and SinTable's last 0x50 bytes is the first chunk's.
-                {"arena", 0x2AA010u, 0x19CA980u, false},
+                {"arena", 0x2AA010u, 0x19CA980u, false, 32},
             };
+            constexpr int chunkCount()
+            {
+                int n = 0;
+                for (const Spec &s : kSpecs)
+                    n += s.chunks;
+                return n;
+            }
+            static_assert(chunkCount() <= kBlocks, "more blocks than the record's 64-bit masks");
             constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
             constexpr uint32_t poolSize()
             {
@@ -125,7 +107,7 @@ namespace dc::decomp
                 std::map<uintptr_t, uint64_t> byNative; // the native instruction that touched it (a module offset)
             };
             Block g_state[kBlocks];
-            char g_names[kBlocks][16] = {}; // a block's name in the report (an arena chunk's: "arena N")
+            char g_names[kBlocks][24] = {}; // a block's name in the report (a chunk's: "arena N")
             uint8_t *g_ram = nullptr;
             std::function<uint64_t()> g_pc; // the running guest code's pc, its ra in the high half
             std::atomic<uint64_t> g_frame{0};
@@ -212,13 +194,14 @@ namespace dc::decomp
             uint32_t offset = 0;
             const char *arena = std::getenv("DC_ARENA");
             const bool arenaOn = !(arena && arena[0] == '0');
-            for (int k = 0; k <= kSpecBlocks; ++k)
+            int next = 0; // the first block of the spec
+            for (const Spec &s : kSpecs)
             {
-                const Spec &s = kSpecs[k];
                 uint8_t *const pool = g_pool + offset;
                 offset += pooled(s.size);
-                const bool isArena = k == kSpecBlocks;
-                if (isArena && !arenaOn)
+                const int first = next;
+                next += s.chunks;
+                if (std::strcmp(s.name, "arena") == 0 && !arenaOn)
                     continue;
                 // Guest RAM is not page-aligned on the host: the block's whole host pages only (its head page too
                 // where the spec says so).
@@ -227,23 +210,23 @@ namespace dc::decomp
                 const uintptr_t pageHi = to & ~uintptr_t(0xfff);
                 if (pageHi <= pageLo)
                     continue;
-                // The arena: kArenaChunks blocks of equal whole pages (the last one shorter), each native in the
-                // arena's pool at its own offset.
+                // Its chunks: blocks of equal whole pages (the last one shorter), each native in the spec's pool at its
+                // own offset.
                 const uintptr_t pages = (pageHi - pageLo) >> 12;
-                const uintptr_t step = isArena ? ((pages + kArenaChunks - 1) / kArenaChunks) << 12 : pageHi - pageLo;
-                for (int c = 0; c < (isArena ? kArenaChunks : 1); ++c)
+                const uintptr_t step = ((pages + s.chunks - 1) / s.chunks) << 12;
+                for (int c = 0; c < s.chunks; ++c)
                 {
-                    const int i = isArena ? kSpecBlocks + c : k;
+                    const int i = first + c;
                     Block &b = g_state[i];
                     b.pageLo = pageLo + c * step;
                     b.pageHi = std::min(pageHi, b.pageLo + step);
                     if (b.pageHi <= b.pageLo)
                         continue;
-                    g_blocks[i].lo = s.head ? s.lo : static_cast<uint32_t>(b.pageLo - base);
+                    g_blocks[i].lo = s.head && c == 0 ? s.lo : static_cast<uint32_t>(b.pageLo - base);
                     g_blocks[i].size = static_cast<uint32_t>(b.pageHi - base - g_blocks[i].lo);
                     b.native = pool + (g_blocks[i].lo - s.lo);
-                    if (isArena)
-                        std::snprintf(g_names[i], sizeof g_names[i], "arena %d", c);
+                    if (s.chunks > 1)
+                        std::snprintf(g_names[i], sizeof g_names[i], "%s %d", s.name, c);
                     else
                         std::snprintf(g_names[i], sizeof g_names[i], "%s", s.name);
                     b.armed = true;

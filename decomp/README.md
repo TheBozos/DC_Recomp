@@ -397,36 +397,34 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
 
 ### The native blocks
 
-Some state is reached through pointers, so its bytes cannot move word by word: `CSaveData` (`save_data`, 0x1CD4140,
-0x131C0 bytes: the play time, the flags, the party, the items and weapons, the towns, the dungeon's status at +
-0x540C), the town's villagers (`EdVillager`, 0x1D25B90, 0xCE40 bytes: the `CNPCharacter`s, 0x4CC bytes each), and
-sixteen more of the main program's .bss: the bone matrices (`def_vrtx`), the messages (`mes_data`, `mes_buff`), the
-anime data, the inside view's and the motions' parts, the message windows (`SystemMessage`, the town editor's
-`EditMes2`..`EditHelpMes`, the menus' `CommonMenuMes1`..`AtoraNameMes`), the characters' texture animations
-(`CharaTexAnimeData`), the dungeon map's build data and work, the scripts' arguments (`argStrBuff`, `argValBuff`), the
-bees' table and the monsters' texture animations, the dungeon's weapon frames, the pack files' headers (`header_buff`,
-256 KB: the names' tree `strcasecmp` searches), the sound driver's sequence and effect tables (`sq_inf_tbl`,
-`se_inf_tbl`), the map's animated objects (`FrameObjAnim`), the save files' table (`SaveFileInfo`), the system
-messages (`SystemMesBuffer`); and eight of the dungeon overlay's .bss objects: its shot effects (`ShotEffect`, 200
-KB), monsters (`MainMonstorUnit`), the characters' effects (`CharaMainEffect`, `CharaMainEffectCrash`), the map field
-(`DranMapField`), the NPCs (`NPCUnit`), the hit marks (`HitMark`) and the collision data (`CColData`). The data arena
-(`GlobalDataBuffer` and the allocators `InitializeDataBuffer` carves after it: 26 MB of models, textures, motions,
-maps and scripts, 0x2AB080..0x1C74990) is native too, with the allocators themselves (`VisualData`..`ActiveData1`, by
-their host page: the range starts at `SinTable`, 0x2AA010), in 32 blocks of equal whole host pages (`kArenaChunks`):
-the engine's own services that reach it (a file read into it, `sceCdRead`; a sound bank sent from it, `ezTransToIOP`;
-`sprintf` on a name there) take one ~830 KB chunk out until the next frame, not the whole arena (r3, r2 and boot: only
-the save state's load; the town walk: 161 single-chunk evictions in 4,200 frames). DC_ARENA=0 leaves it in guest RAM.
-The renderer's texel hashes gather a range across two chunks where its bytes live. A census (below) listed the guest
-code touching each; a table of their host pages maps an address to its block. Each moves whole (`core/record.cpp`,
-`include/dc/decomp/record.h`) into a native array, which `at()` and `home()` reach instead of guest RAM: its whole
-host pages, since guest RAM is not page-aligned on the host. The bytes on a partial page at either end stay in guest
-RAM. The save record also takes its first page whole (its other bytes, `SystemMesBuffer`'s last, are touched only
-once, at boot); its last 0 to 4 KB stay (the page after is the sound driver's, touched all the time). In on mode only:
-the check copies all of RAM around each routine it checks. The texture manager (`TexManager`, 0x1C75870, 0x4E50 bytes:
-its 196 texture records) is a block too since its readers reach it where it lives: the routines are decompiled, and
-the port's texture hooks (`resolveBinding`, the model's bindings, `CleanUpTextureList`'s record moves) and the in-game
-menu's font read it through `gameBytes`/`gameCopy` and `gameHome` (as raw guest reads it was taken out 44,000 times in
-r3).
+Some state is reached through pointers, so its bytes cannot move word by word. All of the game's .bss but its small
+data moves as regions, each in blocks of equal whole host pages (`core/record.cpp`'s `kSpecs`, 64 blocks at most): the
+data arena (`GlobalDataBuffer` and the allocators `InitializeDataBuffer` carves after it: 26 MB of models, textures,
+motions, maps and scripts, 0x2AB080..0x1C74990, with the allocators themselves, `VisualData`..`ActiveData1`, by their
+host page: the range starts at `SinTable`, 0x2AA010), in 32 blocks; the main program's .bss after it, to the overlays
+(0x1C74990..0x1DABD00, 1.2 MB: the texture manager's records, `TexManager`; the pack files' headers, `header_buff`,
+the names' tree `strcasecmp` searches; the system messages, `SystemMesBuffer`; `CSaveData`, `save_data`: the play
+time, the flags, the party, the items and weapons, the towns, the dungeon's status; the bone matrices, `def_vrtx`; the
+messages and their windows; the loading screen; the town's villagers, `EdVillager`; the characters' animations and
+texture animations; the inside view's and the motions' parts; the dungeon map's build data; the scripts' arguments;
+the map's animated objects; the files' paths; the bees' and the monsters' tables; the dungeon's weapon frames; the
+save files' table; the rest of the game's tables there) in 21 blocks and the sound driver's sequence and effect tables
+(`sq_inf_tbl`, `se_inf_tbl`) in one, but for two places the engine's services reach every frame: the pad's buffers
+(`GamePad`, 0x1CBC540..0x1CBC9B0: the pad library reads into them) and the sound driver's (`msinCtx`..`transData`,
+0x1CE7570..0x1CECF00: `ezTransToIOP` sends them); and the overlays' data (the dungeon overlay's .bss,
+0x1DC4414..0x1F06B00: its shot effects, monsters, the characters' effects, the map field, the NPCs, the hit marks, the
+collision data; the title overlay has its .data and .bss at the same addresses) in 10. An engine service that reaches
+a region (a file read into it, `sceCdRead`; a sound bank sent from it, `ezTransToIOP`; `sprintf` on a name there; an
+overlay's load) takes one block out until the next frame, not the region: in r3 and r2 only the save state's load
+does; in the town walk, 283 in 4,200 frames (161 of the arena's, 111 of the .bss's), all at a load; at boot, 52.
+DC_ARENA=0 leaves the arena in guest RAM. A census (below) listed the guest code touching each; a table of their host
+pages maps an address to its block. Each moves whole (`include/dc/decomp/record.h`) into a native array, which `at()`
+and `home()` reach instead of guest RAM: its whole host pages, since guest RAM is not page-aligned on the host. The
+bytes on a partial page at either end of a region stay in guest RAM. In on mode only: the check copies all of RAM
+around each routine it checks. The port's readers reach them where they live: its texture hooks (`resolveBinding`, the
+model's bindings, `CleanUpTextureList`'s record moves) read through `gameBytes`/`gameCopy`, the renderer's texel
+hashes gather a range across two blocks there, and the in-game menu reads through `gameHome` (as raw guest reads, the
+texture manager's records were taken out 44,000 times in r3).
 
 - **Its users first**: every loader of a block's pointers is decompiled (the save data's, the dungeon status's, the
   menus' and the dungeon's own copies, all gp words now native); then a census with the access watch

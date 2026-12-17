@@ -304,7 +304,7 @@ namespace dc::game
         r[19] = {};
         goto L1d4394;
     L1d42f4:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[18].uw[0] << 3);
         r[3].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
@@ -327,7 +327,7 @@ namespace dc::game
         if (call.callGuest(8, 0x123590, 0x1d434c)) // DistVector
             return;
     L1d434c:
-        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x50000;

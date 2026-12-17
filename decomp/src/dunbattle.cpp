@@ -255,7 +255,7 @@ namespace dc::game
         call.ctx->pc = 0x1dbb244; bozo_break(call.ram, call.ctx, call.rt, 0x7);
     L1dbb248:
         r[18].ud[0] = call.ctx->lo;
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (sd(r[18].ud[0]) < 0)
             goto L1dbb288;
         r[1].ud[0] = sd(r[18].ud[0]) < 16 ? 1 : 0;
@@ -273,7 +273,7 @@ namespace dc::game
     L1dbb288:
         r[2].ud[0] = 0x3510;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0xfcd0;
@@ -332,7 +332,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15a6b0, 0x1dbb374))
             return;
     L1dbb374:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[18].uw[0] << 2);
         r[3].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
@@ -1240,7 +1240,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.dunPaused);
         r[2].ud[0] = sx(world().dunHudFlag3);
         r[5].ud[0] = r[3].ud[0] | r[2].ud[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1dd540, 0x1db74a4))
             return;
     L1db74a4:
@@ -5483,7 +5483,7 @@ namespace dc::game
         r[1].ud[0] = 0x1f00000;
         word(call, 0x1f066d8) = 0;
         r[5].ud[0] = sx(world().btUraDungeon);
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;
         r[6] = {};
@@ -5574,7 +5574,7 @@ namespace dc::game
         if (call.callGuest(8, 0x126f70, 0x1db9470)) // LoadCollisionFile
             return;
     L1db9470:
-        r[3].ud[0] = sx(gpWord(call, -0x6320));
+        r[3].ud[0] = sx(world().nowMonstorUnit);
         word(call, r[3].uw[0] + 0x40) = r[2].uw[0];
         r[18].ud[0] = sx(w.dunMonsterData);
         r[16] = {};
@@ -5630,7 +5630,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         if (r[6].ud[0] == r[2].ud[0])
             goto L1db9568;
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5] = r[16];
         r[7].ud[0] = 0x26;
         r[2].ud[0] = 0x1f00000;

@@ -1192,6 +1192,7 @@ namespace dc::decomp
         {0x2a34b8, 4, offsetof(World, nowDngMap)},
         {0x2a34f4, 4, offsetof(World, nowWeaponHave)},
         {0x2a2384, 4, offsetof(World, readBuffer)},
+        {0x2a34d0, 4, offsetof(World, nowMonstorUnit)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];
 

@@ -4994,7 +4994,7 @@ namespace dc::game
             goto L1f3f6c;
         r[16].ud[0] = 1;
     L1f3f6c:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1d7a40, 0x1f3f78)) // CMonstorUnit::GetMonstorNum
             return;
     L1f3f78:

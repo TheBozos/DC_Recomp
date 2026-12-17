@@ -1461,6 +1461,9 @@ namespace dc::decomp
         // The read buffer (read_buffer): where the files read from the disc land before they are unpacked (each loader
         // sets it: the menus, the towns, the inside view, the dungeon, the opening, the fishing).
         uint32_t readBuffer = 0;                   // was 0x2A2384 (gp - 0x746C)
+        // The monster units' table in play (NowMonstorUnit: 0x510 bytes a unit, the current one at + 0x90; the
+        // dungeon's monster scripts reach their units through it).
+        uint32_t nowMonstorUnit = 0;               // was 0x2A34D0 (gp - 0x6320)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
         uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority

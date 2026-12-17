@@ -1951,4 +1951,71 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.close(0x130, saves);
     }
     DC_RESUMES(0x18da50, 0x18da64, 0x18da78, 0x18daa4, 0x18dabc, 0x18daec);
+
+    // int _GET_OBJ_POS(RS_STACKDATA *, int): the town script's GET_OBJ_POS: an object's position.
+    DC_ROUTINE(0x190f50, "_GET_OBJ_POS__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x190f70: goto L190f70;
+        case 0x190f7c: goto L190f7c;
+        case 0x190fb8: goto L190fb8;
+        case 0x190fcc: goto L190fcc;
+        case 0x190fe0: goto L190fe0;
+        case 0x190ff0: goto L190ff0;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[16] = r[5];
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x18a350, 0x190f70)) // GetStackInt
+            return;
+    L190f70:
+        r[4] = r[2];
+        if (call.callGuest(8, 0x18a430, 0x190f7c)) // GetObjHandle
+            return;
+    L190f7c:
+        if (r[2].ud[0] != 0)
+            goto L190f90;
+        r[2] = {};
+        goto L190ff4;
+    L190f90:
+        r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L190fa8;
+        r[2] = {};
+        goto L190ff4;
+    L190fa8:
+        r[4] = r[2];
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        if (call.callGuest(8, 0x18a930, 0x190fb8)) // get_obj_pos
+            return;
+    L190fb8:
+        r[4] = r[17];
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        f[12] = word(call, call.sp() + 0x30);
+        if (call.callGuest(8, 0x18a400, 0x190fcc)) // SetStack
+            return;
+    L190fcc:
+        r[4] = r[17];
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        f[12] = word(call, call.sp() + 0x34);
+        if (call.callGuest(8, 0x18a400, 0x190fe0)) // SetStack
+            return;
+    L190fe0:
+        r[4] = r[17];
+        f[12] = word(call, call.sp() + 0x38);
+        if (call.callGuest(8, 0x18a400, 0x190ff0)) // SetStack
+            return;
+    L190ff0:
+        r[2].ud[0] = 1;
+    L190ff4:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x190f50, 0x190f70, 0x190f7c, 0x190fb8, 0x190fcc, 0x190fe0, 0x190ff0);
 }

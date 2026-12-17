@@ -1038,7 +1038,7 @@ namespace dc::game
             goto L208af0;
         goto L208bb8;
     L208af0:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1d7a40, 0x208afc)) // CMonstorUnit::GetMonstorNum
             return;
     L208afc:

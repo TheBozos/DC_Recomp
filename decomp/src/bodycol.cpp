@@ -23,7 +23,6 @@ namespace dc::game
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
 
-        constexpr int16_t kUnits = -0x6320; // 0x2A34D0: the monster units
         constexpr uint32_t kGetStackInt = 0x1e1640, kGetStackFloat = 0x1e1690, kGetStackString = 0x1e16c0,
                            kSearchFrame = 0x128700, kPrintf = 0x104698;
     }
@@ -40,7 +39,7 @@ namespace dc::game
                                                                     {18, 0x30}, {17, 0x20}, {16, 0x10}};
         // An address in the unit's slots: the table + the unit's offset + the slot x 4 + 0x50000 + off.
         auto slotWord = [&](uint32_t off) -> uint32_t & {
-            r[3].ud[0] = sx(gpWord(call, kUnits));
+            r[3].ud[0] = sx(world().nowMonstorUnit);
             r[3].ud[0] = sx(r[20].uw[0] + r[3].uw[0]);
             r[3].ud[0] = sx(r[19].uw[0] + r[3].uw[0]);
             r[1].ud[0] = 0x50000;
@@ -92,7 +91,7 @@ namespace dc::game
         blue:
             f[22] = f[0];
         }
-        r[2].ud[0] = sx(gpWord(call, kUnits));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[18].ud[0] = sx(word(call, r[2].uw[0] + 0x90));
         r[17] = {};
         for (;;)
@@ -103,7 +102,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x1e3a8c))
                 return;
         slot:
-            r[4].ud[0] = sx(gpWord(call, kUnits));
+            r[4].ud[0] = sx(world().nowMonstorUnit);
             r[2].ud[0] = sx(r[18].uw[0] << 3);
             r[3].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
             r[2].ud[0] = sx(r[3].uw[0] << 3);
@@ -129,7 +128,7 @@ namespace dc::game
         found:
             if (r[2].ud[0] == 0)
             {
-                r[4].ud[0] = sx(gpWord(call, kUnits));
+                r[4].ud[0] = sx(world().nowMonstorUnit);
                 r[2].ud[0] = sx(r[18].uw[0] << 2);
                 r[3].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
                 r[2].ud[0] = sx(r[3].uw[0] << 2);
@@ -177,7 +176,7 @@ namespace dc::game
                     return;
             first:
                 r[4].ud[0] = 0x64;
-                r[2].ud[0] = sx(gpWord(call, kUnits));
+                r[2].ud[0] = sx(world().nowMonstorUnit);
                 r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
                 r[2].ud[0] = sx(r[17].uw[0] << 2);
                 r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
@@ -200,7 +199,7 @@ namespace dc::game
                     return;
             second:
                 r[4].ud[0] = 0x64;
-                r[2].ud[0] = sx(gpWord(call, kUnits));
+                r[2].ud[0] = sx(world().nowMonstorUnit);
                 r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
                 r[2].ud[0] = sx(r[17].uw[0] << 1);
                 r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
@@ -251,7 +250,7 @@ namespace dc::game
         if (call.callGuest(8, kGetStackInt, 0x1e3ccc))
             return;
     value:
-        r[5].ud[0] = sx(gpWord(call, kUnits));
+        r[5].ud[0] = sx(world().nowMonstorUnit);
         r[6].ud[0] = sx(word(call, r[5].uw[0] + 0x90));
         r[7].ud[0] = sx(static_cast<uint32_t>(w.bodyColourSlot));
         r[3].ud[0] = ~0ull;
@@ -283,7 +282,7 @@ namespace dc::game
         r[3].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
-            r[5].ud[0] = sx(gpWord(call, kUnits));
+            r[5].ud[0] = sx(world().nowMonstorUnit);
             r[3].ud[0] = sx(r[6].uw[0] << 3);
             r[4].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
             r[3].ud[0] = sx(r[4].uw[0] << 3);

@@ -1164,7 +1164,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         call.open(0x70, saves);
         word(call, call.sp()) = f[20];
         r[16] = r[4];
-        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x90));
         r[4].ud[0] = sx(call.sp() + 0x40);
         r[2].ud[0] = 0x1ea0000;
@@ -1174,7 +1174,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1e6234:
         r[2].ud[0] = 0x3510;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0xfcd0;

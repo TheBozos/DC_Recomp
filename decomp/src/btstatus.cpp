@@ -756,7 +756,7 @@ namespace dc::game
         r[16] = {};
         goto L1aff98;
     L1afee4:
-        r[5].ud[0] = sx(gpWord(call, -0x6320));
+        r[5].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[16].uw[0] << 2);
         r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 2);

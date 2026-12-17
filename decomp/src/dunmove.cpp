@@ -1782,7 +1782,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().dunLockOnIndex);
         r[2].ud[0] = 0x3510;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0xfcd0;
@@ -2158,7 +2158,7 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         word(call, 0x1dc4490) = 0;
     L1db1d7c:
-        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x94));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] == r[2].ud[0])
@@ -2199,7 +2199,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, 0x1dc4490));
         if (r[2].ud[0] != 0)
             goto L1db1e4c;
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1d7f30, 0x1db1e20)) // CMonstorUnit::CheckEventFlag2
             return;
     L1db1e20:
@@ -2224,7 +2224,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, 0x1dc4490));
         if (r[2].ud[0] != 0)
             goto L1db1ee0;
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1d7a40, 0x1db1e7c)) // CMonstorUnit::GetMonstorNum
             return;
     L1db1e7c:
@@ -2923,7 +2923,7 @@ namespace dc::game
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4980));
-        r[5].ud[0] = sx(gpWord(call, -0x6320));
+        r[5].ud[0] = sx(world().nowMonstorUnit);
         if (sd(r[3].ud[0]) < 0)
             goto L1db2894;
         r[1].ud[0] = sd(r[3].ud[0]) < 17 ? 1 : 0;
@@ -4170,7 +4170,7 @@ namespace dc::game
             return;
     L1db3994:
         w.dunMoveCount = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(call.sp() + 0xb0);
         r[2].ud[0] = 0x1dc0000;
         r[6].ud[0] = 0x1dc2550;
@@ -4504,7 +4504,7 @@ namespace dc::game
             return;
     L1db3e40:
         w.dunMoveCount = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(call.sp() + 0xb0);
         r[2].ud[0] = 0x1dc0000;
         r[6].ud[0] = 0x1dc2550;
@@ -5182,7 +5182,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().dunLockOnIndex);
         r[2].ud[0] = 0x3510;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0xfcd0;
@@ -5291,12 +5291,12 @@ namespace dc::game
                 return;
             goto L1db48dc;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db4910)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db4910:
-        r[3].ud[0] = sx(gpWord(call, -0x6320));
+        r[3].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(0xffffffff);
         word(call, r[3].uw[0] + 0x94) = r[2].uw[0];
         w.dunPaused = 0;
@@ -5698,7 +5698,7 @@ namespace dc::game
         goto L1db7268;
     L1db4e78:
         r[5].ud[0] = sx(world().btUraDungeon);
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;
         r[6] = {};
@@ -5746,13 +5746,13 @@ namespace dc::game
         r[2].ud[0] = 0x1ea0000;
         r[2].ud[0] = 0x1ea7ce0;
         world().dunRandomItem = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db4f2c)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db4f2c:
         r[5].ud[0] = sx(world().btUraDungeon);
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;
         r[6] = {};
@@ -5786,7 +5786,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1db9330, 0x1db4f98)) // BtLoadMonstor
             return;
     L1db4f98:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = 0x1dd0000;
         r[5].ud[0] = 0x1dd56f0;
         r[6].ud[0] = 8;
@@ -5815,7 +5815,7 @@ namespace dc::game
         world().dunEventMan = r[2].uw[0];
         r[2].ud[0] = 0x1e00000;
         r[2].ud[0] = 0x1df87d0;
-        gpWord(call, -0x6320) = r[2].uw[0];
+        world().nowMonstorUnit = r[2].uw[0];
         r[4].ud[0] = sx(world().nowDngMap);
         if (call.callGuest(8, 0x1c8e50, 0x1db5014)) // CDungeonMap::RsetMimicEvent
             return;
@@ -6164,7 +6164,7 @@ namespace dc::game
         goto L1db7268;
     L1db54a8:
         r[5].ud[0] = sx(world().btUraDungeon);
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;
         r[6] = {};
@@ -6198,12 +6198,12 @@ namespace dc::game
         if (call.callGuest(8, 0x1db9330, 0x1db5514)) // BtLoadMonstor
             return;
     L1db5514:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db5524)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db5524:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = 0x1d50000;
         r[6].ud[0] = sx(word(call, 0x1d56494));
@@ -6216,7 +6216,7 @@ namespace dc::game
         goto L1db7268;
     L1db5550:
         r[5].ud[0] = sx(world().btUraDungeon);
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;
         r[6] = {};
@@ -6250,12 +6250,12 @@ namespace dc::game
         if (call.callGuest(8, 0x1db9330, 0x1db55bc)) // BtLoadMonstor
             return;
     L1db55bc:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db55cc)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db55cc:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = 0x1d50000;
         r[6].ud[0] = sx(word(call, 0x1d5649c));
@@ -7167,7 +7167,7 @@ namespace dc::game
         word(call, 0x1d567f4) = 0;
         r[16].ud[0] = 0x190;
     L1db622c:
-        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x94));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] == r[2].ud[0])
@@ -7203,7 +7203,7 @@ namespace dc::game
     L1db62a4:
         if (r[2].ud[0] == 0)
             goto L1db62e4;
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1d7f30, 0x1db62b8)) // CMonstorUnit::CheckEventFlag2
             return;
     L1db62b8:
@@ -7225,7 +7225,7 @@ namespace dc::game
     L1db62f0:
         if (r[2].ud[0] == 0)
             goto L1db6368;
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1d7a40, 0x1db6304)) // CMonstorUnit::GetMonstorNum
             return;
     L1db6304:

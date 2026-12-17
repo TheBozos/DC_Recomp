@@ -1149,7 +1149,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().dunLockOnIndex);
         r[2].ud[0] = 0x3510;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0xfcd0;

@@ -1184,7 +1184,7 @@ namespace dc::game
     L1dac9a8:
         r[2].ud[0] = 0x1e00000;
         r[2].ud[0] = 0x1df87d0;
-        gpWord(call, -0x6320) = r[2].uw[0];
+        world().nowMonstorUnit = r[2].uw[0];
         r[2].ud[0] = 0x1ea0000;
         r[2].ud[0] = 0x1ea7590;
         world().nowWeaponHave = r[2].uw[0];
@@ -2961,7 +2961,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().dunEventMode);
         if (r[2].ud[0] != 0)
             goto L1dae7f0;
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1d8cd0, 0x1dae7f0))
             return;
     L1dae7f0:
@@ -3549,7 +3549,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().dunEventMode);
         if (r[2].ud[0] != 0)
             goto L1daefb0;
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1d9210, 0x1daefb0))
             return;
     L1daefb0:
@@ -4926,7 +4926,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1c3180, 0x1db0338))
             return;
     L1db0338:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(call.sp() + 0x200);
         if (call.callGuest(8, 0x1d7aa0, 0x1db0348))
             return;
@@ -6109,7 +6109,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().dunEventMode);
         if (r[2].ud[0] != 0)
             goto L1dadd4c;
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         if (call.callGuest(8, 0x1d9800, 0x1dadd4c)) // CMonstorUnit::DrawShadowMonstor
             return;
     L1dadd4c:
@@ -7596,12 +7596,12 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(w.btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db92f8)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db92f8:
-        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[4].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = 0x1dc4be0;
         r[6].ud[0] = 0xf;

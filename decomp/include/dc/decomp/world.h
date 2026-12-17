@@ -1113,8 +1113,8 @@ namespace dc::decomp
         int32_t opDancerScene = 0;                 // was 0x2A2FF4 (gp - 0x67FC)
         // The opening's second part's scene (OpB_DrawProcess).
         uint32_t opBScene = 0;                     // was 0x2A30B4 (gp - 0x673C)
-        // The opening's map model (MapLoad, MapLoad2).
-        uint32_t opMapModel = 0;                   // was 0x2A31CC (gp - 0x6624)
+        // The opening's two map models (files 4 and 5: MapLoad, MapLoad2; OpC_InitProcess's loop over both).
+        uint32_t opMapModels[2] = {};              // was 0x2A31C8, 0x2A31CC (gp - 0x6628, - 0x6624)
         // The name entry, the fish record board, the dungeon entry board:
         // The name entry's name (its buffer; InitNameRegist; CheckName's NameCompare).
         uint32_t nameEnterName = 0;                // was 0x2A2FAC (gp - 0x6844)

@@ -7206,7 +7206,7 @@ namespace dc::game
         if (name(0x1e2ab70, 0x1ddef50, 0x1dbe2e4))
             return;
     e2e4:
-        r[4].ud[0] = sx(gpWord(call, -0x6628));
+        r[4].ud[0] = sx(world().opMapModels[0]);
         if (initAnime(0x1e2ab70, 0x1dbe2f8))
             return;
     e2f8:
@@ -7227,7 +7227,7 @@ namespace dc::game
         if (name(0x1e2ac00, 0x1ddf148, 0x1dbe384))
             return;
     e384:
-        r[4].ud[0] = sx(world().opMapModel);
+        r[4].ud[0] = sx(world().opMapModels[1]);
         if (initAnime(0x1e2ac00, 0x1dbe398))
             return;
     e398:
@@ -14815,9 +14815,7 @@ namespace dc::game
             return;
     L1dbca38:
         r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = sx(call.gpRelative(-0x6628));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+        r[4].ud[0] = sx(world().opMapModels[r[16].uw[0]]); // r2, the old home's address, is the callee's to set
         r[5] = r[18];
         if (call.callGuest(8, 0x165d00, 0x1dbca54)) // InitObjAnime
             return;
@@ -16796,7 +16794,7 @@ namespace dc::game
                               0x1dc1db8, 0x1dc1dd8, 0x1dc1e00, 0x1dc1e18, 0x1dc1e28, 0x1dc1e40, 0x1dc1e58, 0x1dc1e70,
                               0x1dc1e88, 0x1dc1ea0, 0x1dc1eb8);
 
-    // void MapLoad(): the opening's map loaded (opMapModel): its models, collisions and textures. It waits:
+    // void MapLoad(): the opening's map loaded (opMapModels): its models, collisions and textures. It waits:
     // DC_OVERLAY_WAITS.
     DC_OVERLAY_ROUTINE(title, 0x1dbe5a0, "MapLoad__Fv", calls, none)
     {
@@ -16925,12 +16923,12 @@ namespace dc::game
         r[2].ud[0] = 4;
         if (r[17].ud[0] != r[2].ud[0])
             goto L1dbe67c;
-        gpWord(call, -0x6628) = r[16].uw[0];
+        w.opMapModels[0] = r[16].uw[0];
     L1dbe67c:
         r[2].ud[0] = 5;
         if (r[17].ud[0] != r[2].ud[0])
             goto L1dbe68c;
-        w.opMapModel = r[16].uw[0];
+        w.opMapModels[1] = r[16].uw[0];
     L1dbe68c:
         r[2].ud[0] = sd(r[17].ud[0]) < 67 ? 1 : 0;
         if (r[2].ud[0] != 0)
@@ -17503,12 +17501,12 @@ namespace dc::game
         r[2].ud[0] = 4;
         if (r[17].ud[0] != r[2].ud[0])
             goto L1dbed3c;
-        gpWord(call, -0x6628) = r[16].uw[0];
+        w.opMapModels[0] = r[16].uw[0];
     L1dbed3c:
         r[2].ud[0] = 0x4a;
         if (r[17].ud[0] != r[2].ud[0])
             goto L1dbed4c;
-        w.opMapModel = r[16].uw[0];
+        w.opMapModels[1] = r[16].uw[0];
     L1dbed4c:
         r[2].ud[0] = sd(r[17].ud[0]) < 69 ? 1 : 0;
         if (r[2].ud[0] != 0)

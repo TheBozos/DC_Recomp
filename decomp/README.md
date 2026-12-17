@@ -82,6 +82,23 @@ call to it, direct or indirect, reaches the decompiled routine.
   `OpeningInit`, `CGamePad::Init`, `MGInitVSyncCallBack` and `init_now_loading`, the shot effects' `Entry`s; a caller
   of a marked one is marked too. A check that runs past two minutes is named and ends the run (`[dc:decomp] the
   check of ... has run for two minutes`).
+- Where the generated code goes back to the dispatcher, ours does too, or the EE clock parts from the original's by a
+  dispatch (8 cycles, a checkpoint) and the events due are taken elsewhere: a vblank then lands on the other side of a
+  frame's end in some scene, and the game counts one frame more or less (coverage scenarios d1, d3 and d5 parted from
+  none so, every check passing). A jump through a register (a jump table's `jr`) is `if (call.checkpoint(8, target))
+  return; if (call.jump(target)) return;` before the `switch`: the dispatcher runs the thread on at the target, one of
+  the routine's labels. A function that calls itself (13 of them: `CFrame`'s tree walks, `search_tree`,
+  `CBound::UpDate`, `CheckRiverChain`) keeps the generated code's `recursed`: an invocation that made such a call
+  returns through the dispatcher, unless it returns to one of its own calls to itself (a nested invocation:
+  `call.recursedReturn(recursed, {sites})` after its close) or runs inside a port's out-call (a draw the port wraps),
+  where it leaves instead right after its call to itself comes back (`call.recursionReturned(site)`). Both do nothing
+  on the check's sides, where the original runs on a copy; the check cannot see them, so
+  `DC_TRACE_CHECKPOINTS=frame[,frames]` prints the engine's checkpoint trace (every checkpoint's pc and cycle, every
+  dispatch) to compare with a none run's line by line, and `DC_FRAME_EVERY=1` the clock at every frame's end. The same
+  trace found the title and the dungeon sharing 12 addresses where one overlay's routine starts and the other's has a
+  label: the thread running on at such a label went to the original (d4: a field's stale guest word read, the frame
+  animations a frame behind from then on); a label of the resident module now wins there, and a resident routine's
+  entry at another's label.
 - A routine the port wraps (the in-game cheats menu wraps the options' `MenuOptionKey` and `DrawMenuOption`,
   `runtime/dc_ingame_cheats.cpp`) is bound at its address all the same: the port's wrapper stays the address's
   function and calls the original through `dc::decomp::portOriginal(rt, addr)` (`core/install.cpp`), which runs the

@@ -117,6 +117,7 @@ namespace dc::game
         {
             constexpr uint32_t kStrcasecmp = 0x105238;
             auto &r = call.ctx->r;
+            bool recursed = false; // the generated code's (Call::recursedReturn)
             switch (from)
             {
             case 0x13ef14: goto compared;
@@ -142,10 +143,13 @@ namespace dc::game
                     return;
             child:
                 r[4] = r[17], r[5] = r[16];
+                recursed = true;
                 if (call.callSite(8, 0x13eef0, 0x13ef44))
                     return;
                 searchTree(call, 0);
                 if (call.left())
+                    return;
+                if (call.recursionReturned(0x13ef44))
                     return;
             searched:
                 if (r[2].ud[0] != 0)
@@ -155,6 +159,7 @@ namespace dc::game
             r[2] = {};
         done:
             call.close(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
+            call.recursedReturn(recursed, {0x13ef44});
         }
     }
 

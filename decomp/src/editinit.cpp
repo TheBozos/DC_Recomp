@@ -5575,6 +5575,7 @@ namespace dc::game
     // SetFrameAttr(CFrame *, int): it calls htoi, SetFrameAttr.
     DC_ROUTINE(0x125ef0, "SetFrameAttr__FP6CFramei", calls, v0)
     {
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         auto &r = call.ctx->r;
         switch (call.from)
         {
@@ -5830,7 +5831,10 @@ namespace dc::game
     L126274:
         r[4] = r[17];
         r[5] = r[16];
+        recursed = true;
         if (call.callGuest(8, 0x125ef0, 0x126284)) // SetFrameAttr
+            return;
+        if (call.recursionReturned(0x126284))
             return;
     L126284:
         r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x13c));
@@ -5846,6 +5850,7 @@ namespace dc::game
         lq(call.ram, (call.sp() + 0x10), &r[17]);
         lq(call.ram, call.sp(), &r[16]);
         r[29].ud[0] = sx(call.sp() + 0x40);
+        call.recursedReturn(recursed, {0x126284});
         return;
     }
     DC_RESUMES(0x125ef0, 0x125f30, 0x12617c, 0x125f6c, 0x126284, 0x126274);

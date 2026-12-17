@@ -248,6 +248,8 @@ namespace dc::game
         target = r[2].uw[0];
         if (call.checkpoint(8, target))
             return;
+        if (call.jump(target))
+            return;
     jump:
         switch (target)
         {
@@ -770,6 +772,8 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         target = r[2].uw[0];
         if (call.checkpoint(8, target))
+            return;
+        if (call.jump(target))
             return;
     jump:
         if (target == 0x2110b8)
@@ -3120,6 +3124,8 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         target = r[2].uw[0];
         if (call.checkpoint(8, target))
+            return;
+        if (call.jump(target))
             return;
     jump:
         if (target == 0x210f90)

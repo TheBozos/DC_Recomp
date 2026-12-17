@@ -2343,6 +2343,8 @@ namespace dc::game
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x1db2014: goto L1db2014;
@@ -2975,6 +2977,8 @@ namespace dc::game
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x1db2914: goto L1db2914;
@@ -3055,6 +3059,8 @@ namespace dc::game
         {
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
+                return;
+            if (call.jump(target))
                 return;
             switch (target)
             {
@@ -5530,6 +5536,8 @@ namespace dc::game
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x1db7268: goto L1db7268;
@@ -6085,6 +6093,8 @@ namespace dc::game
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x1db53c0: goto L1db53c0;
@@ -6419,6 +6429,8 @@ namespace dc::game
         {
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
+                return;
+            if (call.jump(target))
                 return;
             switch (target)
             {

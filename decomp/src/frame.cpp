@@ -320,6 +320,7 @@ namespace dc::game
         void searchFrame(const Call &call, uint32_t from)
         {
             auto &r = call.ctx->r;
+            bool recursed = false; // the generated code's (Call::recursedReturn)
             switch (from)
             {
             case 0x128724: goto named;
@@ -348,10 +349,13 @@ namespace dc::game
                     return;
             child:
                 r[4] = r[16], r[5] = r[17];
+                recursed = true;
                 if (call.callSite(8, 0x128700, 0x128754))
                     return;
                 searchFrame(call, 0);
                 if (call.left())
+                    return;
+                if (call.recursionReturned(0x128754))
                     return;
             searched:
                 if (r[2].ud[0] != 0)
@@ -361,6 +365,7 @@ namespace dc::game
             r[2] = {};
         done:
             call.close(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
+            call.recursedReturn(recursed, {0x128754});
         }
     }
 
@@ -1037,6 +1042,7 @@ namespace dc::game
     // CFrame::GetFrameNum(): it calls CFrame::GetFrameNum.
     DC_ROUTINE(0x128020, "GetFrameNum__6CFrameFv", calls, v0)
     {
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         auto &r = call.ctx->r;
         switch (call.from)
         {
@@ -1053,7 +1059,10 @@ namespace dc::game
         goto L128058;
     L128040:
         r[4] = r[17];
+        recursed = true;
         if (call.callGuest(8, 0x128020, 0x12804c)) // CFrame::GetFrameNum
+            return;
+        if (call.recursionReturned(0x12804c))
             return;
     L12804c:
         r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
@@ -1070,6 +1079,7 @@ namespace dc::game
         lq(call.ram, (call.sp() + 0x10), &r[17]);
         lq(call.ram, call.sp(), &r[16]);
         r[29].ud[0] = sx(call.sp() + 0x30);
+        call.recursedReturn(recursed, {0x12804c});
         return;
     }
     DC_RESUMES(0x128020, 0x12804c, 0x128040);
@@ -1077,6 +1087,7 @@ namespace dc::game
     // CFrame::SetBrother(CFrame *): it calls CFrame::SetBrother.
     DC_ROUTINE(0x1280d0, "SetBrother__6CFrameFP6CFrame", calls, v0)
     {
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         auto &r = call.ctx->r;
         switch (call.from)
         {
@@ -1091,7 +1102,10 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto L128100;
         r[4] = r[3];
+        recursed = true;
         if (call.callGuest(8, 0x1280d0, 0x1280f8)) // CFrame::SetBrother
+            return;
+        if (call.recursionReturned(0x1280f8))
             return;
     L1280f8:
         goto L12810c;
@@ -1102,6 +1116,7 @@ namespace dc::game
     L12810c:
         lq(call.ram, call.sp(), &r[31]);
         r[29].ud[0] = sx(call.sp() + 0x10);
+        call.recursedReturn(recursed, {0x1280f8});
         return;
     }
     DC_RESUMES(0x1280d0, 0x1280f8);
@@ -1110,6 +1125,7 @@ namespace dc::game
     // sceVu0RotMatrixY, sceVu0RotMatrixZ, sceVu0AddVector, CFrame::GetLWMatrix.
     DC_ROUTINE(0x1281b0, "GetLWMatrix__6CFrameFPA4_f", calls, v0)
     {
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         auto &vf = call.ctx->vu0_vf;
         auto &acc = call.ctx->vu0_acc;
         auto &r = call.ctx->r;
@@ -1331,7 +1347,10 @@ namespace dc::game
     L128450:
         r[4] = r[3];
         r[5].ud[0] = sx(call.sp() + 0x30);
+        recursed = true;
         if (call.callGuest(8, 0x1281b0, 0x128460)) // CFrame::GetLWMatrix
+            return;
+        if (call.recursionReturned(0x128460))
             return;
     L128460:
         r[5].ud[0] = sx(r[17].uw[0] + 0x150);
@@ -1376,6 +1395,7 @@ namespace dc::game
         lq(call.ram, (call.sp() + 0x10), &r[17]);
         lq(call.ram, call.sp(), &r[16]);
         r[29].ud[0] = sx(call.sp() + 0xc0);
+        call.recursedReturn(recursed, {0x128460});
         return;
     }
     DC_RESUMES(0x1281b0, 0x128200, 0x128238, 0x128210, 0x128270, 0x1282f8, 0x128340, 0x12836c, 0x128398, 0x1283bc,
@@ -1385,6 +1405,7 @@ namespace dc::game
     // CFrame::GetBoundBox.
     DC_ROUTINE(0x128790, "GetBoundBox__6CFrameFP7CBoxVu0i", calls, v0)
     {
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         switch (call.from)
@@ -1488,7 +1509,10 @@ namespace dc::game
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x80);
         r[6].ud[0] = 1;
+        recursed = true;
         if (call.callGuest(8, 0x128790, 0x1288c4)) // CFrame::GetBoundBox
+            return;
+        if (call.recursionReturned(0x1288c4))
             return;
     L1288c4:
         r[4] = r[17];
@@ -1515,6 +1539,7 @@ namespace dc::game
         lq(call.ram, (call.sp() + 0x10), &r[17]);
         lq(call.ram, call.sp(), &r[16]);
         r[29].ud[0] = sx(call.sp() + 0xa0);
+        call.recursedReturn(recursed, {0x1288c4});
         return;
     }
     DC_RESUMES(0x128790, 0x12880c, 0x12881c, 0x128838, 0x128848, 0x128870, 0x12888c, 0x128854, 0x1288c4, 0x1288e4,
@@ -1523,6 +1548,7 @@ namespace dc::game
     // CFrame::SetAttr(CFrameAttr &, int, int): it calls CFrame::SetAttr.
     DC_ROUTINE(0x128b50, "SetAttr__6CFrameFR10CFrameAttrii", calls, v0)
     {
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         switch (call.from)
@@ -1672,7 +1698,10 @@ namespace dc::game
         r[5] = r[17];
         r[6].ud[0] = 1;
         r[7] = r[16];
+        recursed = true;
         if (call.callGuest(8, 0x128b50, 0x128d30)) // CFrame::SetAttr
+            return;
+        if (call.recursionReturned(0x128d30))
             return;
     L128d30:
         r[18].ud[0] = sx(word(call, r[18].uw[0] + 0x13c));
@@ -1689,6 +1718,7 @@ namespace dc::game
         lq(call.ram, (call.sp() + 0x10), &r[17]);
         lq(call.ram, call.sp(), &r[16]);
         r[29].ud[0] = sx(call.sp() + 0x40);
+        call.recursedReturn(recursed, {0x128d30});
         return;
     }
     DC_RESUMES(0x128b50, 0x128b80, 0x128d30, 0x128d18);

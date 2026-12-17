@@ -440,6 +440,8 @@ namespace dc::game
             const uint32_t target = r[3].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x1dcb30c: goto L1dcb30c;
@@ -579,6 +581,8 @@ namespace dc::game
         {
             const uint32_t target = r[3].uw[0];
             if (call.checkpoint(8, target))
+                return;
+            if (call.jump(target))
                 return;
             switch (target)
             {

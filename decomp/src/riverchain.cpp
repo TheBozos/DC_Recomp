@@ -30,6 +30,7 @@ namespace dc::game
         void riverChain(const Call &call, uint32_t from)
         {
             auto &r = call.ctx->r;
+            bool recursed = false; // the generated code's (Call::recursedReturn)
             World &w = world();
             switch (from)
             {
@@ -88,40 +89,52 @@ namespace dc::game
 
             r[5].ud[0] = sx(r[19].uw[0] - 1);
             r[4] = r[20], r[6] = r[18], r[7] = r[17], r[8] = r[16];
+            recursed = true;
             if (call.callSite(8, kSelf, 0x16fe30))
                 return;
             riverChain(call, 0);
             if (call.left())
+                return;
+            if (call.recursionReturned(0x16fe30))
                 return;
         left:
             if (r[2].ud[0] != 0)
                 goto one;
             r[5].ud[0] = sx(r[19].uw[0] + 1);
             r[4] = r[20], r[6] = r[18], r[7] = r[17], r[8] = r[16];
+            recursed = true;
             if (call.callSite(8, kSelf, 0x16fe60))
                 return;
             riverChain(call, 0);
             if (call.left())
+                return;
+            if (call.recursionReturned(0x16fe60))
                 return;
         right:
             if (r[2].ud[0] != 0)
                 goto one;
             r[6].ud[0] = sx(r[18].uw[0] - 1);
             r[4] = r[20], r[5] = r[19], r[7] = r[17], r[8] = r[16];
+            recursed = true;
             if (call.callSite(8, kSelf, 0x16fe90))
                 return;
             riverChain(call, 0);
             if (call.left())
+                return;
+            if (call.recursionReturned(0x16fe90))
                 return;
         up:
             if (r[2].ud[0] != 0)
                 goto one;
             r[6].ud[0] = sx(r[18].uw[0] + 1);
             r[4] = r[20], r[5] = r[19], r[7] = r[17], r[8] = r[16];
+            recursed = true;
             if (call.callSite(8, kSelf, 0x16fec0))
                 return;
             riverChain(call, 0);
             if (call.left())
+                return;
+            if (call.recursionReturned(0x16fec0))
                 return;
         down:
             r[3].ud[0] = r[2].ud[0] == 0 ? 0 : 1;
@@ -134,6 +147,7 @@ namespace dc::game
             r[2].ud[0] = 1;
         out:
             call.close(0x60, kSaves);
+            call.recursedReturn(recursed, {0x16fe30, 0x16fe60, 0x16fe90, 0x16fec0});
         }
     }
 

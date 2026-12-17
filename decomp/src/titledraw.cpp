@@ -507,6 +507,8 @@ namespace dc::game
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             // The table is the overlay's own: its targets are 0x1DC9F84 + 16 n, each calling the n-th draw.
             n = (target - 0x1dc9f84) / 16;
             if (target < 0x1dc9f84 || n >= 10 || (target - 0x1dc9f84) % 16 != 0)

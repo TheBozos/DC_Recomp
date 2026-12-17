@@ -236,6 +236,9 @@ namespace dc::decomp
         }
         bool g_noStops = false; // the check's decompiled side runs: its checkpoints only charge, its guest calls on copies
         int g_depth = 0;      // decompiled routines running (one inside another's GuestCall)
+        // Decompiled bodies running on the thread's context, each in an out-call of its own (every entry and label of a
+        // routine is an override): the context's out-call depth beyond them is a port's (or the engine's).
+        uint32_t g_entered = 0;
         const bool g_outerOnly = std::getenv("DC_DECOMP_OUTER") != nullptr; // check the outermost routine only
         int g_reference = 0;  // the check's original running: the routines it calls run their originals too
 
@@ -476,7 +479,8 @@ namespace dc::decomp
 
         // Every decompiled routine is reached here: the runtime sets ctx->pc to the address called before an override
         // runs (bozo/runtime.h, FunctionTable).
-        void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt);
+        void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt, bool outcall = true);
+        void resume(uint8_t *ram, R5900Context *ctx, Runtime *rt);
         void entry(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             Bound *b = resident(ctx->pc, rt);
@@ -484,9 +488,15 @@ namespace dc::decomp
             {
                 // An overlay routine's address while another module is resident: that module's function, as unbound;
                 // or, when the address is a label inside one of its functions (a thread running on there after a stop:
-                // the dispatcher asks the overrides first), that function from there.
+                // the dispatcher asks the overrides first), that function from there: ours when we have the label
+                // (the title's setTexScroll starts at 0x1db82d0, a label of the dungeon's motionDrive: the original
+                // ran on there and read a field's stale guest word, the frame animations skipped for a frame).
                 if (RecompiledFunction other = rt->functions.generated(ctx->pc))
                     return other(ram, ctx, rt);
+                const auto label = std::lower_bound(g_labels.begin(), g_labels.end(), ctx->pc,
+                                                    [](const Label &l, uint32_t a) { return l.pc < a; });
+                if (label != g_labels.end() && label->pc == ctx->pc)
+                    return resume(ram, ctx, rt);
                 if (const BozoResumeEntry *e = rt->functions.resumeEntry(ctx->pc))
                     return e->resume(ram, ctx, rt);
                 std::fprintf(stderr, "[dc:decomp] 0x%06x called with no module resident there\n", ctx->pc);
@@ -498,7 +508,7 @@ namespace dc::decomp
         void original(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             if (Bound *b = find(ctx->pc))
-                return run(b, 0, ram, ctx, rt);
+                return run(b, 0, ram, ctx, rt, false);
             for (const auto &w : g_wrapped)
                 if (w.first == ctx->pc)
                     return w.second(ram, ctx, rt);
@@ -528,6 +538,10 @@ namespace dc::decomp
                 if (e && e->resume == b.originalResume)
                     return run(&b, pc, ram, ctx, rt);
             }
+            // A label of one overlay's routine where the resident one's routine starts (12 such addresses between the
+            // title and the dungeon): that routine, called.
+            if (Bound *b = resident(pc, rt))
+                return run(b, 0, ram, ctx, rt);
             // An overlay routine's label while another module is resident: its function runs on, as unbound.
             if (!asked)
                 e = rt->functions.resumeEntry(pc);
@@ -536,7 +550,8 @@ namespace dc::decomp
             std::fprintf(stderr, "[dc:decomp] resumed at 0x%06x with no module resident there\n", pc);
             std::abort();
         }
-        void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        // `outcall`: entered as an override (an entry or a label: an out-call of its own), not by a port's override.
+        void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt, bool outcall)
         {
             if (from)
                 ++b->resumed;
@@ -574,7 +589,9 @@ namespace dc::decomp
             else
             {
                 const Call call{ram, ctx, rt, from};
+                g_entered += outcall;
                 b->routine->body(call);
+                g_entered -= outcall;
                 if (!ctx->leaving) // left: ctx->pc is where the thread goes on, in the original
                     finish(call);
             }
@@ -624,6 +641,25 @@ namespace dc::decomp
     bool Call::checkpoint(uint32_t cycles, uint32_t pc) const
     {
         return bozo::checkpoint(ram, ctx, rt, cycles, pc);
+    }
+
+    bool Call::jump(uint32_t target) const { return !g_noStops && bozo_jump(ram, ctx, rt, target); }
+
+    bool Call::recursedReturn(bool recursed, std::initializer_list<uint32_t> own) const
+    {
+        const uint32_t ra = ctx->r[31].uw[0];
+        if (!recursed || std::find(own.begin(), own.end(), ra) != own.end() || g_noStops || ctx->outcall > g_entered)
+            return false;
+        bozo_leave(ram, ctx, rt, ra);
+        return ctx->leaving != 0;
+    }
+
+    bool Call::recursionReturned(uint32_t site) const
+    {
+        if (g_noStops || ctx->outcall <= g_entered)
+            return false;
+        bozo_leave(ram, ctx, rt, site);
+        return ctx->leaving != 0;
     }
 
     bool Call::callGuest(uint32_t cycles, uint32_t callee, uint32_t site) const

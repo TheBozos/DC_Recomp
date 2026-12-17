@@ -1110,6 +1110,8 @@ namespace dc::game
         target = r[2].uw[0];
         if (call.checkpoint(8, target))
             return;
+        if (call.jump(target))
+            return;
         switch (target)
         {
         case 0x1d2cc0: goto step0;

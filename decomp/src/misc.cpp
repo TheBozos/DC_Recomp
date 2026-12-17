@@ -185,6 +185,7 @@ namespace dc::game
     void boundUpDate(const Call &call, uint32_t from)
     {
         auto &r = call.ctx->r;
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         switch (from)
         {
         case 0x13dcac:
@@ -214,14 +215,18 @@ namespace dc::game
         r[4].ud[0] = sx(*Ptr<uint32_t>{call.ram, r[16].uw[0]});
         if (r[4].ud[0] != 0)
         {
+            recursed = true;
             if (call.callSite(8, 0x13dc70, 0x13dcd0))
                 return;
             boundUpDate(call, 0);
             if (call.left())
                 return;
+            if (call.recursionReturned(0x13dcd0))
+                return;
         }
     done:
         call.close(0x20, {{31, 0x10}, {16, 0}});
+        call.recursedReturn(recursed, {0x13dcd0});
     }
     DC_ROUTINE(0x13dc70, "UpDate__6CBoundFv", calls, none) { boundUpDate(call, call.from); }
     DC_RESUMES(0x13dc70, 0x13dcac, 0x13dcbc, 0x13dcd0);
@@ -6629,6 +6634,7 @@ namespace dc::game
     // CFrameVu1::__as, CopyFrameVu1, CFrame::SetParent.
     DC_ROUTINE(0x127610, "CopyFrameVu1__FP9CFrameVu1P14CDataAlloc2<1>", calls, v0)
     {
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         auto &r = call.ctx->r;
         switch (call.from)
         {
@@ -6689,7 +6695,10 @@ namespace dc::game
     L1276ac:
         r[4] = r[17];
         r[5] = r[18];
+        recursed = true;
         if (call.callGuest(8, 0x127610, 0x1276bc)) // CopyFrameVu1
+            return;
+        if (call.recursionReturned(0x1276bc))
             return;
     L1276bc:
         r[4] = r[2];
@@ -6712,6 +6721,7 @@ namespace dc::game
         lq(call.ram, (call.sp() + 0x10), &r[17]);
         lq(call.ram, call.sp(), &r[16]);
         r[29].ud[0] = sx(call.sp() + 0x40);
+        call.recursedReturn(recursed, {0x1276bc});
         return;
     }
     DC_RESUMES(0x127610, 0x127650, 0x127660, 0x127678, 0x127690, 0x1276a0, 0x1276bc, 0x1276cc, 0x1276ac);
@@ -6720,6 +6730,7 @@ namespace dc::game
     // CopyFrame, CFrame::SetParent.
     DC_ROUTINE(0x127700, "CopyFrame__FP6CFrameP14CDataAlloc2<1>", calls, v0)
     {
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         auto &r = call.ctx->r;
         switch (call.from)
         {
@@ -6780,7 +6791,10 @@ namespace dc::game
     L12779c:
         r[4] = r[17];
         r[5] = r[18];
+        recursed = true;
         if (call.callGuest(8, 0x127700, 0x1277ac)) // CopyFrame
+            return;
+        if (call.recursionReturned(0x1277ac))
             return;
     L1277ac:
         r[4] = r[2];
@@ -6803,6 +6817,7 @@ namespace dc::game
         lq(call.ram, (call.sp() + 0x10), &r[17]);
         lq(call.ram, call.sp(), &r[16]);
         r[29].ud[0] = sx(call.sp() + 0x40);
+        call.recursedReturn(recursed, {0x1277ac});
         return;
     }
     DC_RESUMES(0x127700, 0x127740, 0x127750, 0x127768, 0x127780, 0x127790, 0x1277ac, 0x1277bc, 0x12779c);

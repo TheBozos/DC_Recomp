@@ -4204,6 +4204,8 @@ namespace dc::game
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x17aac8: goto L17aac8;
@@ -5007,6 +5009,8 @@ namespace dc::game
         {
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
+                return;
+            if (call.jump(target))
                 return;
             switch (target)
             {
@@ -6213,6 +6217,8 @@ namespace dc::game
         {
             const uint32_t target = r[3].uw[0];
             if (call.checkpoint(8, target))
+                return;
+            if (call.jump(target))
                 return;
             switch (target)
             {

@@ -199,6 +199,19 @@ namespace dc::decomp
         // A call to guest code (a recompiled routine, or anything bound at the address) as the original makes it: the
         // call site, then the callee on the thread's context, which may leave in it. True: the thread left.
         bool callGuest(uint32_t cycles, uint32_t callee, uint32_t site) const;
+        // A jump through a register (a jump table's, a tail call's), its checkpoint charged: as the generated code
+        // makes it, back to the dispatcher, which runs the thread on from `target` (one of the routine's labels: a
+        // dispatch charged, the events due taken there). True: the thread left. False where guest code cannot leave
+        // (the check's sides, an override's own context): the routine jumps in place.
+        bool jump(uint32_t target) const;
+        // A function that calls itself, as the generated code runs one (its `recursed`): an invocation that made such a
+        // call returns through the dispatcher (a stop at its return address) unless it returns to one of `own`, its
+        // calls to itself (a nested invocation returning), or runs in a port's out-call (the jump to ra is a return
+        // there). After the routine's close, ra restored; true: the thread left (ctx->pc its return address).
+        bool recursedReturn(bool recursed, std::initializer_list<uint32_t> own) const;
+        // After a call to itself came back at `site`: inside a port's out-call the generated code leaves there (the
+        // thread runs on from the label, outside it). True: the thread left.
+        bool recursionReturned(uint32_t site) const;
         bool left() const { return ctx->leaving != 0; }
     };
 }

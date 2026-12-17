@@ -992,6 +992,7 @@ namespace dc::game
     // ApplyMatrixN, VectorMaxMin, pre_trance_normal, trance_normal, CFrame::PickUpNearPoly.
     DC_ROUTINE(0x12a390, "PickUpNearPoly__6CFrameFP6CCPolyRC7CBoxVu0", calls, v0)
     {
+        bool recursed = false; // the generated code's (Call::recursedReturn)
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         switch (call.from)
@@ -1167,7 +1168,10 @@ namespace dc::game
         r[4] = r[17];
         r[5] = r[8];
         r[6] = r[18];
+        recursed = true;
         if (call.callGuest(8, 0x12a390, 0x12a5b8)) // CFrame::PickUpNearPoly
+            return;
+        if (call.recursionReturned(0x12a5b8))
             return;
     L12a5b8:
         r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
@@ -1194,6 +1198,7 @@ namespace dc::game
         lq(call.ram, (call.sp() + 0x10), &r[17]);
         lq(call.ram, call.sp(), &r[16]);
         r[29].ud[0] = sx(call.sp() + 0x220);
+        call.recursedReturn(recursed, {0x12a5b8});
         return;
     }
     DC_RESUMES(0x12a390, 0x12a400, 0x12a40c, 0x12a430, 0x12a4b0, 0x12a4d0, 0x12a4f0, 0x12a510, 0x12a52c, 0x12a540,

@@ -20148,7 +20148,7 @@ namespace dc::game
             r[29].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
             if (call.checkpoint(8, target))
                 return;
-            if (bozo_jump(call.ram, call.ctx, call.rt, target))
+            if (call.jump(target))
                 return;
             if (target == entryRa)
             {
@@ -20598,7 +20598,7 @@ namespace dc::game
             r[29].ud[0] = sx(call.sp() + r[3].uw[0]);
             if (call.checkpoint(8, target))
                 return;
-            if (bozo_jump(call.ram, call.ctx, call.rt, target))
+            if (call.jump(target))
                 return;
             if (target == entryRa)
             {
@@ -20774,7 +20774,7 @@ namespace dc::game
             r[29].ud[0] = sx(call.sp() + r[3].uw[0]);
             if (call.checkpoint(8, target))
                 return;
-            if (bozo_jump(call.ram, call.ctx, call.rt, target))
+            if (call.jump(target))
                 return;
             if (target == entryRa)
             {

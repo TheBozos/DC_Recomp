@@ -487,6 +487,8 @@ namespace dc::game
         target = r[3].uw[0];
         if (call.checkpoint(8, target))
             return;
+        if (call.jump(target))
+            return;
     act:
         for (const Act &a : kActs)
             if (a.target == target)
@@ -1149,6 +1151,8 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, r[3].uw[0]));
         target = r[3].uw[0];
         if (call.checkpoint(8, target))
+            return;
+        if (call.jump(target))
             return;
     jump:
         for (const Language &l : kLanguages)
@@ -18081,6 +18085,8 @@ namespace dc::game
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x1db08a4: goto L1db08a4;
@@ -25058,6 +25064,8 @@ namespace dc::game
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x1dac174: goto L1dac174;
@@ -27410,6 +27418,8 @@ namespace dc::game
             const uint32_t target = r[3].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x1dafb60: goto L1dafb60;
@@ -27484,6 +27494,8 @@ namespace dc::game
         {
             const uint32_t target = r[3].uw[0];
             if (call.checkpoint(8, target))
+                return;
+            if (call.jump(target))
                 return;
             switch (target)
             {
@@ -27788,6 +27800,8 @@ namespace dc::game
         {
             const uint32_t target = r[3].uw[0];
             if (call.checkpoint(8, target))
+                return;
+            if (call.jump(target))
                 return;
             switch (target)
             {

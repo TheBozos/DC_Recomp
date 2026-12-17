@@ -364,7 +364,24 @@ int main(int argc, char **argv)
             pacer.setCap(engineFast ? normalCap : normalCap * static_cast<uint32_t>(dc::cheats::gameSpeedPercent()) / 100u);
         }
         pacer.frameEnd();
-        if (f % 60 == 0)
+        static const unsigned long long every = [] {
+            const char *e = std::getenv("DC_FRAME_EVERY"); // the clock line's interval in frames (60)
+            return e && std::atoi(e) > 0 ? static_cast<unsigned long long>(std::atoi(e)) : 60ull;
+        }();
+        // DC_TRACE_CHECKPOINTS=from[,frames]: the engine's checkpoint trace (every checkpoint's pc and cycle, every
+        // dispatch) over those frames, to find where two runs' clocks part.
+        static const std::pair<unsigned long long, unsigned long long> traced = [] {
+            const char *e = std::getenv("DC_TRACE_CHECKPOINTS");
+            if (!e)
+                return std::pair<unsigned long long, unsigned long long>{~0ull, 0};
+            char *end = nullptr;
+            const unsigned long long from = std::strtoull(e, &end, 10);
+            const unsigned long long frames = *end == ',' ? std::strtoull(end + 1, nullptr, 10) : 1;
+            return std::pair<unsigned long long, unsigned long long>{from, frames};
+        }();
+        if (f + 1 == traced.first || f + 1 == traced.first + traced.second)
+            d.traceCheckpoints = f + 1 == traced.first;
+        if (f % every == 0)
             std::printf("[dc] frame=%llu pc=%x cycles=%llu\n", (unsigned long long)f, ctx->pc,
                         (unsigned long long)d.now());
     };

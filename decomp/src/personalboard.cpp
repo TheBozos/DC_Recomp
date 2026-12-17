@@ -391,6 +391,8 @@ namespace dc::game
         target = r[3].uw[0];
         if (call.checkpoint(8, target))
             return;
+        if (call.jump(target))
+            return;
         switch (target)
         {
         case 0x22fc70: goto items;
@@ -1978,6 +1980,8 @@ namespace dc::game
             const uint32_t target = r[3].uw[0];
             if (call.checkpoint(8, target))
                 return;
+            if (call.jump(target))
+                return;
             switch (target)
             {
             case 0x22f78c: goto L22f78c;
@@ -2291,6 +2295,8 @@ namespace dc::game
         {
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
+                return;
+            if (call.jump(target))
                 return;
             switch (target)
             {

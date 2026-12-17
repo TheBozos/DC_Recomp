@@ -21,6 +21,7 @@ namespace dc::game
         constexpr uint32_t kTextures = 0x1c75870; // the CTextureManager
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint64_t sh(uint16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
@@ -366,4 +367,89 @@ namespace dc::game
         call.close(0x90, kSaves);
     }
     DC_RESUMES(0x167fa0, 0x167fc0, 0x168074, 0x168090, 0x1680b4, 0x1680c4, 0x1680d4);
+
+    // void CTexAnimeData::Initialize(): a texture animation's data reset.
+    DC_ROUTINE(0x1670d0, "Initialize__13CTexAnimeDataFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x167104: goto L167104;
+        case 0x167120: goto L167120;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[2].ud[0] = sx(0xffffffff);
+        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        half(call, r[4].uw[0] + 0x2) = static_cast<uint16_t>(0);
+        half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(0);
+        r[4].ud[0] = sx(r[16].uw[0] + 0x8);
+        r[5] = {};
+        r[6].ud[0] = 0x18;
+        if (call.callGuest(8, 0x103568, 0x167104)) // memset
+            return;
+    L167104:
+        r[2].ud[0] = sx(0xffffffff);
+        half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+        r[4].ud[0] = sx(r[16].uw[0] + 0x20);
+        r[5] = {};
+        r[6].ud[0] = 0x18;
+        if (call.callGuest(8, 0x103568, 0x167120)) // memset
+            return;
+    L167120:
+        r[3].ud[0] = sx(0xffffffff);
+        half(call, r[16].uw[0] + 0x20) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, r[16].uw[0] + 0x3e) = static_cast<uint16_t>(0);
+        half(call, r[16].uw[0] + 0x3c) = static_cast<uint16_t>(0);
+        half(call, r[16].uw[0] + 0x3a) = static_cast<uint16_t>(0);
+        half(call, r[16].uw[0] + 0x38) = static_cast<uint16_t>(0);
+        half(call, r[16].uw[0] + 0x42) = static_cast<uint16_t>(0);
+        half(call, r[16].uw[0] + 0x40) = static_cast<uint16_t>(0);
+        word(call, r[16].uw[0] + 0x50) = 0;
+        word(call, r[16].uw[0] + 0x4c) = 0;
+        word(call, r[16].uw[0] + 0x48) = 0;
+        word(call, r[16].uw[0] + 0x44) = 0;
+        word(call, r[16].uw[0] + 0x54) = 0;
+        half(call, r[16].uw[0] + 0x6) = static_cast<uint16_t>(r[3].uw[0]);
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1670d0, 0x167104, 0x167120);
+
+    // void CTextureAnime::Initialize(CTexAnimeData *, int): a texture animation bound to its data.
+    DC_ROUTINE(0x167820, "Initialize__13CTextureAnimeFP13CTexAnimeDatai", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x167834: goto L167834;
+        default: break;
+        }
+        word(call, r[4].uw[0] + 0x1e0) = r[5].uw[0];
+        word(call, r[4].uw[0] + 0x1e4) = r[6].uw[0];
+        r[5] = {};
+        goto L167854;
+    L167834:
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0] + 0x60) = 0;
+        word(call, r[3].uw[0] + 0x120) = 0;
+        word(call, r[3].uw[0] + 0xc0) = 0;
+        word(call, r[3].uw[0] + 0x180) = 0;
+        word(call, r[3].uw[0]) = 0;
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L167854:
+        r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x167834))
+                return;
+            goto L167834;
+        }
+        return;
+    }
+    DC_RESUMES(0x167820, 0x167834);
 }

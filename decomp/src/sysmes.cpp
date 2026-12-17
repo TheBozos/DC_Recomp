@@ -23,6 +23,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
 
@@ -454,4 +455,19 @@ namespace dc::game
         call.close(0x70, saves);
     }
     DC_RESUMES(0x15ff50, 0x15ff74, 0x15ffb0, 0x15ffc4, 0x15ffdc, 0x15fffc, 0x160010, 0x1600a4, 0x1600b8);
+
+    // void ClsMes::SetBuff(short *): a message object's buffer set.
+    DC_ROUTINE(0x14da00, "SetBuff__6ClsMesFPs", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        word(call, r[4].uw[0] + 0x17a0) = r[5].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x17a0));
+        word(call, r[4].uw[0] + 0x17a8) = r[3].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x17a0));
+        r[5].ud[0] = half(call, r[3].uw[0] + 0x2);
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x17a8));
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        word(call, r[4].uw[0] + 0x17a8) = r[3].uw[0];
+        return;
+    }
 }

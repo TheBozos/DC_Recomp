@@ -1048,4 +1048,1221 @@ namespace dc::game
         call.close(0x50, saves);
     }
     DC_RESUMES(0x138e50, 0x138e88, 0x138ea8, 0x138ec0, 0x138ee8, 0x138f40, 0x138ef4);
+
+    // CCharacter::CCharacter(): the base set up (CObject's), then its own fields and vtable.
+    DC_ROUTINE(0x143530, "__ct__10CCharacterFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x143548: goto L143548;
+        case 0x143560: goto L143560;
+        case 0x14356c: goto L14356c;
+        case 0x143578: goto L143578;
+        case 0x143598: goto L143598;
+        case 0x1435b8: goto L1435b8;
+        case 0x1435d8: goto L1435d8;
+        case 0x1435ec: goto L1435ec;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x143650, 0x143548)) // CObject::__ct
+            return;
+    L143548:
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a12b0;
+        word(call, r[16].uw[0] + 0xa0) = r[2].uw[0];
+        r[4].ud[0] = sx(r[16].uw[0] + 0xdc);
+        if (call.callGuest(8, 0x143620, 0x143560)) // CTextureAnime::__ct
+            return;
+    L143560:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x2e0);
+        if (call.callGuest(8, 0x143610, 0x14356c)) // MotionParam::__ct
+            return;
+    L14356c:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x360);
+        if (call.callGuest(8, 0x143610, 0x143578)) // MotionParam::__ct
+            return;
+    L143578:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x420);
+        r[2].ud[0] = 0x140000;
+        r[5].ud[0] = 0x143610;
+        r[6] = {};
+        r[7].ud[0] = 0x80;
+        r[8].ud[0] = 8;
+        if (call.callGuest(8, 0x1222d0, 0x143598)) // __construct_array
+            return;
+    L143598:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x820);
+        r[2].ud[0] = 0x140000;
+        r[5].ud[0] = 0x143610;
+        r[6] = {};
+        r[7].ud[0] = 0x80;
+        r[8].ud[0] = 8;
+        if (call.callGuest(8, 0x1222d0, 0x1435b8)) // __construct_array
+            return;
+    L1435b8:
+        r[4].ud[0] = sx(r[16].uw[0] + 0xd00);
+        r[2].ud[0] = 0x150000;
+        r[5].ud[0] = 0x156b60;
+        r[6] = {};
+        r[7].ud[0] = 0x30;
+        r[8].ud[0] = 2;
+        if (call.callGuest(8, 0x1222d0, 0x1435d8)) // __construct_array
+            return;
+    L1435d8:
+        r[4] = r[16];
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        if (call.callGuest(8, r[25].uw[0], 0x1435ec))
+            return;
+    L1435ec:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x143530, 0x143548, 0x143560, 0x14356c, 0x143578, 0x143598, 0x1435b8, 0x1435d8, 0x1435ec);
+
+    // void CCharacter::Initialize(): a character reset: its frames, motions, events, lights, foot sounds and texture
+    // animations.
+    DC_ROUTINE(0x1399d0, "Initialize__10CCharacterFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1399f8: goto L1399f8;
+        case 0x139a40: goto L139a40;
+        case 0x139a80: goto L139a80;
+        case 0x139ae8: goto L139ae8;
+        case 0x139afc: goto L139afc;
+        case 0x139ab0: goto L139ab0;
+        case 0x139b8c: goto L139b8c;
+        case 0x139b74: goto L139b74;
+        case 0x139bac: goto L139bac;
+        case 0x139bd4: goto L139bd4;
+        case 0x139c14: goto L139c14;
+        case 0x139c60: goto L139c60;
+        case 0x139c7c: goto L139c7c;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[16] = r[4];
+        r[2].ud[0] = 0x3f800000;
+        f[12] = r[2].uw[0];
+        if (call.callGuest(8, 0x157050, 0x1399f8)) // CObject::Initialize
+            return;
+    L1399f8:
+        word(call, r[16].uw[0] + 0xbc) = 0;
+        word(call, r[16].uw[0] + 0xc68) = 0;
+        word(call, r[16].uw[0] + 0xc0) = 0;
+        r[2].ud[0] = 0xffffffffbf800000ull;
+        word(call, r[16].uw[0] + 0xc60) = r[2].uw[0];
+        word(call, r[16].uw[0] + 0x2cc) = 0;
+        word(call, r[16].uw[0] + 0x2d0) = 0;
+        word(call, r[16].uw[0] + 0x344) = 0;
+        word(call, r[16].uw[0] + 0xc6c) = 0;
+        word(call, r[16].uw[0] + 0x358) = 0;
+        word(call, r[16].uw[0] + 0x340) = 0;
+        word(call, r[16].uw[0] + 0x34c) = 0;
+        word(call, r[16].uw[0] + 0x348) = 0;
+        word(call, r[16].uw[0] + 0x350) = 0;
+        word(call, r[16].uw[0] + 0x354) = 0;
+        r[6].ud[0] = sx(r[16].uw[0] + 0x2e0);
+        r[5].ud[0] = sx(r[16].uw[0] + 0x360);
+        r[4].ud[0] = 4;
+    L139a40:
+        bozo::load128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[3]);
+        bozo::load128(call.ram, call.ctx, call.rt, (r[6].uw[0] + 0x10), &r[2]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x20);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[3]);
+        bozo::store128(call.ram, call.ctx, call.rt, (r[5].uw[0] + 0x10), &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x20);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x139a40))
+                return;
+            goto L139a40;
+        }
+        word(call, r[16].uw[0] + 0x3c0) = 0;
+        word(call, r[16].uw[0] + 0xc64) = 0;
+        r[2].ud[0] = sx(r[16].uw[0] + 0xc78);
+        word(call, r[16].uw[0] + 0xc74) = r[2].uw[0];
+        r[4] = {};
+        goto L139a94;
+    L139a80:
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc74));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = 0;
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L139a94:
+        r[2].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x139a80))
+                return;
+            goto L139a80;
+        }
+        word(call, r[16].uw[0] + 0xc98) = 0;
+        r[17] = {};
+        goto L139b00;
+    L139ab0:
+        r[2].ud[0] = sx(r[17].uw[0] << 2);
+        r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        word(call, r[3].uw[0] + 0xc20) = 0;
+        word(call, r[3].uw[0] + 0xc40) = 0;
+        r[2].ud[0] = sx(0xffffffff);
+        word(call, r[3].uw[0] + 0x3e0) = r[2].uw[0];
+        word(call, r[3].uw[0] + 0x400) = r[2].uw[0];
+        r[2].ud[0] = sx(r[17].uw[0] << 7);
+        r[18].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(r[18].uw[0] + 0x420);
+        r[5] = {};
+        r[6].ud[0] = 0x80;
+        if (call.callGuest(8, 0x103568, 0x139ae8)) // memset
+            return;
+    L139ae8:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x820);
+        r[5] = {};
+        r[6].ud[0] = 0x80;
+        if (call.callGuest(8, 0x103568, 0x139afc)) // memset
+            return;
+    L139afc:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L139b00:
+        r[2].ud[0] = sd(r[17].ud[0]) < 8 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x139ab0))
+                return;
+            goto L139ab0;
+        }
+        r[2].ud[0] = 0x40e00000;
+        word(call, r[16].uw[0] + 0xb0) = r[2].uw[0];
+        r[2].ud[0] = 0x41880000;
+        word(call, r[16].uw[0] + 0xb4) = r[2].uw[0];
+        r[2].ud[0] = 0x42700000;
+        word(call, r[16].uw[0] + 0xb8) = r[2].uw[0];
+        word(call, r[16].uw[0] + 0xc9c) = 0;
+        r[2].ud[0] = 0x3f800000;
+        word(call, r[16].uw[0] + 0xcf0) = r[2].uw[0];
+        word(call, r[16].uw[0] + 0xcf4) = 0;
+        word(call, r[16].uw[0] + 0xcf8) = 0;
+        f[0] = gpWord(call, -0x7f88);
+        word(call, r[16].uw[0] + 0xcfc) = f[0];
+        word(call, r[16].uw[0] + 0xce0) = 0;
+        word(call, r[16].uw[0] + 0xce4) = 0;
+        word(call, r[16].uw[0] + 0xce8) = 0;
+        r[2].ud[0] = 0xffffffffbf800000ull;
+        word(call, r[16].uw[0] + 0xcec) = r[2].uw[0];
+        r[2].ud[0] = 0x250000;
+        r[2].ud[0] = 0x250f50;
+        r[3].ud[0] = sx(call.sp() + 0x40);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        r[17] = {};
+        goto L139b90;
+    L139b74:
+        r[2].ud[0] = sx(r[17].uw[0] << 4);
+        r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xcb0);
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x121830, 0x139b8c)) // sceVu0CopyVector
+            return;
+    L139b8c:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L139b90:
+        r[2].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x139b74))
+                return;
+            goto L139b74;
+        }
+        r[4].ud[0] = sx(r[16].uw[0] + 0xcd0);
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x121830, 0x139bac)) // sceVu0CopyVector
+            return;
+    L139bac:
+        r[2].ud[0] = sx(r[16].uw[0] + 0x2e0);
+        word(call, r[16].uw[0] + 0xc20) = r[2].uw[0];
+        r[2].ud[0] = sx(r[16].uw[0] + 0x360);
+        word(call, r[16].uw[0] + 0xc40) = r[2].uw[0];
+        word(call, r[16].uw[0] + 0x3e0) = 0;
+        r[2].ud[0] = 0x100;
+        word(call, r[16].uw[0] + 0x400) = r[2].uw[0];
+        r[5] = {};
+        goto L139bfc;
+    L139bd4:
+        r[4].ud[0] = 0xffffffffbf800000ull;
+        r[2].ud[0] = sx(r[5].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        word(call, r[3].uw[0] + 0x106c) = r[4].uw[0];
+        r[2].ud[0] = sx(0xffffffff);
+        word(call, r[3].uw[0] + 0x1068) = r[2].uw[0];
+        word(call, r[3].uw[0] + 0x1074) = 0;
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L139bfc:
+        r[2].ud[0] = sd(r[5].ud[0]) < 16 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x139bd4))
+                return;
+            goto L139bd4;
+        }
+        r[4] = {};
+        goto L139c34;
+    L139c14:
+        r[3].ud[0] = sx(0xffffffff);
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        word(call, r[2].uw[0] + 0xd68) = r[3].uw[0];
+        word(call, r[2].uw[0] + 0xd60) = r[3].uw[0];
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L139c34:
+        r[2].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x139c14))
+                return;
+            goto L139c14;
+        }
+        word(call, r[16].uw[0] + 0xde0) = 0;
+        word(call, r[16].uw[0] + 0xdd8) = 0;
+        r[2].ud[0] = 1;
+        word(call, r[16].uw[0] + 0xddc) = r[2].uw[0];
+        r[4] = r[16];
+        r[5].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x138300, 0x139c60)) // CCharacter::ClearEvent
+            return;
+    L139c60:
+        r[2].ud[0] = 1;
+        word(call, r[16].uw[0] + 0xde4) = r[2].uw[0];
+        word(call, r[16].uw[0] + 0xc70) = 0;
+        word(call, r[16].uw[0] + 0xd4) = 0;
+        r[4] = r[16];
+        if (call.callGuest(8, 0x137ea0, 0x139c7c)) // CCharacter::ClearPointLight
+            return;
+    L139c7c:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1399d0, 0x1399f8, 0x139a40, 0x139a80, 0x139ae8, 0x139afc, 0x139ab0, 0x139b8c, 0x139b74, 0x139bac,
+               0x139bd4, 0x139c14, 0x139c60, 0x139c7c);
+
+    // void CCharacter::Draw(): a character drawn: its frames, cloth, shadow and weapon.
+    DC_ROUTINE(0x139310, "Draw__10CCharacterFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {22, 0x70}, {21, 0x60}, {20, 0x50},
+                                                                    {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x13935c: goto L13935c;
+        case 0x139374: goto L139374;
+        case 0x13938c: goto L13938c;
+        case 0x1393c0: goto L1393c0;
+        case 0x1393d0: goto L1393d0;
+        case 0x1393e0: goto L1393e0;
+        case 0x1393f0: goto L1393f0;
+        case 0x139400: goto L139400;
+        case 0x139490: goto L139490;
+        case 0x1394a8: goto L1394a8;
+        case 0x1394b4: goto L1394b4;
+        case 0x1394e4: goto L1394e4;
+        case 0x139410: goto L139410;
+        case 0x1395a8: goto L1395a8;
+        case 0x1395d0: goto L1395d0;
+        case 0x1395b4: goto L1395b4;
+        case 0x139654: goto L139654;
+        case 0x139664: goto L139664;
+        case 0x139670: goto L139670;
+        case 0x13969c: goto L13969c;
+        case 0x13967c: goto L13967c;
+        case 0x1396b8: goto L1396b8;
+        case 0x1396c8: goto L1396c8;
+        default: break;
+        }
+        call.open(0x1d0, saves);
+        word(call, call.sp()) = f[20];
+        r[22] = r[4];
+        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0xbc));
+        if (r[4].ud[0] == 0)
+            goto L13938c;
+        f[12] = word(call, r[22].uw[0] + 0x10);
+        f[13] = word(call, r[22].uw[0] + 0x14);
+        f[14] = word(call, r[22].uw[0] + 0x18);
+        if (call.callGuest(8, 0x127e80, 0x13935c)) // CFrame::SetPosition
+            return;
+    L13935c:
+        r[4].ud[0] = sx(word(call, r[22].uw[0] + 0xbc));
+        f[12] = word(call, r[22].uw[0] + 0x60);
+        f[13] = word(call, r[22].uw[0] + 0x64);
+        f[14] = word(call, r[22].uw[0] + 0x68);
+        if (call.callGuest(8, 0x128dc0, 0x139374)) // CFrame::SetRotation
+            return;
+    L139374:
+        r[4].ud[0] = sx(word(call, r[22].uw[0] + 0xbc));
+        f[12] = word(call, r[22].uw[0] + 0x90);
+        f[13] = word(call, r[22].uw[0] + 0x94);
+        f[14] = word(call, r[22].uw[0] + 0x98);
+        if (call.callGuest(8, 0x127f50, 0x13938c)) // CFrame::SetScale
+            return;
+    L13938c:
+        f[1] = word(call, r[22].uw[0] + 0xcf0);
+        r[2].ud[0] = 0x3f800000;
+        f[0] = r[2].uw[0];
+        r[2].ud[0] = 1;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1393b0;
+        }
+        r[2] = {};
+    L1393b0:
+        r[16].ud[0] = r[2].ud[0] & 0xff;
+        r[4].ud[0] = sx(call.sp() + 0x90);
+        if (call.callGuest(8, 0x12dd30, 0x1393c0)) // MGGetAmbient
+            return;
+    L1393c0:
+        r[4].ud[0] = sx(call.sp() + 0xb0);
+        r[5].ud[0] = sx(call.sp() + 0xf0);
+        if (call.callGuest(8, 0x12dcb0, 0x1393d0)) // MGGetPLight
+            return;
+    L1393d0:
+        r[4].ud[0] = sx(call.sp() + 0x130);
+        r[5].ud[0] = sx(call.sp() + 0xf0);
+        if (call.callGuest(8, 0x121840, 0x1393e0)) // sceVu0CopyMatrix
+            return;
+    L1393e0:
+        r[4].ud[0] = sx(call.sp() + 0x170);
+        r[5].ud[0] = sx(call.sp() + 0xb0);
+        if (call.callGuest(8, 0x121840, 0x1393f0)) // sceVu0CopyMatrix
+            return;
+    L1393f0:
+        r[4].ud[0] = sx(call.sp() + 0xa0);
+        r[5].ud[0] = sx(call.sp() + 0x90);
+        if (call.callGuest(8, 0x121830, 0x139400)) // sceVu0CopyVector
+            return;
+    L139400:
+        r[17].ud[0] = 3;
+        r[18] = {};
+        goto L139580;
+    L139410:
+        r[19].ud[0] = sx(r[17].uw[0] << 2);
+        r[2].ud[0] = sx(r[19].uw[0] + call.sp());
+        f[0] = word(call, r[2].uw[0] + 0x170);
+        f[1] = 0;
+        {
+            const bool c = bozo::ps2f::eq(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L13958c;
+        }
+        f[0] = word(call, r[2].uw[0] + 0x180);
+        {
+            const bool c = bozo::ps2f::eq(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L13958c;
+        }
+        f[0] = word(call, r[2].uw[0] + 0x190);
+        {
+            const bool c = bozo::ps2f::eq(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L13958c;
+        }
+        r[2].ud[0] = sx(r[18].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[20].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(r[20].uw[0] + r[22].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xd28));
+        if (r[2].ud[0] == 0)
+            goto L13957c;
+        r[4] = r[22];
+        r[5].ud[0] = sx(call.sp() + 0x1b0);
+        r[25].ud[0] = sx(word(call, r[22].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+        if (call.callGuest(8, r[25].uw[0], 0x139490))
+            return;
+    L139490:
+        r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0x1c0);
+        r[5].ud[0] = sx(r[2].uw[0] + 0xd00);
+        r[6].ud[0] = sx(call.sp() + 0x1b0);
+        if (call.callGuest(8, 0x1217b8, 0x1394a8)) // sceVu0SubVector
+            return;
+    L1394a8:
+        r[4].ud[0] = sx(call.sp() + 0x1c0);
+        if (call.callGuest(8, 0x123560, 0x1394b4)) // DistVector
+            return;
+    L1394b4:
+        f[20] = f[0];
+        r[2].ud[0] = sx(r[20].uw[0] + r[22].uw[0]);
+        r[21].ud[0] = sx(r[2].uw[0] + 0xd24);
+        f[0] = word(call, r[2].uw[0] + 0xd24);
+        {
+            const bool c = bozo::ps2f::le(f[20], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L13957c;
+        }
+        r[4].ud[0] = sx(call.sp() + 0x1c0);
+        r[5] = r[4];
+        if (call.callGuest(8, 0x121648, 0x1394e4)) // sceVu0Normalize
+            return;
+    L1394e4:
+        f[0] = word(call, call.sp() + 0x1c0);
+        r[2].ud[0] = sx(r[19].uw[0] + call.sp());
+        word(call, r[2].uw[0] + 0xb0) = f[0];
+        f[0] = word(call, call.sp() + 0x1c4);
+        word(call, r[2].uw[0] + 0xc0) = f[0];
+        f[0] = word(call, call.sp() + 0x1c8);
+        word(call, r[2].uw[0] + 0xd0) = f[0];
+        r[2].ud[0] = 0x3f800000;
+        f[2] = r[2].uw[0];
+        r[2].ud[0] = sx(r[20].uw[0] + r[22].uw[0]);
+        f[3] = word(call, r[2].uw[0] + 0xd20);
+        {
+            const bool c = bozo::ps2f::le(f[20], f[3]);
+            call.leaveCondition(c);
+            if (c)
+                goto L139534;
+        }
+        f[1] = bozo::fsub(call.ctx, f[20], f[3]);
+        f[0] = word(call, r[21].uw[0]);
+        f[0] = bozo::fsub(call.ctx, f[0], f[3]);
+        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[2] = bozo::fsub(call.ctx, f[2], f[0]);
+    L139534:
+        r[3].ud[0] = sx(r[20].uw[0] + r[22].uw[0]);
+        f[0] = word(call, r[3].uw[0] + 0xd10);
+        f[0] = bozo::fmul(call.ctx, f[0], f[2]);
+        r[2].ud[0] = sx(r[17].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        word(call, r[2].uw[0] + 0xf0) = f[0];
+        f[0] = word(call, r[3].uw[0] + 0xd14);
+        f[0] = bozo::fmul(call.ctx, f[0], f[2]);
+        word(call, r[2].uw[0] + 0xf4) = f[0];
+        f[0] = word(call, r[3].uw[0] + 0xd18);
+        f[0] = bozo::fmul(call.ctx, f[0], f[2]);
+        word(call, r[2].uw[0] + 0xf8) = f[0];
+        f[0] = word(call, r[3].uw[0] + 0xd1c);
+        word(call, r[2].uw[0] + 0xfc) = f[0];
+        r[17].ud[0] = sx(r[17].uw[0] - 0x1);
+        r[1].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L13958c;
+    L13957c:
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+    L139580:
+        r[2].ud[0] = sd(r[18].ud[0]) < 2 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x139410))
+                return;
+            goto L139410;
+        }
+    L13958c:
+        if (r[16].ud[0] == 0)
+            goto L1395e0;
+        r[4].ud[0] = sx(call.sp() + 0x90);
+        r[5] = r[4];
+        f[12] = word(call, r[22].uw[0] + 0xcf0);
+        if (call.callGuest(8, 0x122118, 0x1395a8)) // sceVu0ScaleVectorXYZ
+            return;
+    L1395a8:
+        r[16] = {};
+        goto L1395d4;
+    L1395b4:
+        r[2].ud[0] = sx(r[16].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[4].ud[0] = sx(r[2].uw[0] + 0xf0);
+        r[5] = r[4];
+        f[12] = word(call, r[22].uw[0] + 0xcf0);
+        if (call.callGuest(8, 0x122118, 0x1395d0)) // sceVu0ScaleVectorXYZ
+            return;
+    L1395d0:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1395d4:
+        r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1395b4))
+                return;
+            goto L1395b4;
+        }
+    L1395e0:
+        f[1] = word(call, r[22].uw[0] + 0xce0);
+        f[0] = word(call, r[22].uw[0] + 0xcd0);
+        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = word(call, call.sp() + 0x90);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, call.sp() + 0x90) = f[0];
+        f[1] = word(call, r[22].uw[0] + 0xce4);
+        f[0] = word(call, r[22].uw[0] + 0xcd4);
+        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = word(call, call.sp() + 0x94);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, call.sp() + 0x94) = f[0];
+        f[1] = word(call, r[22].uw[0] + 0xce8);
+        f[0] = word(call, r[22].uw[0] + 0xcd8);
+        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = word(call, call.sp() + 0x98);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, call.sp() + 0x98) = f[0];
+        f[1] = word(call, r[22].uw[0] + 0xcec);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L139648;
+        }
+        word(call, call.sp() + 0x9c) = f[1];
+    L139648:
+        r[4].ud[0] = sx(call.sp() + 0x90);
+        if (call.callGuest(8, 0x12dd00, 0x139654)) // MGSetAmbient
+            return;
+    L139654:
+        r[4].ud[0] = sx(call.sp() + 0xb0);
+        r[5].ud[0] = sx(call.sp() + 0xf0);
+        if (call.callGuest(8, 0x12dc20, 0x139664)) // MGSetPLight
+            return;
+    L139664:
+        r[4].ud[0] = sx(word(call, r[22].uw[0] + 0xbc));
+        if (call.callGuest(8, 0x12ed80, 0x139670)) // MGDraw
+            return;
+    L139670:
+        r[16] = {};
+        goto L1396a0;
+    L13967c:
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(word(call, r[22].uw[0] + 0xc74));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[4].ud[0] == 0)
+            goto L13969c;
+        if (call.callGuest(8, 0x13b640, 0x13969c)) // CCloth::Draw
+            return;
+    L13969c:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1396a0:
+        r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x13967c))
+                return;
+            goto L13967c;
+        }
+        r[4].ud[0] = sx(call.sp() + 0xa0);
+        if (call.callGuest(8, 0x12dd00, 0x1396b8)) // MGSetAmbient
+            return;
+    L1396b8:
+        r[4].ud[0] = sx(call.sp() + 0x170);
+        r[5].ud[0] = sx(call.sp() + 0x130);
+        if (call.callGuest(8, 0x12dc20, 0x1396c8)) // MGSetPLight
+            return;
+    L1396c8:
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x1d0, saves);
+    }
+    DC_RESUMES(0x139310, 0x13935c, 0x139374, 0x13938c, 0x1393c0, 0x1393d0, 0x1393e0, 0x1393f0, 0x139400, 0x139490,
+               0x1394a8, 0x1394b4, 0x1394e4, 0x139410, 0x1395a8, 0x1395d0, 0x1395b4, 0x139654, 0x139664, 0x139670,
+               0x13969c, 0x13967c, 0x1396b8, 0x1396c8);
+
+    // void CCharacter::SetFootSound(float, float, int): a foot sound set on the motion's frames.
+    DC_ROUTINE(0x1380e0, "SetFootSound__10CCharacterFffi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x13814c: goto L13814c;
+        case 0x138110: goto L138110;
+        case 0x1381bc: goto L1381bc;
+        case 0x13817c: goto L13817c;
+        default: break;
+        }
+        call.open(0x50, saves);
+        word(call, call.sp()) = f[20];
+        r[17] = r[4];
+        f[20] = f[13];
+        r[16] = r[5];
+        r[3] = {};
+        goto L138164;
+    L138110:
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[18].ud[0] = sx(r[2].uw[0] + 0xd60);
+        f[0] = word(call, r[2].uw[0] + 0xd60);
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L138160;
+        }
+        if (call.callGuest(8, 0x1110b0, 0x13814c)) // fptosi
+            return;
+    L13814c:
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        word(call, r[18].uw[0] + 0x8) = 0;
+        word(call, r[18].uw[0] + 0xc) = r[16].uw[0];
+        goto L138170;
+    L138160:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L138164:
+        r[2].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x138110))
+                return;
+            goto L138110;
+        }
+    L138170:
+        r[3] = {};
+        goto L1381d8;
+    L13817c:
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[18].ud[0] = sx(r[2].uw[0] + 0xd60);
+        f[0] = word(call, r[2].uw[0] + 0xd60);
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1381d4;
+        }
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1110b0, 0x1381bc)) // fptosi
+            return;
+    L1381bc:
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 1;
+        word(call, r[18].uw[0] + 0x8) = r[2].uw[0];
+        word(call, r[18].uw[0] + 0xc) = r[16].uw[0];
+        goto L1381e4;
+    L1381d4:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L1381d8:
+        r[2].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x13817c))
+                return;
+            goto L13817c;
+        }
+    L1381e4:
+        r[2].ud[0] = 1;
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1380e0, 0x13814c, 0x138110, 0x1381bc, 0x13817c);
+
+    // void CCharacter::SetRotation(float, float, float): the rotation set on the character and its frame.
+    DC_ROUTINE(0x139150, "SetRotation__10CCharacterFfff", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x139180: goto L139180;
+        case 0x1391a0: goto L1391a0;
+        case 0x1391c0: goto L1391c0;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp() + 0x8) = f[22];
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        r[16] = r[4];
+        f[22] = f[12];
+        f[21] = f[13];
+        f[20] = f[14];
+        if (call.callGuest(8, 0x156de0, 0x139180)) // CObject::SetRotation
+            return;
+    L139180:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+        if (r[4].ud[0] == 0)
+            goto L1391a0;
+        f[12] = f[22];
+        f[13] = f[21];
+        f[14] = f[20];
+        if (call.callGuest(8, 0x128dc0, 0x1391a0)) // CFrame::SetRotation
+            return;
+    L1391a0:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xc0));
+        if (r[4].ud[0] == 0)
+            goto L1391c0;
+        f[12] = f[22];
+        f[13] = f[21];
+        f[14] = f[20];
+        if (call.callGuest(8, 0x128dc0, 0x1391c0)) // CFrame::SetRotation
+            return;
+    L1391c0:
+        f[22] = word(call, call.sp() + 0x8);
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x139150, 0x139180, 0x1391a0, 0x1391c0);
+
+    // void CCharacter::SetScale(float, float, float): the scale set on the character and its frame.
+    DC_ROUTINE(0x139250, "SetScale__10CCharacterFfff", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x139280: goto L139280;
+        case 0x1392a0: goto L1392a0;
+        case 0x1392c0: goto L1392c0;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp() + 0x8) = f[22];
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        r[16] = r[4];
+        f[22] = f[12];
+        f[21] = f[13];
+        f[20] = f[14];
+        if (call.callGuest(8, 0x156fb0, 0x139280)) // CObject::SetScale
+            return;
+    L139280:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+        if (r[4].ud[0] == 0)
+            goto L1392a0;
+        f[12] = f[22];
+        f[13] = f[21];
+        f[14] = f[20];
+        if (call.callGuest(8, 0x127f50, 0x1392a0)) // CFrame::SetScale
+            return;
+    L1392a0:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xc0));
+        if (r[4].ud[0] == 0)
+            goto L1392c0;
+        f[12] = f[22];
+        f[13] = f[21];
+        f[14] = f[20];
+        if (call.callGuest(8, 0x127f50, 0x1392c0)) // CFrame::SetScale
+            return;
+    L1392c0:
+        f[22] = word(call, call.sp() + 0x8);
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x139250, 0x139280, 0x1392a0, 0x1392c0);
+
+    // void CCharacter::ClearEvent(int): an event slot (or all of them) cleared.
+    DC_ROUTINE(0x138300, "ClearEvent__10CCharacterFi", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x13830c: goto L13830c;
+        default: break;
+        }
+        r[7] = {};
+        goto L138354;
+    L13830c:
+        if (sd(r[5].ud[0]) < 0)
+            goto L138330;
+        r[3].ud[0] = sx(r[7].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0xdf4));
+        if (r[3].ud[0] != r[5].ud[0])
+            goto L138350;
+    L138330:
+        r[6].ud[0] = sx(0xffffffff);
+        r[3].ud[0] = sx(r[7].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0] + 0xdf0) = r[6].uw[0];
+        word(call, r[3].uw[0] + 0xde8) = r[6].uw[0];
+        word(call, r[3].uw[0] + 0xdf8) = 0;
+    L138350:
+        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+    L138354:
+        r[3].ud[0] = sd(r[7].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x13830c))
+                return;
+            goto L13830c;
+        }
+        return;
+    }
+    DC_RESUMES(0x138300, 0x13830c);
+
+    // void CCharacter::ClearPointLight(): the point lights cleared.
+    DC_ROUTINE(0x137ea0, "ClearPointLight__10CCharacterFv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x137eac: goto L137eac;
+        default: break;
+        }
+        r[6] = {};
+        goto L137ecc;
+    L137eac:
+        r[3].ud[0] = sx(r[6].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 4);
+        r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[5].uw[0] + 0xd28) = 0;
+        r[3].ud[0] = 0xffffffffbf800000ull;
+        word(call, r[5].uw[0] + 0xd2c) = r[3].uw[0];
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L137ecc:
+        r[3].ud[0] = sd(r[6].ud[0]) < 2 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x137eac))
+                return;
+            goto L137eac;
+        }
+        return;
+    }
+    DC_RESUMES(0x137ea0, 0x137eac);
+
+    // CNPCharacter::CNPCharacter(): a villager set up (CCharacter's), then its own fields and vtable.
+    DC_ROUTINE(0x156a70, "__ct__12CNPCharacterFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x156a90: goto L156a90;
+        case 0x156ab0: goto L156ab0;
+        case 0x156ad0: goto L156ad0;
+        case 0x156af0: goto L156af0;
+        case 0x156b10: goto L156b10;
+        case 0x156b24: goto L156b24;
+        case 0x156b44: goto L156b44;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[2].ud[0] = 0x3f800000;
+        f[12] = r[2].uw[0];
+        if (call.callGuest(8, 0x157010, 0x156a90)) // CObject::__ct
+            return;
+    L156a90:
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a12b0;
+        word(call, r[16].uw[0] + 0xa0) = r[2].uw[0];
+        r[4].ud[0] = sx(r[16].uw[0] + 0xdc);
+        r[5] = {};
+        r[6] = {};
+        if (call.callGuest(8, 0x167870, 0x156ab0)) // CTextureAnime::__ct
+            return;
+    L156ab0:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x420);
+        r[2].ud[0] = 0x140000;
+        r[5].ud[0] = 0x143610;
+        r[6] = {};
+        r[7].ud[0] = 0x80;
+        r[8].ud[0] = 8;
+        if (call.callGuest(8, 0x1222d0, 0x156ad0)) // __construct_array
+            return;
+    L156ad0:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x820);
+        r[2].ud[0] = 0x140000;
+        r[5].ud[0] = 0x143610;
+        r[6] = {};
+        r[7].ud[0] = 0x80;
+        r[8].ud[0] = 8;
+        if (call.callGuest(8, 0x1222d0, 0x156af0)) // __construct_array
+            return;
+    L156af0:
+        r[4].ud[0] = sx(r[16].uw[0] + 0xd00);
+        r[2].ud[0] = 0x150000;
+        r[5].ud[0] = 0x156b60;
+        r[6] = {};
+        r[7].ud[0] = 0x30;
+        r[8].ud[0] = 2;
+        if (call.callGuest(8, 0x1222d0, 0x156b10)) // __construct_array
+            return;
+    L156b10:
+        r[4] = r[16];
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        if (call.callGuest(8, r[25].uw[0], 0x156b24))
+            return;
+    L156b24:
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a13c0;
+        word(call, r[16].uw[0] + 0xa0) = r[2].uw[0];
+        r[4] = r[16];
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        if (call.callGuest(8, r[25].uw[0], 0x156b44))
+            return;
+    L156b44:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x156a70, 0x156a90, 0x156ab0, 0x156ad0, 0x156af0, 0x156b10, 0x156b24, 0x156b44);
+
+    // void CNPCharacter::Initialize(): a villager reset (CCharacter's, then its sequences).
+    DC_ROUTINE(0x1569e0, "Initialize__12CNPCharacterFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1569f8: goto L1569f8;
+        case 0x156a44: goto L156a44;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x1399d0, 0x1569f8)) // CCharacter::Initialize
+            return;
+    L1569f8:
+        word(call, r[16].uw[0] + 0x146c) = 0;
+        word(call, r[16].uw[0] + 0x1474) = 0;
+        word(call, r[16].uw[0] + 0xce0) = 0;
+        word(call, r[16].uw[0] + 0xce4) = 0;
+        word(call, r[16].uw[0] + 0xce8) = 0;
+        word(call, r[16].uw[0] + 0xcec) = 0;
+        word(call, r[16].uw[0] + 0x1484) = 0;
+        r[2].ud[0] = sx(0xffffffff);
+        word(call, r[16].uw[0] + 0x1488) = r[2].uw[0];
+        r[2].ud[0] = 0x40e00000;
+        word(call, r[16].uw[0] + 0xb0) = r[2].uw[0];
+        word(call, r[16].uw[0] + 0x148c) = 0;
+        word(call, r[16].uw[0] + 0x1468) = 0;
+        word(call, r[16].uw[0] + 0x147c) = 0;
+        word(call, r[16].uw[0] + 0x1470) = 0;
+        byte(call, r[16].uw[0] + 0x1448) = static_cast<uint8_t>(0);
+        r[4] = r[16];
+        if (call.callGuest(8, 0x156350, 0x156a44)) // CNPCharacter::ClearSeq
+            return;
+    L156a44:
+        word(call, r[16].uw[0] + 0x1440) = 0;
+        word(call, r[16].uw[0] + 0x1480) = 0;
+        word(call, r[16].uw[0] + 0x1478) = 0;
+        r[3].ud[0] = sx(0xffffffff);
+        word(call, r[16].uw[0] + 0x1490) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1569e0, 0x1569f8, 0x156a44);
+
+    // void CNPCharacter::ClearSeq(): a villager's action sequences cleared.
+    DC_ROUTINE(0x156350, "ClearSeq__12CNPCharacterFv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x15636c: goto L15636c;
+        default: break;
+        }
+        word(call, r[4].uw[0] + 0x11b4) = 0;
+        word(call, r[4].uw[0] + 0x11b8) = 0;
+        r[3].ud[0] = 1;
+        word(call, r[4].uw[0] + 0x11b0) = r[3].uw[0];
+        r[5] = {};
+        goto L156384;
+    L15636c:
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 4);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0] + 0x11c0) = 0;
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L156384:
+        r[3].ud[0] = sd(r[5].ud[0]) < 8 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x15636c))
+                return;
+            goto L15636c;
+        }
+        return;
+    }
+    DC_RESUMES(0x156350, 0x15636c);
+
+    // int CNPCharacter::Step(): a villager's frame: its sequence checked, its motion and shadow stepped.
+    DC_ROUTINE(0x155fb0, "Step__12CNPCharacterFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x156004: goto L156004;
+        case 0x1560d0: goto L1560d0;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x146c));
+        if (r[3].ud[0] == 0)
+            goto L155fd8;
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+        if (r[3].ud[0] != 0)
+            goto L155fe0;
+    L155fd8:
+        goto L1560d0;
+    L155fe0:
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x1474));
+        if (r[2].ud[0] != 0)
+            goto L155ff8;
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x1478));
+        if (r[2].ud[0] == 0)
+            goto L156004;
+    L155ff8:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x138530, 0x156004)) // CCharacter::Step
+            return;
+    L156004:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x1484));
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x1488));
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L156034;
+        }
+        r[3] = r[2];
+    L156034:
+        r[2].ud[0] = sx(0xffffffff);
+        word(call, r[16].uw[0] + 0x1488) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x1474));
+        if (r[2].ud[0] == 0)
+            goto L156068;
+        f[1] = word(call, r[16].uw[0] + 0xcec);
+        f[0] = r[3].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[16].uw[0] + 0xcec) = f[0];
+        goto L156080;
+    L156068:
+        f[1] = word(call, r[16].uw[0] + 0xcec);
+        f[0] = r[3].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[16].uw[0] + 0xcec) = f[0];
+    L156080:
+        f[1] = word(call, r[16].uw[0] + 0xcec);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1560a0;
+        }
+        word(call, r[16].uw[0] + 0xcec) = 0;
+    L1560a0:
+        f[1] = word(call, r[16].uw[0] + 0xcec);
+        r[2].ud[0] = 0x43000000;
+        f[0] = r[2].uw[0];
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1560c4;
+        }
+        word(call, r[16].uw[0] + 0xcec) = r[2].uw[0];
+    L1560c4:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x156140, 0x1560d0)) // CNPCharacter::PlaySeq
+            return;
+    L1560d0:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x155fb0, 0x156004, 0x1560d0);
+
+    // CFakePointLight::CFakePointLight(): a fake point light set up.
+    DC_ROUTINE(0x156b60, "__ct__15CFakePointLightFv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = 0x43000000;
+        word(call, r[4].uw[0] + 0x1c) = r[2].uw[0];
+        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+        word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+        word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+        r[2].ud[0] = 0x41200000;
+        word(call, r[4].uw[0] + 0x20) = r[2].uw[0];
+        r[2].ud[0] = 0x428c0000;
+        word(call, r[4].uw[0] + 0x24) = r[2].uw[0];
+        word(call, r[4].uw[0] + 0x28) = 0;
+        r[2] = r[4];
+        return;
+    }
+
+    // CObject::CObject(float): an object set up (its vtable, position, rotation, scale).
+    DC_ROUTINE(0x157010, "__ct__7CObjectFf", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x157034: goto L157034;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a15d0;
+        word(call, r[4].uw[0] + 0xa0) = r[2].uw[0];
+        if (call.callGuest(8, 0x157050, 0x157034)) // CObject::Initialize
+            return;
+    L157034:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x157010, 0x157034);
 }

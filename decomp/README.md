@@ -25,6 +25,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
 | `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 19 scenarios warped to from the reference state, none against on. |
+| `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 
 Every `.cpp` here is built into `dc-headless` and `dc` (an object library, CMakeLists.txt). The address in each
@@ -189,7 +190,26 @@ A run from a save state does not retrace a full run (a state written at frame n 
 run that wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS`
 on the first frame that differs.
 
-## Choosing what to do next
+## Speed
+
+Headless, deterministic, from the reference state (medians of three alternating rounds, start-up of about 3.3 s
+included, on a busy 16-thread machine): the town walk `t` (4,200 frames from the state's 53,200) takes 9.9 s with
+nothing bound and 14.1 s decompiled; the coverage scenario `d4` (5,000 frames, a dungeon with battles) 16.1 s and 24.2
+s. Both run hundreds of frames a second, far above the game's 60.
+
+Most of the difference is calls. A decompiled routine calls the next through the engine, as the generated code does,
+and the engine's way to an override (`bozo_call_indirect`, its library entry, `FreeHost::runOverride`, `entry()`),
+with its lookups and counts, is where most of the time went when the decompiled `d4` took 3.4 times the baseline's
+(2.4 in `t`). `Call::callGuest` now calls a routine of ours that no port override wraps directly (`run()`), with what
+of that way guest code can see: the out-call's end and the time limit as the engine leaves them, the return address.
+An out-call of its own would change nothing the engine asks (the caller is already inside one), so none is made. The
+blocks native now are a mask, the world's homes are searched by address, and the main program's routines are found
+through a small table. None of it moves the references' hashes or the scenarios' clocks.
+
+`DC_PROFILE=<file>` (`core/profile.cpp`, Windows) samples the game's host thread every millisecond, its stack walked
+through the unwind tables; `decomp/tools/profile.py <exe> <file>` sums the samples by function, self and inclusive.
+
+## Probes (how the order was chosen)
 
 `DC_PROBE(0xADDR, "symbol");` binds a routine without C++ only to count its calls; `DC_DECOMP=check
 DC_DECOMP_PROBES=<file>` writes the counts at exit. A probe build is for counting only. The
@@ -201,14 +221,19 @@ and 868 by the town walk; the ranking is in `build/tmp/decomp/probe-rank.txt` (l
 
 ## Done
 
-769 routines bound: 241 leaves and 528 that call others (three recursive), 543 of them with resume labels; 72 of them
-in the overlays (`title`, `dun`). Most are reached by the references (the check's summary lists the called ones; the
-28 `CObject` accessors, `SetSystemMes`, `CreateSinTable`, most of the sound module's loads, the battle music's start
-and stop, the title's and the menus' screens run before or outside them); the check gives 0 failed on all three, and
-the whole runs give the baseline's `masked` RAM. The boot (`b`) gives the baseline's `masked` RAM on and two known
-check failures: `init_all` (0x25099C) and `SndInit` (0x250AA4) each leave an IOP RPC client's word one step behind
-the original's, because the check runs the original first and the IOP side has already answered it (a check-mode
-effect of the boot's library calls; the on run matches).
+Every function of the game whose code runs is decompiled: 3,932 routines (2,876 that call others, 1,056 leaves, 13 of
+them calling themselves), 3,700 in the main program and 232 in the overlays (171 in `title`, 61 in `dun`), in 142
+files. 110 of them are `DC_REPLACED`: written and checked, never bound, the port's or the engine's own code answering
+there. Left out are the library functions the engine answers by name and 8 alternate entries ("Next"). The four
+references and the 19 coverage scenarios give the baseline's `masked` RAM in on mode (the scenarios its EE clock at
+every frame's end too), and the check gives 0 failed on r3, r2 and t. The boot (`b`) gives the baseline's `masked` RAM
+on and two known check failures: `init_all` (0x25099C) and `SndInit` (0x250AA4) each leave an IOP RPC client's word
+one step behind the original's, because the check runs the original first and the IOP side has already answered it (a
+check-mode effect of the boot's library calls; the on run matches).
+
+The table is the first 769 routines' files, as they were written, kept for its notes: what each does, where the
+references reach it, and the GS-era calls among them with what the port runs natively in their place. The rest follow
+the same layout, one file per class or subsystem.
 
 | File | Routines | Reached |
 |---|---|---|
@@ -491,12 +516,12 @@ times in r3).
 
 ## Next
 
-- More references: combat, a new game, the other towns and dungeons (`place`, `dungeon` in the cheat script), the
-  menus' screens and the memory card (the native state of `menuchara`, `menuwaku`, `weaponmenu`, `memcard`,
-  `menumanual`, `optionmenu`, `savemenu`,
-  `thunder`, `edevent`, `dungeonmap`, `worldcoord`, `texture` and `partscursor` is only checked where the references reach it).
-  `SetSystemMes` needs one (a message shown).
-- Every routine is decompiled (3,933: each of the main ELF's functions whose code runs, and 232 of the overlays');
+- More coverage. The 19 scenarios reach every dungeon (with battles), every town, three chapters, the georama and the
+  world map; still only checked where a pad script happens to reach them are the menus' screens and the memory card
+  (the native state of `menuchara`, `menuwaku`, `weaponmenu`, `memcard`, `menumanual`, `optionmenu`, `savemenu`,
+  `thunder`, `edevent`, `dungeonmap`, `worldcoord`, `texture` and `partscursor`), a new game, and a save (the cheat
+  script has no save command). `SetSystemMes` needs one (a message shown).
+- Every routine is decompiled (3,932: each of the main ELF's functions whose code runs, and 232 of the overlays');
   what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
   addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.
 - The game's state is native: 1,227 words in the native world, every other byte of its .data and .bss in the native

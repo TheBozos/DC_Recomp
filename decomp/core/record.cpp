@@ -96,9 +96,6 @@ namespace dc::decomp
                 return n;
             }
             alignas(64) uint8_t g_pool[poolSize()];
-            // The libraries' memcpy and memset (native services: they copy guest RAM directly).
-            constexpr uint32_t kMemcpy = 0x1033B0u, kMemset = 0x103568u, kStrcpy = 0x105568u, kStrcmp = 0x105420u,
-                               kStrlen = 0x105680u;
             // A zero byte of guest RAM that nothing writes: the game's text at 0x100000 (its first word, a nop). The
             // string functions run on an empty string there when the call reached none in guest RAM.
             constexpr uint32_t kTextZero = 0x100000u;
@@ -120,6 +117,7 @@ namespace dc::decomp
             std::function<uint64_t()> g_pc; // the running guest code's pc, its ra in the high half
             std::atomic<uint64_t> g_frame{0};
             std::atomic<uint64_t> g_out{0}; // the armed blocks out in guest RAM (a bit each)
+            std::atomic<uint64_t> g_home{0}; // the blocks native now (a bit each): native(), asked at every guest call
             std::mutex g_mutex;
 
 #ifdef _WIN32
@@ -135,6 +133,7 @@ namespace dc::decomp
                 protect(g_state[i], PAGE_READWRITE);
                 std::memcpy(g_ram + g_blocks[i].lo, g_state[i].native, g_blocks[i].size);
                 g_blocks[i].native = nullptr;
+                g_home.fetch_and(~(uint64_t(1) << i), std::memory_order_relaxed);
                 g_out.fetch_or(uint64_t(1) << i, std::memory_order_relaxed);
             }
 
@@ -144,6 +143,7 @@ namespace dc::decomp
                 std::memcpy(g_state[i].native, g_ram + g_blocks[i].lo, g_blocks[i].size);
                 protect(g_state[i], PAGE_NOACCESS);
                 g_blocks[i].native = g_state[i].native;
+                g_home.fetch_or(uint64_t(1) << i, std::memory_order_relaxed);
                 g_out.fetch_and(~(uint64_t(1) << i), std::memory_order_relaxed);
             }
 
@@ -285,9 +285,7 @@ namespace dc::decomp
 
         bool libc(uint8_t *ram, uint32_t callee, uint32_t (&args)[3], int32_t &v0)
         {
-            const bool known = callee == kMemcpy || callee == kMemset || callee == kStrcpy || callee == kStrcmp ||
-                               callee == kStrlen;
-            if (!known || !g_ram)
+            if (!libcCallee(callee) || !g_ram)
                 return false;
             auto touches = [](uint32_t a, uint32_t n)
             {
@@ -387,14 +385,7 @@ namespace dc::decomp
             return true;
         }
 
-        uint64_t native()
-        {
-            uint64_t mask = 0;
-            for (int i = 0; i < kBlocks; ++i)
-                if (g_blocks[i].native)
-                    mask |= uint64_t(1) << i;
-            return mask;
-        }
+        uint64_t native() { return g_home.load(std::memory_order_relaxed); }
 
         void returned(uint32_t callee, uint64_t before)
         {

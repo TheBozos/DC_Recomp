@@ -39,6 +39,14 @@ namespace dc::decomp::record
     // `v0` the library's result (dst; strcmp's -1, 0 or 1; strlen's length). The caller puts a0..a2 back afterwards
     // and sets v0, so the block stays home.
     bool libc(uint8_t *ram, uint32_t callee, uint32_t (&args)[3], int32_t &v0);
+    // The libraries' memcpy, memset, strcpy, strcmp and strlen (native services: they read and write guest RAM).
+    constexpr uint32_t kMemcpy = 0x1033B0u, kMemset = 0x103568u, kStrcpy = 0x105568u, kStrcmp = 0x105420u,
+                       kStrlen = 0x105680u;
+    // Whether libc() can take that call (asked inline at every call: most are not).
+    inline bool libcCallee(uint32_t callee)
+    {
+        return callee == kMemcpy || callee == kMemset || callee == kStrcpy || callee == kStrcmp || callee == kStrlen;
+    }
     // The blocks in their native homes now (a bit each).
     uint64_t native();
     // After a decompiled routine's call of guest or native code (Call::callGuest), `before` the blocks native before

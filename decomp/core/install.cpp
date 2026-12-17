@@ -58,9 +58,15 @@ namespace dc::decomp
             RecompiledFunction originalResume = nullptr; // the original's resume entry (it runs on from ctx->pc)
             uint64_t calls = 0, checked = 0, skipped = 0, failed = 0, resumed = 0;
             bool skip = false;
+            bool direct = false; // registered as itself (entry), no port's override wrapping it: callGuest calls it
             bool trace = false; // DC_DECOMP_SKIP: the original runs, as with DC_DECOMP=off (to find a routine by halves)
         };
         std::vector<Bound> g_bound; // sorted by address
+        std::vector<uint32_t> g_boundAt; // their addresses, in the same order (a search without a pointer a step)
+        size_t boundIndex(uint32_t address)
+        {
+            return std::lower_bound(g_boundAt.begin(), g_boundAt.end(), address) - g_boundAt.begin();
+        }
         struct Label
         {
             uint32_t pc;
@@ -78,17 +84,29 @@ namespace dc::decomp
 
         Bound *find(uint32_t address)
         {
-            auto it = std::lower_bound(g_bound.begin(), g_bound.end(), address,
-                                       [](const Bound &b, uint32_t a) { return b.routine->address < a; });
-            return it != g_bound.end() && it->routine->address == address ? &*it : nullptr;
+            const size_t i = boundIndex(address);
+            return i < g_bound.size() && g_boundAt[i] == address ? &g_bound[i] : nullptr;
         }
         // The routine bound at address that is there now: the resident ELF's, or the overlay routine whose module is
         // resident (the runtime's generated function there is its original). Null when another module's function is
         // there (or none).
         Bound *resident(uint32_t address, Runtime *rt)
         {
-            auto it = std::lower_bound(g_bound.begin(), g_bound.end(), address,
-                                       [](const Bound &b, uint32_t a) { return b.routine->address < a; });
+            // The main ELF's routines found before (their address is theirs for good; an overlay's is looked up each
+            // time, the module there may have changed): a direct-mapped table, asked at every call between routines.
+            struct Cached
+            {
+                uint32_t address;
+                Bound *bound;
+            };
+            static Cached cache[4096] = {};
+            Cached &c = cache[(address >> 2) & 4095];
+            if (c.address == address && c.bound)
+                return c.bound;
+            auto it = g_bound.begin() + boundIndex(address);
+            if (it != g_bound.end() && it->routine->address == address && !it->routine->module &&
+                (it + 1 == g_bound.end() || (it + 1)->routine->address != address))
+                return c = Cached{address, &*it}, &*it;
             RecompiledFunction here = nullptr;
             bool asked = false;
             for (; it != g_bound.end() && it->routine->address == address; ++it)
@@ -675,11 +693,30 @@ namespace dc::decomp
             const uint64_t was[3] = {ctx->r[4].ud[0], ctx->r[5].ud[0], ctx->r[6].ud[0]};
             uint32_t args[3] = {ctx->r[4].uw[0], ctx->r[5].uw[0], ctx->r[6].uw[0]};
             int32_t v0 = 0;
-            const bool moved = native && record::libc(ram, callee, args, v0);
+            const bool moved = native && record::libcCallee(callee) && record::libc(ram, callee, args, v0);
             if (moved) // the engine's memcpy, memset, strcpy, strcmp or strlen done natively: the library runs on none
                 for (int i = 0; i < 3; ++i)
                     ctx->r[4 + i].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(args[i])));
-            bozo_call_indirect(ram, ctx, rt, callee);
+            Bound *b = moved ? nullptr : resident(callee, rt);
+            if (b && b->direct)
+            {
+                // A routine of ours, called directly: what the engine's way there (bozo_call_indirect, its library
+                // entry, FreeHost::runOverride, then entry()) does that guest code can see, without its lookups and
+                // counts. Already inside an override (this routine's), so the callee is never the outermost one, and
+                // an out-call of its own would change nothing the engine asks (ctx->outcall stays non-zero; leave()
+                // and ownContext() ask only that): it runs in this one, not counted in g_entered either (the
+                // recursion rules compare ctx->outcall with it), then the out-call's end and the time limit as the
+                // engine sets them after a call, and the return address.
+                bozo::ee::Dispatcher &d = bozo::port::dispatcher(rt);
+                ctx->pc = callee;
+                run(b, 0, ram, ctx, rt, false);
+                d.markOutcallEnd(ctx);
+                d.updateLimit(ctx);
+                if (!rt->stopDeferred)
+                    ctx->pc = ctx->r[31].uw[0];
+            }
+            else
+                bozo_call_indirect(ram, ctx, rt, callee);
             if (moved)
             {
                 for (int i = 0; i < 3; ++i)
@@ -738,11 +775,22 @@ namespace dc::decomp
 
     uint8_t *home(uint8_t *ram, uint32_t address)
     {
-        // The world's words first: the small data's block holds their old guest copies too.
-        if (!g_guestHome)
+        // The world's words first: the small data's block holds their old guest copies too. (The homes by address,
+        // searched: the port's renderer asks for every model's words.)
+        static const std::vector<const Home *> byAddress = [] {
+            std::vector<const Home *> v;
             for (size_t i = 0; i < kHomeCount; ++i)
-                if (address - kHomes[i].guest < kHomes[i].size)
-                    return reinterpret_cast<uint8_t *>(&world()) + kHomes[i].field + (address - kHomes[i].guest);
+                v.push_back(&kHomes[i]);
+            std::sort(v.begin(), v.end(), [](const Home *a, const Home *b) { return a->guest < b->guest; });
+            return v;
+        }();
+        if (!g_guestHome)
+        {
+            auto it = std::upper_bound(byAddress.begin(), byAddress.end(), address,
+                                       [](uint32_t a, const Home *h) { return a < h->guest; });
+            if (it != byAddress.begin() && address - (*--it)->guest < (*it)->size)
+                return reinterpret_cast<uint8_t *>(&world()) + (*it)->field + (address - (*it)->guest);
+        }
         if (uint8_t *p = nativeAt(address, 1))
             return p;
         return ram + address;
@@ -893,10 +941,12 @@ namespace dc::decomp
         g_every = std::getenv("DC_DECOMP_EVERY") != nullptr;
         std::sort(g_bound.begin(), g_bound.end(),
                   [](const Bound &a, const Bound &b) { return a.routine->address < b.routine->address; });
+        for (const Bound &b : g_bound)
+            g_boundAt.push_back(b.routine->address);
         for (size_t i = 0; i < g_bound.size(); ++i)
         {
             if (!wrapped(g_bound[i].routine->address)) // a wrapping override stays, and calls it (original)
-                registry.registerFunction(g_bound[i].routine->address, &entry);
+                registry.registerFunction(g_bound[i].routine->address, &entry), g_bound[i].direct = true;
             // DC_DECOMP=off leaves the labels unbound: the original then runs on from them as with nothing bound. (Bound,
             // it would run on inside an override, where a recursive original's every return leaves it: SearchFrame
             // stopped more often, and the town walk ran a frame counter a tick further.)

@@ -152,6 +152,10 @@ calls in the town walk) and the play-time switch (0x2A1E94). Their readers and w
   compares the world as well as RAM and registers.
 - **Verifying**: `tools/ramhash.py` masks the old homes as it masks the stack. `tools/world.py <log> <ram.bin>` compares the
   world printed at exit with a reference run's guest words (one made before the move).
+- **Round trip**: a state saved with `dc-world` and loaded again reproduces the run bit for bit (the r3 walk saved at
+  frame 54,000, and the town walk at 55,500, each run on to its end both ways; the old `dun.state`, without the
+  section, migrates on every reference run). Load a town state without `--cheat-script`: the script replays a warp
+  whose frame is already past.
 - Lockstep netplay (not on this branch) would name `dc-world` in `hashSections`, as VP2S does for its world.
 
 ## Next

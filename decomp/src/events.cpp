@@ -2423,7 +2423,7 @@ namespace dc::game
     DC_ROUTINE(0x12d6d0, "MGFlipWaitVSync__Fi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        gpWord(call, -0x743c) = r[4].uw[0];
+        world().mgWaitVSync = r[4].uw[0];
         return;
     }
 
@@ -2917,11 +2917,11 @@ namespace dc::game
             if (!c)
                 goto L12e0e4;
         }
-        gpWord(call, -0x7424) = 0;
+        world().mgClearBackFlag = 0;
         goto L12e0ec;
     L12e0e4:
         r[3].ud[0] = 1;
-        gpWord(call, -0x7424) = r[3].uw[0];
+        world().mgClearBackFlag = r[3].uw[0];
     L12e0ec:
         f[0] = 0;
         {
@@ -3938,26 +3938,26 @@ namespace dc::game
         default: break;
         }
         call.open(0x60, saves);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.gpRelative(-0x73cc))));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().frameCountInit)));
         if (r[2].ud[0] != 0)
             goto L12d134;
         r[2].ud[0] = 1;
-        gpWord(call, -0x73d0) = r[2].uw[0];
-        byte(call, call.gpRelative(-0x73cc)) = static_cast<uint8_t>(r[2].uw[0]);
+        world().frameCount = r[2].uw[0];
+        reinterpret_cast<uint8_t &>(world().frameCountInit) = static_cast<uint8_t>(r[2].uw[0]);
     L12d134:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.gpRelative(-0x73c0))));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().oldVCountInit)));
         if (r[2].ud[0] != 0)
             goto L12d14c;
-        dword(call, call.gpRelative(-0x73c8)) = 0;
+        world().oldVCount = 0;
         r[2].ud[0] = 1;
-        byte(call, call.gpRelative(-0x73c0)) = static_cast<uint8_t>(r[2].uw[0]);
+        reinterpret_cast<uint8_t &>(world().oldVCountInit) = static_cast<uint8_t>(r[2].uw[0]);
     L12d14c:
-        r[2].ud[0] = sx(gpWord(call, -0x73d0));
+        r[2].ud[0] = sx(world().frameCount);
         if (r[2].ud[0] != 0)
             goto L12d1dc;
         r[1].ud[0] = 0x10000000;
         r[3].ud[0] = 0;
-        r[2].ud[0] = sx(gpWord(call, -0x73d4));
+        r[2].ud[0] = sx(world().hCount);
         r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         if (sd(r[2].ud[0]) < 0)
             goto L12d184;
@@ -4174,39 +4174,39 @@ namespace dc::game
         r[1].ud[0] = 0x10000000;
         r[16].ud[0] = 0;
         gpWord(call, -0x73ec) = 0;
-        r[2].ud[0] = dword(call, call.gpRelative(-0x73c8));
-        r[3].ud[0] = sx(gpWord(call, -0x73f0));
+        r[2].ud[0] = world().oldVCount;
+        r[3].ud[0] = sx(world().vcount);
         if (r[2].ud[0] == r[3].ud[0])
             goto L12d478;
         r[2].ud[0] = 1;
         gpWord(call, -0x73ec) = r[2].uw[0];
     L12d478:
-        r[2].ud[0] = sx(gpWord(call, -0x743c));
+        r[2].ud[0] = sx(world().mgWaitVSync);
         if (r[2].ud[0] == 0)
             goto L12d488;
-        dword(call, call.gpRelative(-0x73c8)) = r[3].ud[0];
+        world().oldVCount = r[3].ud[0];
     L12d488:
-        r[4].ud[0] = sx(gpWord(call, -0x73c8));
+        r[4].ud[0] = sx(static_cast<uint32_t>(world().oldVCount)); // lw: its low word
         if (call.callGuest(8, 0x12d070, 0x12d494)) // WaitVSync
             return;
     L12d494:
-        r[2].ud[0] = sx(gpWord(call, -0x73f0));
-        dword(call, call.gpRelative(-0x73c8)) = r[2].ud[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.gpRelative(-0x73b8))));
+        r[2].ud[0] = sx(world().vcount);
+        world().oldVCount = r[2].ud[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().captureInit)));
         if (r[2].ud[0] != 0)
             goto L12d4b4;
-        gpWord(call, -0x73bc) = 0;
+        world().capture = 0;
         r[2].ud[0] = 1;
-        byte(call, call.gpRelative(-0x73b8)) = static_cast<uint8_t>(r[2].uw[0]);
+        reinterpret_cast<uint8_t &>(world().captureInit) = static_cast<uint8_t>(r[2].uw[0]);
     L12d4b4:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.gpRelative(-0x73b0))));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().captureStartInit)));
         if (r[2].ud[0] != 0)
             goto L12d4cc;
-        gpWord(call, -0x73b4) = 0;
+        world().captureStart = 0;
         r[2].ud[0] = 1;
-        byte(call, call.gpRelative(-0x73b0)) = static_cast<uint8_t>(r[2].uw[0]);
+        reinterpret_cast<uint8_t &>(world().captureStartInit) = static_cast<uint8_t>(r[2].uw[0]);
     L12d4cc:
-        r[2].ud[0] = sx(gpWord(call, -0x73bc));
+        r[2].ud[0] = sx(world().capture);
         if (r[2].ud[0] == 0)
             goto L12d4f0;
         r[2].ud[0] = sx(gpWord(call, -0x7428));
@@ -4215,9 +4215,9 @@ namespace dc::game
         if (call.callGuest(8, 0x12c800, 0x12d4ec)) // StoreImage
             return;
     L12d4ec:
-        gpWord(call, -0x73bc) = 0;
+        world().capture = 0;
     L12d4f0:
-        r[2].ud[0] = sx(gpWord(call, -0x73d0));
+        r[2].ud[0] = sx(world().frameCount);
         if (r[2].ud[0] != 0)
             goto L12d57c;
         r[1].ud[0] = 0x10000000;
@@ -4249,14 +4249,14 @@ namespace dc::game
         r[4].ud[0] = 0x298e88;
         r[5] = r[2];
     L12d57c:
-        r[2].ud[0] = sx(gpWord(call, -0x73d0));
+        r[2].ud[0] = sx(world().frameCount);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        gpWord(call, -0x73d0) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x73d0));
+        world().frameCount = r[2].uw[0];
+        r[2].ud[0] = sx(world().frameCount);
         r[1].ud[0] = sd(r[2].ud[0]) < 61 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L12d59c;
-        gpWord(call, -0x73d0) = 0;
+        world().frameCount = 0;
     L12d59c:
         r[2].ud[0] = sx(gpWord(call, -0x7440));
         if (r[2].ud[0] == 0)
@@ -4282,19 +4282,19 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c752d0;
         r[5].ud[0] = sx(gpWord(call, -0x7440));
-        r[4].ud[0] = sx(gpWord(call, -0x7434));
+        r[4].ud[0] = sx(world().dmaCh2);
         r[5] = {};
         r[6] = {};
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.gpRelative(-0x73a8))));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(reinterpret_cast<uint8_t &>(world().captureFrameInit)));
         if (r[2].ud[0] != 0)
             goto L12d63c;
-        gpWord(call, -0x73ac) = 0;
+        world().captureFrame = 0;
         r[2].ud[0] = 1;
-        byte(call, call.gpRelative(-0x73a8)) = static_cast<uint8_t>(r[2].uw[0]);
+        reinterpret_cast<uint8_t &>(world().captureFrameInit) = static_cast<uint8_t>(r[2].uw[0]);
     L12d63c:
-        r[2].ud[0] = sx(gpWord(call, -0x73ac));
+        r[2].ud[0] = sx(world().captureFrame);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        gpWord(call, -0x73ac) = r[2].uw[0];
+        world().captureFrame = r[2].uw[0];
         r[4].ud[0] = 1;
         r[5].ud[0] = sx(gpWord(call, -0x7438));
         r[4].ud[0] = 0;

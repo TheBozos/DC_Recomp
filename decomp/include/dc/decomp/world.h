@@ -1535,6 +1535,37 @@ namespace dc::decomp
         uint32_t loadingVSyncEnd = 0;              // was 0x2A25D8 (gp - 0x7218)
         // VSyncField (nowloading's): the field the GS CSR gave at the loading screen's vblank.
         uint32_t loadingField = 0;                 // was 0x2A25DC (gp - 0x7214)
+        // mgWaitVSync: the fields MGEndFrame waits before the flip (MGInit, MGFlipWaitVSync).
+        uint32_t mgWaitVSync = 0;                  // was 0x2A23B4 (gp - 0x743C)
+        // DmaCH2: the GIF DMA channel (sceDmaGetChan(2), MGInit; MGEndFrame and the loading screen send on it).
+        uint32_t dmaCh2 = 0;                       // was 0x2A23BC (gp - 0x7434)
+        // mgClearBackFlag: MGBeginFrame clears the back buffer (MGInit, MGSetBGColor).
+        uint32_t mgClearBackFlag = 0;              // was 0x2A23CC (gp - 0x7424)
+        // vcount: the vblank count (VSyncCallBack adds one, the port's frame end sets the kernel's; MGGetVSyncCount,
+        // MGEndFrame).
+        uint32_t vcount = 0;                       // was 0x2A2400 (gp - 0x73F0)
+        // h_count: the frame's line count (MGBeginFrame, MGEndFrame).
+        uint32_t hCount = 0;                       // was 0x2A241C (gp - 0x73D4)
+        // count$298: MGEndFrame's frame count (its first-call flag init$299 below).
+        uint32_t frameCount = 0;                   // was 0x2A2420 (gp - 0x73D0)
+        // init$299: MGEndFrame's frame count is set up (a byte).
+        uint32_t frameCountInit = 0;               // was 0x2A2424 (gp - 0x73CC)
+        // old_vcount$301: the vblank count at the last flip (MGEndFrame; 64-bit, sd / ld).
+        uint64_t oldVCount = 0;                    // was 0x2A2428 (gp - 0x73C8)
+        // init$302: old_vcount is set up (a byte).
+        uint32_t oldVCountInit = 0;                // was 0x2A2430 (gp - 0x73C0)
+        // capture$334: MGEndFrame's frame capture is on (its first-call flag init$335 below).
+        uint32_t capture = 0;                      // was 0x2A2434 (gp - 0x73BC)
+        // init$335: capture is set up (a byte).
+        uint32_t captureInit = 0;                  // was 0x2A2438 (gp - 0x73B8)
+        // capture_start$337: the capture's first frame (its first-call flag init$338 below).
+        uint32_t captureStart = 0;                 // was 0x2A243C (gp - 0x73B4)
+        // init$338: capture_start is set up (a byte).
+        uint32_t captureStartInit = 0;             // was 0x2A2440 (gp - 0x73B0)
+        // f$347: the captured frame's number (its first-call flag init$348 below).
+        uint32_t captureFrame = 0;                 // was 0x2A2444 (gp - 0x73AC)
+        // init$348: f is set up (a byte).
+        uint32_t captureFrameInit = 0;             // was 0x2A2448 (gp - 0x73A8)
         // BtlWakuMake2: the menu's help window shown (a byte).
         uint8_t battleHelpOn = 0;                  // was 0x2A2D38 (gp - 0x6AB8)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)

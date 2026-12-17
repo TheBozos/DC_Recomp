@@ -939,7 +939,7 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] ^ 0x1;
         r[2].ud[0] = r[2].ud[0] & 0xff;
         gpWord(call, -0x7440) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x7434));
+        r[4].ud[0] = sx(world().dmaCh2);
         r[5] = {};
         r[6] = {};
         r[2].ud[0] = 1;

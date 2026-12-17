@@ -1,7 +1,11 @@
-// The game's own C library string routines (newlib's, linked into the ELF; the engine's library takes memcpy, memset,
-// strlen, strcpy, strcmp and the others it knows): strcasecmp through the ctype table, strcat, strncmp and strncpy, a
-// doubleword at a time when both strings are aligned. Their bytes are read through at(), so the names they compare in
-// the native blocks (the pack files' header names, the sound tables) stay home.
+// The game's own C library (newlib's, linked into the ELF), every routine the engine's library does not take (it takes
+// memcpy, memset, strlen, strcpy, strcmp, malloc and the others it knows: their stubs are left out): the string
+// routines (strcasecmp through the ctype table, strcat, strncmp and strncpy, a doubleword at a time when both strings
+// are aligned; their bytes are read through at(), so the names they compare in the native blocks stay home), stdio
+// (printf, vfprintf, the FILE table), strtod and strtol with their big integers, libm (the double functions the game's
+// own code answers, sinf/cosf, and their float kernels: __kernel_sinf, __kernel_cosf and sqrt are the engine's,
+// DC_REPLACED), libgcc's soft float and 64-bit division, the CodeWarrior exception runtime's throw and rethrow, and the
+// start-up code (ENTRYPOINT, crt0, _root).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 

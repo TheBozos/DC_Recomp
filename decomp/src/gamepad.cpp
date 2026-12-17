@@ -1441,7 +1441,7 @@ namespace dc::game
     DC_ROUTINE(0x12c210, "MGGetVSyncCount__Fv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(gpWord(call, -0x73f0));
+        r[2].ud[0] = sx(world().vcount);
         return;
     }
 
@@ -1476,7 +1476,7 @@ namespace dc::game
         word(call, call.sp() + 0x4) = f[21];
         word(call, call.sp()) = f[20];
         gpWord(call, -0x7440) = 0;
-        gpWord(call, -0x743c) = 0;
+        world().mgWaitVSync = 0;
         r[2].ud[0] = 0x1c80000;
         r[2].ud[0] = 0x1c7a780;
         r[4].ud[0] = 1;
@@ -1486,7 +1486,7 @@ namespace dc::game
         r[4].ud[0] = 2;
         r[2].ud[0] = 0x10000000;
         r[2].ud[0] = r[2].ud[0] | 0xa000;
-        gpWord(call, -0x7434) = r[2].uw[0];
+        world().dmaCh2 = r[2].uw[0];
         r[4].ud[0] = 8;
         r[2].ud[0] = 0x10000000;
         r[2].ud[0] = r[2].ud[0] | 0xd000;
@@ -1559,7 +1559,7 @@ namespace dc::game
         r[1].ud[0] = 0x1c70000;
         word(call, 0x1c7550c) = r[2].uw[0];
         r[2].ud[0] = 1;
-        gpWord(call, -0x7424) = r[2].uw[0];
+        world().mgClearBackFlag = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
         f[20] = word(call, 0x1c75500);
         f[12] = f[20];
@@ -1785,7 +1785,7 @@ namespace dc::game
             return;
     L12c6d8:
         world().vsyncCallback = 0;
-        gpWord(call, -0x73f0) = 0;
+        world().vcount = 0;
         f[23] = word(call, call.sp() + 0xc);
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
@@ -1856,9 +1856,9 @@ namespace dc::game
         if (call.callGuest(8, r[2].uw[0], 0x12c1d0))
             return;
     L12c1d0:
-        r[2].ud[0] = sx(gpWord(call, -0x73f0));
+        r[2].ud[0] = sx(world().vcount);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        gpWord(call, -0x73f0) = r[2].uw[0];
+        world().vcount = r[2].uw[0];
         world().vsyncCallbackActive = 0;
         /* no caches, no pipeline to drain */
         call.ctx->pc = 0x12c1e4; bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
@@ -3189,7 +3189,7 @@ namespace dc::game
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x10000000;
         r[2].ud[0] = 0;
-        gpWord(call, -0x73d4) = r[2].uw[0];
+        world().hCount = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
         f[20] = word(call, 0x1c75500);
         f[12] = f[20];
@@ -3350,7 +3350,7 @@ namespace dc::game
         word(call, 0x1c7a768) = 0;
         r[1].ud[0] = 0x1c80000;
         word(call, 0x1c7a77c) = 0;
-        r[2].ud[0] = sx(gpWord(call, -0x7424));
+        r[2].ud[0] = sx(world().mgClearBackFlag);
         if (r[2].ud[0] == 0)
             goto L12d044;
         r[1].ud[0] = 0x1c70000;

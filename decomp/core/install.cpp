@@ -632,10 +632,8 @@ namespace dc::decomp
 
     uint8_t *home(uint8_t *ram, uint32_t address)
     {
-        if (address - g_blocksLo < g_blocksSpan)
-            for (const NativeBlock &b : g_blocks)
-                if (b.native && address - b.lo < b.size)
-                    return b.native + (address - b.lo);
+        if (uint8_t *p = nativeAt(address, 1))
+            return p;
         if (!g_guestHome)
             for (size_t i = 0; i < kHomeCount; ++i)
                 if (address - kHomes[i].guest < kHomes[i].size)

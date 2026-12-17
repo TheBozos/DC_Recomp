@@ -15,16 +15,34 @@
 
 namespace dc::decomp
 {
-    // A block of guest RAM that lives natively (record.h: the save record, the town's villagers): native while
-    // `native` is set. g_blocksLo and g_blocksSpan bound them all (one test keeps every other address fast).
+    // A block of guest RAM that lives natively (record.h: the save record, the town's villagers, the bones...):
+    // native while `native` is set. Each holds whole host pages; g_blocksLo and g_blocksSpan bound them all (guest
+    // addresses, g_blocksLo on a host page), and g_blockPage gives each host page there its block (index + 1, 0 for
+    // none): one test keeps every other address fast, one lookup finds the block.
     struct NativeBlock
     {
         uint32_t lo, size;
         uint8_t *native;
     };
-    constexpr int kBlocks = 2;
+    constexpr int kBlocks = 10;
+    constexpr uint32_t kBlockPages = 1024;
     extern NativeBlock g_blocks[kBlocks];
     extern uint32_t g_blocksLo, g_blocksSpan;
+    extern uint8_t g_blockPage[kBlockPages];
+
+    // The native home of `size` bytes at a (RAM) guest address, if a native block holds them all now.
+    inline uint8_t *nativeAt(uint32_t a, uint32_t size)
+    {
+        const uint32_t o = a - g_blocksLo;
+        if (o < g_blocksSpan)
+            if (const uint8_t k = g_blockPage[o >> 12])
+            {
+                const NativeBlock &b = g_blocks[k - 1];
+                if (b.native && a - b.lo < b.size && size <= b.size - (a - b.lo))
+                    return b.native + (a - b.lo);
+            }
+        return nullptr;
+    }
 
     // The guest's flat memory: RAM at 0, its uncached and kernel mirrors folded onto it, the scratchpad after it.
     // Anything else (hardware registers) is never reached through a view: a routine touching it stays recompiled.
@@ -37,10 +55,8 @@ namespace dc::decomp
             a &= 0x0FFFFFFFu;
         else if (a >= 0x80000000u && a < 0xC0000000u) // kseg0 / kseg1
             a &= 0x1FFFFFFFu;
-        if (a - g_blocksLo < g_blocksSpan)
-            for (const NativeBlock &b : g_blocks)
-                if (b.native && a - b.lo < b.size && size <= b.size - (a - b.lo))
-                    return b.native + (a - b.lo);
+        if (uint8_t *p = nativeAt(a, size))
+            return p;
         if (a + size <= bozo::kRamSize && a + size >= a)
             return ram + a;
         if (a - bozo::kScratchpadAt <= bozo::kScratchpadSize - size)

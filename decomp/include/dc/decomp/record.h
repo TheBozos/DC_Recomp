@@ -1,7 +1,9 @@
 // The native blocks (decomp/README.md, "Native state"): whole blocks of guest RAM the game reaches through pointers,
 // whose bytes cannot move field by field as the gp words did: the save record (CSaveData, save_data at 0x1CD4140,
-// 0x131C0 bytes: the play time, the flags, the party, the items and weapons, the towns) and the town's villagers
-// (EdVillager at 0x1D25B90, 0xCE40 bytes). Each moves whole into a native array, which at() (guest.h) and home() reach
+// 0x131C0 bytes: the play time, the flags, the party, the items and weapons, the towns), the town's villagers
+// (EdVillager at 0x1D25B90, 0xCE40 bytes) and eight more of the main program's .bss (record.cpp's list: the bones,
+// the messages, the anime data, the parts, the map build, the script arguments, the monster texture animations, the
+// dungeon's weapon frames). Each moves whole into a native array, which at() (guest.h) and home() reach
 // instead of guest RAM: its whole host pages (guest RAM is not page-aligned on the host), so the bytes on a partial
 // page at either end stay in guest RAM. The save record takes its first page whole (its other bytes, SystemMesBuffer's
 // last, are never touched in a run); its last 0 to 4 KB stay (the page after is the sound driver's, touched all the

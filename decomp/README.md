@@ -388,8 +388,12 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
 
 Some state is reached through pointers, so its bytes cannot move word by word: `CSaveData` (`save_data`, 0x1CD4140,
 0x131C0 bytes: the play time, the flags, the party, the items and weapons, the towns, the dungeon's status at
-+ 0x540C) and the town's villagers (`EdVillager`, 0x1D25B90, 0xCE40 bytes: the `CNPCharacter`s, 0x4CC bytes each).
-Each moves whole (`core/record.cpp`, `include/dc/decomp/record.h`) into a native array, which `at()` and `home()`
++ 0x540C), the town's villagers (`EdVillager`, 0x1D25B90, 0xCE40 bytes: the `CNPCharacter`s, 0x4CC bytes each), and
+eight more of the main program's .bss: the bone matrices (`def_vrtx`), the messages (`mes_data`, `mes_buff`), the
+anime data, the inside view's and the motions' parts, the dungeon map's build data and work, the scripts' arguments
+(`argStrBuff`, `argValBuff`), the bees' table and the monsters' texture animations, the dungeon's weapon frames. A
+census (below) listed the guest code touching each; a table of their host pages maps an address to its block. Each moves
+whole (`core/record.cpp`, `include/dc/decomp/record.h`) into a native array, which `at()` and `home()`
 reach instead of guest RAM: its whole host pages, since guest RAM is not page-aligned on the host. The bytes on a
 partial page at either end stay in guest RAM. The save record also takes its first page whole (its other bytes,
 `SystemMesBuffer`'s last, are touched only once, at boot); its last 0 to 4 KB stay (the page after is the sound

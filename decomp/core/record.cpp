@@ -1,4 +1,4 @@
-// The native blocks (record.h): the save record, the town's villagers.
+// The native blocks (record.h): the save record, the town's villagers and eight more of the .bss.
 #include "dc/decomp/record.h"
 
 #include "dc/decomp/guest.h"
@@ -22,6 +22,7 @@ namespace dc::decomp
 {
     NativeBlock g_blocks[kBlocks] = {};
     uint32_t g_blocksLo = 0, g_blocksSpan = 0; // no block native yet: no address passes the first test
+    uint8_t g_blockPage[kBlockPages] = {};
 
     namespace record
     {
@@ -40,6 +41,22 @@ namespace dc::decomp
                 {"save record", 0x1CD4140u, 0x131C0u, true},
                 // EdVillager: the town's villagers (CNPCharacter, 0x4CC bytes each).
                 {"villagers", 0x1D25B90u, 0xCE40u, false},
+                // def_vrtx: the bone matrices the motions make (64 bytes each, 16 per motion step).
+                {"bones", 0x1CECF00u, 0xBB80u, false},
+                // mes_data and mes_buff: the messages read and their buffer.
+                {"messages", 0x1CFCE00u, 0x1BB80u, false},
+                // anime_data: the characters' animation data.
+                {"anime data", 0x1D41970u, 0x6E00u, false},
+                // InteriorParts and MotionParts: the inside view's parts, the motions' parts.
+                {"parts", 0x1D4D5F0u, 0x6100u, false},
+                // buildMapDat and buildMapWork: the dungeon map's build data and work.
+                {"map build", 0x1D56DA0u, 0xED80u, false},
+                // argStrBuff and argValBuff: the scripts' string and value arguments.
+                {"script args", 0x1D65C20u, 0x1C200u, false},
+                // BeeTbl and MonsterTexAnim: the bees' table, the monsters' texture animations.
+                {"monster anime", 0x1D87380u, 0x8700u, false},
+                // DngWeaponFrm: the dungeon's weapon frames.
+                {"dungeon weapons", 0x1D91630u, 0xD440u, false},
             };
             constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
             constexpr uint32_t poolSize()
@@ -148,7 +165,7 @@ namespace dc::decomp
             g_ram = ram;
             g_pc = std::move(pc);
             AddVectoredExceptionHandler(1, handler);
-            uint32_t lo = 0xFFFFFFFFu, hi = 0, offset = 0;
+            uint32_t offset = 0;
             for (int i = 0; i < kBlocks; ++i)
             {
                 const Spec &s = kSpecs[i];
@@ -166,11 +183,27 @@ namespace dc::decomp
                 g_blocks[i].size = static_cast<uint32_t>(b.pageHi - base - g_blocks[i].lo);
                 b.armed = true;
                 bringHome(i);
-                lo = std::min(lo, g_blocks[i].lo);
-                hi = std::max(hi, g_blocks[i].lo + g_blocks[i].size);
             }
-            if (hi > lo)
-                g_blocksLo = lo, g_blocksSpan = hi - lo;
+            // The span starts on a host page (the record's head page may start before its first byte), and each of its
+            // pages names its block.
+            uintptr_t first = ~uintptr_t(0), last = 0;
+            for (const Block &b : g_state)
+                if (b.armed)
+                    first = std::min(first, b.pageLo), last = std::max(last, b.pageHi);
+            if (last > first)
+            {
+                if ((last - first) >> 12 > kBlockPages)
+                {
+                    std::fprintf(stderr, "[dc:record] the blocks span more than %u host pages\n", kBlockPages);
+                    std::abort();
+                }
+                for (int i = 0; i < kBlocks; ++i)
+                    if (g_state[i].armed)
+                        for (uintptr_t page = g_state[i].pageLo; page < g_state[i].pageHi; page += 0x1000)
+                            g_blockPage[(page - first) >> 12] = static_cast<uint8_t>(i + 1);
+                g_blocksLo = static_cast<uint32_t>(first - base);
+                g_blocksSpan = static_cast<uint32_t>(last - first);
+            }
 #else
             (void)ram;
             (void)pc;

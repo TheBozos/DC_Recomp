@@ -3267,7 +3267,7 @@ namespace dc::game
     L12cec4:
         r[2].ud[0] = sx(gpWord(call, -0x7464));
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
         r[2].ud[0] = 0x1c70000;
         r[2].ud[0] = 0x1c752c0;

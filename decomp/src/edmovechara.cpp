@@ -787,9 +787,9 @@ namespace dc::game
             return;
     L16a73c:
         f[21] = f[0];
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x7d0;
         if (call.callGuest(8, 0x1278a0, 0x16a758))
             return;
@@ -1323,9 +1323,9 @@ namespace dc::game
         if (call.callGuest(8, 0x121648, 0x16aeb4))
             return;
     L16aeb4:
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x7d0;
         if (call.callGuest(8, 0x1278a0, 0x16aecc))
             return;
@@ -4690,9 +4690,9 @@ namespace dc::game
         if (call.callGuest(8, 0x138220, 0x187314)) // CCharacter::FootSoundEnable
             return;
     L187314:
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x7d0;
         if (call.callGuest(8, 0x1278a0, 0x18732c)) // CDataAlloc2_1_::Alloc
             return;

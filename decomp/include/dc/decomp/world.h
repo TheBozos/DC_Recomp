@@ -1566,6 +1566,9 @@ namespace dc::decomp
         uint32_t captureFrame = 0;                 // was 0x2A2444 (gp - 0x73AC)
         // init$348: f is set up (a byte).
         uint32_t captureFrameInit = 0;             // was 0x2A2448 (gp - 0x73A8)
+        // WorkBuffer: the frame's work-buffer allocator (base, + 8 the 16-byte units used, + 0xC the capacity;
+        // SetPacketReadBuffer, BufferAllClear, MGBeginFrame; the collision and the camera's walls take theirs from it).
+        uint32_t workBuffer = 0;                   // was 0x2A2388 (gp - 0x7468)
         // BtlWakuMake2: the menu's help window shown (a byte).
         uint8_t battleHelpOn = 0;                  // was 0x2A2D38 (gp - 0x6AB8)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)

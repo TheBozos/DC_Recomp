@@ -1175,9 +1175,9 @@ namespace dc::game
         r[19] = r[6];
         r[18] = r[7];
         f[20] = f[12];
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x500;
         if (call.callGuest(8, 0x1278a0, 0x1ab79c)) // CDataAlloc2_1_::Alloc
             return;

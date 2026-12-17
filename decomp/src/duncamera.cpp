@@ -183,9 +183,9 @@ namespace dc::game
         f[0] = word(call, r[19].uw[0]);
         f[0] = bozo::fmul(call.ctx, f[0], f[1]);
         word(call, r[19].uw[0]) = f[0];
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x280;
         if (call.callGuest(8, 0x1278a0, 0x1dbea90))
             return;

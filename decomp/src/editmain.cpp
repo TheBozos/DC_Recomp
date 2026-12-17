@@ -6935,9 +6935,9 @@ namespace dc::game
         r[1].ud[0] = 0x1d40000;
         r[19].ud[0] = sx(word(call, 0x1d3d238));
     L17fa84:
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x7d0;
         if (call.callGuest(8, 0x1278a0, 0x17fa9c)) // CDataAlloc2_1_::Alloc
             return;
@@ -7146,9 +7146,9 @@ namespace dc::game
     L17fd68:
         r[2].ud[0] = 0x3f800000;
         word(call, call.sp() + 0xbc) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x400;
         if (call.callGuest(8, 0x1278a0, 0x17fd88)) // CDataAlloc2_1_::Alloc
             return;

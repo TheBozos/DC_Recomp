@@ -4886,7 +4886,8 @@ namespace dc::native
             }
             // Preserve the shared arena's logical extent, without allocating or
             // writing a readback tile. The old loop reset it for every valid query.
-            const uint32_t arena = guest.read32(getRegU32(&ctx, 28) - 0x7468u);
+            // WorkBuffer (gp - 0x7468): in the decomp's native world once it moved there.
+            const uint32_t arena = homeWord(runtime.memory.ram(), getRegU32(&ctx, 28) - 0x7468u);
             if (static_cast<int32_t>(guest.read32(arena + 12)) < 0x800)
                 throw std::runtime_error("DC visibility arena is smaller than its legacy extent");
             guest.write32(arena + 8, 0x800);

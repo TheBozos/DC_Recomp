@@ -3991,9 +3991,9 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1db3afc;
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x7d0;
         if (call.callGuest(8, 0x1278a0, 0x1db3734)) // CDataAlloc2::Alloc
             return;
@@ -4273,9 +4273,9 @@ namespace dc::game
         word(call, 0x1dc44c4) = f[0];
         goto L1db3fe4;
     L1db3afc:
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x7d0;
         if (call.callGuest(8, 0x1278a0, 0x1db3b14)) // CDataAlloc2::Alloc
             return;
@@ -6578,9 +6578,9 @@ namespace dc::game
         word(call, 0x1dc2558) = 0;
         r[1].ud[0] = 0x1dc0000;
         word(call, 0x1dc2550) = 0;
-        r[2].ud[0] = sx(gpWord(call, -0x7468));
+        r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x7468));
+        r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x7d0;
         if (call.callGuest(8, 0x1278a0, 0x1db5a14)) // CDataAlloc2::Alloc
             return;

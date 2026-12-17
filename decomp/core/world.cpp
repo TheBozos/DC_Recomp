@@ -1243,6 +1243,7 @@ namespace dc::decomp
         {0x2a2440, 4, offsetof(World, captureStartInit)},
         {0x2a2444, 4, offsetof(World, captureFrame)},
         {0x2a2448, 4, offsetof(World, captureFrameInit)},
+        {0x2a2388, 4, offsetof(World, workBuffer)},
         {0x2a2d38, 1, offsetof(World, battleHelpOn)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];

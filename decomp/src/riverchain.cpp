@@ -316,4 +316,108 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_RESUMES(0x16fef0, 0x16ff38, 0x16ffa0, 0x16ffac);
+
+    // CEditArea::GetPartsRect(CRect<i> &, int *, int): it calls CEditArea::GetPartsID.
+    DC_ROUTINE(0x16fb50, "GetPartsRect__9CEditAreaFR8CRect<i>Pii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
+                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x16fbc0: goto L16fbc0;
+        case 0x16fbf8: goto L16fbf8;
+        case 0x16fba0: goto L16fba0;
+        case 0x16fb94: goto L16fb94;
+        default: break;
+        }
+        call.open(0x80, saves);
+        r[22] = r[4];
+        r[21] = r[5];
+        r[20] = r[6];
+        r[19] = r[7];
+        r[18] = {};
+        r[16].ud[0] = sx(word(call, r[5].uw[0]));
+        goto L16fc58;
+    L16fb94:
+        r[17].ud[0] = sx(word(call, r[21].uw[0] + 0x4));
+        goto L16fc3c;
+    L16fba0:
+        r[1].ud[0] = sd(r[18].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L16fc54;
+        r[4] = r[22];
+        r[5] = r[16];
+        r[6] = r[17];
+        if (call.callGuest(8, 0x16db50, 0x16fbc0)) // CEditArea::GetPartsID
+            return;
+    L16fbc0:
+        if (sd(r[2].ud[0]) < 0)
+            goto L16fc38;
+        if (r[18].ud[0] != 0)
+            goto L16fbe8;
+        r[3].ud[0] = sx(r[18].uw[0] << 2);
+        r[3].ud[0] = sx(r[20].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+        goto L16fc38;
+    L16fbe8:
+        r[4] = {};
+        r[5] = {};
+        goto L16fc14;
+    L16fbf8:
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[3].ud[0] = sx(r[20].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        if (r[2].ud[0] != r[3].ud[0])
+            goto L16fc10;
+        r[4].ud[0] = 1;
+    L16fc10:
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L16fc14:
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x16fbf8))
+                return;
+            goto L16fbf8;
+        }
+        if (r[4].ud[0] != 0)
+            goto L16fc38;
+        r[3].ud[0] = sx(r[18].uw[0] << 2);
+        r[3].ud[0] = sx(r[20].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+    L16fc38:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L16fc3c:
+        r[3].ud[0] = sx(word(call, r[21].uw[0] + 0x4));
+        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0xc));
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x16fba0))
+                return;
+            goto L16fba0;
+        }
+    L16fc54:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L16fc58:
+        r[3].ud[0] = sx(word(call, r[21].uw[0]));
+        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x8));
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x16fb94))
+                return;
+            goto L16fb94;
+        }
+        r[2] = r[18];
+        goto out;
+    out:
+        call.close(0x80, saves);
+    }
+    DC_RESUMES(0x16fb50, 0x16fbc0, 0x16fbf8, 0x16fba0, 0x16fb94);
 }

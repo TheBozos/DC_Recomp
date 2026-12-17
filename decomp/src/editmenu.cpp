@@ -583,7 +583,7 @@ namespace dc::game
         w.editMenuMesLines = 0x15;
         w.editMenuHelpSlide = 0;
         world().editMenuSub = 0;
-        gpWord(call, -0x6908) = 0;
+        world().cursorVibeCnt = 0;
         world().editMenuShown = 0;
         world().editMenuShownTime = 0;
         r[2].ud[0] = 0x1db0000;
@@ -784,13 +784,13 @@ namespace dc::game
         call.callGuest(8, target, 0); // never: the table holds only these
         return;
     drawn:
-        r[2].ud[0] = sx(gpWord(call, -0x6908) + 1);
-        gpWord(call, -0x6908) = r[2].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        r[2].ud[0] = sx(world().cursorVibeCnt + 1);
+        world().cursorVibeCnt = r[2].uw[0];
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0x405f7e00;
         r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] == 0)
-            gpWord(call, -0x6908) = 0;
+            world().cursorVibeCnt = 0;
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(word(call, 0x1da3a9c));
         if (call.callGuest(8, kTextureReload, 0x2110f0))

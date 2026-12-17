@@ -2754,6 +2754,13 @@ namespace dc::native
         {
             return g_original ? g_original(runtime, address) : runtime.functions.generated(address);
         }
+        RecompiledFunction (*g_routine)(Runtime &, uint32_t) = nullptr; // setRoutine
+        // A routine the port only calls (no hook there): the decompiled one once bound (g_routine), else the
+        // recompiled one. The caller sets ctx->pc to its address.
+        RecompiledFunction routineOf(Runtime &runtime, uint32_t address)
+        {
+            return g_routine ? g_routine(runtime, address) : runtime.functions.generated(address);
+        }
         void hudHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
         {
             const uint32_t pc = ctx->pc;
@@ -4767,6 +4774,7 @@ namespace dc::native
             ctx->r[4].ud[0] = record;
             ctx->r[5].ud[0] = 0x00299bf0u; // the original wrapper's default asset name
             ctx->r[6].ud[0] = source;
+            ctx->pc = 0x00134760u;
             g_textureInfoTm2(rdram, ctx, runtime); // asset parsing only, no upload/packet builder
             finishTextureLoad(rdram, ctx, runtime, record, tbp, cbp, caller);
             ++g_nativeTextureTm2;
@@ -4778,6 +4786,7 @@ namespace dc::native
             ctx->r[4].ud[0] = record;
             ctx->r[5].ud[0] = name;
             ctx->r[6].ud[0] = source;
+            ctx->pc = 0x00134A90u;
             g_textureInfoFile(rdram, ctx, runtime); // file directory/name selection only
             finishTextureLoad(rdram, ctx, runtime, record, tbp, cbp, caller);
             ++g_nativeTextureFiles;
@@ -4990,6 +4999,7 @@ namespace dc::native
     }
 
     void setOriginal(RecompiledFunction (*original)(Runtime &, uint32_t)) { g_original = original; }
+    void setRoutine(RecompiledFunction (*routine)(Runtime &, uint32_t)) { g_routine = routine; }
 
     void install(Runtime &runtime, bozo::port::Registry &registry)
     {
@@ -5073,7 +5083,7 @@ namespace dc::native
                 registry.registerFunction(address, &sprite3DHook);
             registry.registerFunction(0x00171210u, &drawLineHook);
             registry.registerFunction(0x0012F210u, &moveImageHook);
-            if ((g_actionSeqPlay = runtime.functions.generated(0x001554A0u)))
+            if ((g_actionSeqPlay = originalOf(runtime, 0x001554A0u)))
                 registry.registerFunction(0x001554A0u, &actionSeqPlayHook);
             if ((g_texAnime = originalOf(runtime, 0x00167170u)))
                 registry.registerFunction(0x00167170u, &texAnimeHook);
@@ -5098,9 +5108,9 @@ namespace dc::native
             registry.registerFunction(0x0012F970u, &moveFrameBuffHook);
             registry.registerFunction(0x00132930u, &enterFixZHook);
             registry.registerFunction(0x001320E0u, &enterFixHook);
-            if ((g_textureInfoTm2 = runtime.functions.generated(0x00134760u)))
+            if ((g_textureInfoTm2 = routineOf(runtime, 0x00134760u)))
                 registry.registerFunction(0x00154950u, &loadTm2Hook);
-            if ((g_textureInfoFile = runtime.functions.generated(0x00134A90u)))
+            if ((g_textureInfoFile = routineOf(runtime, 0x00134A90u)))
                 registry.registerFunction(0x00154770u, &loadTextureHook);
             if ((g_vsyncLoad = runtime.functions.generated(0x00154320u)))
                 registry.registerFunction(0x00154320u, &vsyncLoadHook);
@@ -5124,7 +5134,7 @@ namespace dc::native
             registry.registerFunction(0x0012DAE0u, &setWindowRectHook);
             registry.registerFunction(0x00140DA0u, &setEnvHook);
             for (ShadowCall &call : g_shadowCalls)
-                if ((call.original = runtime.functions.generated(call.address)))
+                if ((call.original = originalOf(runtime, call.address)))
                     registry.registerFunction(call.address, &blobShadowHook);
         }
         // balloonHook owns the complete shape/tail. These private retail

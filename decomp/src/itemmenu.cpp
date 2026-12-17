@@ -5,6 +5,7 @@
 // the characters' models go) left guest RAM for the native world (world.h: itemMenuBuffer). An item used from the menu
 // (ItemUseFunc: life, thirst, stock, caps, ailments, a weapon's whetstone and level); the amount it gave left guest RAM
 // (world.h: menuItemUseVolume, GetMenuItemUseVolume).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -8240,4 +8241,74 @@ namespace dc::game
         call.close(0xd0, saves);
     }
     DC_RESUMES(0x22d5a0, 0x22d618, 0x22d644, 0x22d674, 0x22d6b8, 0x22d6f0, 0x22d724, 0x22d74c);
+
+    // DrawMenuColorGradation(CRect<i> &, spRGBA *, spRGBA *, spRGBA *, spRGBA *): it calls GetVif1Packet,
+    // set2DSpriteC4.
+    DC_ROUTINE(0x22d3d0, "DrawMenuColorGradation__FR8CRect<i>P6spRGBAP6spRGBAP6spRGBAP6spRGBA", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22d408: goto L22d408;
+        case 0x22d428: goto L22d428;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[20] = r[4];
+        r[19] = r[5];
+        r[18] = r[6];
+        r[17] = r[7];
+        r[16] = r[8];
+        if (call.callGuest(8, 0x12e280, 0x22d408)) // GetVif1Packet
+            return;
+    L22d408:
+        r[4] = r[2];
+        r[5] = r[20];
+        r[6] = r[19];
+        r[7] = r[18];
+        r[8] = r[17];
+        r[9] = r[16];
+        if (call.callGuest(8, 0x15e120, 0x22d428)) // set2DSpriteC4
+            return;
+    L22d428:
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x22d3d0, 0x22d408, 0x22d428);
+
+    // DrawMenuSideGradation(CRect<i> &, spRGBA *, spRGBA *): it calls GetVif1Packet, set2DSpriteC4.
+    DC_ROUTINE(0x22d450, "DrawMenuSideGradation__FR8CRect<i>P6spRGBAP6spRGBA", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22d478: goto L22d478;
+        case 0x22d498: goto L22d498;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[4];
+        r[17] = r[5];
+        r[16] = r[6];
+        if (call.callGuest(8, 0x12e280, 0x22d478)) // GetVif1Packet
+            return;
+    L22d478:
+        r[4] = r[2];
+        r[5] = r[18];
+        r[6] = r[17];
+        r[7] = r[16];
+        r[8] = r[17];
+        r[9] = r[16];
+        if (call.callGuest(8, 0x15e120, 0x22d498)) // set2DSpriteC4
+            return;
+    L22d498:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x22d450, 0x22d478, 0x22d498);
 }

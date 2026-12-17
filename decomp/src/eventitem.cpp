@@ -8,6 +8,7 @@
 // sorting, giving a wanted item, backing out), EventItemSelectLoop runs a frame of it and EventItemSelectExit closes
 // it. The list's state left guest RAM for the native world (world.h: eventItemScroll, eventItemX..., eventItemBoard,
 // eventItemPack, eventItemBlock, eventItemLoaded).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -850,13 +851,13 @@ namespace dc::game
         if (call.callGuest(8, 0x216f40, 0x225250)) // DrawMenuObjectVibe
             return;
     vibed:
-        r[2].ud[0] = sx(gpWord(call, -0x6908) + 1);
-        gpWord(call, -0x6908) = r[2].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        r[2].ud[0] = sx(world().cursorVibeCnt + 1);
+        world().cursorVibeCnt = r[2].uw[0];
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0x405f7e00;
         r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] == 0)
-            gpWord(call, -0x6908) = 0;
+            world().cursorVibeCnt = 0;
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da3a24) = r[16].uw[0];
         r[2].ud[0] = 0x290000;
@@ -1595,4 +1596,89 @@ namespace dc::game
                0x2243a8, 0x2243c4, 0x2243d4, 0x2243e8, 0x2243f8, 0x224460, 0x22448c, 0x2244c8, 0x224508, 0x224544,
                0x2245f4, 0x224608, 0x22461c, 0x224628, 0x224644, 0x224684, 0x2246e4, 0x224784, 0x2247a4, 0x2247c0,
                0x2247cc, 0x22480c, 0x224820, 0x224864, 0x2248dc);
+
+    // DrawEventAndFishMenuBoard_Ver(CTexture *, CRect<i>, int, int, int, int): it calls DrawMenu2DSprite.
+    DC_ROUTINE(0x224910, "DrawEventAndFishMenuBoard_Ver__FP8CTexture8CRect<i>iiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
+                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x224994: goto L224994;
+        case 0x2249e4: goto L2249e4;
+        case 0x224a2c: goto L224a2c;
+        default: break;
+        }
+        call.open(0xf0, saves);
+        r[22] = r[4];
+        r[21] = r[6];
+        r[20] = r[7];
+        r[19] = r[9];
+        r[3].ud[0] = sx(call.sp() + 0x80);
+        lq(call.ram, r[5].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        r[16].ud[0] = sx(word(call, call.sp() + 0x84));
+        word(call, call.sp() + 0xa0) = r[21].uw[0];
+        word(call, call.sp() + 0xa4) = 0;
+        word(call, call.sp() + 0xa8) = r[20].uw[0];
+        r[3].ud[0] = 0x94;
+        word(call, call.sp() + 0xac) = r[3].uw[0];
+        r[17].ud[0] = sx(word(call, call.sp() + 0x88));
+        r[2].ud[0] = sx(word(call, call.sp() + 0x80));
+        word(call, call.sp() + 0x90) = r[2].uw[0];
+        word(call, call.sp() + 0x94) = r[16].uw[0];
+        word(call, call.sp() + 0x98) = r[17].uw[0];
+        word(call, call.sp() + 0x9c) = r[3].uw[0];
+        r[5].ud[0] = sx(call.sp() + 0x90);
+        r[6].ud[0] = sx(call.sp() + 0xa0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x224994)) // DrawMenu2DSprite
+            return;
+    L224994:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x94);
+        word(call, call.sp() + 0xc0) = r[21].uw[0];
+        r[2].ud[0] = 0x94;
+        word(call, call.sp() + 0xc4) = r[2].uw[0];
+        word(call, call.sp() + 0xc8) = r[20].uw[0];
+        r[2].ud[0] = 0x14;
+        word(call, call.sp() + 0xcc) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0x8c));
+        r[18].ud[0] = sx(r[2].uw[0] + 0x32);
+        r[2].ud[0] = sx(word(call, call.sp() + 0x80));
+        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        word(call, call.sp() + 0xb4) = r[16].uw[0];
+        word(call, call.sp() + 0xb8) = r[17].uw[0];
+        word(call, call.sp() + 0xbc) = r[18].uw[0];
+        r[4] = r[22];
+        r[5].ud[0] = sx(call.sp() + 0xb0);
+        r[6].ud[0] = sx(call.sp() + 0xc0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x2249e4)) // DrawMenu2DSprite
+            return;
+    L2249e4:
+        r[16].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
+        word(call, call.sp() + 0xe0) = r[21].uw[0];
+        r[2].ud[0] = 0xc6;
+        word(call, call.sp() + 0xe4) = r[2].uw[0];
+        word(call, call.sp() + 0xe8) = r[20].uw[0];
+        r[3].ud[0] = 0x1e;
+        word(call, call.sp() + 0xec) = r[3].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0x80));
+        word(call, call.sp() + 0xd0) = r[2].uw[0];
+        word(call, call.sp() + 0xd4) = r[16].uw[0];
+        word(call, call.sp() + 0xd8) = r[17].uw[0];
+        word(call, call.sp() + 0xdc) = r[3].uw[0];
+        r[4] = r[22];
+        r[5].ud[0] = sx(call.sp() + 0xd0);
+        r[6].ud[0] = sx(call.sp() + 0xe0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x224a2c)) // DrawMenu2DSprite
+            return;
+    L224a2c:
+        goto out;
+    out:
+        call.close(0xf0, saves);
+    }
+    DC_RESUMES(0x224910, 0x224994, 0x2249e4, 0x224a2c);
 }

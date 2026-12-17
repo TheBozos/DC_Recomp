@@ -86,6 +86,10 @@ namespace dc::decomp
                 {"npc units", 0x1EA8460u, 0x7BC0u, false},
                 {"hit marks", 0x1EBE140u, 0x6600u, false},
                 {"collision data", 0x1EFC140u, 0x3D90u, false},
+                // GlobalDataBuffer: the data arena (CDataAlloc<1, 0x1690000> and the allocators InitializeDataBuffer
+                // carves after it: models, textures, motions, maps, scripts). A census only (DC_ARENA=1): its other
+                // readers are not all known yet, and each eviction copies its 26 MB.
+                {"arena", 0x2AB080u, 0x19C9910u, false},
             };
             constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
             constexpr uint32_t poolSize()
@@ -195,12 +199,15 @@ namespace dc::decomp
             g_pc = std::move(pc);
             AddVectoredExceptionHandler(1, handler);
             uint32_t offset = 0;
+            const char *arena = std::getenv("DC_ARENA");
             for (int i = 0; i < kBlocks; ++i)
             {
                 const Spec &s = kSpecs[i];
                 Block &b = g_state[i];
                 b.native = g_pool + offset;
                 offset += pooled(s.size);
+                if (std::strcmp(s.name, "arena") == 0 && !(arena && arena[0] == '1'))
+                    continue;
                 // Guest RAM is not page-aligned on the host: the block's whole host pages only (its head page too
                 // where the spec says so).
                 const uintptr_t from = base + s.lo, to = base + s.lo + s.size;

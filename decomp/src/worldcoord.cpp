@@ -1860,4 +1860,29 @@ namespace dc::game
     }
     DC_RESUMES(0x197810, 0x197830, 0x197874, 0x19784c, 0x1978a4, 0x1978bc, 0x1978cc, 0x1978fc, 0x197928, 0x19793c,
                0x197950, 0x1978f0, 0x197980, 0x197998, 0x19798c, 0x1979b4, 0x1979d4, 0x1979c0, 0x197a18, 0x1979f0);
+
+    // EdRunEvent(int, CDataAlloc2<1> *): it calls RunEvent.
+    DC_ROUTINE(0x197770, "EdRunEvent__FiP14CDataAlloc2<1>", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x197794: goto L197794;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3] = r[4];
+        r[6] = r[5];
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d4a430;
+        r[5] = r[3];
+        if (call.callGuest(8, 0x1976a0, 0x197794)) // RunEvent
+            return;
+    L197794:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x197770, 0x197794);
 }

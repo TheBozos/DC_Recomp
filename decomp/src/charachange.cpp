@@ -1937,16 +1937,16 @@ namespace dc::game
         r[17].ud[0] = 0x28a;
         r[18].ud[0] = 0x1c2;
     L229e80:
-        r[2].ud[0] = sx(gpWord(call, -0x6908));
+        r[2].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        gpWord(call, -0x6908) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x6908));
+        world().cursorVibeCnt = r[2].uw[0];
+        r[2].ud[0] = sx(world().cursorVibeCnt);
         r[1].ud[0] = 0x100000;
         r[1].ud[0] = r[1].ud[0] | 0x7ac1;
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[1].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L229ea8;
-        gpWord(call, -0x6908) = 0;
+        world().cursorVibeCnt = 0;
     L229ea8:
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da8d8c)));

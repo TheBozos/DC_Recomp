@@ -41,7 +41,8 @@ namespace dc::game
     // file ends it. Then the scene and 20 frames (gp - 0x7220, gp - 0x7234), the two sprites' colours (0x1CFB240,
     // 0x1CFB330: black, alpha 128), the animation's words (gp - 0x7230..-0x7218) reset and VSyncCallBack_Load
     // (0x154320) set as the vblank callback. A VIF1 packet's start (0x120C08, which the port retires: reaching it
-    // throws) after the colours is never run (its jump skips it), kept only for the resumes.
+    // throws) after the colours is never run (its jump skips it), kept only for the resumes. Setting the callback
+    // waits for the VSync callback to be out (MGInitVSyncCallBack): DC_WAITS.
     DC_ROUTINE(0x153fc0, "init_now_loading__Fi", calls, none)
     {
         auto &r = call.ctx->r;
@@ -253,6 +254,7 @@ namespace dc::game
     }
     DC_RESUMES(0x153fc0, 0x154040, 0x154080, 0x154094, 0x1540e0, 0x154118, 0x154144, 0x154170, 0x15418c, 0x1541b8,
                0x1541dc, 0x154214, 0x154238, 0x1542c8, 0x1542f8);
+    DC_WAITS(0x153fc0);
 
     // CActionSeq::Initialize(ACT_SEQ *, int): it calls CActionSeq::ClearSeq.
     DC_ROUTINE(0x154b30, "Initialize__10CActionSeqFP7ACT_SEQi", calls, v0)

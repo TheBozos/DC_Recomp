@@ -1133,4 +1133,256 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1b6d40, 0x1b6d5c);
+
+    // CMotionModel::LoadPack(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, MOTION_INFO *, int): it calls
+    // strcpy, strcat, GetPackFile, printf, exit, LoadMDSFile, CreateAnimeDataEX, AnimeDataInit.
+    DC_ROUTINE(0x1b6a30, "LoadPack__12CMotionModelFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>P11MOTION_INFOi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
+                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1b6a88: goto L1b6a88;
+        case 0x1b6a98: goto L1b6a98;
+        case 0x1b6aa8: goto L1b6aa8;
+        case 0x1b6ab8: goto L1b6ab8;
+        case 0x1b6acc: goto L1b6acc;
+        case 0x1b6ae0: goto L1b6ae0;
+        case 0x1b6af4: goto L1b6af4;
+        case 0x1b6b08: goto L1b6b08;
+        case 0x1b6b2c: goto L1b6b2c;
+        case 0x1b6b4c: goto L1b6b4c;
+        case 0x1b6b58: goto L1b6b58;
+        case 0x1b6b74: goto L1b6b74;
+        case 0x1b6b8c: goto L1b6b8c;
+        case 0x1b6bd4: goto L1b6bd4;
+        case 0x1b6bec: goto L1b6bec;
+        case 0x1b6c04: goto L1b6c04;
+        case 0x1b6c54: goto L1b6c54;
+        case 0x1b6c74: goto L1b6c74;
+        default: break;
+        }
+        call.open(0x1e0, saves);
+        r[22] = r[4];
+        r[21] = r[5];
+        r[16] = r[6];
+        r[20] = r[7];
+        r[30] = r[8];
+        r[19] = r[9];
+        r[18] = r[10];
+        r[4].ud[0] = sx(call.sp() + 0xd0);
+        r[5] = r[16];
+        if (call.callGuest(8, 0x105568, 0x1b6a88)) // strcpy
+            return;
+    L1b6a88:
+        r[4].ud[0] = sx(call.sp() + 0x110);
+        r[5] = r[16];
+        if (call.callGuest(8, 0x105568, 0x1b6a98)) // strcpy
+            return;
+    L1b6a98:
+        r[4].ud[0] = sx(call.sp() + 0x150);
+        r[5] = r[16];
+        if (call.callGuest(8, 0x105568, 0x1b6aa8)) // strcpy
+            return;
+    L1b6aa8:
+        r[4].ud[0] = sx(call.sp() + 0x190);
+        r[5] = r[16];
+        if (call.callGuest(8, 0x105568, 0x1b6ab8)) // strcpy
+            return;
+    L1b6ab8:
+        r[4].ud[0] = sx(call.sp() + 0xd0);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29bb38;
+        if (call.callGuest(8, 0x1052f0, 0x1b6acc)) // strcat
+            return;
+    L1b6acc:
+        r[4].ud[0] = sx(call.sp() + 0x110);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29bb40;
+        if (call.callGuest(8, 0x1052f0, 0x1b6ae0)) // strcat
+            return;
+    L1b6ae0:
+        r[4].ud[0] = sx(call.sp() + 0x150);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29bb48;
+        if (call.callGuest(8, 0x1052f0, 0x1b6af4)) // strcat
+            return;
+    L1b6af4:
+        r[4].ud[0] = sx(call.sp() + 0x190);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29bb50;
+        if (call.callGuest(8, 0x1052f0, 0x1b6b08)) // strcat
+            return;
+    L1b6b08:
+        r[17] = {};
+        if (r[18].ud[0] == 0)
+            goto L1b6b18;
+        r[17].ud[0] = 6;
+    L1b6b18:
+        r[4] = r[21];
+        r[5].ud[0] = sx(call.sp() + 0xd0);
+        r[6].ud[0] = sx(call.sp() + 0x1dc);
+        if (call.callGuest(8, 0x13f720, 0x1b6b2c)) // GetPackFile
+            return;
+    L1b6b2c:
+        r[16] = r[2];
+        if (r[16].ud[0] != 0)
+            goto L1b6b58;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bb60;
+        r[5].ud[0] = sx(call.sp() + 0xd0);
+        if (call.callGuest(8, 0x104698, 0x1b6b4c)) // printf
+            return;
+    L1b6b4c:
+        r[4].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x101770, 0x1b6b58)) // exit
+            return;
+    L1b6b58:
+        r[4] = r[16];
+        r[5] = r[20];
+        r[6] = r[17];
+        r[7] = {};
+        r[8] = {};
+        if (call.callGuest(8, 0x1262b0, 0x1b6b74)) // LoadMDSFile
+            return;
+    L1b6b74:
+        word(call, r[22].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bb78;
+        r[5].ud[0] = sx(call.sp() + 0xd0);
+        if (call.callGuest(8, 0x104698, 0x1b6b8c)) // printf
+            return;
+    L1b6b8c:
+        r[3].ud[0] = sx(call.sp() + 0x150);
+        r[2].ud[0] = sx(call.sp() + 0xac);
+        word(call, r[2].uw[0]) = r[3].uw[0];
+        r[5].ud[0] = sx(call.sp() + 0x110);
+        word(call, call.sp() + 0xa0) = r[5].uw[0];
+        r[3].ud[0] = sx(call.sp() + 0x190);
+        r[2].ud[0] = sx(call.sp() + 0xb8);
+        word(call, r[2].uw[0]) = r[3].uw[0];
+        r[23].ud[0] = sx(call.sp() + 0xa8);
+        word(call, r[23].uw[0]) = 0;
+        r[16].ud[0] = sx(call.sp() + 0xb4);
+        word(call, r[16].uw[0]) = 0;
+        r[17].ud[0] = sx(call.sp() + 0xc0);
+        word(call, r[17].uw[0]) = 0;
+        r[4] = r[21];
+        r[6] = r[23];
+        if (call.callGuest(8, 0x13f720, 0x1b6bd4)) // GetPackFile
+            return;
+    L1b6bd4:
+        word(call, call.sp() + 0xa4) = r[2].uw[0];
+        r[4] = r[21];
+        r[5].ud[0] = sx(call.sp() + 0x150);
+        r[6] = r[16];
+        if (call.callGuest(8, 0x13f720, 0x1b6bec)) // GetPackFile
+            return;
+    L1b6bec:
+        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        r[4] = r[21];
+        r[5].ud[0] = sx(call.sp() + 0x190);
+        r[6] = r[17];
+        if (call.callGuest(8, 0x13f720, 0x1b6c04)) // GetPackFile
+            return;
+    L1b6c04:
+        word(call, call.sp() + 0xbc) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[23].uw[0]));
+        if (r[2].ud[0] != 0)
+            goto L1b6c18;
+        word(call, call.sp() + 0xa0) = 0;
+    L1b6c18:
+        r[2].ud[0] = sx(word(call, r[16].uw[0]));
+        if (r[2].ud[0] != 0)
+            goto L1b6c2c;
+        r[2].ud[0] = sx(call.sp() + 0xac);
+        word(call, r[2].uw[0]) = 0;
+    L1b6c2c:
+        r[2].ud[0] = sx(word(call, r[17].uw[0]));
+        if (r[2].ud[0] != 0)
+            goto L1b6c40;
+        r[2].ud[0] = sx(call.sp() + 0xb8);
+        word(call, r[2].uw[0]) = 0;
+    L1b6c40:
+        r[4].ud[0] = sx(r[22].uw[0] + 0x10);
+        r[5] = r[30];
+        r[6].ud[0] = sx(call.sp() + 0xa0);
+        if (call.callGuest(8, 0x149090, 0x1b6c54)) // CreateAnimeDataEX
+            return;
+    L1b6c54:
+        if (r[18].ud[0] == 0)
+            goto L1b6c74;
+        r[4].ud[0] = sx(word(call, r[22].uw[0]));
+        r[5].ud[0] = sx(r[22].uw[0] + 0x10);
+        r[6] = r[20];
+        r[7].ud[0] = sx(r[22].uw[0] + 0x70);
+        if (call.callGuest(8, 0x149300, 0x1b6c74)) // AnimeDataInit
+            return;
+    L1b6c74:
+        word(call, r[22].uw[0] + 0x74) = r[19].uw[0];
+        f[0] = word(call, r[19].uw[0]);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        word(call, r[22].uw[0] + 0x20) = f[0];
+        r[3].ud[0] = 0x3f800000;
+        word(call, r[22].uw[0] + 0x28) = r[3].uw[0];
+        word(call, r[22].uw[0] + 0x34) = 0;
+        word(call, r[22].uw[0] + 0x38) = 0;
+        word(call, r[22].uw[0] + 0x3c) = 0;
+        word(call, r[22].uw[0] + 0x90) = 0;
+        goto out;
+    out:
+        call.close(0x1e0, saves);
+    }
+    DC_RESUMES(0x1b6a30, 0x1b6a88, 0x1b6a98, 0x1b6aa8, 0x1b6ab8, 0x1b6acc, 0x1b6ae0, 0x1b6af4, 0x1b6b08, 0x1b6b2c,
+               0x1b6b4c, 0x1b6b58, 0x1b6b74, 0x1b6b8c, 0x1b6bd4, 0x1b6bec, 0x1b6c04, 0x1b6c54, 0x1b6c74);
+
+    // LoadMDSFilePack(unsigned int *, char *, CDataAlloc2<1> *): it calls GetPackFile, printf, exit, LoadMDSFile.
+    DC_ROUTINE(0x1b6d70, "LoadMDSFilePack__FPUiPcP14CDataAlloc2<1>", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1b6d98: goto L1b6d98;
+        case 0x1b6db8: goto L1b6db8;
+        case 0x1b6dc4: goto L1b6dc4;
+        case 0x1b6de0: goto L1b6de0;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[18] = r[5];
+        r[17] = r[6];
+        r[6].ud[0] = sx(call.sp() + 0x4c);
+        if (call.callGuest(8, 0x13f720, 0x1b6d98)) // GetPackFile
+            return;
+    L1b6d98:
+        r[16] = r[2];
+        if (r[16].ud[0] != 0)
+            goto L1b6dc4;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bb90;
+        r[5] = r[18];
+        if (call.callGuest(8, 0x104698, 0x1b6db8)) // printf
+            return;
+    L1b6db8:
+        r[4].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x101770, 0x1b6dc4)) // exit
+            return;
+    L1b6dc4:
+        r[4] = r[16];
+        r[5] = r[17];
+        r[6] = {};
+        r[7] = {};
+        r[8] = {};
+        if (call.callGuest(8, 0x1262b0, 0x1b6de0)) // LoadMDSFile
+            return;
+    L1b6de0:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1b6d70, 0x1b6d98, 0x1b6db8, 0x1b6dc4, 0x1b6de0);
 }

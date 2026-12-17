@@ -100,15 +100,20 @@ namespace dc::camera
             return t > 0.0f && t <= 1.0f;
         }
 
+        RecompiledFunction g_setCollisionData = nullptr; // install
+
         // A compiled game routine on a copy of the hook's context (its frame below the current stack, its return to a
         // sentinel), as dc_warp.cpp calls them; false when it did not come back there.
         bool call(Runtime *rt, uint8_t *ram, const R5900Context *ctx, uint32_t address, std::initializer_list<uint32_t> ints,
                   std::initializer_list<float> floats, int32_t &result)
         {
             RecompiledFunction routine = rt->functions.generated(address);
+            if (address == kSetCollisionData && g_setCollisionData)
+                routine = g_setCollisionData;
             if (!routine)
                 return false;
             R5900Context c = *ctx;
+            c.pc = address;
             int reg = 4;
             for (const uint32_t a : ints)
                 c.r[reg++].ud[0] = uint64_t(int64_t(int32_t(a)));
@@ -254,9 +259,11 @@ namespace dc::camera
             g_on = std::string(env) == "1";
     }
 
-    void install(Runtime &runtime, bozo::port::Registry &registry,
-                 RecompiledFunction (*original)(Runtime &, uint32_t))
+    void install(Runtime &runtime, bozo::port::Registry &registry, RecompiledFunction (*original)(Runtime &, uint32_t),
+                 RecompiledFunction (*routine)(Runtime &, uint32_t))
     {
+        // setCollisionData, which it only calls: the decompiled routine once bound (decomp's portRoutine).
+        g_setCollisionData = routine ? routine(runtime, kSetCollisionData) : nullptr;
         if (const char *env = std::getenv("DC_CAMERA_WALLS"))
             g_on = std::string(env) == "1";
         // Its original: the decompiled routine once bound (decomp's portOriginal), else the recompiled one.

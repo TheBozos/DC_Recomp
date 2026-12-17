@@ -18,7 +18,10 @@
 #include <cstring>
 #include <map>
 #include <memory>
+#include <mutex>
+#include <chrono>
 #include <string>
+#include <thread>
 #include <vector>
 
 // The compiled IOP modules' save-state part (runtime/dc_audio.cpp), for the check's rollback.
@@ -226,7 +229,8 @@ namespace dc::decomp
             return ctx->pc == ra;
         }
         bool g_noStops = false; // the check's decompiled side runs: its checkpoints only charge, its guest calls on copies
-        int g_depth = 0;      // decompiled routines running (one inside another's GuestCall): only the outermost is checked
+        int g_depth = 0;      // decompiled routines running (one inside another's GuestCall)
+        const bool g_outerOnly = std::getenv("DC_DECOMP_OUTER") != nullptr; // check the outermost routine only
         int g_reference = 0;  // the check's original running: the routines it calls run their originals too
 
         // ---- The differential check -------------------------------------------------------------------------------
@@ -252,10 +256,15 @@ namespace dc::decomp
         bool g_every = false; // DC_DECOMP_EVERY=1: check every call, not a sample
 
         // The first 64 calls, then every 256th up to 1,000 checks, then every 65,536th: each check copies all of RAM
-        // three times, and the hottest routines are called millions of times a run.
-        bool sampled(const Bound &b)
+        // three times, and the hottest routines are called millions of times a run. Inside another decompiled routine
+        // (most of them, under the loops that are decompiled too): the first 8 calls, then every 65,536th.
+        bool sampled(const Bound &b, bool nested)
         {
-            if (g_every || b.calls <= 64)
+            if (g_every)
+                return true;
+            if (nested)
+                return b.calls <= 8 || (b.calls & 65535u) == 0;
+            if (b.calls <= 64)
                 return true;
             return b.checked + b.skipped < 1000 ? (b.calls & 255u) == 0 : (b.calls & 65535u) == 0;
         }
@@ -282,8 +291,46 @@ namespace dc::decomp
                          b.routine->symbol, b.routine->address, b.calls, what, original, decompiled);
         }
 
+        // A check runs both sides to their return with no stop: a routine that waits for an event (an interrupt,
+        // another thread) spins there for ever. The watch names it after two minutes and ends the run (mark it
+        // DC_WAITS).
+        std::atomic<const Bound *> g_checking{nullptr};
+        std::atomic<int64_t> g_checkSince{0};
+        int64_t nowMs()
+        {
+            using namespace std::chrono;
+            return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+        }
+        void watchChecks()
+        {
+            static std::once_flag once;
+            std::call_once(once, [] {
+                std::thread([] {
+                    for (;;)
+                    {
+                        std::this_thread::sleep_for(std::chrono::seconds(5));
+                        const Bound *b = g_checking.load();
+                        if (b && nowMs() - g_checkSince.load() > 120000 && b == g_checking.load())
+                        {
+                            std::fprintf(stderr, "[dc:decomp] the check of %s (0x%06x) has run for two minutes: "
+                                                 "it waits (DC_WAITS)\n",
+                                         b->routine->symbol, b->routine->address);
+                            std::fflush(stderr);
+                            std::_Exit(3);
+                        }
+                    }
+                }).detach();
+            });
+        }
+        struct Checking
+        {
+            explicit Checking(const Bound &b) { watchChecks(), g_checkSince = nowMs(), g_checking = &b; }
+            ~Checking() { g_checking = nullptr; }
+        };
+
         void check(Bound &b, uint8_t *ram, R5900Context *ctx, Runtime *rt, uint32_t from)
         {
+            const Checking checking(b);
             if (!g_before)
             {
                 g_before.reset(new uint8_t[kFlatSize]);
@@ -509,10 +556,13 @@ namespace dc::decomp
             NativeHome home(ram);
             record::reclaim(); // the native blocks back in their homes, if guest code took one out in an earlier frame
             ++g_depth;
-            if (g_mode == Mode::check && g_depth == 1 && b->routine->waits)
+            // Checked at any depth while no check runs (its decompiled side: g_noStops; its original: g_reference,
+            // above): a check keeps one copy of the state at a time. DC_DECOMP_OUTER=1: the outermost routine only.
+            const bool checkable = g_mode == Mode::check && !g_noStops && (!g_outerOnly || g_depth == 1);
+            if (checkable && b->routine->waits)
                 ++b->skipped;
-            if (g_mode == Mode::check && g_depth == 1 && !b->routine->waits &&
-                (from ? b->resumed <= 4096 || g_every : sampled(*b)))
+            if (checkable && !b->routine->waits &&
+                (from ? b->resumed <= 4096 || g_every : sampled(*b, g_depth > 1)))
                 check(*b, ram, ctx, rt, from);
             else
             {

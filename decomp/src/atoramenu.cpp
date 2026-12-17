@@ -1462,7 +1462,7 @@ namespace dc::game
         if (r[22].ud[0] == 0)
             goto L21b388;
     L21b22c:
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0x59;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = call.ctx->hi;
@@ -1755,7 +1755,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L21b78c;
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0x4f;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = call.ctx->hi;
@@ -2071,7 +2071,7 @@ namespace dc::game
         r[16] = r[2];
         if (r[16].ud[0] == 0)
             goto L21bd44;
-        f[0] = gpWord(call, -0x6908);
+        f[0] = world().cursorVibeCnt;
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = gpWord(call, -0x7e4c);
         f[12] = bozo::fmul(call.ctx, f[0], f[1]);
@@ -2081,7 +2081,7 @@ namespace dc::game
         r[2].ud[0] = 0x40e00000;
         f[1] = r[2].uw[0];
         f[20] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = gpWord(call, -0x6908);
+        f[0] = world().cursorVibeCnt;
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = gpWord(call, -0x7cf0);
         f[12] = bozo::fmul(call.ctx, f[0], f[1]);

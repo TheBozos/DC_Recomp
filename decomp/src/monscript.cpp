@@ -3,6 +3,7 @@
 // directions to the player and the objects, the script's globals. Each reaches its unit through the units' table
 // (world.h: nowMonstorUnit) and its current unit (+ 0x90, 0x510 bytes each). The body colour commands are in
 // bodycol.cpp.
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -6373,4 +6374,57 @@ namespace dc::game
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1e67a0, 0x1e67b8, 0x1e6844, 0x1e6808, 0x1e6890, 0x1e67e0);
+
+    // BtSetEventScript(CRunScript *, char *, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CRunScript::load,
+    // CRunScript::ext_func.
+    DC_ROUTINE(0x1e66f0, "BtSetEventScript__FP10CRunScriptPcP14CDataAlloc2<1>", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e6724: goto L1e6724;
+        case 0x1e6738: goto L1e6738;
+        case 0x1e6758: goto L1e6758;
+        case 0x1e6770: goto L1e6770;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[19] = r[4];
+        r[18] = r[5];
+        r[17] = r[6];
+        r[4] = r[17];
+        r[5].ud[0] = 0x40;
+        if (call.callGuest(8, 0x1278a0, 0x1e6724)) // CDataAlloc2_1_::Alloc
+            return;
+    L1e6724:
+        r[16] = r[2];
+        r[4] = r[17];
+        r[5].ud[0] = 0x180;
+        if (call.callGuest(8, 0x1278a0, 0x1e6738)) // CDataAlloc2_1_::Alloc
+            return;
+    L1e6738:
+        r[4] = r[19];
+        r[5] = r[18];
+        r[6] = r[16];
+        r[7].ud[0] = 0x80;
+        r[8] = r[2];
+        r[9].ud[0] = 0x200;
+        if (call.callGuest(8, 0x23ddc0, 0x1e6758)) // CRunScript::load
+            return;
+    L1e6758:
+        r[4] = r[19];
+        r[2].ud[0] = 0x1d90000;
+        r[5].ud[0] = 0x1d8fcb0;
+        r[6].ud[0] = 0x100;
+        if (call.callGuest(8, 0x23de30, 0x1e6770)) // CRunScript::ext_func
+            return;
+    L1e6770:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1e66f0, 0x1e6724, 0x1e6738, 0x1e6758, 0x1e6770);
 }

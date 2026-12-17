@@ -2808,4 +2808,27 @@ namespace dc::game
                0x23f180, 0x23f198, 0x23f1b4, 0x23f1c4, 0x23f1e4, 0x23f1f4, 0x23f220, 0x23f22c, 0x23f244, 0x23f26c,
                0x23f298, 0x23f2a4, 0x23f2bc, 0x23f2dc, 0x23f300, 0x23f32c, 0x23f338, 0x23f350, 0x23f36c, 0x23f38c,
                0x23f39c, 0x23f3c8, 0x23f3d4, 0x23f404, 0x23f444, 0x23f478, 0x23f4a0, 0x23f4c4, 0x23f4e8, 0x23f50c);
+
+    // CRunScript::resume(): it calls CRunScript::exe.
+    DC_ROUTINE(0x23de40, "resume__10CRunScriptFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x23de5c: goto L23de5c;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
+        if (r[5].ud[0] == 0)
+            goto L23de5c;
+        if (call.callGuest(8, 0x23e080, 0x23de5c)) // CRunScript::exe
+            return;
+    L23de5c:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x23de40, 0x23de5c);
 }

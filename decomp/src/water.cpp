@@ -424,4 +424,132 @@ namespace dc::game
         word(call, r[3].uw[0]) = f[0];
         return;
     }
+
+    // CWater::SetSize(int, int, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CDataAlloc2_1_::Align64,
+    // CWater::CreateVUData, CDataAlloc2_1_::Alloc64.
+    DC_ROUTINE(0x161410, "SetSize__6CWaterFiiP14CDataAlloc2<1>", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x161468: goto L161468;
+        case 0x16147c: goto L16147c;
+        case 0x161494: goto L161494;
+        case 0x161524: goto L161524;
+        case 0x16154c: goto L16154c;
+        case 0x161560: goto L161560;
+        case 0x161570: goto L161570;
+        case 0x161588: goto L161588;
+        default: break;
+        }
+        call.open(0x3b0, saves);
+        r[19] = r[4];
+        r[18] = r[5];
+        r[17] = r[6];
+        r[16] = r[7];
+        if (r[16].ud[0] != 0)
+            goto L16144c;
+        r[2].ud[0] = 0x2b0000;
+        r[16].ud[0] = 0x2ab040;
+    L16144c:
+        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[17].uw[0]);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
+        r[20].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[4] = r[16];
+        r[5] = r[20];
+        if (call.callGuest(8, 0x1278a0, 0x161468)) // CDataAlloc2_1_::Alloc
+            return;
+    L161468:
+        word(call, r[19].uw[0] + 0xc) = r[2].uw[0];
+        r[4] = r[16];
+        r[5] = r[20];
+        if (call.callGuest(8, 0x1278a0, 0x16147c)) // CDataAlloc2_1_::Alloc
+            return;
+    L16147c:
+        word(call, r[19].uw[0] + 0x10) = r[2].uw[0];
+        word(call, r[19].uw[0]) = r[18].uw[0];
+        word(call, r[19].uw[0] + 0x4) = r[17].uw[0];
+        r[4] = {};
+        goto L1614b4;
+    L161494:
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = 0;
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xc));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = 0;
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L1614b4:
+        r[3].ud[0] = sx(word(call, r[19].uw[0]));
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x4));
+        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
+        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x161494))
+                return;
+            goto L161494;
+        }
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xc));
+        word(call, r[19].uw[0] + 0x8) = r[2].uw[0];
+        word(call, call.sp() + 0x374) = 0;
+        word(call, call.sp() + 0x370) = 0;
+        word(call, call.sp() + 0x378) = 0;
+        word(call, call.sp() + 0x37c) = 0;
+        word(call, call.sp() + 0x380) = 0;
+        word(call, call.sp() + 0x384) = 0;
+        word(call, call.sp() + 0x38c) = 0;
+        word(call, call.sp() + 0x388) = 0;
+        word(call, call.sp() + 0x390) = 0;
+        r[2].ud[0] = 0x437f0000;
+        word(call, call.sp() + 0x394) = r[2].uw[0];
+        r[2].ud[0] = 0xff;
+        byte(call, call.sp() + 0x39a) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, call.sp() + 0x399) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, call.sp() + 0x398) = static_cast<uint8_t>(r[2].uw[0]);
+        word(call, call.sp() + 0x3a0) = 0;
+        word(call, r[19].uw[0] + 0xa4) = 0;
+        r[4] = r[16];
+        if (call.callGuest(8, 0x127980, 0x161524)) // CDataAlloc2_1_::Align64
+            return;
+    L161524:
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(word(call, r[16].uw[0]));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[19].uw[0] + 0x64) = r[2].uw[0];
+        r[4] = r[19];
+        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x64));
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x1607e0, 0x16154c)) // CWater::CreateVUData
+            return;
+    L16154c:
+        r[17] = r[2];
+        r[4] = r[16];
+        r[5] = r[17];
+        if (call.callGuest(8, 0x1278a0, 0x161560)) // CDataAlloc2_1_::Alloc
+            return;
+    L161560:
+        r[4] = r[16];
+        r[5] = r[17];
+        if (call.callGuest(8, 0x127900, 0x161570)) // CDataAlloc2_1_::Alloc64
+            return;
+    L161570:
+        word(call, r[19].uw[0] + 0x68) = r[2].uw[0];
+        r[4] = r[19];
+        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x68));
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x1607e0, 0x161588)) // CWater::CreateVUData
+            return;
+    L161588:
+        r[3].ud[0] = 1;
+        word(call, r[19].uw[0] + 0xa4) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x3b0, saves);
+    }
+    DC_RESUMES(0x161410, 0x161468, 0x16147c, 0x161494, 0x161524, 0x16154c, 0x161560, 0x161570, 0x161588);
 }

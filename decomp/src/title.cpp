@@ -2790,9 +2790,9 @@ namespace dc::game
         if (call.callGuest(8, 0x15bc10, 0x1dd3c48)) // setbilinear
             return;
     L1dd3c48:
-        r[2].ud[0] = sx(gpWord(call, -0x6908));
+        r[2].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        gpWord(call, -0x6908) = r[2].uw[0];
+        world().cursorVibeCnt = r[2].uw[0];
         r[2].ud[0] = 0x1de0000;
         r[2].ud[0] = 0x1ddbd00;
         r[3].ud[0] = sx(call.sp() + 0x1a0);

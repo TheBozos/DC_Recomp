@@ -5004,16 +5004,16 @@ namespace dc::game
         if (call.callGuest(8, 0x150550, 0x1f23b8)) // ClsMes::MakeMesWin
             return;
     L1f23b8:
-        r[2].ud[0] = sx(gpWord(call, -0x6908));
+        r[2].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        gpWord(call, -0x6908) = r[2].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        world().cursorVibeCnt = r[2].uw[0];
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0x66f0000;
         r[2].ud[0] = r[2].ud[0] | 0xf300;
         r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1f23e0;
-        gpWord(call, -0x6908) = 0;
+        world().cursorVibeCnt = 0;
     L1f23e0:
         r[2] = r[16];
         call.close(0x90, saves);

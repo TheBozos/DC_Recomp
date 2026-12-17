@@ -6984,7 +6984,7 @@ namespace dc::game
     L1fb36c:
         if (r[20].ud[0] == 0)
             goto L1fb3d8;
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0xdb;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = call.ctx->hi;

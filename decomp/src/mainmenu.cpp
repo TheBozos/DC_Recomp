@@ -40,7 +40,7 @@ namespace dc::game
 
         // The menu's gp words (0x2A97F0 + off).
         constexpr int16_t kTwoPi = -0x7d68,
-                          kVolumeA = -0x6908, kHelpX = -0x6ac0,
+                          kHelpX = -0x6ac0,
                           kHelpY = -0x6abc,
                           kHelpW = -0x6ab0, kHelpH = -0x6aac;
         constexpr uint32_t kPad = 0x1cbc540, kTextures = 0x1c75870, kMes = 0x1d903f0, kMarks = 0x1d90420,
@@ -293,7 +293,7 @@ namespace dc::game
         if (call.callGuest(8, 0x235720, 0x1f5fe8)) // CMenuItemStep::CheckItemVolume
             return;
     volume:
-        gpWord(call, kVolumeA) = 0;
+        world().cursorVibeCnt = 0;
         world().battleHelpAlpha = 0;
         r[4].ud[0] = sx(call.gpRelative(kHelpX));
         r[5].ud[0] = sx(call.gpRelative(kHelpY));
@@ -6097,7 +6097,7 @@ namespace dc::game
         r[17] = r[5];
         r[21] = r[6];
         r[20] = r[7];
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0x4f;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[4].ud[0] = call.ctx->hi;
@@ -8710,16 +8710,16 @@ namespace dc::game
         if (call.callGuest(8, 0x20b190, 0x1f64b4)) // BattleManualDraw
             return;
     L1f64b4:
-        r[2].ud[0] = sx(gpWord(call, -0x6908));
+        r[2].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        gpWord(call, -0x6908) = r[2].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        world().cursorVibeCnt = r[2].uw[0];
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0x405f0000;
         r[2].ud[0] = r[2].ud[0] | 0x7e00;
         r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1f64dc;
-        gpWord(call, -0x6908) = 0;
+        world().cursorVibeCnt = 0;
     L1f64dc:
         r[4].ud[0] = world().battleHelpOn;
         if (call.callGuest(8, 0x1f6150, 0x1f64e8)) // BtlMenuDrawSpecialFlag

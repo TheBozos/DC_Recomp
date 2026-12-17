@@ -1886,4 +1886,25 @@ namespace dc::game
     }
     DC_RESUMES(0x158eb0, 0x158f08, 0x158f7c, 0x158fa0, 0x158fcc, 0x159018, 0x159054, 0x158f58, 0x15911c, 0x159140,
                0x15915c);
+
+    // CObjectFrame::SetRotAcceleration(CVector3<f>): a leaf (no calls).
+    DC_ROUTINE(0x157ac0, "SetRotAcceleration__12CObjectFrameF11CVector3<f>", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {};
+        call.open(0x20, saves);
+        r[6].ud[0] = sx(call.sp() + 0x10);
+        lq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, r[6].uw[0], &r[3]);
+        r[5].ud[0] = sx(call.sp() + 0x0);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        sq(call.ram, (r[4].uw[0] + 0x80), &r[3]);
+        r[3].ud[0] = 1;
+        word(call, r[4].uw[0] + 0xc0) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
 }

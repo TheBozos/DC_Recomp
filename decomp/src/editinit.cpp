@@ -5849,4 +5849,31 @@ namespace dc::game
         return;
     }
     DC_RESUMES(0x125ef0, 0x125f30, 0x12617c, 0x125f6c, 0x126284, 0x126274);
+
+    // SetDataBuffer(CDataAlloc2<1> *, int): it calls CDataAlloc_1_1690000_::Alloc64.
+    DC_ROUTINE(0x125a90, "SetDataBuffer__FP14CDataAlloc2<1>i", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x125ab8: goto L125ab8;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[2].ud[0] = 0x2b0000;
+        r[4].ud[0] = 0x2ab080;
+        if (call.callGuest(8, 0x127a00, 0x125ab8)) // CDataAlloc_1_1690000_::Alloc64
+            return;
+    L125ab8:
+        word(call, r[17].uw[0]) = r[2].uw[0];
+        word(call, r[17].uw[0] + 0xc) = r[16].uw[0];
+        word(call, r[17].uw[0] + 0x8) = 0;
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x125a90, 0x125ab8);
 }

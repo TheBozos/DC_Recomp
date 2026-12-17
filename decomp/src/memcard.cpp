@@ -22,6 +22,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
     }
@@ -3252,4 +3253,90 @@ namespace dc::game
     }
     DC_RESUMES(0x2173a0, 0x217404, 0x217420, 0x21748c, 0x2174d4, 0x217518, 0x217560, 0x2175ac, 0x2175f4, 0x21763c,
                0x217688, 0x2176d0);
+
+    // DrawObjectVibe(int, int, CTexture *, CRect<i>, unsigned char, int): it calls cosf, sinf, fptosi,
+    // DrawMenu2DSprite.
+    DC_ROUTINE(0x216d90, "DrawObjectVibe__FiiP8CTexture8CRect<i>Uci", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
+                                                                    {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x216dec: goto L216dec;
+        case 0x216e24: goto L216e24;
+        case 0x216e58: goto L216e58;
+        case 0x216e68: goto L216e68;
+        case 0x216e98: goto L216e98;
+        default: break;
+        }
+        call.open(0x90, saves);
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        r[20] = r[4];
+        r[19] = r[5];
+        r[18] = r[6];
+        r[17] = r[8];
+        r[16] = r[9];
+        r[3].ud[0] = sx(call.sp() + 0x70);
+        lq(call.ram, r[7].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        f[0] = world().cursorVibeCnt;
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = gpWord(call, -0x7e4c);
+        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
+        if (call.callGuest(8, 0x11d6b0, 0x216dec)) // cosf
+            return;
+    L216dec:
+        r[2].ud[0] = 0x40e00000;
+        f[1] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = r[20].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[20] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[0] = world().cursorVibeCnt;
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = gpWord(call, -0x7e48);
+        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
+        if (call.callGuest(8, 0x11d8a0, 0x216e24)) // sinf
+            return;
+    L216e24:
+        r[2].ud[0] = 0x40a00000;
+        f[1] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = r[19].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[21] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[20].ud[0] = sx(word(call, call.sp() + 0x7c));
+        r[19].ud[0] = sx(word(call, call.sp() + 0x78));
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1110b0, 0x216e58)) // fptosi
+            return;
+    L216e58:
+        word(call, call.sp() + 0x80) = r[2].uw[0];
+        f[12] = f[21];
+        if (call.callGuest(8, 0x1110b0, 0x216e68)) // fptosi
+            return;
+    L216e68:
+        word(call, call.sp() + 0x84) = r[2].uw[0];
+        word(call, call.sp() + 0x88) = r[19].uw[0];
+        word(call, call.sp() + 0x8c) = r[20].uw[0];
+        r[4] = r[18];
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        r[6].ud[0] = sx(call.sp() + 0x70);
+        r[7] = r[17];
+        r[8] = r[17];
+        r[9] = r[17];
+        r[10] = r[16];
+        if (call.callGuest(8, 0x22cf90, 0x216e98)) // DrawMenu2DSprite
+            return;
+    L216e98:
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x90, saves);
+    }
+    DC_RESUMES(0x216d90, 0x216dec, 0x216e24, 0x216e58, 0x216e68, 0x216e98);
 }

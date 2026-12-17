@@ -612,7 +612,7 @@ namespace dc::game
         r[2].ud[0] = 0x18;
         r[19].ud[0] = sx(call.sp() + 0x7c);
         word(call, r[19].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0x4f;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = call.ctx->hi;
@@ -9325,16 +9325,16 @@ namespace dc::game
         if (call.callGuest(8, 0x216f40, 0x1e7774)) // DrawMenuObjectVibe
             return;
     L1e7774:
-        r[3].ud[0] = sx(gpWord(call, -0x6908));
+        r[3].ud[0] = sx(world().cursorVibeCnt);
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        gpWord(call, -0x6908) = r[3].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6908));
+        world().cursorVibeCnt = r[3].uw[0];
+        r[4].ud[0] = sx(world().cursorVibeCnt);
         r[3].ud[0] = 0x202f0000;
         r[3].ud[0] = r[3].ud[0] | 0xbf00;
         r[3].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L1e779c;
-        gpWord(call, -0x6908) = 0;
+        world().cursorVibeCnt = 0;
     L1e779c:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());

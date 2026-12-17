@@ -14,4 +14,6 @@ namespace dc::native
     // What the HUD hooks run as the game's own (decomp/README.md: the decompiled routine when there is one); unset, the
     // recompiled functions. Before install.
     void setOriginal(RecompiledFunction (*original)(Runtime &, uint32_t));
+    // The routines it only calls (SetTextureInfo): the decompiled ones once bound (decomp's portRoutine).
+    void setRoutine(RecompiledFunction (*routine)(Runtime &, uint32_t));
 }

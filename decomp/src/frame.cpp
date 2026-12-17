@@ -2928,4 +2928,112 @@ namespace dc::game
         r[2] = {};
         return;
     }
+
+    // CDataAlloc<1,1690000>::Align64(): it calls printf.
+    DC_ROUTINE(0x127aa0, "Align64__21CDataAlloc<1,1690000>Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x127b1c: goto L127b1c;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[1].ud[0] = 0x19d0000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x6700));
+        r[3].ud[0] = sx(r[5].uw[0] << 4);
+        r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+        r[6].ud[0] = r[3].ud[0] & 0x3f;
+        if (r[6].ud[0] == 0)
+            goto L127aec;
+        r[3].ud[0] = 0x40;
+        r[3].ud[0] = sx(r[3].uw[0] - r[6].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] >> 4);
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        r[1].ud[0] = 0x19d0000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x6700) = r[3].uw[0];
+    L127aec:
+        r[1].ud[0] = 0x19d0000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x6700));
+        r[3].ud[0] = 0x190000;
+        r[6].ud[0] = r[3].ud[0] | 0xc990;
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L127b24;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x298dd0;
+        if (call.callGuest(8, 0x104698, 0x127b1c)) // printf
+            return;
+    L127b1c:
+        if (call.checkpoint(32, 0x127b1c))
+            return;
+        goto L127b1c;
+    L127b24:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x127aa0, 0x127b1c);
+
+    // SetTextureInfo(CTexture *, char *, unsigned char *): it calls strcmp, SetTextureInfo.
+    DC_ROUTINE(0x134a90, "SetTextureInfo__FP8CTexturePcPUc", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x134aec: goto L134aec;
+        case 0x134b0c: goto L134b0c;
+        case 0x134ac8: goto L134ac8;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[20] = r[4];
+        r[19] = r[5];
+        r[17] = r[6];
+        r[18].ud[0] = sx(r[17].uw[0] + 0x10);
+        r[16] = {};
+        goto L134b14;
+    L134ac8:
+        if (r[19].ud[0] == 0)
+            goto L134af4;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
+        if (r[2].ud[0] == 0)
+            goto L134af4;
+        r[4] = r[18];
+        r[5] = r[19];
+        if (call.callGuest(8, 0x105420, 0x134aec)) // strcmp
+            return;
+    L134aec:
+        if (r[2].ud[0] != 0)
+            goto L134b0c;
+    L134af4:
+        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x20));
+        r[6].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[4] = r[20];
+        r[5] = r[18];
+        if (call.callGuest(8, 0x134760, 0x134b0c)) // SetTextureInfo
+            return;
+    L134b0c:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        r[18].ud[0] = sx(r[18].uw[0] + 0x30);
+    L134b14:
+        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
+        r[3].ud[0] = r[16].ud[0] < r[3].ud[0] ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x134ac8))
+                return;
+            goto L134ac8;
+        }
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x134a90, 0x134aec, 0x134b0c, 0x134ac8);
 }

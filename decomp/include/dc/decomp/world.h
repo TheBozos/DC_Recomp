@@ -1508,6 +1508,10 @@ namespace dc::decomp
         uint32_t langsetCursor = 0;                // was 0x2A2FDC (gp - 0x6814)
         // Proc: the language select's step (LangsetInit, LangsetLoop).
         uint32_t langsetProc = 0;                  // was 0x2A2FE0 (gp - 0x6810)
+        // DmaCH8: DMA channel 8's register block (0x1000D000), set by MGInit.
+        uint32_t dmaCh8 = 0;                       // was 0x2A23C0 (gp - 0x7430)
+        // CursorVibeCnt: the menus' cursor wobble counter (the battle, edit, shop and title menus).
+        uint32_t cursorVibeCnt = 0;                // was 0x2A2EE8 (gp - 0x6908)
         // BtlWakuMake2: the menu's help window shown (a byte).
         uint8_t battleHelpOn = 0;                  // was 0x2A2D38 (gp - 0x6AB8)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)

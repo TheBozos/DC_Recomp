@@ -1215,6 +1215,8 @@ namespace dc::decomp
         {0x2a287c, 4, offsetof(World, editExitLoop)},
         {0x2a2fdc, 4, offsetof(World, langsetCursor)},
         {0x2a2fe0, 4, offsetof(World, langsetProc)},
+        {0x2a23c0, 4, offsetof(World, dmaCh8)},
+        {0x2a2ee8, 4, offsetof(World, cursorVibeCnt)},
         {0x2a2d38, 1, offsetof(World, battleHelpOn)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];

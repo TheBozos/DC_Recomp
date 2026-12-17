@@ -1436,4 +1436,383 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_RESUMES(0x12c0f0, 0x12c124, 0x12c118);
+
+    // MGGetVSyncCount(): a leaf (no calls).
+    DC_ROUTINE(0x12c210, "MGGetVSyncCount__Fv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(gpWord(call, -0x73f0));
+        return;
+    }
+
+    // MGInit(): it calls fptosi, sceVu0CopyVector, sceVu0UnitMatrix.
+    DC_ROUTINE(0x12c220, "MGInit__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
+        switch (call.from)
+        {
+        case 0x12c31c: goto L12c31c;
+        case 0x12c3ac: goto L12c3ac;
+        case 0x12c3c8: goto L12c3c8;
+        case 0x12c3e4: goto L12c3e4;
+        case 0x12c400: goto L12c400;
+        case 0x12c414: goto L12c414;
+        case 0x12c428: goto L12c428;
+        case 0x12c43c: goto L12c43c;
+        case 0x12c450: goto L12c450;
+        case 0x12c654: goto L12c654;
+        case 0x12c66c: goto L12c66c;
+        case 0x12c690: goto L12c690;
+        case 0x12c6a0: goto L12c6a0;
+        case 0x12c6c8: goto L12c6c8;
+        case 0x12c6d8: goto L12c6d8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        word(call, call.sp() + 0xc) = f[23];
+        word(call, call.sp() + 0x8) = f[22];
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        gpWord(call, -0x7440) = 0;
+        gpWord(call, -0x743c) = 0;
+        r[2].ud[0] = 0x1c80000;
+        r[2].ud[0] = 0x1c7a780;
+        r[4].ud[0] = 1;
+        r[2].ud[0] = 0x10000000;
+        r[2].ud[0] = r[2].ud[0] | 0x9000;
+        gpWord(call, -0x7438) = r[2].uw[0];
+        r[4].ud[0] = 2;
+        r[2].ud[0] = 0x10000000;
+        r[2].ud[0] = r[2].ud[0] | 0xa000;
+        gpWord(call, -0x7434) = r[2].uw[0];
+        r[4].ud[0] = 8;
+        r[2].ud[0] = 0x10000000;
+        r[2].ud[0] = r[2].ud[0] | 0xd000;
+        world().dmaCh8 = r[2].uw[0];
+        r[5].ud[0] = sx(gpWord(call, -0x7438));
+        r[4].ud[0] = 0;
+        r[3].ud[0] = 0 + 0x40;
+        r[2].ud[0] = sx(0xffffffbf);
+        r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        r[2].ud[0] = 0x1c70000;
+        r[2].ud[0] = 0x1c752c0;
+        sq(call.ram, r[2].uw[0], &r[0]); // the zero register
+        r[1].ud[0] = 0x1c70000;
+        r[4].ud[0] = byte(call, 0x1c752c1);
+        r[3].ud[0] = 0 + 0x80;
+        r[2].ud[0] = sx(0xffffff7f);
+        r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c752c1) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1c70000;
+        r[4].ud[0] = byte(call, 0x1c752c7);
+        r[3].ud[0] = 0 + 0x10;
+        r[2].ud[0] = sx(0xffffff0f);
+        r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c752c7) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1c70000;
+        r[4].ud[0] = byte(call, 0x1c752c8);
+        r[3].ud[0] = 0 + 0xe;
+        r[2].ud[0] = sx(0xfffffff0);
+        r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c752c8) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4] = {};
+        r[5].ud[0] = 1;
+        r[6].ud[0] = 2;
+        r[7] = r[5];
+        if (call.callGuest(8, 0x1122b0, 0x12c31c))
+            return;
+    L12c31c:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c752d0;
+        r[5] = {};
+        r[6].ud[0] = 0x280;
+        r[7].ud[0] = 0xe0;
+        r[8].ud[0] = 2;
+        r[9].ud[0] = 0x31;
+        r[10] = {};
+        r[1].ud[0] = 0x1c70000;
+        word(call, 0x1c75510) = 0;
+        r[1].ud[0] = 0x1c70000;
+        word(call, 0x1c75514) = 0;
+        r[2].ud[0] = 0x280;
+        r[1].ud[0] = 0x1c70000;
+        word(call, 0x1c75518) = r[2].uw[0];
+        r[2].ud[0] = 0xe0;
+        r[1].ud[0] = 0x1c70000;
+        word(call, 0x1c7551c) = r[2].uw[0];
+        r[1].ud[0] = 0x1c70000;
+        word(call, 0x1c75500) = 0;
+        r[1].ud[0] = 0x1c70000;
+        word(call, 0x1c75504) = 0;
+        r[1].ud[0] = 0x1c70000;
+        word(call, 0x1c75508) = 0;
+        r[2].ud[0] = 0x43000000;
+        r[1].ud[0] = 0x1c70000;
+        word(call, 0x1c7550c) = r[2].uw[0];
+        r[2].ud[0] = 1;
+        gpWord(call, -0x7424) = r[2].uw[0];
+        r[1].ud[0] = 0x1c70000;
+        f[20] = word(call, 0x1c75500);
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1110b0, 0x12c3ac)) // fptosi
+            return;
+    L12c3ac:
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c753d0) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1c70000;
+        f[21] = word(call, 0x1c75504);
+        f[12] = f[21];
+        if (call.callGuest(8, 0x1110b0, 0x12c3c8)) // fptosi
+            return;
+    L12c3c8:
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c753d1) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1c70000;
+        f[22] = word(call, 0x1c75508);
+        f[12] = f[22];
+        if (call.callGuest(8, 0x1110b0, 0x12c3e4)) // fptosi
+            return;
+    L12c3e4:
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c753d2) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1c70000;
+        f[23] = word(call, 0x1c7550c);
+        f[12] = f[23];
+        if (call.callGuest(8, 0x1110b0, 0x12c400)) // fptosi
+            return;
+    L12c400:
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c753d3) = static_cast<uint8_t>(r[2].uw[0]);
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1110b0, 0x12c414)) // fptosi
+            return;
+    L12c414:
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c754c0) = static_cast<uint8_t>(r[2].uw[0]);
+        f[12] = f[21];
+        if (call.callGuest(8, 0x1110b0, 0x12c428)) // fptosi
+            return;
+    L12c428:
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c754c1) = static_cast<uint8_t>(r[2].uw[0]);
+        f[12] = f[22];
+        if (call.callGuest(8, 0x1110b0, 0x12c43c)) // fptosi
+            return;
+    L12c43c:
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c754c2) = static_cast<uint8_t>(r[2].uw[0]);
+        f[12] = f[23];
+        if (call.callGuest(8, 0x1110b0, 0x12c450)) // fptosi
+            return;
+    L12c450:
+        r[1].ud[0] = 0x1c70000;
+        byte(call, 0x1c754c3) = static_cast<uint8_t>(r[2].uw[0]);
+        r[2].ud[0] = byte(call, call.gpRelative(-0x7420));
+        r[5].ud[0] = 0 + 0x1;
+        r[4].ud[0] = sx(0xfffffffe);
+        r[2].ud[0] = r[2].ud[0] & r[4].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[5].ud[0];
+        byte(call, call.gpRelative(-0x7420)) = static_cast<uint8_t>(r[2].uw[0]);
+        r[6].ud[0] = byte(call, call.gpRelative(-0x7420));
+        r[2].ud[0] = 0 & 0x7;
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(0xffffffe3);
+        r[2].ud[0] = r[6].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        byte(call, call.gpRelative(-0x7420)) = static_cast<uint8_t>(r[2].uw[0]);
+        r[6].ud[0] = byte(call, call.gpRelative(-0x7420));
+        r[3].ud[0] = 0 + 0x20;
+        r[2].ud[0] = sx(0xffffffdf);
+        r[2].ud[0] = r[6].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        byte(call, call.gpRelative(-0x7420)) = static_cast<uint8_t>(r[2].uw[0]);
+        r[6].ud[0] = half(call, call.gpRelative(-0x7420));
+        r[3].ud[0] = 0 + 0x40;
+        r[2].ud[0] = sx(0xfffffe3f);
+        r[2].ud[0] = r[6].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        half(call, call.gpRelative(-0x7420)) = static_cast<uint16_t>(r[2].uw[0]);
+        r[7].ud[0] = byte(call, call.gpRelative(-0x741f));
+        r[6].ud[0] = 0 + 0x2;
+        r[2].ud[0] = sx(0xfffffffd);
+        r[2].ud[0] = r[7].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[6].ud[0];
+        byte(call, call.gpRelative(-0x741f)) = static_cast<uint8_t>(r[2].uw[0]);
+        r[8].ud[0] = byte(call, call.gpRelative(-0x741e));
+        r[2].ud[0] = 0 & 0x3;
+        r[7].ud[0] = sx(r[2].uw[0] << 3);
+        r[6].ud[0] = sx(0xffffffe7);
+        r[6].ud[0] = r[8].ud[0] & r[6].ud[0];
+        r[6].ud[0] = r[6].ud[0] | r[7].ud[0];
+        byte(call, call.gpRelative(-0x741e)) = static_cast<uint8_t>(r[6].uw[0]);
+        r[8].ud[0] = half(call, call.gpRelative(-0x741c));
+        r[7].ud[0] = 0 & 0xfff;
+        r[6].ud[0] = sx(0xfffff000);
+        r[6].ud[0] = r[8].ud[0] & r[6].ud[0];
+        r[6].ud[0] = r[6].ud[0] | r[7].ud[0];
+        half(call, call.gpRelative(-0x741c)) = static_cast<uint16_t>(r[6].uw[0]);
+        r[6].ud[0] = 0x1c70000;
+        r[6].ud[0] = 0x1c753a0;
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x12c510)) // the port's native site
+            r[6].ud[0] = dword(call, r[6].uw[0]);
+        dword(call, call.gpRelative(-0x7418)) = r[6].ud[0];
+        r[6].ud[0] = byte(call, call.gpRelative(-0x7418));
+        r[4].ud[0] = r[6].ud[0] & r[4].ud[0];
+        r[4].ud[0] = r[4].ud[0] | r[5].ud[0];
+        byte(call, call.gpRelative(-0x7418)) = static_cast<uint8_t>(r[4].uw[0]);
+        r[6].ud[0] = byte(call, call.gpRelative(-0x7418));
+        r[5].ud[0] = 0 + 0xa;
+        r[4].ud[0] = sx(0xfffffff1);
+        r[4].ud[0] = r[6].ud[0] & r[4].ud[0];
+        r[4].ud[0] = r[4].ud[0] | r[5].ud[0];
+        byte(call, call.gpRelative(-0x7418)) = static_cast<uint8_t>(r[4].uw[0]);
+        r[6].ud[0] = half(call, call.gpRelative(-0x7418));
+        r[4].ud[0] = 0 & 0xff;
+        r[5].ud[0] = sx(r[4].uw[0] << 4);
+        r[4].ud[0] = sx(0xfffff00f);
+        r[4].ud[0] = r[6].ud[0] & r[4].ud[0];
+        r[4].ud[0] = r[4].ud[0] | r[5].ud[0];
+        half(call, call.gpRelative(-0x7418)) = static_cast<uint16_t>(r[4].uw[0]);
+        r[4].ud[0] = byte(call, call.gpRelative(-0x7417));
+        r[7].ud[0] = sx(r[2].uw[0] << 4);
+        r[6].ud[0] = sx(0xffffffcf);
+        r[4].ud[0] = r[4].ud[0] & r[6].ud[0];
+        r[4].ud[0] = r[4].ud[0] | r[7].ud[0];
+        byte(call, call.gpRelative(-0x7417)) = static_cast<uint8_t>(r[4].uw[0]);
+        r[4].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75340;
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x12c57c)) // the port's native site
+            r[4].ud[0] = dword(call, r[4].uw[0]);
+        dword(call, call.gpRelative(-0x7410)) = r[4].ud[0];
+        r[5].ud[0] = byte(call, call.gpRelative(-0x7408));
+        r[4].ud[0] = sx(0xfffffffc);
+        r[4].ud[0] = r[5].ud[0] & r[4].ud[0];
+        r[2].ud[0] = r[4].ud[0] | r[2].ud[0];
+        byte(call, call.gpRelative(-0x7408)) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = byte(call, call.gpRelative(-0x7408));
+        r[4].ud[0] = 0 + 0x4;
+        r[2].ud[0] = sx(0xfffffff3);
+        r[2].ud[0] = r[5].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[4].ud[0];
+        byte(call, call.gpRelative(-0x7408)) = static_cast<uint8_t>(r[2].uw[0]);
+        r[2].ud[0] = byte(call, call.gpRelative(-0x7408));
+        r[2].ud[0] = r[2].ud[0] & r[6].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[7].ud[0];
+        byte(call, call.gpRelative(-0x7408)) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4].ud[0] = byte(call, call.gpRelative(-0x7408));
+        r[2].ud[0] = sx(0xffffff3f);
+        r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        byte(call, call.gpRelative(-0x7408)) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, call.gpRelative(-0x7404)) = static_cast<uint8_t>(0);
+        byte(call, call.gpRelative(-0x7400)) = static_cast<uint8_t>(0);
+        byte(call, call.gpRelative(-0x73fc)) = static_cast<uint8_t>(0);
+        r[4].ud[0] = byte(call, call.gpRelative(-0x73ff));
+        r[3].ud[0] = 0 + 0x80;
+        r[2].ud[0] = sx(0xffffff7f);
+        r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        byte(call, call.gpRelative(-0x73ff)) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6c0) = 0;
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6c4) = 0;
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6c8) = 0;
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6cc) = 0;
+        r[2].ud[0] = 0x3f800000;
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6d0) = r[2].uw[0];
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6d4) = r[2].uw[0];
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6d8) = r[2].uw[0];
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6dc) = r[2].uw[0];
+        r[2].ud[0] = 0x1c80000;
+        r[4].ud[0] = 0x1c7a6f0;
+        r[2].ud[0] = 0x1c80000;
+        r[5].ud[0] = 0x1c7a6c0;
+        if (call.callGuest(8, 0x121830, 0x12c654)) // sceVu0CopyVector
+            return;
+    L12c654:
+        r[2].ud[0] = 0x1c80000;
+        r[4].ud[0] = 0x1c7a6e0;
+        r[2].ud[0] = 0x1c80000;
+        r[5].ud[0] = 0x1c7a6d0;
+        if (call.callGuest(8, 0x121830, 0x12c66c)) // sceVu0CopyVector
+            return;
+    L12c66c:
+        r[2].ud[0] = 0x3f800000;
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6fc) = r[2].uw[0];
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a6ec) = 0;
+        r[2].ud[0] = 0x1c80000;
+        r[4].ud[0] = 0x1c7a700;
+        if (call.callGuest(8, 0x1218a8, 0x12c690)) // sceVu0UnitMatrix
+            return;
+    L12c690:
+        r[2].ud[0] = 0x1c80000;
+        r[4].ud[0] = 0x1c7a740;
+        if (call.callGuest(8, 0x1218a8, 0x12c6a0)) // sceVu0UnitMatrix
+            return;
+    L12c6a0:
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a740) = 0;
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a754) = 0;
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a768) = 0;
+        r[1].ud[0] = 0x1c80000;
+        word(call, 0x1c7a77c) = 0;
+        if (call.callGuest(8, 0x123db0, 0x12c6c8))
+            return;
+    L12c6c8:
+        r[2].ud[0] = 0x130000;
+        r[4].ud[0] = 0x12c170;
+        if (call.callGuest(8, 0x113de8, 0x12c6d8))
+            return;
+    L12c6d8:
+        gpWord(call, -0x73e8) = 0;
+        gpWord(call, -0x73f0) = 0;
+        f[23] = word(call, call.sp() + 0xc);
+        f[22] = word(call, call.sp() + 0x8);
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x12c220, 0x12c31c, 0x12c3ac, 0x12c3c8, 0x12c3e4, 0x12c400, 0x12c414, 0x12c428, 0x12c43c, 0x12c450,
+               0x12c654, 0x12c66c, 0x12c690, 0x12c6a0, 0x12c6c8, 0x12c6d8);
+
+    // MGInitVSyncCallBack(void (*)() *): a leaf (no calls). It spins while the VSync callback runs (gp - 0x73e4), then
+    // sets the callback; its spin's checkpoint is its own entry (a thread let go there comes back as a new call).
+    // It waits: DC_WAITS.
+    DC_ROUTINE(0x12c700, "MGInitVSyncCallBack__FPFi_i", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+    L12c700:
+        r[3].ud[0] = sx(gpWord(call, -0x73e4));
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12c700))
+                return;
+            goto L12c700;
+        }
+        gpWord(call, -0x73e8) = r[4].uw[0];
+        return;
+    }
+    DC_WAITS(0x12c700);
 }

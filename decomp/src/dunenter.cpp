@@ -153,12 +153,12 @@ namespace dc::game
         if (call.callGuest(8, 0x227700, 0x226e24)) // DunEnterBoard
             return;
     boardDrawn:
-        r[2].ud[0] = sx(gpWord(call, -0x6908) + 1);
-        gpWord(call, -0x6908) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x6908));
+        r[2].ud[0] = sx(world().cursorVibeCnt + 1);
+        world().cursorVibeCnt = r[2].uw[0];
+        r[2].ud[0] = sx(world().cursorVibeCnt);
         r[1].ud[0] = sd(r[2].ud[0]) < 0x107ac1 ? 1 : 0;
         if (r[1].ud[0] == 0)
-            gpWord(call, -0x6908) = 0;
+            world().cursorVibeCnt = 0;
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = shalf(call, kMode);
         if (r[2].ud[0] != 0)

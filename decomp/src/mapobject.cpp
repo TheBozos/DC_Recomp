@@ -2364,4 +2364,238 @@ namespace dc::game
     }
     DC_RESUMES(0x1c1c00, 0x1c1c94, 0x1c1ce8, 0x1c1ca8, 0x1c1d34, 0x1c1d64, 0x1c1d8c, 0x1c1da4, 0x1c1db4, 0x1c1dc8,
                0x1c1ddc);
+
+    // CObjectFrame::SetMoment(CVector3<f>): a leaf (no calls).
+    DC_ROUTINE(0x1579e0, "SetMoment__12CObjectFrameF11CVector3<f>", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {};
+        call.open(0x20, saves);
+        r[6].ud[0] = sx(call.sp() + 0x10);
+        lq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, r[6].uw[0], &r[3]);
+        r[5].ud[0] = sx(call.sp() + 0x0);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        sq(call.ram, (r[4].uw[0] + 0x50), &r[3]);
+        r[3].ud[0] = 1;
+        word(call, r[4].uw[0] + 0xc0) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+
+    // CObjectFrame::SetRotation(CVector3<f>): a leaf (no calls).
+    DC_ROUTINE(0x157a40, "SetRotation__12CObjectFrameF11CVector3<f>", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {};
+        call.open(0x20, saves);
+        r[6].ud[0] = sx(call.sp() + 0x10);
+        lq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, r[6].uw[0], &r[3]);
+        r[5].ud[0] = sx(call.sp() + 0x0);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        sq(call.ram, (r[4].uw[0] + 0x60), &r[3]);
+        r[3].ud[0] = 1;
+        word(call, r[4].uw[0] + 0xc0) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+
+    // CObjectFrame::SetRotVelocity(CVector3<f>): a leaf (no calls).
+    DC_ROUTINE(0x157a80, "SetRotVelocity__12CObjectFrameF11CVector3<f>", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {};
+        call.open(0x20, saves);
+        r[6].ud[0] = sx(call.sp() + 0x10);
+        lq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, r[6].uw[0], &r[3]);
+        r[5].ud[0] = sx(call.sp() + 0x0);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        sq(call.ram, (r[4].uw[0] + 0x70), &r[3]);
+        r[3].ud[0] = 1;
+        word(call, r[4].uw[0] + 0xc0) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+
+    // LoadMapObject(CMapParts *, unsigned int **, CDataAlloc2<1> *): it calls LoadMDSFileLOD, CFrameAttr::CFrameAttr,
+    // CFrame::SetAttr, SetFrameAttr, CObjectFrame::SetFrame, LoadMDSFile, LoadCollisionFile.
+    DC_ROUTINE(0x19b790, "LoadMapObject__FP9CMapPartsPPUiP14CDataAlloc2<1>", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
+                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x19b7cc: goto L19b7cc;
+        case 0x19b7d8: goto L19b7d8;
+        case 0x19b824: goto L19b824;
+        case 0x19b834: goto L19b834;
+        case 0x19b7f8: goto L19b7f8;
+        case 0x19b868: goto L19b868;
+        case 0x19b878: goto L19b878;
+        case 0x19b8a0: goto L19b8a0;
+        case 0x19b884: goto L19b884;
+        case 0x19b8d4: goto L19b8d4;
+        case 0x19b8f0: goto L19b8f0;
+        case 0x19b924: goto L19b924;
+        case 0x19b94c: goto L19b94c;
+        case 0x19b968: goto L19b968;
+        default: break;
+        }
+        call.open(0xe0, saves);
+        r[20] = r[4];
+        r[19] = r[5];
+        r[18] = r[6];
+        r[4].ud[0] = sx(call.sp() + 0x70);
+        r[7].ud[0] = 1;
+        if (call.callGuest(8, 0x126eb0, 0x19b7cc)) // LoadMDSFileLOD
+            return;
+    L19b7cc:
+        r[4].ud[0] = sx(call.sp() + 0x80);
+        if (call.callGuest(8, 0x127d40, 0x19b7d8)) // C::__ct
+            return;
+    L19b7d8:
+        r[16].ud[0] = 1;
+        byte(call, call.sp() + 0x8c) = static_cast<uint8_t>(r[16].uw[0]);
+        r[17].ud[0] = sx(call.sp() + 0x88);
+        byte(call, r[17].uw[0]) = static_cast<uint8_t>(0);
+        r[2].ud[0] = 0x40;
+        half(call, call.sp() + 0xd0) = static_cast<uint16_t>(r[2].uw[0]);
+        goto L19b838;
+    L19b7f8:
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[21].ud[0] = sx(r[2].uw[0] + 0x70);
+        r[4].ud[0] = sx(word(call, r[21].uw[0]));
+        if (r[4].ud[0] == 0)
+            goto L19b834;
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 0x44;
+        if (call.callGuest(8, 0x128b50, 0x19b824)) // CFrame::SetAttr
+            return;
+    L19b824:
+        r[4].ud[0] = sx(word(call, r[21].uw[0]));
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x125ef0, 0x19b834)) // SetFrameAttr
+            return;
+    L19b834:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L19b838:
+        r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19b7f8))
+                return;
+            goto L19b7f8;
+        }
+        r[2].ud[0] = 0x42c80000;
+        word(call, call.sp() + 0x84) = r[2].uw[0];
+        r[6].ud[0] = 1;
+        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        r[4].ud[0] = sx(word(call, call.sp() + 0x70));
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        r[7] = {};
+        if (call.callGuest(8, 0x128b50, 0x19b868)) // CFrame::SetAttr
+            return;
+    L19b868:
+        r[4].ud[0] = sx(word(call, call.sp() + 0x70));
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x125ef0, 0x19b878)) // SetFrameAttr
+            return;
+    L19b878:
+        r[16] = {};
+        goto L19b8a4;
+    L19b884:
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[4] = r[20];
+        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
+        r[6] = r[16];
+        if (call.callGuest(8, 0x1570c0, 0x19b8a0)) // CObjectFrame::SetFrame
+            return;
+    L19b8a0:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L19b8a4:
+        r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19b884))
+                return;
+            goto L19b884;
+        }
+        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        if (r[4].ud[0] == 0)
+            goto L19b8d8;
+        r[5] = r[18];
+        r[6].ud[0] = 0xe;
+        r[7] = {};
+        r[8] = {};
+        if (call.callGuest(8, 0x1262b0, 0x19b8d4)) // LoadMDSFile
+            return;
+    L19b8d4:
+        word(call, r[20].uw[0] + 0xd4) = r[2].uw[0];
+    L19b8d8:
+        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x14));
+        if (r[4].ud[0] == 0)
+            goto L19b8fc;
+        r[5] = r[18];
+        if (call.callGuest(8, 0x126f70, 0x19b8f0)) // LoadCollisionFile
+            return;
+    L19b8f0:
+        word(call, r[20].uw[0] + 0xd0) = r[2].uw[0];
+        goto L19b900;
+    L19b8fc:
+        word(call, r[20].uw[0] + 0xd0) = 0;
+    L19b900:
+        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x18));
+        if (r[4].ud[0] == 0)
+            goto L19b928;
+        r[5] = r[18];
+        r[6] = {};
+        r[7] = {};
+        r[8] = {};
+        if (call.callGuest(8, 0x1262b0, 0x19b924)) // LoadMDSFile
+            return;
+    L19b924:
+        word(call, r[20].uw[0] + 0xd8) = r[2].uw[0];
+    L19b928:
+        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x1c));
+        if (r[4].ud[0] == 0)
+            goto L19b950;
+        r[5] = r[18];
+        r[6] = {};
+        r[7] = {};
+        r[8] = {};
+        if (call.callGuest(8, 0x1262b0, 0x19b94c)) // LoadMDSFile
+            return;
+    L19b94c:
+        word(call, r[20].uw[0] + 0x104) = r[2].uw[0];
+    L19b950:
+        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x20));
+        if (r[4].ud[0] == 0)
+            goto L19b96c;
+        r[5] = r[18];
+        if (call.callGuest(8, 0x126f70, 0x19b968)) // LoadCollisionFile
+            return;
+    L19b968:
+        word(call, r[20].uw[0] + 0xdc) = r[2].uw[0];
+    L19b96c:
+        goto out;
+    out:
+        call.close(0xe0, saves);
+    }
+    DC_RESUMES(0x19b790, 0x19b7cc, 0x19b7d8, 0x19b824, 0x19b834, 0x19b7f8, 0x19b868, 0x19b878, 0x19b8a0, 0x19b884,
+               0x19b8d4, 0x19b8f0, 0x19b924, 0x19b94c, 0x19b968);
 }

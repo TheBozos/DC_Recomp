@@ -24,8 +24,8 @@ namespace dc::decomp
         uint32_t lo, size;
         uint8_t *native;
     };
-    constexpr int kBlocks = 25;
-    constexpr uint32_t kBlockPages = 1024;
+    constexpr int kBlocks = 26;
+    constexpr uint32_t kBlockPages = 8192; // up to 32 MB: the data arena's census (DC_ARENA) reaches from 0x2AB080
     extern NativeBlock g_blocks[kBlocks];
     extern uint32_t g_blocksLo, g_blocksSpan;
     extern uint8_t g_blockPage[kBlockPages];

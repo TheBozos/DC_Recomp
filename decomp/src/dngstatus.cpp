@@ -4852,4 +4852,49 @@ namespace dc::game
         call.close(0x80, saves);
     }
     DC_RESUMES(0x1b5920, 0x1b595c, 0x1b59c0, 0x1b59d4, 0x1b5974);
+
+    // LoadCollisionFilePack(unsigned int *, char *, CDataAlloc2<1> *): it calls GetPackFile, printf, exit,
+    // LoadCollisionFile.
+    DC_ROUTINE(0x1b6e00, "LoadCollisionFilePack__FPUiPcP14CDataAlloc2<1>", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1b6e28: goto L1b6e28;
+        case 0x1b6e48: goto L1b6e48;
+        case 0x1b6e54: goto L1b6e54;
+        case 0x1b6e64: goto L1b6e64;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[18] = r[5];
+        r[17] = r[6];
+        r[6].ud[0] = sx(call.sp() + 0x4c);
+        if (call.callGuest(8, 0x13f720, 0x1b6e28)) // GetPackFile
+            return;
+    L1b6e28:
+        r[16] = r[2];
+        if (r[16].ud[0] != 0)
+            goto L1b6e54;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bb90;
+        r[5] = r[18];
+        if (call.callGuest(8, 0x104698, 0x1b6e48)) // printf
+            return;
+    L1b6e48:
+        r[4].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x101770, 0x1b6e54)) // exit
+            return;
+    L1b6e54:
+        r[4] = r[16];
+        r[5] = r[17];
+        if (call.callGuest(8, 0x126f70, 0x1b6e64)) // LoadCollisionFile
+            return;
+    L1b6e64:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1b6e00, 0x1b6e28, 0x1b6e48, 0x1b6e54, 0x1b6e64);
 }

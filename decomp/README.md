@@ -24,7 +24,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 19 scenarios warped to from the reference state, none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 20 scenarios warped to from the reference state, none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 
@@ -181,14 +181,16 @@ check mode (`DC_VERIFY_MODES="none on check"` adds the baseline).
 them: the check's summary lists the called ones.
 
 **Coverage.** The four references see a dungeon, a town and the boot. `decomp/tools/coverage.sh
-<build>/dc-headless.exe <tag> [frames] [jobs] [scenario...]` runs 19 more from the reference state, none against on to
+<build>/dc-headless.exe <tag> [frames] [jobs] [scenario...]` runs 20 more from the reference state, none against on to
 frame 58,200: each a cheat script of `decomp/tools/coverage` warping to one of the seven dungeons (a monster summoned
 every 800 frames), the seven towns, chapters 2, 4 and 6, the georama or the world map, then the same pad script
-(`wander.pad`: walking, attacking, menus). It prints the masked hashes side by side and the frame ends whose EE clock
-differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 19 end equal, in RAM and in every clock.
-A run from a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the
-run that wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS`
-on the first frame that differs.
+(`wander.pad`: walking, attacking, menus); `save` goes to Norune and saves to the memory card from the main menu (its
+own `save.pad`: the menu's sixth entry in town, a new save directory, its file and icons). It prints the masked hashes
+side by side and the frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by
+default). All 20 end equal, in RAM and in every clock, and the save written to the card is byte for byte the
+baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards in `<tag>-cards`). A run from a save state does not retrace a
+full run (a state written at frame n and loaded gives other hashes than the run that wrote it), so a difference is
+narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the first frame that differs.
 
 ## Speed
 
@@ -225,7 +227,7 @@ Every function of the game whose code runs is decompiled: 3,932 routines (2,876 
 them calling themselves), 3,700 in the main program and 232 in the overlays (171 in `title`, 61 in `dun`), in 142
 files. 110 of them are `DC_REPLACED`: written and checked, never bound, the port's or the engine's own code answering
 there. Left out are the library functions the engine answers by name and 8 alternate entries ("Next"). The four
-references and the 19 coverage scenarios give the baseline's `masked` RAM in on mode (the scenarios its EE clock at
+references and the 20 coverage scenarios give the baseline's `masked` RAM in on mode (the scenarios its EE clock at
 every frame's end too), and the check gives 0 failed on r3, r2 and t. The boot (`b`) gives the baseline's `masked` RAM
 on and two known check failures: `init_all` (0x25099C) and `SndInit` (0x250AA4) each leave an IOP RPC client's word
 one step behind the original's, because the check runs the original first and the IOP side has already answered it (a
@@ -516,11 +518,12 @@ times in r3).
 
 ## Next
 
-- More coverage. The 19 scenarios reach every dungeon (with battles), every town, three chapters, the georama and the
-  world map; still only checked where a pad script happens to reach them are the menus' screens and the memory card
-  (the native state of `menuchara`, `menuwaku`, `weaponmenu`, `memcard`, `menumanual`, `optionmenu`, `savemenu`,
-  `thunder`, `edevent`, `dungeonmap`, `worldcoord`, `texture` and `partscursor`), a new game, and a save (the cheat
-  script has no save command). `SetSystemMes` needs one (a message shown).
+- More coverage. The 20 scenarios reach every dungeon (with battles), every town, three chapters, the georama, the
+  world map and a save to the memory card; still only checked where a pad script happens to reach them are the other
+  menus' screens (the native state of `menuchara`, `menuwaku`, `weaponmenu`, `menumanual`, `optionmenu`, `thunder`,
+  `edevent`, `dungeonmap`, `worldcoord`, `texture` and `partscursor`), a new game, and a save loaded from the title
+  (the boot reaches the title, but a pad script into its Continue is still to be found: START did not end the attract
+  run in two tries). `SetSystemMes` needs one (a message shown).
 - Every routine is decompiled (3,932: each of the main ELF's functions whose code runs, and 232 of the overlays');
   what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
   addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.

@@ -16,6 +16,7 @@ from=(--load-state "$R/re/map/dun.state" --pad-script "${DC_REF_PAD:-$R/tmp/np/w
 [ -n "${DC_REF_BOOT:-}" ] && from=()
 "$exe" --frames "$frames" --card-dir "$O-cards" "${from[@]}" --dump-ram "$O/ram.bin" "$@" > "$O.log" 2>&1
 code=$?
-rm -rf "$O-cards"
+# DC_REF_KEEP_CARDS=1: the cards kept as the run left them, in <tag>-cards (a save's files to compare).
+[ -n "${DC_REF_KEEP_CARDS:-}" ] || rm -rf "$O-cards"
 py=${DC_PYTHON:-/c/Users/thoma/AppData/Local/Python/pythoncore-3.14-64/python.exe}
 echo "$tag exit $code $("$py" -I "$(dirname "$0")/ramhash.py" "$O/ram.bin")"

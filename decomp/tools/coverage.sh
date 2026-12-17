@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The coverage suite (decomp/README.md, "Verifying"): every scenario of decomp/tools/coverage (a cheat script
 # warping from the reference state to a dungeon, a town, a chapter, the georama or the world map, then the same pad
-# script) run to <frames> in none and in on mode. One line a scenario: the masked RAM hashes side by side (same or
+# script, wander.pad, unless the scenario has its own: save.pad saves to the memory card from the town's menu) run to
+# <frames> in none and in on mode. One line a scenario: the masked RAM hashes side by side (same or
 # DIFF), the frame ends whose EE clock differs (their count, the first), and how each run ended.
 #   decomp/tools/coverage.sh <dc-headless.exe> <tag> [frames (58200)] [jobs (8)] [scenario...]
 set -u
@@ -14,7 +15,8 @@ names=("$@")
 n=0
 for s in "${names[@]}"; do
     for v in none on; do
-        (DC_DECOMP=$v DC_REF_PAD=$here/coverage/wander.pad bash "$here/ref.sh" "$exe" "$tag-$v-$s" "$frames" \
+        pad=$here/coverage/$s.pad; [ -f "$pad" ] || pad=$here/coverage/wander.pad
+        (DC_DECOMP=$v DC_REF_PAD=$pad bash "$here/ref.sh" "$exe" "$tag-$v-$s" "$frames" \
             --cheat-script "$here/coverage/$s.cheat" > "$O/$tag-$v-$s.line") &
         n=$((n + 1)); [ $((n % jobs)) -eq 0 ] && wait
     done

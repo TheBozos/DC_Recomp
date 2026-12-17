@@ -400,7 +400,10 @@ int main(int argc, char **argv)
         // The save record's native home (decomp/include/dc/decomp/record.h), while the decompiled routines run.
         if (dc::decomp::running())
             dc::decomp::record::start(d.runtime().memory.ram(), [&d]
-                                      { const auto *frame = d.currentFrame(); return frame ? frame->ctx.pc : 0u; });
+                                      {
+                                          const auto *frame = d.currentFrame();
+                                          return frame ? uint64_t(frame->ctx.r[31].uw[0]) << 32 | frame->ctx.pc : 0ull;
+                                      });
         try
         {
             frames = host.run();

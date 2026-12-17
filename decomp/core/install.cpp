@@ -573,9 +573,12 @@ namespace dc::decomp
             // As the generated code calls an address it does not know statically: overrides (ours included), library
             // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
             // does a recursive call's return there; the thread then runs on from there in recompiled code.
+            const bool native = record::native(); // the save record (record.h), if the callee takes it out
             bozo_call_indirect(ram, ctx, rt, callee);
             if (ctx->leaving)
-                return true;
+                return true; // (the record, taken out, comes home at a routine's entry in a later frame)
+            if (native)
+                record::returned(callee);
             if (ctx->pc != site)
                 fault("a call to", callee, ctx->pc);
             return false;

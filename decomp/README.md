@@ -383,6 +383,28 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
   whose frame is already past.
 - Lockstep netplay (not on this branch) would name `dc-world` in `hashSections`, as VP2S does for its world.
 
+### The save record
+
+`CSaveData` (`save_data`, 0x1CD4140, 0x131C0 bytes: the play time, the flags, the party, the items and weapons, the
+towns, the dungeon's status at + 0x540C) is reached through pointers, so it cannot move word by word. It moves whole
+(`core/record.cpp`, `include/dc/decomp/record.h`): from its start to the end of the last host page it covers whole (all
+but its last 0 to 4 KB, depending on where guest RAM lies on the host's pages; the page after is the sound driver's,
+touched all the time) into a native array, which `at()` and `home()` reach instead of guest RAM. In on mode only: the
+check copies all of RAM around each routine it checks.
+
+- **Its users first**: every loader of its pointers (the save data's, the dungeon status's, the menus' and the dungeon's
+  own copies, all gp words now native) is decompiled; then a census with the access watch (DC_WATCH=1cd4140-1ce7300,
+  `include/dc/decomp/watch.h`) on the four references listed the guest code that still touched it, decompiled in turn.
+- **Nothing reads a stale copy**: its host pages are taken away (PAGE_NOACCESS). A touch by anything else (guest code,
+  or native code reading guest RAM directly: the libraries' `memcpy` and `memset`) faults into a vectored handler, which
+  puts the record back in its guest pages and lets the access run on. It comes home as soon as the decompiled routine's
+  call that took it out returns, else at a decompiled routine's entry in a later frame. "[dc:record]" at exit lists the
+  callees that took it out and every touch; on the references: `memcpy` from `WeaponAllValueSet` (630 times in the town
+  walk), `memset` from `InitWeaponSelect` and the boot's `CSaveData::Initialize`/`CStockItem::Initialize`, and a state's
+  load.
+- **Save states** keep it in the RAM section: saving or loading touches the pages, which brings it out first.
+- DC_RECORD=0 keeps it in guest RAM.
+
 ## Next
 
 - More references: combat, a new game, the other towns and dungeons (`place`, `dungeon` in the cheat script), the

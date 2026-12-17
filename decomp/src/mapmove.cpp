@@ -39,7 +39,6 @@ namespace dc::game
         // + 0x1C its fade.
         constexpr uint32_t kMove = 0x1d9edb0, kMes = 0x1da3b10, kPad = 0x1cbc540, kTextures = 0x1c75870;
         constexpr uint32_t kPrintf = 0x104698, kVisitMap = 0x158800, kQuestDungeon = 0x158870;
-        constexpr int16_t kMapNo = -0x72d8;
     }
 
     // void InitMenuMove(int mode, int arg, void *buffer). s0 the buffer, s1 arg, s2 mode.
@@ -246,13 +245,13 @@ namespace dc::game
     mapNo:
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29dbd8); // "MapNo = %d\n"
-        r[5].ud[0] = sx(gpWord(call, kMapNo));
+        r[5].ud[0] = sx(world().mapNo);
         if (call.callGuest(8, kPrintf, 0x20814c))
             return;
     mapPrinted:
         r[2].ud[0] = sx(0xffffffff);
         world().mapEscape = 0xffffffff;
-        r[4].ud[0] = sx(gpWord(call, kMapNo));
+        r[4].ud[0] = sx(world().mapNo);
         if (call.callGuest(8, 0x20ad80, 0x208160)) // MapNoTransFunc
             return;
     transformed:
@@ -917,7 +916,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
         world().mapEscape = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72d8));
+        r[4].ud[0] = sx(world().mapNo);
         r[2].ud[0] = sx(world().mapEscape);
         if (r[4].ud[0] == r[2].ud[0])
             goto L208948;
@@ -1173,7 +1172,7 @@ namespace dc::game
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208d00;
-        r[3].ud[0] = sx(gpWord(call, -0x72d8));
+        r[3].ud[0] = sx(world().mapNo);
         r[2].ud[0] = sx(world().mapEscape);
         if (r[3].ud[0] != r[2].ud[0])
             goto L208d00;
@@ -1737,7 +1736,7 @@ namespace dc::game
         r[16].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         goto L2094c0;
     L209440:
-        r[4].ud[0] = sx(gpWord(call, -0x72d8));
+        r[4].ud[0] = sx(world().mapNo);
         if (call.callGuest(8, 0x20ad80, 0x20944c)) // MapNoTransFunc
             return;
     L20944c:

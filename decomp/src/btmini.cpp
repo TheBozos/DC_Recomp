@@ -1030,12 +1030,11 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
                                                                     {16, 0}};
-        constexpr int16_t kFloor = -0x6338;
         constexpr uint32_t kPlayer = 0x1ea1d20, kAtlaModel = 0x1eb4ca0, kFade = 0x1dc4bd0, kSetPosition = 0x1390e0,
                            kSetRotation = 0x139150, kCopyVector = 0x121830, kFrame = 0x1eb4f90;
-        // r2 = the floor's base (gp - 0x6338) + row * 80 for Atla's row (btAtraShortRow), r1 = it + 0x10000.
+        // r2 = the floor's base (nowDngMap) + row * 80 for Atla's row (btAtraShortRow), r1 = it + 0x10000.
         const auto row = [&] {
-            r[5].ud[0] = sx(gpWord(call, kFloor));
+            r[5].ud[0] = sx(world().nowDngMap);
             r[3].ud[0] = sx(w.btAtraShortRow);
             r[2].ud[0] = sx(r[3].uw[0] << 2);
             r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -1188,7 +1187,7 @@ namespace dc::game
     rotation:
         r[2].ud[0] = 1;
         world().dunBattleTold = 1;
-        r[4].ud[0] = sx(gpWord(call, kFloor));
+        r[4].ud[0] = sx(world().nowDngMap);
         r[3].ud[0] = sx(w.btAtraShortRow);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -1228,7 +1227,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 4);
         r[4].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[5].ud[0] = sx(gpWord(call, kFloor));
+        r[5].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(r[17].uw[0] + r[5].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
@@ -1255,7 +1254,7 @@ namespace dc::game
         r[6].ud[0] = sx(0xffffffff);
         row();
         word(call, r[2].uw[0] + 0x8d58) = r[6].uw[0];
-        r[2].ud[0] = sx(gpWord(call, kFloor));
+        r[2].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
@@ -1266,7 +1265,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1b7470, 0x1d2f00)) // getAtraToSaveData
             return;
     saved:
-        r[2].ud[0] = sx(gpWord(call, kFloor));
+        r[2].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x50);
         r[5].ud[0] = sx(r[2].uw[0] + 0x3c88);
@@ -1503,7 +1502,6 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr int16_t kFloor = -0x6338;
         constexpr uint32_t kPlayer = 0x1ea1d20, kLid = 0x1eb5e50, kBody = 0x1eb5ef0, kFrame = 0x1eb5f10,
                            kDown = 0x12b870, kPad = 0x1cbc540, kSetFramePosition = 0x127ee0, kSetScale = 0x127f50,
                            kTextures = 0x1c75870;
@@ -1515,7 +1513,7 @@ namespace dc::game
         };
         // r2 = the floor's base (in r) + the box's row * 80, r1 = it + 0x10000; then the box's word: + 0x8D78.
         const auto boxRow = [&](int reg) {
-            r[reg].ud[0] = sx(gpWord(call, kFloor));
+            r[reg].ud[0] = sx(world().nowDngMap);
             r[3].ud[0] = sx(world().btBoxIndex);
             r[2].ud[0] = sx(r[3].uw[0] << 2);
             r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -1527,7 +1525,7 @@ namespace dc::game
         };
         // r2 = s1 + the floor's base, r1 = it + 0x10000.
         const auto boxAt = [&] {
-            r[2].ud[0] = sx(gpWord(call, kFloor));
+            r[2].ud[0] = sx(world().nowDngMap);
             r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
@@ -1985,12 +1983,11 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr int16_t kFloor = -0x6338;
         constexpr uint32_t kNames = 0x27e6cc, kStrcpy = 0x105568, kStrcat = 0x1052f0, kPrintf = 0x104698,
                            kLoadFileBG = 0x13eab0, kAlloc = 0x1278a0;
         // r2 = the floor's base (r4) + the box's row * 80, r1 = it + 0x10000.
         const auto row = [&] {
-            r[4].ud[0] = sx(gpWord(call, kFloor));
+            r[4].ud[0] = sx(world().nowDngMap);
             r[3].ud[0] = sx(world().btBoxIndex);
             r[2].ud[0] = sx(r[3].uw[0] << 2);
             r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2417,7 +2414,6 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr int16_t kFloor = -0x6338;
         constexpr uint32_t kPlayer = 0x1ea1d20, kLid = 0x1eb5f90, kBody = 0x1eb6030, kFrame = 0x1eb6050,
                            kPad = 0x1cbc540, kSetFramePosition = 0x127ee0, kSetRotation = 0x128dc0,
                            kSetScale = 0x127f50, kTextures = 0x1c75870, kClearSystemMes = 0x1600d0;
@@ -2429,7 +2425,7 @@ namespace dc::game
         };
         // r2 = the floor's box's word (+ 0x8D78 of its 80-byte row), the floor's base in r[reg].
         const auto boxRow = [&](int reg) {
-            r[reg].ud[0] = sx(gpWord(call, kFloor));
+            r[reg].ud[0] = sx(world().nowDngMap);
             r[3].ud[0] = sx(world().btBoxIndex);
             r[2].ud[0] = sx(r[3].uw[0] * 80 + r[reg].uw[0]);
             r[1].ud[0] = 0x10000;
@@ -2437,7 +2433,7 @@ namespace dc::game
             r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8d78));
         };
         const auto boxAt = [&] {
-            r[2].ud[0] = sx(gpWord(call, kFloor));
+            r[2].ud[0] = sx(world().nowDngMap);
             r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
@@ -2968,11 +2964,10 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr int16_t kFloor = -0x6338;
         constexpr uint32_t kLoadFileBG = 0x13eab0, kAlloc = 0x1278a0, kWeaponUser = 0x1bded0;
         // r2 = the floor's box's row (the floor's base in r4), r1 = it + 0x10000.
         const auto row = [&] {
-            r[4].ud[0] = sx(gpWord(call, kFloor));
+            r[4].ud[0] = sx(world().nowDngMap);
             r[3].ud[0] = sx(world().btBoxIndex);
             r[2].ud[0] = sx(r[3].uw[0] * 80 + r[4].uw[0]);
             r[1].ud[0] = 0x10000;
@@ -3401,11 +3396,11 @@ namespace dc::game
         if (call.callGuest(8, 0x1dba3c0, 0x1d1238)) // LoadChara2
             return;
     L1d1238:
-        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        r[4].ud[0] = sx(world().nowWeaponHave);
         if (call.callGuest(8, 0x225aa0, 0x1d1244)) // SetWeaponAttachStatus
             return;
     L1d1244:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         r[4] = r[18];
         if (call.callGuest(8, 0x1dba060, 0x1d1258)) // Get_Main_EffectPtr

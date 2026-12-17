@@ -1228,7 +1228,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
         r[2].ud[0] = 0x41f00000;
         f[12] = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6338));
+        r[4].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x1be4));
@@ -8275,7 +8275,7 @@ namespace dc::game
             goto L1e14d0;
         goto L1e154c;
     L1e14d0:
-        r[4].ud[0] = sx(gpWord(call, -0x6338));
+        r[4].ud[0] = sx(world().nowDngMap);
         f[12] = word(call, r[20].uw[0]);
         f[13] = word(call, r[20].uw[0] + 0x4);
         f[14] = word(call, r[20].uw[0] + 0x8);
@@ -8286,7 +8286,7 @@ namespace dc::game
     L1e14f0:
         goto L1e154c;
     L1e14f8:
-        r[4].ud[0] = sx(gpWord(call, -0x6338));
+        r[4].ud[0] = sx(world().nowDngMap);
         f[12] = word(call, r[20].uw[0]);
         f[13] = word(call, r[20].uw[0] + 0x4);
         f[14] = word(call, r[20].uw[0] + 0x8);

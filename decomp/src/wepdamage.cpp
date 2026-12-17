@@ -756,7 +756,7 @@ namespace dc::game
         r[2] = {};
         goto L1b62d4;
     L1b5ebc:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
         f[0] = r[2].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
@@ -861,11 +861,11 @@ namespace dc::game
         if (call.callGuest(8, 0x232490, 0x1b6050)) // WepDataListToHaveCopy
             return;
     L1b6050:
-        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        r[4].ud[0] = sx(world().nowWeaponHave);
         if (call.callGuest(8, 0x225aa0, 0x1b605c)) // SetWeaponAttachStatus
             return;
     L1b605c:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         word(call, r[2].uw[0] + 0x10) = 0;
         word(call, r[18].uw[0] + 0x10) = 0;
         r[2].ud[0] = 1;
@@ -883,7 +883,7 @@ namespace dc::game
         if (r[3].ud[0] != r[17].ud[0])
             goto L1b6124;
         byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        r[4].ud[0] = sx(world().nowWeaponHave);
         if (call.callGuest(8, 0x225aa0, 0x1b60b0)) // SetWeaponAttachStatus
             return;
     L1b60b0:
@@ -922,7 +922,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L1b61c4;
         byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        r[4].ud[0] = sx(world().nowWeaponHave);
         if (call.callGuest(8, 0x225aa0, 0x1b6140)) // SetWeaponAttachStatus
             return;
     L1b6140:

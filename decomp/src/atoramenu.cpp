@@ -376,7 +376,7 @@ namespace dc::game
                 goto saved;
         }
         r[3].ud[0] = sh(atoraHalf(call, 0xdc));
-        r[2].ud[0] = sx(gpWord(call, -0x72d8));
+        r[2].ud[0] = sx(world().mapNo);
         if (r[3].ud[0] != r[2].ud[0])
             goto saved;
         r[2].ud[0] = 0x1d20000;

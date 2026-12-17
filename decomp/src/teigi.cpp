@@ -1131,7 +1131,7 @@ namespace dc::game
         r[2].ud[0] = 0x1d6b624;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
-        r[2].ud[0] = sx(gpWord(call, -0x6338));
+        r[2].ud[0] = sx(world().nowDngMap);
         word(call, r[2].uw[0] + 0x3b0) = f[0];
     L1cf2b8:
         r[1].ud[0] = 0x280000;
@@ -1172,7 +1172,7 @@ namespace dc::game
             return;
     L1cf33c:
         r[20] = r[2];
-        r[3].ud[0] = sx(gpWord(call, -0x6338));
+        r[3].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x3b4));
         r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -1198,7 +1198,7 @@ namespace dc::game
         r[2].ud[0] = 0x1d60000;
         r[2].ud[0] = 0x1d65c20;
         r[20].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4].ud[0] = sx(gpWord(call, -0x6338));
+        r[4].ud[0] = sx(world().nowDngMap);
         r[5] = r[20];
         if (call.callGuest(8, 0x1c2330, 0x1cf3b0)) // CDungeonMap::GetFrameSearch
             return;
@@ -1286,7 +1286,7 @@ namespace dc::game
         if (call.callGuest(8, 0x125ef0, 0x1cf4c8)) // SetFrameAttr
             return;
     L1cf4c8:
-        r[3].ud[0] = sx(gpWord(call, -0x6338));
+        r[3].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x3b8));
         r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -1616,7 +1616,7 @@ namespace dc::game
             return;
     L1cf930:
         r[7].ud[0] = sx(w.teigiPartsCount);
-        r[6].ud[0] = sx(gpWord(call, -0x6338));
+        r[6].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = sd(r[7].ud[0]) < 72 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1cf9b8;
@@ -1823,7 +1823,7 @@ namespace dc::game
             return;
     L1cfc00:
         r[6].ud[0] = sx(w.teigiPartsCount);
-        r[7].ud[0] = sx(gpWord(call, -0x6338));
+        r[7].ud[0] = sx(world().nowDngMap);
         r[3].ud[0] = sx(r[6].uw[0] << 3);
         r[3].ud[0] = sx(r[3].uw[0] - r[6].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 2);
@@ -1995,7 +1995,7 @@ namespace dc::game
             return;
     L1cfe40:
         r[6].ud[0] = sx(w.teigiPartsCount);
-        r[7].ud[0] = sx(gpWord(call, -0x6338));
+        r[7].ud[0] = sx(world().nowDngMap);
         r[3].ud[0] = sx(r[6].uw[0] << 3);
         r[3].ud[0] = sx(r[3].uw[0] - r[6].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 2);
@@ -2171,7 +2171,7 @@ namespace dc::game
         r[2].ud[0] = 0x1d6b624;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
-        r[6].ud[0] = sx(gpWord(call, -0x6338));
+        r[6].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 2);
@@ -2245,7 +2245,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(gpWord(call, -0x6338));
+        r[2].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4].ud[0] = sx(r[2].uw[0] + 0x490);
         r[5].ud[0] = sx(call.sp() + 0x2b0);
@@ -2324,7 +2324,7 @@ namespace dc::game
     L1d02fc:
         byte(call, call.sp() + 0xf0) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(w.teigiPartsCount);
-        r[30].ud[0] = sx(gpWord(call, -0x6338));
+        r[30].ud[0] = sx(world().nowDngMap);
         r[3].ud[0] = 1;
         r[2].ud[0] = sx(r[4].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
@@ -2975,7 +2975,7 @@ namespace dc::game
         r[3].ud[0] = 0x1f00000;
         r[3].ud[0] = 0x1f06650;
         dword(call, call.sp()) = r[3].ud[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6338));
+        r[4].ud[0] = sx(world().nowDngMap);
         r[5] = r[30];
         r[6] = r[2];
         r[7].ud[0] = sx(w.teigiPartsCount);
@@ -3007,7 +3007,7 @@ namespace dc::game
         r[3].ud[0] = 0x1d6b624;
         r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[3].uw[0]);
-        r[7].ud[0] = sx(gpWord(call, -0x6338));
+        r[7].ud[0] = sx(world().nowDngMap);
         r[3].ud[0] = sx(r[6].uw[0] << 3);
         r[3].ud[0] = sx(r[3].uw[0] - r[6].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 2);

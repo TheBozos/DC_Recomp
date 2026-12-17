@@ -707,4 +707,165 @@ namespace dc::game
         return;
     }
     DC_OVERLAY_RESUMES(dun, 0x1dba060, 0x1dba088, 0x1dba098, 0x1dba0a8, 0x1dba0b8, 0x1dba0ec, 0x1dba0fc);
+
+    // void SetWeaponColor(): the equipped weapon's colour set (its attribute).
+    DC_OVERLAY_ROUTINE(dun, 0x1db9e00, "SetWeaponColor__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1db9f78: goto L1db9f78;
+        case 0x1db9fd8: goto L1db9fd8;
+        case 0x1dba038: goto L1dba038;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[3].ud[0] = sx(w.nowWeaponHave);
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x16)));
+        r[3].ud[0] = 5;
+        if (r[6].ud[0] != r[3].ud[0])
+            goto L1db9e94;
+        r[3].ud[0] = 0x40;
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59458) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59450) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59459) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59451) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e5945a) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59452) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = 6;
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e5945c) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59454) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e5945d) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59455) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e5945e) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59456) = static_cast<uint8_t>(r[3].uw[0]);
+        goto L1dba048;
+    L1db9e94:
+        if (sd(r[6].ud[0]) < 0)
+            goto L1dba048;
+        r[1].ud[0] = sd(r[6].ud[0]) < 6 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1dba048;
+        r[2].ud[0] = sx(r[6].uw[0] << 1);
+        r[3].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        r[2].ud[0] = 0x1dc0000;
+        r[2].ud[0] = 0x1dc2812;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = byte(call, r[2].uw[0]);
+        r[7].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
+        r[17].ud[0] = r[7].ud[0] & 0xff;
+        r[2].ud[0] = 0x1dc0000;
+        r[2].ud[0] = 0x1dc2811;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = byte(call, r[2].uw[0]);
+        r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
+        r[16].ud[0] = r[6].ud[0] & 0xff;
+        r[2].ud[0] = 0x1dc0000;
+        r[2].ud[0] = 0x1dc2810;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = byte(call, r[2].uw[0]);
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
+        r[2].ud[0] = r[3].ud[0] & 0xff;
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59458) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59450) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59459) = static_cast<uint8_t>(r[6].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59451) = static_cast<uint8_t>(r[6].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e5945a) = static_cast<uint8_t>(r[7].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59452) = static_cast<uint8_t>(r[7].uw[0]);
+        if (sd(r[2].ud[0]) < 0)
+            goto L1db9f44;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        goto L1db9f60;
+    L1db9f44:
+        r[3].ud[0] = sx(r[2].uw[0] >> 1);
+        r[2].ud[0] = r[2].ud[0] & 0x1;
+        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
+        f[0] = r[3].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fadd(call.ctx, f[1], f[1]);
+    L1db9f60:
+        r[2].ud[0] = 0x41200000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x111140, 0x1db9f78)) // fptoui
+            return;
+    L1db9f78:
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e5945c) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59454) = static_cast<uint8_t>(r[2].uw[0]);
+        if (sd(r[16].ud[0]) < 0)
+            goto L1db9fa4;
+        f[0] = r[16].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        goto L1db9fc0;
+    L1db9fa4:
+        r[3].ud[0] = sx(r[16].uw[0] >> 1);
+        r[2].ud[0] = r[16].ud[0] & 0x1;
+        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
+        f[0] = r[3].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fadd(call.ctx, f[1], f[1]);
+    L1db9fc0:
+        r[2].ud[0] = 0x41200000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x111140, 0x1db9fd8)) // fptoui
+            return;
+    L1db9fd8:
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e5945d) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59455) = static_cast<uint8_t>(r[2].uw[0]);
+        if (sd(r[17].ud[0]) < 0)
+            goto L1dba004;
+        f[0] = r[17].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        goto L1dba020;
+    L1dba004:
+        r[3].ud[0] = sx(r[17].uw[0] >> 1);
+        r[2].ud[0] = r[17].ud[0] & 0x1;
+        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
+        f[0] = r[3].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fadd(call.ctx, f[1], f[1]);
+    L1dba020:
+        r[2].ud[0] = 0x41200000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x111140, 0x1dba038)) // fptoui
+            return;
+    L1dba038:
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e5945e) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1e60000;
+        byte(call, 0x1e59456) = static_cast<uint8_t>(r[2].uw[0]);
+    L1dba048:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_OVERLAY_RESUMES(dun, 0x1db9e00, 0x1db9f78, 0x1db9fd8, 0x1dba038);
 }

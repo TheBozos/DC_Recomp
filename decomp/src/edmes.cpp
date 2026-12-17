@@ -21,7 +21,6 @@ namespace dc::game
         constexpr uint32_t kMakeMesWin = 0x150550, kMesStep = 0x14dd90;
         constexpr uint32_t kSetSystemMes = 0x1733e0, kSetHelpMes = 0x1734a0;
         constexpr uint32_t kHelpPlaces = 0x1d24360; // the help's two button icons: x, y each
-        constexpr int16_t kCurrentMap = -0x72d8;    // gp
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
@@ -406,7 +405,7 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x10);
         std::memcpy(&r[2], at(call.ram, 0x266f90, 16), 16);
         std::memcpy(at(call.ram, call.sp() + 0x10, 16), &r[2], 16);
-        r[4].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(kCurrentMap)});
+        r[4].ud[0] = sx(static_cast<uint32_t>(world().mapNo));
         if (call.callGuest(8, 0x218cc0, 0x1738dc)) // GetAtraMsgNo(map, part)
             return;
     named:

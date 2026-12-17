@@ -113,7 +113,7 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x2432c4)) // sceVu0CopyVector
             return;
     L2432c4:
-        r[3].ud[0] = sx(gpWord(call, -0x62fc));
+        r[3].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x16)));
         r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -986,19 +986,19 @@ namespace dc::game
         if (call.callGuest(8, 0x1add60, 0x243ed8)) // CSHOT_E::Set
             return;
     L243ed8:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(world().dunShotEffect);
         r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
         if (call.callGuest(8, 0x1ae3c0, 0x243eec)) // CSHOT_E::SetVsMonster
             return;
     L243eec:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xee)));
         r[4].ud[0] = sx(world().dunShotEffect);
         if (call.callGuest(8, 0x1ae380, 0x243f00)) // CSHOT_E::SetWepStatus
             return;
     L243f00:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         if (call.callGuest(8, 0x1b69f0, 0x243f10)) // GetWeaponElementAttr
             return;
@@ -1360,7 +1360,7 @@ namespace dc::game
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1ea0000;
         f[20] = word(call, 0x1ea2010);
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
         r[4].ud[0] = 8;
         if (call.callGuest(8, 0x1b1930, 0x2416c4)) // StatusErrCheck
@@ -1371,7 +1371,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] << 1);
     L2416d0:
         r[3].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -2803,13 +2803,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1add60, 0x242adc)) // CSHOT_E::Set
             return;
     L242adc:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(w.dunShotEffect);
         r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
         if (call.callGuest(8, 0x1ae3c0, 0x242af0)) // CSHOT_E::SetVsMonster
             return;
     L242af0:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xee)));
         r[4].ud[0] = sx(w.dunShotEffect);
         if (call.callGuest(8, 0x1ae380, 0x242b04)) // CSHOT_E::SetWepStatus
@@ -2833,7 +2833,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1ae1c0, 0x242b44)) // CSHOT_E::SetWait
             return;
     L242b44:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         if (call.callGuest(8, 0x1b69f0, 0x242b54)) // GetWeaponElementAttr
             return;
@@ -3468,7 +3468,7 @@ namespace dc::game
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1ea0000;
         f[20] = word(call, 0x1ea2010);
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
         r[4].ud[0] = 8;
         if (call.callGuest(8, 0x1b1930, 0x244160)) // StatusErrCheck
@@ -3479,7 +3479,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] << 1);
     L24416c:
         r[3].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -3598,7 +3598,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1b57a0, 0x244310)) // CCollisionData::Set
             return;
     L244310:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
         r[5].ud[0] = sx(world().dunCollision);
         r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x3d80));
@@ -3607,7 +3607,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         word(call, r[2].uw[0] + 0x64) = r[4].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xee)));
         r[5].ud[0] = sx(world().dunCollision);
         r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x3d80));
@@ -3616,7 +3616,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         word(call, r[2].uw[0] + 0x6c) = r[4].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         r[17].ud[0] = sx(world().dunCollision);
         if (call.callGuest(8, 0x1b69f0, 0x24436c)) // GetWeaponElementAttr
@@ -3670,13 +3670,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1add60, 0x244418)) // CSHOT_E::Set
             return;
     L244418:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xee)));
         r[4].ud[0] = sx(w.dunShotEffect);
         if (call.callGuest(8, 0x1ae380, 0x24442c)) // CSHOT_E::SetWepStatus
             return;
     L24442c:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(w.dunShotEffect);
         r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
         if (call.callGuest(8, 0x1ae3c0, 0x244440)) // CSHOT_E::SetVsMonster
@@ -3699,7 +3699,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1ae1c0, 0x24447c)) // CSHOT_E::SetWait
             return;
     L24447c:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         if (call.callGuest(8, 0x1b69f0, 0x24448c)) // GetWeaponElementAttr
             return;
@@ -4193,7 +4193,7 @@ namespace dc::game
         call.open(0x40, saves);
         r[17] = r[4];
         r[16] = r[5];
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
         r[5].ud[0] = sx(w.dunCollision);
         r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x3d80));
@@ -4202,7 +4202,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         word(call, r[2].uw[0] + 0x64) = r[4].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xee)));
         r[5].ud[0] = sx(w.dunCollision);
         r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x3d80));
@@ -4211,7 +4211,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         word(call, r[2].uw[0] + 0x6c) = r[4].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         r[18].ud[0] = sx(w.dunCollision);
         if (call.callGuest(8, 0x1b69f0, 0x2413e8)) // GetWeaponElementAttr

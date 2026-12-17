@@ -1962,7 +1962,7 @@ namespace dc::game
         if (call.callGuest(8, 0x124b50, 0x16b76c))
             return;
     L16b76c:
-        r[3].ud[0] = sx(gpWord(call, -0x72d8));
+        r[3].ud[0] = sx(world().mapNo);
         r[2].ud[0] = 0x23;
         if (r[3].ud[0] != r[2].ud[0])
             goto L16b7b0;

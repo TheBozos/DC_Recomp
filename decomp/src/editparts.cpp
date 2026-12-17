@@ -1753,14 +1753,14 @@ namespace dc::game
         if (sd(r[6].ud[0]) <= 0)
             goto L182e00;
         r[4].ud[0] = sx(world().saveDataPtr);
-        r[5].ud[0] = sx(gpWord(call, -0x72d8));
+        r[5].ud[0] = sx(world().mapNo);
         if (call.callGuest(8, 0x158500, 0x182dbc)) // CSaveData::GetMapInitFlag
             return;
     L182dbc:
         if (r[2].ud[0] != 0)
             goto L182e00;
         r[4].ud[0] = sx(world().saveDataPtr);
-        r[5].ud[0] = sx(gpWord(call, -0x72d8));
+        r[5].ud[0] = sx(world().mapNo);
         r[6].ud[0] = sx(gWord(call, r[17].uw[0] + 0x24));
         r[7].ud[0] = 1;
         if (call.callGuest(8, 0x1585a0, 0x182ddc)) // CSaveData::SetMapInitFlag
@@ -1771,7 +1771,7 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] ^ 0x1;
         r[7].ud[0] = r[2].ud[0] & 0xff;
         r[4].ud[0] = sx(world().saveDataPtr);
-        r[5].ud[0] = sx(gpWord(call, -0x72d8));
+        r[5].ud[0] = sx(world().mapNo);
         r[6].ud[0] = sx(gWord(call, r[17].uw[0] + 0x24));
         if (call.callGuest(8, 0x158440, 0x182e00)) // CSaveData::SetMapFlag
             return;

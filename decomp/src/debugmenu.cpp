@@ -4,7 +4,7 @@
 // 0x1CE7358, drawn through GetVif1Packet's packet, ReloadTexture and CDebugFont::Draw, which the port runs natively).
 // Its cursor, the town, the floor, the event and its first-call byte are native (world.h: debugMenu...), as are the
 // memory card's slot (saveMenuMode) and main's mode and floor it sets (mainMode, mainSubMap); the language (gp -
-// 0x7968) and main's map word (gp - 0x72D8) stay in guest RAM; its dungeon word is native (mainDungeon).
+// 0x7968) and main's map word (mapNo) stay in guest RAM; its dungeon word is native (mainDungeon).
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -41,7 +41,6 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
         constexpr uint32_t kFont = 0x1ce7340, kLength = 0x1ce7358, kNames = 0x251f50, kSprintf = 0x105058;
-        constexpr int16_t kCount = -0x72d8;
         // The pad's keys, by the value they change (0 the cursor, 1 the town, 2 the floor, 3 the event, 4 the memory
         // card, 5 the language), the button, the change and the call's return.
         struct Key
@@ -484,7 +483,7 @@ namespace dc::game
             goto picked;
         }
         r[3].ud[0] = sx(world().mainDungeon);
-        gpWord(call, kCount) = r[3].uw[0];
+        world().mapNo = r[3].uw[0];
         r[2].ud[0] = 0xc8;
         if (r[3].ud[0] == r[2].ud[0])
         {
@@ -496,9 +495,9 @@ namespace dc::game
         r[2].ud[0] = 0x320;
         if (r[3].ud[0] == r[2].ud[0])
         {
-            r[2].ud[0] = sx(gpWord(call, kCount));
+            r[2].ud[0] = sx(world().mapNo);
             r[2].ud[0] = sx(r[2].uw[0] + 1);
-            gpWord(call, kCount) = r[2].uw[0];
+            world().mapNo = r[2].uw[0];
             world().mainDungeon = 0;
             r[2].ud[0] = 0x1cc0000;
             r[4].ud[0] = sx(0x1cbc440);
@@ -819,7 +818,7 @@ namespace dc::game
                 return;
             goto L1b4ad8;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x6338));
+        r[4].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = 0x1d50000;
         r[5].ud[0] = sx(word(call, 0x1d564ac));
         if (call.callGuest(8, 0x1cb230, 0x1b4b1c)) // CDungeonMap::SetCharaDoor
@@ -831,7 +830,7 @@ namespace dc::game
         if (call.callGuest(8, 0x104698, 0x1b4b30)) // printf
             return;
     L1b4b30:
-        r[5].ud[0] = sx(gpWord(call, -0x6338));
+        r[5].ud[0] = sx(world().nowDngMap);
         r[4] = {};
         goto L1b4b70;
     L1b4b40:
@@ -920,7 +919,7 @@ namespace dc::game
                 return;
             goto L1b4c18;
         }
-        r[5].ud[0] = sx(gpWord(call, -0x6338));
+        r[5].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[5].uw[0] + r[1].uw[0]);
         r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
@@ -2116,7 +2115,7 @@ namespace dc::game
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[3].ud[0] = sx(gpWord(call, -0x6338));
+        r[3].ud[0] = sx(world().nowDngMap);
         r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29ba80;

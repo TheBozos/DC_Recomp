@@ -268,7 +268,7 @@ namespace dc::game
         word(call, call.sp() + 0x48) = r[2].uw[0];
         r[2].ud[0] = sx(w.editMenuRect[0]);
         word(call, call.sp() + 0x4c) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72d8));
+        r[4].ud[0] = sx(world().mapNo);
         if (call.callGuest(8, 0x22bd10, 0x211b94)) // GetNowMapTransAtraMap
             return;
     atlaArea:

@@ -1443,6 +1443,21 @@ namespace dc::decomp
         // CGamePad::UpDate's statics: a frame count and its set-once flag (a byte).
         int32_t padRepeatCount = 0;                // was 0x2A23A8 (gp - 0x7448)
         uint8_t padCountSet = 0;                   // was 0x2A23AC (gp - 0x7444)
+        // The maps in play, the town's character and scripts, the dungeon's floor map and weapon:
+        // The town's character (a CCharacter *, 0x1D331C0 from the start; EdLoadMainChara loads it).
+        uint32_t edChara = 0x1D331C0u;             // was 0x2A1F54 (gp - 0x789C)
+        // The map in play (the towns' and the dungeons' number; the warp reads it).
+        int32_t mapNo = 0;                         // was 0x2A2518 (gp - 0x72D8)
+        // The town's event scripts and system event scripts (LoadScript loads them).
+        uint32_t edEventData = 0;                  // was 0x2A2854 (gp - 0x6F9C)
+        uint32_t edSystemEventData = 0;            // was 0x2A2858 (gp - 0x6F98)
+        // The inside view's info (its LoadScript; its map info's tags write the light, fog, colour and projection
+        // there).
+        uint32_t interiorInfo = 0;                 // was 0x2A2A80 (gp - 0x6D70)
+        // The dungeon's floor map (a CDungeonMap *).
+        uint32_t nowDngMap = 0;                    // was 0x2A34B8 (gp - 0x6338)
+        // The equipped weapon (a WEAPON_HAVE * into the save data).
+        uint32_t nowWeaponHave = 0;                // was 0x2A34F4 (gp - 0x62FC)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
         uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority

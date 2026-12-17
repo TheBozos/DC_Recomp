@@ -30,7 +30,7 @@ namespace dc::game
     // + 0x800 + 4 i (up by gp - 0x7A3C's 0.06), its size at + 0x900 + 4 i, its hit size at + 0xA00 + 4 i and its
     // state at + 0xC00 + 4 i (0 alive, -1 dead). On the cycle's frame 0 a live flame's hit is set (CCollisionData::
     // Set on dunCollision's list: the position, the hit size, 2, 2, 2, 0, 0, 1.0), the new entry (+ 0x3D80's index,
-    // 0xA0 each) given kind 5, 6, the player's (gp - 0x62FC) attack (+ 0xEE, a half), the player + 0x1C, and the
+    // 0xA0 each) given kind 5, 6, the player's (nowWeaponHave) attack (+ 0xEE, a half), the player + 0x1C, and the
     // weapon's element (GetWeaponElementAttr of + 0x16, a byte).
     DC_ROUTINE(0x1aefa0, "Step__13CSHOT_FIREBARFv", calls, none)
     {
@@ -113,17 +113,17 @@ namespace dc::game
         r[4].ud[0] = 6;
         entry(5);
         word(call, r[2].uw[0] + 0x60) = 6;
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0xee}));
         r[5].ud[0] = sx(world().dunCollision);
         entry(5);
         word(call, r[2].uw[0] + 0x6c) = r[4].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
         r[5].ud[0] = sx(world().dunCollision);
         entry(5);
         word(call, r[2].uw[0] + 0x64) = r[4].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x16}));
         r[17].ud[0] = sx(world().dunCollision);
         if (call.callGuest(8, 0x1b69f0, 0x1af12c)) // GetWeaponElementAttr
@@ -256,7 +256,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         word(call, r[2].uw[0] + 0x60) = 0;
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         r[19].ud[0] = sx(w.dunCollision);
         if (call.callGuest(8, 0x1b69f0, 0x1abe58)) // GetWeaponElementAttr
@@ -268,7 +268,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
         word(call, r[3].uw[0] + 0x50) = r[2].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x62fc));
+        r[3].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xee)));
         r[6].ud[0] = sx(w.dunCollision);
         r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
@@ -277,7 +277,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
         word(call, r[3].uw[0] + 0x6c) = r[5].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x62fc));
+        r[3].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = sx(r[3].uw[0] + 0x1c);
         r[6].ud[0] = sx(w.dunCollision);
         r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
@@ -1069,7 +1069,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1b57a0, 0x1ae85c)) // CCollisionData::Set
             return;
     L1ae85c:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
         r[19].ud[0] = sx(w.dunCollision);
         if (call.callGuest(8, 0x1b69f0, 0x1ae870)) // GetWeaponElementAttr
@@ -1081,7 +1081,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
         word(call, r[3].uw[0] + 0x50) = r[2].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x62fc));
+        r[3].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = sx(r[3].uw[0] + 0x1c);
         r[6].ud[0] = sx(w.dunCollision);
         r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
@@ -1090,7 +1090,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
         word(call, r[3].uw[0] + 0x64) = r[5].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x62fc));
+        r[3].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xee)));
         r[6].ud[0] = sx(w.dunCollision);
         r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
@@ -1186,7 +1186,7 @@ namespace dc::game
         f[12] = r[2].uw[0];
         r[2].ud[0] = 0x3fc00000;
         f[13] = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6338));
+        r[4].ud[0] = sx(world().nowDngMap);
         r[5] = r[16];
         r[6] = r[20];
         if (call.callGuest(8, 0x1c0fc0, 0x1ab7c4)) // setCollisionData
@@ -1413,4 +1413,73 @@ namespace dc::game
     }
     DC_RESUMES(0x1ab740, 0x1ab79c, 0x1ab7c4, 0x1ab7e8, 0x1ab838, 0x1ab884, 0x1ab8b4, 0x1ab9a0, 0x1ab9e8, 0x1ab948,
                0x1ab8d8, 0x1aba38, 0x1abab8);
+
+    // void CSHOT::draw(): a shot drawn (the equipped weapon's).
+    DC_ROUTINE(0x1abc40, "draw__5CSHOTFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1abce4: goto L1abce4;
+        case 0x1abc60: goto L1abc60;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = {};
+        goto L1abce8;
+    L1abc60:
+        r[4].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x3d0));
+        if (r[3].ud[0] == 0)
+            goto L1abce4;
+        r[2].ud[0] = sx(w.nowWeaponHave);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[3].ud[0] = sx(r[2].uw[0] - 0x12b);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        if (sd(r[3].ud[0]) > 0)
+            goto L1abc90;
+        r[3] = {};
+    L1abc90:
+        r[2].ud[0] = r[3].ud[0] & 0x3;
+        if (sd(r[3].ud[0]) >= 0)
+            goto L1abca8;
+        if (r[2].ud[0] == 0)
+            goto L1abca8;
+        r[2].ud[0] = sx(r[2].uw[0] - 0x4);
+    L1abca8:
+        r[6].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 2));
+        r[7].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = sx(r[16].uw[0] << 4);
+        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
+        r[4].ud[0] = sx(r[2].uw[0] + 0x40);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29b4c8;
+        f[12] = word(call, r[3].uw[0] + 0x310);
+        r[8].ud[0] = 0x20;
+        r[9] = r[8];
+        r[10].ud[0] = 0x80;
+        if (call.callGuest(8, 0x1abb00, 0x1abce4)) // set3DCellModel
+            return;
+    L1abce4:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1abce8:
+        r[3].ud[0] = sd(r[16].ud[0]) < 12 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1abc60))
+                return;
+            goto L1abc60;
+        }
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1abc40, 0x1abce4, 0x1abc60);
 }

@@ -1159,7 +1159,7 @@ namespace dc::game
         goto L1780c4;
     L1780b4:
         r[4].ud[0] = sx(world().saveDataPtr);
-        r[5].ud[0] = sx(gpWord(call, -0x72d8));
+        r[5].ud[0] = sx(world().mapNo);
         if (call.callGuest(8, 0x158440, 0x1780c4)) // CSaveData::SetMapFlag
             return;
     L1780c4:
@@ -1184,7 +1184,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(gpWord(call, -0x72d8));
+        r[2].ud[0] = sx(world().mapNo);
         r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L177cc8;
@@ -1245,7 +1245,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[3].ud[0] = sx(gpWord(call, -0x72d8));
+        r[3].ud[0] = sx(world().mapNo);
         r[1].ud[0] = sd(r[3].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L177c3c;

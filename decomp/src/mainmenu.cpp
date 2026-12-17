@@ -882,7 +882,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[4].ud[0] == r[2].ud[0])
         {
-            r[4].ud[0] = sx(gpWord(call, -0x72d8));
+            r[4].ud[0] = sx(world().mapNo);
             if (call.callGuest(8, 0x22bd10, 0x1f6da0)) // GetNowMapTransAtraMap
                 return;
             goto atlaMap;

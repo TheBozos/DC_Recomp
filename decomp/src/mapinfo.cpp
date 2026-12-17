@@ -26,6 +26,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint64_t get(uint32_t v) { return sx(v); }
     }
@@ -111,7 +112,7 @@ namespace dc::game
         world().mapInfoDebug = 1;
     }
 
-    // void CommandMOTION_PARTS(void **args): the next of four motion parts (100 bytes each from gp - 0x6D70's +
+    // void CommandMOTION_PARTS(void **args): the next of four motion parts (100 bytes each from interiorInfo's +
     // 0x3D30): its name the prefix (0x1D54950) and args[0], its nine floats args[1..9] at + 0x40.
     DC_ROUTINE(0x1a0140, "CommandMOTION_PARTS__FPPv", calls, none)
     {
@@ -136,7 +137,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(gpWord(call, -0x6d70));
+        r[2].ud[0] = sx(world().interiorInfo);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[16].ud[0] = sx(r[2].uw[0] + 0x3d30);
         r[2].ud[0] = sx(r[4].uw[0] + 1);
@@ -162,7 +163,7 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1a0140, 0x1a01a0, 0x1a01b0);
-    // void CommandWATER_SURFACE(void **args): the next of eight water surfaces (0xC0 bytes each from gp - 0x6D70's +
+    // void CommandWATER_SURFACE(void **args): the next of eight water surfaces (0xC0 bytes each from interiorInfo's +
     // 0x3EC0): its name args[0], two ints, three vectors of three floats (w 1), four floats, six ints; - 1 at + 0x18;
     // it becomes the last surface.
     DC_ROUTINE(0x1a0240, "CommandWATER_SURFACE__FPPv", calls, none)
@@ -194,7 +195,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[4].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 6);
-        r[2].ud[0] = sx(gpWord(call, -0x6d70));
+        r[2].ud[0] = sx(world().interiorInfo);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[16].ud[0] = sx(r[2].uw[0] + 0x3ec0);
         r[2].ud[0] = sx(r[4].uw[0] + 1);
@@ -848,4 +849,181 @@ namespace dc::game
         call.close(0x50, saves);
     }
     DC_RESUMES(0x19e420, 0x19e454, 0x19e48c, 0x19e49c, 0x19e4a8, 0x19e4c4);
+
+    // void CommandAMBIENT(void **): the inside view's own AMBIENT tag: the ambient light.
+    DC_ROUTINE(0x19fc50, "CommandAMBIENT__FPPv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x4d0) = f[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x4d4) = f[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x4d8) = f[0];
+        r[4].ud[0] = 0x43000000;
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x4dc) = r[4].uw[0];
+        return;
+    }
+
+    // void CommandLIGHT_C(void **): the inside view's own LIGHT_C tag: a light's colour and direction.
+    DC_ROUTINE(0x19fca0, "CommandLIGHT_C__FPPv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x19fd0c: goto L19fd0c;
+        default: break;
+        }
+        call.open(0x70, saves);
+        r[20] = r[4];
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+        r[16].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        f[0] = word(call, r[2].uw[0]);
+        word(call, call.sp() + 0x60) = f[0];
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        f[0] = word(call, r[2].uw[0]);
+        r[17].ud[0] = sx(call.sp() + 0x64);
+        word(call, r[17].uw[0]) = f[0];
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        f[0] = word(call, r[2].uw[0]);
+        r[18].ud[0] = sx(call.sp() + 0x68);
+        word(call, r[18].uw[0]) = f[0];
+        r[19].ud[0] = sx(call.sp() + 0x6c);
+        word(call, r[19].uw[0]) = 0;
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[5] = r[4];
+        if (call.callGuest(8, 0x121648, 0x19fd0c)) // sceVu0Normalize
+            return;
+    L19fd0c:
+        f[0] = word(call, call.sp() + 0x60);
+        r[4].ud[0] = sx(r[16].uw[0] - 0x1);
+        r[5].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(w.interiorInfo);
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0] + 0x4e0) = f[0];
+        f[0] = word(call, r[17].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0] + 0x4f0) = f[0];
+        f[0] = word(call, r[18].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0] + 0x500) = f[0];
+        f[0] = word(call, r[19].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0] + 0x510) = f[0];
+        r[3].ud[0] = sx(word(call, r[20].uw[0] + 0xc));
+        f[0] = word(call, r[3].uw[0]);
+        r[5].ud[0] = sx(r[4].uw[0] << 4);
+        r[3].ud[0] = sx(w.interiorInfo);
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0] + 0x520) = f[0];
+        r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x10));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0] + 0x524) = f[0];
+        r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x14));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0] + 0x528) = f[0];
+        r[4].ud[0] = 0x43000000;
+        r[3].ud[0] = sx(w.interiorInfo);
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0] + 0x52c) = r[4].uw[0];
+        goto out;
+    out:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x19fca0, 0x19fd0c);
+
+    // void CommandFOG(void **): the inside view's own FOG tag.
+    DC_ROUTINE(0x19fdd0, "CommandFOG__FPPv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x570) = f[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x574) = f[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[5].ud[0] = byte(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        byte(call, r[3].uw[0] + 0x578) = static_cast<uint8_t>(r[5].uw[0]);
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        r[5].ud[0] = byte(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        byte(call, r[3].uw[0] + 0x579) = static_cast<uint8_t>(r[5].uw[0]);
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+        r[5].ud[0] = byte(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        byte(call, r[3].uw[0] + 0x57a) = static_cast<uint8_t>(r[5].uw[0]);
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x57c) = f[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x580) = f[0];
+        return;
+    }
+
+    // void CommandBG_COL(void **): the inside view's own BG_COL tag: the background colour.
+    DC_ROUTINE(0x19fe50, "CommandBG_COL__FPPv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x560) = f[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x564) = f[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x568) = f[0];
+        r[4].ud[0] = 0x43000000;
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x56c) = r[4].uw[0];
+        return;
+    }
+
+    // void CommandPROJECTION(void **): the inside view's PROJECTION tag: the projection's distance.
+    DC_ROUTINE(0x19fea0, "CommandPROJECTION__FPPv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        f[0] = word(call, r[3].uw[0]);
+        r[3].ud[0] = sx(w.interiorInfo);
+        word(call, r[3].uw[0] + 0x4c0) = f[0];
+        return;
+    }
 }

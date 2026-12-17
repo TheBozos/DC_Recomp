@@ -13,7 +13,6 @@ namespace dc::game
         constexpr uint32_t kDngStatus = 0x540c;   // CDngStatusData, inside the record
         constexpr uint32_t kMapFlags = 0x106e8;   // [80 maps][16 words] of flag bits
         constexpr int32_t kMaps = 80, kFlagWords = 16;
-        constexpr int16_t kCurrentMap = -0x72d8;  // gp: the map the town editor shows
 
         // int CSaveData::GetMapFlag(int map, int flag): bit `flag` of the map's flags; 0 out of range. The registers
         // as the original leaves them on each path (v0 cleared whole when out of range).
@@ -65,7 +64,7 @@ namespace dc::game
         else
         {
             const uint32_t save = world().saveDataPtr;
-            const uint32_t map = *Ptr<uint32_t>{call.ram, call.gpRelative(kCurrentMap)};
+            const uint32_t map = static_cast<uint32_t>(world().mapNo);
             call.leave(4, save), call.leave(5, map);
             if (call.callSite(8, 0x1583a0, 0x178080))
                 return;

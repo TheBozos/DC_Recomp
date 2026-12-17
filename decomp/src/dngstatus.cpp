@@ -2209,7 +2209,7 @@ namespace dc::game
         f[0] = r[3].uw[0];
         f[2] = bozo::fmul(call.ctx, f[0], f[2]);
     L1beb20:
-        r[3].ud[0] = sx(gpWord(call, -0x62fc));
+        r[3].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xee)));
         r[3].ud[0] = r[4].ud[0] & 0x8;
         if (r[3].ud[0] == 0)

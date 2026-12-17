@@ -766,7 +766,7 @@ namespace dc::game
                0x20e7f8, 0x20e818, 0x20e85c, 0x20e878, 0x20e88c);
 
     // void BtMenuLoadChara(): the change's character into the save data's + 4 (its low byte); LoadChara2 (the dun
-    // overlay) builds it from CharaChangeInitToGL's file and three weapons; its weapon attached (gp - 0x62FC), the
+    // overlay) builds it from CharaChangeInitToGL's file and three weapons; its weapon attached (nowWeaponHave), the
     // weapon effect set on its frame (dunPlayerChara's + 0xBC; 0x1E58F40, names 0x29E168, 0x29E170), the weapon's
     // colour set and its effect loaded from the effect buffer.
     DC_ROUTINE(0x20e960, "BtMenuLoadChara__Fv", calls, none)
@@ -796,7 +796,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1dba3c0, 0x20e994)) // LoadChara2 (the dun overlay)
             return;
     built:
-        r[4].ud[0] = sx(word(call, call.gpRelative(-0x62fc)));
+        r[4].ud[0] = sx(world().nowWeaponHave);
         if (call.callGuest(8, 0x225aa0, 0x20e9a0)) // SetWeaponAttachStatus
             return;
     attached:

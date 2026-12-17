@@ -555,7 +555,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         if (r[2].ud[0] != 0)
             goto nameCheck;
-        r[3].ud[0] = sx(gpWord(call, -0x72d8));
+        r[3].ud[0] = sx(world().mapNo);
         r[2].ud[0] = 3;
         if (r[3].ud[0] == 3)
         {
@@ -620,7 +620,7 @@ namespace dc::game
     projected:
         if (r[2].ud[0] == 0)
             goto next;
-        r[3].ud[0] = sx(gpWord(call, -0x72d8));
+        r[3].ud[0] = sx(world().mapNo);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
@@ -663,7 +663,7 @@ namespace dc::game
         r[2].ud[0] = sx(w.edPointCursorModel);
         if (r[2].ud[0] == 0)
             goto cursorDrawn;
-        r[4].ud[0] = sx(gpWord(call, -0x789c));
+        r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x90);
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
@@ -685,7 +685,7 @@ namespace dc::game
         r[2].ud[0] = 0x3f000000;
         f[1] = 0x3f000000; // 0.5f
         f[2] = bozo::fmul(call.ctx, f[1], f[0]);
-        r[2].ud[0] = sx(gpWord(call, -0x789c));
+        r[2].ud[0] = sx(world().edChara);
         f[1] = word(call, r[2].uw[0] + 0xb4);
         r[2].ud[0] = 0x40400000;
         f[0] = 0x40400000; // 3.0f
@@ -2124,7 +2124,7 @@ namespace dc::game
             return;
     L1993dc:
         r[4].ud[0] = sx(world().saveDataPtr);
-        r[5].ud[0] = sx(gpWord(call, -0x72d8));
+        r[5].ud[0] = sx(world().mapNo);
         r[6] = r[2];
         if (call.callGuest(8, 0x1580d0, 0x1993f0)) // CSaveData::GetGrdNPCData
             return;
@@ -2413,7 +2413,7 @@ namespace dc::game
             return;
     L1997e0:
         r[4].ud[0] = sx(world().saveDataPtr);
-        r[5].ud[0] = sx(gpWord(call, -0x72d8));
+        r[5].ud[0] = sx(world().mapNo);
         r[6] = r[2];
         if (call.callGuest(8, 0x1580d0, 0x1997f4)) // CSaveData::GetGrdNPCData
             return;

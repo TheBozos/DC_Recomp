@@ -30,7 +30,7 @@ namespace dc::game
         }
 
         constexpr uint32_t kMapName = 0x1d565c0, kMapAlloc = 0x1f06650, kMesAlloc = 0x1f066b0;
-        constexpr int16_t kWork = -0x746c, kFloor = -0x6338;
+        constexpr int16_t kWork = -0x746c;
     }
 
     // void BtMapJumpCashClear().
@@ -75,9 +75,9 @@ namespace dc::game
             r[6].ud[0] = sx(kMapAlloc);
             return call.callGuest(8, target, ret);
         };
-        // The floor's (gp - 0x6338) 0x10000 - 0x4398 + n words.
+        // The floor's (nowDngMap) 0x10000 - 0x4398 + n words.
         const auto floorWord = [&](uint32_t off, int base) -> uint32_t & {
-            r[base].ud[0] = sx(gpWord(call, kFloor));
+            r[base].ud[0] = sx(world().nowDngMap);
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = sx(r[base].uw[0] + r[1].uw[0]);
             return word(call, r[1].uw[0] + off);
@@ -256,7 +256,7 @@ namespace dc::game
     monstersCleaned:
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = sx(0x1dc4be0);
-        gpWord(call, kFloor) = r[2].uw[0];
+        world().nowDngMap = r[2].uw[0];
         r[2].ud[0] = 0x1df0000;
         r[2].ud[0] = sx(0x1df36b0);
         world().dunEventMan = r[2].uw[0];

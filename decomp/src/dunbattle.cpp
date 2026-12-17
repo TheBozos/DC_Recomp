@@ -1793,7 +1793,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1afd60, 0x1db7c50))
             return;
     L1db7c50:
-        r[4].ud[0] = sx(gpWord(call, -0x6338));
+        r[4].ud[0] = sx(world().nowDngMap);
         if (call.callGuest(8, 0x1c7e60, 0x1db7c5c))
             return;
     L1db7c5c:
@@ -1816,7 +1816,7 @@ namespace dc::game
         if (call.callGuest(8, 0x2356d0, 0x1db7c9c))
             return;
     L1db7c9c:
-        r[4].ud[0] = sx(gpWord(call, -0x6338));
+        r[4].ud[0] = sx(world().nowDngMap);
         if (call.callGuest(8, 0x1c21f0, 0x1db7ca8))
             return;
     L1db7ca8:
@@ -1988,7 +1988,7 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         word(call, 0x1dc4578) = r[2].uw[0];
     L1db7efc:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x8)));
         f[0] = r[2].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
@@ -2205,7 +2205,7 @@ namespace dc::game
         r[2].ud[0] = sd(r[2].ud[0]) < 240 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1db828c;
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xee)));
         r[2].ud[0] = r[2].ud[0] & 0x800;
         if (r[2].ud[0] == 0)
@@ -2268,7 +2268,7 @@ namespace dc::game
                 return;
             goto L1db82dc;
         }
-        r[16].ud[0] = sx(gpWord(call, -0x6338));
+        r[16].ud[0] = sx(world().nowDngMap);
         r[4].ud[0] = sx(r[16].uw[0] + 0x50);
         if (call.callGuest(8, 0x1616f0, 0x1db8320))
             return;
@@ -2672,7 +2672,7 @@ namespace dc::game
         r[16] = r[4];
         r[18] = r[5];
         f[20] = word(call, r[4].uw[0] + 0x2f0);
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
         r[4].ud[0] = 8;
         if (call.callGuest(8, 0x1b1930, 0x1dbc974)) // StatusErrCheck
@@ -3319,7 +3319,7 @@ namespace dc::game
         r[20] = r[4];
         r[19] = r[5];
         r[18] = r[6];
-        r[6].ud[0] = sx(gpWord(call, -0x62fc));
+        r[6].ud[0] = sx(world().nowWeaponHave);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x16)));
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x4)));
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
@@ -3359,13 +3359,13 @@ namespace dc::game
         r[3].ud[0] = sx(0xffffffff);
         if (r[2].ud[0] == r[3].ud[0])
             goto L1dbd094;
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xee)));
         r[4].ud[0] = sx(world().dunShotEffect);
         if (call.callGuest(8, 0x1ae380, 0x1dbd050)) // CSHOT_EFFECT::SetWepStatus
             return;
     L1dbd050:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(world().dunShotEffect);
         r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
         if (call.callGuest(8, 0x1ae3c0, 0x1dbd064)) // CSHOT_EFFECT::SetVsMonster
@@ -3466,13 +3466,13 @@ namespace dc::game
         r[3].ud[0] = sx(0xffffffff);
         if (r[2].ud[0] == r[3].ud[0])
             goto L1dbd328;
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xee)));
         r[4].ud[0] = sx(world().dunShotEffect);
         if (call.callGuest(8, 0x1ae380, 0x1dbd1d4)) // CSHOT_EFFECT::SetWepStatus
             return;
     L1dbd1d4:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(world().dunShotEffect);
         r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
         if (call.callGuest(8, 0x1ae3c0, 0x1dbd1e8)) // CSHOT_EFFECT::SetVsMonster
@@ -3549,13 +3549,13 @@ namespace dc::game
         r[3].ud[0] = sx(0xffffffff);
         if (r[2].ud[0] == r[3].ud[0])
             goto L1dbd328;
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xee)));
         r[4].ud[0] = sx(world().dunShotEffect);
         if (call.callGuest(8, 0x1ae380, 0x1dbd304)) // CSHOT_EFFECT::SetWepStatus
             return;
     L1dbd304:
-        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(world().dunShotEffect);
         r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
         if (call.callGuest(8, 0x1ae3c0, 0x1dbd318)) // CSHOT_EFFECT::SetVsMonster
@@ -4188,7 +4188,7 @@ namespace dc::game
         r[18] = r[4];
         r[17] = r[5];
         f[20] = word(call, r[4].uw[0] + 0x2f0);
-        r[3].ud[0] = sx(gpWord(call, -0x62fc));
+        r[3].ud[0] = sx(world().nowWeaponHave);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x16)));
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(word(call, 0x1dc4494));
@@ -5068,7 +5068,7 @@ namespace dc::game
             if (c)
                 goto L1db9c4c;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        r[4].ud[0] = sx(world().nowWeaponHave);
         if (call.callGuest(8, 0x225aa0, 0x1db9c08)) // SetWeaponAttachStatus
             return;
     L1db9c08:

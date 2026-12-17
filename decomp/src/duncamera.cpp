@@ -267,7 +267,7 @@ namespace dc::game
         f[5] = f[6];
     L1dbeb78:
         word(call, call.sp() + 0xf8) = f[5];
-        r[2].ud[0] = sx(gpWord(call, -0x6338));
+        r[2].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
@@ -295,7 +295,7 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1dbebe8))
             return;
     L1dbebe8:
-        r[21].ud[0] = sx(gpWord(call, -0x6338));
+        r[21].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(r[21].uw[0] + r[20].uw[0]);
         f[12] = word(call, r[2].uw[0] + 0x600);
         if (call.callGuest(8, 0x1110b0, 0x1dbebfc))
@@ -355,7 +355,7 @@ namespace dc::game
     L1dbecc0:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L1dbecc4:
-        r[3].ud[0] = sx(gpWord(call, -0x6338));
+        r[3].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(r[17].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 2);
@@ -377,7 +377,7 @@ namespace dc::game
         r[17] = {};
         goto L1dbeeb0;
     L1dbed0c:
-        r[2].ud[0] = sx(gpWord(call, -0x6338));
+        r[2].ud[0] = sx(world().nowDngMap);
         r[3].ud[0] = sx(r[20].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[20].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 2);

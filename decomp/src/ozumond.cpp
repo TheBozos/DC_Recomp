@@ -152,7 +152,7 @@ namespace dc::game
     DC_OVERLAY_RESUMES(dun, 0x1dbdc70, 0x1dbdcd8);
 
     // void BattleActionPlay_Ozumond(int still): its normal attack's frames, while the kind is 11: the shot's aim
-    // (its damage, (w + h) / 2 of the status record at gp - 0x62FC, doubled when StatusErrCheck(8)), the hits counter
+    // (its damage, (w + h) / 2 of the status record at nowWeaponHave, doubled when StatusErrCheck(8)), the hits counter
     // less 1.5 - its speed x the factor at gp - 0x7BEC (the action ends at 0: the record's flags cleared, pending,
     // kind 18 or 11), the muzzle (the frame "0x1DC2F98"'s position, or the shot vector out of the character with the
     // 0x1EA1D30 offset, 10 higher), every 10 frames the effect at the muzzle and the machine gun's shot (a 10-long
@@ -188,7 +188,7 @@ namespace dc::game
         call.open(0x70, saves);
         local(0) = f[20];
         r[17] = r[4];
-        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        r[4].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 4)));
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xa)));
@@ -200,7 +200,7 @@ namespace dc::game
     damaged:
         if (r[2].ud[0] != 0)
             r[16].ud[0] = sx(r[16].uw[0] << 1);
-        r[3].ud[0] = sx(gpWord(call, -0x62fc));
+        r[3].ud[0] = sx(world().nowWeaponHave);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 8)));
         f[0] = r[3].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
@@ -427,7 +427,6 @@ namespace dc::game
     {
         constexpr uint32_t kAction = 0x1dc448c, kEffect = 0x1dc44a8, kDamage = 0x1dc4560, kPad = 0x1cbc540,
                            kCopyVector = 0x121830, kDmgCheck = 0x1db9b30, kFlame = 0x1efb2f0;
-        constexpr int16_t kRecord = -0x62fc;
 
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint64_t sbyte(const Call &call, uint32_t a)
@@ -522,7 +521,7 @@ namespace dc::game
         }
         call.open(0x70, saves);
         r[18] = r[4];
-        r[2].ud[0] = sx(gpWord(call, kRecord));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[16].ud[0] = sbyte(call, r[2].uw[0] + 0x16);
         r[17].ud[0] = shalf(call, r[2].uw[0] + 4);
         r[4].ud[0] = 8;
@@ -620,19 +619,19 @@ namespace dc::game
         r[3].ud[0] = sx(0xffffffff);
         if (r[2].ud[0] == r[3].ud[0])
             goto shotDone;
-        r[2].ud[0] = sx(gpWord(call, kRecord));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sx(world().dunShotEffect);
         r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
         if (call.callGuest(8, 0x1ae3c0, 0x1dbe2cc)) // CSHOT_EFFECT::SetVsMonster
             return;
     vs:
-        r[2].ud[0] = sx(gpWord(call, kRecord));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = shalf(call, r[2].uw[0] + 0xee);
         r[4].ud[0] = sx(world().dunShotEffect);
         if (call.callGuest(8, 0x1ae380, 0x1dbe2e0)) // CSHOT_EFFECT::SetWepStatus
             return;
     status2:
-        r[2].ud[0] = sx(gpWord(call, kRecord));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sbyte(call, r[2].uw[0] + 0x16);
         if (call.callGuest(8, 0x1b69f0, 0x1dbe2f0)) // GetWeaponElementAttr
             return;
@@ -749,12 +748,12 @@ namespace dc::game
             r[2].ud[0] = 1;
             w.ozumondFStarted = 1;
         }
-        r[2].ud[0] = sx(gpWord(call, kRecord));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = sbyte(call, r[2].uw[0] + 0x16);
         if (call.callGuest(8, 0x1b69f0, 0x1dbe3dc)) // GetWeaponElementAttr
             return;
     element:
-        r[2].ud[0] = sx(gpWord(call, kRecord));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[16].ud[0] = shalf(call, r[2].uw[0] + 4);
         r[4].ud[0] = 8;
         if (call.callGuest(8, 0x1b1930, 0x1dbe3f0)) // StatusErrCheck
@@ -876,7 +875,7 @@ namespace dc::game
     runOffset:
         raise(0x54);
     runMuzzle:
-        r[2].ud[0] = sx(gpWord(call, kRecord));
+        r[2].ud[0] = sx(world().nowWeaponHave);
         r[8].ud[0] = sbyte(call, r[2].uw[0] + 0x16);
         r[2].ud[0] = 0x1f00000;
         r[4].ud[0] = sx(kFlame);

@@ -1207,7 +1207,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1dbfed0, 0x1dc0c88)) // DrawtargetCursor
             return;
     L1dc0c88:
-        r[3].ud[0] = sx(gpWord(call, -0x62fc));
+        r[3].ud[0] = sx(world().nowWeaponHave);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
         r[3].ud[0] = 0x12f;
         if (r[4].ud[0] == r[3].ud[0])
@@ -1617,7 +1617,7 @@ namespace dc::game
         if (call.callGuest(8, 0x20fce0, 0x1dbfc84)) // WeaponDataChangeByRGate
             return;
     L1dbfc84:
-        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        r[4].ud[0] = sx(world().nowWeaponHave);
         if (call.callGuest(8, 0x225aa0, 0x1dbfc90)) // SetWeaponAttachStatus
             return;
     L1dbfc90:

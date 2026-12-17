@@ -197,7 +197,7 @@ namespace dc::game
         r[2].ud[0] = sx(w.edThunder);
         if (r[2].ud[0] == 0)
             goto L17b864;
-        r[4].ud[0] = sx(gpWord(call, -0x72d8));
+        r[4].ud[0] = sx(world().mapNo);
         r[5].ud[0] = sx(world().editGround);
         if (call.callGuest(8, 0x172370, 0x17b864))
             return;
@@ -592,13 +592,13 @@ namespace dc::game
     L17bdd4:
         r[2].ud[0] = 1;
         world().charaStepHold = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x789c));
+        r[4].ud[0] = sx(world().edChara);
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x17bdf0))
             return;
     L17bdf0:
-        r[4].ud[0] = sx(gpWord(call, -0x789c));
+        r[4].ud[0] = sx(world().edChara);
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x90));
         if (call.callGuest(8, r[25].uw[0], 0x17be04))
@@ -705,7 +705,7 @@ namespace dc::game
         r[2].ud[0] = 0x1d40000;
         r[23].ud[0] = 0x1d3d1d0;
     L17bf40:
-        r[4].ud[0] = sx(gpWord(call, -0x789c));
+        r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x160);
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
@@ -747,7 +747,7 @@ namespace dc::game
             return;
     L17bfe4:
         r[30] = r[2];
-        r[4].ud[0] = sx(gpWord(call, -0x789c));
+        r[4].ud[0] = sx(world().edChara);
         if (call.callGuest(8, 0x137ea0, 0x17bff4)) // ClearPointLight__10CCharacterFv
             return;
     L17bff4:
@@ -855,7 +855,7 @@ namespace dc::game
         f[12] = r[2].uw[0];
         r[2].ud[0] = 0x42200000;
         f[13] = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x789c));
+        r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x2a0);
         f[15] = f[14];
         f[16] = f[14];
@@ -881,7 +881,7 @@ namespace dc::game
                 return;
             goto L17c000;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x789c));
+        r[4].ud[0] = sx(world().edChara);
         r[5] = r[16];
         r[6].ud[0] = 0xa;
         r[2].ud[0] = 0x1d20000;

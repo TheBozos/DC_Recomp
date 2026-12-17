@@ -1184,6 +1184,13 @@ namespace dc::decomp
         {0x2a2a04, 4, offsetof(World, simpleEvent)},
         {0x2a23a8, 4, offsetof(World, padRepeatCount)},
         {0x2a23ac, 1, offsetof(World, padCountSet)},
+        {0x2a1f54, 4, offsetof(World, edChara)},
+        {0x2a2518, 4, offsetof(World, mapNo)},
+        {0x2a2854, 4, offsetof(World, edEventData)},
+        {0x2a2858, 4, offsetof(World, edSystemEventData)},
+        {0x2a2a80, 4, offsetof(World, interiorInfo)},
+        {0x2a34b8, 4, offsetof(World, nowDngMap)},
+        {0x2a34f4, 4, offsetof(World, nowWeaponHave)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];
 

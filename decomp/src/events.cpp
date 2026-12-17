@@ -180,7 +180,6 @@ namespace dc::game
     {
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        constexpr int16_t kCurrentMap = -0x72d8; // gp: CSaveData *, the map shown
         constexpr std::initializer_list<Call::Save> kEventSaves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
     }
 
@@ -239,7 +238,7 @@ namespace dc::game
         r[2].ud[0] = 2;
         if (r[3].ud[0] != 2)
             goto yes;
-        r[16].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(kCurrentMap)});
+        r[16].ud[0] = sx(static_cast<uint32_t>(world().mapNo));
         using Fold = std::pair<uint32_t, uint32_t>; // map number, its dungeon
         for (const auto [map, dungeon] : {Fold{0xb, 1}, Fold{0xd, 1}, Fold{0x21, 1}, Fold{0x13, 2}, Fold{0x2a, 3},
                                           Fold{0x17, 4}, Fold{0x26, 5}, Fold{0x28, 5}})

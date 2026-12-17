@@ -216,7 +216,7 @@ namespace dc::game
         world().saveDataPtr = r[2].uw[0];
         r[2].ud[0] = sx(0xffffffff);
         gpWord(call, -0x7960) = r[2].uw[0];
-        gpWord(call, -0x72d8) = r[2].uw[0];
+        world().mapNo = r[2].uw[0];
         w.mainOldMap = r[2].uw[0];
         gpWord(call, -0x72cc) = r[2].uw[0];
         w.saveMenuConfigRead = 0;
@@ -288,7 +288,7 @@ namespace dc::game
             goto L1411c4;
         }
         r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, -0x72d8) = r[2].uw[0];
+        world().mapNo = r[2].uw[0];
         r[2].ud[0] = 0xa;
         w.mainMode = r[2].uw[0];
         r[2].ud[0] = 0x1cc0000;
@@ -330,7 +330,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L1412f8;
         r[2].ud[0] = 0x321;
-        gpWord(call, -0x72d8) = r[2].uw[0];
+        world().mapNo = r[2].uw[0];
         r[2].ud[0] = 1;
         w.mainMode = r[2].uw[0];
     L1412f8:
@@ -366,7 +366,7 @@ namespace dc::game
         goto L141384;
     L141378:
         r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, -0x72d8) = r[2].uw[0];
+        world().mapNo = r[2].uw[0];
         w.mainOldMap = r[2].uw[0];
     L141384:
         r[4] = {};
@@ -388,7 +388,7 @@ namespace dc::game
         r[2].ud[0] = sx(gpWord(call, -0x72cc));
         if (sd(r[2].ud[0]) >= 0)
             goto L14140c;
-        r[4].ud[0] = sx(gpWord(call, -0x72d8));
+        r[4].ud[0] = sx(world().mapNo);
         if (call.callGuest(8, 0x153fc0, 0x14140c))
             return;
     L14140c:
@@ -584,7 +584,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffbf);
         r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = sx(gpWord(call, -0x72d8));
+        r[2].ud[0] = sx(world().mapNo);
         r[3].ud[0] = sx(world().saveDataPtr);
         word(call, r[3].uw[0] + 0x1c8) = r[2].uw[0];
     L141680:
@@ -656,7 +656,7 @@ namespace dc::game
         if (r[16].ud[0] == 0)
             goto L141af8;
         r[2].ud[0] = 0x321;
-        gpWord(call, -0x72d8) = r[2].uw[0];
+        world().mapNo = r[2].uw[0];
         r[2].ud[0] = 1;
         w.mainMode = r[2].uw[0];
         goto L141af8;
@@ -894,7 +894,7 @@ namespace dc::game
         if (r[16].ud[0] == 0)
             goto L141af8;
         r[2].ud[0] = 0x321;
-        gpWord(call, -0x72d8) = r[2].uw[0];
+        world().mapNo = r[2].uw[0];
         r[2].ud[0] = 1;
         w.mainMode = r[2].uw[0];
         goto L141af8;
@@ -906,7 +906,7 @@ namespace dc::game
         if (r[16].ud[0] == 0)
             goto L141af8;
         r[2].ud[0] = 0x320;
-        gpWord(call, -0x72d8) = r[2].uw[0];
+        world().mapNo = r[2].uw[0];
         w.mainMode = 0;
         goto L141af8;
     L141a80:
@@ -1019,14 +1019,14 @@ namespace dc::game
         r[3].ud[0] = sx(gpWord(call, -0x7960));
         if (sd(r[3].ud[0]) < 0)
             goto L141cec;
-        r[2].ud[0] = sx(gpWord(call, -0x72d8));
+        r[2].ud[0] = sx(world().mapNo);
         w.mainOldMap = r[2].uw[0];
         r[1].ud[0] = sd(r[3].ud[0]) < 200 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L141c10;
         r[2].ud[0] = 2;
         w.mainMode = r[2].uw[0];
-        gpWord(call, -0x72d8) = r[3].uw[0];
+        world().mapNo = r[3].uw[0];
         goto L141cc0;
     L141c10:
         r[1].ud[0] = sd(r[3].ud[0]) < 300 ? 1 : 0;
@@ -1034,7 +1034,7 @@ namespace dc::game
             goto L141c40;
         r[2].ud[0] = 3;
         w.mainMode = r[2].uw[0];
-        gpWord(call, -0x72d8) = r[3].uw[0];
+        world().mapNo = r[3].uw[0];
         r[2].ud[0] = sx(r[3].uw[0] - 0xc8);
         w.mainSubMap = r[2].uw[0];
         r[2].ud[0] = sx(w.mainSubMap);
@@ -1046,7 +1046,7 @@ namespace dc::game
             goto L141c68;
         r[2].ud[0] = 5;
         w.mainMode = r[2].uw[0];
-        gpWord(call, -0x72d8) = r[3].uw[0];
+        world().mapNo = r[3].uw[0];
         w.mainSubMap = 0;
         world().mainDungeon = 0;
         goto L141cc0;
@@ -1074,7 +1074,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         w.mainMode = r[2].uw[0];
     L141cb8:
-        gpWord(call, -0x72d8) = r[3].uw[0];
+        world().mapNo = r[3].uw[0];
         w.mainSubMap = 0;
     L141cc0:
         r[3].ud[0] = sx(gpWord(call, -0x7960));
@@ -1082,7 +1082,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L141cec;
         r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, -0x72d8) = r[2].uw[0];
+        world().mapNo = r[2].uw[0];
         w.mainSubMap = 0;
         r[2].ud[0] = 0xd;
         w.mainMode = r[2].uw[0];
@@ -1097,7 +1097,7 @@ namespace dc::game
         r[2].ud[0] = 0xb;
         w.mainMode = r[2].uw[0];
         r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, -0x72d8) = r[2].uw[0];
+        world().mapNo = r[2].uw[0];
         w.mainSubMap = r[2].uw[0];
     L141d10:
         if (call.callGuest(8, 0x13ee30, 0x141d18)) // ReadBGSync__Fv

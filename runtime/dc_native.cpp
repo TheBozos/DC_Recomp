@@ -1140,7 +1140,19 @@ namespace dc::native
             while (bytes)
             {
                 const uint32_t count = std::min(bytes, ramBytes - at);
-                hash = bozo::hash::xxh64(gameBytes(rdram, at, count), count, hash);
+                // Texels across two native blocks (the data arena's chunks): gathered byte by byte where each lives,
+                // so neither leaves its native home (gameBytes would hand back the guest pages, which takes them out).
+                const uint8_t *span = gameBytes(rdram, at, count);
+                thread_local std::vector<uint8_t> gathered;
+                if (count > 1 && span == rdram + at &&
+                    (dc::decomp::nativeAt(at, 1) || dc::decomp::nativeAt(at + count - 1, 1)))
+                {
+                    gathered.resize(count);
+                    for (uint32_t i = 0; i < count; ++i)
+                        gathered[i] = *gameBytes(rdram, at + i, 1);
+                    span = gathered.data();
+                }
+                hash = bozo::hash::xxh64(span, count, hash);
                 g_lookupWork.hashedBytes += count;
                 bytes -= count;
                 at = 0;

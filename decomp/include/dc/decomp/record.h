@@ -40,11 +40,11 @@ namespace dc::decomp::record
     // and sets v0, so the block stays home.
     bool libc(uint8_t *ram, uint32_t callee, uint32_t (&args)[3], int32_t &v0);
     // The blocks in their native homes now (a bit each).
-    uint32_t native();
+    uint64_t native();
     // After a decompiled routine's call of guest or native code (Call::callGuest), `before` the blocks native before
     // it: brings home at once those the call took out (a touch of their guest pages: the libraries' memcpy and memset
     // and the memory card's services copy guest RAM directly), and counts the callee.
-    void returned(uint32_t callee, uint32_t before);
+    void returned(uint32_t callee, uint64_t before);
     // The host frame (host.onFrame): an evicted block waits for the next one.
     void frame(uint64_t f);
     // Back into guest RAM for good (before the RAM is dumped: a write from protected pages fails without a fault).

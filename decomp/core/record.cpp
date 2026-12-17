@@ -36,7 +36,7 @@ namespace dc::decomp
                 // (else only the block's whole pages move, and the bytes on its partial pages stay in guest RAM).
                 bool head;
             };
-            constexpr Spec kSpecs[kBlocks] = {
+            constexpr Spec kSpecs[kSpecBlocks + 1] = {
                 // CSaveData (save_data). The page after it is the sound driver's (msinBf), touched all the time.
                 {"save record", 0x1CD4140u, 0x131C0u, true},
                 // EdVillager: the town's villagers (CNPCharacter, 0x4CC bytes each).
@@ -87,8 +87,9 @@ namespace dc::decomp
                 {"hit marks", 0x1EBE140u, 0x6600u, false},
                 {"collision data", 0x1EFC140u, 0x3D90u, false},
                 // GlobalDataBuffer: the data arena (CDataAlloc<1, 0x1690000> and the allocators InitializeDataBuffer
-                // carves after it: models, textures, motions, maps, scripts). A census only (DC_ARENA=1): its other
-                // readers are not all known yet, and each eviction copies its 26 MB.
+                // carves after it: models, textures, motions, maps, scripts), native with DC_ARENA=1, in kArenaChunks
+                // blocks of equal whole host pages: the engine's file reads into it and its sound transfers from it
+                // take one chunk out.
                 {"arena", 0x2AB080u, 0x19C9910u, false},
             };
             constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
@@ -119,10 +120,11 @@ namespace dc::decomp
                 std::map<uintptr_t, uint64_t> byNative; // the native instruction that touched it (a module offset)
             };
             Block g_state[kBlocks];
+            char g_names[kBlocks][16] = {}; // a block's name in the report (an arena chunk's: "arena N")
             uint8_t *g_ram = nullptr;
             std::function<uint64_t()> g_pc; // the running guest code's pc, its ra in the high half
             std::atomic<uint64_t> g_frame{0};
-            std::atomic<uint32_t> g_out{0}; // the armed blocks out in guest RAM (a bit each)
+            std::atomic<uint64_t> g_out{0}; // the armed blocks out in guest RAM (a bit each)
             std::mutex g_mutex;
 
 #ifdef _WIN32
@@ -138,7 +140,7 @@ namespace dc::decomp
                 protect(g_state[i], PAGE_READWRITE);
                 std::memcpy(g_ram + g_blocks[i].lo, g_state[i].native, g_blocks[i].size);
                 g_blocks[i].native = nullptr;
-                g_out.fetch_or(1u << i, std::memory_order_relaxed);
+                g_out.fetch_or(uint64_t(1) << i, std::memory_order_relaxed);
             }
 
             // Home again: the guest bytes copied into the native array, the pages taken away.
@@ -147,7 +149,7 @@ namespace dc::decomp
                 std::memcpy(g_state[i].native, g_ram + g_blocks[i].lo, g_blocks[i].size);
                 protect(g_state[i], PAGE_NOACCESS);
                 g_blocks[i].native = g_state[i].native;
-                g_out.fetch_and(~(1u << i), std::memory_order_relaxed);
+                g_out.fetch_and(~(uint64_t(1) << i), std::memory_order_relaxed);
             }
 
             // The block whose pages hold `at` (an access across a block's first page boundary may report its first
@@ -204,25 +206,44 @@ namespace dc::decomp
             AddVectoredExceptionHandler(1, handler);
             uint32_t offset = 0;
             const char *arena = std::getenv("DC_ARENA");
-            for (int i = 0; i < kBlocks; ++i)
+            const bool arenaOn = arena && arena[0] == '1';
+            for (int k = 0; k <= kSpecBlocks; ++k)
             {
-                const Spec &s = kSpecs[i];
-                Block &b = g_state[i];
-                b.native = g_pool + offset;
+                const Spec &s = kSpecs[k];
+                uint8_t *const pool = g_pool + offset;
                 offset += pooled(s.size);
-                if (std::strcmp(s.name, "arena") == 0 && !(arena && arena[0] == '1'))
+                const bool isArena = k == kSpecBlocks;
+                if (isArena && !arenaOn)
                     continue;
                 // Guest RAM is not page-aligned on the host: the block's whole host pages only (its head page too
                 // where the spec says so).
                 const uintptr_t from = base + s.lo, to = base + s.lo + s.size;
-                b.pageLo = s.head ? from & ~uintptr_t(0xfff) : (from + 0xfff) & ~uintptr_t(0xfff);
-                b.pageHi = to & ~uintptr_t(0xfff);
-                if (b.pageHi <= b.pageLo)
+                const uintptr_t pageLo = s.head ? from & ~uintptr_t(0xfff) : (from + 0xfff) & ~uintptr_t(0xfff);
+                const uintptr_t pageHi = to & ~uintptr_t(0xfff);
+                if (pageHi <= pageLo)
                     continue;
-                g_blocks[i].lo = s.head ? s.lo : static_cast<uint32_t>(b.pageLo - base);
-                g_blocks[i].size = static_cast<uint32_t>(b.pageHi - base - g_blocks[i].lo);
-                b.armed = true;
-                bringHome(i);
+                // The arena: kArenaChunks blocks of equal whole pages (the last one shorter), each native in the
+                // arena's pool at its own offset.
+                const uintptr_t pages = (pageHi - pageLo) >> 12;
+                const uintptr_t step = isArena ? ((pages + kArenaChunks - 1) / kArenaChunks) << 12 : pageHi - pageLo;
+                for (int c = 0; c < (isArena ? kArenaChunks : 1); ++c)
+                {
+                    const int i = isArena ? kSpecBlocks + c : k;
+                    Block &b = g_state[i];
+                    b.pageLo = pageLo + c * step;
+                    b.pageHi = std::min(pageHi, b.pageLo + step);
+                    if (b.pageHi <= b.pageLo)
+                        continue;
+                    g_blocks[i].lo = s.head ? s.lo : static_cast<uint32_t>(b.pageLo - base);
+                    g_blocks[i].size = static_cast<uint32_t>(b.pageHi - base - g_blocks[i].lo);
+                    b.native = pool + (g_blocks[i].lo - s.lo);
+                    if (isArena)
+                        std::snprintf(g_names[i], sizeof g_names[i], "arena %d", c);
+                    else
+                        std::snprintf(g_names[i], sizeof g_names[i], "%s", s.name);
+                    b.armed = true;
+                    bringHome(i);
+                }
             }
             // The span starts on a host page (the record's head page may start before its first byte), and each of its
             // pages names its block.
@@ -370,16 +391,16 @@ namespace dc::decomp
             return true;
         }
 
-        uint32_t native()
+        uint64_t native()
         {
-            uint32_t mask = 0;
+            uint64_t mask = 0;
             for (int i = 0; i < kBlocks; ++i)
                 if (g_blocks[i].native)
-                    mask |= 1u << i;
+                    mask |= uint64_t(1) << i;
             return mask;
         }
 
-        void returned(uint32_t callee, uint32_t before)
+        void returned(uint32_t callee, uint64_t before)
         {
 #ifdef _WIN32
             if (!(g_out.load(std::memory_order_relaxed) & before) || !g_ram)
@@ -423,7 +444,7 @@ namespace dc::decomp
             {
                 const Block &b = g_state[i];
                 const NativeBlock &n = g_blocks[i];
-                const char *tag = kSpecs[i].name;
+                const char *tag = g_names[i];
                 if (!b.armed)
                     continue;
                 for (const auto &[callee, count] : b.windows)

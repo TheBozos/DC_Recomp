@@ -631,7 +631,7 @@ namespace dc::decomp
             // As the generated code calls an address it does not know statically: overrides (ours included), library
             // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
             // does a recursive call's return there; the thread then runs on from there in recompiled code.
-            const uint32_t native = record::native(); // the native blocks (record.h), if the callee takes one out
+            const uint64_t native = record::native(); // the native blocks (record.h), if the callee takes one out
             const uint64_t was[3] = {ctx->r[4].ud[0], ctx->r[5].ud[0], ctx->r[6].ud[0]};
             uint32_t args[3] = {ctx->r[4].uw[0], ctx->r[5].uw[0], ctx->r[6].uw[0]};
             int32_t v0 = 0;

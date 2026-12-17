@@ -5,6 +5,7 @@
 // Its cursor, the town, the floor, the event and its first-call byte are native (world.h: debugMenu...), as are the
 // memory card's slot (saveMenuMode) and main's mode and floor it sets (mainMode, mainSubMap); the language (gp -
 // 0x7968) and main's map word (mapNo) stay in guest RAM; its dungeon word is native (mainDungeon).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -2731,4 +2732,59 @@ namespace dc::game
                0x1b3ea8, 0x1b3ef8, 0x1b3f08, 0x1b3f28, 0x1b3fc0, 0x1b4004, 0x1b4110, 0x1b4158, 0x1b41b4, 0x1b41e8,
                0x1b4210, 0x1b4264, 0x1b42b8, 0x1b430c, 0x1b4360, 0x1b43b4, 0x1b4408, 0x1b4458, 0x1b4498, 0x1b44ec,
                0x1b4534, 0x1b4588, 0x1b45d0, 0x1b4618, 0x1b3f8c, 0x1b4688, 0x1b4698);
+
+    // DebugInfomationInit(): a leaf (no calls).
+    DC_ROUTINE(0x1b46f0, "DebugInfomationInit__Fv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56460) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56464) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56468) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d5646c) = 0;
+        r[4].ud[0] = 1;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56474) = r[4].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56478) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56470) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d5647c) = 0;
+        r[3].ud[0] = 0x96;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56480) = r[3].uw[0];
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56484) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56488) = 0;
+        r[3].ud[0] = 0x64;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d5648c) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56490) = 0;
+        r[3].ud[0] = 0x10;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56494) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56498) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d5649c) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d564a0) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d564a4) = 0;
+        r[3].ud[0] = 0x190;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d564a8) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d564ac) = r[4].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d564b0) = 0;
+        return;
+    }
 }

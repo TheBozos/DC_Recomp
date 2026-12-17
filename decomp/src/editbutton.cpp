@@ -3,6 +3,7 @@
 // press, its scale growing for 5 frames then shrinking back over the next 5), with the OK that goes with it
 // (draw_ok: a blinking word and eight sparks; draw_ok_loop counts its frames down). Their state left guest RAM for
 // the native world (world.h: editButton..., drawOk...).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -1477,4 +1478,199 @@ namespace dc::game
     DC_RESUMES(0x168b80, 0x168bc0, 0x168be0, 0x168bf8, 0x168d20, 0x168d3c, 0x168da0, 0x168db8, 0x168e04, 0x168e20,
                0x168e3c, 0x168ea4, 0x168ec8, 0x168f00, 0x168f1c, 0x168f34, 0x168f50, 0x168f6c, 0x168f88, 0x168f98,
                0x168fa8, 0x168ff8, 0x169004, 0x169014, 0x169030, 0x1690a4, 0x1690b0, 0x1690bc);
+
+    // CommandTEX_ANIME_END(void **): a leaf (no calls).
+    DC_ROUTINE(0x1680f0, "CommandTEX_ANIME_END__FPPv", leaf, v0)
+    {
+        return;
+    }
+
+    // DrawButton(int, int, int, float, int): it calls DrawButtonSub.
+    DC_ROUTINE(0x1690e0, "DrawButton__Fiiifi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x169120: goto L169120;
+        case 0x16914c: goto L16914c;
+        case 0x169178: goto L169178;
+        case 0x1691a4: goto L1691a4;
+        case 0x1691d0: goto L1691d0;
+        case 0x169208: goto L169208;
+        case 0x169234: goto L169234;
+        case 0x169254: goto L169254;
+        case 0x169280: goto L169280;
+        case 0x1692ac: goto L1692ac;
+        case 0x1692e0: goto L1692e0;
+        case 0x169308: goto L169308;
+        case 0x169328: goto L169328;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = sd(r[5].ud[0]) < -32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L169330;
+        r[1].ud[0] = sd(r[5].ud[0]) < 641 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L169330;
+        if (r[7].ud[0] == 0)
+            goto L169128;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6] = {};
+        r[7].ud[0] = 0x60;
+        if (call.callGuest(8, 0x169340, 0x169120)) // DrawButtonSub
+            return;
+    L169120:
+        goto L169330;
+    L169128:
+        r[3].ud[0] = r[4].ud[0] & 0x20;
+        if (r[3].ud[0] == 0)
+            goto L169154;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6] = {};
+        r[7] = {};
+        if (call.callGuest(8, 0x169340, 0x16914c)) // DrawButtonSub
+            return;
+    L16914c:
+        goto L169330;
+    L169154:
+        r[3].ud[0] = r[4].ud[0] & 0x10;
+        if (r[3].ud[0] == 0)
+            goto L169180;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = 0x20;
+        r[7] = {};
+        if (call.callGuest(8, 0x169340, 0x169178)) // DrawButtonSub
+            return;
+    L169178:
+        goto L169330;
+    L169180:
+        r[3].ud[0] = r[4].ud[0] & 0x80;
+        if (r[3].ud[0] == 0)
+            goto L1691ac;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = 0x40;
+        r[7] = {};
+        if (call.callGuest(8, 0x169340, 0x1691a4)) // DrawButtonSub
+            return;
+    L1691a4:
+        goto L169330;
+    L1691ac:
+        r[3].ud[0] = r[4].ud[0] & 0x40;
+        if (r[3].ud[0] == 0)
+            goto L1691d8;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = 0x60;
+        r[7] = {};
+        if (call.callGuest(8, 0x169340, 0x1691d0)) // DrawButtonSub
+            return;
+    L1691d0:
+        goto L169330;
+    L1691d8:
+        r[3].ud[0] = r[4].ud[0] & 0x1000;
+        if (r[3].ud[0] == 0)
+            goto L16925c;
+        r[2].ud[0] = r[4].ud[0] & 0x8000;
+        if (r[2].ud[0] == 0)
+            goto L169210;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = 0x20;
+        r[7].ud[0] = 0x40;
+        if (call.callGuest(8, 0x169340, 0x169208)) // DrawButtonSub
+            return;
+    L169208:
+        goto L169330;
+    L169210:
+        r[2].ud[0] = r[4].ud[0] & 0x2000;
+        if (r[2].ud[0] == 0)
+            goto L16923c;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6] = {};
+        r[7].ud[0] = 0x40;
+        if (call.callGuest(8, 0x169340, 0x169234)) // DrawButtonSub
+            return;
+    L169234:
+        goto L169330;
+    L16923c:
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6] = {};
+        r[7].ud[0] = 0x20;
+        if (call.callGuest(8, 0x169340, 0x169254)) // DrawButtonSub
+            return;
+    L169254:
+        goto L169330;
+    L16925c:
+        r[7].ud[0] = r[4].ud[0] & 0x8000;
+        if (r[7].ud[0] == 0)
+            goto L169288;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = 0x60;
+        r[7].ud[0] = 0x20;
+        if (call.callGuest(8, 0x169340, 0x169280)) // DrawButtonSub
+            return;
+    L169280:
+        goto L169330;
+    L169288:
+        r[8].ud[0] = r[4].ud[0] & 0x2000;
+        if (r[8].ud[0] == 0)
+            goto L1692b4;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = 0x40;
+        r[7].ud[0] = 0x20;
+        if (call.callGuest(8, 0x169340, 0x1692ac)) // DrawButtonSub
+            return;
+    L1692ac:
+        goto L169330;
+    L1692b4:
+        r[3].ud[0] = r[4].ud[0] & 0x4000;
+        if (r[3].ud[0] == 0)
+            goto L169330;
+        if (r[7].ud[0] == 0)
+            goto L1692e8;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = 0x60;
+        r[7].ud[0] = 0x40;
+        if (call.callGuest(8, 0x169340, 0x1692e0)) // DrawButtonSub
+            return;
+    L1692e0:
+        goto L169330;
+    L1692e8:
+        if (r[8].ud[0] == 0)
+            goto L169310;
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = 0x40;
+        r[7] = r[6];
+        if (call.callGuest(8, 0x169340, 0x169308)) // DrawButtonSub
+            return;
+    L169308:
+        goto L169330;
+    L169310:
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = 0x20;
+        r[7] = r[6];
+        if (call.callGuest(8, 0x169340, 0x169328)) // DrawButtonSub
+            return;
+    L169328:
+        goto L169330;
+    L169330:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1690e0, 0x169120, 0x16914c, 0x169178, 0x1691a4, 0x1691d0, 0x169208, 0x169234, 0x169254, 0x169280,
+               0x1692ac, 0x1692e0, 0x169308, 0x169328);
 }

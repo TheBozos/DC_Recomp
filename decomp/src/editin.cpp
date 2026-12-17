@@ -533,7 +533,6 @@ namespace dc::game
         World &w = world();
         constexpr uint32_t kCopyVector = 0x121830, kSetPos = 0x124290, kSetRef = 0x124350, kStep = 0x1247d0;
         constexpr uint32_t kPos = 0x1d35950, kRot = 0x1d35960, kRef = 0x1d35970, kCameraObject = 0x1d34540;
-        constexpr int16_t kTime = -0x6efc;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
                                                                     {18, 0x20}, {17, 0x10}, {16, 0}};
         // The camera's reference at the place, 14 higher.
@@ -625,7 +624,7 @@ namespace dc::game
         f[2] = word(call, r[2].uw[0] + 0x10);
         sq(call.ram, r[4].uw[0], &r[3]);
         word(call, r[4].uw[0] + 0x10) = f[2];
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x187e60, 0x17ee3c)) // EdGetTime
             return;
     time:
@@ -745,7 +744,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0xd0);
         r[5] = r[21];
         r[6] = {};
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x184cb0, 0x17f07c)) // EdSearchEvent
             return;
     searched:
@@ -3728,6 +3727,7 @@ namespace dc::game
                0x19ce88, 0x19cea0, 0x19ceb0, 0x19cedc, 0x19ceec, 0x19cf04, 0x19cf20, 0x19cf4c, 0x19cf5c, 0x19cf8c,
                0x19cf98, 0x19cfb4, 0x19cfe8, 0x19d000, 0x19d0ac, 0x19d0bc, 0x19d0e4, 0x19d0f4, 0x19d120, 0x19d168,
                0x19d188, 0x19d194, 0x19d1ec, 0x19d1f8, 0x19d224, 0x19d254, 0x19d298);
+    DC_WAITS(0x19c2b0);
 
     // void RunEvent(int, CCamera *): the inside view's own: an event started.
     DC_ROUTINE(0x19bc40, "RunEvent__FiP7CCamera", calls, none)

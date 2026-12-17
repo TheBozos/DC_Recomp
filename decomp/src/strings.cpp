@@ -11,6 +11,8 @@ namespace dc::game
 
     namespace
     {
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         int8_t at(const Call &call, uint32_t p) { return static_cast<int8_t>(*Ptr<uint8_t>{call.ram, p}); }
 
         uint64_t sx(int64_t v) { return static_cast<uint64_t>(v); }
@@ -158,4 +160,82 @@ namespace dc::game
 
     DC_ROUTINE(0x13eef0, "search_tree__FP9NAME_TREEPc", calls, v0) { searchTree(call, call.from); }
     DC_RESUMES(0x13eef0, 0x13ef14, 0x13ef34, 0x13ef44);
+
+    // ReadBGSync(): it calls ReadBG.
+    DC_ROUTINE(0x13ee30, "ReadBGSync__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x13ee40: goto L13ee40;
+        case 0x13ee54: goto L13ee54;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x13ece0, 0x13ee40)) // ReadBG
+            return;
+    L13ee40:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbb0c0;
+        r[3] = {};
+        goto L13ee80;
+    L13ee54:
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        if (r[2].ud[0] == 0)
+            goto L13ee78;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        if (r[2].ud[0] == 0)
+            goto L13ee8c;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        if (r[2].ud[0] == 0)
+            goto L13ee8c;
+    L13ee78:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x9c);
+    L13ee80:
+        r[2].ud[0] = sd(r[3].ud[0]) < 32 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x13ee54))
+                return;
+            goto L13ee54;
+        }
+    L13ee8c:
+        r[2].ud[0] = 0x20;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L13eea4;
+        r[2] = {};
+        goto L13eea8;
+    L13eea4:
+        r[2].ud[0] = 1;
+    L13eea8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x13ee30, 0x13ee40, 0x13ee54);
+
+    // BreakReadBG(): it calls sceCdBreak, InitReadBG.
+    DC_ROUTINE(0x13eec0, "BreakReadBG__Fv", calls, v0)
+    {
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x13eed0: goto L13eed0;
+        case 0x13eed8: goto L13eed8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x10b4f0, 0x13eed0)) // sceCdBreak
+            return;
+    L13eed0:
+        if (call.callGuest(8, 0x13ea50, 0x13eed8)) // InitReadBG
+            return;
+    L13eed8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x13eec0, 0x13eed0, 0x13eed8);
 }

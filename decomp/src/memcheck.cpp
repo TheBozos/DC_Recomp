@@ -369,4 +369,59 @@ namespace dc::game
     }
     DC_RESUMES(0x142b00, 0x142b10, 0x142b28, 0x142b3c, 0x142b50, 0x142b68, 0x142b80, 0x142b94, 0x142ba8, 0x142bc4,
                0x142bdc, 0x142c00);
+
+    // LoopSave(): it calls MenuSaveKey, DrawMenuSave.
+    DC_ROUTINE(0x142c10, "LoopSave__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x142c24: goto L142c24;
+        case 0x142c34: goto L142c34;
+        default: break;
+        }
+        call.open(0x20, saves);
+        if (call.callGuest(8, 0x21fed0, 0x142c24)) // MenuSaveKey
+            return;
+    L142c24:
+        r[16] = r[2];
+        r[4] = {};
+        if (call.callGuest(8, 0x2203d0, 0x142c34)) // DrawMenuSave
+            return;
+    L142c34:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x142c10, 0x142c24, 0x142c34);
+
+    // TrialEndInit(): a leaf (no calls).
+    DC_ROUTINE(0x142c50, "TrialEndInit__Fv", leaf, v0)
+    {
+        return;
+    }
+
+    // TrialEndLoop(): a leaf (no calls).
+    DC_ROUTINE(0x142c60, "TrialEndLoop__Fv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = 1;
+        return;
+    }
+
+    // TrialStart(): a leaf (no calls).
+    DC_ROUTINE(0x142c70, "TrialStart__Fv", leaf, v0)
+    {
+        return;
+    }
+
+    // CheckTrialEnd(): a leaf (no calls).
+    DC_ROUTINE(0x142c80, "CheckTrialEnd__Fv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2] = {};
+        return;
+    }
 }

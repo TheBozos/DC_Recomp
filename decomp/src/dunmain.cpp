@@ -8,6 +8,7 @@
 // native world (world.h: mainUnitPulse...): this routine is their only reader and writer. GameInit sets the dungeon
 // up (its words: world.h: dun...). Bound as an overlay
 // routine: while the title overlay is resident there, its own code runs.
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -7694,4 +7695,268 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(dun, 0x1dc1420, 0x1dc1430, 0x1dc1458, 0x1dc146c, 0x1dc1484, 0x1dc149c);
+
+    // LoadTempTexture(char **, int, char *): it calls LoadFile, wait_now_loading_vsync,
+    // CTextureManager::DeleteTextureBlock, CTextureManager::LoadTextureBlockEX.
+    DC_OVERLAY_ROUTINE(dun, 0x1dabed0, "LoadTempTexture__FPPciPc", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1dabf08: goto L1dabf08;
+        case 0x1dabf4c: goto L1dabf4c;
+        case 0x1dabf54: goto L1dabf54;
+        case 0x1dabf3c: goto L1dabf3c;
+        case 0x1dabfb0: goto L1dabfb0;
+        case 0x1dabfc8: goto L1dabfc8;
+        default: break;
+        }
+        call.open(0xc0, saves);
+        r[20] = r[4];
+        r[19] = r[5];
+        r[18] = r[6];
+        r[2].ud[0] = 0x1dc0000;
+        r[5].ud[0] = 0x1dc26d0;
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[3].ud[0] = 5;
+    L1dabf08:
+        lq(call.ram, r[5].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        sq(call.ram, r[4].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x1dabf08))
+                return;
+            goto L1dabf08;
+        }
+        f[2] = word(call, r[5].uw[0]);
+        word(call, r[4].uw[0]) = f[2];
+        r[16] = {};
+        r[17] = {};
+        goto L1dabf88;
+    L1dabf3c:
+        r[5] = r[18];
+        r[6].ud[0] = sx(call.sp() + 0xbc);
+        if (call.callGuest(8, 0x13f360, 0x1dabf4c)) // LoadFile
+            return;
+    L1dabf4c:
+        if (call.callGuest(8, 0x153f70, 0x1dabf54)) // wait_now_loading_vsync
+            return;
+    L1dabf54:
+        r[3].ud[0] = sx(word(call, call.sp() + 0xbc));
+        r[17].ud[0] = sx(r[17].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[16].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        word(call, r[2].uw[0] + 0x64) = r[19].uw[0];
+        word(call, r[2].uw[0] + 0x60) = r[18].uw[0];
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 6));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[2].ud[0] = sx(r[2].uw[0] << 6);
+        r[18].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1dabf88:
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[4].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dabf3c))
+                return;
+            goto L1dabf3c;
+        }
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[19];
+        if (call.callGuest(8, 0x133700, 0x1dabfb0)) // CTextureManager::DeleteTextureBlock
+            return;
+    L1dabfb0:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[19];
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x1340c0, 0x1dabfc8)) // CTextureManager::LoadTextureBlockEX
+            return;
+    L1dabfc8:
+        r[2] = r[17];
+        goto out;
+    out:
+        call.close(0xc0, saves);
+    }
+    DC_OVERLAY_RESUMES(dun, 0x1dabed0, 0x1dabf08, 0x1dabf4c, 0x1dabf54, 0x1dabf3c, 0x1dabfb0, 0x1dabfc8);
+    DC_OVERLAY_WAITS(dun, 0x1dabed0);
+
+    // SetTempTexture(int, char *): it calls CTextureManager::DeleteTextureBlock, CTextureManager::LoadTextureBlockEX.
+    DC_OVERLAY_ROUTINE(dun, 0x1dabff0, "SetTempTexture__FiPc", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1dac038: goto L1dac038;
+        case 0x1dac050: goto L1dac050;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[16] = r[4];
+        r[2].ud[0] = 0x1dc0000;
+        r[2].ud[0] = 0x1dc2730;
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        lq(call.ram, r[2].uw[0], &r[3]);
+        r[2].ud[0] = dword(call, 0x1dc2740);
+        sq(call.ram, r[4].uw[0], &r[3]);
+        dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
+        word(call, call.sp() + 0x24) = r[16].uw[0];
+        word(call, call.sp() + 0x20) = r[5].uw[0];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x133700, 0x1dac038)) // CTextureManager::DeleteTextureBlock
+            return;
+    L1dac038:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x1340c0, 0x1dac050)) // CTextureManager::LoadTextureBlockEX
+            return;
+    L1dac050:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_OVERLAY_RESUMES(dun, 0x1dabff0, 0x1dac038, 0x1dac050);
+
+    // MemoryMapDump(): it calls printf, CTextureManager::print_buff_info.
+    DC_OVERLAY_ROUTINE(dun, 0x1dac070, "MemoryMapDump__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dac094: goto L1dac094;
+        case 0x1dac0b0: goto L1dac0b0;
+        case 0x1dac0d0: goto L1dac0d0;
+        case 0x1dac0ec: goto L1dac0ec;
+        case 0x1dac10c: goto L1dac10c;
+        case 0x1dac12c: goto L1dac12c;
+        case 0x1dac148: goto L1dac148;
+        case 0x1dac164: goto L1dac164;
+        case 0x1dac180: goto L1dac180;
+        case 0x1dac19c: goto L1dac19c;
+        case 0x1dac1ac: goto L1dac1ac;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2c40;
+        r[1].ud[0] = 0x1f00000;
+        r[5].ud[0] = sx(word(call, 0x1f06648));
+        r[6].ud[0] = 0x9470;
+        if (call.callGuest(8, 0x104698, 0x1dac094)) // printf
+            return;
+    L1dac094:
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2c60;
+        r[1].ud[0] = 0x2b0000;
+        r[5].ud[0] = sx(word(call, 0x2ab028));
+        r[6].ud[0] = 0x2710;
+        if (call.callGuest(8, 0x104698, 0x1dac0b0)) // printf
+            return;
+    L1dac0b0:
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2c80;
+        r[1].ud[0] = 0x1f00000;
+        r[5].ud[0] = sx(word(call, 0x1f06668));
+        r[2].ud[0] = 0x30000;
+        r[6].ud[0] = r[2].ud[0] | 0x3450;
+        if (call.callGuest(8, 0x104698, 0x1dac0d0)) // printf
+            return;
+    L1dac0d0:
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2ca0;
+        r[1].ud[0] = 0x1f00000;
+        r[5].ud[0] = sx(word(call, 0x1f06698));
+        r[6].ud[0] = 0xfde8;
+        if (call.callGuest(8, 0x104698, 0x1dac0ec)) // printf
+            return;
+    L1dac0ec:
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2cc0;
+        r[1].ud[0] = 0x1f00000;
+        r[5].ud[0] = sx(word(call, 0x1f06658));
+        r[2].ud[0] = 0xa0000;
+        r[6].ud[0] = r[2].ud[0] | 0x7f80;
+        if (call.callGuest(8, 0x104698, 0x1dac10c)) // printf
+            return;
+    L1dac10c:
+        r[1].ud[0] = 0x1f00000;
+        r[6].ud[0] = sx(word(call, 0x1f066dc));
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2ce0;
+        r[1].ud[0] = 0x1f00000;
+        r[5].ud[0] = sx(word(call, 0x1f066d8));
+        if (call.callGuest(8, 0x104698, 0x1dac12c)) // printf
+            return;
+    L1dac12c:
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2d00;
+        r[1].ud[0] = 0x1f00000;
+        r[5].ud[0] = sx(word(call, 0x1f06878));
+        r[6].ud[0] = 0x88b8;
+        if (call.callGuest(8, 0x104698, 0x1dac148)) // printf
+            return;
+    L1dac148:
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2d20;
+        r[1].ud[0] = 0x1f00000;
+        r[5].ud[0] = sx(word(call, 0x1f066c8));
+        r[6].ud[0] = 0x1388;
+        if (call.callGuest(8, 0x104698, 0x1dac164)) // printf
+            return;
+    L1dac164:
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2d40;
+        r[1].ud[0] = 0x1f00000;
+        r[5].ud[0] = sx(word(call, 0x1f066a8));
+        r[6].ud[0] = 0x2904;
+        if (call.callGuest(8, 0x104698, 0x1dac180)) // printf
+            return;
+    L1dac180:
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc2d60;
+        r[1].ud[0] = 0x1f00000;
+        r[5].ud[0] = sx(word(call, 0x1f066b8));
+        r[6].ud[0] = 0xdac;
+        if (call.callGuest(8, 0x104698, 0x1dac19c)) // printf
+            return;
+    L1dac19c:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        if (call.callGuest(8, 0x134750, 0x1dac1ac)) // CTextureManager::print_buff_info
+            return;
+    L1dac1ac:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(dun, 0x1dac070, 0x1dac094, 0x1dac0b0, 0x1dac0d0, 0x1dac0ec, 0x1dac10c, 0x1dac12c, 0x1dac148,
+                            0x1dac164, 0x1dac180, 0x1dac19c, 0x1dac1ac);
+
+    // ResetMovePower(): a leaf (no calls).
+    DC_OVERLAY_ROUTINE(dun, 0x1dc1400, "ResetMovePower__Fv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[1].ud[0] = 0x1dc0000;
+        word(call, 0x1dc4590) = 0;
+        r[1].ud[0] = 0x1dc0000;
+        word(call, 0x1dc4594) = 0;
+        return;
+    }
 }

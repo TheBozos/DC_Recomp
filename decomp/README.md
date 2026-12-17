@@ -396,13 +396,19 @@ anime data, the inside view's and the motions' parts, the message windows (`Syst
 (`argStrBuff`, `argValBuff`), the bees' table and the monsters' texture animations, the dungeon's weapon frames, the
 pack files' headers (`header_buff`, 256 KB: the names' tree `strcasecmp` searches), the sound driver's sequence and
 effect tables (`sq_inf_tbl`, `se_inf_tbl`), the map's animated objects (`FrameObjAnim`), the save files' table
-(`SaveFileInfo`), the texture manager's records (`TexManager`). A
+(`SaveFileInfo`), the system messages (`SystemMesBuffer`); and eight of the dungeon overlay's .bss objects: its
+shot effects (`ShotEffect`, 200 KB), monsters (`MainMonstorUnit`), the characters' effects (`CharaMainEffect`,
+`CharaMainEffectCrash`), the map field (`DranMapField`), the NPCs (`NPCUnit`), the hit marks (`HitMark`) and the
+collision data (`CColData`). A
 census (below) listed the guest code touching each; a table of their host pages maps an address to its block. Each moves
 whole (`core/record.cpp`, `include/dc/decomp/record.h`) into a native array, which `at()` and `home()`
 reach instead of guest RAM: its whole host pages, since guest RAM is not page-aligned on the host. The bytes on a
 partial page at either end stay in guest RAM. The save record also takes its first page whole (its other bytes,
 `SystemMesBuffer`'s last, are touched only once, at boot); its last 0 to 4 KB stay (the page after is the sound
-driver's, touched all the time). In on mode only: the check copies all of RAM around each routine it checks.
+driver's, touched all the time). In on mode only: the check copies all of RAM around each routine it checks. The
+texture manager's records (`TexManager`) stay in guest RAM for now: as a block they were taken out some 35000 times a
+town run (the port's native texture hooks, `ReloadTexture` and `SearchTextureName`, and `CFrameVu1::DrawVu1`, still
+recompiled, reach them there).
 
 - **Its users first**: every loader of a block's pointers is decompiled (the save data's, the dungeon status's, the
   menus' and the dungeon's own copies, all gp words now native); then a census with the access watch

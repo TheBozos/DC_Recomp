@@ -492,4 +492,48 @@ namespace dc::game
         call.close(0x10, {{31, 0}});
     }
     DC_RESUMES(0x173a30, 0x173a5c);
+
+    // EdDrawItem(): it calls GetVif1Packet, CTextureManager::ReloadTexture, MGDraw.
+    DC_ROUTINE(0x173380, "EdDrawItem__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1733a0: goto L1733a0;
+        case 0x1733b8: goto L1733b8;
+        case 0x1733c8: goto L1733c8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[1].ud[0] = 0x1d40000;
+        r[3].ud[0] = sx(word(call, 0x1d3d42c));
+        if (r[3].ud[0] == 0)
+            goto L1733c8;
+        if (call.callGuest(8, 0x12e280, 0x1733a0)) // GetVif1Packet
+            return;
+    L1733a0:
+        r[3].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[2];
+        r[6].ud[0] = 0x28;
+        if (call.callGuest(8, 0x133070, 0x1733b8)) // CTextureManager::ReloadTexture
+            return;
+    L1733b8:
+        r[1].ud[0] = 0x1d40000;
+        r[4].ud[0] = sx(word(call, 0x1d3d42c));
+        if (call.callGuest(8, 0x12ed80, 0x1733c8)) // MGDraw
+            return;
+    L1733c8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x173380, 0x1733a0, 0x1733b8, 0x1733c8);
+
+    // EdFishingAngleHelpMEs(int): a leaf (no calls).
+    DC_ROUTINE(0x173a20, "EdFishingAngleHelpMEs__Fi", leaf, v0)
+    {
+        return;
+    }
 }

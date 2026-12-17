@@ -215,8 +215,8 @@ namespace dc::game
         r[2].ud[0] = sx(world().edDrawSwitches[4]);
         if (r[2].ud[0] == 0)
             goto L17b8c0;
-        r[3].ud[0] = sx(gpWord(call, -0x6fa0));
-        f[12] = gpWord(call, -0x6efc);
+        r[3].ud[0] = sx(world().editMapList);
+        f[12] = world().editNowTime;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d35730;
         r[2].ud[0] = 0x1d30000;
@@ -281,7 +281,7 @@ namespace dc::game
             return;
     L17b97c:
         r[4].ud[0] = sx(world().editGround);
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         r[5].ud[0] = 1;
         r[6] = r[18];
         r[7] = r[17];
@@ -349,7 +349,7 @@ namespace dc::game
             return;
     L17ba6c:
         r[4].ud[0] = sx(world().editGround);
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         r[5].ud[0] = 2;
         r[6] = r[16];
         r[7] = r[2];
@@ -812,7 +812,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L17c194;
         r[4] = r[20];
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x166bb0, 0x17c0dc))
             return;
     L17c0dc:
@@ -932,7 +932,7 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x370);
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
-        r[3].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[3].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         f[0] = word(call, r[1].uw[0] - 0x7c14);
@@ -996,14 +996,14 @@ namespace dc::game
         if (call.callGuest(8, 0x1a3be0, 0x17c34c)) // DrawShadow__11CEditGroundFiff
             return;
     L17c34c:
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[4].ud[0] = byte(call, r[1].uw[0] - 0x7c08);
         if (call.callGuest(8, 0x130b30, 0x17c364))
             return;
     L17c364:
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x7c0c));
@@ -1029,7 +1029,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1a3be0, 0x17c3c0)) // DrawShadow__11CEditGroundFiff
             return;
     L17c3c0:
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[4].ud[0] = byte(call, r[1].uw[0] - 0x7c04);
@@ -1191,7 +1191,7 @@ namespace dc::game
     L17c5a8:
         r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = sx(world().talkCamera);
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         r[6].ud[0] = sx(call.gpRelative(-0x6fb8));
         if (call.callGuest(8, 0x1a4610, 0x17c5c0)) // DrawEffect__11CEditGroundFP13CCameraFollowfP12CEffectGroup
             return;
@@ -1203,7 +1203,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().edDrawSwitches[0]);
         if (r[2].ud[0] != 0)
             goto L17c5ec;
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d35740;
         if (call.callGuest(8, 0x188a20, 0x17c5ec)) // EdDrawLensFlare__FfPP6CFrame
@@ -1520,7 +1520,7 @@ namespace dc::game
         if (call.callGuest(8, 0x133070, 0x17da20)) // CTextureManager::ReloadTexture
             return;
     L17da20:
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = r[1].ud[0] | 0x3260;
         r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
@@ -1807,7 +1807,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, call.sp() + 0xdc));
         r[30].ud[0] = sx(r[2].uw[0] + 0x1);
         r[3].ud[0] = sx(r[2].uw[0] - 0x1);
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
         if (r[2].ud[0] == 0)
             goto L18804c;
@@ -1995,7 +1995,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
         r[19].ud[0] = sx(word(call, r[2].uw[0]));
         r[17].ud[0] = sx(word(call, r[20].uw[0] + 0x8));
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
         if (r[2].ud[0] == 0)
             goto L1882e0;
@@ -2533,7 +2533,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().drawClock);
         if (r[3].ud[0] == 0)
             goto L17dcec;
-        r[3].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[3].ud[0] = sx(world().editMapList);
         r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x40));
         if (r[3].ud[0] != 0)
             goto L17dcec;
@@ -2582,7 +2582,7 @@ namespace dc::game
     L17dc34:
         r[2].ud[0] = 0x41400000;
         f[1] = r[2].uw[0];
-        f[0] = gpWord(call, -0x6efc);
+        f[0] = world().editNowTime;
         f[1] = bozo::fdiv(call.ctx, f[0], f[1]);
         r[2].ud[0] = 0x40000000;
         f[0] = r[2].uw[0];
@@ -2898,4 +2898,66 @@ namespace dc::game
     }
     DC_RESUMES(0x188a20, 0x188a64, 0x188a84, 0x188ad4, 0x188af8, 0x188b1c, 0x188b3c, 0x188b68, 0x188b94, 0x188bf0,
                0x188c24, 0x188c58, 0x188c70, 0x188cc8, 0x188ce0, 0x188cfc, 0x188d20);
+
+    // EdGetClock(): it calls InvertTime.
+    DC_ROUTINE(0x178140, "EdGetClock__Fv", calls, v0)
+    {
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x178154: goto L178154;
+        default: break;
+        }
+        call.open(0x10, saves);
+        f[12] = world().editNowTime;
+        if (call.callGuest(8, 0x174150, 0x178154)) // InvertTime
+            return;
+    L178154:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x178140, 0x178154);
+
+    // EdSetClock(float): it calls ConvertTime.
+    DC_ROUTINE(0x178170, "EdSetClock__Ff", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1781bc: goto L1781bc;
+        default: break;
+        }
+        call.open(0x10, saves);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[12], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1781ac;
+        }
+        r[3].ud[0] = 0x41c00000;
+        f[0] = r[3].uw[0];
+        {
+            const bool c = bozo::ps2f::le(f[12], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1781b4;
+        }
+    L1781ac:
+        goto L1781c0;
+    L1781b4:
+        if (call.callGuest(8, 0x1740f0, 0x1781bc)) // ConvertTime
+            return;
+    L1781bc:
+        world().editNowTime = f[0];
+    L1781c0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x178170, 0x1781bc);
 }

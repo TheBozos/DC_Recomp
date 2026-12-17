@@ -1206,6 +1206,9 @@ namespace dc::decomp
         {0x2a34bc, 4, offsetof(World, nowDranMapField)},
         {0x2a2afc, 4, offsetof(World, setTexAnimCount)},
         {0x2a2b00, 4, offsetof(World, setTexAnimTime)},
+        {0x2a25a4, 4, offsetof(World, mesAbsDrawOff)},
+        {0x2a2850, 4, offsetof(World, editMapList)},
+        {0x2a28f4, 4, offsetof(World, editNowTime)},
         {0x2a2d38, 1, offsetof(World, battleHelpOn)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];

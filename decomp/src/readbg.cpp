@@ -141,4 +141,51 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_RESUMES(0x13ece0, 0x13ecf4, 0x13ed34, 0x13edb4, 0x13edd4, 0x13ede4, 0x13ee00);
+
+    // GetReadBGFile(int): a leaf (no calls).
+    DC_ROUTINE(0x13ec60, "GetReadBGFile__Fi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[4].ud[0]) < 0)
+            goto L13ec74;
+        r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L13ec80;
+    L13ec74:
+        r[2] = {};
+        goto L13ecb0;
+    L13ec80:
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x1cc0000;
+        r[2].ud[0] = 0x1cbb0c0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[3].ud[0] == 0) r[2].ud[0] = 0;
+        goto L13ecb0;
+    L13ecb0:
+        return;
+    }
+
+    // StartReadBG(): it calls InitReadBG.
+    DC_ROUTINE(0x13ecc0, "StartReadBG__Fv", calls, v0)
+    {
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x13ecd0: goto L13ecd0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x13ea50, 0x13ecd0)) // InitReadBG
+            return;
+    L13ecd0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x13ecc0, 0x13ecd0);
 }

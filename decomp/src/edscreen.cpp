@@ -1220,7 +1220,7 @@ namespace dc::game
         goto L189a80;
     L189a38:
         r[6].ud[0] = sx(r[16].uw[0] << 5);
-        r[3].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[3].ud[0] = sx(world().editMapList);
         r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x82d0;
@@ -1259,7 +1259,7 @@ namespace dc::game
         goto L189b48;
     L189aac:
         r[6].ud[0] = sx(r[18].uw[0] << 5);
-        r[3].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[3].ud[0] = sx(world().editMapList);
         r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x82d0;
@@ -1372,7 +1372,7 @@ namespace dc::game
         goto L189c20;
     L189bd8:
         r[4].ud[0] = sx(r[16].uw[0] << 5);
-        r[3].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[3].ud[0] = sx(world().editMapList);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x82d0;
@@ -1411,7 +1411,7 @@ namespace dc::game
         goto L189cd8;
     L189c4c:
         r[3].ud[0] = sx(r[4].uw[0] << 5);
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x82d0;
@@ -1469,7 +1469,7 @@ namespace dc::game
         goto L189dec;
     L189cfc:
         r[3].ud[0] = sx(r[18].uw[0] << 5);
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x82d0;
@@ -1554,7 +1554,7 @@ namespace dc::game
         if (sd(r[17].ud[0]) < 0)
             goto L189e58;
         r[3].ud[0] = sx(r[17].uw[0] << 5);
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x82d0;
@@ -1579,7 +1579,7 @@ namespace dc::game
         goto L18a0e0;
     L189e58:
         r[17] = {};
-        r[4].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[4].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x82d0;
         r[18].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
@@ -1779,4 +1779,27 @@ namespace dc::game
     }
     DC_RESUMES(0x189b80, 0x189bb8, 0x189bcc, 0x189bd8, 0x189cc8, 0x189c4c, 0x189d80, 0x189d94, 0x189da8, 0x189db8,
                0x189cfc, 0x189e2c, 0x189e40, 0x189e4c, 0x189f6c, 0x18a0bc, 0x18a0d0, 0x18a0dc);
+
+    // EdItemGetMes(int, int, int, int): it calls ItemGetMes.
+    DC_ROUTINE(0x173a70, "EdItemGetMes__Fiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x173a8c: goto L173a8c;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5] = r[6];
+        r[6] = r[7];
+        r[7].ud[0] = 1;
+        if (call.callGuest(8, 0x160290, 0x173a8c)) // ItemGetMes
+            return;
+    L173a8c:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x173a70, 0x173a8c);
 }

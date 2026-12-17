@@ -1,5 +1,6 @@
 // The dungeon's damage checks (BtCheckDamageProc) and motions (motionDrive): their statics left guest RAM for the
 // native world (world.h: btDamage..., motion...).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -5784,4 +5785,69 @@ namespace dc::game
         call.close(0x60, saves);
     }
     DC_OVERLAY_RESUMES(dun, 0x1dbfd10, 0x1dbfd4c, 0x1dbfdac, 0x1dbfe30, 0x1dbfe70, 0x1dbfeac);
+
+    // EquipReAttach(CCharacter *, int): it calls CFrame::SearchFrame, CFrame::SetReference.
+    DC_OVERLAY_ROUTINE(dun, 0x1db9590, "EquipReAttach__FP10CCharacteri", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1db95c4: goto L1db95c4;
+        case 0x1db95e4: goto L1db95e4;
+        case 0x1db960c: goto L1db960c;
+        case 0x1db9630: goto L1db9630;
+        case 0x1db9640: goto L1db9640;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        if (r[5].ud[0] == 0)
+            goto L1db95cc;
+        r[1].ud[0] = 0x1ea0000;
+        r[4].ud[0] = sx(word(call, 0x1ea2f8c));
+        r[2].ud[0] = 0x1dc0000;
+        r[5].ud[0] = 0x1dc30d8;
+        if (call.callGuest(8, 0x128700, 0x1db95c4)) // CFrame::SearchFrame
+            return;
+    L1db95c4:
+        goto L1db95e4;
+    L1db95cc:
+        r[1].ud[0] = 0x1ea0000;
+        r[4].ud[0] = sx(word(call, 0x1ea1ddc));
+        r[2].ud[0] = 0x1dc0000;
+        r[5].ud[0] = 0x1dc30e0;
+        if (call.callGuest(8, 0x128700, 0x1db95e4)) // CFrame::SearchFrame
+            return;
+    L1db95e4:
+        r[16] = r[2];
+        f[12] = 0;
+        f[13] = f[12];
+        f[14] = f[12];
+        r[4] = r[17];
+        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x18));
+        if (call.callGuest(8, r[25].uw[0], 0x1db960c))
+            return;
+    L1db960c:
+        f[12] = 0;
+        f[13] = f[12];
+        f[14] = f[12];
+        r[4] = r[17];
+        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
+        if (call.callGuest(8, r[25].uw[0], 0x1db9630))
+            return;
+    L1db9630:
+        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xbc));
+        r[5] = r[16];
+        if (call.callGuest(8, 0x128180, 0x1db9640)) // CFrame::SetReference
+            return;
+    L1db9640:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_OVERLAY_RESUMES(dun, 0x1db9590, 0x1db95c4, 0x1db95e4, 0x1db960c, 0x1db9630, 0x1db9640);
 }

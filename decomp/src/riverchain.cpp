@@ -21,6 +21,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
 
         // int CEditArea::CheckRiverChain(int x, int z, int toX, int toZ), one level: 0 off the grid or already
         // visited; the square marked; its part's kind (GetPartsExtra) a river's (2, 3 or 5), else 0; 1 at the target;
@@ -138,4 +139,181 @@ namespace dc::game
 
     DC_ROUTINE(0x16fd00, "CheckRiverChain__9CEditAreaFiiii", calls, v0) { riverChain(call, call.from); }
     DC_RESUMES(0x16fd00, 0x16fdc0, 0x16fe30, 0x16fe60, 0x16fe90, 0x16fec0);
+
+    // CEditArea::PickUpPoly(CCPoly *, CBoxVu0): it calls CEditArea::GetPos, CEditArea::PickUpPoly.
+    DC_ROUTINE(0x16fa70, "PickUpPoly__9CEditAreaFP6CCPoly7CBoxVu0", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x16fac0: goto L16fac0;
+        case 0x16fae8: goto L16fae8;
+        case 0x16fb2c: goto L16fb2c;
+        default: break;
+        }
+        call.open(0xa0, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[5].ud[0] = sx(call.sp() + 0x60);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        f[12] = word(call, call.sp() + 0x70);
+        f[13] = word(call, call.sp() + 0x74);
+        f[14] = word(call, call.sp() + 0x78);
+        if (call.callGuest(8, 0x16d880, 0x16fac0)) // CEditArea::GetPos
+            return;
+    L16fac0:
+        r[18].ud[0] = sx(word(call, call.sp() + 0x80));
+        r[20].ud[0] = sx(call.sp() + 0x88);
+        r[19].ud[0] = sx(word(call, r[20].uw[0]));
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        f[12] = word(call, call.sp() + 0x60);
+        f[13] = word(call, call.sp() + 0x64);
+        f[14] = word(call, call.sp() + 0x68);
+        if (call.callGuest(8, 0x16d880, 0x16fae8)) // CEditArea::GetPos
+            return;
+    L16fae8:
+        r[3].ud[0] = sx(word(call, call.sp() + 0x80));
+        r[4].ud[0] = sx(word(call, r[20].uw[0]));
+        r[2].ud[0] = sx(r[18].uw[0] - 0x1);
+        word(call, call.sp() + 0x90) = r[2].uw[0];
+        r[2].ud[0] = sx(r[19].uw[0] - 0x1);
+        word(call, call.sp() + 0x94) = r[2].uw[0];
+        r[2].ud[0] = sx(r[3].uw[0] - r[18].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x2);
+        word(call, call.sp() + 0x98) = r[2].uw[0];
+        r[2].ud[0] = sx(r[4].uw[0] - r[19].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x2);
+        word(call, call.sp() + 0x9c) = r[2].uw[0];
+        r[4] = r[17];
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x90);
+        if (call.callGuest(8, 0x16f730, 0x16fb2c)) // CEditArea::PickUpPoly
+            return;
+    L16fb2c:
+        goto out;
+    out:
+        call.close(0xa0, saves);
+    }
+    DC_RESUMES(0x16fa70, 0x16fac0, 0x16fae8, 0x16fb2c);
+
+    // CEditArea::ChainWorkClear(): a leaf (no calls).
+    DC_ROUTINE(0x16fca0, "ChainWorkClear__9CEditAreaFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x16fcb8: goto L16fcb8;
+        case 0x16fcac: goto L16fcac;
+        default: break;
+        }
+        r[6] = {};
+        goto L16fce0;
+    L16fcac:
+        r[7] = {};
+        goto L16fcd0;
+    L16fcb8:
+        r[3].ud[0] = sx(r[6].uw[0] << 6);
+        r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[7].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        word(call, r[3].uw[0] + 0x1c28) = 0;
+        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+    L16fcd0:
+        r[3].ud[0] = sd(r[7].ud[0]) < 16 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x16fcb8))
+                return;
+            goto L16fcb8;
+        }
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L16fce0:
+        r[3].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x16fcac))
+                return;
+            goto L16fcac;
+        }
+        return;
+    }
+    DC_RESUMES(0x16fca0, 0x16fcb8, 0x16fcac);
+
+    // CEditArea::DrawGrid(): it calls CEditArea::RemakeGrid, CFrame::SetPosition, MGDraw.
+    DC_ROUTINE(0x16fef0, "DrawGrid__9CEditAreaFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x16ff38: goto L16ff38;
+        case 0x16ffa0: goto L16ffa0;
+        case 0x16ffac: goto L16ffac;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[4];
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x2054));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        word(call, r[4].uw[0] + 0x2054) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x2050));
+        if (r[2].ud[0] == 0)
+            goto L16ff20;
+        r[2].ud[0] = 2;
+        word(call, r[16].uw[0] + 0x2054) = r[2].uw[0];
+    L16ff20:
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x2054));
+        if (sd(r[2].ud[0]) <= 0)
+            goto L16ff50;
+        r[4] = r[16];
+        if (call.callGuest(8, 0x16ecf0, 0x16ff38)) // CEditArea::RemakeGrid
+            return;
+    L16ff38:
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x2028));
+        if (r[2].ud[0] == 0)
+            goto L16ff64;
+        byte(call, r[2].uw[0] + 0xe0) = static_cast<uint8_t>(0);
+        goto L16ff64;
+    L16ff50:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x2028));
+        if (r[3].ud[0] == 0)
+            goto L16ff64;
+        r[2].ud[0] = 1;
+        byte(call, r[3].uw[0] + 0xe0) = static_cast<uint8_t>(r[2].uw[0]);
+    L16ff64:
+        word(call, r[16].uw[0] + 0x2050) = 0;
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x2054));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L16ff78;
+        word(call, r[16].uw[0] + 0x2054) = 0;
+    L16ff78:
+        f[0] = word(call, r[16].uw[0] + 0x10);
+        word(call, call.sp() + 0x20) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0x14);
+        word(call, call.sp() + 0x24) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0x18);
+        word(call, call.sp() + 0x28) = f[0];
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x2028));
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x127ee0, 0x16ffa0)) // CFrame::SetPosition
+            return;
+    L16ffa0:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x2028));
+        if (call.callGuest(8, 0x12ed80, 0x16ffac)) // MGDraw
+            return;
+    L16ffac:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x16fef0, 0x16ff38, 0x16ffa0, 0x16ffac);
 }

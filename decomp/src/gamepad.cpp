@@ -2,6 +2,8 @@
 // analog sticks' calibration; pad_button_read, its last buttons native (world.h: padLastButtons).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+
+#include "bozo/recomp.h"
 #include "dc/decomp/world.h"
 
 #include <cstddef>
@@ -233,6 +235,8 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
@@ -537,4 +541,898 @@ namespace dc::game
     }
     DC_RESUMES(0x12ad70, 0x12adb0, 0x12ade0, 0x12adec, 0x12ae1c, 0x12ae54, 0x12ae90, 0x12aed0, 0x12af0c, 0x12ae28,
                0x12af60, 0x12b044);
+
+    // CGamePad::Init(): it calls sceGsSyncV, printf.
+    DC_ROUTINE(0x12a610, "Init__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x12a63c: goto L12a63c;
+        case 0x12a630: goto L12a630;
+        case 0x12a6a8: goto L12a6a8;
+        case 0x12a708: goto L12a708;
+        case 0x12a66c: goto L12a66c;
+        case 0x12a770: goto L12a770;
+        case 0x12a784: goto L12a784;
+        case 0x12a790: goto L12a790;
+        case 0x12a79c: goto L12a79c;
+        case 0x12a7a8: goto L12a7a8;
+        case 0x12a7d8: goto L12a7d8;
+        case 0x12a7ec: goto L12a7ec;
+        case 0x12a7f8: goto L12a7f8;
+        case 0x12a804: goto L12a804;
+        case 0x12a810: goto L12a810;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        word(call, r[4].uw[0] + 0x45c) = 0;
+        word(call, r[4].uw[0] + 0x460) = 0;
+        r[2].ud[0] = 1;
+        word(call, r[4].uw[0] + 0x464) = r[2].uw[0];
+    L12a630:
+        r[4] = {};
+        if (call.callGuest(8, 0x112f00, 0x12a63c)) // sceGsSyncV
+            return;
+    L12a63c:
+        if (r[2].ud[0] == 0)
+        {
+            if (call.checkpoint(32, 0x12a630))
+                return;
+            goto L12a630;
+        }
+        r[4] = {};
+        word(call, r[16].uw[0] + 0x134) = 0;
+        word(call, r[16].uw[0] + 0x138) = 0;
+        word(call, r[16].uw[0] + 0x13c) = 0;
+        word(call, r[16].uw[0] + 0x140) = 0;
+        r[4] = {};
+        goto L12a734;
+    L12a66c:
+        r[2].ud[0] = sx(r[4].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[6].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
+        word(call, r[2].uw[0] + 0x18) = 0;
+        word(call, r[2].uw[0] + 0x4) = 0;
+        word(call, r[2].uw[0] + 0x10) = 0;
+        word(call, r[2].uw[0] + 0x14) = 0;
+        word(call, r[2].uw[0] + 0x8) = 0;
+        word(call, r[2].uw[0] + 0xc) = 0;
+        r[5] = {};
+        goto L12a6c4;
+    L12a6a8:
+        r[3].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        byte(call, r[2].uw[0] + 0x2c) = static_cast<uint8_t>(0);
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0] + 0x38) = 0;
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L12a6c4:
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12a6a8))
+                return;
+            goto L12a6a8;
+        }
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        word(call, r[2].uw[0] + 0x454) = 0;
+        r[2].ud[0] = sx(r[4].uw[0] << 3);
+        r[3].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
+        r[2].ud[0] = sx(r[3].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[5].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[5].uw[0] + r[16].uw[0]);
+        word(call, r[2].uw[0] + 0x144) = 0;
+        word(call, r[2].uw[0] + 0x148) = 0;
+        r[3] = {};
+        goto L12a724;
+    L12a708:
+        r[2].ud[0] = sx(r[5].uw[0] + r[16].uw[0]);
+        r[6].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
+        word(call, r[2].uw[0] + 0x14c) = 0;
+        word(call, r[2].uw[0] + 0x24c) = 0;
+        word(call, r[2].uw[0] + 0x1cc) = 0;
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L12a724:
+        r[2].ud[0] = sd(r[3].ud[0]) < 32 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12a708))
+                return;
+            goto L12a708;
+        }
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L12a734:
+        r[2].ud[0] = sd(r[4].ud[0]) < 2 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12a66c))
+                return;
+            goto L12a66c;
+        }
+        r[4] = {};
+        r[5] = {};
+        r[2].ud[0] = 0x1c70000;
+        r[6].ud[0] = 0x1c749c0;
+        r[2].ud[0] = 1;
+        if (r[2].ud[0] != 0)
+            goto L12a778;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x298df0;
+        if (call.callGuest(8, 0x104698, 0x12a770)) // printf
+            return;
+    L12a770:
+        goto L12a810;
+    L12a778:
+        r[4] = {};
+        if (call.callGuest(8, 0x112f00, 0x12a784)) // sceGsSyncV
+            return;
+    L12a784:
+        r[4] = {};
+        if (call.callGuest(8, 0x112f00, 0x12a790)) // sceGsSyncV
+            return;
+    L12a790:
+        r[4] = {};
+        if (call.callGuest(8, 0x112f00, 0x12a79c)) // sceGsSyncV
+            return;
+    L12a79c:
+        r[4] = {};
+        if (call.callGuest(8, 0x112f00, 0x12a7a8)) // sceGsSyncV
+            return;
+    L12a7a8:
+        r[4].ud[0] = 1;
+        r[5] = {};
+        r[2].ud[0] = 0x1c70000;
+        r[6].ud[0] = 0x1c74dc0;
+        r[2].ud[0] = 1;
+        if (r[2].ud[0] != 0)
+            goto L12a7e0;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x298df0;
+        if (call.callGuest(8, 0x104698, 0x12a7d8)) // printf
+            return;
+    L12a7d8:
+        goto L12a810;
+    L12a7e0:
+        r[4] = {};
+        if (call.callGuest(8, 0x112f00, 0x12a7ec)) // sceGsSyncV
+            return;
+    L12a7ec:
+        r[4] = {};
+        if (call.callGuest(8, 0x112f00, 0x12a7f8)) // sceGsSyncV
+            return;
+    L12a7f8:
+        r[4] = {};
+        if (call.callGuest(8, 0x112f00, 0x12a804)) // sceGsSyncV
+            return;
+    L12a804:
+        r[4] = {};
+        if (call.callGuest(8, 0x112f00, 0x12a810)) // sceGsSyncV
+            return;
+    L12a810:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x12a610, 0x12a63c, 0x12a630, 0x12a6a8, 0x12a708, 0x12a66c, 0x12a770, 0x12a784, 0x12a790, 0x12a79c,
+               0x12a7a8, 0x12a7d8, 0x12a7ec, 0x12a7f8, 0x12a804, 0x12a810);
+    DC_WAITS(0x12a610);
+
+    // CGamePad::GetRX2(): it calls AxisCalibration.
+    DC_ROUTINE(0x12b370, "GetRX2__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x12b384: goto L12b384;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x60));
+        if (call.callGuest(8, 0x12b230, 0x12b384)) // AxisCalibration
+            return;
+    L12b384:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x12b370, 0x12b384);
+
+    // CGamePad::GetRY2(): it calls AxisCalibration.
+    DC_ROUTINE(0x12b3a0, "GetRY2__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x12b3b4: goto L12b3b4;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x5c));
+        if (call.callGuest(8, 0x12b230, 0x12b3b4)) // AxisCalibration
+            return;
+    L12b3b4:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x12b3a0, 0x12b3b4);
+
+    // CGamePad::GetLX2(): it calls AxisCalibration.
+    DC_ROUTINE(0x12b3d0, "GetLX2__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x12b3e4: goto L12b3e4;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x58));
+        if (call.callGuest(8, 0x12b230, 0x12b3e4)) // AxisCalibration
+            return;
+    L12b3e4:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x12b3d0, 0x12b3e4);
+
+    // CGamePad::GetLY2(): it calls AxisCalibration.
+    DC_ROUTINE(0x12b400, "GetLY2__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x12b414: goto L12b414;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x54));
+        if (call.callGuest(8, 0x12b230, 0x12b414)) // AxisCalibration
+            return;
+    L12b414:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x12b400, 0x12b414);
+
+    // CGamePad::AllOn(): it calls CGamePad::GetRX, CGamePad::GetRY, CGamePad::GetLX, CGamePad::GetLY, CGamePad::GetRX2,
+    // CGamePad::GetRY2, CGamePad::GetLX2, CGamePad::GetLY2.
+    DC_ROUTINE(0x12b430, "AllOn__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x12b458: goto L12b458;
+        case 0x12b468: goto L12b468;
+        case 0x12b478: goto L12b478;
+        case 0x12b488: goto L12b488;
+        case 0x12b498: goto L12b498;
+        case 0x12b4a8: goto L12b4a8;
+        case 0x12b4b8: goto L12b4b8;
+        case 0x12b4c8: goto L12b4c8;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[4];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x50));
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[17].ud[0] = r[3].ud[0] | r[2].ud[0];
+        if (call.callGuest(8, 0x12b2b0, 0x12b458)) // CGamePad::GetRX
+            return;
+    L12b458:
+        r[17].ud[0] = r[17].ud[0] | r[2].ud[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x12b2e0, 0x12b468)) // CGamePad::GetRY
+            return;
+    L12b468:
+        r[17].ud[0] = r[17].ud[0] | r[2].ud[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x12b310, 0x12b478)) // CGamePad::GetLX
+            return;
+    L12b478:
+        r[17].ud[0] = r[2].ud[0] | r[17].ud[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x12b340, 0x12b488)) // CGamePad::GetLY
+            return;
+    L12b488:
+        r[17].ud[0] = r[2].ud[0] | r[17].ud[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x12b370, 0x12b498)) // CGamePad::GetRX2
+            return;
+    L12b498:
+        r[17].ud[0] = r[2].ud[0] | r[17].ud[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x12b3a0, 0x12b4a8)) // CGamePad::GetRY2
+            return;
+    L12b4a8:
+        r[17].ud[0] = r[2].ud[0] | r[17].ud[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x12b3d0, 0x12b4b8)) // CGamePad::GetLX2
+            return;
+    L12b4b8:
+        r[17].ud[0] = r[2].ud[0] | r[17].ud[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x12b400, 0x12b4c8)) // CGamePad::GetLY2
+            return;
+    L12b4c8:
+        r[2].ud[0] = r[2].ud[0] | r[17].ud[0];
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x12b430, 0x12b458, 0x12b468, 0x12b478, 0x12b488, 0x12b498, 0x12b4a8, 0x12b4b8, 0x12b4c8);
+
+    // CGamePad::CancelAutoRepeat(int): a leaf (no calls).
+    DC_ROUTINE(0x12b4f0, "CancelAutoRepeat__8CGamePadFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x12b504: goto L12b504;
+        default: break;
+        }
+        r[6].ud[0] = 1;
+        r[7].ud[0] = sx(r[4].uw[0] + 0x144);
+        r[4] = {};
+        goto L12b548;
+    L12b504:
+        r[3].ud[0] = r[5].ud[0] & r[6].ud[0];
+        if (r[3].ud[0] == 0)
+            goto L12b540;
+        r[8].ud[0] = ~(r[6].ud[0] | 0);
+        r[3].ud[0] = sx(word(call, r[7].uw[0]));
+        r[3].ud[0] = r[3].ud[0] & r[8].ud[0];
+        word(call, r[7].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
+        r[3].ud[0] = r[3].ud[0] & r[8].ud[0];
+        word(call, r[7].uw[0] + 0x4) = r[3].uw[0];
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        word(call, r[3].uw[0] + 0x8) = 0;
+        word(call, r[3].uw[0] + 0x88) = 0;
+        word(call, r[3].uw[0] + 0x108) = 0;
+    L12b540:
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+        r[6].ud[0] = sx(r[6].uw[0] << 1);
+    L12b548:
+        r[3].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12b504))
+                return;
+            goto L12b504;
+        }
+        return;
+    }
+    DC_RESUMES(0x12b4f0, 0x12b504);
+
+    // CGamePad::SetAutoRepeat(int, int, int): a leaf (no calls).
+    DC_ROUTINE(0x12b560, "SetAutoRepeat__8CGamePadFiii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x12b574: goto L12b574;
+        default: break;
+        }
+        r[9].ud[0] = 1;
+        r[10].ud[0] = sx(r[4].uw[0] + 0x144);
+        r[8] = {};
+        goto L12b5c4;
+    L12b574:
+        r[4].ud[0] = sx(word(call, r[10].uw[0]));
+        r[3].ud[0] = r[4].ud[0] & r[9].ud[0];
+        if (r[3].ud[0] != 0)
+            goto L12b5bc;
+        r[3].ud[0] = r[5].ud[0] & r[9].ud[0];
+        if (r[3].ud[0] == 0)
+            goto L12b5bc;
+        r[3].ud[0] = r[4].ud[0] | r[9].ud[0];
+        word(call, r[10].uw[0]) = r[3].uw[0];
+        r[4].ud[0] = ~(r[9].ud[0] | 0);
+        r[3].ud[0] = sx(word(call, r[10].uw[0] + 0x4));
+        r[3].ud[0] = r[3].ud[0] & r[4].ud[0];
+        word(call, r[10].uw[0] + 0x4) = r[3].uw[0];
+        r[3].ud[0] = sx(r[8].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[10].uw[0]);
+        word(call, r[3].uw[0] + 0x8) = 0;
+        word(call, r[3].uw[0] + 0x88) = r[6].uw[0];
+        word(call, r[3].uw[0] + 0x108) = r[7].uw[0];
+    L12b5bc:
+        r[8].ud[0] = sx(r[8].uw[0] + 0x1);
+        r[9].ud[0] = sx(r[9].uw[0] << 1);
+    L12b5c4:
+        r[3].ud[0] = sd(r[8].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12b574))
+                return;
+            goto L12b574;
+        }
+        return;
+    }
+    DC_RESUMES(0x12b560, 0x12b574);
+
+    // CGamePad::KeyLock(int): a leaf (no calls).
+    DC_ROUTINE(0x12b5e0, "KeyLock__8CGamePadFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        word(call, r[4].uw[0] + 0x45c) = r[5].uw[0];
+        return;
+    }
+
+    // CGamePad::KeyLock2(int): a leaf (no calls).
+    DC_ROUTINE(0x12b5f0, "KeyLock2__8CGamePadFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        word(call, r[4].uw[0] + 0x460) = r[5].uw[0];
+        return;
+    }
+
+    // CGamePad::GetPadOn(): a leaf (no calls).
+    DC_ROUTINE(0x12b600, "GetPadOn__8CGamePadFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x45c));
+        if (r[2].ud[0] == 0)
+            goto L12b618;
+        r[2] = {};
+        goto L12b620;
+    L12b618:
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+    L12b620:
+        return;
+    }
+
+    // CGamePad::GetPadDown(): a leaf (no calls).
+    DC_ROUTINE(0x12b630, "GetPadDown__8CGamePadFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x45c));
+        if (r[2].ud[0] == 0)
+            goto L12b648;
+        r[2] = {};
+        goto L12b658;
+    L12b648:
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x9c));
+        r[3].ud[0] = ~(r[2].ud[0] | 0);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[2].ud[0] = r[2].ud[0] & r[3].ud[0];
+    L12b658:
+        return;
+    }
+
+    // CGamePad::GetPadUp(): a leaf (no calls).
+    DC_ROUTINE(0x12b660, "GetPadUp__8CGamePadFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x45c));
+        if (r[2].ud[0] == 0)
+            goto L12b678;
+        r[2] = {};
+        goto L12b688;
+    L12b678:
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[3].ud[0] = ~(r[2].ud[0] | 0);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x9c));
+        r[2].ud[0] = r[3].ud[0] & r[2].ud[0];
+    L12b688:
+        return;
+    }
+
+    // CGamePad::GetLXf2(): it calls CGamePad::GetLX2.
+    DC_ROUTINE(0x12b790, "GetLXf2__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x12b7a0: goto L12b7a0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x12b3d0, 0x12b7a0)) // CGamePad::GetLX2
+            return;
+    L12b7a0:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x43000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x12b790, 0x12b7a0);
+
+    // CGamePad::GetLYf2(): it calls CGamePad::GetLY2.
+    DC_ROUTINE(0x12b7d0, "GetLYf2__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x12b7e0: goto L12b7e0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x12b400, 0x12b7e0)) // CGamePad::GetLY2
+            return;
+    L12b7e0:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x43000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x12b7d0, 0x12b7e0);
+
+    // CGamePad::AutoRepeatOff(): it calls CGamePad::CancelAutoRepeat.
+    DC_ROUTINE(0x12b8f0, "AutoRepeatOff__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x12b904: goto L12b904;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x12b4f0, 0x12b904)) // CGamePad::CancelAutoRepeat
+            return;
+    L12b904:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x12b8f0, 0x12b904);
+
+    // CGamePad::MenuModeOn(int): a leaf (no calls).
+    DC_ROUTINE(0x12b920, "MenuModeOn__8CGamePadFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        word(call, r[4].uw[0] + 0x454) = r[5].uw[0];
+        return;
+    }
+
+    // CGamePad::MenuModeOff(): a leaf (no calls).
+    DC_ROUTINE(0x12b930, "MenuModeOff__8CGamePadFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        word(call, r[4].uw[0] + 0x454) = 0;
+        return;
+    }
+
+    // CGamePad::SetVibration(int, int, int): a leaf (no calls).
+    DC_ROUTINE(0x12b940, "SetVibration__8CGamePadFiii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x464));
+        if (r[3].ud[0] == 0)
+            goto L12b99c;
+        if (sd(r[5].ud[0]) < 0)
+            goto L12b974;
+        r[1].ud[0] = sd(r[5].ud[0]) < 2 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L12b974;
+        if (sd(r[7].ud[0]) < 0)
+            goto L12b974;
+        r[1].ud[0] = sd(r[7].ud[0]) < 1201 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L12b97c;
+    L12b974:
+        goto L12b99c;
+    L12b97c:
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0] + 0x38) = r[7].uw[0];
+        if (r[5].ud[0] != 0)
+            goto L12b994;
+        r[6].ud[0] = 0 < r[6].ud[0] ? 1 : 0;
+    L12b994:
+        r[3].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
+        byte(call, r[3].uw[0] + 0x2c) = static_cast<uint8_t>(r[6].uw[0]);
+    L12b99c:
+        return;
+    }
+
+    // CGamePad::StopVibration(): it calls CGamePad::SetVibration, CGamePad::Step.
+    DC_ROUTINE(0x12b9c0, "StopVibration__8CGamePadFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x12b9e4: goto L12b9e4;
+        case 0x12b9fc: goto L12b9fc;
+        case 0x12ba08: goto L12ba08;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[5] = {};
+        r[6] = {};
+        r[7] = {};
+        if (call.callGuest(8, 0x12b940, 0x12b9e4)) // CGamePad::SetVibration
+            return;
+    L12b9e4:
+        r[4] = r[16];
+        r[5].ud[0] = 1;
+        r[6] = {};
+        r[7] = {};
+        if (call.callGuest(8, 0x12b940, 0x12b9fc)) // CGamePad::SetVibration
+            return;
+    L12b9fc:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x12b140, 0x12ba08)) // CGamePad::Step
+            return;
+    L12ba08:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x12b9c0, 0x12b9e4, 0x12b9fc, 0x12ba08);
+
+    // CSpriteTable::AddTable(int, int, MG_SPRITE *, int, int): it calls CSpriteTable::GetNext.
+    DC_ROUTINE(0x12be90, "AddTable__12CSpriteTableFiiP9MG_SPRITEii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x12bfc8: goto L12bfc8;
+        default: break;
+        }
+        call.open(0x30, saves);
+        if (sd(r[8].ud[0]) >= 0)
+            goto L12beac;
+        r[8] = {};
+    L12beac:
+        r[10].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[3].ud[0] = sd(r[8].ud[0]) < sd(r[10].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L12bec0;
+        r[8].ud[0] = sx(r[10].uw[0] - 0x1);
+    L12bec0:
+        r[3].ud[0] = sx(r[8].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[17].ud[0] = sx(r[3].uw[0] + 0x4c);
+        r[16].ud[0] = sx(word(call, r[3].uw[0] + 0x4c));
+        if (r[16].ud[0] == 0)
+            goto L12bfd4;
+        r[2].ud[0] = dword(call, r[7].uw[0]);
+        dword(call, r[16].uw[0] + 0x28) = r[2].ud[0];
+        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
+        half(call, r[16].uw[0] + 0x2) = static_cast<uint16_t>(r[6].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x10)));
+        half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x14)));
+        half(call, r[16].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x8)));
+        half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0xc)));
+        half(call, r[16].uw[0] + 0xa) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x10)));
+        half(call, r[16].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x14)));
+        half(call, r[16].uw[0] + 0xe) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = byte(call, r[7].uw[0] + 0x18);
+        half(call, r[16].uw[0] + 0x10) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = byte(call, r[7].uw[0] + 0x19);
+        half(call, r[16].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = byte(call, r[7].uw[0] + 0x1a);
+        half(call, r[16].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = byte(call, r[7].uw[0] + 0x1b);
+        half(call, r[16].uw[0] + 0x16) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = r[9].ud[0] & 0x1;
+        if (r[2].ud[0] == 0)
+            goto L12bf54;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+    L12bf54:
+        r[2].ud[0] = r[9].ud[0] & 0x2;
+        if (r[2].ud[0] == 0)
+            goto L12bf70;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x2)));
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        half(call, r[16].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
+    L12bf70:
+        r[2].ud[0] = r[9].ud[0] & 0x4;
+        if (r[2].ud[0] == 0)
+            goto L12bf98;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
+        r[3].ud[0] = r[2].ud[0] << 48;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 48);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+    L12bf98:
+        r[2].ud[0] = r[9].ud[0] & 0x8;
+        if (r[2].ud[0] == 0)
+            goto L12bfc0;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
+        r[3].ud[0] = r[2].ud[0] << 48;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 48);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x2)));
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        half(call, r[16].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
+    L12bfc0:
+        if (call.callGuest(8, 0x12c0c0, 0x12bfc8)) // CSpriteTable::GetNext
+            return;
+    L12bfc8:
+        word(call, r[16].uw[0] + 0x30) = r[2].uw[0];
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x30));
+        word(call, r[17].uw[0]) = r[3].uw[0];
+    L12bfd4:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x12be90, 0x12bfc8);
+
+    // CSpriteTable::AddTable(int, int, sceGsTex0 *, RECT *, int, int): it calls CSpriteTable::AddTable.
+    DC_ROUTINE(0x12bff0, "AddTable__12CSpriteTableFiiP9sceGsTex0P4RECTii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x12c050: goto L12c050;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[3].ud[0] = sx(call.sp() + 0x10);
+        r[2].ud[0] = dword(call, r[7].uw[0]);
+        dword(call, r[3].uw[0]) = r[2].ud[0];
+        r[2].ud[0] = sx(call.sp() + 0x18);
+        f[3] = word(call, r[8].uw[0]);
+        f[2] = word(call, r[8].uw[0] + 0x4);
+        f[1] = word(call, r[8].uw[0] + 0x8);
+        f[0] = word(call, r[8].uw[0] + 0xc);
+        word(call, r[2].uw[0]) = f[3];
+        word(call, r[2].uw[0] + 0x4) = f[2];
+        word(call, r[2].uw[0] + 0x8) = f[1];
+        word(call, r[2].uw[0] + 0xc) = f[0];
+        r[2].ud[0] = 0x80;
+        byte(call, call.sp() + 0x28) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, call.sp() + 0x29) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, call.sp() + 0x2a) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, call.sp() + 0x2b) = static_cast<uint8_t>(r[2].uw[0]);
+        r[7] = r[3];
+        r[8] = r[9];
+        r[9] = r[10];
+        if (call.callGuest(8, 0x12be90, 0x12c050)) // CSpriteTable::AddTable
+            return;
+    L12c050:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x12bff0, 0x12c050);
+
+    // CSpriteTable::Initialize(SPRITE_TABLE *, int, int): it calls CSpriteTable::ClearPointer.
+    DC_ROUTINE(0x12c060, "Initialize__12CSpriteTableFP12SPRITE_TABLEii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x12c0a8: goto L12c0a8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        word(call, r[4].uw[0] + 0x4) = r[7].uw[0];
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[1].ud[0] = sd(r[2].ud[0]) < 17 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L12c084;
+        r[2].ud[0] = 0x10;
+        word(call, r[4].uw[0] + 0x4) = r[2].uw[0];
+    L12c084:
+        word(call, r[4].uw[0]) = r[5].uw[0];
+        word(call, r[4].uw[0] + 0x8) = r[6].uw[0];
+        r[2].ud[0] = sx(r[6].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+        word(call, r[4].uw[0] + 0x90) = r[2].uw[0];
+        if (call.callGuest(8, 0x12c0f0, 0x12c0a8)) // CSpriteTable::ClearPointer
+            return;
+    L12c0a8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x12c060, 0x12c0a8);
+
+    // CSpriteTable::GetNext(): a leaf (no calls).
+    DC_ROUTINE(0x12c0c0, "GetNext__12CSpriteTableFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2] = {};
+        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x8c));
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x90));
+        r[1].ud[0] = r[5].ud[0] < r[3].ud[0] ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L12c0e4;
+        r[2] = r[5];
+        r[3].ud[0] = sx(r[5].uw[0] + 0x38);
+        word(call, r[4].uw[0] + 0x8c) = r[3].uw[0];
+    L12c0e4:
+        return;
+    }
+
+    // CSpriteTable::ClearPointer(): it calls CSpriteTable::GetNext.
+    DC_ROUTINE(0x12c0f0, "ClearPointer__12CSpriteTableFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x12c124: goto L12c124;
+        case 0x12c118: goto L12c118;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[4];
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        word(call, r[4].uw[0] + 0x8c) = r[3].uw[0];
+        r[17] = {};
+        goto L12c144;
+    L12c118:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x12c0c0, 0x12c124)) // CSpriteTable::GetNext
+            return;
+    L12c124:
+        r[3].ud[0] = sx(r[17].uw[0] << 2);
+        r[4].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        word(call, r[3].uw[0] + 0x30) = 0;
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        word(call, r[4].uw[0] + 0x4c) = r[3].uw[0];
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L12c144:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+        r[3].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12c118))
+                return;
+            goto L12c118;
+        }
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x12c0f0, 0x12c124, 0x12c118);
 }

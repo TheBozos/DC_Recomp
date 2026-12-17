@@ -437,4 +437,36 @@ namespace dc::game
     DC_OVERLAY_RESUMES(title, 0x1dafc50, 0x1dafc80, 0x1dafc8c, 0x1dafc9c, 0x1dafcdc, 0x1dafcf4, 0x1dafd14, 0x1dafd28,
                        0x1dafd3c, 0x1dafd50, 0x1dafd64, 0x1dafdb8, 0x1dafddc, 0x1dafdf0, 0x1dafe04, 0x1dafe18,
                        0x1dafe38, 0x1dafe58, 0x1dafe74, 0x1dafe7c, 0x1dafe84, 0x1dafeb0);
+
+    // SoundStop(): it calls SndStopAllSe, CSound::Stop, CSound::StopVoice.
+    DC_OVERLAY_ROUTINE(title, 0x1dafed0, "SoundStop__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dafee0: goto L1dafee0;
+        case 0x1dafef0: goto L1dafef0;
+        case 0x1daff00: goto L1daff00;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x15a450, 0x1dafee0)) // SndStopAllSe
+            return;
+    L1dafee0:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5] = {};
+        if (call.callGuest(8, 0x146910, 0x1dafef0)) // CSound::Stop
+            return;
+    L1dafef0:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5] = {};
+        if (call.callGuest(8, 0x143bf0, 0x1daff00)) // CSound::StopVoice
+            return;
+    L1daff00:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dafed0, 0x1dafee0, 0x1dafef0, 0x1daff00);
 }

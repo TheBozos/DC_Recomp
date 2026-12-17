@@ -34,7 +34,6 @@ namespace dc::game
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint64_t sbyte(uint8_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(v))); }
 
-        constexpr int16_t kTime = -0x6efc, kMap = -0x6fa0;
         constexpr uint32_t kPad = 0x1cbc540, kWind = 0x1d1b520, kGetNowTime = 0x157bd0, kSetNowTime = 0x157bc0,
                            kAddNowTime = 0x157be0, kEdGetTime = 0x187e60, kCos = 0x11d6b0, kSin = 0x11d8a0,
                            kDown2 = 0x12b8b0, kOn2 = 0x12b840, kFrameOnOff = 0x17dd40;
@@ -121,9 +120,9 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, 0x1d3d4f0));
         if (r[2].ud[0] == 0)
         {
-            f[12] = gpWord(call, kTime);
+            f[12] = world().editNowTime;
             r[4].ud[0] = sx(world().edDrawSwitches[3]);
-            r[5].ud[0] = sx(gpWord(call, kMap));
+            r[5].ud[0] = sx(world().editMapList);
             r[6].ud[0] = sx(w.edSky5Frame);
             if (call.callGuest(8, 0x188d50, 0x17df20)) // EdSetLightParam
                 return;
@@ -145,7 +144,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1a3150, 0x17df2c)) // CEditGround::StepWater
             return;
     water:
-        r[2].ud[0] = sx(gpWord(call, kMap));
+        r[2].ud[0] = sx(world().editMapList);
         r[4].ud[0] = sx(call.sp() + 0x60);
         r[5].ud[0] = sx(r[2].uw[0] + 0x60);
         if (call.callGuest(8, 0x121830, 0x17df40)) // sceVu0CopyVector
@@ -279,7 +278,7 @@ namespace dc::game
     animeNext:
         r[16].ud[0] = sx(r[16].uw[0] + 1);
     animesTest:
-        r[3].ud[0] = sx(gpWord(call, kMap));
+        r[3].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x5dc0));
@@ -296,7 +295,7 @@ namespace dc::game
     nowTime:
         f[20] = f[0];
         r[16].ud[0] = 1;
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, kEdGetTime, 0x17e130))
             return;
     hour:
@@ -305,7 +304,7 @@ namespace dc::game
         if (call.callGuest(8, kGetNowTime, 0x17e140))
             return;
     nowTime2:
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         {
             const bool eq = bozo::ps2f::eq(f[12], f[0]);
             call.leaveCondition(eq);
@@ -361,14 +360,14 @@ namespace dc::game
             r[2].ud[0] = r[2].ud[0] != 0 ? 0 : 1;
             w.editModeDayOn = r[2].uw[0];
         }
-        f[1] = gpWord(call, kTime);
+        f[1] = world().editNowTime;
         r[2].ud[0] = 0x41400000;
         f[0] = 0x41400000; // 12.0f
         {
             const bool lt = bozo::ps2f::lt(f[1], f[0]);
             call.leaveCondition(lt);
             if (!lt)
-                gpWord(call, kTime) = 0;
+                world().editNowTime = 0;
         }
         if (pad(kOn2, 0x2000, 0x17e24c)) // CGamePad::On2
             return;
@@ -398,7 +397,7 @@ namespace dc::game
     nextKey:
         if (r[2].ud[0] == 0)
             goto nextSet;
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x1110b0, 0x17e2bc)) // fptosi
             return;
     whole:
@@ -407,18 +406,18 @@ namespace dc::game
         r[2].ud[0] = 0x3f800000;
         f[0] = 0x3f800000; // 1.0f
         f[1] = bozo::fadd(call.ctx, f[0], f[1]);
-        gpWord(call, kTime) = f[1];
+        world().editNowTime = f[1];
         r[2].ud[0] = 0x41400000;
         f[0] = 0x41400000;
         {
             const bool lt = bozo::ps2f::lt(f[1], f[0]);
             call.leaveCondition(lt);
             if (!lt)
-                gpWord(call, kTime) = 0;
+                world().editNowTime = 0;
         }
         r[18].ud[0] = 1;
         saveData();
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, kSetNowTime, 0x17e310))
             return;
     nextSet:
@@ -426,19 +425,19 @@ namespace dc::game
         if (call.callGuest(8, kGetNowTime, 0x17e31c))
             return;
     nowTime3:
-        gpWord(call, kTime) = f[0];
-        r[2].ud[0] = sx(gpWord(call, kMap));
+        world().editNowTime = f[0];
+        r[2].ud[0] = sx(world().editMapList);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
         if (r[2].ud[0] != 0)
         {
-            gpWord(call, kTime) = 0;
+            world().editNowTime = 0;
             saveData();
             f[12] = f[20];
             if (call.callGuest(8, kSetNowTime, 0x17e344))
                 return;
         }
     indoor:
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, kEdGetTime, 0x17e350))
             return;
     newHour:
@@ -471,11 +470,11 @@ namespace dc::game
         r[2].ud[0] = sx(world().soundOffCount);
         if (sd(r[2].ud[0]) > 0)
             goto window;
-        r[2].ud[0] = sx(gpWord(call, kMap));
+        r[2].ud[0] = sx(world().editMapList);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
         if (r[2].ud[0] == 0)
         {
-            f[12] = gpWord(call, kTime);
+            f[12] = world().editNowTime;
             if (call.callGuest(8, 0x171480, 0x17e3e8)) // EdSetBgmVol
                 return;
         }
@@ -486,11 +485,11 @@ namespace dc::game
                 return;
         }
     ambientSound:
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x177720, 0x17e408)) // PlayAmbient
             return;
     window:
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, kEdGetTime, 0x17e414))
             return;
     night:
@@ -561,14 +560,14 @@ namespace dc::game
             r[3].ud[0] = 1;
             w.editModeTimedStarted = 1;
         }
-        r[3].ud[0] = sx(gpWord(call, kMap));
+        r[3].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x22260;
         r[16].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         r[17] = {};
         goto timedTest;
     timed:
         r[4].ud[0] = sx(w.editModeTimed);
-        r[3].ud[0] = sx(gpWord(call, kMap));
+        r[3].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x5db4));
@@ -581,7 +580,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto timedNext;
         r[19].ud[0] = 1;
-        f[12] = gpWord(call, kTime);
+        f[12] = world().editNowTime;
         f[13] = word(call, r[18].uw[0] + 0x18);
         f[14] = word(call, r[18].uw[0] + 0x1c);
         if (call.callGuest(8, 0x187dd0, 0x17e59c)) // EdCheckTime
@@ -655,7 +654,6 @@ namespace dc::game
         constexpr uint32_t kTextures = 0x1c75870, kGetPackFile = 0x13f720, kLoadFile = 0x13f360, kVsync = 0x153f70,
                            kEnterImg = 0x132ba0, kBlock2 = 0x133f20, kMds = 0x1262b0, kSetAttr = 0x128b50,
                            kGetTexture = 0x1312d0, kAnime = 0x1d35c60, kAnimeData = 0x1d35e50;
-        constexpr int16_t kMapList = -0x6fa0;
         // The pack's files: their names, where their entries' file words are (sp + at) and the call's return.
         static constexpr uint32_t kMes[3][3] = {{0x29ae78, 0x84, 0x180cd0}, {0x29ae88, 0x90, 0x180cec},
                                                 {0x29ae98, 0x9c, 0x180d08}};
@@ -731,7 +729,7 @@ namespace dc::game
         };
         // The map's list entry r17 (72 bytes from gp - 0x6FA0's + 0x9E0): r20 / r3 its offset, the list.
         const auto entry = [&](int off, int list) {
-            r[list].ud[0] = sx(gpWord(call, kMapList));
+            r[list].ud[0] = sx(world().editMapList);
             r[2].ud[0] = sx(r[17].uw[0] << 3);
             r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
             r[off].ud[0] = sx(r[2].uw[0] << 3);
@@ -1096,7 +1094,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] << 2);
         r[4].ud[0] = sx(r[3].uw[0] + call.sp());
         word(call, r[4].uw[0] + 0x100) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, kMapList));
+        r[2].ud[0] = sx(world().editMapList);
         r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(word(call, r[3].uw[0] + 0xa20));
         word(call, r[4].uw[0] + 0x104) = r[2].uw[0];
@@ -1370,7 +1368,7 @@ namespace dc::game
             return;
     day:
         r[20].ud[0] = sx(r[2].uw[0] + 1);
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x187e60, 0x17d0c4)) // EdGetTime
             return;
     time:
@@ -2840,7 +2838,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x100, saves);
-        f[0] = gpWord(call, -0x6efc);
+        f[0] = world().editNowTime;
         r[1].ud[0] = 0x1d20000;
         word(call, 0x1d19670) = f[0];
         r[2].ud[0] = 0x1d30000;
@@ -2867,7 +2865,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().editGround);
         r[1].ud[0] = 0x1d20000;
         word(call, 0x1d1968c) = r[2].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[3].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = r[1].ud[0] | 0x3260;
         r[2].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
@@ -3606,7 +3604,7 @@ namespace dc::game
         if (call.callGuest(8, 0x177fa0, 0x17996c)) // EdSetFlag
             return;
     L17996c:
-        f[0] = gpWord(call, -0x6efc);
+        f[0] = world().editNowTime;
         r[1].ud[0] = 0x1d40000;
         word(call, 0x1d3d3f0) = f[0];
         r[3].ud[0] = sx(world().editGround);
@@ -3702,8 +3700,8 @@ namespace dc::game
     L179ab0:
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d329d0;
-        f[12] = gpWord(call, -0x6efc);
-        r[5].ud[0] = sx(gpWord(call, -0x6fa0));
+        f[12] = world().editNowTime;
+        r[5].ud[0] = sx(world().editMapList);
         if (call.callGuest(8, 0x1857e0, 0x179ac8)) // EdSelectVillager
             return;
     L179ac8:
@@ -3745,7 +3743,7 @@ namespace dc::game
         r[2].ud[0] = 0x1d20000;
         r[5].ud[0] = 0x1d1b500;
         r[6].ud[0] = sx(w.edDoorObjects);
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x184cb0, 0x179b5c)) // EdSearchEvent
             return;
     L179b5c:
@@ -3873,7 +3871,7 @@ namespace dc::game
         if (call.callGuest(8, 0x171800, 0x179cfc)) // EdInitSoundSrc
             return;
     L179cfc:
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x177720, 0x179d08)) // PlayAmbient
             return;
     L179d08:
@@ -4123,7 +4121,7 @@ namespace dc::game
             goto L17a0dc;
         r[2].ud[0] = 0x40400000;
         f[1] = r[2].uw[0];
-        f[0] = gpWord(call, -0x6efc);
+        f[0] = world().editNowTime;
         f[20] = bozo::fdiv(call.ctx, f[0], f[1]);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x17a058)) // fptosi
@@ -4166,7 +4164,7 @@ namespace dc::game
         if (call.callGuest(8, 0x105568, 0x17a0c8)) // strcpy
             return;
     L17a0c8:
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d35980;
         if (call.callGuest(8, 0x19be30, 0x17a0dc)) // EditInInit
@@ -4432,7 +4430,7 @@ namespace dc::game
         r[2].ud[0] = 0x9c;
         if (r[3].ud[0] != r[2].ud[0])
             goto L17a438;
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x187e60, 0x17a424)) // EdGetTime
             return;
     L17a424:
@@ -4603,12 +4601,12 @@ namespace dc::game
     L17a634:
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d329d0;
-        f[12] = gpWord(call, -0x6efc);
-        r[5].ud[0] = sx(gpWord(call, -0x6fa0));
+        f[12] = world().editNowTime;
+        r[5].ud[0] = sx(world().editMapList);
         if (call.callGuest(8, 0x1857e0, 0x17a64c)) // EdSelectVillager
             return;
     L17a64c:
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d35980;
         if (call.callGuest(8, 0x19be30, 0x17a660)) // EditInInit
@@ -4790,8 +4788,8 @@ namespace dc::game
     L17a8b4:
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d329d0;
-        f[12] = gpWord(call, -0x6efc);
-        r[5].ud[0] = sx(gpWord(call, -0x6fa0));
+        f[12] = world().editNowTime;
+        r[5].ud[0] = sx(world().editMapList);
         if (call.callGuest(8, 0x1857e0, 0x17a8cc)) // EdSelectVillager
             return;
     L17a8cc:
@@ -5581,7 +5579,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().soundOffCount);
         if (sd(r[3].ud[0]) > 0)
             goto L17b338;
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         r[4].ud[0] = sx(call.sp() + 0x180);
         r[5] = r[2];
         r[6].ud[0] = sx(call.sp() + 0x140);
@@ -5951,6 +5949,7 @@ namespace dc::game
                0x17b46c, 0x17b47c, 0x17b48c, 0x17b4a0, 0x17b4b4, 0x17b4c8, 0x17b4e8, 0x17b4f8, 0x17b520, 0x17b530,
                0x17b548, 0x17b564, 0x17b580, 0x17b5a0, 0x17b5c4, 0x17b5e4, 0x17b5f0, 0x17b640, 0x17b64c, 0x17b678,
                0x17b684, 0x17b6d0, 0x17b6f4, 0x17b718, 0x17b744, 0x17b794, 0x17b7a4);
+    DC_WAITS(0x1797e0);
 
     // void MainMode(): the town's walk mode set (gameMode) and run.
     DC_ROUTINE(0x17dd10, "MainMode__Fv", calls, none)
@@ -7036,13 +7035,13 @@ namespace dc::game
         if (call.callGuest(8, 0x138210, 0x17fc00)) // CCharacter::SetFootSoundID
             return;
     L17fc00:
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[4].ud[0] = sx(r[17].uw[0] + 0xcb0);
         r[5].ud[0] = sx(r[2].uw[0] + 0x9a0);
         if (call.callGuest(8, 0x121830, 0x17fc14)) // sceVu0CopyVector
             return;
     L17fc14:
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[4].ud[0] = sx(r[17].uw[0] + 0xcc0);
         r[5].ud[0] = sx(r[2].uw[0] + 0x9b0);
         if (call.callGuest(8, 0x121830, 0x17fc28)) // sceVu0CopyVector
@@ -7781,4 +7780,164 @@ namespace dc::game
         word(call, 0x1d1b3d8) = 0;
         return;
     }
+
+    // CheckMotionTime(float, float, float): a leaf (no calls).
+    DC_ROUTINE(0x177690, "CheckMotionTime__Ffff", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        f[1] = bozo::fsub(call.ctx, f[12], f[13]);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1776b8;
+        }
+        f[1] = f[1] ^ 0x80000000;
+        goto L1776b8;
+    L1776b8:
+        r[2].ud[0] = 0x3fc00000;
+        f[0] = r[2].uw[0];
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1776e0;
+        }
+        r[2] = {};
+        goto L177714;
+    L1776e0:
+        r[2].ud[0] = 1;
+        {
+            const bool c = bozo::ps2f::lt(f[14], f[12]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1776f4;
+        }
+        r[2] = {};
+    L1776f4:
+        if (r[2].ud[0] == 0)
+            goto L177710;
+        r[2].ud[0] = 1;
+        {
+            const bool c = bozo::ps2f::lt(f[14], f[13]);
+            call.leaveCondition(c);
+            if (c)
+                goto L177710;
+        }
+        r[2] = {};
+    L177710:
+        r[2].ud[0] = r[2].ud[0] & 0xff;
+    L177714:
+        return;
+    }
+
+    // PlayAmbient(float): it calls EdAmbientPlay.
+    DC_ROUTINE(0x177720, "PlayAmbient__Ff", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x177740: goto L177740;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = sx(world().editMapList);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x44));
+        if (r[3].ud[0] != 0)
+            goto L177740;
+        if (call.callGuest(8, 0x1715d0, 0x177740)) // EdAmbientPlay
+            return;
+    L177740:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x177720, 0x177740);
+
+    // StopAllSound(): a leaf (no calls).
+    DC_ROUTINE(0x177750, "StopAllSound__Fv", leaf, v0)
+    {
+        return;
+    }
+
+    // GetLanguageName(char *): it calls sprintf.
+    DC_ROUTINE(0x177790, "GetLanguageName__FPc", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1777b4: goto L1777b4;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        if (sd(r[6].ud[0]) <= 0)
+            goto L1777bc;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a910;
+        if (call.callGuest(8, 0x105058, 0x1777b4)) // sprintf
+            return;
+    L1777b4:
+        goto L1777c0;
+    L1777bc:
+        byte(call, r[4].uw[0]) = static_cast<uint8_t>(0);
+    L1777c0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x177790, 0x1777b4);
+
+    // GetEditDataDir(char *): it calls strcpy.
+    DC_ROUTINE(0x1777d0, "GetEditDataDir__FPc", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1777e8: goto L1777e8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = 0x1d20000;
+        r[5].ud[0] = 0x1d1b3e0;
+        if (call.callGuest(8, 0x105568, 0x1777e8)) // strcpy
+            return;
+    L1777e8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1777d0, 0x1777e8);
+
+    // cat_end(): a leaf (no calls).
+    DC_ROUTINE(0x1797b0, "cat_end__Fv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x1797c0: goto L1797c0;
+        default: break;
+        }
+        r[2] = {};
+        r[4] = {};
+        goto L1797c8;
+    L1797c0:
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L1797c8:
+        r[3].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1797c0))
+                return;
+            goto L1797c0;
+        }
+        return;
+    }
+    DC_RESUMES(0x1797b0, 0x1797c0);
 }

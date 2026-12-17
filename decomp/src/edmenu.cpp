@@ -366,4 +366,226 @@ namespace dc::game
     }
     DC_RESUMES(0x172f80, 0x172fbc, 0x172fc4, 0x172fd8, 0x172fe8, 0x172ff0, 0x172ff8, 0x173004, 0x173010, 0x17301c,
                0x173024, 0x173030, 0x173038, 0x173040, 0x173054, 0x17305c, 0x173064, 0x173070, 0x173078, 0x17307c);
+
+    // EnterPartsEffect(CMapParts *, EPARTS_FUNC_DATA *, EDIT_EFFECT_INFO *, int): it calls InitEditEffect.
+    DC_ROUTINE(0x172ac0, "EnterPartsEffect__FP9CMapPartsP16EPARTS_FUNC_DATAP16EDIT_EFFECT_INFOi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x172ae4: goto L172ae4;
+        case 0x172b1c: goto L172b1c;
+        case 0x172b30: goto L172b30;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = r[6];
+        r[4].ud[0] = 1;
+        goto L172b00;
+    L172ae4:
+        if (r[4].ud[0] == r[7].ud[0])
+            goto L172b6c;
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+        if (sd(r[3].ud[0]) <= 0)
+            goto L172b0c;
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+        r[16].ud[0] = sx(r[16].uw[0] + 0x70);
+    L172b00:
+        r[1].ud[0] = sd(r[7].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+        {
+            if (call.checkpoint(32, 0x172ae4))
+                return;
+            goto L172ae4;
+        }
+    L172b0c:
+        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xb0));
+        r[6] = r[16];
+        if (call.callGuest(8, 0x1669d0, 0x172b1c)) // InitEditEffect
+            return;
+    L172b1c:
+        if (r[2].ud[0] == 0)
+            goto L172b6c;
+        r[5] = {};
+        goto L172b60;
+    L172b30:
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[4].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+        r[6].ud[0] = sx(r[4].uw[0] + 0x1d8);
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        if (r[3].ud[0] != 0)
+            goto L172b5c;
+        r[3].ud[0] = 1;
+        word(call, r[6].uw[0]) = r[3].uw[0];
+        word(call, r[4].uw[0] + 0x238) = r[16].uw[0];
+        goto L172b6c;
+    L172b5c:
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L172b60:
+        r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x172b30))
+                return;
+            goto L172b30;
+        }
+    L172b6c:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x172ac0, 0x172ae4, 0x172b1c, 0x172b30);
+
+    // ConvertItemNo(int): it calls TransWepNo.
+    DC_ROUTINE(0x172b90, "ConvertItemNo__Fi", calls, v0)
+    {
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x172ba0: goto L172ba0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x225600, 0x172ba0)) // TransWepNo
+            return;
+    L172ba0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x172b90, 0x172ba0);
+
+    // InvertItemNo(int): it calls TransWepNoNewToOld.
+    DC_ROUTINE(0x172bb0, "InvertItemNo__Fi", calls, v0)
+    {
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x172bc0: goto L172bc0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x2256e0, 0x172bc0)) // TransWepNoNewToOld
+            return;
+    L172bc0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x172bb0, 0x172bc0);
+
+    // EdUseItemInit(): a leaf (no calls).
+    DC_ROUTINE(0x172bd0, "EdUseItemInit__Fv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[3].ud[0] = 0x64;
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19a00) = r[3].uw[0];
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19a04) = r[3].uw[0];
+        gpWord(call, -0x7090) = r[3].uw[0];
+        return;
+    }
+
+    // EdSetUseItem(int *): it calls ConvertItemNo.
+    DC_ROUTINE(0x172c00, "EdSetUseItem__FPi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x172c38: goto L172c38;
+        case 0x172c24: goto L172c24;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[16] = r[4];
+        r[17] = {};
+        goto L172c58;
+    L172c24:
+        r[18].ud[0] = sx(r[17].uw[0] << 2);
+        r[2].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
+        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x172b90, 0x172c38)) // ConvertItemNo
+            return;
+    L172c38:
+        r[3].ud[0] = 0x1d20000;
+        r[3].ud[0] = 0x1d19a00;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        if (sd(r[3].ud[0]) < 0)
+            goto L172c64;
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L172c58:
+        r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x172c24))
+                return;
+            goto L172c24;
+        }
+    L172c64:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x172c00, 0x172c38, 0x172c24);
+
+    // EdGetUseItem(): it calls InvertItemNo.
+    DC_ROUTINE(0x172c80, "EdGetUseItem__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x172c94: goto L172c94;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(gpWord(call, -0x7090));
+        if (call.callGuest(8, 0x172bb0, 0x172c94)) // InvertItemNo
+            return;
+    L172c94:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x172c80, 0x172c94);
+
+    // EdExitMenu(): it calls CGamePad::AutoRepeatOff, CGamePad::MenuModeOff, MGFlipWaitVSync.
+    DC_ROUTINE(0x172f30, "EdExitMenu__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x172f48: goto L172f48;
+        case 0x172f58: goto L172f58;
+        case 0x172f64: goto L172f64;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        if (call.callGuest(8, 0x12b8f0, 0x172f48)) // CGamePad::AutoRepeatOff
+            return;
+    L172f48:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        if (call.callGuest(8, 0x12b930, 0x172f58)) // CGamePad::MenuModeOff
+            return;
+    L172f58:
+        r[4] = {};
+        if (call.callGuest(8, 0x12d6d0, 0x172f64)) // MGFlipWaitVSync
+            return;
+    L172f64:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x172f30, 0x172f48, 0x172f58, 0x172f64);
 }

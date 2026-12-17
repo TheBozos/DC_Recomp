@@ -1,4 +1,5 @@
 // The characters' attacks by the keys (UngagaKey_Play): their state left guest RAM for the native world (world.h).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -4239,4 +4240,61 @@ namespace dc::game
         call.close(0x40, saves);
     }
     DC_RESUMES(0x241370, 0x2413e8);
+
+    // GetFishFileName(int): a leaf (no calls).
+    DC_ROUTINE(0x2412e0, "GetFishFileName__Fi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[4].ud[0]) < 0)
+            goto L2412f4;
+        r[2].ud[0] = sd(r[4].ud[0]) < 18 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L241300;
+    L2412f4:
+        r[2] = {};
+        goto L241318;
+    L241300:
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x296570;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+    L241318:
+        return;
+    }
+
+    // sound_play(float, float, float, int): it calls SndSePlay.
+    DC_ROUTINE(0x241320, "sound_play__Ffffi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x241358: goto L241358;
+        default: break;
+        }
+        call.open(0x10, saves);
+        {
+            const bool c = bozo::ps2f::lt(f[14], f[12]);
+            call.leaveCondition(c);
+            if (c)
+                goto L241358;
+        }
+        {
+            const bool c = bozo::ps2f::le(f[14], f[13]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L241358;
+        }
+        r[5].ud[0] = sx(0xffffffff);
+        r[6] = {};
+        if (call.callGuest(8, 0x15a6b0, 0x241358)) // SndSePlay
+            return;
+    L241358:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x241320, 0x241358);
 }

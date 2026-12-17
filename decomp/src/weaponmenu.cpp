@@ -4,6 +4,7 @@
 // 0x1D9EBE9: the row). The menu's weapon models (EnterWeaponModel, WeaponModelBuildFunc): their build buffer is native
 // (world.h: weaponModelBuildBuffer); the effect read buffer after them is too (weaponEffectReadBuf); the menu's texture
 // block is native too (menuTexBlock); the icons' texture is native (world.h: weaponIconTexture).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -13139,4 +13140,127 @@ namespace dc::game
         call.close(0xd0, saves);
     }
     DC_RESUMES(0x22a880, 0x22a8c8, 0x22a910, 0x22a948, 0x22a95c, 0x22a978, 0x22a988, 0x22a9c8, 0x22a9ec, 0x22a8e0);
+
+    // GetWeaponHoleNum(int): it calls GetCommonItemInfo, GetWeaponData.
+    DC_ROUTINE(0x231f10, "GetWeaponHoleNum__Fi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x231f28: goto L231f28;
+        case 0x231f64: goto L231f64;
+        case 0x231f88: goto L231f88;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x1d0dd0, 0x231f28)) // GetCommonItemInfo
+            return;
+    L231f28:
+        if (r[2].ud[0] != 0)
+            goto L231f3c;
+        r[2] = {};
+        goto L231fb0;
+    L231f3c:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[2].ud[0] = 2;
+        if (r[3].ud[0] == r[2].ud[0])
+            goto L231f58;
+        r[2] = {};
+        goto L231fb0;
+    L231f58:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1d0f50, 0x231f64)) // GetWeaponData
+            return;
+    L231f64:
+        if (r[2].ud[0] != 0)
+            goto L231f78;
+        r[2] = {};
+        goto L231fb0;
+    L231f78:
+        r[4] = {};
+        r[5] = {};
+        goto L231fa0;
+    L231f88:
+        r[3].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0xb)));
+        if (sd(r[3].ud[0]) <= 0)
+            goto L231f9c;
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L231f9c:
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L231fa0:
+        r[1].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x231f88))
+                return;
+            goto L231f88;
+        }
+        r[2] = r[4];
+    L231fb0:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x231f10, 0x231f28, 0x231f64, 0x231f88);
+
+    // GetNowWeaponAttachNum(WEAPON_HAVE *): it calls GetWeaponData.
+    DC_ROUTINE(0x231fd0, "GetNowWeaponAttachNum__FP11WEAPON_HAVE", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x232008: goto L232008;
+        case 0x23201c: goto L23201c;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[4];
+        r[17] = {};
+        if (r[16].ud[0] != 0)
+            goto L231ffc;
+        r[2] = {};
+        goto L23205c;
+    L231ffc:
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        if (call.callGuest(8, 0x1d0f50, 0x232008)) // GetWeaponData
+            return;
+    L232008:
+        if (r[2].ud[0] == 0)
+            goto L232058;
+        r[4] = {};
+        goto L23204c;
+    L23201c:
+        r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0xb)));
+        if (sd(r[3].ud[0]) <= 0)
+            goto L232048;
+        r[3].ud[0] = sx(r[4].uw[0] << 5);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x28)));
+        r[3].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L232048;
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L232048:
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L23204c:
+        r[3].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x23201c))
+                return;
+            goto L23201c;
+        }
+    L232058:
+        r[2] = r[17];
+    L23205c:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x231fd0, 0x232008, 0x23201c);
 }

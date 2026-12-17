@@ -2,6 +2,7 @@
 // in globals (the IOP buffer ezMidi gave it, a first-call flag, two words it clears) left guest RAM for the native
 // world (world.h: csound...); these two are its only readers and writers. The CSound object, the MIDI stream's
 // tables (0x1CE7570..) and the channels' fades (0x1CE8240..) stay in guest memory.
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -1622,4 +1623,1674 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_RESUMES(0x144a90, 0x144ab4, 0x144af0, 0x144b00, 0x144b30, 0x144b40, 0x144b50, 0x144b5c, 0x144b9c, 0x144b08);
+
+    // CSound::StopVoice(int): it calls sceSdRemote, printf.
+    DC_ROUTINE(0x143bf0, "StopVoice__6CSoundFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x143c1c: goto L143c1c;
+        case 0x143c30: goto L143c30;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[5];
+        r[6].ud[0] = r[16].ud[0] | 0x1600;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8030;
+        r[2].ud[0] = 0xff0000;
+        r[7].ud[0] = r[2].ud[0] | 0xffff;
+        if (call.callGuest(8, 0x121380, 0x143c1c)) // sceSdRemote
+            return;
+    L143c1c:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x2996d0;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x104698, 0x143c30)) // printf
+            return;
+    L143c30:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x143bf0, 0x143c1c, 0x143c30);
+
+    // CSound::SetReverb(int, int, int): it calls sceSdRemote.
+    DC_ROUTINE(0x143c50, "SetReverb__6CSoundFiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x143c88: goto L143c88;
+        case 0x143cac: goto L143cac;
+        case 0x143cd4: goto L143cd4;
+        case 0x143cec: goto L143cec;
+        case 0x143d0c: goto L143d0c;
+        case 0x143d24: goto L143d24;
+        case 0x143d3c: goto L143d3c;
+        case 0x143d54: goto L143d54;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[16] = r[5];
+        r[18] = r[6];
+        r[17] = r[7];
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8070;
+        r[6].ud[0] = 0xa;
+        r[7].ud[0] = 0x80;
+        if (call.callGuest(8, 0x121380, 0x143c88)) // sceSdRemote
+            return;
+    L143c88:
+        r[6].ud[0] = r[16].ud[0] | 0x1d00;
+        r[2].ud[0] = 0x1f0000;
+        r[3].ud[0] = r[2].ud[0] | 0xffff;
+        r[2].ud[0] = sx(r[16].uw[0] << 17);
+        r[7].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8050;
+        if (call.callGuest(8, 0x121380, 0x143cac)) // sceSdRemote
+            return;
+    L143cac:
+        half(call, call.sp() + 0x48) = static_cast<uint16_t>(0);
+        half(call, call.sp() + 0x4a) = static_cast<uint16_t>(0);
+        r[2].ud[0] = r[18].ud[0] | 0x100;
+        word(call, call.sp() + 0x44) = r[2].uw[0];
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8130;
+        r[6] = r[16];
+        r[7].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x121380, 0x143cd4)) // sceSdRemote
+            return;
+    L143cd4:
+        r[6].ud[0] = r[16].ud[0] | 0x2;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8070;
+        r[7] = r[4];
+        if (call.callGuest(8, 0x121380, 0x143cec)) // sceSdRemote
+            return;
+    L143cec:
+        r[6].ud[0] = r[16].ud[0] | 0xb80;
+        r[2].ud[0] = sx(r[17].uw[0] << 8);
+        r[17].ud[0] = r[2].ud[0] & 0xffff;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8010;
+        r[7] = r[17];
+        if (call.callGuest(8, 0x121380, 0x143d0c)) // sceSdRemote
+            return;
+    L143d0c:
+        r[6].ud[0] = r[16].ud[0] | 0xc80;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8010;
+        r[7] = r[17];
+        if (call.callGuest(8, 0x121380, 0x143d24)) // sceSdRemote
+            return;
+    L143d24:
+        r[6].ud[0] = r[16].ud[0] | 0x980;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8010;
+        r[7].ud[0] = 0x3fff;
+        if (call.callGuest(8, 0x121380, 0x143d3c)) // sceSdRemote
+            return;
+    L143d3c:
+        r[6].ud[0] = r[16].ud[0] | 0xa80;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8010;
+        r[7].ud[0] = 0x3fff;
+        if (call.callGuest(8, 0x121380, 0x143d54)) // sceSdRemote
+            return;
+    L143d54:
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x143c50, 0x143c88, 0x143cac, 0x143cd4, 0x143cec, 0x143d0c, 0x143d24, 0x143d3c, 0x143d54);
+
+    // set_spu(int, int, int, int): it calls sceSdRemoteInit, sceSdRemote.
+    DC_ROUTINE(0x143d70, "set_spu__Fiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x143d98: goto L143d98;
+        case 0x143dac: goto L143dac;
+        case 0x143dc4: goto L143dc4;
+        case 0x143df4: goto L143df4;
+        case 0x143e28: goto L143e28;
+        case 0x143e40: goto L143e40;
+        case 0x143e68: goto L143e68;
+        case 0x143e80: goto L143e80;
+        case 0x143e98: goto L143e98;
+        case 0x143eb0: goto L143eb0;
+        case 0x143dd0: goto L143dd0;
+        default: break;
+        }
+        call.open(0x60, saves);
+        word(call, call.sp() + 0x50) = r[4].uw[0];
+        word(call, call.sp() + 0x54) = r[5].uw[0];
+        word(call, call.sp() + 0x58) = r[6].uw[0];
+        word(call, call.sp() + 0x5c) = r[7].uw[0];
+        if (call.callGuest(8, 0x121240, 0x143d98)) // sceSdRemoteInit
+            return;
+    L143d98:
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8000;
+        r[6] = {};
+        if (call.callGuest(8, 0x121380, 0x143dac)) // sceSdRemote
+            return;
+    L143dac:
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8070;
+        r[6].ud[0] = 0xa;
+        r[7].ud[0] = 0x80;
+        if (call.callGuest(8, 0x121380, 0x143dc4)) // sceSdRemote
+            return;
+    L143dc4:
+        r[16] = {};
+        goto L143eb4;
+    L143dd0:
+        r[6].ud[0] = r[16].ud[0] | 0x1d00;
+        r[2].ud[0] = 0x1f0000;
+        r[3].ud[0] = r[2].ud[0] | 0xffff;
+        r[2].ud[0] = sx(r[16].uw[0] << 17);
+        r[7].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8050;
+        if (call.callGuest(8, 0x121380, 0x143df4)) // sceSdRemote
+            return;
+    L143df4:
+        half(call, call.sp() + 0x38) = static_cast<uint16_t>(0);
+        half(call, call.sp() + 0x3a) = static_cast<uint16_t>(0);
+        r[17].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[17].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x50));
+        r[2].ud[0] = r[2].ud[0] | 0x100;
+        word(call, call.sp() + 0x34) = r[2].uw[0];
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8130;
+        r[6] = r[16];
+        r[7].ud[0] = sx(call.sp() + 0x30);
+        if (call.callGuest(8, 0x121380, 0x143e28)) // sceSdRemote
+            return;
+    L143e28:
+        r[6].ud[0] = r[16].ud[0] | 0x2;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8070;
+        r[7] = r[4];
+        if (call.callGuest(8, 0x121380, 0x143e40)) // sceSdRemote
+            return;
+    L143e40:
+        r[6].ud[0] = r[16].ud[0] | 0xb80;
+        r[2].ud[0] = sx(r[17].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x58));
+        r[2].ud[0] = sx(r[2].uw[0] << 8);
+        r[17].ud[0] = r[2].ud[0] & 0xffff;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8010;
+        r[7] = r[17];
+        if (call.callGuest(8, 0x121380, 0x143e68)) // sceSdRemote
+            return;
+    L143e68:
+        r[6].ud[0] = r[16].ud[0] | 0xc80;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8010;
+        r[7] = r[17];
+        if (call.callGuest(8, 0x121380, 0x143e80)) // sceSdRemote
+            return;
+    L143e80:
+        r[6].ud[0] = r[16].ud[0] | 0x980;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8010;
+        r[7].ud[0] = 0x3fff;
+        if (call.callGuest(8, 0x121380, 0x143e98)) // sceSdRemote
+            return;
+    L143e98:
+        r[6].ud[0] = r[16].ud[0] | 0xa80;
+        r[4].ud[0] = 1;
+        r[5].ud[0] = 0x8010;
+        r[7].ud[0] = 0x3fff;
+        if (call.callGuest(8, 0x121380, 0x143eb0)) // sceSdRemote
+            return;
+    L143eb0:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L143eb4:
+        r[3].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x143dd0))
+                return;
+            goto L143dd0;
+        }
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x143d70, 0x143d98, 0x143dac, 0x143dc4, 0x143df4, 0x143e28, 0x143e40, 0x143e68, 0x143e80, 0x143e98,
+               0x143eb0, 0x143dd0);
+
+    // TransHdBd(int, int, int, int): it calls printf, sceSifInitIopHeap, sceSifAllocIopHeap, ezTransToIOP, FlushCache,
+    // ezMidi, sceSifFreeIopHeap.
+    DC_ROUTINE(0x143ee0, "TransHdBd__Fiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x143f24: goto L143f24;
+        case 0x143f58: goto L143f58;
+        case 0x143f7c: goto L143f7c;
+        case 0x143f88: goto L143f88;
+        case 0x143fa4: goto L143fa4;
+        case 0x143fc4: goto L143fc4;
+        case 0x143fdc: goto L143fdc;
+        case 0x143ff8: goto L143ff8;
+        case 0x14400c: goto L14400c;
+        case 0x144014: goto L144014;
+        case 0x144020: goto L144020;
+        case 0x144028: goto L144028;
+        case 0x144034: goto L144034;
+        case 0x144050: goto L144050;
+        case 0x144070: goto L144070;
+        case 0x144084: goto L144084;
+        case 0x14409c: goto L14409c;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[20] = r[6];
+        r[19] = r[7];
+        if (r[19].ud[0] != 0)
+            goto L143f40;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x2996f0;
+        if (call.callGuest(8, 0x104698, 0x143f24)) // printf
+            return;
+    L143f24:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8208) = 0;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8200) = 0;
+        r[2].ud[0] = sx(0xffffffff);
+        goto L1440a8;
+    L143f40:
+        if (r[16].ud[0] != 0)
+            goto L143f74;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299720;
+        if (call.callGuest(8, 0x104698, 0x143f58)) // printf
+            return;
+    L143f58:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8208) = 0;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8200) = 0;
+        r[2].ud[0] = sx(0xffffffff);
+        goto L1440a8;
+    L143f74:
+        if (call.callGuest(8, 0x118888, 0x143f7c)) // sceSifInitIopHeap
+            return;
+    L143f7c:
+        r[4].ud[0] = sx(r[19].uw[0] + 0x10);
+        if (call.callGuest(8, 0x118910, 0x143f88)) // sceSifAllocIopHeap
+            return;
+    L143f88:
+        r[18] = r[2];
+        if (r[18].ud[0] != 0)
+            goto L143fb0;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299750;
+        if (call.callGuest(8, 0x104698, 0x143fa4)) // printf
+            return;
+    L143fa4:
+        r[2].ud[0] = sx(0xffffffff);
+        goto L1440a8;
+    L143fb0:
+        r[4] = r[18];
+        r[5] = r[20];
+        r[6] = r[19];
+        if (call.callGuest(8, 0x147ae0, 0x143fc4)) // ezTransToIOP
+            return;
+    L143fc4:
+        if (r[2].ud[0] == 0)
+            goto L143fdc;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299770;
+        if (call.callGuest(8, 0x104698, 0x143fdc)) // printf
+            return;
+    L143fdc:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8204) = r[18].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8208) = r[19].uw[0];
+        r[4] = {};
+        if (call.callGuest(8, 0x1145a0, 0x143ff8)) // FlushCache
+            return;
+    L143ff8:
+        r[2].ud[0] = 0x1cf0000;
+        r[5].ud[0] = 0x1ce8200;
+        r[4].ud[0] = 0x9070;
+        if (call.callGuest(8, 0x147a00, 0x14400c)) // ezMidi
+            return;
+    L14400c:
+        if (call.callGuest(8, 0x118888, 0x144014)) // sceSifInitIopHeap
+            return;
+    L144014:
+        r[4] = r[18];
+        if (call.callGuest(8, 0x118980, 0x144020)) // sceSifFreeIopHeap
+            return;
+    L144020:
+        if (call.callGuest(8, 0x118888, 0x144028)) // sceSifInitIopHeap
+            return;
+    L144028:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x10);
+        if (call.callGuest(8, 0x118910, 0x144034)) // sceSifAllocIopHeap
+            return;
+    L144034:
+        r[18] = r[2];
+        if (r[18].ud[0] != 0)
+            goto L14405c;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299750;
+        if (call.callGuest(8, 0x104698, 0x144050)) // printf
+            return;
+    L144050:
+        r[2].ud[0] = sx(0xffffffff);
+        goto L1440a8;
+    L14405c:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299790;
+        r[5] = r[18];
+        if (call.callGuest(8, 0x104698, 0x144070)) // printf
+            return;
+    L144070:
+        r[4] = r[18];
+        r[5] = r[17];
+        r[6] = r[16];
+        if (call.callGuest(8, 0x147ae0, 0x144084)) // ezTransToIOP
+            return;
+    L144084:
+        if (r[2].ud[0] == 0)
+            goto L14409c;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299770;
+        if (call.callGuest(8, 0x104698, 0x14409c)) // printf
+            return;
+    L14409c:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8200) = r[18].uw[0];
+        r[2] = {};
+    L1440a8:
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x143ee0, 0x143f24, 0x143f58, 0x143f7c, 0x143f88, 0x143fa4, 0x143fc4, 0x143fdc, 0x143ff8, 0x14400c,
+               0x144014, 0x144020, 0x144028, 0x144034, 0x144050, 0x144070, 0x144084, 0x14409c);
+
+    // CSound::SQ_Play(int, int, int): it calls printf, ezMidi.
+    DC_ROUTINE(0x1453f0, "SQ_Play__6CSoundFiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x145478: goto L145478;
+        case 0x1454c4: goto L1454c4;
+        case 0x145510: goto L145510;
+        case 0x145528: goto L145528;
+        case 0x14553c: goto L14553c;
+        case 0x14554c: goto L14554c;
+        case 0x14555c: goto L14555c;
+        case 0x14556c: goto L14556c;
+        case 0x14557c: goto L14557c;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[17] = r[5];
+        r[16] = r[7];
+        r[2].ud[0] = 2;
+        if (r[17].ud[0] == r[2].ud[0])
+            goto L1454cc;
+        r[2].ud[0] = 1;
+        if (r[17].ud[0] == r[2].ud[0])
+            goto L145480;
+        if (r[17].ud[0] == 0)
+            goto L145434;
+        goto L145518;
+    L145434:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8298));
+        r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L145464;
+        r[3].ud[0] = sx(r[6].uw[0] << 2);
+        r[2].ud[0] = 0x1cf0000;
+        r[2].ud[0] = 0x1ce8248;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[18].ud[0] = sx(word(call, r[2].uw[0]));
+        goto L145518;
+    L145464:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x2998f0;
+        r[5] = r[6];
+        if (call.callGuest(8, 0x104698, 0x145478)) // printf
+            return;
+    L145478:
+        goto L14557c;
+    L145480:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8398));
+        r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1454b0;
+        r[3].ud[0] = sx(r[6].uw[0] << 2);
+        r[2].ud[0] = 0x1cf0000;
+        r[2].ud[0] = 0x1ce8348;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[18].ud[0] = sx(word(call, r[2].uw[0]));
+        goto L145518;
+    L1454b0:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x2998f0;
+        r[5] = r[6];
+        if (call.callGuest(8, 0x104698, 0x1454c4)) // printf
+            return;
+    L1454c4:
+        goto L14557c;
+    L1454cc:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8498));
+        r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1454fc;
+        r[3].ud[0] = sx(r[6].uw[0] << 2);
+        r[2].ud[0] = 0x1cf0000;
+        r[2].ud[0] = 0x1ce8448;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[18].ud[0] = sx(word(call, r[2].uw[0]));
+        goto L145518;
+    L1454fc:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x2998f0;
+        r[5] = r[6];
+        if (call.callGuest(8, 0x104698, 0x145510)) // printf
+            return;
+    L145510:
+        goto L14557c;
+    L145518:
+        r[4].ud[0] = sx(r[17].uw[0] + 0x20);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145528)) // ezMidi
+            return;
+    L145528:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299930;
+        r[5] = r[17];
+        if (call.callGuest(8, 0x104698, 0x14553c)) // printf
+            return;
+    L14553c:
+        r[4].ud[0] = sx(r[17].uw[0] + 0x40);
+        r[5] = r[18];
+        if (call.callGuest(8, 0x147a00, 0x14554c)) // ezMidi
+            return;
+    L14554c:
+        r[4].ud[0] = sx(r[17].uw[0] + 0xb0);
+        r[5] = r[16];
+        if (call.callGuest(8, 0x147a00, 0x14555c)) // ezMidi
+            return;
+    L14555c:
+        r[4].ud[0] = sx(r[17].uw[0] + 0x30);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x14556c)) // ezMidi
+            return;
+    L14556c:
+        r[4] = r[17];
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x14557c)) // ezMidi
+            return;
+    L14557c:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1453f0, 0x145478, 0x1454c4, 0x145510, 0x145528, 0x14553c, 0x14554c, 0x14555c, 0x14556c, 0x14557c);
+
+    // CSound::SQ_RePlay(int): it calls printf, ezMidi.
+    DC_ROUTINE(0x1455a0, "SQ_RePlay__6CSoundFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1455c0: goto L1455c0;
+        case 0x1455d0: goto L1455d0;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[5];
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299950;
+        if (call.callGuest(8, 0x104698, 0x1455c0)) // printf
+            return;
+    L1455c0:
+        r[4] = r[16];
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x1455d0)) // ezMidi
+            return;
+    L1455d0:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1455a0, 0x1455c0, 0x1455d0);
+
+    // CSound::SE_Play(int, int, int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
+    DC_ROUTINE(0x1455f0, "SE_Play__6CSoundFiiiiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
+                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x145698: goto L145698;
+        case 0x14568c: goto L14568c;
+        case 0x145680: goto L145680;
+        case 0x145674: goto L145674;
+        case 0x145668: goto L145668;
+        case 0x14565c: goto L14565c;
+        case 0x1456bc: goto L1456bc;
+        case 0x1456fc: goto L1456fc;
+        case 0x145748: goto L145748;
+        case 0x145784: goto L145784;
+        default: break;
+        }
+        call.open(0xb0, saves);
+        r[17] = r[7];
+        r[16] = r[8];
+        r[23] = r[9];
+        r[22] = r[10];
+        r[30] = r[11];
+        r[4].ud[0] = sx(r[5].uw[0] - 0xa);
+        r[1].ud[0] = r[4].ud[0] < 0x6 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L14569c;
+        r[2].ud[0] = 0x2a0000;
+        r[3].ud[0] = 0x299970;
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        {
+            const uint32_t target = r[2].uw[0];
+            if (call.checkpoint(8, target))
+                return;
+            switch (target)
+            {
+            case 0x145698: goto L145698;
+            case 0x14568c: goto L14568c;
+            case 0x145680: goto L145680;
+            case 0x145674: goto L145674;
+            case 0x145668: goto L145668;
+            case 0x14565c: goto L14565c;
+            default: break;
+            }
+            call.callGuest(8, target, 0);
+            return;
+        }
+    L14565c:
+        r[18].ud[0] = 5;
+        goto L14569c;
+    L145668:
+        r[18].ud[0] = 4;
+        goto L14569c;
+    L145674:
+        r[18].ud[0] = 3;
+        goto L14569c;
+    L145680:
+        r[18].ud[0] = 2;
+        goto L14569c;
+    L14568c:
+        r[18].ud[0] = 1;
+        goto L14569c;
+    L145698:
+        r[18] = {};
+    L14569c:
+        r[2].ud[0] = r[6].ud[0] & 0x7f;
+        r[2].ud[0] = sx(r[2].uw[0] << 8);
+        r[6].ud[0] = r[2].ud[0] | 0xc0;
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[18];
+        if (call.callGuest(8, 0x11f290, 0x1456bc)) // sceMSIn_PutMsg
+            return;
+    L1456bc:
+        r[2].ud[0] = 0xf9;
+        byte(call, call.sp() + 0xa8) = static_cast<uint8_t>(r[2].uw[0]);
+        r[19].ud[0] = sx(call.sp() + 0xa9);
+        byte(call, r[19].uw[0]) = static_cast<uint8_t>(0);
+        r[20].ud[0] = sx(call.sp() + 0xaa);
+        byte(call, r[20].uw[0]) = static_cast<uint8_t>(0);
+        r[21].ud[0] = sx(call.sp() + 0xab);
+        byte(call, r[21].uw[0]) = static_cast<uint8_t>(r[22].uw[0]);
+        r[22].ud[0] = sx(call.sp() + 0xac);
+        byte(call, r[22].uw[0]) = static_cast<uint8_t>(0);
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[18];
+        r[6].ud[0] = sx(call.sp() + 0xa8);
+        if (call.callGuest(8, 0x11f3b8, 0x1456fc)) // sceMSIn_PutHsMsg
+            return;
+    L1456fc:
+        r[2].ud[0] = 2;
+        byte(call, r[19].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, r[20].uw[0]) = static_cast<uint8_t>(0);
+        byte(call, r[21].uw[0]) = static_cast<uint8_t>(0);
+        r[2].ud[0] = 0x40;
+        byte(call, r[22].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        r[2].ud[0] = 0xf9;
+        byte(call, call.sp() + 0xa8) = static_cast<uint8_t>(r[2].uw[0]);
+        r[2].ud[0] = 1;
+        byte(call, r[19].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, r[20].uw[0]) = static_cast<uint8_t>(0);
+        byte(call, r[21].uw[0]) = static_cast<uint8_t>(r[16].uw[0]);
+        byte(call, r[22].uw[0]) = static_cast<uint8_t>(0);
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[18];
+        r[6].ud[0] = sx(call.sp() + 0xa8);
+        if (call.callGuest(8, 0x11f3b8, 0x145748)) // sceMSIn_PutHsMsg
+            return;
+    L145748:
+        r[2].ud[0] = 0xfd;
+        byte(call, call.sp() + 0xa8) = static_cast<uint8_t>(r[2].uw[0]);
+        r[2].ud[0] = 0x10;
+        byte(call, r[19].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, r[20].uw[0]) = static_cast<uint8_t>(0);
+        byte(call, r[21].uw[0]) = static_cast<uint8_t>(r[17].uw[0]);
+        byte(call, r[22].uw[0]) = static_cast<uint8_t>(r[30].uw[0]);
+        byte(call, call.sp() + 0xad) = static_cast<uint8_t>(r[23].uw[0]);
+        byte(call, call.sp() + 0xae) = static_cast<uint8_t>(0);
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[18];
+        r[6].ud[0] = sx(call.sp() + 0xa8);
+        if (call.callGuest(8, 0x11f3b8, 0x145784)) // sceMSIn_PutHsMsg
+            return;
+    L145784:
+        goto out;
+    out:
+        call.close(0xb0, saves);
+    }
+    DC_RESUMES(0x1455f0, 0x145698, 0x14568c, 0x145680, 0x145674, 0x145668, 0x14565c, 0x1456bc, 0x1456fc, 0x145748,
+               0x145784);
+
+    // CSound::SE_Play(int, int, int, int, int): it calls CSound::SE_Play.
+    DC_ROUTINE(0x145820, "SE_Play__6CSoundFiiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x145840: goto L145840;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[10] = r[8];
+        r[11] = r[9];
+        r[8].ud[0] = 0x40;
+        r[9].ud[0] = 0x7f;
+        if (call.callGuest(8, 0x1455f0, 0x145840)) // CSound::SE_Play
+            return;
+    L145840:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x145820, 0x145840);
+
+    // CSound::SE_Play(int, int, int, int): it calls CSound::SE_Play.
+    DC_ROUTINE(0x145850, "SE_Play__6CSoundFiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x145870: goto L145870;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[11] = r[8];
+        r[8].ud[0] = 0x40;
+        r[9].ud[0] = 0x7f;
+        r[10] = r[9];
+        if (call.callGuest(8, 0x1455f0, 0x145870)) // CSound::SE_Play
+            return;
+    L145870:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x145850, 0x145870);
+
+    // CSound::SE_SetVol(int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
+    DC_ROUTINE(0x145880, "SE_SetVol__6CSoundFiiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x14590c: goto L14590c;
+        case 0x145900: goto L145900;
+        case 0x1458f4: goto L1458f4;
+        case 0x1458e8: goto L1458e8;
+        case 0x1458dc: goto L1458dc;
+        case 0x1458d0: goto L1458d0;
+        case 0x145930: goto L145930;
+        case 0x145968: goto L145968;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[19] = r[7];
+        r[18] = r[8];
+        r[17] = r[9];
+        r[4].ud[0] = sx(r[5].uw[0] - 0xa);
+        r[1].ud[0] = r[4].ud[0] < 0x6 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L145910;
+        r[2].ud[0] = 0x2a0000;
+        r[3].ud[0] = 0x299990;
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        {
+            const uint32_t target = r[2].uw[0];
+            if (call.checkpoint(8, target))
+                return;
+            switch (target)
+            {
+            case 0x14590c: goto L14590c;
+            case 0x145900: goto L145900;
+            case 0x1458f4: goto L1458f4;
+            case 0x1458e8: goto L1458e8;
+            case 0x1458dc: goto L1458dc;
+            case 0x1458d0: goto L1458d0;
+            default: break;
+            }
+            call.callGuest(8, target, 0);
+            return;
+        }
+    L1458d0:
+        r[16].ud[0] = 5;
+        goto L145910;
+    L1458dc:
+        r[16].ud[0] = 4;
+        goto L145910;
+    L1458e8:
+        r[16].ud[0] = 3;
+        goto L145910;
+    L1458f4:
+        r[16].ud[0] = 2;
+        goto L145910;
+    L145900:
+        r[16].ud[0] = 1;
+        goto L145910;
+    L14590c:
+        r[16] = {};
+    L145910:
+        r[2].ud[0] = r[6].ud[0] & 0x7f;
+        r[2].ud[0] = sx(r[2].uw[0] << 8);
+        r[6].ud[0] = r[2].ud[0] | 0xc0;
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x11f290, 0x145930)) // sceMSIn_PutMsg
+            return;
+    L145930:
+        r[2].ud[0] = 0xfd;
+        byte(call, call.sp() + 0x58) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, call.sp() + 0x59) = static_cast<uint8_t>(0);
+        byte(call, call.sp() + 0x5a) = static_cast<uint8_t>(0);
+        byte(call, call.sp() + 0x5b) = static_cast<uint8_t>(r[19].uw[0]);
+        byte(call, call.sp() + 0x5c) = static_cast<uint8_t>(r[17].uw[0]);
+        byte(call, call.sp() + 0x5d) = static_cast<uint8_t>(r[18].uw[0]);
+        byte(call, call.sp() + 0x5e) = static_cast<uint8_t>(0);
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x58);
+        if (call.callGuest(8, 0x11f3b8, 0x145968)) // sceMSIn_PutHsMsg
+            return;
+    L145968:
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x145880, 0x14590c, 0x145900, 0x1458f4, 0x1458e8, 0x1458dc, 0x1458d0, 0x145930, 0x145968);
+
+    // CSound::SE_SetPan(int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
+    DC_ROUTINE(0x145990, "SE_SetPan__6CSoundFiiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x145a1c: goto L145a1c;
+        case 0x145a10: goto L145a10;
+        case 0x145a04: goto L145a04;
+        case 0x1459f8: goto L1459f8;
+        case 0x1459ec: goto L1459ec;
+        case 0x1459e0: goto L1459e0;
+        case 0x145a40: goto L145a40;
+        case 0x145a7c: goto L145a7c;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[19] = r[7];
+        r[18] = r[8];
+        r[17] = r[9];
+        r[4].ud[0] = sx(r[5].uw[0] - 0xa);
+        r[1].ud[0] = r[4].ud[0] < 0x6 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L145a20;
+        r[2].ud[0] = 0x2a0000;
+        r[3].ud[0] = 0x2999b0;
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        {
+            const uint32_t target = r[2].uw[0];
+            if (call.checkpoint(8, target))
+                return;
+            switch (target)
+            {
+            case 0x145a1c: goto L145a1c;
+            case 0x145a10: goto L145a10;
+            case 0x145a04: goto L145a04;
+            case 0x1459f8: goto L1459f8;
+            case 0x1459ec: goto L1459ec;
+            case 0x1459e0: goto L1459e0;
+            default: break;
+            }
+            call.callGuest(8, target, 0);
+            return;
+        }
+    L1459e0:
+        r[16].ud[0] = 5;
+        goto L145a20;
+    L1459ec:
+        r[16].ud[0] = 4;
+        goto L145a20;
+    L1459f8:
+        r[16].ud[0] = 3;
+        goto L145a20;
+    L145a04:
+        r[16].ud[0] = 2;
+        goto L145a20;
+    L145a10:
+        r[16].ud[0] = 1;
+        goto L145a20;
+    L145a1c:
+        r[16] = {};
+    L145a20:
+        r[2].ud[0] = r[6].ud[0] & 0x7f;
+        r[2].ud[0] = sx(r[2].uw[0] << 8);
+        r[6].ud[0] = r[2].ud[0] | 0xc0;
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x11f290, 0x145a40)) // sceMSIn_PutMsg
+            return;
+    L145a40:
+        r[2].ud[0] = 0xfd;
+        byte(call, call.sp() + 0x58) = static_cast<uint8_t>(r[2].uw[0]);
+        r[2].ud[0] = 1;
+        byte(call, call.sp() + 0x59) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, call.sp() + 0x5a) = static_cast<uint8_t>(0);
+        byte(call, call.sp() + 0x5b) = static_cast<uint8_t>(r[19].uw[0]);
+        byte(call, call.sp() + 0x5c) = static_cast<uint8_t>(r[17].uw[0]);
+        byte(call, call.sp() + 0x5d) = static_cast<uint8_t>(r[18].uw[0]);
+        byte(call, call.sp() + 0x5e) = static_cast<uint8_t>(0);
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x58);
+        if (call.callGuest(8, 0x11f3b8, 0x145a7c)) // sceMSIn_PutHsMsg
+            return;
+    L145a7c:
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x145990, 0x145a1c, 0x145a10, 0x145a04, 0x1459f8, 0x1459ec, 0x1459e0, 0x145a40, 0x145a7c);
+
+    // CSound::SE_SetPan(int, int, int, int): it calls CSound::SE_SetPan.
+    DC_ROUTINE(0x145aa0, "SE_SetPan__6CSoundFiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x145ae0: goto L145ae0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[10] = r[7];
+        r[9] = r[8];
+        r[3].ud[0] = sx(r[6].uw[0] << 2);
+        r[2].ud[0] = 0x1cf0000;
+        r[2].ud[0] = 0x1ce9f50;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[2].ud[0] = 0x1cf0000;
+        r[2].ud[0] = 0x1ce9f51;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[8] = r[10];
+        if (call.callGuest(8, 0x145990, 0x145ae0)) // CSound::SE_SetPan
+            return;
+    L145ae0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x145aa0, 0x145ae0);
+
+    // CSound::SE_Stop(int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
+    DC_ROUTINE(0x145af0, "SE_Stop__6CSoundFiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x145b74: goto L145b74;
+        case 0x145b68: goto L145b68;
+        case 0x145b5c: goto L145b5c;
+        case 0x145b50: goto L145b50;
+        case 0x145b44: goto L145b44;
+        case 0x145b38: goto L145b38;
+        case 0x145b98: goto L145b98;
+        case 0x145bd4: goto L145bd4;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[18] = r[7];
+        r[17] = r[8];
+        r[4].ud[0] = sx(r[5].uw[0] - 0xa);
+        r[1].ud[0] = r[4].ud[0] < 0x6 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L145b78;
+        r[2].ud[0] = 0x2a0000;
+        r[3].ud[0] = 0x2999d0;
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        {
+            const uint32_t target = r[2].uw[0];
+            if (call.checkpoint(8, target))
+                return;
+            switch (target)
+            {
+            case 0x145b74: goto L145b74;
+            case 0x145b68: goto L145b68;
+            case 0x145b5c: goto L145b5c;
+            case 0x145b50: goto L145b50;
+            case 0x145b44: goto L145b44;
+            case 0x145b38: goto L145b38;
+            default: break;
+            }
+            call.callGuest(8, target, 0);
+            return;
+        }
+    L145b38:
+        r[16].ud[0] = 5;
+        goto L145b78;
+    L145b44:
+        r[16].ud[0] = 4;
+        goto L145b78;
+    L145b50:
+        r[16].ud[0] = 3;
+        goto L145b78;
+    L145b5c:
+        r[16].ud[0] = 2;
+        goto L145b78;
+    L145b68:
+        r[16].ud[0] = 1;
+        goto L145b78;
+    L145b74:
+        r[16] = {};
+    L145b78:
+        r[2].ud[0] = r[6].ud[0] & 0x7f;
+        r[2].ud[0] = sx(r[2].uw[0] << 8);
+        r[6].ud[0] = r[2].ud[0] | 0xc0;
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x11f290, 0x145b98)) // sceMSIn_PutMsg
+            return;
+    L145b98:
+        r[2].ud[0] = 0xfd;
+        byte(call, call.sp() + 0x48) = static_cast<uint8_t>(r[2].uw[0]);
+        r[2].ud[0] = 0x10;
+        byte(call, call.sp() + 0x49) = static_cast<uint8_t>(r[2].uw[0]);
+        byte(call, call.sp() + 0x4a) = static_cast<uint8_t>(0);
+        byte(call, call.sp() + 0x4b) = static_cast<uint8_t>(r[18].uw[0]);
+        byte(call, call.sp() + 0x4c) = static_cast<uint8_t>(r[17].uw[0]);
+        byte(call, call.sp() + 0x4d) = static_cast<uint8_t>(0);
+        byte(call, call.sp() + 0x4e) = static_cast<uint8_t>(0);
+        r[2].ud[0] = 0x1ce0000;
+        r[4].ud[0] = 0x1ce7570;
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x48);
+        if (call.callGuest(8, 0x11f3b8, 0x145bd4)) // sceMSIn_PutHsMsg
+            return;
+    L145bd4:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x145af0, 0x145b74, 0x145b68, 0x145b5c, 0x145b50, 0x145b44, 0x145b38, 0x145b98, 0x145bd4);
+
+    // CSound::Fade(int, float, int): it calls ezMidi.
+    DC_ROUTINE(0x145bf0, "Fade__6CSoundFifi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x145c94: goto L145c94;
+        case 0x145cdc: goto L145cdc;
+        case 0x145d28: goto L145d28;
+        case 0x145d74: goto L145d74;
+        case 0x145dc0: goto L145dc0;
+        case 0x145e0c: goto L145e0c;
+        case 0x145e58: goto L145e58;
+        case 0x145ea4: goto L145ea4;
+        case 0x145ef0: goto L145ef0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = 0xb;
+        if (r[5].ud[0] == r[3].ud[0])
+            goto L145ec0;
+        r[3].ud[0] = 0xc;
+        if (r[5].ud[0] == r[3].ud[0])
+            goto L145e74;
+        r[3].ud[0] = 0xd;
+        if (r[5].ud[0] == r[3].ud[0])
+            goto L145e28;
+        r[3].ud[0] = 0xa;
+        if (r[5].ud[0] == r[3].ud[0])
+            goto L145ddc;
+        r[3].ud[0] = 0xe;
+        if (r[5].ud[0] == r[3].ud[0])
+            goto L145d90;
+        r[3].ud[0] = 0xf;
+        if (r[5].ud[0] == r[3].ud[0])
+            goto L145d44;
+        r[3].ud[0] = 2;
+        if (r[5].ud[0] == r[3].ud[0])
+            goto L145cf8;
+        r[3].ud[0] = 1;
+        if (r[5].ud[0] == r[3].ud[0])
+            goto L145cb0;
+        if (r[5].ud[0] == 0)
+            goto L145c68;
+        goto L145f04;
+    L145c68:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce829c) = r[3].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce82a0) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce82a8) = f[12];
+        r[2].ud[0] = sx(r[5].uw[0] + 0x7fff);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xe1);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145c94)) // ezMidi
+            return;
+    L145c94:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce82a4) = f[0];
+        goto L145f04;
+    L145cb0:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce839c) = r[3].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce83a0) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce83a8) = f[12];
+        r[2].ud[0] = sx(r[5].uw[0] + 0x7fff);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xe1);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145cdc)) // ezMidi
+            return;
+    L145cdc:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce83a4) = f[0];
+        goto L145f04;
+    L145cf8:
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce849c) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce84a0) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce84a8) = f[12];
+        r[2].ud[0] = sx(r[5].uw[0] + 0x7fff);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xe1);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145d28)) // ezMidi
+            return;
+    L145d28:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce84a4) = f[0];
+        goto L145f04;
+    L145d44:
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce832c) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8330) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8338) = f[12];
+        r[2].ud[0] = sx(r[5].uw[0] + 0x7fff);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xe1);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145d74)) // ezMidi
+            return;
+    L145d74:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8334) = f[0];
+        goto L145f04;
+    L145d90:
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce84ac) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce84b0) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce84b8) = f[12];
+        r[2].ud[0] = sx(r[5].uw[0] + 0x7fff);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xe1);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145dc0)) // ezMidi
+            return;
+    L145dc0:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce84b4) = f[0];
+        goto L145f04;
+    L145ddc:
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce842c) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8430) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8438) = f[12];
+        r[2].ud[0] = sx(r[5].uw[0] + 0x7fff);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xe1);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145e0c)) // ezMidi
+            return;
+    L145e0c:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8434) = f[0];
+        goto L145f04;
+    L145e28:
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce852c) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8530) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8538) = f[12];
+        r[2].ud[0] = sx(r[5].uw[0] + 0x7fff);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xe1);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145e58)) // ezMidi
+            return;
+    L145e58:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8534) = f[0];
+        goto L145f04;
+    L145e74:
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce85ac) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce85b0) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce85b8) = f[12];
+        r[2].ud[0] = sx(r[5].uw[0] + 0x7fff);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xe1);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145ea4)) // ezMidi
+            return;
+    L145ea4:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce85b4) = f[0];
+        goto L145f04;
+    L145ec0:
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce862c) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8630) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8638) = f[12];
+        r[2].ud[0] = sx(r[5].uw[0] + 0x7fff);
+        r[4].ud[0] = sx(r[2].uw[0] + 0xe1);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x145ef0)) // ezMidi
+            return;
+    L145ef0:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8634) = f[0];
+    L145f04:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x145bf0, 0x145c94, 0x145cdc, 0x145d28, 0x145d74, 0x145dc0, 0x145e0c, 0x145e58, 0x145ea4, 0x145ef0);
+
+    // CSound::Stop(int): it calls ezMidi, printf.
+    DC_ROUTINE(0x146910, "Stop__6CSoundFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x146930: goto L146930;
+        case 0x146944: goto L146944;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[5];
+        r[4].ud[0] = sx(r[16].uw[0] + 0x20);
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x146930)) // ezMidi
+            return;
+    L146930:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299a10;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x104698, 0x146944)) // printf
+            return;
+    L146944:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x146910, 0x146930, 0x146944);
+
+    // CSound::SetVol(int, int): it calls ezMidi.
+    DC_ROUTINE(0x146960, "SetVol__6CSoundFii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x146978: goto L146978;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(r[5].uw[0] + 0xb0);
+        r[5] = r[6];
+        if (call.callGuest(8, 0x147a00, 0x146978)) // ezMidi
+            return;
+    L146978:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x146960, 0x146978);
+
+    // CSound::SetStereoMode(int): it calls ezMidi.
+    DC_ROUTINE(0x146990, "SetStereoMode__6CSoundFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1469a4: goto L1469a4;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = 0xc0;
+        if (call.callGuest(8, 0x147a00, 0x1469a4)) // ezMidi
+            return;
+    L1469a4:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x146990, 0x1469a4);
+
+    // CSound::LoadHdBd_A(int, int, int, int): it calls ezMidi, sceSifInitIopHeap, sceSifFreeIopHeap, TransHdBd.
+    DC_ROUTINE(0x1469c0, "LoadHdBd_A__6CSoundFiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
+                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x146a10: goto L146a10;
+        case 0x146a28: goto L146a28;
+        case 0x146a30: goto L146a30;
+        case 0x146a40: goto L146a40;
+        case 0x146a78: goto L146a78;
+        case 0x146a84: goto L146a84;
+        case 0x146a54: goto L146a54;
+        case 0x146acc: goto L146acc;
+        case 0x146af0: goto L146af0;
+        case 0x146b00: goto L146b00;
+        case 0x146b10: goto L146b10;
+        default: break;
+        }
+        call.open(0x70, saves);
+        r[20] = r[5];
+        r[19] = r[6];
+        r[18] = r[7];
+        r[17] = r[8];
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8240));
+        if (r[2].ud[0] == 0)
+            goto L146aa4;
+        r[4].ud[0] = 0x8090;
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x146a10)) // ezMidi
+            return;
+    L146a10:
+        if (r[2].ud[0] == 0)
+            goto L146a28;
+        r[4].ud[0] = 0x20;
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x146a28)) // ezMidi
+            return;
+    L146a28:
+        if (call.callGuest(8, 0x118888, 0x146a30)) // sceSifInitIopHeap
+            return;
+    L146a30:
+        r[1].ud[0] = 0x1cf0000;
+        r[4].ud[0] = sx(word(call, 0x1ce8240));
+        if (call.callGuest(8, 0x118980, 0x146a40)) // sceSifFreeIopHeap
+            return;
+    L146a40:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8240) = 0;
+        r[16] = {};
+        goto L146a88;
+    L146a54:
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = 0x1cf0000;
+        r[2].ud[0] = 0x1ce8248;
+        r[21].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[21].uw[0]));
+        if (r[2].ud[0] == 0)
+            goto L146a84;
+        if (call.callGuest(8, 0x118888, 0x146a78)) // sceSifInitIopHeap
+            return;
+    L146a78:
+        r[4].ud[0] = sx(word(call, r[21].uw[0]));
+        if (call.callGuest(8, 0x118980, 0x146a84)) // sceSifFreeIopHeap
+            return;
+    L146a84:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L146a88:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8298));
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x146a54))
+                return;
+            goto L146a54;
+        }
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8298) = 0;
+    L146aa4:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8244));
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce820c) = r[2].uw[0];
+        r[4] = r[20];
+        r[5] = r[19];
+        r[6] = r[18];
+        r[7] = r[17];
+        if (call.callGuest(8, 0x143ee0, 0x146acc)) // TransHdBd
+            return;
+    L146acc:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8200));
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8240) = r[2].uw[0];
+        r[2].ud[0] = 0x1cf0000;
+        r[5].ud[0] = 0x1ce8200;
+        r[4].ud[0] = 0x9050;
+        if (call.callGuest(8, 0x147a00, 0x146af0)) // ezMidi
+            return;
+    L146af0:
+        r[4].ud[0] = 0xa0;
+        r[5].ud[0] = 0x3020;
+        if (call.callGuest(8, 0x147a00, 0x146b00)) // ezMidi
+            return;
+    L146b00:
+        r[4].ud[0] = 0xb0;
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x146b10)) // ezMidi
+            return;
+    L146b10:
+        r[2] = {};
+        goto out;
+    out:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x1469c0, 0x146a10, 0x146a28, 0x146a30, 0x146a40, 0x146a78, 0x146a84, 0x146a54, 0x146acc, 0x146af0,
+               0x146b00, 0x146b10);
+
+    // CSound::LoadHdBd_C(int, int, int, int): it calls ezMidi, sceSifInitIopHeap, sceSifFreeIopHeap, TransHdBd.
+    DC_ROUTINE(0x146b40, "LoadHdBd_C__6CSoundFiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
+                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x146b90: goto L146b90;
+        case 0x146ba0: goto L146ba0;
+        case 0x146ba8: goto L146ba8;
+        case 0x146bb8: goto L146bb8;
+        case 0x146bc8: goto L146bc8;
+        case 0x146bd8: goto L146bd8;
+        case 0x146c28: goto L146c28;
+        case 0x146c34: goto L146c34;
+        case 0x146c04: goto L146c04;
+        case 0x146c84: goto L146c84;
+        case 0x146c90: goto L146c90;
+        case 0x146c60: goto L146c60;
+        case 0x146cd8: goto L146cd8;
+        case 0x146d1c: goto L146d1c;
+        case 0x146d2c: goto L146d2c;
+        case 0x146d3c: goto L146d3c;
+        default: break;
+        }
+        call.open(0x70, saves);
+        r[20] = r[5];
+        r[19] = r[6];
+        r[18] = r[7];
+        r[17] = r[8];
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce82c0));
+        if (r[2].ud[0] == 0)
+            goto L146cb0;
+        r[4].ud[0] = 0x2f;
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x146b90)) // ezMidi
+            return;
+    L146b90:
+        r[4].ud[0] = 0x21;
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x146ba0)) // ezMidi
+            return;
+    L146ba0:
+        if (call.callGuest(8, 0x118888, 0x146ba8)) // sceSifInitIopHeap
+            return;
+    L146ba8:
+        r[1].ud[0] = 0x1cf0000;
+        r[4].ud[0] = sx(word(call, 0x1ce82c0));
+        if (call.callGuest(8, 0x118980, 0x146bb8)) // sceSifFreeIopHeap
+            return;
+    L146bb8:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce82c0) = 0;
+        if (call.callGuest(8, 0x118888, 0x146bc8)) // sceSifInitIopHeap
+            return;
+    L146bc8:
+        r[1].ud[0] = 0x1cf0000;
+        r[4].ud[0] = sx(word(call, 0x1ce8340));
+        if (call.callGuest(8, 0x118980, 0x146bd8)) // sceSifFreeIopHeap
+            return;
+    L146bd8:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8340) = 0;
+        r[2].ud[0] = 0x70000;
+        r[2].ud[0] = r[2].ud[0] | 0xd010;
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce82c4) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8344) = r[2].uw[0];
+        r[16] = {};
+        goto L146c38;
+    L146c04:
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = 0x1cf0000;
+        r[2].ud[0] = 0x1ce82c8;
+        r[21].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[21].uw[0]));
+        if (r[2].ud[0] == 0)
+            goto L146c34;
+        if (call.callGuest(8, 0x118888, 0x146c28)) // sceSifInitIopHeap
+            return;
+    L146c28:
+        r[4].ud[0] = sx(word(call, r[21].uw[0]));
+        if (call.callGuest(8, 0x118980, 0x146c34)) // sceSifFreeIopHeap
+            return;
+    L146c34:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L146c38:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8318));
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x146c04))
+                return;
+            goto L146c04;
+        }
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8318) = 0;
+        r[16] = {};
+        goto L146c94;
+    L146c60:
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = 0x1cf0000;
+        r[2].ud[0] = 0x1ce8348;
+        r[21].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[21].uw[0]));
+        if (r[2].ud[0] == 0)
+            goto L146c90;
+        if (call.callGuest(8, 0x118888, 0x146c84)) // sceSifInitIopHeap
+            return;
+    L146c84:
+        r[4].ud[0] = sx(word(call, r[21].uw[0]));
+        if (call.callGuest(8, 0x118980, 0x146c90)) // sceSifFreeIopHeap
+            return;
+    L146c90:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L146c94:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8398));
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x146c60))
+                return;
+            goto L146c60;
+        }
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8398) = 0;
+    L146cb0:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce82c4));
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce820c) = r[2].uw[0];
+        r[4] = r[20];
+        r[5] = r[19];
+        r[6] = r[18];
+        r[7] = r[17];
+        if (call.callGuest(8, 0x143ee0, 0x146cd8)) // TransHdBd
+            return;
+    L146cd8:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8200));
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce82c0) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        r[3].ud[0] = sx(word(call, 0x1ce82c4));
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce8208));
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x10);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce8344) = r[2].uw[0];
+        r[2].ud[0] = 0x1cf0000;
+        r[5].ud[0] = 0x1ce8200;
+        r[4].ud[0] = 0x905f;
+        if (call.callGuest(8, 0x147a00, 0x146d1c)) // ezMidi
+            return;
+    L146d1c:
+        r[4].ud[0] = 0xaf;
+        r[5].ud[0] = 0x3070;
+        if (call.callGuest(8, 0x147a00, 0x146d2c)) // ezMidi
+            return;
+    L146d2c:
+        r[4].ud[0] = 0xbf;
+        r[5] = {};
+        if (call.callGuest(8, 0x147a00, 0x146d3c)) // ezMidi
+            return;
+    L146d3c:
+        r[2] = {};
+        goto out;
+    out:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x146b40, 0x146b90, 0x146ba0, 0x146ba8, 0x146bb8, 0x146bc8, 0x146bd8, 0x146c28, 0x146c34, 0x146c04,
+               0x146c84, 0x146c90, 0x146c60, 0x146cd8, 0x146d1c, 0x146d2c, 0x146d3c);
 }

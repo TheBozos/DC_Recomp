@@ -1490,6 +1490,12 @@ namespace dc::decomp
         uint32_t setTexAnimCount = 0;              // was 0x2A2AFC (gp - 0x6CF4)
         // setTexAnimCntf: setTexAnim's float counter (its bits), reset to 0 by it.
         uint32_t setTexAnimTime = 0;               // was 0x2A2B00 (gp - 0x6CF0)
+        // MesAbsDrawOff: the message windows' absolute-draw switch (DrawMesWin and DrawMesWin_sub read it).
+        uint32_t mesAbsDrawOff = 0;                // was 0x2A25A4 (gp - 0x724C)
+        // EditMapInfo: the town editor's map table (an EDIT_MAP_INFO *).
+        uint32_t editMapList = 0;                  // was 0x2A2850 (gp - 0x6FA0)
+        // NowTime: the town's clock (a float's bits; EdGetClock and EdSetClock).
+        uint32_t editNowTime = 0;                  // was 0x2A28F4 (gp - 0x6EFC)
         // BtlWakuMake2: the menu's help window shown (a byte).
         uint8_t battleHelpOn = 0;                  // was 0x2A2D38 (gp - 0x6AB8)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)

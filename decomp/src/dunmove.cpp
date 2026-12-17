@@ -850,7 +850,7 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] ^ 0x1;
         w.btScriptActive = r[2].uw[0];
         r[2].ud[0] = sx(w.btScriptActive);
-        gpWord(call, -0x724c) = r[2].uw[0];
+        world().mesAbsDrawOff = r[2].uw[0];
     L1db0bb4:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;

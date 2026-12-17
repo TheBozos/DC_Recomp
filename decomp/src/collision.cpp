@@ -6,6 +6,8 @@
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 
+#include "bozo/recomp.h"
+
 #include <cstdint>
 #include <initializer_list>
 
@@ -15,6 +17,7 @@ namespace dc::game
 
     namespace
     {
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         constexpr uint32_t kSub = 0x1217b8, kAdd = 0x1217a0, kScale = 0x1217e8, kCross = 0x121600, kDot = 0x121620;
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         void args(const Call &call, std::initializer_list<int> from) // a0, a1... = 128-bit copies of these registers
@@ -163,4 +166,57 @@ namespace dc::game
         call.close(0xc0, kMeetSaves);
     }
     DC_RESUMES(0x123230, 0x12327c, 0x123290, 0x1232a4, 0x1232b8, 0x1232c8, 0x1232dc, 0x123318, 0x12332c, 0x123348);
+
+    // ReflectionPlane(float *, float *, float *, float *): it calls DistPlanePoint, sceVu0ScaleVector, sceVu0SubVector.
+    DC_ROUTINE(0x123180, "ReflectionPlane__FPfPfPfPf", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
+                                                                    {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1231b4: goto L1231b4;
+        case 0x1231d8: goto L1231d8;
+        case 0x1231ec: goto L1231ec;
+        case 0x123200: goto L123200;
+        default: break;
+        }
+        call.open(0x70, saves);
+        word(call, call.sp()) = f[20];
+        r[19] = r[4];
+        r[18] = r[5];
+        r[17] = r[6];
+        r[16] = r[7];
+        if (call.callGuest(8, 0x123130, 0x1231b4)) // DistPlanePoint
+            return;
+    L1231b4:
+        r[2].ud[0] = 0x40000000;
+        f[1] = r[2].uw[0];
+        f[20] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[12] = f[20] ^ 0x80000000;
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[5] = r[19];
+        if (call.callGuest(8, 0x1217e8, 0x1231d8)) // sceVu0ScaleVector
+            return;
+    L1231d8:
+        r[4] = r[16];
+        r[5] = r[18];
+        r[6] = r[17];
+        if (call.callGuest(8, 0x1217b8, 0x1231ec)) // sceVu0SubVector
+            return;
+    L1231ec:
+        r[4] = r[16];
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x1217b8, 0x123200)) // sceVu0SubVector
+            return;
+    L123200:
+        f[0] = f[20];
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x123180, 0x1231b4, 0x1231d8, 0x1231ec, 0x123200);
 }

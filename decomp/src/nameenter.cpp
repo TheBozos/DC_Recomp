@@ -1,5 +1,6 @@
 // The name entry (InitNameRegist, NameEnterKey, NameEnterDraw and their draws): its name, textures and table left
 // guest RAM for the native world (world.h: name...).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -4721,4 +4722,255 @@ namespace dc::game
                0x23bf0c, 0x23bfe0, 0x23c024, 0x23c204, 0x23c214, 0x23c254, 0x23c290, 0x23c2c8, 0x23c2fc, 0x23c33c,
                0x23c388, 0x23c360, 0x23c3a8, 0x23c3b8, 0x23c4b8, 0x23c4e0, 0x23c5d0, 0x23c614, 0x23c69c, 0x23c6bc,
                0x23c704, 0x23c728, 0x23c734);
+
+    // CMenuIconAutoGet::IconMoveTarSet(int, int, int, int, float, float): a leaf (no calls).
+    DC_ROUTINE(0x238360, "IconMoveTarSet__16CMenuIconAutoGetFiiiiff", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        r[3].ud[0] = sx(r[5].uw[0] << 4);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        half(call, r[3].uw[0] + 0xa) = static_cast<uint16_t>(r[6].uw[0]);
+        half(call, r[3].uw[0] + 0x8) = static_cast<uint16_t>(r[7].uw[0]);
+        half(call, r[3].uw[0] + 0xc) = static_cast<uint16_t>(r[8].uw[0]);
+        word(call, r[3].uw[0]) = f[12];
+        word(call, r[3].uw[0] + 0x4) = f[13];
+        return;
+    }
+
+    // CMenuIconAutoGet::IconAutoMoveDraw(): it calls fptosi, DrawIconParts.
+    DC_ROUTINE(0x238390, "IconAutoMoveDraw__16CMenuIconAutoGetFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x2383e0: goto L2383e0;
+        case 0x2383f4: goto L2383f4;
+        case 0x238418: goto L238418;
+        case 0x2383bc: goto L2383bc;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[16] = r[4];
+        r[18] = {};
+        goto L23841c;
+    L2383bc:
+        r[19].ud[0] = sx(r[18].uw[0] << 4);
+        r[6].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+        r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x8)));
+        r[3].ud[0] = sd(r[20].ud[0]) < 132 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L238418;
+        f[12] = word(call, r[6].uw[0]);
+        if (call.callGuest(8, 0x1110b0, 0x2383e0)) // fptosi
+            return;
+    L2383e0:
+        r[17] = r[2];
+        r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+        f[12] = word(call, r[2].uw[0] + 0x4);
+        if (call.callGuest(8, 0x1110b0, 0x2383f4)) // fptosi
+            return;
+    L2383f4:
+        r[4] = r[20];
+        r[5] = r[17];
+        r[6] = r[2];
+        r[7] = {};
+        r[8].ud[0] = 0x280;
+        r[9].ud[0] = 0x80;
+        r[10] = {};
+        if (call.callGuest(8, 0x22d5a0, 0x238418)) // DrawIconParts
+            return;
+    L238418:
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+    L23841c:
+        r[3].ud[0] = sd(r[18].ud[0]) < 3 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x2383bc))
+                return;
+            goto L2383bc;
+        }
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x238390, 0x2383e0, 0x2383f4, 0x238418, 0x2383bc);
+
+    // GlobalNameInit(): it calls NameDefaultSet.
+    DC_ROUTINE(0x238450, "GlobalNameInit__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x238474: goto L238474;
+        case 0x238468: goto L238468;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = {};
+        goto L238478;
+    L238468:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x23c770, 0x238474)) // NameDefaultSet
+            return;
+    L238474:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L238478:
+        r[3].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x238468))
+                return;
+            goto L238468;
+        }
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x238450, 0x238474, 0x238468);
+
+    // ExitNameEnterFunc(): it calls MenuTextureDelete, CTextureManager::CleanUpTextureList, CGamePad::AutoRepeatOff,
+    // CGamePad::MenuModeOff.
+    DC_ROUTINE(0x238630, "ExitNameEnterFunc__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x238658: goto L238658;
+        case 0x238668: goto L238668;
+        case 0x238678: goto L238678;
+        case 0x238688: goto L238688;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[4].ud[0] = sx(call.sp() + 0x18);
+        r[2].ud[0] = dword(call, call.gpRelative(-0x75f8));
+        dword(call, r[4].uw[0]) = r[2].ud[0];
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dabc66)));
+        word(call, call.sp() + 0x18) = r[2].uw[0];
+        if (call.callGuest(8, 0x22d130, 0x238658)) // MenuTextureDelete
+            return;
+    L238658:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        if (call.callGuest(8, 0x133a60, 0x238668)) // CTextureManager::CleanUpTextureList
+            return;
+    L238668:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        if (call.callGuest(8, 0x12b8f0, 0x238678)) // CGamePad::AutoRepeatOff
+            return;
+    L238678:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        if (call.callGuest(8, 0x12b930, 0x238688)) // CGamePad::MenuModeOff
+            return;
+    L238688:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x238630, 0x238658, 0x238668, 0x238678, 0x238688);
+
+    // GetNameTextureInfo(CTexture **, int, int &, int &): a leaf (no calls).
+    DC_ROUTINE(0x2386a0, "GetNameTextureInfo__FPP8CTextureiRiRi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (r[5].ud[0] != 0)
+            goto L2386b8;
+        r[5].ud[0] = 0xe6;
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        goto L2386fc;
+    L2386b8:
+        r[1].ud[0] = sd(r[5].ud[0]) < 82 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L2386d4;
+        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        goto L2386fc;
+    L2386d4:
+        r[1].ud[0] = sd(r[5].ud[0]) < 162 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L2386f0;
+        r[5].ud[0] = sx(r[5].uw[0] - 0x52);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        goto L2386fc;
+    L2386f0:
+        r[5].ud[0] = sx(r[5].uw[0] - 0xa2);
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+    L2386fc:
+        r[8].ud[0] = 0xa;
+        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[8].uw[0]);
+        r[4].ud[0] = call.ctx->hi;
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        word(call, r[6].uw[0]) = r[3].uw[0];
+        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[8].uw[0]);
+        if (r[8].ud[0] != 0)
+            goto L238738;
+        call.ctx->pc = 0x238734; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+    L238738:
+        r[4].ud[0] = call.ctx->lo;
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        word(call, r[7].uw[0]) = r[3].uw[0];
+        return;
+    }
+
+    // NameCompare(short *, short *): a leaf (no calls).
+    DC_ROUTINE(0x2399d0, "NameCompare__FPsPs", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x2399e0: goto L2399e0;
+        default: break;
+        }
+        r[6] = {};
+        r[7] = {};
+        goto L239a0c;
+    L2399e0:
+        r[8].ud[0] = sx(r[7].uw[0] << 1);
+        r[2].ud[0] = sx(r[4].uw[0] + r[8].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[2].ud[0] = sx(r[5].uw[0] + r[8].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[2].ud[0] = r[3].ud[0] ^ r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
+        if (r[2].ud[0] == 0)
+            goto L239a08;
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L239a08:
+        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+    L239a0c:
+        r[2].ud[0] = sd(r[7].ud[0]) < 10 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x2399e0))
+                return;
+            goto L2399e0;
+        }
+        r[2].ud[0] = sd(r[6].ud[0]) < 10 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L239a30;
+        r[2] = {};
+        goto L239a34;
+    L239a30:
+        r[2].ud[0] = 1;
+    L239a34:
+        return;
+    }
+    DC_RESUMES(0x2399d0, 0x2399e0);
 }

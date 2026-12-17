@@ -2032,4 +2032,158 @@ namespace dc::game
         return;
     }
     DC_RESUMES(0x19b680, 0x19b6f4);
+
+    // CMapObject::DrawShadow(int): it calls CFrame::SetRotation, sceVu0CopyVector, CFrame::SetPosition,
+    // MGDrawShadowFast2, MGDrawShadow.
+    DC_ROUTINE(0x157760, "DrawShadow__10CMapObjectFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1577bc: goto L1577bc;
+        case 0x1577d8: goto L1577d8;
+        case 0x1577e8: goto L1577e8;
+        case 0x1577f8: goto L1577f8;
+        case 0x157824: goto L157824;
+        case 0x157850: goto L157850;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc4));
+        if (r[3].ud[0] == 0)
+            goto L157850;
+        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xd4));
+        if (r[3].ud[0] == 0)
+            goto L157850;
+        r[2].ud[0] = 0x250000;
+        r[2].ud[0] = 0x2540c0;
+        r[3].ud[0] = sx(call.sp() + 0x50);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+        if (call.callGuest(8, r[25].uw[0], 0x1577bc))
+            return;
+    L1577bc:
+        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xd4));
+        r[18].ud[0] = sx(call.sp() + 0x44);
+        f[12] = word(call, call.sp() + 0x40);
+        f[13] = word(call, r[18].uw[0]);
+        f[14] = word(call, call.sp() + 0x48);
+        if (call.callGuest(8, 0x128dc0, 0x1577d8)) // CFrame::SetRotation
+            return;
+    L1577d8:
+        r[4].ud[0] = sx(call.sp() + 0x40);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x10);
+        if (call.callGuest(8, 0x121830, 0x1577e8)) // sceVu0CopyVector
+            return;
+    L1577e8:
+        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xd4));
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x127ee0, 0x1577f8)) // CFrame::SetPosition
+            return;
+    L1577f8:
+        if (r[16].ud[0] == 0)
+            goto L15782c;
+        f[1] = word(call, r[17].uw[0] + 0xe0);
+        f[0] = word(call, r[18].uw[0]);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[18].uw[0]) = f[0];
+        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xd4));
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        r[6].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x1304d0, 0x157824)) // MGDrawShadowFast2
+            return;
+    L157824:
+        goto L157850;
+    L15782c:
+        f[1] = word(call, r[17].uw[0] + 0xe0);
+        f[0] = word(call, r[18].uw[0]);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[18].uw[0]) = f[0];
+        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xd4));
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        r[6].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x1305f0, 0x157850)) // MGDrawShadow
+            return;
+    L157850:
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x157760, 0x1577bc, 0x1577d8, 0x1577e8, 0x1577f8, 0x157824, 0x157850);
+
+    // CMapObject::DrawShade(): it calls CFrame::SetRotation, sceVu0CopyVector, CFrame::SetPosition, MGDrawShade.
+    DC_ROUTINE(0x157870, "DrawShade__10CMapObjectFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1578ac: goto L1578ac;
+        case 0x1578c4: goto L1578c4;
+        case 0x1578d4: goto L1578d4;
+        case 0x1578e4: goto L1578e4;
+        case 0x1578f0: goto L1578f0;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[4];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc4));
+        if (r[3].ud[0] == 0)
+            goto L1578f0;
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xd8));
+        if (r[3].ud[0] == 0)
+            goto L1578f0;
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+        if (call.callGuest(8, r[25].uw[0], 0x1578ac))
+            return;
+    L1578ac:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xd8));
+        f[12] = word(call, call.sp() + 0x20);
+        f[13] = word(call, call.sp() + 0x24);
+        f[14] = word(call, call.sp() + 0x28);
+        if (call.callGuest(8, 0x128dc0, 0x1578c4)) // CFrame::SetRotation
+            return;
+    L1578c4:
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[5].ud[0] = sx(r[16].uw[0] + 0x10);
+        if (call.callGuest(8, 0x121830, 0x1578d4)) // sceVu0CopyVector
+            return;
+    L1578d4:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xd8));
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x127ee0, 0x1578e4)) // CFrame::SetPosition
+            return;
+    L1578e4:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xd8));
+        if (call.callGuest(8, 0x130760, 0x1578f0)) // MGDrawShade
+            return;
+    L1578f0:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x157870, 0x1578ac, 0x1578c4, 0x1578d4, 0x1578e4, 0x1578f0);
+
+    // CObjectFrame::SetRotation(float, float, float): a leaf (no calls).
+    DC_ROUTINE(0x157a20, "SetRotation__12CObjectFrameFfff", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        word(call, r[4].uw[0] + 0x60) = f[12];
+        word(call, r[4].uw[0] + 0x64) = f[13];
+        word(call, r[4].uw[0] + 0x68) = f[14];
+        r[3].ud[0] = 1;
+        word(call, r[4].uw[0] + 0xc0) = r[3].uw[0];
+        return;
+    }
 }

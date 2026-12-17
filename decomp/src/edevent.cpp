@@ -730,7 +730,7 @@ namespace dc::game
     points:
         r[4] = r[21];
         r[5] = r[20];
-        f[12] = gpWord(call, -0x6efc);
+        f[12] = world().editNowTime;
         if (call.callGuest(8, 0x184750, 0x17cfd8)) // EdEventPointDraw
             return;
     pointsDrawn:

@@ -3,6 +3,8 @@
 // world (world.h: systemMes...), so every routine that reads or writes it is here, resumable at every label after
 // which it touches it.
 #include "dc/decomp/routine.h"
+
+#include "bozo/recomp.h"
 #include "dc/decomp/world.h"
 
 #include <cstdint>
@@ -23,6 +25,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
@@ -468,6 +471,382 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x17a8));
         r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
         word(call, r[4].uw[0] + 0x17a8) = r[3].uw[0];
+        return;
+    }
+
+    // ItemGetMes(int, int, int, int): it calls GetCommonItemInfo, printf, SetSystemMes.
+    DC_ROUTINE(0x160290, "ItemGetMes__Fiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x160354: goto L160354;
+        case 0x160370: goto L160370;
+        case 0x1603a4: goto L1603a4;
+        default: break;
+        }
+        call.open(0x80, saves);
+        r[20] = r[4];
+        r[19] = r[6];
+        r[18] = r[7];
+        r[2].ud[0] = 0x260000;
+        r[2].ud[0] = 0x266850;
+        r[3].ud[0] = sx(call.sp() + 0x60);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        r[2].ud[0] = 0x260000;
+        r[2].ud[0] = 0x266860;
+        r[16].ud[0] = sx(call.sp() + 0x70);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[16].uw[0], &r[2]);
+        word(call, call.sp() + 0x70) = r[5].uw[0];
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfcd60) = 0;
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfcd5c) = r[2].uw[0];
+        if (sd(r[5].ud[0]) >= 0)
+            goto L16030c;
+        word(call, call.sp() + 0x70) = 0;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfcd5c) = 0;
+    L16030c:
+        r[2].ud[0] = sx(r[20].uw[0] + 0x64);
+        word(call, call.sp() + 0x60) = r[2].uw[0];
+        r[17].ud[0] = 0xa;
+        r[2].ud[0] = sd(r[20].ud[0]) < 81 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L160328;
+        r[17].ud[0] = 0x14;
+    L160328:
+        r[2].ud[0] = sd(r[20].ud[0]) < 145 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L160338;
+        r[17].ud[0] = sx(r[17].uw[0] + 0xa);
+    L160338:
+        r[2].ud[0] = sd(r[20].ud[0]) < 257 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L160384;
+        r[17].ud[0] = 0xa;
+        r[4] = r[20];
+        if (call.callGuest(8, 0x1d0dd0, 0x160354)) // GetCommonItemInfo
+            return;
+    L160354:
+        if (r[2].ud[0] != 0)
+            goto L160378;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29a0a0;
+        r[5] = r[20];
+        if (call.callGuest(8, 0x104698, 0x160370)) // printf
+            return;
+    L160370:
+        goto L160384;
+    L160378:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x64);
+        word(call, call.sp() + 0x60) = r[2].uw[0];
+    L160384:
+        r[4] = r[17];
+        r[5] = r[19];
+        r[6].ud[0] = 8;
+        r[7] = r[18];
+        r[8].ud[0] = sx(call.sp() + 0x60);
+        r[9] = r[16];
+        if (call.callGuest(8, 0x160650, 0x1603a4)) // SetSystemMes
+            return;
+    L1603a4:
+        goto out;
+    out:
+        call.close(0x80, saves);
+    }
+    DC_RESUMES(0x160290, 0x160354, 0x160370, 0x1603a4);
+
+    // AtraGetMes(int, int, int): it calls GetAtraMsgNo, SetSystemMes.
+    DC_ROUTINE(0x1603d0, "AtraGetMes__Fiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1603fc: goto L1603fc;
+        case 0x160420: goto L160420;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[6];
+        r[2].ud[0] = 0x260000;
+        r[2].ud[0] = 0x266870;
+        r[3].ud[0] = sx(call.sp() + 0x20);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        if (call.callGuest(8, 0x218cc0, 0x1603fc)) // GetAtraMsgNo
+            return;
+    L1603fc:
+        word(call, call.sp() + 0x20) = r[2].uw[0];
+        r[4].ud[0] = 0x28;
+        r[5] = r[16];
+        r[6].ud[0] = 8;
+        r[7].ud[0] = 1;
+        r[8].ud[0] = sx(call.sp() + 0x20);
+        r[9] = {};
+        if (call.callGuest(8, 0x160650, 0x160420)) // SetSystemMes
+            return;
+    L160420:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1603d0, 0x1603fc, 0x160420);
+
+    // TecGetMes(int, int): it calls SetSystemMes.
+    DC_ROUTINE(0x160440, "TecGetMes__Fii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x16047c: goto L16047c;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[2].ud[0] = 0x260000;
+        r[2].ud[0] = 0x266880;
+        r[8].ud[0] = sx(call.sp() + 0x10);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[8].uw[0], &r[2]);
+        r[2].ud[0] = sx(r[4].uw[0] + 0x1f4);
+        word(call, call.sp() + 0x10) = r[2].uw[0];
+        r[4].ud[0] = 0x32;
+        r[6].ud[0] = 8;
+        r[7].ud[0] = 1;
+        r[9] = {};
+        if (call.callGuest(8, 0x160650, 0x16047c)) // SetSystemMes
+            return;
+    L16047c:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x160440, 0x16047c);
+
+    // MaxUpMes(int, int): it calls SetSystemMes.
+    DC_ROUTINE(0x160490, "MaxUpMes__Fii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1604c8: goto L1604c8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[2].ud[0] = 0x260000;
+        r[2].ud[0] = 0x266890;
+        r[9].ud[0] = sx(call.sp() + 0x10);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[9].uw[0], &r[2]);
+        word(call, call.sp() + 0x10) = r[4].uw[0];
+        r[4].ud[0] = 0x33;
+        r[6].ud[0] = 8;
+        r[7].ud[0] = 1;
+        r[8] = {};
+        if (call.callGuest(8, 0x160650, 0x1604c8)) // SetSystemMes
+            return;
+    L1604c8:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x160490, 0x1604c8);
+
+    // DeadMes(int, int): it calls SetSystemMes.
+    DC_ROUTINE(0x1604e0, "DeadMes__Fii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x160534: goto L160534;
+        default: break;
+        }
+        call.open(0x20, saves);
+        if (sd(r[4].ud[0]) < 0)
+            goto L1604fc;
+        r[1].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L160500;
+    L1604fc:
+        r[4] = {};
+    L160500:
+        r[2].ud[0] = 0x260000;
+        r[2].ud[0] = 0x2668a0;
+        r[8].ud[0] = sx(call.sp() + 0x10);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[8].uw[0], &r[2]);
+        r[2].ud[0] = sx(r[4].uw[0] + 0x32);
+        word(call, call.sp() + 0x10) = r[2].uw[0];
+        r[4].ud[0] = 0x3c;
+        r[6].ud[0] = 8;
+        r[7].ud[0] = 1;
+        r[9] = {};
+        if (call.callGuest(8, 0x160650, 0x160534)) // SetSystemMes
+            return;
+    L160534:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1604e0, 0x160534);
+
+    // AllDeadMes(int): it calls SetSystemMes.
+    DC_ROUTINE(0x160550, "AllDeadMes__Fi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x160578: goto L160578;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5] = r[4];
+        r[4].ud[0] = 0x3d;
+        r[6].ud[0] = 8;
+        r[7].ud[0] = 1;
+        r[8] = {};
+        r[9] = {};
+        if (call.callGuest(8, 0x160650, 0x160578)) // SetSystemMes
+            return;
+    L160578:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x160550, 0x160578);
+
+    // NotGetAtraMes(int, int): it calls SetSystemMes.
+    DC_ROUTINE(0x160590, "NotGetAtraMes__Fii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1605e4: goto L1605e4;
+        default: break;
+        }
+        call.open(0x20, saves);
+        if (sd(r[4].ud[0]) < 0)
+            goto L1605ac;
+        r[1].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1605b0;
+    L1605ac:
+        r[4].ud[0] = 1;
+    L1605b0:
+        r[2].ud[0] = 0x260000;
+        r[2].ud[0] = 0x2668b0;
+        r[8].ud[0] = sx(call.sp() + 0x10);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[8].uw[0], &r[2]);
+        r[2].ud[0] = sx(r[4].uw[0] + 0x32);
+        word(call, call.sp() + 0x10) = r[2].uw[0];
+        r[4].ud[0] = 0x46;
+        r[6].ud[0] = 8;
+        r[7] = {};
+        r[9] = {};
+        if (call.callGuest(8, 0x160650, 0x1605e4)) // SetSystemMes
+            return;
+    L1605e4:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x160590, 0x1605e4);
+
+    // DontGetItemMes(int): it calls SetSystemMes.
+    DC_ROUTINE(0x160600, "DontGetItemMes__Fi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x16063c: goto L16063c;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = 0x48;
+        r[2].ud[0] = 2;
+        if (r[4].ud[0] != r[2].ud[0])
+            goto L16061c;
+        r[3].ud[0] = 0x51;
+    L16061c:
+        r[4] = r[3];
+        r[5].ud[0] = 0x28;
+        r[6].ud[0] = 8;
+        r[7].ud[0] = 1;
+        r[8] = {};
+        r[9] = {};
+        if (call.callGuest(8, 0x160650, 0x16063c)) // SetSystemMes
+            return;
+    L16063c:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x160600, 0x16063c);
+
+    // pretest(float (*)[4], float *): a leaf (no calls).
+    DC_ROUTINE(0x160750, "pretest__FPA4_fPf", leaf, v0)
+    {
+        auto &vf = call.ctx->vu0_vf;
+        auto &r = call.ctx->r;
+        lq(call.ram, r[4].uw[0], &vf[10]);
+        lq(call.ram, (r[4].uw[0] + 0x10), &vf[11]);
+        lq(call.ram, (r[4].uw[0] + 0x20), &vf[12]);
+        lq(call.ram, (r[4].uw[0] + 0x30), &vf[13]);
+        lq(call.ram, r[5].uw[0], &vf[14]);
+        return;
+    }
+
+    // Trans_AddCell(float *, float *): a leaf (no calls).
+    DC_ROUTINE(0x160770, "Trans_AddCell__FPfPf", leaf, v0)
+    {
+        auto &vf = call.ctx->vu0_vf;
+        auto &acc = call.ctx->vu0_acc;
+        auto &r = call.ctx->r;
+        lq(call.ram, r[5].uw[0], &vf[16]);
+        bozo::vu0::mul(call.ctx, acc, vf[10], bozo::vu0::bc(vf[16], 0), 15);
+        bozo::vu0::madd(call.ctx, acc, acc, vf[11], bozo::vu0::bc(vf[16], 1), 15);
+        bozo::vu0::madd(call.ctx, acc, acc, vf[12], bozo::vu0::bc(vf[16], 2), 15);
+        bozo::vu0::madd(call.ctx, vf[17], acc, vf[13], bozo::vu0::bc(vf[16], 3), 15);
+        bozo::vu0::add(call.ctx, vf[16], vf[16], vf[14], 10);
+        sq(call.ram, r[4].uw[0], &vf[17]);
+        sq(call.ram, r[5].uw[0], &vf[16]);
+        return;
+    }
+
+    // CWater::SetParam(float, float, float, float): a leaf (no calls).
+    DC_ROUTINE(0x1607a0, "SetParam__6CWaterFffff", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        word(call, r[4].uw[0] + 0x94) = f[12];
+        word(call, r[4].uw[0] + 0x98) = f[13];
+        word(call, r[4].uw[0] + 0x9c) = f[14];
+        word(call, r[4].uw[0] + 0xa0) = f[15];
+        return;
+    }
+
+    // CWater::SetColor(unsigned char, unsigned char, unsigned char, unsigned char): a leaf (no calls).
+    DC_ROUTINE(0x1607c0, "SetColor__6CWaterFUcUcUcUc", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        byte(call, r[4].uw[0] + 0x90) = static_cast<uint8_t>(r[5].uw[0]);
+        byte(call, r[4].uw[0] + 0x91) = static_cast<uint8_t>(r[6].uw[0]);
+        byte(call, r[4].uw[0] + 0x92) = static_cast<uint8_t>(r[7].uw[0]);
+        byte(call, r[4].uw[0] + 0x93) = static_cast<uint8_t>(r[8].uw[0]);
         return;
     }
 }

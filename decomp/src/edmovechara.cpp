@@ -4239,13 +4239,13 @@ namespace dc::game
         }
         w.edMoveStride = 0;
     L16d618:
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[4].ud[0] = sx(r[18].uw[0] + 0xcb0);
         r[5].ud[0] = sx(r[2].uw[0] + 0x9a0);
         if (call.callGuest(8, 0x121830, 0x16d62c))
             return;
     L16d62c:
-        r[2].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[2].ud[0] = sx(world().editMapList);
         r[4].ud[0] = sx(r[18].uw[0] + 0xcc0);
         r[5].ud[0] = sx(r[2].uw[0] + 0x9b0);
         if (call.callGuest(8, 0x121830, 0x16d640))
@@ -5907,4 +5907,36 @@ namespace dc::game
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x1874b0, 0x187560, 0x187570, 0x1874f8, 0x1875c0, 0x1875cc, 0x1876ac, 0x1876b8, 0x1876c8, 0x187654);
+
+    // EdInitCameraParam(CCameraFollow *): it calls CCameraFollow::SetDistance, CCameraFollow::SetHeight.
+    DC_ROUTINE(0x169f80, "EdInitCameraParam__FP13CCameraFollow", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x169fa4: goto L169fa4;
+        case 0x169fb8: goto L169fb8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (r[16].ud[0] == 0)
+            goto L169fb8;
+        f[12] = gpWord(call, -0x78d8);
+        if (call.callGuest(8, 0x124b70, 0x169fa4)) // CCamera::SetDistance
+            return;
+    L169fa4:
+        r[2].ud[0] = 0x40a00000;
+        f[12] = r[2].uw[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x124bb0, 0x169fb8)) // CCamera::SetHeight
+            return;
+    L169fb8:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x169f80, 0x169fa4, 0x169fb8);
 }

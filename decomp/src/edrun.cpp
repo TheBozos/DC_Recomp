@@ -2611,7 +2611,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[4].ud[0] = 0x1d329d0;
         r[1].ud[0] = 0x1d40000;
         f[12] = word(call, 0x1d3d3f0);
-        r[5].ud[0] = sx(gpWord(call, -0x6fa0));
+        r[5].ud[0] = sx(world().editMapList);
         if (call.callGuest(8, 0x1857e0, 0x18d14c)) // EdSelectVillager
             return;
     L18d14c:

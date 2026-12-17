@@ -66,9 +66,6 @@ namespace dc::decomp
                 {"object anime", 0x1D81F20u, 0x1B00u, false},
                 // SaveFileInfo: the save files' table the memory card menus fill.
                 {"save files", 0x1D9EF80u, 0x18C0u, false},
-                // TexManager: the texture manager and its records (CTexture, 0x50 bytes each from + 0x10F8: name, size,
-                // GS place, pixels), read by the decompiled lookups and the port's native draws (gameBytes).
-                {"textures", 0x1C75870u, 0x4E50u, false},
                 // EditMes2, EditEventMes1/2, EditNameMes, EditSystemMes, EditHelpMes: the town editor's message windows
                 // (ClsMes, 0x17C0 bytes each).
                 {"editor messages", 0x1D1CD10u, 0x8E80u, false},
@@ -76,6 +73,19 @@ namespace dc::decomp
                 {"menu messages", 0x1DA0B90u, 0x5F00u, false},
                 // CharaTexAnimeData: the characters' texture animations (CTextureAnime's slots).
                 {"chara tex anime", 0x1D37450u, 0x2C00u, false},
+                // SystemMesBuffer: the system messages read at boot (sceCdRead fills it, once).
+                {"system messages", 0x1CBCA00u, 0x17740u, false},
+                // The dungeon overlay's .bss: its shot effects (ShotEffect, 0x326F0 bytes), monsters (MainMonstorUnit),
+                // the characters' effects (CharaMainEffect, CharaMainEffectCrash), the map field (DranMapField), the
+                // NPCs (NPCUnit), the hit marks (HitMark) and the collision data (CColData). The title overlay, loaded
+                // at the same addresses, reaches them only through the decompiled routines too.
+                {"shot effects", 0x1EC8940u, 0x326F0u, false},
+                {"monster units", 0x1DF87D0u, 0x10DE0u, false},
+                {"chara effects", 0x1E8DA60u, 0x142C0u, false},
+                {"map field", 0x1DE6200u, 0x9C00u, false},
+                {"npc units", 0x1EA8460u, 0x7BC0u, false},
+                {"hit marks", 0x1EBE140u, 0x6600u, false},
+                {"collision data", 0x1EFC140u, 0x3D90u, false},
             };
             constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
             constexpr uint32_t poolSize()

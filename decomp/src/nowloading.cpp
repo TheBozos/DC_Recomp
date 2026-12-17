@@ -2,6 +2,7 @@
 // 801st, the opening's) and starts the loading animation (VSyncCallBack_Load, which the port hooks); now_loading_off
 // skips the next one. The skip and a word it clears left guest RAM for the native world (world.h: nowLoading...); the
 // animation's own words stay in guest RAM (VSyncCallBack_Load reads them).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -18,6 +19,7 @@ namespace dc::game
     {
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         constexpr uint32_t kSprintf = 0x105058, kLoadFile2 = 0x13f3d0, kPictures = 0x1cfb390;
         constexpr uint32_t kFrame = 0xfac0, kDir = 0xfa40, kPath = 0xfa80; // the dir and path at sp + these
@@ -251,4 +253,378 @@ namespace dc::game
     }
     DC_RESUMES(0x153fc0, 0x154040, 0x154080, 0x154094, 0x1540e0, 0x154118, 0x154144, 0x154170, 0x15418c, 0x1541b8,
                0x1541dc, 0x154214, 0x154238, 0x1542c8, 0x1542f8);
+
+    // CActionSeq::Initialize(ACT_SEQ *, int): it calls CActionSeq::ClearSeq.
+    DC_ROUTINE(0x154b30, "Initialize__10CActionSeqFP7ACT_SEQi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x154b58: goto L154b58;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[4];
+        r[17] = r[5];
+        r[16] = r[6];
+        if (call.callGuest(8, 0x154bc0, 0x154b58)) // CActionSeq::ClearSeq
+            return;
+    L154b58:
+        word(call, r[18].uw[0] + 0xc8) = r[17].uw[0];
+        word(call, r[18].uw[0] + 0xc4) = r[16].uw[0];
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x154b30, 0x154b58);
+
+    // CActionSeq::ClearSeq(): a leaf (no calls).
+    DC_ROUTINE(0x154bc0, "ClearSeq__10CActionSeqFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        word(call, r[4].uw[0] + 0xcc) = 0;
+        word(call, r[4].uw[0] + 0x4) = 0;
+        word(call, r[4].uw[0]) = 0;
+        word(call, r[4].uw[0] + 0x40) = 0;
+        word(call, r[4].uw[0] + 0x48) = 0;
+        word(call, r[4].uw[0] + 0x4c) = 0;
+        word(call, r[4].uw[0] + 0x84) = 0;
+        word(call, r[4].uw[0] + 0x80) = 0;
+        word(call, r[4].uw[0] + 0xb0) = 0;
+        word(call, r[4].uw[0] + 0xb8) = 0;
+        word(call, r[4].uw[0] + 0xb4) = 0;
+        word(call, r[4].uw[0] + 0xc0) = 0;
+        word(call, r[4].uw[0] + 0xbc) = 0;
+        word(call, r[4].uw[0] + 0x50) = 0;
+        word(call, r[4].uw[0] + 0x44) = 0;
+        word(call, r[4].uw[0] + 0x54) = 0;
+        word(call, r[4].uw[0] + 0x58) = 0;
+        word(call, r[4].uw[0] + 0x5c) = 0;
+        word(call, r[4].uw[0] + 0x60) = 0;
+        return;
+    }
+
+    // CActionSeq::GetNextSeq(): a leaf (no calls).
+    DC_ROUTINE(0x154c20, "GetNextSeq__10CActionSeqFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x154c30: goto L154c30;
+        default: break;
+        }
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc8));
+        r[5] = {};
+        goto L154c50;
+    L154c30:
+        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[3].ud[0] != 0)
+            goto L154c48;
+        word(call, r[2].uw[0] + 0xc) = 0;
+        goto L154c64;
+    L154c48:
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x20);
+    L154c50:
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc4));
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x154c30))
+                return;
+            goto L154c30;
+        }
+        r[2] = {};
+    L154c64:
+        return;
+    }
+    DC_RESUMES(0x154c20, 0x154c30);
+
+    // CActionSeq::SyncChara(CCharacter *): it calls CActionSeq::SetPos, CActionSeq::SetRot.
+    DC_ROUTINE(0x154c70, "SyncChara__10CActionSeqFP10CCharacter", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x154cac: goto L154cac;
+        case 0x154cc4: goto L154cc4;
+        case 0x154cd4: goto L154cd4;
+        case 0x154ce4: goto L154ce4;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        word(call, r[4].uw[0] + 0xcc) = r[16].uw[0];
+        if (r[16].ud[0] == 0)
+            goto L154ce4;
+        r[4] = r[16];
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+        if (call.callGuest(8, r[25].uw[0], 0x154cac))
+            return;
+    L154cac:
+        r[4] = r[16];
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+        if (call.callGuest(8, r[25].uw[0], 0x154cc4))
+            return;
+    L154cc4:
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        if (call.callGuest(8, 0x154fc0, 0x154cd4)) // CActionSeq::SetPos
+            return;
+    L154cd4:
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x1551e0, 0x154ce4)) // CActionSeq::SetRot
+            return;
+    L154ce4:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x154c70, 0x154cac, 0x154cc4, 0x154cd4, 0x154ce4);
+
+    // CActionSeq::NextMoveSeq(): it calls CActionSeq::GetNextSeq.
+    DC_ROUTINE(0x154d00, "NextMoveSeq__10CActionSeqFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x154d18: goto L154d18;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x154c20, 0x154d18)) // CActionSeq::GetNextSeq
+            return;
+    L154d18:
+        if (r[2].ud[0] != 0)
+            goto L154d2c;
+        r[2] = {};
+        goto L154d54;
+    L154d2c:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+        if (r[3].ud[0] == 0)
+            goto L154d3c;
+        word(call, r[3].uw[0] + 0xc) = r[2].uw[0];
+    L154d3c:
+        word(call, r[16].uw[0] + 0x4) = r[2].uw[0];
+        word(call, r[2].uw[0] + 0xc) = 0;
+        r[3].ud[0] = sx(word(call, r[16].uw[0]));
+        if (r[3].ud[0] != 0)
+            goto L154d54;
+        word(call, r[16].uw[0]) = r[2].uw[0];
+    L154d54:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x154d00, 0x154d18);
+
+    // CActionSeq::NextMotionSeq(): it calls CActionSeq::GetNextSeq.
+    DC_ROUTINE(0x154d70, "NextMotionSeq__10CActionSeqFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x154d88: goto L154d88;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x154c20, 0x154d88)) // CActionSeq::GetNextSeq
+            return;
+    L154d88:
+        if (r[2].ud[0] != 0)
+            goto L154d9c;
+        r[2] = {};
+        goto L154dc4;
+    L154d9c:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xb8));
+        if (r[3].ud[0] == 0)
+            goto L154dac;
+        word(call, r[3].uw[0] + 0xc) = r[2].uw[0];
+    L154dac:
+        word(call, r[16].uw[0] + 0xb8) = r[2].uw[0];
+        word(call, r[2].uw[0] + 0xc) = 0;
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xb4));
+        if (r[3].ud[0] != 0)
+            goto L154dc4;
+        word(call, r[16].uw[0] + 0xb4) = r[2].uw[0];
+    L154dc4:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x154d70, 0x154d88);
+
+    // CActionSeq::NextAnimeSeq(): it calls CActionSeq::GetNextSeq.
+    DC_ROUTINE(0x154de0, "NextAnimeSeq__10CActionSeqFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x154df8: goto L154df8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x154c20, 0x154df8)) // CActionSeq::GetNextSeq
+            return;
+    L154df8:
+        if (r[2].ud[0] != 0)
+            goto L154e0c;
+        r[2] = {};
+        goto L154e34;
+    L154e0c:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xc0));
+        if (r[3].ud[0] == 0)
+            goto L154e1c;
+        word(call, r[3].uw[0] + 0xc) = r[2].uw[0];
+    L154e1c:
+        word(call, r[16].uw[0] + 0xc0) = r[2].uw[0];
+        word(call, r[2].uw[0] + 0xc) = 0;
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+        if (r[3].ud[0] != 0)
+            goto L154e34;
+        word(call, r[16].uw[0] + 0xbc) = r[2].uw[0];
+    L154e34:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x154de0, 0x154df8);
+
+    // CActionSeq::MoveSeq(float *, int): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
+    DC_ROUTINE(0x154e50, "MoveSeq__10CActionSeqFPfi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x154e7c: goto L154e7c;
+        case 0x154ea0: goto L154ea0;
+        case 0x154eb0: goto L154eb0;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[19] = r[4];
+        r[18] = r[5];
+        r[17] = r[6];
+        if (call.callGuest(8, 0x154d00, 0x154e7c)) // CActionSeq::NextMoveSeq
+            return;
+    L154e7c:
+        r[16] = r[2];
+        if (r[16].ud[0] == 0)
+            goto L154eb4;
+        r[2].ud[0] = 2;
+        word(call, r[16].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(r[16].uw[0] + 0x10);
+        r[5] = r[18];
+        if (call.callGuest(8, 0x121830, 0x154ea0)) // sceVu0CopyVector
+            return;
+    L154ea0:
+        r[4].ud[0] = sx(r[19].uw[0] + 0x30);
+        r[5] = r[18];
+        if (call.callGuest(8, 0x121830, 0x154eb0)) // sceVu0CopyVector
+            return;
+    L154eb0:
+        word(call, r[16].uw[0] + 0x4) = r[17].uw[0];
+    L154eb4:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x154e50, 0x154e7c, 0x154ea0, 0x154eb0);
+
+    // CActionSeq::MoveSeq(float *, float): it calls DistVector, fptosi, fptodp, _dpfgt, CActionSeq::MoveSeq.
+    DC_ROUTINE(0x154ee0, "MoveSeq__10CActionSeqFPff", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x154f14: goto L154f14;
+        case 0x154f24: goto L154f24;
+        case 0x154f40: goto L154f40;
+        case 0x154f50: goto L154f50;
+        case 0x154f70: goto L154f70;
+        default: break;
+        }
+        call.open(0x50, saves);
+        word(call, call.sp()) = f[20];
+        r[18] = r[4];
+        r[17] = r[5];
+        f[20] = f[12];
+        r[4] = r[17];
+        r[5].ud[0] = sx(r[18].uw[0] + 0x30);
+        if (call.callGuest(8, 0x123590, 0x154f14)) // DistVector
+            return;
+    L154f14:
+        f[20] = bozo::fdiv(call.ctx, f[0], f[20]);
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1110b0, 0x154f24)) // fptosi
+            return;
+    L154f24:
+        r[16] = r[2];
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fsub(call.ctx, f[20], f[0]);
+        if (call.callGuest(8, 0x111240, 0x154f40)) // fptodp
+            return;
+    L154f40:
+        r[4] = r[2];
+        r[5] = {};
+        if (call.callGuest(8, 0x100160, 0x154f50)) // _dpfgt
+            return;
+    L154f50:
+        if (r[2].ud[0] == 0)
+            goto L154f5c;
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L154f5c:
+        r[4] = r[18];
+        r[5] = r[17];
+        r[6] = r[16];
+        if (call.callGuest(8, 0x154e50, 0x154f70)) // CActionSeq::MoveSeq
+            return;
+    L154f70:
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x154ee0, 0x154f14, 0x154f24, 0x154f40, 0x154f50, 0x154f70);
+
+    // CActionSeq::MoveSeq(int): it calls CActionSeq::MoveSeq.
+    DC_ROUTINE(0x154f90, "MoveSeq__10CActionSeqFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x154fa8: goto L154fa8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[6] = r[5];
+        r[5].ud[0] = sx(r[4].uw[0] + 0x30);
+        if (call.callGuest(8, 0x154e50, 0x154fa8)) // CActionSeq::MoveSeq
+            return;
+    L154fa8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x154f90, 0x154fa8);
 }

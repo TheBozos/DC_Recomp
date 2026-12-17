@@ -4,6 +4,7 @@
 // flag, its frame count and a word RushInit sets left guest RAM for the native world (world.h: rush...); the other
 // words it sets are read by the title's draw routines. SoundProcess plays the rush's sounds (its statics: world.h:
 // rushBgmPlayed...), MotionProcess moves its characters (world.h: rushMotionCue, rushScriptFrames).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -2817,4 +2818,239 @@ namespace dc::game
     }
     DC_OVERLAY_RESUMES(title, 0x1dc8600, 0x1dc862c, 0x1dc8718, 0x1dc8738, 0x1dc8758, 0x1dc8778, 0x1dc8798, 0x1dc87d0,
                               0x1dc880c, 0x1dc885c, 0x1dc88d4, 0x1dc88e0, 0x1dc88f0, 0x1dc8638, 0x1dc8910);
+
+    // FaceChange(int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
+    // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, CTextureManager::GetTexture, MoveImageTest.
+    DC_OVERLAY_ROUTINE(title, 0x1dc8930, "FaceChange__Fi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {20, 0x60}, {19, 0x50}, {18, 0x40},
+                                                                    {17, 0x30}, {16, 0x20}};
+        switch (call.from)
+        {
+        case 0x1dc8960: goto L1dc8960;
+        case 0x1dc8970: goto L1dc8970;
+        case 0x1dc8988: goto L1dc8988;
+        case 0x1dc899c: goto L1dc899c;
+        case 0x1dc89a8: goto L1dc89a8;
+        case 0x1dc89b4: goto L1dc89b4;
+        case 0x1dc89d8: goto L1dc89d8;
+        case 0x1dc89f8: goto L1dc89f8;
+        case 0x1dc8b2c: goto L1dc8b2c;
+        case 0x1dc8bc4: goto L1dc8bc4;
+        case 0x1dc8bd4: goto L1dc8bd4;
+        case 0x1dc8be4: goto L1dc8be4;
+        case 0x1dc8bfc: goto L1dc8bfc;
+        case 0x1dc8c10: goto L1dc8c10;
+        case 0x1dc8c1c: goto L1dc8c1c;
+        case 0x1dc8c28: goto L1dc8c28;
+        default: break;
+        }
+        call.open(0xa0, saves);
+        r[20] = r[4];
+        goto L1dc89b4;
+        if (call.callGuest(8, 0x120c80, 0x1dc8960)) // sceVif1PkCnt
+            return;
+    L1dc8960:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        r[5] = {};
+        if (call.callGuest(8, 0x120e38, 0x1dc8970)) // sceVif1PkOpenDirectCode
+            return;
+    L1dc8970:
+        r[2].ud[0] = 0x1c70000;
+        r[2].ud[0] = 0x1c752c0;
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        lq(call.ram, r[2].uw[0], &r[5]);
+        if (call.callGuest(8, 0x120ec0, 0x1dc8988)) // sceVif1PkOpenGifTag
+            return;
+    L1dc8988:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        r[5].ud[0] = 0x3f;
+        r[6] = {};
+        if (call.callGuest(8, 0x121028, 0x1dc899c)) // sceVif1PkAddGsAD
+            return;
+    L1dc899c:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        if (call.callGuest(8, 0x120ed8, 0x1dc89a8)) // sceVif1PkCloseGifTag
+            return;
+    L1dc89a8:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        if (call.callGuest(8, 0x120e90, 0x1dc89b4)) // sceVif1PkCloseDirectCode
+            return;
+    L1dc89b4:
+        r[1].ud[0] = 0x1de0000;
+        r[5].ud[0] = sx(word(call, 0x1ddb0f0));
+        if (r[5].ud[0] == 0)
+            goto L1dc8c28;
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x1dc89d8)) // CTextureManager::GetTexture
+            return;
+    L1dc89d8:
+        r[16] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[1].ud[0] = 0x1de0000;
+        r[5].ud[0] = sx(word(call, 0x1ddb0f4));
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x1dc89f8)) // CTextureManager::GetTexture
+            return;
+    L1dc89f8:
+        if (r[16].ud[0] == 0)
+            goto L1dc8a08;
+        if (r[2].ud[0] != 0)
+            goto L1dc8a10;
+    L1dc8a08:
+        goto L1dc8c28;
+    L1dc8a10:
+        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
+        r[17].ud[0] = r[3].ud[0] & 0x3fff;
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x28));
+        r[18].ud[0] = r[3].ud[0] & 0x3fff;
+        r[2].ud[0] = dword(call, r[2].uw[0] + 0x28);
+        r[2].ud[0] = r[2].ud[0] >> 14;
+        r[2].ud[0] = r[2].ud[0] & 0x3f;
+        r[19].ud[0] = r[2].ud[0] << 32;
+        r[19].ud[0] = static_cast<uint64_t>(sd(r[19].ud[0]) >> 32);
+        r[2].ud[0] = dword(call, r[16].uw[0] + 0x28);
+        r[2].ud[0] = r[2].ud[0] >> 14;
+        r[2].ud[0] = r[2].ud[0] & 0x3f;
+        r[16].ud[0] = r[2].ud[0] << 32;
+        r[16].ud[0] = static_cast<uint64_t>(sd(r[16].ud[0]) >> 32);
+        r[2].ud[0] = sx(r[20].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
+        r[20].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x1de0000;
+        r[2].ud[0] = 0x1de1b44;
+        r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1ddb108) = r[2].uw[0];
+        r[1].ud[0] = 0x1de0000;
+        r[2].ud[0] = sx(word(call, 0x1ddb108));
+        r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1dc8a94;
+        r[4] = {};
+        goto L1dc8ab8;
+    L1dc8a94:
+        r[1].ud[0] = sd(r[2].ud[0]) < 18 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1dc8ab0;
+        r[4].ud[0] = 0x80;
+        r[2].ud[0] = sx(r[2].uw[0] - 0xa);
+        goto L1dc8ab8;
+    L1dc8ab0:
+        r[4].ud[0] = 0x100;
+        r[2].ud[0] = sx(r[2].uw[0] - 0x12);
+    L1dc8ab8:
+        r[1].ud[0] = 0x1de0000;
+        r[5].ud[0] = sx(word(call, 0x1ddb0fc));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
+        r[1].ud[0] = 0x1de0000;
+        r[2].ud[0] = sx(word(call, 0x1ddb110));
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        word(call, call.sp() + 0x80) = r[4].uw[0];
+        word(call, call.sp() + 0x84) = r[2].uw[0];
+        r[2].ud[0] = 0x80;
+        word(call, call.sp() + 0x88) = r[2].uw[0];
+        word(call, call.sp() + 0x8c) = r[5].uw[0];
+        dword(call, call.sp()) = 0;
+        r[3].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
+        r[1].ud[0] = 0x1de0000;
+        r[2].ud[0] = sx(word(call, 0x1ddb0f8));
+        r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+        dword(call, call.sp() + 0x8) = r[2].ud[0];
+        dword(call, call.sp() + 0x10) = 0;
+        r[4].ud[0] = 0;
+        r[5] = r[17];
+        r[6] = r[19];
+        r[7].ud[0] = 0x13;
+        r[8].ud[0] = sx(call.sp() + 0x80);
+        r[9] = r[18];
+        r[10] = r[16];
+        r[11] = r[7];
+        if (call.callGuest(8, 0x140660, 0x1dc8b2c)) // MoveImageTest
+            return;
+    L1dc8b2c:
+        r[2].ud[0] = 0x1de0000;
+        r[2].ud[0] = 0x1de1b4c;
+        r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1ddb10c) = r[2].uw[0];
+        r[1].ud[0] = 0x1de0000;
+        r[4].ud[0] = sx(word(call, 0x1ddb104));
+        r[1].ud[0] = 0x1de0000;
+        r[2].ud[0] = sx(word(call, 0x1ddb10c));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
+        r[1].ud[0] = 0x1de0000;
+        r[2].ud[0] = sx(word(call, 0x1ddb110));
+        r[3].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[2].ud[0] = 0x180;
+        word(call, call.sp() + 0x90) = r[2].uw[0];
+        word(call, call.sp() + 0x94) = r[3].uw[0];
+        r[2].ud[0] = 0x80;
+        word(call, call.sp() + 0x98) = r[2].uw[0];
+        word(call, call.sp() + 0x9c) = r[4].uw[0];
+        dword(call, call.sp()) = 0;
+        r[3].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
+        r[1].ud[0] = 0x1de0000;
+        r[2].ud[0] = sx(word(call, 0x1ddb100));
+        r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+        dword(call, call.sp() + 0x8) = r[2].ud[0];
+        dword(call, call.sp() + 0x10) = 0;
+        r[4].ud[0] = 0;
+        r[5] = r[17];
+        r[6] = r[19];
+        r[7].ud[0] = 0x13;
+        r[8].ud[0] = sx(call.sp() + 0x90);
+        r[9] = r[18];
+        r[10] = r[16];
+        r[11] = r[7];
+        if (call.callGuest(8, 0x140660, 0x1dc8bc4)) // MoveImageTest
+            return;
+    L1dc8bc4:
+        goto L1dc8c28;
+        if (call.callGuest(8, 0x120c80, 0x1dc8bd4)) // sceVif1PkCnt
+            return;
+    L1dc8bd4:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        r[5] = {};
+        if (call.callGuest(8, 0x120e38, 0x1dc8be4)) // sceVif1PkOpenDirectCode
+            return;
+    L1dc8be4:
+        r[2].ud[0] = 0x1c70000;
+        r[2].ud[0] = 0x1c752c0;
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        lq(call.ram, r[2].uw[0], &r[5]);
+        if (call.callGuest(8, 0x120ec0, 0x1dc8bfc)) // sceVif1PkOpenGifTag
+            return;
+    L1dc8bfc:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        r[5].ud[0] = 0x3f;
+        r[6] = {};
+        if (call.callGuest(8, 0x121028, 0x1dc8c10)) // sceVif1PkAddGsAD
+            return;
+    L1dc8c10:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        if (call.callGuest(8, 0x120ed8, 0x1dc8c1c)) // sceVif1PkCloseGifTag
+            return;
+    L1dc8c1c:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        if (call.callGuest(8, 0x120e90, 0x1dc8c28)) // sceVif1PkCloseDirectCode
+            return;
+    L1dc8c28:
+        goto out;
+    out:
+        call.close(0xa0, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dc8930, 0x1dc8960, 0x1dc8970, 0x1dc8988, 0x1dc899c, 0x1dc89a8, 0x1dc89b4, 0x1dc89d8,
+                              0x1dc89f8, 0x1dc8b2c, 0x1dc8bc4, 0x1dc8bd4, 0x1dc8be4, 0x1dc8bfc, 0x1dc8c10, 0x1dc8c1c,
+                              0x1dc8c28);
 }

@@ -1,6 +1,7 @@
 // CFireOmni: the fire effect's set-up (FireCreate: its flames' textures and blend tables, made once from the texture
 // manager's) and its raster draw (DrawRaster: the flame sprites, set3DSprite and MGRotTransPers3DSprite, with the GS
 // alpha and Z registers set in the draw packet: GS packets the original writes in RAM).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 
 #include "bozo/recomp.h"
@@ -986,4 +987,123 @@ namespace dc::game
                0x161e30, 0x161e40, 0x161e58, 0x161e6c, 0x161eb8, 0x161ef0, 0x161f70, 0x161f7c, 0x161f88, 0x161fa0,
                0x161fb8, 0x162070, 0x162144, 0x1621a0, 0x1621b0, 0x1621c0, 0x1621d8, 0x1621ec, 0x162204, 0x16221c,
                0x162234, 0x162240, 0x16224c);
+
+    // CFireOmni::FireStep(): it calls rand, fptosi.
+    DC_ROUTINE(0x1616f0, "FireStep__9CFireOmniFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x161770: goto L161770;
+        case 0x1617a8: goto L1617a8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        f[1] = word(call, r[4].uw[0] + 0xc);
+        f[0] = gpWord(call, -0x7e2c);
+        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[4].uw[0] + 0xc) = f[1];
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L161730;
+        }
+        f[0] = gpWord(call, -0x7e18);
+        word(call, r[16].uw[0] + 0xc) = f[0];
+    L161730:
+        f[1] = word(call, r[16].uw[0] + 0x8);
+        r[2].ud[0] = 0x3f800000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[16].uw[0] + 0x8) = f[1];
+        r[2].ud[0] = 0x43000000;
+        f[0] = r[2].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L161768;
+        }
+        word(call, r[16].uw[0] + 0x8) = 0;
+    L161768:
+        if (call.callGuest(8, 0x1046f8, 0x161770)) // rand
+            return;
+    L161770:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0xea60;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1617a8)) // fptosi
+            return;
+    L1617a8:
+        half(call, r[16].uw[0] + 0x18) = static_cast<uint16_t>(r[2].uw[0]);
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1616f0, 0x161770, 0x1617a8);
+
+    // CFireOmni::SetTexture(CTexture *, CTexture *): a leaf (no calls).
+    DC_ROUTINE(0x161aa0, "SetTexture__9CFireOmniFP8CTextureP8CTexture", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        word(call, r[4].uw[0] + 0x34) = r[5].uw[0];
+        word(call, r[4].uw[0] + 0x38) = r[6].uw[0];
+        r[3].ud[0] = 1;
+        word(call, r[4].uw[0] + 0x30) = r[3].uw[0];
+        return;
+    }
+
+    // CFireOmni::RasterStep(): it calls rand.
+    DC_ROUTINE(0x162280, "RasterStep__9CFireOmniFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x162298: goto L162298;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x1046f8, 0x162298)) // rand
+            return;
+    L162298:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[3].ud[0] = 0x40000000;
+        f[0] = r[3].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[3].ud[0] = 0x4f000000;
+        f[0] = r[3].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = word(call, r[16].uw[0] + 0x4);
+        f[1] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[16].uw[0] + 0x4) = f[1];
+        r[3].ud[0] = 0x41000000;
+        f[0] = r[3].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1622f0;
+        }
+        word(call, r[16].uw[0] + 0x4) = 0;
+    L1622f0:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x162280, 0x162298);
 }

@@ -1,5 +1,6 @@
 // The game's main loop (main): the mode it runs, the map that picks the next one, its ending flag and statics left
 // guest RAM for the native world (world.h: mainMode, mainSubMap, saveMenuMode, main...).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -1344,4 +1345,451 @@ namespace dc::game
     }
     DC_RESUMES(0x244b30, 0x244b40, 0x244b58, 0x244b70, 0x244b88, 0x244b9c, 0x244bb8, 0x244bc8, 0x244c08, 0x244c24,
                0x244c40, 0x244c54);
+
+    // LangsetProc(): it calls CGamePad::Down.
+    DC_ROUTINE(0x244d60, "LangsetProc__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x244d7c: goto L244d7c;
+        case 0x244da4: goto L244da4;
+        case 0x244df4: goto L244df4;
+        case 0x244e10: goto L244e10;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x1000;
+        if (call.callGuest(8, 0x12b870, 0x244d7c)) // CGamePad::Down
+            return;
+    L244d7c:
+        if (r[2].ud[0] == 0)
+            goto L244d90;
+        r[2].ud[0] = sx(gpWord(call, -0x6814));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        gpWord(call, -0x6814) = r[2].uw[0];
+    L244d90:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x4000;
+        if (call.callGuest(8, 0x12b870, 0x244da4)) // CGamePad::Down
+            return;
+    L244da4:
+        if (r[2].ud[0] == 0)
+            goto L244db8;
+        r[2].ud[0] = sx(gpWord(call, -0x6814));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        gpWord(call, -0x6814) = r[2].uw[0];
+    L244db8:
+        r[2].ud[0] = sx(gpWord(call, -0x6814));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L244dcc;
+        r[2].ud[0] = 4;
+        gpWord(call, -0x6814) = r[2].uw[0];
+    L244dcc:
+        r[2].ud[0] = sx(gpWord(call, -0x6814));
+        r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L244de0;
+        gpWord(call, -0x6814) = 0;
+    L244de0:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x800;
+        if (call.callGuest(8, 0x12b870, 0x244df4)) // CGamePad::Down
+            return;
+    L244df4:
+        if (r[2].ud[0] != 0)
+            goto L244e18;
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x40;
+        if (call.callGuest(8, 0x12b870, 0x244e10)) // CGamePad::Down
+            return;
+    L244e10:
+        if (r[2].ud[0] == 0)
+            goto L244e24;
+    L244e18:
+        r[2].ud[0] = 1;
+        goto L244e28;
+    L244e24:
+        r[2] = {};
+    L244e28:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x244d60, 0x244d7c, 0x244da4, 0x244df4, 0x244e10);
+
+    // LangsetDraw(): it calls setbilinear, GetVif1Packet, CTextureManager::ReloadTexture, Fader::Get,
+    // CTextureManager::GetTexture, set2DSprite.
+    DC_ROUTINE(0x244e40, "LangsetDraw__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x244e68: goto L244e68;
+        case 0x244e74: goto L244e74;
+        case 0x244ec0: goto L244ec0;
+        case 0x244ed8: goto L244ed8;
+        case 0x244f10: goto L244f10;
+        case 0x244f1c: goto L244f1c;
+        case 0x244f3c: goto L244f3c;
+        case 0x244f58: goto L244f58;
+        case 0x244f8c: goto L244f8c;
+        case 0x244f98: goto L244f98;
+        case 0x244fb8: goto L244fb8;
+        case 0x244fd4: goto L244fd4;
+        case 0x245008: goto L245008;
+        case 0x245014: goto L245014;
+        case 0x245034: goto L245034;
+        case 0x245050: goto L245050;
+        case 0x245084: goto L245084;
+        case 0x245090: goto L245090;
+        case 0x2450b0: goto L2450b0;
+        case 0x2450cc: goto L2450cc;
+        case 0x245100: goto L245100;
+        case 0x24510c: goto L24510c;
+        case 0x24512c: goto L24512c;
+        case 0x245148: goto L245148;
+        case 0x24517c: goto L24517c;
+        case 0x245188: goto L245188;
+        case 0x2451a8: goto L2451a8;
+        case 0x2451c4: goto L2451c4;
+        default: break;
+        }
+        call.open(0x70, saves);
+        r[4].ud[0] = 1;
+        if (call.callGuest(8, 0x15bc10, 0x244e68)) // setbilinear
+            return;
+    L244e68:
+        r[5] = {};
+        goto L244e90;
+    L244e74:
+        r[4].ud[0] = 0x40;
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[2].ud[0] = 0x1db0000;
+        r[2].ud[0] = 0x1dabc80;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = r[4].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L244e90:
+        r[2].ud[0] = sd(r[5].ud[0]) < 5 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x244e74))
+                return;
+            goto L244e74;
+        }
+        r[4].ud[0] = 0x80;
+        r[2].ud[0] = sx(gpWord(call, -0x6814));
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x1db0000;
+        r[2].ud[0] = 0x1dabc80;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = r[4].uw[0];
+        if (call.callGuest(8, 0x12e280, 0x244ec0)) // GetVif1Packet
+            return;
+    L244ec0:
+        r[3].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[2];
+        r[6] = {};
+        if (call.callGuest(8, 0x133070, 0x244ed8)) // CTextureManager::ReloadTexture
+            return;
+    L244ed8:
+        r[2].ud[0] = 0x9e;
+        word(call, call.sp() + 0x60) = r[2].uw[0];
+        r[17].ud[0] = sx(call.sp() + 0x64);
+        word(call, r[17].uw[0]) = 0;
+        r[2].ud[0] = 0x144;
+        r[18].ud[0] = sx(call.sp() + 0x68);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x5a;
+        r[19].ud[0] = sx(call.sp() + 0x6c);
+        word(call, r[19].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(call.gpRelative(-0x6818));
+        r[5].ud[0] = 0x80;
+        if (call.callGuest(8, 0x245270, 0x244f10)) // Fader::Get
+            return;
+    L244f10:
+        r[16] = r[2];
+        if (call.callGuest(8, 0x12e280, 0x244f1c)) // GetVif1Packet
+            return;
+    L244f1c:
+        r[20] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29fe10;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x244f3c)) // CTextureManager::GetTexture
+            return;
+    L244f3c:
+        r[8].ud[0] = r[16].ud[0] & 0xff;
+        r[4] = r[20];
+        r[5] = r[2];
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        r[7] = r[6];
+        if (call.callGuest(8, 0x15f090, 0x244f58)) // set2DSprite
+            return;
+    L244f58:
+        r[2].ud[0] = 0x9e;
+        word(call, call.sp() + 0x60) = r[2].uw[0];
+        r[2].ud[0] = 0x5f;
+        word(call, r[17].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x144;
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x3c;
+        word(call, r[19].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(call.gpRelative(-0x6818));
+        r[1].ud[0] = 0x1db0000;
+        r[5].ud[0] = sx(word(call, 0x1dabc80));
+        if (call.callGuest(8, 0x245270, 0x244f8c)) // Fader::Get
+            return;
+    L244f8c:
+        r[16] = r[2];
+        if (call.callGuest(8, 0x12e280, 0x244f98)) // GetVif1Packet
+            return;
+    L244f98:
+        r[20] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29fe10;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x244fb8)) // CTextureManager::GetTexture
+            return;
+    L244fb8:
+        r[8].ud[0] = r[16].ud[0] & 0xff;
+        r[4] = r[20];
+        r[5] = r[2];
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        r[7] = r[6];
+        if (call.callGuest(8, 0x15f090, 0x244fd4)) // set2DSprite
+            return;
+    L244fd4:
+        r[2].ud[0] = 0x9e;
+        word(call, call.sp() + 0x60) = r[2].uw[0];
+        r[2].ud[0] = 0x9c;
+        word(call, r[17].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x144;
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x3c;
+        word(call, r[19].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(call.gpRelative(-0x6818));
+        r[1].ud[0] = 0x1db0000;
+        r[5].ud[0] = sx(word(call, 0x1dabc84));
+        if (call.callGuest(8, 0x245270, 0x245008)) // Fader::Get
+            return;
+    L245008:
+        r[16] = r[2];
+        if (call.callGuest(8, 0x12e280, 0x245014)) // GetVif1Packet
+            return;
+    L245014:
+        r[20] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29fe10;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x245034)) // CTextureManager::GetTexture
+            return;
+    L245034:
+        r[8].ud[0] = r[16].ud[0] & 0xff;
+        r[4] = r[20];
+        r[5] = r[2];
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        r[7] = r[6];
+        if (call.callGuest(8, 0x15f090, 0x245050)) // set2DSprite
+            return;
+    L245050:
+        r[2].ud[0] = 0x9e;
+        word(call, call.sp() + 0x60) = r[2].uw[0];
+        r[2].ud[0] = 0xd9;
+        word(call, r[17].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x144;
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x3c;
+        word(call, r[19].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(call.gpRelative(-0x6818));
+        r[1].ud[0] = 0x1db0000;
+        r[5].ud[0] = sx(word(call, 0x1dabc88));
+        if (call.callGuest(8, 0x245270, 0x245084)) // Fader::Get
+            return;
+    L245084:
+        r[16] = r[2];
+        if (call.callGuest(8, 0x12e280, 0x245090)) // GetVif1Packet
+            return;
+    L245090:
+        r[20] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29fe10;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x2450b0)) // CTextureManager::GetTexture
+            return;
+    L2450b0:
+        r[8].ud[0] = r[16].ud[0] & 0xff;
+        r[4] = r[20];
+        r[5] = r[2];
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        r[7] = r[6];
+        if (call.callGuest(8, 0x15f090, 0x2450cc)) // set2DSprite
+            return;
+    L2450cc:
+        r[2].ud[0] = 0x9e;
+        word(call, call.sp() + 0x60) = r[2].uw[0];
+        r[2].ud[0] = 0x116;
+        word(call, r[17].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x144;
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x3c;
+        word(call, r[19].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(call.gpRelative(-0x6818));
+        r[1].ud[0] = 0x1db0000;
+        r[5].ud[0] = sx(word(call, 0x1dabc8c));
+        if (call.callGuest(8, 0x245270, 0x245100)) // Fader::Get
+            return;
+    L245100:
+        r[16] = r[2];
+        if (call.callGuest(8, 0x12e280, 0x24510c)) // GetVif1Packet
+            return;
+    L24510c:
+        r[20] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29fe10;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x24512c)) // CTextureManager::GetTexture
+            return;
+    L24512c:
+        r[8].ud[0] = r[16].ud[0] & 0xff;
+        r[4] = r[20];
+        r[5] = r[2];
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        r[7] = r[6];
+        if (call.callGuest(8, 0x15f090, 0x245148)) // set2DSprite
+            return;
+    L245148:
+        r[2].ud[0] = 0x9e;
+        word(call, call.sp() + 0x60) = r[2].uw[0];
+        r[2].ud[0] = 0x153;
+        word(call, r[17].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x144;
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x3c;
+        word(call, r[19].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(call.gpRelative(-0x6818));
+        r[1].ud[0] = 0x1db0000;
+        r[5].ud[0] = sx(word(call, 0x1dabc90));
+        if (call.callGuest(8, 0x245270, 0x24517c)) // Fader::Get
+            return;
+    L24517c:
+        r[16] = r[2];
+        if (call.callGuest(8, 0x12e280, 0x245188)) // GetVif1Packet
+            return;
+    L245188:
+        r[17] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29fe10;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x2451a8)) // CTextureManager::GetTexture
+            return;
+    L2451a8:
+        r[8].ud[0] = r[16].ud[0] & 0xff;
+        r[4] = r[17];
+        r[5] = r[2];
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        r[7] = r[6];
+        if (call.callGuest(8, 0x15f090, 0x2451c4)) // set2DSprite
+            return;
+    L2451c4:
+        goto out;
+    out:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x244e40, 0x244e68, 0x244e74, 0x244ec0, 0x244ed8, 0x244f10, 0x244f1c, 0x244f3c, 0x244f58, 0x244f8c,
+               0x244f98, 0x244fb8, 0x244fd4, 0x245008, 0x245014, 0x245034, 0x245050, 0x245084, 0x245090, 0x2450b0,
+               0x2450cc, 0x245100, 0x24510c, 0x24512c, 0x245148, 0x24517c, 0x245188, 0x2451a8, 0x2451c4);
+
+    // Fader::In(): a leaf (no calls).
+    DC_ROUTINE(0x2451f0, "In__5FaderFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L24522c;
+        r[2].ud[0] = sx(r[2].uw[0] + 0x4);
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L245220;
+        r[2].ud[0] = 0x80;
+        word(call, r[4].uw[0]) = r[2].uw[0];
+    L245220:
+        r[2] = {};
+        goto L245230;
+    L24522c:
+        r[2].ud[0] = 1;
+    L245230:
+        return;
+    }
+
+    // Fader::Out(): a leaf (no calls).
+    DC_ROUTINE(0x245240, "Out__5FaderFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        if (sd(r[2].ud[0]) <= 0)
+            goto L245260;
+        r[2].ud[0] = sx(r[2].uw[0] - 0x4);
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        r[2] = {};
+        goto L245264;
+    L245260:
+        r[2].ud[0] = 1;
+    L245264:
+        return;
+    }
+
+    // Fader::Get(int): it calls fptosi.
+    DC_ROUTINE(0x245270, "Get__5FaderFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x2452a8: goto L2452a8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        f[0] = word(call, r[4].uw[0]);
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x43000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = r[5].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fmul(call.ctx, f[12], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x2452a8)) // fptosi
+            return;
+    L2452a8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x245270, 0x2452a8);
 }

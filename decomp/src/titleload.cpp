@@ -2,6 +2,7 @@
 // models, the dancers' places, a model, the effect group with its buffer and the shadow model; and the shadow's draw
 // (DrawShadow). The effect buffer and the shadow model left guest RAM for the native world (world.h:
 // titleEffectBuffer, titleShadowModel); the group itself (gp - 0x6728) stays, its address is taken.
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -19,6 +20,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         constexpr uint32_t kWaitLoading = 0x153f70, kFrameAttr = 0x127d40, kSetAttr = 0x128b50,
@@ -721,4 +723,312 @@ namespace dc::game
         call.close(0x50, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1dd1760, 0x1dd1778, 0x1dd17bc, 0x1dd17d4, 0x1dd17ec);
+
+    // ShisaiShadow(): it calls CTextureManager::ReloadTexture, CFrame::SearchFrame, CFrame::GetLWMatrix, DrawShadow.
+    DC_OVERLAY_ROUTINE(title, 0x1db79b0, "ShisaiShadow__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1db79dc: goto L1db79dc;
+        case 0x1db79f4: goto L1db79f4;
+        case 0x1db7a04: goto L1db7a04;
+        case 0x1db7a24: goto L1db7a24;
+        case 0x1db7a3c: goto L1db7a3c;
+        case 0x1db7a4c: goto L1db7a4c;
+        case 0x1db7a60: goto L1db7a60;
+        default: break;
+        }
+        call.open(0x80, saves);
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0;
+        r[6].ud[0] = 6;
+        if (call.callGuest(8, 0x133070, 0x1db79dc)) // CTextureManager::ReloadTexture
+            return;
+    L1db79dc:
+        r[1].ud[0] = 0x1df0000;
+        r[4].ud[0] = sx(word(call, 0x1df22fc));
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddf40;
+        if (call.callGuest(8, 0x128700, 0x1db79f4)) // CFrame::SearchFrame
+            return;
+    L1db79f4:
+        r[4] = r[2];
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x1281b0, 0x1db7a04)) // CFrame::GetLWMatrix
+            return;
+    L1db7a04:
+        r[18].ud[0] = sx(call.sp() + 0x70);
+        f[12] = word(call, r[18].uw[0]);
+        r[17].ud[0] = sx(call.sp() + 0x74);
+        f[13] = word(call, r[17].uw[0]);
+        r[16].ud[0] = sx(call.sp() + 0x78);
+        f[14] = word(call, r[16].uw[0]);
+        if (call.callGuest(8, 0x1db7a80, 0x1db7a24)) // DrawShadow
+            return;
+    L1db7a24:
+        r[1].ud[0] = 0x1df0000;
+        r[4].ud[0] = sx(word(call, 0x1df22fc));
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddf48;
+        if (call.callGuest(8, 0x128700, 0x1db7a3c)) // CFrame::SearchFrame
+            return;
+    L1db7a3c:
+        r[4] = r[2];
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x1281b0, 0x1db7a4c)) // CFrame::GetLWMatrix
+            return;
+    L1db7a4c:
+        f[12] = word(call, r[18].uw[0]);
+        f[13] = word(call, r[17].uw[0]);
+        f[14] = word(call, r[16].uw[0]);
+        if (call.callGuest(8, 0x1db7a80, 0x1db7a60)) // DrawShadow
+            return;
+    L1db7a60:
+        goto out;
+    out:
+        call.close(0x80, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db79b0, 0x1db79dc, 0x1db79f4, 0x1db7a04, 0x1db7a24, 0x1db7a3c, 0x1db7a4c, 0x1db7a60);
+
+    // DrawProcI(): it calls CTextureManager::ReloadTexture, CMap::Draw, CCharacter::Step, CCharacter::Draw,
+    // sceVu0CopyMatrix, MGSetPLight, CTextureManager::GetTexture, MGBeginDrawShadow and others.
+    DC_OVERLAY_ROUTINE(title, 0x1dd14c0, "DrawProcI__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
+        switch (call.from)
+        {
+        case 0x1dd14e0: goto L1dd14e0;
+        case 0x1dd14f0: goto L1dd14f0;
+        case 0x1dd1500: goto L1dd1500;
+        case 0x1dd1524: goto L1dd1524;
+        case 0x1dd1550: goto L1dd1550;
+        case 0x1dd1560: goto L1dd1560;
+        case 0x1dd1570: goto L1dd1570;
+        case 0x1dd159c: goto L1dd159c;
+        case 0x1dd15ac: goto L1dd15ac;
+        case 0x1dd15bc: goto L1dd15bc;
+        case 0x1dd15e0: goto L1dd15e0;
+        case 0x1dd15f4: goto L1dd15f4;
+        case 0x1dd1618: goto L1dd1618;
+        case 0x1dd1630: goto L1dd1630;
+        case 0x1dd164c: goto L1dd164c;
+        case 0x1dd1658: goto L1dd1658;
+        case 0x1dd1668: goto L1dd1668;
+        case 0x1dd1678: goto L1dd1678;
+        case 0x1dd1684: goto L1dd1684;
+        case 0x1dd1698: goto L1dd1698;
+        case 0x1dd16ac: goto L1dd16ac;
+        case 0x1dd16c4: goto L1dd16c4;
+        case 0x1dd16e0: goto L1dd16e0;
+        case 0x1dd16f0: goto L1dd16f0;
+        case 0x1dd1704: goto L1dd1704;
+        case 0x1dd1714: goto L1dd1714;
+        case 0x1dd172c: goto L1dd172c;
+        case 0x1dd174c: goto L1dd174c;
+        default: break;
+        }
+        call.open(0xb0, saves);
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0;
+        r[6].ud[0] = 0xa;
+        if (call.callGuest(8, 0x133070, 0x1dd14e0)) // CTextureManager::ReloadTexture
+            return;
+    L1dd14e0:
+        r[2].ud[0] = 0x1e20000;
+        r[4].ud[0] = 0x1e1ba30;
+        if (call.callGuest(8, 0x1439c0, 0x1dd14f0)) // CMap::Draw
+            return;
+    L1dd14f0:
+        r[2].ud[0] = 0x1e20000;
+        r[4].ud[0] = 0x1e1a450;
+        if (call.callGuest(8, 0x1439c0, 0x1dd1500)) // CMap::Draw
+            return;
+    L1dd1500:
+        r[1].ud[0] = 0x1e30000;
+        r[3].ud[0] = sx(word(call, 0x1e2e9c0));
+        r[2].ud[0] = 0x12;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1dd1524;
+        r[2].ud[0] = 0x1e20000;
+        r[4].ud[0] = 0x1e1af40;
+        if (call.callGuest(8, 0x1439c0, 0x1dd1524)) // CMap::Draw
+            return;
+    L1dd1524:
+        r[1].ud[0] = 0x1e30000;
+        r[2].ud[0] = byte(call, 0x1e2ea24);
+        if (r[2].ud[0] == 0)
+            goto L1dd1570;
+        r[1].ud[0] = 0x1e40000;
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1e3d011)));
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0;
+        if (call.callGuest(8, 0x133070, 0x1dd1550)) // CTextureManager::ReloadTexture
+            return;
+    L1dd1550:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df1090;
+        if (call.callGuest(8, 0x138530, 0x1dd1560)) // CCharacter::Step
+            return;
+    L1dd1560:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df1090;
+        if (call.callGuest(8, 0x139310, 0x1dd1570)) // CCharacter::Draw
+            return;
+    L1dd1570:
+        r[1].ud[0] = 0x1e30000;
+        r[2].ud[0] = byte(call, 0x1e2ea58);
+        if (r[2].ud[0] == 0)
+            goto L1dd15bc;
+        r[1].ud[0] = 0x1e40000;
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1e3d012)));
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0;
+        if (call.callGuest(8, 0x133070, 0x1dd159c)) // CTextureManager::ReloadTexture
+            return;
+    L1dd159c:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df2240;
+        if (call.callGuest(8, 0x138530, 0x1dd15ac)) // CCharacter::Step
+            return;
+    L1dd15ac:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df2240;
+        if (call.callGuest(8, 0x139310, 0x1dd15bc)) // CCharacter::Draw
+            return;
+    L1dd15bc:
+        r[1].ud[0] = 0x1e30000;
+        r[2].ud[0] = byte(call, 0x1e2e9f0);
+        if (r[2].ud[0] == 0)
+            goto L1dd1714;
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[2].ud[0] = 0x250000;
+        r[5].ud[0] = 0x251b80;
+        if (call.callGuest(8, 0x121840, 0x1dd15e0)) // sceVu0CopyMatrix
+            return;
+    L1dd15e0:
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[2].ud[0] = 0x250000;
+        r[5].ud[0] = 0x251bc0;
+        if (call.callGuest(8, 0x121840, 0x1dd15f4)) // sceVu0CopyMatrix
+            return;
+    L1dd15f4:
+        f[0] = gpWord(call, -0x7e30);
+        r[1].ud[0] = 0x250000;
+        word(call, 0x251b90) = f[0];
+        r[2].ud[0] = 0x250000;
+        r[4].ud[0] = 0x251b80;
+        r[2].ud[0] = 0x250000;
+        r[5].ud[0] = 0x251bc0;
+        if (call.callGuest(8, 0x12dc20, 0x1dd1618)) // MGSetPLight
+            return;
+    L1dd1618:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0;
+        r[6].ud[0] = 0x17;
+        if (call.callGuest(8, 0x133070, 0x1dd1630)) // CTextureManager::ReloadTexture
+            return;
+    L1dd1630:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1de0488;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x1dd164c)) // CTextureManager::GetTexture
+            return;
+    L1dd164c:
+        r[4].ud[0] = dword(call, r[2].uw[0] + 0x28);
+        if (call.callGuest(8, 0x1308a0, 0x1dd1658)) // MGBeginDrawShadow
+            return;
+    L1dd1658:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1defee0;
+        if (call.callGuest(8, 0x138c90, 0x1dd1668)) // CCharacter::ShadowStep
+            return;
+    L1dd1668:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1defee0;
+        if (call.callGuest(8, 0x139700, 0x1dd1678)) // CCharacter::DrawShadow
+            return;
+    L1dd1678:
+        r[4].ud[0] = 0x34;
+        if (call.callGuest(8, 0x130b30, 0x1dd1684)) // MGEndDrawShadow
+            return;
+    L1dd1684:
+        r[2].ud[0] = 0x250000;
+        r[4].ud[0] = 0x251b80;
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x121840, 0x1dd1698)) // sceVu0CopyMatrix
+            return;
+    L1dd1698:
+        r[2].ud[0] = 0x250000;
+        r[4].ud[0] = 0x251bc0;
+        r[5].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x121840, 0x1dd16ac)) // sceVu0CopyMatrix
+            return;
+    L1dd16ac:
+        r[2].ud[0] = 0x250000;
+        r[4].ud[0] = 0x251b80;
+        r[2].ud[0] = 0x250000;
+        r[5].ud[0] = 0x251bc0;
+        if (call.callGuest(8, 0x12dc20, 0x1dd16c4)) // MGSetPLight
+            return;
+    L1dd16c4:
+        r[1].ud[0] = 0x1e40000;
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1e3d010)));
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0;
+        if (call.callGuest(8, 0x133070, 0x1dd16e0)) // CTextureManager::ReloadTexture
+            return;
+    L1dd16e0:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1defee0;
+        if (call.callGuest(8, 0x138530, 0x1dd16f0)) // CCharacter::Step
+            return;
+    L1dd16f0:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1defee0;
+        r[5] = {};
+        if (call.callGuest(8, 0x138e50, 0x1dd1704)) // CCharacter::ClothStep
+            return;
+    L1dd1704:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1defee0;
+        if (call.callGuest(8, 0x139310, 0x1dd1714)) // CCharacter::Draw
+            return;
+    L1dd1714:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0;
+        r[6].ud[0] = 0x16;
+        if (call.callGuest(8, 0x133070, 0x1dd172c)) // CTextureManager::ReloadTexture
+            return;
+    L1dd172c:
+        r[4].ud[0] = sx(call.sp() + 0xa8);
+        r[2].ud[0] = dword(call, call.gpRelative(-0x7528));
+        dword(call, r[4].uw[0]) = r[2].ud[0];
+        r[5].ud[0] = 2;
+        r[6].ud[0] = 0x20;
+        r[7] = {};
+        if (call.callGuest(8, 0x1652c0, 0x1dd174c)) // DepthOfField
+            return;
+    L1dd174c:
+        goto out;
+    out:
+        call.close(0xb0, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dd14c0, 0x1dd14e0, 0x1dd14f0, 0x1dd1500, 0x1dd1524, 0x1dd1550, 0x1dd1560, 0x1dd1570,
+                              0x1dd159c, 0x1dd15ac, 0x1dd15bc, 0x1dd15e0, 0x1dd15f4, 0x1dd1618, 0x1dd1630, 0x1dd164c,
+                              0x1dd1658, 0x1dd1668, 0x1dd1678, 0x1dd1684, 0x1dd1698, 0x1dd16ac, 0x1dd16c4, 0x1dd16e0,
+                              0x1dd16f0, 0x1dd1704, 0x1dd1714, 0x1dd172c, 0x1dd174c);
 }

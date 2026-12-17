@@ -17,6 +17,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         uint64_t sh(uint16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         // The event's record: its state (a half), its frame count, the level (a half; fades 0..128), a flag (a half),
         // the answers' count and two more halves.
@@ -356,4 +357,133 @@ namespace dc::game
     }
     DC_RESUMES(0x232e30, 0x232e5c, 0x232e70, 0x232e84, 0x232e9c, 0x232eac, 0x232ec4, 0x232ecc, 0x232ef8, 0x232f04,
                0x232f1c, 0x232f98, 0x232fbc);
+
+    // EastKingMsgDraw(): it calls ClsMes::MakeMesWin, MenuTextureReload, GetMenuCommonPutXY, ClsMes::Step,
+    // ClsMes::DrawMesWin.
+    DC_ROUTINE(0x232c60, "EastKingMsgDraw__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x232cb0: goto L232cb0;
+        case 0x232cc0: goto L232cc0;
+        case 0x232db4: goto L232db4;
+        case 0x232de0: goto L232de0;
+        case 0x232df0: goto L232df0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84c)));
+        if (r[2].ud[0] == 0)
+            goto L232cb0;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1daa73c));
+        r[1].ud[0] = 0x1db0000;
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa860)));
+        if (r[2].ud[0] == r[5].ud[0])
+            goto L232cb0;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa864)));
+        if (r[2].ud[0] == 0)
+            goto L232cb0;
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da9080;
+        if (call.callGuest(8, 0x150550, 0x232cb0)) // ClsMes::MakeMesWin
+            return;
+    L232cb0:
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = sx(word(call, 0x1daa7cc));
+        if (call.callGuest(8, 0x22d0e0, 0x232cc0)) // MenuTextureReload
+            return;
+    L232cc0:
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa854)));
+        r[3].ud[0] = 3;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L232d34;
+        r[3].ud[0] = 1;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L232d34;
+        r[3].ud[0] = 4;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L232d18;
+        r[3].ud[0] = 2;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L232d18;
+        if (r[4].ud[0] == 0)
+            goto L232d08;
+        goto L232d48;
+    L232d08:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84c)));
+        if (r[3].ud[0] == 0)
+            goto L232d48;
+    L232d18:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        r[3].ud[0] = sx(r[3].uw[0] + 0x2);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1daa86a) = static_cast<uint16_t>(r[3].uw[0]);
+        goto L232d48;
+    L232d34:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        r[3].ud[0] = sx(r[3].uw[0] - 0x2);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1daa86a) = static_cast<uint16_t>(r[3].uw[0]);
+    L232d48:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        if (sd(r[3].ud[0]) >= 0)
+            goto L232d60;
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1daa86a) = static_cast<uint16_t>(0);
+    L232d60:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        r[1].ud[0] = sd(r[3].ud[0]) < 129 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L232d80;
+        r[3].ud[0] = 0x80;
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1daa86a) = static_cast<uint16_t>(r[3].uw[0]);
+    L232d80:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84c)));
+        if (r[3].ud[0] == 0)
+            goto L232df0;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da9088));
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
+        r[2].ud[0] = 0x14c;
+        r[5].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da9080;
+        if (call.callGuest(8, 0x22c0d0, 0x232db4)) // GetMenuCommonPutXY
+            return;
+    L232db4:
+        r[2].ud[0] = 0x132;
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da9084) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1daa754) = r[2].uw[0];
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da9080;
+        if (call.callGuest(8, 0x14dd90, 0x232de0)) // ClsMes::Step
+            return;
+    L232de0:
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da9080;
+        if (call.callGuest(8, 0x153310, 0x232df0)) // ClsMes::DrawMesWin
+            return;
+    L232df0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x232c60, 0x232cb0, 0x232cc0, 0x232db4, 0x232de0, 0x232df0);
 }

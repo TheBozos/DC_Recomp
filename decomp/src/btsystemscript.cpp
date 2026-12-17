@@ -2293,4 +2293,3152 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bb9f8:
         return;
     }
+
+    // CWeaponElement::Draw_Wind(): it calls CTextureManager::GetTexture, sceVu0CopyVector, sceVu0UnitMatrix,
+    // sceVu0RotMatrixY, sceVu0ApplyMatrix, MGRotTransPers3DSprite, fptoui, set3DSprite.
+    DC_ROUTINE(0x1b9880, "Draw_Wind__14CWeaponElementFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {23, 0x80}, {22, 0x70}, {21, 0x60},
+                                                                    {20, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
+                                                                    {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1b98cc: goto L1b98cc;
+        case 0x1b98e0: goto L1b98e0;
+        case 0x1b9948: goto L1b9948;
+        case 0x1b9960: goto L1b9960;
+        case 0x1b997c: goto L1b997c;
+        case 0x1b99dc: goto L1b99dc;
+        case 0x1b9a48: goto L1b9a48;
+        case 0x1b9a70: goto L1b9a70;
+        case 0x1b98f4: goto L1b98f4;
+        default: break;
+        }
+        call.open(0x190, saves);
+        word(call, call.sp()) = f[20];
+        r[21] = r[4];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29bc88;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x1b98cc)) // CTextureManager::GetTexture
+            return;
+    L1b98cc:
+        r[16] = r[2];
+        r[4].ud[0] = sx(call.sp() + 0xe0);
+        r[5].ud[0] = sx(word(call, r[21].uw[0]));
+        if (call.callGuest(8, 0x121830, 0x1b98e0)) // sceVu0CopyVector
+            return;
+    L1b98e0:
+        r[3].ud[0] = 0x3f800000;
+        word(call, call.sp() + 0xfc) = r[3].uw[0];
+        r[17] = {};
+        goto L1b9a74;
+    L1b98f4:
+        r[3].ud[0] = sx(r[17].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
+        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6fa)));
+        r[19].ud[0] = sx(r[17].uw[0] << 2);
+        r[3].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
+        r[20].ud[0] = sx(r[3].uw[0] + 0x520);
+        f[1] = word(call, r[3].uw[0] + 0x520);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1b9a70;
+        }
+        f[1] = word(call, r[3].uw[0] + 0x420);
+        f[0] = word(call, r[3].uw[0] + 0x4a0);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = word(call, r[21].uw[0] + 0x5b0);
+        f[20] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[4].ud[0] = sx(call.sp() + 0x100);
+        if (call.callGuest(8, 0x1218a8, 0x1b9948)) // sceVu0UnitMatrix
+            return;
+    L1b9948:
+        r[2].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0x140);
+        r[5].ud[0] = sx(call.sp() + 0x100);
+        f[12] = word(call, r[2].uw[0] + 0x5b4);
+        if (call.callGuest(8, 0x121a98, 0x1b9960)) // sceVu0RotMatrixY
+            return;
+    L1b9960:
+        r[2].ud[0] = sx(r[17].uw[0] << 4);
+        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0xf0);
+        r[5].ud[0] = sx(call.sp() + 0x140);
+        r[6].ud[0] = sx(r[2].uw[0] + 0x20);
+        if (call.callGuest(8, 0x121588, 0x1b997c)) // sceVu0ApplyMatrix
+            return;
+    L1b997c:
+        f[1] = word(call, call.sp() + 0xf0);
+        f[0] = word(call, call.sp() + 0xe0);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, call.sp() + 0xf0) = f[0];
+        f[1] = word(call, call.sp() + 0xf4);
+        f[0] = word(call, call.sp() + 0xe4);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, call.sp() + 0xf4) = f[0];
+        f[1] = word(call, call.sp() + 0xf8);
+        f[0] = word(call, call.sp() + 0xe8);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, call.sp() + 0xf8) = f[0];
+        r[19].ud[0] = sx(call.sp() + 0xd0);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[13] = bozo::fdiv(call.ctx, f[20], f[0]);
+        r[4].ud[0] = sx(call.sp() + 0xa0);
+        r[5] = r[19];
+        r[6].ud[0] = sx(call.sp() + 0xf0);
+        f[12] = f[20];
+        r[7] = {};
+        if (call.callGuest(8, 0x12e740, 0x1b99dc)) // MGRotTransPers3DSprite
+            return;
+    L1b99dc:
+        r[3].ud[0] = 1;
+        if (r[2].ud[0] != r[3].ud[0])
+            goto L1b9a70;
+        r[2].ud[0] = sx(word(call, r[19].uw[0]));
+        r[22].ud[0] = sx(call.sp() + 0xb0);
+        word(call, r[22].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0xa4));
+        word(call, call.sp() + 0xb4) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0xa8));
+        word(call, call.sp() + 0xb8) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0xa0));
+        r[23].ud[0] = sx(call.sp() + 0xc0);
+        word(call, r[23].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0xd4));
+        word(call, call.sp() + 0xc4) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0xd8));
+        word(call, call.sp() + 0xc8) = r[2].uw[0];
+        r[2].ud[0] = 0x60;
+        word(call, call.sp() + 0x180) = r[2].uw[0];
+        word(call, call.sp() + 0x184) = r[18].uw[0];
+        r[2].ud[0] = 0x40;
+        word(call, call.sp() + 0x188) = r[2].uw[0];
+        r[2].ud[0] = 0x30;
+        word(call, call.sp() + 0x18c) = r[2].uw[0];
+        f[12] = word(call, r[20].uw[0]);
+        if (call.callGuest(8, 0x111140, 0x1b9a48)) // fptoui
+            return;
+    L1b9a48:
+        r[4].ud[0] = 0;
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x180);
+        r[7].ud[0] = sx(call.sp() + 0xa0);
+        r[8] = r[22];
+        r[9] = r[23];
+        r[10] = r[19];
+        r[11] = r[2];
+        if (call.callGuest(8, 0x15d470, 0x1b9a70)) // set3DSprite
+            return;
+    L1b9a70:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1b9a74:
+        r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1b98f4))
+                return;
+            goto L1b98f4;
+        }
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x190, saves);
+    }
+    DC_RESUMES(0x1b9880, 0x1b98cc, 0x1b98e0, 0x1b9948, 0x1b9960, 0x1b997c, 0x1b99dc, 0x1b9a48, 0x1b9a70, 0x1b98f4);
+
+    // CWeaponElement::Init_Fire(float *): it calls fptosi, fptodp, dpadd, dptofp, sceVu0CopyVector, rand.
+    DC_ROUTINE(0x1b9ac0, "Init_Fire__14CWeaponElementFPf", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
+                                                                    {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1b9afc: goto L1b9afc;
+        case 0x1b9b1c: goto L1b9b1c;
+        case 0x1b9b3c: goto L1b9b3c;
+        case 0x1b9b68: goto L1b9b68;
+        case 0x1b9b78: goto L1b9b78;
+        case 0x1b9b84: goto L1b9b84;
+        case 0x1b9bc0: goto L1b9bc0;
+        case 0x1b9bcc: goto L1b9bcc;
+        case 0x1b9c00: goto L1b9c00;
+        case 0x1b9c58: goto L1b9c58;
+        case 0x1b9cb4: goto L1b9cb4;
+        case 0x1b9d00: goto L1b9d00;
+        case 0x1b9d48: goto L1b9d48;
+        case 0x1b9d94: goto L1b9d94;
+        case 0x1b9dc8: goto L1b9dc8;
+        case 0x1b9bf8: goto L1b9bf8;
+        default: break;
+        }
+        call.open(0x60, saves);
+        word(call, call.sp()) = f[20];
+        r[19] = r[4];
+        r[16] = r[5];
+        r[2].ud[0] = 0x41400000;
+        f[1] = r[2].uw[0];
+        f[0] = word(call, r[4].uw[0] + 0x5a8);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1b9afc)) // fptosi
+            return;
+    L1b9afc:
+        r[2].ud[0] = sx(r[2].uw[0] + 0x2);
+        half(call, r[19].uw[0] + 0x5ae) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = 0x41a00000;
+        f[1] = r[2].uw[0];
+        f[0] = word(call, r[19].uw[0] + 0x5a8);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1b9b1c)) // fptosi
+            return;
+    L1b9b1c:
+        r[2].ud[0] = sx(r[2].uw[0] + 0xa);
+        half(call, r[19].uw[0] + 0x6b8) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = 0x40400000;
+        f[1] = r[2].uw[0];
+        f[0] = word(call, r[19].uw[0] + 0x5a8);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1b9b3c)) // fptosi
+            return;
+    L1b9b3c:
+        r[3].ud[0] = 6;
+        r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+        half(call, r[19].uw[0] + 0x6b4) = static_cast<uint16_t>(r[2].uw[0]);
+        half(call, r[19].uw[0] + 0x6b6) = static_cast<uint16_t>(0);
+        r[2].ud[0] = 4;
+        half(call, r[19].uw[0] + 0x73a) = static_cast<uint16_t>(r[2].uw[0]);
+        f[1] = gpWord(call, -0x7c94);
+        f[0] = word(call, r[19].uw[0] + 0x5a8);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x111240, 0x1b9b68)) // fptodp
+            return;
+    L1b9b68:
+        r[4].ud[0] = dword(call, call.gpRelative(-0x7f98));
+        r[5] = r[2];
+        if (call.callGuest(8, 0x10fdb8, 0x1b9b78)) // dpadd
+            return;
+    L1b9b78:
+        r[4] = r[2];
+        if (call.callGuest(8, 0x110648, 0x1b9b84)) // dptofp
+            return;
+    L1b9b84:
+        f[1] = word(call, r[19].uw[0] + 0x5a0);
+        f[0] = bozo::fmul(call.ctx, f[1], f[0]);
+        word(call, r[19].uw[0] + 0x5a0) = f[0];
+        f[1] = gpWord(call, -0x7f2c);
+        f[0] = word(call, r[19].uw[0] + 0x5a8);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x3f000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[19].uw[0] + 0x5b0) = f[0];
+        r[4].ud[0] = sx(r[19].uw[0] + 0x10);
+        r[5] = r[16];
+        if (call.callGuest(8, 0x121830, 0x1b9bc0)) // sceVu0CopyVector
+            return;
+    L1b9bc0:
+        r[4] = {};
+        goto L1b9be0;
+    L1b9bcc:
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        word(call, r[3].uw[0] + 0x4a0) = 0;
+        word(call, r[3].uw[0] + 0x520) = 0;
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L1b9be0:
+        r[3].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1b9bcc))
+                return;
+            goto L1b9bcc;
+        }
+        r[16] = {};
+        goto L1b9de0;
+    L1b9bf8:
+        if (call.callGuest(8, 0x1046f8, 0x1b9c00)) // rand
+            return;
+    L1b9c00:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40c00000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[17].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
+        word(call, r[3].uw[0] + 0x420) = f[0];
+        r[2].ud[0] = 0x3f800000;
+        word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
+        if (call.callGuest(8, 0x1046f8, 0x1b9c58)) // rand
+            return;
+    L1b9c58:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x42400000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x3f800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
+        word(call, r[2].uw[0] + 0x520) = f[0];
+        r[18].ud[0] = sx(r[16].uw[0] << 1);
+        r[2].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
+        half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
+        f[20] = word(call, r[19].uw[0] + 0x5a0);
+        if (call.callGuest(8, 0x1046f8, 0x1b9cb4)) // rand
+            return;
+    L1b9cb4:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+        r[17].ud[0] = sx(r[16].uw[0] << 4);
+        r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
+        word(call, r[2].uw[0] + 0x20) = f[0];
+        f[20] = word(call, r[19].uw[0] + 0x5a0);
+        if (call.callGuest(8, 0x1046f8, 0x1b9d00)) // rand
+            return;
+    L1b9d00:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[20], f[0]);
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
+        word(call, r[2].uw[0] + 0x24) = f[0];
+        f[20] = word(call, r[19].uw[0] + 0x5a0);
+        if (call.callGuest(8, 0x1046f8, 0x1b9d48)) // rand
+            return;
+    L1b9d48:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+        r[3].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
+        word(call, r[3].uw[0] + 0x28) = f[0];
+        r[2].ud[0] = 0x3f800000;
+        word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
+        if (call.callGuest(8, 0x1046f8, 0x1b9d94)) // rand
+            return;
+    L1b9d94:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40a00000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1b9dc8)) // fptosi
+            return;
+    L1b9dc8:
+        r[3].ud[0] = sx(r[2].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(r[3].uw[0] << 4);
+        r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
+        half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1b9de0:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x5ae)));
+        r[3].ud[0] = sd(r[16].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1b9bf8))
+                return;
+            goto L1b9bf8;
+        }
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x1b9ac0, 0x1b9afc, 0x1b9b1c, 0x1b9b3c, 0x1b9b68, 0x1b9b78, 0x1b9b84, 0x1b9bc0, 0x1b9bcc, 0x1b9c00,
+               0x1b9c58, 0x1b9cb4, 0x1b9d00, 0x1b9d48, 0x1b9d94, 0x1b9dc8, 0x1b9bf8);
+
+    // CWeaponElement::Step_Fire(): it calls rand, fptosi.
+    DC_ROUTINE(0x1b9e20, "Step_Fire__14CWeaponElementFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
+                                                                    {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1b9e90: goto L1b9e90;
+        case 0x1b9f20: goto L1b9f20;
+        case 0x1b9f54: goto L1b9f54;
+        case 0x1b9e54: goto L1b9e54;
+        case 0x1ba094: goto L1ba094;
+        case 0x1ba0e8: goto L1ba0e8;
+        case 0x1ba140: goto L1ba140;
+        case 0x1ba18c: goto L1ba18c;
+        case 0x1ba1d4: goto L1ba1d4;
+        case 0x1ba220: goto L1ba220;
+        case 0x1ba254: goto L1ba254;
+        case 0x1ba270: goto L1ba270;
+        case 0x1ba2a8: goto L1ba2a8;
+        case 0x1ba064: goto L1ba064;
+        default: break;
+        }
+        call.open(0x70, saves);
+        word(call, call.sp()) = f[20];
+        r[16] = r[4];
+        r[17] = {};
+        r[18] = {};
+        goto L1ba000;
+    L1b9e54:
+        r[19].ud[0] = sx(r[18].uw[0] << 2);
+        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+        r[20].ud[0] = sx(r[3].uw[0] + 0x520);
+        f[1] = word(call, r[3].uw[0] + 0x520);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b9e88;
+        }
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        goto L1b9ffc;
+    L1b9e88:
+        if (call.callGuest(8, 0x1046f8, 0x1b9e90)) // rand
+            return;
+    L1b9e90:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = gpWord(call, -0x7abc);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[3].ud[0] = 0x4f000000;
+        f[0] = r[3].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = gpWord(call, -0x7bec);
+        f[1] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[3].ud[0] = sx(r[18].uw[0] << 4);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        f[0] = word(call, r[3].uw[0] + 0x24);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[3].uw[0] + 0x24) = f[0];
+        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+        r[4].ud[0] = sx(r[3].uw[0] + 0x4a0);
+        f[1] = word(call, r[3].uw[0] + 0x4a0);
+        f[0] = gpWord(call, -0x7bec);
+        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[3].uw[0] + 0x4a0) = f[1];
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b9f08;
+        }
+        word(call, r[4].uw[0]) = 0;
+        word(call, r[20].uw[0]) = 0;
+    L1b9f08:
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x73a)));
+        r[3].ud[0] = 4;
+        if (r[4].ud[0] != r[3].ud[0])
+            goto L1b9f6c;
+        if (call.callGuest(8, 0x1046f8, 0x1b9f20)) // rand
+            return;
+    L1b9f20:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40a00000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1b9f54)) // fptosi
+            return;
+    L1b9f54:
+        r[3].ud[0] = sx(r[2].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(r[3].uw[0] << 4);
+        r[3].ud[0] = sx(r[18].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
+    L1b9f6c:
+        r[3].ud[0] = sx(r[18].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[4].ud[0] = sx(r[3].uw[0] + 0x6ba);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6ba)));
+        if (r[3].ud[0] == 0)
+            goto L1b9fc0;
+        f[1] = word(call, r[20].uw[0]);
+        r[3].ud[0] = 0x41000000;
+        f[0] = r[3].uw[0];
+        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[20].uw[0]) = f[1];
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b9ffc;
+        }
+        word(call, r[20].uw[0]) = 0;
+        goto L1b9ffc;
+    L1b9fc0:
+        f[1] = word(call, r[20].uw[0]);
+        r[3].ud[0] = 0x41800000;
+        f[0] = r[3].uw[0];
+        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[20].uw[0]) = f[1];
+        r[3].ud[0] = 0x43000000;
+        f[0] = r[3].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1b9ffc;
+        }
+        r[3].ud[0] = 1;
+        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+    L1b9ffc:
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+    L1ba000:
+        r[3].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1b9e54))
+                return;
+            goto L1b9e54;
+        }
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x73a)));
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        half(call, r[16].uw[0] + 0x73a) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x73a)));
+        if (r[3].ud[0] != 0)
+            goto L1ba02c;
+        r[3].ud[0] = 4;
+        half(call, r[16].uw[0] + 0x73a) = static_cast<uint16_t>(r[3].uw[0]);
+    L1ba02c:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6b8)));
+        if (sd(r[3].ud[0]) <= 0)
+            goto L1ba2c8;
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        half(call, r[16].uw[0] + 0x6b8) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6b6)));
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        half(call, r[16].uw[0] + 0x6b6) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6b6)));
+        if (sd(r[3].ud[0]) > 0)
+            goto L1ba2c8;
+        r[18] = {};
+        goto L1ba2bc;
+    L1ba064:
+        r[19].ud[0] = sx(r[18].uw[0] << 2);
+        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+        r[20].ud[0] = sx(r[3].uw[0] + 0x520);
+        f[1] = word(call, r[3].uw[0] + 0x520);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::eq(f[0], f[1]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1ba2b8;
+        }
+        if (call.callGuest(8, 0x1046f8, 0x1ba094)) // rand
+            return;
+    L1ba094:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40c00000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+        word(call, r[3].uw[0] + 0x420) = f[0];
+        r[2].ud[0] = 0x3f800000;
+        word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
+        if (call.callGuest(8, 0x1046f8, 0x1ba0e8)) // rand
+            return;
+    L1ba0e8:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x42400000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x3f800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[20].uw[0]) = f[0];
+        r[19].ud[0] = sx(r[18].uw[0] << 1);
+        r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+        half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
+        f[20] = word(call, r[16].uw[0] + 0x5a0);
+        if (call.callGuest(8, 0x1046f8, 0x1ba140)) // rand
+            return;
+    L1ba140:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+        r[18].ud[0] = sx(r[18].uw[0] << 4);
+        r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+        word(call, r[2].uw[0] + 0x20) = f[0];
+        f[20] = word(call, r[16].uw[0] + 0x5a0);
+        if (call.callGuest(8, 0x1046f8, 0x1ba18c)) // rand
+            return;
+    L1ba18c:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[20], f[0]);
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+        word(call, r[2].uw[0] + 0x24) = f[0];
+        f[20] = word(call, r[16].uw[0] + 0x5a0);
+        if (call.callGuest(8, 0x1046f8, 0x1ba1d4)) // rand
+            return;
+    L1ba1d4:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+        r[3].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+        word(call, r[3].uw[0] + 0x28) = f[0];
+        r[2].ud[0] = 0x3f800000;
+        word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
+        if (call.callGuest(8, 0x1046f8, 0x1ba220)) // rand
+            return;
+    L1ba220:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40a00000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1ba254)) // fptosi
+            return;
+    L1ba254:
+        r[3].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+        half(call, r[2].uw[0] + 0x6fa) = static_cast<uint16_t>(r[3].uw[0]);
+        if (call.callGuest(8, 0x1046f8, 0x1ba270)) // rand
+            return;
+    L1ba270:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6b4)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1ba2a8)) // fptosi
+            return;
+    L1ba2a8:
+        r[3].ud[0] = sx(r[2].uw[0] + 0x1);
+        half(call, r[16].uw[0] + 0x6b6) = static_cast<uint16_t>(r[3].uw[0]);
+        goto L1ba2c8;
+    L1ba2b8:
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+    L1ba2bc:
+        r[3].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1ba064))
+                return;
+            goto L1ba064;
+        }
+    L1ba2c8:
+        r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1ba2d8;
+        half(call, r[16].uw[0] + 0x5ac) = static_cast<uint16_t>(0);
+    L1ba2d8:
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x1b9e20, 0x1b9e90, 0x1b9f20, 0x1b9f54, 0x1b9e54, 0x1ba094, 0x1ba0e8, 0x1ba140, 0x1ba18c, 0x1ba1d4,
+               0x1ba220, 0x1ba254, 0x1ba270, 0x1ba2a8, 0x1ba064);
+
+    // CWeaponElement::Draw_Fire(): it calls CTextureManager::GetTexture, sceVu0CopyVector, MGRotTransPers3DSprite,
+    // fptoui, set3DSprite.
+    DC_ROUTINE(0x1ba300, "Draw_Fire__14CWeaponElementFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
+                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1ba348: goto L1ba348;
+        case 0x1ba35c: goto L1ba35c;
+        case 0x1ba41c: goto L1ba41c;
+        case 0x1ba480: goto L1ba480;
+        case 0x1ba4a8: goto L1ba4a8;
+        case 0x1ba370: goto L1ba370;
+        default: break;
+        }
+        call.open(0x100, saves);
+        r[21] = r[4];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29bc88;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x1ba348)) // CTextureManager::GetTexture
+            return;
+    L1ba348:
+        r[16] = r[2];
+        r[4].ud[0] = sx(call.sp() + 0xd0);
+        r[5].ud[0] = sx(r[21].uw[0] + 0x10);
+        if (call.callGuest(8, 0x121830, 0x1ba35c)) // sceVu0CopyVector
+            return;
+    L1ba35c:
+        r[3].ud[0] = 0x3f800000;
+        word(call, call.sp() + 0xec) = r[3].uw[0];
+        r[17] = {};
+        goto L1ba4ac;
+    L1ba370:
+        r[3].ud[0] = sx(r[17].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
+        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6fa)));
+        r[3].ud[0] = sx(r[17].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
+        r[20].ud[0] = sx(r[3].uw[0] + 0x520);
+        f[1] = word(call, r[3].uw[0] + 0x520);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1ba4a8;
+        }
+        f[1] = word(call, r[3].uw[0] + 0x420);
+        f[0] = word(call, r[3].uw[0] + 0x4a0);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = word(call, r[21].uw[0] + 0x5b0);
+        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = sx(r[17].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
+        f[1] = word(call, r[2].uw[0] + 0x20);
+        f[0] = word(call, call.sp() + 0xd0);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, call.sp() + 0xe0) = f[0];
+        f[1] = word(call, r[2].uw[0] + 0x24);
+        f[0] = word(call, call.sp() + 0xd4);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, call.sp() + 0xe4) = f[0];
+        f[1] = word(call, r[2].uw[0] + 0x28);
+        f[0] = word(call, call.sp() + 0xd8);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, call.sp() + 0xe8) = f[0];
+        r[19].ud[0] = sx(call.sp() + 0xc0);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[13] = bozo::fdiv(call.ctx, f[12], f[0]);
+        r[4].ud[0] = sx(call.sp() + 0x90);
+        r[5] = r[19];
+        r[6].ud[0] = sx(call.sp() + 0xe0);
+        r[7] = {};
+        if (call.callGuest(8, 0x12e740, 0x1ba41c)) // MGRotTransPers3DSprite
+            return;
+    L1ba41c:
+        r[3].ud[0] = 1;
+        if (r[2].ud[0] != r[3].ud[0])
+            goto L1ba4a8;
+        r[2].ud[0] = sx(word(call, r[19].uw[0]));
+        r[22].ud[0] = sx(call.sp() + 0xa0);
+        word(call, r[22].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0x94));
+        word(call, call.sp() + 0xa4) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0x98));
+        word(call, call.sp() + 0xa8) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0x90));
+        r[23].ud[0] = sx(call.sp() + 0xb0);
+        word(call, r[23].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0xc4));
+        word(call, call.sp() + 0xb4) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0xc8));
+        word(call, call.sp() + 0xb8) = r[2].uw[0];
+        r[2].ud[0] = 0x30;
+        word(call, call.sp() + 0xf0) = r[2].uw[0];
+        word(call, call.sp() + 0xf4) = r[18].uw[0];
+        word(call, call.sp() + 0xf8) = r[2].uw[0];
+        word(call, call.sp() + 0xfc) = r[2].uw[0];
+        f[12] = word(call, r[20].uw[0]);
+        if (call.callGuest(8, 0x111140, 0x1ba480)) // fptoui
+            return;
+    L1ba480:
+        r[4].ud[0] = 0;
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0xf0);
+        r[7].ud[0] = sx(call.sp() + 0x90);
+        r[8] = r[22];
+        r[9] = r[23];
+        r[10] = r[19];
+        r[11] = r[2];
+        if (call.callGuest(8, 0x15d470, 0x1ba4a8)) // set3DSprite
+            return;
+    L1ba4a8:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1ba4ac:
+        r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1ba370))
+                return;
+            goto L1ba370;
+        }
+        goto out;
+    out:
+        call.close(0x100, saves);
+    }
+    DC_RESUMES(0x1ba300, 0x1ba348, 0x1ba35c, 0x1ba41c, 0x1ba480, 0x1ba4a8, 0x1ba370);
+
+    // CWeaponElement::Init_Thunder(float *): it calls fptosi, fptodp, dpadd, dptofp, rand, sceVu0Normalize,
+    // sceVu0ScaleVectorXYZ.
+    DC_ROUTINE(0x1ba4f0, "Init_Thunder__14CWeaponElementFPf", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
+                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1ba538: goto L1ba538;
+        case 0x1ba558: goto L1ba558;
+        case 0x1ba574: goto L1ba574;
+        case 0x1ba584: goto L1ba584;
+        case 0x1ba590: goto L1ba590;
+        case 0x1ba5b0: goto L1ba5b0;
+        case 0x1ba604: goto L1ba604;
+        case 0x1ba654: goto L1ba654;
+        case 0x1ba6b0: goto L1ba6b0;
+        case 0x1ba6c4: goto L1ba6c4;
+        case 0x1ba6cc: goto L1ba6cc;
+        case 0x1ba710: goto L1ba710;
+        case 0x1ba754: goto L1ba754;
+        case 0x1ba7a0: goto L1ba7a0;
+        case 0x1ba7d4: goto L1ba7d4;
+        case 0x1ba7dc: goto L1ba7dc;
+        case 0x1ba834: goto L1ba834;
+        case 0x1ba868: goto L1ba868;
+        case 0x1ba5a8: goto L1ba5a8;
+        case 0x1ba8b4: goto L1ba8b4;
+        case 0x1ba8ec: goto L1ba8ec;
+        case 0x1ba900: goto L1ba900;
+        case 0x1ba938: goto L1ba938;
+        case 0x1ba948: goto L1ba948;
+        case 0x1ba97c: goto L1ba97c;
+        case 0x1ba998: goto L1ba998;
+        case 0x1ba9cc: goto L1ba9cc;
+        case 0x1ba8ac: goto L1ba8ac;
+        default: break;
+        }
+        call.open(0xb0, saves);
+        r[21] = r[4];
+        r[20] = r[5];
+        r[2].ud[0] = 0x41900000;
+        f[1] = r[2].uw[0];
+        f[0] = word(call, r[4].uw[0] + 0x5a8);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1ba538)) // fptosi
+            return;
+    L1ba538:
+        r[2].ud[0] = sx(r[2].uw[0] + 0x6);
+        half(call, r[21].uw[0] + 0x5ae) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = 0x40e00000;
+        f[1] = r[2].uw[0];
+        f[0] = word(call, r[21].uw[0] + 0x5a8);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1ba558)) // fptosi
+            return;
+    L1ba558:
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        half(call, r[21].uw[0] + 0x7bc) = static_cast<uint16_t>(r[2].uw[0]);
+        f[1] = gpWord(call, -0x7c94);
+        f[0] = word(call, r[21].uw[0] + 0x5a8);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x111240, 0x1ba574)) // fptodp
+            return;
+    L1ba574:
+        r[4].ud[0] = dword(call, call.gpRelative(-0x7f98));
+        r[5] = r[2];
+        if (call.callGuest(8, 0x10fdb8, 0x1ba584)) // dpadd
+            return;
+    L1ba584:
+        r[4] = r[2];
+        if (call.callGuest(8, 0x110648, 0x1ba590)) // dptofp
+            return;
+    L1ba590:
+        f[1] = word(call, r[21].uw[0] + 0x5a0);
+        f[0] = bozo::fmul(call.ctx, f[1], f[0]);
+        word(call, r[21].uw[0] + 0x5a0) = f[0];
+        r[16] = {};
+        goto L1ba890;
+    L1ba5a8:
+        if (call.callGuest(8, 0x1046f8, 0x1ba5b0)) // rand
+            return;
+    L1ba5b0:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x41000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        r[17].ud[0] = sx(r[16].uw[0] << 4);
+        r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        r[23].ud[0] = sx(r[2].uw[0] + 0x220);
+        word(call, r[2].uw[0] + 0x220) = f[0];
+        if (call.callGuest(8, 0x1046f8, 0x1ba604)) // rand
+            return;
+    L1ba604:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        r[22].ud[0] = sx(r[2].uw[0] + 0x224);
+        word(call, r[2].uw[0] + 0x224) = f[0];
+        if (call.callGuest(8, 0x1046f8, 0x1ba654)) // rand
+            return;
+    L1ba654:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x41000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        r[18].ud[0] = sx(r[2].uw[0] + 0x228);
+        word(call, r[2].uw[0] + 0x228) = f[0];
+        r[19].ud[0] = sx(r[2].uw[0] + 0x220);
+        r[4].ud[0] = sx(call.sp() + 0xa0);
+        r[5] = r[19];
+        if (call.callGuest(8, 0x121648, 0x1ba6b0)) // sceVu0Normalize
+            return;
+    L1ba6b0:
+        r[4].ud[0] = sx(call.sp() + 0x90);
+        r[5].ud[0] = sx(call.sp() + 0xa0);
+        f[12] = word(call, r[21].uw[0] + 0x5a0);
+        if (call.callGuest(8, 0x122118, 0x1ba6c4)) // sceVu0ScaleVectorXYZ
+            return;
+    L1ba6c4:
+        if (call.callGuest(8, 0x1046f8, 0x1ba6cc)) // rand
+            return;
+    L1ba6cc:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = word(call, call.sp() + 0x90);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[2] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[1] = word(call, r[20].uw[0]);
+        f[0] = word(call, r[23].uw[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[0], f[2]);
+        r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        word(call, r[2].uw[0] + 0x20) = f[0];
+        if (call.callGuest(8, 0x1046f8, 0x1ba710)) // rand
+            return;
+    L1ba710:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = word(call, call.sp() + 0x94);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[2] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[1] = word(call, r[20].uw[0] + 0x4);
+        f[0] = word(call, r[22].uw[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[0], f[2]);
+        r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        word(call, r[2].uw[0] + 0x24) = f[0];
+        if (call.callGuest(8, 0x1046f8, 0x1ba754)) // rand
+            return;
+    L1ba754:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = word(call, call.sp() + 0x98);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[2] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[1] = word(call, r[20].uw[0] + 0x8);
+        f[0] = word(call, r[18].uw[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[0], f[2]);
+        r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        word(call, r[3].uw[0] + 0x28) = f[0];
+        r[2].ud[0] = 0x3f800000;
+        word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
+        if (call.callGuest(8, 0x1046f8, 0x1ba7a0)) // rand
+            return;
+    L1ba7a0:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = gpWord(call, -0x7d70);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[4] = r[19];
+        r[5].ud[0] = sx(call.sp() + 0xa0);
+        if (call.callGuest(8, 0x122118, 0x1ba7d4)) // sceVu0ScaleVectorXYZ
+            return;
+    L1ba7d4:
+        if (call.callGuest(8, 0x1046f8, 0x1ba7dc)) // rand
+            return;
+    L1ba7dc:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40200000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x3f000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[17].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        word(call, r[3].uw[0] + 0x420) = f[0];
+        r[2].ud[0] = 0x3f800000;
+        word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
+        if (call.callGuest(8, 0x1046f8, 0x1ba834)) // rand
+            return;
+    L1ba834:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x42800000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1ba868)) // fptosi
+            return;
+    L1ba868:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[3].ud[0] = 0x42c00000;
+        f[0] = r[3].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        word(call, r[3].uw[0] + 0x520) = f[0];
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1ba890:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x5ae)));
+        r[3].ud[0] = sd(r[16].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1ba5a8))
+                return;
+            goto L1ba5a8;
+        }
+        r[16] = {};
+        goto L1ba9d8;
+    L1ba8ac:
+        if (call.callGuest(8, 0x1046f8, 0x1ba8b4)) // rand
+            return;
+    L1ba8b4:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x5ae)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1ba8ec)) // fptosi
+            return;
+    L1ba8ec:
+        r[17].ud[0] = sx(r[16].uw[0] << 1);
+        r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        half(call, r[3].uw[0] + 0x73c) = static_cast<uint16_t>(r[2].uw[0]);
+        if (call.callGuest(8, 0x1046f8, 0x1ba900)) // rand
+            return;
+    L1ba900:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x5ae)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1ba938)) // fptosi
+            return;
+    L1ba938:
+        r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        half(call, r[3].uw[0] + 0x75c) = static_cast<uint16_t>(r[2].uw[0]);
+        if (call.callGuest(8, 0x1046f8, 0x1ba948)) // rand
+            return;
+    L1ba948:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40c00000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1ba97c)) // fptosi
+            return;
+    L1ba97c:
+        r[3].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] + 0x3);
+        r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        half(call, r[2].uw[0] + 0x77c) = static_cast<uint16_t>(r[3].uw[0]);
+        if (call.callGuest(8, 0x1046f8, 0x1ba998)) // rand
+            return;
+    L1ba998:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1ba9cc)) // fptosi
+            return;
+    L1ba9cc:
+        r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
+        half(call, r[3].uw[0] + 0x79c) = static_cast<uint16_t>(r[2].uw[0]);
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1ba9d8:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x7bc)));
+        r[3].ud[0] = sd(r[16].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1ba8ac))
+                return;
+            goto L1ba8ac;
+        }
+        goto out;
+    out:
+        call.close(0xb0, saves);
+    }
+    DC_RESUMES(0x1ba4f0, 0x1ba538, 0x1ba558, 0x1ba574, 0x1ba584, 0x1ba590, 0x1ba5b0, 0x1ba604, 0x1ba654, 0x1ba6b0,
+               0x1ba6c4, 0x1ba6cc, 0x1ba710, 0x1ba754, 0x1ba7a0, 0x1ba7d4, 0x1ba7dc, 0x1ba834, 0x1ba868, 0x1ba5a8,
+               0x1ba8b4, 0x1ba8ec, 0x1ba900, 0x1ba938, 0x1ba948, 0x1ba97c, 0x1ba998, 0x1ba9cc, 0x1ba8ac);
+
+    // CWeaponElement::Step_Thunder(): it calls rand, fptosi.
+    DC_ROUTINE(0x1baa20, "Step_Thunder__14CWeaponElementFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1baa4c: goto L1baa4c;
+        case 0x1bab64: goto L1bab64;
+        case 0x1bab9c: goto L1bab9c;
+        case 0x1babac: goto L1babac;
+        case 0x1babe4: goto L1babe4;
+        case 0x1babf4: goto L1babf4;
+        case 0x1bac28: goto L1bac28;
+        case 0x1bac40: goto L1bac40;
+        case 0x1bac74: goto L1bac74;
+        case 0x1bab38: goto L1bab38;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[19] = r[4];
+        r[5] = {};
+        r[6] = {};
+        goto L1bab04;
+    L1baa4c:
+        r[3].ud[0] = sx(r[6].uw[0] << 2);
+        r[4].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[7].ud[0] = sx(r[4].uw[0] + 0x520);
+        f[1] = word(call, r[4].uw[0] + 0x520);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1baa80;
+        }
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+        goto L1bab00;
+    L1baa80:
+        r[3].ud[0] = sx(r[6].uw[0] << 4);
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        f[1] = word(call, r[3].uw[0] + 0x220);
+        f[0] = word(call, r[3].uw[0] + 0x20);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[3].uw[0] + 0x20) = f[0];
+        f[1] = word(call, r[3].uw[0] + 0x224);
+        f[0] = word(call, r[3].uw[0] + 0x24);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[3].uw[0] + 0x24) = f[0];
+        f[1] = word(call, r[3].uw[0] + 0x228);
+        f[0] = word(call, r[3].uw[0] + 0x28);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[3].uw[0] + 0x28) = f[0];
+        f[1] = word(call, r[4].uw[0] + 0x4a0);
+        f[0] = gpWord(call, -0x7bec);
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[4].uw[0] + 0x4a0) = f[0];
+        f[1] = word(call, r[7].uw[0]);
+        r[3].ud[0] = 0x40800000;
+        f[0] = r[3].uw[0];
+        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[7].uw[0]) = f[1];
+        r[3].ud[0] = 0x40400000;
+        f[0] = r[3].uw[0];
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1bab00;
+        }
+        word(call, r[7].uw[0]) = 0;
+    L1bab00:
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L1bab04:
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x5ae)));
+        r[3].ud[0] = sd(r[6].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1baa4c))
+                return;
+            goto L1baa4c;
+        }
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bab2c;
+        half(call, r[19].uw[0] + 0x5ac) = static_cast<uint16_t>(0);
+        goto L1bacd8;
+    L1bab2c:
+        r[16] = {};
+        goto L1bacc8;
+    L1bab38:
+        r[18].ud[0] = sx(r[16].uw[0] << 1);
+        r[5].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
+        r[17].ud[0] = sx(r[5].uw[0] + 0x77c);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x77c)));
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        half(call, r[5].uw[0] + 0x77c) = static_cast<uint16_t>(r[3].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x77c)));
+        if (sd(r[4].ud[0]) > 0)
+            goto L1bac84;
+        if (call.callGuest(8, 0x1046f8, 0x1bab64)) // rand
+            return;
+    L1bab64:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x5ae)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bab9c)) // fptosi
+            return;
+    L1bab9c:
+        r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
+        half(call, r[3].uw[0] + 0x73c) = static_cast<uint16_t>(r[2].uw[0]);
+        if (call.callGuest(8, 0x1046f8, 0x1babac)) // rand
+            return;
+    L1babac:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x5ae)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1babe4)) // fptosi
+            return;
+    L1babe4:
+        r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
+        half(call, r[3].uw[0] + 0x75c) = static_cast<uint16_t>(r[2].uw[0]);
+        if (call.callGuest(8, 0x1046f8, 0x1babf4)) // rand
+            return;
+    L1babf4:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40c00000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bac28)) // fptosi
+            return;
+    L1bac28:
+        r[3].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x3);
+        half(call, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        if (call.callGuest(8, 0x1046f8, 0x1bac40)) // rand
+            return;
+    L1bac40:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bac74)) // fptosi
+            return;
+    L1bac74:
+        r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
+        half(call, r[3].uw[0] + 0x79c) = static_cast<uint16_t>(r[2].uw[0]);
+        goto L1bacc4;
+    L1bac84:
+        r[3].ud[0] = 3;
+        bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
+        r[3].ud[0] = call.ctx->hi;
+        if (r[3].ud[0] != 0)
+            goto L1bacc4;
+        r[4].ud[0] = sx(r[5].uw[0] + 0x79c);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x79c)));
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        half(call, r[5].uw[0] + 0x79c) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x79c)));
+        r[3].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bacc4;
+        half(call, r[4].uw[0]) = static_cast<uint16_t>(0);
+    L1bacc4:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1bacc8:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x7bc)));
+        r[3].ud[0] = sd(r[16].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1bab38))
+                return;
+            goto L1bab38;
+        }
+    L1bacd8:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1baa20, 0x1baa4c, 0x1bab64, 0x1bab9c, 0x1babac, 0x1babe4, 0x1babf4, 0x1bac28, 0x1bac40, 0x1bac74,
+               0x1bab38);
+
+    // CWeaponElement::Draw_Thunder(): it calls CTextureManager::GetTexture, sceVu0CopyVector, MGRotTransPers3DSprite,
+    // fptoui, set3DSprite, MGRotTransPers.
+    DC_ROUTINE(0x1bad00, "Draw_Thunder__14CWeaponElementFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
+                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bad48: goto L1bad48;
+        case 0x1bad5c: goto L1bad5c;
+        case 0x1badd0: goto L1badd0;
+        case 0x1bae34: goto L1bae34;
+        case 0x1bae5c: goto L1bae5c;
+        case 0x1bad68: goto L1bad68;
+        case 0x1baec0: goto L1baec0;
+        case 0x1baef0: goto L1baef0;
+        case 0x1baf20: goto L1baf20;
+        case 0x1baf40: goto L1baf40;
+        case 0x1baf70: goto L1baf70;
+        case 0x1bafa0: goto L1bafa0;
+        case 0x1baff0: goto L1baff0;
+        case 0x1bb018: goto L1bb018;
+        case 0x1bae98: goto L1bae98;
+        default: break;
+        }
+        call.open(0x130, saves);
+        r[21] = r[4];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29bc88;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x1bad48)) // CTextureManager::GetTexture
+            return;
+    L1bad48:
+        r[16] = r[2];
+        r[4].ud[0] = sx(call.sp() + 0xd0);
+        r[5].ud[0] = sx(word(call, r[21].uw[0]));
+        if (call.callGuest(8, 0x121830, 0x1bad5c)) // sceVu0CopyVector
+            return;
+    L1bad5c:
+        r[17] = {};
+        goto L1bae60;
+    L1bad68:
+        r[3].ud[0] = sx(r[17].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
+        r[19].ud[0] = sx(r[3].uw[0] + 0x520);
+        f[1] = word(call, r[3].uw[0] + 0x520);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1bae5c;
+        }
+        f[1] = word(call, r[3].uw[0] + 0x420);
+        f[0] = word(call, r[3].uw[0] + 0x4a0);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        r[18].ud[0] = sx(call.sp() + 0xc0);
+        r[2].ud[0] = sx(r[17].uw[0] << 4);
+        r[3].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[13] = bozo::fdiv(call.ctx, f[12], f[0]);
+        r[4].ud[0] = sx(call.sp() + 0x90);
+        r[5] = r[18];
+        r[6].ud[0] = sx(r[3].uw[0] + 0x20);
+        r[7] = {};
+        if (call.callGuest(8, 0x12e740, 0x1badd0)) // MGRotTransPers3DSprite
+            return;
+    L1badd0:
+        r[3].ud[0] = 1;
+        if (r[2].ud[0] != r[3].ud[0])
+            goto L1bae5c;
+        r[2].ud[0] = sx(word(call, r[18].uw[0]));
+        r[20].ud[0] = sx(call.sp() + 0xa0);
+        word(call, r[20].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0x94));
+        word(call, call.sp() + 0xa4) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0x98));
+        word(call, call.sp() + 0xa8) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0x90));
+        r[22].ud[0] = sx(call.sp() + 0xb0);
+        word(call, r[22].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0xc4));
+        word(call, call.sp() + 0xb4) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, call.sp() + 0xc8));
+        word(call, call.sp() + 0xb8) = r[2].uw[0];
+        word(call, call.sp() + 0x110) = 0;
+        word(call, call.sp() + 0x114) = 0;
+        r[2].ud[0] = 0x30;
+        word(call, call.sp() + 0x118) = r[2].uw[0];
+        word(call, call.sp() + 0x11c) = r[2].uw[0];
+        f[12] = word(call, r[19].uw[0]);
+        if (call.callGuest(8, 0x111140, 0x1bae34)) // fptoui
+            return;
+    L1bae34:
+        r[4].ud[0] = 0;
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x110);
+        r[7].ud[0] = sx(call.sp() + 0x90);
+        r[8] = r[20];
+        r[9] = r[22];
+        r[10] = r[18];
+        r[11] = r[2];
+        if (call.callGuest(8, 0x15d470, 0x1bae5c)) // set3DSprite
+            return;
+    L1bae5c:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1bae60:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x5ae)));
+        r[3].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1bad68))
+                return;
+            goto L1bad68;
+        }
+        r[3].ud[0] = 0x270000;
+        r[3].ud[0] = 0x26b2c0;
+        r[5].ud[0] = sx(call.sp() + 0xe0);
+        lq(call.ram, r[3].uw[0], &r[4]);
+        lq(call.ram, (r[3].uw[0] + 0x10), &r[3]);
+        sq(call.ram, r[5].uw[0], &r[4]);
+        sq(call.ram, (r[5].uw[0] + 0x10), &r[3]);
+        r[17] = {};
+        goto L1bb01c;
+    L1bae98:
+        r[19].ud[0] = sx(r[17].uw[0] << 1);
+        r[2].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
+        r[20].ud[0] = sx(r[2].uw[0] + 0x73c);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x73c)));
+        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0x100);
+        r[5].ud[0] = sx(r[2].uw[0] + 0x20);
+        if (call.callGuest(8, 0x121830, 0x1baec0)) // sceVu0CopyVector
+            return;
+    L1baec0:
+        r[18].ud[0] = sx(call.sp() + 0x104);
+        f[1] = word(call, r[18].uw[0]);
+        r[2].ud[0] = 0x3f800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[18].uw[0]) = f[0];
+        r[4].ud[0] = sx(call.sp() + 0x90);
+        r[5].ud[0] = sx(call.sp() + 0x100);
+        r[6] = {};
+        if (call.callGuest(8, 0x12e290, 0x1baef0)) // MGRotTransPers
+            return;
+    L1baef0:
+        f[1] = word(call, r[18].uw[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[18].uw[0]) = f[0];
+        r[22].ud[0] = sx(call.sp() + 0xa0);
+        r[4] = r[22];
+        r[5].ud[0] = sx(call.sp() + 0x100);
+        r[6] = {};
+        if (call.callGuest(8, 0x12e290, 0x1baf20)) // MGRotTransPers
+            return;
+    L1baf20:
+        r[2].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x75c)));
+        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0x100);
+        r[5].ud[0] = sx(r[2].uw[0] + 0x20);
+        if (call.callGuest(8, 0x121830, 0x1baf40)) // sceVu0CopyVector
+            return;
+    L1baf40:
+        f[1] = word(call, r[18].uw[0]);
+        r[2].ud[0] = 0x3f800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[18].uw[0]) = f[0];
+        r[23].ud[0] = sx(call.sp() + 0xb0);
+        r[4] = r[23];
+        r[5].ud[0] = sx(call.sp() + 0x100);
+        r[6] = {};
+        if (call.callGuest(8, 0x12e290, 0x1baf70)) // MGRotTransPers
+            return;
+    L1baf70:
+        f[1] = word(call, r[18].uw[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[18].uw[0]) = f[0];
+        r[18].ud[0] = sx(call.sp() + 0xc0);
+        r[4] = r[18];
+        r[5].ud[0] = sx(call.sp() + 0x100);
+        r[6] = {};
+        if (call.callGuest(8, 0x12e290, 0x1bafa0)) // MGRotTransPers
+            return;
+    L1bafa0:
+        r[2].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x79c)));
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xe0));
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xe4));
+        word(call, call.sp() + 0x120) = r[3].uw[0];
+        word(call, call.sp() + 0x124) = r[2].uw[0];
+        r[2].ud[0] = 0x18;
+        word(call, call.sp() + 0x128) = r[2].uw[0];
+        r[2].ud[0] = 0x68;
+        word(call, call.sp() + 0x12c) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
+        f[1] = gpWord(call, -0x7bcc);
+        f[0] = word(call, r[2].uw[0] + 0x520);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x111140, 0x1baff0)) // fptoui
+            return;
+    L1baff0:
+        r[4].ud[0] = 0;
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x120);
+        r[7].ud[0] = sx(call.sp() + 0x90);
+        r[8] = r[22];
+        r[9] = r[23];
+        r[10] = r[18];
+        r[11] = r[2];
+        if (call.callGuest(8, 0x15d470, 0x1bb018)) // set3DSprite
+            return;
+    L1bb018:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1bb01c:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x7bc)));
+        r[3].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1bae98))
+                return;
+            goto L1bae98;
+        }
+        goto out;
+    out:
+        call.close(0x130, saves);
+    }
+    DC_RESUMES(0x1bad00, 0x1bad48, 0x1bad5c, 0x1badd0, 0x1bae34, 0x1bae5c, 0x1bad68, 0x1baec0, 0x1baef0, 0x1baf20,
+               0x1baf40, 0x1baf70, 0x1bafa0, 0x1baff0, 0x1bb018, 0x1bae98);
+
+    // BtSystemScriptEventInfoInit(): it calls EdEventAllClear.
+    DC_ROUTINE(0x1bb060, "BtSystemScriptEventInfoInit__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bb120: goto L1bb120;
+        case 0x1bb19c: goto L1bb19c;
+        case 0x1bb1e8: goto L1bb1e8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d5676c) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56770) = r[3].uw[0];
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56768) = r[2].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56774) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56760) = r[2].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567c0) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567c4) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567c8) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567d8) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567dc) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567e0) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567e4) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567e8) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567cc) = 0;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567d4) = r[3].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567d0) = r[2].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567f8) = 0;
+        r[2].ud[0] = 0xffffffffbf800000ull;
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d20c) = r[2].uw[0];
+        r[2].ud[0] = 0x1ea0000;
+        r[2].ud[0] = 0x1ea1d20;
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d21c) = r[2].uw[0];
+        r[4] = {};
+        goto L1bb148;
+    L1bb120:
+        r[2].ud[0] = sx(r[4].uw[0] << 5);
+        r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = 0x1eb0000;
+        r[2].ud[0] = 0x1ea851c;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = 0;
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L1bb148:
+        r[2].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1bb120))
+                return;
+            goto L1bb120;
+        }
+        r[2].ud[0] = 0x1eb0000;
+        r[2].ud[0] = 0x1ea8460;
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d228) = r[2].uw[0];
+        r[2].ud[0] = 0x20;
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d3c4) = r[2].uw[0];
+        r[2].ud[0] = 0x11;
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d240) = r[2].uw[0];
+        r[2].ud[0] = 6;
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d3c8) = r[2].uw[0];
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d3cc) = 0;
+        r[4] = {};
+        goto L1bb1b4;
+    L1bb19c:
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = 0x1d40000;
+        r[2].ud[0] = 0x1d3d3d0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = 0;
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L1bb1b4:
+        r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1bb19c))
+                return;
+            goto L1bb19c;
+        }
+        r[2].ud[0] = 0x1ec0000;
+        r[2].ud[0] = 0x1ebab60;
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d3d4) = r[2].uw[0];
+        r[2].ud[0] = 0x1ec0000;
+        r[2].ud[0] = 0x1ebc320;
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d3d8) = r[2].uw[0];
+        if (call.callGuest(8, 0x197810, 0x1bb1e8)) // EdEventAllClear
+            return;
+    L1bb1e8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bb060, 0x1bb120, 0x1bb19c, 0x1bb1e8);
+
+    // GetObjHDL(int): it calls printf.
+    DC_ROUTINE(0x1bb200, "GetObjHDL__Fi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bb22c: goto L1bb22c;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (sd(r[4].ud[0]) < 0)
+            goto L1bb21c;
+        r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1bb238;
+    L1bb21c:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bc90;
+        if (call.callGuest(8, 0x104698, 0x1bb22c)) // printf
+            return;
+    L1bb22c:
+        r[2] = {};
+        goto L1bb250;
+    L1bb238:
+        r[2].ud[0] = sx(r[4].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = 0x1d56800;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+    L1bb250:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bb200, 0x1bb22c);
+
+    // _GET_ACTION_MODE(RS_STACKDATA *, int): it calls SetStack.
+    DC_ROUTINE(0x1bbaa0, "_GET_ACTION_MODE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bbab8: goto L1bbab8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[1].ud[0] = 0x1d50000;
+        r[5].ud[0] = sx(word(call, 0x1d56764));
+        if (call.callGuest(8, 0x1bb9c0, 0x1bbab8)) // SetStack
+            return;
+    L1bbab8:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bbaa0, 0x1bbab8);
+
+    // _ITEM_USE_WINDOW(RS_STACKDATA *, int): it calls GetStackInt.
+    DC_ROUTINE(0x1bbad0, "_ITEM_USE_WINDOW__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bbb34: goto L1bbb34;
+        case 0x1bbb24: goto L1bbb24;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[4];
+        r[17] = r[5];
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = 3;
+        if (r[3].ud[0] == r[2].ud[0])
+            goto L1bbb08;
+        r[2] = {};
+        goto L1bbba0;
+    L1bbb08:
+        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567c0) = r[2].uw[0];
+        r[18].ud[0] = sx(r[18].uw[0] + 0x8);
+        r[16] = {};
+        goto L1bbb4c;
+    L1bbb24:
+        r[4] = r[18];
+        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bbb34)) // GetStackInt
+            return;
+    L1bbb34:
+        r[4].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = 0x1d50000;
+        r[3].ud[0] = 0x1d5677c;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1bbb4c:
+        r[2].ud[0] = sx(r[17].uw[0] - 0x1);
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1bbb24))
+                return;
+            goto L1bbb24;
+        }
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567bc) = 0;
+        r[1].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1bbb7c;
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567bc) = r[2].uw[0];
+    L1bbb7c:
+        r[4].ud[0] = sx(0xffffffff);
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = 0x1d5677c;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = r[4].uw[0];
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567d8) = r[2].uw[0];
+    L1bbba0:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1bbad0, 0x1bbb34, 0x1bbb24);
+
+    // _SET_OBJHDL_POS(RS_STACKDATA *, int): it calls GetStackInt, GetStackFloat, GetObjHDL, CFrame::SetPosition.
+    DC_ROUTINE(0x1bbdb0, "_SET_OBJHDL_POS__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1bbdd4: goto L1bbdd4;
+        case 0x1bbde8: goto L1bbde8;
+        case 0x1bbdfc: goto L1bbdfc;
+        case 0x1bbe0c: goto L1bbe0c;
+        case 0x1bbe1c: goto L1bbe1c;
+        case 0x1bbe4c: goto L1bbe4c;
+        case 0x1bbe84: goto L1bbe84;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp() + 0x8) = f[22];
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bbdd4)) // GetStackInt
+            return;
+    L1bbdd4:
+        r[3] = r[2];
+        r[4] = r[16];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb980, 0x1bbde8)) // GetStackFloat
+            return;
+    L1bbde8:
+        f[20] = f[0];
+        r[4] = r[16];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb980, 0x1bbdfc)) // GetStackFloat
+            return;
+    L1bbdfc:
+        f[21] = f[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1bb980, 0x1bbe0c)) // GetStackFloat
+            return;
+    L1bbe0c:
+        f[22] = f[0];
+        r[4] = r[3];
+        if (call.callGuest(8, 0x1bb200, 0x1bbe1c)) // GetObjHDL
+            return;
+    L1bbe1c:
+        r[16] = r[2];
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        if (r[2].ud[0] != 0)
+            goto L1bbe4c;
+        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+        if (r[4].ud[0] == 0)
+            goto L1bbe4c;
+        f[12] = f[20];
+        f[13] = f[21];
+        f[14] = f[22];
+        if (call.callGuest(8, 0x127e80, 0x1bbe4c)) // CFrame::SetPosition
+            return;
+    L1bbe4c:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+        r[2].ud[0] = 1;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1bbe84;
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+        if (r[4].ud[0] == 0)
+            goto L1bbe84;
+        f[12] = f[20];
+        f[13] = f[21];
+        f[14] = f[22];
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x18));
+        if (call.callGuest(8, r[25].uw[0], 0x1bbe84))
+            return;
+    L1bbe84:
+        r[2].ud[0] = 1;
+        f[22] = word(call, call.sp() + 0x8);
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1bbdb0, 0x1bbdd4, 0x1bbde8, 0x1bbdfc, 0x1bbe0c, 0x1bbe1c, 0x1bbe4c, 0x1bbe84);
+
+    // _SET_OBJHDL_ROT(RS_STACKDATA *, int): it calls GetStackInt, GetStackFloat, GetObjHDL, CFrame::SetRotType,
+    // AngleLimit, CFrame::SetRotation.
+    DC_ROUTINE(0x1bbeb0, "_SET_OBJHDL_ROT__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {17, 0x30}, {16, 0x20}};
+        switch (call.from)
+        {
+        case 0x1bbee0: goto L1bbee0;
+        case 0x1bbef4: goto L1bbef4;
+        case 0x1bbf08: goto L1bbf08;
+        case 0x1bbf18: goto L1bbf18;
+        case 0x1bbf28: goto L1bbf28;
+        case 0x1bbf54: goto L1bbf54;
+        case 0x1bbf60: goto L1bbf60;
+        case 0x1bbf70: goto L1bbf70;
+        case 0x1bbf80: goto L1bbf80;
+        case 0x1bbf98: goto L1bbf98;
+        case 0x1bbfc0: goto L1bbfc0;
+        case 0x1bbfd0: goto L1bbfd0;
+        case 0x1bbfe0: goto L1bbfe0;
+        case 0x1bc000: goto L1bc000;
+        default: break;
+        }
+        call.open(0x50, saves);
+        word(call, call.sp() + 0x10) = f[24];
+        word(call, call.sp() + 0xc) = f[23];
+        word(call, call.sp() + 0x8) = f[22];
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bbee0)) // GetStackInt
+            return;
+    L1bbee0:
+        r[3] = r[2];
+        r[4] = r[16];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb980, 0x1bbef4)) // GetStackFloat
+            return;
+    L1bbef4:
+        f[22] = f[0];
+        r[4] = r[16];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb980, 0x1bbf08)) // GetStackFloat
+            return;
+    L1bbf08:
+        f[23] = f[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1bb980, 0x1bbf18)) // GetStackFloat
+            return;
+    L1bbf18:
+        f[24] = f[0];
+        r[4] = r[3];
+        if (call.callGuest(8, 0x1bb200, 0x1bbf28)) // GetObjHDL
+            return;
+    L1bbf28:
+        r[16] = r[2];
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        if (r[2].ud[0] != 0)
+            goto L1bbf98;
+        r[17].ud[0] = sx(word(call, r[16].uw[0]));
+        if (r[17].ud[0] == 0)
+            goto L1bbf98;
+        r[4] = r[17];
+        r[5].ud[0] = 2;
+        if (call.callGuest(8, 0x128e80, 0x1bbf54)) // CFrame::SetRotType
+            return;
+    L1bbf54:
+        f[12] = f[22];
+        if (call.callGuest(8, 0x123be0, 0x1bbf60)) // AngleLimit
+            return;
+    L1bbf60:
+        f[21] = f[0];
+        f[12] = f[23];
+        if (call.callGuest(8, 0x123be0, 0x1bbf70)) // AngleLimit
+            return;
+    L1bbf70:
+        f[20] = f[0];
+        f[12] = f[24];
+        if (call.callGuest(8, 0x123be0, 0x1bbf80)) // AngleLimit
+            return;
+    L1bbf80:
+        r[4] = r[17];
+        f[12] = f[21];
+        f[13] = f[20];
+        f[14] = f[0];
+        if (call.callGuest(8, 0x128dc0, 0x1bbf98)) // CFrame::SetRotation
+            return;
+    L1bbf98:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+        r[2].ud[0] = 1;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1bc000;
+        r[16].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+        if (r[16].ud[0] == 0)
+            goto L1bc000;
+        f[12] = f[22];
+        if (call.callGuest(8, 0x123be0, 0x1bbfc0)) // AngleLimit
+            return;
+    L1bbfc0:
+        f[21] = f[0];
+        f[12] = f[23];
+        if (call.callGuest(8, 0x123be0, 0x1bbfd0)) // AngleLimit
+            return;
+    L1bbfd0:
+        f[20] = f[0];
+        f[12] = f[24];
+        if (call.callGuest(8, 0x123be0, 0x1bbfe0)) // AngleLimit
+            return;
+    L1bbfe0:
+        r[4] = r[16];
+        f[12] = f[21];
+        f[13] = f[20];
+        f[14] = f[0];
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
+        if (call.callGuest(8, r[25].uw[0], 0x1bc000))
+            return;
+    L1bc000:
+        r[2].ud[0] = 1;
+        f[24] = word(call, call.sp() + 0x10);
+        f[23] = word(call, call.sp() + 0xc);
+        f[22] = word(call, call.sp() + 0x8);
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1bbeb0, 0x1bbee0, 0x1bbef4, 0x1bbf08, 0x1bbf18, 0x1bbf28, 0x1bbf54, 0x1bbf60, 0x1bbf70, 0x1bbf80,
+               0x1bbf98, 0x1bbfc0, 0x1bbfd0, 0x1bbfe0, 0x1bc000);
+
+    // _SET_OBJHDL_DRAW_FLAG(RS_STACKDATA *, int): it calls GetStackInt, GetObjHDL.
+    DC_ROUTINE(0x1bc030, "_SET_OBJHDL_DRAW_FLAG__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bc04c: goto L1bc04c;
+        case 0x1bc05c: goto L1bc05c;
+        case 0x1bc06c: goto L1bc06c;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bc04c)) // GetStackInt
+            return;
+    L1bc04c:
+        r[16] = r[2];
+        r[4] = r[17];
+        if (call.callGuest(8, 0x1bb930, 0x1bc05c)) // GetStackInt
+            return;
+    L1bc05c:
+        r[17] = r[2];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1bb200, 0x1bc06c)) // GetObjHDL
+            return;
+    L1bc06c:
+        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        if (r[3].ud[0] != 0)
+            goto L1bc09c;
+        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[3].ud[0] == 0)
+            goto L1bc09c;
+        r[4].ud[0] = 2;
+        if (r[17].ud[0] == 0)
+            goto L1bc094;
+        r[4].ud[0] = 1;
+    L1bc094:
+        half(call, r[3].uw[0] + 0xb0) = static_cast<uint16_t>(r[4].uw[0]);
+        word(call, r[3].uw[0]) = r[4].uw[0];
+    L1bc09c:
+        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[3].ud[0] = 1;
+        if (r[4].ud[0] != r[3].ud[0])
+            goto L1bc0d8;
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+        if (r[2].ud[0] == 0)
+            goto L1bc0d8;
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
+        if (r[2].ud[0] == 0)
+            goto L1bc0d8;
+        r[4].ud[0] = 2;
+        if (r[17].ud[0] == 0)
+            goto L1bc0d4;
+        r[4] = r[3];
+    L1bc0d4:
+        half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[4].uw[0]);
+    L1bc0d8:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1bc030, 0x1bc04c, 0x1bc05c, 0x1bc06c);
+
+    // _LOAD_MONSTOR(RS_STACKDATA *, int): it calls BtLoadMonstor, BtArrengeMonstor.
+    DC_ROUTINE(0x1bc550, "_LOAD_MONSTOR__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bc564: goto L1bc564;
+        case 0x1bc56c: goto L1bc56c;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4] = {};
+        if (call.callGuest(8, 0x1db9330, 0x1bc564)) // BtLoadMonstor
+            return;
+    L1bc564:
+        if (call.callGuest(8, 0x1db92e0, 0x1bc56c)) // BtArrengeMonstor
+            return;
+    L1bc56c:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bc550, 0x1bc564, 0x1bc56c);
+
+    // _RUN_SCRIPT_NO(RS_STACKDATA *, int): it calls GetStackInt.
+    DC_ROUTINE(0x1bc9f0, "_RUN_SCRIPT_NO__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bca14: goto L1bca14;
+        case 0x1bca3c: goto L1bca3c;
+        case 0x1bca60: goto L1bca60;
+        case 0x1bca74: goto L1bca74;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[17] = r[5];
+        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bca14)) // GetStackInt
+            return;
+    L1bca14:
+        r[16] = r[2];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56774) = 0;
+        r[2].ud[0] = 2;
+        if (r[17].ud[0] != r[2].ud[0])
+            goto L1bca44;
+        r[4] = r[18];
+        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bca3c)) // GetStackInt
+            return;
+    L1bca3c:
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56774) = r[2].uw[0];
+    L1bca44:
+        r[2].ud[0] = 3;
+        if (r[17].ud[0] != r[2].ud[0])
+            goto L1bca7c;
+        r[4] = r[18];
+        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bca60)) // GetStackInt
+            return;
+    L1bca60:
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d56774) = r[2].uw[0];
+        r[4] = r[18];
+        if (call.callGuest(8, 0x1bb930, 0x1bca74)) // GetStackInt
+            return;
+    L1bca74:
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567d0) = r[2].uw[0];
+    L1bca7c:
+        r[2].ud[0] = 5;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567d8) = r[2].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567dc) = r[16].uw[0];
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1bc9f0, 0x1bca14, 0x1bca3c, 0x1bca60, 0x1bca74);
+
+    // _CLEAN_MONSTOR_SCRIPT_NO(RS_STACKDATA *, int): it calls GetStackInt.
+    DC_ROUTINE(0x1bcab0, "_CLEAN_MONSTOR_SCRIPT_NO__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bcad4: goto L1bcad4;
+        case 0x1bcaf8: goto L1bcaf8;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[17] = r[5];
+        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bcad4)) // GetStackInt
+            return;
+    L1bcad4:
+        r[16] = r[2];
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567e4) = 0;
+        r[1].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1bcb00;
+        r[4] = r[18];
+        if (call.callGuest(8, 0x1bb930, 0x1bcaf8)) // GetStackInt
+            return;
+    L1bcaf8:
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567e4) = r[2].uw[0];
+    L1bcb00:
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567e0) = r[16].uw[0];
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1bcab0, 0x1bcad4, 0x1bcaf8);
+
+    // _USER_WEAPON_DRAW(RS_STACKDATA *, int): it calls GetStackInt.
+    DC_ROUTINE(0x1bce00, "_USER_WEAPON_DRAW__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bce24: goto L1bce24;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = 1;
+        if (r[5].ud[0] == r[2].ud[0])
+            goto L1bce1c;
+        goto L1bce30;
+    L1bce1c:
+        if (call.callGuest(8, 0x1bb930, 0x1bce24)) // GetStackInt
+            return;
+    L1bce24:
+        r[1].ud[0] = 0x1dc0000;
+        word(call, 0x1dc44d8) = r[2].uw[0];
+        r[2].ud[0] = 1;
+    L1bce30:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bce00, 0x1bce24);
+
+    // _SET_MAIN_CHR2(RS_STACKDATA *, int): it calls GetStackInt, selectChrUnit.
+    DC_ROUTINE(0x1bce40, "_SET_MAIN_CHR2__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bce64: goto L1bce64;
+        case 0x1bce84: goto L1bce84;
+        case 0x1bceb4: goto L1bceb4;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[17] = r[5];
+        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bce64)) // GetStackInt
+            return;
+    L1bce64:
+        r[16] = r[2];
+        r[2] = {};
+        r[3].ud[0] = 2;
+        if (r[17].ud[0] != r[3].ud[0])
+            goto L1bce84;
+        r[4] = r[18];
+        if (call.callGuest(8, 0x1bb930, 0x1bce84)) // GetStackInt
+            return;
+    L1bce84:
+        if (sd(r[16].ud[0]) < 0)
+            goto L1bce98;
+        r[1].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1bcea4;
+    L1bce98:
+        r[2].ud[0] = 1;
+        goto L1bcec0;
+    L1bcea4:
+        r[4] = r[16];
+        r[5] = r[2];
+        if (call.callGuest(8, 0x1d1030, 0x1bceb4)) // selectChrUnit
+            return;
+    L1bceb4:
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567e8) = r[16].uw[0];
+        r[2].ud[0] = 1;
+    L1bcec0:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1bce40, 0x1bce64, 0x1bce84, 0x1bceb4);
+    DC_WAITS(0x1bce40);
+
+    // _RESET_MAIN_CHR(RS_STACKDATA *, int): it calls selectChrUnit.
+    DC_ROUTINE(0x1bcee0, "_RESET_MAIN_CHR__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bcf14: goto L1bcf14;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[1].ud[0] = 0x1d50000;
+        r[4].ud[0] = sx(word(call, 0x1d567e8));
+        r[2].ud[0] = sx(0xffffffff);
+        if (r[4].ud[0] != r[2].ud[0])
+            goto L1bcf08;
+        r[2].ud[0] = 1;
+        goto L1bcf20;
+    L1bcf08:
+        r[5] = {};
+        if (call.callGuest(8, 0x1d1030, 0x1bcf14)) // selectChrUnit
+            return;
+    L1bcf14:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567e8) = r[3].uw[0];
+    L1bcf20:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bcee0, 0x1bcf14);
+    DC_WAITS(0x1bcee0);
+
+    // _SET_FLOOR_TITLE(RS_STACKDATA *, int): it calls FloorTitleOn.
+    DC_ROUTINE(0x1bcfe0, "_SET_FLOOR_TITLE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bcff0: goto L1bcff0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1dc1290, 0x1bcff0)) // FloorTitleOn
+            return;
+    L1bcff0:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bcfe0, 0x1bcff0);
+
+    // _SET_RUBY_ELEMENT(RS_STACKDATA *, int): it calls GetStackInt.
+    DC_ROUTINE(0x1bd040, "_SET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bd050: goto L1bd050;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1bb930, 0x1bd050)) // GetStackInt
+            return;
+    L1bd050:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bd040, 0x1bd050);
+
+    // _SET_FLOOR_TITLE_OFF(RS_STACKDATA *, int): a leaf (no calls).
+    DC_ROUTINE(0x1bd070, "_SET_FLOOR_TITLE_OFF__FP12RS_STACKDATAi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567cc) = r[2].uw[0];
+        return;
+    }
+
+    // _INIT_BEE(RS_STACKDATA *, int): it calls GetStackInt, InitBee.
+    DC_ROUTINE(0x1bd110, "_INIT_BEE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bd120: goto L1bd120;
+        case 0x1bd160: goto L1bd160;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1bb930, 0x1bd120)) // GetStackInt
+            return;
+    L1bd120:
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567d4) = r[2].uw[0];
+        r[1].ud[0] = 0x1d50000;
+        r[3].ud[0] = sx(word(call, 0x1d567d4));
+        r[2].ud[0] = sx(r[3].uw[0] << 5);
+        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = 0x1eb0000;
+        r[2].ud[0] = 0x1ea851c;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+        r[5].ud[0] = 0xf;
+        if (call.callGuest(8, 0x1d9420, 0x1bd160)) // InitBee
+            return;
+    L1bd160:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bd110, 0x1bd120, 0x1bd160);
+
+    // _END_BEE(RS_STACKDATA *, int): a leaf (no calls).
+    DC_ROUTINE(0x1bd180, "_END_BEE__FP12RS_STACKDATAi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567d4) = r[2].uw[0];
+        r[2].ud[0] = 1;
+        return;
+    }
+
+    // _EASTKING_COMPLETE(RS_STACKDATA *, int): it calls EastKingCheckComplete, SetStack.
+    DC_ROUTINE(0x1bd1a0, "_EASTKING_COMPLETE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bd1b8: goto L1bd1b8;
+        case 0x1bd1c8: goto L1bd1c8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x20eae0, 0x1bd1b8)) // EastKingCheckComplete
+            return;
+    L1bd1b8:
+        r[4] = r[16];
+        r[5] = r[2];
+        if (call.callGuest(8, 0x1bb9c0, 0x1bd1c8)) // SetStack
+            return;
+    L1bd1c8:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1bd1a0, 0x1bd1b8, 0x1bd1c8);
+
+    // _SET_ACTIVE_ITEM_ICON(RS_STACKDATA *, int): it calls LoadActiveItemIcon.
+    DC_ROUTINE(0x1bd5d0, "_SET_ACTIVE_ITEM_ICON__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bd5e0: goto L1bd5e0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1d13a0, 0x1bd5e0)) // LoadActiveItemIcon
+            return;
+    L1bd5e0:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bd5d0, 0x1bd5e0);
+    DC_WAITS(0x1bd5d0);
+
+    // _GET_ITEM_UNIT_NO(RS_STACKDATA *, int): it calls GetStackInt, SetStack.
+    DC_ROUTINE(0x1bd600, "_GET_ITEM_UNIT_NO__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bd618: goto L1bd618;
+        case 0x1bd6cc: goto L1bd6cc;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bd618)) // GetStackInt
+            return;
+    L1bd618:
+        r[5].ud[0] = sx(0xffffffff);
+        r[3].ud[0] = sd(r[2].ud[0]) < 257 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bd6c0;
+        if (r[3].ud[0] != 0)
+            goto L1bd640;
+        r[1].ud[0] = sd(r[2].ud[0]) < 299 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1bd640;
+        r[5] = {};
+    L1bd640:
+        r[3].ud[0] = sd(r[2].ud[0]) < 299 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bd65c;
+        r[1].ud[0] = sd(r[2].ud[0]) < 314 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1bd65c;
+        r[5].ud[0] = 1;
+    L1bd65c:
+        r[3].ud[0] = sd(r[2].ud[0]) < 314 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bd678;
+        r[1].ud[0] = sd(r[2].ud[0]) < 331 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1bd678;
+        r[5].ud[0] = 2;
+    L1bd678:
+        r[3].ud[0] = sd(r[2].ud[0]) < 331 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bd694;
+        r[1].ud[0] = sd(r[2].ud[0]) < 347 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1bd694;
+        r[5].ud[0] = 3;
+    L1bd694:
+        r[3].ud[0] = sd(r[2].ud[0]) < 347 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bd6b0;
+        r[1].ud[0] = sd(r[2].ud[0]) < 363 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1bd6b0;
+        r[5].ud[0] = 4;
+    L1bd6b0:
+        r[2].ud[0] = sd(r[2].ud[0]) < 363 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1bd6c0;
+        r[5].ud[0] = 5;
+    L1bd6c0:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1bb9c0, 0x1bd6cc)) // SetStack
+            return;
+    L1bd6cc:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1bd600, 0x1bd618, 0x1bd6cc);
+
+    // AddSystemEventScript(): it calls printf.
+    DC_ROUTINE(0x1bd800, "AddSystemEventScript__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bd874: goto L1bd874;
+        case 0x1bd838: goto L1bd838;
+        case 0x1bd8c0: goto L1bd8c0;
+        case 0x1bd810: goto L1bd810;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = {};
+    L1bd810:
+        r[7].ud[0] = sx(r[16].uw[0] << 3);
+        r[3].ud[0] = 0x270000;
+        r[3].ud[0] = 0x26b310;
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        r[8].ud[0] = sx(word(call, r[3].uw[0]));
+        if (r[8].ud[0] == 0)
+            goto L1bd8e8;
+        r[6] = {};
+        goto L1bd880;
+    L1bd838:
+        r[3].ud[0] = 0x270000;
+        r[3].ud[0] = 0x26b314;
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        r[5].ud[0] = sx(word(call, r[3].uw[0]));
+        r[4].ud[0] = sx(r[6].uw[0] << 3);
+        r[3].ud[0] = 0x270000;
+        r[3].ud[0] = 0x26b314;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        if (r[5].ud[0] != r[3].ud[0])
+            goto L1bd87c;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bd60;
+        if (call.callGuest(8, 0x104698, 0x1bd874)) // printf
+            return;
+    L1bd874:
+        if (call.checkpoint(32, 0x1bd874))
+            return;
+        goto L1bd874;
+    L1bd87c:
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L1bd880:
+        r[3].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1bd838))
+                return;
+            goto L1bd838;
+        }
+        r[3].ud[0] = 0x270000;
+        r[3].ud[0] = 0x26b314;
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        r[4].ud[0] = sx(word(call, r[3].uw[0]));
+        if (sd(r[4].ud[0]) < 0)
+            goto L1bd8b0;
+        r[3].ud[0] = sd(r[4].ud[0]) < 1500 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bd8c8;
+    L1bd8b0:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bd80;
+        if (call.callGuest(8, 0x104698, 0x1bd8c0)) // printf
+            return;
+    L1bd8c0:
+        goto L1bd8dc;
+    L1bd8c8:
+        r[4].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = 0x1d50000;
+        r[3].ud[0] = 0x1d4a630;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = r[8].uw[0];
+    L1bd8dc:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        if (call.checkpoint(32, 0x1bd810))
+            return;
+        goto L1bd810;
+    L1bd8e8:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1bd800, 0x1bd874, 0x1bd838, 0x1bd8c0, 0x1bd810);
+
+    // PresetSmallItemNo_Get(int, int, int, int): it calls memcpy, GetNumHowManyItemsHave, printf, rand, fptosi.
+    DC_ROUTINE(0x1bfef0, "PresetSmallItemNo_Get__Fiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
+                                                                    {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1bff58: goto L1bff58;
+        case 0x1bff70: goto L1bff70;
+        case 0x1bff64: goto L1bff64;
+        case 0x1bffec: goto L1bffec;
+        case 0x1c0060: goto L1c0060;
+        case 0x1c009c: goto L1c009c;
+        case 0x1c00c0: goto L1c00c0;
+        case 0x1c0118: goto L1c0118;
+        case 0x1c0150: goto L1c0150;
+        case 0x1c01a0: goto L1c01a0;
+        case 0x1c01d4: goto L1c01d4;
+        case 0x1c0110: goto L1c0110;
+        case 0x1c0234: goto L1c0234;
+        case 0x1c0290: goto L1c0290;
+        case 0x1c02c8: goto L1c02c8;
+        case 0x1c0318: goto L1c0318;
+        case 0x1c034c: goto L1c034c;
+        case 0x1c0288: goto L1c0288;
+        default: break;
+        }
+        call.open(0x5d0, saves);
+        word(call, call.sp()) = f[20];
+        r[20] = r[5];
+        r[19] = r[7];
+        r[2].ud[0] = sx(r[6].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x270000;
+        r[2].ud[0] = 0x2763d0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[16].ud[0] = sx(word(call, r[2].uw[0]));
+        r[18].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = 0x280000;
+        r[2].ud[0] = 0x279d30;
+        r[5].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0x2b0);
+        r[6].ud[0] = 0x17c;
+        if (call.callGuest(8, 0x1033b0, 0x1bff58)) // memcpy
+            return;
+    L1bff58:
+        r[17].ud[0] = 0x101;
+        goto L1bffd8;
+    L1bff64:
+        r[4] = r[17];
+        if (call.callGuest(8, 0x2101d0, 0x1bff70)) // GetNumHowManyItemsHave
+            return;
+    L1bff70:
+        if (sd(r[2].ud[0]) <= 0)
+            goto L1bffd4;
+        r[3].ud[0] = 1;
+        if (r[2].ud[0] != r[3].ud[0])
+            goto L1bff98;
+        r[3].ud[0] = sx(r[17].uw[0] << 1);
+        r[4].ud[0] = sx(r[3].uw[0] + call.sp());
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x2ae)));
+        r[3].ud[0] = sx(r[3].uw[0] - 0xa);
+        half(call, r[4].uw[0] + 0x2ae) = static_cast<uint16_t>(r[3].uw[0]);
+    L1bff98:
+        r[3].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bffb8;
+        r[3].ud[0] = sx(r[17].uw[0] << 1);
+        r[4].ud[0] = sx(r[3].uw[0] + call.sp());
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x2ae)));
+        r[3].ud[0] = sx(r[3].uw[0] - 0x14);
+        half(call, r[4].uw[0] + 0x2ae) = static_cast<uint16_t>(r[3].uw[0]);
+    L1bffb8:
+        r[3].ud[0] = sx(r[17].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+        r[4].ud[0] = sx(r[3].uw[0] + 0x2ae);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        if (sd(r[3].ud[0]) > 0)
+            goto L1bffd4;
+        half(call, r[4].uw[0]) = static_cast<uint16_t>(0);
+    L1bffd4:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1bffd8:
+        r[3].ud[0] = sd(r[17].ud[0]) < 380 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1bff64))
+                return;
+            goto L1bff64;
+        }
+        r[5] = {};
+        r[6].ud[0] = sx(0xffffffff);
+    L1bffec:
+        r[3].ud[0] = sx(r[5].uw[0] << 6);
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 3);
+        r[3].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = sx(word(call, r[3].uw[0]));
+        r[3].ud[0] = sx(0xffffffff);
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L1c0028;
+        r[3].ud[0] = sx(r[20].uw[0] + 0x1);
+        if (r[3].ud[0] != r[4].ud[0])
+            goto L1c001c;
+        r[6] = r[3];
+    L1c001c:
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+        if (call.checkpoint(32, 0x1bffec))
+            return;
+        goto L1bffec;
+    L1c0028:
+        if (r[6].ud[0] != r[3].ud[0])
+            goto L1c005c;
+        r[3].ud[0] = 0x280000;
+        r[3].ud[0] = 0x279d70;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        r[1].ud[0] = sd(r[20].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1c0058;
+        r[6].ud[0] = 0x100;
+        goto L1c005c;
+    L1c0058:
+        r[6].ud[0] = 0xff;
+    L1c005c:
+        r[5] = {};
+    L1c0060:
+        r[3].ud[0] = sx(r[5].uw[0] << 6);
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 3);
+        r[4].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = sx(word(call, r[4].uw[0]));
+        if (r[6].ud[0] == r[4].ud[0])
+            goto L1c00a8;
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+        r[3].ud[0] = sd(r[5].ud[0]) < 128 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1c0060))
+                return;
+            goto L1c0060;
+        }
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bde0;
+        if (call.callGuest(8, 0x104698, 0x1c009c)) // printf
+            return;
+    L1c009c:
+        r[2].ud[0] = sx(0xffffffff);
+        goto L1c0394;
+    L1c00a8:
+        if (r[19].ud[0] == 0)
+            goto L1c021c;
+        r[5] = {};
+        r[17] = {};
+        goto L1c00ec;
+    L1c00c0:
+        r[2].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1c00e8;
+        r[1].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1c00e8;
+        r[2].ud[0] = sx(r[17].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        word(call, r[2].uw[0] + 0x70) = r[4].uw[0];
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1c00e8:
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L1c00ec:
+        r[4].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[5].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[2].ud[0] = sx(0xffffffff);
+        if (r[4].ud[0] != r[2].ud[0])
+        {
+            if (call.checkpoint(32, 0x1c00c0))
+                return;
+            goto L1c00c0;
+        }
+        r[16].ud[0] = sx(call.sp() + 0x2b0);
+        r[18] = {};
+    L1c0110:
+        if (call.callGuest(8, 0x1046f8, 0x1c0118)) // rand
+            return;
+    L1c0118:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = r[17].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[20] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1110b0, 0x1c0150)) // fptosi
+            return;
+    L1c0150:
+        r[19] = r[2];
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fsub(call.ctx, f[20], f[0]);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1c0180;
+        }
+        r[19].ud[0] = sx(r[19].uw[0] + 0x1);
+    L1c0180:
+        if (sd(r[19].ud[0]) < 0)
+            goto L1c0194;
+        r[2].ud[0] = sd(r[19].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1c0198;
+    L1c0194:
+        r[19] = {};
+    L1c0198:
+        if (call.callGuest(8, 0x1046f8, 0x1c01a0)) // rand
+            return;
+    L1c01a0:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x42c80000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1c01d4)) // fptosi
+            return;
+    L1c01d4:
+        r[3].ud[0] = sx(r[19].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x70));
+        r[3].ud[0] = sx(r[4].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)));
+        r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1c0210;
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+        r[2].ud[0] = 0xffff;
+        r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1c0110))
+                return;
+            goto L1c0110;
+        }
+        r[4].ud[0] = sx(0xffffffff);
+    L1c0210:
+        r[2] = r[4];
+        goto L1c0394;
+    L1c021c:
+        if (r[19].ud[0] != 0)
+            goto L1c0394;
+        r[5] = {};
+        r[17] = {};
+        goto L1c0254;
+    L1c0234:
+        r[2].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1c0250;
+        r[2].ud[0] = sx(r[17].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        word(call, r[2].uw[0] + 0x70) = r[4].uw[0];
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1c0250:
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L1c0254:
+        r[4].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[5].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[2].ud[0] = sx(0xffffffff);
+        if (r[4].ud[0] != r[2].ud[0])
+        {
+            if (call.checkpoint(32, 0x1c0234))
+                return;
+            goto L1c0234;
+        }
+        if (r[17].ud[0] != 0)
+            goto L1c0280;
+        goto L1c0394;
+    L1c0280:
+        r[16].ud[0] = sx(call.sp() + 0x2b0);
+        r[18] = {};
+    L1c0288:
+        if (call.callGuest(8, 0x1046f8, 0x1c0290)) // rand
+            return;
+    L1c0290:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = r[17].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[20] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1110b0, 0x1c02c8)) // fptosi
+            return;
+    L1c02c8:
+        r[19] = r[2];
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fsub(call.ctx, f[20], f[0]);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1c02f8;
+        }
+        r[19].ud[0] = sx(r[19].uw[0] + 0x1);
+    L1c02f8:
+        if (sd(r[19].ud[0]) < 0)
+            goto L1c030c;
+        r[2].ud[0] = sd(r[19].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1c0310;
+    L1c030c:
+        r[19] = {};
+    L1c0310:
+        if (call.callGuest(8, 0x1046f8, 0x1c0318)) // rand
+            return;
+    L1c0318:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x42c80000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1c034c)) // fptosi
+            return;
+    L1c034c:
+        r[3].ud[0] = sx(r[19].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x70));
+        r[3].ud[0] = sx(r[4].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)));
+        r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1c0388;
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+        r[2].ud[0] = 0xffff;
+        r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1c0288))
+                return;
+            goto L1c0288;
+        }
+        r[4].ud[0] = sx(0xffffffff);
+    L1c0388:
+        r[2] = r[4];
+        goto L1c0394;
+    L1c0394:
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x5d0, saves);
+    }
+    DC_RESUMES(0x1bfef0, 0x1bff58, 0x1bff70, 0x1bff64, 0x1bffec, 0x1c0060, 0x1c009c, 0x1c00c0, 0x1c0118, 0x1c0150,
+               0x1c01a0, 0x1c01d4, 0x1c0110, 0x1c0234, 0x1c0290, 0x1c02c8, 0x1c0318, 0x1c034c, 0x1c0288);
 }

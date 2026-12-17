@@ -4,6 +4,7 @@
 // sine whose result the original throws away (abs of sin(n / 18) * 60, unused), wrapping past 1,000,000. That counter
 // (a function static with its started byte) left guest RAM for the native world (world.h: wepDamageFrame). The
 // weapon select dialog (DrawWeaponSelectDialog) too, its two pulses' counters native (world.h: weaponSelect...).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -1131,4 +1132,30 @@ namespace dc::game
         call.close(0x40, saves);
     }
     DC_RESUMES(0x1fc110, 0x1fc148, 0x1fc1d4, 0x1fc1fc);
+
+    // CDngMessageMan::SetSteevMes(int): a leaf (no calls).
+    DC_ROUTINE(0x1b5d40, "SetSteevMes__14CDngMessageManFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        if (sd(r[3].ud[0]) > 0)
+            goto L1b5d88;
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
+        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+        word(call, r[4].uw[0] + 0x24) = r[3].uw[0];
+        r[3].ud[0] = 0xf0;
+        word(call, r[4].uw[0] + 0x4) = r[3].uw[0];
+        r[3].ud[0] = 1;
+        word(call, r[4].uw[0] + 0x1c) = r[3].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        word(call, r[4].uw[0] + 0x20) = r[3].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
+        r[1].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1b5d88;
+        word(call, r[4].uw[0] + 0x20) = 0;
+    L1b5d88:
+        return;
+    }
 }

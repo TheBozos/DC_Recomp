@@ -4309,4 +4309,104 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x195b60, 0x195b70, 0x195b7c);
+
+    // _NO_RESET_CHARA_NO(RS_STACKDATA *, int): a leaf (no calls).
+    DC_ROUTINE(0x1bd440, "_NO_RESET_CHARA_NO__FP12RS_STACKDATAi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567f0) = r[2].uw[0];
+        return;
+    }
+
+    // _CHECK_CHR_HELP(RS_STACKDATA *, int): it calls SetStack.
+    DC_ROUTINE(0x1bd460, "_CHECK_CHR_HELP__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bd478: goto L1bd478;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[1].ud[0] = 0x1d50000;
+        r[5].ud[0] = sx(word(call, 0x1d567f4));
+        if (call.callGuest(8, 0x1bb9c0, 0x1bd478)) // SetStack
+            return;
+    L1bd478:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bd460, 0x1bd478);
+
+    // _HOLD_ITEM_EVENT(RS_STACKDATA *, int): it calls GetStackInt, CDungeonEventMan::SearchItemEventHold.
+    DC_ROUTINE(0x1bd490, "_HOLD_ITEM_EVENT__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bd4a4: goto L1bd4a4;
+        case 0x1bd4bc: goto L1bd4bc;
+        case 0x1bd4d0: goto L1bd4d0;
+        default: break;
+        }
+        call.open(0x20, saves);
+        if (call.callGuest(8, 0x1bb930, 0x1bd4a4)) // GetStackInt
+            return;
+    L1bd4a4:
+        r[16] = r[2];
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df36b0;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x1cca60, 0x1bd4bc)) // CDungeonEventMan::SearchItemEventHold
+            return;
+    L1bd4bc:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df5eb0;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x1cca60, 0x1bd4d0)) // CDungeonEventMan::SearchItemEventHold
+            return;
+    L1bd4d0:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1bd490, 0x1bd4a4, 0x1bd4bc, 0x1bd4d0);
+
+    // _STOP_BATTLE_BGM(RS_STACKDATA *, int): it calls BtBattleMusic_Stop.
+    DC_ROUTINE(0x1bd4f0, "_STOP_BATTLE_BGM__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bd500: goto L1bd500;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1b7640, 0x1bd500)) // BtBattleMusic_Stop
+            return;
+    L1bd500:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bd4f0, 0x1bd500);
+
+    // _NO_STATUS_RECOVER(RS_STACKDATA *, int): a leaf (no calls).
+    DC_ROUTINE(0x1bd520, "_NO_STATUS_RECOVER__FP12RS_STACKDATAi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1d50000;
+        word(call, 0x1d567f8) = r[2].uw[0];
+        return;
+    }
 }

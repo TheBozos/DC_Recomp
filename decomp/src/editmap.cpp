@@ -2425,4 +2425,411 @@ namespace dc::game
         return;
     }
 
+    // ConvertTime(float): a leaf (no calls).
+    DC_ROUTINE(0x1740f0, "ConvertTime__Ff", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        r[2].ud[0] = 0x41200000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fsub(call.ctx, f[12], f[0]);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[12], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L174128;
+        }
+        r[2].ud[0] = 0x41c00000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fadd(call.ctx, f[12], f[0]);
+    L174128:
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[12], f[0]);
+        f[0] = f[12];
+        return;
+    }
+
+    // InvertTime(float): a leaf (no calls).
+    DC_ROUTINE(0x174150, "InvertTime__Ff", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fmul(call.ctx, f[12], f[0]);
+        r[2].ud[0] = 0x41200000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fadd(call.ctx, f[12], f[0]);
+        r[2].ud[0] = 0x41c00000;
+        f[0] = r[2].uw[0];
+        {
+            const bool c = bozo::ps2f::le(f[12], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L174190;
+        }
+        f[12] = bozo::fsub(call.ctx, f[12], f[0]);
+    L174190:
+        f[0] = f[12];
+        return;
+    }
+
+    // test(void **): a leaf (no calls).
+    DC_ROUTINE(0x1741d0, "test__FPPv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        return;
+    }
+
+    // CommandGRD_IMG(void **): it calls CommandIMGSub.
+    DC_ROUTINE(0x175100, "CommandGRD_IMG__FPPv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x175120: goto L175120;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[4].ud[0] = 1;
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x175060, 0x175120)) // CommandIMGSub
+            return;
+    L175120:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x175100, 0x175120);
+
+    // CommandBLD_IMG(void **): it calls CommandIMGSub.
+    DC_ROUTINE(0x175130, "CommandBLD_IMG__FPPv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x175150: goto L175150;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[4].ud[0] = 2;
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x175060, 0x175150)) // CommandIMGSub
+            return;
+    L175150:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x175130, 0x175150);
+
+    // CommandSKY_IMG(void **): it calls CommandIMGSub.
+    DC_ROUTINE(0x175160, "CommandSKY_IMG__FPPv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1751ac: goto L1751ac;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        if (sd(r[3].ud[0]) < 0)
+            goto L175188;
+        r[1].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L175190;
+    L175188:
+        goto L1751ac;
+    L175190:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x3);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[4] = r[3];
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x175060, 0x1751ac)) // CommandIMGSub
+            return;
+    L1751ac:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x175160, 0x1751ac);
+
+    // CommandSUN_IMG(void **): it calls CommandIMGSub.
+    DC_ROUTINE(0x1751c0, "CommandSUN_IMG__FPPv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1751e0: goto L1751e0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[4].ud[0] = 7;
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x175060, 0x1751e0)) // CommandIMGSub
+            return;
+    L1751e0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1751c0, 0x1751e0);
+
+    // CommandWATER_IMG(void **): it calls CommandIMGSub.
+    DC_ROUTINE(0x1751f0, "CommandWATER_IMG__FPPv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x175210: goto L175210;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[4].ud[0] = 0x15;
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x175060, 0x175210)) // CommandIMGSub
+            return;
+    L175210:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1751f0, 0x175210);
+
+    // CommandFIRE_IMG(void **): it calls CommandIMGSub.
+    DC_ROUTINE(0x175220, "CommandFIRE_IMG__FPPv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x175240: goto L175240;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[4].ud[0] = 0x18;
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x175060, 0x175240)) // CommandIMGSub
+            return;
+    L175240:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x175220, 0x175240);
+
+    // CommandFLER_IMG(void **): it calls CommandIMGSub.
+    DC_ROUTINE(0x175250, "CommandFLER_IMG__FPPv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x175270: goto L175270;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[4].ud[0] = 0x17;
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x175060, 0x175270)) // CommandIMGSub
+            return;
+    L175270:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x175250, 0x175270);
+
+    // CommandIMG(void **): it calls CommandIMGSub.
+    DC_ROUTINE(0x175280, "CommandIMG__FPPv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1752a0: goto L1752a0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[4] = r[5];
+        if (call.callGuest(8, 0x175060, 0x1752a0)) // CommandIMGSub
+            return;
+    L1752a0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x175280, 0x1752a0);
+
+    // GenMdsName(MAP_PARTS_INFO *, char *): it calls strlen, sprintf.
+    DC_ROUTINE(0x175b00, "GenMdsName__FP14MAP_PARTS_INFOPc", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x175b2c: goto L175b2c;
+        case 0x175b70: goto L175b70;
+        case 0x175bb0: goto L175bb0;
+        case 0x175bd0: goto L175bd0;
+        case 0x175be8: goto L175be8;
+        case 0x175c00: goto L175c00;
+        case 0x175c18: goto L175c18;
+        case 0x175c30: goto L175c30;
+        case 0x175c48: goto L175c48;
+        case 0x175c60: goto L175c60;
+        case 0x175c74: goto L175c74;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[4];
+        r[17] = r[5];
+        r[16] = r[17];
+        r[4] = r[17];
+        if (call.callGuest(8, 0x105680, 0x175b2c)) // strlen
+            return;
+    L175b2c:
+        r[2].ud[0] = sx(r[2].uw[0] - 0x3);
+        r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
+        r[2].ud[0] = 0x70;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L175bb8;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x1)));
+        r[2].ud[0] = 0x74;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L175bb8;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x2)));
+        r[2].ud[0] = 0x73;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L175bb8;
+        r[16] = r[17];
+        goto L175b8c;
+    L175b70:
+        r[3].ud[0] = r[2].ud[0] << 56;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 56);
+        r[2].ud[0] = 0x2e;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L175b88;
+        byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
+    L175b88:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L175b8c:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x175b70))
+                return;
+            goto L175b70;
+        }
+        r[4] = r[18];
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a7e8;
+        r[6] = r[17];
+        if (call.callGuest(8, 0x105058, 0x175bb0)) // sprintf
+            return;
+    L175bb0:
+        goto L175c74;
+    L175bb8:
+        r[4] = r[18];
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a7f0;
+        r[6] = r[17];
+        if (call.callGuest(8, 0x105058, 0x175bd0)) // sprintf
+            return;
+    L175bd0:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x40);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a7f8;
+        r[6] = r[17];
+        if (call.callGuest(8, 0x105058, 0x175be8)) // sprintf
+            return;
+    L175be8:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x80);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a800;
+        r[6] = r[17];
+        if (call.callGuest(8, 0x105058, 0x175c00)) // sprintf
+            return;
+    L175c00:
+        r[4].ud[0] = sx(r[18].uw[0] + 0xc0);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a808;
+        r[6] = r[17];
+        if (call.callGuest(8, 0x105058, 0x175c18)) // sprintf
+            return;
+    L175c18:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x100);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a810;
+        r[6] = r[17];
+        if (call.callGuest(8, 0x105058, 0x175c30)) // sprintf
+            return;
+    L175c30:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x140);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a818;
+        r[6] = r[17];
+        if (call.callGuest(8, 0x105058, 0x175c48)) // sprintf
+            return;
+    L175c48:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x180);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a820;
+        r[6] = r[17];
+        if (call.callGuest(8, 0x105058, 0x175c60)) // sprintf
+            return;
+    L175c60:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x1c0);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a390;
+        if (call.callGuest(8, 0x105058, 0x175c74)) // sprintf
+            return;
+    L175c74:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x175b00, 0x175b2c, 0x175b70, 0x175bb0, 0x175bd0, 0x175be8, 0x175c00, 0x175c18, 0x175c30, 0x175c48,
+               0x175c60, 0x175c74);
+
+    // CommandBRIGHT(void **): a leaf (no calls).
+    DC_ROUTINE(0x176990, "CommandBRIGHT__FPPv", leaf, v0)
+    {
+        return;
+    }
+
+    // CommandOBJECT_TIMER(void **): a leaf (no calls).
+    DC_ROUTINE(0x1769a0, "CommandOBJECT_TIMER__FPPv", leaf, v0)
+    {
+        return;
+    }
 }

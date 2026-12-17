@@ -434,7 +434,7 @@ namespace dc::game
 
     // void EdDrawSysCursor(ED_EVENT_POINT *points, int count): unless the editor's draw is off (gp - 0x70BC): the
     // villagers' marks (the bob, 2.5 less the frame step each frame, back to 2.5 below 0), for each of the 10 villagers
-    // while there are (gp - 0x6F4C) and the one is there and active (0x1D26FFC, 0x1D27000): with gp - 0x6FD4 off, not
+    // while there are (drawNpcCursor) and the one is there and active (0x1D26FFC, 0x1D27000): with edInterior off, not
     // drawn (CheckDraw) and its 0x1D26FF8 clear, the arrow (world.h: edArrowModel) 2 + its height + the bob above it,
     // but for the 8th of map 3; else, when drawn, flagged and not the view mode, the name mark (edNameMarkModel) and
     // the name (MonsterNameMake, PosSet, the draw flag); then the one active point's cursor (0x1D3D4A8:
@@ -542,7 +542,7 @@ namespace dc::game
         f[0] = word(call, r[19].uw[0]);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         word(call, r[19].uw[0]) = f[0];
-        r[2].ud[0] = sx(gpWord(call, -0x6fd4));
+        r[2].ud[0] = sx(world().edInterior);
         if (r[2].ud[0] != 0)
             goto nameCheck;
         r[4] = r[18];
@@ -648,7 +648,7 @@ namespace dc::game
         r[1].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 10 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
-            r[2].ud[0] = sx(gpWord(call, -0x6f4c));
+            r[2].ud[0] = sx(world().drawNpcCursor);
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x17cc88))
@@ -1991,7 +1991,7 @@ namespace dc::game
             return;
     L199210:
         word(call, r[16].uw[0]) = f[0];
-        r[2].ud[0] = sx(gpWord(call, -0x6fd4));
+        r[2].ud[0] = sx(world().edInterior);
         if (r[2].ud[0] == 0)
             goto L199248;
         r[1].ud[0] = 0x1d40000;

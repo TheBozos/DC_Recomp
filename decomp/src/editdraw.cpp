@@ -183,7 +183,7 @@ namespace dc::game
         r[2].ud[0] = sx(w.edPaused);
         if (r[2].ud[0] != 0)
             goto L17b834;
-        r[2].ud[0] = sx(gpWord(call, -0x78a0));
+        r[2].ud[0] = sx(world().gameMode);
         r[2].ud[0] = sx(r[2].uw[0] - 0x9);
         r[1].ud[0] = r[2].ud[0] < 0x2 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -198,7 +198,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L17b864;
         r[4].ud[0] = sx(gpWord(call, -0x72d8));
-        r[5].ud[0] = sx(gpWord(call, -0x6f18));
+        r[5].ud[0] = sx(world().editGround);
         if (call.callGuest(8, 0x172370, 0x17b864))
             return;
     L17b864:
@@ -221,7 +221,7 @@ namespace dc::game
         r[2].ud[0] = 0x1d30000;
         r[5].ud[0] = 0x1d35740;
         r[6].ud[0] = sx(w.edSky5Frame);
-        r[7].ud[0] = sx(gpWord(call, -0x6f00));
+        r[7].ud[0] = sx(world().talkCamera);
         r[8].ud[0] = sx(r[3].uw[0] + 0x1be0);
         if (call.callGuest(8, 0x187f90, 0x17b8c0))
             return;
@@ -239,7 +239,7 @@ namespace dc::game
         if (call.callGuest(8, 0x167170, 0x17b8ec))
             return;
     L17b8ec:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         if (call.callGuest(8, 0x1a2ea0, 0x17b8f8)) // DrawBaseGround__11CEditGroundFv
             return;
     L17b8f8:
@@ -279,7 +279,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x17b97c)) // fptosi
             return;
     L17b97c:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         f[12] = gpWord(call, -0x6efc);
         r[5].ud[0] = 1;
         r[6] = r[18];
@@ -306,7 +306,7 @@ namespace dc::game
         f[0] = world().edAngleNow;
         word(call, call.sp() + 0xe4) = f[0];
         r[16].ud[0] = sx(call.sp() + 0xd4);
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         f[12] = word(call, call.sp() + 0xd0);
         f[13] = word(call, r[16].uw[0]);
         f[14] = word(call, call.sp() + 0xd8);
@@ -314,7 +314,7 @@ namespace dc::game
             return;
     L17b9f8:
         word(call, r[16].uw[0]) = f[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = sx(world().edCursorPart);
         r[6].ud[0] = sx(call.sp() + 0xd0);
         r[2].ud[0] = 0x1d30000;
@@ -347,7 +347,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x17ba6c)) // fptosi
             return;
     L17ba6c:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         f[12] = gpWord(call, -0x6efc);
         r[5].ud[0] = 2;
         r[6] = r[16];
@@ -374,7 +374,7 @@ namespace dc::game
         f[0] = world().edAngleNow;
         word(call, call.sp() + 0x104) = f[0];
         r[16].ud[0] = sx(call.sp() + 0xf4);
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         f[12] = word(call, call.sp() + 0xf0);
         f[13] = word(call, r[16].uw[0]);
         f[14] = word(call, call.sp() + 0xf8);
@@ -382,7 +382,7 @@ namespace dc::game
             return;
     L17bae8:
         word(call, r[16].uw[0]) = f[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = sx(world().edCursorPart);
         r[6].ud[0] = sx(call.sp() + 0xf0);
         r[2].ud[0] = 0x1d30000;
@@ -418,12 +418,12 @@ namespace dc::game
         if (call.callGuest(8, 0x167170, 0x17bb64))
             return;
     L17bb64:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = 0x15;
         if (call.callGuest(8, 0x1a3620, 0x17bb74)) // DrawWater__11CEditGroundFi
             return;
     L17bb74:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 0xa;
         if (r[3].ud[0] == r[2].ud[0])
             goto L17bc00;
@@ -505,8 +505,8 @@ namespace dc::game
         if (call.callGuest(8, 0x12eec0, 0x17bca8))
             return;
     L17bca8:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
-        r[5].ud[0] = sx(gpWord(call, -0x6f00));
+        r[4].ud[0] = sx(world().editGround);
+        r[5].ud[0] = sx(world().talkCamera);
         if (call.callGuest(8, 0x1a3360, 0x17bcb8)) // DrawWaterSurface__11CEditGroundFP7CCamera
             return;
     L17bcb8:
@@ -514,7 +514,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12eec0, 0x17bcc4))
             return;
     L17bcc4:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = 0x15;
         if (call.callGuest(8, 0x1a3940, 0x17bcd4)) // DrawRipple__11CEditGroundFi
             return;
@@ -548,7 +548,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1ab0f0, 0x17bd34))
             return;
     L17bd34:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 0xe;
         if (r[3].ud[0] != r[2].ud[0])
             goto L17bd4c;
@@ -556,14 +556,14 @@ namespace dc::game
             return;
     L17bd4c:
         w.mainClearedWord = 0;
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 0xe;
         if (r[3].ud[0] != r[2].ud[0])
             goto L17bd68;
         if (call.callGuest(8, 0x173380, 0x17bd68)) // EdDrawItem__Fv
             return;
     L17bd68:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 0xb;
         if (r[3].ud[0] == r[2].ud[0])
             goto L17be9c;
@@ -656,7 +656,7 @@ namespace dc::game
         r[22].ud[0] = 1;
         r[16].ud[0] = 3;
         r[17].ud[0] = sx(call.sp() + 0x130);
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L17becc;
@@ -675,7 +675,7 @@ namespace dc::game
             goto L17bee4;
         r[16] = {};
     L17bee4:
-        r[4].ud[0] = sx(gpWord(call, -0x78a0));
+        r[4].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 0xb;
         if (r[4].ud[0] != r[2].ud[0])
             goto L17bf00;
@@ -738,7 +738,7 @@ namespace dc::game
         f[0] = bozo::fadd(call.ctx, f[1], f[4]);
         word(call, call.sp() + 0x178) = f[0];
         word(call, call.sp() + 0x17c) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = sx(call.sp() + 0x190);
         r[6].ud[0] = 0x40;
         r[7].ud[0] = sx(call.sp() + 0x170);
@@ -960,7 +960,7 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] | 0x86a0;
         f[0] = r[2].uw[0];
         f[13] = bozo::ps2f::fromInt(f[0]);
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = 1;
         if (call.callGuest(8, 0x1a3be0, 0x17c2e4)) // DrawShadow__11CEditGroundFiff
             return;
@@ -988,7 +988,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1308a0, 0x17c334))
             return;
     L17c334:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5] = {};
         f[12] = word(call, call.sp() + 0x370);
         f[13] = word(call, call.sp() + 0x374);
@@ -1021,7 +1021,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1308a0, 0x17c3a8))
             return;
     L17c3a8:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5] = {};
         f[12] = word(call, call.sp() + 0x374);
         f[13] = word(call, call.sp() + 0x378);
@@ -1095,7 +1095,7 @@ namespace dc::game
         if (call.callGuest(8, 0x163480, 0x17c498))
             return;
     L17c498:
-        r[4].ud[0] = sx(gpWord(call, -0x78a0));
+        r[4].ud[0] = sx(world().gameMode);
         r[1].ud[0] = r[4].ud[0] < 0x11 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L17c5cc;
@@ -1188,8 +1188,8 @@ namespace dc::game
         if (call.callGuest(8, 0x166de0, 0x17c5a8)) // EditEffectStep2__Fv
             return;
     L17c5a8:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
-        r[5].ud[0] = sx(gpWord(call, -0x6f00));
+        r[4].ud[0] = sx(world().editGround);
+        r[5].ud[0] = sx(world().talkCamera);
         f[12] = gpWord(call, -0x6efc);
         r[6].ud[0] = sx(call.gpRelative(-0x6fb8));
         if (call.callGuest(8, 0x1a4610, 0x17c5c0)) // DrawEffect__11CEditGroundFP13CCameraFollowfP12CEffectGroup
@@ -1208,7 +1208,7 @@ namespace dc::game
         if (call.callGuest(8, 0x188a20, 0x17c5ec)) // EdDrawLensFlare__FfPP6CFrame
             return;
     L17c5ec:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 0xe;
         if (r[3].ud[0] != r[2].ud[0])
             goto L17c6a0;
@@ -1261,14 +1261,14 @@ namespace dc::game
         if (call.callGuest(8, 0x12fa70, 0x17c6a0))
             return;
     L17c6a0:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L17c6b8;
         if (call.callGuest(8, 0x17d9f0, 0x17c6b8)) // DrawSysGra__Fv
             return;
     L17c6b8:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 4;
         if (r[3].ud[0] != r[2].ud[0])
             goto L17c70c;
@@ -1293,7 +1293,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153310, 0x17c70c))
             return;
     L17c70c:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L17c740;
@@ -1320,7 +1320,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153310, 0x17c76c))
             return;
     L17c76c:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 0xe;
         if (r[3].ud[0] != r[2].ud[0])
             goto L17c79c;
@@ -1334,7 +1334,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153310, 0x17c79c))
             return;
     L17c79c:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L17c7bc;
@@ -1353,7 +1353,7 @@ namespace dc::game
         if (call.callGuest(8, 0x173750, 0x17c7d8))
             return;
     L17c7d8:
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[2].ud[0] = 4;
         if (r[3].ud[0] != r[2].ud[0])
             goto L17c91c;
@@ -1484,7 +1484,7 @@ namespace dc::game
 
     // void DrawSysGra(): the town editor's 2D over the frame, unless gp - 0x70BC is set: texture group 0x14 reloaded,
     // the event points' cursor (EdDrawSysCursor, the ground's + 0x23260, 0x100), the clock unless fishing
-    // (FishingDrawCheck, EdDrawClock(0, 0)), the day (DrawDay); in event modes 9 and 10 (gp - 0x78A0), or while paused
+    // (FishingDrawCheck, EdDrawClock(0, 0)), the day (DrawDay); in event modes 9 and 10 (gameMode), or while paused
     // (edPaused, which EdEventMode sets), a dark box over the screen (MGFillBox, alpha 0x40) and the "pause" sprite
     // (.sdata gp - 0x7878, 128 x 40 at 256, 204) with the filter off. Its texture reload, MGFillBox, GetVif1Packet and
     // set2DSprite are GS-era calls the port runs natively.
@@ -1545,7 +1545,7 @@ namespace dc::game
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7874))));
         word(call, r[4].uw[0]) = f[0];
         half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = sx(gpWord(call, -0x78a0));
+        r[3].ud[0] = sx(world().gameMode);
         r[3].ud[0] = sx(r[3].uw[0] - 0x9);
         r[1].ud[0] = r[3].ud[0] < 0x2 ? 1 : 0;
         if (r[1].ud[0] != 0)
@@ -1693,14 +1693,14 @@ namespace dc::game
         if (call.callGuest(8, 0x1697f0, 0x177ff0)) // EdSetKeyMode
             return;
     L177ff0:
-        r[2].ud[0] = sx(gpWord(call, -0x78a0));
+        r[2].ud[0] = sx(world().gameMode);
         r[2].ud[0] = r[2].ud[0] ^ 0x1;
         r[2].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
-        gpWord(call, -0x6f4c) = r[2].uw[0];
+        world().drawNpcCursor = r[2].uw[0];
         r[2].ud[0] = sx(w.edEventLock);
         if (r[2].ud[0] == 0)
             goto L178010;
-        gpWord(call, -0x6f4c) = 0;
+        world().drawNpcCursor = 0;
     L178010:
         r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x17801c)) // CSaveData::GetConfigData

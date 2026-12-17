@@ -736,7 +736,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[16] = r[4];
         r[4].ud[0] = sx(w.dunNumber);
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         r[6].ud[0] = sx(call.sp() + 0x28);
         r[7].ud[0] = sx(call.sp() + 0x2c);
         if (call.callGuest(8, 0x1bfab0, 0x1bd7b8)) // GetPieroItem

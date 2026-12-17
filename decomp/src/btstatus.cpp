@@ -2268,7 +2268,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15c000, 0x1b139c)) // set2DSprite
             return;
     L1b139c:
-        r[2].ud[0] = sx(gpWord(call, -0x633c));
+        r[2].ud[0] = sx(world().btUraDungeon);
         if (r[2].ud[0] == 0)
             goto L1b13f4;
         r[2].ud[0] = 0xda;

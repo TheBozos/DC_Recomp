@@ -28,7 +28,7 @@ namespace dc::game
     // pairs -1, its 8 flags clear, alpha 128. The script loaded (CRunScript::reload, 0x1D4A430), the run's words
     // (0x1D3D1D0..0x1D3D61C) reset with the event, the point light and ambient saved (0x1D3D500, 0x1D3D580). With a
     // script (EdSetEventScript's): the event's simple parameters, the alloc kept (gp - 0x6DA8) and the event run; one
-    // that is not running ends the event (gp - 0x6DEC set, the pad's repeat and menu mode off): false. Else true.
+    // that is not running ends the event (simpleEvent set, the pad's repeat and menu mode off): false. Else true.
     DC_ROUTINE(0x1973b0, "EdEventInit__FiP14CDataAlloc2<1>Pc", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -208,13 +208,13 @@ namespace dc::game
     run:
         if (static_cast<int64_t>(r[2].ud[0]) > 0)
         {
-            gpWord(call, -0x6dec) = 0;
+            world().simpleEvent = 0;
             world().edSkip = 0;
             r[2].ud[0] = 1;
             goto out;
         }
         r[2].ud[0] = 1;
-        gpWord(call, -0x6dec) = 1;
+        world().simpleEvent = 1;
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = sx(kPad);
         if (call.callGuest(8, 0x12b8f0, 0x19764c)) // CGamePad::AutoRepeatOff
@@ -237,7 +237,7 @@ namespace dc::game
     // message window (0x1D3D3D4) when there is one. The 1500 external functions (0x1D4A630) cleared and filled from
     // the table at 0x269C50 (function, number pairs, to the first null): a number already used prints 0x29B140 and
     // stops there for good; one out of range prints 0x29B160. The table set (CRunScript::ext_func), the event not
-    // ended (gp - 0x6DEC): true.
+    // ended (simpleEvent): true.
     DC_ROUTINE(0x196cf0, "EdSetEventScript__FPcPcP14CDataAlloc2<1>", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -383,7 +383,7 @@ namespace dc::game
         if (call.callGuest(8, 0x23de30, 0x196ed0)) // CRunScript::ext_func
             return;
     set:
-        gpWord(call, -0x6dec) = 0;
+        world().simpleEvent = 0;
         r[2].ud[0] = 1;
     out:
         call.close(0x50, saves);
@@ -1678,4 +1678,73 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.close(0x30, saves);
     }
     DC_RESUMES(0x192140, 0x192188, 0x1921b4);
+
+    // int _CHECK_PLACE(RS_STACKDATA *, int): the script's CHECK_PLACE: inside a house or not.
+    DC_ROUTINE(0x1907d0, "_CHECK_PLACE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1907e4: goto L1907e4;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5].ud[0] = sx(w.edInterior);
+        if (call.callGuest(8, 0x18a3e0, 0x1907e4)) // SetStack
+            return;
+    L1907e4:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1907d0, 0x1907e4);
+
+    // int _SET_OUT_BGM_NO(RS_STACKDATA *, int): the script's SET_OUT_BGM_NO: the music before going in kept.
+    DC_ROUTINE(0x195e30, "_SET_OUT_BGM_NO__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x195e40: goto L195e40;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x18a350, 0x195e40)) // GetStackInt
+            return;
+    L195e40:
+        w.edBeforeInBgm = r[2].uw[0];
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x195e30, 0x195e40);
+
+    // int _GET_OUT_BGM_NO(RS_STACKDATA *, int): the script's GET_OUT_BGM_NO.
+    DC_ROUTINE(0x195e60, "_GET_OUT_BGM_NO__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x195e74: goto L195e74;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5].ud[0] = sx(w.edBeforeInBgm);
+        if (call.callGuest(8, 0x18a3e0, 0x195e74)) // SetStack
+            return;
+    L195e74:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x195e60, 0x195e74);
 }

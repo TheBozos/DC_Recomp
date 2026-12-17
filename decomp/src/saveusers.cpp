@@ -1196,7 +1196,7 @@ namespace dc::game
         if (call.callGuest(8, 0x19a3f0, 0x177cb4)) // CEditPartsInfo::Load
             return;
     L177cb4:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = sx(world().edNowMap);
         r[6].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1a4e10, 0x177cc8)) // CEditGround::Load
@@ -1205,7 +1205,7 @@ namespace dc::game
         if (call.callGuest(8, 0x17ddb0, 0x177cd0)) // EditPartsObjectOnOff
             return;
     L177cd0:
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         if (call.callGuest(8, 0x1a2c10, 0x177cdc)) // CEditGround::MakePartsBox
             return;
     L177cdc:
@@ -1251,7 +1251,7 @@ namespace dc::game
             goto L177c3c;
         if (sd(r[3].ud[0]) < 0)
             goto L177c3c;
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = sx(world().edNowMap);
         r[6].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1a4c90, 0x177c24)) // CEditGround::Save

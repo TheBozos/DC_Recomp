@@ -458,7 +458,7 @@ namespace dc::game
     L16a2c8:
         if (r[2].ud[0] == 0)
             goto L16a314;
-        r[2].ud[0] = sx(gpWord(call, -0x70b4));
+        r[2].ud[0] = sx(world().edDebugMove);
         if (sd(r[2].ud[0]) <= 0)
             goto L16a314;
         if (sd(r[2].ud[0]) <= 0)
@@ -755,7 +755,7 @@ namespace dc::game
     L16a6c8:
         if (r[2].ud[0] == 0)
             goto L16a730;
-        r[2].ud[0] = sx(gpWord(call, -0x70b4));
+        r[2].ud[0] = sx(world().edDebugMove);
         if (r[2].ud[0] == 0)
             goto L16a730;
         r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
@@ -971,7 +971,7 @@ namespace dc::game
         if (call.callGuest(8, 0x14a680, 0x16a9c0))
             return;
     L16a9c0:
-        r[2].ud[0] = sx(gpWord(call, -0x70b4));
+        r[2].ud[0] = sx(world().edDebugMove);
         r[2].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L16a9f0;
@@ -1286,7 +1286,7 @@ namespace dc::game
             goto L16b7c8;
         if (r[19].ud[0] != 0)
             goto L16b7c8;
-        r[2].ud[0] = sx(gpWord(call, -0x70b4));
+        r[2].ud[0] = sx(world().edDebugMove);
         r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L16b7c8;
@@ -2424,7 +2424,7 @@ namespace dc::game
     L16bd78:
         if (r[2].ud[0] == 0)
             goto L16bd94;
-        r[2].ud[0] = sx(gpWord(call, -0x70b4));
+        r[2].ud[0] = sx(world().edDebugMove);
         if (r[2].ud[0] != 0)
             goto L16bd94;
         r[2].ud[0] = 0x1e;
@@ -2811,7 +2811,7 @@ namespace dc::game
         if (call.callGuest(8, 0x169d80, 0x16c2d0)) // EdViewModeOff
             return;
     L16c2d0:
-        r[2].ud[0] = sx(gpWord(call, -0x70b4));
+        r[2].ud[0] = sx(world().edDebugMove);
         if (r[2].ud[0] != 0)
             goto L16c2f0;
         r[2].ud[0] = 0x42200000;

@@ -5482,7 +5482,7 @@ namespace dc::game
         r[17] = r[4];
         r[1].ud[0] = 0x1f00000;
         word(call, 0x1f066d8) = 0;
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         r[4].ud[0] = sx(gpWord(call, -0x6320));
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;

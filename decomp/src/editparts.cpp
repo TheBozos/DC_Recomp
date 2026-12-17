@@ -358,9 +358,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, {{31, 0}});
-        for (int16_t flag : {int16_t(-0x6f78), int16_t(-0x6f68)})
+        for (int32_t flag : {world().gotoDungeon, world().gotoMenu})
         {
-            r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(flag)});
+            r[2].ud[0] = sx(static_cast<uint32_t>(flag));
             if (r[2].ud[0] != 0)
                 goto yes;
         }
@@ -1854,7 +1854,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L182f54;
-        r[4].ud[0] = sx(gpWord(call, -0x6f18));
+        r[4].ud[0] = sx(world().editGround);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
         r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x958));

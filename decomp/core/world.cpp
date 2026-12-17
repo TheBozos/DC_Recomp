@@ -6,6 +6,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <unordered_map>
+#include <vector>
 
 namespace dc::decomp
 {
@@ -1156,6 +1158,32 @@ namespace dc::decomp
         {0x2a3168, 1, offsetof(World, opASoundStarted) + 8},
         {0x2a316c, 4, offsetof(World, opASound) + 36},
         {0x2a3170, 1, offsetof(World, opASoundStarted) + 9},
+        {0x2a1f50, 4, offsetof(World, gameMode)},
+        {0x2a28d4, 4, offsetof(World, oldGameMode)},
+        {0x2a2878, 4, offsetof(World, gotoDungeon)},
+        {0x2a2888, 4, offsetof(World, gotoMenu)},
+        {0x2a288c, 4, offsetof(World, gotoReturnMenu)},
+        {0x2a2890, 4, offsetof(World, soundOffCount)},
+        {0x2a28a4, 4, offsetof(World, drawNpcCursor)},
+        {0x2a28c4, 4, offsetof(World, startSystemEvent)},
+        {0x2a28d8, 4, offsetof(World, editGround)},
+        {0x2a28f0, 4, offsetof(World, talkCamera)},
+        {0x2a2924, 4, offsetof(World, doorOpen)},
+        {0x2a273c, 4, offsetof(World, edDebugMove)},
+        {0x2a1f64, 4, offsetof(World, partsNameNum)},
+        {0x2a2940, 4, offsetof(World, nowFocusParts)},
+        {0x2a2948, 4, offsetof(World, drawPartsNameCount)},
+        {0x2a281c, 4, offsetof(World, edInterior)},
+        {0x2a2830, 4, offsetof(World, edBeforeInBgm)},
+        {0x2a2a9c, 4, offsetof(World, interiorChara)},
+        {0x2a2aac, 4, offsetof(World, interiorPartsNum)},
+        {0x2a2ab8, 4, offsetof(World, interiorStartEvent)},
+        {0x2a2abc, 4, offsetof(World, interiorSystemEvent)},
+        {0x2a34b4, 4, offsetof(World, btUraDungeon)},
+        {0x2a28c0, 4, offsetof(World, startEvent)},
+        {0x2a2a04, 4, offsetof(World, simpleEvent)},
+        {0x2a23a8, 4, offsetof(World, padRepeatCount)},
+        {0x2a23ac, 1, offsetof(World, padCountSet)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];
 
@@ -1174,26 +1202,82 @@ namespace dc::decomp
 
     void serializeWorld(bozo::state::Archive &a, uint8_t *ram)
     {
+        // Each field with its guest home's address and size, so a state stays loadable as fields are added anywhere
+        // in kHomes: a field the state lacks is taken from its guest home there, one this build lacks is skipped.
+        // A state written before (a count, then the fields in kHomes' order of then) loads by position.
+        constexpr uint32_t kByAddress = 0xFFFFFFFFu;
         auto *w = reinterpret_cast<uint8_t *>(&world());
         if (!a.loading())
-            worldLeaving(ram);
-        uint32_t count = static_cast<uint32_t>(kHomeCount);
-        bozo::state::io(a, count);
-        if (count > kHomeCount)
         {
-            std::fprintf(stderr, "[dc:decomp] dc-world: %u fields, this build knows %zu\n", count, kHomeCount);
-            std::abort();
+            worldLeaving(ram);
+            uint32_t marker = kByAddress, count = static_cast<uint32_t>(kHomeCount);
+            bozo::state::io(a, marker);
+            bozo::state::io(a, count);
+            for (const Home &h : kHomes)
+            {
+                uint32_t guest = h.guest;
+                uint8_t size = static_cast<uint8_t>(h.size);
+                bozo::state::io(a, guest);
+                bozo::state::io(a, size);
+                a.raw(w + h.field, h.size);
+            }
+            return;
+        }
+        uint32_t first = 0;
+        bozo::state::io(a, first);
+        std::vector<bool> loaded(kHomeCount, false);
+        if (first == kByAddress)
+        {
+            std::unordered_map<uint32_t, size_t> byGuest;
+            for (size_t i = 0; i < kHomeCount; ++i)
+                byGuest.emplace(kHomes[i].guest, i);
+            uint32_t count = 0;
+            bozo::state::io(a, count);
+            for (uint32_t k = 0; k < count; ++k)
+            {
+                uint32_t guest = 0;
+                uint8_t size = 0;
+                bozo::state::io(a, guest);
+                bozo::state::io(a, size);
+                const auto it = byGuest.find(guest);
+                if (it != byGuest.end() && kHomes[it->second].size == size)
+                {
+                    a.raw(w + kHomes[it->second].field, size);
+                    loaded[it->second] = true;
+                }
+                else // a field this build does not know: skipped
+                {
+                    uint8_t skip[16];
+                    for (uint32_t left = size; left;)
+                    {
+                        const uint32_t n = left < sizeof skip ? left : sizeof skip;
+                        a.raw(skip, n);
+                        left -= n;
+                    }
+                }
+            }
+        }
+        else // the positional form
+        {
+            const uint32_t count = first;
+            if (count > kHomeCount)
+            {
+                std::fprintf(stderr, "[dc:decomp] dc-world: %u fields, this build knows %zu\n", count, kHomeCount);
+                std::abort();
+            }
+            for (size_t i = 0; i < count; ++i)
+            {
+                a.raw(w + kHomes[i].field, kHomes[i].size);
+                loaded[i] = true;
+            }
         }
         for (size_t i = 0; i < kHomeCount; ++i)
-            if (i < count)
-                a.raw(w + kHomes[i].field, kHomes[i].size);
-            else // a field added since the state was written: still in its guest home there
+            if (!loaded[i]) // a field added since the state was written: still in its guest home there
             {
                 std::memcpy(w + kHomes[i].field, ram + kHomes[i].guest, kHomes[i].size);
                 std::memset(ram + kHomes[i].guest, 0, kHomes[i].size);
             }
-        if (a.loading())
-            worldArrived(ram);
+        worldArrived(ram);
     }
 
     void adoptWorld(uint8_t *ram)

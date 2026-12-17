@@ -5292,7 +5292,7 @@ namespace dc::game
             goto L1db48dc;
         }
         r[4].ud[0] = sx(gpWord(call, -0x6320));
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db4910)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db4910:
@@ -5419,7 +5419,7 @@ namespace dc::game
         }
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1df87d0;
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db4ac8)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db4ac8:
@@ -5697,7 +5697,7 @@ namespace dc::game
         word(call, 0x1ebaa5c) = r[2].uw[0];
         goto L1db7268;
     L1db4e78:
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         r[4].ud[0] = sx(gpWord(call, -0x6320));
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;
@@ -5728,11 +5728,11 @@ namespace dc::game
         if (call.callGuest(8, 0x1e67a0, 0x1db4ed8)) // BtSetEventExtendTable
             return;
     L1db4ed8:
-        r[2].ud[0] = sx(gpWord(call, -0x633c));
+        r[2].ud[0] = sx(world().btUraDungeon);
         if (r[2].ud[0] != 0)
             goto L1db4fe0;
         r[2].ud[0] = 1;
-        gpWord(call, -0x633c) = r[2].uw[0];
+        world().btUraDungeon = r[2].uw[0];
         r[2].ud[0] = 0x1dd0000;
         r[2].ud[0] = 0x1dd56f0;
         gpWord(call, -0x6338) = r[2].uw[0];
@@ -5747,11 +5747,11 @@ namespace dc::game
         r[2].ud[0] = 0x1ea7ce0;
         world().dunRandomItem = r[2].uw[0];
         r[4].ud[0] = sx(gpWord(call, -0x6320));
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db4f2c)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db4f2c:
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         r[4].ud[0] = sx(gpWord(call, -0x6320));
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;
@@ -5806,7 +5806,7 @@ namespace dc::game
         w.dunMapCalc = r[2].uw[0];
         goto L1db50f8;
     L1db4fe0:
-        gpWord(call, -0x633c) = 0;
+        world().btUraDungeon = 0;
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc4be0;
         gpWord(call, -0x6338) = r[2].uw[0];
@@ -5825,11 +5825,11 @@ namespace dc::game
         world().dunRandomItem = r[2].uw[0];
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1df87d0;
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db5034)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db5034:
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         r[1].ud[0] = 0x1e00000;
         word(call, 0x1df8818) = 0;
         r[1].ud[0] = 0x1e00000;
@@ -6163,7 +6163,7 @@ namespace dc::game
         w.dunMode = r[2].uw[0];
         goto L1db7268;
     L1db54a8:
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         r[4].ud[0] = sx(gpWord(call, -0x6320));
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;
@@ -6199,7 +6199,7 @@ namespace dc::game
             return;
     L1db5514:
         r[4].ud[0] = sx(gpWord(call, -0x6320));
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db5524)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db5524:
@@ -6215,7 +6215,7 @@ namespace dc::game
         w.dunMode = 0;
         goto L1db7268;
     L1db5550:
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         r[4].ud[0] = sx(gpWord(call, -0x6320));
         word(call, r[4].uw[0] + 0x48) = 0;
         word(call, r[4].uw[0] + 0x90) = 0;
@@ -6251,7 +6251,7 @@ namespace dc::game
             return;
     L1db55bc:
         r[4].ud[0] = sx(gpWord(call, -0x6320));
-        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[5].ud[0] = sx(world().btUraDungeon);
         if (call.callGuest(8, 0x1df9f0, 0x1db55cc)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db55cc:

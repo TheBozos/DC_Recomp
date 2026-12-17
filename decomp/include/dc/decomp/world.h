@@ -1397,6 +1397,52 @@ namespace dc::decomp
         uint8_t interiorJumpResultSet = 0;         // was 0x2A2AE0 (gp - 0x6D10)
         // The map move's escape (mapmove, the menus, the events).
         int32_t mapEscape = 0;                     // was 0x2A2CBC (gp - 0x6B34)
+        // The town's loop and its modes:
+        // The town's game mode (1 at boot): the mode its loop runs (MainMode, TalkMode, EventMode, OpenDoorMode set it;
+        // the fishing keeps the one before).
+        int32_t gameMode = 1;                      // was 0x2A1F50 (gp - 0x78A0)
+        int32_t oldGameMode = 0;                   // was 0x2A28D4 (gp - 0x6F1C)
+        // The town's requests: going to the dungeon (GotoDungeon), to the menu (TalkMode), back from it
+        // (PauseOffCheck).
+        int32_t gotoDungeon = 0;                   // was 0x2A2878 (gp - 0x6F78)
+        int32_t gotoMenu = 0;                      // was 0x2A2888 (gp - 0x6F68)
+        int32_t gotoReturnMenu = 0;                // was 0x2A288C (gp - 0x6F64)
+        // The town's sound off count (EdSetSoundOffCount).
+        int32_t soundOffCount = 0;                 // was 0x2A2890 (gp - 0x6F60)
+        // The villagers' cursor drawn (EdSetCharaCursor).
+        int32_t drawNpcCursor = 0;                 // was 0x2A28A4 (gp - 0x6F4C)
+        // The town's system event to start (RunSystemEvent).
+        int32_t startSystemEvent = 0;              // was 0x2A28C4 (gp - 0x6F2C)
+        // The town's ground (its pEditGround: EditMode, EventMode, GetCollision, CheckEditToWalk).
+        uint32_t editGround = 0;                   // was 0x2A28D8 (gp - 0x6F18)
+        // The camera while talking (TalkMode's NowCamera).
+        uint32_t talkCamera = 0;                   // was 0x2A28F0 (gp - 0x6F00)
+        // A door opening (OpenDoorMode).
+        int32_t doorOpen = 0;                      // was 0x2A2924 (gp - 0x6ECC)
+        // The town's debug move (CheckEditToWalk).
+        int32_t edDebugMove = 0;                   // was 0x2A273C (gp - 0x70B4)
+        // ParamDraw's: the part whose name it shows (-1: none), the part in focus, the frames its name has shown.
+        int32_t partsNameNum = -1;                 // was 0x2A1F64 (gp - 0x788C)
+        int32_t nowFocusParts = 0;                 // was 0x2A2940 (gp - 0x6EB0)
+        int32_t drawPartsNameCount = 0;            // was 0x2A2948 (gp - 0x6EA8)
+        // Inside a house (the script's CHECK_PLACE), and the music before going in (SET_OUT_BGM_NO, GET_OUT_BGM_NO).
+        int32_t edInterior = 0;                    // was 0x2A281C (gp - 0x6FD4)
+        int32_t edBeforeInBgm = 0;                 // was 0x2A2830 (gp - 0x6FC0)
+        // The inside view's own: its character (VillagerCollision), its parts' count (GetCollision), the event and the
+        // system event to start (RunEvent, RunSystemEvent).
+        uint32_t interiorChara = 0;                // was 0x2A2A9C (gp - 0x6D54)
+        int32_t interiorPartsNum = 0;              // was 0x2A2AAC (gp - 0x6D44)
+        int32_t interiorStartEvent = 0;            // was 0x2A2AB8 (gp - 0x6D38)
+        int32_t interiorSystemEvent = 0;           // was 0x2A2ABC (gp - 0x6D34)
+        // The back dungeon's flag (BtArrengeMonstor).
+        int32_t btUraDungeon = 0;                  // was 0x2A34B4 (gp - 0x633C)
+        // The town's event to start (RunEvent, EditInit, EditLoop) and its simple event's (EdSetEventScript, the loops
+        // clear it).
+        int32_t startEvent = 0;                    // was 0x2A28C0 (gp - 0x6F30)
+        int32_t simpleEvent = 0;                   // was 0x2A2A04 (gp - 0x6DEC)
+        // CGamePad::UpDate's statics: a frame count and its set-once flag (a byte).
+        int32_t padRepeatCount = 0;                // was 0x2A23A8 (gp - 0x7448)
+        uint8_t padCountSet = 0;                   // was 0x2A23AC (gp - 0x7444)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
         uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority

@@ -4214,7 +4214,7 @@ namespace dc::game
     L1daf8d0:
         r[16].ud[0] = sx(0xffffffc0);
     L1daf8d4:
-        r[2].ud[0] = sx(gpWord(call, -0x633c));
+        r[2].ud[0] = sx(world().btUraDungeon);
         if (r[2].ud[0] == 0)
             goto L1daf940;
         r[2].ud[0] = 0x13a;
@@ -4501,7 +4501,7 @@ namespace dc::game
     L1dafcdc:
         r[16].ud[0] = 0x10;
     L1dafce0:
-        r[2].ud[0] = sx(gpWord(call, -0x633c));
+        r[2].ud[0] = sx(world().btUraDungeon);
         if (r[2].ud[0] == 0)
             goto L1dafd48;
         r[5].ud[0] = 0x110;
@@ -7366,7 +7366,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1bdb20, 0x1db9198)) // CUserStatus::ClearEventFlag
             return;
     L1db9198:
-        gpWord(call, -0x633c) = 0;
+        world().btUraDungeon = 0;
         world().dunMapReady = 0;
         gpWord(call, -0x6250) = 0;
         call.close(0x10, saves);
@@ -7462,7 +7462,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1bdb20, 0x1db92ac)) // CUserStatus::ClearEventFlag
             return;
     L1db92ac:
-        gpWord(call, -0x633c) = 0;
+        world().btUraDungeon = 0;
         r[3].ud[0] = 0x1dc0000;
         r[3].ud[0] = 0x1dc4be0;
         gpWord(call, -0x6338) = r[3].uw[0];
@@ -7582,4 +7582,37 @@ namespace dc::game
     DC_OVERLAY_RESUMES(dun, 0x1dabd80, 0x1dabdb4, 0x1dabdcc, 0x1dabdd4, 0x1dabe14, 0x1dabe44, 0x1dabe50, 0x1dabde0,
                             0x1dabeb0);
     DC_OVERLAY_WAITS(dun, 0x1dabd80);
+
+    // void BtArrengeMonstor(): the floor's monsters arranged (the back dungeon's).
+    DC_OVERLAY_ROUTINE(dun, 0x1db92e0, "BtArrengeMonstor__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1db92f8: goto L1db92f8;
+        case 0x1db9318: goto L1db9318;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[5].ud[0] = sx(w.btUraDungeon);
+        if (call.callGuest(8, 0x1df9f0, 0x1db92f8)) // CMonstorUnit::CleanViewMonstor
+            return;
+    L1db92f8:
+        r[4].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = 0x1dc0000;
+        r[5].ud[0] = 0x1dc4be0;
+        r[6].ud[0] = 0xf;
+        r[7].ud[0] = sx(0xffffffff);
+        r[8] = {};
+        if (call.callGuest(8, 0x1d7fc0, 0x1db9318)) // CMonstorUnit::ArrangementPos
+            return;
+    L1db9318:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(dun, 0x1db92e0, 0x1db92f8, 0x1db9318);
 }

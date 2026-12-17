@@ -5928,7 +5928,7 @@ namespace dc::game
             goto L20bf60;
         goto L20bf60;
     L20bef8:
-        r[3].ud[0] = sx(gpWord(call, -0x6fd4));
+        r[3].ud[0] = sx(world().edInterior);
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L20bf14;

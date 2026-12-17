@@ -366,10 +366,11 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
 - **Home**: `dc::decomp::World` (`include/dc/decomp/world.h`), initialised as the ELF initialises the guest words
   (`.sdata`: key mode 0xFFFF, play time on, test number 1, no message (-1) at position 8, the sine table's 1024 and
   1024 / 2 pi; `.sbss`: 0). One live copy: the guest words are dead.
-- **Save states**: the section `dc-world` (BozoEngine 0.7.81's optional sections, registered in `dc_main.cpp` at start-up,
-  not by a static initializer): the number of fields, then each one at its guest size. A state saved before the section
-  existed loads through `absent`: the world is taken from the guest words, which are then zeroed; one saved with fewer
-  fields takes the later ones the same way (fields are only ever added at the end).
+- **Save states**: the section `dc-world` (BozoEngine 0.7.81's optional sections, registered in `dc_main.cpp` at
+  start-up, not by a static initializer): each field with its old home's address and size, then its bytes. A state saved
+  before the section existed loads through `absent`: the world is taken from the guest words, which are then zeroed; a
+  field a state lacks is taken the same way, one the build lacks is skipped. (States written before the fields carried
+  their address, a count and then the fields in the order of then, load by position.)
 - **Original code** (DC_DECOMP=off, DC_DECOMP_SKIP, the check's reference side) still reads and writes the guest words.
   While it runs, the world is in its old guest home: copied there when original code starts under decompiled code, back
   when it ends, and the guest words are put back as they were (`GuestHome`/`NativeHome`, `core/install.cpp`). The check

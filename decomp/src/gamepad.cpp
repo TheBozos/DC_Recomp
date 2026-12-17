@@ -261,12 +261,12 @@ namespace dc::game
         }
         call.open(0x50, saves);
         r[19] = r[4];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.gpRelative(-0x7444))));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().padCountSet));
         if (r[2].ud[0] != 0)
             goto L12ada4;
-        gpWord(call, -0x7448) = 0;
+        world().padRepeatCount = 0;
         r[2].ud[0] = 1;
-        byte(call, call.gpRelative(-0x7444)) = static_cast<uint8_t>(r[2].uw[0]);
+        world().padCountSet = static_cast<uint8_t>(r[2].uw[0]);
     L12ada4:
         r[5].ud[0] = sx(r[19].uw[0] + 0x4);
         r[4].ud[0] = sx(r[19].uw[0] + 0x9c);
@@ -526,11 +526,11 @@ namespace dc::game
         word(call, r[19].uw[0] + 0x58) = r[4].uw[0];
         word(call, r[19].uw[0] + 0x54) = r[4].uw[0];
     L12b108:
-        r[3].ud[0] = sx(gpWord(call, -0x7448));
+        r[3].ud[0] = sx(world().padRepeatCount);
         r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
         r[3].ud[0] = r[3].ud[0] ^ 0x1;
         r[3].ud[0] = r[3].ud[0] & 0xff;
-        gpWord(call, -0x7448) = r[3].uw[0];
+        world().padRepeatCount = r[3].uw[0];
         goto out;
     out:
         call.close(0x50, saves);

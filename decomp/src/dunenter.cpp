@@ -2209,12 +2209,6 @@ namespace dc::game
     }
     DC_RESUMES(0x228270, 0x2282d8, 0x22832c);
 
-    namespace
-    {
-        // The game's CSaveData * (0x2A250C, .sdata; written by nothing, so it stays in guest RAM).
-        constexpr int16_t kSaveData = -0x72e4;
-    }
-
     // int InitDunEnterMenu(int, int, int): the dungeon-entry menu set up: its status (dunEnterStatus), the floors'
     // Atlas and kills, its background and messages read (dunEnterLoadFrame cleared).
     DC_ROUTINE(0x226110, "InitDunEnterMenu__Fiii", calls, v0)
@@ -2249,7 +2243,7 @@ namespace dc::game
         r[18] = r[4];
         r[20] = r[5];
         r[17] = r[6];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[6].ud[0] = 1;
         if (call.callGuest(8, 0x158870, 0x226148)) // CSaveData::QuestDungeon
             return;

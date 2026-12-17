@@ -1996,7 +1996,7 @@ namespace dc::game
         word(call, 0x1d900bc) = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
         word(call, 0x1d900b8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1e79c4)) // CSaveData::GetDngStatus
             return;
     L1e79c4:
@@ -2279,7 +2279,7 @@ namespace dc::game
         r[2].ud[0] = 0x42f00000;
         r[1].ud[0] = 0x1d90000;
         word(call, 0x1d9024c) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581f0, 0x1e851c)) // CSaveData::GetStockItem
             return;
     L1e851c:

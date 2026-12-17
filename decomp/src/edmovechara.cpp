@@ -3656,7 +3656,7 @@ namespace dc::game
         if (r[20].ud[0] != r[2].ud[0])
             goto L16ce84;
     L16ce5c:
-        r[2].ud[0] = sx(gpWord(call, -0x72e4));
+        r[2].ud[0] = sx(world().saveDataPtr);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x2f94;
         r[3].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
@@ -3667,14 +3667,14 @@ namespace dc::game
         if (call.callGuest(8, 0x1f12c0, 0x16ce84)) // SetFishMardanGarayanNum
             return;
     L16ce84:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = sx(word(call, call.sp() + 0x7dc));
         if (call.callGuest(8, 0x157d40, 0x16ce94)) // CSaveData::AddFishingPoint
             return;
     L16ce94:
         f[0] = word(call, call.sp() + 0x7d8);
         f[12] = bozo::ps2f::fromInt(f[0]);
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[20];
         if (call.callGuest(8, 0x157dc0, 0x16ceac)) // CSaveData::SetFishingRank
             return;
@@ -3694,7 +3694,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, call.sp() + 0x7dc));
         r[1].ud[0] = 0x1d20000;
         word(call, 0x1d1cc5c) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x72e4));
+        r[2].ud[0] = sx(world().saveDataPtr);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1dc));
         r[1].ud[0] = 0x1d20000;
         word(call, 0x1d1cc60) = r[2].uw[0];

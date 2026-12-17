@@ -5659,12 +5659,6 @@ namespace dc::game
                             0x1db9518, 0x1db9570);
     DC_OVERLAY_WAITS(dun, 0x1db9330);
 
-    namespace
-    {
-        // The game's CSaveData * (0x2A250C, .sdata; written by nothing, so it stays in guest RAM).
-        constexpr int16_t kSaveData = -0x72e4;
-    }
-
     // void DrawTargetLife(): the target's life bar drawn (if the config shows it).
     DC_OVERLAY_ROUTINE(dun, 0x1dbfd10, "DrawTargetLife__Fv", calls, none)
     {
@@ -5689,7 +5683,7 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, 0x1e58f34));
         if (r[3].ud[0] == 0)
             goto L1dbfeac;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x1dbfd4c)) // CSaveData::GetConfigData
             return;
     L1dbfd4c:

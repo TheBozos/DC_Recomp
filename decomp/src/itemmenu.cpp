@@ -124,7 +124,7 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         half(call, kItem) = 4;
         half(call, kItem + 2) = static_cast<uint16_t>(r[18].uw[0]);
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b40, 0x202634)) // CSaveData::GetMenuCursor
             return;
     cursor:

@@ -339,7 +339,7 @@ namespace dc::game
         half(call, kLevel) = 0;
         half(call, kShown) = 0;
         r[5].ud[0] = sx(r[4].uw[0] + 0xe6);
-        r[4].ud[0] = sx(word(call, call.gpRelative(-0x72e4)));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x158200, 0x232f98)) // CSaveData::GetGameFlag
             return;
     flag:
@@ -347,7 +347,7 @@ namespace dc::game
             goto out;
         r[2].ud[0] = sh(half(call, kWhich));
         r[5].ud[0] = sx(r[2].uw[0] + 0xe6);
-        r[4].ud[0] = sx(word(call, call.gpRelative(-0x72e4)));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[6].ud[0] = 1;
         if (call.callGuest(8, 0x158280, 0x232fbc)) // CSaveData::SetGameFlag
             return;

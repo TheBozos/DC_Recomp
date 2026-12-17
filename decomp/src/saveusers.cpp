@@ -1,6 +1,7 @@
-// The save data's users (CSaveData through its pointer at 0x2A250C): the Mardan sword and the fishing records, the
-// game flags the menus check, the dungeon status's items (check, get, add, lose), the NPCs' talk, the Atla tips and
-// messages, the characters' names, the town editor's load and save, the menus' cursors on exit, the default weapon.
+// The save data's users (CSaveData through its pointer, world.h: saveDataPtr): the Mardan sword and the fishing
+// records, the game flags the menus check, the dungeon status's items (check, get, add, lose), the NPCs' talk, the Atla
+// tips and messages, the characters' names, the town editor's load and save, the menus' cursors on exit, the default
+// weapon.
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -22,15 +23,13 @@ namespace dc::game
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        // The game's CSaveData * (0x2A250C, .sdata: save_data at 0x1CD4140; written by nothing, so it stays).
-        constexpr int16_t kSaveData = -0x72e4;
     }
 
     // int GetMardanGareyanFlag(): the Mardan sword's flag (a word of the save data).
     DC_ROUTINE(0x1f1270, "GetMardanGareyanFlag__Fv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(gpWord(call, kSaveData));
+        r[2].ud[0] = sx(world().saveDataPtr);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x2f94));
@@ -49,7 +48,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 0xca;
         if (call.callGuest(8, 0x158200, 0x1f13b8)) // CSaveData::GetGameFlag
             return;
@@ -90,7 +89,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[6] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 0xca;
         if (call.callGuest(8, 0x158280, 0x1f12ac)) // CSaveData::SetGameFlag
             return;
@@ -110,7 +109,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 0x14;
         if (call.callGuest(8, 0x158320, 0x1f1358)) // CSaveData::GetGameIntFlag
             return;
@@ -147,7 +146,7 @@ namespace dc::game
             goto L1f12f8;
         r[6].ud[0] = 0x2710;
     L1f12f8:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 0x14;
         if (call.callGuest(8, 0x158360, 0x1f1308)) // CSaveData::SetGameIntFlag
             return;
@@ -176,7 +175,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 0x14;
         r[6] = {};
         if (call.callGuest(8, 0x158360, 0x1f138c)) // CSaveData::SetGameIntFlag
@@ -198,7 +197,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[5] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157f40, 0x1f2e68)) // CSaveData::GetFishingRank
             return;
     L1f2e68:
@@ -224,7 +223,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da0be4) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[1].ud[0] = 0x1d90000;
         r[5].ud[0] = sx(word(call, 0x1d90398));
         if (call.callGuest(8, 0x157d80, 0x1f2d58)) // CSaveData::SetFishingPoint
@@ -267,7 +266,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 0x30;
         if (call.callGuest(8, 0x158200, 0x20bf98)) // CSaveData::GetGameFlag
             return;
@@ -288,7 +287,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        r[2].ud[0] = sx(gpWord(call, kSaveData));
+        r[2].ud[0] = sx(world().saveDataPtr);
         if (r[2].ud[0] != 0)
             goto L20eb08;
         r[2] = {};
@@ -299,7 +298,7 @@ namespace dc::game
         goto L20eb38;
     L20eb18:
         r[5].ud[0] = sx(r[17].uw[0] + 0xe6);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x158200, 0x20eb28)) // CSaveData::GetGameFlag
             return;
     L20eb28:
@@ -334,7 +333,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x233578)) // CSaveData::GetDngStatus
             return;
     L233578:
@@ -373,7 +372,7 @@ namespace dc::game
         r[2] = r[4];
         r[16] = r[5];
         r[6].ud[0] = sx(r[16].uw[0] - 0x28);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[2];
         if (call.callGuest(8, 0x1580d0, 0x2185c8)) // CSaveData::GetGrdNPCData
             return;
@@ -416,7 +415,7 @@ namespace dc::game
             goto L21893c;
         r[1].ud[0] = 0x1db0000;
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1580d0, 0x218928)) // CSaveData::GetGrdNPCData
             return;
     L218928:
@@ -473,7 +472,7 @@ namespace dc::game
         r[5].ud[0] = 1;
         if (r[16].ud[0] != r[5].ud[0])
             goto L218d60;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x158320, 0x218d50)) // CSaveData::GetGameIntFlag
             return;
     L218d50:
@@ -515,7 +514,7 @@ namespace dc::game
         r[17].ud[0] = 4;
         goto L22bca8;
     L22bc60:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[17];
         r[6] = {};
         if (call.callGuest(8, 0x158800, 0x22bc74)) // CSaveData::VisitMap
@@ -523,7 +522,7 @@ namespace dc::game
     L22bc74:
         if (r[2].ud[0] != 0)
             goto L22bc98;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[17];
         r[6] = {};
         if (call.callGuest(8, 0x158870, 0x22bc90)) // CSaveData::QuestDungeon
@@ -544,7 +543,7 @@ namespace dc::game
             goto L22bc60;
         }
     L22bcb0:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 5;
         r[6] = {};
         if (call.callGuest(8, 0x158870, 0x22bcc4)) // CSaveData::QuestDungeon
@@ -590,7 +589,7 @@ namespace dc::game
         r[2] = {};
         goto L23ce48;
     L23ce0c:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b50, 0x23ce18)) // CSaveData::GetCharaName
             return;
     L23ce18:
@@ -640,7 +639,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         goto L14cc50;
     L14cc04:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b50, 0x14cc10)) // CSaveData::GetCharaName
             return;
     L14cc10:
@@ -681,7 +680,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x173254)) // CSaveData::GetDngStatus
             return;
     L173254:
@@ -704,7 +703,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[17] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x173290)) // CSaveData::GetDngStatus
             return;
     L173290:
@@ -742,7 +741,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[17] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x173300)) // CSaveData::GetDngStatus
             return;
     L173300:
@@ -789,7 +788,7 @@ namespace dc::game
             goto L1730d4;
         r[20].ud[0] = 1;
     L1730d4:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1730e0)) // CSaveData::GetDngStatus
             return;
     L1730e0:
@@ -847,7 +846,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x17319c)) // CSaveData::GetDngStatus
             return;
     L17319c:
@@ -899,12 +898,12 @@ namespace dc::game
         }
         call.open(0x50, saves);
         r[19] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x225558)) // CSaveData::GetDngStatus
             return;
     L225558:
         r[16] = r[2];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581f0, 0x225568)) // CSaveData::GetStockItem
             return;
     L225568:
@@ -947,7 +946,7 @@ namespace dc::game
         }
         call.open(0x40, saves);
         r[18] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x20bfd4)) // CSaveData::GetDngStatus
             return;
     L20bfd4:
@@ -1009,7 +1008,7 @@ namespace dc::game
         r[16] = r[4];
         if (r[16].ud[0] == 0)
             goto L225b40;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x225ac4)) // CSaveData::GetDngStatus
             return;
     L225ac4:
@@ -1070,7 +1069,7 @@ namespace dc::game
         r[16] = {};
         goto L17ed34;
     L17ed08:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 4;
         r[6] = r[16];
         if (call.callGuest(8, 0x157ff0, 0x17ed1c)) // CSaveData::GetEditPartsInfo
@@ -1091,7 +1090,7 @@ namespace dc::game
                 return;
             goto L17ed08;
         }
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 4;
         if (call.callGuest(8, 0x1581a0, 0x17ed50)) // CSaveData::GetElemData
             return;
@@ -1114,7 +1113,7 @@ namespace dc::game
             goto L17ed64;
         }
     L17ed80:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 4;
         r[6].ud[0] = sx(call.sp() + 0x2c);
         if (call.callGuest(8, 0x158060, 0x17ed94)) // CSaveData::GetParts
@@ -1159,7 +1158,7 @@ namespace dc::game
         r[2] = {};
         goto L1780c4;
     L1780b4:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = sx(gpWord(call, -0x72d8));
         if (call.callGuest(8, 0x158440, 0x1780c4)) // CSaveData::SetMapFlag
             return;
@@ -1191,15 +1190,15 @@ namespace dc::game
             goto L177cc8;
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d19bf0;
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
-        r[6].ud[0] = sx(gpWord(call, kSaveData));
+        r[5].ud[0] = sx(world().edNowMap);
+        r[6].ud[0] = sx(world().saveDataPtr);
         r[7] = {};
         if (call.callGuest(8, 0x19a3f0, 0x177cb4)) // CEditPartsInfo::Load
             return;
     L177cb4:
         r[4].ud[0] = sx(gpWord(call, -0x6f18));
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
-        r[6].ud[0] = sx(gpWord(call, kSaveData));
+        r[5].ud[0] = sx(world().edNowMap);
+        r[6].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1a4e10, 0x177cc8)) // CEditGround::Load
             return;
     L177cc8:
@@ -1210,7 +1209,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1a2c10, 0x177cdc)) // CEditGround::MakePartsBox
             return;
     L177cdc:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157bd0, 0x177ce8)) // CSaveData::GetNowTime
             return;
     L177ce8:
@@ -1253,15 +1252,15 @@ namespace dc::game
         if (sd(r[3].ud[0]) < 0)
             goto L177c3c;
         r[4].ud[0] = sx(gpWord(call, -0x6f18));
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
-        r[6].ud[0] = sx(gpWord(call, kSaveData));
+        r[5].ud[0] = sx(world().edNowMap);
+        r[6].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1a4c90, 0x177c24)) // CEditGround::Save
             return;
     L177c24:
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d19bf0;
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
-        r[6].ud[0] = sx(gpWord(call, kSaveData));
+        r[5].ud[0] = sx(world().edNowMap);
+        r[6].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x19a2c0, 0x177c3c)) // CEditPartsInfo::Save
             return;
     L177c3c:
@@ -1271,7 +1270,7 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x40));
         if (r[3].ud[0] != 0)
             goto L177c64;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         f[12] = gpWord(call, -0x6efc);
         if (call.callGuest(8, 0x157bc0, 0x177c64)) // CSaveData::SetNowTime
             return;
@@ -1304,7 +1303,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da5324) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b40, 0x202468)) // CSaveData::GetMenuCursor
             return;
     L202468:
@@ -1338,7 +1337,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b40, 0x21a8a8)) // CSaveData::GetMenuCursor
             return;
     L21a8a8:
@@ -1410,7 +1409,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1e7ba0, 0x1eb998)) // ShopMenuExit
             return;
     L1eb998:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (r[4].ud[0] == 0)
             goto L1eba0c;
         r[1].ud[0] = 0x1d90000;
@@ -1424,7 +1423,7 @@ namespace dc::game
     L1eb9c4:
         if (r[2].ud[0] != 0)
             goto L1eba0c;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1eb9d8)) // CSaveData::GetDngStatus
             return;
     L1eb9d8:
@@ -1437,7 +1436,7 @@ namespace dc::game
     L1eb9f0:
         if (sd(r[2].ud[0]) < 0)
             goto L1eba0c;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 0xc8;
         r[6].ud[0] = 1;
         if (call.callGuest(8, 0x158280, 0x1eba0c)) // CSaveData::SetGameFlag
@@ -1481,7 +1480,7 @@ namespace dc::game
         r[16].ud[0] = sx(word(call, 0x1da8adc));
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8284) = r[16].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x2218f8)) // CSaveData::GetConfigData
             return;
     L2218f8:
@@ -1563,7 +1562,7 @@ namespace dc::game
         f[2] = word(call, r[5].uw[0] + 0x8);
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[2];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[17];
         if (call.callGuest(8, 0x157b50, 0x23c7dc)) // CSaveData::GetCharaName
             return;
@@ -1669,7 +1668,7 @@ namespace dc::game
                 return;
             goto L14e5d4;
         }
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[19];
         if (call.callGuest(8, 0x157b50, 0x14e624)) // CSaveData::GetCharaName
             return;
@@ -1760,7 +1759,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         goto L14cd58;
     L14cca8:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b50, 0x14ccb4)) // CSaveData::GetCharaName
             return;
     L14ccb4:
@@ -1832,7 +1831,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x1781e4)) // CSaveData::GetConfigData
             return;
     L1781e4:
@@ -1966,7 +1965,7 @@ namespace dc::game
         r[2] = {};
         goto L2102b4;
     L21020c:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x210218)) // CSaveData::GetDngStatus
             return;
     L210218:
@@ -2040,7 +2039,7 @@ namespace dc::game
         call.open(0x30, saves);
         r[17] = r[4];
         r[16] = r[5];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x2322b4)) // CSaveData::GetDngStatus
             return;
     L2322b4:
@@ -2218,7 +2217,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         goto L226084;
     L225f98:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x225fa4)) // CSaveData::GetDngStatus
             return;
     L225fa4:
@@ -2314,7 +2313,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[20].ud[0]) < 40 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L22aaa4;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[6] = r[20];
         if (call.callGuest(8, 0x157ff0, 0x22aa84)) // CSaveData::GetEditPartsInfo
             return;
@@ -2327,7 +2326,7 @@ namespace dc::game
         r[16].ud[0] = 1;
         goto L22ab94;
     L22aaa4:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581a0, 0x22aab0)) // CSaveData::GetElemData
             return;
     L22aab0:
@@ -2357,7 +2356,7 @@ namespace dc::game
         r[17] = {};
         goto L22ab88;
     L22ab00:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[19];
         r[6] = r[17];
         if (call.callGuest(8, 0x157ff0, 0x22ab14)) // CSaveData::GetEditPartsInfo
@@ -2477,7 +2476,7 @@ namespace dc::game
         r[5].ud[0] = 1;
         if (r[6].ud[0] != r[5].ud[0])
             goto L218f6c;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x158320, 0x218e7c)) // CSaveData::GetGameIntFlag
             return;
     L218e7c:
@@ -2572,7 +2571,7 @@ namespace dc::game
         call.open(0x70, saves);
         r[20] = r[4];
         r[16] = {};
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x238200)) // CSaveData::GetDngStatus
             return;
     L238200:
@@ -2694,7 +2693,7 @@ namespace dc::game
         if (call.callGuest(8, 0x103568, 0x235764)) // memset
             return;
     L235764:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x235770)) // CSaveData::GetDngStatus
             return;
     L235770:
@@ -2915,7 +2914,7 @@ namespace dc::game
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1b65b4;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x1b65a4)) // CSaveData::GetConfigData
             return;
     L1b65a4:
@@ -2931,7 +2930,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L1b65e8;
     L1b65cc:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x1b65d8)) // CSaveData::GetConfigData
             return;
     L1b65d8:
@@ -3224,17 +3223,17 @@ namespace dc::game
         r[2].ud[0] = 0x43080000;
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8a60) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x21e664)) // CSaveData::GetConfigData
             return;
     L21e664:
         w.menuOptionConfig = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x21e674)) // CSaveData::GetDngStatus
             return;
     L21e674:
         r[16] = r[2];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b40, 0x21e684)) // CSaveData::GetMenuCursor
             return;
     L21e684:
@@ -3349,12 +3348,12 @@ namespace dc::game
         if (call.callGuest(8, 0x12b920, 0x21e7ec)) // CGamePad::MenuModeOn
             return;
     L21e7ec:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x21e7f8)) // CSaveData::GetDngStatus
             return;
     L21e7f8:
         r[16] = r[2];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b40, 0x21e808)) // CSaveData::GetMenuCursor
             return;
     L21e808:
@@ -3492,7 +3491,7 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, 0x1da8ae8));
         if (r[3].ud[0] == 0)
             goto L21feac;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x21fe48)) // CSaveData::GetConfigData
             return;
     L21fe48:
@@ -3612,7 +3611,7 @@ namespace dc::game
         half(call, 0x1d903a6) = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1d90000;
         word(call, 0x1d903b0) = 0;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
         r[1].ud[0] = 0x1d90000;
         word(call, 0x1d90398) = r[2].uw[0];
@@ -3624,7 +3623,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157d80, 0x1f1538)) // CSaveData::SetFishingPoint
             return;
     L1f1538:
-        r[2].ud[0] = sx(gpWord(call, kSaveData));
+        r[2].ud[0] = sx(world().saveDataPtr);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1dc));
         r[1].ud[0] = 0x1d90000;
         word(call, 0x1d90398) = r[2].uw[0];
@@ -3821,7 +3820,7 @@ namespace dc::game
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8ad4) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x221488)) // CSaveData::GetConfigData
             return;
     L221488:
@@ -3856,7 +3855,7 @@ namespace dc::game
         r[5].ud[0] = sx(r[2].uw[0] << 6);
         word(call, r[4].uw[0] + 0xd0) = r[5].uw[0];
         r[4].ud[0] = sx(word(call, r[4].uw[0] + 0xd0));
-        r[5].ud[0] = sx(gpWord(call, kSaveData));
+        r[5].ud[0] = sx(world().saveDataPtr);
         r[2].ud[0] = 0x10000;
         r[6].ud[0] = r[2].ud[0] | 0x31c0;
         if (call.callGuest(8, 0x1033b0, 0x213890)) // memcpy
@@ -4100,7 +4099,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         goto L2145b4;
     L21456c:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[2].ud[0] = 0x1da0000;
         r[5].ud[0] = 0x1da0880;
         if (call.callGuest(8, 0x158a00, 0x214580)) // CSaveData::InvertConfig
@@ -4204,7 +4203,7 @@ namespace dc::game
             return;
     L1f18bc:
         r[17] = r[2];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1f18cc)) // CSaveData::GetDngStatus
             return;
     L1f18cc:
@@ -4481,7 +4480,7 @@ namespace dc::game
     L1f1ca8:
         if (r[2].ud[0] == 0)
             goto L1f1f08;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1f1cbc)) // CSaveData::GetDngStatus
             return;
     L1f1cbc:
@@ -4829,7 +4828,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22cef0, 0x1f2148)) // ComMenuSePlay
             return;
     L1f2148:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1f2154)) // CSaveData::GetDngStatus
             return;
     L1f2154:
@@ -5308,14 +5307,14 @@ namespace dc::game
     L2165dc:
         if (r[16].ud[0] == 0)
             goto L216614;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = sx(word(call, r[19].uw[0] + 0xd8));
         r[2].ud[0] = 0x10000;
         r[6].ud[0] = r[2].ud[0] | 0x31c0;
         if (call.callGuest(8, 0x1033b0, 0x2165fc)) // memcpy
             return;
     L2165fc:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x216608)) // CSaveData::GetConfigData
             return;
     L216608:

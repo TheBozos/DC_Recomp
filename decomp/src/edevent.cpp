@@ -1524,7 +1524,7 @@ namespace dc::game
         w.edEventMenuStep = 1;
         w.edEventFieldShown = 0;
         r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, -0x6b34) = r[2].uw[0];
+        world().mapEscape = r[2].uw[0];
         goto L1984f8;
     open:
         if (call.callGuest(8, 0x178120, 0x198458)) // EdDrawOffAll
@@ -1562,7 +1562,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.edWorldMapResult);
         if (r[3].ud[0] != 0)
         {
-            r[2].ud[0] = sx(gpWord(call, -0x6b34));
+            r[2].ud[0] = sx(world().mapEscape);
             r[2].ud[0] = sx(r[2].uw[0] + 1);
             word(call, r[3].uw[0] + 4) = r[2].uw[0];
         }
@@ -2123,7 +2123,7 @@ namespace dc::game
         if (call.callGuest(8, 0x199080, 0x1993dc)) // EdNowTalkCharaInfoID
             return;
     L1993dc:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = sx(gpWord(call, -0x72d8));
         r[6] = r[2];
         if (call.callGuest(8, 0x1580d0, 0x1993f0)) // CSaveData::GetGrdNPCData
@@ -2412,7 +2412,7 @@ namespace dc::game
         if (call.callGuest(8, 0x199080, 0x1997e0)) // EdNowTalkCharaInfoID
             return;
     L1997e0:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = sx(gpWord(call, -0x72d8));
         r[6] = r[2];
         if (call.callGuest(8, 0x1580d0, 0x1997f4)) // CSaveData::GetGrdNPCData

@@ -199,13 +199,13 @@ namespace dc::game
             return;
         goto opened;
     event:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x172e50))
             return;
     eventItems:
         goto items;
     event2:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x172e8c))
             return;
     event2Items:

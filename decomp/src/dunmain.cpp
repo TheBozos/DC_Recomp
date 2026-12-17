@@ -563,9 +563,9 @@ namespace dc::game
         w.dunClearedWord[1] = 0;
         w.dunPlayStarted = 0;
         w.dunAllDraw = 0;
-        r[2].ud[0] = sx(gpWord(call, -0x72dc));
+        r[2].ud[0] = sx(world().mainDungeon);
         world().dunNumber = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1dac1ec))
             return;
     L1dac1ec:

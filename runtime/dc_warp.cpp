@@ -980,7 +980,9 @@ namespace dc::warp
 
     void install(Runtime &runtime, bozo::port::Registry &registry, RecompiledFunction (*original)(Runtime &, uint32_t))
     {
-        const auto resolve = [&](uint32_t a) { return original ? original(runtime, a) : runtime.functions.generated(a); };
+        const auto resolve = [&](uint32_t a) {
+            return original ? original(runtime, a) : runtime.functions.generated(a);
+        };
         if ((g_padUpdate = resolve(kPadUpdate)))
             registry.registerFunction(kPadUpdate, &padUpdateHook);
         if ((g_enterMenu = resolve(kEnterMenu)))

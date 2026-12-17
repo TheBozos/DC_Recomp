@@ -5598,7 +5598,7 @@ namespace dc::game
     L1db4d04:
         r[2].ud[0] = 0x3f800000;
         f[12] = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157be0, 0x1db4d18)) // CSaveData::AddNowTime
             return;
     L1db4d18:
@@ -6034,7 +6034,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x2078));
         r[8].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x2)));
-        r[6].ud[0] = sx(gpWord(call, -0x72e4));
+        r[6].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1b7470, 0x1db5328)) // getAtraToSaveData
             return;
     L1db5328:
@@ -7546,7 +7546,7 @@ namespace dc::game
         w.dunMode = r[2].uw[0];
         goto L1db7268;
     L1db677c:
-        r[2].ud[0] = sx(gpWord(call, -0x6b34));
+        r[2].ud[0] = sx(world().mapEscape);
         if (r[2].ud[0] == 0)
             goto L1db67a0;
         r[2].ud[0] = 0xaa;

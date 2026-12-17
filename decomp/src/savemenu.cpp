@@ -1592,12 +1592,12 @@ namespace dc::game
     L21fc74:
         r[2].ud[0] = r[5].ud[0] ^ 0x2;
         r[16].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x21fc88)) // CSaveData::GetConfigData
             return;
     L21fc88:
         word(call, r[2].uw[0] + 0x38) = r[16].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x21fc98)) // CSaveData::GetConfigData
             return;
     L21fc98:
@@ -1662,7 +1662,7 @@ namespace dc::game
                0x21fcac, 0x21fce8, 0x21fcfc, 0x21fd50);
 
     // int SaveMenuKeyLoadConfig(): the card's function 4 (load the config), the screen's step 7; saveMenuConfigRead set
-    // when the save's config (gp - 0x72E4's, + 0x38) says so, its + 0x44 kept at 0x1DA8ADC; 1.
+    // when the save's config (saveDataPtr's, + 0x38) says so, its + 0x44 kept at 0x1DA8ADC; 1.
     DC_ROUTINE(0x2214b0, "SaveMenuKeyLoadConfig__Fv", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -1685,7 +1685,7 @@ namespace dc::game
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8ad4) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x2214e4)) // CSaveData::GetConfigData
             return;
     L2214e4:
@@ -1695,7 +1695,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         w.saveMenuConfigRead = r[2].uw[0];
     L2214f8:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x221504)) // CSaveData::GetConfigData
             return;
     L221504:

@@ -358,12 +358,15 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, {{31, 0}});
-        for (int16_t flag : {int16_t(-0x6f78), int16_t(-0x6f68), int16_t(-0x6f58)})
+        for (int16_t flag : {int16_t(-0x6f78), int16_t(-0x6f68)})
         {
             r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(flag)});
             if (r[2].ud[0] != 0)
                 goto yes;
         }
+        r[2].ud[0] = sx(static_cast<uint32_t>(world().edFadeEventPending));
+        if (r[2].ud[0] != 0)
+            goto yes;
         r[2].ud[0] = sx(static_cast<uint32_t>(world().edEventFlag4));
         if (r[2].ud[0] != 0)
             goto yes;
@@ -388,8 +391,8 @@ namespace dc::game
     DC_RESUMES(0x177ec0, 0x177f00, 0x177f10);
 
     // int FadeOutToEvent(int event, int priority): with the editor's events on (gp - 0x78D0), and no fade to an event
-    // pending (gp - 0x6F58) or one of a lower priority (edFadePriority below this one): the event and its priority
-    // kept, the fade to black started (0x189790: colour 0, 0, 0 over 60 frames); 1. Otherwise 0.
+    // pending (edFadeEventPending) or one of a lower priority (edFadePriority below this one): the event and its
+    // priority kept, the fade to black started (0x189790: colour 0, 0, 0 over 60 frames); 1. Otherwise 0.
     DC_ROUTINE(0x177b70, "FadeOutToEvent__Fii", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -405,7 +408,7 @@ namespace dc::game
         r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(-0x78d0)});
         if (r[2].ud[0] == 0)
             goto no;
-        r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(-0x6f58)});
+        r[2].ud[0] = sx(static_cast<uint32_t>(w.edFadeEventPending));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = sx(static_cast<uint32_t>(w.edFadePriority));
@@ -413,7 +416,7 @@ namespace dc::game
             if (r[1].ud[0] == 0)
                 goto no;
         }
-        *Ptr<uint32_t>{call.ram, call.gpRelative(-0x6f58)} = r[4].uw[0];
+        w.edFadeEventPending = static_cast<int32_t>(r[4].uw[0]);
         w.edFadePriority = static_cast<int32_t>(r[5].uw[0]);
         f[12] = 0;
         f[13] = f[12];
@@ -1039,8 +1042,6 @@ namespace dc::game
 
     namespace
     {
-        // The game's CSaveData * (0x2A250C, .sdata; written by nothing, so it stays in guest RAM).
-        constexpr int16_t kSaveData = -0x72e4;
         uint32_t &gpWord(const Call &call, int16_t off) { return gWord(call, call.gpRelative(off)); }
     }
 
@@ -1226,7 +1227,7 @@ namespace dc::game
     L1a6c00:
         if (r[2].ud[0] == 0)
             goto L1a6c38;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = {};
         if (call.callGuest(8, 0x158320, 0x1a6c18)) // CSaveData::GetGameIntFlag
             return;
@@ -1751,14 +1752,14 @@ namespace dc::game
         r[6].ud[0] = sx(gWord(call, r[17].uw[0] + 0x24));
         if (sd(r[6].ud[0]) <= 0)
             goto L182e00;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = sx(gpWord(call, -0x72d8));
         if (call.callGuest(8, 0x158500, 0x182dbc)) // CSaveData::GetMapInitFlag
             return;
     L182dbc:
         if (r[2].ud[0] != 0)
             goto L182e00;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = sx(gpWord(call, -0x72d8));
         r[6].ud[0] = sx(gWord(call, r[17].uw[0] + 0x24));
         r[7].ud[0] = 1;
@@ -1769,7 +1770,7 @@ namespace dc::game
         r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
         r[2].ud[0] = r[2].ud[0] ^ 0x1;
         r[7].ud[0] = r[2].ud[0] & 0xff;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = sx(gpWord(call, -0x72d8));
         r[6].ud[0] = sx(gWord(call, r[17].uw[0] + 0x24));
         if (call.callGuest(8, 0x158440, 0x182e00)) // CSaveData::SetMapFlag

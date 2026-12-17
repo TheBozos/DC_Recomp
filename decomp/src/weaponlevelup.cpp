@@ -1008,12 +1008,6 @@ namespace dc::game
                0x237c54, 0x237a90, 0x237b3c, 0x237b60, 0x237b90, 0x237ba0, 0x237bd0, 0x237bfc, 0x237c0c, 0x237c1c,
                0x237c44, 0x237b6c, 0x237c60);
 
-    namespace
-    {
-        // The game's CSaveData * (0x2A250C, .sdata; written by nothing, so it stays in guest RAM).
-        constexpr int16_t kSaveData = -0x72e4;
-    }
-
     // void CWeaponLevelUp::SetStatusBreak(WEAPON_HAVE *, CCharacter *, ...): a weapon's build-up: its values and
     // attachments carried over, its effect loaded.
     DC_ROUTINE(0x2368d0, "SetStatusBreak__14CWeaponLevelUpFP11WEAPON_HAVEP10CCharacterP1i", calls, none)
@@ -1244,7 +1238,7 @@ namespace dc::game
     L236b90:
         r[17].ud[0] = r[2].ud[0] << 48;
         r[17].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0]) >> 48);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x236ba4)) // CSaveData::GetDngStatus
             return;
     L236ba4:

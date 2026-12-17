@@ -2631,7 +2631,7 @@ namespace dc::game
         r[3].ud[0] = 0x10c;
         if (r[4].ud[0] != r[3].ud[0])
             goto L1df190;
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 0x30;
         if (call.callGuest(8, 0x158200, 0x1df184)) // CSaveData::GetGameFlag
             return;

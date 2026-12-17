@@ -185,7 +185,7 @@ namespace dc::game
         r[17] = {};
         r[2].ud[0] = 7;
         w.mainMode = r[2].uw[0];
-        gpWord(call, -0x72dc) = 0;
+        world().mainDungeon = 0;
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc440;
         r[2].ud[0] = 0x2a0000;
@@ -213,7 +213,7 @@ namespace dc::game
     L141160:
         r[2].ud[0] = 0x1cd0000;
         r[2].ud[0] = 0x1cd4140;
-        gpWord(call, -0x72e4) = r[2].uw[0];
+        world().saveDataPtr = r[2].uw[0];
         r[2].ud[0] = sx(0xffffffff);
         gpWord(call, -0x7960) = r[2].uw[0];
         gpWord(call, -0x72d8) = r[2].uw[0];
@@ -460,7 +460,7 @@ namespace dc::game
             return;
     L1414a4:
         r[19] = r[2];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x1414b4))
             return;
     L1414b4:
@@ -585,11 +585,11 @@ namespace dc::game
         r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(gpWord(call, -0x72d8));
-        r[3].ud[0] = sx(gpWord(call, -0x72e4));
+        r[3].ud[0] = sx(world().saveDataPtr);
         word(call, r[3].uw[0] + 0x1c8) = r[2].uw[0];
     L141680:
         r[20].ud[0] = sx(w.saveMenuConfigRead);
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x141690))
             return;
     L141690:
@@ -615,7 +615,7 @@ namespace dc::game
         r[1].ud[0] = 0x10000000;
         r[2].ud[0] = 0;
         r[4].ud[0] = sx(w.mainMode);
-        gpWord(call, -0x7964) = r[4].uw[0];
+        world().mainModeRunning = r[4].uw[0];
         r[1].ud[0] = r[4].ud[0] < 0xf ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L141adc;
@@ -668,7 +668,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[16].ud[0] != r[2].ud[0])
             goto L141778;
-        gpWord(call, -0x72dc) = 0;
+        world().mainDungeon = 0;
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc440;
         r[2].ud[0] = 0x2a0000;
@@ -683,7 +683,7 @@ namespace dc::game
         if (r[16].ud[0] != r[2].ud[0])
             goto L1417ac;
         r[2].ud[0] = 1;
-        gpWord(call, -0x72dc) = r[2].uw[0];
+        world().mainDungeon = r[2].uw[0];
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc440;
         r[2].ud[0] = 0x2a0000;
@@ -698,7 +698,7 @@ namespace dc::game
         if (r[16].ud[0] != r[2].ud[0])
             goto L1417c0;
         w.mainMode = r[2].uw[0];
-        gpWord(call, -0x72dc) = 0;
+        world().mainDungeon = 0;
     L1417c0:
         r[2].ud[0] = 5;
         if (r[16].ud[0] != r[2].ud[0])
@@ -951,7 +951,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12ad70, 0x141b08))
             return;
     L141b08:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x141b14))
             return;
     L141b14:
@@ -1038,7 +1038,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[3].uw[0] - 0xc8);
         w.mainSubMap = r[2].uw[0];
         r[2].ud[0] = sx(w.mainSubMap);
-        gpWord(call, -0x72dc) = r[2].uw[0];
+        world().mainDungeon = r[2].uw[0];
         goto L141cc0;
     L141c40:
         r[2].ud[0] = 0x190;
@@ -1048,13 +1048,13 @@ namespace dc::game
         w.mainMode = r[2].uw[0];
         gpWord(call, -0x72d8) = r[3].uw[0];
         w.mainSubMap = 0;
-        gpWord(call, -0x72dc) = 0;
+        world().mainDungeon = 0;
         goto L141cc0;
     L141c68:
         r[2].ud[0] = sd(r[3].ud[0]) < 800 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L141cc0;
-        gpWord(call, -0x72dc) = 0;
+        world().mainDungeon = 0;
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc440;
         r[2].ud[0] = 0x2a0000;

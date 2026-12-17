@@ -128,7 +128,7 @@ namespace dc::game
         word(call, 0x1dabc60) = 0;
         r[1].ud[0] = 0x1db0000;
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dabc40)));
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b50, 0x2385f8)) // CSaveData::GetCharaName
             return;
     L2385f8:
@@ -1545,7 +1545,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[2].uw[0] - 0x1);
         goto L239b7c;
     L239b44:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[16];
         if (call.callGuest(8, 0x157b50, 0x239b54)) // CSaveData::GetCharaName
             return;

@@ -12,7 +12,6 @@ namespace dc::game
 
     namespace
     {
-        constexpr int16_t kSaveData = -0x72e4;         // gp - 0x72E4 = 0x2A250C: CSaveData * (stays: read only here)
     }
 
     DC_ROUTINE(0x1f3fa0, "SetEscapeDngFlag__Fi", leaf, none) { world().escapeDungeon = static_cast<int16_t>(call.arg(0)); }
@@ -54,7 +53,7 @@ namespace dc::game
         call.leave(3, counting);
         if (counting)
         {
-            const uint32_t saveData = *Ptr<uint32_t>{call.ram, call.gpRelative(kSaveData)};
+            const uint32_t saveData = world().saveDataPtr;
             call.leave(4, saveData), call.leave(5, 1);
             if (call.callSite(8, 0x157b90, 0x140f54))
                 return;

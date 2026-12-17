@@ -657,12 +657,6 @@ namespace dc::game
     DC_RESUMES(0x1fc220, 0x1fc284, 0x1fc298, 0x1fc2a8, 0x1fc31c, 0x1fc370, 0x1fc3e8, 0x1fc444, 0x1fc4a4, 0x1fc4bc,
                0x1fc4c8, 0x1fc534, 0x1fc5b0, 0x1fc5ec, 0x1fc630, 0x1fc63c, 0x1fc670, 0x1fc688, 0x1fc694, 0x1fc71c);
 
-    namespace
-    {
-        // The game's CSaveData * (0x2A250C, .sdata; written by nothing, so it stays in guest RAM).
-        constexpr int16_t kSaveData = -0x72e4;
-    }
-
     // int BattleSubWeaponDmg(float, int): a sub weapon's use in battle: its active item spent, its attachments, the
     // message and sound.
     DC_ROUTINE(0x1b5d90, "BattleSubWeaponDmg__Ffi", calls, v0)
@@ -720,7 +714,7 @@ namespace dc::game
         r[2].ud[0] = 0x10c;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1b5e3c;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = 0x30;
         if (call.callGuest(8, 0x158200, 0x1b5e28)) // CSaveData::GetGameFlag
             return;

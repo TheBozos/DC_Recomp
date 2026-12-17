@@ -59,7 +59,7 @@ namespace dc::game
         r[17] = r[7];
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da80d4) = r[4].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x21a164)) // CSaveData::GetDngStatus
             return;
     status:
@@ -167,7 +167,7 @@ namespace dc::game
         if (call.callGuest(8, 0x21a0a0, 0x21a318)) // SetMenuAtraEventFlag
             return;
     flagged:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b40, 0x21a324)) // CSaveData::GetMenuCursor
             return;
     cursor:
@@ -280,7 +280,6 @@ namespace dc::game
             call.ctx->r[1].ud[0] = 0x1db0000;
             return half(call, 0x1da8000 + off);
         }
-        constexpr int16_t kSelectSave = -0x72e4;
         constexpr uint32_t kSearchAtora = 0x218470, kFptosi = 0x1110b0, kMakeMesWin = 0x150550;
     }
 
@@ -390,12 +389,12 @@ namespace dc::game
         w.edPartsInfo = r[2].uw[0];
         r[5].ud[0] = sh(atoraHalf(call, 0xdc));
         r[4].ud[0] = sx(w.edPartsInfo);
-        r[6].ud[0] = sx(gpWord(call, kSelectSave));
+        r[6].ud[0] = sx(world().saveDataPtr);
         r[7].ud[0] = 1;
         if (call.callGuest(8, 0x19a3f0, 0x21a550)) // CEditPartsInfo::Load
             return;
     info:
-        r[4].ud[0] = sx(gpWord(call, kSelectSave));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[16];
         if (call.callGuest(8, 0x1581a0, 0x21a560)) // CSaveData::GetElemData
             return;
@@ -607,7 +606,7 @@ namespace dc::game
         const auto save = [&](uint32_t ret) {
             r[5].ud[0] = sh(atoraHalf(call, 0xdc));
             r[4].ud[0] = sx(w.edPartsInfo);
-            r[6].ud[0] = sx(gpWord(call, kSelectSave));
+            r[6].ud[0] = sx(world().saveDataPtr);
             return call.callGuest(8, kSave, ret); // CEditPartsInfo::Save
         };
         // The tips' part (atoraTipInfo's + 0x10, a half).
@@ -1354,7 +1353,7 @@ namespace dc::game
     L21b0c0:
         r[18] = {};
     L21b0c4:
-        r[2].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[2].ud[0] = sx(world().edNowMap);
         r[1].ud[0] = 0x1db0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
         if (r[2].ud[0] == r[4].ud[0])
@@ -3095,7 +3094,7 @@ namespace dc::game
         r[3].ud[0] = 2;
         if (r[22].ud[0] != r[3].ud[0])
             goto L21d18c;
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[5].ud[0] = sx(world().edNowMap);
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
         if (r[5].ud[0] != r[3].ud[0])

@@ -1260,7 +1260,7 @@ namespace dc::game
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[5].ud[0] = sx(word(call, r[2].uw[0] + 0xbc90));
-        r[6].ud[0] = sx(gpWord(call, -0x72e4));
+        r[6].ud[0] = sx(world().saveDataPtr);
         r[7] = r[19];
         r[8] = r[18];
         if (call.callGuest(8, 0x1b7470, 0x1d2f00)) // getAtraToSaveData

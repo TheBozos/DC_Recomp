@@ -3,7 +3,7 @@
 // on (MapNoTransFunc) and the one whose map loads (IsLoadMapNo: the furthest visited town, or a dungeon), the map's
 // table entry, the world map's load into the buffer (StartLoadWorldMap). GetVisitInfo says whether a map was
 // visited (a town) or its dungeon reached (QuestDungeon), with the story flags for the two towns that need them.
-// The save data they read (the menu's copy of gp - 0x72E4) left guest RAM for the native world (world.h:
+// The save data they read (the menu's copy of saveDataPtr) left guest RAM for the native world (world.h:
 // menuSaveData).
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
@@ -39,7 +39,7 @@ namespace dc::game
         // + 0x1C its fade.
         constexpr uint32_t kMove = 0x1d9edb0, kMes = 0x1da3b10, kPad = 0x1cbc540, kTextures = 0x1c75870;
         constexpr uint32_t kPrintf = 0x104698, kVisitMap = 0x158800, kQuestDungeon = 0x158870;
-        constexpr int16_t kSaveData = -0x72e4, kMapNo = -0x72d8, kEscape = -0x6b34;
+        constexpr int16_t kMapNo = -0x72d8;
     }
 
     // void InitMenuMove(int mode, int arg, void *buffer). s0 the buffer, s1 arg, s2 mode.
@@ -58,7 +58,7 @@ namespace dc::game
             r[1].ud[0] = 0x1da0000;
             return half(call, kMove + off);
         };
-        const auto saveData = [&] { r[4].ud[0] = sx(gpWord(call, kSaveData)); };
+        const auto saveData = [&] { r[4].ud[0] = sx(world().saveDataPtr); };
         const auto print = [&](uint32_t text, uint32_t ret) {
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = sx(text);
@@ -117,7 +117,7 @@ namespace dc::game
         r[18] = r[4];
         r[17] = r[5];
         r[16] = r[6];
-        r[3].ud[0] = sx(gpWord(call, kSaveData));
+        r[3].ud[0] = sx(world().saveDataPtr);
         w.menuSaveData = r[3].uw[0];
         mw(0) = r[18].uw[0];
         r[3].ud[0] = 0xa;
@@ -133,7 +133,7 @@ namespace dc::game
         if (r[18].ud[0] != 2 && r[18].ud[0] != 0)
             goto out;
         // From the town: the first map, the cursor on it.
-        gpWord(call, kEscape) = 0;
+        world().mapEscape = 0;
         r[5].ud[0] = 1;
         mw(4) = 1;
         mh(0xe) = 1;
@@ -251,7 +251,7 @@ namespace dc::game
             return;
     mapPrinted:
         r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, kEscape) = 0xffffffff;
+        world().mapEscape = 0xffffffff;
         r[4].ud[0] = sx(gpWord(call, kMapNo));
         if (call.callGuest(8, 0x20ad80, 0x208160)) // MapNoTransFunc
             return;
@@ -326,7 +326,7 @@ namespace dc::game
         r[5].ud[0] = 1;
         mw(4) = 1;
         r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, kEscape) = 0xffffffff;
+        world().mapEscape = 0xffffffff;
         if (preset(0x208280))
             return;
     endPreset:
@@ -916,9 +916,9 @@ namespace dc::game
         r[2].ud[0] = 0x2935a0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-        gpWord(call, -0x6b34) = r[2].uw[0];
+        world().mapEscape = r[2].uw[0];
         r[4].ud[0] = sx(gpWord(call, -0x72d8));
-        r[2].ud[0] = sx(gpWord(call, -0x6b34));
+        r[2].ud[0] = sx(world().mapEscape);
         if (r[4].ud[0] == r[2].ud[0])
             goto L208948;
         r[16] = {};
@@ -934,7 +934,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L20896c;
         r[16] = {};
-        gpWord(call, -0x6b34) = r[4].uw[0];
+        world().mapEscape = r[4].uw[0];
         goto L208eac;
     L20896c:
         r[16].ud[0] = 1;
@@ -1076,11 +1076,11 @@ namespace dc::game
         half(call, r[6].uw[0] + 0x4346) = static_cast<uint16_t>(r[2].uw[0]);
     L208b70:
         r[2].ud[0] = 1;
-        gpWord(call, -0x6b34) = r[2].uw[0];
+        world().mapEscape = r[2].uw[0];
         goto L208bb8;
     L208b80:
         r[2].ud[0] = 0xc8;
-        gpWord(call, -0x6b34) = r[2].uw[0];
+        world().mapEscape = r[2].uw[0];
         goto L208bb8;
     L208b90:
         r[4] = r[17];
@@ -1167,14 +1167,14 @@ namespace dc::game
         r[2].ud[0] = 0x2935a0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-        gpWord(call, -0x6b34) = r[2].uw[0];
+        world().mapEscape = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(word(call, 0x1d9edb0));
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208d00;
         r[3].ud[0] = sx(gpWord(call, -0x72d8));
-        r[2].ud[0] = sx(gpWord(call, -0x6b34));
+        r[2].ud[0] = sx(world().mapEscape);
         if (r[3].ud[0] != r[2].ud[0])
             goto L208d00;
         r[16] = r[17];
@@ -1255,11 +1255,11 @@ namespace dc::game
             goto L208e08;
         goto L208e30;
     L208e08:
-        gpWord(call, -0x6b34) = 0;
+        world().mapEscape = 0;
         goto L208e30;
     L208e14:
         r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, -0x6b34) = r[2].uw[0];
+        world().mapEscape = r[2].uw[0];
         goto L208e30;
     L208e24:
         r[4] = {};

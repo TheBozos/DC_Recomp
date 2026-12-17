@@ -1380,7 +1380,7 @@ namespace dc::game
             return;
     L1fe4f0:
         r[17] = r[2];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b40, 0x1fe500)) // CSaveData::GetMenuCursor
             return;
     L1fe500:
@@ -6393,7 +6393,7 @@ namespace dc::game
     L1ff790:
         goto L1ff82c;
     L1ff798:
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b40, 0x1ff7a4)) // CSaveData::GetMenuCursor
             return;
     L1ff7a4:

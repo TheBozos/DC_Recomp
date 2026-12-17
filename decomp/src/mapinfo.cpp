@@ -32,7 +32,7 @@ namespace dc::game
 
     // void LoadInfo(char *script, int size): the interpreter at sp + 0x30 made and handed the script and the tags; the
     // parts' name prefix (0x1D54950) emptied, the counters and the DEBUG flag 0. Each tag's handler is called with
-    // the arguments at sp + 0x454 until none is left; two counters are then kept (gp - 0x6D4C, mapEffectCount).
+    // the arguments at sp + 0x454 until none is left; two counters are then kept (interiorObjAnimes, mapEffectCount).
     DC_ROUTINE(0x19fb70, "LoadInfo__FPci", calls, none)
     {
         auto &r = call.ctx->r;
@@ -97,7 +97,7 @@ namespace dc::game
                 return;
         }
         r[3].ud[0] = get(w.mapInfoB);
-        gpWord(call, -0x6d4c) = r[3].uw[0];
+        world().interiorObjAnimes = r[3].uw[0];
         r[3].ud[0] = get(w.mapInfoC);
         w.mapEffectCount = static_cast<int32_t>(r[3].uw[0]);
         call.close(0x8c0, saves);
@@ -289,7 +289,7 @@ namespace dc::game
     // +0x20, the box's corners at +0x60 and +0x70, the frame's matrix: the named frame's (+0x14, +0x30) world matrix x
     // the record's +0x80); the first flagged box holding who's position (in its frame's inverse space; else the last
     // flagless box) becomes the camera's frame (world.h: interiorCameraFrame, which EditInInit clears), kept 20
-    // frames past leaving it (gp - 0x6D64, which EditInLoop clears too); the camera then sits at that frame's world
+    // frames past leaving it (interiorMapWord, which EditInLoop clears too); the camera then sits at that frame's world
     // position 17 up from the default (0x26A6A0) and looks at who. Its 60-frame counter (a function static with its
     // started byte) left guest RAM for the native world (world.h: cameraPosCount).
     DC_ROUTINE(0x19e520, "SetCameraPos__FP6CFrameP7CCameraP10CCharacter", calls, none)
@@ -520,23 +520,23 @@ namespace dc::game
             w.interiorCameraFrame = r[17].uw[0];
         if (r[17].ud[0] == 0)
             goto out;
-        r[3].ud[0] = sx(gpWord(call, -0x6d64));
+        r[3].ud[0] = sx(world().interiorMapWord);
         if (static_cast<int64_t>(r[3].ud[0]) <= 0)
         {
             w.interiorCameraFrame = r[17].uw[0];
-            gpWord(call, -0x6d64) = 0;
+            world().interiorMapWord = 0;
         }
         r[4].ud[0] = sx(w.interiorCameraFrame);
         if (r[17].ud[0] == r[4].ud[0])
         {
             r[3].ud[0] = 0x14;
-            gpWord(call, -0x6d64) = 0x14;
+            world().interiorMapWord = 0x14;
         }
         else
         {
-            r[3].ud[0] = sx(gpWord(call, -0x6d64));
+            r[3].ud[0] = sx(world().interiorMapWord);
             r[3].ud[0] = sx(r[3].uw[0] - 1);
-            gpWord(call, -0x6d64) = r[3].uw[0];
+            world().interiorMapWord = r[3].uw[0];
         }
         if (r[4].ud[0] == 0)
             goto out;
@@ -590,7 +590,7 @@ namespace dc::game
     // CMapPartsInfo *SearchMapJump(float *pos, float *dir): the map's first jump record (kind 2; world.h:
     // mapRecords, mapRecordCount) whose point (its frame's world position of + 0x40, w 1) is under 10 from pos and
     // whose angle (+ 0x54) matches dir's y (AngleCmp, within gp - 0x7D60's); each one tried leaves its jump number
-    // (+ 0x20) at gp - 0x6FCC. 0 when none.
+    // (+ 0x20) at edDoorObjects. 0 when none.
     DC_ROUTINE(0x19e1f0, "SearchMapJump__FPfPf", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -626,7 +626,7 @@ namespace dc::game
             return;
     placed:
         r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x20));
-        gpWord(call, -0x6fcc) = r[2].uw[0];
+        world().edDoorObjects = r[2].uw[0];
         r[4] = r[19];
         r[5].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, 0x123590, 0x19e264)) // DistVector
@@ -704,7 +704,7 @@ namespace dc::game
         if (r[4].ud[0] != r[3].ud[0])
             goto next;
         r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
-        r[3].ud[0] = sx(gpWord(call, -0x6fcc));
+        r[3].ud[0] = sx(world().edDoorObjects);
         if (r[4].ud[0] != r[3].ud[0])
             goto next;
         r[4] = r[17];

@@ -39,7 +39,7 @@ namespace dc::game
 
         // The menu's gp words (0x2A97F0 + off).
         constexpr int16_t kParam0 = -0x6b20, kStepB = -0x6b18, kStay = -0x6960,
-                          kSaveData = -0x72e4, kEscape = -0x6b34, kUserStatus = -0x6388,
+                          kUserStatus = -0x6388,
                           kTwoPi = -0x7d68,
                           kVolumeA = -0x6908, kHelpB = -0x6ab4, kHelpX = -0x6ac0,
                           kHelpY = -0x6abc,
@@ -243,14 +243,14 @@ namespace dc::game
         w.itemIconTexture = 0;
         w.mainMenuClearedB = 0;
         w.mainMenuClearedA = 0;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         w.menuSaveData = r[4].uw[0];
         r[3].ud[0] = sx(world().menuMode);
         r[2].ud[0] = 1;
         if (r[3].ud[0] == 1) // the town: the saved dungeon status
         {
             r[2].ud[0] = ~0ull;
-            gpWord(call, kEscape) = r[2].uw[0];
+            world().mapEscape = r[2].uw[0];
             if (call.callGuest(8, 0x1581e0, 0x1f5f7c)) // CSaveData::GetDngStatus
                 return;
         saved:
@@ -261,7 +261,7 @@ namespace dc::game
         }
         else if (r[3].ud[0] == 0) // the dungeon: the user's
         {
-            gpWord(call, kEscape) = 0;
+            world().mapEscape = 0;
             r[2].ud[0] = sx(gpWord(call, kUserStatus));
             world().menuUserStatus = r[2].uw[0];
             if (call.callGuest(8, 0x1f3f40, 0x1f5f58)) // EscapeDungeonMode
@@ -5940,7 +5940,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4320));
         if (r[2].ud[0] != 0)
             goto L20bf60;
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = {};
         r[6] = {};
         if (call.callGuest(8, 0x158870, 0x20bf38)) // CSaveData::QuestDungeon

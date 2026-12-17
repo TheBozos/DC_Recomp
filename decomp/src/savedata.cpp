@@ -1,5 +1,6 @@
 // CSaveData: the game's save record (0x01CD4140, methods at 0x157b30.. in SCUS_971.11): accessors.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 
 #include <cstdint>
 
@@ -12,7 +13,6 @@ namespace dc::game
         constexpr uint32_t kDngStatus = 0x540c;   // CDngStatusData, inside the record
         constexpr uint32_t kMapFlags = 0x106e8;   // [80 maps][16 words] of flag bits
         constexpr int32_t kMaps = 80, kFlagWords = 16;
-        constexpr int16_t kSaveData = -0x72e4;    // gp: CSaveData *
         constexpr int16_t kCurrentMap = -0x72d8;  // gp: the map the town editor shows
 
         // int CSaveData::GetMapFlag(int map, int flag): bit `flag` of the map's flags; 0 out of range. The registers
@@ -64,7 +64,7 @@ namespace dc::game
             call.ctx->r[2] = {};
         else
         {
-            const uint32_t save = *Ptr<uint32_t>{call.ram, call.gpRelative(kSaveData)};
+            const uint32_t save = world().saveDataPtr;
             const uint32_t map = *Ptr<uint32_t>{call.ram, call.gpRelative(kCurrentMap)};
             call.leave(4, save), call.leave(5, map);
             if (call.callSite(8, 0x1583a0, 0x178080))

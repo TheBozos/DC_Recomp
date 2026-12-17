@@ -184,7 +184,7 @@ namespace dc::game
     system:
         r[2].ud[0] = 1;
         w.monsterNameDraw = 1;
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x20ed4c))
             return;
     monster:
@@ -265,7 +265,7 @@ namespace dc::game
         word(call, r[3].uw[0] + 4) = r[5].uw[0];
     }
 
-    // void MonsterNameDraw(): with the window, drawn names and the config's (gp - 0x72E4's) + 0x20 clear, a name
+    // void MonsterNameDraw(): with the window, drawn names and the config's (saveDataPtr's) + 0x20 clear, a name
     // shown: inside 34..620 x 30..408 with its height 10..250 it is drawn (cursor off, its textures sent again,
     // bilinear off, stepped); else the names are turned off.
     DC_ROUTINE(0x20ee70, "MonsterNameDraw__Fv", calls, none)
@@ -293,7 +293,7 @@ namespace dc::game
     flag:
         if (r[2].ud[0] == 0)
             goto out;
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x20eea8)) // CSaveData::GetConfigData
             return;
     config:

@@ -287,13 +287,13 @@ namespace dc::game
             return;
     printed:
         r[4].ud[0] = 2;
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[5].ud[0] = sx(world().edNowMap);
         r[6].ud[0] = sx(call.sp() + 0x48);
         r[7] = r[16];
         if (call.callGuest(8, 0x21a130, 0x211bd8)) // InitMenuAtora1
             return;
     atla1:
-        r[4].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[4].ud[0] = sx(world().edNowMap);
         if (call.callGuest(8, 0x21a440, 0x211be4)) // InitMenuAtoraSelect
             return;
     atlaSelect:
@@ -313,7 +313,7 @@ namespace dc::game
         if (r[4].ud[0] == 0) // never: the parts info is a fixed place
         {
             r[5] = {};
-            r[6].ud[0] = sx(gpWord(call, -0x72e4));
+            r[6].ud[0] = sx(world().saveDataPtr);
             r[7].ud[0] = 1;
             if (call.callGuest(8, 0x19a3f0, 0x211c38)) // CEditPartsInfo::Load
                 return;
@@ -609,12 +609,12 @@ namespace dc::game
         r[2].ud[0] = sx(w.editMenuRect[0]);
         word(call, call.sp() + 0x4c) = r[2].uw[0];
         r[4].ud[0] = 2;
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[5].ud[0] = sx(world().edNowMap);
         r[7].ud[0] = sx(w.editMenuBuffer);
         if (call.callGuest(8, 0x21a130, 0x210c44)) // InitMenuAtora1
             return;
     atla1:
-        r[4].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[4].ud[0] = sx(world().edNowMap);
         if (call.callGuest(8, 0x21a440, 0x210c50)) // InitMenuAtoraSelect
             return;
     atlaSelect:
@@ -2554,8 +2554,8 @@ namespace dc::game
                 return;
             goto part;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[4].ud[0] = sx(world().saveDataPtr);
+        r[5].ud[0] = sx(world().edNowMap);
         if (call.callGuest(8, 0x1581a0, 0x212458)) // CSaveData::GetElemData
             return;
     elements:

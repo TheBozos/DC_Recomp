@@ -508,7 +508,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 0x1ebc320;
         r[1].ud[0] = 0x1d40000;
         word(call, 0x1d3d3d8) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x1bb4bc)) // CSaveData::GetConfigData
             return;
     L1bb4bc:

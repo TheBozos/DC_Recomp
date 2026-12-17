@@ -1,6 +1,6 @@
-// The town and event scripts' commands over the save data (CSaveData through its pointer at 0x2A250C): the time and
-// the day, the game flags and int flags, the party, the visited maps and quest dungeons, the Atla parts and chips,
-// the dungeon status, the equipped weapon, the NPCs' talk messages and request events, the skills, lost items.
+// The town and event scripts' commands over the save data (CSaveData through its pointer, world.h: saveDataPtr): the
+// time and the day, the game flags and int flags, the party, the visited maps and quest dungeons, the Atla parts and
+// chips, the dungeon status, the equipped weapon, the NPCs' talk messages and request events, the skills, lost items.
 // Each reads its arguments from the script's stack (GetStackInt, GetStackFloat) and returns 1.
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
@@ -22,10 +22,7 @@ namespace dc::game
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        // The game's CSaveData * (0x2A250C, .sdata: save_data at 0x1CD4140; written by nothing, so it stays).
-        constexpr int16_t kSaveData = -0x72e4;
-    }
+            }
 
     // int _SGET_TIME(RS_STACKDATA *, int): the script command that pushes the play time (GetNowTime).
     DC_ROUTINE(0x195ad0, "_SGET_TIME__FP12RS_STACKDATAi", calls, v0)
@@ -41,7 +38,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157bd0, 0x195aec)) // CSaveData::GetNowTime
             return;
     L195aec:
@@ -71,7 +68,7 @@ namespace dc::game
         if (call.callGuest(8, 0x18a3a0, 0x195aa0)) // GetStackFloat
             return;
     L195aa0:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         f[12] = f[0];
         if (call.callGuest(8, 0x157bc0, 0x195ab0)) // CSaveData::SetNowTime
             return;
@@ -97,7 +94,7 @@ namespace dc::game
         if (call.callGuest(8, 0x18a3a0, 0x195b30)) // GetStackFloat
             return;
     L195b30:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         f[12] = f[0];
         if (call.callGuest(8, 0x157be0, 0x195b40)) // CSaveData::AddNowTime
             return;
@@ -120,7 +117,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157d00, 0x195a5c)) // CSaveData::GetDay
             return;
     L195a5c:
@@ -157,7 +154,7 @@ namespace dc::game
         if (call.callGuest(8, 0x18a350, 0x194fc0)) // GetStackInt
             return;
     L194fc0:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[2];
         if (call.callGuest(8, 0x158200, 0x194fd0)) // CSaveData::GetGameFlag
             return;
@@ -201,7 +198,7 @@ namespace dc::game
         if (call.callGuest(8, 0x18a350, 0x194f54)) // GetStackInt
             return;
     L194f54:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[16];
         r[6] = r[2];
         if (call.callGuest(8, 0x158280, 0x194f68)) // CSaveData::SetGameFlag
@@ -236,7 +233,7 @@ namespace dc::game
         if (call.callGuest(8, 0x18a350, 0x1950b0)) // GetStackInt
             return;
     L1950b0:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[2];
         if (call.callGuest(8, 0x158320, 0x1950c0)) // CSaveData::GetGameIntFlag
             return;
@@ -280,7 +277,7 @@ namespace dc::game
         if (call.callGuest(8, 0x18a350, 0x195044)) // GetStackInt
             return;
     L195044:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[16];
         r[6] = r[2];
         if (call.callGuest(8, 0x158360, 0x195058)) // CSaveData::SetGameIntFlag
@@ -305,7 +302,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x19544c)) // CSaveData::GetDngStatus
             return;
     L19544c:
@@ -332,7 +329,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[17] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1954a0)) // CSaveData::GetDngStatus
             return;
     L1954a0:
@@ -381,7 +378,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[16].ud[0]) < 200 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1955b4;
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[16];
         r[6] = r[2];
         if (call.callGuest(8, 0x158800, 0x1955a8)) // CSaveData::VisitMap
@@ -390,7 +387,7 @@ namespace dc::game
         r[5] = r[2];
         goto L1955cc;
     L1955b4:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[16];
         r[6] = r[2];
         if (call.callGuest(8, 0x158870, 0x1955c8)) // CSaveData::QuestDungeon
@@ -432,7 +429,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1bb930, 0x1bd56c)) // GetStackInt
             return;
     L1bd56c:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[16];
         r[6] = r[2];
         if (call.callGuest(8, 0x158870, 0x1bd580)) // CSaveData::QuestDungeon
@@ -460,7 +457,7 @@ namespace dc::game
         }
         call.open(0x40, saves);
         r[18] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x195394)) // CSaveData::GetDngStatus
             return;
     L195394:
@@ -480,7 +477,7 @@ namespace dc::game
         r[2] = {};
         goto L19540c;
     L1953cc:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[17];
         r[6] = {};
         if (call.callGuest(8, 0x158870, 0x1953e0)) // CSaveData::QuestDungeon
@@ -526,7 +523,7 @@ namespace dc::game
         if (call.callGuest(8, 0x18a350, 0x1957fc)) // GetStackInt
             return;
     L1957fc:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[16];
         r[6] = r[2];
         if (call.callGuest(8, 0x158660, 0x195810)) // CSaveData::AtraPartsGet
@@ -558,7 +555,7 @@ namespace dc::game
         if (call.callGuest(8, 0x18a350, 0x19585c)) // GetStackInt
             return;
     L19585c:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[16];
         r[6] = r[2];
         if (call.callGuest(8, 0x158760, 0x195870)) // CSaveData::AtraChipGet
@@ -593,7 +590,7 @@ namespace dc::game
         r[18] = {};
         goto L1959f8;
     L1959c8:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = r[17];
         r[6] = r[18];
         if (call.callGuest(8, 0x157ff0, 0x1959dc)) // CSaveData::GetEditPartsInfo
@@ -641,7 +638,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[16] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1956b0)) // CSaveData::GetDngStatus
             return;
     L1956b0:
@@ -708,8 +705,8 @@ namespace dc::game
         if (call.callGuest(8, 0x18a350, 0x18f8c0)) // GetStackInt
             return;
     L18f8c0:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[4].ud[0] = sx(world().saveDataPtr);
+        r[5].ud[0] = sx(world().edNowMap);
         r[6] = r[2];
         if (call.callGuest(8, 0x1580d0, 0x18f8d4)) // CSaveData::GetGrdNPCData
             return;
@@ -747,8 +744,8 @@ namespace dc::game
         if (call.callGuest(8, 0x18a350, 0x18f92c)) // GetStackInt
             return;
     L18f92c:
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[4].ud[0] = sx(world().saveDataPtr);
+        r[5].ud[0] = sx(world().edNowMap);
         r[6] = r[2];
         if (call.callGuest(8, 0x1580d0, 0x18f940)) // CSaveData::GetGrdNPCData
             return;
@@ -789,7 +786,7 @@ namespace dc::game
             return;
     L1954ec:
         r[5].ud[0] = sx(r[2].uw[0] - 0x1);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157fb0, 0x1954fc)) // CSaveData::GetGrdData
             return;
     L1954fc:
@@ -823,7 +820,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[17] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x195630)) // CSaveData::GetDngStatus
             return;
     L195630:
@@ -865,7 +862,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[17] = r[4];
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x195790)) // CSaveData::GetDngStatus
             return;
     L195790:
@@ -896,7 +893,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(gpWord(call, kSaveData));
+        r[2].ud[0] = sx(world().saveDataPtr);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[5].ud[0] = sx(word(call, r[1].uw[0] + 0x2f94));
@@ -929,7 +926,7 @@ namespace dc::game
             return;
     L1958a8:
         r[5].ud[0] = sx(r[2].uw[0] - 0x1);
-        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157fb0, 0x1958b8)) // CSaveData::GetGrdData
             return;
     L1958b8:

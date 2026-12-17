@@ -1288,6 +1288,100 @@ namespace dc::decomp
         uint32_t dunEnterLoadFrame = 0;            // was 0x2A2F50 (gp - 0x68A0)
         // The dungeon-entry menu's dungeon status (a CDngStatusData * into the save data, from gp - 0x6388).
         uint32_t dunEnterStatus = 0;               // was 0x2A2F5C (gp - 0x6894)
+        // The town editor's loops (EditLoop, EditInLoop) and main's:
+        // main()'s mode for this pass of its loop (EditLoop checks 5 and 7).
+        int32_t mainModeRunning = -1;              // was 0x2A1E8C (gp - 0x7964, .sdata = -1)
+        // The edit cursor's part (MainEditMode, EditMenuLoop, FadeOutToEvent).
+        int32_t edCursorPart = -1;                 // was 0x2A1F5C (gp - 0x7894, .sdata = -1)
+        // An interior's free camera (pad 0x20 switches it; the camera's place kept).
+        int32_t interiorFreeCamera = 1;            // was 0x2A1F90 (gp - 0x7860, .sdata = 1)
+        // The game's CSaveData * (main sets it to save_data, 0x1CD4140).
+        uint32_t saveDataPtr = 0;                  // was 0x2A250C (gp - 0x72E4)
+        // The dungeon main enters (LoaderLoop, the debug menu, EditLoop's map jumps).
+        int32_t mainDungeon = 0;                   // was 0x2A2514 (gp - 0x72DC)
+        // The loaded town (0..5; the warp reads it too).
+        int32_t edNowMap = 0;                      // was 0x2A2810 (gp - 0x6FE0)
+        // EditInit's villager pick (EdSelectVillager).
+        int32_t edVillagerPick = 0;                // was 0x2A2814 (gp - 0x6FDC)
+        // The door's objects (+ 0x20 of its event's info; GotoInterior, the map info).
+        uint32_t edDoorObjects = 0;                // was 0x2A2824 (gp - 0x6FCC)
+        // The town's frames since it started (MainMode runs from the second).
+        int32_t edFrames = 0;                      // was 0x2A2880 (gp - 0x6F70)
+        // Frames since the last map jump (cleared by MapJump).
+        int32_t edFramesSinceJump = 0;             // was 0x2A2884 (gp - 0x6F6C)
+        // A fade to an event pending (EdFadeOutCheck).
+        int32_t edFadeEventPending = 0;            // was 0x2A2898 (gp - 0x6F58)
+        // The day's clock stopped (the view mode, events).
+        int32_t edStopDay = 0;                     // was 0x2A28A0 (gp - 0x6F50)
+        // MainDraw's five switches (EditInit; EditLoop around its draws).
+        int32_t edDrawSwitches[5] = {};            // was 0x2A28AC (gp - 0x6F44)
+        // The view mode's timer (30 frames; EdCheckViewMode).
+        int32_t edViewTimer = 0;                   // was 0x2A28C8 (gp - 0x6F28)
+        // EditInit: 1 for the maps below 9 of its kind, read after RunEvent.
+        int32_t edMapNoFlag = 0;                   // was 0x2A28CC (gp - 0x6F24)
+        // The first ibox model (EditInit; the parts' boxes).
+        uint32_t edIbox0Model = 0;                 // was 0x2A2908 (gp - 0x6EE8)
+        // Frames before EditExit after a map jump.
+        int32_t edExitDelay = 0;                   // was 0x2A2910 (gp - 0x6EE0)
+        // The BGM's fade, halved each frame.
+        int32_t edBgmFade = 0;                     // was 0x2A2914 (gp - 0x6EDC)
+        // The fade's frames (0xA0; the doors, EdFadeOutCheck).
+        int32_t edFadeFrames = 0;                  // was 0x2A2920 (gp - 0x6ED0)
+        // The background read's frames (to 140).
+        int32_t edLoadFrames = 0;                  // was 0x2A2930 (gp - 0x6EC0)
+        // The edit cursor's angle (a float).
+        uint32_t edAngle = 0;                      // was 0x2A2934 (gp - 0x6EBC)
+        // Its last angle (a float).
+        uint32_t edAngleWas = 0;                   // was 0x2A2938 (gp - 0x6EB8)
+        // Its angle now (a float).
+        uint32_t edAngleNow = 0;                   // was 0x2A293C (gp - 0x6EB4)
+        // The cursor's last parts.
+        int32_t edPartsWas = 0;                    // was 0x2A2944 (gp - 0x6EAC)
+        // EditLoop's statics: a word it sets to -1 once and never reads.
+        int32_t edViewLast = 0;                    // was 0x2A2958 (gp - 0x6E98)
+        uint8_t edViewLastSet = 0;                 // was 0x2A295C (gp - 0x6E94)
+        // The map list's top row (14 shown) and cursor.
+        int32_t edMapListTop = 0;                  // was 0x2A2960 (gp - 0x6E90)
+        uint8_t edMapListTopSet = 0;               // was 0x2A2964 (gp - 0x6E8C)
+        int32_t edMapListCursor = 0;               // was 0x2A2968 (gp - 0x6E88)
+        uint8_t edMapListCursorSet = 0;            // was 0x2A296C (gp - 0x6E84)
+        // Two words it clears once and never reads.
+        int32_t edListUnused = 0;                  // was 0x2A2970 (gp - 0x6E80)
+        uint8_t edListUnusedSet = 0;               // was 0x2A2974 (gp - 0x6E7C)
+        int32_t edModeUnused = 0;                  // was 0x2A2978 (gp - 0x6E78)
+        uint8_t edModeUnusedSet = 0;               // was 0x2A297C (gp - 0x6E74)
+        // Frames after the pad's 0x80 clears the events (4).
+        int32_t edEventClearDelay = 0;             // was 0x2A2980 (gp - 0x6E70)
+        uint8_t edEventClearDelaySet = 0;          // was 0x2A2984 (gp - 0x6E6C)
+        // The mode to return to (GameMode).
+        int32_t edReturnMode = 0;                  // was 0x2A2988 (gp - 0x6E68)
+        // EditLoop's answer after a map jump (1).
+        int32_t edJumpResult = 0;                  // was 0x2A298C (gp - 0x6E64)
+        uint8_t edJumpResultSet = 0;               // was 0x2A2990 (gp - 0x6E60)
+        // EditInLoop's GameMode: 0 free walk, 1 talk, 4 event (the warp reads it too).
+        int32_t interiorGameMode = 0;              // was 0x2A2A84 (gp - 0x6D6C)
+        // A word of the map info's (EditInInit and EditInLoop clear it).
+        int32_t interiorMapWord = 0;               // was 0x2A2A8C (gp - 0x6D64)
+        // The interior's boxes (LoadData).
+        uint32_t interiorBoxes = 0;                // was 0x2A2A90 (gp - 0x6D60)
+        // A word of the door's (ClothStep, EdDoorOpenSe).
+        int32_t interiorDoorWord = 0;              // was 0x2A2A94 (gp - 0x6D5C)
+        // The interior's camera mode.
+        int32_t interiorCamera = 0;                // was 0x2A2A98 (gp - 0x6D58)
+        // The interior's scale (a float).
+        uint32_t interiorScale = 0;                // was 0x2A2AA0 (gp - 0x6D50)
+        // The interior's object animations (32).
+        uint32_t interiorObjAnimes = 0;            // was 0x2A2AA4 (gp - 0x6D4C)
+        // The interior's four event words.
+        int32_t interiorEvents[4] = {};            // was 0x2A2AC0 (gp - 0x6D30)
+        // EditInLoop's statics: as EditLoop's.
+        int32_t interiorEventClearDelay = 0;       // was 0x2A2AD0 (gp - 0x6D20)
+        uint8_t interiorEventClearDelaySet = 0;    // was 0x2A2AD4 (gp - 0x6D1C)
+        int32_t interiorReturnMode = 0;            // was 0x2A2AD8 (gp - 0x6D18)
+        int32_t interiorJumpResult = 0;            // was 0x2A2ADC (gp - 0x6D14)
+        uint8_t interiorJumpResultSet = 0;         // was 0x2A2AE0 (gp - 0x6D10)
+        // The map move's escape (mapmove, the menus, the events).
+        int32_t mapEscape = 0;                     // was 0x2A2CBC (gp - 0x6B34)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
         uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority

@@ -590,7 +590,9 @@ namespace dc::cheats
     void applyPlayerEdits(uint8_t *r,const R5900Context *c){editPlayer(r,playerStatus(r,c));}
     void install(Runtime &runtime, bozo::port::Registry &registry, Original (*original)(Runtime &, uint32_t))
     {
-        const auto resolve = [&](uint32_t a) { return original ? original(runtime, a) : runtime.functions.generated(a); };
+        const auto resolve = [&](uint32_t a) {
+            return original ? original(runtime, a) : runtime.functions.generated(a);
+        };
         addLife = resolve(kAddLife); setLife = resolve(kSetLife);
         addDrink = resolve(kAddDrink); step = resolve(kStep);
         wear = resolve(kWear);

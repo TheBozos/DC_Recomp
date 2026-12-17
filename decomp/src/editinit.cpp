@@ -209,7 +209,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         gpWord(call, -0x6f1c) = r[2].uw[0];
         gpWord(call, -0x6efc) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5].ud[0] = sx(gpWord(call, -0x72d8));
         r[6].ud[0] = 1;
         if (call.callGuest(8, 0x158800, 0x1783b8))
@@ -238,8 +238,8 @@ namespace dc::game
             return;
     L1783fc:
         r[2].ud[0] = sx(gpWord(call, -0x72d8));
-        gpWord(call, -0x6fe0) = r[2].uw[0];
-        gpWord(call, -0x6f24) = 0;
+        world().edNowMap = r[2].uw[0];
+        world().edMapNoFlag = 0;
         r[1].ud[0] = sd(r[2].ud[0]) < 9 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L178430;
@@ -275,7 +275,7 @@ namespace dc::game
         if (call.callGuest(8, 0x105058, 0x178488))
             return;
     L178488:
-        r[3].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[3].ud[0] = sx(world().edNowMap);
         r[2].ud[0] = 0x63;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1784c0;
@@ -287,7 +287,7 @@ namespace dc::game
             return;
     L1784b0:
         r[2].ud[0] = 1;
-        gpWord(call, -0x6f24) = r[2].uw[0];
+        world().edMapNoFlag = r[2].uw[0];
         goto L178508;
     L1784c0:
         r[2].ud[0] = 0x1d20000;
@@ -555,7 +555,7 @@ namespace dc::game
             return;
     L178850:
         gpWord(call, -0x6d70) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x6f24));
+        r[2].ud[0] = sx(world().edMapNoFlag);
         if (r[2].ud[0] != 0)
             goto L17887c;
         r[4].ud[0] = sx(gpWord(call, -0x6fa0));
@@ -681,7 +681,7 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x48));
         if (sd(r[4].ud[0]) < 0)
             goto L178a88;
-        r[3].ud[0] = sx(gpWord(call, -0x7964));
+        r[3].ud[0] = sx(world().mainModeRunning);
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto L178a3c;
@@ -698,7 +698,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
         if (r[2].ud[0] != 0)
             goto L178a74;
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157bd0, 0x178a60)) // GetNowTime__9CSaveDataFv
             return;
     L178a60:
@@ -885,7 +885,7 @@ namespace dc::game
         if (call.callGuest(8, 0x180c00, 0x178ce8))
             return;
     L178ce8:
-        r[2].ud[0] = sx(gpWord(call, -0x6f24));
+        r[2].ud[0] = sx(world().edMapNoFlag);
         if (r[2].ud[0] != 0)
             goto L178cfc;
         if (call.callGuest(8, 0x1815e0, 0x178cfc)) // LoadGroundData__Fv
@@ -931,10 +931,10 @@ namespace dc::game
         if (call.callGuest(8, 0x170260, 0x178d94))
             return;
     L178d94:
-        r[2].ud[0] = sx(gpWord(call, -0x6f24));
+        r[2].ud[0] = sx(world().edMapNoFlag);
         if (r[2].ud[0] != 0)
             goto L178f68;
-        r[3].ud[0] = sx(gpWord(call, -0x7964));
+        r[3].ud[0] = sx(world().mainModeRunning);
         r[2].ud[0] = 7;
         if (r[3].ud[0] != r[2].ud[0])
             goto L178dbc;
@@ -1046,7 +1046,7 @@ namespace dc::game
                 return;
             goto L178ee4;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         r[5] = {};
         if (call.callGuest(8, 0x1581a0, 0x178f10)) // GetElemData__9CSaveDataFi
             return;
@@ -1090,8 +1090,8 @@ namespace dc::game
         if (call.callGuest(8, 0x169fd0, 0x178f80)) // EdMoveCharaInit__Fv
             return;
     L178f80:
-        gpWord(call, -0x6ee0) = 0;
-        gpWord(call, -0x6ed0) = 0;
+        world().edExitDelay = 0;
+        world().edFadeFrames = 0;
         r[2].ud[0] = 1;
         w.edReady = r[2].uw[0];
         r[1].ud[0] = 0x1d40000;
@@ -1150,8 +1150,8 @@ namespace dc::game
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 1));
         r[2].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        gpWord(call, -0x6fdc) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x6fdc));
+        world().edVillagerPick = r[2].uw[0];
+        r[2].ud[0] = sx(world().edVillagerPick);
         r[3].ud[0] = r[2].ud[0] & 0x3f;
         if (sd(r[2].ud[0]) >= 0)
             goto L179084;
@@ -1165,9 +1165,9 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(gpWord(call, -0x6fdc));
+        r[2].ud[0] = sx(world().edVillagerPick);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        gpWord(call, -0x6fdc) = r[2].uw[0];
+        world().edVillagerPick = r[2].uw[0];
     L1790a8:
         r[4].ud[0] = sx(gpWord(call, -0x6fa0));
         if (call.callGuest(8, 0x185320, 0x1790b4)) // EdCreateVillagerTable__FP13EDIT_MAP_INFO
@@ -1585,13 +1585,13 @@ namespace dc::game
             return;
     L17963c:
         r[4].ud[0] = sx(w.edIbox1Model);
-        r[5].ud[0] = sx(gpWord(call, -0x6ee8));
+        r[5].ud[0] = sx(world().edIbox0Model);
         if (call.callGuest(8, 0x173aa0, 0x17964c))
             return;
     L17964c:
         gpWord(call, -0x6f74) = 0;
-        gpWord(call, -0x6f70) = 0;
-        gpWord(call, -0x6f6c) = 0;
+        world().edFrames = 0;
+        world().edFramesSinceJump = 0;
         r[3].ud[0] = 1;
         gpWord(call, -0x6f60) = r[3].uw[0];
         w.edBlackFrame = 0;
@@ -1599,18 +1599,18 @@ namespace dc::game
         world().edEventLock = 0;
         gpWord(call, -0x6f68) = 0;
         gpWord(call, -0x6f4c) = 0;
-        gpWord(call, -0x6f44) = 0;
-        gpWord(call, -0x6f40) = 0;
-        gpWord(call, -0x6f3c) = r[3].uw[0];
-        gpWord(call, -0x6f38) = 0;
-        gpWord(call, -0x6f34) = r[3].uw[0];
-        gpWord(call, -0x6f58) = 0;
+        world().edDrawSwitches[0] = 0;
+        world().edDrawSwitches[1] = 0;
+        world().edDrawSwitches[2] = r[3].uw[0];
+        world().edDrawSwitches[3] = 0;
+        world().edDrawSwitches[4] = r[3].uw[0];
+        world().edFadeEventPending = 0;
         r[2].ud[0] = sx(0xffffffff);
         w.edFadePriority = static_cast<int32_t>(r[2].uw[0]);
-        gpWord(call, -0x6f50) = 0;
+        world().edStopDay = 0;
         gpWord(call, -0x6f30) = r[2].uw[0];
         gpWord(call, -0x6f2c) = r[2].uw[0];
-        gpWord(call, -0x6f28) = 0;
+        world().edViewTimer = 0;
         gpWord(call, -0x6fc0) = r[2].uw[0];
         w.edDrawOff = 0;
         w.edMapFlag[0] = 0;
@@ -1657,7 +1657,7 @@ namespace dc::game
     L179730:
         r[2].ud[0] = sx(0xffffffff);
         gpWord(call, -0x72cc) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x179744))
             return;
     L179744:
@@ -1852,7 +1852,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1a5800, 0x18169c)) // CEditGround::Initialize
             return;
     L18169c:
-        r[3].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[3].ud[0] = sx(world().edNowMap);
         r[2].ud[0] = sx(gpWord(call, -0x6f18));
         word(call, r[2].uw[0]) = r[3].uw[0];
         r[2].ud[0] = 0x270000;
@@ -2064,7 +2064,7 @@ namespace dc::game
         r[18].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(w.edAreas);
         r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[5].ud[0] = sx(world().edNowMap);
         r[6] = r[16];
         if (call.callGuest(8, 0x1700e0, 0x18198c)) // CEditArea::SetMapInfo
             return;
@@ -2363,7 +2363,7 @@ namespace dc::game
         }
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d19bf0;
-        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[5].ud[0] = sx(world().edNowMap);
         if (call.callGuest(8, 0x19a570, 0x181d88)) // CEditPartsInfo::Initialize
             return;
     L181d88:

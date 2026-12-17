@@ -1,11 +1,10 @@
-// CSaveData, the game's save data (save_data at 0x1CD4140, 0x131C0 bytes; reached through the pointer at 0x2A250C):
-// its accessors and small setters. Its layout as these read it: the menu cursor's state (+0x650 and on), the game
-// flags (bits from +0x268), the int flags (+0x668), the characters' names (64 bytes each from +0x48), the time
-// (+0x1D0 now, +0x1D4 the play time, +0x1D8 the day), the fishing points and ranks (+0x1DC, 16 bytes each from
-// +0x1E0), the ground data (+0x67C), the edit parts info (+0x6E4), the map flags (+0x6E8) and map-init flags
-// (+0x1AE8), the parts (16 bytes each from +0x924), the NPCs' data (+0x1144), the quest dungeons (+0x2F98), the
-// element data (256 bytes each from +0x4CCC), the dungeon status (CDngStatusData, +0x540C), the stock (CStockItem,
-// +0x7FF8).
+// CSaveData, the game's save data (save_data at 0x1CD4140, 0x131C0 bytes; reached through its pointer, world.h:
+// saveDataPtr): its accessors and small setters. Its layout as these read it: the menu cursor's state (+0x650 and on),
+// the game flags (bits from +0x268), the int flags (+0x668), the characters' names (64 bytes each from +0x48), the time
+// (+0x1D0 now, +0x1D4 the play time, +0x1D8 the day), the fishing points and ranks (+0x1DC, 16 bytes each from +0x1E0),
+// the ground data (+0x67C), the edit parts info (+0x6E4), the map flags (+0x6E8) and map-init flags (+0x1AE8), the
+// parts (16 bytes each from +0x924), the NPCs' data (+0x1144), the quest dungeons (+0x2F98), the element data (256
+// bytes each from +0x4CCC), the dungeon status (CDngStatusData, +0x540C), the stock (CStockItem, +0x7FF8).
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 

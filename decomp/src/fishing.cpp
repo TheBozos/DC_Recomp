@@ -695,7 +695,7 @@ namespace dc::game
         if (r[22].ud[0] == r[2].ud[0])
             w.fishingFishCount = 4;
         r[16].ud[0] = 0x1e;
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157bd0, 0x1a89b8)) // CSaveData::GetNowTime
             return;
     now:
@@ -3646,7 +3646,7 @@ namespace dc::game
             return;
     L1f24d0:
         r[23] = r[2];
-        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1f24e0)) // CSaveData::GetDngStatus
             return;
     L1f24e0:

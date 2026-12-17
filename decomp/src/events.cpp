@@ -1,6 +1,7 @@
 // Event checks: the dungeon's event data, the town editor's time windows; MGSetAmbient (the scene's ambient light).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 
 #include "vector.h"
 
@@ -179,7 +180,7 @@ namespace dc::game
     {
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        constexpr int16_t kSaveData = -0x72e4, kCurrentMap = -0x72d8; // gp: CSaveData *, the map shown
+        constexpr int16_t kCurrentMap = -0x72d8; // gp: CSaveData *, the map shown
         constexpr std::initializer_list<Call::Save> kEventSaves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
     }
 
@@ -250,7 +251,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto yes;
-        r[4].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(kSaveData)});
+        r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x183be4)) // GetDngStatus()
             return;
     status:

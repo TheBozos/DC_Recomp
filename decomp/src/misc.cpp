@@ -248,7 +248,7 @@ namespace dc::game
         if (call.from != 0x173224)
         {
             call.open(0x10, {{31, 0}});
-            call.leave(4, *Ptr<uint32_t>{call.ram, call.gpRelative(-0x72e4)});
+            call.leave(4, world().saveDataPtr);
             if (call.callGuest(8, 0x1581e0, 0x173224))
                 return;
         }

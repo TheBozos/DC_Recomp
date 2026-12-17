@@ -23,6 +23,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
 
@@ -122,7 +123,7 @@ namespace dc::game
     // (0x1DC45E0) turned at once to the character's angle (its Y plus 0x1D3D218, less 2 pi past pi) and set behind the
     // default position (0x1EA1D30, 16 - 3 up), a step back; negative: the camera (0x1DC48E0)'s position and reference
     // taken, the follow camera put there (off, SetPos, SetRef, two steps, on), its height (pos.y - ref.y), its follow
-    // point the reference, its angle atan2(pos.x - ref.x, pos.z - ref.z), two steps; gp - 0x6358 the follow camera.
+    // point the reference, its angle atan2(pos.x - ref.x, pos.z - ref.z), two steps; dunCamera the follow camera.
     DC_ROUTINE(0x1bb5e0, "BtSystemScriptAfter__Fv", calls, none)
     {
         auto &r = call.ctx->r;
@@ -335,7 +336,7 @@ namespace dc::game
             return;
     done:
         r[3].ud[0] = sx(kFollow);
-        gpWord(call, -0x6358) = kFollow;
+        world().dunCamera = kFollow;
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1bb5e0, 0x1bb610, 0x1bb67c, 0x1bb6b8, 0x1bb6cc, 0x1bb708, 0x1bb740, 0x1bb754, 0x1bb778, 0x1bb78c,
@@ -391,12 +392,12 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 1;
         world().dunEventMode = r[2].uw[0];
         w.btScriptActive = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6358));
+        r[4].ud[0] = sx(world().dunCamera);
         r[5].ud[0] = sx(call.sp() + 0x10);
         if (call.callGuest(8, 0x124670, 0x1bb334)) // CCamera::GetPos
             return;
     L1bb334:
-        r[4].ud[0] = sx(gpWord(call, -0x6358));
+        r[4].ud[0] = sx(world().dunCamera);
         r[5].ud[0] = sx(call.sp() + 0x20);
         if (call.callGuest(8, 0x1246a0, 0x1bb344)) // CCamera::GetRef
             return;
@@ -426,8 +427,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bb390:
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc48e0;
-        gpWord(call, -0x6358) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6358));
+        world().dunCamera = r[2].uw[0];
+        r[4].ud[0] = sx(world().dunCamera);
         if (call.callGuest(8, 0x124b10, 0x1bb3a8)) // CCamera::FollowOff
             return;
     L1bb3a8:
@@ -439,7 +440,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1d40000;
         word(call, 0x1d3d20c) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x6358));
+        r[2].ud[0] = sx(world().dunCamera);
         r[1].ud[0] = 0x1d40000;
         word(call, 0x1d3d210) = r[2].uw[0];
         r[2].ud[0] = 0x1ea0000;
@@ -587,4 +588,171 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     }
     DC_RESUMES(0x1bb310, 0x1bb334, 0x1bb344, 0x1bb354, 0x1bb368, 0x1bb37c, 0x1bb390, 0x1bb3a8, 0x1bb3f0, 0x1bb46c,
                0x1bb4bc, 0x1bb524, 0x1bb53c);
+
+    // int _BOM_SET(RS_STACKDATA *, int): the script's bomb set (on the floor's collision data).
+    DC_ROUTINE(0x1bd270, "_BOM_SET__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bd2a8: goto L1bd2a8;
+        case 0x1bd300: goto L1bd300;
+        case 0x1bd324: goto L1bd324;
+        case 0x1bd348: goto L1bd348;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[2].ud[0] = 0x270000;
+        r[2].ud[0] = 0x26b300;
+        r[3].ud[0] = sx(call.sp() + 0x40);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[2].ud[0] = 0x1ea0000;
+        r[5].ud[0] = 0x1ea1d30;
+        if (call.callGuest(8, 0x121830, 0x1bd2a8)) // sceVu0CopyVector
+            return;
+    L1bd2a8:
+        f[1] = word(call, call.sp() + 0x34);
+        r[2].ud[0] = 0x41800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, call.sp() + 0x34) = f[0];
+        f[1] = word(call, call.sp() + 0x38);
+        r[2].ud[0] = 0x40400000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, call.sp() + 0x38) = f[0];
+        r[3].ud[0] = sx(w.dunNumber);
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[6].ud[0] = sx(r[2].uw[0] + 0x14);
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[5].ud[0] = 1;
+        f[12] = gpWord(call, -0x7eb0);
+        if (call.callGuest(8, 0x1d5940, 0x1bd300)) // SetBombEffect
+            return;
+    L1bd300:
+        r[16] = r[2];
+        r[2].ud[0] = sx(0xffffffff);
+        if (r[16].ud[0] == r[2].ud[0])
+            goto L1bd348;
+        r[17].ud[0] = sx(w.dunCollision);
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x121648, 0x1bd324)) // sceVu0Normalize
+            return;
+    L1bd324:
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(r[2].uw[0] + 0x20);
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        f[12] = gpWord(call, -0x7eb0);
+        if (call.callGuest(8, 0x122118, 0x1bd348)) // sceVu0ScaleVectorXYZ
+            return;
+    L1bd348:
+        r[2].ud[0] = 0x1e;
+        r[1].ud[0] = 0x1dc0000;
+        half(call, 0x1dc45c8) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = 1;
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x1bd270, 0x1bd2a8, 0x1bd300, 0x1bd324, 0x1bd348);
+
+    // int _SET_STATUS_ERR(RS_STACKDATA *, int): the script's status error set.
+    DC_ROUTINE(0x1bd370, "_SET_STATUS_ERR__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bd380: goto L1bd380;
+        case 0x1bd38c: goto L1bd38c;
+        case 0x1bd3a0: goto L1bd3a0;
+        case 0x1bd3ec: goto L1bd3ec;
+        default: break;
+        }
+        call.open(0x20, saves);
+        if (call.callGuest(8, 0x1bb930, 0x1bd380)) // GetStackInt
+            return;
+    L1bd380:
+        r[4] = r[2];
+        if (call.callGuest(8, 0x1b1bb0, 0x1bd38c)) // BtSetStatusErr
+            return;
+    L1bd38c:
+        r[4].ud[0] = sx(call.sp() + 0x10);
+        r[2].ud[0] = 0x1ea0000;
+        r[5].ud[0] = 0x1ea1d30;
+        if (call.callGuest(8, 0x121830, 0x1bd3a0)) // sceVu0CopyVector
+            return;
+    L1bd3a0:
+        f[1] = word(call, call.sp() + 0x14);
+        r[2].ud[0] = 0x41800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, call.sp() + 0x14) = f[0];
+        f[13] = 0;
+        r[2].ud[0] = 0x40a00000;
+        f[12] = r[2].uw[0];
+        r[4].ud[0] = sx(w.dunCollision);
+        r[5].ud[0] = sx(call.sp() + 0x10);
+        r[6].ud[0] = 2;
+        r[7] = r[6];
+        r[8].ud[0] = 1;
+        r[9] = r[6];
+        r[10] = {};
+        r[11] = {};
+        if (call.callGuest(8, 0x1b57a0, 0x1bd3ec)) // CCollisionData::Set
+            return;
+    L1bd3ec:
+        r[2].ud[0] = 1;
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1bd370, 0x1bd380, 0x1bd38c, 0x1bd3a0, 0x1bd3ec);
+
+    // int _GET_PIERO_ITEM(RS_STACKDATA *, int): the script's Piero item got (by dunNumber).
+    DC_ROUTINE(0x1bd790, "_GET_PIERO_ITEM__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bd7b8: goto L1bd7b8;
+        case 0x1bd7cc: goto L1bd7cc;
+        case 0x1bd7dc: goto L1bd7dc;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[4];
+        r[4].ud[0] = sx(w.dunNumber);
+        r[5].ud[0] = sx(gpWord(call, -0x633c));
+        r[6].ud[0] = sx(call.sp() + 0x28);
+        r[7].ud[0] = sx(call.sp() + 0x2c);
+        if (call.callGuest(8, 0x1bfab0, 0x1bd7b8)) // GetPieroItem
+            return;
+    L1bd7b8:
+        r[4] = r[16];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        r[5].ud[0] = sx(word(call, call.sp() + 0x28));
+        if (call.callGuest(8, 0x1bb9c0, 0x1bd7cc)) // SetStack
+            return;
+    L1bd7cc:
+        r[4] = r[16];
+        r[5].ud[0] = sx(word(call, call.sp() + 0x2c));
+        if (call.callGuest(8, 0x1bb9c0, 0x1bd7dc)) // SetStack
+            return;
+    L1bd7dc:
+        r[2].ud[0] = 1;
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1bd790, 0x1bd7b8, 0x1bd7cc, 0x1bd7dc);
 }

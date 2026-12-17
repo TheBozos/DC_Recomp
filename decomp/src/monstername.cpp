@@ -39,7 +39,7 @@ namespace dc::game
 
     // void MonsterNameInit(ClsMes *mes, short *text, uchar *colours): none given is printed (0x29E1A0). Else the
     // window 70 x 10, its state cleared (InitMesWinTbl), its slots emptied (10 at + 0x16E0, 8 at + 0x1708, 10 pairs
-    // at + 0x1750), Preset(4), its kind 26, the colours, shown, the text and the system text (gp - 0x72C8's) set.
+    // at + 0x1750), Preset(4), its kind 26, the colours, shown, the text and the system text (systemMesEntry's) set.
     DC_ROUTINE(0x20eb80, "MonsterNameInit__FP6ClsMesPsPUc", calls, none)
     {
         auto &r = call.ctx->r;
@@ -178,7 +178,7 @@ namespace dc::game
             return;
     buffered:
         r[4].ud[0] = sx(w.monsterNameMes);
-        r[5].ud[0] = sx(gpWord(call, -0x72c8));
+        r[5].ud[0] = sx(world().systemMesEntry);
         if (call.callGuest(8, 0x14da30, 0x20ed38)) // ClsMes::SetBuff_system
             return;
     system:

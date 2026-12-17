@@ -1628,7 +1628,7 @@ namespace dc::game
         if (texture(0x29e428, world().editMenuGroup, 0x211680)) // "perbrd"
             return;
     texture3:
-        gpWord(call, -0x685c) = r[2].uw[0];
+        world().perBrdTexture = r[2].uw[0];
         if (texture(0x29e430, 0xffffffff, 0x2116a0)) // "vilname"
             return;
     texture4:

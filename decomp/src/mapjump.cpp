@@ -259,7 +259,7 @@ namespace dc::game
         gpWord(call, kFloor) = r[2].uw[0];
         r[2].ud[0] = 0x1df0000;
         r[2].ud[0] = sx(0x1df36b0);
-        gpWord(call, -0x6330) = r[2].uw[0];
+        world().dunEventMan = r[2].uw[0];
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = sx(kMapName);
         r[5] = r[19];
@@ -519,4 +519,5 @@ namespace dc::game
                0x1b2438, 0x1b2448, 0x1b245c, 0x1b2468, 0x1b2480, 0x1b2488, 0x1b24b0, 0x1b24bc, 0x1b24d0, 0x1b24e0,
                0x1b24ec, 0x1b2520, 0x1b254c, 0x1b2578, 0x1b25ac, 0x1b25d0, 0x1b25ec, 0x1b2618, 0x1b2644, 0x1b2678,
                0x1b269c, 0x1b26d4, 0x1b270c, 0x1b2764, 0x1b2794, 0x1b27c4);
+    DC_WAITS(0x1b20e0);
 }

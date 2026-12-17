@@ -232,7 +232,7 @@ namespace dc::game
     coloured:
         if (r[22].ud[0] == 0)
             goto shaken;
-        r[3].ud[0] = sx(gpWord(call, -0x625c));
+        r[3].ud[0] = sx(world().dunNumber);
         if (r[3].ud[0] == 0)
         {
             r[2].ud[0] = 6;

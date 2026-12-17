@@ -27,7 +27,7 @@ namespace dc::game
     // void ItemNaviCursor(int item): which of three arrow pairs to show (the flags from gp - 0x7740, 3 bytes, at sp
     // + 0x9C), by GetItemData's kind: 1 (a weapon) the first, the second for 145 to 155 and 170; 3 the third for 177
     // and 178, the second for 176, and the first too when the character (0x1D9EBF2, a half) has no HP left; 2 the
-    // second, and the first for 166 to 170 but 168 unless gp - 0x6B28 is set; else the second for 235. Each shown pair
+    // second, and the first for 166 to 170 but 168 unless menuMode is set; else the second for 235. Each shown pair
     // (its place from 0x293590's three, at sp + 0x90) drawn for the first 30 frames of every 60: two 40 x 20 arrows
     // from (216, 0), the second 20 higher and 40 left in the sheet, from btStatus2Texture, alpha 128.
     DC_ROUTINE(0x2078e0, "ItemNaviCursor__Fi", calls, none)
@@ -66,7 +66,7 @@ namespace dc::game
         {
             r[4].ud[0] = 1;
             flag(0x9d, 1);
-            r[3].ud[0] = sx(gpWord(call, -0x6b28));
+            r[3].ud[0] = sx(world().menuMode);
             if (r[3].ud[0] != 0 || sd(r[16].ud[0]) < 166 || !(sd(r[16].ud[0]) < 171) || r[16].ud[0] == 0xa8)
                 goto shown;
             flag(0x9c, 1);
@@ -89,7 +89,7 @@ namespace dc::game
             flag(0x9d, 1);
             r[1].ud[0] = 0x1da0000;
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, 0x1d9ebf2}));
-            r[5].ud[0] = sx(gpWord(call, -0x6b2c));
+            r[5].ud[0] = sx(world().menuUserStatus);
             r[3].ud[0] = sx(r[3].uw[0] << 1);
             r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x12}));
@@ -260,7 +260,7 @@ namespace dc::game
             return;
     bob:
         r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(gpWord(call, -0x6b2c));
+        r[6].ud[0] = sx(world().menuUserStatus);
         r[3].ud[0] = sx(r[18].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
         r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8));
@@ -317,7 +317,7 @@ namespace dc::game
     drawn:
         if (r[17].ud[0] != 0)
         {
-            r[3].ud[0] = sx(gpWord(call, -0x6b2c));
+            r[3].ud[0] = sx(world().menuUserStatus);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[3].uw[0] + 5}));
             f[0] = r[3].uw[0];
             f[1] = bozo::ps2f::fromInt(f[0]);

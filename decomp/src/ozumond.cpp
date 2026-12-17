@@ -1,7 +1,7 @@
 // The dungeon overlay's Ozumond actions (the boss's attacks start): BattleActionOn_Ozumond (its normal attack),
 // _H (when its hit counter (0x1DC44C8, a float) reaches 100) and _F: unless an action runs (0x1DC4490) or (for the
 // first and last) another is pending (0x1DC4524), the action's state set (0x1DC4490.. : kind 11 or 0, running,
-// its frame 0, scale 1 or 30), the battle told (gp - 0x6284), sound 0x1A4, and a 30-frame wait. That wait left
+// its frame 0, scale 1 or 30), the battle told (dunBattleTold), sound 0x1A4, and a 30-frame wait. That wait left
 // guest RAM for the native world (world.h: ozumondWait); nothing else reads it. BattleActionPlay_Ozumond runs the
 // normal attack's frames, BattleActionPlay_Ozumond_H the machine gun's and _F the flame's (their frame counters,
 // function statics, native too: world.h: ozumondHTimer, ozumondF...; BattleActionOn_Ozumond_F clears the flame's).
@@ -66,7 +66,7 @@ namespace dc::game
         word(call, kOther) = 0;
         r[2].ud[0] = 0x3f800000;
         word(call, kScale) = 0x3f800000;
-        gpWord(call, -0x6284) = 1;
+        world().dunBattleTold = 1;
         if (sound(call, 0x1dbdbb4))
             return;
     sounded:
@@ -110,7 +110,7 @@ namespace dc::game
         word(call, kHits) = 0;
         r[2].ud[0] = 0x41f00000;
         word(call, kScale) = 0x41f00000; // 30.0f
-        gpWord(call, -0x6284) = 1;
+        world().dunBattleTold = 1;
         if (sound(call, 0x1dbdc58))
             return;
     sounded:
@@ -140,7 +140,7 @@ namespace dc::game
         word(call, kRunning) = 1;
         word(call, kFrame) = 0;
         word(call, kOther) = 0;
-        gpWord(call, -0x6284) = 1;
+        world().dunBattleTold = 1;
         world().ozumondFTimer = 0; // the flame's frame counter (BattleActionPlay_Ozumond_F)
         if (sound(call, 0x1dbdcd8))
             return;
@@ -215,7 +215,7 @@ namespace dc::game
         if (r[4].ud[0] != 0xb)
             goto out;
         r[4].ud[0] = sx(0x1cbc540);
-        r[5].ud[0] = sx(gpWord(call, -0x6364));
+        r[5].ud[0] = sx(world().dunActionButton);
         if (call.callGuest(8, 0x12b810, 0x1dbdd8c)) // CGamePad::On
             return;
     pressed:
@@ -246,7 +246,7 @@ namespace dc::game
             word(call, kRunning) = 0;
             r[2].ud[0] = 1;
             word(call, kPending) = 1;
-            r[2].ud[0] = sx(gpWord(call, -0x6268));
+            r[2].ud[0] = sx(world().dunTarget);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x12;
@@ -259,7 +259,7 @@ namespace dc::game
         word(call, 0x1dc448c) = 0xb;
         if (r[17].ud[0] != 0)
             goto aimed;
-        r[2].ud[0] = sx(gpWord(call, -0x6300));
+        r[2].ud[0] = sx(world().dunPlayerChara);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = sx(0x1dc2f98);
@@ -311,7 +311,7 @@ namespace dc::game
         f[3] = local(0x48);
         f[0] = bozo::fadd(call.ctx, f[0], f[3]);
         local(0x58) = f[0];
-        r[3].ud[0] = sx(gpWord(call, -0x6268));
+        r[3].ud[0] = sx(world().dunTarget);
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1dc0000;
@@ -337,14 +337,14 @@ namespace dc::game
         w.ozumondEffectTimer = 0;
         if (r[17].ud[0] != 0)
             goto effect;
-        r[2].ud[0] = sx(gpWord(call, -0x6300));
+        r[2].ud[0] = sx(world().dunPlayerChara);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = sx(0x1dc2f98);
         if (call.callGuest(8, 0x128700, 0x1dbdf80)) // CFrame::SearchFrame
             return;
     searched:
-        r[4].ud[0] = sx(gpWord(call, -0x6304));
+        r[4].ud[0] = sx(world().dunShotEffect);
         r[5].ud[0] = sx(call.sp() + 0x40);
         r[6].ud[0] = sx(call.sp() + 0x50);
         r[7].ud[0] = sx(0xffffffffu);
@@ -405,13 +405,13 @@ namespace dc::game
         word(call, 0x1dc44a8) = 0;
         word(call, 0x1dc448c) = 0;
         word(call, kRunning) = 0;
-        r[2].ud[0] = sx(gpWord(call, -0x6268));
+        r[2].ud[0] = sx(world().dunTarget);
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = 0x12;
             word(call, 0x1dc448c) = 0x12;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x6304));
+        r[4].ud[0] = sx(world().dunShotEffect);
         r[5].ud[0] = sx(0xffffffffu);
         if (call.callGuest(8, 0x1acc10, 0x1dbe098)) // CSHOT_EFFECT::OffEffect
             return;
@@ -427,7 +427,7 @@ namespace dc::game
     {
         constexpr uint32_t kAction = 0x1dc448c, kEffect = 0x1dc44a8, kDamage = 0x1dc4560, kPad = 0x1cbc540,
                            kCopyVector = 0x121830, kDmgCheck = 0x1db9b30, kFlame = 0x1efb2f0;
-        constexpr int16_t kRecord = -0x62fc, kMain = -0x6300, kShot = -0x6304, kButton = -0x6364, kVs = -0x6268;
+        constexpr int16_t kRecord = -0x62fc;
 
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint64_t sbyte(const Call &call, uint32_t a)
@@ -446,7 +446,7 @@ namespace dc::game
             word(call, kEffect) = 0;
             word(call, kAction) = 0;
             word(call, kRunning) = 0;
-            r[reg].ud[0] = sx(gpWord(call, kVs));
+            r[reg].ud[0] = sx(world().dunTarget);
             if (r[reg].ud[0] != 0)
             {
                 r[reg].ud[0] = 0x12;
@@ -459,7 +459,7 @@ namespace dc::game
             auto &r = call.ctx->r;
             r[2].ud[0] = 0x1cc0000;
             r[4].ud[0] = kPad;
-            r[5].ud[0] = sx(gpWord(call, kButton));
+            r[5].ud[0] = sx(world().dunActionButton);
             return call.callGuest(8, 0x12b810, site);
         }
         // The muzzle into sp + at, the shot's vector into sp + at + 0x10: the frame 0x1DC2F98's position and the
@@ -484,7 +484,7 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         auto shot = [&](bool atTarget, uint32_t ret) {
-            r[4].ud[0] = sx(gpWord(call, kShot));
+            r[4].ud[0] = sx(world().dunShotEffect);
             r[5].ud[0] = sx(call.sp() + 0x40);
             if (atTarget)
             {
@@ -538,7 +538,7 @@ namespace dc::game
             goto out;
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = kPad;
-        r[5].ud[0] = sx(gpWord(call, kButton));
+        r[5].ud[0] = sx(world().dunActionButton);
         if (call.callGuest(8, 0x12b810, 0x1dbe124)) // CGamePad::On
             return;
     pressed:
@@ -567,7 +567,7 @@ namespace dc::game
     sounded:
         if (r[18].ud[0] != 0)
             goto aimed;
-        r[2].ud[0] = sx(gpWord(call, kMain));
+        r[2].ud[0] = sx(world().dunPlayerChara);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = sx(0x1dc2f98);
@@ -613,7 +613,7 @@ namespace dc::game
             f[0] = bozo::fadd(call.ctx, f[1], f[0]);
             local(0x50 + k) = f[0];
         }
-        r[2].ud[0] = sx(gpWord(call, kVs));
+        r[2].ud[0] = sx(world().dunTarget);
         if (shot(r[2].ud[0] != 0, r[2].ud[0] != 0 ? 0x1dbe27c : 0x1dbe2ac))
             return;
     set:
@@ -621,14 +621,14 @@ namespace dc::game
         if (r[2].ud[0] == r[3].ud[0])
             goto shotDone;
         r[2].ud[0] = sx(gpWord(call, kRecord));
-        r[4].ud[0] = sx(gpWord(call, kShot));
+        r[4].ud[0] = sx(world().dunShotEffect);
         r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
         if (call.callGuest(8, 0x1ae3c0, 0x1dbe2cc)) // CSHOT_EFFECT::SetVsMonster
             return;
     vs:
         r[2].ud[0] = sx(gpWord(call, kRecord));
         r[5].ud[0] = shalf(call, r[2].uw[0] + 0xee);
-        r[4].ud[0] = sx(gpWord(call, kShot));
+        r[4].ud[0] = sx(world().dunShotEffect);
         if (call.callGuest(8, 0x1ae380, 0x1dbe2e0)) // CSHOT_EFFECT::SetWepStatus
             return;
     status2:
@@ -637,12 +637,12 @@ namespace dc::game
         if (call.callGuest(8, 0x1b69f0, 0x1dbe2f0)) // GetWeaponElementAttr
             return;
     element:
-        r[4].ud[0] = sx(gpWord(call, kShot));
+        r[4].ud[0] = sx(world().dunShotEffect);
         r[5] = r[2];
         if (call.callGuest(8, 0x1ae350, 0x1dbe300)) // CSHOT_EFFECT::SetAttribute
             return;
     attribute:
-        r[4].ud[0] = sx(gpWord(call, kShot));
+        r[4].ud[0] = sx(world().dunShotEffect);
         r[5] = r[17];
         if (call.callGuest(8, 0x1ae310, 0x1dbe310)) // CSHOT_EFFECT::SetDmg
             return;
@@ -685,7 +685,7 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         auto framePos = [&](uint32_t at, uint32_t ret) {
-            r[2].ud[0] = sx(gpWord(call, kMain));
+            r[2].ud[0] = sx(world().dunPlayerChara);
             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
             r[2].ud[0] = 0x1dc0000;
             r[5].ud[0] = sx(0x1dc2f98);
@@ -850,7 +850,7 @@ namespace dc::game
                 word(call, kRunning) = 0;
                 r[2].ud[0] = 1;
                 word(call, kPending) = 1;
-                r[2].ud[0] = sx(gpWord(call, kVs));
+                r[2].ud[0] = sx(world().dunTarget);
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x12;

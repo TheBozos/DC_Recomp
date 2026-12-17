@@ -269,7 +269,7 @@ namespace dc::game
     // SetDataBuffer(0x2AB030, 100000); SetPacketReadBuffer(10000, 100000)); the textures (CTextureManager::Initialize
     // with 0x3FE0 entries, EnterTextureFile(0x2522D0), LoadTextureBlock(-1, gp - 0x746C's)); the menu's data
     // (0x299688) and its fixed textures; "stayframe"'s texture kept (world.h: stayFrameTexture); the system window's
-    // messages (0x1DA2350, gp - 0x72C8's); 0x1D243C0 = 0x1CF8B40; InitMenuSave(saveMenuMode, 1, the buffer).
+    // messages (0x1DA2350, systemMesEntry's); 0x1D243C0 = 0x1CF8B40; InitMenuSave(saveMenuMode, 1, the buffer).
     DC_ROUTINE(0x142b00, "InitSave__Fv", calls, none)
     {
         auto &r = call.ctx->r;
@@ -352,7 +352,7 @@ namespace dc::game
         w.stayFrameTexture = r[2].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(0x1da2350);
-        r[5].ud[0] = sx(gpWord(call, -0x72c8));
+        r[5].ud[0] = sx(world().systemMesEntry);
         if (call.callGuest(8, 0x14da30, 0x142bdc)) // ClsMes::SetBuff_system
             return;
     mes:

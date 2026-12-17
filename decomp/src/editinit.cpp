@@ -1565,19 +1565,19 @@ namespace dc::game
     L1795f8:
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da0b90;
-        r[5].ud[0] = sx(gpWord(call, -0x72c8));
+        r[5].ud[0] = sx(world().systemMesEntry);
         if (call.callGuest(8, 0x14da30, 0x17960c)) // SetBuff_system__6ClsMesFPs
             return;
     L17960c:
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da2350;
-        r[5].ud[0] = sx(gpWord(call, -0x72c8));
+        r[5].ud[0] = sx(world().systemMesEntry);
         if (call.callGuest(8, 0x14da30, 0x179620)) // SetBuff_system__6ClsMesFPs
             return;
     L179620:
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da3b10;
-        r[5].ud[0] = sx(gpWord(call, -0x72c8));
+        r[5].ud[0] = sx(world().systemMesEntry);
         if (call.callGuest(8, 0x14da30, 0x179634)) // SetBuff_system__6ClsMesFPs
             return;
     L179634:

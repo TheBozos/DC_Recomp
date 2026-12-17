@@ -351,7 +351,7 @@ namespace dc::game
         w.dunLockOnSet = 0;
         r[3].ud[0] = sx(0xffffffff);
         w.dunLockOnIndex = r[3].uw[0];
-        gpWord(call, -0x6268) = 0;
+        world().dunTarget = 0;
         w.dunCursorTarget = r[3].uw[0];
         w.dunCursorStep = 0;
         r[1].ud[0] = 0x1e60000;
@@ -1216,7 +1216,7 @@ namespace dc::game
         if (r[4].ud[0] != r[3].ud[0])
             goto L1dc0d7c;
     L1dc0ca8:
-        r[3].ud[0] = sx(gpWord(call, -0x6268));
+        r[3].ud[0] = sx(world().dunTarget);
         if (r[3].ud[0] == 0)
             goto L1dc0d7c;
         r[5].ud[0] = sx(gpWord(call, -0x6320));
@@ -1311,7 +1311,7 @@ namespace dc::game
     L1dc0e18:
         w.dunCursorTarget = 0;
         w.dunCursorStep = 0;
-        gpWord(call, -0x6268) = 0;
+        world().dunTarget = 0;
         r[3].ud[0] = sx(0xffffffff);
         w.dunLockOnIndex = r[3].uw[0];
         r[1].ud[0] = 0x1e60000;

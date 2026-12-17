@@ -39,7 +39,7 @@ namespace dc::game
         // + 0x1C its fade.
         constexpr uint32_t kMove = 0x1d9edb0, kMes = 0x1da3b10, kPad = 0x1cbc540, kTextures = 0x1c75870;
         constexpr uint32_t kPrintf = 0x104698, kVisitMap = 0x158800, kQuestDungeon = 0x158870;
-        constexpr int16_t kSaveData = -0x72e4, kMapNo = -0x72d8, kStatus = -0x6b2c, kEscape = -0x6b34;
+        constexpr int16_t kSaveData = -0x72e4, kMapNo = -0x72d8, kEscape = -0x6b34;
     }
 
     // void InitMenuMove(int mode, int arg, void *buffer). s0 the buffer, s1 arg, s2 mode.
@@ -155,7 +155,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1581e0, 0x207ff0)) // CSaveData::GetDngStatus
             return;
     status:
-        gpWord(call, kStatus) = r[2].uw[0];
+        world().menuUserStatus = r[2].uw[0];
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         r[2].ud[0] = 0x2a0000;
@@ -1053,14 +1053,14 @@ namespace dc::game
             goto L208b20;
         goto L208b70;
     L208b20:
-        r[4].ud[0] = sx(gpWord(call, -0x6b2c));
+        r[4].ud[0] = sx(world().menuUserStatus);
         r[5].ud[0] = 0xaf;
         if (call.callGuest(8, 0x1bdb60, 0x208b30)) // CDngStatusData::LostItem
             return;
     L208b30:
         goto L208b70;
     L208b38:
-        r[6].ud[0] = sx(gpWord(call, -0x6b2c));
+        r[6].ud[0] = sx(world().menuUserStatus);
         r[4].ud[0] = half(call, r[6].uw[0] + 0x4346);
         r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
         r[2].ud[0] = sx(r[4].uw[0] - r[5].uw[0]);

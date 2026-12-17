@@ -35,7 +35,7 @@ namespace dc::game
     }
 
     // void AtraLight(): from 40 on the title's clock (0x1DF2530), the frame named 0x1DE0498 in the model at
-    // 0x1DF22FC: its world position (from its matrix's translation) less the camera's (gp - 0x6450, from 0x1DEFF9C,
+    // 0x1DF22FC: its world position (from its matrix's translation) less the camera's (titleCamera, from 0x1DEFF9C,
     // its position at + 0x220), 12 higher; the light's direction is that, normalized and scaled by 500 / d^2 (d at
     // least 10), set into the point light (0x251B80) with a colour of (0.836, 0.977, 0.660, 0.5) x the pulse, which
     // rises by 2 a frame; then MGSetPLight.
@@ -95,8 +95,8 @@ namespace dc::game
     positioned:
         r[1].ud[0] = 0x1df0000;
         r[2].ud[0] = sx(word(call, 0x1deff9c));
-        gpWord(call, -0x6450) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x6450));
+        world().titleCamera = r[2].uw[0];
+        r[2].ud[0] = sx(world().titleCamera);
         r[4].ud[0] = sx(call.sp() + 0x50);
         r[5].ud[0] = sx(r[2].uw[0] + 0x220);
         if (call.callGuest(8, 0x121830, 0x1dcd288)) // sceVu0CopyVector
@@ -920,7 +920,7 @@ namespace dc::game
                        0x1dc6bec, 0x1dc6c00, 0x1dc6c14, 0x1dc6c4c);
 
     // void EffectAtraPrizum(): while the title shows Atla's prism (0x1DE1D6C), two angles (each from 0 on its first
-    // call) turn 0.01 a frame, one up and one down, wrapped past pi, unless paused (gp - 0x67F8); the ambient light
+    // call) turn 0.01 a frame, one up and one down, wrapped past pi, unless paused (opPause); the ambient light
     // at alpha 32, the alpha blend (gp - 0x7408's, its fields set: 3, 2, 3, 1) through setAlphaFlag, the textures sent
     // again. In the step 112 (0x70) the prism's frame (named at 0x1DDFE10 in the model at 0x1DFC22C) is drawn twice
     // as the character at 0x1E2D2E0 (stepped unless paused), turned by each angle about y; then the Seirei King
@@ -988,7 +988,7 @@ namespace dc::game
             r[2].ud[0] = 1;
             w.prizumStarted2 = 1;
         }
-        r[2].ud[0] = sx(gpWord(call, -0x67f8));
+        r[2].ud[0] = sx(world().opPause);
         if (r[2].ud[0] == 0)
         {
             f[1] = w.prizumAngle1;
@@ -1123,7 +1123,7 @@ namespace dc::game
         word(call, 0x1e2df44) = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
         word(call, 0x1e2df40) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x67f8));
+        r[2].ud[0] = sx(world().opPause);
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = 0x1e30000;
@@ -1179,7 +1179,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12ed80, 0x1dc6840)) // MGDraw
             return;
     king:
-        r[2].ud[0] = sx(gpWord(call, -0x67f8));
+        r[2].ud[0] = sx(world().opPause);
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = 0x1e30000;

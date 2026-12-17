@@ -181,6 +181,7 @@ int main(int argc, char **argv)
                          {"dun", dun_function_table, dun_function_count, dun_resume_table, dun_resume_count}});
     dc::warp::setHome(dc::decomp::home); // the warp's reads of the game's state: the words that moved, natively
     dc::camera::setHome(dc::decomp::home); // the dungeon camera's too (main's mode)
+    dc::cheats::setHome(dc::decomp::home); // the cheats' too (the system message's entry)
     // Save states: DC's own part (the engine saves its runtime, libraries and host).
     host.stateSections()->add({"dc", [&](bozo::state::Archive &a) { dc::state::serialize(a, d.runtime()); },
                                [] { return dc::state::unsaveable(); }});

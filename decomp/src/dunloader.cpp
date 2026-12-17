@@ -27,7 +27,7 @@ namespace dc::game
 
     // bool LoaderLoop(): the title (0x1DC3530) printed, then each name (0x1DC2940's seven, copied to sp + 0x30) as
     // 0x1DC3550's line (the chosen one) or 0x1DC3560's with its number; the pad's 0x1000 up, 0x4000 down (0 to 6);
-    // START (0x800) or 0x60 loads: the dungeon number (gp - 0x625C, gp - 0x72DC) set, 0x141D30(200 + it, -1), a
+    // START (0x800) or 0x60 loads: the dungeon number (dunNumber, gp - 0x72DC) set, 0x141D30(200 + it, -1), a
     // black fade (0x12E090(0, 0, 0, 128)), and true. Then the textures' group 12 set and the print buffer drawn
     // (0x13DF40).
     DC_OVERLAY_ROUTINE(dun, 0x1dc1510, "LoaderLoop__Fv", calls, v0)
@@ -170,9 +170,9 @@ namespace dc::game
             goto drawing;
     load:
         r[2].ud[0] = sx(w.dunLoaderSelect);
-        gpWord(call, -0x625c) = r[2].uw[0];
+        world().dunNumber = r[2].uw[0];
         gpWord(call, -0x72dc) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x625c));
+        r[2].ud[0] = sx(world().dunNumber);
         r[4].ud[0] = sx(r[2].uw[0] + 0xc8);
         r[5].ud[0] = sx(0xffffffff);
         if (call.callGuest(8, 0x141d30, 0x1dc1700))

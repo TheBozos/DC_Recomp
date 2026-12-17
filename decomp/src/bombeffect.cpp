@@ -23,7 +23,7 @@ namespace dc::game
 
     // int SetBombEffect(float *pos, int a, int b, float scale): the first of the three bomb effects free
     // (dunBombEffects, 0xC0 bytes each: CItemBombEffect::CheckBomb) set off at pos (SetBomb with the scale), sound
-    // 0x6C, the blast's collision set in the floor's collision data (gp - 0x6210: CCollisionData::Set(pos, b, 45 *
+    // 0x6C, the blast's collision set in the floor's collision data (dunCollision: CCollisionData::Set(pos, b, 45 *
     // scale, a, 3), radius 20 * scale; its entry's + 0x70 and + 0x74 10); above scale 1 the light (dunBombLight) at
     // pos, its + 0xC 1.0, range 30 * scale twice, 15 * scale, on. The collision's index, -1 with none free or none set.
     DC_ROUTINE(0x1d5940, "SetBombEffect__FPfiif", calls, v0)
@@ -87,7 +87,7 @@ namespace dc::game
         r[3].ud[0] = 0x41a00000;
         f[0] = r[3].uw[0];
         f[12] = bozo::fmul(call.ctx, f[0], f[20]);
-        r[4].ud[0] = sx(gpWord(call, -0x6210));
+        r[4].ud[0] = sx(world().dunCollision);
         r[5] = r[21];
         r[6] = r[19];
         r[7] = r[2];
@@ -102,7 +102,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         if (r[16].ud[0] == r[2].ud[0])
             goto L1d5a70;
-        r[5].ud[0] = sx(gpWord(call, -0x6210));
+        r[5].ud[0] = sx(world().dunCollision);
         r[4].ud[0] = 0xa;
         r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x3d80));
         r[2].ud[0] = sx(r[3].uw[0] << 2);

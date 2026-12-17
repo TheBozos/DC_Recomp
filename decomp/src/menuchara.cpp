@@ -404,7 +404,7 @@ namespace dc::game
     DC_RESUMES(0x20e8b0, 0x20e8d4, 0x20e8ec, 0x20e920, 0x20e938, 0x20e950);
     // int StartReadWepMDS(P1 *buffer, int chara): any background read finished (or broken off when one runs); the
     // character's weapon model "commenu/c<0x2939D0's name>wtes.chr" read into the buffer (aligned as the menu
-    // aligns; kept), then past it "<the language's path><0x2939F0's name>2.img", and, unless gp - 0x6B28 is set,
+    // aligns; kept), then past it "<the language's path><0x2939F0's name>2.img", and, unless menuMode is set,
     // the weapon effect's buffer past that and its read started. 0 when a file is missing, else 1. The name lists
     // copied to sp + 0x70 (6 words) and sp + 0xD0; the paths built at sp + 0x30 (from the 64 bytes at 0x293990) and
     // sp + 0x90; the size at sp + 0xEC. s1 the buffer, s0 the character (times 4).
@@ -543,7 +543,7 @@ namespace dc::game
             r[2] = {};
             goto out;
         }
-        r[2].ud[0] = sx(word(call, call.gpRelative(-0x6b28)));
+        r[2].ud[0] = sx(world().menuMode);
         if (r[2].ud[0] != 0)
             goto done;
         past();
@@ -767,7 +767,7 @@ namespace dc::game
 
     // void BtMenuLoadChara(): the change's character into the save data's + 4 (its low byte); LoadChara2 (the dun
     // overlay) builds it from CharaChangeInitToGL's file and three weapons; its weapon attached (gp - 0x62FC), the
-    // weapon effect set on its frame (gp - 0x6300's + 0xBC; 0x1E58F40, names 0x29E168, 0x29E170), the weapon's
+    // weapon effect set on its frame (dunPlayerChara's + 0xBC; 0x1E58F40, names 0x29E168, 0x29E170), the weapon's
     // colour set and its effect loaded from the effect buffer.
     DC_ROUTINE(0x20e960, "BtMenuLoadChara__Fv", calls, none)
     {
@@ -800,7 +800,7 @@ namespace dc::game
         if (call.callGuest(8, 0x225aa0, 0x20e9a0)) // SetWeaponAttachStatus
             return;
     attached:
-        r[3].ud[0] = sx(word(call, call.gpRelative(-0x6300)));
+        r[3].ud[0] = sx(world().dunPlayerChara);
         r[2].ud[0] = 0x1e60000;
         r[4].ud[0] = sx(0x1e58f40);
         r[5].ud[0] = sx(word(call, r[3].uw[0] + 0xbc));
@@ -847,7 +847,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x60, saves);
-        r[5].ud[0] = sx(word(call, call.gpRelative(-0x6b2c)));
+        r[5].ud[0] = sx(world().menuUserStatus);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[5].uw[0] + 4}));
         r[2].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x4340}));

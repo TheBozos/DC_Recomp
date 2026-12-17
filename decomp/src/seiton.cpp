@@ -52,27 +52,29 @@ namespace dc::game
             uint32_t outerHead, innerHead;
             uint32_t compare, compared, swap, swapped;
             uint32_t extra, extraDone; // the shop's price swap, the charge items' second swap: 0 none
-            int16_t prices;            // gp: the shop's price table
+            uint32_t World::*prices;   // the shop's price table (world.h), or none
         };
 
         constexpr uint32_t kSwapItem = 0x2317c0, kSwapInts = 0x22e510, kSwapAttach = 0x22e5d0, kSwapShorts = 0x22e4e0;
 
         constexpr Sub kShopItemSub = {Kind::item, &World::seitonShopItem, 0x50, &kSaves5, 0x2927d0, 9, 0x1ebc9c, 19, 18,
-            16, 17, 0, 0, 0x1ebcf0, 0x1ebcfc, 0x1ebb50, 0x1ebd1c, kSwapItem, 0x1ebd38, kSwapInts, 0x1ebd54, -0x6b6c};
+            16, 17, 0, 0, 0x1ebcf0, 0x1ebcfc, 0x1ebb50, 0x1ebd1c, kSwapItem, 0x1ebd38, kSwapInts, 0x1ebd54,
+            &World::shopItemFlags};
         constexpr Sub kItemSub = {Kind::item, &World::seitonItem, 0x50, &kSaves5, 0x2955f0, 9, 0x23194c, 19, 18, 16,
-            17, 0, 0, 0x2319a0, 0x2319ac, 0x231800, 0x2319cc, kSwapItem, 0x2319e8, 0, 0, 0};
+            17, 0, 0, 0x2319a0, 0x2319ac, 0x231800, 0x2319cc, kSwapItem, 0x2319e8, 0, 0, nullptr};
         constexpr Sub kShopAttachSub = {Kind::attach, &World::seitonShopAttach, 0x70, &kSaves7, 0x292800, 5, 0x1ebf74,
             19, 18, 16, 17, 39, 40, 0x1ebfc8, 0x1ebfd4, 0x1ebe40, 0x1ebff4, kSwapAttach, 0x1ec00c, kSwapInts, 0x1ec028,
-            -0x6b64};
+            &World::shopAttachFlags};
         constexpr Sub kAttachSub = {Kind::attach, &World::seitonAttach, 0x70, &kSaves7, 0x295620, 5, 0x231ca4, 17, 19,
-            16, 18, 39, 40, 0x231cf8, 0x231d04, 0x231b70, 0x231d24, kSwapAttach, 0x231d3c, 0, 0, 0};
+            16, 18, 39, 40, 0x231cf8, 0x231d04, 0x231b70, 0x231d24, kSwapAttach, 0x231d3c, 0, 0, nullptr};
         constexpr Sub kChargeItemSub = {Kind::charge, &World::seitonChargeItem, 0x70, &kSaves7, 0x295ff0, 9, 0x23fb74,
             17, 19, 16, 18, 59, 60, 0x23fbc8, 0x23fbd4, 0x23fa20, 0x23fbf4, kSwapShorts, 0x23fc0c, kSwapShorts,
-            0x23fc1c, 0};
+            0x23fc1c, nullptr};
         constexpr Sub kChargeAttachSub = {Kind::attach, &World::seitonChargeAttach, 0x70, &kSaves7, 0x296020, 5,
-            0x23fe24, 17, 19, 16, 18, 29, 30, 0x23fe78, 0x23fe84, 0x23fcf0, 0x23fea4, kSwapAttach, 0x23febc, 0, 0, 0};
+            0x23fe24, 17, 19, 16, 18, 29, 30, 0x23fe78, 0x23fe84, 0x23fcf0, 0x23fea4, kSwapAttach, 0x23febc, 0, 0,
+            nullptr};
         constexpr Sub kTipSub = {Kind::tip, &World::seitonAtoraTip, 0x40, &kSaves4, 0x293eb0, 3, 0x21c184, 16, 8, 17,
-            18, 119, 120, 0x21c1e0, 0x21c1ec, 0x21c090, 0x21c20c, kSwapShorts, 0x21c224, 0, 0, 0};
+            18, 119, 120, 0x21c1e0, 0x21c1ec, 0x21c090, 0x21c20c, kSwapShorts, 0x21c224, 0, 0, nullptr};
 
         // A sub: 1 when the sort moved something, else 0.
         void sub(const Call &call, const Sub &s)
@@ -208,7 +210,7 @@ namespace dc::game
                             }
                             else
                             {
-                                r[3].ud[0] = sx(word(call, call.gpRelative(s.prices)));
+                                r[3].ud[0] = sx(world().*s.prices);
                                 r[2].ud[0] = sx(r[s.outer].uw[0] << 2);
                                 r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                                 r[2].ud[0] = sx(r[s.inner].uw[0] << 2);

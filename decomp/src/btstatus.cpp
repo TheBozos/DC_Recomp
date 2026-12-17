@@ -246,7 +246,7 @@ namespace dc::game
 
     // void BtStatusErrStep(): with the active character's status 0x10 (its word at battle + 0x42C8 + 4 * chara), every
     // 180 frames its life down by its max life (the half at + 6 + 2 * chara) times gp - 0x7F90's double 0.04 (litodp,
-    // dpmul, dptoli; CUserStatus::AddNowLife with 10.0f), the damage shown (HitValueEntry over gp - 0x6220's with the
+    // dpmul, dptoli; CUserStatus::AddNowLife with 10.0f), the damage shown (HitValueEntry over dunHitValues's with the
     // colours at 0x26B060 and the character's place among the five at 0x26B040, 0x1EA1DDC's frame). Then
     // BtStatusErrColorSet.
     DC_ROUTINE(0x1b1a50, "BtStatusErrStep__Fv", calls, none)
@@ -326,7 +326,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         f[0] = word(call, r[2].uw[0] + 0x50);
         word(call, call.sp() + 0x44) = f[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6220));
+        r[4].ud[0] = sx(world().dunHitValues);
         r[6] = r[16];
         r[7].ud[0] = 2;
         r[1].ud[0] = 0x1ea0000;

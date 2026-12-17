@@ -36,7 +36,7 @@ namespace dc::game
                            kStrlen = 0x105680, kMemcmp = 0x103318, kPrintf = 0x104698, kExit = 0x101770;
         constexpr uint32_t kAllocator = 0x1f06650; // CDataAlloc2<1>: its base at +0, its used 16-byte blocks at +8
         constexpr uint32_t kKeywords = 0x27a4d0, kTargets = 0x27a570, kEntries = 0x1d6b620;
-        constexpr int16_t kSize = -0x6bf0, kDungeon = -0x625c, kStatus = -0x6388;
+        constexpr int16_t kSize = -0x6bf0, kStatus = -0x6388;
         constexpr uint32_t kEndMark = 0x7e;
     }
 
@@ -100,7 +100,7 @@ namespace dc::game
         r[2].ud[0] = sx(w.dunRubyElement);
         if (sd(r[2].ud[0]) < 0 || (r[2].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0) == 0)
             w.dunRubyElement = 0;
-        r[3].ud[0] = sx(gpWord(call, kDungeon));
+        r[3].ud[0] = sx(world().dunNumber);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == 2)
         {
@@ -332,6 +332,7 @@ namespace dc::game
     DC_RESUMES(0x1ce090, 0x1ce0cc, 0x1ce100, 0x1ce158, 0x1ce184, 0x1ce194, 0x1ce1b0, 0x1ce1c0, 0x1ce1cc, 0x1ce21c,
                0x1ce22c, 0x1ce240, 0x1ce248, 0x1ce260, 0x1ce288, 0x1ce2dc, 0x1ce300, 0x1ce324, 0x1ce330, 0x1ce340,
                0x1ce370, 0x1ce3c0, 0x1ce3cc, 0x1ce3dc, 0x1ce410);
+    DC_WAITS(0x1ce090);
 
     // void TEIGIMdsLoad(unsigned *pack, int floor): the floor's definitions (the table at 0x1D6B620 that TEIGIAnalyz
     // filled, 0x10 bytes a value) turned into the floor: by each entry's keyword (the ids at 0x27A180..) the debug
@@ -2427,7 +2428,7 @@ namespace dc::game
             return;
     L1d0470:
         r[30] = r[2];
-        r[4].ud[0] = sx(gpWord(call, -0x6330));
+        r[4].ud[0] = sx(world().dunEventMan);
         if (call.callGuest(8, 0x1cc940, 0x1d0480)) // CDungeonEventMan::SearchSlot
             return;
     L1d0480:
@@ -2544,7 +2545,7 @@ namespace dc::game
             return;
     L1d0614:
         word(call, call.sp() + 0x128) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6330));
+        r[4].ud[0] = sx(world().dunEventMan);
         if (call.callGuest(8, 0x1cc940, 0x1d0624)) // CDungeonEventMan::SearchSlot
             return;
     L1d0624:

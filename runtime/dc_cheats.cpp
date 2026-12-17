@@ -70,10 +70,17 @@ namespace dc::cheats
         RecompiledFunction addLife = nullptr, setLife = nullptr, addDrink = nullptr, step = nullptr, wear = nullptr;
         constexpr uint32_t kAddLife = 0x001BE710u, kSetLife = 0x001BE900u, kAddDrink = 0x001BE510u,
                            kStep = 0x001BEA50u, kWear = 0x001B5D90u;
+        // A word of the game's state where it lives now: guest RAM, or the native world it moved to (setHome).
+        uint8_t *(*g_home)(uint8_t *ram, uint32_t address) = nullptr;
+        uint8_t *home(const uint8_t *ram, uint32_t at)
+        {
+            uint8_t *const r = const_cast<uint8_t *>(ram);
+            return g_home ? g_home(r, at) : r + at;
+        }
         template<class T> T read(const uint8_t *ram, uint32_t at)
-        { T value; std::memcpy(&value, ram + at, sizeof(value)); return value; }
+        { T value; std::memcpy(&value, home(ram, at), sizeof(value)); return value; }
         template<class T> void write(uint8_t *ram, uint32_t at, T value)
-        { std::memcpy(ram + at, &value, sizeof(value)); }
+        { std::memcpy(home(ram, at), &value, sizeof(value)); }
         bool validStatus(uint32_t status) { return status != 0 && status <= bozo::kFlatScratchpadOffset - 0x8B14u; }
         uint32_t playerStatus(const uint8_t *ram,const R5900Context *ctx)
         {
@@ -193,7 +200,7 @@ namespace dc::cheats
         // The game's text: 16-bit codes (0xFD21.. 'A'.., 0xFD3B.. 'a'.., 0xFD6F.. '0'.., 0xFF02 space, 0xFF01 end).
         std::string gameText(const uint8_t *ram,int key)
         {
-            const uint32_t buffer=read<uint32_t>(ram,0x2A2528u)&0x1FFFFFFu; // SystemMes, resident all session
+            const uint32_t buffer=read<uint32_t>(ram,0x2A2528u)&0x1FFFFFFu; // SystemMes (world.h: systemMesEntry)
             if(!buffer || buffer>0x1F00000u)return {};
             const int count=read<int16_t>(ram,buffer);
             if(count<=0 || count>4000)return {};
@@ -621,4 +628,6 @@ namespace dc::cheats
         haveHeldTime = false; // freeze time takes the loaded game's time again
         observedGeneration = ~0u;
     }
+
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }
 }

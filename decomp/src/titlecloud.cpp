@@ -23,7 +23,7 @@ namespace dc::game
     }
 
     // void DrawCloud(): with the title past its first step, the textures' group 8 set (0x133070), the scroll's
-    // texture moved when it is off (gp - 0x67F8, setCloudTexScroll), the cloud scaled (0x127F50 on 0x1E1E57C's
+    // texture moved when it is off (opPause, setCloudTexScroll), the cloud scaled (0x127F50 on 0x1E1E57C's
     // frame) and placed (at (0, 30, -10) turned pi, for the title's states 0x2C and 0x10; else at (0, 50, 15)),
     // drawn between a matrix push and pop (0x139310, SmokeProcess), then grown as above.
     DC_OVERLAY_ROUTINE(title, 0x1db6710, "DrawCloud__Fv", calls, none)
@@ -82,7 +82,7 @@ namespace dc::game
         if (call.callGuest(8, 0x133070, 0x1db6778))
             return;
     grouped:
-        r[2].ud[0] = sx(gpWord(call, -0x67f8));
+        r[2].ud[0] = sx(world().opPause);
         if (r[2].ud[0] == 0 && call.callGuest(8, 0x1db8550, 0x1db678c)) // setCloudTexScroll
             return;
     scrolled:
@@ -161,7 +161,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12dd00, 0x1db6898))
             return;
     popped:
-        r[3].ud[0] = sx(gpWord(call, -0x67f8));
+        r[3].ud[0] = sx(world().opPause);
         if (r[3].ud[0] != 0)
             goto out;
         f[20] = w.titleCloudSize;

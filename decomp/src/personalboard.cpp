@@ -313,7 +313,6 @@ namespace dc::game
             {31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
             {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
         constexpr uint32_t kReload = 0x22d0e0, kIconParts = 0x22d5a0, kTextures = 0x1c75870;
-        constexpr int16_t kBlock = -0x6b0c;
         uint32_t target = 0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto shalf = [&](uint32_t a) {
@@ -408,7 +407,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto boardIcons;
-        r[4].ud[0] = sx(gpWord(call, kBlock));
+        r[4].ud[0] = sx(world().menuTexBlock);
         if (call.callGuest(8, kReload, 0x22fb64)) // MenuTextureReload
             return;
     boardReady:
@@ -702,7 +701,7 @@ namespace dc::game
         r[16] = r[7];
         w.pbWeapons = r[4].uw[0];
         w.pbBoard = r[5].uw[0];
-        r[2].ud[0] = sx(gpWord(call, -0x685c));
+        r[2].ud[0] = sx(world().perBrdTexture);
         if (r[2].ud[0] != 0)
             goto L22e78c;
         r[2].ud[0] = 0x1c70000;
@@ -713,7 +712,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1312d0, 0x22e788)) // CTextureManager::GetTexture
             return;
     L22e788:
-        gpWord(call, -0x685c) = r[2].uw[0];
+        world().perBrdTexture = r[2].uw[0];
     L22e78c:
         r[2].ud[0] = sx(w.pbBoard);
         word(call, r[2].uw[0]) = r[17].uw[0];
@@ -2073,7 +2072,7 @@ namespace dc::game
             goto L22f8ac;
         goto L22f8bc;
     L22f8ac:
-        r[2].ud[0] = sx(gpWord(call, -0x685c));
+        r[2].ud[0] = sx(world().perBrdTexture);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x22f8bc)) // MenuTextureReload
             return;
@@ -2091,7 +2090,7 @@ namespace dc::game
         r[7] = r[18];
         r[8] = r[17];
         r[9].ud[0] = sx(word(call, call.sp() + 0xa0));
-        r[10].ud[0] = sx(gpWord(call, -0x685c));
+        r[10].ud[0] = sx(world().perBrdTexture);
         r[11] = r[19];
         if (call.callGuest(8, 0x230dc0, 0x22f8fc)) // DrawPerBoardDraw
             return;
@@ -2105,14 +2104,14 @@ namespace dc::game
             goto L22f920;
         goto L22f944;
     L22f920:
-        r[2].ud[0] = sx(gpWord(call, -0x685c));
+        r[2].ud[0] = sx(world().perBrdTexture);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x22f930)) // MenuTextureReload
             return;
     L22f930:
         goto L22f944;
     L22f938:
-        r[4].ud[0] = sx(gpWord(call, -0x6b14));
+        r[4].ud[0] = sx(world().menuTexture);
         if (call.callGuest(8, 0x22d0e0, 0x22f944)) // MenuTextureReload
             return;
     L22f944:
@@ -2126,7 +2125,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22fad0, 0x22f968)) // CommonIconDraw
             return;
     L22f968:
-        r[2].ud[0] = sx(gpWord(call, -0x685c));
+        r[2].ud[0] = sx(world().perBrdTexture);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x22f978)) // MenuTextureReload
             return;
@@ -2135,7 +2134,7 @@ namespace dc::game
         r[5] = r[16];
         r[6] = r[22];
         r[7] = r[21];
-        r[8].ud[0] = sx(gpWord(call, -0x685c));
+        r[8].ud[0] = sx(world().perBrdTexture);
         r[9] = r[19];
         if (call.callGuest(8, 0x230140, 0x22f998)) // PersonalBoardOptionDraw
             return;
@@ -2433,7 +2432,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + 0x30);
         word(call, call.sp() + 0x30) = r[2].uw[0];
     L23111c:
-        r[4].ud[0] = sx(gpWord(call, -0x685c));
+        r[4].ud[0] = sx(world().perBrdTexture);
         r[5].ud[0] = sx(call.sp() + 0x40);
         r[6].ud[0] = sx(call.sp() + 0x30);
         if (call.callGuest(8, 0x22cf20, 0x231130)) // DrawMenu2DSprite
@@ -2456,7 +2455,7 @@ namespace dc::game
         r[2].ud[0] = 0x130;
         word(call, call.sp() + 0x30) = r[2].uw[0];
     L231170:
-        r[4].ud[0] = sx(gpWord(call, -0x685c));
+        r[4].ud[0] = sx(world().perBrdTexture);
         r[5].ud[0] = sx(call.sp() + 0x40);
         r[6].ud[0] = sx(call.sp() + 0x30);
         if (call.callGuest(8, 0x22cf20, 0x231184)) // DrawMenu2DSprite
@@ -2823,4 +2822,105 @@ namespace dc::game
         call.close(0x40, saves);
     }
     DC_RESUMES(0x2315c0, 0x231600, 0x231610, 0x231654, 0x231680, 0x2316e4, 0x231704, 0x23176c);
+
+    // void CommonMoneyBoardDraw(int, int, int, int): the money board drawn.
+    DC_ROUTINE(0x231360, "CommonMoneyBoardDraw__Fiiii", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x2313d8: goto L2313d8;
+        case 0x23142c: goto L23142c;
+        case 0x23147c: goto L23147c;
+        case 0x2314b0: goto L2314b0;
+        default: break;
+        }
+        call.open(0xd0, saves);
+        r[20] = r[4];
+        r[19] = r[5];
+        r[18] = r[6];
+        r[17] = r[7];
+        r[16].ud[0] = sx(r[19].uw[0] + 0x2);
+        r[2].ud[0] = 0x160;
+        word(call, call.sp() + 0x80) = r[2].uw[0];
+        r[2].ud[0] = 0xc0;
+        word(call, call.sp() + 0x84) = r[2].uw[0];
+        r[3].ud[0] = 0x1a;
+        word(call, call.sp() + 0x88) = r[3].uw[0];
+        r[2].ud[0] = 0x1c;
+        word(call, call.sp() + 0x8c) = r[2].uw[0];
+        word(call, call.sp() + 0x70) = r[20].uw[0];
+        word(call, call.sp() + 0x74) = r[16].uw[0];
+        word(call, call.sp() + 0x78) = r[3].uw[0];
+        r[2].ud[0] = 0x1b;
+        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.perBrdTexture);
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        r[6].ud[0] = sx(call.sp() + 0x80);
+        if (call.callGuest(8, 0x22cf20, 0x2313d8)) // DrawMenu2DSprite
+            return;
+    L2313d8:
+        r[2].ud[0] = 0x17a;
+        word(call, call.sp() + 0xa0) = r[2].uw[0];
+        r[2].ud[0] = 0xc0;
+        word(call, call.sp() + 0xa4) = r[2].uw[0];
+        r[2].ud[0] = 0x20;
+        word(call, call.sp() + 0xa8) = r[2].uw[0];
+        r[2].ud[0] = 0x1c;
+        word(call, call.sp() + 0xac) = r[2].uw[0];
+        r[2].ud[0] = sx(r[20].uw[0] + 0x1a);
+        word(call, call.sp() + 0x90) = r[2].uw[0];
+        word(call, call.sp() + 0x94) = r[16].uw[0];
+        r[2].ud[0] = 0x2a;
+        word(call, call.sp() + 0x98) = r[2].uw[0];
+        r[2].ud[0] = 0x1b;
+        word(call, call.sp() + 0x9c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.perBrdTexture);
+        r[5].ud[0] = sx(call.sp() + 0x90);
+        r[6].ud[0] = sx(call.sp() + 0xa0);
+        r[7] = r[17];
+        if (call.callGuest(8, 0x22cf20, 0x23142c)) // DrawMenu2DSprite
+            return;
+    L23142c:
+        r[2].ud[0] = 0x19a;
+        word(call, call.sp() + 0xc0) = r[2].uw[0];
+        r[2].ud[0] = 0xc0;
+        word(call, call.sp() + 0xc4) = r[2].uw[0];
+        r[3].ud[0] = 0x1a;
+        word(call, call.sp() + 0xc8) = r[3].uw[0];
+        r[2].ud[0] = 0x1c;
+        word(call, call.sp() + 0xcc) = r[2].uw[0];
+        r[2].ud[0] = sx(r[20].uw[0] + 0x44);
+        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        word(call, call.sp() + 0xb4) = r[16].uw[0];
+        word(call, call.sp() + 0xb8) = r[3].uw[0];
+        r[2].ud[0] = 0x1b;
+        word(call, call.sp() + 0xbc) = r[2].uw[0];
+        r[4].ud[0] = sx(w.perBrdTexture);
+        r[5].ud[0] = sx(call.sp() + 0xb0);
+        r[6].ud[0] = sx(call.sp() + 0xc0);
+        r[7] = r[17];
+        if (call.callGuest(8, 0x22cf20, 0x23147c)) // DrawMenu2DSprite
+            return;
+    L23147c:
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x2955e0;
+        r[8].ud[0] = sx(call.sp() + 0x60);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[8].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[20].uw[0] + 0x55);
+        r[6].ud[0] = sx(r[19].uw[0] + 0x8);
+        r[4] = r[18];
+        r[7].ud[0] = sx(w.perBrdTexture);
+        r[9] = {};
+        r[10] = r[17];
+        if (call.callGuest(8, 0x217dc0, 0x2314b0)) // DrawMenuNumber
+            return;
+    L2314b0:
+        call.close(0xd0, saves);
+    }
+    DC_RESUMES(0x231360, 0x2313d8, 0x23142c, 0x23147c, 0x2314b0);
 }

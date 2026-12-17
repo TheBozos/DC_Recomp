@@ -509,7 +509,6 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
         constexpr uint32_t kSelect = 0x1da8fc0, kPage = 0x1da8fc4, kView = 0x1da8fc8, kConv = 0x22b1f0,
                            kSe = 0x22cef0, kGetItem = 0x1be060;
-        constexpr int16_t kStatus = -0x6b2c;
         const auto down = [&](uint32_t bit, uint32_t ret) {
             r[2].ud[0] = 0x1cc0000;
             r[4].ud[0] = sx(kPad);
@@ -597,7 +596,7 @@ namespace dc::game
             return;
     viewItem:
         r[4] = r[2];
-        r[5].ud[0] = sx(gpWord(call, -0x6b1c));
+        r[5].ud[0] = sx(world().menuModelBuffer);
         if (call.callGuest(8, 0x22ac30, 0x22b390)) // InitItemPolygonView
             return;
     viewStarted:
@@ -663,7 +662,7 @@ namespace dc::game
         if (call.callGuest(8, kConv, 0x22b4c8))
             return;
     giveItem:
-        r[4].ud[0] = sx(gpWord(call, kStatus));
+        r[4].ud[0] = sx(world().menuUserStatus);
         r[5] = r[2];
         if (call.callGuest(8, kGetItem, 0x22b4d8)) // CDngStatusData::GetItem
             return;
@@ -702,7 +701,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
             goto nextWeapon;
-        r[4].ud[0] = sx(gpWord(call, kStatus));
+        r[4].ud[0] = sx(world().menuUserStatus);
         r[5] = r[17];
         r[6] = {};
         if (call.callGuest(8, kGetItem, 0x22b574))
@@ -728,7 +727,7 @@ namespace dc::game
                0x22b540, 0x22b574, 0x22b590);
 
     // void DrawItemDataView(int item): the debug item view. The menu's texture block reloaded (0x1F or 0xC by the
-    // language, gp - 0x6B28, else the item's number), 0x2943E0's 128-byte name copied to sp + 0x30; while the model
+    // language, menuMode, else the item's number), 0x2943E0's 128-byte name copied to sp + 0x30; while the model
     // is not loaded, "-----ItemData View-----" and the item's lines (0x2943C0's formats) appended to the message
     // buffer at 0x1DA8DA0 (its length at +0x18); key 0x10 starts reading the select's model; the view entered
     // once it is in, and drawn. Items 0..80 draw nothing.
@@ -772,7 +771,7 @@ namespace dc::game
         }
         call.open(0xb0, saves);
         r[17] = r[4];
-        r[3].ud[0] = sx(gpWord(call, -0x6b28));
+        r[3].ud[0] = sx(world().menuMode);
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
             r[4].ud[0] = 0x1f;
@@ -859,7 +858,7 @@ namespace dc::game
             return;
     item:
         r[4] = r[2];
-        r[5].ud[0] = sx(gpWord(call, -0x6b1c));
+        r[5].ud[0] = sx(world().menuModelBuffer);
         if (call.callGuest(8, 0x22ac30, 0x22b9a8)) // InitItemPolygonView
             return;
     started:

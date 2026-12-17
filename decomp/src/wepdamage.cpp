@@ -27,7 +27,6 @@ namespace dc::game
             return static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, a}));
         }
 
-        constexpr int16_t kTexture = -0x6ad4; // the menu's CTexture * (0x2A2D1C)
         constexpr int16_t kTenth = -0x7f80;   // 0.1f (0x2A1870, .sdata)
         constexpr uint32_t kNumberRect = 0x293020;
     }
@@ -46,7 +45,7 @@ namespace dc::game
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         // DrawMenu2DSprite(texture, sp + at, sp + at + 0x10, alpha) for the rect at sp + at.
         auto sprite = [&](uint32_t at, uint32_t ret) {
-            r[4].ud[0] = sx(gpWord(call, kTexture));
+            r[4].ud[0] = sx(world().wepStatusTexture);
             r[5].ud[0] = sx(call.sp() + at);
             r[6].ud[0] = sx(call.sp() + at + 0x10);
             r[7] = r[20];
@@ -55,7 +54,7 @@ namespace dc::game
         // DrawMenuNumber(a0, x, y, texture, rect at sp + 0xD0, 1, alpha).
         auto number = [&](uint32_t ret) {
             r[6] = r[19];
-            r[7].ud[0] = sx(gpWord(call, kTexture));
+            r[7].ud[0] = sx(world().wepStatusTexture);
             r[8].ud[0] = sx(call.sp() + 0xd0);
             r[9].ud[0] = 1;
             r[10] = r[20];
@@ -333,7 +332,7 @@ namespace dc::game
                0x1f8fc8, 0x1f9010, 0x1f9064, 0x1f9088, 0x1f90e4, 0x1f90f0, 0x1f9138, 0x1f918c, 0x1f91b0);
 
     // void DrawWeaponSelectDialog(int x, int y, int alpha): the weapon picked's panel at (x, y) (shaken by 2 while
-    // gp - 0x77E4 is above 0): its title (the menu's texture, its row by the menu's mode 0x1D9EA7C), the weapon's
+    // menuLanguage is above 0): its title (the menu's texture, its row by the menu's mode 0x1D9EA7C), the weapon's
     // line, its name line (moved 40 right on screen 2), the repair line (dimmed without repair powder, item 0xB1, or
     // at full whp; pulsing by a sine when the whp is at most a tenth or it is the character's default weapon), and
     // the status lines whose bits NowWeaponStatusValue set (the third pulsing while it can build up without
@@ -359,7 +358,7 @@ namespace dc::game
         };
         // DrawMenu2DSprite(the menu's texture, sp + to, sp + from, alpha).
         const auto sprite = [&](uint32_t to, uint32_t from, uint32_t ret) {
-            r[4].ud[0] = sx(gpWord(call, kTexture));
+            r[4].ud[0] = sx(world().wepStatusTexture);
             r[5].ud[0] = sx(call.sp() + to);
             r[6].ud[0] = sx(call.sp() + from);
             r[7] = r[21];
@@ -370,7 +369,7 @@ namespace dc::game
             r[7].ud[0] = r[18].ud[0] & 0xff;
             r[8] = r[7];
             r[9] = r[7];
-            r[4].ud[0] = sx(gpWord(call, kTexture));
+            r[4].ud[0] = sx(world().wepStatusTexture);
             r[5].ud[0] = sx(call.sp() + to);
             r[6].ud[0] = sx(call.sp() + 0xb0);
             r[10] = r[21];
@@ -417,7 +416,7 @@ namespace dc::game
         r[30] = r[5];
         r[21] = r[6];
         r[3] = {};
-        r[2].ud[0] = sx(gpWord(call, -0x77e4));
+        r[2].ud[0] = sx(world().menuLanguage);
         if (sd(r[2].ud[0]) > 0)
             r[3].ud[0] = 2;
         r[2].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0] << 56) >> 56);
@@ -428,7 +427,7 @@ namespace dc::game
     picked:
         r[19] = r[2];
         r[4].ud[0] = 0xb1;
-        r[5].ud[0] = sx(gpWord(call, -0x6aa0));
+        r[5].ud[0] = sx(world().menuItems);
         if (call.callGuest(8, 0x232130, 0x1fc298)) // GetNowItemNum
             return;
     counted:

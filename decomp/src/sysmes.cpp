@@ -22,6 +22,8 @@ namespace dc::game
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
 
     // int SystemMesCheck(): whether a system message is up (frames left > 0).
@@ -235,4 +237,221 @@ namespace dc::game
         call.close(0x40, saves);
     }
     DC_RESUMES(0x160650, 0x160688, 0x1606d8, 0x160728);
+
+    // void LoadSystemMessage(): the system messages loaded (by the language) and set (InitSystemMes).
+    DC_ROUTINE(0x140f70, "LoadSystemMessage__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x140f90: goto L140f90;
+        case 0x140fbc: goto L140fbc;
+        case 0x140ff8: goto L140ff8;
+        case 0x14100c: goto L14100c;
+        case 0x141024: goto L141024;
+        case 0x141044: goto L141044;
+        case 0x141060: goto L141060;
+        case 0x141068: goto L141068;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[1].ud[0] = 0x1cd0000;
+        word(call, 0x1cd4100) = 0;
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbca00;
+        if (call.callGuest(8, 0x143790, 0x140f90)) // CDataAlloc_1_6000_::Align64
+            return;
+    L140f90:
+        r[1].ud[0] = 0x1cd0000;
+        r[2].ud[0] = sx(word(call, 0x1cd4100));
+        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = 0x1cc0000;
+        r[2].ud[0] = 0x1cbca00;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        w.systemMesEntry = r[2].uw[0];
+        r[2].ud[0] = 0x250000;
+        r[5].ud[0] = 0x251c10;
+        r[4].ud[0] = sx(call.sp() + 0x10);
+        r[3].ud[0] = 4;
+    L140fbc:
+        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x140fbc))
+                return;
+            goto L140fbc;
+        }
+        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        if (sd(r[6].ud[0]) <= 0)
+            goto L140ff8;
+        r[4].ud[0] = sx(call.sp() + 0x10);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x2993a0;
+        if (call.callGuest(8, 0x105058, 0x140ff8)) // sprintf
+            return;
+    L140ff8:
+        r[4].ud[0] = sx(call.sp() + 0x10);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x2993b8;
+        if (call.callGuest(8, 0x1052f0, 0x14100c)) // strcat
+            return;
+    L14100c:
+        r[4].ud[0] = sx(call.sp() + 0x10);
+        r[5].ud[0] = sx(w.systemMesEntry);
+        r[6].ud[0] = sx(call.sp() + 0x5c);
+        r[7] = {};
+        if (call.callGuest(8, 0x13f3d0, 0x141024)) // LoadFile2
+            return;
+    L141024:
+        if (r[2].ud[0] != 0)
+            goto L141044;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x2993c0;
+        r[5].ud[0] = sx(w.systemMesEntry);
+        r[6].ud[0] = sx(call.sp() + 0x5c);
+        if (call.callGuest(8, 0x13f360, 0x141044)) // LoadFile
+            return;
+    L141044:
+        r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
+        r[5].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbca00;
+        if (call.callGuest(8, 0x143720, 0x141060)) // CDataAlloc_1_6000_::Alloc
+            return;
+    L141060:
+        if (call.callGuest(8, 0x15ff50, 0x141068)) // InitSystemMes
+            return;
+    L141068:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x140f70, 0x140f90, 0x140fbc, 0x140ff8, 0x14100c, 0x141024, 0x141044, 0x141060, 0x141068);
+
+    // void InitSystemMes(): the system message's entry set (systemMesEntry) and its buffer.
+    DC_ROUTINE(0x15ff50, "InitSystemMes__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x15ff74: goto L15ff74;
+        case 0x15ffb0: goto L15ffb0;
+        case 0x15ffc4: goto L15ffc4;
+        case 0x15ffdc: goto L15ffdc;
+        case 0x15fffc: goto L15fffc;
+        case 0x160010: goto L160010;
+        case 0x1600a4: goto L1600a4;
+        case 0x1600b8: goto L1600b8;
+        default: break;
+        }
+        call.open(0x70, saves);
+        r[2].ud[0] = 0x1d00000;
+        r[16].ud[0] = 0x1cfce00;
+        r[2].ud[0] = 0x260000;
+        r[5].ud[0] = 0x266810;
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[3].ud[0] = 4;
+    L15ff74:
+        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x15ff74))
+                return;
+            goto L15ff74;
+        }
+        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        if (sd(r[6].ud[0]) <= 0)
+            goto L15ffb0;
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a060;
+        if (call.callGuest(8, 0x105058, 0x15ffb0)) // sprintf
+            return;
+    L15ffb0:
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29a078;
+        if (call.callGuest(8, 0x1052f0, 0x15ffc4)) // strcat
+            return;
+    L15ffc4:
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x6c);
+        r[7] = {};
+        if (call.callGuest(8, 0x13f3d0, 0x15ffdc)) // LoadFile2
+            return;
+    L15ffdc:
+        if (r[2].ud[0] != 0)
+            goto L15fffc;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29a080;
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x6c);
+        if (call.callGuest(8, 0x13f360, 0x15fffc)) // LoadFile
+            return;
+    L15fffc:
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb630;
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x14da60, 0x160010)) // ClsMes::Preset
+            return;
+    L160010:
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfb664) = 0;
+        r[4].ud[0] = 1;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfb6c8) = r[4].uw[0];
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfb6d4) = 0;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfb6d8) = 0;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfccf0) = 0;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfccf4) = 0;
+        r[2].ud[0] = 0x3f800000;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfb6bc) = r[2].uw[0];
+        r[3].ud[0] = 0x1a;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfb640) = r[3].uw[0];
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfb644) = r[4].uw[0];
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfccfc) = 0;
+        r[2].ud[0] = 2;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfccf0) = r[2].uw[0];
+        r[2].ud[0] = 0x1d10000;
+        r[2].ud[0] = 0x1d08980;
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfcde0) = r[2].uw[0];
+        r[1].ud[0] = 0x1d00000;
+        word(call, 0x1cfcd7c) = r[3].uw[0];
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb630;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x14da00, 0x1600a4)) // ClsMes::SetBuff
+            return;
+    L1600a4:
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb630;
+        r[5].ud[0] = sx(w.systemMesEntry);
+        if (call.callGuest(8, 0x14da30, 0x1600b8)) // ClsMes::SetBuff_system
+            return;
+    L1600b8:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x15ff50, 0x15ff74, 0x15ffb0, 0x15ffc4, 0x15ffdc, 0x15fffc, 0x160010, 0x1600a4, 0x1600b8);
 }

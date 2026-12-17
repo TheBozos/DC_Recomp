@@ -51,4 +51,7 @@ namespace dc::cheats
     void registerMenu();
     // Save states: after a load, the mirrors of game values and the queued edits are dropped.
     void stateLoaded();
+    // Where a game word lives (dc::decomp::home): the words that left guest RAM for the native world are read and
+    // written there. Unset: guest RAM.
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address));
 }

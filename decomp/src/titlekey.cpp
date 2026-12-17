@@ -28,7 +28,7 @@ namespace dc::game
     }
 
     // void WaitKeyProcess(): see above. The scene (gp - 0x67FC, 0x11B0 bytes each from 0x1E09BC0) gives the alpha
-    // (gp - 0x67E0); nothing while gp - 0x67F8 is set; the pad at 0x1CBC540 (0x12B870: 0x20 START, 0x40 the cross);
+    // (gp - 0x67E0); nothing while opPause is set; the pad at 0x1CBC540 (0x12B870: 0x20 START, 0x40 the cross);
     // CMenu's state (0x14E080), its start (0x14E170), its two scales (0x1E0CE94, 0x1E0CE98).
     DC_OVERLAY_ROUTINE(title, 0x1daff10, "WaitKeyProcess__Fv", calls, none)
     {
@@ -78,7 +78,7 @@ namespace dc::game
             r[3].ud[0] = 1;
             w.titleWait = 1;
         }
-        r[3].ud[0] = sx(gpWord(call, -0x67f8));
+        r[3].ud[0] = sx(world().opPause);
         if (r[3].ud[0] != 0)
             goto out;
         r[2].ud[0] = 0x1cc0000;
@@ -147,7 +147,7 @@ namespace dc::game
 
     // void EffectSeireiKing(float alpha): the scene's model (its name at 0x1E0998C + 0x11B0 * scene) looked up
     // (0x128700 with 0x1DDFE18), its position into sp + 0x20 (0x1281B0) and copied to sp + 0x60; the texture block
-    // 0..4 set (0x133070); unless paused (gp - 0x67F8), CSeireiKing::Step at 0x1E2E490 every other frame; then its
+    // 0..4 set (0x133070); unless paused (opPause), CSeireiKing::Step at 0x1E2E490 every other frame; then its
     // Draw(sp + 0x60, alpha, 2). f20 the alpha (at sp + 0).
     DC_OVERLAY_ROUTINE(title, 0x1dc6c70, "EffectSeireiKing__Ff", calls, none)
     {
@@ -198,7 +198,7 @@ namespace dc::game
             f[0] = word(call, call.sp() + 0x50 + 4 * i);
             word(call, call.sp() + 0x60 + 4 * i) = f[0];
         }
-        r[2].ud[0] = sx(gpWord(call, -0x67f8));
+        r[2].ud[0] = sx(world().opPause);
         if (r[2].ud[0] != 0)
             goto drawn;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.seireiKingStarted)));
@@ -236,9 +236,9 @@ namespace dc::game
     }
     DC_OVERLAY_RESUMES(title, 0x1dc6c70, 0x1dc6cac, 0x1dc6cc4, 0x1dc6cdc, 0x1dc6d54, 0x1dc6d70);
     // void PauseProcess(): the title demo's pause, while no fade runs (CDispFade at 0x1E0E5B0 at rate 0) and the
-    // demo is not ending (world.h: opEnding). A frame after a resume (the state set) the pause ends (it and gp - 0x67F8
+    // demo is not ending (world.h: opEnding). A frame after a resume (the state set) the pause ends (it and opPause
     // cleared). Else not paused: START pauses (the four channels 12 to 15 of the sound (0x146960 on gp - 0x72C4) to
-    // volume 0 with 0x146910 (0, and 1 when 0x1DE1B18 is set) first), gp - 0x67F8 set, the scene's alpha (gp -
+    // volume 0 with 0x146910 (0, and 1 when 0x1DE1B18 is set) first), opPause set, the scene's alpha (gp -
     // 0x67FC, 0x11B0 bytes each from 0x1E09BC0) kept in opMotionEnd. Paused: START resumes (the channels back to
     // 0x100, 0x1455A0 with 1 when 0x1DE1B18 is set and 0 unless opBgmStop is -1); the cross ends the demo (the
     // background reads waited out, opEnding set, a fade out over one second).
@@ -319,13 +319,13 @@ namespace dc::game
         if (r[3].ud[0] != 0)
         {
             w.titlePause = 0;
-            gpWord(call, -0x67f8) = 0;
+            world().opPause = 0;
             goto out;
         }
         r[3].ud[0] = w.opEnding;
         if (r[3].ud[0] != 0)
             goto out;
-        r[4].ud[0] = sx(gpWord(call, -0x67f8));
+        r[4].ud[0] = sx(world().opPause);
         if (r[4].ud[0] != 0)
             goto paused;
         r[2].ud[0] = 0x1cc0000;
@@ -355,7 +355,7 @@ namespace dc::game
             return;
     muted:
         r[3].ud[0] = 1;
-        gpWord(call, -0x67f8) = 1;
+        world().opPause = 1;
         w.titlePause = 0;
         r[4].ud[0] = sx(world().opDancerScene);
         r[3].ud[0] = 0x11b0;

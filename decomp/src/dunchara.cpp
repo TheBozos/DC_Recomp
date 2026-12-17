@@ -35,7 +35,7 @@ namespace dc::game
     // void MainChara_Effect(BT_SHOT_EFFECT *effect, uint *pack, int reload): both shot effects initialised; with an
     // effect, the textures (block 0x10) thrown out first when reloading, the first effect's entry (its pack, 16
     // textures, 6) and its result printed; Osmond's (5) and Ruby's (3) second effect from their tables (0x1DC2214,
-    // 0x1DC21FC) with the effect file; the current effect (gp - 0x6304) the first.
+    // 0x1DC21FC) with the effect file; the current effect (dunShotEffect) the first.
     DC_OVERLAY_ROUTINE(dun, 0x1dba230, "MainChara_Effect__FP14BT_SHOT_EFFECTPUii", calls, none)
     {
         auto &r = call.ctx->r;
@@ -154,7 +154,7 @@ namespace dc::game
     ruby:
         r[3].ud[0] = 0x1e90000;
         r[3].ud[0] = sx(kShotA);
-        gpWord(call, -0x6304) = kShotA;
+        world().dunShotEffect = kShotA;
     out:
         call.close(0x40, saves);
     }
@@ -382,7 +382,7 @@ namespace dc::game
         if (call.callGuest(8, 0x139850, 0x1dba54c)) // CCharacter::LoadPackData2
             return;
     packed:
-        gpWord(call, -0x6300) = 0;
+        world().dunPlayerChara = 0;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = sx(kChara2);
         if (call.callGuest(8, kCharaInit, 0x1dba560))

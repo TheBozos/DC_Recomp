@@ -1162,6 +1162,123 @@ namespace dc::decomp
         int32_t weaponMenuBlink = 0;               // was 0x2A2D9C (gp - 0x6A54)
         // Its first-draw byte.
         uint8_t weaponMenuBlinkSet = 0;            // was 0x2A2DA0 (gp - 0x6A50)
+        // The menus' core state:
+        // The menus' language (the menu's texture and messages by it).
+        int32_t menuLanguage = 1;                  // was 0x2A200C (gp - 0x77E4)
+        // The menu's mode (the main menu's screens; the item views by it).
+        uint32_t menuMode = 0;                     // was 0x2A2CC8 (gp - 0x6B28)
+        // The menu's model buffer (the weapon and item models built in it).
+        uint32_t menuModelBuffer = 0;              // was 0x2A2CD4 (gp - 0x6B1C)
+        // The menu's texture (reloaded on the screens' changes).
+        uint32_t menuTexture = 0;                  // was 0x2A2CDC (gp - 0x6B14)
+        // The menu's texture block (the weapon menu's, the personal board's).
+        uint32_t menuTexBlock = 0;                 // was 0x2A2CE4 (gp - 0x6B0C)
+        // The menu's equipped weapon's model (DngWeaponEquipModelBuild).
+        uint32_t menuWeaponModel = 0;              // was 0x2A2CF0 (gp - 0x6B00)
+        // The menu's weapon model read (1 while reading; SetWeaponBuildValue clears it).
+        uint32_t menuWeaponModelRead = 0;          // was 0x2A2CF4 (gp - 0x6AFC)
+        // The menu's character (its CCharacter, stepped in the menus).
+        uint32_t menuChara = 0;                    // was 0x2A2CFC (gp - 0x6AF4)
+        // The menu's weapon (its WEAPON_HAVE; its model read, its messages).
+        uint32_t menuWeapon = 0;                   // was 0x2A2D04 (gp - 0x6AEC)
+        // The menu's items (the status' items: their count from + 0xE).
+        uint32_t menuItems = 0;                    // was 0x2A2D50 (gp - 0x6AA0)
+        // The menu's have data (InitHaveData, MenuDataSwap).
+        uint32_t menuHaveData = 0;                 // was 0x2A2D64 (gp - 0x6A8C)
+        // The weapon select's wave (a float, its sinf phase).
+        uint32_t weaponSelectWave = 0;             // was 0x2A2D68 (gp - 0x6A88)
+        // The weapon select's scroll (a float).
+        uint32_t weaponSelectScroll = 0;           // was 0x2A2D6C (gp - 0x6A84)
+        // The weapon select's scroll speed (a float, 2.0 at its start).
+        uint32_t weaponSelectSpeed = 0;            // was 0x2A2D70 (gp - 0x6A80)
+        // The menus' user status, textures; the system message; the dungeon's weapon flag:
+        // The system message's entry (0x1CBCA00, 16 bytes each; LoadSystemMessage, InitSystemMes, InitMenuMesSet).
+        uint32_t systemMesEntry = 0;               // was 0x2A2528 (gp - 0x72C8)
+        // The menu's user status (its CUserStatus: the characters, their weapons at + 0xAA8 each).
+        uint32_t menuUserStatus = 0;               // was 0x2A2CC4 (gp - 0x6B2C)
+        // The "wepstatus" texture (BtlMenuTexBlockEnter; the weapon status' draws).
+        uint32_t wepStatusTexture = 0;             // was 0x2A2D1C (gp - 0x6AD4)
+        // The "perbrd" texture (BtlMenuTexBlockEnter; the menus' boards, cursors and marks).
+        uint32_t perBrdTexture = 0;                // was 0x2A2F94 (gp - 0x685C)
+        // The dungeon's weapon frame flag (set after the character turns; EquipWeaponFrame, LoadWeapon2,
+        // SwordDmgCheck1).
+        uint32_t dunWeaponFlag = 0;                // was 0x2A34E4 (gp - 0x630C)
+        // The debug information, the random map, the opening and title scenes, the dungeon's camera and events:
+        // The debug information's page (DebugInfomationIF cycles it; DebugInfomationDraw).
+        uint32_t debugInfoPage = 0;                // was 0x2A2BD4 (gp - 0x6C1C)
+        // The random map's count (buildRandomMap, setRoomDivid, setRoomObject).
+        uint32_t randomMapCount = 0;               // was 0x2A2BF4 (gp - 0x6BFC)
+        // The opening's pause (the cues, the face changes and the water rings stop while it is set).
+        uint32_t opPause = 0;                      // was 0x2A2FF8 (gp - 0x67F8)
+        // The opening script's entries read (OPAnalyz).
+        uint32_t opScriptEntries = 0;              // was 0x2A308C (gp - 0x6764)
+        // The opening script's entry's arguments read (the title's checkArg).
+        uint32_t opScriptArgs = 0;                 // was 0x2A3090 (gp - 0x6760)
+        // The title's camera (from 0x1DEFF9C; InitProcA, DrawProcB / C / H).
+        uint32_t titleCamera = 0;                  // was 0x2A33A0 (gp - 0x6450)
+        // The dungeon's follow camera (its CCameraFollow; CameraAutoMove, the eye camera, the battle).
+        uint32_t dunCamera = 0;                    // was 0x2A3498 (gp - 0x6358)
+        // The dungeon's event manager (0x1DF36B0, its CDungeonEventMan; _SET_EVENT_SW, the debug information).
+        uint32_t dunEventMan = 0;                  // was 0x2A34C0 (gp - 0x6330)
+        // The dungeon's keys and actions:
+        // The dungeon's action button (the pad's button the attack keys hold; CGamePad::On).
+        uint32_t dunActionButton = 0;              // was 0x2A348C (gp - 0x6364)
+        // The dungeon's current shot effect (the keys' shots, the weapon's effect).
+        uint32_t dunShotEffect = 0;                // was 0x2A34EC (gp - 0x6304)
+        // The dungeon's player character (its CCharacter; its weapon's effect on its frame at + 0xBC).
+        uint32_t dunPlayerChara = 0;               // was 0x2A34F0 (gp - 0x6300)
+        // The battle told of an action (the keys' On routines set it).
+        uint32_t dunBattleTold = 0;                // was 0x2A356C (gp - 0x6284)
+        // The dungeon's target (the shots and the camera aim at it).
+        uint32_t dunTarget = 0;                    // was 0x2A3588 (gp - 0x6268)
+        // The shops:
+        // The shop's party (the characters' data the shop reads).
+        uint32_t shopParty = 0;                    // was 0x2A2C74 (gp - 0x6B7C)
+        // The shop's bag (the items carried).
+        uint32_t shopBag = 0;                      // was 0x2A2C7C (gp - 0x6B74)
+        // The shop's flags.
+        uint32_t shopFlags = 0;                    // was 0x2A2C80 (gp - 0x6B70)
+        // The shop's items' flags.
+        uint32_t shopItemFlags = 0;                // was 0x2A2C84 (gp - 0x6B6C)
+        // The shop's weapons' flags.
+        uint32_t shopWeaponFlags = 0;              // was 0x2A2C88 (gp - 0x6B68)
+        // The shop's attachments' flags.
+        uint32_t shopAttachFlags = 0;              // was 0x2A2C8C (gp - 0x6B64)
+        // The shop's goods' list.
+        uint32_t shopList = 0;                     // was 0x2A2C90 (gp - 0x6B60)
+        // The shop's items had (0x1D90108; ShopMenuInit).
+        uint32_t shopHaveItems = 0;                // was 0x2A2CA8 (gp - 0x6B48)
+        // The shop's weapons had (0x1D9011C; InitHaveWep).
+        uint32_t shopHaveWeapons = 0;              // was 0x2A2CAC (gp - 0x6B44)
+        // The shop's attachments had (0x1D90214; InitHaveAttach).
+        uint32_t shopHaveAttach = 0;               // was 0x2A2CB0 (gp - 0x6B40)
+        // The shop's no-input frames (a half; ShopNoInput, the icons' moves).
+        int16_t shopNoInput = 0;                   // was 0x2A2CB4 (gp - 0x6B3C)
+        // The title's objects and scenes:
+        // The title's object animations set (SetObjAnime: 144-byte entries; the scenes' inits clear it).
+        uint32_t opObjAnimeCount = 0;              // was 0x2A30A4 (gp - 0x674C)
+        // The title's objects (16-byte entries at 0x1E1D720; the scenes' inits clear it).
+        uint32_t opObjCount = 0;                   // was 0x2A30A8 (gp - 0x6748)
+        // The title scene's slot (0x11B0-byte entries; -1 none; the scenes' inits).
+        int32_t titleSceneSlot = 0;                // was 0x2A33B0 (gp - 0x6440)
+        // The monsters' units, damage and drops:
+        // CMonstorUnit::CheckDmg's kind (its tables' index).
+        uint32_t monDmgKind = 0;                   // was 0x2A2C64 (gp - 0x6B8C)
+        // CMonstorUnit::CheckDmg's static word (cleared on its first call).
+        uint32_t monDmgStatic = 0;                 // was 0x2A2C68 (gp - 0x6B88)
+        // The dungeon's random items (its CRandomItem; the monsters' drops: CheckItemNo).
+        uint32_t dunRandomItem = 0;                // was 0x2A34F8 (gp - 0x62F8)
+        // The dungeon's hit values (the damage shown: HitValueEntry; CheckDmg, CheckPosition).
+        uint32_t dunHitValues = 0;                 // was 0x2A35D0 (gp - 0x6220)
+        // The dungeon's monster data (BtLoadMonstor, SetupBaseModel, CMonstorUnit::Step).
+        uint32_t dunMonsterData = 0;               // was 0x2A35D8 (gp - 0x6218)
+        // Its first-call byte.
+        uint8_t monDmgStaticSet = 0;               // was 0x2A2C6C (gp - 0x6B84)
+        // The dungeon's number and collision data:
+        // The dungeon's number (0..; set on the dungeon's start and loads; its files and maps by it).
+        uint32_t dunNumber = 0;                    // was 0x2A3594 (gp - 0x625C)
+        // The floor's collision data (its CCollisionData: the shots', bombs' and monsters' hits).
+        uint32_t dunCollision = 0;                 // was 0x2A35E0 (gp - 0x6210)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
         uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority

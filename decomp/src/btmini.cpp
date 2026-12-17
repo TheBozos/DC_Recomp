@@ -597,7 +597,6 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr int16_t kCamera = -0x6358;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         // The model's frame call: f12, f13, f14 all v.
         const auto frame = [&](uint32_t v, uint32_t fn, uint32_t ret) {
@@ -779,15 +778,15 @@ namespace dc::game
             return;
     posSet:
         r[2].ud[0] = sx(kFollow);
-        gpWord(call, kCamera) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kCamera));
+        world().dunCamera = r[2].uw[0];
+        r[4].ud[0] = sx(world().dunCamera);
         r[5].ud[0] = sx(0xffffffff);
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 8));
         if (call.callGuest(8, r[25].uw[0], 0x1d3904)) // the camera's virtual (+8)
             return;
     cameraCalled:
-        r[4].ud[0] = sx(gpWord(call, kCamera));
+        r[4].ud[0] = sx(world().dunCamera);
         if (call.callGuest(8, 0x124b10, 0x1d3910))
             return;
     followOff2:
@@ -875,7 +874,7 @@ namespace dc::game
             return;
     cleared:
         r[2].ud[0] = sx(0x1dc45e0);
-        gpWord(call, kCamera) = r[2].uw[0];
+        world().dunCamera = r[2].uw[0];
         r[16].ud[0] = 1;
     out:
         r[2] = r[16];
@@ -1031,7 +1030,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
                                                                     {16, 0}};
-        constexpr int16_t kFloor = -0x6338, kCamera = -0x6358, kUserStatus = -0x6388;
+        constexpr int16_t kFloor = -0x6338, kUserStatus = -0x6388;
         constexpr uint32_t kPlayer = 0x1ea1d20, kAtlaModel = 0x1eb4ca0, kFade = 0x1dc4bd0, kSetPosition = 0x1390e0,
                            kSetRotation = 0x139150, kCopyVector = 0x121830, kFrame = 0x1eb4f90;
         // r2 = the floor's base (gp - 0x6338) + row * 80 for Atla's row (btAtraShortRow), r1 = it + 0x10000.
@@ -1188,7 +1187,7 @@ namespace dc::game
             return;
     rotation:
         r[2].ud[0] = 1;
-        gpWord(call, -0x6284) = 1;
+        world().dunBattleTold = 1;
         r[4].ud[0] = sx(gpWord(call, kFloor));
         r[3].ud[0] = sx(w.btAtraShortRow);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
@@ -1293,7 +1292,7 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         word(call, kEvent) = 0x2e;
         r[2].ud[0] = 1;
-        gpWord(call, -0x6284) = 1;
+        world().dunBattleTold = 1;
         r[2].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(kFollow);
         r[5].ud[0] = sx(0x1dc45e0);
@@ -1302,14 +1301,14 @@ namespace dc::game
     cameraCopied:
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = sx(kFollow);
-        gpWord(call, kCamera) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kCamera));
+        world().dunCamera = r[2].uw[0];
+        r[4].ud[0] = sx(world().dunCamera);
         if (call.callGuest(8, 0x124b10, 0x1d2f94)) // CCameraFollow::FollowOff
             return;
     followOff:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = sx(kAtlaModel);
-        r[5].ud[0] = sx(gpWord(call, kCamera));
+        r[5].ud[0] = sx(world().dunCamera);
         if (call.callGuest(8, 0x138370, 0x1d2fa8)) // CCharacter::SetMotionCamera
             return;
     motionCamera:
@@ -1447,7 +1446,7 @@ namespace dc::game
         world().dunLampState = 0;
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = sx(0x1dc45e0);
-        gpWord(call, kCamera) = r[2].uw[0];
+        world().dunCamera = r[2].uw[0];
         f[12] = 0;
         f[14] = f[12];
         r[2].ud[0] = 0x1ea0000;
@@ -1463,11 +1462,11 @@ namespace dc::game
         world().dunMiniFlag = 0;
         r[2].ud[0] = 0x40c00000;
         f[12] = 0x40c00000; // 6.0f
-        r[4].ud[0] = sx(gpWord(call, kCamera));
+        r[4].ud[0] = sx(world().dunCamera);
         if (call.callGuest(8, 0x124650, 0x1d3238)) // CCamera::SetSpeed
             return;
     speed:
-        r[4].ud[0] = sx(gpWord(call, kCamera));
+        r[4].ud[0] = sx(world().dunCamera);
         if (call.callGuest(8, 0x124b00, 0x1d3244)) // CCameraFollow::FollowOn
             return;
     followOn:
@@ -1504,7 +1503,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr int16_t kCamera = -0x6358, kFloor = -0x6338,
+        constexpr int16_t kFloor = -0x6338,
                           kUserStatus = -0x6388;
         constexpr uint32_t kPlayer = 0x1ea1d20, kLid = 0x1eb5e50, kBody = 0x1eb5ef0, kFrame = 0x1eb5f10,
                            kDown = 0x12b870, kPad = 0x1cbc540, kSetFramePosition = 0x127ee0, kSetScale = 0x127f50,
@@ -1548,7 +1547,7 @@ namespace dc::game
         const auto cameraPath = [&](uint32_t ret) {
             r[1].ud[0] = 0x1eb0000;
             r[4].ud[0] = sx(word(call, kBody));
-            r[5].ud[0] = sx(gpWord(call, kCamera));
+            r[5].ud[0] = sx(world().dunCamera);
             r[2].ud[0] = 0x2a0000;
             r[6].ud[0] = sx(0x29c680);
             r[7].ud[0] = sx(0x29c688);
@@ -1772,8 +1771,8 @@ namespace dc::game
     cameraCopied:
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = sx(kFollow);
-        gpWord(call, kCamera) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kCamera));
+        world().dunCamera = r[2].uw[0];
+        r[4].ud[0] = sx(world().dunCamera);
         if (call.callGuest(8, 0x124b10, 0x1d2720)) // CCameraFollow::FollowOff
             return;
     followOff:
@@ -1939,7 +1938,7 @@ namespace dc::game
         world().btSmallBoxShown = 0;
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = sx(0x1dc45e0);
-        gpWord(call, kCamera) = r[2].uw[0];
+        world().dunCamera = r[2].uw[0];
         r[16].ud[0] = 1;
         goto out;
     step10:
@@ -2419,7 +2418,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr int16_t kCamera = -0x6358, kFloor = -0x6338,
+        constexpr int16_t kFloor = -0x6338,
                           kUserStatus = -0x6388;
         constexpr uint32_t kPlayer = 0x1ea1d20, kLid = 0x1eb5f90, kBody = 0x1eb6030, kFrame = 0x1eb6050,
                            kPad = 0x1cbc540, kSetFramePosition = 0x127ee0, kSetRotation = 0x128dc0,
@@ -2456,7 +2455,7 @@ namespace dc::game
             return c;
         };
         const auto cameraPath = [&](uint32_t ret) {
-            r[5].ud[0] = sx(gpWord(call, kCamera));
+            r[5].ud[0] = sx(world().dunCamera);
             r[1].ud[0] = 0x1eb0000;
             r[4].ud[0] = sx(word(call, kBody));
             r[2].ud[0] = 0x2a0000;
@@ -2765,8 +2764,8 @@ namespace dc::game
     cameraCopied:
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = sx(kFollow);
-        gpWord(call, kCamera) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, kCamera));
+        world().dunCamera = r[2].uw[0];
+        r[4].ud[0] = sx(world().dunCamera);
         if (call.callGuest(8, 0x124b10, 0x1d1c30)) // CCameraFollow::FollowOff
             return;
     followOff:
@@ -2871,7 +2870,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1be060, 0x1d1e2c)) // CDngStatusData::GetItem
             return;
     given:
-        r[4].ud[0] = sx(gpWord(call, kCamera));
+        r[4].ud[0] = sx(world().dunCamera);
         if (call.callGuest(8, 0x124b00, 0x1d1e38)) // CCameraFollow::FollowOn
             return;
     followOn:
@@ -2918,7 +2917,7 @@ namespace dc::game
     mesCleared:
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = sx(0x1dc45e0);
-        gpWord(call, kCamera) = r[2].uw[0];
+        world().dunCamera = r[2].uw[0];
         r[16].ud[0] = 1;
         goto out;
     step10:
@@ -3450,7 +3449,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1dba230, 0x1d12d0)) // MainChara_Effect
             return;
     L1d12d0:
-        r[3].ud[0] = sx(gpWord(call, -0x6300));
+        r[3].ud[0] = sx(world().dunPlayerChara);
         r[2].ud[0] = 0x1e60000;
         r[4].ud[0] = 0x1e58f40;
         r[5].ud[0] = sx(word(call, r[3].uw[0] + 0xbc));

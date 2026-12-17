@@ -28,7 +28,7 @@ namespace dc::game
 
     // void DrawTrushItem(): CheckItemThrow fills 7 items and their counts (sp + 0x60, sp + 0x80); with none, and no
     // throw asked (0x1D9EBFC, a half), nothing. Else the throw's kind (0x1D9EC14) picks its first item from
-    // {0, 3, 4} (0x293480; 0x293470's {3, 1, 3} copied too, unused); the menu texture (gp - 0x6B14) reloaded; the
+    // {0, 3, 4} (0x293480; 0x293470's {3, 1, 3} copied too, unused); the menu texture (menuTexture) reloaded; the
     // pulse, 112 + 48 sin((frame - 60) pi / 60), as the frame's colour. For each of the three kinds (0x1D9EBFA's bit
     // kind + 1 set) that is the throw's, its 0x1D9EBFE[kind] items drawn 46 apart from y 126: the 42 x 42 frame from
     // (194, 214) of statusTexture at (312, y), and the item's icon (DrawIconParts) at (316, y + 6). The pulse
@@ -101,7 +101,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[17].ud[0] = sx(word(call, r[2].uw[0] + 0xd0));
         r[18].ud[0] = 0x7e;
-        r[4].ud[0] = sx(gpWord(call, -0x6b14));
+        r[4].ud[0] = sx(world().menuTexture);
         if (call.callGuest(8, kMenuTextureReload, 0x2021ec))
             return;
     reloaded:

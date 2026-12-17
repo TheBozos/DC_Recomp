@@ -1662,7 +1662,7 @@ namespace dc::game
             return;
     L21b534:
         r[19] = r[2];
-        r[2].ud[0] = sx(gpWord(call, -0x685c));
+        r[2].ud[0] = sx(world().perBrdTexture);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x21b548))
             return;
@@ -1673,7 +1673,7 @@ namespace dc::game
         r[7] = r[19];
         r[8].ud[0] = 0x81;
         r[9].ud[0] = 0x121;
-        r[10].ud[0] = sx(gpWord(call, -0x685c));
+        r[10].ud[0] = sx(world().perBrdTexture);
         r[11].ud[0] = 0x80;
         if (call.callGuest(8, 0x230dc0, 0x21b570)) // DrawPerBoardDraw__FiiiiiiP8CTexturei
             return;
@@ -1696,7 +1696,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22fad0, 0x21b5b0))
             return;
     L21b5b0:
-        r[2].ud[0] = sx(gpWord(call, -0x685c));
+        r[2].ud[0] = sx(world().perBrdTexture);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x21b5c0))
             return;
@@ -1705,13 +1705,13 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, 0x1da80e8));
         r[5].ud[0] = 0x154;
         r[6].ud[0] = 0x78;
-        r[7].ud[0] = sx(gpWord(call, -0x685c));
+        r[7].ud[0] = sx(world().perBrdTexture);
         r[8] = {};
         r[9].ud[0] = 0x80;
         if (call.callGuest(8, 0x230210, 0x21b5e4))
             return;
     L21b5e4:
-        r[2].ud[0] = sx(gpWord(call, -0x685c));
+        r[2].ud[0] = sx(world().perBrdTexture);
         if (r[2].ud[0] == 0)
             goto L21b65c;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
@@ -1720,7 +1720,7 @@ namespace dc::game
     L21b5fc:
         r[4].ud[0] = 0x154;
         r[5].ud[0] = 0x78;
-        r[6].ud[0] = sx(gpWord(call, -0x685c));
+        r[6].ud[0] = sx(world().perBrdTexture);
         r[7].ud[0] = 0x80;
         if (call.callGuest(8, 0x22ffc0, 0x21b614)) // PersonalBoardDrawWaku__FiiP8CTexturei
             return;
@@ -1732,7 +1732,7 @@ namespace dc::game
         r[6].ud[0] = 0x78;
         r[2].ud[0] = 0x1db0000;
         r[7].ud[0] = 0x1da80f8;
-        r[9].ud[0] = sx(gpWord(call, -0x685c));
+        r[9].ud[0] = sx(world().perBrdTexture);
         r[10].ud[0] = 0x80;
         if (call.callGuest(8, 0x230720, 0x21b640)) // PersonalBoardScrlBarDraw__FiiiRfUcP8CTexturei
             return;
@@ -1740,7 +1740,7 @@ namespace dc::game
         r[4] = r[18];
         r[5].ud[0] = 0x154;
         r[6].ud[0] = 0x78;
-        r[7].ud[0] = sx(gpWord(call, -0x685c));
+        r[7].ud[0] = sx(world().perBrdTexture);
         r[8].ud[0] = 0x80;
         if (call.callGuest(8, 0x2309c0, 0x21b65c)) // PersonalBoardMaxDraw__FiiiP8CTexturei
             return;
@@ -1794,7 +1794,7 @@ namespace dc::game
         word(call, call.sp() + 0x134) = r[16].uw[0];
         word(call, call.sp() + 0x138) = r[4].uw[0];
         word(call, call.sp() + 0x13c) = r[3].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x685c));
+        r[4].ud[0] = sx(world().perBrdTexture);
         r[5].ud[0] = sx(call.sp() + 0x130);
         r[6].ud[0] = sx(call.sp() + 0x140);
         r[7].ud[0] = 0x80;
@@ -1814,14 +1814,14 @@ namespace dc::game
         word(call, call.sp() + 0x154) = r[16].uw[0];
         word(call, call.sp() + 0x158) = r[4].uw[0];
         word(call, call.sp() + 0x15c) = r[3].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x685c));
+        r[4].ud[0] = sx(world().perBrdTexture);
         r[5].ud[0] = sx(call.sp() + 0x150);
         r[6].ud[0] = sx(call.sp() + 0x160);
         r[7].ud[0] = 0x80;
         if (call.callGuest(8, 0x22cf20, 0x21b78c)) // DrawMenu2DSprite__FP8CTexture8CRect_i_8CRect_i_i
             return;
     L21b78c:
-        r[3].ud[0] = sx(gpWord(call, -0x685c));
+        r[3].ud[0] = sx(world().perBrdTexture);
         if (r[3].ud[0] == 0)
             goto L21b7a4;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));

@@ -92,8 +92,10 @@ namespace dc::decomp
                 // GlobalDataBuffer: the data arena (CDataAlloc<1, 0x1690000> and the allocators InitializeDataBuffer
                 // carves after it: models, textures, motions, maps, scripts), in kArenaChunks blocks of equal whole
                 // host pages: the engine's file reads into it and its sound transfers from it take one chunk out.
-                // DC_ARENA=0 leaves it in guest RAM.
-                {"arena", 0x2AB080u, 0x19C9910u, false},
+                // DC_ARENA=0 leaves it in guest RAM. The range starts at SinTable (0x2AA010) so that the host page
+                // with the allocators themselves (VisualData..ActiveData1, 0x2AB010..0x2AB080: each a CDataAlloc's
+                // base, top and size, passed as `this`) and SinTable's last 0x50 bytes is the first chunk's.
+                {"arena", 0x2AA010u, 0x19CA980u, false},
             };
             constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
             constexpr uint32_t poolSize()

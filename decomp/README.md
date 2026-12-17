@@ -411,8 +411,9 @@ messages (`SystemMesBuffer`); and eight of the dungeon overlay's .bss objects: i
 KB), monsters (`MainMonstorUnit`), the characters' effects (`CharaMainEffect`, `CharaMainEffectCrash`), the map field
 (`DranMapField`), the NPCs (`NPCUnit`), the hit marks (`HitMark`) and the collision data (`CColData`). The data arena
 (`GlobalDataBuffer` and the allocators `InitializeDataBuffer` carves after it: 26 MB of models, textures, motions,
-maps and scripts, 0x2AB080..0x1C74990) is native too, in 32 blocks of equal whole host pages (`kArenaChunks`): the
-engine's own services that reach it (a file read into it, `sceCdRead`; a sound bank sent from it, `ezTransToIOP`;
+maps and scripts, 0x2AB080..0x1C74990) is native too, with the allocators themselves (`VisualData`..`ActiveData1`, by
+their host page: the range starts at `SinTable`, 0x2AA010), in 32 blocks of equal whole host pages (`kArenaChunks`):
+the engine's own services that reach it (a file read into it, `sceCdRead`; a sound bank sent from it, `ezTransToIOP`;
 `sprintf` on a name there) take one ~830 KB chunk out until the next frame, not the whole arena (r3, r2 and boot: only
 the save state's load; the town walk: 161 single-chunk evictions in 4,200 frames). DC_ARENA=0 leaves it in guest RAM.
 The renderer's texel hashes gather a range across two chunks where its bytes live. A census (below) listed the guest

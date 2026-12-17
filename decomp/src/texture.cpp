@@ -22,13 +22,15 @@ namespace dc::game
             return self + kTextures + static_cast<uint32_t>(i) * kTextureSize;
         }
 
-        // int CTextureManager::GetTextureHandle(char *name, int): the lookup's index, -1 when not found.
-        int32_t handle(const Call &call, uint32_t frame, uint32_t returnSite)
+        // int CTextureManager::GetTextureHandle(char *name, int): the lookup's index (guest code), -1 when not found.
+        void handle(const Call &call)
         {
-            GuestCall lookup(call, kFindHandle, returnSite, 8);
-            lookup.frame(frame + 0x10).run();
-            const int32_t found = static_cast<int32_t>(lookup.v0());
-            return found < 0 ? -1 : found;
+            call.open(0x10, {{31, 0}});
+            if (call.callGuest(8, kFindHandle, 0x131260))
+                return;
+            if (static_cast<int64_t>(call.ctx->r[2].ud[0]) < 0)
+                call.leave(2, 0xffffffffu);
+            call.close(0x10, {{31, 0}});
         }
     }
 
@@ -38,26 +40,28 @@ namespace dc::game
         call.ret(texture(call, call.arg(0), i));
     }
 
-    DC_ROUTINE(0x131250, "GetTextureHandle__15CTextureManagerFPci", calls, v0)
-    {
-        call.ret(static_cast<uint32_t>(handle(call, 0, 0x131260)));
-    }
+    DC_ROUTINE(0x131250, "GetTextureHandle__15CTextureManagerFPci", calls, v0) { handle(call); }
 
     // CTexture *CTextureManager::GetTexture(char *name, int): by name; nullptr when not found.
     DC_ROUTINE(0x1312d0, "GetTexture__15CTextureManagerFPci", calls, v0)
     {
         const uint32_t self = call.arg(0);
-        const auto thisRegister = call.ctx->r[4]; // kept in s0 across the call, all 128 bits
-        call.charge(8);
-        const int32_t h = handle(call, 0x20, 0x131260);
-        if (h < 0)
-        {
-            call.ctx->r[2] = {};
+        call.open(0x20, {{31, 0x10}, {16, 0}});
+        call.leaveCopy(16, 4); // this, kept across the call
+        if (call.callSite(8, 0x131250, 0x1312e8))
             return;
+        handle(call);
+        if (call.left())
+            return;
+        if (static_cast<int64_t>(call.ctx->r[2].ud[0]) < 0)
+            call.ctx->r[2] = {};
+        else
+        {
+            call.leaveCopy(4, 16), call.leaveCopy(5, 2); // GetTexture(this, handle)
+            if (call.callSite(8, 0x131290, 0x13130c))
+                return;
+            call.ret(texture(call, self, static_cast<int32_t>(call.ctx->r[5].uw[0])));
         }
-        call.ctx->r[4] = thisRegister; // GetTexture(this, handle)
-        call.leaveCopy(5, 2);
-        call.charge(8);
-        call.ret(texture(call, self, h));
+        call.close(0x20, {{31, 0x10}, {16, 0}});
     }
 }

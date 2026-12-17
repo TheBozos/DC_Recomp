@@ -20,15 +20,19 @@ namespace dc::game
             c.nextPosition.w = c.position.w = 1.0f;
             call.leave(3, 0x3f800000u); // 1.0f, stored from v1
         }
-        // GetPos, GetRef: sceVu0CopyVector(out, this + offset), as the original leaves the registers.
-        void copyOut(const Call &call, uint32_t offset)
+        // GetPos, GetRef: sceVu0CopyVector(out, this + offset) (its call returning to `site`), as the original leaves
+        // the registers.
+        void copyOut(const Call &call, uint32_t offset, uint32_t site)
         {
             const uint32_t self = call.arg(0), out = call.arg(1);
-            call.charge(8);
+            call.open(0x10, {{31, 0}});
             call.leaveCopy(2, 4);
             call.leaveCopy(4, 5);
             call.leave(5, self + offset);
+            if (call.callSite(8, 0x121830, site))
+                return;
             copyVector(call, out, self + offset);
+            call.close(0x10, {{31, 0}});
         }
     }
 
@@ -43,16 +47,19 @@ namespace dc::game
     DC_ROUTINE(0x124290, "SetPos__7CCameraFPf", calls, none)
     {
         const float *xyz = reinterpret_cast<const float *>(at(call.ram, call.arg(1), 12));
-        call.charge(8);
+        call.open(0x10, {{31, 0}});
         call.leaveCopy(2, 5);
         call.ctx->r[5] = {};
         call.leaveF(12, xyz[0]), call.leaveF(13, xyz[1]), call.leaveF(14, xyz[2]); // SetPos(nullptr, x, y, z)
+        if (call.callSite(8, 0x124260, 0x1242b4))
+            return;
         setPos(call, *call.ptr<CCamera>(0), xyz[0], xyz[1], xyz[2]);
+        call.close(0x10, {{31, 0}});
     }
 
     // void CCamera::GetPos(float *), GetRef(float *): the eye, the point looked at (16 bytes, sceVu0CopyVector).
-    DC_ROUTINE(0x124670, "GetPos__7CCameraFPf", calls, none) { copyOut(call, offsetof(CCamera, position)); }
-    DC_ROUTINE(0x1246a0, "GetRef__7CCameraFPf", calls, none) { copyOut(call, offsetof(CCamera, ref)); }
+    DC_ROUTINE(0x124670, "GetPos__7CCameraFPf", calls, none) { copyOut(call, offsetof(CCamera, position), 0x12468c); }
+    DC_ROUTINE(0x1246a0, "GetRef__7CCameraFPf", calls, none) { copyOut(call, offsetof(CCamera, ref), 0x1246bc); }
 
     // void CCamera::SetNextPos(CFrame *, float x, float y, float z): Step's target for the eye.
     DC_ROUTINE(0x1242d0, "SetNextPos__7CCameraFP6CFramefff", leaf, none)

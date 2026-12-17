@@ -89,6 +89,9 @@ namespace dc::decomp::ps2
 
     // c.eq.s: equal in the PS2's order (+0 and -0 equal).
     inline bool equal(float a, float b) { return bozo::ps2f::eq(bits(a), bits(b)); }
+    // c.lt.s, c.le.s: in the same order.
+    inline bool less(float a, float b) { return bozo::ps2f::lt(bits(a), bits(b)); }
+    inline bool lessEqual(float a, float b) { return bozo::ps2f::le(bits(a), bits(b)); }
 
     // VU0's MAX and MINI, a field: the larger / smaller in the PS2's order (sign and magnitude).
     inline float max(float a, float b) { return value(bozo::ps2f::max(bits(a), bits(b))); }

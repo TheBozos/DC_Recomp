@@ -1,7 +1,9 @@
 // Dark Cloud decompilation: binding the decompiled routines, and the differential check (decomp/README.md).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 
 #include "bozo/port.h"
+#include "bozo/recomp.h"
 #include "bozo/runtime_api.h"
 #include "bozo/runtime.h"
 
@@ -83,8 +85,62 @@ namespace dc::decomp
             ctx->leaving = leaving;
         }
 
+        // ---- Where the world lives (dc/decomp/world.h) ------------------------------------------------------------
+        // Natively, but in its old guest home while original code runs (an original reads and writes the guest words):
+        // copied there when original code starts under decompiled code (or at the top), back when it ends, the guest
+        // words then put back as they were. And the other way round for a decompiled routine called by original code.
+        bool g_guestHome = false;
+        class GuestHome
+        {
+        public:
+            explicit GuestHome(uint8_t *ram) : ram_(ram), moved_(!g_guestHome)
+            {
+                if (!moved_)
+                    return;
+                size_t at = 0;
+                for (size_t i = 0; i < kHomeCount; at += kHomes[i++].size)
+                    std::memcpy(parked_ + at, ram + kHomes[i].guest, kHomes[i].size);
+                toGuest(ram);
+                g_guestHome = true;
+            }
+            ~GuestHome()
+            {
+                if (!moved_)
+                    return;
+                fromGuest(ram_);
+                size_t at = 0;
+                for (size_t i = 0; i < kHomeCount; at += kHomes[i++].size)
+                    std::memcpy(ram_ + kHomes[i].guest, parked_ + at, kHomes[i].size);
+                g_guestHome = false;
+            }
+
+        private:
+            uint8_t *ram_;
+            bool moved_;
+            uint8_t parked_[sizeof(World) * 2];
+        };
+        class NativeHome
+        {
+        public:
+            explicit NativeHome(uint8_t *ram) : ram_(ram), moved_(g_guestHome)
+            {
+                if (moved_)
+                    fromGuest(ram), g_guestHome = false;
+            }
+            ~NativeHome()
+            {
+                if (moved_)
+                    toGuest(ram_), g_guestHome = true;
+            }
+
+        private:
+            uint8_t *ram_;
+            bool moved_;
+        };
+
         void runOriginal(const Bound &b, uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
+            GuestHome home(ram);
             if (b.routine->kind != Kind::calls)
             {
                 b.original(ram, ctx, rt); // a leaf has no checkpoint: run in place
@@ -94,6 +150,7 @@ namespace dc::decomp
             runToReturn(b.original, ram, ctx, rt, b.routine->address, *copy, ctx->r[31].uw[0]);
             delete copy;
         }
+        bool g_noStops = false; // the check's decompiled side runs: its checkpoints only charge, its guest calls on copies
         int g_depth = 0;      // decompiled routines running (one inside another's GuestCall): only the outermost is checked
         int g_reference = 0;  // the check's original running: the routines it calls run their originals too
 
@@ -160,14 +217,24 @@ namespace dc::decomp
             const uint32_t sp = ctx->r[29].uw[0];
             std::memcpy(g_before.get(), ram, kFlatSize);
             R5900Context *before = new R5900Context(*ctx);
+            const World worldBefore = world();
 
+            const uint64_t limit = ctx->cycleLimit;
+            ctx->cycleLimit = ~0ull;
+            g_noStops = true;
             b.routine->body(Call{ram, ctx, rt});
+            g_noStops = false;
+            ctx->cycleLimit = limit;
+            if (ctx->leaving)
+                fault("the check's decompiled side of", b.routine->address, ctx->pc);
             finish(Call{ram, ctx, rt});
             std::memcpy(g_decompiled.get(), ram, kFlatSize);
             R5900Context *decompiled = new R5900Context(*ctx);
+            const World worldDecompiled = world();
 
             std::memcpy(ram, g_before.get(), kFlatSize);
             *ctx = *before;
+            world() = worldBefore;
             ++g_reference;
             runOriginal(b, ram, ctx, rt);
             --g_reference;
@@ -215,6 +282,20 @@ namespace dc::decomp
                 report(b, "fcr31", ctx->fcr31, decompiled->fcr31), ok = false;
             if (ctx->pc != decompiled->pc)
                 report(b, "pc", ctx->pc, decompiled->pc), ok = false;
+            if (std::memcmp(&world(), &worldDecompiled, sizeof(World)) != 0)
+                for (size_t i = 0; i < kHomeCount; ++i)
+                {
+                    uint32_t o = 0, d = 0;
+                    std::memcpy(&o, reinterpret_cast<const uint8_t *>(&world()) + kHomes[i].field, kHomes[i].size);
+                    std::memcpy(&d, reinterpret_cast<const uint8_t *>(&worldDecompiled) + kHomes[i].field, kHomes[i].size);
+                    if (o != d)
+                    {
+                        char what[48];
+                        std::snprintf(what, sizeof what, "world (was 0x%06x)", kHomes[i].guest);
+                        report(b, what, o, d);
+                        ok = false;
+                    }
+                }
             if (ctx->cycles != decompiled->cycles)
                 report(b, "cycles", ctx->cycles, decompiled->cycles), ok = false;
             if (ctx->checkpoints != decompiled->checkpoints)
@@ -247,9 +328,13 @@ namespace dc::decomp
             }
             if (g_mode == Mode::off || b->skip || g_reference > 0)
             {
-                runOriginal(*b, ram, ctx, rt);
+                // In place, as if nothing were bound: it may leave like any guest code (or, inside the check's
+                // reference side, run on the copy that cannot).
+                GuestHome home(ram);
+                b->original(ram, ctx, rt);
                 return;
             }
+            NativeHome home(ram);
             ++g_depth;
             if (g_mode == Mode::check && g_depth == 1 && sampled(*b))
                 check(*b, ram, ctx, rt);
@@ -257,13 +342,23 @@ namespace dc::decomp
             {
                 const Call call{ram, ctx, rt};
                 b->routine->body(call);
-                finish(call);
+                if (!ctx->leaving) // left: ctx->pc is where the thread goes on, in the original
+                    finish(call);
             }
             --g_depth;
         }
 
         void summary()
         {
+            // The world as the run leaves it, for comparing with a reference's guest words (decomp/tools/world.py).
+            std::fprintf(stderr, "[dc:decomp] world:");
+            for (size_t i = 0; i < kHomeCount; ++i)
+            {
+                uint32_t v = 0;
+                std::memcpy(&v, reinterpret_cast<const uint8_t *>(&world()) + kHomes[i].field, kHomes[i].size);
+                std::fprintf(stderr, " 0x%06x/%u 0x%x", kHomes[i].guest, kHomes[i].size, v);
+            }
+            std::fprintf(stderr, "\n");
             if (g_mode == Mode::on)
                 return;
             uint64_t failed = 0, checked = 0;
@@ -291,63 +386,55 @@ namespace dc::decomp
         }
     }
 
-    GuestCall::GuestCall(const Call &call, uint32_t target, uint32_t site, uint32_t cycles)
-        : call_(call), regs_(new R5900Context(*call.ctx)), target_(target), site_(site), cycles_(cycles)
+    bool Call::checkpoint(uint32_t cycles, uint32_t pc) const
     {
-        regs_->r[31].ud[0] = site;
+        return bozo::checkpoint(ram, ctx, rt, cycles, pc);
     }
-    GuestCall::~GuestCall() { delete regs_; }
-    GuestCall &GuestCall::arg(int i, uint32_t v)
+
+    bool Call::callGuest(uint32_t cycles, uint32_t callee, uint32_t site) const
     {
-        regs_->r[(i < 4 ? 4 : 8) + (i & 3)].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v)));
-        return *this;
-    }
-    GuestCall &GuestCall::farg(int i, float v)
-    {
-        regs_->f[12 + i] = v;
-        return *this;
-    }
-    GuestCall &GuestCall::frame(uint32_t size)
-    {
-        regs_->r[29].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(call_.sp() - size)));
-        return *this;
-    }
-    GuestCall &GuestCall::run()
-    {
-        call_.charge(cycles_);
-        regs_->cycles = call_.ctx->cycles;
-        regs_->checkpoints = call_.ctx->checkpoints;
-        regs_->pc = target_;
-        // As the generated code calls an address it does not know statically: overrides (ours included), library
-        // stubs and recompiled routines alike.
-        R5900Context *copy = new R5900Context(*regs_);
+        if (callSite(cycles, callee, site))
+            return true;
+        if (!g_noStops)
+        {
+            // As the generated code calls an address it does not know statically: overrides (ours included), library
+            // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
+            // does a recursive call's return there; the thread then runs on from there in recompiled code.
+            bozo_call_indirect(ram, ctx, rt, callee);
+            if (ctx->leaving)
+                return true;
+            if (ctx->pc != site)
+                fault("a call to", callee, ctx->pc);
+            return false;
+        }
+        // The check's decompiled side: nothing may leave half-way. The callee runs to its return on a copy of the
+        // context (guest code on an override's own context never stops or leaves; its limit lifted), and what it
+        // leaves is copied back: the registers (sp and ra are the caller's again once it returns), HI/LO, FCR31,
+        // VU0; the clock.
+        R5900Context *copy = new R5900Context(*ctx);
         copy->cycleLimit = ~0ull;
-        bozo_call_indirect(call_.ram, copy, call_.rt, target_);
-        if (copy->leaving || copy->pc != site_)
-            fault("a call to", target_, copy->pc);
-        *regs_ = *copy;
-        delete copy;
-        // What the callee leaves, as if it ran in place: the registers (all but sp and ra, which the caller has as
-        // they were once it returns), HI/LO, FCR31, VU0; the thread's clock.
-        R5900Context &t = *call_.ctx;
+        bozo_call_indirect(ram, copy, rt, callee);
+        if (copy->leaving || copy->pc != site)
+            fault("a call to", callee, copy->pc);
+        R5900Context &t = *ctx;
         for (int r = 1; r < 32; ++r)
             if (r != 29 && r != 31)
-                t.r[r] = regs_->r[r];
-        std::memcpy(t.fu, regs_->fu, sizeof t.fu);
-        t.cycles = regs_->cycles;
-        t.checkpoints = regs_->checkpoints;
-        t.hi = regs_->hi, t.lo = regs_->lo, t.hi1 = regs_->hi1, t.lo1 = regs_->lo1, t.sa = regs_->sa;
-        t.fcr31 = regs_->fcr31, t.facc = regs_->facc;
-        std::memcpy(t.vu0_vf, regs_->vu0_vf, sizeof t.vu0_vf);
-        t.vu0_acc = regs_->vu0_acc;
-        std::memcpy(t.vi, regs_->vi, sizeof t.vi);
-        t.vu0_q_bits = regs_->vu0_q_bits, t.vu0_i_bits = regs_->vu0_i_bits, t.vu0_p_bits = regs_->vu0_p_bits;
-        t.vu0_r = regs_->vu0_r, t.vu0_status = regs_->vu0_status, t.vu0_mac = regs_->vu0_mac;
-        t.vu0_clip_flags = regs_->vu0_clip_flags, t.vu0_cmsar0 = regs_->vu0_cmsar0;
-        return *this;
+                t.r[r] = copy->r[r];
+        std::memcpy(t.fu, copy->fu, sizeof t.fu);
+        t.cycles = copy->cycles;
+        t.checkpoints = copy->checkpoints;
+        t.hi = copy->hi, t.lo = copy->lo, t.hi1 = copy->hi1, t.lo1 = copy->lo1, t.sa = copy->sa;
+        t.fcr31 = copy->fcr31, t.facc = copy->facc;
+        std::memcpy(t.vu0_vf, copy->vu0_vf, sizeof t.vu0_vf);
+        t.vu0_acc = copy->vu0_acc;
+        std::memcpy(t.vi, copy->vi, sizeof t.vi);
+        t.vu0_q_bits = copy->vu0_q_bits, t.vu0_i_bits = copy->vu0_i_bits, t.vu0_p_bits = copy->vu0_p_bits;
+        t.vu0_r = copy->vu0_r, t.vu0_status = copy->vu0_status, t.vu0_mac = copy->vu0_mac;
+        t.vu0_clip_flags = copy->vu0_clip_flags, t.vu0_cmsar0 = copy->vu0_cmsar0;
+        t.pc = site;
+        delete copy;
+        return false;
     }
-    uint32_t GuestCall::v0() const { return regs_->r[2].uw[0]; }
-    float GuestCall::f0() const { return regs_->f[0]; }
 
     Add::Add(Routine &routine)
     {
@@ -404,7 +491,6 @@ namespace dc::decomp
                   [](const Bound &a, const Bound &b) { return a.routine->address < b.routine->address; });
         for (const Bound &b : g_bound)
             registry.registerFunction(b.routine->address, &entry);
-        if (g_mode != Mode::on)
-            std::atexit(summary);
+        std::atexit(summary);
     }
 }

@@ -1,5 +1,6 @@
 // CFrame: a node of a model's hierarchy (its local transform, its world matrix; methods at 0x127bf0.. in
 // SCUS_971.11), and the quaternion to matrix conversion it uses.
+#include "strings.h"
 #include "vector.h"
 
 #include "dc/decomp/ps2float.h"
@@ -7,6 +8,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 
 namespace dc::game
 {
@@ -72,15 +74,21 @@ namespace dc::game
     {
         CFrame &frame = *call.ptr<CFrame>(0);
         const uint32_t self = call.arg(0), q = call.arg(1);
-        frame.matrixValid = 0;
-        const Vec4 translation = frame.local.row[3];
+        call.open(0x20, {{31, 0}});
         call.leaveCopy(6, 4); // this, kept in a2 across the call
+        frame.matrixValid = 0;
+        const uint32_t copy = call.sp() + 0x10; // the translation row, kept on the stack across the call
+        std::memcpy(at(call.ram, copy, 16), &frame.local.row[3], 16);
+        call.leave(3, copy);
         call.leaveCopy(4, 5); // QuatToMat(q, &local)
         call.leave(5, self + offsetof(CFrame, local));
-        call.charge(8);
+        if (call.callSite(8, 0x127bf0, 0x1285cc))
+            return;
         quatToMat(call, reinterpret_cast<const float *>(at(call.ram, q, 16)), &frame.local.row[0].x);
-        frame.local.row[3] = translation;
-        call.leaveQuad(3, &translation); // the row, through a stack copy and v1
+        call.leave(3, copy);
+        call.leaveQuad(3, at(call.ram, copy, 16)); // the row back, through v1
+        std::memcpy(&frame.local.row[3], at(call.ram, copy, 16), 16);
+        call.close(0x20, {{31, 0}});
     }
 
     // void CFrame::SetPosition(float x, float y, float z), SetPosition(float *): a new position invalidates the
@@ -163,18 +171,23 @@ namespace dc::game
     {
         const CFrame &frame = *call.ptr<CFrame>(0);
         const uint32_t self = call.arg(0), out = call.arg(1);
+        call.open(0x10, {{31, 0}});
         call.leaveCopy(6, 4);
         call.leave(3, frame.noRotation);
         if (frame.noRotation)
         {
             for (uint32_t i = 0; i < 4; ++i)
                 *Ptr<uint32_t>{call.ram, out + 4 * i} = 0;
-            return;
         }
-        call.leaveCopy(4, 5);
-        call.leave(5, self + offsetof(CFrame, rotation));
-        call.charge(8);
-        copyVector(call, out, self + offsetof(CFrame, rotation));
+        else
+        {
+            call.leaveCopy(4, 5);
+            call.leave(5, self + offsetof(CFrame, rotation));
+            if (call.callSite(8, 0x121830, 0x128e70))
+                return;
+            copyVector(call, out, self + offsetof(CFrame, rotation));
+        }
+        call.close(0x10, {{31, 0}});
     }
 
     // void CFrame::SetRotType(int type): bit 1 of the type also sets bit 0.
@@ -195,16 +208,20 @@ namespace dc::game
     // (GetLWMatrix, guest code, into a matrix on the stack; then sceVu0ApplyMatrix).
     DC_ROUTINE(0x128d60, "GetWorldPosition__6CFrameFPfPf", calls, none)
     {
-        constexpr uint32_t kGetLWMatrix = 0x1281b0, kApplyMatrix = 0x121588, kFrame = 0x70;
-        const uint32_t self = call.arg(0), local = call.arg(2);
-        const auto outRegister = call.ctx->r[5], localRegister = call.ctx->r[6]; // kept in s1, s0 across the call
-        *Ptr<float>{call.ram, local + 0xc} = 1.0f;
+        constexpr uint32_t kGetLWMatrix = 0x1281b0, kApplyMatrix = 0x121588;
+        const uint32_t local = call.arg(2);
+        call.open(0x70, {{31, 0x20}, {17, 0x10}, {16, 0}});
+        call.leaveCopy(17, 5), call.leaveCopy(16, 6); // out, local: kept across the call
         call.leave(2, 0x3f800000u);
-        const uint32_t world = call.sp() - kFrame + 0x30;
-        GuestCall(call, kGetLWMatrix, 0x128d8c, 8).arg(0, self).arg(1, world).frame(kFrame).run();
-        call.ctx->r[4] = outRegister, call.ctx->r[6] = localRegister;
-        call.leave(5, world);
-        GuestCall(call, kApplyMatrix, 0x128da0, 8).frame(kFrame).run(); // a0-a2 already in place
+        *Ptr<uint32_t>{call.ram, local + 0xc} = 0x3f800000u; // w = 1
+        const uint32_t world = call.sp() + 0x30;
+        call.leave(5, world); // GetLWMatrix(this, world)
+        if (call.callGuest(8, kGetLWMatrix, 0x128d8c))
+            return;
+        call.leaveCopy(4, 17), call.leave(5, world), call.leaveCopy(6, 16); // sceVu0ApplyMatrix(out, world, local)
+        if (call.callGuest(8, kApplyMatrix, 0x128da0))
+            return;
+        call.close(0x70, {{31, 0x20}, {17, 0x10}, {16, 0}});
     }
 
     // void CFrame::SetRotation(float x, float y, float z): Euler angles; a new rotation invalidates the matrix and
@@ -236,13 +253,88 @@ namespace dc::game
     // a matrix on the stack, then sceVu0InversMatrix), kept in the frame.
     DC_ROUTINE(0x128510, "GetInverseMatrix__6CFrameFv", calls, v0)
     {
-        constexpr uint32_t kGetLWMatrix = 0x1281b0, kFrame = 0x60;
-        const uint32_t self = call.arg(0), world = call.sp() - kFrame + 0x20;
-        GuestCall(call, kGetLWMatrix, 0x12852c, 8).arg(0, self).arg(1, world).frame(kFrame).run();
+        constexpr uint32_t kGetLWMatrix = 0x1281b0;
+        const uint32_t self = call.arg(0);
+        call.open(0x60, {{31, 0x10}, {16, 0}});
+        call.leaveCopy(16, 4); // this, kept across the call
+        const uint32_t world = call.sp() + 0x20;
+        call.leave(5, world); // GetLWMatrix(this, world)
+        if (call.callGuest(8, kGetLWMatrix, 0x12852c))
+            return;
         const uint32_t inverse = self + offsetof(CFrame, inverse);
         call.leave(4, inverse), call.leave(5, world);
-        call.charge(8);
+        if (call.callSite(8, 0x1216c8, 0x12853c))
+            return;
         inverseMatrix(call, inverse, world);
         call.ret(inverse);
+        call.close(0x60, {{31, 0x10}, {16, 0}});
+    }
+    namespace
+    {
+        // CFrame *CFrame::SearchFrame(char *name), one level of it: this frame (+ 0x118 its name, StrCmp) or the first
+        // of its children (+ 0x138 the first, + 0x13C the next) that has the name. The registers move as the
+        // original's: t2 the frame, s0 the child, s1 the name (128 bits each, as its moves copy them).
+        void searchFrame(const Call &call)
+        {
+            auto &r = call.ctx->r;
+            call.open(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
+            r[10] = r[4], r[17] = r[5];
+            const uint32_t self = r[10].uw[0];
+            call.leave(4, self + 0x118); // StrCmp(name, the name sought)
+            if (call.callSite(8, 0x1285f0, 0x128724))
+                return;
+            strCmp(call);
+            if (call.left())
+                return;
+            if (r[2].ud[0] != 0)
+                r[2] = r[10];
+            else
+            {
+                r[16].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(*Ptr<uint32_t>{call.ram, self + 0x138})));
+                while (r[16].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x128744))
+                        return;
+                    r[4] = r[16], r[5] = r[17];
+                    if (call.callSite(8, 0x128700, 0x128754))
+                        return;
+                    searchFrame(call);
+                    if (call.left())
+                        return;
+                    if (r[2].ud[0] != 0)
+                        break;
+                    r[16].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(*Ptr<uint32_t>{call.ram, r[16].uw[0] + 0x13c})));
+                }
+                if (r[16].ud[0] == 0)
+                    r[2] = {};
+            }
+            call.close(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
+        }
+    }
+
+    DC_ROUTINE(0x128700, "SearchFrame__6CFrameFPc", calls, v0) { searchFrame(call); }
+
+    // void CFrameAttr::Initialize(): the defaults.
+    DC_ROUTINE(0x127cc0, "Initialize__10CFrameAttrFv", leaf, none)
+    {
+        const uint32_t a = call.arg(0);
+        auto u8 = [&](uint32_t o, uint8_t v) { *Ptr<uint8_t>{call.ram, a + o} = v; };
+        auto u16 = [&](uint32_t o, uint16_t v) { *Ptr<uint16_t>{call.ram, a + o} = v; };
+        auto u32 = [&](uint32_t o, uint32_t v) { *Ptr<uint32_t>{call.ram, a + o} = v; };
+        u32(0x4, 0);
+        for (uint32_t o : {0xcu, 0x9u, 0xau, 0x8u, 0xbu, 0xdu})
+            u8(o, 0);
+        u32(0x10, 0);
+        u8(0x14, 0);
+        for (uint32_t o : {0x2cu, 0x28u, 0x24u, 0x20u})
+            u32(o, 0x43000000); // 128.0f
+        u16(0x50, 0xffff);
+        u16(0x0, 1);
+        u8(0x54, 1), u8(0x55, 0);
+        u16(0x56, 0), u16(0x58, 0), u16(0x52, 0);
+        u8(0x30, 1), u8(0x31, 0);
+        u32(0x4c, 0), u32(0x48, 0), u32(0x40, 0);
+        u32(0x44, 0x3f800000); // 1.0f
+        call.leave(3, 0x3f800000);
     }
 }

@@ -37,6 +37,7 @@
 #include "bozo/app/window.h"
 #endif
 #include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 namespace dc
 {
     void installAudio(bozo::libs::Libraries &);
@@ -176,6 +177,10 @@ int main(int argc, char **argv)
     // Save states: DC's own part (the engine saves its runtime, libraries and host).
     host.stateSections()->add({"dc", [&](bozo::state::Archive &a) { dc::state::serialize(a, d.runtime()); },
                                [] { return dc::state::unsaveable(); }});
+    // The game state that left guest RAM (decomp/README.md, "Native state"). Optional: a state saved before it existed
+    // takes the world from the guest words it had then. Registered here, at start-up, not by a static initializer.
+    host.stateSections()->add({"dc-world", [](bozo::state::Archive &a) { dc::decomp::serializeWorld(a); }, {},
+                               [&] { dc::decomp::adoptWorld(d.runtime().memory.ram()); }});
     std::string error;
     if (!host.setUp(d, dc_external_table, dc_external_count, &registry, error))
     {

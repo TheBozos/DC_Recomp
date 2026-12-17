@@ -85,6 +85,14 @@ namespace dc::game
         *decomp::Ptr<Vec4>{call.ram, to & ~15u} = v;
         call.leaveQuad(6, &v);
     }
+    // sceVu0CopyMatrix's work: through a2, a3, t0, t1, left holding the rows.
+    inline void copyMatrix(const decomp::Call &call, uint32_t to, uint32_t from)
+    {
+        const Mat4 m = *decomp::Ptr<Mat4>{call.ram, from & ~15u};
+        *decomp::Ptr<Mat4>{call.ram, to & ~15u} = m;
+        for (int i = 0; i < 4; ++i)
+            call.leaveQuad(6 + i, &m.row[i]);
+    }
     // A float result the VU0 code moves to f0 through v0 (cfc2 v0, Q; mtc1 v0, f0).
     inline void retThroughV0(const decomp::Call &call, float f)
     {

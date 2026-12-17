@@ -56,16 +56,19 @@ namespace dc::game
     DC_ROUTINE(0x178050, "EdGetMapFlag__Fi", calls, v0)
     {
         const int32_t flag = static_cast<int32_t>(call.arg(0));
+        call.open(0x10, {{31, 0}});
         call.leaveCopy(6, 4);
         if (flag <= 0)
-        {
             call.ctx->r[2] = {};
-            return;
+        else
+        {
+            const uint32_t save = *Ptr<uint32_t>{call.ram, call.gpRelative(kSaveData)};
+            const uint32_t map = *Ptr<uint32_t>{call.ram, call.gpRelative(kCurrentMap)};
+            call.leave(4, save), call.leave(5, map);
+            if (call.callSite(8, 0x1583a0, 0x178080))
+                return;
+            mapFlag(call, save, static_cast<int32_t>(map), flag);
         }
-        const uint32_t save = *Ptr<uint32_t>{call.ram, call.gpRelative(kSaveData)};
-        const uint32_t map = *Ptr<uint32_t>{call.ram, call.gpRelative(kCurrentMap)};
-        call.leave(4, save), call.leave(5, map);
-        call.charge(8);
-        mapFlag(call, save, static_cast<int32_t>(map), flag);
+        call.close(0x10, {{31, 0}});
     }
 }

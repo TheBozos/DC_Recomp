@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 
 namespace dc::decomp
 {
@@ -98,41 +99,46 @@ namespace dc::decomp
         // A global the game addresses from gp (its small-data area): gp + offset, the offset as in the instruction.
         uint32_t gpRelative(int16_t offset) const { return ctx->r[28].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(offset)); }
 
-        // The EE time the original charges at one of its calls (its `bozo::checkpoint(..., cycles, ...)` there): a
-        // decompiled routine charges the same, call by call, so the clock moves as the original's (decomp/README.md,
-        // "Routines that call others"). No event is taken here: they wait for the caller's next checkpoint, as they
-        // do when the original runs inside a binding.
-        void charge(uint32_t cycles) const
+        // ---- Stopping where the original stops ----------------------------------------------------------------------
+        // The thread may stop at any of the original's checkpoints (an event due), and then runs on from there in the
+        // recompiled original (BozoEngine kernel.md section 3b: code under an override leaves at a checkpoint, the stop
+        // taken once the override returns). So at each checkpoint a decompiled routine has the registers, sp and its
+        // stack frame as the original has them at that pc, and when it leaves it returns at once (`left()`), changing
+        // nothing more. Its own C++ state is then dropped: the original goes on from the guest state alone.
+
+        // A register saved in the original's frame (sq reg, offset(sp)).
+        struct Save
         {
-            ctx->cycles += cycles;
-            ++ctx->checkpoints;
+            int reg;
+            uint32_t offset;
+        };
+        // The original's prologue (addiu sp, sp, -size; the saves) and epilogue (the loads back; addiu sp, sp, size).
+        void open(uint32_t size, std::initializer_list<Save> saves) const
+        {
+            const uint32_t sp = this->sp() - size;
+            ctx->r[29].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp)));
+            for (const Save &s : saves)
+                std::memcpy(at(ram, sp + s.offset, 16), &ctx->r[s.reg], 16);
         }
-    };
-
-    // A call to guest code (a recompiled routine, or anything bound at the address) from a decompiled routine, the
-    // way its original makes it: the original's charge at the call site, then the routine run to its return on a copy
-    // of the context, so it never stops or leaves half-way (BozoEngine kernel.md section 3b: guest code on an
-    // override's own context takes no event and makes no stop; the events due wait for the thread's next checkpoint).
-    // The EE time it charged is then the thread's. Registers start as the caller's (s0-s7, gp, fp as they are);
-    // set the arguments, run, read the results.
-    class GuestCall
-    {
-    public:
-        // `cycles`: the original's charge at the call; `site`: the original's return address there (ra for the call).
-        GuestCall(const Call &call, uint32_t target, uint32_t site, uint32_t cycles);
-        ~GuestCall();
-        GuestCall &arg(int i, uint32_t v);
-        GuestCall &farg(int i, float v);
-        // The callee's sp: the original's frame (`addiu sp, sp, -size` at its entry), so the callee's frame is where
-        // the original's callee had it.
-        GuestCall &frame(uint32_t size);
-        GuestCall &run();
-        uint32_t v0() const;
-        float f0() const;
-
-    private:
-        const Call &call_;
-        R5900Context *regs_;
-        uint32_t target_, site_, cycles_;
+        void close(uint32_t size, std::initializer_list<Save> saves) const
+        {
+            const uint32_t sp = this->sp();
+            for (const Save &s : saves)
+                std::memcpy(&ctx->r[s.reg], at(ram, sp + s.offset, 16), 16);
+            ctx->r[29].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp + size)));
+        }
+        // One of the original's checkpoints: its cycles charged; true when the thread leaves here, ctx->pc = `pc`.
+        bool checkpoint(uint32_t cycles, uint32_t pc) const;
+        // A call of the original's (jal callee, return address site): ra set, its checkpoint before the callee (the
+        // arguments already set). True: the thread leaves before the callee. Then the routine runs the callee's work.
+        bool callSite(uint32_t cycles, uint32_t callee, uint32_t site) const
+        {
+            ctx->r[31].ud[0] = site;
+            return checkpoint(cycles, callee);
+        }
+        // A call to guest code (a recompiled routine, or anything bound at the address) as the original makes it: the
+        // call site, then the callee on the thread's context, which may leave in it. True: the thread left.
+        bool callGuest(uint32_t cycles, uint32_t callee, uint32_t site) const;
+        bool left() const { return ctx->leaving != 0; }
     };
 }

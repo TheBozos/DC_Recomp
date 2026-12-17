@@ -12,8 +12,8 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
    checked against the recompiled original, below.
 3. **Native state.** Once no recompiled code touches a piece of state any more, its storage moves out of guest RAM
    into a native struct, in a save-state section the netplay lockstep hashes (BozoEngine `FreeHost::hashSections`).
-   Never two live copies. Not started: it needs every reader and writer of the state ported first, and BozoEngine's
-   optional state sections (so older save states still load).
+   Never two live copies. Started with four small globals (below, "Native state"); this branch pins BozoEngine
+   0.7.81 for its optional state sections, so older save states still load.
 
 ## Layout
 
@@ -47,32 +47,41 @@ call to it, direct or indirect, reaches the decompiled routine.
   are free (the game clears the sticky ones before it reads them). The dead stack under sp is not reproduced.
 - PS2 floats are not IEEE: arithmetic must go through `ps2float.h` (BozoEngine's `bozo::ps2f`), never the host's float
   unit: the FPU's add and sub truncate, VU0's (`ps2::vu`) round to nearest. Plain copies of float values are fine.
-- EE time: a leaf (`Kind::leaf`) charges none. A routine that calls others (`Kind::calls`) charges what the original
-  charges at each of its calls (`call.charge(n)`, n from the original's `bozo::checkpoint(..., n, ...)` there: 8 at a
-  plain call), in the same order, whether it calls a decompiled routine as C++ or guest code through `GuestCall`.
-  `GuestCall` runs guest code to its return on a copy of the context, where it takes no event and makes no stop
-  (BozoEngine kernel.md section 3b, guest code under an override); the events due wait for the thread's next
-  checkpoint, as they do when the original routine is bound. A routine that may block (waits on a semaphore, a
-  thread, the DMA) cannot be one of ours.
+- EE time and stops: the thread may stop at any of the original's checkpoints (an event due) and then goes on from
+  there in the recompiled original (BozoEngine kernel.md section 3b: code under an override *leaves* at a checkpoint;
+  the stop is taken once the override returns). So a decompiled routine has every checkpoint the original has, in the
+  same order and with the same cycles (`bozo::checkpoint(..., n, pc)` in the generated code: 8 at a call, 32 at a
+  loop's turn back), and at each one the guest state is the original's at that pc: the registers, sp, its stack frame
+  (`call.open(size, {saves})` as its prologue, `call.close` as its epilogue), ra at a call (`call.callSite(8, callee,
+  site)`), VU0 registers a loop keeps (`ApplyMatrixN`'s matrix). When a checkpoint says the thread leaves
+  (`call.checkpoint`/`callSite` true, `call.left()` after a nested routine) the routine returns at once and changes
+  nothing more: its C++ state is dropped and the original runs on from the guest state. Guest code is called on the
+  thread's context (`call.callGuest(8, callee, site)`), so its own stops are taken as the original's would be (a
+  recursive callee's return leaves too). A charge without the stop is not enough: VP2S found one that passed thousands
+  of checks and still moved two scenes' RAM (the thread stopped later, at the caller's next checkpoint); in DC the
+  routines had deferred 3,000 stops in r3 and 23,000 in the town walk before this rule. A routine of ours whose original
+  calls blocking code works the same way (the block leaves in the callee).
 
 ## Verifying
 
 Three checks, all needed before a routine counts as done:
 
-1. **Binding alone changes nothing.** `DC_DECOMP=off` binds every routine but calls the recompiled original (a
-   `Kind::calls` one on a copy of the context, as `GuestCall` does): the reference hashes must be the baseline's, bit
-   for bit.
+1. **Binding alone changes nothing.** `DC_DECOMP=off` binds every routine but calls the recompiled original in
+   place: the reference hashes must be the baseline's, bit for bit.
 2. **Per call, differential.** `DC_DECOMP=check`: at the first 64 calls of each routine, every 256th after up to
    1,000 checks, then every 65,536th (`DC_DECOMP_EVERY=1`: every call), the state (RAM, scratchpad, registers) is kept, the decompiled routine runs, the
-   state is put back and the recompiled original runs (the decompiled routines it calls run their originals too), and
+   state is put back and the recompiled original runs (the decompiled routines it calls run their originals too; both
+   sides with the cycle limit lifted, the decompiled side's guest calls on copies of the context, so neither stops
+   half-way), and
    the two outcomes are compared: all of memory except the dead stack under the caller's sp, every GPR (128 bits) and
    FPR, HI/LO, FCR31, the return address, and the EE time charged (cycles and checkpoints). VU0's state is counted
    apart. The run goes on from the original's outcome. At exit it prints each routine's calls, checks and failures;
    mismatches are printed as they happen (40, or `DC_DECOMP_REPORTS=n`).
 3. **The whole run.** With the routines on (the default), the reference's RAM must be the baseline's with the game
-   thread's stack masked (`ramhash.py`'s `masked`: 0x1F80000-0x2000000, where its dead frames are), and bit for bit
-   (`ram`) as long as no routine calls guest code: one that does (through `GuestCall`) does not write the original's
-   own frame (its saved ra, s0...), which only leaves dead words under sp. `ramhash.py a.bin b.bin` lists the ranges
+   thread's stack and the world's old guest homes masked (`ramhash.py`'s `masked`: 0x1F80000-0x2000000, where the
+   dead frames are; "Native state" below), and the world equal to the baseline's guest words (`world.py`). With
+   the originals' frames written (above), r3 and r2 give the same `ram` on as off, bit for bit; the town walk differs
+   in 124 bytes of dead stack under sp. `ramhash.py a.bin b.bin` lists the ranges
    that differ. To find which routine moves it: `DC_DECOMP_ONLY=a,b` (symbol parts or 0x addresses) keeps only those
    decompiled, `DC_DECOMP_SKIP=a,b` the other way; `DC_DECOMP_TRACE=a,b` prints the first calls' sp and ra.
 
@@ -83,19 +92,18 @@ for 2,900 frames. `decomp/tools/verify.sh <build>/dc-headless.exe [tag]` runs al
 
 | Reference | Frames | `ram` (baseline) | `masked` |
 |---|---|---|---|
-| r3 | 54,600 | 051db307a44527b2 | 1a319f23ab4f7468 |
-| r2 | 54,062 | 1e64422bdcde0da8 | 9d464a12d889b613 |
-| t (town) | 57,400 | cff6d1c9c3d67a6f | 0ec0831c356293b2 |
+| r3 | 54,600 | 051db307a44527b2 | 6965e2aaf5fe6181 |
+| r2 | 54,062 | 1e64422bdcde0da8 | 181dea7f6d87e3eb |
+| t (town) | 57,400 | cff6d1c9c3d67a6f | 7676c66ee851a7c8 |
 
-(the 32 MB RAM build; `build/tmp/np/run.sh` gives the same r3/r2 `ram` hashes from `build/bozo`; the town needs
+(the 32 MB RAM build, BozoEngine 0.7.60 and 0.7.81 alike, DC_DECOMP=off; `build/tmp/np/run.sh` gives the same r3/r2 `ram` hashes from `build/bozo`; the town needs
 `--cheat-script`, which the headless build now takes too.) A routine the references never call is not verified by
 them: the check's summary lists the called ones.
 
 ## Choosing what to do next
 
 `DC_PROBE(0xADDR, "symbol");` binds a routine without C++ only to count its calls; `DC_DECOMP=check
-DC_DECOMP_PROBES=<file>` writes the counts at exit. A probe build is for counting only: binding a routine that calls
-others defers the stops it calls for to its return, which moves the deterministic timing (the hashes change). The
+DC_DECOMP_PROBES=<file>` writes the counts at exit. A probe build is for counting only. The
 first probe run (1,134 routines of at most 0x80 bytes) found 152 called by the r3 reference; the hottest are the
 vector and matrix helpers (`VectorMaxMin`, `DistVector`, `MulMatrix`, `ApplyMatrixN`), `CFrame`'s transforms, the
 script VM's stack (`CRunScript::push/pop`) and `CTextureManager::GetTexture`. The second (2,035 routines of at most
@@ -104,7 +112,7 @@ and 868 by the town walk; the ranking is in `build/tmp/decomp/probe-rank.txt` (l
 
 ## Done
 
-135 routines bound: 109 leaves and 26 that call others (9 of them guest code through `GuestCall`). All but 28 `CObject`
+146 routines bound: 114 leaves and 32 that call others (11 of them guest code through `callGuest`; two recursive). All but 28 `CObject`
 accessors are reached by the references; the check gives 0 failed on all three (r3 27,046 checks, r2 23,242, town
 31,219), and the whole runs give the baseline's `masked` RAM.
 
@@ -113,12 +121,15 @@ accessors are reached by the references; the check gives 0 failed on all three (
 | `src/vector.cpp` (+ `vector.h`, the math as C++) | libvu0: `sceVu0CopyVector`, `CopyVectorXYZ`, `AddVector`, `SubVector`, `ScaleVector`, `ScaleVectorXYZ`, `InterVectorXYZ`, `InnerProduct`, `OuterProduct`, `Normalize`, `ApplyMatrix`, `CopyMatrix`, `UnitMatrix`, `TransposeMatrix`, `InversMatrix`, `TransMatrix`; `MulMatrix`, `ApplyMatrixN`, `DistVector` (both), `vuabs`, `StretchBind2`, `pre_trance_normal`, `trance_normal`, `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all (about 20 million calls per run) |
 | `src/camera.cpp` | `CCamera`: `SetPos` (both), `SetNextPos`, `SetNextRef`, `GetDir`, `SetSpeed`, `GetAngleH`, `GetPos`, `GetRef`; `CCameraFollow`: `Get`/`Add` `Angle`, `Distance`, `Height` | all |
 | `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable` | all (`AxisCalibration` and the int getters checked inside their callers) |
-| `src/frame.cpp` | `QuatToMat`; `CFrame`: `SetTransMatrix`, `SetPosition` (both), `SetRotation(fff)`, `GetRotation(f*)`, `SetRotType`, `SetScale` (both), `GetInverseMatrix` and `GetWorldPosition` (`GetLWMatrix` as guest code) | all |
+| `src/frame.cpp` | `QuatToMat`; `CFrame`: `SetTransMatrix`, `SetPosition` (both), `SetRotation(fff)`, `GetRotation(f*)`, `SetRotType`, `SetScale` (both), `GetInverseMatrix` and `GetWorldPosition` (`GetLWMatrix` as guest code), `SearchFrame` (recursive); `CFrameAttr::Initialize` | all |
 | `src/texture.cpp` | `CTextureManager`: `GetTexture(int)`, `GetTexture(char *, int)`, `GetTextureHandle` (its lookup as guest code) | all |
 | `src/runscript.cpp` | `CRunScript`: `check_stack`, `push`, `push_int`, `push_float`, `push_ptr`, `pop`; `GetStackFloat`, `SetStack` | all |
 | `src/savedata.cpp` | `CSaveData` `GetDngStatus`, `GetConfigData`, `GetMapFlag`; `EdGetMapFlag` | all but `GetMapFlag` (reached only through `EdGetMapFlag`) |
 | `src/editparts.cpp` | `CEditPartsInfo` `GetPartsInfo`, `CheckComplete`; `CheckPartsInfo`; `CEditGround::GetPartsObject`; `GetSprite` | town |
 | `src/globals.cpp` | `Get`/`Set` `EscapeDngFlag`, `InteriorOutFlag`; `EdSetKeyMode`, `check_key_mode`; `PlayTimeCountFlag`, `PlayTimeCount`, `CSaveData::AddPlayTime` | all but `GetEscapeDngFlag` |
+| `src/strings.cpp` | `StrCmp` (names up to `__`), `search_tree` (recursive, `strcasecmp` as guest code) | all |
+| `src/events.cpp` | `CDungeonEventData::CheckSwitch`, `EdCheckTime`, `CHitPointMark::Step`, `MGSetAmbient`, `MGSetPLight` | all |
+| `src/trig.cpp`, `src/character.cpp` | `Sinf` (the game's table, `__fixsfsi` as guest code); `CCharacter::GetPosition` | all |
 | `src/loading.cpp` | `check_now_loading`, `check_now_loading_vsync_end` | both (47 million calls in the town walk) |
 | `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=` | 7 (`SetPosition(fff)`, `SetRotation(fff)`, `GetRotation(float *)`, `SetScale(fff)`, `Initialize`, `SetVelocity`, `GetVelocity(CVector3 *)`); the other 28 written from the recompiled code, not yet checked |
 
@@ -126,13 +137,22 @@ accessors are reached by the references; the check gives 0 failed on all three (
 
 Step 3 moves a piece of state out of guest RAM once no recompiled code reads or writes it. The first candidates are
 gp-relative globals: every access to them is in the generated code as `gp + offset` or as an absolute `lui`/`addiu`
-pair, so "no recompiled access left" can be checked exactly (a class reached through pointers cannot). `src/globals.cpp`
-has every reader and writer of four of them decompiled and checked: `EscapeDngFlag` (0x2A2D54), `InteriorOutFlag`
-(0x2A2D58), the town's key mode (0x2A1F14, `check_key_mode`, 22,000 calls in the town walk) and the play-time switch
-(0x2A1E94). They still live at their guest addresses: a native home needs a save-state section, and a new section in
-BozoEngine 0.7.60 (main's pin) makes every older DC save state fail to load. BozoEngine 0.7.81 has optional sections
-(VP2S's PR #368: `Section::absent` migrates the value from RAM when an old state has no section). Next: on 0.7.81, a
-`dc-world` section holding them, registered explicitly at start-up, the guest words no longer written.
+pair, so "no recompiled access left" can be checked exactly (a class reached through pointers cannot). Four have left:
+`EscapeDngFlag` (was 0x2A2D54), `InteriorOutFlag` (0x2A2D58), the town's key mode (0x2A1F14, `check_key_mode`, 22,000
+calls in the town walk) and the play-time switch (0x2A1E94). Their readers and writers are in `src/globals.cpp`.
+
+- **Home**: `dc::decomp::World` (`include/dc/decomp/world.h`), initialised as the ELF initialises the guest words
+  (`.sdata`: key mode 0xFFFF, play time on; `.sbss`: 0). One live copy: the guest words are dead.
+- **Save states**: the section `dc-world` (BozoEngine 0.7.81's optional sections, registered in `dc_main.cpp` at start-up,
+  not by a static initializer). A state saved before it existed loads through `absent`: the world is taken from the guest
+  words, which are then zeroed.
+- **Original code** (DC_DECOMP=off, DC_DECOMP_SKIP, the check's reference side) still reads and writes the guest words.
+  While it runs, the world is in its old guest home: copied there when original code starts under decompiled code, back
+  when it ends, and the guest words are put back as they were (`GuestHome`/`NativeHome`, `core/install.cpp`). The check
+  compares the world as well as RAM and registers.
+- **Verifying**: `tools/ramhash.py` masks the old homes as it masks the stack. `tools/world.py <log> <ram.bin>` compares the
+  world printed at exit with a reference run's guest words (one made before the move).
+- Lockstep netplay (not on this branch) would name `dc-world` in `hashSections`, as VP2S does for its world.
 
 ## Next
 

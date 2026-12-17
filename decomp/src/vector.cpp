@@ -51,10 +51,7 @@ namespace dc::game
     // void sceVu0CopyMatrix(sceVu0FMATRIX to, sceVu0FMATRIX from), through a2, a3, t0, t1 (left holding the rows).
     DC_ROUTINE(0x121840, "sceVu0CopyMatrix", leaf, none)
     {
-        const Mat4 m = *decomp::Ptr<Mat4>{call.ram, call.arg(1) & ~15u};
-        *decomp::Ptr<Mat4>{call.ram, call.arg(0) & ~15u} = m;
-        for (int i = 0; i < 4; ++i)
-            call.leaveQuad(6 + i, &m.row[i]);
+        copyMatrix(call, call.arg(0), call.arg(1));
     }
 
     // void MulMatrix(float out[4][4], float a[4][4], float b[4][4]): every row of b through a (out may be a or b).
@@ -152,20 +149,28 @@ namespace dc::game
     }
 
     // void ApplyMatrixN(float out[][4], float m[4][4], float in[][4], int n): n points through m (one at least).
-    // The original's loop charges 32 cycles at each turn back; its a0, a2 and a3 are left past the end.
+    // Its loop (label 0x123804, a checkpoint of 32 cycles at each turn back) keeps m in vf10-vf13 and the next point
+    // in vf16, a3 counting down; a0, a2 and a3 are left past the end.
     DC_ROUTINE(0x1237e0, "ApplyMatrixN__FPA4_fPA4_fPA4_fi", leaf, none)
     {
         const Mat4 m = matrix(call, 1);
-        const int32_t n = static_cast<int32_t>(call.arg(3));
-        const int32_t points = n > 1 ? n : 1;
-        uint32_t out = call.arg(0), in = call.arg(2);
-        for (int32_t i = 0; i < points; ++i, out += 16, in += 16)
+        for (int i = 0; i < 4; ++i)
+            call.leaveVf(10 + i, &m.row[i]);
+        uint32_t out = call.arg(0), in = call.arg(2), left = call.arg(3) - 1;
+        call.leave(7, left);
+        call.leaveVf(16, at(call.ram, in & ~15u, 16));
+        for (;;)
         {
-            *Ptr<Vec4>{call.ram, out & ~15u} = apply(m, *Ptr<Vec4>{call.ram, in & ~15u});
-            if (i + 1 < points)
-                call.charge(32);
+            const Vec4 p = *Ptr<Vec4>{call.ram, in & ~15u};
+            left -= 1, out += 16, in += 16;
+            call.leave(7, left), call.leave(4, out), call.leave(6, in);
+            *Ptr<Vec4>{call.ram, (out - 16) & ~15u} = apply(m, p);
+            call.leaveVf(16, at(call.ram, in & ~15u, 16));
+            if (static_cast<int32_t>(left) < 0)
+                break;
+            if (call.checkpoint(32, 0x123804))
+                return;
         }
-        call.leave(4, out), call.leave(6, in), call.leave(7, static_cast<uint32_t>(n - 1 - points));
     }
 
     // void sceVu0CopyVectorXYZ(float *to, float *from): x, y, z (through f0, f1).

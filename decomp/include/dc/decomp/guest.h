@@ -15,18 +15,21 @@
 
 namespace dc::decomp
 {
-    // A block of guest RAM that lives natively (record.h: the save record): native while `native` is set.
+    // A block of guest RAM that lives natively (record.h: the save record, the town's villagers): native while
+    // `native` is set. g_blocksLo and g_blocksSpan bound them all (one test keeps every other address fast).
     struct NativeBlock
     {
         uint32_t lo, size;
         uint8_t *native;
     };
-    extern NativeBlock g_record;
+    constexpr int kBlocks = 2;
+    extern NativeBlock g_blocks[kBlocks];
+    extern uint32_t g_blocksLo, g_blocksSpan;
 
     // The guest's flat memory: RAM at 0, its uncached and kernel mirrors folded onto it, the scratchpad after it.
     // Anything else (hardware registers) is never reached through a view: a routine touching it stays recompiled.
-    // The save record's pages reach its native home while it is there (an access across its end reaches the guest
-    // pages, whose fault brings the record back there first).
+    // A native block's pages reach its native home while it is there (an access across its end reaches the guest
+    // pages, whose fault brings the block back there first).
     inline uint8_t *at(uint8_t *ram, uint32_t address, uint32_t size)
     {
         uint32_t a = address;
@@ -34,8 +37,10 @@ namespace dc::decomp
             a &= 0x0FFFFFFFu;
         else if (a >= 0x80000000u && a < 0xC0000000u) // kseg0 / kseg1
             a &= 0x1FFFFFFFu;
-        if (g_record.native && a - g_record.lo < g_record.size && size <= g_record.size - (a - g_record.lo))
-            return g_record.native + (a - g_record.lo);
+        if (a - g_blocksLo < g_blocksSpan)
+            for (const NativeBlock &b : g_blocks)
+                if (b.native && a - b.lo < b.size && size <= b.size - (a - b.lo))
+                    return b.native + (a - b.lo);
         if (a + size <= bozo::kRamSize && a + size >= a)
             return ram + a;
         if (a - bozo::kScratchpadAt <= bozo::kScratchpadSize - size)

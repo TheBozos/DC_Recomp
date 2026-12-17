@@ -384,27 +384,30 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
   whose frame is already past.
 - Lockstep netplay (not on this branch) would name `dc-world` in `hashSections`, as VP2S does for its world.
 
-### The save record
+### The native blocks
 
-`CSaveData` (`save_data`, 0x1CD4140, 0x131C0 bytes: the play time, the flags, the party, the items and weapons, the
-towns, the dungeon's status at + 0x540C) is reached through pointers, so it cannot move word by word. It moves whole
-(`core/record.cpp`, `include/dc/decomp/record.h`): from its start to the end of the last host page it covers whole (all
-but its last 0 to 4 KB, depending on where guest RAM lies on the host's pages; the page after is the sound driver's,
-touched all the time) into a native array, which `at()` and `home()` reach instead of guest RAM. In on mode only: the
-check copies all of RAM around each routine it checks.
+Some state is reached through pointers, so its bytes cannot move word by word: `CSaveData` (`save_data`, 0x1CD4140,
+0x131C0 bytes: the play time, the flags, the party, the items and weapons, the towns, the dungeon's status at
++ 0x540C) and the town's villagers (`EdVillager`, 0x1D25B90, 0xCE40 bytes: the `CNPCharacter`s, 0x4CC bytes each).
+Each moves whole (`core/record.cpp`, `include/dc/decomp/record.h`) into a native array, which `at()` and `home()`
+reach instead of guest RAM: its whole host pages, since guest RAM is not page-aligned on the host. The bytes on a
+partial page at either end stay in guest RAM. The save record also takes its first page whole (its other bytes,
+`SystemMesBuffer`'s last, are touched only once, at boot); its last 0 to 4 KB stay (the page after is the sound
+driver's, touched all the time). In on mode only: the check copies all of RAM around each routine it checks.
 
-- **Its users first**: every loader of its pointers (the save data's, the dungeon status's, the menus' and the dungeon's
-  own copies, all gp words now native) is decompiled; then a census with the access watch (DC_WATCH=1cd4140-1ce7300,
-  `include/dc/decomp/watch.h`) on the four references listed the guest code that still touched it, decompiled in turn.
-- **Nothing reads a stale copy**: its host pages are taken away (PAGE_NOACCESS). A touch by anything else (guest code,
-  or native code reading guest RAM directly: the libraries' `memcpy` and `memset`) faults into a vectored handler, which
-  puts the record back in its guest pages and lets the access run on. It comes home as soon as the decompiled routine's
-  call that took it out returns, else at a decompiled routine's entry in a later frame. "[dc:record]" at exit lists the
-  callees that took it out and every touch; on the references: `memcpy` from `WeaponAllValueSet` (630 times in the town
-  walk), `memset` from `InitWeaponSelect` and the boot's `CSaveData::Initialize`/`CStockItem::Initialize`, and a state's
-  load.
-- **Save states** keep it in the RAM section: saving or loading touches the pages, which brings it out first.
-- DC_RECORD=0 keeps it in guest RAM.
+- **Its users first**: every loader of a block's pointers is decompiled (the save data's, the dungeon status's, the
+  menus' and the dungeon's own copies, all gp words now native); then a census with the access watch
+  (`DC_WATCH=lo-hi`, `include/dc/decomp/watch.h`) on the references lists the guest code that still touches it,
+  decompiled in turn. For the villagers: `CCharacter`'s and `CNPCharacter`'s set-up, step and draw, the town's
+  villager move, draw, search and event step, the anime data's set-up, and the texture animation's slots (the port's
+  probe hooks on them run the decompiled routines).
+- **Nothing reads a stale copy**: a block's host pages are taken away (PAGE_NOACCESS). A touch by anything else (guest
+  code, or native code reading guest RAM directly: the libraries' `memcpy`, `memset` and `strcpy`) faults into a
+  vectored handler, which puts that block back in its guest pages and lets the access run on. It comes home as soon
+  as the decompiled routine's call that took it out returns, else at a decompiled routine's entry in a later frame.
+  "[dc:record]" at exit lists, by block, the callees that took it out and every touch.
+- **Save states** keep the blocks in the RAM section: saving or loading touches the pages, which brings them out first.
+- DC_RECORD=0 keeps them in guest RAM.
 
 ## Next
 

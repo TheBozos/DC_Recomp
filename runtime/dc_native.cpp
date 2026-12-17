@@ -5065,7 +5065,8 @@ namespace dc::native
             const RecompiledFunction animeHooks[6] = {&animeCallHook<0>, &animeCallHook<1>, &animeCallHook<2>, &animeCallHook<3>,
                                                                   &animeCallHook<4>, &animeCallHook<5>};
             for (int k = 0; k < 6; ++k)
-                if ((g_animeCalls[k] = runtime.functions.generated(kAnimeCallAddress[k])))
+                if ((g_animeCalls[k] = g_original ? g_original(runtime, kAnimeCallAddress[k])
+                                                  : runtime.functions.generated(kAnimeCallAddress[k])))
                     registry.registerFunction(kAnimeCallAddress[k], animeHooks[k]);
             registry.registerFunction(0x00133070u, &reloadTextureHook);
             if ((g_cleanupTextureList = runtime.functions.generated(0x00133A60u)))

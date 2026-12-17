@@ -1,4 +1,4 @@
-// The save record's native home (record.h).
+// The native blocks (record.h): the save record, the town's villagers.
 #include "dc/decomp/record.h"
 
 #include "dc/decomp/guest.h"
@@ -20,39 +20,90 @@
 
 namespace dc::decomp
 {
-    // save_data's whole host pages (start() sets them: guest RAM is not page-aligned on the host).
-    NativeBlock g_record{0x1CD4140u, 0, nullptr};
+    NativeBlock g_blocks[kBlocks] = {};
+    uint32_t g_blocksLo = 0, g_blocksSpan = 0; // no block native yet: no address passes the first test
 
     namespace record
     {
         namespace
         {
-            constexpr uint32_t kSaveData = 0x1CD4140u, kSaveDataSize = 0x131C0u;
-            alignas(64) uint8_t g_native[kSaveDataSize];
+            struct Spec
+            {
+                const char *name;
+                uint32_t lo, size;
+                // Its first host page taken whole: the other bytes there, before the block, are never touched in a run
+                // (else only the block's whole pages move, and the bytes on its partial pages stay in guest RAM).
+                bool head;
+            };
+            constexpr Spec kSpecs[kBlocks] = {
+                // CSaveData (save_data). The page after it is the sound driver's (msinBf), touched all the time.
+                {"save record", 0x1CD4140u, 0x131C0u, true},
+                // EdVillager: the town's villagers (CNPCharacter, 0x4CC bytes each).
+                {"villagers", 0x1D25B90u, 0xCE40u, false},
+            };
+            constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
+            constexpr uint32_t poolSize()
+            {
+                uint32_t n = 0;
+                for (const Spec &s : kSpecs)
+                    n += pooled(s.size);
+                return n;
+            }
+            alignas(64) uint8_t g_pool[poolSize()];
+
+            struct Block
+            {
+                uint8_t *native = nullptr; // its native home (in g_pool)
+                uintptr_t pageLo = 0, pageHi = 0; // the host pages taken away
+                bool armed = false;
+                uint64_t evictedAt = 0, evictions = 0, reclaims = 0;
+                std::map<uint32_t, uint64_t> windows; // the callees that took it out, and how often
+                std::map<uint64_t, uint64_t> byGuest;   // the guest pc (and ra) running at an eviction
+                std::map<uintptr_t, uint64_t> byNative; // the native instruction that touched it (a module offset)
+            };
+            Block g_state[kBlocks];
             uint8_t *g_ram = nullptr;
             std::function<uint64_t()> g_pc; // the running guest code's pc, its ra in the high half
             std::atomic<uint64_t> g_frame{0};
-            uint64_t g_evictedAt = 0;
-            uint64_t g_evictions = 0, g_reclaims = 0;
-            std::map<uint32_t, uint64_t> g_windows; // the callees that took the record out, and how often
-            std::map<uint64_t, uint64_t> g_byGuest;   // the guest pc (and ra) running at an eviction
-            std::map<uintptr_t, uint64_t> g_byNative; // the native instruction that touched it (a module offset)
+            std::atomic<uint32_t> g_out{0}; // the armed blocks out in guest RAM (a bit each)
             std::mutex g_mutex;
-            uintptr_t g_pageLo = 0, g_pageHi = 0; // the host pages taken away
 
 #ifdef _WIN32
-            void protect(DWORD mode)
+            void protect(const Block &b, DWORD mode)
             {
                 DWORD old = 0;
-                VirtualProtect(reinterpret_cast<void *>(g_pageLo), g_pageHi - g_pageLo, mode, &old);
+                VirtualProtect(reinterpret_cast<void *>(b.pageLo), b.pageHi - b.pageLo, mode, &old);
             }
 
             // Back into guest RAM: the pages given back, the native bytes copied into them.
-            void evict()
+            void evict(int i)
             {
-                protect(PAGE_READWRITE);
-                std::memcpy(g_ram + g_record.lo, g_native, g_record.size);
-                g_record.native = nullptr;
+                protect(g_state[i], PAGE_READWRITE);
+                std::memcpy(g_ram + g_blocks[i].lo, g_state[i].native, g_blocks[i].size);
+                g_blocks[i].native = nullptr;
+                g_out.fetch_or(1u << i, std::memory_order_relaxed);
+            }
+
+            // Home again: the guest bytes copied into the native array, the pages taken away.
+            void bringHome(int i)
+            {
+                std::memcpy(g_state[i].native, g_ram + g_blocks[i].lo, g_blocks[i].size);
+                protect(g_state[i], PAGE_NOACCESS);
+                g_blocks[i].native = g_state[i].native;
+                g_out.fetch_and(~(1u << i), std::memory_order_relaxed);
+            }
+
+            // The block whose pages hold `at` (an access across a block's first page boundary may report its first
+            // byte, below them: up to 64 bytes below count, after every block's own pages).
+            int blockAt(uintptr_t at)
+            {
+                for (int i = 0; i < kBlocks; ++i)
+                    if (g_state[i].armed && at >= g_state[i].pageLo && at < g_state[i].pageHi)
+                        return i;
+                for (int i = 0; i < kBlocks; ++i)
+                    if (g_state[i].armed && at + 64 >= g_state[i].pageLo && at < g_state[i].pageHi)
+                        return i;
+                return -1;
             }
 
             LONG CALLBACK handler(EXCEPTION_POINTERS *e)
@@ -60,18 +111,18 @@ namespace dc::decomp
                 if (e->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION ||
                     e->ExceptionRecord->NumberParameters < 2 || !g_ram)
                     return EXCEPTION_CONTINUE_SEARCH;
-                const uintptr_t at = static_cast<uintptr_t>(e->ExceptionRecord->ExceptionInformation[1]);
-                // (An access across the pages' first boundary may report its first byte, below them.)
-                if (at + 64 < g_pageLo || at >= g_pageHi)
+                const int i = blockAt(static_cast<uintptr_t>(e->ExceptionRecord->ExceptionInformation[1]));
+                if (i < 0)
                     return EXCEPTION_CONTINUE_SEARCH;
                 std::lock_guard<std::mutex> lock(g_mutex);
-                if (g_record.native) // another thread's fault may have evicted it already
+                if (g_blocks[i].native) // another thread's fault may have evicted it already
                 {
-                    evict();
-                    ++g_evictions;
-                    g_evictedAt = g_frame.load(std::memory_order_relaxed);
-                    ++g_byGuest[g_pc ? g_pc() : 0];
-                    ++g_byNative[static_cast<uintptr_t>(e->ContextRecord->Rip) -
+                    Block &b = g_state[i];
+                    evict(i);
+                    ++b.evictions;
+                    b.evictedAt = g_frame.load(std::memory_order_relaxed);
+                    ++b.byGuest[g_pc ? g_pc() : 0];
+                    ++b.byNative[static_cast<uintptr_t>(e->ContextRecord->Rip) -
                                  reinterpret_cast<uintptr_t>(GetModuleHandleA(nullptr))];
                 }
                 return EXCEPTION_CONTINUE_EXECUTION;
@@ -86,24 +137,37 @@ namespace dc::decomp
                 return;
             if (const char *e = std::getenv("DC_WATCH"); e && *e)
                 return;
-            // The check copies all of RAM before and after each routine it checks (each copy would evict the block):
-            // there the block stays in guest RAM, and the check compares the routines alone.
+            // The check copies all of RAM before and after each routine it checks (each copy would evict the blocks):
+            // there they stay in guest RAM, and the check compares the routines alone.
             if (const char *e = std::getenv("DC_DECOMP"); e && std::strcmp(e, "check") == 0)
                 return;
-            // From the record's start (its first page's other bytes, SystemMesBuffer's last, are never touched in a
-            // run: a touch there would only take the record out) to the end of its last whole page (the page after is
-            // the sound driver's, touched all the time: the record's last bytes there stay in guest RAM).
             const uintptr_t base = reinterpret_cast<uintptr_t>(ram);
-            g_pageLo = (base + kSaveData) & ~uintptr_t(0xfff);
-            g_pageHi = (base + kSaveData + kSaveDataSize) & ~uintptr_t(0xfff);
-            g_record.lo = kSaveData;
-            g_record.size = static_cast<uint32_t>(g_pageHi - base - kSaveData);
             g_ram = ram;
             g_pc = std::move(pc);
             AddVectoredExceptionHandler(1, handler);
-            std::memcpy(g_native, ram + g_record.lo, g_record.size);
-            protect(PAGE_NOACCESS);
-            g_record.native = g_native;
+            uint32_t lo = 0xFFFFFFFFu, hi = 0, offset = 0;
+            for (int i = 0; i < kBlocks; ++i)
+            {
+                const Spec &s = kSpecs[i];
+                Block &b = g_state[i];
+                b.native = g_pool + offset;
+                offset += pooled(s.size);
+                // Guest RAM is not page-aligned on the host: the block's whole host pages only (its head page too
+                // where the spec says so).
+                const uintptr_t from = base + s.lo, to = base + s.lo + s.size;
+                b.pageLo = s.head ? from & ~uintptr_t(0xfff) : (from + 0xfff) & ~uintptr_t(0xfff);
+                b.pageHi = to & ~uintptr_t(0xfff);
+                if (b.pageHi <= b.pageLo)
+                    continue;
+                g_blocks[i].lo = s.head ? s.lo : static_cast<uint32_t>(b.pageLo - base);
+                g_blocks[i].size = static_cast<uint32_t>(b.pageHi - base - g_blocks[i].lo);
+                b.armed = true;
+                bringHome(i);
+                lo = std::min(lo, g_blocks[i].lo);
+                hi = std::max(hi, g_blocks[i].lo + g_blocks[i].size);
+            }
+            if (hi > lo)
+                g_blocksLo = lo, g_blocksSpan = hi - lo;
 #else
             (void)ram;
             (void)pc;
@@ -113,32 +177,45 @@ namespace dc::decomp
         void reclaim()
         {
 #ifdef _WIN32
-            if (g_record.native || !g_ram || g_frame.load(std::memory_order_relaxed) == g_evictedAt)
+            if (!g_out.load(std::memory_order_relaxed) || !g_ram)
                 return;
+            const uint64_t frame = g_frame.load(std::memory_order_relaxed);
             std::lock_guard<std::mutex> lock(g_mutex);
-            std::memcpy(g_native, g_ram + g_record.lo, g_record.size);
-            protect(PAGE_NOACCESS);
-            g_record.native = g_native;
-            ++g_reclaims;
+            for (int i = 0; i < kBlocks; ++i)
+                if (g_state[i].armed && !g_blocks[i].native && g_state[i].evictedAt != frame)
+                {
+                    bringHome(i);
+                    ++g_state[i].reclaims;
+                }
 #endif
         }
 
-        void returned(uint32_t callee)
+        uint32_t native()
+        {
+            uint32_t mask = 0;
+            for (int i = 0; i < kBlocks; ++i)
+                if (g_blocks[i].native)
+                    mask |= 1u << i;
+            return mask;
+        }
+
+        void returned(uint32_t callee, uint32_t before)
         {
 #ifdef _WIN32
-            if (g_record.native || !g_ram)
+            if (!(g_out.load(std::memory_order_relaxed) & before) || !g_ram)
                 return;
             std::lock_guard<std::mutex> lock(g_mutex);
-            std::memcpy(g_native, g_ram + g_record.lo, g_record.size);
-            protect(PAGE_NOACCESS);
-            g_record.native = g_native;
-            ++g_windows[callee];
+            for (int i = 0; i < kBlocks; ++i)
+                if ((before >> i & 1) && !g_blocks[i].native)
+                {
+                    bringHome(i);
+                    ++g_state[i].windows[callee];
+                }
 #else
             (void)callee;
+            (void)before;
 #endif
         }
-
-        bool native() { return g_record.native != nullptr; }
 
         void frame(uint64_t f) { g_frame.store(f, std::memory_order_relaxed); }
 
@@ -148,38 +225,48 @@ namespace dc::decomp
             if (!g_ram)
                 return;
             std::lock_guard<std::mutex> lock(g_mutex);
-            if (g_record.native)
-                evict();
+            for (int i = 0; i < kBlocks; ++i)
+                if (g_blocks[i].native)
+                    evict(i);
             g_ram = nullptr; // for good: no reclaim
 #endif
         }
 
         void report(const std::function<std::string(uint32_t)> &name)
         {
-            for (const auto &[callee, n] : g_windows)
-                std::printf("[dc:record] callee %8llu  0x%08x %s\n", (unsigned long long)n, callee,
-                            name ? name(callee).c_str() : "");
-            if (!g_evictions && !g_reclaims && g_byGuest.empty())
+            for (int i = 0; i < kBlocks; ++i)
             {
-                std::printf("[dc:record] 0x%x..0x%x native the whole run (no eviction)\n", g_record.lo,
-                            g_record.lo + g_record.size);
-                return;
+                const Block &b = g_state[i];
+                const NativeBlock &n = g_blocks[i];
+                const char *tag = kSpecs[i].name;
+                if (!b.armed)
+                    continue;
+                for (const auto &[callee, count] : b.windows)
+                    std::printf("[dc:record] %s: callee %8llu  0x%08x %s\n", tag, (unsigned long long)count, callee,
+                                name ? name(callee).c_str() : "");
+                if (!b.evictions && !b.reclaims && b.byGuest.empty())
+                {
+                    std::printf("[dc:record] %s: 0x%x..0x%x native the whole run (no eviction)\n", tag, n.lo,
+                                n.lo + n.size);
+                    continue;
+                }
+                std::printf("[dc:record] %s: 0x%x..0x%x: %llu evictions, %llu reclaims\n", tag, n.lo, n.lo + n.size,
+                            (unsigned long long)b.evictions, (unsigned long long)b.reclaims);
+                std::vector<std::pair<uint64_t, uint64_t>> order;
+                for (const auto &[at, count] : b.byGuest)
+                    order.emplace_back(count, at);
+                std::sort(order.rbegin(), order.rend());
+                for (const auto &[count, at] : order)
+                {
+                    const uint32_t pc = static_cast<uint32_t>(at), ra = static_cast<uint32_t>(at >> 32);
+                    std::printf("[dc:record] %s: guest %8llu  0x%08x %s  (ra 0x%08x %s)\n", tag,
+                                (unsigned long long)count, pc, name ? name(pc).c_str() : "", ra,
+                                name ? name(ra).c_str() : "");
+                }
+                for (const auto &[at, count] : b.byNative)
+                    std::printf("[dc:record] %s: native %8llu  +0x%llx\n", tag, (unsigned long long)count,
+                                (unsigned long long)at);
             }
-            std::printf("[dc:record] 0x%x..0x%x: %llu evictions, %llu reclaims\n", g_record.lo,
-                        g_record.lo + g_record.size, (unsigned long long)g_evictions,
-                        (unsigned long long)g_reclaims);
-            std::vector<std::pair<uint64_t, uint64_t>> order;
-            for (const auto &[at, n] : g_byGuest)
-                order.emplace_back(n, at);
-            std::sort(order.rbegin(), order.rend());
-            for (const auto &[n, at] : order)
-            {
-                const uint32_t pc = static_cast<uint32_t>(at), ra = static_cast<uint32_t>(at >> 32);
-                std::printf("[dc:record] guest %8llu  0x%08x %s  (ra 0x%08x %s)\n", (unsigned long long)n, pc,
-                            name ? name(pc).c_str() : "", ra, name ? name(ra).c_str() : "");
-            }
-            for (const auto &[at, n] : g_byNative)
-                std::printf("[dc:record] native %8llu  +0x%llx\n", (unsigned long long)n, (unsigned long long)at);
         }
     }
 }

@@ -1,19 +1,21 @@
-// The save record's native home (decomp/README.md, "Native state"): CSaveData, save_data at 0x1CD4140, 0x131C0 bytes
-// (the play time, the flags, the party, the items and weapons, the towns). The game reaches it through pointers, so its
-// bytes cannot move field by field as the gp words did. The block moves whole, from its start to the end of the last
-// host page it covers whole (all but its last 0 to 4 KB, as guest RAM lies on the host's pages: the page after is the
-// sound driver's, touched all the time, and those bytes stay in guest RAM), into a native array; at() (guest.h) and
-// home() reach that array instead.
+// The native blocks (decomp/README.md, "Native state"): whole blocks of guest RAM the game reaches through pointers,
+// whose bytes cannot move field by field as the gp words did: the save record (CSaveData, save_data at 0x1CD4140,
+// 0x131C0 bytes: the play time, the flags, the party, the items and weapons, the towns) and the town's villagers
+// (EdVillager at 0x1D25B90, 0xCE40 bytes). Each moves whole into a native array, which at() (guest.h) and home() reach
+// instead of guest RAM: its whole host pages (guest RAM is not page-aligned on the host), so the bytes on a partial
+// page at either end stay in guest RAM. The save record takes its first page whole (its other bytes, SystemMesBuffer's
+// last, are never touched in a run); its last 0 to 4 KB stay (the page after is the sound driver's, touched all the
+// time).
 //
-// Guest code, or native code reading guest RAM directly, may still touch the block: its host pages are taken away
-// (PAGE_NOACCESS), and a touch faults into a vectored handler. The handler evicts the block (copies it back into its
+// Guest code, or native code reading guest RAM directly, may still touch a block: its host pages are taken away
+// (PAGE_NOACCESS), and a touch faults into a vectored handler. The handler evicts that block (copies it back into its
 // guest pages, gives them back: at() reaches guest RAM again) and lets the access run on. The block comes home (copied
-// back into the array, the pages taken away) as soon as the decompiled routine's call that took it out returns, else at
-// a decompiled routine's entry in a later host frame. Nothing can read a stale copy, whatever reaches the block;
-// "[dc:record]" at exit says what took it out.
+// back into the array, the pages taken away) as soon as the decompiled routine's call that took it out returns, else
+// at a decompiled routine's entry in a later host frame. Nothing can read a stale copy, whatever reaches the block;
+// "[dc:record]" at exit says what took each out.
 //
-// DC_DECOMP=on (the check copies all of RAM around each routine it checks), Windows only; DC_RECORD=0 keeps it in guest
-// RAM; off with DC_WATCH (its census).
+// DC_DECOMP=on (the check copies all of RAM around each routine it checks), Windows only; DC_RECORD=0 keeps them in
+// guest RAM; off with DC_WATCH (its census).
 #pragma once
 
 #include <cstdint>
@@ -22,23 +24,23 @@
 
 namespace dc::decomp::record
 {
-    // Moves the block into its native home (ram: the 32 MB guest RAM). `pc` gives the running guest code's pc, and its
-    // ra in the high half.
+    // Moves the blocks into their native homes (ram: the 32 MB guest RAM). `pc` gives the running guest code's pc, and
+    // its ra in the high half.
     void start(uint8_t *ram, std::function<uint64_t()> pc);
     // At a decompiled routine's entry (the EE thread, no guest code half-way through an instruction): reclaims the
-    // block if it was evicted in an earlier host frame.
+    // blocks evicted in an earlier host frame.
     void reclaim();
-    // Whether the record is in its native home now.
-    bool native();
-    // After a decompiled routine's call of guest or native code (Call::callGuest) during which the record was taken out
-    // (a touch of its guest pages: the libraries' memcpy and memset and the memory card's services copy guest RAM
-    // directly): brings it home at once, and counts the callee.
-    void returned(uint32_t callee);
+    // The blocks in their native homes now (a bit each).
+    uint32_t native();
+    // After a decompiled routine's call of guest or native code (Call::callGuest), `before` the blocks native before
+    // it: brings home at once those the call took out (a touch of their guest pages: the libraries' memcpy and memset
+    // and the memory card's services copy guest RAM directly), and counts the callee.
+    void returned(uint32_t callee, uint32_t before);
     // The host frame (host.onFrame): an evicted block waits for the next one.
     void frame(uint64_t f);
     // Back into guest RAM for good (before the RAM is dumped: a write from protected pages fails without a fault).
     void stop();
-    // "[dc:record]" lines: the callees that took it out, the evictions and reclaims, the guest code and the native
-    // instructions that evicted it.
+    // "[dc:record]" lines, by block: the callees that took it out, the evictions and reclaims, the guest code and the
+    // native instructions that evicted it.
     void report(const std::function<std::string(uint32_t)> &name);
 }

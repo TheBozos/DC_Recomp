@@ -502,7 +502,7 @@ namespace dc::decomp
                 return;
             }
             NativeHome home(ram);
-            record::reclaim(); // the save record back in its native home, if guest code took it out in an earlier frame
+            record::reclaim(); // the native blocks back in their homes, if guest code took one out in an earlier frame
             ++g_depth;
             if (g_mode == Mode::check && g_depth == 1 && b->routine->waits)
                 ++b->skipped;
@@ -573,12 +573,12 @@ namespace dc::decomp
             // As the generated code calls an address it does not know statically: overrides (ours included), library
             // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
             // does a recursive call's return there; the thread then runs on from there in recompiled code.
-            const bool native = record::native(); // the save record (record.h), if the callee takes it out
+            const uint32_t native = record::native(); // the native blocks (record.h), if the callee takes one out
             bozo_call_indirect(ram, ctx, rt, callee);
             if (ctx->leaving)
-                return true; // (the record, taken out, comes home at a routine's entry in a later frame)
+                return true; // (a block taken out comes home at a routine's entry in a later frame)
             if (native)
-                record::returned(callee);
+                record::returned(callee, native);
             if (ctx->pc != site)
                 fault("a call to", callee, ctx->pc);
             return false;
@@ -626,8 +626,10 @@ namespace dc::decomp
 
     uint8_t *home(uint8_t *ram, uint32_t address)
     {
-        if (g_record.native && address - g_record.lo < g_record.size)
-            return g_record.native + (address - g_record.lo);
+        if (address - g_blocksLo < g_blocksSpan)
+            for (const NativeBlock &b : g_blocks)
+                if (b.native && address - b.lo < b.size)
+                    return b.native + (address - b.lo);
         if (!g_guestHome)
             for (size_t i = 0; i < kHomeCount; ++i)
                 if (address - kHomes[i].guest < kHomes[i].size)

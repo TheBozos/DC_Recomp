@@ -2265,4 +2265,70 @@ namespace dc::game
         call.close(0x20, saves);
     }
     DC_RESUMES(0x157010, 0x157034);
+
+    // void CCharacter::TexAnimeOn(int): its texture animation's slot started (CTextureAnime at + 0xDC). (The port's
+    // probe hook (DC_PROBE_COPIES) wraps it and runs it as its original.)
+    DC_ROUTINE(0x138080, "TexAnimeOn__10CCharacterFi", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x138094: goto L138094;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(r[4].uw[0] + 0xdc);
+        if (call.callGuest(8, 0x167b40, 0x138094)) // CTextureAnime::Enable
+            return;
+    L138094:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x138080, 0x138094);
+
+    // void CCharacter::TexAnimeOff(int): its texture animation's slot stopped. (The port's probe hook (DC_PROBE_COPIES)
+    // wraps it and runs it as its original.)
+    DC_ROUTINE(0x1380b0, "TexAnimeOff__10CCharacterFi", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1380c4: goto L1380c4;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(r[4].uw[0] + 0xdc);
+        if (call.callGuest(8, 0x167b80, 0x1380c4)) // CTextureAnime::Disable
+            return;
+    L1380c4:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1380b0, 0x1380c4);
+
+    // void CCharacter::ClearTexAnime(): every slot of its texture animation stopped. (The port's probe hook
+    // (DC_PROBE_COPIES) wraps it and runs it as its original.)
+    DC_ROUTINE(0x138020, "ClearTexAnime__10CCharacterFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x138034: goto L138034;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(r[4].uw[0] + 0xdc);
+        if (call.callGuest(8, 0x167ae0, 0x138034)) // CTextureAnime::DisableAll
+            return;
+    L138034:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x138020, 0x138034);
 }

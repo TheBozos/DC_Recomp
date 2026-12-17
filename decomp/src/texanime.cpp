@@ -452,4 +452,86 @@ namespace dc::game
         return;
     }
     DC_RESUMES(0x167820, 0x167834);
+
+    // void CTextureAnime::Enable(int): a slot (0..23) on (its flag at + slot x 4). (The port's probe hook
+    // (DC_PROBE_COPIES) wraps it and runs it as its original.)
+    DC_ROUTINE(0x167b40, "Enable__13CTextureAnimeFi", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L167b54;
+        r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L167b5c;
+    L167b54:
+        goto L167b6c;
+    L167b5c:
+        r[6].ud[0] = 1;
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+        word(call, r[3].uw[0]) = r[6].uw[0];
+    L167b6c:
+        return;
+    }
+
+    // void CTextureAnime::Disable(int): a slot (0..23) off: its flag cleared, its current key back to its first (+
+    // 0x120 from + 0x60), its frame count (+ 0x180) cleared. (The port's probe hook (DC_PROBE_COPIES) wraps it and runs
+    // it as its original.)
+    DC_ROUTINE(0x167b80, "Disable__13CTextureAnimeFi", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L167b94;
+        r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L167b9c;
+    L167b94:
+        goto L167bb4;
+    L167b9c:
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[4].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+        word(call, r[4].uw[0]) = 0;
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x60));
+        word(call, r[4].uw[0] + 0x120) = r[3].uw[0];
+        word(call, r[4].uw[0] + 0x180) = 0;
+    L167bb4:
+        return;
+    }
+
+    // void CTextureAnime::DisableAll(): every slot stopped. (The port's probe hook (DC_PROBE_COPIES) wraps it and runs
+    // it as its original.)
+    DC_ROUTINE(0x167ae0, "DisableAll__13CTextureAnimeFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x167b10: goto L167b10;
+        case 0x167b00: goto L167b00;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = {};
+        goto L167b14;
+    L167b00:
+        r[4] = r[17];
+        r[5] = r[16];
+        if (call.callGuest(8, 0x167b80, 0x167b10)) // CTextureAnime::Disable
+            return;
+    L167b10:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L167b14:
+        r[3].ud[0] = sd(r[16].ud[0]) < 24 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x167b00))
+                return;
+            goto L167b00;
+        }
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x167ae0, 0x167b10, 0x167b00);
 }

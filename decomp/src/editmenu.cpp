@@ -27,6 +27,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
@@ -556,7 +557,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1312d0, 0x210b64)) // CTextureManager::GetTexture
             return;
     textured:
-        gpWord(call, -0x6960) = r[2].uw[0];
+        world().stayTexture = r[2].uw[0];
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = sx(kPad);
         r[5].ud[0] = 0x78;
@@ -3208,4 +3209,424 @@ namespace dc::game
         return;
     }
     DC_RESUMES(0x212270, 0x2122b8);
+
+    // GetEditMenuIconPos(int, int *): it calls GetEditMenuMax.
+    DC_ROUTINE(0x2103f0, "GetEditMenuIconPos__FiPi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x21044c: goto L21044c;
+        case 0x210464: goto L210464;
+        case 0x210498: goto L210498;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[3].ud[0] = sx(call.sp() + 0x38);
+        f[0] = gpWord(call, -0x76f0);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x76ec))));
+        word(call, r[3].uw[0]) = f[0];
+        half(call, r[3].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+        r[3].ud[0] = sx(call.sp() + 0x40);
+        f[0] = gpWord(call, -0x76e8);
+        r[2].ud[0] = byte(call, call.gpRelative(-0x76e4));
+        word(call, r[3].uw[0]) = f[0];
+        byte(call, r[3].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
+        r[3].ud[0] = sx(call.sp() + 0x48);
+        f[0] = gpWord(call, -0x76e0);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x76dc))));
+        word(call, r[3].uw[0]) = f[0];
+        half(call, r[3].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+        if (call.callGuest(8, 0x2102e0, 0x21044c)) // GetEditMenuMax
+            return;
+    L21044c:
+        r[3].ud[0] = 5;
+        if (r[2].ud[0] != r[3].ud[0])
+            goto L210480;
+        r[5] = {};
+        goto L210474;
+    L210464:
+        r[4].ud[0] = sx(r[5].uw[0] + call.sp());
+        r[3].ud[0] = byte(call, r[4].uw[0] + 0x40);
+        byte(call, r[4].uw[0] + 0x48) = static_cast<uint8_t>(r[3].uw[0]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L210474:
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x210464))
+                return;
+            goto L210464;
+        }
+    L210480:
+        r[3].ud[0] = 6;
+        if (r[2].ud[0] != r[3].ud[0])
+            goto L2104b4;
+        r[5] = {};
+        goto L2104a8;
+    L210498:
+        r[4].ud[0] = sx(r[5].uw[0] + call.sp());
+        r[3].ud[0] = byte(call, r[4].uw[0] + 0x38);
+        byte(call, r[4].uw[0] + 0x48) = static_cast<uint8_t>(r[3].uw[0]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L2104a8:
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x210498))
+                return;
+            goto L210498;
+        }
+    L2104b4:
+        r[3].ud[0] = sx(r[17].uw[0] + call.sp());
+        r[3].ud[0] = byte(call, r[3].uw[0] + 0x48);
+        word(call, r[16].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(r[17].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] + 0x4a);
+        word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x2103f0, 0x21044c, 0x210464, 0x210498);
+
+    // CalMoveToMenuIcon(): it calls GetEditMenuMax, GetEditMenuIconPos, fptosi, abs.
+    DC_ROUTINE(0x2108f0, "CalMoveToMenuIcon__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
+                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x210924: goto L210924;
+        case 0x210948: goto L210948;
+        case 0x210988: goto L210988;
+        case 0x210994: goto L210994;
+        case 0x210a0c: goto L210a0c;
+        case 0x210a18: goto L210a18;
+        case 0x210934: goto L210934;
+        default: break;
+        }
+        call.open(0x90, saves);
+        r[18] = {};
+        r[19] = {};
+        if (call.callGuest(8, 0x2102e0, 0x210924)) // GetEditMenuMax
+            return;
+    L210924:
+        r[20] = r[2];
+        r[21] = {};
+        goto L210a64;
+    L210934:
+        r[22] = {};
+        r[4] = r[21];
+        r[5].ud[0] = sx(call.sp() + 0x88);
+        if (call.callGuest(8, 0x2103f0, 0x210948)) // GetEditMenuIconPos
+            return;
+    L210948:
+        r[16].ud[0] = sx(r[21].uw[0] << 3);
+        r[2].ud[0] = 0x1da0000;
+        r[2].ud[0] = 0x1d9ef20;
+        r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        f[1] = word(call, r[17].uw[0]);
+        f[0] = word(call, call.sp() + 0x88);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fsub(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[12], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[17].uw[0]) = f[0];
+        if (call.callGuest(8, 0x1110b0, 0x210988)) // fptosi
+            return;
+    L210988:
+        r[4] = r[2];
+        if (call.callGuest(8, 0x1001c8, 0x210994)) // abs
+            return;
+    L210994:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L2109cc;
+        }
+        f[0] = word(call, call.sp() + 0x88);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        word(call, r[17].uw[0]) = f[0];
+        r[22].ud[0] = sx(r[22].uw[0] + 0x1);
+    L2109cc:
+        r[17].ud[0] = sx(call.sp() + 0x8c);
+        f[0] = word(call, r[17].uw[0]);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x1da0000;
+        r[2].ud[0] = 0x1d9ef24;
+        r[16].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        f[1] = word(call, r[16].uw[0]);
+        f[12] = bozo::fsub(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[12], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[16].uw[0]) = f[0];
+        if (call.callGuest(8, 0x1110b0, 0x210a0c)) // fptosi
+            return;
+    L210a0c:
+        r[4] = r[2];
+        if (call.callGuest(8, 0x1001c8, 0x210a18)) // abs
+            return;
+    L210a18:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L210a50;
+        }
+        f[0] = word(call, r[17].uw[0]);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        word(call, r[16].uw[0]) = f[0];
+        r[22].ud[0] = sx(r[22].uw[0] + 0x1);
+    L210a50:
+        r[2].ud[0] = sd(r[22].ud[0]) < 2 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L210a60;
+        r[19].ud[0] = sx(r[19].uw[0] + 0x1);
+    L210a60:
+        r[21].ud[0] = sx(r[21].uw[0] + 0x1);
+    L210a64:
+        r[2].ud[0] = sd(r[21].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x210934))
+                return;
+            goto L210934;
+        }
+        r[2].ud[0] = sd(r[19].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L210a80;
+        r[18].ud[0] = 1;
+    L210a80:
+        r[2] = r[18];
+        goto out;
+    out:
+        call.close(0x90, saves);
+    }
+    DC_RESUMES(0x2108f0, 0x210924, 0x210948, 0x210988, 0x210994, 0x210a0c, 0x210a18, 0x210934);
+
+    // EditMenuSelectDraw(): it calls DrawMoveMenuIcon, GetEditMenuMax, GetMenuIconInfo, DrawMenuWaku, fptosi,
+    // DrawMenuObjectVibe, ClsMes::MakeMesWin.
+    DC_ROUTINE(0x211780, "EditMenuSelectDraw__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x2117a0: goto L2117a0;
+        case 0x2117a8: goto L2117a8;
+        case 0x2118e0: goto L2118e0;
+        case 0x211924: goto L211924;
+        case 0x211934: goto L211934;
+        case 0x211948: goto L211948;
+        case 0x211960: goto L211960;
+        case 0x21198c: goto L21198c;
+        default: break;
+        }
+        call.open(0x40, saves);
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        if (call.callGuest(8, 0x2104f0, 0x2117a0)) // DrawMoveMenuIcon
+            return;
+    L2117a0:
+        if (call.callGuest(8, 0x2102e0, 0x2117a8)) // GetEditMenuMax
+            return;
+    L2117a8:
+        r[1].ud[0] = 0x1da0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ef58)));
+        f[0] = r[4].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        r[3].ud[0] = 0x41800000;
+        f[2] = r[3].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[2], f[0]);
+        r[3].ud[0] = 0x42400000;
+        f[0] = r[3].uw[0];
+        f[20] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[3].ud[0] = 6;
+        if (r[2].ud[0] != r[3].ud[0])
+            goto L21181c;
+        r[5].ud[0] = r[4].ud[0] << 56;
+        r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 56);
+        r[3].ud[0] = sx(r[2].uw[0] - 0x2);
+        if (r[5].ud[0] != r[3].ud[0])
+            goto L211800;
+        f[20] = bozo::fsub(call.ctx, f[20], f[2]);
+    L211800:
+        r[3].ud[0] = sx(r[2].uw[0] - 0x1);
+        if (r[5].ud[0] != r[3].ud[0])
+            goto L21181c;
+        r[3].ud[0] = 0x42400000;
+        f[0] = r[3].uw[0];
+        f[20] = bozo::fsub(call.ctx, f[20], f[0]);
+    L21181c:
+        r[3].ud[0] = 5;
+        if (r[2].ud[0] != r[3].ud[0])
+            goto L21184c;
+        r[3].ud[0] = r[4].ud[0] << 56;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 56);
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L21184c;
+        r[2].ud[0] = 0x42000000;
+        f[0] = r[2].uw[0];
+        f[20] = bozo::fsub(call.ctx, f[20], f[0]);
+    L21184c:
+        r[2].ud[0] = 0x42200000;
+        f[1] = r[2].uw[0];
+        f[0] = r[4].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x42980000;
+        f[0] = r[2].uw[0];
+        f[21] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[1].ud[0] = 0x1da0000;
+        f[2] = word(call, 0x1d9ef50);
+        f[1] = bozo::fsub(call.ctx, f[20], f[2]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[2], f[0]);
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1d9ef50) = f[0];
+        r[1].ud[0] = 0x1da0000;
+        f[2] = word(call, 0x1d9ef54);
+        f[1] = bozo::fsub(call.ctx, f[21], f[2]);
+        r[2].ud[0] = 0x40400000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[2], f[0]);
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1d9ef54) = f[0];
+        r[1].ud[0] = 0x1da0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ef58)));
+        r[2].ud[0] = sx(call.gpRelative(-0x76f8));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        if (call.callGuest(8, 0x22df40, 0x2118e0)) // GetMenuIconInfo
+            return;
+    L2118e0:
+        r[17] = r[2];
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1c));
+        r[4].ud[0] = sx(r[2].uw[0] + 0x4a);
+        r[2].ud[0] = 0x41900000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fadd(call.ctx, f[0], f[20]);
+        r[2].ud[0] = 0x41700000;
+        f[0] = r[2].uw[0];
+        f[13] = bozo::fsub(call.ctx, f[21], f[0]);
+        r[5].ud[0] = 0x28;
+        r[6] = {};
+        r[7].ud[0] = sx(world().stayTexture);
+        r[8].ud[0] = 0x80;
+        if (call.callGuest(8, 0x217b00, 0x211924)) // DrawMenuWaku
+            return;
+    L211924:
+        r[1].ud[0] = 0x1da0000;
+        f[12] = word(call, 0x1d9ef50);
+        if (call.callGuest(8, 0x1110b0, 0x211934)) // fptosi
+            return;
+    L211934:
+        r[16] = r[2];
+        r[1].ud[0] = 0x1da0000;
+        f[12] = word(call, 0x1d9ef54);
+        if (call.callGuest(8, 0x1110b0, 0x211948)) // fptosi
+            return;
+    L211948:
+        r[4] = r[16];
+        r[5] = r[2];
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 0x40;
+        if (call.callGuest(8, 0x216f40, 0x211960)) // DrawMenuObjectVibe
+            return;
+    L211960:
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da23e8) = 0;
+        r[1].ud[0] = 0x1da0000;
+        r[3].ud[0] = sx(word(call, 0x1da3a0c));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x24)));
+        if (r[3].ud[0] == r[5].ud[0])
+            goto L21198c;
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da2350;
+        if (call.callGuest(8, 0x150550, 0x21198c)) // ClsMes::MakeMesWin
+            return;
+    L21198c:
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x211780, 0x2117a0, 0x2117a8, 0x2118e0, 0x211924, 0x211934, 0x211948, 0x211960, 0x21198c);
+
+    // EditMenuToExitDraw(): it calls DrawMoveMenuIcon.
+    DC_ROUTINE(0x211d40, "EditMenuToExitDraw__Fv", calls, v0)
+    {
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x211d50: goto L211d50;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x2104f0, 0x211d50)) // DrawMoveMenuIcon
+            return;
+    L211d50:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x211d40, 0x211d50);
+
+    // AtoraMoveDraw(): a leaf (no calls).
+    DC_ROUTINE(0x2120d0, "AtoraMoveDraw__Fv", leaf, v0)
+    {
+        return;
+    }
+
+    // AtoraMove(): it calls EditMenuExit.
+    DC_ROUTINE(0x2120e0, "AtoraMove__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x2120f0: goto L2120f0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x210da0, 0x2120f0)) // EditMenuExit
+            return;
+    L2120f0:
+        r[2].ud[0] = 3;
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19bd0) = r[2].uw[0];
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x2120e0, 0x2120f0);
 }

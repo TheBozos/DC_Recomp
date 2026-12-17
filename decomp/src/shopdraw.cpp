@@ -1657,4 +1657,104 @@ namespace dc::game
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x1ecd10, 0x1ece08, 0x1ecdb4, 0x1ecebc, 0x1ece4c, 0x1ece2c, 0x1ecf44, 0x1ecef0);
+
+    // DrawLocalTicket(int, int, int, int, int, int, int): it calls CalItemMoney, DrawBigSellTicket,
+    // DrawSmallSellTicket.
+    DC_ROUTINE(0x1ecbc0, "DrawLocalTicket__Fiiiiiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1ecc0c: goto L1ecc0c;
+        case 0x1ecc8c: goto L1ecc8c;
+        case 0x1eccfc: goto L1eccfc;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[14] = r[4];
+        r[13] = r[5];
+        r[12] = r[6];
+        r[11] = r[7];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d900e4));
+        if (r[8].ud[0] != r[2].ud[0])
+            goto L1ecc94;
+        r[1].ud[0] = 0x1d90000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d900d2)));
+        r[2].ud[0] = 1;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1ecc94;
+        r[4] = r[9];
+        r[5] = {};
+        if (call.callGuest(8, 0x1eb2d0, 0x1ecc0c)) // CalItemMoney
+            return;
+    L1ecc0c:
+        r[5] = r[2];
+        if (sd(r[5].ud[0]) >= 0)
+            goto L1ecc1c;
+        r[5].ud[0] = 1;
+    L1ecc1c:
+        r[7].ud[0] = 5;
+        bozo::div(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[7].uw[0]);
+        r[4].ud[0] = call.ctx->hi;
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 3);
+        r[6].ud[0] = sx(r[14].uw[0] + r[3].uw[0]);
+        bozo::div(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[7].uw[0]);
+        if (r[7].ud[0] != 0)
+            goto L1ecc50;
+        call.ctx->pc = 0x1ecc4c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+    L1ecc50:
+        r[4].ud[0] = call.ctx->lo;
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 3);
+        r[7].ud[0] = sx(r[13].uw[0] + r[3].uw[0]);
+        r[1].ud[0] = sd(r[7].ud[0]) < sd(r[12].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ecc7c;
+        r[1].ud[0] = sd(r[7].ud[0]) < sd(r[11].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1eccfc;
+    L1ecc7c:
+        r[4] = {};
+        r[8].ud[0] = 0x80;
+        if (call.callGuest(8, 0x1ec950, 0x1ecc8c)) // DrawBigSellTicket
+            return;
+    L1ecc8c:
+        goto L1eccfc;
+    L1ecc94:
+        r[4].ud[0] = 5;
+        bozo::div(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[4].uw[0]);
+        r[3].ud[0] = call.ctx->hi;
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[6].ud[0] = sx(r[14].uw[0] + r[2].uw[0]);
+        bozo::div(call.ctx->hi, call.ctx->lo, r[8].uw[0], r[4].uw[0]);
+        if (r[4].ud[0] != 0)
+            goto L1eccc8;
+        call.ctx->pc = 0x1eccc4; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+    L1eccc8:
+        r[3].ud[0] = call.ctx->lo;
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[7].ud[0] = sx(r[13].uw[0] + r[2].uw[0]);
+        r[4] = {};
+        r[5] = r[6];
+        r[6] = r[7];
+        r[7] = r[12];
+        r[8] = r[11];
+        r[9] = r[10];
+        if (call.callGuest(8, 0x1ec870, 0x1eccfc)) // DrawSmallSellTicket
+            return;
+    L1eccfc:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1ecbc0, 0x1ecc0c, 0x1ecc8c, 0x1eccfc);
 }

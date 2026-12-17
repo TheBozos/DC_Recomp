@@ -4,6 +4,7 @@
 // and writers.
 // BtSystemScriptAfter resets the battle's state after it (the follow camera set behind the player or where the camera
 // was); BtSetMapJumpFloor sets the dungeon floor (world.h: dungeonFloor; also initialize_data, _GET_DUNGEON_FLOOR).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -2181,4 +2182,115 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1bc580, 0x1bc5ac, 0x1bc5bc);
+
+    // GetStackInt(RS_STACKDATA *): it calls fptosi.
+    DC_ROUTINE(0x1bb930, "GetStackInt__FP12RS_STACKDATA", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bb954: goto L1bb954;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = 1;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1bb95c;
+        f[12] = word(call, r[4].uw[0] + 0x4);
+        if (call.callGuest(8, 0x1110b0, 0x1bb954)) // fptosi
+            return;
+    L1bb954:
+        goto L1bb964;
+    L1bb95c:
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+    L1bb964:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bb930, 0x1bb954);
+
+    // GetStackString(RS_STACKDATA *): a leaf (no calls).
+    DC_ROUTINE(0x1bb9b0, "GetStackString__FP12RS_STACKDATA", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        return;
+    }
+
+    // SetStack(RS_STACKDATA *, int): a leaf (no calls).
+    DC_ROUTINE(0x1bb9c0, "SetStack__FP12RS_STACKDATAi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = 3;
+        if (r[6].ud[0] != r[3].ud[0])
+            goto L1bb9d8;
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        word(call, r[3].uw[0] + 0x4) = r[5].uw[0];
+    L1bb9d8:
+        return;
+    }
+
+    // _STOP_SND_NOW(RS_STACKDATA *, int): it calls GetStackInt, SndSeStop.
+    DC_ROUTINE(0x1e4830, "_STOP_SND_NOW__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1e4840: goto L1e4840;
+        case 0x1e4850: goto L1e4850;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1e1640, 0x1e4840)) // GetStackInt
+            return;
+    L1e4840:
+        r[4] = r[2];
+        r[5] = {};
+        if (call.callGuest(8, 0x15a8b0, 0x1e4850)) // SndSeStop
+            return;
+    L1e4850:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1e4830, 0x1e4840, 0x1e4850);
+
+    // GetStackFloat(RS_STACKDATA *): a leaf (no calls).
+    DC_ROUTINE(0x1bb980, "GetStackFloat__FP12RS_STACKDATA", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        if (r[2].ud[0] != 0)
+            goto L1bb99c;
+        f[0] = word(call, r[4].uw[0] + 0x4);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        goto L1bb9a4;
+    L1bb99c:
+        f[0] = word(call, r[4].uw[0] + 0x4);
+    L1bb9a4:
+        return;
+    }
+
+    // SetStack(RS_STACKDATA *, float): a leaf (no calls).
+    DC_ROUTINE(0x1bb9e0, "SetStack__FP12RS_STACKDATAf", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        r[5].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = 3;
+        if (r[5].ud[0] != r[3].ud[0])
+            goto L1bb9f8;
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        word(call, r[3].uw[0] + 0x4) = f[12];
+    L1bb9f8:
+        return;
+    }
 }

@@ -60,6 +60,8 @@ namespace dc::decomp
         std::vector<Label> g_labels; // every DC_RESUMES label, sorted
         // The port's overrides that run a routine as their original (portOriginal): address, its recompiled function.
         std::vector<std::pair<uint32_t, RecompiledFunction>> g_wrapped;
+        // The routines the port only calls (portRoutine), their recompiled functions: what runs while none is bound.
+        std::vector<std::pair<uint32_t, RecompiledFunction>> g_called;
         bool wrapped(uint32_t address)
         {
             return std::any_of(g_wrapped.begin(), g_wrapped.end(), [&](const auto &w) { return w.first == address; });
@@ -446,6 +448,9 @@ namespace dc::decomp
             for (const auto &w : g_wrapped)
                 if (w.first == ctx->pc)
                     return w.second(ram, ctx, rt);
+            for (const auto &c : g_called)
+                if (c.first == ctx->pc)
+                    return c.second(ram, ctx, rt);
             std::fprintf(stderr, "[dc:decomp] a port override's original entered at 0x%06x\n", ctx->pc);
             std::abort();
         }
@@ -782,6 +787,16 @@ namespace dc::decomp
             return nullptr;
         if (!wrapped(address))
             g_wrapped.push_back({address, generated});
+        return &original;
+    }
+
+    RecompiledFunction portRoutine(Runtime &rt, uint32_t address)
+    {
+        const RecompiledFunction generated = rt.functions.generated(address);
+        if (!generated)
+            return nullptr;
+        if (std::none_of(g_called.begin(), g_called.end(), [&](const auto &c) { return c.first == address; }))
+            g_called.push_back({address, generated});
         return &original;
     }
 }

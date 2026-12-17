@@ -111,7 +111,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1312d0, 0x223cf0)) // CTextureManager::GetTexture "stayframe"
             return;
     cursor:
-        gpWord(call, -0x6960) = r[2].uw[0];
+        world().stayTexture = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         half(call, kSelect) = static_cast<uint16_t>(r[22].uw[0]);
         w.eventItemBlock = r[21].uw[0];
@@ -825,7 +825,7 @@ namespace dc::game
         r[4].ud[0] = 0x24;
         r[5] = r[4];
         r[6] = {};
-        r[7].ud[0] = sx(gpWord(call, -0x6960));
+        r[7].ud[0] = sx(world().stayTexture);
         r[8] = r[16];
         if (call.callGuest(8, 0x217b00, 0x2251d0)) // DrawMenuWaku
             return;

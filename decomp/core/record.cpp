@@ -43,8 +43,9 @@ namespace dc::decomp
                 {"villagers", 0x1D25B90u, 0xCE40u, false},
                 // def_vrtx: the bone matrices the motions make (64 bytes each, 16 per motion step).
                 {"bones", 0x1CECF00u, 0xBB80u, false},
-                // mes_data and mes_buff: the messages read and their buffer.
-                {"messages", 0x1CFCE00u, 0x1BB80u, false},
+                // SystemMessage (a ClsMes), mes_data and mes_buff: the system message's window, the messages read and
+                // their buffer.
+                {"messages", 0x1CFB630u, 0x1D350u, false},
                 // anime_data: the characters' animation data.
                 {"anime data", 0x1D41970u, 0x6E00u, false},
                 // InteriorParts and MotionParts: the inside view's parts, the motions' parts.
@@ -65,6 +66,16 @@ namespace dc::decomp
                 {"object anime", 0x1D81F20u, 0x1B00u, false},
                 // SaveFileInfo: the save files' table the memory card menus fill.
                 {"save files", 0x1D9EF80u, 0x18C0u, false},
+                // TexManager: the texture manager and its records (CTexture, 0x50 bytes each from + 0x10F8: name, size,
+                // GS place, pixels), read by the decompiled lookups and the port's native draws (gameBytes).
+                {"textures", 0x1C75870u, 0x4E50u, false},
+                // EditMes2, EditEventMes1/2, EditNameMes, EditSystemMes, EditHelpMes: the town editor's message windows
+                // (ClsMes, 0x17C0 bytes each).
+                {"editor messages", 0x1D1CD10u, 0x8E80u, false},
+                // CommonMenuMes1-3 and AtoraNameMes: the menus' message windows (ClsMes).
+                {"menu messages", 0x1DA0B90u, 0x5F00u, false},
+                // CharaTexAnimeData: the characters' texture animations (CTextureAnime's slots).
+                {"chara tex anime", 0x1D37450u, 0x2C00u, false},
             };
             constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
             constexpr uint32_t poolSize()

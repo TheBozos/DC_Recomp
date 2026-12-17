@@ -2,6 +2,8 @@
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 
+#include "bozo/recomp.h"
+
 #include <cstddef>
 #include <cstdint>
 
@@ -28,6 +30,9 @@ namespace dc::game
 
     namespace
     {
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         constexpr uint32_t kStackOverflow = 0x23d710, kCheckStack = 0x23d980;
 
         // void CRunScript::check_stack(): stkoverflow() (guest code) once the stack is full. this in a0.
@@ -243,4 +248,58 @@ namespace dc::game
         call.close(0x20, {{31, 0x10}, {16, 0}});
     }
     DC_RESUMES(0x23dd00, 0x23dd3c, 0x23dd6c, 0x23dd84, 0x23dda0);
+
+    // GetStackInt(RS_STACKDATA *): it calls fptosi.
+    DC_ROUTINE(0x1e1640, "GetStackInt__FP12RS_STACKDATA", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1e1664: goto L1e1664;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = 1;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1e166c;
+        f[12] = word(call, r[4].uw[0] + 0x4);
+        if (call.callGuest(8, 0x1110b0, 0x1e1664)) // fptosi
+            return;
+    L1e1664:
+        goto L1e1674;
+    L1e166c:
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+    L1e1674:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1e1640, 0x1e1664);
+
+    // GetStackString(RS_STACKDATA *): a leaf (no calls).
+    DC_ROUTINE(0x1e16c0, "GetStackString__FP12RS_STACKDATA", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        return;
+    }
+
+    // SetStack(RS_STACKDATA *, int): a leaf (no calls).
+    DC_ROUTINE(0x1e16d0, "SetStack__FP12RS_STACKDATAi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = 3;
+        if (r[6].ud[0] != r[3].ud[0])
+            goto L1e16e8;
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        word(call, r[3].uw[0] + 0x4) = r[5].uw[0];
+    L1e16e8:
+        return;
+    }
+
+
 }

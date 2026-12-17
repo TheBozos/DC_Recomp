@@ -25,6 +25,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
@@ -2923,4 +2924,517 @@ namespace dc::game
         call.close(0xd0, saves);
     }
     DC_RESUMES(0x231360, 0x2313d8, 0x23142c, 0x23147c, 0x2314b0);
+
+    // GetMainMenuRightHelpWinLangOffset(float &, float &, float &, float &): it calls GetMenuLangFlag.
+    DC_ROUTINE(0x22e310, "GetMainMenuRightHelpWinLangOffset__FRfRfRfRf", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x22e348: goto L22e348;
+        case 0x22e36c: goto L22e36c;
+        default: break;
+        }
+        call.open(0xc0, saves);
+        r[19] = r[4];
+        r[18] = r[5];
+        r[17] = r[6];
+        r[16] = r[7];
+        r[2].ud[0] = 0x290000;
+        r[5].ud[0] = 0x2954f0;
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[3].ud[0] = 7;
+    L22e348:
+        lq(call.ram, r[5].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        sq(call.ram, r[4].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x22e348))
+                return;
+            goto L22e348;
+        }
+        if (call.callGuest(8, 0x22ba00, 0x22e36c)) // GetMenuLangFlag
+            return;
+    L22e36c:
+        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        f[0] = word(call, r[2].uw[0] + 0x50);
+        word(call, r[19].uw[0]) = f[0];
+        f[0] = word(call, r[2].uw[0] + 0x54);
+        word(call, r[18].uw[0]) = f[0];
+        f[0] = word(call, r[2].uw[0] + 0x58);
+        word(call, r[17].uw[0]) = f[0];
+        f[0] = word(call, r[2].uw[0] + 0x5c);
+        word(call, r[16].uw[0]) = f[0];
+        r[2] = {};
+        goto out;
+    out:
+        call.close(0xc0, saves);
+    }
+    DC_RESUMES(0x22e310, 0x22e348, 0x22e36c);
+
+    // GetMainMenuRightHelpMsgLangOffset(int &, int &): it calls GetMenuLangFlag.
+    DC_ROUTINE(0x22e3c0, "GetMainMenuRightHelpMsgLangOffset__FRiRi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22e404: goto L22e404;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x295560;
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[3].ud[0] = dword(call, r[2].uw[0]);
+        f[0] = word(call, 0x295568);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x29556c)));
+        dword(call, r[4].uw[0]) = r[3].ud[0];
+        word(call, r[4].uw[0] + 0x8) = f[0];
+        half(call, r[4].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
+        if (call.callGuest(8, 0x22ba00, 0x22e404)) // GetMenuLangFlag
+            return;
+    L22e404:
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x30)));
+        word(call, r[17].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x31)));
+        word(call, r[16].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x22e3c0, 0x22e404);
+
+    // InitHaveData(IHAVEITEM *): it calls memset.
+    DC_ROUTINE(0x22e440, "InitHaveData__FP9IHAVEITEM", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x22e458: goto L22e458;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5].ud[0] = sx(0xffffffff);
+        r[6].ud[0] = 0x14;
+        if (call.callGuest(8, 0x103568, 0x22e458)) // memset
+            return;
+    L22e458:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x22e440, 0x22e458);
+
+    // InitHaveWep(WEAPON_HAVE *): it calls memset.
+    DC_ROUTINE(0x22e470, "InitHaveWep__FP11WEAPON_HAVE", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22e490: goto L22e490;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[5] = {};
+        r[6].ud[0] = 0xf8;
+        if (call.callGuest(8, 0x103568, 0x22e490)) // memset
+            return;
+    L22e490:
+        r[3].ud[0] = sx(0xffffffff);
+        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x22e470, 0x22e490);
+
+    // InitHaveAttach(ATTACH_LIST *): it calls memset.
+    DC_ROUTINE(0x22e4b0, "InitHaveAttach__FP11ATTACH_LIST", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x22e4c8: goto L22e4c8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5] = {};
+        r[6].ud[0] = 0x20;
+        if (call.callGuest(8, 0x103568, 0x22e4c8)) // memset
+            return;
+    L22e4c8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x22e4b0, 0x22e4c8);
+
+    // MenuDataSwap(short *, short *): a leaf (no calls).
+    DC_ROUTINE(0x22e4e0, "MenuDataSwap__FPsPs", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (r[4].ud[0] == 0)
+            goto L22e4f0;
+        if (r[5].ud[0] != 0)
+            goto L22e4f8;
+    L22e4f0:
+        goto L22e508;
+    L22e4f8:
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, r[5].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
+    L22e508:
+        return;
+    }
+
+    // MenuDataSwap(int *, int *): a leaf (no calls).
+    DC_ROUTINE(0x22e510, "MenuDataSwap__FPiPi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (r[4].ud[0] == 0)
+            goto L22e520;
+        if (r[5].ud[0] != 0)
+            goto L22e528;
+    L22e520:
+        goto L22e538;
+    L22e528:
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(word(call, r[5].uw[0]));
+        word(call, r[4].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0]) = r[6].uw[0];
+    L22e538:
+        return;
+    }
+
+    // MenuDataSwap(WEAPON_HAVE *, WEAPON_HAVE *): it calls memcpy.
+    DC_ROUTINE(0x22e540, "MenuDataSwap__FP11WEAPON_HAVEP11WEAPON_HAVE", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22e584: goto L22e584;
+        case 0x22e598: goto L22e598;
+        case 0x22e5ac: goto L22e5ac;
+        default: break;
+        }
+        call.open(0x130, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        if (r[17].ud[0] == 0)
+            goto L22e568;
+        if (r[16].ud[0] != 0)
+            goto L22e570;
+    L22e568:
+        goto L22e5ac;
+    L22e570:
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[5] = r[17];
+        r[6].ud[0] = 0xf8;
+        if (call.callGuest(8, 0x1033b0, 0x22e584)) // memcpy
+            return;
+    L22e584:
+        r[4] = r[17];
+        r[5] = r[16];
+        r[6].ud[0] = 0xf8;
+        if (call.callGuest(8, 0x1033b0, 0x22e598)) // memcpy
+            return;
+    L22e598:
+        r[4] = r[16];
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        r[6].ud[0] = 0xf8;
+        if (call.callGuest(8, 0x1033b0, 0x22e5ac)) // memcpy
+            return;
+    L22e5ac:
+        goto out;
+    out:
+        call.close(0x130, saves);
+    }
+    DC_RESUMES(0x22e540, 0x22e584, 0x22e598, 0x22e5ac);
+
+    // MenuDataSwap(ATTACH_LIST *, ATTACH_LIST *): it calls memcpy.
+    DC_ROUTINE(0x22e5d0, "MenuDataSwap__FP11ATTACH_LISTP11ATTACH_LIST", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22e614: goto L22e614;
+        case 0x22e628: goto L22e628;
+        case 0x22e63c: goto L22e63c;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        if (r[17].ud[0] == 0)
+            goto L22e5f8;
+        if (r[16].ud[0] != 0)
+            goto L22e600;
+    L22e5f8:
+        goto L22e63c;
+    L22e600:
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[5] = r[17];
+        r[6].ud[0] = 0x20;
+        if (call.callGuest(8, 0x1033b0, 0x22e614)) // memcpy
+            return;
+    L22e614:
+        r[4] = r[17];
+        r[5] = r[16];
+        r[6].ud[0] = 0x20;
+        if (call.callGuest(8, 0x1033b0, 0x22e628)) // memcpy
+            return;
+    L22e628:
+        r[4] = r[16];
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        r[6].ud[0] = 0x20;
+        if (call.callGuest(8, 0x1033b0, 0x22e63c)) // memcpy
+            return;
+    L22e63c:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x22e5d0, 0x22e614, 0x22e628, 0x22e63c);
+
+    // SetMenuTrushMark(ITEM_PACK *): a leaf (no calls).
+    DC_ROUTINE(0x22e660, "SetMenuTrushMark__FP9ITEM_PACK", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x22e670: goto L22e670;
+        case 0x22e6a0: goto L22e6a0;
+        default: break;
+        }
+        r[6] = {};
+        r[5] = {};
+        goto L22e684;
+    L22e670:
+        r[3].ud[0] = sx(r[5].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x8)));
+        r[6].ud[0] = sx(r[6].uw[0] + r[3].uw[0]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L22e684:
+        r[3].ud[0] = sd(r[5].ud[0]) < 3 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x22e670))
+                return;
+            goto L22e670;
+        }
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0])));
+        r[7].ud[0] = sx(r[3].uw[0] - 0x1);
+        goto L22e6f4;
+    L22e6a0:
+        r[3].ud[0] = sx(r[7].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xe)));
+        r[1].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L22e6e0;
+        if (sd(r[6].ud[0]) <= 0)
+            goto L22e6e0;
+        r[5].ud[0] = 1;
+        r[3].ud[0] = 0x1db0000;
+        r[3].ud[0] = 0x1da9010;
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[5].uw[0]);
+        r[6].ud[0] = sx(r[6].uw[0] - 0x1);
+        goto L22e6f0;
+    L22e6e0:
+        r[3].ud[0] = 0x1db0000;
+        r[3].ud[0] = 0x1da9010;
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        byte(call, r[3].uw[0]) = static_cast<uint8_t>(0);
+    L22e6f0:
+        r[7].ud[0] = sx(r[7].uw[0] - 0x1);
+    L22e6f4:
+        if (sd(r[7].ud[0]) >= 0)
+        {
+            if (call.checkpoint(32, 0x22e6a0))
+                return;
+            goto L22e6a0;
+        }
+        return;
+    }
+    DC_RESUMES(0x22e660, 0x22e670, 0x22e6a0);
+
+    // DeleteMenuTrushMark(): it calls memset.
+    DC_ROUTINE(0x22e710, "DeleteMenuTrushMark__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x22e730: goto L22e730;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da9010;
+        r[5] = {};
+        r[6].ud[0] = 0x64;
+        if (call.callGuest(8, 0x103568, 0x22e730)) // memset
+            return;
+    L22e730:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x22e710, 0x22e730);
+
+    // PersonalBoardKey(): it calls BoardModeChangeKey, PersonalBoardLimmitCheck, PersonalBoardKeySub.
+    DC_ROUTINE(0x22ef60, "PersonalBoardKey__Fv", calls, v0)
+    {
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x22ef70: goto L22ef70;
+        case 0x22ef78: goto L22ef78;
+        case 0x22ef80: goto L22ef80;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x22e9b0, 0x22ef70)) // BoardModeChangeKey
+            return;
+    L22ef70:
+        if (call.callGuest(8, 0x22eae0, 0x22ef78)) // PersonalBoardLimmitCheck
+            return;
+    L22ef78:
+        if (call.callGuest(8, 0x22ec80, 0x22ef80)) // PersonalBoardKeySub
+            return;
+    L22ef80:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x22ef60, 0x22ef70, 0x22ef78, 0x22ef80);
+
+    // PersonalBoardDrawWaku(int, int, CTexture *, int): it calls DrawMenu2DSprite.
+    DC_ROUTINE(0x22ffc0, "PersonalBoardDrawWaku__FiiP8CTexturei", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x23002c: goto L23002c;
+        case 0x230078: goto L230078;
+        case 0x2300c8: goto L2300c8;
+        case 0x23011c: goto L23011c;
+        default: break;
+        }
+        call.open(0xd0, saves);
+        r[19] = r[4];
+        r[18] = r[5];
+        r[17] = r[6];
+        r[16] = r[7];
+        word(call, call.sp() + 0x60) = 0;
+        word(call, call.sp() + 0x64) = 0;
+        r[3].ud[0] = 0x14;
+        word(call, call.sp() + 0x68) = r[3].uw[0];
+        r[2].ud[0] = 0xc0;
+        word(call, call.sp() + 0x6c) = r[2].uw[0];
+        word(call, call.sp() + 0x50) = r[19].uw[0];
+        r[2].ud[0] = sx(r[18].uw[0] + 0x1);
+        word(call, call.sp() + 0x54) = r[2].uw[0];
+        word(call, call.sp() + 0x58) = r[3].uw[0];
+        r[2].ud[0] = 0xbf;
+        word(call, call.sp() + 0x5c) = r[2].uw[0];
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x22cf20, 0x23002c)) // DrawMenu2DSprite
+            return;
+    L23002c:
+        r[2].ud[0] = 0x14;
+        word(call, call.sp() + 0x80) = r[2].uw[0];
+        word(call, call.sp() + 0x84) = 0;
+        r[3].ud[0] = 0xc8;
+        word(call, call.sp() + 0x88) = r[3].uw[0];
+        word(call, call.sp() + 0x8c) = r[2].uw[0];
+        r[2].ud[0] = sx(r[19].uw[0] + 0x14);
+        word(call, call.sp() + 0x70) = r[2].uw[0];
+        r[2].ud[0] = sx(r[18].uw[0] + 0x1);
+        word(call, call.sp() + 0x74) = r[2].uw[0];
+        word(call, call.sp() + 0x78) = r[3].uw[0];
+        r[2].ud[0] = 0x13;
+        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        r[6].ud[0] = sx(call.sp() + 0x80);
+        r[7] = r[16];
+        if (call.callGuest(8, 0x22cf20, 0x230078)) // DrawMenu2DSprite
+            return;
+    L230078:
+        r[2].ud[0] = 0xdc;
+        word(call, call.sp() + 0xa0) = r[2].uw[0];
+        word(call, call.sp() + 0xa4) = 0;
+        r[3].ud[0] = 0x24;
+        word(call, call.sp() + 0xa8) = r[3].uw[0];
+        r[2].ud[0] = 0xc0;
+        word(call, call.sp() + 0xac) = r[2].uw[0];
+        r[2].ud[0] = sx(r[19].uw[0] + 0xdc);
+        word(call, call.sp() + 0x90) = r[2].uw[0];
+        r[2].ud[0] = sx(r[18].uw[0] + 0x1);
+        word(call, call.sp() + 0x94) = r[2].uw[0];
+        word(call, call.sp() + 0x98) = r[3].uw[0];
+        r[2].ud[0] = 0xbf;
+        word(call, call.sp() + 0x9c) = r[2].uw[0];
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0x90);
+        r[6].ud[0] = sx(call.sp() + 0xa0);
+        r[7] = r[16];
+        if (call.callGuest(8, 0x22cf20, 0x2300c8)) // DrawMenu2DSprite
+            return;
+    L2300c8:
+        r[2].ud[0] = 0x14;
+        word(call, call.sp() + 0xc0) = r[2].uw[0];
+        r[2].ud[0] = 0xa0;
+        word(call, call.sp() + 0xc4) = r[2].uw[0];
+        r[3].ud[0] = 0xc8;
+        word(call, call.sp() + 0xc8) = r[3].uw[0];
+        r[2].ud[0] = 0x20;
+        word(call, call.sp() + 0xcc) = r[2].uw[0];
+        r[2].ud[0] = sx(r[19].uw[0] + 0x14);
+        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        r[2].ud[0] = sx(r[18].uw[0] + 0xa1);
+        word(call, call.sp() + 0xb4) = r[2].uw[0];
+        word(call, call.sp() + 0xb8) = r[3].uw[0];
+        r[2].ud[0] = 0x1f;
+        word(call, call.sp() + 0xbc) = r[2].uw[0];
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0xb0);
+        r[6].ud[0] = sx(call.sp() + 0xc0);
+        r[7] = r[16];
+        if (call.callGuest(8, 0x22cf20, 0x23011c)) // DrawMenu2DSprite
+            return;
+    L23011c:
+        goto out;
+    out:
+        call.close(0xd0, saves);
+    }
+    DC_RESUMES(0x22ffc0, 0x23002c, 0x230078, 0x2300c8, 0x23011c);
 }

@@ -389,12 +389,14 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
 Some state is reached through pointers, so its bytes cannot move word by word: `CSaveData` (`save_data`, 0x1CD4140,
 0x131C0 bytes: the play time, the flags, the party, the items and weapons, the towns, the dungeon's status at
 + 0x540C), the town's villagers (`EdVillager`, 0x1D25B90, 0xCE40 bytes: the `CNPCharacter`s, 0x4CC bytes each), and
-twelve more of the main program's .bss: the bone matrices (`def_vrtx`), the messages (`mes_data`, `mes_buff`), the
-anime data, the inside view's and the motions' parts, the dungeon map's build data and work, the scripts' arguments
+sixteen more of the main program's .bss: the bone matrices (`def_vrtx`), the messages (`mes_data`, `mes_buff`), the
+anime data, the inside view's and the motions' parts, the message windows (`SystemMessage`, the town editor's
+`EditMes2`..`EditHelpMes`, the menus' `CommonMenuMes1`..`AtoraNameMes`), the characters' texture animations
+(`CharaTexAnimeData`), the dungeon map's build data and work, the scripts' arguments
 (`argStrBuff`, `argValBuff`), the bees' table and the monsters' texture animations, the dungeon's weapon frames, the
 pack files' headers (`header_buff`, 256 KB: the names' tree `strcasecmp` searches), the sound driver's sequence and
 effect tables (`sq_inf_tbl`, `se_inf_tbl`), the map's animated objects (`FrameObjAnim`), the save files' table
-(`SaveFileInfo`). A
+(`SaveFileInfo`), the texture manager's records (`TexManager`). A
 census (below) listed the guest code touching each; a table of their host pages maps an address to its block. Each moves
 whole (`core/record.cpp`, `include/dc/decomp/record.h`) into a native array, which `at()` and `home()`
 reach instead of guest RAM: its whole host pages, since guest RAM is not page-aligned on the host. The bytes on a
@@ -415,6 +417,11 @@ driver's, touched all the time). In on mode only: the check copies all of RAM ar
   "[dc:record]" at exit lists, by block, the callees that took it out and every touch.
 - **Every access a decompiled routine makes goes through `at()`**: its views, `word()`, and its 128-bit `lq`/`sq`
   (guest.h; the engine's own `load128`/`store128` read flat guest RAM, which would take a block out).
+- **The port's own reads** of the game's memory (`runtime/dc_native.cpp`: `rd32`, `rdf`, `rd64`, `wr64` and the
+  texture records' names, `gameBytes`) reach a block's native home too, and its hooks that run a routine's original
+  (the texture animation, the fire, the texture list's clean-up, the HUD's, the probes') run the decompiled routine
+  once it is bound (`originalOf`); the routines it only calls (the cheats' item and weapon lookups, `portRoutine`)
+  stay bound and run decompiled too.
 - **The libraries' `memcpy`, `memset` and `strcpy`** called by a decompiled routine on a native block do not take it
   out: the bytes move through `at()`, then the library runs on none (`memcpy` and `memset` with 0 bytes, `strcpy` an
   empty string copied onto itself in guest RAM), its arguments and return value put back (the engine charges no time

@@ -831,7 +831,7 @@ namespace dc::game
         if (call.callGuest(8, r[25].uw[0], 0x237a40))
             return;
     L237a40:
-        r[4].ud[0] = sx(gpWord(call, -0x6b20));
+        r[4].ud[0] = sx(world().battleMenuReadBlock);
         if (call.callGuest(8, 0x22d0e0, 0x237a4c)) // MenuTextureReload
             return;
     L237a4c:

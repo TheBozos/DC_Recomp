@@ -5812,4 +5812,565 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1e4740, 0x1e4798);
+
+    // _STATUS_GET_USER_VECTOR(RS_STACKDATA *, int): it calls GetStackInt, GetStackFloat, getCharacterVector,
+    // sceVu0Normalize, SetStack.
+    DC_ROUTINE(0x1e2fe0, "_STATUS_GET_USER_VECTOR__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e3010: goto L1e3010;
+        case 0x1e3028: goto L1e3028;
+        case 0x1e3078: goto L1e3078;
+        case 0x1e3090: goto L1e3090;
+        case 0x1e30a4: goto L1e30a4;
+        case 0x1e30b8: goto L1e30b8;
+        case 0x1e30c8: goto L1e30c8;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[17] = r[4];
+        r[16] = {};
+        r[2].ud[0] = 4;
+        if (r[5].ud[0] != r[2].ud[0])
+            goto L1e3014;
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1e1640, 0x1e3010)) // GetStackInt
+            return;
+    L1e3010:
+        r[16] = r[2];
+    L1e3014:
+        f[12] = 0;
+        r[4] = r[17];
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1e1690, 0x1e3028)) // GetStackFloat
+            return;
+    L1e3028:
+        f[1] = gpWord(call, -0x7e88);
+        f[0] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[12] = bozo::fadd(call.ctx, f[12], f[0]);
+        f[0] = gpWord(call, -0x7f50);
+        {
+            const bool c = bozo::ps2f::le(f[12], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1e3050;
+        }
+        f[0] = gpWord(call, -0x7e80);
+        f[12] = bozo::fsub(call.ctx, f[12], f[0]);
+    L1e3050:
+        f[0] = gpWord(call, -0x7e7c);
+        {
+            const bool c = bozo::ps2f::lt(f[12], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1e306c;
+        }
+        f[0] = gpWord(call, -0x7e78);
+        f[12] = bozo::fadd(call.ctx, f[12], f[0]);
+    L1e306c:
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        if (call.callGuest(8, 0x1d41a0, 0x1e3078)) // getCharacterVector
+            return;
+    L1e3078:
+        if (r[16].ud[0] == 0)
+            goto L1e3090;
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[5] = r[4];
+        if (call.callGuest(8, 0x121648, 0x1e3090)) // sceVu0Normalize
+            return;
+    L1e3090:
+        r[4] = r[17];
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        f[12] = word(call, call.sp() + 0x30);
+        if (call.callGuest(8, 0x1e16f0, 0x1e30a4)) // SetStack
+            return;
+    L1e30a4:
+        r[4] = r[17];
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        f[12] = word(call, call.sp() + 0x34);
+        if (call.callGuest(8, 0x1e16f0, 0x1e30b8)) // SetStack
+            return;
+    L1e30b8:
+        r[4] = r[17];
+        f[12] = word(call, call.sp() + 0x38);
+        if (call.callGuest(8, 0x1e16f0, 0x1e30c8)) // SetStack
+            return;
+    L1e30c8:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1e2fe0, 0x1e3010, 0x1e3028, 0x1e3078, 0x1e3090, 0x1e30a4, 0x1e30b8, 0x1e30c8);
+
+    // _GET_RAND(RS_STACKDATA *, int): it calls GetStackInt, rand, fptosi, SetStack.
+    DC_ROUTINE(0x1e3140, "_GET_RAND__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e315c: goto L1e315c;
+        case 0x1e3168: goto L1e3168;
+        case 0x1e319c: goto L1e319c;
+        case 0x1e31ac: goto L1e31ac;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1e1640, 0x1e315c)) // GetStackInt
+            return;
+    L1e315c:
+        r[16] = r[2];
+        if (call.callGuest(8, 0x1046f8, 0x1e3168)) // rand
+            return;
+    L1e3168:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = r[16].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1e319c)) // fptosi
+            return;
+    L1e319c:
+        r[5] = r[2];
+        r[4] = r[17];
+        if (call.callGuest(8, 0x1e16d0, 0x1e31ac)) // SetStack
+            return;
+    L1e31ac:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1e3140, 0x1e315c, 0x1e3168, 0x1e319c, 0x1e31ac);
+
+    // _GET_RANDF(RS_STACKDATA *, int): it calls GetStackFloat, rand, fptosi, SetStack.
+    DC_ROUTINE(0x1e31d0, "_GET_RANDF__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1e31ec: goto L1e31ec;
+        case 0x1e31f8: goto L1e31f8;
+        case 0x1e3220: goto L1e3220;
+        case 0x1e3238: goto L1e3238;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp()) = f[20];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1e1690, 0x1e31ec)) // GetStackFloat
+            return;
+    L1e31ec:
+        f[20] = f[0];
+        if (call.callGuest(8, 0x1046f8, 0x1e31f8)) // rand
+            return;
+    L1e31f8:
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1e3220)) // fptosi
+            return;
+    L1e3220:
+        f[0] = r[2].uw[0];
+        f[12] = bozo::ps2f::fromInt(f[0]);
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1e16f0, 0x1e3238)) // SetStack
+            return;
+    L1e3238:
+        r[2].ud[0] = 1;
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1e31d0, 0x1e31ec, 0x1e31f8, 0x1e3220, 0x1e3238);
+
+    // _SIN_DEG(RS_STACKDATA *, int): it calls GetStackFloat, sinf, SetStack.
+    DC_ROUTINE(0x1e3260, "_SIN_DEG__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e3278: goto L1e3278;
+        case 0x1e328c: goto L1e328c;
+        case 0x1e329c: goto L1e329c;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1e1690, 0x1e3278)) // GetStackFloat
+            return;
+    L1e3278:
+        f[1] = gpWord(call, -0x7e88);
+        f[0] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[12] = f[0];
+        if (call.callGuest(8, 0x11d8a0, 0x1e328c)) // sinf
+            return;
+    L1e328c:
+        r[4] = r[16];
+        f[12] = f[0];
+        if (call.callGuest(8, 0x1e16f0, 0x1e329c)) // SetStack
+            return;
+    L1e329c:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1e3260, 0x1e3278, 0x1e328c, 0x1e329c);
+
+    // _COS_DEG(RS_STACKDATA *, int): it calls GetStackFloat, cosf, SetStack.
+    DC_ROUTINE(0x1e32c0, "_COS_DEG__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e32d8: goto L1e32d8;
+        case 0x1e32ec: goto L1e32ec;
+        case 0x1e32fc: goto L1e32fc;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1e1690, 0x1e32d8)) // GetStackFloat
+            return;
+    L1e32d8:
+        f[1] = gpWord(call, -0x7e88);
+        f[0] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[12] = f[0];
+        if (call.callGuest(8, 0x11d6b0, 0x1e32ec)) // cosf
+            return;
+    L1e32ec:
+        r[4] = r[16];
+        f[12] = f[0];
+        if (call.callGuest(8, 0x1e16f0, 0x1e32fc)) // SetStack
+            return;
+    L1e32fc:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1e32c0, 0x1e32d8, 0x1e32ec, 0x1e32fc);
+
+    // _SET_SND_NOW(RS_STACKDATA *, int): it calls GetStackInt, SndSePlay.
+    DC_ROUTINE(0x1e47f0, "_SET_SND_NOW__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1e4800: goto L1e4800;
+        case 0x1e4814: goto L1e4814;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1e1640, 0x1e4800)) // GetStackInt
+            return;
+    L1e4800:
+        r[4] = r[2];
+        r[5].ud[0] = sx(0xffffffff);
+        r[6] = {};
+        if (call.callGuest(8, 0x15a6b0, 0x1e4814)) // SndSePlay
+            return;
+    L1e4814:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1e47f0, 0x1e4800, 0x1e4814);
+
+    // _SET_GLOBAL_INT(RS_STACKDATA *, int): it calls GetStackInt.
+    DC_ROUTINE(0x1e5190, "_SET_GLOBAL_INT__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e51ac: goto L1e51ac;
+        case 0x1e51bc: goto L1e51bc;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1e1640, 0x1e51ac)) // GetStackInt
+            return;
+    L1e51ac:
+        r[16] = r[2];
+        r[4] = r[17];
+        if (call.callGuest(8, 0x1e1640, 0x1e51bc)) // GetStackInt
+            return;
+    L1e51bc:
+        r[4].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = 0x1d90000;
+        r[3].ud[0] = 0x1d8fc80;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1e5190, 0x1e51ac, 0x1e51bc);
+
+    // _GET_GLOBAL_INT(RS_STACKDATA *, int): it calls GetStackInt, SetStack.
+    DC_ROUTINE(0x1e51f0, "_GET_GLOBAL_INT__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e5208: goto L1e5208;
+        case 0x1e5228: goto L1e5228;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1e1640, 0x1e5208)) // GetStackInt
+            return;
+    L1e5208:
+        r[4] = r[16];
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x1d90000;
+        r[2].ud[0] = 0x1d8fc80;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x1e16d0, 0x1e5228)) // SetStack
+            return;
+    L1e5228:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1e51f0, 0x1e5208, 0x1e5228);
+
+    // _BOSS_FADE_OUT(RS_STACKDATA *, int): it calls EdFadeInit, EdFadeOut.
+    DC_ROUTINE(0x1e5fc0, "_BOSS_FADE_OUT__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1e5fd0: goto L1e5fd0;
+        case 0x1e5fec: goto L1e5fec;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1896d0, 0x1e5fd0)) // EdFadeInit
+            return;
+    L1e5fd0:
+        f[13] = 0;
+        f[14] = f[13];
+        f[12] = f[13];
+        r[4].ud[0] = 0x78;
+        if (call.callGuest(8, 0x189790, 0x1e5fec)) // EdFadeOut
+            return;
+    L1e5fec:
+        r[1].ud[0] = 0x1dc0000;
+        half(call, 0x1dc44e4) = static_cast<uint16_t>(0);
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1dc0000;
+        word(call, 0x1dc4518) = r[2].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1e5fc0, 0x1e5fd0, 0x1e5fec);
+
+    // _CHEKC_FADE_OUT(RS_STACKDATA *, int): it calls EdFadeOutCheck, SetStack.
+    DC_ROUTINE(0x1e6010, "_CHEKC_FADE_OUT__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e6028: goto L1e6028;
+        case 0x1e6038: goto L1e6038;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x189810, 0x1e6028)) // EdFadeOutCheck
+            return;
+    L1e6028:
+        r[5] = r[2];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1e16d0, 0x1e6038)) // SetStack
+            return;
+    L1e6038:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1e6010, 0x1e6028, 0x1e6038);
+
+    // _GET_MOVE_VEC(RS_STACKDATA *, int): it calls SetStack.
+    DC_ROUTINE(0x1e6360, "_GET_MOVE_VEC__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1e637c: goto L1e637c;
+        case 0x1e6394: goto L1e6394;
+        case 0x1e63a8: goto L1e63a8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(r[4].uw[0] + 0x8);
+        r[1].ud[0] = 0x1dc0000;
+        f[12] = word(call, 0x1dc4550);
+        if (call.callGuest(8, 0x1e16f0, 0x1e637c)) // SetStack
+            return;
+    L1e637c:
+        r[4] = r[2];
+        r[2].ud[0] = sx(r[4].uw[0] + 0x8);
+        r[1].ud[0] = 0x1dc0000;
+        f[12] = word(call, 0x1dc4554);
+        if (call.callGuest(8, 0x1e16f0, 0x1e6394)) // SetStack
+            return;
+    L1e6394:
+        r[4] = r[2];
+        r[1].ud[0] = 0x1dc0000;
+        f[12] = word(call, 0x1dc4558);
+        if (call.callGuest(8, 0x1e16f0, 0x1e63a8)) // SetStack
+            return;
+    L1e63a8:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1e6360, 0x1e637c, 0x1e6394, 0x1e63a8);
+
+    // BtSetEventExtendTable(): it calls printf.
+    DC_ROUTINE(0x1e67a0, "BtSetEventExtendTable__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e67b8: goto L1e67b8;
+        case 0x1e6844: goto L1e6844;
+        case 0x1e6808: goto L1e6808;
+        case 0x1e6890: goto L1e6890;
+        case 0x1e67e0: goto L1e67e0;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = {};
+        goto L1e67d0;
+    L1e67b8:
+        r[4].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = 0x1d90000;
+        r[3].ud[0] = 0x1d8fcb0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = 0;
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1e67d0:
+        r[3].ud[0] = sd(r[16].ud[0]) < 256 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1e67b8))
+                return;
+            goto L1e67b8;
+        }
+        r[16] = {};
+    L1e67e0:
+        r[7].ud[0] = sx(r[16].uw[0] << 3);
+        r[3].ud[0] = 0x290000;
+        r[3].ud[0] = 0x2918a0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        r[8].ud[0] = sx(word(call, r[3].uw[0]));
+        if (r[8].ud[0] == 0)
+            goto L1e68b8;
+        r[6] = {};
+        goto L1e6850;
+    L1e6808:
+        r[3].ud[0] = 0x290000;
+        r[3].ud[0] = 0x2918a4;
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        r[5].ud[0] = sx(word(call, r[3].uw[0]));
+        r[4].ud[0] = sx(r[6].uw[0] << 3);
+        r[3].ud[0] = 0x290000;
+        r[3].ud[0] = 0x2918a4;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        if (r[5].ud[0] != r[3].ud[0])
+            goto L1e684c;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29d120;
+        if (call.callGuest(8, 0x104698, 0x1e6844)) // printf
+            return;
+    L1e6844:
+        if (call.checkpoint(32, 0x1e6844))
+            return;
+        goto L1e6844;
+    L1e684c:
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L1e6850:
+        r[3].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1e6808))
+                return;
+            goto L1e6808;
+        }
+        r[3].ud[0] = 0x290000;
+        r[3].ud[0] = 0x2918a4;
+        r[3].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
+        r[4].ud[0] = sx(word(call, r[3].uw[0]));
+        if (sd(r[4].ud[0]) < 0)
+            goto L1e6880;
+        r[3].ud[0] = sd(r[4].ud[0]) < 256 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1e6898;
+    L1e6880:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29d140;
+        if (call.callGuest(8, 0x104698, 0x1e6890)) // printf
+            return;
+    L1e6890:
+        goto L1e68ac;
+    L1e6898:
+        r[4].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = 0x1d90000;
+        r[3].ud[0] = 0x1d8fcb0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = r[8].uw[0];
+    L1e68ac:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        if (call.checkpoint(32, 0x1e67e0))
+            return;
+        goto L1e67e0;
+    L1e68b8:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1e67a0, 0x1e67b8, 0x1e6844, 0x1e6808, 0x1e6890, 0x1e67e0);
 }

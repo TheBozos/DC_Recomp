@@ -101,6 +101,10 @@ namespace dc::decomp
     // leaves the override in place), else the recompiled one. Null when there is no recompiled function there. The
     // override calls it with ctx->pc still at address, as the dispatcher entered it.
     RecompiledFunction portOriginal(Runtime &rt, uint32_t address);
+    // For a routine the port only calls (the cheats' item and weapon lookups), with no override of its own there: the
+    // decompiled routine once bound, else the recompiled one; install binds it as usual. Null when there is no
+    // recompiled function there.
+    RecompiledFunction portRoutine(Runtime &rt, uint32_t address);
 }
 
 #define DC_DECOMP_CAT2(a, b) a##b

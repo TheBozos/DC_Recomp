@@ -2510,4 +2510,195 @@ namespace dc::game
     }
     DC_RESUMES(0x226110, 0x226148, 0x226158, 0x226168, 0x226180, 0x226194, 0x2261ac, 0x2261c0, 0x2261c8, 0x226270,
                0x2262b8, 0x2262dc, 0x226300, 0x2262a4, 0x226410, 0x226428, 0x2264dc, 0x2264f0);
+
+    // GetAttachVolumeForMsg(ATTACH_LIST *): a leaf (no calls).
+    DC_ROUTINE(0x2260b0, "GetAttachVolumeForMsg__FP11ATTACH_LIST", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (r[4].ud[0] != 0)
+            goto L2260c4;
+        r[2] = {};
+        goto L226108;
+    L2260c4:
+        r[2] = {};
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        r[3].ud[0] = sd(r[5].ud[0]) < 91 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L2260f4;
+        r[1].ud[0] = sd(r[5].ud[0]) < 95 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L2260f4;
+        r[2].ud[0] = sx(r[5].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] - 0xae)));
+    L2260f4:
+        r[3].ud[0] = 0x5a;
+        if (r[5].ud[0] != r[3].ud[0])
+            goto L226108;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x6)));
+    L226108:
+        return;
+    }
+
+    // ExitDunEnterMenu(): it calls CGamePad::AutoRepeatOff, CGamePad::MenuModeOff, MenuTextureReload,
+    // DngActiveItemTextureCopy, DngActiveWeaponTextureCopy, CTextureManager::DeleteTextureBlock.
+    DC_ROUTINE(0x226520, "ExitDunEnterMenu__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x226538: goto L226538;
+        case 0x226548: goto L226548;
+        case 0x226558: goto L226558;
+        case 0x226560: goto L226560;
+        case 0x226568: goto L226568;
+        case 0x226580: goto L226580;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        if (call.callGuest(8, 0x12b8f0, 0x226538)) // CGamePad::AutoRepeatOff
+            return;
+    L226538:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        if (call.callGuest(8, 0x12b930, 0x226548)) // CGamePad::MenuModeOff
+            return;
+    L226548:
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8d)));
+        if (call.callGuest(8, 0x22d0e0, 0x226558)) // MenuTextureReload
+            return;
+    L226558:
+        if (call.callGuest(8, 0x22a5a0, 0x226560)) // DngActiveItemTextureCopy
+            return;
+    L226560:
+        if (call.callGuest(8, 0x22a6b0, 0x226568)) // DngActiveWeaponTextureCopy
+            return;
+    L226568:
+        r[1].ud[0] = 0x1db0000;
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8d)));
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        if (call.callGuest(8, 0x133700, 0x226580)) // CTextureManager::DeleteTextureBlock
+            return;
+    L226580:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x226520, 0x226538, 0x226548, 0x226558, 0x226560, 0x226568, 0x226580);
+
+    // DunEnterMenuLoop(): it calls rand, ReadBG, DunEnterMenuKey, DunEnterDraw, CMenuItemStep::LoopStep,
+    // ExitDunEnterMenu, CMenuItemStep::CheckItemVolume.
+    DC_ROUTINE(0x226590, "DunEnterMenuLoop__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x2265a4: goto L2265a4;
+        case 0x2265ac: goto L2265ac;
+        case 0x2265b4: goto L2265b4;
+        case 0x2265c0: goto L2265c0;
+        case 0x2265d4: goto L2265d4;
+        case 0x2265e8: goto L2265e8;
+        case 0x2265f8: goto L2265f8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        if (call.callGuest(8, 0x1046f8, 0x2265a4)) // rand
+            return;
+    L2265a4:
+        if (call.callGuest(8, 0x13ece0, 0x2265ac)) // ReadBG
+            return;
+    L2265ac:
+        if (call.callGuest(8, 0x226620, 0x2265b4)) // DunEnterMenuKey
+            return;
+    L2265b4:
+        r[16] = r[2];
+        if (call.callGuest(8, 0x226d10, 0x2265c0)) // DunEnterDraw
+            return;
+    L2265c0:
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1dabc10;
+        r[5].ud[0] = 0x3c;
+        if (call.callGuest(8, 0x2356d0, 0x2265d4)) // CMenuItemStep::LoopStep
+            return;
+    L2265d4:
+        r[1].ud[0] = sd(r[16].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L226604;
+        if (call.callGuest(8, 0x226520, 0x2265e8)) // ExitDunEnterMenu
+            return;
+    L2265e8:
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1dabc10;
+        if (call.callGuest(8, 0x235720, 0x2265f8)) // CMenuItemStep::CheckItemVolume
+            return;
+    L2265f8:
+        r[1].ud[0] = 0x1db0000;
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b90)));
+    L226604:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x226590, 0x2265a4, 0x2265ac, 0x2265b4, 0x2265c0, 0x2265d4, 0x2265e8, 0x2265f8);
+
+    // DrawDunEnterBack(int): it calls CTextureManager::GetTexture, DrawMenu2DSprite, MGFillBox.
+    DC_ROUTINE(0x228350, "DrawDunEnterBack__Fi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22837c: goto L22837c;
+        case 0x22839c: goto L22839c;
+        case 0x2283d8: goto L2283d8;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[4];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29ef60;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x22837c)) // CTextureManager::GetTexture
+            return;
+    L22837c:
+        r[4] = r[2];
+        r[2].ud[0] = 0x1da0000;
+        r[5].ud[0] = 0x1da6a90;
+        r[2].ud[0] = 0x1da0000;
+        r[6].ud[0] = 0x1da6a90;
+        r[7].ud[0] = 0x80;
+        if (call.callGuest(8, 0x22cf20, 0x22839c)) // DrawMenu2DSprite
+            return;
+    L22839c:
+        word(call, call.sp() + 0x20) = 0;
+        word(call, call.sp() + 0x24) = 0;
+        r[2].ud[0] = 0x2800;
+        word(call, call.sp() + 0x28) = r[2].uw[0];
+        r[2].ud[0] = 0x1c00;
+        word(call, call.sp() + 0x2c) = r[2].uw[0];
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
+        r[8].ud[0] = r[2].ud[0] & 0xff;
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[5].ud[0] = 0xa;
+        r[6] = r[5];
+        r[7] = r[5];
+        if (call.callGuest(8, 0x12fa70, 0x2283d8)) // MGFillBox
+            return;
+    L2283d8:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x228350, 0x22837c, 0x22839c, 0x2283d8);
 }

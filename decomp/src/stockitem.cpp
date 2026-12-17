@@ -763,4 +763,91 @@ namespace dc::game
         call.close(0x60, saves);
     }
     DC_RESUMES(0x225810, 0x225880, 0x225844, 0x2258d8, 0x2258a0, 0x225930, 0x2258f8);
+
+    // TransWepNoNewToOld(int): it calls printf.
+    DC_ROUTINE(0x2256e0, "TransWepNoNewToOld__Fi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x225704: goto L225704;
+        case 0x2257f0: goto L2257f0;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29ee10;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x104698, 0x225704)) // printf
+            return;
+    L225704:
+        r[2].ud[0] = sd(r[16].ud[0]) < 257 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L2257dc;
+        if (r[2].ud[0] != 0)
+            goto L225730;
+        r[1].ud[0] = sd(r[16].ud[0]) < 278 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L225730;
+        r[16].ud[0] = sx(r[16].uw[0] - 0x100);
+        goto L2257dc;
+    L225730:
+        r[2].ud[0] = sd(r[16].ud[0]) < 299 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L225754;
+        r[1].ud[0] = sd(r[16].ud[0]) < 311 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L225754;
+        r[16].ud[0] = sx(r[16].uw[0] - 0x116);
+        goto L2257dc;
+    L225754:
+        r[2].ud[0] = sd(r[16].ud[0]) < 314 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L225778;
+        r[1].ud[0] = sd(r[16].ud[0]) < 327 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L225778;
+        r[16].ud[0] = sx(r[16].uw[0] - 0x119);
+        goto L2257dc;
+    L225778:
+        r[2].ud[0] = sd(r[16].ud[0]) < 331 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L22579c;
+        r[1].ud[0] = sd(r[16].ud[0]) < 343 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L22579c;
+        r[16].ud[0] = sx(r[16].uw[0] - 0x11d);
+        goto L2257dc;
+    L22579c:
+        r[2].ud[0] = sd(r[16].ud[0]) < 347 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L2257c0;
+        r[1].ud[0] = sd(r[16].ud[0]) < 359 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L2257c0;
+        r[16].ud[0] = sx(r[16].uw[0] - 0x121);
+        goto L2257dc;
+    L2257c0:
+        r[2].ud[0] = sd(r[16].ud[0]) < 363 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L2257dc;
+        r[1].ud[0] = sd(r[16].ud[0]) < 374 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L2257dc;
+        r[16].ud[0] = sx(r[16].uw[0] - 0x125);
+    L2257dc:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29ee30;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x104698, 0x2257f0)) // printf
+            return;
+    L2257f0:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x2256e0, 0x225704, 0x2257f0);
 }

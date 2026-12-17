@@ -24,7 +24,7 @@ namespace dc::decomp
         uint32_t lo, size;
         uint8_t *native;
     };
-    constexpr int kBlocks = 14;
+    constexpr int kBlocks = 18;
     constexpr uint32_t kBlockPages = 1024;
     extern NativeBlock g_blocks[kBlocks];
     extern uint32_t g_blocksLo, g_blocksSpan;

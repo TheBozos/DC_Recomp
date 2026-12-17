@@ -1028,4 +1028,72 @@ namespace dc::game
         call.close(0xb0, saves);
     }
     DC_RESUMES(0x22b5b0, 0x22b658, 0x22b694, 0x22b6d8, 0x22b6e8, 0x22b708, 0x22b75c, 0x22b768, 0x22b798);
+
+    // GetDispVolumeForFloat(float): it calls fptosi, fptodp, _dpfgt.
+    DC_ROUTINE(0x22abc0, "GetDispVolumeForFloat__Ff", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x22abdc: goto L22abdc;
+        case 0x22abf8: goto L22abf8;
+        case 0x22ac08: goto L22ac08;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp()) = f[20];
+        f[20] = f[12];
+        if (call.callGuest(8, 0x1110b0, 0x22abdc)) // fptosi
+            return;
+    L22abdc:
+        r[16] = r[2];
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fsub(call.ctx, f[20], f[0]);
+        if (call.callGuest(8, 0x111240, 0x22abf8)) // fptodp
+            return;
+    L22abf8:
+        r[4] = r[2];
+        r[5] = {};
+        if (call.callGuest(8, 0x100160, 0x22ac08)) // _dpfgt
+            return;
+    L22ac08:
+        if (r[2].ud[0] == 0)
+            goto L22ac14;
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L22ac14:
+        r[2] = r[16];
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x22abc0, 0x22abdc, 0x22abf8, 0x22ac08);
+
+    // ConvDebugSelectToExcelListNo(int): a leaf (no calls).
+    DC_ROUTINE(0x22b1f0, "ConvDebugSelectToExcelListNo__Fi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(r[4].uw[0] + 0x81);
+        r[1].ud[0] = sd(r[2].ud[0]) < 353 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L22b218;
+        r[1].ud[0] = sd(r[2].ud[0]) < 312 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L22b218;
+        r[2].ud[0] = sx(0xffffffff);
+        goto L22b234;
+    L22b218:
+        r[3].ud[0] = sd(r[4].ud[0]) < 248 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L22b234;
+        r[1].ud[0] = sd(r[4].ud[0]) < 288 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L22b234;
+        r[2].ud[0] = sx(r[4].uw[0] - 0xa7);
+    L22b234:
+        return;
+    }
 }

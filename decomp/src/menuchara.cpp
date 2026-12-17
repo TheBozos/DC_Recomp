@@ -924,4 +924,67 @@ namespace dc::game
         call.close(0x20, saves);
     }
     DC_RESUMES(0x20d170, 0x20d18c, 0x20d1a0);
+
+    // SetItemMenuOldAmbient(): it calls MGSetAmbient.
+    DC_ROUTINE(0x20e170, "SetItemMenuOldAmbient__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x20e188: goto L20e188;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1d9eed0;
+        if (call.callGuest(8, 0x12dd00, 0x20e188)) // MGSetAmbient
+            return;
+    L20e188:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x20e170, 0x20e188);
+
+    // GetCharaChangeReadCharaFilePath(char *, int): it calls strcpy, strcat.
+    DC_ROUTINE(0x20e530, "GetCharaChangeReadCharaFilePath__FPci", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x20e558: goto L20e558;
+        case 0x20e578: goto L20e578;
+        case 0x20e58c: goto L20e58c;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[2].ud[0] = 0x290000;
+        r[5].ud[0] = 0x293b90;
+        if (call.callGuest(8, 0x105568, 0x20e558)) // strcpy
+            return;
+    L20e558:
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x293bd0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4] = r[17];
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x1052f0, 0x20e578)) // strcat
+            return;
+    L20e578:
+        r[4] = r[17];
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29df18;
+        if (call.callGuest(8, 0x1052f0, 0x20e58c)) // strcat
+            return;
+    L20e58c:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x20e530, 0x20e558, 0x20e578, 0x20e58c);
 }

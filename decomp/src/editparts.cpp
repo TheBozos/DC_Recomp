@@ -3,6 +3,8 @@
 // requests and completed events (GetRequest, GetCompEvent, SetCompEvent), the next parts, Clear and Initialize.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+
+#include "bozo/recomp.h"
 #include "dc/decomp/world.h"
 
 #include <cstdint>
@@ -14,6 +16,9 @@ namespace dc::game
 
     namespace
     {
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         constexpr uint32_t kPartsInfo = 0x64, kPartsInfoSize = 0xe8; // CEditPartsInfo: EDITPARTS_INFO[24] at + 0x64
         constexpr int32_t kParts = 24;
         constexpr uint32_t kObjects = 0x30, kObjectSize = 0x2a0;     // CEditGround: 128 placed objects at + 0x30
@@ -156,7 +161,7 @@ namespace dc::game
 
     namespace
     {
-        float word(const Call &call, uint32_t a) { return ps2::value(*Ptr<uint32_t>{call.ram, a}); }
+        float fword(const Call &call, uint32_t a) { return ps2::value(*Ptr<uint32_t>{call.ram, a}); }
         float wordInt(const Call &call, uint32_t a) { return ps2::fromInt(static_cast<int32_t>(*Ptr<uint32_t>{call.ram, a})); }
         float fdiv(const Call &call, float a, float b)
         {
@@ -176,7 +181,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         const uint32_t self = call.arg(0);
         const float x = call.farg(0), z = call.farg(2);
-        const float left = word(call, self + 0x10), near = word(call, self + 0x18), cell = word(call, self + 0x20);
+        const float left = fword(call, self + 0x10), near = fword(call, self + 0x18), cell = fword(call, self + 0x20);
         call.leaveF(1, left);
         bool c = ps2::less(x, left);
         call.leaveCondition(c);
@@ -244,13 +249,13 @@ namespace dc::game
         r[17] = r[4], r[16] = r[5];
         {
             const uint32_t self = r[4].uw[0];
-            float fx = ps2::sub(call.farg(0), word(call, self + 0x10));
-            call.leaveF(21, ps2::sub(call.farg(1), word(call, self + 0x14)));
-            float fz = ps2::sub(call.farg(2), word(call, self + 0x18));
-            const float half = word(call, call.gpRelative(-0x7f80));
+            float fx = ps2::sub(call.farg(0), fword(call, self + 0x10));
+            call.leaveF(21, ps2::sub(call.farg(1), fword(call, self + 0x14)));
+            float fz = ps2::sub(call.farg(2), fword(call, self + 0x18));
+            const float half = fword(call, call.gpRelative(-0x7f80));
             fx = ps2::add(fx, half), fz = ps2::add(fz, half);
             call.leaveF(20, fz);
-            const float size = word(call, self + 0x20);
+            const float size = fword(call, self + 0x20);
             call.leaveF(0, size);
             call.leaveF(12, fdiv(call, fx, size));
         }
@@ -258,13 +263,13 @@ namespace dc::game
             return;
     x:
         *Ptr<uint32_t>{call.ram, r[16].uw[0]} = r[2].uw[0];
-        call.leaveF(0, word(call, r[17].uw[0] + 0x24));
+        call.leaveF(0, fword(call, r[17].uw[0] + 0x24));
         call.leaveF(12, fdiv(call, ps2::value(call.ctx->fu[21]), ps2::value(call.ctx->fu[0])));
         if (call.callGuest(8, 0x1110b0, 0x16d8e8))
             return;
     y:
         *Ptr<uint32_t>{call.ram, r[16].uw[0] + 4} = r[2].uw[0];
-        call.leaveF(0, word(call, r[17].uw[0] + 0x20));
+        call.leaveF(0, fword(call, r[17].uw[0] + 0x20));
         call.leaveF(12, fdiv(call, ps2::value(call.ctx->fu[20]), ps2::value(call.ctx->fu[0])));
         if (call.callGuest(8, 0x1110b0, 0x16d8fc))
             return;
@@ -284,8 +289,9 @@ namespace dc::game
         const uint32_t size[3] = {0x20, 0x24, 0x20};
         for (int a = 0; a < 3; ++a)
         {
-            const float product = ps2::mul(ps2::fromInt(static_cast<int32_t>(call.arg(2 + a))), word(call, self + size[a]));
-            const float sum = ps2::add(word(call, self + 0x10 + 4 * a), product);
+            const float product =
+                ps2::mul(ps2::fromInt(static_cast<int32_t>(call.arg(2 + a))), fword(call, self + size[a]));
+            const float sum = ps2::add(fword(call, self + 0x10 + 4 * a), product);
             call.leaveF(1, product), call.leaveF(0, sum);
             *Ptr<uint32_t>{call.ram, out + 4 * a} = ps2::bits(sum);
         }
@@ -1914,4 +1920,243 @@ namespace dc::game
                0x182b94, 0x182bd4, 0x182bec, 0x182c20, 0x182c2c, 0x182c48, 0x182c68, 0x182c94, 0x182cac, 0x182cd0,
                0x182cf0, 0x182d04, 0x182d40, 0x182d10, 0x182d70, 0x182dbc, 0x182ddc, 0x182e00, 0x182e18, 0x182e58,
                0x182ee8, 0x182ef4, 0x182f04, 0x182da0, 0x182fac, 0x182fcc);
+
+    // LoadPTS(CMapParts *, MAP_PARTS_INFO *, OBJ_ANIME_SEQ *, EDIT_EFFECT_INFO *, EDIT_OBJECT_TIMER *, ED_EVENT_POINT
+    // *): it calls LoadMapObject, CFrame::GetBoundBox, CMapObject::GetCollisionFrame, VectorMaxMin,
+    // CFrame::SetPosition, CFrame::SetRotation.
+    DC_ROUTINE(0x183010,
+               "LoadPTS__FP9CMapPartsP14MAP_PARTS_INFOP13OBJ_ANIME_SEQP16EDIT_EFFECT_INFOP17EDIT_OBJECT_TIMERP14ED_E"
+               "VENT_POINT", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x183048: goto L183048;
+        case 0x18307c: goto L18307c;
+        case 0x183088: goto L183088;
+        case 0x1830c8: goto L1830c8;
+        case 0x1830d4: goto L1830d4;
+        case 0x1830f0: goto L1830f0;
+        case 0x183110: goto L183110;
+        case 0x18313c: goto L18313c;
+        case 0x183154: goto L183154;
+        case 0x183174: goto L183174;
+        case 0x183194: goto L183194;
+        default: break;
+        }
+        call.open(0xa0, saves);
+        r[16] = r[4];
+        if (r[5].ud[0] == 0)
+            goto L183034;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])));
+        if (r[3].ud[0] != 0)
+            goto L18303c;
+    L183034:
+        goto L1831a8;
+    L18303c:
+        r[4] = {};
+        goto L183060;
+    L183048:
+        r[2].ud[0] = sx(r[4].uw[0] << 6);
+        r[3].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        word(call, r[2].uw[0] + 0x20) = r[3].uw[0];
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L183060:
+        r[2].ud[0] = sd(r[4].ud[0]) < 9 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x183048))
+                return;
+            goto L183048;
+        }
+        r[4] = r[16];
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x1831c0, 0x18307c)) // LoadMapObject
+            return;
+    L18307c:
+        r[4] = {};
+        goto L1830a0;
+    L183088:
+        r[6].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
+        r[5].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
+        r[3].ud[0] = sx(r[6].uw[0] + call.sp());
+        word(call, r[3].uw[0] + 0x50) = r[5].uw[0];
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L1830a0:
+        r[3].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x183088))
+                return;
+            goto L183088;
+        }
+        r[4].ud[0] = sx(word(call, call.sp() + 0x50));
+        if (r[4].ud[0] == 0)
+            goto L1831a8;
+        r[5].ud[0] = sx(call.sp() + 0x60);
+        r[6].ud[0] = 1;
+        if (call.callGuest(8, 0x128790, 0x1830c8)) // C::GetBoundBox
+            return;
+    L1830c8:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1574f0, 0x1830d4)) // CMapObject::GetCollisionFrame
+            return;
+    L1830d4:
+        r[4] = r[2];
+        if (r[4].ud[0] == 0)
+            goto L183110;
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        r[6].ud[0] = 1;
+        if (call.callGuest(8, 0x128790, 0x1830f0)) // C::GetBoundBox
+            return;
+    L1830f0:
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[6] = r[4];
+        r[7] = r[5];
+        r[8].ud[0] = sx(call.sp() + 0x80);
+        r[9].ud[0] = sx(call.sp() + 0x90);
+        if (call.callGuest(8, 0x1230c0, 0x183110)) // VectorMaxMin
+            return;
+    L183110:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xdc));
+        if (r[4].ud[0] != 0)
+            goto L183128;
+        r[4] = {};
+        goto L18315c;
+    L183128:
+        f[12] = word(call, r[16].uw[0] + 0x10);
+        f[13] = word(call, r[16].uw[0] + 0x14);
+        f[14] = word(call, r[16].uw[0] + 0x18);
+        if (call.callGuest(8, 0x127e80, 0x18313c)) // CFrame::SetPosition
+            return;
+    L18313c:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xdc));
+        f[12] = word(call, r[16].uw[0] + 0x60);
+        f[13] = word(call, r[16].uw[0] + 0x64);
+        f[14] = word(call, r[16].uw[0] + 0x68);
+        if (call.callGuest(8, 0x128dc0, 0x183154)) // CFrame::SetRotation
+            return;
+    L183154:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xdc));
+    L18315c:
+        if (r[4].ud[0] == 0)
+            goto L183194;
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        r[6].ud[0] = 1;
+        if (call.callGuest(8, 0x128790, 0x183174)) // C::GetBoundBox
+            return;
+    L183174:
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[6] = r[4];
+        r[7] = r[5];
+        r[8].ud[0] = sx(call.sp() + 0x80);
+        r[9].ud[0] = sx(call.sp() + 0x90);
+        if (call.callGuest(8, 0x1230c0, 0x183194)) // VectorMaxMin
+            return;
+    L183194:
+        r[3].ud[0] = sx(call.sp() + 0x60);
+        lq(call.ram, r[3].uw[0], &r[4]);
+        lq(call.ram, (r[3].uw[0] + 0x10), &r[3]);
+        sq(call.ram, (r[16].uw[0] + 0x130), &r[4]);
+        sq(call.ram, (r[16].uw[0] + 0x140), &r[3]);
+    L1831a8:
+        goto out;
+    out:
+        call.close(0xa0, saves);
+    }
+    DC_RESUMES(0x183010, 0x183048, 0x18307c, 0x183088, 0x1830c8, 0x1830d4, 0x1830f0, 0x183110, 0x18313c, 0x183154,
+               0x183174, 0x183194);
+
+    // EdSePlay(ED_SOUND_ID, int): it calls SndSePlay.
+    DC_ROUTINE(0x18a110, "EdSePlay__F11ED_SOUND_IDi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x18a140: goto L18a140;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (sd(r[4].ud[0]) < 0)
+            goto L18a12c;
+        r[3].ud[0] = sd(r[4].ud[0]) < 15 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L18a134;
+    L18a12c:
+        goto L18a140;
+    L18a134:
+        r[6] = {};
+        if (call.callGuest(8, 0x15a6b0, 0x18a140)) // SndSePlay
+            return;
+    L18a140:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x18a110, 0x18a140);
+
+    // InitSprite(ED_SPRITE *): it calls memset.
+    DC_ROUTINE(0x18a190, "InitSprite__FP9ED_SPRITE", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x18a1b8: goto L18a1b8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (r[16].ud[0] == 0)
+            goto L18a1d8;
+        r[5] = {};
+        r[6].ud[0] = 0x88;
+        if (call.callGuest(8, 0x103568, 0x18a1b8)) // memset
+            return;
+    L18a1b8:
+        r[3].ud[0] = 0x80;
+        half(call, r[16].uw[0] + 0x22) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, r[16].uw[0] + 0x20) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, r[16].uw[0] + 0x1e) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, r[16].uw[0] + 0x1c) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = sx(0xffffffff);
+        half(call, r[16].uw[0] + 0x12) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, r[16].uw[0] + 0x10) = static_cast<uint16_t>(r[3].uw[0]);
+    L18a1d8:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x18a190, 0x18a1b8);
+
+    // GetObjAnime(int): a leaf (no calls).
+    DC_ROUTINE(0x18a1f0, "GetObjAnime__Fi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[4].ud[0]) < 0)
+            goto L18a204;
+        r[2].ud[0] = sd(r[4].ud[0]) < 16 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L18a210;
+    L18a204:
+        r[2] = {};
+        goto L18a228;
+    L18a210:
+        r[2].ud[0] = sx(r[4].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = 0x1d40000;
+        r[2].ud[0] = 0x1d3e5a0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+    L18a228:
+        return;
+    }
 }

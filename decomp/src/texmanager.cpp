@@ -1738,4 +1738,88 @@ namespace dc::game
     L167098:
         return;
     }
+
+    // void CTextureManager::CleanUpTextureList(): the texture records packed (the cleared ones taken out).
+    DC_ROUTINE(0x133a60, "CleanUpTextureList__15CTextureManagerFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x133ad4: goto L133ad4;
+        case 0x133b00: goto L133b00;
+        case 0x133aac: goto L133aac;
+        case 0x133a80: goto L133a80;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16].ud[0] = 1;
+        goto L133b1c;
+    L133a80:
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[7].ud[0] = sx(r[2].uw[0] + 0x10f8);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1100)));
+        if (r[2].ud[0] != 0)
+            goto L133b18;
+        r[3].ud[0] = sx(r[16].uw[0] + 0x1);
+        goto L133b0c;
+    L133aac:
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(r[2].uw[0] + 0x10f8);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1100)));
+        if (r[2].ud[0] == 0)
+            goto L133b08;
+        r[5].ud[0] = 5;
+        r[6] = r[4];
+    L133ad4:
+        r[3].ud[0] = dword(call, r[6].uw[0]);
+        r[2].ud[0] = dword(call, r[6].uw[0] + 0x8);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x10);
+        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
+        dword(call, r[7].uw[0]) = r[3].ud[0];
+        dword(call, r[7].uw[0] + 0x8) = r[2].ud[0];
+        r[7].ud[0] = sx(r[7].uw[0] + 0x10);
+        if (sd(r[5].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x133ad4))
+                return;
+            goto L133ad4;
+        }
+        if (call.callGuest(8, 0x130f20, 0x133b00)) // CTexture::Initialize
+            return;
+    L133b00:
+        goto L133b18;
+    L133b08:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L133b0c:
+        r[2].ud[0] = sd(r[3].ud[0]) < 196 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x133aac))
+                return;
+            goto L133aac;
+        }
+    L133b18:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L133b1c:
+        r[2].ud[0] = sd(r[16].ud[0]) < 195 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x133a80))
+                return;
+            goto L133a80;
+        }
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x133a60, 0x133ad4, 0x133b00, 0x133aac, 0x133a80);
 }

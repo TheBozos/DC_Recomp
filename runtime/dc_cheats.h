@@ -50,7 +50,9 @@ namespace dc::cheats
     // original: what the hooks below run as the game's own (decomp/README.md: the decompiled routine when there is
     // one); without it, the recompiled functions.
     using Original = void (*)(uint8_t *, R5900Context *, Runtime *);
-    void install(Runtime &runtime, bozo::port::Registry &registry, Original (*original)(Runtime &, uint32_t) = nullptr);
+    // original: a hooked routine's original (decomp's portOriginal); routine: one only called (portRoutine).
+    void install(Runtime &runtime, bozo::port::Registry &registry, Original (*original)(Runtime &, uint32_t) = nullptr,
+                 Original (*routine)(Runtime &, uint32_t) = nullptr);
     void registerMenu();
     // Save states: after a load, the mirrors of game values and the queued edits are dropped.
     void stateLoaded();

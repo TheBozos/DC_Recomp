@@ -6,6 +6,7 @@
 // object animations, entrances and map jumps, the people and their timetables, the edit areas, music and sounds.
 // The info's address and the loader's counters and last names left guest RAM for the native world (world.h:
 // editMap...): these routines are their only readers and writers.
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -2387,4 +2388,41 @@ namespace dc::game
         }
     }
     DC_RESUMES(0x177570, 0x17757c);
+
+    // CommandCD(void **): it calls strcpy.
+    DC_ROUTINE(0x1741a0, "CommandCD__FPPv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1741bc: goto L1741bc;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = 0x1d20000;
+        r[4].ud[0] = 0x1d19af0;
+        if (call.callGuest(8, 0x105568, 0x1741bc)) // strcpy
+            return;
+    L1741bc:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1741a0, 0x1741bc);
+
+
+    // CommandFIRE(void **): a leaf (no calls).
+    DC_ROUTINE(0x176970, "CommandFIRE__FPPv", leaf, v0)
+    {
+        return;
+    }
+
+    // CommandFLAME(void **): a leaf (no calls).
+    DC_ROUTINE(0x176980, "CommandFLAME__FPPv", leaf, v0)
+    {
+        return;
+    }
+
 }

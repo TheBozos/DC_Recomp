@@ -1820,7 +1820,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1c21f0, 0x1db7ca8))
             return;
     L1db7ca8:
-        r[4].ud[0] = sx(gpWord(call, -0x6334));
+        r[4].ud[0] = sx(world().nowDranMapField);
         if (call.callGuest(8, 0x1cd7d0, 0x1db7cb4))
             return;
     L1db7cb4:

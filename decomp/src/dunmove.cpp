@@ -4162,7 +4162,7 @@ namespace dc::game
             return;
     L1db3978:
         w.dunMoveCount = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6334));
+        r[4].ud[0] = sx(world().nowDranMapField);
         r[5] = r[16];
         r[6].ud[0] = sx(w.dunMoveCount);
         r[7].ud[0] = sx(call.sp() + 0x300);
@@ -6698,7 +6698,7 @@ namespace dc::game
                 return;
             goto L1db5a7c;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x6334));
+        r[4].ud[0] = sx(world().nowDranMapField);
         r[5] = r[22];
         r[6].ud[0] = sx(w.dunMoveCount);
         r[7].ud[0] = sx(call.sp() + 0x640);

@@ -9,6 +9,7 @@
 // (EdStartDrawDay, EdInitDrawDay, DrawDay): its timer and shown flag left guest RAM (world.h: edDayTimer, edDayShown).
 // The cursor (MoveEditCursor): its two function statics and their guards left guest RAM (world.h: editCursorZoom,
 // editCursorStatic).
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -4224,7 +4225,7 @@ namespace dc::game
             return;
         }
     L17a154:
-        gpWord(call, -0x6f48) = 0;
+        world().drawClock = 0;
         if (call.callGuest(8, 0x17dd10, 0x17a160)) // MainMode
             return;
     L17a160:
@@ -4348,7 +4349,7 @@ namespace dc::game
             return;
     L17a2f0:
         world().drawNpcCursor = 0;
-        gpWord(call, -0x6f48) = 0;
+        world().drawClock = 0;
         world().gotoReturnMenu = 0;
         goto L17aac8;
     L17a304:
@@ -4369,7 +4370,7 @@ namespace dc::game
             return;
     L17a338:
         world().drawNpcCursor = 0;
-        gpWord(call, -0x6f48) = 0;
+        world().drawClock = 0;
         goto L17aac8;
     L17a348:
         r[2].ud[0] = 0x1cc0000;
@@ -4939,7 +4940,7 @@ namespace dc::game
     L17aa98:
         goto L17aac8;
     L17aaa0:
-        gpWord(call, -0x6f48) = 0;
+        world().drawClock = 0;
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x12d6d0, 0x17aab0)) // MGFlipWaitVSync
             return;

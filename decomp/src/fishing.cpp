@@ -4848,4 +4848,356 @@ namespace dc::game
         call.close(0x60, saves);
     }
     DC_RESUMES(0x2411e0, 0x241244, 0x241250, 0x241284, 0x2412ac, 0x2412b8);
+
+    // ExitFishRecord(): it calls CTextureManager::DeleteTextureBlock, CTextureManager::CleanUpTextureList,
+    // CGamePad::AutoRepeatOff, CGamePad::MenuModeOff.
+    DC_ROUTINE(0x1f2fa0, "ExitFishRecord__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1f2fc0: goto L1f2fc0;
+        case 0x1f2fd0: goto L1f2fd0;
+        case 0x1f2fe0: goto L1f2fe0;
+        case 0x1f2ff0: goto L1f2ff0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[1].ud[0] = 0x1d90000;
+        r[5].ud[0] = sx(word(call, 0x1d903dc));
+        if (call.callGuest(8, 0x133700, 0x1f2fc0)) // CTextureManager::DeleteTextureBlock
+            return;
+    L1f2fc0:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        if (call.callGuest(8, 0x133a60, 0x1f2fd0)) // CTextureManager::CleanUpTextureList
+            return;
+    L1f2fd0:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        if (call.callGuest(8, 0x12b8f0, 0x1f2fe0)) // CGamePad::AutoRepeatOff
+            return;
+    L1f2fe0:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        if (call.callGuest(8, 0x12b930, 0x1f2ff0)) // CGamePad::MenuModeOff
+            return;
+    L1f2ff0:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1f2fa0, 0x1f2fc0, 0x1f2fd0, 0x1f2fe0, 0x1f2ff0);
+
+    // FishRecordViewKey(): it calls ReadBG, FishRecordTextureEnter, ExitFishRecord, CGamePad::Down, ComMenuSePlay,
+    // GetFishingRankData, GetFishMsgNo, ClsMes::MakeMesWin.
+    DC_ROUTINE(0x1f31e0, "FishRecordViewKey__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1f31f8: goto L1f31f8;
+        case 0x1f3258: goto L1f3258;
+        case 0x1f32bc: goto L1f32bc;
+        case 0x1f32e4: goto L1f32e4;
+        case 0x1f3368: goto L1f3368;
+        case 0x1f33dc: goto L1f33dc;
+        case 0x1f346c: goto L1f346c;
+        case 0x1f3508: goto L1f3508;
+        case 0x1f3540: goto L1f3540;
+        case 0x1f3560: goto L1f3560;
+        case 0x1f3574: goto L1f3574;
+        case 0x1f354c: goto L1f354c;
+        case 0x1f35d4: goto L1f35d4;
+        default: break;
+        }
+        call.open(0x30, saves);
+        if (call.callGuest(8, 0x13ece0, 0x1f31f8)) // ReadBG
+            return;
+    L1f31f8:
+        r[16] = {};
+        r[1].ud[0] = 0x1d90000;
+        r[4].ud[0] = sx(word(call, 0x1d903cc));
+        r[3].ud[0] = 2;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L1f32c8;
+        r[2].ud[0] = 1;
+        if (r[4].ud[0] == r[2].ud[0])
+            goto L1f328c;
+        if (r[4].ud[0] == 0)
+            goto L1f322c;
+        goto L1f35d4;
+    L1f322c:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903d0));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903d0) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903d8));
+        if (r[2].ud[0] != 0)
+            goto L1f3260;
+        if (call.callGuest(8, 0x1f3000, 0x1f3258)) // FishRecordTextureEnter
+            return;
+    L1f3258:
+        goto L1f35d4;
+    L1f3260:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903d0));
+        r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1f35d4;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903cc) = r[3].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903d0) = 0;
+        goto L1f35d4;
+    L1f328c:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903d0));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903d0) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903d0));
+        r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1f35d4;
+        if (call.callGuest(8, 0x1f2fa0, 0x1f32bc)) // ExitFishRecord
+            return;
+    L1f32bc:
+        r[16].ud[0] = 1;
+        goto L1f35d4;
+    L1f32c8:
+        r[1].ud[0] = 0x1d90000;
+        r[17].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x200a;
+        if (call.callGuest(8, 0x12b870, 0x1f32e4)) // CGamePad::Down
+            return;
+    L1f32e4:
+        if (r[2].ud[0] == 0)
+            goto L1f3354;
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x5);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c4) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x5);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c0) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[1].ud[0] = sd(r[2].ud[0]) < 17 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1f3334;
+        r[2].ud[0] = 0xf;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c4) = r[2].uw[0];
+    L1f3334:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sd(r[2].ud[0]) < 19 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1f3354;
+        r[2].ud[0] = 0x13;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c0) = r[2].uw[0];
+    L1f3354:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x8005;
+        if (call.callGuest(8, 0x12b870, 0x1f3368)) // CGamePad::Down
+            return;
+    L1f3368:
+        if (r[2].ud[0] == 0)
+            goto L1f33c8;
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x5);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c4) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x5);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c0) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        if (sd(r[2].ud[0]) < 0)
+            goto L1f33b8;
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L1f33c8;
+    L1f33b8:
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c0) = 0;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c4) = 0;
+    L1f33c8:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x1000;
+        if (call.callGuest(8, 0x12b870, 0x1f33dc)) // CGamePad::Down
+            return;
+    L1f33dc:
+        if (r[2].ud[0] == 0)
+            goto L1f3458;
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c0) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L1f3410;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c0) = 0;
+    L1f3410:
+        r[1].ud[0] = 0x1d90000;
+        r[3].ud[0] = sx(word(call, 0x1d903c0));
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1f3438;
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c4) = r[2].uw[0];
+    L1f3438:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L1f3458;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c4) = 0;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c0) = 0;
+    L1f3458:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x4000;
+        if (call.callGuest(8, 0x12b870, 0x1f346c)) // CGamePad::Down
+            return;
+    L1f346c:
+        if (r[2].ud[0] == 0)
+            goto L1f34f4;
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c0) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sd(r[2].ud[0]) < 19 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1f34a8;
+        r[2].ud[0] = 0x13;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c0) = r[2].uw[0];
+    L1f34a8:
+        r[1].ud[0] = 0x1d90000;
+        r[3].ud[0] = sx(word(call, 0x1d903c4));
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x4);
+        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1f34f4;
+        r[2].ud[0] = sx(r[3].uw[0] + 0x1);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c4) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[1].ud[0] = sd(r[2].ud[0]) < 17 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1f34f4;
+        r[2].ud[0] = 0x10;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903c4) = r[2].uw[0];
+    L1f34f4:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x20;
+        if (call.callGuest(8, 0x12b870, 0x1f3508)) // CGamePad::Down
+            return;
+    L1f3508:
+        if (r[2].ud[0] == 0)
+            goto L1f3524;
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903cc) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903d0) = 0;
+    L1f3524:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        if (r[17].ud[0] == r[2].ud[0])
+            goto L1f35d4;
+        r[4] = {};
+        if (call.callGuest(8, 0x22cef0, 0x1f3540)) // ComMenuSePlay
+            return;
+    L1f3540:
+        r[17] = {};
+        goto L1f35a8;
+    L1f354c:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        if (call.callGuest(8, 0x1f2e50, 0x1f3560)) // GetFishingRankData
+            return;
+    L1f3560:
+        if (r[2].ud[0] == 0)
+            goto L1f3590;
+        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x1f2e10, 0x1f3574)) // GetFishMsgNo
+            return;
+    L1f3574:
+        r[4].ud[0] = sx(r[17].uw[0] << 2);
+        r[3].ud[0] = 0x1da0000;
+        r[3].ud[0] = 0x1da69b0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        goto L1f35a4;
+    L1f3590:
+        r[3].ud[0] = sx(r[17].uw[0] << 2);
+        r[2].ud[0] = 0x1da0000;
+        r[2].ud[0] = 0x1da69b0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = 0;
+    L1f35a4:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1f35a8:
+        r[2].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1f354c))
+                return;
+            goto L1f354c;
+        }
+        r[2].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da698c) = r[2].uw[0];
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da52d0;
+        r[5].ud[0] = 0xc8;
+        if (call.callGuest(8, 0x150550, 0x1f35d4)) // ClsMes::MakeMesWin
+            return;
+    L1f35d4:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1f31e0, 0x1f31f8, 0x1f3258, 0x1f32bc, 0x1f32e4, 0x1f3368, 0x1f33dc, 0x1f346c, 0x1f3508, 0x1f3540,
+               0x1f3560, 0x1f3574, 0x1f354c, 0x1f35d4);
 }

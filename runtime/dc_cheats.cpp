@@ -160,10 +160,11 @@ namespace dc::cheats
         // Runs a compiled routine on a copy of the hook's context (its own frame below the current stack, its return to
         // a sentinel). -1 when it did not return there (a routine that blocks or switches threads is never called so).
         bool callGameDone(RecompiledFunction routine,uint8_t *ram,const R5900Context *ctx,Runtime *rt,
-                          std::initializer_list<uint32_t> args,int32_t *result=nullptr)
+                          std::initializer_list<uint32_t> args,int32_t *result=nullptr,uint32_t address=0)
         {
             if(!routine || !ctx || !rt)return false;
             R5900Context call=*ctx;
+            if(address)call.pc=address; // entered at its own address, as the dispatcher would (portRoutine's needs it)
             int reg=4;
             for(const uint32_t a:args)call.r[reg++].ud[0]=uint64_t(int64_t(int32_t(a)));
             call.r[31].ud[0]=kReturnSentinel;
@@ -174,10 +175,10 @@ namespace dc::cheats
             return true;
         }
         int32_t callGame(RecompiledFunction routine,uint8_t *ram,const R5900Context *ctx,Runtime *rt,
-                         std::initializer_list<uint32_t> args)
+                         std::initializer_list<uint32_t> args,uint32_t address=0)
         {
             int32_t result=-1;
-            return callGameDone(routine,ram,ctx,rt,args,&result)?result:-1;
+            return callGameDone(routine,ram,ctx,rt,args,&result,address)?result:-1;
         }
         // DC_PROBE_CHEATS=1: the one-shot edits that call game routines, as they are applied.
         bool probe(){static const bool on=std::getenv("DC_PROBE_CHEATS")!=nullptr;return on;}
@@ -191,7 +192,7 @@ namespace dc::cheats
             // The game's own refusals: default weapons earn no ABS, the Serpent Sword waits for a story flag, 99 is
             // the last level.
             if(defaultWeapon(id) || id==0x10C || level>=99)return;
-            const int32_t needed=callGame(maxExp,ram,ctx,rt,{w});
+            const int32_t needed=callGame(maxExp,ram,ctx,rt,{w},kMaxExp);
             const int before=read<int16_t>(ram,w+0x14);
             if(needed>0 && needed<=999 && before<needed)write<int16_t>(ram,w+0x14,int16_t(needed));
             if(probe())std::fprintf(stderr,"[dc:cheats] level-up: weapon 0x%x level %d ABS %d -> %d (needed %d)\n",id,level,before,
@@ -280,11 +281,13 @@ namespace dc::cheats
                 {
                     // A weapon goes to its owner, who must have joined (+5: party size), with room left in slots 0..9.
                     const int owner=read<int8_t>(ram,0x275A7Eu+uint32_t(id)*0x4C);
-                    if(owner<0 || owner>=read<int8_t>(ram,s+5) || callGame(checkWeaponRot,ram,ctx,rt,{s,uint32_t(id)})>=9)break;
+                    if(owner<0 || owner>=read<int8_t>(ram,s+5) ||
+                       callGame(checkWeaponRot,ram,ctx,rt,{s,uint32_t(id)},kCheckWeaponRot)>=9)break;
                 }
-                else if(callGame(checkItemGet,ram,ctx,rt,{s,uint32_t(id)})!=0)break; // bag or attachments full
+                else if(callGame(checkItemGet,ram,ctx,rt,{s,uint32_t(id)},kCheckItemGet)!=0)
+                    break; // bag or attachments full
                 // a2 = 1: a stat sphere (0x5B..0x5E) gives its +1 bonus, as when one is found.
-                if(callGame(getItem,ram,ctx,rt,{s,uint32_t(id),1u})<0)break;
+                if(callGame(getItem,ram,ctx,rt,{s,uint32_t(id),1u},kGetItem)<0)break;
             }
             if(probe())std::fprintf(stderr,"[dc:cheats] spawn: item 0x%x, %d of %d given\n",id,given,count);
         }
@@ -588,10 +591,14 @@ namespace dc::cheats
     void requestSpawn(int id,int count){if(spawnable(id))pendingSpawn.store(uint32_t(id)|uint32_t(std::clamp(count,1,10))<<16,std::memory_order_relaxed);}
     void refreshPlayer(const uint8_t *r,const R5900Context *c){publishPlayer(r,playerStatus(r,c));buildSpawnList(r);}
     void applyPlayerEdits(uint8_t *r,const R5900Context *c){editPlayer(r,playerStatus(r,c));}
-    void install(Runtime &runtime, bozo::port::Registry &registry, Original (*original)(Runtime &, uint32_t))
+    void install(Runtime &runtime, bozo::port::Registry &registry, Original (*original)(Runtime &, uint32_t),
+                 Original (*routine)(Runtime &, uint32_t))
     {
         const auto resolve = [&](uint32_t a) {
             return original ? original(runtime, a) : runtime.functions.generated(a);
+        };
+        const auto callable = [&](uint32_t a) {
+            return routine ? routine(runtime, a) : runtime.functions.generated(a);
         };
         addLife = resolve(kAddLife); setLife = resolve(kSetLife);
         addDrink = resolve(kAddDrink); step = resolve(kStep);
@@ -601,22 +608,22 @@ namespace dc::cheats
         registry.registerFunction(kAddDrink, addDrinkHook); registry.registerFunction(kStep, stepHook);
         registry.registerFunction(kWear, wearHook);
         moveCheck=resolve(kMoveCheck);
-        sky=registry.find(kSky);if(!sky)sky=runtime.functions.generated(kSky);
-        light=registry.find(kLight);if(!light)light=runtime.functions.generated(kLight);
+        sky=registry.find(kSky);if(!sky)sky=resolve(kSky);
+        light=registry.find(kLight);if(!light)light=resolve(kLight);
         if(moveCheck)registry.registerFunction(kMoveCheck,moveHook);
         if(sky)registry.registerFunction(kSky,skyHook);
         if(light)registry.registerFunction(kLight,lightHook);
-        randCheck=runtime.functions.generated(kRandCheck);fishStep=runtime.functions.generated(kFishStep);
+        randCheck=resolve(kRandCheck);fishStep=resolve(kFishStep);
         if(randCheck)registry.registerFunction(kRandCheck,randCheckHook);
         if(fishStep)registry.registerFunction(kFishStep,fishStepHook);
-        checkMask=runtime.functions.generated(kCheckMask);flushMask=runtime.functions.generated(kFlushMask);
+        checkMask=resolve(kCheckMask);flushMask=resolve(kFlushMask);
         if(checkMask)registry.registerFunction(kCheckMask,checkMaskHook);
         if(flushMask)registry.registerFunction(kFlushMask,flushMaskHook);
-        maxExp=runtime.functions.generated(kMaxExp);checkItemGet=runtime.functions.generated(kCheckItemGet);
-        checkWeaponRot=runtime.functions.generated(kCheckWeaponRot);getItem=runtime.functions.generated(kGetItem);
-        checkHitUser=runtime.functions.generated(kCheckHitUser);
+        maxExp=callable(kMaxExp);checkItemGet=callable(kCheckItemGet); // called, not hooked
+        checkWeaponRot=callable(kCheckWeaponRot);getItem=callable(kGetItem);
+        checkHitUser=resolve(kCheckHitUser);
         if(checkHitUser)registry.registerFunction(kCheckHitUser,checkHitUserHook);
-        mapSymbols=registry.find(kMapSymbols);if(!mapSymbols)mapSymbols=runtime.functions.generated(kMapSymbols);
+        mapSymbols=registry.find(kMapSymbols);if(!mapSymbols)mapSymbols=resolve(kMapSymbols);
         colourRect=registry.find(kColourRect); // the port's native rectangle drawing (dc_native), installed first
         if(mapSymbols)registry.registerFunction(kMapSymbols,mapSymbolsHook);
         priorInstruction=registry.instructionHandler();registry.nativeGraphics(instruction);

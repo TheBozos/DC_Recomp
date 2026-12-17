@@ -952,7 +952,7 @@ namespace dc::game
         word(call, 0x1df36a4) = 0;
         r[2].ud[0] = 0x1de0000;
         r[2].ud[0] = 0x1de6200;
-        gpWord(call, -0x6334) = r[2].uw[0];
+        world().nowDranMapField = r[2].uw[0];
         r[2].ud[0] = 0x1f00000;
         r[2].ud[0] = 0x1efc140;
         world().dunCollision = r[2].uw[0];
@@ -2868,7 +2868,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1c23c0, 0x1dae69c))
             return;
     L1dae69c:
-        r[4].ud[0] = sx(gpWord(call, -0x6334));
+        r[4].ud[0] = sx(world().nowDranMapField);
         if (call.callGuest(8, 0x1cd720, 0x1dae6a8))
             return;
     L1dae6a8:
@@ -7368,7 +7368,7 @@ namespace dc::game
     L1db9198:
         world().btUraDungeon = 0;
         world().dunMapReady = 0;
-        gpWord(call, -0x6250) = 0;
+        world().equipMasuisyou = 0;
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(dun, 0x1db8790, 0x1db87bc, 0x1db87cc, 0x1db880c, 0x1db8854, 0x1db88a8, 0x1db88e4, 0x1db8920,
@@ -7470,7 +7470,7 @@ namespace dc::game
         r[3].ud[0] = 0x1df36b0;
         world().dunEventMan = r[3].uw[0];
         world().dunMapReady = 0;
-        gpWord(call, -0x6250) = 0;
+        world().equipMasuisyou = 0;
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(dun, 0x1db91c0, 0x1db91ec, 0x1db91fc, 0x1db9214, 0x1db9234, 0x1db9244, 0x1db92ac);

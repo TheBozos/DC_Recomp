@@ -1193,6 +1193,20 @@ namespace dc::decomp
         {0x2a34f4, 4, offsetof(World, nowWeaponHave)},
         {0x2a2384, 4, offsetof(World, readBuffer)},
         {0x2a34d0, 4, offsetof(World, nowMonstorUnit)},
+        {0x2a2668, 4, offsetof(World, runDustSide)},
+        {0x2a2680, 4, offsetof(World, texAnimeStopped)},
+        {0x2a28a8, 4, offsetof(World, drawClock)},
+        {0x2a2cd0, 4, offsetof(World, battleMenuReadBlock)},
+        {0x2a2cd8, 4, offsetof(World, battleMenuReadEnd)},
+        {0x2a2d3c, 4, offsetof(World, battleHelpAlpha)},
+        {0x2a35a0, 4, offsetof(World, equipMasuisyou)},
+        {0x2a2010, 4, offsetof(World, battleMenuFlag)},
+        {0x2a2d74, 4, offsetof(World, battleEffectCount)},
+        {0x2a2e90, 4, offsetof(World, stayTexture)},
+        {0x2a34bc, 4, offsetof(World, nowDranMapField)},
+        {0x2a2afc, 4, offsetof(World, setTexAnimCount)},
+        {0x2a2b00, 4, offsetof(World, setTexAnimTime)},
+        {0x2a2d38, 1, offsetof(World, battleHelpOn)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];
 

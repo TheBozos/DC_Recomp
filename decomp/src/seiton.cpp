@@ -20,7 +20,7 @@ namespace dc::game
         uint64_t sh(int16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(v)); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        int16_t half(const Call &call, uint32_t a) { return *Ptr<int16_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
 
         constexpr std::initializer_list<Call::Save> kSaves5 = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
         constexpr std::initializer_list<Call::Save> kSaves7 = {
@@ -366,4 +366,256 @@ namespace dc::game
         board(call, {Check::none, true, &World::seitonAtoraTip, 0x21c160, 0x21c290, 0x21c288, 3, 1, 3, 0});
     }
     DC_RESUMES(0x21c270, 0x21c288, 0x21c290);
+
+    // CompItem1(int, int): it calls GetItemData.
+    DC_ROUTINE(0x1ebb50, "CompItem1__Fii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1ebb74: goto L1ebb74;
+        case 0x1ebb84: goto L1ebb84;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        if (call.callGuest(8, 0x1d0e80, 0x1ebb74)) // GetItemData
+            return;
+    L1ebb74:
+        r[18] = r[2];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1d0e80, 0x1ebb84)) // GetItemData
+            return;
+    L1ebb84:
+        r[4] = {};
+        r[5] = {};
+        if (r[18].ud[0] == 0)
+            goto L1ebbb0;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+        r[4].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = 0x290000;
+        r[3].ud[0] = 0x2927d0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[4].ud[0] = sx(word(call, r[3].uw[0]));
+    L1ebbb0:
+        if (r[2].ud[0] == 0)
+            goto L1ebbd4;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x2927d0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+    L1ebbd4:
+        r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebbe4;
+        r[4].ud[0] = 9;
+    L1ebbe4:
+        r[1].ud[0] = sd(r[16].ud[0]) < 132 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebbf4;
+        r[5].ud[0] = 9;
+    L1ebbf4:
+        r[1].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebc0c;
+        r[2].ud[0] = 1;
+        goto L1ebc50;
+    L1ebc0c:
+        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebc24;
+        r[2].ud[0] = sx(0xffffffff);
+        goto L1ebc50;
+    L1ebc24:
+        r[1].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebc3c;
+        r[2].ud[0] = 1;
+        goto L1ebc50;
+    L1ebc3c:
+        r[1].ud[0] = sd(r[17].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sx(0xffffffff);
+        if (r[1].ud[0] == 0) r[2].ud[0] = 0;
+        goto L1ebc50;
+    L1ebc50:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1ebb50, 0x1ebb74, 0x1ebb84);
+
+    // CompAttach1(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
+    DC_ROUTINE(0x1ebe40, "CompAttach1__FP11ATTACH_LISTP11ATTACH_LIST", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1ebe68: goto L1ebe68;
+        case 0x1ebe88: goto L1ebe88;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        if (call.callGuest(8, 0x231ad0, 0x1ebe68)) // GetAttachKind
+            return;
+    L1ebe68:
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x292800;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[18].ud[0] = sx(word(call, r[2].uw[0]));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        if (call.callGuest(8, 0x231ad0, 0x1ebe88)) // GetAttachKind
+            return;
+    L1ebe88:
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x292800;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebeb0;
+        r[18].ud[0] = 5;
+    L1ebeb0:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebec4;
+        r[2].ud[0] = 5;
+    L1ebec4:
+        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebedc;
+        r[2].ud[0] = 1;
+        goto L1ebf20;
+    L1ebedc:
+        r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebef4;
+        r[2].ud[0] = sx(0xffffffff);
+        goto L1ebf20;
+    L1ebef4:
+        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1ebf0c;
+        r[2].ud[0] = 1;
+        goto L1ebf20;
+    L1ebf0c:
+        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sx(0xffffffff);
+        if (r[1].ud[0] == 0) r[2].ud[0] = 0;
+        goto L1ebf20;
+    L1ebf20:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1ebe40, 0x1ebe68, 0x1ebe88);
+
+    // GetTipKind(int): a leaf (no calls).
+    DC_ROUTINE(0x21c020, "GetTipKind__Fi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[4].ud[0]) < 0)
+            goto L21c034;
+        r[3].ud[0] = sd(r[4].ud[0]) < 100 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L21c040;
+    L21c034:
+        r[2] = {};
+        goto L21c07c;
+    L21c040:
+        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L21c064;
+        r[1].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21c064;
+        r[2].ud[0] = 1;
+        goto L21c07c;
+    L21c064:
+        r[3].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L21c07c;
+        r[2].ud[0] = 2;
+        goto L21c07c;
+    L21c07c:
+        return;
+    }
+
+    // CompTip(int, int): it calls GetTipKind.
+    DC_ROUTINE(0x21c090, "CompTip__Fii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x21c0a4: goto L21c0a4;
+        case 0x21c0c4: goto L21c0c4;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[7] = r[4];
+        if (call.callGuest(8, 0x21c020, 0x21c0a4)) // GetTipKind
+            return;
+    L21c0a4:
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x293eb0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[6].ud[0] = sx(word(call, r[2].uw[0]));
+        r[4] = r[5];
+        if (call.callGuest(8, 0x21c020, 0x21c0c4)) // GetTipKind
+            return;
+    L21c0c4:
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x293eb0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        if (sd(r[7].ud[0]) >= 0)
+            goto L21c0e4;
+        r[6].ud[0] = 3;
+    L21c0e4:
+        if (sd(r[5].ud[0]) >= 0)
+            goto L21c0f0;
+        r[2].ud[0] = 3;
+    L21c0f0:
+        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21c108;
+        r[2].ud[0] = 1;
+        goto L21c14c;
+    L21c108:
+        r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21c120;
+        r[2].ud[0] = sx(0xffffffff);
+        goto L21c14c;
+    L21c120:
+        r[1].ud[0] = sd(r[5].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21c138;
+        r[2].ud[0] = 1;
+        goto L21c14c;
+    L21c138:
+        r[1].ud[0] = sd(r[7].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sx(0xffffffff);
+        if (r[1].ud[0] == 0) r[2].ud[0] = 0;
+        goto L21c14c;
+    L21c14c:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x21c090, 0x21c0a4, 0x21c0c4);
 }

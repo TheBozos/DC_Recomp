@@ -1464,6 +1464,34 @@ namespace dc::decomp
         // The monster units' table in play (NowMonstorUnit: 0x510 bytes a unit, the current one at + 0x90; the
         // dungeon's monster scripts reach their units through it).
         uint32_t nowMonstorUnit = 0;               // was 0x2A34D0 (gp - 0x6320)
+        // CRunEffect::Draw's switch (sw): flipped each step, which side the dust puffs on.
+        uint32_t runDustSide = 0;                  // was 0x2A2668 (gp - 0x7188)
+        // CTextureAnime::stop_anime: the texture animations held (the town editor's event mode, the draw's pause).
+        uint32_t texAnimeStopped = 0;              // was 0x2A2680 (gp - 0x7170)
+        // draw_clock: the towns' day clock shown (EdDrawClock).
+        uint32_t drawClock = 0;                    // was 0x2A28A8 (gp - 0x6F48)
+        // BtlMenuReadBlock: the menu's texture block read (its loads and their end).
+        uint32_t battleMenuReadBlock = 0;          // was 0x2A2CD0 (gp - 0x6B20)
+        // BtlMenuReadEndFlag: the menu's textures all read.
+        uint32_t battleMenuReadEnd = 0;            // was 0x2A2CD8 (gp - 0x6B18)
+        // BtlHelpWinAlpha: the menu's help window's alpha (its fade).
+        uint32_t battleHelpAlpha = 0;              // was 0x2A2D3C (gp - 0x6AB4)
+        // BtEquipMasuisyou: the magic crystal (the minimap's monsters) equipped.
+        uint32_t equipMasuisyou = 0;               // was 0x2A35A0 (gp - 0x6250)
+        // BattleMenuFlag: the battle menu's state, set by the item, weapon and map menus and cleared on their exit.
+        uint32_t battleMenuFlag = 0xFFFFFFFFu;     // was 0x2A2010 (gp - 0x77E0)
+        // BtlEffectCt: the menu's level-up effect's timer (a float's bits).
+        uint32_t battleEffectCount = 0;            // was 0x2A2D74 (gp - 0x6A7C)
+        // StayTex: the menus' resident texture (set by their inits, read by their draws).
+        uint32_t stayTexture = 0;                  // was 0x2A2E90 (gp - 0x6960)
+        // NowDranMapField: the dungeon's current map field (a CDranMapField *).
+        uint32_t nowDranMapField = 0;              // was 0x2A34BC (gp - 0x6334)
+        // setTexAnimCnt: setTexAnim's counter (its texture animation's frame).
+        uint32_t setTexAnimCount = 0;              // was 0x2A2AFC (gp - 0x6CF4)
+        // setTexAnimCntf: setTexAnim's float counter (its bits), reset to 0 by it.
+        uint32_t setTexAnimTime = 0;               // was 0x2A2B00 (gp - 0x6CF0)
+        // BtlWakuMake2: the menu's help window shown (a byte).
+        uint8_t battleHelpOn = 0;                  // was 0x2A2D38 (gp - 0x6AB8)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
         uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority

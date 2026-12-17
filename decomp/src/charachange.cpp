@@ -137,7 +137,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1312d0, 0x2287a8)) // CTextureManager::GetTexture
             return;
     L2287a8:
-        gpWord(call, -0x6960) = r[2].uw[0];
+        world().stayTexture = r[2].uw[0];
         r[2].ud[0] = 0xc8;
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da3b10) = r[2].uw[0];
@@ -1817,7 +1817,7 @@ namespace dc::game
         r[4].ud[0] = 0x34;
         r[5] = r[4];
         r[6] = {};
-        r[7].ud[0] = sx(gpWord(call, -0x6960));
+        r[7].ud[0] = sx(world().stayTexture);
         r[8].ud[0] = 0x80;
         if (call.callGuest(8, 0x217b00, 0x229ccc)) // DrawMenuWaku
             return;
@@ -2135,7 +2135,7 @@ namespace dc::game
         r[5] = r[20];
         r[6].ud[0] = 0x158;
         r[7].ud[0] = sx(call.sp() + 0x90);
-        r[8].ud[0] = sx(gpWord(call, -0x6960));
+        r[8].ud[0] = sx(world().stayTexture);
         r[9] = {};
         r[10] = {};
         r[11].ud[0] = 0x1c0;

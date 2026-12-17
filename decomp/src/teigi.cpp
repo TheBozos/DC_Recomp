@@ -1333,7 +1333,7 @@ namespace dc::game
         if (call.callGuest(8, 0x104698, 0x1cf570)) // printf
             return;
     L1cf570:
-        r[4].ud[0] = sx(gpWord(call, -0x6334));
+        r[4].ud[0] = sx(world().nowDranMapField);
         r[5] = r[20];
         r[2].ud[0] = 0x1f00000;
         r[6].ud[0] = 0x1f06650;
@@ -1368,7 +1368,7 @@ namespace dc::game
         if (call.callGuest(8, 0x104698, 0x1cf5ec)) // printf
             return;
     L1cf5ec:
-        r[4].ud[0] = sx(gpWord(call, -0x6334));
+        r[4].ud[0] = sx(world().nowDranMapField);
         r[5] = r[20];
         r[2].ud[0] = 0x1f00000;
         r[6].ud[0] = 0x1f06650;
@@ -4027,4 +4027,328 @@ namespace dc::game
                0x1ce72c, 0x1ce744, 0x1ce760, 0x1ce778, 0x1ce7b8, 0x1ce790, 0x1ce7e0, 0x1ce7f4, 0x1ce810, 0x1ce838,
                0x1ce84c, 0x1ce864, 0x1ce884, 0x1ce898, 0x1ce8a8, 0x1ce8b8, 0x1ce8d0, 0x1ce8e4, 0x1ce900, 0x1ce924,
                0x1ce938, 0x1ce954, 0x1ce968, 0x1ce978, 0x1ce988, 0x1ce9a0, 0x1ce584);
+
+    // CDranMapField::AddCollision(CCPoly *, int, CBoxVu0): it calls CFrame::PickUpNearPoly.
+    DC_ROUTINE(0x1cd510, "AddCollision__13CDranMapFieldFP6CCPolyi7CBoxVu0", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1cd5c4: goto L1cd5c4;
+        case 0x1cd574: goto L1cd574;
+        default: break;
+        }
+        call.open(0x70, saves);
+        r[19] = r[4];
+        r[18] = r[5];
+        r[17] = r[6];
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        lq(call.ram, r[7].uw[0], &r[3]);
+        lq(call.ram, (r[7].uw[0] + 0x10), &r[2]);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x2b5c));
+        if (r[2].ud[0] != 0)
+            goto L1cd568;
+        r[2] = r[17];
+        goto L1cd5e8;
+    L1cd568:
+        r[16] = {};
+        goto L1cd5cc;
+    L1cd574:
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x2bc0));
+        if (r[4].ud[0] == 0)
+            goto L1cd5c8;
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x2b90));
+        r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1cd5c8;
+        r[2].ud[0] = sx(r[17].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[5].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
+        r[6].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x12a390, 0x1cd5c4)) // C::PickUpNearPoly
+            return;
+    L1cd5c4:
+        r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+    L1cd5c8:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1cd5cc:
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[19].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x2b5c));
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1cd574))
+                return;
+            goto L1cd574;
+        }
+        r[2] = r[17];
+    L1cd5e8:
+        goto out;
+    out:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x1cd510, 0x1cd5c4, 0x1cd574);
+
+    // CDranMapField::Draw(): a leaf (no calls).
+    DC_ROUTINE(0x1cd720, "Draw__13CDranMapFieldFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1cd798: goto L1cd798;
+        case 0x1cd754: goto L1cd754;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+        if (r[3].ud[0] == 0)
+            goto L1cd7b4;
+        r[16] = {};
+        goto L1cd79c;
+    L1cd754:
+        r[3].ud[0] = 0x11b0;
+        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
+        r[4].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xbc));
+        if (r[3].ud[0] == 0)
+            goto L1cd798;
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b90));
+        if (r[3].ud[0] == 0)
+            goto L1cd798;
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xac));
+        if (call.callGuest(8, r[25].uw[0], 0x1cd798))
+            return;
+    L1cd798:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1cd79c:
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+        r[3].ud[0] = sd(r[16].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1cd754))
+                return;
+            goto L1cd754;
+        }
+    L1cd7b4:
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1cd720, 0x1cd798, 0x1cd754);
+
+    // CDranMapField::Step(): it calls SndSePlay, CCharacter::GetNowTime.
+    DC_ROUTINE(0x1cd7d0, "Step__13CDranMapFieldFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1cd860: goto L1cd860;
+        case 0x1cd894: goto L1cd894;
+        case 0x1cd8a0: goto L1cd8a0;
+        case 0x1cd80c: goto L1cd80c;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[19] = r[4];
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+        if (r[3].ud[0] == 0)
+            goto L1cd8e4;
+        r[16] = {};
+        goto L1cd8cc;
+    L1cd80c:
+        r[3].ud[0] = 0x11b0;
+        r[18].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
+        r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0xbc));
+        if (r[3].ud[0] == 0)
+            goto L1cd8c8;
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[17].ud[0] = sx(r[3].uw[0] + 0x5478);
+        r[17].ud[0] = sx(r[17].uw[0] + 0x7ff8);
+        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+        if (sd(r[4].ud[0]) <= 0)
+            goto L1cd8c8;
+        r[3].ud[0] = 2;
+        if (r[4].ud[0] != r[3].ud[0])
+            goto L1cd86c;
+        r[4].ud[0] = 0x6c9;
+        r[5].ud[0] = sx(0xffffffff);
+        r[6] = {};
+        if (call.callGuest(8, 0x15a6b0, 0x1cd860)) // SndSePlay
+            return;
+    L1cd860:
+        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        word(call, r[17].uw[0]) = r[3].uw[0];
+    L1cd86c:
+        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+        r[3].ud[0] = 1;
+        if (r[4].ud[0] != r[3].ud[0])
+            goto L1cd8c8;
+        r[18].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
+        r[4] = r[18];
+        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
+        if (call.callGuest(8, r[25].uw[0], 0x1cd894))
+            return;
+    L1cd894:
+        r[4] = r[18];
+        if (call.callGuest(8, 0x1384e0, 0x1cd8a0)) // CCharacter::GetNowTime
+            return;
+    L1cd8a0:
+        r[3].ud[0] = 0x426c0000;
+        f[1] = r[3].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[0], f[1]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1cd8c8;
+        }
+        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        word(call, r[17].uw[0]) = r[3].uw[0];
+    L1cd8c8:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1cd8cc:
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[19].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+        r[3].ud[0] = sd(r[16].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1cd80c))
+                return;
+            goto L1cd80c;
+        }
+    L1cd8e4:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1cd7d0, 0x1cd860, 0x1cd894, 0x1cd8a0, 0x1cd80c);
+
+    // skipSpace(char *, int): it calls memcmp.
+    DC_ROUTINE(0x1cd910, "skipSpace__FPci", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1cd950: goto L1cd950;
+        case 0x1cd9b0: goto L1cd9b0;
+        case 0x1cd9c0: goto L1cd9c0;
+        case 0x1cd934: goto L1cd934;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[4];
+        r[17] = r[5];
+        goto L1cd9f4;
+    L1cd934:
+        r[16] = {};
+        r[4].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29c1e0;
+        r[6].ud[0] = 2;
+        if (call.callGuest(8, 0x103318, 0x1cd950)) // memcmp
+            return;
+    L1cd950:
+        if (r[2].ud[0] != 0)
+            goto L1cd960;
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        r[16].ud[0] = 1;
+    L1cd960:
+        r[2].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[2].ud[0] = 0x20;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1cd978;
+        r[16].ud[0] = 1;
+    L1cd978:
+        r[2].ud[0] = 9;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1cd988;
+        r[16].ud[0] = 1;
+    L1cd988:
+        if (r[3].ud[0] != 0)
+            goto L1cd998;
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        r[16].ud[0] = 1;
+    L1cd998:
+        r[4].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29c1e8;
+        r[6].ud[0] = 2;
+        if (call.callGuest(8, 0x103318, 0x1cd9b0)) // memcmp
+            return;
+    L1cd9b0:
+        if (r[2].ud[0] != 0)
+            goto L1cd9dc;
+        goto L1cd9c4;
+    L1cd9c0:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1cd9c4:
+        r[2].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1cd9c0))
+                return;
+            goto L1cd9c0;
+        }
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        r[16].ud[0] = 1;
+    L1cd9dc:
+        if (r[16].ud[0] != 0)
+            goto L1cd9f0;
+        r[2] = r[17];
+        goto L1cda04;
+    L1cd9f0:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1cd9f4:
+        r[2].ud[0] = sx(gpWord(call, -0x6bf0));
+        r[3].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1cd934))
+                return;
+            goto L1cd934;
+        }
+    L1cda04:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1cd910, 0x1cd950, 0x1cd9b0, 0x1cd9c0, 0x1cd934);
 }

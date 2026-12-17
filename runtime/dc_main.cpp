@@ -172,7 +172,7 @@ int main(int argc, char **argv)
     dc::native::setOriginal(dc::decomp::portOriginal); // its HUD hooks run the decompiled routines once bound
     dc::install(d.runtime(), registry);
     // The hooks below wrap game functions: theirs run the decompiled routines once bound (below), as the Options do.
-    dc::cheats::install(d.runtime(), registry, dc::decomp::portOriginal);
+    dc::cheats::install(d.runtime(), registry, dc::decomp::portOriginal, dc::decomp::portRoutine);
     dc::warp::install(d.runtime(), registry, dc::decomp::portOriginal);
     dc::camera::install(d.runtime(), registry);
     // The Options handlers it wraps run the decompiled MenuOptionKey and DrawMenuOption once bound (below).

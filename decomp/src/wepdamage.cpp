@@ -1053,4 +1053,82 @@ namespace dc::game
     }
     DC_RESUMES(0x1b5d90, 0x1b5e28, 0x1b5f38, 0x1b5f50, 0x1b5f98, 0x1b5fcc, 0x1b600c, 0x1b6050, 0x1b605c, 0x1b60b0,
                0x1b60bc, 0x1b60dc, 0x1b6140, 0x1b614c, 0x1b616c, 0x1b6094, 0x1b6220, 0x1b629c);
+
+    // WeaponMenuCheckEnableSetElem(WEAPON_HAVE *, WEAPON_HAVE *, int): it calls EnableWeaponElemNone, printf.
+    DC_ROUTINE(0x1fc110, "WeaponMenuCheckEnableSetElem__FP11WEAPON_HAVEP11WEAPON_HAVEi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1fc148: goto L1fc148;
+        case 0x1fc1d4: goto L1fc1d4;
+        case 0x1fc1fc: goto L1fc1fc;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[4];
+        r[17] = r[5];
+        r[16] = {};
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x16)));
+        if (r[2].ud[0] != r[6].ud[0])
+            goto L1fc184;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+        if (call.callGuest(8, 0x1fbfd0, 0x1fc148)) // EnableWeaponElemNone
+            return;
+    L1fc148:
+        if (r[2].ud[0] == 0)
+            goto L1fc174;
+        r[2].ud[0] = 0xb;
+        r[1].ud[0] = 0x1da0000;
+        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = 9;
+        r[1].ud[0] = 0x1da0000;
+        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        r[16].ud[0] = 1;
+        goto L1fc1b8;
+    L1fc174:
+        r[2].ud[0] = 5;
+        byte(call, r[18].uw[0] + 0x16) = static_cast<uint8_t>(r[2].uw[0]);
+        goto L1fc1b8;
+    L1fc184:
+        r[2].ud[0] = sx(r[6].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
+        if (sd(r[2].ud[0]) <= 0)
+            goto L1fc1a0;
+        byte(call, r[18].uw[0] + 0x16) = static_cast<uint8_t>(r[6].uw[0]);
+        goto L1fc1b8;
+    L1fc1a0:
+        r[2].ud[0] = 0xb;
+        r[1].ud[0] = 0x1da0000;
+        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1da0000;
+        byte(call, 0x1d9ea78) = static_cast<uint8_t>(0);
+        r[16].ud[0] = 1;
+    L1fc1b8:
+        if (r[18].ud[0] == 0)
+            goto L1fc1fc;
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0x16)));
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29d8c8;
+        if (call.callGuest(8, 0x104698, 0x1fc1d4)) // printf
+            return;
+    L1fc1d4:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0x16)));
+        r[2].ud[0] = 5;
+        if (r[3].ud[0] == r[2].ud[0])
+            goto L1fc1fc;
+        r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29d8e0;
+        if (call.callGuest(8, 0x104698, 0x1fc1fc)) // printf
+            return;
+    L1fc1fc:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1fc110, 0x1fc148, 0x1fc1d4, 0x1fc1fc);
 }

@@ -28,7 +28,7 @@ for f in gen.glob('*.cpp'):
         labels.setdefault((image, start), set()).update((sites | (heads & here)) - {start})
 declared, routines = {}, {}
 for p in (root / 'src').glob('*.cpp'):
-    t = p.read_text()
+    t = re.sub(r'"\s*\n\s*"', '', p.read_text())  # a long name split over adjacent literals
     for a, args in re.findall(r'DC_RESUMES\(\s*0x([0-9a-f]+),([^)]*)\)', t):
         declared[('dc', int(a, 16))] = set(int(x, 16) for x in re.findall(r'0x([0-9a-f]+)', args))
     for a, sym in re.findall(r'DC_ROUTINE\(\s*0x([0-9a-f]+),\s*"([^"]+)"', t):

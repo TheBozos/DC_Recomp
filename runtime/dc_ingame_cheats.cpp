@@ -500,8 +500,8 @@ void installIngameMenu(Runtime &rt,bozo::port::Registry &registry,void (*prepare
     const auto resolve=[&](uint32_t a){return original?original(rt,a):rt.functions.generated(a);};
     originalInit=resolve(kInit);originalExit=resolve(kExit);originalKey=resolve(kKey);originalDraw=resolve(kDraw);
     if(!originalInit || !originalExit || !originalKey || !originalDraw)throw std::runtime_error("in-game cheats: Options handlers unavailable");
-    originalHelp=registry.find(kHelp);if(!originalHelp)originalHelp=rt.functions.generated(kHelp);
-    originalMessage=registry.find(kMessage);if(!originalMessage)originalMessage=rt.functions.generated(kMessage);
+    originalHelp=registry.find(kHelp);if(!originalHelp)originalHelp=resolve(kHelp);
+    originalMessage=registry.find(kMessage);if(!originalMessage)originalMessage=resolve(kMessage);
     if(originalHelp)registry.registerFunction(kHelp,help);
     if(originalMessage)registry.registerFunction(kMessage,message);
     menu={};prepareScene=prepare;quitRequested.store(false,std::memory_order_relaxed);

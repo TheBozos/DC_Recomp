@@ -24,6 +24,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
 
@@ -1325,4 +1326,300 @@ namespace dc::game
                0x1447ac, 0x1447c8, 0x1447ec, 0x144804, 0x14481c, 0x144838, 0x144854, 0x144870, 0x144894, 0x1448ac,
                0x1448c4, 0x1448e0, 0x1448fc, 0x144918, 0x14493c, 0x144954, 0x14496c, 0x144988, 0x1449a4, 0x1449c0,
                0x1449e4, 0x1449fc, 0x144a14, 0x144a30, 0x144a4c, 0x144a5c, 0x14413c);
+
+    // int CSound::GetSeNo(int, int): a sound effect's number in the loaded table (its set and its index).
+    DC_ROUTINE(0x143b70, "GetSeNo__6CSoundFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x143b7c: goto L143b7c;
+        default: break;
+        }
+        r[2] = {};
+        goto L143bb4;
+    L143b7c:
+        r[4].ud[0] = sx(r[2].uw[0] << 2);
+        r[3].ud[0] = 0x1cf0000;
+        r[3].ud[0] = 0x1ce9f50;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+        if (r[5].ud[0] != r[3].ud[0])
+            goto L143bb0;
+        r[3].ud[0] = 0x1cf0000;
+        r[3].ud[0] = 0x1ce9f51;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+        if (r[6].ud[0] == r[3].ud[0])
+            goto L143bc8;
+    L143bb0:
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+    L143bb4:
+        r[1].ud[0] = 0x1cf0000;
+        r[7].ud[0] = sx(word(call, 0x1cece30));
+        r[3].ud[0] = sd(r[2].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x143b7c))
+                return;
+            goto L143b7c;
+        }
+    L143bc8:
+        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L143bdc;
+        goto L143be0;
+    L143bdc:
+        r[2].ud[0] = sx(0xffffffff);
+    L143be0:
+        return;
+    }
+    DC_RESUMES(0x143b70, 0x143b7c);
+
+    // int CSound::LoadSeInf(char *, unsigned int *): the sound effects' table read from its file.
+    DC_ROUTINE(0x144bc0, "LoadSeInf__6CSoundFPcPUi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x144be4: goto L144be4;
+        case 0x144c28: goto L144c28;
+        case 0x144c38: goto L144c38;
+        case 0x144c54: goto L144c54;
+        case 0x144c60: goto L144c60;
+        case 0x144c8c: goto L144c8c;
+        case 0x144ca0: goto L144ca0;
+        case 0x144cac: goto L144cac;
+        case 0x144cd8: goto L144cd8;
+        case 0x144cec: goto L144cec;
+        case 0x144cf8: goto L144cf8;
+        case 0x144d24: goto L144d24;
+        case 0x144c40: goto L144c40;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[6];
+        r[4] = r[5];
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x28);
+        if (call.callGuest(8, 0x13f360, 0x144be4)) // LoadFile
+            return;
+    L144be4:
+        r[2].ud[0] = sx(word(call, call.sp() + 0x28));
+        r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        byte(call, r[2].uw[0]) = static_cast<uint8_t>(0);
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        f[0] = gpWord(call, -0x7940);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x793c))));
+        r[2].ud[0] = byte(call, call.gpRelative(-0x793a));
+        word(call, r[4].uw[0]) = f[0];
+        half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+        byte(call, r[4].uw[0] + 0x6) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1cece30) = 0;
+        r[4] = r[16];
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x299888;
+        if (call.callGuest(8, 0x106a88, 0x144c28)) // strtok
+            return;
+    L144c28:
+        r[4] = {};
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x106a88, 0x144c38)) // strtok
+            return;
+    L144c38:
+        goto L144d38;
+    L144c40:
+        r[4].ud[0] = sx(call.sp() + 0x2c);
+        r[5] = r[2];
+        r[6].ud[0] = 4;
+        if (call.callGuest(8, 0x105970, 0x144c54)) // strncpy
+            return;
+    L144c54:
+        r[4].ud[0] = sx(call.sp() + 0x2c);
+        if (call.callGuest(8, 0x100238, 0x144c60)) // atoi
+            return;
+    L144c60:
+        r[1].ud[0] = 0x1cf0000;
+        r[3].ud[0] = sx(word(call, 0x1cece30));
+        r[4].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = 0x1cf0000;
+        r[3].ud[0] = 0x1ce9f50;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4] = {};
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x106a88, 0x144c8c)) // strtok
+            return;
+    L144c8c:
+        r[4].ud[0] = sx(call.sp() + 0x2c);
+        r[5] = r[2];
+        r[6].ud[0] = 4;
+        if (call.callGuest(8, 0x105970, 0x144ca0)) // strncpy
+            return;
+    L144ca0:
+        r[4].ud[0] = sx(call.sp() + 0x2c);
+        if (call.callGuest(8, 0x100238, 0x144cac)) // atoi
+            return;
+    L144cac:
+        r[1].ud[0] = 0x1cf0000;
+        r[3].ud[0] = sx(word(call, 0x1cece30));
+        r[4].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = 0x1cf0000;
+        r[3].ud[0] = 0x1ce9f51;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4] = {};
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x106a88, 0x144cd8)) // strtok
+            return;
+    L144cd8:
+        r[4].ud[0] = sx(call.sp() + 0x2c);
+        r[5] = r[2];
+        r[6].ud[0] = 4;
+        if (call.callGuest(8, 0x105970, 0x144cec)) // strncpy
+            return;
+    L144cec:
+        r[4].ud[0] = sx(call.sp() + 0x2c);
+        if (call.callGuest(8, 0x100238, 0x144cf8)) // atoi
+            return;
+    L144cf8:
+        r[1].ud[0] = 0x1cf0000;
+        r[3].ud[0] = sx(word(call, 0x1cece30));
+        r[4].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = 0x1cf0000;
+        r[3].ud[0] = 0x1ce9f52;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        r[4] = {};
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x106a88, 0x144d24)) // strtok
+            return;
+    L144d24:
+        r[1].ud[0] = 0x1cf0000;
+        r[3].ud[0] = sx(word(call, 0x1cece30));
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1cece30) = r[3].uw[0];
+    L144d38:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x144c40))
+                return;
+            goto L144c40;
+        }
+        r[2].ud[0] = sx(word(call, call.sp() + 0x28));
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x144bc0, 0x144be4, 0x144c28, 0x144c38, 0x144c54, 0x144c60, 0x144c8c, 0x144ca0, 0x144cac, 0x144cd8,
+               0x144cec, 0x144cf8, 0x144d24, 0x144c40);
+
+    // int CSound::LoadSqInf(char *, unsigned int *): the sequences' table read from its file.
+    DC_ROUTINE(0x144a90, "LoadSqInf__6CSoundFPcPUi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x144ab4: goto L144ab4;
+        case 0x144af0: goto L144af0;
+        case 0x144b00: goto L144b00;
+        case 0x144b30: goto L144b30;
+        case 0x144b40: goto L144b40;
+        case 0x144b50: goto L144b50;
+        case 0x144b5c: goto L144b5c;
+        case 0x144b9c: goto L144b9c;
+        case 0x144b08: goto L144b08;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = r[6];
+        r[4] = r[5];
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x28);
+        if (call.callGuest(8, 0x13f360, 0x144ab4)) // LoadFile
+            return;
+    L144ab4:
+        r[2].ud[0] = sx(word(call, call.sp() + 0x28));
+        r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        byte(call, r[2].uw[0]) = static_cast<uint8_t>(0);
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        f[0] = gpWord(call, -0x7948);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7944))));
+        r[2].ud[0] = byte(call, call.gpRelative(-0x7942));
+        word(call, r[4].uw[0]) = f[0];
+        half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+        byte(call, r[4].uw[0] + 0x6) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4] = r[16];
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x299888;
+        if (call.callGuest(8, 0x106a88, 0x144af0)) // strtok
+            return;
+    L144af0:
+        r[4] = {};
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x106a88, 0x144b00)) // strtok
+            return;
+    L144b00:
+        goto L144b9c;
+    L144b08:
+        r[1].ud[0] = 0x1cf0000;
+        r[3].ud[0] = sx(word(call, 0x1ce9f40));
+        r[4].ud[0] = sx(r[3].uw[0] << 4);
+        r[3].ud[0] = 0x1cf0000;
+        r[3].ud[0] = 0x1ce8640;
+        r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[5] = r[2];
+        r[6].ud[0] = 9;
+        if (call.callGuest(8, 0x105970, 0x144b30)) // strncpy
+            return;
+    L144b30:
+        r[4] = {};
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x106a88, 0x144b40)) // strtok
+            return;
+    L144b40:
+        r[4].ud[0] = sx(call.sp() + 0x2c);
+        r[5] = r[2];
+        if (call.callGuest(8, 0x105568, 0x144b50)) // strcpy
+            return;
+    L144b50:
+        r[4].ud[0] = sx(call.sp() + 0x2c);
+        if (call.callGuest(8, 0x100238, 0x144b5c)) // atoi
+            return;
+    L144b5c:
+        r[1].ud[0] = 0x1cf0000;
+        r[3].ud[0] = sx(word(call, 0x1ce9f40));
+        r[4].ud[0] = sx(r[3].uw[0] << 4);
+        r[3].ud[0] = 0x1cf0000;
+        r[3].ud[0] = 0x1ce864c;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1ce9f40));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1ce9f40) = r[2].uw[0];
+        r[4] = {};
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x106a88, 0x144b9c)) // strtok
+            return;
+    L144b9c:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x144b08))
+                return;
+            goto L144b08;
+        }
+        r[2].ud[0] = sx(word(call, call.sp() + 0x28));
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x144a90, 0x144ab4, 0x144af0, 0x144b00, 0x144b30, 0x144b40, 0x144b50, 0x144b5c, 0x144b9c, 0x144b08);
 }

@@ -5333,4 +5333,182 @@ namespace dc::game
     }
     DC_RESUMES(0x216240, 0x2162a8, 0x2162bc, 0x2162d0, 0x2162e8, 0x216320, 0x216384, 0x21639c, 0x2163d8, 0x216440,
                0x21647c, 0x2164d4, 0x2164e4, 0x2164f8, 0x216518, 0x216594, 0x216538, 0x2165dc, 0x2165fc, 0x216608);
+
+    // void InitSaveFileInfoTbl(): the save files' table cleared.
+    DC_ROUTINE(0x2134c0, "InitSaveFileInfoTbl__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x2134fc: goto L2134fc;
+        case 0x2134dc: goto L2134dc;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[16] = {};
+        goto L213510;
+    L2134dc:
+        r[17].ud[0] = sx(r[16].uw[0] << 6);
+        r[2].ud[0] = 0x1da0000;
+        r[2].ud[0] = 0x1d9ef80;
+        r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        r[5] = {};
+        r[6].ud[0] = 0x40;
+        if (call.callGuest(8, 0x103568, 0x2134fc)) // memset
+            return;
+    L2134fc:
+        r[3].ud[0] = 0x1da0000;
+        r[3].ud[0] = 0x1d9efa0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+        byte(call, r[3].uw[0]) = static_cast<uint8_t>(0);
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L213510:
+        r[3].ud[0] = sd(r[16].ud[0]) < 99 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x2134dc))
+                return;
+            goto L2134dc;
+        }
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x2134c0, 0x2134fc, 0x2134dc);
+
+    // int SaveEnableCheck(): whether a save can be made (a card, room on it).
+    DC_ROUTINE(0x223ac0, "SaveEnableCheck__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x223ae8: goto L223ae8;
+        case 0x223b2c: goto L223b2c;
+        case 0x223b3c: goto L223b3c;
+        case 0x223b7c: goto L223b7c;
+        case 0x223bb4: goto L223bb4;
+        case 0x223bc4: goto L223bc4;
+        case 0x223b10: goto L223b10;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da8280;
+        if (call.callGuest(8, 0x213750, 0x223ae8)) // CMemoryCardAccess::InitForMC
+            return;
+    L223ae8:
+        if (r[2].ud[0] == 0)
+            goto L223afc;
+        r[2] = {};
+        goto L223c40;
+    L223afc:
+        r[16] = {};
+        r[17] = {};
+        r[18] = {};
+        goto L223c04;
+    L223b10:
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da8280) = r[18].uw[0];
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da8280;
+        r[5] = {};
+        if (call.callGuest(8, 0x213b90, 0x223b2c)) // CMemoryCardAccess::SetFuncNo
+            return;
+    L223b2c:
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da8280;
+        if (call.callGuest(8, 0x213bf0, 0x223b3c)) // CMemoryCardAccess::Step
+            return;
+    L223b3c:
+        if (r[2].ud[0] == 0)
+        {
+            if (call.checkpoint(32, 0x223b2c))
+                return;
+            goto L223b2c;
+        }
+        if (sd(r[2].ud[0]) < 0)
+            goto L223c00;
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da8280));
+        r[2].ud[0] = sx(r[3].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = 0x1db0000;
+        r[2].ud[0] = 0x1da8280;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[19].ud[0] = sx(r[2].uw[0] + 0x4d4);
+        r[4] = r[19];
+        if (call.callGuest(8, 0x216d50, 0x223b7c)) // McCheckMCPs2
+            return;
+    L223b7c:
+        if (r[2].ud[0] == 0)
+            goto L223c00;
+        r[16].ud[0] = 1;
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x8));
+        if (r[2].ud[0] != 0)
+            goto L223ba0;
+        r[2] = r[16];
+        goto L223c40;
+    L223ba0:
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da8280;
+        r[5].ud[0] = 2;
+        if (call.callGuest(8, 0x213b90, 0x223bb4)) // CMemoryCardAccess::SetFuncNo
+            return;
+    L223bb4:
+        r[2].ud[0] = 0x1db0000;
+        r[4].ud[0] = 0x1da8280;
+        if (call.callGuest(8, 0x213bf0, 0x223bc4)) // CMemoryCardAccess::Step
+            return;
+    L223bc4:
+        if (r[2].ud[0] == 0)
+        {
+            if (call.checkpoint(32, 0x223bb4))
+                return;
+            goto L223bb4;
+        }
+        if (sd(r[2].ud[0]) < 0)
+            goto L223c00;
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        if (r[2].ud[0] == 0)
+            goto L223bec;
+        r[2].ud[0] = 1;
+        goto L223c40;
+    L223bec:
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x18));
+        r[1].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L223c00;
+        r[17] = r[2];
+    L223c00:
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+    L223c04:
+        r[2].ud[0] = sd(r[18].ud[0]) < 2 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x223b10))
+                return;
+            goto L223b10;
+        }
+        if (r[16].ud[0] != 0)
+            goto L223c24;
+        r[2] = {};
+        goto L223c40;
+    L223c24:
+        r[1].ud[0] = sd(r[17].ud[0]) < 400 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L223c3c;
+        r[2].ud[0] = sx(0xffffffff);
+        goto L223c40;
+    L223c3c:
+        r[2].ud[0] = 1;
+    L223c40:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x223ac0, 0x223ae8, 0x223b2c, 0x223b3c, 0x223b7c, 0x223bb4, 0x223bc4, 0x223b10);
 }

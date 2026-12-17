@@ -572,4 +572,14 @@ namespace dc::game
         0x1663b8, 0x1663c8, 0x1663d8, 0x166400, 0x166444, 0x166458, 0x166460, 0x166474, 0x166488, 0x1664ac, 0x1664d0,
         0x1664e8, 0x1664fc, 0x166508, 0x166530, 0x166580, 0x166594, 0x1665a0, 0x1665c8, 0x1665f4, 0x166600, 0x166620,
         0x166668, 0x16667c, 0x1666bc, 0x1666c8, 0x1666d0, 0x166770, 0x166778);
+
+    // void OBJ_ANIME_SEQ::Initialize(): an animated object's sequence cleared.
+    DC_ROUTINE(0x165c90, "Initialize__13OBJ_ANIME_SEQFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[3].ud[0] = sx(0xffffffff);
+        word(call, r[4].uw[0] + 0x10) = r[3].uw[0];
+        word(call, r[4].uw[0] + 0x88) = 0;
+        return;
+    }
 }

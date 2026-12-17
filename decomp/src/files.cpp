@@ -741,4 +741,51 @@ namespace dc::game
         call.close(0x260, saves);
     }
     DC_RESUMES(0x13f3d0, 0x13f430, 0x13f48c, 0x13f4b0, 0x13f4dc, 0x13f4f4, 0x13f528, 0x13f53c);
+
+    // void add_tree(NAME_TREE *, NAME_TREE *): a name added to a name tree (the pack files' headers).
+    DC_ROUTINE(0x13ef80, "add_tree__FP9NAME_TREEP9NAME_TREE", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x13ef98: goto L13ef98;
+        default: break;
+        }
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        if (r[3].ud[0] != 0)
+            goto L13ef98;
+        word(call, r[4].uw[0] + 0x8) = r[5].uw[0];
+        goto L13efbc;
+    L13ef98:
+        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xc));
+        if (r[4].ud[0] != 0)
+            goto L13efb0;
+        word(call, r[3].uw[0] + 0xc) = r[5].uw[0];
+        goto L13efbc;
+    L13efb0:
+        r[3] = r[4];
+        if (call.checkpoint(32, 0x13ef98))
+            return;
+        goto L13ef98;
+    L13efbc:
+        return;
+    }
+    DC_RESUMES(0x13ef80, 0x13ef98);
+
+    // void copy_data_head(DATA_HEADER *, DATA_HEADER_READ *): a pack file's header copied from its read form.
+    DC_ROUTINE(0x13e950, "copy_data_head__FP11DATA_HEADERP16DATA_HEADER_READ", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[3].ud[0] = sx(word(call, r[5].uw[0]));
+        word(call, r[4].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x10));
+        word(call, r[4].uw[0] + 0x4) = r[3].uw[0];
+        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x14));
+        word(call, r[4].uw[0] + 0x8) = r[3].uw[0];
+        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x18));
+        word(call, r[4].uw[0] + 0xc) = r[3].uw[0];
+        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x1c));
+        word(call, r[4].uw[0] + 0x10) = r[3].uw[0];
+        return;
+    }
 }

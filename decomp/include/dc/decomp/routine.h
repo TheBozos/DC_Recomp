@@ -93,6 +93,8 @@ namespace dc::decomp
         size_t resumeCount;
     };
     void install(Runtime &rt, bozo::port::Registry &registry, std::initializer_list<Module> modules = {});
+    // DC_DECOMP=on or check: the decompiled routines run (and the world lives natively).
+    bool running();
 
     // For a port override that runs the routine at address as its original (the in-game cheats' Options key and draw
     // handlers), asked before install: what it then calls, the decompiled routine once bound (by install, which then

@@ -1510,4 +1510,55 @@ namespace dc::game
         call.close(0x40, saves);
     }
     DC_RESUMES(0x158660, 0x158684, 0x1586ac);
+
+    // void CMenuCursor::InitPos(): the menus' cursors put back at their first places.
+    DC_ROUTINE(0x158ae0, "InitPos__11CMenuCursorFv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x158aec: goto L158aec;
+        case 0x158b14: goto L158b14;
+        default: break;
+        }
+        r[5] = {};
+        goto L158afc;
+    L158aec:
+        r[3].ud[0] = sx(r[5].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        half(call, r[3].uw[0] + 0x2) = static_cast<uint16_t>(0);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L158afc:
+        r[3].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158aec))
+                return;
+            goto L158aec;
+        }
+        r[6] = {};
+        goto L158b28;
+    L158b14:
+        r[5].ud[0] = sx(0xffffffff);
+        r[3].ud[0] = sx(r[6].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        half(call, r[3].uw[0] + 0x16) = static_cast<uint16_t>(r[5].uw[0]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L158b28:
+        r[3].ud[0] = sd(r[6].ud[0]) < 10 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158b14))
+                return;
+            goto L158b14;
+        }
+        r[3].ud[0] = 4;
+        half(call, r[4].uw[0] + 0x16) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = 6;
+        half(call, r[4].uw[0] + 0x1a) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, r[4].uw[0] + 0x1c) = static_cast<uint16_t>(0);
+        half(call, r[4].uw[0] + 0x2a) = static_cast<uint16_t>(0);
+        return;
+    }
+    DC_RESUMES(0x158ae0, 0x158aec, 0x158b14);
 }

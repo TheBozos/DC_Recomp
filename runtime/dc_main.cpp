@@ -20,6 +20,7 @@
 #include <vector>
 #include <algorithm>
 #include "dc_native_api.h"
+#include "dc/decomp/record.h"
 #include "dc/decomp/watch.h"
 #include "dun_functions.h"
 #include "title_functions.h"
@@ -325,6 +326,7 @@ int main(int argc, char **argv)
     host.onFrame = [&](uint64_t f, const R5900Context *ctx)
     {
         dc::warp::onFrame(f);
+        dc::decomp::record::frame(f);
         dc::native::setHostFrame(f);
         if (dc::cheats::takeIngameQuitRequest()) host.requestStop();
 #ifdef DC_WITH_WINDOW
@@ -395,10 +397,15 @@ int main(int argc, char **argv)
         // DC_WATCH=lo-hi: the census of a guest block's readers and writers (decomp/include/dc/decomp/watch.h).
         dc::decomp::watch::start(d.runtime().memory.ram(), [&d]
                                  { const auto *frame = d.currentFrame(); return frame ? frame->ctx.pc : 0u; });
+        // The save record's native home (decomp/include/dc/decomp/record.h), while the decompiled routines run.
+        if (dc::decomp::running())
+            dc::decomp::record::start(d.runtime().memory.ram(), [&d]
+                                      { const auto *frame = d.currentFrame(); return frame ? frame->ctx.pc : 0u; });
         try
         {
             frames = host.run();
             dc::decomp::watch::stop();
+            dc::decomp::record::stop();
         }
         catch (const std::exception &e)
         {
@@ -414,6 +421,8 @@ int main(int argc, char **argv)
             }
         std::printf("[dc] frames=%llu end=%s\n", (unsigned long long)frames, host.endReason().c_str());
         dc::decomp::watch::report([&host](uint32_t pc) { return host.functionAt(pc); });
+        if (dc::decomp::running())
+            dc::decomp::record::report([&host](uint32_t pc) { return host.functionAt(pc); });
         const auto &stats = host.stats();
         std::printf("[dc] compatibility: %llu register accesses, %llu unknown; %llu native VU0 calls\n",
                     (unsigned long long)stats.ioAccesses, (unsigned long long)stats.ioUnknown,

@@ -460,4 +460,307 @@ namespace dc::game
         call.close(0x20, saves);
     }
     DC_RESUMES(0x23f890, 0x23f8e4, 0x23f948, 0x23f9a4, 0x23f9ec, 0x23fa04);
+
+    // int GetNowItemNum(short, ITEM_PACK *): how many of an item a pack holds.
+    DC_ROUTINE(0x232130, "GetNowItemNum__FsP9ITEM_PACK", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x232140: goto L232140;
+        case 0x232180: goto L232180;
+        default: break;
+        }
+        r[2] = {};
+        r[7] = {};
+        goto L232164;
+    L232140:
+        r[3].ud[0] = sx(r[7].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xe)));
+        r[3].ud[0] = r[4].ud[0] << 48;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 48);
+        if (r[6].ud[0] != r[3].ud[0])
+            goto L232160;
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+    L232160:
+        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+    L232164:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])));
+        r[3].ud[0] = sd(r[7].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x232140))
+                return;
+            goto L232140;
+        }
+        r[8] = {};
+        goto L2321a8;
+    L232180:
+        r[3].ud[0] = sx(r[8].uw[0] << 1);
+        r[7].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x2)));
+        r[3].ud[0] = r[4].ud[0] << 48;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 48);
+        if (r[6].ud[0] != r[3].ud[0])
+            goto L2321a4;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x8)));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+    L2321a4:
+        r[8].ud[0] = sx(r[8].uw[0] + 0x1);
+    L2321a8:
+        r[3].ud[0] = sd(r[8].ud[0]) < 3 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x232180))
+                return;
+            goto L232180;
+        }
+        return;
+    }
+    DC_RESUMES(0x232130, 0x232140, 0x232180);
+
+    // void WepDataListToHaveCopy(int, WEAPON_HAVE *): a weapon made from its data list entry (a weapon got).
+    DC_ROUTINE(0x232490, "WepDataListToHaveCopy__FiP11WEAPON_HAVE", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x2324d8: goto L2324d8;
+        case 0x2324f0: goto L2324f0;
+        case 0x232544: goto L232544;
+        case 0x232590: goto L232590;
+        case 0x2325c8: goto L2325c8;
+        case 0x2325d8: goto L2325d8;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[4];
+        r[17] = r[5];
+        if (r[17].ud[0] == 0)
+            goto L232628;
+        if (sd(r[18].ud[0]) <= 0)
+            goto L232628;
+        r[1].ud[0] = sd(r[18].ud[0]) < 81 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L2324cc;
+        r[18].ud[0] = sx(r[18].uw[0] + 0x100);
+    L2324cc:
+        r[4] = r[18];
+        if (call.callGuest(8, 0x1d0f50, 0x2324d8)) // GetWeaponData
+            return;
+    L2324d8:
+        r[16] = r[2];
+        r[4] = r[17];
+        r[5] = {};
+        r[6].ud[0] = 0xf8;
+        if (call.callGuest(8, 0x103568, 0x2324f0)) // memset
+            return;
+    L2324f0:
+        half(call, r[17].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x2)));
+        half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+        half(call, r[17].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));
+        half(call, r[17].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x8)));
+        half(call, r[17].uw[0] + 0xa) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        half(call, r[17].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0xc)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        word(call, r[17].uw[0] + 0x10) = f[0];
+        r[4].ud[0] = 5;
+        r[5] = {};
+        r[6] = {};
+        goto L232574;
+    L232544:
+        r[2].ud[0] = sx(r[6].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x12)));
+        r[2].ud[0] = sx(r[6].uw[0] + r[17].uw[0]);
+        byte(call, r[2].uw[0] + 0x17) = static_cast<uint8_t>(r[3].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
+        r[1].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L232570;
+        r[5] = r[2];
+        r[4] = r[6];
+    L232570:
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L232574:
+        r[2].ud[0] = sd(r[6].ud[0]) < 5 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x232544))
+                return;
+            goto L232544;
+        }
+        byte(call, r[17].uw[0] + 0x16) = static_cast<uint8_t>(r[4].uw[0]);
+        r[4] = {};
+        goto L2325a8;
+    L232590:
+        r[2].ud[0] = sx(r[4].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1c)));
+        r[2].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
+        byte(call, r[2].uw[0] + 0x1c) = static_cast<uint8_t>(r[3].uw[0]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L2325a8:
+        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x232590))
+                return;
+            goto L232590;
+        }
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x38)));
+        half(call, r[17].uw[0] + 0xee) = static_cast<uint16_t>(r[2].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        if (call.callGuest(8, 0x1f3dc0, 0x2325c8)) // IsDefaultWeapon
+            return;
+    L2325c8:
+        if (sd(r[2].ud[0]) >= 0)
+            goto L232628;
+        if (call.callGuest(8, 0x1046f8, 0x2325d8)) // rand
+            return;
+    L2325d8:
+        r[3].ud[0] = 0x3e8;
+        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
+        r[4].ud[0] = call.ctx->hi;
+        r[1].ud[0] = sd(r[4].ud[0]) < 1000 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L232628;
+        r[1].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L232610;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0xee)));
+        r[3].ud[0] = r[3].ud[0] | 0x200;
+        half(call, r[17].uw[0] + 0xee) = static_cast<uint16_t>(r[3].uw[0]);
+    L232610:
+        r[1].ud[0] = sd(r[4].ud[0]) < 990 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L232628;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0xee)));
+        r[3].ud[0] = r[3].ud[0] | 0x100;
+        half(call, r[17].uw[0] + 0xee) = static_cast<uint16_t>(r[3].uw[0]);
+    L232628:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x232490, 0x2324d8, 0x2324f0, 0x232544, 0x232590, 0x2325c8, 0x2325d8);
+
+    // void PlusAttachmentVolume(ATTACH_LIST *, ATTACH_LIST *, float): an attachment's values added to another's,
+    // scaled.
+    DC_ROUTINE(0x225810, "PlusAttachmentVolume__FP11ATTACH_LISTP11ATTACH_LISTf", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
+                                                                    {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x225880: goto L225880;
+        case 0x225844: goto L225844;
+        case 0x2258d8: goto L2258d8;
+        case 0x2258a0: goto L2258a0;
+        case 0x225930: goto L225930;
+        case 0x2258f8: goto L2258f8;
+        default: break;
+        }
+        call.open(0x60, saves);
+        word(call, call.sp()) = f[20];
+        r[18] = r[4];
+        r[17] = r[5];
+        f[20] = f[12];
+        r[16] = {};
+        goto L225888;
+    L225844:
+        r[3].ud[0] = sx(r[16].uw[0] << 1);
+        r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x8)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[20]);
+        r[19].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x8)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
+        if (call.callGuest(8, 0x1110b0, 0x225880)) // fptosi
+            return;
+    L225880:
+        half(call, r[19].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L225888:
+        r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x225844))
+                return;
+            goto L225844;
+        }
+        r[16] = {};
+        goto L2258e0;
+    L2258a0:
+        r[2].ud[0] = sx(r[16].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x10)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[20]);
+        r[19].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x10)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
+        if (call.callGuest(8, 0x1110b0, 0x2258d8)) // fptosi
+            return;
+    L2258d8:
+        byte(call, r[19].uw[0] + 0x10) = static_cast<uint8_t>(r[2].uw[0]);
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L2258e0:
+        r[3].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x2258a0))
+                return;
+            goto L2258a0;
+        }
+        r[16] = {};
+        goto L225938;
+    L2258f8:
+        r[2].ud[0] = sx(r[16].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x15)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[20]);
+        r[19].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x15)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
+        if (call.callGuest(8, 0x1110b0, 0x225930)) // fptosi
+            return;
+    L225930:
+        byte(call, r[19].uw[0] + 0x15) = static_cast<uint8_t>(r[2].uw[0]);
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L225938:
+        r[3].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x2258f8))
+                return;
+            goto L2258f8;
+        }
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x225810, 0x225880, 0x225844, 0x2258d8, 0x2258a0, 0x225930, 0x2258f8);
 }

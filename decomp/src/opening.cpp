@@ -21283,4 +21283,558 @@ namespace dc::game
     DC_OVERLAY_RESUMES(title, 0x1dc3c90, 0x1dc3cc8, 0x1dc3cd8, 0x1dc3cf0, 0x1dc3d04, 0x1dc3d10, 0x1dc3d1c, 0x1dc3d5c,
                               0x1dc3d84, 0x1dc3e98, 0x1dc3f04, 0x1dc3f28, 0x1dc401c, 0x1dc402c, 0x1dc403c, 0x1dc4054,
                               0x1dc4068, 0x1dc4074, 0x1dc4080);
+
+    // void CBombEffect::Step(): the opening's bomb effect stepped.
+    DC_OVERLAY_ROUTINE(title, 0x1dad9c0, "Step__11CBombEffectFv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        switch (call.from)
+        {
+        case 0x1dad9cc: goto L1dad9cc;
+        case 0x1dadbb4: goto L1dadbb4;
+        default: break;
+        }
+        r[3] = {};
+        goto L1dadb9c;
+    L1dad9cc:
+        r[5].ud[0] = sx(r[3].uw[0] << 2);
+        r[9].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
+        r[10].ud[0] = sx(r[9].uw[0] + 0x100);
+        r[5].ud[0] = sx(word(call, r[9].uw[0] + 0x100));
+        r[8].ud[0] = 1;
+        if (r[5].ud[0] != r[8].ud[0])
+            goto L1dadb98;
+        r[5].ud[0] = sx(r[9].uw[0] + 0x80);
+        r[7].ud[0] = sx(word(call, r[9].uw[0] + 0x80));
+        r[6].ud[0] = 3;
+        if (r[7].ud[0] == r[6].ud[0])
+            goto L1dadb50;
+        r[6].ud[0] = 2;
+        if (r[7].ud[0] == r[6].ud[0])
+            goto L1dadaf0;
+        if (r[7].ud[0] == r[8].ud[0])
+            goto L1dada88;
+        if (r[7].ud[0] == 0)
+            goto L1dada20;
+        goto L1dadb98;
+    L1dada20:
+        r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[9].uw[0] + 0xa0) = r[6].uw[0];
+        f[1] = word(call, r[9].uw[0] + 0xc0);
+        r[6].ud[0] = 0x41000000;
+        f[0] = r[6].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xc0) = f[0];
+        f[1] = word(call, r[9].uw[0] + 0xe0);
+        r[6].ud[0] = 0x40800000;
+        f[0] = r[6].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xe0) = f[0];
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
+        if (r[6].ud[0] != 0)
+            goto L1dadb98;
+        word(call, r[7].uw[0]) = 0;
+        r[6].ud[0] = sx(word(call, r[5].uw[0]));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[5].uw[0]) = r[6].uw[0];
+        goto L1dadb98;
+    L1dada88:
+        r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[9].uw[0] + 0xa0) = r[6].uw[0];
+        f[1] = word(call, r[9].uw[0] + 0xc0);
+        r[6].ud[0] = 0x3f800000;
+        f[0] = r[6].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xc0) = f[0];
+        f[1] = word(call, r[9].uw[0] + 0xe0);
+        r[6].ud[0] = 0x41000000;
+        f[0] = r[6].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xe0) = f[0];
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sd(r[6].ud[0]) < 4 ? 1 : 0;
+        if (r[6].ud[0] != 0)
+            goto L1dadb98;
+        word(call, r[7].uw[0]) = 0;
+        r[6].ud[0] = sx(word(call, r[5].uw[0]));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[5].uw[0]) = r[6].uw[0];
+        goto L1dadb98;
+    L1dadaf0:
+        r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[9].uw[0] + 0xa0) = r[6].uw[0];
+        f[1] = word(call, r[9].uw[0] + 0xc0);
+        f[0] = gpWord(call, -0x7d70);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xc0) = f[0];
+        f[1] = word(call, r[9].uw[0] + 0xe0);
+        r[6].ud[0] = 0x40400000;
+        f[0] = r[6].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xe0) = f[0];
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sd(r[6].ud[0]) < 20 ? 1 : 0;
+        if (r[6].ud[0] != 0)
+            goto L1dadb98;
+        word(call, r[7].uw[0]) = 0;
+        r[6].ud[0] = sx(word(call, r[5].uw[0]));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[5].uw[0]) = r[6].uw[0];
+        goto L1dadb98;
+    L1dadb50:
+        r[5].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+        word(call, r[9].uw[0] + 0xa0) = r[5].uw[0];
+        f[1] = word(call, r[9].uw[0] + 0xc0);
+        f[0] = gpWord(call, -0x7f80);
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xc0) = f[0];
+        f[1] = word(call, r[9].uw[0] + 0xe0);
+        r[5].ud[0] = 0x40000000;
+        f[0] = r[5].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xe0) = f[0];
+        r[5].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[5].ud[0] = sd(r[5].ud[0]) < 80 ? 1 : 0;
+        if (r[5].ud[0] != 0)
+            goto L1dadb98;
+        word(call, r[10].uw[0]) = 0;
+    L1dadb98:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L1dadb9c:
+        r[5].ud[0] = sd(r[3].ud[0]) < 5 ? 1 : 0;
+        if (r[5].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dad9cc))
+                return;
+            goto L1dad9cc;
+        }
+        r[3].ud[0] = 5;
+        goto L1dadd3c;
+    L1dadbb4:
+        r[5].ud[0] = sx(r[3].uw[0] << 2);
+        r[9].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
+        r[10].ud[0] = sx(r[9].uw[0] + 0x100);
+        r[5].ud[0] = sx(word(call, r[9].uw[0] + 0x100));
+        r[8].ud[0] = 1;
+        if (r[5].ud[0] != r[8].ud[0])
+            goto L1dadd38;
+        r[5].ud[0] = sx(r[9].uw[0] + 0x80);
+        r[7].ud[0] = sx(word(call, r[9].uw[0] + 0x80));
+        r[6].ud[0] = 3;
+        if (r[7].ud[0] == r[6].ud[0])
+            goto L1dadcf0;
+        r[6].ud[0] = 2;
+        if (r[7].ud[0] == r[6].ud[0])
+            goto L1dadca8;
+        if (r[7].ud[0] == r[8].ud[0])
+            goto L1dadc58;
+        if (r[7].ud[0] == 0)
+            goto L1dadc08;
+        goto L1dadd38;
+    L1dadc08:
+        r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[9].uw[0] + 0xa0) = r[6].uw[0];
+        f[1] = word(call, r[9].uw[0] + 0xc0);
+        r[6].ud[0] = 0x41800000;
+        f[0] = r[6].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xc0) = f[0];
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
+        if (r[6].ud[0] != 0)
+            goto L1dadd38;
+        word(call, r[7].uw[0]) = 0;
+        r[6].ud[0] = sx(word(call, r[5].uw[0]));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[5].uw[0]) = r[6].uw[0];
+        goto L1dadd38;
+    L1dadc58:
+        r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[9].uw[0] + 0xa0) = r[6].uw[0];
+        f[1] = word(call, r[9].uw[0] + 0xc0);
+        r[6].ud[0] = 0x41000000;
+        f[0] = r[6].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xc0) = f[0];
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sd(r[6].ud[0]) < 4 ? 1 : 0;
+        if (r[6].ud[0] != 0)
+            goto L1dadd38;
+        word(call, r[7].uw[0]) = 0;
+        r[6].ud[0] = sx(word(call, r[5].uw[0]));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[5].uw[0]) = r[6].uw[0];
+        goto L1dadd38;
+    L1dadca8:
+        r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[9].uw[0] + 0xa0) = r[6].uw[0];
+        f[1] = word(call, r[9].uw[0] + 0xc0);
+        f[0] = gpWord(call, -0x7d70);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xc0) = f[0];
+        r[6].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[6].ud[0] = sd(r[6].ud[0]) < 20 ? 1 : 0;
+        if (r[6].ud[0] != 0)
+            goto L1dadd38;
+        word(call, r[7].uw[0]) = 0;
+        r[6].ud[0] = sx(word(call, r[5].uw[0]));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        word(call, r[5].uw[0]) = r[6].uw[0];
+        goto L1dadd38;
+    L1dadcf0:
+        r[5].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+        word(call, r[9].uw[0] + 0xa0) = r[5].uw[0];
+        f[1] = word(call, r[9].uw[0] + 0xc0);
+        f[0] = gpWord(call, -0x7f80);
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xc0) = f[0];
+        f[1] = word(call, r[9].uw[0] + 0xe0);
+        r[5].ud[0] = 0x40000000;
+        f[0] = r[5].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[9].uw[0] + 0xe0) = f[0];
+        r[5].ud[0] = sx(word(call, r[9].uw[0] + 0xa0));
+        r[5].ud[0] = sd(r[5].ud[0]) < 80 ? 1 : 0;
+        if (r[5].ud[0] != 0)
+            goto L1dadd38;
+        word(call, r[10].uw[0]) = 0;
+    L1dadd38:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L1dadd3c:
+        r[5].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
+        if (r[5].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dadbb4))
+                return;
+            goto L1dadbb4;
+        }
+        return;
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dad9c0, 0x1dad9cc, 0x1dadbb4);
+
+    // void OpSetVolPanSE(float *, float, float, int, int, int): an opening sound effect's volume and pan set from its
+    // position.
+    DC_OVERLAY_ROUTINE(title, 0x1db10a0, "OpSetVolPanSE__FPfffiii", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1db10dc: goto L1db10dc;
+        case 0x1db113c: goto L1db113c;
+        case 0x1db115c: goto L1db115c;
+        case 0x1db1170: goto L1db1170;
+        case 0x1db1180: goto L1db1180;
+        case 0x1db11a8: goto L1db11a8;
+        case 0x1db11e4: goto L1db11e4;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[2] = r[4];
+        r[18] = r[5];
+        r[17] = r[6];
+        r[16] = r[7];
+        r[4].ud[0] = sx(call.sp() + 0x58);
+        r[5].ud[0] = sx(call.sp() + 0x5c);
+        r[6] = r[2];
+        if (call.callGuest(8, 0x15ac00, 0x1db10dc)) // SndGetVolPan
+            return;
+    L1db10dc:
+        f[1] = word(call, call.sp() + 0x5c);
+        r[2].ud[0] = 0xffffffffbf800000ull;
+        f[0] = r[2].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1db1100;
+        }
+        word(call, call.sp() + 0x5c) = r[2].uw[0];
+    L1db1100:
+        f[1] = word(call, call.sp() + 0x5c);
+        r[2].ud[0] = 0x3f800000;
+        f[0] = r[2].uw[0];
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1db1124;
+        }
+        word(call, call.sp() + 0x5c) = r[2].uw[0];
+    L1db1124:
+        r[2].ud[0] = 0x427c0000;
+        f[1] = r[2].uw[0];
+        f[0] = word(call, call.sp() + 0x5c);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1db113c)) // fptosi
+            return;
+    L1db113c:
+        r[8].ud[0] = sx(r[2].uw[0] + 0x40);
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5] = r[18];
+        r[6] = r[17];
+        r[7] = r[16];
+        r[9] = {};
+        if (call.callGuest(8, 0x145990, 0x1db115c)) // CSound::SE_SetPan
+            return;
+    L1db115c:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5] = r[17];
+        r[6] = r[16];
+        if (call.callGuest(8, 0x143b70, 0x1db1170)) // CSound::GetSeNo
+            return;
+    L1db1170:
+        r[19] = r[2];
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        if (call.callGuest(8, 0x143b60, 0x1db1180)) // CSound::GetSeInfTbl
+            return;
+    L1db1180:
+        r[3].ud[0] = sx(r[19].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = word(call, call.sp() + 0x58);
+        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1db11a8)) // fptosi
+            return;
+    L1db11a8:
+        if (sd(r[2].ud[0]) >= 0)
+            goto L1db11b4;
+        r[2] = {};
+    L1db11b4:
+        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1db11c4;
+        r[2].ud[0] = 0x7f;
+    L1db11c4:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5] = r[18];
+        r[6] = r[17];
+        r[7] = r[16];
+        r[8] = r[2];
+        r[9] = {};
+        if (call.callGuest(8, 0x145880, 0x1db11e4)) // CSound::SE_SetVol
+            return;
+    L1db11e4:
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db10a0, 0x1db10dc, 0x1db113c, 0x1db115c, 0x1db1170, 0x1db1180, 0x1db11a8, 0x1db11e4);
+
+    // void OpPlayVolSE(int, int, int, float): an opening sound effect played at a volume.
+    DC_OVERLAY_ROUTINE(title, 0x1db1210, "OpPlayVolSE__Fiiif", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
+                                                                    {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1db1248: goto L1db1248;
+        case 0x1db1258: goto L1db1258;
+        case 0x1db127c: goto L1db127c;
+        case 0x1db12c0: goto L1db12c0;
+        default: break;
+        }
+        call.open(0x60, saves);
+        word(call, call.sp()) = f[20];
+        r[19] = r[4];
+        r[18] = r[5];
+        r[17] = r[6];
+        f[20] = f[12];
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        if (call.callGuest(8, 0x143b70, 0x1db1248)) // CSound::GetSeNo
+            return;
+    L1db1248:
+        r[16] = r[2];
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        if (call.callGuest(8, 0x143b60, 0x1db1258)) // CSound::GetSeInfTbl
+            return;
+    L1db1258:
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fmul(call.ctx, f[0], f[20]);
+        if (call.callGuest(8, 0x1110b0, 0x1db127c)) // fptosi
+            return;
+    L1db127c:
+        if (sd(r[2].ud[0]) >= 0)
+            goto L1db1288;
+        r[2] = {};
+    L1db1288:
+        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1db1298;
+        r[2].ud[0] = 0x7f;
+    L1db1298:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5] = r[19];
+        r[6] = r[18];
+        r[7] = r[17];
+        r[8].ud[0] = 0x40;
+        r[9].ud[0] = 0x7f;
+        r[10] = r[2];
+        r[11] = {};
+        if (call.callGuest(8, 0x1455f0, 0x1db12c0)) // CSound::SE_Play
+            return;
+    L1db12c0:
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db1210, 0x1db1248, 0x1db1258, 0x1db127c, 0x1db12c0);
+
+    // void ReaderShadow(): the opening's shadow drawn.
+    DC_OVERLAY_ROUTINE(title, 0x1db7760, "ReaderShadow__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1db7780: goto L1db7780;
+        case 0x1db7798: goto L1db7798;
+        case 0x1db77b0: goto L1db77b0;
+        case 0x1db77c4: goto L1db77c4;
+        case 0x1db77dc: goto L1db77dc;
+        case 0x1db77f4: goto L1db77f4;
+        case 0x1db7808: goto L1db7808;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0;
+        r[6].ud[0] = 6;
+        if (call.callGuest(8, 0x133070, 0x1db7780)) // CTextureManager::ReloadTexture
+            return;
+    L1db7780:
+        r[1].ud[0] = 0x1df0000;
+        r[4].ud[0] = sx(word(call, 0x1df69bc));
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddf10;
+        if (call.callGuest(8, 0x128700, 0x1db7798)) // CFrame::SearchFrame
+            return;
+    L1db7798:
+        r[4] = r[2];
+        if (r[4].ud[0] == 0)
+            goto L1db77c4;
+        r[5].ud[0] = sx(call.sp() + 0x10);
+        if (call.callGuest(8, 0x1281b0, 0x1db77b0)) // CFrame::GetLWMatrix
+            return;
+    L1db77b0:
+        f[12] = word(call, call.sp() + 0x40);
+        f[13] = word(call, call.sp() + 0x44);
+        f[14] = word(call, call.sp() + 0x48);
+        if (call.callGuest(8, 0x1db7a80, 0x1db77c4)) // DrawShadow
+            return;
+    L1db77c4:
+        r[1].ud[0] = 0x1df0000;
+        r[4].ud[0] = sx(word(call, 0x1df69bc));
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddf18;
+        if (call.callGuest(8, 0x128700, 0x1db77dc)) // CFrame::SearchFrame
+            return;
+    L1db77dc:
+        r[4] = r[2];
+        if (r[4].ud[0] == 0)
+            goto L1db7808;
+        r[5].ud[0] = sx(call.sp() + 0x10);
+        if (call.callGuest(8, 0x1281b0, 0x1db77f4)) // CFrame::GetLWMatrix
+            return;
+    L1db77f4:
+        f[12] = word(call, call.sp() + 0x40);
+        f[13] = word(call, call.sp() + 0x44);
+        f[14] = word(call, call.sp() + 0x48);
+        if (call.callGuest(8, 0x1db7a80, 0x1db7808)) // DrawShadow
+            return;
+    L1db7808:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db7760, 0x1db7780, 0x1db7798, 0x1db77b0, 0x1db77c4, 0x1db77dc, 0x1db77f4, 0x1db7808);
+
+    // void FadeCansel(): the opening's fade cancelled (a button skips it).
+    DC_OVERLAY_ROUTINE(title, 0x1db1360, "FadeCansel__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1db1374: goto L1db1374;
+        case 0x1db13a0: goto L1db13a0;
+        case 0x1db13b4: goto L1db13b4;
+        case 0x1db13c8: goto L1db13c8;
+        case 0x1db13dc: goto L1db13dc;
+        case 0x1db13e8: goto L1db13e8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        if (call.callGuest(8, 0x143b50, 0x1db1374)) // CSound::GetMidiState
+            return;
+    L1db1374:
+        word(call, r[2].uw[0] + 0x5c) = 0;
+        word(call, r[2].uw[0] + 0x15c) = 0;
+        word(call, r[2].uw[0] + 0xec) = 0;
+        word(call, r[2].uw[0] + 0x26c) = 0;
+        word(call, r[2].uw[0] + 0x2ec) = 0;
+        word(call, r[2].uw[0] + 0x36c) = 0;
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5].ud[0] = 0xf;
+        r[6].ud[0] = 0x100;
+        if (call.callGuest(8, 0x146960, 0x1db13a0)) // CSound::SetVol
+            return;
+    L1db13a0:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5].ud[0] = 0xe;
+        r[6].ud[0] = 0x100;
+        if (call.callGuest(8, 0x146960, 0x1db13b4)) // CSound::SetVol
+            return;
+    L1db13b4:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5].ud[0] = 0xd;
+        r[6].ud[0] = 0x100;
+        if (call.callGuest(8, 0x146960, 0x1db13c8)) // CSound::SetVol
+            return;
+    L1db13c8:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        r[5].ud[0] = 0xc;
+        r[6].ud[0] = 0x100;
+        if (call.callGuest(8, 0x146960, 0x1db13dc)) // CSound::SetVol
+            return;
+    L1db13dc:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        if (call.callGuest(8, 0x145f20, 0x1db13e8)) // CSound::Step
+            return;
+    L1db13e8:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db1360, 0x1db1374, 0x1db13a0, 0x1db13b4, 0x1db13c8, 0x1db13dc, 0x1db13e8);
 }

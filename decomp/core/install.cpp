@@ -1,5 +1,6 @@
 // Dark Cloud decompilation: binding the decompiled routines, and the differential check (decomp/README.md).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/record.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/libs/libraries.h"
@@ -501,6 +502,7 @@ namespace dc::decomp
                 return;
             }
             NativeHome home(ram);
+            record::reclaim(); // the save record back in its native home, if guest code took it out in an earlier frame
             ++g_depth;
             if (g_mode == Mode::check && g_depth == 1 && b->routine->waits)
                 ++b->skipped;
@@ -617,8 +619,12 @@ namespace dc::decomp
         if (g_guestHome)
             fromGuest(ram);
     }
+    bool running() { return g_mode != Mode::off; }
+
     uint8_t *home(uint8_t *ram, uint32_t address)
     {
+        if (g_record.native && address - g_record.lo < g_record.size)
+            return g_record.native + (address - g_record.lo);
         if (!g_guestHome)
             for (size_t i = 0; i < kHomeCount; ++i)
                 if (address - kHomes[i].guest < kHomes[i].size)

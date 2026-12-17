@@ -226,4 +226,315 @@ namespace dc::game
         call.close(0x50, saves);
     }
     DC_RESUMES(0x12a830, 0x12a874);
+
+    namespace
+    {
+        // CGamePad::UpDate's accessors (transliterated: guest registers and words).
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
+        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
+    }
+
+    // void CGamePad::UpDate(): the pad read for the frame (its buttons, their presses and repeats, the sticks; the
+    // warp's hook wraps it).
+    DC_ROUTINE(0x12ad70, "UpDate__8CGamePadFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x12adb0: goto L12adb0;
+        case 0x12ade0: goto L12ade0;
+        case 0x12adec: goto L12adec;
+        case 0x12ae1c: goto L12ae1c;
+        case 0x12ae54: goto L12ae54;
+        case 0x12ae90: goto L12ae90;
+        case 0x12aed0: goto L12aed0;
+        case 0x12af0c: goto L12af0c;
+        case 0x12ae28: goto L12ae28;
+        case 0x12af60: goto L12af60;
+        case 0x12b044: goto L12b044;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[19] = r[4];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.gpRelative(-0x7444))));
+        if (r[2].ud[0] != 0)
+            goto L12ada4;
+        gpWord(call, -0x7448) = 0;
+        r[2].ud[0] = 1;
+        byte(call, call.gpRelative(-0x7444)) = static_cast<uint8_t>(r[2].uw[0]);
+    L12ada4:
+        r[5].ud[0] = sx(r[19].uw[0] + 0x4);
+        r[4].ud[0] = sx(r[19].uw[0] + 0x9c);
+        r[3].ud[0] = 0x13;
+    L12adb0:
+        r[2].ud[0] = sx(word(call, r[5].uw[0]));
+        r[5].ud[0] = sx(r[5].uw[0] + 0x4);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(r[4].uw[0] + 0x4);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x12adb0))
+                return;
+            goto L12adb0;
+        }
+        r[4].ud[0] = sx(r[19].uw[0] + 0x4);
+        r[5] = {};
+        r[6] = {};
+        if (call.callGuest(8, 0x12a900, 0x12ade0)) // read_pad
+            return;
+    L12ade0:
+        r[5].ud[0] = sx(r[19].uw[0] + 0x50);
+        r[4].ud[0] = sx(r[19].uw[0] + 0xe8);
+        r[3].ud[0] = 0x13;
+    L12adec:
+        r[2].ud[0] = sx(word(call, r[5].uw[0]));
+        r[5].ud[0] = sx(r[5].uw[0] + 0x4);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(r[4].uw[0] + 0x4);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x12adec))
+                return;
+            goto L12adec;
+        }
+        r[4].ud[0] = sx(r[19].uw[0] + 0x50);
+        r[5].ud[0] = 1;
+        r[6] = {};
+        if (call.callGuest(8, 0x12a900, 0x12ae1c)) // read_pad
+            return;
+    L12ae1c:
+        r[16] = {};
+        goto L12af40;
+    L12ae28:
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[17].ud[0] = sx(word(call, r[3].uw[0] + 0x454));
+        if (sd(r[17].ud[0]) >= 0)
+            goto L12ae40;
+        r[17] = {};
+    L12ae40:
+        if (sd(r[17].ud[0]) <= 0)
+            goto L12af3c;
+        r[4] = r[19];
+        if (call.callGuest(8, 0x12b310, 0x12ae54)) // CGamePad::GetLX
+            return;
+    L12ae54:
+        r[1].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L12ae84;
+        r[2].ud[0] = sx(r[16].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[3].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+        r[2].ud[0] = r[2].ud[0] | 0x2000;
+        word(call, r[3].uw[0] + 0x4) = r[2].uw[0];
+    L12ae84:
+        r[4] = r[19];
+        if (call.callGuest(8, 0x12b310, 0x12ae90)) // CGamePad::GetLX
+            return;
+    L12ae90:
+        r[18].ud[0] = sx(0 - r[17].uw[0]);
+        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L12aec4;
+        r[2].ud[0] = sx(r[16].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[3].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+        r[2].ud[0] = r[2].ud[0] | 0x8000;
+        word(call, r[3].uw[0] + 0x4) = r[2].uw[0];
+    L12aec4:
+        r[4] = r[19];
+        if (call.callGuest(8, 0x12b340, 0x12aed0)) // CGamePad::GetLY
+            return;
+    L12aed0:
+        r[1].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L12af00;
+        r[2].ud[0] = sx(r[16].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[3].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+        r[2].ud[0] = r[2].ud[0] | 0x4000;
+        word(call, r[3].uw[0] + 0x4) = r[2].uw[0];
+    L12af00:
+        r[4] = r[19];
+        if (call.callGuest(8, 0x12b340, 0x12af0c)) // CGamePad::GetLY
+            return;
+    L12af0c:
+        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L12af3c;
+        r[3].ud[0] = sx(r[16].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[4].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[3].ud[0] = r[3].ud[0] | 0x1000;
+        word(call, r[4].uw[0] + 0x4) = r[3].uw[0];
+    L12af3c:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L12af40:
+        r[3].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12ae28))
+                return;
+            goto L12ae28;
+        }
+        r[3].ud[0] = 1;
+        r[4].ud[0] = sx(r[19].uw[0] + 0x144);
+        r[16] = {};
+        goto L12b02c;
+    L12af60:
+        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = r[6].ud[0] & r[3].ud[0];
+        if (r[5].ud[0] == 0)
+            goto L12b024;
+        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x4));
+        r[5].ud[0] = r[5].ud[0] & r[6].ud[0];
+        r[5].ud[0] = r[3].ud[0] & r[5].ud[0];
+        if (r[5].ud[0] == 0)
+            goto L12afc0;
+        r[5].ud[0] = sx(r[16].uw[0] << 2);
+        r[7].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
+        r[5].ud[0] = sx(word(call, r[7].uw[0] + 0x8));
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+        word(call, r[7].uw[0] + 0x8) = r[5].uw[0];
+        r[6].ud[0] = sx(word(call, r[7].uw[0] + 0x8));
+        r[5].ud[0] = sx(word(call, r[7].uw[0] + 0x88));
+        r[5].ud[0] = sd(r[6].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
+        if (r[5].ud[0] != 0)
+            goto L12afdc;
+        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[5].ud[0] = r[5].ud[0] | r[3].ud[0];
+        word(call, r[4].uw[0] + 0x4) = r[5].uw[0];
+        goto L12afdc;
+    L12afc0:
+        r[5].ud[0] = sx(r[16].uw[0] << 2);
+        r[5].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
+        word(call, r[5].uw[0] + 0x8) = 0;
+        r[6].ud[0] = ~(r[3].ud[0] | 0);
+        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[5].ud[0] = r[5].ud[0] & r[6].ud[0];
+        word(call, r[4].uw[0] + 0x4) = r[5].uw[0];
+    L12afdc:
+        r[5].ud[0] = sx(r[16].uw[0] << 2);
+        r[5].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
+        r[7].ud[0] = sx(r[5].uw[0] + 0x8);
+        r[6].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+        r[5].ud[0] = sx(word(call, r[5].uw[0] + 0x108));
+        r[5].ud[0] = sd(r[6].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
+        r[5].ud[0] = r[5].ud[0] ^ 0x1;
+        if (r[5].ud[0] == 0)
+            goto L12b024;
+        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[5].ud[0] = r[5].ud[0] & r[3].ud[0];
+        if (r[5].ud[0] == 0)
+            goto L12b024;
+        r[6].ud[0] = ~(r[3].ud[0] | 0);
+        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x4));
+        r[5].ud[0] = r[5].ud[0] & r[6].ud[0];
+        word(call, r[19].uw[0] + 0x4) = r[5].uw[0];
+        word(call, r[7].uw[0]) = 0;
+    L12b024:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+    L12b02c:
+        r[5].ud[0] = sd(r[16].ud[0]) < 32 ? 1 : 0;
+        if (r[5].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12af60))
+                return;
+            goto L12af60;
+        }
+        r[16] = {};
+        goto L12b0bc;
+    L12b044:
+        r[3].ud[0] = sx(r[16].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[5].ud[0] = sx(r[3].uw[0] + 0x4);
+        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+        r[3].ud[0] = r[4].ud[0] & 0x1000;
+        if (r[3].ud[0] == 0)
+            goto L12b08c;
+        r[3].ud[0] = r[4].ud[0] & 0x4000;
+        if (r[3].ud[0] == 0)
+            goto L12b08c;
+        r[4].ud[0] = sx(word(call, r[5].uw[0]));
+        r[3].ud[0] = sx(0xffffafff);
+        r[3].ud[0] = r[4].ud[0] & r[3].ud[0];
+        word(call, r[5].uw[0]) = r[3].uw[0];
+    L12b08c:
+        r[4].ud[0] = sx(word(call, r[5].uw[0]));
+        r[3].ud[0] = r[4].ud[0] & 0x2000;
+        if (r[3].ud[0] == 0)
+            goto L12b0b8;
+        r[3].ud[0] = r[4].ud[0] & 0x8000;
+        if (r[3].ud[0] == 0)
+            goto L12b0b8;
+        r[3].ud[0] = 0xffffffffffff0000ull;
+        r[3].ud[0] = r[3].ud[0] | 0x5fff;
+        r[3].ud[0] = r[4].ud[0] & r[3].ud[0];
+        word(call, r[5].uw[0]) = r[3].uw[0];
+    L12b0b8:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L12b0bc:
+        r[3].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x12b044))
+                return;
+            goto L12b044;
+        }
+        r[3].ud[0] = 1;
+        word(call, r[19].uw[0] + 0x460) = r[3].uw[0];
+        word(call, r[19].uw[0] + 0x50) = 0;
+        r[4].ud[0] = 0x80;
+        word(call, r[19].uw[0] + 0x60) = r[4].uw[0];
+        word(call, r[19].uw[0] + 0x5c) = r[4].uw[0];
+        word(call, r[19].uw[0] + 0x58) = r[4].uw[0];
+        word(call, r[19].uw[0] + 0x54) = r[4].uw[0];
+        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x460));
+        if (r[3].ud[0] == 0)
+            goto L12b108;
+        word(call, r[19].uw[0] + 0x50) = 0;
+        word(call, r[19].uw[0] + 0x60) = r[4].uw[0];
+        word(call, r[19].uw[0] + 0x5c) = r[4].uw[0];
+        word(call, r[19].uw[0] + 0x58) = r[4].uw[0];
+        word(call, r[19].uw[0] + 0x54) = r[4].uw[0];
+    L12b108:
+        r[3].ud[0] = sx(gpWord(call, -0x7448));
+        r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+        r[3].ud[0] = r[3].ud[0] ^ 0x1;
+        r[3].ud[0] = r[3].ud[0] & 0xff;
+        gpWord(call, -0x7448) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x12ad70, 0x12adb0, 0x12ade0, 0x12adec, 0x12ae1c, 0x12ae54, 0x12ae90, 0x12aed0, 0x12af0c, 0x12ae28,
+               0x12af60, 0x12b044);
 }

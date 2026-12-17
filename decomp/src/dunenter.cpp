@@ -2248,7 +2248,7 @@ namespace dc::game
         if (call.callGuest(8, 0x158870, 0x226148)) // CSaveData::QuestDungeon
             return;
     L226148:
-        r[2].ud[0] = sx(gpWord(call, -0x6388));
+        r[2].ud[0] = sx(world().dunStatus);
         w.dunEnterStatus = r[2].uw[0];
         if (call.callGuest(8, 0x13ecc0, 0x226158)) // StartReadBG
             return;

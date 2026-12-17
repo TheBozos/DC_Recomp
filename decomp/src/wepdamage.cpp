@@ -698,7 +698,7 @@ namespace dc::game
         r[2].ud[0] = dword(call, 0x26b1e0);
         bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[4].ud[0] = sx(world().dunStatus);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x4)));
         r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
@@ -742,7 +742,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
-        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[4].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
         r[2].ud[0] = sx(r[3].uw[0] << 5);
@@ -781,7 +781,7 @@ namespace dc::game
             if (!c)
                 goto L1b5f98;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[4].ud[0] = sx(world().dunStatus);
         r[5].ud[0] = 0xb7;
         if (call.callGuest(8, 0x1be460, 0x1b5f38)) // CDngStatusData::CheckActItemSlot
             return;
@@ -826,7 +826,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15a6b0, 0x1b5fcc)) // SndSePlay
             return;
     L1b5fcc:
-        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[4].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
         r[5].ud[0] = sx(r[2].uw[0] + 0x4340);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));

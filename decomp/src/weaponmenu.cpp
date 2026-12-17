@@ -10377,7 +10377,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[16].ud[0] != r[2].ud[0])
             goto L21014c;
-        r[2].ud[0] = sx(gpWord(call, -0x6388));
+        r[2].ud[0] = sx(world().dunStatus);
         if (r[2].ud[0] == 0)
             goto L2101b4;
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
@@ -10397,7 +10397,7 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         word(call, 0x1dc4520) = 0;
     L2100f8:
-        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[4].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
         r[2].ud[0] = 0xaa8;

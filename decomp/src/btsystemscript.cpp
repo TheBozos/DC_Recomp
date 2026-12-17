@@ -23,6 +23,8 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
@@ -200,7 +202,7 @@ namespace dc::game
         if (call.callGuest(8, 0x197810, 0x1bb67c)) // EdEventAllClear
             return;
     cleared:
-        r[3].ud[0] = sx(gpWord(call, -0x6388));
+        r[3].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000);
         word(call, r[1].uw[0] + 0xffff8b0cu) = 0;
         r[3].ud[0] = ~0ull;
@@ -432,7 +434,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x124b10, 0x1bb3a8)) // CCamera::FollowOff
             return;
     L1bb3a8:
-        r[3].ud[0] = sx(gpWord(call, -0x6388));
+        r[3].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
@@ -755,4 +757,848 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1bd790, 0x1bd7b8, 0x1bd7cc, 0x1bd7dc);
+
+    // int GET_FLOOR_LEVEL(RS_STACKDATA *, int): the script command that pushes the floor now (the dungeon's status
+    // (UserStatus, dunStatus: the CDngStatusData in the save data)).
+    DC_ROUTINE(0x1bba00, "_GET_FLOOR_LEVEL__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bba18: goto L1bba18;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(world().dunStatus);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x2)));
+        if (call.callGuest(8, 0x1bb9c0, 0x1bba18)) // SetStack
+            return;
+    L1bba18:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bba00, 0x1bba18);
+
+    // int SET_FLOOR_LEVEL(RS_STACKDATA *, int): the floor set (SetNowFloor).
+    DC_ROUTINE(0x1bba30, "_SET_FLOOR_LEVEL__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bba40: goto L1bba40;
+        case 0x1bba50: goto L1bba50;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1bb930, 0x1bba40)) // GetStackInt
+            return;
+    L1bba40:
+        r[4].ud[0] = sx(world().dunStatus);
+        r[5] = r[2];
+        if (call.callGuest(8, 0x1bd900, 0x1bba50)) // CDngStatusData::SetNowFloor
+            return;
+    L1bba50:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bba30, 0x1bba40, 0x1bba50);
+
+    // int GET_OLD_FLOOR_LEVEL(RS_STACKDATA *, int): the last floor pushed.
+    DC_ROUTINE(0x1bba70, "_GET_OLD_FLOOR_LEVEL__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bba88: goto L1bba88;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(world().dunStatus);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x3)));
+        if (call.callGuest(8, 0x1bb9c0, 0x1bba88)) // SetStack
+            return;
+    L1bba88:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bba70, 0x1bba88);
+
+    // int CHECK_EVENT_FLG(RS_STACKDATA *, int): the active character's event flag pushed (ChkEventFlag).
+    DC_ROUTINE(0x1bbbc0, "_CHECK_EVENT_FLG__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bbbd8: goto L1bbbd8;
+        case 0x1bbbe8: goto L1bbbe8;
+        case 0x1bbbf8: goto L1bbbf8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bbbd8)) // GetStackInt
+            return;
+    L1bbbd8:
+        r[4].ud[0] = sx(world().dunStatus);
+        r[5] = r[2];
+        if (call.callGuest(8, 0x1bdac0, 0x1bbbe8)) // CUserStatus::ChkEventFlag
+            return;
+    L1bbbe8:
+        r[5] = r[2];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1bb9c0, 0x1bbbf8)) // SetStack
+            return;
+    L1bbbf8:
+        r[2].ud[0] = 1;
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1bbbc0, 0x1bbbd8, 0x1bbbe8, 0x1bbbf8);
+
+    // int SET_EVENT_FLG(RS_STACKDATA *, int): an event flag set.
+    DC_ROUTINE(0x1bbc10, "_SET_EVENT_FLG__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bbc2c: goto L1bbc2c;
+        case 0x1bbc3c: goto L1bbc3c;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bbc2c)) // GetStackInt
+            return;
+    L1bbc2c:
+        r[16] = r[2];
+        r[4] = r[17];
+        if (call.callGuest(8, 0x1bb930, 0x1bbc3c)) // GetStackInt
+            return;
+    L1bbc3c:
+        r[3].ud[0] = sx(world().dunStatus);
+        if (sd(r[16].ud[0]) < 0)
+            goto L1bbc64;
+        r[1].ud[0] = sd(r[16].ud[0]) < 50 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1bbc64;
+        r[3].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
+        byte(call, r[1].uw[0] - 0x755c) = static_cast<uint8_t>(r[2].uw[0]);
+    L1bbc64:
+        r[2].ud[0] = 1;
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1bbc10, 0x1bbc2c, 0x1bbc3c);
+
+    // int LOAD_DUNGEON_MAP2(RS_STACKDATA *, int): the floor's map loaded (BtMapJumpLoad).
+    DC_ROUTINE(0x1bc510, "_LOAD_DUNGEON_MAP2__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bc53c: goto L1bc53c;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = sx(world().dunStatus);
+        r[2].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x74f0) = r[2].uw[0];
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d56980;
+        if (call.callGuest(8, 0x1b20e0, 0x1bc53c)) // BtMapJumpLoad
+            return;
+    L1bc53c:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bc510, 0x1bc53c);
+    DC_WAITS(0x1bc510);
+
+    // int CHK_ATRA_HAVE(RS_STACKDATA *, int): whether an Atla is had (GetAtraTipNowHave).
+    DC_ROUTINE(0x1bc7f0, "_CHK_ATRA_HAVE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bc810: goto L1bc810;
+        case 0x1bc828: goto L1bc828;
+        case 0x1bc84c: goto L1bc84c;
+        case 0x1bc85c: goto L1bc85c;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1bb930, 0x1bc810)) // GetStackInt
+            return;
+    L1bc810:
+        r[16] = r[2];
+        r[2].ud[0] = sx(world().dunStatus);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[4] = r[16];
+        if (call.callGuest(8, 0x22aa40, 0x1bc828)) // GetAtraTipNowHave
+            return;
+    L1bc828:
+        r[17] = r[2];
+        r[2].ud[0] = sx(world().dunStatus);
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bd28;
+        r[5] = r[16];
+        r[7] = r[17];
+        if (call.callGuest(8, 0x104698, 0x1bc84c)) // printf
+            return;
+    L1bc84c:
+        r[4] = r[18];
+        r[5] = r[17];
+        if (call.callGuest(8, 0x1bb9c0, 0x1bc85c)) // SetStack
+            return;
+    L1bc85c:
+        r[2].ud[0] = 1;
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x1bc7f0, 0x1bc810, 0x1bc828, 0x1bc84c, 0x1bc85c);
+
+    // int GET_NOW_USER_ID(RS_STACKDATA *, int): the active character pushed.
+    DC_ROUTINE(0x1bc990, "_GET_NOW_USER_ID__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bc9c0: goto L1bc9c0;
+        case 0x1bc9d0: goto L1bc9d0;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[2].ud[0] = sx(world().dunStatus);
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29bd38;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x104698, 0x1bc9c0)) // printf
+            return;
+    L1bc9c0:
+        r[4] = r[17];
+        r[5] = r[16];
+        if (call.callGuest(8, 0x1bb9c0, 0x1bc9d0)) // SetStack
+            return;
+    L1bc9d0:
+        r[2].ud[0] = 1;
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1bc990, 0x1bc9c0, 0x1bc9d0);
+
+    // int SET_LIMMIT_ZONE(RS_STACKDATA *, int): the floor's restriction zone set, its sound loaded.
+    DC_ROUTINE(0x1bcf30, "_SET_LIMMIT_ZONE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bcf40: goto L1bcf40;
+        case 0x1bcf5c: goto L1bcf5c;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x1bb930, 0x1bcf40)) // GetStackInt
+            return;
+    L1bcf40:
+        r[3].ud[0] = sx(world().dunStatus);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x74f0) = r[2].uw[0];
+        r[4].ud[0] = 0x1b;
+        if (call.callGuest(8, 0x15b6d0, 0x1bcf5c)) // SndSPSeLoad
+            return;
+    L1bcf5c:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bcf30, 0x1bcf40, 0x1bcf5c);
+
+    // int SET_DEAD_FLAG(RS_STACKDATA *, int): the dungeon's dead flag set (SetDead).
+    DC_ROUTINE(0x1bcf70, "_SET_DEAD_FLAG__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bcf84: goto L1bcf84;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(world().dunStatus);
+        if (call.callGuest(8, 0x1beef0, 0x1bcf84)) // CDngStatusData::SetDead
+            return;
+    L1bcf84:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bcf70, 0x1bcf84);
+
+    // int SET_RES_LIMMIT_ZONE(RS_STACKDATA *, int): the restriction zone set again (SetResLimmitZone).
+    DC_ROUTINE(0x1bd090, "_SET_RES_LIMMIT_ZONE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bd0a4: goto L1bd0a4;
+        case 0x1bd0cc: goto L1bd0cc;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(world().dunStatus);
+        if (call.callGuest(8, 0x1bef10, 0x1bd0a4)) // CDngStatusData::SetResLimmitZone
+            return;
+    L1bd0a4:
+        r[2].ud[0] = sx(world().dunStatus);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x74f0));
+        r[2].ud[0] = sx(0xffffffff);
+        if (r[3].ud[0] == r[2].ud[0])
+            goto L1bd0cc;
+        r[4].ud[0] = 0x1b;
+        if (call.callGuest(8, 0x15b6d0, 0x1bd0cc)) // SndSPSeLoad
+            return;
+    L1bd0cc:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bd090, 0x1bd0a4, 0x1bd0cc);
+
+    // int CLEAR_DEAMON_SHAFT(RS_STACKDATA *, int): the Demon Shaft marked cleared.
+    DC_ROUTINE(0x1bd0e0, "_CLEAR_DEAMON_SHAFT__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bd0f4: goto L1bd0f4;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4].ud[0] = sx(world().dunStatus);
+        if (call.callGuest(8, 0x1be050, 0x1bd0f4)) // CDngStatusData::ClearDeamonShaft
+            return;
+    L1bd0f4:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bd0e0, 0x1bd0f4);
+
+    // int GET_MAP_CODE(RS_STACKDATA *, int): the dungeon's map code pushed.
+    DC_ROUTINE(0x1bd5a0, "_GET_MAP_CODE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1bd5bc: goto L1bd5bc;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(world().dunStatus);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[5].ud[0] = sx(r[2].uw[0] + 0x1);
+        if (call.callGuest(8, 0x1bb9c0, 0x1bd5bc)) // SetStack
+            return;
+    L1bd5bc:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1bd5a0, 0x1bd5bc);
+
+    // int GET_CHR_ID(RS_STACKDATA *, int): the active character's id pushed.
+    DC_ROUTINE(0x1e4870, "_GET_CHR_ID__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1e4888: goto L1e4888;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(world().dunStatus);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        if (call.callGuest(8, 0x1e16d0, 0x1e4888)) // SetStack
+            return;
+    L1e4888:
+        r[2].ud[0] = 1;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1e4870, 0x1e4888);
+
+    // int GUARD_SEARCH(RS_STACKDATA *, int): whether the player faces a point within reach (the guard's search).
+    DC_ROUTINE(0x1e6200, "_GUARD_SEARCH__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1e6234: goto L1e6234;
+        case 0x1e6264: goto L1e6264;
+        case 0x1e6274: goto L1e6274;
+        case 0x1e62b4: goto L1e62b4;
+        case 0x1e62c8: goto L1e62c8;
+        case 0x1e62d4: goto L1e62d4;
+        case 0x1e62e4: goto L1e62e4;
+        case 0x1e6310: goto L1e6310;
+        case 0x1e6324: goto L1e6324;
+        case 0x1e6338: goto L1e6338;
+        default: break;
+        }
+        call.open(0x70, saves);
+        word(call, call.sp()) = f[20];
+        r[16] = r[4];
+        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x90));
+        r[4].ud[0] = sx(call.sp() + 0x40);
+        r[2].ud[0] = 0x1ea0000;
+        r[5].ud[0] = 0x1ea1d30;
+        if (call.callGuest(8, 0x121830, 0x1e6234)) // sceVu0CopyVector
+            return;
+    L1e6234:
+        r[2].ud[0] = 0x3510;
+        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
+        r[2].ud[0] = sx(gpWord(call, -0x6320));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
+        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+        if (call.callGuest(8, r[25].uw[0], 0x1e6264))
+            return;
+    L1e6264:
+        r[4].ud[0] = sx(call.sp() + 0x40);
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x123590, 0x1e6274)) // DistVector
+            return;
+    L1e6274:
+        f[20] = f[0];
+        f[1] = word(call, call.sp() + 0x50);
+        f[0] = word(call, call.sp() + 0x40);
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, call.sp() + 0x60) = f[0];
+        word(call, call.sp() + 0x64) = 0;
+        f[1] = word(call, call.sp() + 0x58);
+        f[0] = word(call, call.sp() + 0x48);
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, call.sp() + 0x68) = f[0];
+        r[2].ud[0] = 0x3f800000;
+        word(call, call.sp() + 0x6c) = r[2].uw[0];
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[5] = r[4];
+        if (call.callGuest(8, 0x121648, 0x1e62b4)) // sceVu0Normalize
+            return;
+    L1e62b4:
+        r[2].ud[0] = 0x1dc0000;
+        r[4].ud[0] = 0x1dc4540;
+        r[5].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x121620, 0x1e62c8)) // sceVu0InnerProduct
+            return;
+    L1e62c8:
+        f[12] = f[0];
+        if (call.callGuest(8, 0x111240, 0x1e62d4)) // fptodp
+            return;
+    L1e62d4:
+        r[5].ud[0] = dword(call, call.gpRelative(-0x7fe0));
+        r[4] = r[2];
+        if (call.callGuest(8, 0x100180, 0x1e62e4)) // _dpfge
+            return;
+    L1e62e4:
+        if (r[2].ud[0] == 0)
+            goto L1e62f8;
+        r[2].ud[0] = 0xe10;
+        r[1].ud[0] = 0x1dc0000;
+        word(call, 0x1dc4560) = r[2].uw[0];
+    L1e62f8:
+        r[4] = r[16];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        r[1].ud[0] = 0x1dc0000;
+        r[5].ud[0] = sx(word(call, 0x1dc4560));
+        if (call.callGuest(8, 0x1e16d0, 0x1e6310)) // SetStack
+            return;
+    L1e6310:
+        r[4] = r[16];
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1e16f0, 0x1e6324)) // SetStack
+            return;
+    L1e6324:
+        r[2].ud[0] = sx(world().dunStatus);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1e16d0, 0x1e6338)) // SetStack
+            return;
+    L1e6338:
+        r[2].ud[0] = 1;
+        f[20] = word(call, call.sp());
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x1e6200, 0x1e6234, 0x1e6264, 0x1e6274, 0x1e62b4, 0x1e62c8, 0x1e62d4, 0x1e62e4, 0x1e6310, 0x1e6324,
+               0x1e6338);
+
+    // int GET_USER_STATUS(RS_STACKDATA *, int): one of the active character's values pushed (life, max life...).
+    DC_ROUTINE(0x1e64f0, "_GET_USER_STATUS__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1e6508: goto L1e6508;
+        case 0x1e654c: goto L1e654c;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1e1640, 0x1e6508)) // GetStackInt
+            return;
+    L1e6508:
+        r[6].ud[0] = sx(world().dunStatus);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x4)));
+        r[5] = {};
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8));
+        if (r[3].ud[0] == 0)
+            goto L1e6540;
+        if (r[2].ud[0] == 0)
+            goto L1e6540;
+        r[2].ud[0] = sx(r[4].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x42e0)));
+    L1e6540:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1e16d0, 0x1e654c)) // SetStack
+            return;
+    L1e654c:
+        r[2].ud[0] = 1;
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1e64f0, 0x1e6508, 0x1e654c);
+
+    // int GetPieroItem(int, int, int *, int *): the clown's prize item picked.
+    DC_ROUTINE(0x1bfab0, "GetPieroItem__FiiPiPi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
+                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1bfb58: goto L1bfb58;
+        case 0x1bfb8c: goto L1bfb8c;
+        case 0x1bfba8: goto L1bfba8;
+        case 0x1bfbdc: goto L1bfbdc;
+        case 0x1bfb50: goto L1bfb50;
+        case 0x1bfc20: goto L1bfc20;
+        case 0x1bfc54: goto L1bfc54;
+        case 0x1bfc70: goto L1bfc70;
+        case 0x1bfca4: goto L1bfca4;
+        case 0x1bfc18: goto L1bfc18;
+        case 0x1bfd20: goto L1bfd20;
+        case 0x1bfd54: goto L1bfd54;
+        case 0x1bfd70: goto L1bfd70;
+        case 0x1bfda4: goto L1bfda4;
+        case 0x1bfd18: goto L1bfd18;
+        case 0x1bfde8: goto L1bfde8;
+        case 0x1bfe1c: goto L1bfe1c;
+        case 0x1bfe38: goto L1bfe38;
+        case 0x1bfe6c: goto L1bfe6c;
+        case 0x1bfde0: goto L1bfde0;
+        default: break;
+        }
+        call.open(0x90, saves);
+        r[17] = r[6];
+        r[16] = r[7];
+        r[3].ud[0] = sx(r[5].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+        r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+        r[5].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = 0x280000;
+        r[3].ud[0] = 0x279cf0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[18].ud[0] = sx(word(call, r[3].uw[0]));
+        r[5].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = 0x280000;
+        r[3].ud[0] = 0x279d30;
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[19].ud[0] = sx(word(call, r[3].uw[0]));
+        r[3].ud[0] = sx(w.dunStatus);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x2)));
+        r[3].ud[0] = 0x280000;
+        r[3].ud[0] = 0x279d70;
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1bfd00;
+        r[20].ud[0] = sx(word(call, r[18].uw[0]));
+        r[21].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+        r[22].ud[0] = sx(0xffffffff);
+        r[23] = r[22];
+        goto L1bfc04;
+    L1bfb50:
+        if (call.callGuest(8, 0x1046f8, 0x1bfb58)) // rand
+            return;
+    L1bfb58:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = r[20].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bfb8c)) // fptosi
+            return;
+    L1bfb8c:
+        r[22] = r[2];
+        r[2].ud[0] = sd(r[22].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1bfba0;
+        r[22] = {};
+    L1bfba0:
+        if (call.callGuest(8, 0x1046f8, 0x1bfba8)) // rand
+            return;
+    L1bfba8:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x42c80000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bfbdc)) // fptosi
+            return;
+    L1bfbdc:
+        r[3].ud[0] = sx(r[22].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)));
+        r[3].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bfc04;
+        r[22].ud[0] = sx(0xffffffff);
+    L1bfc04:
+        r[3].ud[0] = sx(0xffffffff);
+        if (r[22].ud[0] == r[3].ud[0])
+        {
+            if (call.checkpoint(32, 0x1bfb50))
+                return;
+            goto L1bfb50;
+        }
+        goto L1bfccc;
+    L1bfc18:
+        if (call.callGuest(8, 0x1046f8, 0x1bfc20)) // rand
+            return;
+    L1bfc20:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = r[21].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bfc54)) // fptosi
+            return;
+    L1bfc54:
+        r[23] = r[2];
+        r[2].ud[0] = sd(r[23].ud[0]) < sd(r[21].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1bfc68;
+        r[23] = {};
+    L1bfc68:
+        if (call.callGuest(8, 0x1046f8, 0x1bfc70)) // rand
+            return;
+    L1bfc70:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x42c80000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bfca4)) // fptosi
+            return;
+    L1bfca4:
+        r[3].ud[0] = sx(r[23].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x108));
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)));
+        r[3].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bfccc;
+        r[23].ud[0] = sx(0xffffffff);
+    L1bfccc:
+        r[3].ud[0] = sx(0xffffffff);
+        if (r[23].ud[0] == r[3].ud[0])
+        {
+            if (call.checkpoint(32, 0x1bfc18))
+                return;
+            goto L1bfc18;
+        }
+        r[3].ud[0] = sx(r[22].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
+        word(call, r[17].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(r[23].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x108));
+        word(call, r[16].uw[0]) = r[3].uw[0];
+        goto L1bfec0;
+    L1bfd00:
+        r[20].ud[0] = sx(word(call, r[18].uw[0] + 0x208));
+        r[21].ud[0] = sx(word(call, r[18].uw[0] + 0x20c));
+        r[22].ud[0] = sx(0xffffffff);
+        r[23] = r[22];
+        goto L1bfdcc;
+    L1bfd18:
+        if (call.callGuest(8, 0x1046f8, 0x1bfd20)) // rand
+            return;
+    L1bfd20:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = r[20].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bfd54)) // fptosi
+            return;
+    L1bfd54:
+        r[22] = r[2];
+        r[2].ud[0] = sd(r[22].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1bfd68;
+        r[22] = {};
+    L1bfd68:
+        if (call.callGuest(8, 0x1046f8, 0x1bfd70)) // rand
+            return;
+    L1bfd70:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x42c80000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bfda4)) // fptosi
+            return;
+    L1bfda4:
+        r[3].ud[0] = sx(r[22].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x210));
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)));
+        r[3].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bfdcc;
+        r[22].ud[0] = sx(0xffffffff);
+    L1bfdcc:
+        r[3].ud[0] = sx(0xffffffff);
+        if (r[22].ud[0] == r[3].ud[0])
+        {
+            if (call.checkpoint(32, 0x1bfd18))
+                return;
+            goto L1bfd18;
+        }
+        goto L1bfe94;
+    L1bfde0:
+        if (call.callGuest(8, 0x1046f8, 0x1bfde8)) // rand
+            return;
+    L1bfde8:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = r[21].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bfe1c)) // fptosi
+            return;
+    L1bfe1c:
+        r[23] = r[2];
+        r[2].ud[0] = sd(r[23].ud[0]) < sd(r[21].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1bfe30;
+        r[23] = {};
+    L1bfe30:
+        if (call.callGuest(8, 0x1046f8, 0x1bfe38)) // rand
+            return;
+    L1bfe38:
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x42c80000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x4f000000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1bfe6c)) // fptosi
+            return;
+    L1bfe6c:
+        r[3].ud[0] = sx(r[23].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x310));
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)));
+        r[3].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L1bfe94;
+        r[23].ud[0] = sx(0xffffffff);
+    L1bfe94:
+        r[3].ud[0] = sx(0xffffffff);
+        if (r[23].ud[0] == r[3].ud[0])
+        {
+            if (call.checkpoint(32, 0x1bfde0))
+                return;
+            goto L1bfde0;
+        }
+        r[3].ud[0] = sx(r[22].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x210));
+        word(call, r[17].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(r[23].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x310));
+        word(call, r[16].uw[0]) = r[3].uw[0];
+    L1bfec0:
+        goto out;
+    out:
+        call.close(0x90, saves);
+    }
+    DC_RESUMES(0x1bfab0, 0x1bfb58, 0x1bfb8c, 0x1bfba8, 0x1bfbdc, 0x1bfb50, 0x1bfc20, 0x1bfc54, 0x1bfc70, 0x1bfca4,
+               0x1bfc18, 0x1bfd20, 0x1bfd54, 0x1bfd70, 0x1bfda4, 0x1bfd18, 0x1bfde8, 0x1bfe1c, 0x1bfe38, 0x1bfe6c,
+               0x1bfde0);
 }

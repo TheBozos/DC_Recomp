@@ -2689,7 +2689,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1dc1000, 0x24293c)) // setUnitAmbientAnime
             return;
     L24293c:
-        r[3].ud[0] = sx(gpWord(call, -0x6388));
+        r[3].ud[0] = sx(world().dunStatus);
         r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4324));
         if (r[3].ud[0] == 0)
             goto L2429bc;
@@ -2739,7 +2739,7 @@ namespace dc::game
                 goto L242bb0;
         }
         r[17] = {};
-        r[3].ud[0] = sx(gpWord(call, -0x6388));
+        r[3].ud[0] = sx(world().dunStatus);
         r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4324));
         if (r[3].ud[0] == 0)
             goto L242a28;
@@ -3255,7 +3255,7 @@ namespace dc::game
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dc45cc)));
         if (sd(r[3].ud[0]) > 0)
             goto L243250;
-        r[3].ud[0] = sx(gpWord(call, -0x6388));
+        r[3].ud[0] = sx(world().dunStatus);
         r[5].ud[0] = 1;
         word(call, r[3].uw[0] + 0x4334) = r[5].uw[0];
         r[1].ud[0] = 0x1dc0000;

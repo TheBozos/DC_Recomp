@@ -2737,6 +2737,7 @@ namespace dc::native
         // and keys (top right), the attack gauge (bottom left); its numbers come from ValuePrint inside it.
         // CDungeonMap::DrawMiniMap (0x1C3180) is the minimap, moved as one piece (g_mapScope).
         HudHook g_hudHooks[] = {{0x0017DB60u, nullptr}, {0x001B04F0u, nullptr}, {0x001C3180u, nullptr}};
+        RecompiledFunction (*g_original)(Runtime &, uint32_t) = nullptr; // setOriginal
         void hudHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
         {
             const uint32_t pc = ctx->pc;
@@ -4972,6 +4973,8 @@ namespace dc::native
         if (owner->second.empty()) pending.erase(owner);
     }
 
+    void setOriginal(RecompiledFunction (*original)(Runtime &, uint32_t)) { g_original = original; }
+
     void install(Runtime &runtime, bozo::port::Registry &registry)
     {
         // DC_NO_DOF=1 (diagnosis): DepthOfField (0x1652C0, the cutscenes' blur behind the focus plane) does nothing.
@@ -5031,7 +5034,8 @@ namespace dc::native
             registry.registerFunction(0x00130000u, &clearScreenHook);
             registry.registerFunction(0x0012EA40u, &clipVertexHook); // culls against the frame's width (widescreen)
             for (HudHook &hook : g_hudHooks)
-                if ((hook.original = runtime.functions.generated(hook.address)))
+                if ((hook.original = g_original ? g_original(runtime, hook.address)
+                                                : runtime.functions.generated(hook.address)))
                     registry.registerFunction(hook.address, &hudHook);
             registry.registerFunction(0x0012FD30u, &clearZHook);
             registry.registerFunction(0x0012FA70u, &fillBoxHook);

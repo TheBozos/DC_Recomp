@@ -171,7 +171,7 @@ namespace dc::game
         }
         call.open(0x180, saves);
         r[19] = r[4];
-        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[4].ud[0] = sx(world().dunStatus);
         r[16].ud[0] = sbyte(call, r[4].uw[0]);
         r[3].ud[0] = sbyte(call, r[4].uw[0] + 2);
         r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;

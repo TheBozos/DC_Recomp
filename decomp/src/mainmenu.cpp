@@ -39,7 +39,6 @@ namespace dc::game
 
         // The menu's gp words (0x2A97F0 + off).
         constexpr int16_t kParam0 = -0x6b20, kStepB = -0x6b18, kStay = -0x6960,
-                          kUserStatus = -0x6388,
                           kTwoPi = -0x7d68,
                           kVolumeA = -0x6908, kHelpB = -0x6ab4, kHelpX = -0x6ac0,
                           kHelpY = -0x6abc,
@@ -262,7 +261,7 @@ namespace dc::game
         else if (r[3].ud[0] == 0) // the dungeon: the user's
         {
             world().mapEscape = 0;
-            r[2].ud[0] = sx(gpWord(call, kUserStatus));
+            r[2].ud[0] = sx(world().dunStatus);
             world().menuUserStatus = r[2].uw[0];
             if (call.callGuest(8, 0x1f3f40, 0x1f5f58)) // EscapeDungeonMode
                 return;
@@ -7560,4 +7559,90 @@ namespace dc::game
                0x22cde4, 0x22ce0c, 0x22ce80, 0x22ce48, 0x22cb74, 0x22cb88, 0x22cb9c, 0x22cbb0, 0x22cbf0, 0x22cc24,
                0x22cc4c, 0x22cc60, 0x22cc74, 0x22cc88, 0x22ccfc, 0x22cd74, 0x22cd88, 0x22cd9c, 0x22cdf8, 0x22ce20,
                0x22ce34, 0x22ce5c);
+
+    // int DngWeaponEquipModelBuild(int, int, ...): the equipped weapon's model built for the menu.
+    DC_ROUTINE(0x20dd60, "DngWeaponEquipModelBuild__FiiP1", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x20dd8c: goto L20dd8c;
+        case 0x20dd98: goto L20dd98;
+        case 0x20dda8: goto L20dda8;
+        case 0x20ddf0: goto L20ddf0;
+        case 0x20de00: goto L20de00;
+        case 0x20de44: goto L20de44;
+        case 0x20de50: goto L20de50;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[18] = r[4];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        if (call.callGuest(8, 0x133700, 0x20dd8c)) // CTextureManager::DeleteTextureBlock
+            return;
+    L20dd8c:
+        r[4] = {};
+        if (call.callGuest(8, 0x20d3b0, 0x20dd98)) // GetMenuWeaponModelData
+            return;
+    L20dd98:
+        r[16] = r[2];
+        r[4].ud[0] = 1;
+        if (call.callGuest(8, 0x20d3b0, 0x20dda8)) // GetMenuWeaponModelData
+            return;
+    L20dda8:
+        r[17] = r[2];
+        r[19] = {};
+        r[3].ud[0] = sx(world().dunStatus);
+        if (r[3].ud[0] == 0)
+            goto L20ddf4;
+        r[2].ud[0] = 0xaa8;
+        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
+        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
+        r[2].ud[0] = sx(r[3].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+        r[4] = r[18];
+        if (call.callGuest(8, 0x1f3da0, 0x20ddf0)) // GetDefaultWeaponNo
+            return;
+    L20ddf0:
+        r[19].ud[0] = sx(r[19].uw[0] - r[2].uw[0]);
+    L20ddf4:
+        r[4] = r[19];
+        if (call.callGuest(8, 0x20d3b0, 0x20de00)) // GetMenuWeaponModelData
+            return;
+    L20de00:
+        if (r[2].ud[0] != 0)
+            goto L20de14;
+        r[2] = r[17];
+        goto L20de28;
+    L20de14:
+        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[3].ud[0] != 0)
+            goto L20de28;
+        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+        word(call, r[2].uw[0]) = r[3].uw[0];
+    L20de28:
+        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[6].ud[0] = sx(word(call, r[2].uw[0]));
+        r[7] = r[18];
+        r[8].ud[0] = 1;
+        if (call.callGuest(8, 0x1db9840, 0x20de44)) // LoadWeapon2
+            return;
+    L20de44:
+        r[4].ud[0] = 1;
+        if (call.callGuest(8, 0x20d170, 0x20de50)) // MenuWeaponEffectSet
+            return;
+    L20de50:
+        r[2].ud[0] = 1;
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x20dd60, 0x20dd8c, 0x20dd98, 0x20dda8, 0x20ddf0, 0x20de00, 0x20de44, 0x20de50);
 }

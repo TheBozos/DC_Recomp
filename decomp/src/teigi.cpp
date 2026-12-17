@@ -36,7 +36,7 @@ namespace dc::game
                            kStrlen = 0x105680, kMemcmp = 0x103318, kPrintf = 0x104698, kExit = 0x101770;
         constexpr uint32_t kAllocator = 0x1f06650; // CDataAlloc2<1>: its base at +0, its used 16-byte blocks at +8
         constexpr uint32_t kKeywords = 0x27a4d0, kTargets = 0x27a570, kEntries = 0x1d6b620;
-        constexpr int16_t kSize = -0x6bf0, kStatus = -0x6388;
+        constexpr int16_t kSize = -0x6bf0;
         constexpr uint32_t kEndMark = 0x7e;
     }
 
@@ -104,7 +104,7 @@ namespace dc::game
         r[2].ud[0] = 2;
         if (r[3].ud[0] == 2)
         {
-            r[2].ud[0] = sx(gpWord(call, kStatus));
+            r[2].ud[0] = sx(world().dunStatus);
             r[3].ud[0] = sbyte(call, r[2].uw[0] + 2);
             r[2].ud[0] = 8;
             if (r[3].ud[0] == 8)

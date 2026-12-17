@@ -231,7 +231,7 @@ namespace dc::game
     // per character) against the mask: 1, or 0 (the low doubleword only, as MOVZ leaves it). v1 the bits & mask.
     DC_ROUTINE(0x1b1930, "StatusErrCheck__Fi", leaf, v0)
     {
-        const uint32_t status = *Ptr<uint32_t>{call.ram, call.gpRelative(-0x6388)};
+        const uint32_t status = world().dunStatus;
         const int32_t who = *Ptr<int8_t>{call.ram, status + 4};
         const uint64_t bits = sx(*Ptr<uint32_t>{call.ram, status + static_cast<uint32_t>(who << 2) + 0x42c8});
         const uint64_t hit = bits & call.ctx->r[4].ud[0];

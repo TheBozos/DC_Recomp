@@ -1511,7 +1511,7 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1dc19c4)) // sceVu0CopyVector
             return;
     L1dc19c4:
-        r[5].ud[0] = sx(gpWord(call, -0x6388));
+        r[5].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc1b40;
         r[4].ud[0] = sx(call.sp() + 0xe0);

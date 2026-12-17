@@ -27,7 +27,7 @@ namespace dc::game
     }
 
     // void DngEscapeMsgInit(ClsMes *name, ClsMes *question, int message): nothing without both windows or the
-    // dungeon (gp - 0x6388). Its picture (the menu texture folder's d0<n>o.img, n its number + 1) loaded from the pack
+    // dungeon (dunStatus). Its picture (the menu texture folder's d0<n>o.img, n its number + 1) loaded from the pack
     // into block 23 (0x293C20's load record), the pad in menu mode repeating, the texture d0<n>o found. The first
     // window (the language's colour of gp - 0x7700's, x 140) made from message + 0x14, the second message 12, placed
     // 38 left of its width from 640, at 320. Choice 1, not answered, fade 128.
@@ -64,7 +64,7 @@ namespace dc::game
         r[18] = r[6];
         if (r[20].ud[0] == 0 || r[19].ud[0] == 0)
             goto out;
-        r[3].ud[0] = sx(gpWord(call, -0x6388));
+        r[3].ud[0] = sx(world().dunStatus);
         if (r[3].ud[0] == 0)
             goto out;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[3].uw[0]}));

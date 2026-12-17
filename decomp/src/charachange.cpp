@@ -114,7 +114,7 @@ namespace dc::game
         w.ccPlaceX = r[3].uw[0];
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
         w.ccPlaceY = r[3].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x6388));
+        r[3].ud[0] = sx(world().dunStatus);
         w.ccStatus = r[3].uw[0];
         r[3].ud[0] = sx(w.ccStatus);
         if (r[3].ud[0] == 0)

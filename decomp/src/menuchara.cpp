@@ -565,7 +565,7 @@ namespace dc::game
     // as the menu aligns it, then its three weapons' models ("<0x29E0B0><BtGetWeaponNamePath2's name>": weapons 0, 1
     // and the one it holds, its + 0x450C less 0x293960's first for it, at least 0) each past the last (its size
     // rounded down to 16 bytes, plus 16, aligned); the weapon effect's buffer past the third. Without
-    // save data (gp - 0x6388) its message (0x29E120) printed: -1. Else its weapon's effect (Get_Main_EffectPtr, on
+    // save data (dunStatus) its message (0x29E120) printed: -1. Else its weapon's effect (Get_Main_EffectPtr, on
     // the held weapon's + 0x16) read there by name (0x29DDB0): 1. The paths at sp + 0x20, sp + 0x60,
     // sp + 0xA0 and sp + 0xB0; the size at sp + 0xDC.
     DC_ROUTINE(0x20e5b0, "CharaChangeInitToGL__FP1i", calls, v0)
@@ -660,7 +660,7 @@ namespace dc::game
             r[7].ud[0] = weapon;
         else
         {
-            r[4].ud[0] = sx(word(call, call.gpRelative(-0x6388)));
+            r[4].ud[0] = sx(world().dunStatus);
             r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x4340}));
             r[2].ud[0] = sx(r[3].uw[0] << 5);
@@ -716,7 +716,7 @@ namespace dc::game
             goto weaponName;
         }
         w.wepEffectBuffer = r[2].uw[0];
-        r[5].ud[0] = sx(word(call, call.gpRelative(-0x6388)));
+        r[5].ud[0] = sx(world().dunStatus);
         if (r[5].ud[0] == 0)
         {
             r[2].ud[0] = 0x2a0000;
@@ -785,7 +785,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.charaChangeChara)));
-        r[3].ud[0] = sx(word(call, call.gpRelative(-0x6388)));
+        r[3].ud[0] = sx(world().dunStatus);
         *Ptr<uint8_t>{call.ram, r[3].uw[0] + 4} = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(w.charaChangeChara));
         r[6].ud[0] = sx(w.charaChangeFile);

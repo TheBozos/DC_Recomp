@@ -600,7 +600,7 @@ namespace dc::cheats
         registry.registerFunction(kAddLife, addLifeHook); registry.registerFunction(kSetLife, setLifeHook);
         registry.registerFunction(kAddDrink, addDrinkHook); registry.registerFunction(kStep, stepHook);
         registry.registerFunction(kWear, wearHook);
-        moveCheck=runtime.functions.generated(kMoveCheck);
+        moveCheck=resolve(kMoveCheck);
         sky=registry.find(kSky);if(!sky)sky=runtime.functions.generated(kSky);
         light=registry.find(kLight);if(!light)light=runtime.functions.generated(kLight);
         if(moveCheck)registry.registerFunction(kMoveCheck,moveHook);

@@ -7539,4 +7539,181 @@ namespace dc::game
         call.close(0x60, saves);
     }
     DC_RESUMES(0x22d4c0, 0x22d538, 0x22d584);
+
+    // int DngActiveItemTextureCopy(): the active items' textures copied to the menu.
+    DC_ROUTINE(0x22a5a0, "DngActiveItemTextureCopy__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22a614: goto L22a614;
+        case 0x22a678: goto L22a678;
+        case 0x22a5f4: goto L22a5f4;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[2].ud[0] = sx(world().dunStatus);
+        r[17].ud[0] = sx(r[2].uw[0] + 0x4360);
+        if (r[17].ud[0] != 0)
+            goto L22a5cc;
+        r[2].ud[0] = sx(0xffffffff);
+        goto L22a68c;
+    L22a5cc:
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x2942d0;
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[3].ud[0] = dword(call, r[2].uw[0]);
+        r[2].ud[0] = byte(call, 0x2942d8);
+        dword(call, r[4].uw[0]) = r[3].ud[0];
+        byte(call, r[4].uw[0] + 0x8) = static_cast<uint8_t>(r[2].uw[0]);
+        r[16] = {};
+        goto L22a67c;
+    L22a5f4:
+        r[2].ud[0] = sx(r[16].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
+        r[2].ud[0] = sd(r[4].ud[0]) < 132 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L22a678;
+        if (call.callGuest(8, 0x1d0dd0, 0x22a614)) // GetCommonItemInfo
+            return;
+    L22a614:
+        if (r[2].ud[0] == 0)
+            goto L22a678;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
+        if (sd(r[3].ud[0]) < 0)
+            goto L22a678;
+        r[1].ud[0] = sd(r[3].ud[0]) < 257 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L22a678;
+        r[2].ud[0] = r[3].ud[0] & 0x7;
+        if (sd(r[3].ud[0]) >= 0)
+            goto L22a64c;
+        if (r[2].ud[0] == 0)
+            goto L22a64c;
+        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+    L22a64c:
+        r[5].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 3));
+        r[6].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = sx(r[16].uw[0] << 5);
+        r[8].ud[0] = sx(r[2].uw[0] + 0x20);
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[2].ud[0] = 0x2a0000;
+        r[7].ud[0] = 0x29f040;
+        r[9] = {};
+        if (call.callGuest(8, 0x1b1ef0, 0x22a678)) // setItemToReserved
+            return;
+    L22a678:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L22a67c:
+        r[2].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x22a5f4))
+                return;
+            goto L22a5f4;
+        }
+        r[2].ud[0] = 1;
+    L22a68c:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x22a5a0, 0x22a614, 0x22a678, 0x22a5f4);
+
+    // int DngActiveWeaponTextureCopy(): the weapons' textures copied to the menu.
+    DC_ROUTINE(0x22a6b0, "DngActiveWeaponTextureCopy__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22a700: goto L22a700;
+        case 0x22a764: goto L22a764;
+        case 0x22a7b8: goto L22a7b8;
+        case 0x22a750: goto L22a750;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[5].ud[0] = sx(world().dunStatus);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));
+        r[3].ud[0] = sx(call.sp() + 0x20);
+        r[2].ud[0] = dword(call, call.gpRelative(-0x7660));
+        dword(call, r[3].uw[0]) = r[2].ud[0];
+        r[2].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
+        r[2].ud[0] = 0xaa8;
+        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
+        r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+        r[5].ud[0] = sx(r[2].uw[0] + 0x450c);
+        r[2].ud[0] = sx(r[3].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[16].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+        if (call.callGuest(8, 0x1f3da0, 0x22a700)) // GetDefaultWeaponNo
+            return;
+    L22a700:
+        r[3].ud[0] = 0x290000;
+        r[5].ud[0] = 0x2942e0;
+        r[4].ud[0] = sx(call.sp() + 0x28);
+        r[3].ud[0] = dword(call, r[5].uw[0]);
+        f[0] = word(call, 0x2942e8);
+        dword(call, r[4].uw[0]) = r[3].ud[0];
+        word(call, r[4].uw[0] + 0x8) = f[0];
+        r[4].ud[0] = sx(call.sp() + 0x38);
+        f[0] = gpWord(call, -0x7658);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7654))));
+        word(call, r[4].uw[0]) = f[0];
+        half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        half(call, call.sp() + 0x38) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] + 0x1);
+        half(call, call.sp() + 0x3a) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, call.sp() + 0x3c) = static_cast<uint16_t>(r[2].uw[0]);
+        r[16] = {};
+        goto L22a7bc;
+    L22a750:
+        r[2].ud[0] = sx(r[16].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x38)));
+        if (call.callGuest(8, 0x1d0dd0, 0x22a764)) // GetCommonItemInfo
+            return;
+    L22a764:
+        if (r[2].ud[0] == 0)
+            goto L22a7b8;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
+        r[2].ud[0] = r[3].ud[0] & 0x7;
+        if (sd(r[3].ud[0]) >= 0)
+            goto L22a788;
+        if (r[2].ud[0] == 0)
+            goto L22a788;
+        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+    L22a788:
+        r[5].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 3));
+        r[6].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x28)));
+        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2a)));
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[2].ud[0] = 0x2a0000;
+        r[7].ud[0] = 0x29f040;
+        if (call.callGuest(8, 0x1b1ef0, 0x22a7b8)) // setItemToReserved
+            return;
+    L22a7b8:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L22a7bc:
+        r[2].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x22a750))
+                return;
+            goto L22a750;
+        }
+        r[2].ud[0] = 1;
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x22a6b0, 0x22a700, 0x22a764, 0x22a7b8, 0x22a750);
 }

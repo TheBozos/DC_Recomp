@@ -1288,6 +1288,21 @@ namespace dc::decomp
         uint32_t dunEnterLoadFrame = 0;            // was 0x2A2F50 (gp - 0x68A0)
         // The dungeon-entry menu's dungeon status (a CDngStatusData * into the save data, from gp - 0x6388).
         uint32_t dunEnterStatus = 0;               // was 0x2A2F5C (gp - 0x6894)
+        // The dungeon's status and its display:
+        // The dungeon's CDngStatusData * (the save data's, + 0x540C; GameInit sets it; the warp and the cheats read
+        // it).
+        uint32_t dunStatus = 0;                    // was 0x2A3468 (gp - 0x6388)
+        // The alarm's alpha (BtStatusAlarmInit, BtStatusAlarmAnime; topStatusInfo draws with it).
+        int32_t btAlarmAlpha = 0;                  // was 0x2A2B90 (gp - 0x6C60)
+        // topStatusInfo's statics: two angles it adds a step to each frame (floats), each set once.
+        uint32_t statusPulseA = 0;                 // was 0x2A2BB8 (gp - 0x6C38)
+        uint8_t statusPulseASet = 0;               // was 0x2A2BBC (gp - 0x6C34)
+        uint32_t statusPulseB = 0;                 // was 0x2A2BC0 (gp - 0x6C30)
+        uint8_t statusPulseBSet = 0;               // was 0x2A2BC4 (gp - 0x6C2C)
+        // The floor's map made (BtCleatRandomMap, BtCleatFreeMap): the mini map and the status draw it.
+        int32_t dunMapReady = 0;                   // was 0x2A359C (gp - 0x6254)
+        // The status's pulse on (the dungeon's main loop; topStatusInfo).
+        int32_t dunPulseOn = 0;                    // was 0x2A35C0 (gp - 0x6230)
         // The town editor's loops (EditLoop, EditInLoop) and main's:
         // main()'s mode for this pass of its loop (EditLoop checks 5 and 7).
         int32_t mainModeRunning = -1;              // was 0x2A1E8C (gp - 0x7964, .sdata = -1)

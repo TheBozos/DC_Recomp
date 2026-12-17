@@ -1,4 +1,5 @@
-// The title screen (TitleInit, TitleLoop, TitleDraw): its state left guest RAM for the native world (world.h: title...).
+// The title screen (TitleInit, TitleLoop, TitleDraw): its state left guest RAM for the native world (world.h:
+// title...).
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 

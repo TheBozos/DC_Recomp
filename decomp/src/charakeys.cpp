@@ -22,7 +22,8 @@ namespace dc::game
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
 
-    // void UngagaKey_Play(): Ungaga's attack by the keys: its charge, swing and effects (ungagaState, its first-call byte).
+    // void UngagaKey_Play(): Ungaga's attack by the keys: its charge, swing and effects (ungagaState, its first-call
+    // byte).
     DC_ROUTINE(0x243260, "UngagaKey_Play__Fv", calls, none)
     {
         auto &r = call.ctx->r;

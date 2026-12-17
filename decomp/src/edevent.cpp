@@ -1344,7 +1344,7 @@ namespace dc::game
             goto running;
         r[2].ud[0] = 1;
         w.edPaused = 1;
-        gpWord(call, -0x7378) = 1;
+        world().charaStepHold = 1;
         gpWord(call, -0x7170) = 1;
         if (call.callGuest(8, 0x165ce0, 0x198170))
             return;
@@ -1399,7 +1399,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto hidden;
         r[2].ud[0] = 1;
-        gpWord(call, -0x7378) = 1;
+        world().charaStepHold = 1;
         gpWord(call, -0x7170) = 1;
         if (call.callGuest(8, 0x165ce0, 0x198294))
             return;
@@ -1408,7 +1408,7 @@ namespace dc::game
         gpWord(call, -0x7470) = 1;
         goto step;
     hidden:
-        gpWord(call, -0x7378) = 0;
+        world().charaStepHold = 0;
         gpWord(call, -0x7170) = 0;
         if (call.callGuest(8, 0x165cf0, 0x1982b4))
             return;

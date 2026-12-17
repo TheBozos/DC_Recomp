@@ -3072,8 +3072,8 @@ namespace dc::game
                0x1d0c84, 0x1ceadc);
     DC_WAITS(0x1ce9f0);
 
-    // int checkArg(char *, int, int *): a definition line's arguments read into the current entry (teigiEntry): numbers,
-    // floats and names by the keyword's kinds; the characters read.
+    // int checkArg(char *, int, int *): a definition line's arguments read into the current entry (teigiEntry):
+    // numbers, floats and names by the keyword's kinds; the characters read.
     DC_ROUTINE(0x1cda20, "checkArg__FPciPi", calls, v0)
     {
         auto &r = call.ctx->r;

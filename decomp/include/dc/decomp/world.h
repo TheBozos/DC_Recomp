@@ -1098,6 +1098,70 @@ namespace dc::decomp
         uint8_t titleFlag = 0;                     // was 0x2A3448 (gp - 0x63A8)
         // A second (a byte).
         uint8_t titleFlagB = 0;                    // was 0x2A3458 (gp - 0x6398)
+        // The characters' step hold, the world map, the Atla tips, the opening's dancers and maps:
+        // The characters' steps held (the town paused sets it; CCharacter::Step, ShadowStep, ClothStep).
+        int32_t charaStepHold = 0;                 // was 0x2A2478 (gp - 0x7378)
+        // The world map's place entry (the table at 0x2935C0, 16 bytes each; MenuMoveKey, DrawMenuMove).
+        uint32_t worldMapEntry = 0;                // was 0x2A2DBC (gp - 0x6A34)
+        // The world map's marker frame (LoadWorldMap, MenuMoveKey).
+        uint32_t worldMapFrame = 0;                // was 0x2A2DC0 (gp - 0x6A30)
+        // The world map's texture (LoadWorldMap, DrawMenuMove, DrawMapCheck).
+        uint32_t worldMapTexture = 0;              // was 0x2A2DC4 (gp - 0x6A2C)
+        // The Atla tips' info (AtoraTipInfoInit; AtoraBoardKey, AtoraTipKey, AtoraMenuTipCancel).
+        uint32_t atoraTipInfo = 0;                 // was 0x2A2ED4 (gp - 0x691C)
+        // The opening's dancer scene, 0..2 (MoveDancers, DrawDancer, OpB_DrawProcess).
+        int32_t opDancerScene = 0;                 // was 0x2A2FF4 (gp - 0x67FC)
+        // The opening's second part's scene (OpB_DrawProcess).
+        uint32_t opBScene = 0;                     // was 0x2A30B4 (gp - 0x673C)
+        // The opening's map model (MapLoad, MapLoad2).
+        uint32_t opMapModel = 0;                   // was 0x2A31CC (gp - 0x6624)
+        // The name entry, the fish record board, the dungeon entry board:
+        // The name entry's name (its buffer; InitNameRegist; CheckName's NameCompare).
+        uint32_t nameEnterName = 0;                // was 0x2A2FAC (gp - 0x6844)
+        // The character named (InitNameRegist).
+        uint32_t nameEnterChara = 0;               // was 0x2A2FB0 (gp - 0x6840)
+        // The name entry's first texture (NameEnterDraw...).
+        uint32_t nameTexture0 = 0;                 // was 0x2A2FB4 (gp - 0x683C)
+        // Its second.
+        uint32_t nameTexture1 = 0;                 // was 0x2A2FB8 (gp - 0x6838)
+        // Its third.
+        uint32_t nameTexture2 = 0;                 // was 0x2A2FBC (gp - 0x6834)
+        // Its fourth.
+        uint32_t nameTexture3 = 0;                 // was 0x2A2FC0 (gp - 0x6830)
+        // The fish record board's texture (the fishing menu's init; FishRecordViewBoard...).
+        uint32_t fishRecordTexture = 0;            // was 0x2A2CB8 (gp - 0x6B38)
+        // The dungeon entry board's texture (its menu's init; DunEnterBoard...).
+        uint32_t dunEnterTexture = 0;              // was 0x2A2F54 (gp - 0x689C)
+        // The name entry's table (a byte).
+        uint8_t nameEnterKana = 0;                 // was 0x2A2FC4 (gp - 0x682C)
+        // Its cursor set (a byte).
+        uint8_t nameEnterCursorSet = 0;            // was 0x2A2FC8 (gp - 0x6828)
+        // The personal board:
+        // The personal board's weapons (InitPersonalBoardMode; the board's pushes and draws, CommonIconDraw).
+        uint32_t pbWeapons = 0;                    // was 0x2A2F90 (gp - 0x6860)
+        // The personal board (PERSONAL_BOARD: its menu kind first; InitPersonalBoardMode; PersonalBoardTagDraw...).
+        uint32_t pbBoard = 0;                      // was 0x2A2F98 (gp - 0x6858)
+        // The item and weapon menus:
+        // The menu's fade on the screens it opens (-1 while it backs out; DrawBtlMenuBar, ItemMenuMainKey).
+        int32_t menuScreenFade = -1;               // was 0x2A2020 (gp - 0x77D0)
+        // The item menu's weapon icons read (StartBGReadItemMenuWepIcon clears it, ItemMenuMainKey sets it).
+        uint32_t itemMenuWepIconRead = 0;          // was 0x2A2CE0 (gp - 0x6B10)
+        // The item menu's texture block (EnterItemPolygonView replaces it; the level-up's effects).
+        uint32_t itemMenuTexBlock = 0;             // was 0x2A2CE8 (gp - 0x6B08)
+        // The item menu's held item's model built (DngActItemModelBuild).
+        uint32_t itemMenuModelBuilt = 0;           // was 0x2A2CEC (gp - 0x6B04)
+        // The weapon menu's effect read buffer (the build buffer + 0xEC010; WeaponSelectKey).
+        uint32_t weaponEffectReadBuf = 0;          // was 0x2A2D08 (gp - 0x6AE8)
+        // The "status" texture (ReadSyncItemMenuWepIcon, ItemMenuModeDraw; the trash item's board).
+        uint32_t statusTexture = 0;                // was 0x2A2D0C (gp - 0x6AE4)
+        // The "charaface" texture (BtlMenuTexBlockEnter).
+        uint32_t charaFaceTexture = 0;             // was 0x2A2D10 (gp - 0x6AE0)
+        // The "btstatus2" texture (BtlMenuTexBlockEnter; the status sheets' marks).
+        uint32_t btStatus2Texture = 0;             // was 0x2A2D18 (gp - 0x6AD8)
+        // The weapon menu's blink frame (WeaponMenuDraw: % 50, wrapped at 1000001).
+        int32_t weaponMenuBlink = 0;               // was 0x2A2D9C (gp - 0x6A54)
+        // Its first-draw byte.
+        uint8_t weaponMenuBlinkSet = 0;            // was 0x2A2DA0 (gp - 0x6A50)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
         uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority

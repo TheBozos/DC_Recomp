@@ -157,7 +157,7 @@ namespace dc::game
         r[3].ud[0] = 1;
         word(call, 0x1da69ac) = 1;
         r[2].ud[0] = sx(0x1da8114);
-        gpWord(call, -0x691c) = r[2].uw[0];
+        world().atoraTipInfo = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         half(call, 0x1da824e) = 0;
         word(call, 0x1da80f0) = 0;
@@ -610,9 +610,9 @@ namespace dc::game
             r[6].ud[0] = sx(gpWord(call, kSelectSave));
             return call.callGuest(8, kSave, ret); // CEditPartsInfo::Save
         };
-        // The tips' part (gp - 0x691C's + 0x10, a half).
+        // The tips' part (atoraTipInfo's + 0x10, a half).
         const auto tipPart = [&] {
-            r[2].ud[0] = sx(gpWord(call, -0x691c));
+            r[2].ud[0] = sx(world().atoraTipInfo);
             r[2].ud[0] = sh(half(call, r[2].uw[0] + 0x10));
         };
         const auto waited = [&](int64_t n) {
@@ -1074,7 +1074,7 @@ namespace dc::game
             r[1].ud[0] = sd(r[5].ud[0]) < 0 ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
-                r[2].ud[0] = sx(gpWord(call, -0x691c));
+                r[2].ud[0] = sx(world().atoraTipInfo);
                 r[5].ud[0] = sh(half(call, r[2].uw[0] + 0x10));
                 r[1].ud[0] = sd(r[5].ud[0]) < 0 ? 1 : 0;
                 if (r[1].ud[0] != 0)
@@ -1959,7 +1959,7 @@ namespace dc::game
         r[3].ud[0] = 0x40;
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8258) = r[3].uw[0];
-        r[3].ud[0] = sx(gpWord(call, -0x691c));
+        r[3].ud[0] = sx(world().atoraTipInfo);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x10)));
         r[1].ud[0] = sd(r[3].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
@@ -2059,7 +2059,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22d0e0, 0x21bb4c))
             return;
     L21bb4c:
-        r[3].ud[0] = sx(gpWord(call, -0x691c));
+        r[3].ud[0] = sx(world().atoraTipInfo);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x10)));
         r[1].ud[0] = sd(r[4].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
@@ -2573,4 +2573,1055 @@ namespace dc::game
     }
     DC_RESUMES(0x21aa80, 0x21ab0c, 0x21ab2c, 0x21ab40, 0x21ab5c, 0x21abb8, 0x21abe4, 0x21aca0, 0x21adbc, 0x21adc8,
                0x21adf4, 0x21ae38, 0x21ae68);
+
+    // void AtoraTipInfoInit(): the Atla tips' info set (atoraTipInfo).
+    DC_ROUTINE(0x21a060, "AtoraTipInfoInit__Fv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        r[3].ud[0] = sx(w.atoraTipInfo);
+        word(call, r[3].uw[0]) = 0;
+        r[4].ud[0] = sx(0xffffffff);
+        r[3].ud[0] = sx(w.atoraTipInfo);
+        word(call, r[3].uw[0] + 0x8) = r[4].uw[0];
+        r[3].ud[0] = sx(w.atoraTipInfo);
+        word(call, r[3].uw[0] + 0xc) = r[4].uw[0];
+        r[3].ud[0] = sx(w.atoraTipInfo);
+        half(call, r[3].uw[0] + 0x10) = static_cast<uint16_t>(r[4].uw[0]);
+        return;
+    }
+
+    // int AtoraBoardKey(): the Atla board's keys: the cursor, the tips, the choice.
+    DC_ROUTINE(0x21ca90, "AtoraBoardKey__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
+                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x21cacc: goto L21cacc;
+        case 0x21cb00: goto L21cb00;
+        case 0x21cbac: goto L21cbac;
+        case 0x21cbdc: goto L21cbdc;
+        case 0x21cc34: goto L21cc34;
+        case 0x21cc84: goto L21cc84;
+        case 0x21cd30: goto L21cd30;
+        case 0x21cd4c: goto L21cd4c;
+        case 0x21cd9c: goto L21cd9c;
+        case 0x21cdcc: goto L21cdcc;
+        case 0x21ce44: goto L21ce44;
+        case 0x21ce60: goto L21ce60;
+        case 0x21ceb0: goto L21ceb0;
+        case 0x21cf10: goto L21cf10;
+        case 0x21cf2c: goto L21cf2c;
+        case 0x21cf44: goto L21cf44;
+        case 0x21cf5c: goto L21cf5c;
+        case 0x21d040: goto L21d040;
+        case 0x21d058: goto L21d058;
+        case 0x21d088: goto L21d088;
+        case 0x21d0a0: goto L21d0a0;
+        case 0x21d0d0: goto L21d0d0;
+        case 0x21d0dc: goto L21d0dc;
+        case 0x21d180: goto L21d180;
+        case 0x21d1f4: goto L21d1f4;
+        case 0x21d214: goto L21d214;
+        case 0x21d268: goto L21d268;
+        case 0x21d30c: goto L21d30c;
+        case 0x21d378: goto L21d378;
+        case 0x21d3b4: goto L21d3b4;
+        case 0x21d3c8: goto L21d3c8;
+        case 0x21d3f8: goto L21d3f8;
+        case 0x21d420: goto L21d420;
+        case 0x21d460: goto L21d460;
+        case 0x21d490: goto L21d490;
+        default: break;
+        }
+        call.open(0xa0, saves);
+        r[1].ud[0] = 0x1db0000;
+        r[22].ud[0] = sx(word(call, 0x1da80d4));
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        if (call.callGuest(8, 0x218780, 0x21cacc)) // AtraBoardMaxNum
+            return;
+    L21cacc:
+        r[16] = r[2];
+        r[1].ud[0] = 0x1db0000;
+        r[17].ud[0] = sx(word(call, 0x1da80f0));
+        r[1].ud[0] = 0x1db0000;
+        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[19] = {};
+        r[20] = {};
+        r[21].ud[0] = sx(0xffffffff);
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x1000;
+        if (call.callGuest(8, 0x12b870, 0x21cb00)) // CGamePad::Down
+            return;
+    L21cb00:
+        if (r[2].ud[0] == 0)
+            goto L21cc70;
+        r[19].ud[0] = 1;
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        if (r[3].ud[0] != 0)
+            goto L21cb4c;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21cb3c;
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+    L21cb3c:
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = 0;
+        goto L21d020;
+    L21cb4c:
+        r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L21cb78;
+        r[1].ud[0] = sd(r[3].ud[0]) < 7 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21cb78;
+        r[2].ud[0] = sx(r[3].uw[0] - 0x3);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        goto L21d020;
+    L21cb78:
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21d020;
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        if (call.callGuest(8, 0x218b60, 0x21cbac)) // AtoraBoardEnableMovePos
+            return;
+    L21cbac:
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x3);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[5].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[4].ud[0] = sx(call.sp() + 0x80);
+        r[6].ud[0] = 3;
+        if (call.callGuest(8, 0x218c70, 0x21cbdc)) // AtoraBoardGoToPos
+            return;
+    L21cbdc:
+        r[5] = r[2];
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
+        if (r[2].ud[0] == 0)
+            goto L21cc08;
+        r[2].ud[0] = sx(r[5].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        goto L21d020;
+    L21cc08:
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x3);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[5].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[6] = {};
+        if (call.callGuest(8, 0x218c70, 0x21cc34)) // AtoraBoardGoToPos
+            return;
+    L21cc34:
+        r[5] = r[2];
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
+        if (r[2].ud[0] == 0)
+            goto L21cc60;
+        r[2].ud[0] = sx(r[5].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        goto L21d020;
+    L21cc60:
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = 0;
+        goto L21d020;
+    L21cc70:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x4000;
+        if (call.callGuest(8, 0x12b870, 0x21cc84)) // CGamePad::Down
+            return;
+    L21cc84:
+        if (r[2].ud[0] == 0)
+            goto L21ce9c;
+        r[19].ud[0] = 1;
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        if (r[3].ud[0] != 0)
+            goto L21cccc;
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = sx(r[16].uw[0] - 0x1);
+        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21d020;
+        r[2].ud[0] = sx(r[3].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+        goto L21d020;
+    L21cccc:
+        r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L21cd88;
+        r[1].ud[0] = sd(r[3].ud[0]) < 7 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21cd88;
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = sx(r[16].uw[0] - 0x1);
+        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21d020;
+        r[2].ud[0] = sx(r[3].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x3);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        if (call.callGuest(8, 0x218b60, 0x21cd30)) // AtoraBoardEnableMovePos
+            return;
+    L21cd30:
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[5].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[4].ud[0] = sx(call.sp() + 0x80);
+        r[6] = {};
+        if (call.callGuest(8, 0x218c70, 0x21cd4c)) // AtoraBoardGoToPos
+            return;
+    L21cd4c:
+        r[5] = r[2];
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
+        if (r[2].ud[0] == 0)
+            goto L21cd78;
+        r[2].ud[0] = sx(r[5].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        goto L21d020;
+    L21cd78:
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = 0;
+        goto L21d020;
+    L21cd88:
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        if (call.callGuest(8, 0x218b60, 0x21cd9c)) // AtoraBoardEnableMovePos
+            return;
+    L21cd9c:
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x3);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[5].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[4].ud[0] = sx(call.sp() + 0x80);
+        r[6].ud[0] = 3;
+        if (call.callGuest(8, 0x218c70, 0x21cdcc)) // AtoraBoardGoToPos
+            return;
+    L21cdcc:
+        r[5] = r[2];
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
+        if (r[2].ud[0] == 0)
+            goto L21cdf8;
+        r[2].ud[0] = sx(r[5].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        goto L21d020;
+    L21cdf8:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = sx(r[16].uw[0] - 0x1);
+        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21d020;
+        r[2].ud[0] = sx(r[3].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x3);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        if (call.callGuest(8, 0x218b60, 0x21ce44)) // AtoraBoardEnableMovePos
+            return;
+    L21ce44:
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[5].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[4].ud[0] = sx(call.sp() + 0x80);
+        r[6] = {};
+        if (call.callGuest(8, 0x218c70, 0x21ce60)) // AtoraBoardGoToPos
+            return;
+    L21ce60:
+        r[5] = r[2];
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
+        if (r[2].ud[0] == 0)
+            goto L21ce8c;
+        r[2].ud[0] = sx(r[5].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        goto L21d020;
+    L21ce8c:
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = 0;
+        goto L21d020;
+    L21ce9c:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x8000;
+        if (call.callGuest(8, 0x12b870, 0x21ceb0)) // CGamePad::Down
+            return;
+    L21ceb0:
+        if (r[2].ud[0] == 0)
+            goto L21cefc;
+        r[19].ud[0] = 1;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        if (sd(r[3].ud[0]) <= 0)
+            goto L21ceec;
+        r[2].ud[0] = 3;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L21d020;
+    L21ceec:
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = 0;
+        goto L21d020;
+    L21cefc:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x2000;
+        if (call.callGuest(8, 0x12b870, 0x21cf10)) // CGamePad::Down
+            return;
+    L21cf10:
+        if (r[2].ud[0] == 0)
+            goto L21d020;
+        r[19].ud[0] = 1;
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        if (call.callGuest(8, 0x218470, 0x21cf2c)) // SearchAtoraInfo
+            return;
+    L21cf2c:
+        r[16] = r[2];
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        if (call.callGuest(8, 0x218b60, 0x21cf44)) // AtoraBoardEnableMovePos
+            return;
+    L21cf44:
+        r[2] = {};
+        if (r[16].ud[0] == 0)
+            goto L21cf5c;
+        r[4] = r[16];
+        if (call.callGuest(8, 0x218610, 0x21cf5c)) // AtoraCompOrEvent
+            return;
+    L21cf5c:
+        r[4] = {};
+        if (r[16].ud[0] == 0)
+            goto L21cf70;
+        if (r[2].ud[0] == 0)
+            goto L21cf7c;
+    L21cf70:
+        r[4].ud[0] = 1;
+        goto L21cfd4;
+    L21cf7c:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
+        if (r[2].ud[0] == 0)
+            goto L21cfd0;
+        r[2].ud[0] = sx(r[3].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = 4;
+        if (r[3].ud[0] == r[2].ud[0])
+            goto L21cfc4;
+        r[2].ud[0] = 7;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L21cfd4;
+    L21cfc4:
+        r[4].ud[0] = 1;
+        goto L21cfd4;
+    L21cfd0:
+        r[4].ud[0] = 1;
+    L21cfd4:
+        if (r[4].ud[0] == 0)
+            goto L21d004;
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80d0) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80fc));
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x5);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+    L21d004:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80d0));
+        r[2].ud[0] = 1;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L21d020;
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80ec) = r[2].uw[0];
+    L21d020:
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80d0));
+        if (r[2].ud[0] != 0)
+            goto L21d06c;
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        if (call.callGuest(8, 0x218470, 0x21d040)) // SearchAtoraInfo
+            return;
+    L21d040:
+        r[3] = {};
+        if (r[2].ud[0] == 0)
+            goto L21d05c;
+        r[4] = r[2];
+        if (call.callGuest(8, 0x218610, 0x21d058)) // AtoraCompOrEvent
+            return;
+    L21d058:
+        r[3] = r[2];
+    L21d05c:
+        if (r[3].ud[0] == 0)
+            goto L21d06c;
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = 0;
+    L21d06c:
+        if (r[19].ud[0] != 0)
+            goto L21d460;
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x40;
+        if (call.callGuest(8, 0x12b870, 0x21d088)) // CGamePad::Down
+            return;
+    L21d088:
+        if (r[2].ud[0] == 0)
+            goto L21d40c;
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        if (call.callGuest(8, 0x218470, 0x21d0a0)) // SearchAtoraInfo
+            return;
+    L21d0a0:
+        r[16] = r[2];
+        if (r[16].ud[0] == 0)
+            goto L21d460;
+        r[19] = {};
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L21d0c4;
+        r[19].ud[0] = 1;
+    L21d0c4:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x218610, 0x21d0d0)) // AtoraCompOrEvent
+            return;
+    L21d0d0:
+        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+        if (call.callGuest(8, 0x218500, 0x21d0dc)) // AtoraAllTipGet
+            return;
+    L21d0dc:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80d4));
+        r[4].ud[0] = 1;
+        if (r[3].ud[0] != r[4].ud[0])
+            goto L21d108;
+        r[2].ud[0] = 0xa;
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da825c) = r[2].uw[0];
+        r[21].ud[0] = 2;
+        goto L21d460;
+    L21d108:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        if (r[3].ud[0] != 0)
+            goto L21d1e0;
+        r[3].ud[0] = sx(w.atoraTipInfo);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x10)));
+        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L21d138;
+        r[21].ud[0] = 2;
+        goto L21d460;
+    L21d138:
+        if (r[19].ud[0] != 0)
+            goto L21d18c;
+        if (sd(r[3].ud[0]) >= 0)
+            goto L21d18c;
+        r[3].ud[0] = 2;
+        if (r[22].ud[0] != r[3].ud[0])
+            goto L21d18c;
+        r[5].ud[0] = sx(gpWord(call, -0x6fe0));
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        if (r[5].ud[0] != r[3].ud[0])
+            goto L21d18c;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da824e) = static_cast<uint16_t>(r[2].uw[0]);
+        if (call.callGuest(8, 0x22cef0, 0x21d180)) // ComMenuSePlay
+            return;
+    L21d180:
+        r[2].ud[0] = 0xa;
+        goto L21d494;
+    L21d18c:
+        if (r[2].ud[0] == 0)
+            goto L21d1d4;
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[2].ud[0] = 5;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L21d1d4;
+        r[2].ud[0] = 3;
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da825c) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da8260) = 0;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da824e) = static_cast<uint16_t>(r[2].uw[0]);
+        goto L21d460;
+    L21d1d4:
+        r[21].ud[0] = 2;
+        goto L21d460;
+    L21d1e0:
+        if (r[2].ud[0] == 0)
+            goto L21d200;
+        r[4].ud[0] = 2;
+        if (call.callGuest(8, 0x22cef0, 0x21d1f4)) // ComMenuSePlay
+            return;
+    L21d1f4:
+        r[2] = {};
+        goto L21d494;
+    L21d200:
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        if (call.callGuest(8, 0x218b60, 0x21d214)) // AtoraBoardEnableMovePos
+            return;
+    L21d214:
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[19].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        r[7].ud[0] = sx(r[2].uw[0] + 0x10);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L21d2ec;
+        r[6].ud[0] = sx(r[19].uw[0] << 5);
+        r[2].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
+        r[8].ud[0] = sx(r[2].uw[0] + 0x2c);
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x2c));
+        if (r[2].ud[0] != 0)
+            goto L21d258;
+        r[21].ud[0] = 2;
+        goto L21d460;
+    L21d258:
+        r[4].ud[0] = 1;
+        r[5] = r[19];
+        goto L21d290;
+    L21d268:
+        r[2].ud[0] = sx(r[5].uw[0] << 5);
+        r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
+        if (r[19].ud[0] != r[2].ud[0])
+            goto L21d28c;
+        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x2c));
+        if (r[2].ud[0] == 0)
+            goto L21d28c;
+        r[4] = {};
+    L21d28c:
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L21d290:
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x21d268))
+                return;
+            goto L21d268;
+        }
+        if (r[4].ud[0] == 0)
+            goto L21d2e0;
+        r[2].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x24)));
+        half(call, r[7].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        word(call, r[8].uw[0]) = 0;
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        word(call, r[2].uw[0] + 0xc) = r[19].uw[0];
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        word(call, r[2].uw[0]) = 0;
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
+        r[21].ud[0] = 6;
+        goto L21d460;
+    L21d2e0:
+        r[21].ud[0] = 2;
+        goto L21d460;
+    L21d2ec:
+        r[2].ud[0] = sx(r[19].uw[0] << 5);
+        r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        r[22].ud[0] = sx(r[2].uw[0] + 0x24);
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[5].ud[0] = sx(word(call, r[16].uw[0]));
+        if (call.callGuest(8, 0x158e00, 0x21d30c)) // GetEditAtraPartsData
+            return;
+    L21d30c:
+        r[3].ud[0] = sx(r[19].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] - r[19].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = sx(r[2].uw[0] + 0x14);
+        r[19].ud[0] = 1;
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[2].ud[0] = sx(word(call, r[22].uw[0]));
+        if (r[3].ud[0] == r[2].ud[0])
+            goto L21d33c;
+        r[19] = {};
+    L21d33c:
+        r[2].ud[0] = sx(word(call, r[22].uw[0] + 0x8));
+        if (r[2].ud[0] == 0)
+            goto L21d34c;
+        r[19] = {};
+    L21d34c:
+        r[2].ud[0] = sx(word(call, r[22].uw[0] + 0x4));
+        if (sd(r[2].ud[0]) < 0)
+            goto L21d370;
+        r[2].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x2c));
+        if (r[2].ud[0] != 0)
+            goto L21d370;
+        r[19] = {};
+    L21d370:
+        if (call.callGuest(8, 0x2188e0, 0x21d378)) // AtraTipCanDisplay
+            return;
+    L21d378:
+        if (r[2].ud[0] != 0)
+            goto L21d384;
+        r[19] = {};
+    L21d384:
+        if (r[19].ud[0] == 0)
+            goto L21d400;
+        r[2].ud[0] = 1;
+        word(call, r[22].uw[0] + 0x8) = r[2].uw[0];
+        if (r[16].ud[0] != 0)
+            goto L21d3a8;
+        r[2] = {};
+        goto L21d494;
+    L21d3a8:
+        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+        if (call.callGuest(8, 0x218500, 0x21d3b4)) // AtoraAllTipGet
+            return;
+    L21d3b4:
+        if (r[2].ud[0] == 0)
+            goto L21d3ec;
+        r[4].ud[0] = 0xf;
+        if (call.callGuest(8, 0x22cef0, 0x21d3c8)) // ComMenuSePlay
+            return;
+    L21d3c8:
+        r[2].ud[0] = 4;
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da825c) = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = 0;
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da8260) = 0;
+        goto L21d3f0;
+    L21d3ec:
+        r[21].ud[0] = 5;
+    L21d3f0:
+        if (call.callGuest(8, 0x21a060, 0x21d3f8)) // AtoraTipInfoInit
+            return;
+    L21d3f8:
+        goto L21d460;
+    L21d400:
+        r[21].ud[0] = 2;
+        goto L21d460;
+    L21d40c:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x20;
+        if (call.callGuest(8, 0x12b870, 0x21d420)) // CGamePad::Down
+            return;
+    L21d420:
+        if (r[2].ud[0] == 0)
+            goto L21d460;
+        r[21].ud[0] = 2;
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L21d458;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da824e) = static_cast<uint16_t>(r[2].uw[0]);
+        r[20].ud[0] = 0x64;
+        goto L21d460;
+    L21d458:
+        if (call.callGuest(8, 0x21d7c0, 0x21d460)) // AtoraMenuTipCancel
+            return;
+    L21d460:
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        if (r[17].ud[0] != r[2].ud[0])
+            goto L21d480;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        if (r[18].ud[0] == r[2].ud[0])
+            goto L21d484;
+    L21d480:
+        r[21] = {};
+    L21d484:
+        r[4] = r[21];
+        if (call.callGuest(8, 0x22cef0, 0x21d490)) // ComMenuSePlay
+            return;
+    L21d490:
+        r[2] = r[20];
+    L21d494:
+        call.close(0xa0, saves);
+    }
+    DC_RESUMES(0x21ca90, 0x21cacc, 0x21cb00, 0x21cbac, 0x21cbdc, 0x21cc34, 0x21cc84, 0x21cd30, 0x21cd4c, 0x21cd9c,
+               0x21cdcc, 0x21ce44, 0x21ce60, 0x21ceb0, 0x21cf10, 0x21cf2c, 0x21cf44, 0x21cf5c, 0x21d040, 0x21d058,
+               0x21d088, 0x21d0a0, 0x21d0d0, 0x21d0dc, 0x21d180, 0x21d1f4, 0x21d214, 0x21d268, 0x21d30c, 0x21d378,
+               0x21d3b4, 0x21d3c8, 0x21d3f8, 0x21d420, 0x21d460, 0x21d490);
+
+    // int AtoraTipKey(): the Atla tips' keys.
+    DC_ROUTINE(0x21d4c0, "AtoraTipKey__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
+                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x21d504: goto L21d504;
+        case 0x21d528: goto L21d528;
+        case 0x21d544: goto L21d544;
+        case 0x21d55c: goto L21d55c;
+        case 0x21d5cc: goto L21d5cc;
+        case 0x21d608: goto L21d608;
+        case 0x21d650: goto L21d650;
+        case 0x21d664: goto L21d664;
+        case 0x21d6a4: goto L21d6a4;
+        case 0x21d6b8: goto L21d6b8;
+        case 0x21d718: goto L21d718;
+        case 0x21d72c: goto L21d72c;
+        case 0x21d750: goto L21d750;
+        case 0x21d76c: goto L21d76c;
+        case 0x21d780: goto L21d780;
+        case 0x21d788: goto L21d788;
+        default: break;
+        }
+        call.open(0x90, saves);
+        r[16] = {};
+        r[1].ud[0] = 0x1db0000;
+        r[17].ud[0] = sx(word(call, 0x1da80f0));
+        r[1].ud[0] = 0x1db0000;
+        r[18].ud[0] = sx(word(call, 0x1da80d0));
+        r[1].ud[0] = 0x1db0000;
+        r[19].ud[0] = sx(word(call, 0x1da80e8));
+        if (call.callGuest(8, 0x22ef60, 0x21d504)) // PersonalBoardKey
+            return;
+    L21d504:
+        r[3].ud[0] = 1;
+        if (r[2].ud[0] == r[3].ud[0])
+            goto L21d518;
+        goto L21d608;
+    L21d518:
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        if (call.callGuest(8, 0x218470, 0x21d528)) // SearchAtoraInfo
+            return;
+    L21d528:
+        r[20] = r[2];
+        r[21] = {};
+        if (r[20].ud[0] == 0)
+            goto L21d548;
+        r[4] = r[20];
+        if (call.callGuest(8, 0x218610, 0x21d544)) // AtoraCompOrEvent
+            return;
+    L21d544:
+        r[21] = r[2];
+    L21d548:
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        if (call.callGuest(8, 0x218b60, 0x21d55c)) // AtoraBoardEnableMovePos
+            return;
+    L21d55c:
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80d0) = 0;
+        if (r[20].ud[0] == 0)
+            goto L21d574;
+        if (r[21].ud[0] == 0)
+            goto L21d584;
+    L21d574:
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = 0;
+        goto L21d5fc;
+    L21d584:
+        r[1].ud[0] = 0x1db0000;
+        r[4].ud[0] = sx(word(call, 0x1da80f0));
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80fc));
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0xa);
+        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L21d5b8;
+        r[5].ud[0] = 2;
+        goto L21d5bc;
+    L21d5b8:
+        r[5].ud[0] = 5;
+    L21d5bc:
+        r[4].ud[0] = sx(call.sp() + 0x70);
+        r[6] = {};
+        if (call.callGuest(8, 0x218c70, 0x21d5cc)) // AtoraBoardGoToPos
+            return;
+    L21d5cc:
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x70));
+        if (r[3].ud[0] == 0)
+            goto L21d5f4;
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = r[2].uw[0];
+        goto L21d5fc;
+    L21d5f4:
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da80f0) = 0;
+    L21d5fc:
+        r[4] = {};
+        if (call.callGuest(8, 0x22cef0, 0x21d608)) // ComMenuSePlay
+            return;
+    L21d608:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80d0));
+        r[2].ud[0] = 1;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L21d788;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        if (r[17].ud[0] != r[2].ud[0])
+            goto L21d644;
+        if (r[18].ud[0] != r[3].ud[0])
+            goto L21d644;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80e8));
+        if (r[19].ud[0] == r[2].ud[0])
+            goto L21d650;
+    L21d644:
+        r[4] = {};
+        if (call.callGuest(8, 0x22cef0, 0x21d650)) // ComMenuSePlay
+            return;
+    L21d650:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x40;
+        if (call.callGuest(8, 0x12b870, 0x21d664)) // CGamePad::Down
+            return;
+    L21d664:
+        if (r[2].ud[0] == 0)
+            goto L21d704;
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(r[2].uw[0] << 1);
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = sx(word(call, 0x1da8110));
+        r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L21d6ac;
+        r[4].ud[0] = 2;
+        if (call.callGuest(8, 0x22cef0, 0x21d6a4)) // ComMenuSePlay
+            return;
+    L21d6a4:
+        goto L21d6f8;
+    L21d6ac:
+        r[4].ud[0] = 1;
+        if (call.callGuest(8, 0x22cef0, 0x21d6b8)) // ComMenuSePlay
+            return;
+    L21d6b8:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        half(call, r[2].uw[0] + 0x10) = static_cast<uint16_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
+        r[3].ud[0] = 1;
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        word(call, r[2].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(0xffffffff);
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
+    L21d6f8:
+        r[2] = {};
+        goto L21d78c;
+    L21d704:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x20;
+        if (call.callGuest(8, 0x12b870, 0x21d718)) // CGamePad::Down
+            return;
+    L21d718:
+        if (r[2].ud[0] == 0)
+            goto L21d758;
+        r[4].ud[0] = 2;
+        if (call.callGuest(8, 0x22cef0, 0x21d72c)) // ComMenuSePlay
+            return;
+    L21d72c:
+        r[2].ud[0] = sx(w.atoraTipInfo);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L21d748;
+        r[16].ud[0] = 0x64;
+        goto L21d788;
+    L21d748:
+        if (call.callGuest(8, 0x21d7c0, 0x21d750)) // AtoraMenuTipCancel
+            return;
+    L21d750:
+        goto L21d788;
+    L21d758:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x80;
+        if (call.callGuest(8, 0x12b870, 0x21d76c)) // CGamePad::Down
+            return;
+    L21d76c:
+        if (r[2].ud[0] == 0)
+            goto L21d788;
+        r[4].ud[0] = 1;
+        if (call.callGuest(8, 0x22cef0, 0x21d780)) // ComMenuSePlay
+            return;
+    L21d780:
+        if (call.callGuest(8, 0x21c270, 0x21d788)) // SeitonAtoraTipBoard
+            return;
+    L21d788:
+        r[2] = r[16];
+    L21d78c:
+        call.close(0x90, saves);
+    }
+    DC_RESUMES(0x21d4c0, 0x21d504, 0x21d528, 0x21d544, 0x21d55c, 0x21d5cc, 0x21d608, 0x21d650, 0x21d664, 0x21d6a4,
+               0x21d6b8, 0x21d718, 0x21d72c, 0x21d750, 0x21d76c, 0x21d780, 0x21d788);
+
+    // void AtoraMenuTipCancel(): the tip chosen given back (its part -1).
+    DC_ROUTINE(0x21d7c0, "AtoraMenuTipCancel__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x21d828: goto L21d828;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5].ud[0] = sx(w.atoraTipInfo);
+        r[4].ud[0] = sx(word(call, r[5].uw[0]));
+        if (r[4].ud[0] == 0)
+            goto L21d81c;
+        r[3].ud[0] = 1;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L21d7ec;
+        goto L21d878;
+    L21d7ec:
+        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0xc));
+        r[4].ud[0] = sx(r[3].uw[0] << 1);
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = sx(word(call, 0x1da8110));
+        r[6].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x10)));
+        half(call, r[6].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = sx(w.atoraTipInfo);
+        half(call, r[3].uw[0] + 0x10) = static_cast<uint16_t>(r[4].uw[0]);
+        goto L21d878;
+    L21d81c:
+        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+        if (call.callGuest(8, 0x218470, 0x21d828)) // SearchAtoraInfo
+            return;
+    L21d828:
+        r[6].ud[0] = sx(w.atoraTipInfo);
+        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0xc));
+        r[3].ud[0] = sx(r[3].uw[0] << 5);
+        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[5].ud[0] = sx(r[3].uw[0] + 0x24);
+        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x10)));
+        if (r[4].ud[0] != r[3].ud[0])
+            goto L21d860;
+        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+        if (r[3].ud[0] != 0)
+            goto L21d860;
+        r[3].ud[0] = 1;
+        word(call, r[5].uw[0] + 0x8) = r[3].uw[0];
+    L21d860:
+        r[4].ud[0] = sx(w.atoraTipInfo);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x8)));
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da80de) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = sx(0xffffffff);
+        half(call, r[4].uw[0] + 0x10) = static_cast<uint16_t>(r[3].uw[0]);
+    L21d878:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x21d7c0, 0x21d828);
 }

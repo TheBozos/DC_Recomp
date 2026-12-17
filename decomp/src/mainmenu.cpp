@@ -38,15 +38,15 @@ namespace dc::game
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
 
         // The menu's gp words (0x2A97F0 + off).
-        constexpr int16_t kMode = -0x6b28, kParam0 = -0x6b20, kParam1 = -0x6b00, kParam2 = -0x6b08,
-                          kParam3b = -0x6b14, kParam4 = -0x6b0c, kLang = -0x77e4, kBuffer = -0x6b1c, kStep = -0x6b04,
+        constexpr int16_t kMode = -0x6b28, kParam0 = -0x6b20, kParam1 = -0x6b00,
+                          kParam3b = -0x6b14, kParam4 = -0x6b0c, kLang = -0x77e4, kBuffer = -0x6b1c,
                           kStepB = -0x6b18, kStepC = -0x6afc, kStay = -0x6960,
                           kSaveData = -0x72e4, kEscape = -0x6b34, kUserStatus = -0x6388,
                           kStatus = -0x6b2c, kStatusItems = -0x6aec, kStatusB = -0x6aa0, kTwoPi = -0x7d68,
                           kVolumeA = -0x6908, kHelpB = -0x6ab4, kHelpX = -0x6ac0,
                           kHelpY = -0x6abc,
                           kHelpW = -0x6ab0, kHelpH = -0x6aac, kHelpOn = -0x6ab8,
-                          kThrowA = -0x77e0, kThrowB = -0x77d0, kLevelUpA = -0x6a7c;
+                          kThrowA = -0x77e0, kLevelUpA = -0x6a7c;
         constexpr uint32_t kPad = 0x1cbc540, kTextures = 0x1c75870, kMes = 0x1d903f0, kMarks = 0x1d90420,
                            kItemStep = 0x1dabc10, kLevelUp = 0x1daa8e0;
         constexpr uint32_t kTextureInfo = 0x292f20, kTextureInfo2 = 0x292f40; // 24-byte LOADTEXTURE_INFO2 templates
@@ -99,7 +99,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 4));
         gpWord(call, kParam1) = r[2].uw[0];
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 8));
-        gpWord(call, kParam2) = r[2].uw[0];
+        world().itemMenuTexBlock = r[2].uw[0];
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
         world().mainMenuTexBlock3 = r[2].uw[0];
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
@@ -146,7 +146,7 @@ namespace dc::game
             word(call, call.sp() + 0x40) = r[5].uw[0];
             r[2].ud[0] = sx(gpWord(call, kParam1));
             word(call, call.sp() + 0x44) = r[2].uw[0];
-            r[2].ud[0] = sx(gpWord(call, kParam2));
+            r[2].ud[0] = sx(world().itemMenuTexBlock);
             word(call, call.sp() + 0x48) = r[2].uw[0];
             r[2].ud[0] = sx(world().mainMenuTexBlock3);
             word(call, call.sp() + 0x4c) = r[2].uw[0];
@@ -208,7 +208,7 @@ namespace dc::game
     realigned:
         gpWord(call, kBuffer) = r[2].uw[0];
         r[2].ud[0] = 1;
-        gpWord(call, kStep) = 1;
+        world().itemMenuModelBuilt = 1;
         gpWord(call, kStepB) = 0;
         gpWord(call, kStepC) = 0;
         r[2].ud[0] = 0x1d90000;
@@ -343,7 +343,7 @@ namespace dc::game
             r[2].ud[0] = 0x19;
             gpWord(call, kThrowA) = 0x19;
             r[2].ud[0] = ~0ull;
-            gpWord(call, kThrowB) = r[2].uw[0];
+            world().menuScreenFade = r[2].uw[0];
             r[5].ud[0] = 1;
             r[2].ud[0] = sx(gpWord(call, kStatus));
             word(call, r[2].uw[0] + 0x431c) = 1;
@@ -371,7 +371,7 @@ namespace dc::game
         {
             r[2].ud[0] = ~0ull;
             gpWord(call, kThrowA) = r[2].uw[0];
-            gpWord(call, kThrowB) = r[2].uw[0];
+            world().menuScreenFade = r[2].uw[0];
         }
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
@@ -615,7 +615,7 @@ namespace dc::game
         word(call, call.sp() + 0x10) = r[2].uw[0];
         r[2].ud[0] = sx(gpWord(call, kParam1));
         word(call, call.sp() + 0x14) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, kParam2));
+        r[2].ud[0] = sx(world().itemMenuTexBlock);
         word(call, call.sp() + 0x18) = r[2].uw[0];
         r[2].ud[0] = sx(w.mainMenuTexBlock3);
         word(call, call.sp() + 0x1c) = r[2].uw[0];
@@ -981,7 +981,7 @@ namespace dc::game
         word(call, r[4].uw[0] + 8) = f[0];
         r[2].ud[0] = sx(gpWord(call, kParam1));
         word(call, call.sp() + 0x80) = r[2].uw[0];
-        r[2].ud[0] = sx(gpWord(call, kParam2));
+        r[2].ud[0] = sx(world().itemMenuTexBlock);
         word(call, call.sp() + 0x84) = r[2].uw[0];
         r[2].ud[0] = sx(w.mainMenuTexBlock3);
         word(call, call.sp() + 0x88) = r[2].uw[0];
@@ -992,7 +992,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().battleMenuCommand + 8);
         gpWord(call, kThrowA) = r[2].uw[0];
         r[4].ud[0] = 1;
-        gpWord(call, kThrowB) = 1;
+        world().menuScreenFade = 1;
         gpWord(call, kLevelUpA) = 0;
         if (call.callGuest(8, 0x22cef0, 0x1f6f04))
             return;
@@ -1021,7 +1021,7 @@ namespace dc::game
                0x1f6df0, 0x1f6e38, 0x1f6e58, 0x1f6e64, 0x1f6e78, 0x1f6e80, 0x1f6e98, 0x1f6ea0, 0x1f6ee4, 0x1f6f04,
                0x1f6f20, 0x1f6f34);
 
-    // void DrawBtlMenuBar(): the main menu's icon bar. Its alpha: while the marks open (gp - 0x77D0 on, gp - 0x77E0
+    // void DrawBtlMenuBar(): the main menu's icon bar. Its alpha: while the marks open (menuScreenFade on, gp - 0x77E0
     // -1) 10 * the level-up's fade (gp - 0x6A7C, a float); closing (on 1 or the marks at 0x1C) 128 less that, at
     // least 0; else 128. The game's flag read (NowGetGameFlagForBtlMenu), the icons' info for the mode
     // (BtlMenuMekeIconInfo), then each icon at its place (0x1D90420's x and y floats; y + 3): half alpha while a
@@ -1054,7 +1054,7 @@ namespace dc::game
         call.open(0xd0, saves);
         word(call, call.sp() + 4) = f[21];
         word(call, call.sp()) = f[20];
-        r[17].ud[0] = sx(gpWord(call, kThrowB));
+        r[17].ud[0] = sx(world().menuScreenFade);
         if (r[17].ud[0] != 0)
         {
             r[3].ud[0] = sx(gpWord(call, kThrowA));
@@ -1207,9 +1207,9 @@ namespace dc::game
                0x1f4464, 0x1f4498);
 
     // void BtlMenuTexBlockEnter(): the battle menu's textures by name from the menu's block (or any): "charaface",
-    // "btstatus2", "wepicon" (any), "itemicon", "perbrd", "wepstatus", "vilname" and "viltag" (any); "wepicon",
-    // "itemicon" and the last two left guest RAM (world.h: weaponIconTexture, itemIconTexture, atoraVilName,
-    // atoraVilTag).
+    // "btstatus2", "wepicon" (any), "itemicon", "perbrd", "wepstatus", "vilname" and "viltag" (any); all but
+    // "perbrd" and "wepstatus" left guest RAM (world.h: charaFaceTexture, btStatus2Texture, weaponIconTexture,
+    // itemIconTexture, atoraVilName, atoraVilTag).
     DC_ROUTINE(0x1f58a0, "BtlMenuTexBlockEnter__Fv", calls, none)
     {
         auto &r = call.ctx->r;
@@ -1222,16 +1222,20 @@ namespace dc::game
             uint32_t ret;
         };
         static constexpr Named kNamed[8] = {
-            {0x29d4f8, false, -0x6ae0, 0x1f58c4}, {0x29d508, false, -0x6ad8, 0x1f58e4},
+            {0x29d4f8, false, 0, 0x1f58c4},        {0x29d508, false, 0, 0x1f58e4},
             {0x29d518, true, 0, 0x1f5904},        {0x29d520, false, 0, 0x1f5924},
             {0x29d530, false, -0x685c, 0x1f5944}, {0x29d538, false, -0x6ad4, 0x1f5964},
             {0x29d548, true, 0, 0x1f5984},        {0x29d550, true, 0, 0x1f59a4},
         };
-        // The texture got (v0) kept: at its gp word, or native (world.h: weaponIconTexture, itemIconTexture,
-        // atoraVilName, atoraVilTag).
+        // The texture got (v0) kept: at its gp word, or native (world.h: charaFaceTexture, btStatus2Texture,
+        // weaponIconTexture, itemIconTexture, atoraVilName, atoraVilTag).
         const auto store = [&](int i) {
             if (kNamed[i].gp != 0)
                 gpWord(call, kNamed[i].gp) = r[2].uw[0];
+            else if (i == 0)
+                world().charaFaceTexture = r[2].uw[0];
+            else if (i == 1)
+                world().btStatus2Texture = r[2].uw[0];
             else if (i == 2)
                 world().weaponIconTexture = r[2].uw[0];
             else if (i == 3)
@@ -1269,12 +1273,12 @@ namespace dc::game
 
     namespace
     {
-        // The menu's fade on the screens it opens: reset while it backs out (gp - 0x77D0 -1), else one frame on.
+        // The menu's fade on the screens it opens: reset while it backs out (menuScreenFade -1), else one frame on.
         void fadeStep(const Call &call)
         {
             auto &r = call.ctx->r;
             auto &f = call.ctx->fu;
-            r[3].ud[0] = sx(gpWord(call, kThrowB));
+            r[3].ud[0] = sx(world().menuScreenFade);
             r[2].ud[0] = sx(0xffffffff);
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -1307,7 +1311,7 @@ namespace dc::game
         call.open(0x20, saves);
         gpWord(call, kLevelUpA) = 0;
         r[4].ud[0] = sx(0xffffffff);
-        gpWord(call, kThrowB) = 0xffffffff;
+        world().menuScreenFade = 0xffffffff;
         r[3].ud[0] = 1;
         *Ptr<uint8_t>{call.ram, call.gpRelative(kHelpOn)} = 1;
         r[1].ud[0] = 0x1da0000;
@@ -1391,7 +1395,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.battleMenuCommand + 8);
         gpWord(call, kThrowA) = r[3].uw[0];
         r[3].ud[0] = 1;
-        gpWord(call, kThrowB) = 1;
+        world().menuScreenFade = 1;
         gpWord(call, kLevelUpA) = 0;
     out:
         call.close(0x10, saves);
@@ -1496,7 +1500,7 @@ namespace dc::game
         gpWord(call, kStepB) = 1;
         gpWord(call, kLevelUpA) = 0;
         r[3].ud[0] = sx(0xffffffff);
-        gpWord(call, kThrowB) = 0xffffffff;
+        world().menuScreenFade = 0xffffffff;
         gpWord(call, kThrowA) = 0;
         w.battleMenuCommand = 1;
         world().battleMenuCursor = 0;
@@ -1527,7 +1531,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[3].ud[0] = sx(gpWord(call, kThrowB));
+        r[3].ud[0] = sx(world().menuScreenFade);
         if (r[3].ud[0] == 0)
         {
             r[4].ud[0] = 1;
@@ -1549,7 +1553,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = sx(0xffffffff);
-            gpWord(call, kThrowB) = 0xffffffff;
+            world().menuScreenFade = 0xffffffff;
             gpWord(call, kLevelUpA) = 0;
         }
         goto fade;
@@ -1571,7 +1575,7 @@ namespace dc::game
             r[3].ud[0] = 0x64;
             if (r[2].ud[0] == r[3].ud[0])
             {
-                gpWord(call, kThrowB) = 0;
+                world().menuScreenFade = 0;
                 gpWord(call, kLevelUpA) = 0;
             }
         }
@@ -1603,7 +1607,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[16] = {};
-        r[3].ud[0] = sx(gpWord(call, kThrowB));
+        r[3].ud[0] = sx(world().menuScreenFade);
         if (r[3].ud[0] == 0)
         {
             r[4].ud[0] = 1;
@@ -1622,7 +1626,7 @@ namespace dc::game
         if (r[16].ud[0] != 0)
         {
             r[2].ud[0] = sx(0xffffffff);
-            gpWord(call, kThrowB) = 0xffffffff;
+            world().menuScreenFade = 0xffffffff;
             gpWord(call, kLevelUpA) = 0;
         }
         goto fade;
@@ -1639,7 +1643,7 @@ namespace dc::game
     faded:
         if (r[2].ud[0] == 0)
             goto out;
-        gpWord(call, kThrowB) = 0;
+        world().menuScreenFade = 0;
         if (r[16].ud[0] == 0 || r[17].ud[0] == 0)
             goto out;
         r[3].ud[0] = 6;
@@ -1672,7 +1676,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = {};
-        r[3].ud[0] = sx(gpWord(call, kThrowB));
+        r[3].ud[0] = sx(world().menuScreenFade);
         if (r[3].ud[0] == 0)
         {
             r[4].ud[0] = 1;
@@ -1691,7 +1695,7 @@ namespace dc::game
         if (r[16].ud[0] != 0)
         {
             r[2].ud[0] = sx(0xffffffff);
-            gpWord(call, kThrowB) = 0xffffffff;
+            world().menuScreenFade = 0xffffffff;
             gpWord(call, kLevelUpA) = 0;
         }
         goto fade;
@@ -1707,7 +1711,7 @@ namespace dc::game
     faded:
         if (r[2].ud[0] == 0)
             goto out;
-        gpWord(call, kThrowB) = 0;
+        world().menuScreenFade = 0;
         if (r[16].ud[0] == 0)
             goto out;
         r[3].ud[0] = 7;
@@ -1740,7 +1744,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = {};
-        r[3].ud[0] = sx(gpWord(call, kThrowB));
+        r[3].ud[0] = sx(world().menuScreenFade);
         if (r[3].ud[0] == 0)
         {
             r[4].ud[0] = 1;
@@ -1759,7 +1763,7 @@ namespace dc::game
         if (r[16].ud[0] != 0)
         {
             r[2].ud[0] = sx(0xffffffff);
-            gpWord(call, kThrowB) = 0xffffffff;
+            world().menuScreenFade = 0xffffffff;
             gpWord(call, kLevelUpA) = 0;
         }
         goto fade;
@@ -1776,7 +1780,7 @@ namespace dc::game
         r[3].ud[0] = 1;
         if (r[2].ud[0] != r[3].ud[0])
             goto out;
-        gpWord(call, kThrowB) = 0;
+        world().menuScreenFade = 0;
         if (r[16].ud[0] == 0)
             goto out;
         r[2].ud[0] = 8;
@@ -2174,19 +2178,19 @@ namespace dc::game
     }
     DC_RESUMES(0x1f6f60, 0x1f6fc4, 0x1f7010, 0x1f702c, 0x1f704c, 0x1f70f4, 0x1f7100, 0x1f7144, 0x1f7150, 0x1f71a4);
 
-    // int BattleMenuCharaKey(): the status screen's character choice by its state (0x1D90473; others: 1). 0 keys:
-    // left / right (0x3000 / 0xC000 held) turn the ring a sixth (gp - 0x6A90 over 20 frames, gp - 0x6A94) to the
-    // next character (0x1D90470, of 0x1D90472) and its sound; cancel (0x20) backs out (state 2, gp - 0x77E0 19);
-    // pick (0x40) takes the character on top of the ring (its slot 0 in 0x292B50's 12-byte entries) when it can join
-    // (alive, not marked 2 at the status + 0x42C8; Toan alone on floor 10 of the fifth dungeon gets a message):
-    // state 4. A new character shown while the menu isn't busy reloads its picture (CharaChangeInitToGL with the
-    // file buffer, world.h: battleMenuCharaBuffer). 1 opens: once the background read is in, its file (the
-    // menu's texture block 0x292FF0) loaded, the buffer aligned past it, the textures found ("charaface",
-    // "btstatus2", "nonchara", "alphabet", "hira", "kata"), then the menu turns in over 20 frames (ToFromSelect,
-    // 0x1D90474) to state 0. 2 turns out and back to the icon bar (ForBackMenu) with the first two textures again.
-    // 3 the ring's turn: 21 frames, then each slot one on (or back), the help message per slot. 4 a change: 21
-    // frames waited, then the new character loaded (BtMenuLoadChara, CharaChangeInitToGL2): state 5; 5 the menu's
-    // second file loaded and the menu closed (0). 6 waits for a key (0x60) to go back to 0.
+    // int BattleMenuCharaKey(): the status screen's character choice by its state (0x1D90473; others: 1). 0 keys: left
+    // / right (0x3000 / 0xC000 held) turn the ring a sixth (menuSixthTurn over 20 frames, menuTurnStep) to the next
+    // character (0x1D90470, of 0x1D90472) and its sound; cancel (0x20) backs out (state 2, gp - 0x77E0 19); pick (0x40)
+    // takes the character on top of the ring (its slot 0 in 0x292B50's 12-byte entries) when it can join (alive, not
+    // marked 2 at the status + 0x42C8; Toan alone on floor 10 of the fifth dungeon gets a message): state 4. A new
+    // character shown while the menu isn't busy reloads its picture (CharaChangeInitToGL with the file buffer, world.h:
+    // battleMenuCharaBuffer). 1 opens: once the background read is in, its file (the menu's texture block 0x292FF0)
+    // loaded, the buffer aligned past it, the textures found ("charaface", "btstatus2", "nonchara", "alphabet", "hira",
+    // "kata"), then the menu turns in over 20 frames (ToFromSelect, 0x1D90474) to state 0. 2 turns out and back to the
+    // icon bar (ForBackMenu) with the first two textures again. 3 the ring's turn: 21 frames, then each slot one on (or
+    // back), the help message per slot. 4 a change: 21 frames waited, then the new character loaded (BtMenuLoadChara,
+    // CharaChangeInitToGL2): state 5; 5 the menu's second file loaded and the menu closed (0). 6 waits for a key (0x60)
+    // to go back to 0.
     DC_ROUTINE(0x1f7440, "BattleMenuCharaKey__Fv", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -2228,12 +2232,12 @@ namespace dc::game
                 r[4].ud[0] = n;
             return call.callGuest(8, kSe, ret); // ComMenuSePlay
         };
-        const auto texture = [&](uint32_t name, int16_t param, uint32_t ret) {
+        const auto texture = [&](uint32_t name, uint32_t block, uint32_t ret) {
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = sx(kTextures);
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = sx(name);
-            r[6].ud[0] = sx(gpWord(call, param));
+            r[6].ud[0] = sx(block);
             return call.callGuest(8, kGetTexture, ret); // CTextureManager::GetTexture
         };
         // The menu's textures thrown out by the template at gp + tmpl (its block the menu's), the list cleaned.
@@ -2241,7 +2245,7 @@ namespace dc::game
             r[4].ud[0] = sx(call.sp() + off);
             r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(tmpl)};
             *Ptr<uint64_t>{call.ram, r[4].uw[0]} = r[2].ud[0];
-            r[2].ud[0] = sx(gpWord(call, kParam2));
+            r[2].ud[0] = sx(world().itemMenuTexBlock);
             local(off) = r[2].uw[0];
             return call.callGuest(8, kTexDelete, ret); // MenuTextureDelete
         };
@@ -2402,7 +2406,7 @@ namespace dc::game
         r[2] = {};
         goto out;
     open:
-        r[2].ud[0] = sx(gpWord(call, kStep));
+        r[2].ud[0] = sx(world().itemMenuModelBuilt);
         if (r[2].ud[0] != 0)
             goto turnIn;
         if (call.callGuest(8, kReadBGSync, 0x1f7564))
@@ -2431,7 +2435,7 @@ namespace dc::game
         }
         f[2] = word(call, r[5].uw[0]);
         word(call, r[4].uw[0]) = f[2];
-        r[2].ud[0] = sx(gpWord(call, kParam2));
+        r[2].ud[0] = sx(world().itemMenuTexBlock);
         local(0x24) = r[2].uw[0];
         local(0x30) = r[2].uw[0];
         r[4] = {};
@@ -2468,38 +2472,38 @@ namespace dc::game
         if (call.callGuest(8, kTexEnter, 0x1f7638)) // BtlMenuTexBlockEnter
             return;
     entered:
-        if (texture(0x29d4f8, kParam2, 0x1f7654)) // "charaface"
+        if (texture(0x29d4f8, world().itemMenuTexBlock, 0x1f7654)) // "charaface"
             return;
     face:
-        gpWord(call, -0x6ae0) = r[2].uw[0];
-        if (texture(0x29d508, kParam2, 0x1f7674)) // "btstatus2"
+        world().charaFaceTexture = r[2].uw[0];
+        if (texture(0x29d508, world().itemMenuTexBlock, 0x1f7674)) // "btstatus2"
             return;
     status:
-        gpWord(call, -0x6ad8) = r[2].uw[0];
-        if (texture(0x29d788, kParam2, 0x1f7694)) // "nonchara"
+        world().btStatus2Texture = r[2].uw[0];
+        if (texture(0x29d788, world().itemMenuTexBlock, 0x1f7694)) // "nonchara"
             return;
     none:
         world().menuNoCharaTexture = r[2].uw[0];
-        if (texture(0x29d798, kParam2, 0x1f76b4)) // "alphabet"
+        if (texture(0x29d798, world().itemMenuTexBlock, 0x1f76b4)) // "alphabet"
             return;
     alphabet:
         w.battleMenuAlphabetTexture = r[2].uw[0];
-        if (texture(0x29d7a8, kParam2, 0x1f76d4)) // "hira"
+        if (texture(0x29d7a8, world().itemMenuTexBlock, 0x1f76d4)) // "hira"
             return;
     hira:
         w.battleMenuHiraTexture = r[2].uw[0];
-        if (texture(0x29d7b0, kParam2, 0x1f76f4)) // "kata"
+        if (texture(0x29d7b0, world().itemMenuTexBlock, 0x1f76f4)) // "kata"
             return;
     kata:
         w.battleMenuKataTexture = r[2].uw[0];
         r[2].ud[0] = 1;
-        gpWord(call, kStep) = 1;
+        world().itemMenuModelBuilt = 1;
     turnIn:
         r[4] = {};
         if (call.callGuest(8, kToFromSelect, 0x1f7720))
             return;
     turnedIn:
-        r[4].ud[0] = sx(gpWord(call, kStep));
+        r[4].ud[0] = sx(world().itemMenuModelBuilt);
         if (r[4].ud[0] != 0)
         {
             addOne(kFrame);
@@ -2566,14 +2570,14 @@ namespace dc::game
         if (call.callGuest(8, kTexEnter, 0x1f7864))
             return;
     backEntered:
-        if (texture(0x29d4f8, kParam0, 0x1f7880))
+        if (texture(0x29d4f8, gpWord(call, kParam0), 0x1f7880))
             return;
     backFace:
-        gpWord(call, -0x6ae0) = r[2].uw[0];
-        if (texture(0x29d508, kParam0, 0x1f78a0))
+        world().charaFaceTexture = r[2].uw[0];
+        if (texture(0x29d508, gpWord(call, kParam0), 0x1f78a0))
             return;
     backStatus:
-        gpWord(call, -0x6ad8) = r[2].uw[0];
+        world().btStatus2Texture = r[2].uw[0];
         gpWord(call, kThrowA) = 0;
         goto done;
     turn:
@@ -2781,7 +2785,7 @@ namespace dc::game
         r[4].ud[0] = 2;
         mb(kState) = 2;
         mw(kFrame) = 0;
-        gpWord(call, kThrowB) = 0;
+        world().menuScreenFade = 0;
         gpWord(call, kLevelUpA) = 0;
         if (call.callGuest(8, kSe, 0x1f7c14))
             return;
@@ -3213,7 +3217,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13ece0, 0x1f7314)) // ReadBG
             return;
     L1f7314:
-        gpWord(call, -0x6b04) = 0;
+        world().itemMenuModelBuilt = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
         byte(call, 0x1d90473) = static_cast<uint8_t>(r[2].uw[0]);
@@ -3383,7 +3387,7 @@ namespace dc::game
         word(call, call.sp() + 0x8) = f[22];
         word(call, call.sp() + 0x4) = f[21];
         word(call, call.sp()) = f[20];
-        r[3].ud[0] = sx(gpWord(call, -0x6b04));
+        r[3].ud[0] = sx(world().itemMenuModelBuilt);
         if (r[3].ud[0] == 0)
             goto L1f8cd4;
         r[16].ud[0] = 0x80;
@@ -3455,7 +3459,7 @@ namespace dc::game
             goto L1f7f80;
         r[16] = {};
     L1f7f80:
-        r[4].ud[0] = sx(gpWord(call, -0x6b08));
+        r[4].ud[0] = sx(world().itemMenuTexBlock);
         if (call.callGuest(8, 0x22d0e0, 0x1f7f8c)) // MenuTextureReload
             return;
     L1f7f8c:
@@ -4026,7 +4030,7 @@ namespace dc::game
             if (c)
                 goto L1f8a20;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x6b08));
+        r[4].ud[0] = sx(world().itemMenuTexBlock);
         if (call.callGuest(8, 0x22d0e0, 0x1f87bc)) // MenuTextureReload
             return;
     L1f87bc:
@@ -4055,11 +4059,11 @@ namespace dc::game
         if (call.callGuest(8, 0x1f5420, 0x1f8810)) // DrawSelCharaStatus
             return;
     L1f8810:
-        r[4].ud[0] = sx(gpWord(call, -0x6b08));
+        r[4].ud[0] = sx(world().itemMenuTexBlock);
         if (call.callGuest(8, 0x22d0e0, 0x1f881c)) // MenuTextureReload
             return;
     L1f881c:
-        r[19].ud[0] = sx(gpWord(call, -0x6ae0));
+        r[19].ud[0] = sx(world().charaFaceTexture);
         r[3] = {};
         r[7].ud[0] = 0x6a;
         r[6].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[20].uw[0], r[7].uw[0]);

@@ -682,7 +682,7 @@ namespace dc::game
         r[2].ud[0] = 0x6f;
         if (r[4].ud[0] == 0x6f)
         {
-            r[3].ud[0] = sx(gpWord(call, -0x67fc));
+            r[3].ud[0] = sx(world().opDancerScene);
             r[2].ud[0] = 0x11b0;
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[2].ud[0] = sx(0x1e0998c + r[3].uw[0]);
@@ -1197,7 +1197,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1dae590, 0x1dc687c)) // CSeireiKing::Draw
             return;
     kingDrawn:
-        r[2].ud[0] = sx(gpWord(call, -0x673c));
+        r[2].ud[0] = sx(world().opBScene);
         r[4].ud[0] = sx(call.sp() + 0xd0);
         r[5].ud[0] = sx(r[2].uw[0] + 0x220);
         if (call.callGuest(8, kCopyVector, 0x1dc6890))

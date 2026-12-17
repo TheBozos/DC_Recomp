@@ -337,7 +337,7 @@ namespace dc::game
     // line, its name line (moved 40 right on screen 2), the repair line (dimmed without repair powder, item 0xB1, or
     // at full whp; pulsing by a sine when the whp is at most a tenth or it is the character's default weapon), and
     // the status lines whose bits NowWeaponStatusValue set (the third pulsing while it can build up without
-    // attachments); on modes 12 and 13 a mark (gp - 0x6AD8's texture). The two pulses' frame counters (function
+    // attachments); on modes 12 and 13 a mark (btStatus2Texture). The two pulses' frame counters (function
     // statics with their started bytes, 0 past 1,000,000) left guest RAM for the native world (world.h:
     // weaponSelectRepairFrame, weaponSelectBuildFrame).
     DC_ROUTINE(0x1fc220, "DrawWeaponSelectDialog__Fiii", calls, none)
@@ -644,7 +644,7 @@ namespace dc::game
         local(0x138) = 0x60;
         r[2].ud[0] = 0x1f;
         local(0x13c) = 0x1f;
-        r[4].ud[0] = sx(gpWord(call, -0x6ad8));
+        r[4].ud[0] = sx(world().btStatus2Texture);
         r[5].ud[0] = sx(call.sp() + 0x130);
         r[6].ud[0] = sx(call.sp() + 0x140);
         if (call.callGuest(8, kSprite, 0x1fc71c))

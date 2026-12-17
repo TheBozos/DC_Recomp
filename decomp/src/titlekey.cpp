@@ -67,7 +67,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.titleWait);
         if (r[3].ud[0] == 0)
         {
-            r[4].ud[0] = sx(gpWord(call, -0x67fc));
+            r[4].ud[0] = sx(world().opDancerScene);
             r[3].ud[0] = 0x11b0;
             r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
             r[3].ud[0] = 0x1e10000;
@@ -167,7 +167,7 @@ namespace dc::game
         call.open(0x70, saves);
         word(call, call.sp()) = f[20];
         f[20] = f[12];
-        r[3].ud[0] = sx(gpWord(call, -0x67fc));
+        r[3].ud[0] = sx(world().opDancerScene);
         r[2].ud[0] = 0x11b0;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = 0x1e10000;
@@ -357,7 +357,7 @@ namespace dc::game
         r[3].ud[0] = 1;
         gpWord(call, -0x67f8) = 1;
         w.titlePause = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x67fc));
+        r[4].ud[0] = sx(world().opDancerScene);
         r[3].ud[0] = 0x11b0;
         r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
         r[3].ud[0] = 0x1e10000;

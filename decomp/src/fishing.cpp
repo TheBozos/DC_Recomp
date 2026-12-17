@@ -1079,11 +1079,11 @@ namespace dc::game
 
     // int FishMenuTextureLoad(): the fish exchange menu's set-up, once (1 while 0x1D90394 is set). 0 while the
     // background read runs. Its texture entries (0x292A60, the block at 0x1D90390) with their file from the background
-    // pack loaded after the block is deleted and the list cleaned; three textures kept (gp - 0x6B38, the weapon icons
-    // and the item icons, world.h: weaponIconTexture, itemIconTexture); the menu's messages (0); the message window
-    // (0x1DA52D0) preset, its five exchange items (GetExchangeItemList + 100, at 0x1DA69B0) and window words set, made
-    // (200) and stepped; 0x1D90394 set, four words, the help window (0x1DA3B10) made (GetNumberKeta(0) + 205) and
-    // 0x1D9039C 126. Then 1.
+    // pack loaded after the block is deleted and the list cleaned; three textures kept (fishRecordTexture, the weapon
+    // icons and the item icons, world.h: weaponIconTexture, itemIconTexture); the menu's messages (0); the message
+    // window (0x1DA52D0) preset, its five exchange items (GetExchangeItemList + 100, at 0x1DA69B0) and window words
+    // set, made (200) and stepped; 0x1D90394 set, four words, the help window (0x1DA3B10) made (GetNumberKeta(0) + 205)
+    // and 0x1D9039C 126. Then 1.
     DC_ROUTINE(0x1f15d0, "FishMenuTextureLoad__Fv", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -1207,7 +1207,7 @@ namespace dc::game
         if (texture(0x29d438, 0x1f16cc))
             return;
     tex1:
-        gpWord(call, -0x6b38) = r[2].uw[0];
+        world().fishRecordTexture = r[2].uw[0];
         if (texture(0x29d1b0, 0x1f16ec))
             return;
     tex2:
@@ -3544,4 +3544,1230 @@ namespace dc::game
 
     // void FishPullHook(float): the hook pulled (fishPull).
     DC_ROUTINE(0x1aa170, "FishPullHook__Ff", leaf, none) { world().fishPull = call.ctx->fu[12]; }
+
+    // void FishImageIconDraw(int, int, int, int): a fish's icon drawn.
+    DC_ROUTINE(0x1f2420, "FishImageIconDraw__Fiiii", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1f2464: goto L1f2464;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp() + 0x20) = 0;
+        r[2].ud[0] = 0xd0;
+        word(call, call.sp() + 0x24) = r[2].uw[0];
+        word(call, call.sp() + 0x28) = r[6].uw[0];
+        r[2].ud[0] = 0x28;
+        word(call, call.sp() + 0x2c) = r[2].uw[0];
+        word(call, call.sp() + 0x10) = r[4].uw[0];
+        word(call, call.sp() + 0x14) = r[5].uw[0];
+        word(call, call.sp() + 0x18) = r[6].uw[0];
+        word(call, call.sp() + 0x1c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x10);
+        r[6].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x22cf20, 0x1f2464)) // DrawMenu2DSprite
+            return;
+    L1f2464:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1f2420, 0x1f2464);
+
+    // void FishExchangeItemDraw(int, int, int): the fish points' exchange items drawn.
+    DC_ROUTINE(0x1f2480, "FishExchangeItemDraw__Fiii", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {23, 0x80}, {22, 0x70}, {21, 0x60},
+                                                                    {20, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
+                                                                    {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1f24c8: goto L1f24c8;
+        case 0x1f24d0: goto L1f24d0;
+        case 0x1f24e0: goto L1f24e0;
+        case 0x1f2544: goto L1f2544;
+        case 0x1f2598: goto L1f2598;
+        case 0x1f260c: goto L1f260c;
+        case 0x1f2638: goto L1f2638;
+        case 0x1f2654: goto L1f2654;
+        case 0x1f2680: goto L1f2680;
+        case 0x1f26ac: goto L1f26ac;
+        case 0x1f26d4: goto L1f26d4;
+        case 0x1f2710: goto L1f2710;
+        case 0x1f2738: goto L1f2738;
+        case 0x1f2788: goto L1f2788;
+        case 0x1f27bc: goto L1f27bc;
+        case 0x1f26c0: goto L1f26c0;
+        case 0x1f2894: goto L1f2894;
+        case 0x1f28bc: goto L1f28bc;
+        case 0x1f28e8: goto L1f28e8;
+        case 0x1f2900: goto L1f2900;
+        case 0x1f290c: goto L1f290c;
+        case 0x1f291c: goto L1f291c;
+        case 0x1f2938: goto L1f2938;
+        case 0x1f2948: goto L1f2948;
+        case 0x1f2968: goto L1f2968;
+        case 0x1f2988: goto L1f2988;
+        case 0x1f29a0: goto L1f29a0;
+        case 0x1f29b0: goto L1f29b0;
+        case 0x1f29c8: goto L1f29c8;
+        case 0x1f29d8: goto L1f29d8;
+        case 0x1f2a00: goto L1f2a00;
+        case 0x1f2a20: goto L1f2a20;
+        case 0x1f2a50: goto L1f2a50;
+        case 0x1f2a60: goto L1f2a60;
+        case 0x1f2a8c: goto L1f2a8c;
+        case 0x1f2af0: goto L1f2af0;
+        case 0x1f2b08: goto L1f2b08;
+        case 0x1f2b34: goto L1f2b34;
+        case 0x1f2b64: goto L1f2b64;
+        case 0x1f2b98: goto L1f2b98;
+        case 0x1f2ba8: goto L1f2ba8;
+        case 0x1f2bd4: goto L1f2bd4;
+        default: break;
+        }
+        call.open(0x170, saves);
+        word(call, call.sp()) = f[20];
+        r[21] = r[4];
+        r[20] = r[5];
+        r[19] = r[6];
+        r[1].ud[0] = 0x1d90000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90390)));
+        if (call.callGuest(8, 0x22d0e0, 0x1f24c8)) // MenuTextureReload
+            return;
+    L1f24c8:
+        if (call.callGuest(8, 0x1f13a0, 0x1f24d0)) // AlreadyGetMardanWeapon
+            return;
+    L1f24d0:
+        r[23] = r[2];
+        r[4].ud[0] = sx(gpWord(call, -0x72e4));
+        if (call.callGuest(8, 0x1581e0, 0x1f24e0)) // CSaveData::GetDngStatus
+            return;
+    L1f24e0:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x5)));
+        if (sd(r[2].ud[0]) > 0)
+            goto L1f24f0;
+        r[2].ud[0] = 1;
+    L1f24f0:
+        r[16].ud[0] = sx(r[2].uw[0] + 0x19);
+        r[2].ud[0] = 1;
+        if (r[23].ud[0] != r[2].ud[0])
+            goto L1f2504;
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1f2504:
+        word(call, call.sp() + 0xf0) = 0;
+        word(call, call.sp() + 0xf4) = 0;
+        r[3].ud[0] = 0x160;
+        word(call, call.sp() + 0xf8) = r[3].uw[0];
+        r[2].ud[0] = 0xd0;
+        word(call, call.sp() + 0xfc) = r[2].uw[0];
+        word(call, call.sp() + 0xe0) = r[21].uw[0];
+        word(call, call.sp() + 0xe4) = r[20].uw[0];
+        word(call, call.sp() + 0xe8) = r[3].uw[0];
+        word(call, call.sp() + 0xec) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0xe0);
+        r[6].ud[0] = sx(call.sp() + 0xf0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f2544)) // DrawMenu2DSprite
+            return;
+    L1f2544:
+        f[0] = r[16].uw[0];
+        f[20] = bozo::ps2f::fromInt(f[0]);
+        r[22].ud[0] = sx(r[21].uw[0] + 0x144);
+        r[2].ud[0] = 0x42fc0000;
+        f[0] = r[2].uw[0];
+        f[1] = bozo::fdiv(call.ctx, f[0], f[20]);
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = sx(r[20].uw[0] + 0x28);
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
+        if (call.callGuest(8, 0x1110b0, 0x1f2598)) // fptosi
+            return;
+    L1f2598:
+        r[17] = r[2];
+        r[2].ud[0] = 0x276;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fdiv(call.ctx, f[0], f[20]);
+        r[2].ud[0] = 0x41000000;
+        f[0] = r[2].uw[0];
+        f[20] = bozo::fsub(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0xf0;
+        word(call, call.sp() + 0xa0) = r[2].uw[0];
+        r[2].ud[0] = 0xd0;
+        r[18].ud[0] = sx(call.sp() + 0xa4);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[3].ud[0] = 8;
+        word(call, call.sp() + 0xa8) = r[3].uw[0];
+        r[2].ud[0] = 4;
+        word(call, call.sp() + 0xac) = r[2].uw[0];
+        word(call, call.sp() + 0x100) = r[22].uw[0];
+        word(call, call.sp() + 0x104) = r[17].uw[0];
+        word(call, call.sp() + 0x108) = r[3].uw[0];
+        word(call, call.sp() + 0x10c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x100);
+        r[6].ud[0] = sx(call.sp() + 0xa0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f260c)) // DrawMenu2DSprite
+            return;
+    L1f260c:
+        r[2].ud[0] = sx(word(call, r[18].uw[0]));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x4);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        word(call, call.sp() + 0x110) = r[22].uw[0];
+        r[2].ud[0] = sx(r[17].uw[0] + 0x4);
+        word(call, call.sp() + 0x114) = r[2].uw[0];
+        r[2].ud[0] = 8;
+        word(call, call.sp() + 0x118) = r[2].uw[0];
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1110b0, 0x1f2638)) // fptosi
+            return;
+    L1f2638:
+        word(call, call.sp() + 0x11c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x110);
+        r[6].ud[0] = sx(call.sp() + 0xa0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f2654)) // DrawMenu2DSprite
+            return;
+    L1f2654:
+        r[2].ud[0] = sx(word(call, r[18].uw[0]));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x4);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        word(call, call.sp() + 0x120) = r[22].uw[0];
+        r[2].ud[0] = sx(r[17].uw[0] + 0x4);
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fadd(call.ctx, f[0], f[20]);
+        if (call.callGuest(8, 0x1110b0, 0x1f2680)) // fptosi
+            return;
+    L1f2680:
+        word(call, call.sp() + 0x124) = r[2].uw[0];
+        r[2].ud[0] = 8;
+        word(call, call.sp() + 0x128) = r[2].uw[0];
+        r[2].ud[0] = 4;
+        word(call, call.sp() + 0x12c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x120);
+        r[6].ud[0] = sx(call.sp() + 0xa0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f26ac)) // DrawMenu2DSprite
+            return;
+    L1f26ac:
+        r[21].ud[0] = sx(r[21].uw[0] + 0x16);
+        r[17].ud[0] = sx(r[20].uw[0] + 0x14);
+        r[18] = {};
+        goto L1f2804;
+    L1f26c0:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        if (call.callGuest(8, 0x1f1250, 0x1f26d4)) // GetExchangeItemList
+            return;
+    L1f26d4:
+        r[22] = r[2];
+        r[2].ud[0] = 1;
+        if (r[23].ud[0] != r[2].ud[0])
+            goto L1f2714;
+        r[2].ud[0] = 4;
+        if (r[18].ud[0] != r[2].ud[0])
+            goto L1f2714;
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x4);
+        if (r[2].ud[0] != r[16].ud[0])
+            goto L1f2714;
+        r[4].ud[0] = 0x20;
+        if (call.callGuest(8, 0x1f1250, 0x1f2710)) // GetExchangeItemList
+            return;
+    L1f2710:
+        r[22] = r[2];
+    L1f2714:
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0])));
+        r[8].ud[0] = sx(r[20].uw[0] + 0xce);
+        r[5] = r[21];
+        r[6] = r[17];
+        r[7] = r[20];
+        r[9] = r[19];
+        r[10] = {};
+        if (call.callGuest(8, 0x22d5a0, 0x1f2738)) // DrawIconParts
+            return;
+    L1f2738:
+        r[2].ud[0] = 0x1e0;
+        word(call, call.sp() + 0x140) = r[2].uw[0];
+        r[2].ud[0] = 0xec;
+        word(call, call.sp() + 0x144) = r[2].uw[0];
+        r[4].ud[0] = 0x20;
+        word(call, call.sp() + 0x148) = r[4].uw[0];
+        r[3].ud[0] = 0x14;
+        word(call, call.sp() + 0x14c) = r[3].uw[0];
+        r[2].ud[0] = sx(r[21].uw[0] + 0x104);
+        word(call, call.sp() + 0x130) = r[2].uw[0];
+        r[2].ud[0] = sx(r[17].uw[0] + 0x8);
+        word(call, call.sp() + 0x134) = r[2].uw[0];
+        word(call, call.sp() + 0x138) = r[4].uw[0];
+        word(call, call.sp() + 0x13c) = r[3].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x130);
+        r[6].ud[0] = sx(call.sp() + 0x140);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f2788)) // DrawMenu2DSprite
+            return;
+    L1f2788:
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x292a90;
+        r[8].ud[0] = sx(call.sp() + 0xb0);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[8].uw[0], &r[2]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x2)));
+        r[5].ud[0] = sx(r[21].uw[0] + 0x106);
+        r[6].ud[0] = sx(r[17].uw[0] + 0x6);
+        r[7].ud[0] = sx(w.fishRecordTexture);
+        r[9].ud[0] = 1;
+        r[10] = r[19];
+        if (call.callGuest(8, 0x217dc0, 0x1f27bc)) // DrawMenuNumber
+            return;
+    L1f27bc:
+        if (sd(r[18].ud[0]) < 0)
+            goto L1f27fc;
+        r[1].ud[0] = sd(r[18].ud[0]) < 10 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1f27fc;
+        r[3].ud[0] = sx(r[21].uw[0] + 0x24);
+        r[6].ud[0] = sx(r[18].uw[0] << 3);
+        r[2].ud[0] = 0x1da0000;
+        r[2].ud[0] = 0x1da6a20;
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        word(call, r[2].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(r[17].uw[0] + 0x4);
+        r[2].ud[0] = 0x1da0000;
+        r[2].ud[0] = 0x1da6a24;
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        word(call, r[2].uw[0]) = r[3].uw[0];
+    L1f27fc:
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+        r[17].ud[0] = sx(r[17].uw[0] + 0x22);
+    L1f2804:
+        r[2].ud[0] = sd(r[18].ud[0]) < 5 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1f26c0))
+                return;
+            goto L1f26c0;
+        }
+        r[1].ud[0] = 0x1d90000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[6].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+        r[3].ud[0] = sx(r[20].uw[0] + 0x14);
+        r[2].ud[0] = sx(r[6].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[16].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[17].ud[0] = sx(r[21].uw[0] - 0x1c);
+        r[1].ud[0] = 0x1d90000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[2].ud[0] = 4;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1f2864;
+        r[17].ud[0] = 0xf2;
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a2)));
+        r[2].ud[0] = sx(r[2].uw[0] << 5);
+        r[16].ud[0] = sx(r[2].uw[0] + 0x102);
+    L1f2864:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d9039c));
+        r[2].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1f2894)) // fptosi
+            return;
+    L1f2894:
+        r[1].ud[0] = 0x1d90000;
+        r[3].ud[0] = sx(word(call, 0x1d9039c));
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d9039c) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d9039c));
+        r[4].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
+        if (call.callGuest(8, 0x1001c8, 0x1f28bc)) // abs
+            return;
+    L1f28bc:
+        r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1f28d0;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d9039c) = r[16].uw[0];
+    L1f28d0:
+        r[1].ud[0] = 0x1d90000;
+        r[16].ud[0] = sx(word(call, 0x1d9039c));
+        r[1].ud[0] = 0x1da0000;
+        r[4].ud[0] = sx(word(call, 0x1da3a9c));
+        if (call.callGuest(8, 0x22d0e0, 0x1f28e8)) // MenuTextureReload
+            return;
+    L1f28e8:
+        r[4].ud[0] = sx(call.sp() + 0x158);
+        r[5].ud[0] = sx(call.sp() + 0x15c);
+        r[6].ud[0] = sx(call.sp() + 0x164);
+        r[7].ud[0] = sx(call.sp() + 0x160);
+        if (call.callGuest(8, 0x22e310, 0x1f2900)) // GetMainMenuRightHelpWinLangOffset
+            return;
+    L1f2900:
+        f[12] = word(call, call.sp() + 0x158);
+        if (call.callGuest(8, 0x1110b0, 0x1f290c)) // fptosi
+            return;
+    L1f290c:
+        r[18] = r[2];
+        f[12] = word(call, call.sp() + 0x15c);
+        if (call.callGuest(8, 0x1110b0, 0x1f291c)) // fptosi
+            return;
+    L1f291c:
+        r[4] = r[18];
+        r[5] = r[2];
+        f[12] = word(call, call.sp() + 0x164);
+        f[13] = word(call, call.sp() + 0x160);
+        r[6].ud[0] = 0x80;
+        if (call.callGuest(8, 0x217a60, 0x1f2938)) // MenuHelpWinDraw
+            return;
+    L1f2938:
+        r[4].ud[0] = sx(call.sp() + 0x168);
+        r[5].ud[0] = sx(call.sp() + 0x16c);
+        if (call.callGuest(8, 0x22e3c0, 0x1f2948)) // GetMainMenuRightHelpMsgLangOffset
+            return;
+    L1f2948:
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da3a24) = r[19].uw[0];
+        f[1] = word(call, call.sp() + 0x158);
+        f[0] = word(call, call.sp() + 0x168);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1f2968)) // fptosi
+            return;
+    L1f2968:
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da2350) = r[2].uw[0];
+        f[1] = word(call, call.sp() + 0x15c);
+        f[0] = word(call, call.sp() + 0x16c);
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1f2988)) // fptosi
+            return;
+    L1f2988:
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da2354) = r[2].uw[0];
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da2350;
+        if (call.callGuest(8, 0x14dd90, 0x1f29a0)) // ClsMes::Step
+            return;
+    L1f29a0:
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da2350;
+        if (call.callGuest(8, 0x153310, 0x1f29b0)) // ClsMes::DrawMesWin
+            return;
+    L1f29b0:
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da69a4) = r[19].uw[0];
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da52d0;
+        if (call.callGuest(8, 0x14dd90, 0x1f29c8)) // ClsMes::Step
+            return;
+    L1f29c8:
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da52d0;
+        if (call.callGuest(8, 0x153310, 0x1f29d8)) // ClsMes::DrawMesWin
+            return;
+    L1f29d8:
+        r[1].ud[0] = 0x1d90000;
+        r[4].ud[0] = sx(word(call, 0x1d90398));
+        r[1].ud[0] = 0x1da0000;
+        r[2].ud[0] = sx(word(call, 0x1da5238));
+        if (r[2].ud[0] == r[4].ud[0])
+            goto L1f2a20;
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da5238) = r[4].uw[0];
+        if (call.callGuest(8, 0x22df00, 0x1f2a00)) // GetNumberKeta
+            return;
+    L1f2a00:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da51cc) = r[3].uw[0];
+        r[5].ud[0] = sx(r[2].uw[0] + 0xcd);
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da3b10;
+        if (call.callGuest(8, 0x150550, 0x1f2a20)) // ClsMes::MakeMesWin
+            return;
+    L1f2a20:
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da51e4) = r[19].uw[0];
+        r[2].ud[0] = 0x46;
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da3b10) = r[2].uw[0];
+        r[2].ud[0] = 0x140;
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da3b14) = r[2].uw[0];
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da3b10;
+        if (call.callGuest(8, 0x14dd90, 0x1f2a50)) // ClsMes::Step
+            return;
+    L1f2a50:
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da3b10;
+        if (call.callGuest(8, 0x153310, 0x1f2a60)) // ClsMes::DrawMesWin
+            return;
+    L1f2a60:
+        r[1].ud[0] = 0x1d90000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[3].ud[0] = 4;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L1f2a80;
+        r[3].ud[0] = 5;
+        if (r[4].ud[0] != r[3].ud[0])
+            goto L1f2ba8;
+    L1f2a80:
+        r[4].ud[0] = 0x40;
+        if (call.callGuest(8, 0x22d280, 0x1f2a8c)) // AllFadeForMenu
+            return;
+    L1f2a8c:
+        r[1].ud[0] = 0x1d90000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[2].ud[0] = 4;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1f2b48;
+        r[2].ud[0] = 0x110;
+        word(call, call.sp() + 0xc0) = r[2].uw[0];
+        r[2].ud[0] = 0x102;
+        r[18].ud[0] = sx(call.sp() + 0xc4);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[3].ud[0] = 0x60;
+        word(call, call.sp() + 0xc8) = r[3].uw[0];
+        r[2].ud[0] = 0x1f;
+        word(call, call.sp() + 0xcc) = r[2].uw[0];
+        r[2].ud[0] = 0x1a0;
+        word(call, call.sp() + 0xd0) = r[2].uw[0];
+        r[19].ud[0] = sx(call.sp() + 0xd4);
+        word(call, r[19].uw[0]) = 0;
+        word(call, call.sp() + 0xd8) = r[3].uw[0];
+        r[2].ud[0] = 0x20;
+        word(call, call.sp() + 0xdc) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90390)));
+        if (call.callGuest(8, 0x22d0e0, 0x1f2af0)) // MenuTextureReload
+            return;
+    L1f2af0:
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0xc0);
+        r[6].ud[0] = sx(call.sp() + 0xd0);
+        r[7].ud[0] = 0x80;
+        if (call.callGuest(8, 0x22cf20, 0x1f2b08)) // DrawMenu2DSprite
+            return;
+    L1f2b08:
+        r[2].ud[0] = sx(word(call, r[18].uw[0]));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x20);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x20;
+        word(call, r[19].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0xc0);
+        r[6].ud[0] = sx(call.sp() + 0xd0);
+        r[7].ud[0] = 0x80;
+        if (call.callGuest(8, 0x22cf20, 0x1f2b34)) // DrawMenu2DSprite
+            return;
+    L1f2b34:
+        r[2].ud[0] = 5;
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da0be4) = r[2].uw[0];
+        goto L1f2b54;
+    L1f2b48:
+        r[2].ud[0] = 5;
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da0be4) = r[2].uw[0];
+    L1f2b54:
+        r[1].ud[0] = 0x1da0000;
+        r[4].ud[0] = sx(word(call, 0x1da22dc));
+        if (call.callGuest(8, 0x22d0e0, 0x1f2b64)) // MenuTextureReload
+            return;
+    L1f2b64:
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da0c28) = r[2].uw[0];
+        r[2].ud[0] = 0xdc;
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da0b90) = r[2].uw[0];
+        r[2].ud[0] = 0x8c;
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da0b94) = r[2].uw[0];
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da0b90;
+        if (call.callGuest(8, 0x14dd90, 0x1f2b98)) // ClsMes::Step
+            return;
+    L1f2b98:
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da0b90;
+        if (call.callGuest(8, 0x153310, 0x1f2ba8)) // ClsMes::DrawMesWin
+            return;
+    L1f2ba8:
+        r[1].ud[0] = 0x1d90000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[3].ud[0] = 5;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L1f2bd4;
+        r[4] = r[17];
+        r[5] = r[16];
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 0x40;
+        if (call.callGuest(8, 0x216f40, 0x1f2bd4)) // DrawMenuObjectVibe
+            return;
+    L1f2bd4:
+        f[20] = word(call, call.sp());
+        call.close(0x170, saves);
+    }
+    DC_RESUMES(0x1f2480, 0x1f24c8, 0x1f24d0, 0x1f24e0, 0x1f2544, 0x1f2598, 0x1f260c, 0x1f2638, 0x1f2654, 0x1f2680,
+               0x1f26ac, 0x1f26d4, 0x1f2710, 0x1f2738, 0x1f2788, 0x1f27bc, 0x1f26c0, 0x1f2894, 0x1f28bc, 0x1f28e8,
+               0x1f2900, 0x1f290c, 0x1f291c, 0x1f2938, 0x1f2948, 0x1f2968, 0x1f2988, 0x1f29a0, 0x1f29b0, 0x1f29c8,
+               0x1f29d8, 0x1f2a00, 0x1f2a20, 0x1f2a50, 0x1f2a60, 0x1f2a8c, 0x1f2af0, 0x1f2b08, 0x1f2b34, 0x1f2b64,
+               0x1f2b98, 0x1f2ba8, 0x1f2bd4);
+
+    // void FishRecordTextureEnter(): the fish record board's textures sent.
+    DC_ROUTINE(0x1f3000, "FishRecordTextureEnter__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1f3014: goto L1f3014;
+        case 0x1f3028: goto L1f3028;
+        case 0x1f303c: goto L1f303c;
+        case 0x1f3088: goto L1f3088;
+        case 0x1f30a4: goto L1f30a4;
+        case 0x1f30b4: goto L1f30b4;
+        case 0x1f30cc: goto L1f30cc;
+        case 0x1f30e8: goto L1f30e8;
+        case 0x1f3104: goto L1f3104;
+        case 0x1f3114: goto L1f3114;
+        case 0x1f3148: goto L1f3148;
+        case 0x1f315c: goto L1f315c;
+        case 0x1f3134: goto L1f3134;
+        case 0x1f31b0: goto L1f31b0;
+        default: break;
+        }
+        call.open(0x50, saves);
+        if (call.callGuest(8, 0x13ee30, 0x1f3014)) // ReadBGSync
+            return;
+    L1f3014:
+        if (r[2].ud[0] != 0)
+            goto L1f31c8;
+        r[4] = {};
+        if (call.callGuest(8, 0x13ec60, 0x1f3028)) // GetReadBGFile
+            return;
+    L1f3028:
+        r[16] = r[2];
+        r[2].ud[0] = 0x290000;
+        r[5].ud[0] = 0x292ac0;
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[3].ud[0] = 2;
+    L1f303c:
+        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x1f303c))
+                return;
+            goto L1f303c;
+        }
+        f[2] = word(call, r[5].uw[0]);
+        word(call, r[4].uw[0]) = f[2];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903dc));
+        word(call, call.sp() + 0x24) = r[2].uw[0];
+        word(call, call.sp() + 0x30) = r[2].uw[0];
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29d478;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1f3088)) // GetPackFile
+            return;
+    L1f3088:
+        word(call, call.sp() + 0x2c) = r[2].uw[0];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[1].ud[0] = 0x1d90000;
+        r[5].ud[0] = sx(word(call, 0x1d903dc));
+        if (call.callGuest(8, 0x133700, 0x1f30a4)) // CTextureManager::DeleteTextureBlock
+            return;
+    L1f30a4:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        if (call.callGuest(8, 0x133a60, 0x1f30b4)) // CTextureManager::CleanUpTextureList
+            return;
+    L1f30b4:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = sx(0xffffffff);
+        r[6].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x1340c0, 0x1f30cc)) // CTextureManager::LoadTextureBlockEX
+            return;
+    L1f30cc:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29d488;
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x1f30e8)) // CTextureManager::GetTexture
+            return;
+    L1f30e8:
+        w.fishRecordTexture = r[2].uw[0];
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29d440;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1f3104)) // GetPackFile
+            return;
+    L1f3104:
+        r[4] = {};
+        r[5] = r[2];
+        if (call.callGuest(8, 0x22c140, 0x1f3114)) // InitMenuMesSet
+            return;
+    L1f3114:
+        r[2].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da3a0c) = r[2].uw[0];
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da698c) = r[2].uw[0];
+        r[16] = {};
+        goto L1f3190;
+    L1f3134:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[4].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        if (call.callGuest(8, 0x1f2e50, 0x1f3148)) // GetFishingRankData
+            return;
+    L1f3148:
+        if (r[2].ud[0] == 0)
+            goto L1f3178;
+        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+        if (call.callGuest(8, 0x1f2e10, 0x1f315c)) // GetFishMsgNo
+            return;
+    L1f315c:
+        r[4].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = 0x1da0000;
+        r[3].ud[0] = 0x1da69b0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        goto L1f318c;
+    L1f3178:
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = 0x1da0000;
+        r[2].ud[0] = 0x1da69b0;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0]) = 0;
+    L1f318c:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1f3190:
+        r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1f3134))
+                return;
+            goto L1f3134;
+        }
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da52d0;
+        r[5].ud[0] = 0xc8;
+        if (call.callGuest(8, 0x150550, 0x1f31b0)) // ClsMes::MakeMesWin
+            return;
+    L1f31b0:
+        r[3].ud[0] = 0x7e;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903d4) = r[3].uw[0];
+        r[3].ud[0] = 1;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903d8) = r[3].uw[0];
+    L1f31c8:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1f3000, 0x1f3014, 0x1f3028, 0x1f303c, 0x1f3088, 0x1f30a4, 0x1f30b4, 0x1f30cc, 0x1f30e8, 0x1f3104,
+               0x1f3114, 0x1f3148, 0x1f315c, 0x1f3134, 0x1f31b0);
+
+    // void FishRecordViewBoard(int, int, int): the fish record board drawn.
+    DC_ROUTINE(0x1f35f0, "FishRecordViewBoard__Fiii", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
+                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1f3638: goto L1f3638;
+        case 0x1f3678: goto L1f3678;
+        case 0x1f371c: goto L1f371c;
+        case 0x1f36d4: goto L1f36d4;
+        case 0x1f3780: goto L1f3780;
+        case 0x1f37d0: goto L1f37d0;
+        case 0x1f3800: goto L1f3800;
+        case 0x1f381c: goto L1f381c;
+        case 0x1f3854: goto L1f3854;
+        case 0x1f3880: goto L1f3880;
+        case 0x1f38ac: goto L1f38ac;
+        case 0x1f396c: goto L1f396c;
+        case 0x1f397c: goto L1f397c;
+        case 0x1f39b8: goto L1f39b8;
+        case 0x1f39d0: goto L1f39d0;
+        case 0x1f39fc: goto L1f39fc;
+        case 0x1f3a60: goto L1f3a60;
+        case 0x1f3894: goto L1f3894;
+        case 0x1f3abc: goto L1f3abc;
+        case 0x1f3b10: goto L1f3b10;
+        case 0x1f3b70: goto L1f3b70;
+        case 0x1f3b98: goto L1f3b98;
+        case 0x1f3bc4: goto L1f3bc4;
+        case 0x1f3bdc: goto L1f3bdc;
+        case 0x1f3bec: goto L1f3bec;
+        case 0x1f3c04: goto L1f3c04;
+        default: break;
+        }
+        call.open(0x1a0, saves);
+        r[21] = r[4];
+        r[20] = r[5];
+        r[19] = r[6];
+        r[1].ud[0] = 0x1d90000;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90390)));
+        if (call.callGuest(8, 0x22d0e0, 0x1f3638)) // MenuTextureReload
+            return;
+    L1f3638:
+        word(call, call.sp() + 0xf0) = 0;
+        word(call, call.sp() + 0xf4) = 0;
+        r[3].ud[0] = 0x160;
+        word(call, call.sp() + 0xf8) = r[3].uw[0];
+        r[2].ud[0] = 0xd0;
+        word(call, call.sp() + 0xfc) = r[2].uw[0];
+        word(call, call.sp() + 0xe0) = r[21].uw[0];
+        word(call, call.sp() + 0xe4) = r[20].uw[0];
+        word(call, call.sp() + 0xe8) = r[3].uw[0];
+        word(call, call.sp() + 0xec) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0xe0);
+        r[6].ud[0] = sx(call.sp() + 0xf0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f3678)) // DrawMenu2DSprite
+            return;
+    L1f3678:
+        r[30].ud[0] = sx(r[20].uw[0] - 0xe);
+        r[16].ud[0] = sx(r[21].uw[0] + 0x10);
+        r[2].ud[0] = 0x160;
+        word(call, call.sp() + 0xa0) = r[2].uw[0];
+        r[2].ud[0] = 0x1a;
+        r[18].ud[0] = sx(call.sp() + 0xa4);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x44;
+        r[23].ud[0] = sx(call.sp() + 0xa8);
+        word(call, r[23].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x1c;
+        r[22].ud[0] = sx(call.sp() + 0xac);
+        word(call, r[22].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x290000;
+        r[6].ud[0] = 0x292ae8;
+        r[3].ud[0] = sx(call.sp() + 0x190);
+        r[2].ud[0] = dword(call, r[6].uw[0]);
+        f[0] = word(call, 0x292af0);
+        dword(call, r[3].uw[0]) = r[2].ud[0];
+        word(call, r[3].uw[0] + 0x8) = f[0];
+        r[17] = {};
+        goto L1f3740;
+    L1f36d4:
+        r[2].ud[0] = 2;
+        if (r[17].ud[0] != r[2].ud[0])
+            goto L1f36e8;
+        r[2].ud[0] = 0x74;
+        word(call, r[23].uw[0]) = r[2].uw[0];
+    L1f36e8:
+        r[2].ud[0] = sx(word(call, r[22].uw[0]));
+        r[3].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[2].ud[0] = sx(word(call, r[23].uw[0]));
+        word(call, call.sp() + 0x100) = r[16].uw[0];
+        word(call, call.sp() + 0x104) = r[30].uw[0];
+        word(call, call.sp() + 0x108) = r[2].uw[0];
+        word(call, call.sp() + 0x10c) = r[3].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x100);
+        r[6].ud[0] = sx(call.sp() + 0xa0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f371c)) // DrawMenu2DSprite
+            return;
+    L1f371c:
+        r[2].ud[0] = sx(r[17].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x190));
+        r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        r[3].ud[0] = sx(word(call, r[18].uw[0]));
+        r[2].ud[0] = sx(word(call, r[22].uw[0]));
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+    L1f3740:
+        r[1].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1f36d4))
+                return;
+            goto L1f36d4;
+        }
+        r[16].ud[0] = sx(r[21].uw[0] + 0x144);
+        r[2].ud[0] = sx(r[20].uw[0] + 0x2a);
+        f[0] = r[2].uw[0];
+        f[2] = bozo::ps2f::fromInt(f[0]);
+        r[1].ud[0] = 0x1d90000;
+        f[0] = word(call, 0x1d903c4);
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = gpWord(call, -0x7ce8);
+        f[0] = bozo::fmul(call.ctx, f[0], f[1]);
+        f[12] = bozo::fadd(call.ctx, f[2], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1f3780)) // fptosi
+            return;
+    L1f3780:
+        r[17] = r[2];
+        r[2].ud[0] = 0x110;
+        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        r[2].ud[0] = 0xd0;
+        r[18].ud[0] = sx(call.sp() + 0xb4);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[3].ud[0] = 8;
+        word(call, call.sp() + 0xb8) = r[3].uw[0];
+        r[2].ud[0] = 4;
+        word(call, call.sp() + 0xbc) = r[2].uw[0];
+        word(call, call.sp() + 0x110) = r[16].uw[0];
+        word(call, call.sp() + 0x114) = r[17].uw[0];
+        word(call, call.sp() + 0x118) = r[3].uw[0];
+        word(call, call.sp() + 0x11c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x110);
+        r[6].ud[0] = sx(call.sp() + 0xb0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f37d0)) // DrawMenu2DSprite
+            return;
+    L1f37d0:
+        r[2].ud[0] = sx(word(call, r[18].uw[0]));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x4);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        word(call, call.sp() + 0x120) = r[16].uw[0];
+        r[2].ud[0] = sx(r[17].uw[0] + 0x4);
+        word(call, call.sp() + 0x124) = r[2].uw[0];
+        r[2].ud[0] = 8;
+        word(call, call.sp() + 0x128) = r[2].uw[0];
+        r[2].ud[0] = 0x41bc0000;
+        f[12] = r[2].uw[0];
+        if (call.callGuest(8, 0x1110b0, 0x1f3800)) // fptosi
+            return;
+    L1f3800:
+        word(call, call.sp() + 0x12c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x120);
+        r[6].ud[0] = sx(call.sp() + 0xb0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f381c)) // DrawMenu2DSprite
+            return;
+    L1f381c:
+        r[2].ud[0] = sx(word(call, r[18].uw[0]));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x4);
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        word(call, call.sp() + 0x130) = r[16].uw[0];
+        r[2].ud[0] = sx(r[17].uw[0] + 0x4);
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x41bc0000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1f3854)) // fptosi
+            return;
+    L1f3854:
+        word(call, call.sp() + 0x134) = r[2].uw[0];
+        r[2].ud[0] = 8;
+        word(call, call.sp() + 0x138) = r[2].uw[0];
+        r[2].ud[0] = 4;
+        word(call, call.sp() + 0x13c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x130);
+        r[6].ud[0] = sx(call.sp() + 0xb0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f3880)) // DrawMenu2DSprite
+            return;
+    L1f3880:
+        r[16].ud[0] = sx(r[21].uw[0] + 0x12);
+        r[17].ud[0] = sx(r[20].uw[0] + 0x6);
+        r[18] = {};
+        goto L1f3aa8;
+    L1f3894:
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[22].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[4] = r[22];
+        if (call.callGuest(8, 0x1f2e50, 0x1f38ac)) // GetFishingRankData
+            return;
+    L1f38ac:
+        r[30] = r[2];
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x292b00;
+        r[3].ud[0] = sx(call.sp() + 0xc0);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        r[1].ud[0] = 0x1d90000;
+        r[4].ud[0] = sx(word(call, 0x1d903c0));
+        if (r[22].ud[0] != r[4].ud[0])
+            goto L1f38e4;
+        r[3].ud[0] = sx(word(call, call.sp() + 0xc4));
+        r[2].ud[0] = sx(word(call, call.sp() + 0xcc));
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        word(call, call.sp() + 0xc4) = r[2].uw[0];
+    L1f38e4:
+        r[2].ud[0] = 0x160;
+        word(call, call.sp() + 0xd0) = r[2].uw[0];
+        word(call, call.sp() + 0xd4) = 0;
+        r[2].ud[0] = 0x20;
+        r[5].ud[0] = sx(call.sp() + 0xd8);
+        word(call, r[5].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = 0x1b;
+        r[3].ud[0] = sx(call.sp() + 0xdc);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        r[23].ud[0] = sx(r[16].uw[0] + 0x10);
+        if (r[22].ud[0] == 0)
+            goto L1f3934;
+        r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x20);
+        word(call, call.sp() + 0xd0) = r[2].uw[0];
+        if (r[22].ud[0] != r[4].ud[0])
+            goto L1f3934;
+        r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x20);
+        word(call, call.sp() + 0xd0) = r[2].uw[0];
+    L1f3934:
+        r[2].ud[0] = sx(word(call, r[3].uw[0]));
+        r[4].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[3].ud[0] = sx(word(call, r[5].uw[0]));
+        word(call, call.sp() + 0x140) = r[23].uw[0];
+        r[2].ud[0] = sx(r[17].uw[0] + 0x14);
+        word(call, call.sp() + 0x144) = r[2].uw[0];
+        word(call, call.sp() + 0x148) = r[3].uw[0];
+        word(call, call.sp() + 0x14c) = r[4].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x140);
+        r[6].ud[0] = sx(call.sp() + 0xd0);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f396c)) // DrawMenu2DSprite
+            return;
+    L1f396c:
+        r[23].ud[0] = sx(r[23].uw[0] + 0x14);
+        r[4].ud[0] = sx(r[22].uw[0] + 0x1);
+        if (call.callGuest(8, 0x22df00, 0x1f397c)) // GetNumberKeta
+            return;
+    L1f397c:
+        r[2].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1f3994;
+        r[2].ud[0] = sx(word(call, call.sp() + 0xc8));
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
+        r[23].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
+    L1f3994:
+        r[4].ud[0] = sx(r[22].uw[0] + 0x1);
+        r[6].ud[0] = sx(r[17].uw[0] + 0x18);
+        r[5] = r[23];
+        r[7].ud[0] = sx(w.fishRecordTexture);
+        r[8].ud[0] = sx(call.sp() + 0xc0);
+        r[9].ud[0] = 1;
+        r[10] = r[19];
+        if (call.callGuest(8, 0x217dc0, 0x1f39b8)) // DrawMenuNumber
+            return;
+    L1f39b8:
+        r[2] = {};
+        if (r[30].ud[0] == 0)
+            goto L1f39d0;
+        f[12] = word(call, r[30].uw[0] + 0x4);
+        if (call.callGuest(8, 0x1110b0, 0x1f39d0)) // fptosi
+            return;
+    L1f39d0:
+        if (sd(r[2].ud[0]) <= 0)
+            goto L1f3aa0;
+        r[5].ud[0] = sx(r[16].uw[0] + 0xfe);
+        r[6].ud[0] = sx(r[17].uw[0] + 0x18);
+        r[4] = r[2];
+        r[7].ud[0] = sx(w.fishRecordTexture);
+        r[8].ud[0] = sx(call.sp() + 0xc0);
+        r[9].ud[0] = 1;
+        r[10] = r[19];
+        if (call.callGuest(8, 0x217dc0, 0x1f39fc)) // DrawMenuNumber
+            return;
+    L1f39fc:
+        r[6].ud[0] = sx(word(call, call.sp() + 0xcc));
+        r[3].ud[0] = sx(word(call, call.sp() + 0xc8));
+        r[5].ud[0] = sx(r[3].uw[0] << 1);
+        r[4].ud[0] = sx(word(call, call.sp() + 0xc4));
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, call.sp() + 0x160) = r[2].uw[0];
+        word(call, call.sp() + 0x164) = r[4].uw[0];
+        word(call, call.sp() + 0x168) = r[5].uw[0];
+        word(call, call.sp() + 0x16c) = r[6].uw[0];
+        r[2].ud[0] = sx(r[16].uw[0] + 0xfe);
+        word(call, call.sp() + 0x150) = r[2].uw[0];
+        r[2].ud[0] = sx(r[17].uw[0] + 0x16);
+        word(call, call.sp() + 0x154) = r[2].uw[0];
+        word(call, call.sp() + 0x158) = r[5].uw[0];
+        word(call, call.sp() + 0x15c) = r[6].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x150);
+        r[6].ud[0] = sx(call.sp() + 0x160);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f3a60)) // DrawMenu2DSprite
+            return;
+    L1f3a60:
+        if (sd(r[18].ud[0]) < 0)
+            goto L1f3aa0;
+        r[1].ud[0] = sd(r[18].ud[0]) < 10 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1f3aa0;
+        r[3].ud[0] = sx(r[16].uw[0] + 0x3e);
+        r[4].ud[0] = sx(r[18].uw[0] << 3);
+        r[2].ud[0] = 0x1da0000;
+        r[2].ud[0] = 0x1da6a20;
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        word(call, r[2].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(r[17].uw[0] + 0x14);
+        r[2].ud[0] = 0x1da0000;
+        r[2].ud[0] = 0x1da6a24;
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        word(call, r[2].uw[0]) = r[3].uw[0];
+    L1f3aa0:
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+        r[17].ud[0] = sx(r[17].uw[0] + 0x22);
+    L1f3aa8:
+        r[2].ud[0] = sd(r[18].ud[0]) < 5 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1f3894))
+                return;
+            goto L1f3894;
+        }
+        if (call.callGuest(8, 0x1f1270, 0x1f3abc)) // GetMardanGareyanFlag
+            return;
+    L1f3abc:
+        if (r[2].ud[0] == 0)
+            goto L1f3b10;
+        r[16].ud[0] = sx(r[21].uw[0] + 0x134);
+        r[17].ud[0] = sx(r[20].uw[0] + 0xb6);
+        r[2].ud[0] = 0x1d8;
+        word(call, call.sp() + 0x180) = r[2].uw[0];
+        r[2].ud[0] = 0xb4;
+        word(call, call.sp() + 0x184) = r[2].uw[0];
+        r[2].ud[0] = 0x28;
+        word(call, call.sp() + 0x188) = r[2].uw[0];
+        word(call, call.sp() + 0x18c) = r[2].uw[0];
+        word(call, call.sp() + 0x170) = r[16].uw[0];
+        word(call, call.sp() + 0x174) = r[17].uw[0];
+        word(call, call.sp() + 0x178) = r[2].uw[0];
+        word(call, call.sp() + 0x17c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.fishRecordTexture);
+        r[5].ud[0] = sx(call.sp() + 0x170);
+        r[6].ud[0] = sx(call.sp() + 0x180);
+        r[7] = r[19];
+        if (call.callGuest(8, 0x22cf20, 0x1f3b10)) // DrawMenu2DSprite
+            return;
+    L1f3b10:
+        r[1].ud[0] = 0x1d90000;
+        r[3].ud[0] = sx(word(call, 0x1d903c0));
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[6].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+        r[3].ud[0] = sx(r[20].uw[0] + 0x14);
+        r[2].ud[0] = sx(r[6].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[17].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[16].ud[0] = sx(r[21].uw[0] + 0x16);
+        r[16].ud[0] = sx(r[16].uw[0] - 0x1c);
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903d4));
+        r[2].ud[0] = sx(r[17].uw[0] - r[2].uw[0]);
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x40800000;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x1f3b70)) // fptosi
+            return;
+    L1f3b70:
+        r[1].ud[0] = 0x1d90000;
+        r[3].ud[0] = sx(word(call, 0x1d903d4));
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903d4) = r[2].uw[0];
+        r[1].ud[0] = 0x1d90000;
+        r[2].ud[0] = sx(word(call, 0x1d903d4));
+        r[4].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
+        if (call.callGuest(8, 0x1001c8, 0x1f3b98)) // abs
+            return;
+    L1f3b98:
+        r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1f3bac;
+        r[1].ud[0] = 0x1d90000;
+        word(call, 0x1d903d4) = r[17].uw[0];
+    L1f3bac:
+        r[1].ud[0] = 0x1d90000;
+        r[17].ud[0] = sx(word(call, 0x1d903d4));
+        r[1].ud[0] = 0x1da0000;
+        r[4].ud[0] = sx(word(call, 0x1da3a9c));
+        if (call.callGuest(8, 0x22d0e0, 0x1f3bc4)) // MenuTextureReload
+            return;
+    L1f3bc4:
+        r[1].ud[0] = 0x1da0000;
+        word(call, 0x1da69a4) = r[19].uw[0];
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da52d0;
+        if (call.callGuest(8, 0x14dd90, 0x1f3bdc)) // ClsMes::Step
+            return;
+    L1f3bdc:
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = 0x1da52d0;
+        if (call.callGuest(8, 0x153310, 0x1f3bec)) // ClsMes::DrawMesWin
+            return;
+    L1f3bec:
+        r[4] = r[16];
+        r[5] = r[17];
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 0x40;
+        if (call.callGuest(8, 0x216f40, 0x1f3c04)) // DrawMenuObjectVibe
+            return;
+    L1f3c04:
+        call.close(0x1a0, saves);
+    }
+    DC_RESUMES(0x1f35f0, 0x1f3638, 0x1f3678, 0x1f371c, 0x1f36d4, 0x1f3780, 0x1f37d0, 0x1f3800, 0x1f381c, 0x1f3854,
+               0x1f3880, 0x1f38ac, 0x1f396c, 0x1f397c, 0x1f39b8, 0x1f39d0, 0x1f39fc, 0x1f3a60, 0x1f3894, 0x1f3abc,
+               0x1f3b10, 0x1f3b70, 0x1f3b98, 0x1f3bc4, 0x1f3bdc, 0x1f3bec, 0x1f3c04);
 }

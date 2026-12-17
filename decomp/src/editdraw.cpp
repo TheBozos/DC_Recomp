@@ -591,7 +591,7 @@ namespace dc::game
         goto L17c1dc;
     L17bdd4:
         r[2].ud[0] = 1;
-        gpWord(call, -0x7378) = r[2].uw[0];
+        world().charaStepHold = r[2].uw[0];
         r[4].ud[0] = sx(gpWord(call, -0x789c));
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
@@ -650,7 +650,7 @@ namespace dc::game
                 return;
             goto L17be10;
         }
-        gpWord(call, -0x7378) = 0;
+        world().charaStepHold = 0;
     L17be9c:
         r[23] = {};
         r[22].ud[0] = 1;

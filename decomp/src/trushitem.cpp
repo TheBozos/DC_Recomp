@@ -31,7 +31,7 @@ namespace dc::game
     // {0, 3, 4} (0x293480; 0x293470's {3, 1, 3} copied too, unused); the menu texture (gp - 0x6B14) reloaded; the
     // pulse, 112 + 48 sin((frame - 60) pi / 60), as the frame's colour. For each of the three kinds (0x1D9EBFA's bit
     // kind + 1 set) that is the throw's, its 0x1D9EBFE[kind] items drawn 46 apart from y 126: the 42 x 42 frame from
-    // (194, 214) of gp - 0x6AE4's texture at (312, y), and the item's icon (DrawIconParts) at (316, y + 6). The pulse
+    // (194, 214) of statusTexture at (312, y), and the item's icon (DrawIconParts) at (316, y + 6). The pulse
     // steps on (back to 0 at 60), the texture at 0x1DA6A1C reloaded, the message window made (187, unless it is
     // already), shown at alpha 128 and drawn at (52, 338).
     DC_ROUTINE(0x202120, "DrawTrushItem__Fv", calls, none)
@@ -164,7 +164,7 @@ namespace dc::game
         r[7].ud[0] = r[19].ud[0] & 0xff;
         r[8] = r[7];
         r[9] = r[7];
-        r[4].ud[0] = sx(gpWord(call, -0x6ae4));
+        r[4].ud[0] = sx(world().statusTexture);
         r[5].ud[0] = sx(call.sp() + 0xa0);
         r[6].ud[0] = sx(call.sp() + 0xb0);
         r[10].ud[0] = 0x80;

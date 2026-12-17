@@ -29,7 +29,7 @@ namespace dc::game
     // and 178, the second for 176, and the first too when the character (0x1D9EBF2, a half) has no HP left; 2 the
     // second, and the first for 166 to 170 but 168 unless gp - 0x6B28 is set; else the second for 235. Each shown pair
     // (its place from 0x293590's three, at sp + 0x90) drawn for the first 30 frames of every 60: two 40 x 20 arrows
-    // from (216, 0), the second 20 higher and 40 left in the sheet, from gp - 0x6AD8's texture, alpha 128.
+    // from (216, 0), the second 20 higher and 40 left in the sheet, from btStatus2Texture, alpha 128.
     DC_ROUTINE(0x2078e0, "ItemNaviCursor__Fi", calls, none)
     {
         auto &r = call.ctx->r;
@@ -175,7 +175,7 @@ namespace dc::game
         word(call, call.sp() + 0x84) = r[18].uw[0];
         word(call, call.sp() + 0x88) = r[2].uw[0];
         word(call, call.sp() + 0x8c) = r[3].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x6ad8));
+        r[4].ud[0] = sx(world().btStatus2Texture);
         r[5].ud[0] = sx(call.sp() + 0x80);
         r[6].ud[0] = sx(call.sp() + 0x70);
         r[7].ud[0] = 0x80;
@@ -217,7 +217,7 @@ namespace dc::game
     // void CharaStatusMsgDraw(int x, int y, int chara, int scaled, int alpha): the character's status word (gp -
     // 0x6B2C's table + 0x42C8, by character) gives the icon: 0x40 5, 0x20 2, 0x10 4, 8 1, 4 3 (the last set wins),
     // none -1; 0 when its HP (+ 0x12, a half) is 0 or less, or its 2 flag is set. The icon (column icon / 3, row
-    // icon % 3) drawn 68 x 36 at (x, y + 4 sin(phase)), 35 high, with the alpha, from gp - 0x6AD8's texture.
+    // icon % 3) drawn 68 x 36 at (x, y + 4 sin(phase)), 35 high, with the alpha, from btStatus2Texture.
     DC_ROUTINE(0x207bc0, "CharaStatusMsgDraw__Fiiiii", calls, none)
     {
         auto &r = call.ctx->r;
@@ -308,7 +308,7 @@ namespace dc::game
         word(call, call.sp() + 0x68) = 0x44;
         r[2].ud[0] = 0x23;
         word(call, call.sp() + 0x6c) = 0x23;
-        r[4].ud[0] = sx(gpWord(call, -0x6ad8));
+        r[4].ud[0] = sx(world().btStatus2Texture);
         r[5].ud[0] = sx(call.sp() + 0x60);
         r[6].ud[0] = sx(call.sp() + 0x70);
         r[7] = r[16];

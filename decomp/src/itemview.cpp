@@ -1,13 +1,13 @@
 // The menus' turning item model (the item polygon view). InitItemPolygonView starts reading an item's model and
-// textures (items 81..256: weapons and attachments; their paths from BtGetItemNamePath) into the buffer, read in
-// the background. EnterItemPolygonView, once both are in: the menu's texture block (gp - 0x6B08) replaced by the
-// item's (0x294320's LOADTEXTURE_INFO2), the model loaded into the allocator at 0x1DA8D90 just past the textures
+// textures (items 81..256: weapons and attachments; their paths from BtGetItemNamePath) into the buffer, read in the
+// background. EnterItemPolygonView, once both are in: the menu's texture block (world.h: itemMenuTexBlock) replaced by
+// the item's (0x294320's LOADTEXTURE_INFO2), the model loaded into the allocator at 0x1DA8D90 just past the textures
 // (LoadMDSFile, its frame kept), its place, turn and scale (0x2942F0, 0x294300, 0x294310) set from 0x294350..
-// LocalDrawItemPolygonView, while on, turns it by the right stick (1/32 of the stick a frame on each
-// axis, kept within a turn), grows (key 0x10) or shrinks (0x80) it within 5, ends the view on key 0x20, and draws
-// it (MGDraw); DrawItemPolygonView reloads the texture block and draws that as the menu's polygon pass. The
-// model's frame, loaded flag and on flag left guest RAM for the native world (world.h: itemViewFrame,
-// itemViewLoaded, itemViewOn). The debug item list (DebugItemGetKey, DrawItemDataView) is the view's other user.
+// LocalDrawItemPolygonView, while on, turns it by the right stick (1/32 of the stick a frame on each axis, kept within
+// a turn), grows (key 0x10) or shrinks (0x80) it within 5, ends the view on key 0x20, and draws it (MGDraw);
+// DrawItemPolygonView reloads the texture block and draws that as the menu's polygon pass. The model's frame, loaded
+// flag and on flag left guest RAM for the native world (world.h: itemViewFrame, itemViewLoaded, itemViewOn). The debug
+// item list (DebugItemGetKey, DrawItemDataView) is the view's other user.
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -28,7 +28,6 @@ namespace dc::game
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
 
-        constexpr int16_t kTextureBlock = -0x6b08;
         constexpr uint32_t kPad = 0x1cbc540, kPlace = 0x2942f0, kTurn = 0x294300, kScale = 0x294310;
         constexpr uint32_t kAlignment = 0x22bc00, kLoadFileBG = 0x13eab0, kGetReadBGFile = 0x13ec60,
                            kTextures = 0x1c75870, kMemcpy = 0x1033b0, kOn2 = 0x12b840;
@@ -174,7 +173,7 @@ namespace dc::game
         }
         f[2] = word(call, r[5].uw[0]);
         word(call, r[4].uw[0]) = f[2];
-        r[2].ud[0] = sx(gpWord(call, kTextureBlock));
+        r[2].ud[0] = sx(world().itemMenuTexBlock);
         word(call, call.sp() + 0x34) = r[2].uw[0];
         word(call, call.sp() + 0x40) = r[2].uw[0];
         r[4] = {};
@@ -191,7 +190,7 @@ namespace dc::game
         word(call, call.sp() + 0x3c) = r[2].uw[0];
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(gpWord(call, kTextureBlock));
+        r[5].ud[0] = sx(world().itemMenuTexBlock);
         if (call.callGuest(8, 0x133700, 0x22add4)) // CTextureManager::DeleteTextureBlock
             return;
     deleted:
@@ -485,7 +484,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(gpWord(call, kTextureBlock));
+        r[4].ud[0] = sx(world().itemMenuTexBlock);
         if (call.callGuest(8, 0x22d0e0, 0x22b1c4)) // MenuTextureReload
             return;
     reloaded:

@@ -2078,10 +2078,10 @@ namespace dc::game
         r[5].ud[0] = sx(call.sp() + 0x60);
         r[4].ud[0] = 2;
     L1dc9788:
-        bozo::load128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[3]);
+        lq(call.ram, r[6].uw[0], &r[3]);
         r[6].ud[0] = sx(r[6].uw[0] + 0x10);
         r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[3]);
+        sq(call.ram, r[5].uw[0], &r[3]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         if (sd(r[4].ud[0]) > 0)
         {
@@ -2096,10 +2096,10 @@ namespace dc::game
         r[5].ud[0] = sx(call.sp() + 0x90);
         r[4].ud[0] = 2;
     L1dc97bc:
-        bozo::load128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[3]);
+        lq(call.ram, r[6].uw[0], &r[3]);
         r[6].ud[0] = sx(r[6].uw[0] + 0x10);
         r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[3]);
+        sq(call.ram, r[5].uw[0], &r[3]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         if (sd(r[4].ud[0]) > 0)
         {

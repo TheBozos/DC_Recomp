@@ -41,7 +41,7 @@ namespace dc::game
             const auto &r = ctx->r;
             const uint32_t a3 = r[7].uw[0], t0 = r[8].uw[0], a2 = r[6].uw[0], a0 = r[4].uw[0], a1 = r[5].uw[0];
             const uint32_t v1 = r[3].uw[0], t1 = r[9].uw[0];
-            auto load = [&](uint32_t a, int n) { bozo::load128(call.ram, ctx, call.rt, a, &vf[n]); };
+            auto load = [&](uint32_t a, int n) { lq(call.ram, a, &vf[n]); };
             using bozo::vu0::bc;
             load(a3 + 0x30, 4);
             load(t0, 10);
@@ -73,12 +73,12 @@ namespace dc::game
             load(v1 + 0x20, 22);
             load(v1 + 0x30, 23);
             bozo::vu0::madd(ctx, vf[11], acc, vf[15], bc(vf[9], 0), 14);
-            bozo::store128(call.ram, ctx, call.rt, a1, &vf[11]);
+            sq(call.ram, a1, &vf[11]);
             bozo::vu0::mul(ctx, acc, vf[20], bc(vf[11], 0), 15);
             bozo::vu0::madd(ctx, acc, acc, vf[21], bc(vf[11], 1), 15);
             bozo::vu0::madd(ctx, acc, acc, vf[22], bc(vf[11], 2), 15);
             bozo::vu0::madd(ctx, vf[16], acc, vf[23], bc(vf[11], 3), 15);
-            bozo::store128(call.ram, ctx, call.rt, t1, &vf[16]);
+            sq(call.ram, t1, &vf[16]);
         }
     }
 

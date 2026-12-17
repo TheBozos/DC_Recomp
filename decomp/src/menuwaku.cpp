@@ -120,10 +120,10 @@ namespace dc::game
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(0x293e40);
         r[4].ud[0] = sx(call.sp() + 0xa0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0] + 0x10, &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0] + 0x10, &r[2]);
+        lq(call.ram, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0] + 0x10, &r[2]);
+        sq(call.ram, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0] + 0x10, &r[2]);
         r[2].ud[0] = sx(r[23].uw[0] << 4);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[16].ud[0] = sx(r[2].uw[0] + 0xa0);

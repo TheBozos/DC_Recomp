@@ -406,6 +406,11 @@ driver's, touched all the time). In on mode only: the check copies all of RAM ar
   vectored handler, which puts that block back in its guest pages and lets the access run on. It comes home as soon
   as the decompiled routine's call that took it out returns, else at a decompiled routine's entry in a later frame.
   "[dc:record]" at exit lists, by block, the callees that took it out and every touch.
+- **Every access a decompiled routine makes goes through `at()`**: its views, `word()`, and its 128-bit `lq`/`sq`
+  (guest.h; the engine's own `load128`/`store128` read flat guest RAM, which would take a block out).
+- **The libraries' `memcpy` and `memset`** called by a decompiled routine on a native block do not take it out: the
+  bytes move through `at()`, then the library runs with 0 bytes (its return value and pc as before; the engine charges
+  no time by length). "[dc:record] natively" counts them. Guest code's calls still take the block out.
 - **Save states** keep the blocks in the RAM section: saving or loading touches the pages, which brings them out first.
 - DC_RECORD=0 keeps them in guest RAM.
 

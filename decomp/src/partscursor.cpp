@@ -318,8 +318,8 @@ namespace dc::game
         r[4].ud[0] = sx(sp() + 0x190);
         {
             const uint32_t from = r[2].uw[0];
-            bozo::load128(call.ram, call.ctx, call.rt, from, &r[2]);
-            bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+            lq(call.ram, from, &r[2]);
+            sq(call.ram, r[4].uw[0], &r[2]);
         }
         if (call.callGuest(8, kSetColor, 0x1a42c4))
             return;

@@ -2912,8 +2912,8 @@ namespace dc::game
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc2750;
         r[4].ud[0] = sx(call.sp() + 0x130);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[5].ud[0] = 3;
         r[6].ud[0] = 0x40;
         r[7] = {};
@@ -3607,9 +3607,9 @@ namespace dc::game
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc1b40;
         r[4].ud[0] = sx(call.sp() + 0x640);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0], &r[3]);
         r[2].ud[0] = dword(call, 0x1dc1b50);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
@@ -3728,9 +3728,9 @@ namespace dc::game
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc1b40;
         r[4].ud[0] = sx(call.sp() + 0x660);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0], &r[3]);
         r[2].ud[0] = dword(call, 0x1dc1b50);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
@@ -5375,19 +5375,19 @@ namespace dc::game
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc2900;
         r[6].ud[0] = sx(call.sp() + 0x30);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[5]);
+        lq(call.ram, r[2].uw[0], &r[5]);
         r[3].ud[0] = dword(call, 0x1dc2910);
         f[2] = word(call, 0x1dc2918);
-        bozo::store128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[5]);
+        sq(call.ram, r[6].uw[0], &r[5]);
         dword(call, r[6].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[6].uw[0] + 0x18) = f[2];
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc2920;
         r[6].ud[0] = sx(call.sp() + 0x50);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[5]);
+        lq(call.ram, r[2].uw[0], &r[5]);
         r[3].ud[0] = dword(call, 0x1dc2930);
         f[2] = word(call, 0x1dc2938);
-        bozo::store128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[5]);
+        sq(call.ram, r[6].uw[0], &r[5]);
         dword(call, r[6].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[6].uw[0] + 0x18) = f[2];
         r[16].ud[0] = sx(r[4].uw[0] << 2);
@@ -6828,10 +6828,10 @@ namespace dc::game
         r[4].ud[0] = 0x1dd5740;
         r[3].ud[0] = 4;
     L1db8ad4:
-        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[5].uw[0], &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x10);
         if (sd(r[3].ud[0]) > 0)
         {
@@ -7194,12 +7194,12 @@ namespace dc::game
         r[5].ud[0] = 0x1df5eb0;
         r[4].ud[0] = 0x140;
     L1db8f74:
-        bozo::load128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[3]);
-        bozo::load128(call.ram, call.ctx, call.rt, (r[6].uw[0] + 0x10), &r[2]);
+        lq(call.ram, r[6].uw[0], &r[3]);
+        lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
         r[6].ud[0] = sx(r[6].uw[0] + 0x20);
         r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[3]);
-        bozo::store128(call.ram, call.ctx, call.rt, (r[5].uw[0] + 0x10), &r[2]);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x20);
         if (sd(r[4].ud[0]) > 0)
         {

@@ -459,9 +459,9 @@ namespace dc::game
         // Osmond's texture file: the texture entry (0x1DC2820) to sp + 0x1C0, the file copied into the allocator.
         r[2].ud[0] = sx(0x1dc2820);
         r[4].ud[0] = sx(call.sp() + 0x1c0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0], &r[3]);
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x10};
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         *Ptr<uint64_t>{call.ram, r[4].uw[0] + 0x10} = r[2].ud[0];
         if (file(0x1dc3188, 0x1d8, 0x1dba718))
             return;

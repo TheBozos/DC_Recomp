@@ -48,6 +48,11 @@ namespace dc::decomp
         std::abort(); // not RAM: a decompiled routine must not get here (the recompiled one handles devices)
     }
 
+    // lq and sq: the 16 bytes at the address with its low 4 bits cleared, wherever they live (at(): a native block's
+    // home, else guest RAM or the scratchpad).
+    inline void lq(uint8_t *ram, uint32_t address, void *out) { std::memcpy(out, at(ram, address & ~15u, 16), 16); }
+    inline void sq(uint8_t *ram, uint32_t address, const void *in) { std::memcpy(at(ram, address & ~15u, 16), in, 16); }
+
     // A guest pointer: the 32-bit address, typed. `->` and `*` reach the view over the bytes.
     template <typename T>
     struct Ptr

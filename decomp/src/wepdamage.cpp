@@ -237,8 +237,8 @@ namespace dc::game
         r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
         r[2].ud[0] = kNumberRect;
         r[8].ud[0] = sx(call.sp() + 0xd0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[8].uw[0], &r[2]);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[8].uw[0], &r[2]);
         r[2].ud[0] = sx(local(0xb8));
         r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         r[4] = r[22];
@@ -694,9 +694,9 @@ namespace dc::game
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = 0x26b1d0;
         r[4].ud[0] = sx(call.sp() + 0x70);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0], &r[3]);
         r[2].ud[0] = dword(call, 0x26b1e0);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[4].ud[0] = sx(world().dunStatus);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x4)));

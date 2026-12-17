@@ -252,10 +252,10 @@ namespace dc::game
         r[4].ud[0] = sx(r[18].uw[0] + 0x10);
         r[3].ud[0] = 5;
     L14a9c4:
-        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[5].uw[0], &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x10);
         if (sd(r[3].ud[0]) > 0)
         {
@@ -267,10 +267,10 @@ namespace dc::game
         r[4].ud[0] = sx(r[18].uw[0] + 0x70);
         r[3].ud[0] = 5;
     L14a9ec:
-        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[5].uw[0], &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x10);
         if (sd(r[3].ud[0]) > 0)
         {
@@ -281,8 +281,8 @@ namespace dc::game
         r[3].ud[0] = 1;
         word(call, r[18].uw[0] + 0x60) = r[3].uw[0];
         r[2].ud[0] = sx(call.sp() + 0xe0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, (r[18].uw[0] + 0xc0), &r[2]);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, (r[18].uw[0] + 0xc0), &r[2]);
         f[1] = word(call, r[16].uw[0]);
         f[0] = word(call, r[20].uw[0] + 0x4);
         f[1] = bozo::fadd(call.ctx, f[1], f[0]);
@@ -356,9 +356,9 @@ namespace dc::game
         f[0] = word(call, r[17].uw[0]);
         word(call, r[19].uw[0] + 0x8) = f[0];
     L14ab18:
-        bozo::load128(call.ram, call.ctx, call.rt, r[19].uw[0], &r[2]);
+        lq(call.ram, r[19].uw[0], &r[2]);
         r[6].ud[0] = sx(call.sp() + 0x170);
-        bozo::store128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[2]);
+        sq(call.ram, r[6].uw[0], &r[2]);
         f[1] = word(call, call.sp() + 0x174);
         r[2].ud[0] = 0x40800000;
         f[0] = r[2].uw[0];

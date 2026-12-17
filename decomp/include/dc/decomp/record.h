@@ -30,6 +30,10 @@ namespace dc::decomp::record
     // At a decompiled routine's entry (the EE thread, no guest code half-way through an instruction): reclaims the
     // blocks evicted in an earlier host frame.
     void reclaim();
+    // Before a decompiled routine's call of the libraries' memcpy or memset (native services, which copy guest RAM
+    // directly) whose bytes reach a native block: moves the bytes itself, through at(), and says so (true). The caller
+    // then runs the library with 0 bytes (its return value and pc as before), so the block stays home.
+    bool libc(uint8_t *ram, uint32_t callee, uint32_t to, uint32_t from, uint32_t bytes);
     // The blocks in their native homes now (a bit each).
     uint32_t native();
     // After a decompiled routine's call of guest or native code (Call::callGuest), `before` the blocks native before

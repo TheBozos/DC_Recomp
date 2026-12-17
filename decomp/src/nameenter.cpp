@@ -295,8 +295,8 @@ namespace dc::game
         r[3].ud[0] = 0x290000;
         r[3].ud[0] = 0x2959d0;
         r[4].ud[0] = sx(call.sp() + 0x90);
-        bozo::load128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[3]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        lq(call.ram, r[3].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x80)));
         half(call, call.sp() + 0x90) = static_cast<uint16_t>(r[5].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
@@ -312,8 +312,8 @@ namespace dc::game
         r[3].ud[0] = 0x290000;
         r[3].ud[0] = 0x2959e0;
         r[4].ud[0] = sx(call.sp() + 0xa0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[3]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        lq(call.ram, r[3].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         r[16] = {};
         goto L238a38;
     L2389d0:
@@ -536,10 +536,10 @@ namespace dc::game
         r[3].ud[0] = 0x290000;
         r[3].ud[0] = 0x2959f0;
         r[8].ud[0] = sx(call.sp() + 0x90);
-        bozo::load128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[7]);
+        lq(call.ram, r[3].uw[0], &r[7]);
         r[6].ud[0] = dword(call, 0x295a00);
         f[3] = word(call, 0x295a08);
-        bozo::store128(call.ram, call.ctx, call.rt, r[8].uw[0], &r[7]);
+        sq(call.ram, r[8].uw[0], &r[7]);
         dword(call, r[8].uw[0] + 0x10) = r[6].ud[0];
         word(call, r[8].uw[0] + 0x18) = f[3];
         r[1].ud[0] = 0x1db0000;
@@ -870,10 +870,10 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0xc0);
         r[3].ud[0] = 2;
     L239168:
-        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[5].uw[0], &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x10);
         if (sd(r[3].ud[0]) > 0)
         {
@@ -890,10 +890,10 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0xf0);
         r[3].ud[0] = 2;
     L2391a4:
-        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[5].uw[0], &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x10);
         if (sd(r[3].ud[0]) > 0)
         {
@@ -1470,10 +1470,10 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x20);
         r[3].ud[0] = 2;
     L239a5c:
-        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[5].uw[0], &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x10);
         if (sd(r[3].ud[0]) > 0)
         {
@@ -1671,10 +1671,10 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x60);
         r[3].ud[0] = 2;
     L239c20:
-        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[5].uw[0], &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x10);
         if (sd(r[3].ud[0]) > 0)
         {
@@ -1981,10 +1981,10 @@ namespace dc::game
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x295ae0;
         r[8].ud[0] = sx(call.sp() + 0x90);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[7]);
+        lq(call.ram, r[2].uw[0], &r[7]);
         f[6] = word(call, 0x295af0);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x295af4)));
-        bozo::store128(call.ram, call.ctx, call.rt, r[8].uw[0], &r[7]);
+        sq(call.ram, r[8].uw[0], &r[7]);
         word(call, r[8].uw[0] + 0x10) = f[6];
         half(call, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
@@ -1999,10 +1999,10 @@ namespace dc::game
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x295b00;
         r[8].ud[0] = sx(call.sp() + 0xb0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[7]);
+        lq(call.ram, r[2].uw[0], &r[7]);
         f[6] = word(call, 0x295b10);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x295b14)));
-        bozo::store128(call.ram, call.ctx, call.rt, r[8].uw[0], &r[7]);
+        sq(call.ram, r[8].uw[0], &r[7]);
         word(call, r[8].uw[0] + 0x10) = f[6];
         half(call, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
@@ -3457,10 +3457,10 @@ namespace dc::game
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x295b30;
         r[5].ud[0] = sx(call.sp() + 0x90);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[4]);
+        lq(call.ram, r[2].uw[0], &r[4]);
         r[3].ud[0] = dword(call, 0x295b40);
         f[2] = word(call, 0x295b48);
-        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[4]);
+        sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[5].uw[0] + 0x18) = f[2];
         r[1].ud[0] = 0x1db0000;

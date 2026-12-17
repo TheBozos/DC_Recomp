@@ -50,6 +50,9 @@ namespace dc::decomp
                 return n;
             }
             alignas(64) uint8_t g_pool[poolSize()];
+            // The libraries' memcpy and memset (native services: they copy guest RAM directly).
+            constexpr uint32_t kMemcpy = 0x1033B0u, kMemset = 0x103568u;
+            uint64_t g_libc[2] = {}; // the calls whose bytes moved natively: memcpy, memset
 
             struct Block
             {
@@ -190,6 +193,36 @@ namespace dc::decomp
 #endif
         }
 
+        bool libc(uint8_t *ram, uint32_t callee, uint32_t to, uint32_t from, uint32_t bytes)
+        {
+            if ((callee != kMemcpy && callee != kMemset) || !bytes || !g_ram)
+                return false;
+            auto touches = [](uint32_t a, uint32_t n)
+            {
+                for (const NativeBlock &b : g_blocks)
+                    if (b.native && a < b.lo + b.size && a + n > b.lo)
+                        return true;
+                return false;
+            };
+            if (!touches(to, bytes) && !(callee == kMemcpy && touches(from, bytes)))
+                return false;
+            // Byte by byte through at(): each byte where it lives (a block's native home, else guest RAM); memcpy as
+            // the library's memmove, through a copy.
+            if (callee == kMemset)
+                for (uint32_t i = 0; i < bytes; ++i)
+                    *at(ram, to + i, 1) = static_cast<uint8_t>(from);
+            else
+            {
+                std::vector<uint8_t> copy(bytes);
+                for (uint32_t i = 0; i < bytes; ++i)
+                    copy[i] = *at(ram, from + i, 1);
+                for (uint32_t i = 0; i < bytes; ++i)
+                    *at(ram, to + i, 1) = copy[i];
+            }
+            ++g_libc[callee == kMemset];
+            return true;
+        }
+
         uint32_t native()
         {
             uint32_t mask = 0;
@@ -234,6 +267,9 @@ namespace dc::decomp
 
         void report(const std::function<std::string(uint32_t)> &name)
         {
+            if (g_libc[0] || g_libc[1])
+                std::printf("[dc:record] natively: %llu memcpy, %llu memset\n", (unsigned long long)g_libc[0],
+                            (unsigned long long)g_libc[1]);
             for (int i = 0; i < kBlocks; ++i)
             {
                 const Block &b = g_state[i];

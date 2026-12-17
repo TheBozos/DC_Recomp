@@ -1515,9 +1515,9 @@ namespace dc::game
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc1b40;
         r[4].ud[0] = sx(call.sp() + 0xe0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0], &r[3]);
         r[2].ud[0] = dword(call, 0x1dc1b50);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));
         r[2].ud[0] = sx(r[2].uw[0] << 2);

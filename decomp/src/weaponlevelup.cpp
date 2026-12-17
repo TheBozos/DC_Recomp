@@ -104,10 +104,10 @@ namespace dc::game
         };
         // A table's quadwords (count of them) from r5 to r4.
         const auto quads = [&] {
-            bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+            lq(call.ram, r[5].uw[0], &r[2]);
             r[5].ud[0] = sx(r[5].uw[0] + 0x10);
             r[3].ud[0] = sx(r[3].uw[0] - 1);
-            bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+            sq(call.ram, r[4].uw[0], &r[2]);
             r[4].ud[0] = sx(r[4].uw[0] + 0x10);
             return sd(r[3].ud[0]) > 0;
         };
@@ -262,9 +262,9 @@ namespace dc::game
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(0x295920);
         r[4].ud[0] = sx(call.sp() + 0x80);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0], &r[3]);
         f[2] = word(call, r[2].uw[0] + 0x10);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         word(call, r[4].uw[0] + 0x10) = f[2];
         r[2].ud[0] = 0x290000;
         r[5].ud[0] = sx(0x295940);
@@ -379,8 +379,8 @@ namespace dc::game
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(0x295980);
         r[3].ud[0] = sx(call.sp() + 0x120);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
         r[2].ud[0] = half(0x1302);
         r[4].ud[0] = sx(r[2].uw[0] - 4);
         r[1].ud[0] = r[4].ud[0] < 0xa ? 1 : 0;

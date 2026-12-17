@@ -674,12 +674,12 @@ namespace dc::game
         };
         // One 32-byte step of a table copy (r6 from, r5 to, r4 the pairs left).
         const auto pair = [&] {
-            bozo::load128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[3]);
-            bozo::load128(call.ram, call.ctx, call.rt, r[6].uw[0] + 0x10, &r[2]);
+            lq(call.ram, r[6].uw[0], &r[3]);
+            lq(call.ram, r[6].uw[0] + 0x10, &r[2]);
             r[6].ud[0] = sx(r[6].uw[0] + 0x20);
             r[4].ud[0] = sx(r[4].uw[0] - 1);
-            bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[3]);
-            bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0] + 0x10, &r[2]);
+            sq(call.ram, r[5].uw[0], &r[3]);
+            sq(call.ram, r[5].uw[0] + 0x10, &r[2]);
             r[5].ud[0] = sx(r[5].uw[0] + 0x20);
             return sd(r[4].ud[0]) > 0;
         };
@@ -864,10 +864,10 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0xc0);
         r[3].ud[0] = 4;
     sysCopy:
-        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[5].uw[0], &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[3].ud[0] = sx(r[3].uw[0] - 1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x10);
         if (sd(r[3].ud[0]) > 0)
         {
@@ -1028,8 +1028,8 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x840);
         r[2].ud[0] = 0x1d30000;
         r[3].ud[0] = sx(0x1d35770);
-        bozo::load128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        lq(call.ram, r[4].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
         r[2].ud[0] = 1;
         word(call, 0x1d35784) = 1;
         word(call, 0x1d35788) = 1;
@@ -1563,8 +1563,8 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] + call.sp());
         r[3].ud[0] = sx(r[3].uw[0] + 0x140);
         r[9].ud[0] = sx(call.sp() + 0x180);
-        bozo::load128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[3]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[9].uw[0], &r[3]);
+        lq(call.ram, r[3].uw[0], &r[3]);
+        sq(call.ram, r[9].uw[0], &r[3]);
         // The digits' strip.
         local(0x190) = 0;
         local(0x194) = 0;
@@ -1643,8 +1643,8 @@ namespace dc::game
         // A digit (sp + 0x9C + 4 n, most significant first): its strip five to a row.
         r[2].ud[0] = sx(call.sp() + 0x190);
         r[3].ud[0] = sx(call.sp() + 0x1a0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
         r[2].ud[0] = sx(r[21].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[5].ud[0] = at(r[2].uw[0] + 0x9c);
@@ -2133,8 +2133,8 @@ namespace dc::game
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = sx(0x2694d0);
         r[5].ud[0] = sx(call.sp() + 0xa0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[5].uw[0], &r[2]);
         local(0xa0) = f[22];
         local(0xa8) = f[20];
         r[4].ud[0] = sx(call.sp() + 0x90);

@@ -781,8 +781,8 @@ namespace dc::game
         r[4].ud[0] = sx(sp);
         r[2].ud[0] = 0x1d20000;
         r[3].ud[0] = sx(0x1d18f60);
-        bozo::load128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        lq(call.ram, r[4].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
         r[2].ud[0] = 1;
     }
 
@@ -1176,8 +1176,8 @@ namespace dc::game
             word(call, call.sp() + at + 0xc) = wd;
             r[6].ud[0] = sx(call.sp() + at);
             r[7].ud[0] = sx(call.sp() + 0x50);
-            bozo::load128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[6]);
-            bozo::store128(call.ram, call.ctx, call.rt, r[7].uw[0], &r[6]);
+            lq(call.ram, r[6].uw[0], &r[6]);
+            sq(call.ram, r[7].uw[0], &r[6]);
         };
         // n mod 2 or 8 the MIPS way (the remainder keeps n's sign).
         auto rem = [&](uint32_t mask) {

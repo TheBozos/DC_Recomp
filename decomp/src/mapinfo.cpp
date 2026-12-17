@@ -543,8 +543,8 @@ namespace dc::game
             goto out;
         r[2].ud[0] = sx(0x26a6a0);
         r[5].ud[0] = sx(call.sp() + 0x1850);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
-        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[5].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x60);
         r[6] = r[5];
         if (call.callGuest(8, 0x128d60, 0x19e87c)) // CFrame::GetWorldPosition

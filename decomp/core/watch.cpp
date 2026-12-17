@@ -23,11 +23,11 @@ namespace dc::decomp::watch
         struct Range { uint32_t lo, hi; };
         struct Key
         {
-            uint32_t pc, offset; // the guest pc; the touched guest address's offset in its range
+            uint32_t pc, range, offset; // the guest pc; the touched guest address's range (its lo), and offset in it
             bool write;
             bool operator<(const Key &o) const
             {
-                return std::tie(pc, offset, write) < std::tie(o.pc, o.offset, o.write);
+                return std::tie(pc, range, offset, write) < std::tie(o.pc, o.range, o.offset, o.write);
             }
         };
 
@@ -102,7 +102,7 @@ namespace dc::decomp::watch
                         if (guest >= r.lo && guest < r.hi)
                         {
                             inside = true;
-                            ++g_byGuest[{g_pc ? g_pc() : 0, guest - r.lo, write}];
+                            ++g_byGuest[{g_pc ? g_pc() : 0, r.lo, guest - r.lo, write}];
                             ++g_byNative[chain(*e->ContextRecord, write)];
                             break;
                         }
@@ -188,18 +188,18 @@ namespace dc::decomp::watch
             return;
         stop();
         std::lock_guard<std::mutex> lock(g_mutex);
-        // By guest function: its touches, reads and writes, and the offsets' span.
+        // By range and guest function: its touches, reads and writes, and the offsets' span.
         struct Sum { uint64_t reads = 0, writes = 0; uint32_t lo = ~0u, hi = 0; std::string name; };
-        std::map<std::string, Sum> byName;
+        std::map<std::pair<uint32_t, std::string>, Sum> byName;
         for (const auto &[k, n] : g_byGuest)
         {
             const std::string f = name ? name(k.pc) : std::string();
-            Sum &s = byName[f.empty() ? "?" : f];
+            Sum &s = byName[{k.range, f.empty() ? "?" : f}];
             (k.write ? s.writes : s.reads) += n;
             s.lo = std::min(s.lo, k.offset);
             s.hi = std::max(s.hi, k.offset);
         }
-        std::vector<std::pair<uint64_t, std::string>> order;
+        std::vector<std::pair<uint64_t, std::pair<uint32_t, std::string>>> order;
         for (const auto &[f, s] : byName)
             order.emplace_back(s.reads + s.writes, f);
         std::sort(order.rbegin(), order.rend());
@@ -208,8 +208,9 @@ namespace dc::decomp::watch
         for (const auto &[n, f] : order)
         {
             const Sum &s = byName[f];
-            std::printf("[dc:watch] guest %10llu reads %10llu writes  +0x%05x..+0x%05x  %s\n",
-                        (unsigned long long)s.reads, (unsigned long long)s.writes, s.lo, s.hi, f.c_str());
+            std::printf("[dc:watch] guest %10llu reads %10llu writes  0x%07x +0x%05x..+0x%05x  %s\n",
+                        (unsigned long long)s.reads, (unsigned long long)s.writes, f.first, s.lo, s.hi,
+                        f.second.c_str());
         }
         for (const auto &[k, n] : g_byNative)
         {
@@ -222,7 +223,7 @@ namespace dc::decomp::watch
         // The pcs themselves, for a closer look (DC_WATCH_PCS=1).
         if (std::getenv("DC_WATCH_PCS"))
             for (const auto &[k, n] : g_byGuest)
-                std::printf("[dc:watch] pc 0x%08x +0x%05x %s %llu\n", k.pc, k.offset, k.write ? "write" : "read",
-                            (unsigned long long)n);
+                std::printf("[dc:watch] pc 0x%08x 0x%07x +0x%05x %s %llu\n", k.pc, k.range, k.offset,
+                            k.write ? "write" : "read", (unsigned long long)n);
     }
 }

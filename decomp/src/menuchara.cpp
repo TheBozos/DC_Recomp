@@ -24,10 +24,10 @@ namespace dc::game
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
-        void load(const Call &call, uint32_t a, int reg) { bozo::load128(call.ram, call.ctx, call.rt, a, &call.ctx->r[reg]); }
+        void load(const Call &call, uint32_t a, int reg) { lq(call.ram, a, &call.ctx->r[reg]); }
         void store(const Call &call, uint32_t a, int reg)
         {
-            bozo::store128(call.ram, call.ctx, call.rt, a, &call.ctx->r[reg]);
+            sq(call.ram, a, &call.ctx->r[reg]);
         }
     }
 

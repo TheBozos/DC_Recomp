@@ -574,7 +574,13 @@ namespace dc::decomp
             // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
             // does a recursive call's return there; the thread then runs on from there in recompiled code.
             const uint32_t native = record::native(); // the native blocks (record.h), if the callee takes one out
+            const uint64_t bytes = ctx->r[6].ud[0];
+            const bool moved = native && record::libc(ram, callee, ctx->r[4].uw[0], ctx->r[5].uw[0], ctx->r[6].uw[0]);
+            if (moved)
+                ctx->r[6].ud[0] = 0; // memcpy or memset with its bytes moved: the library runs with none
             bozo_call_indirect(ram, ctx, rt, callee);
+            if (moved)
+                ctx->r[6].ud[0] = bytes; // (as the library leaves it)
             if (ctx->leaving)
                 return true; // (a block taken out comes home at a routine's entry in a later frame)
             if (native)

@@ -43,9 +43,9 @@ namespace dc::game
             auto &r = call.ctx->r;
             auto &f = call.ctx->fu;
             const World &w = world();
-            bozo::load128(call.ram, call.ctx, call.rt, from, &r[3]);
+            lq(call.ram, from, &r[3]);
             f[2] = word(call, from + 0x10);
-            bozo::store128(call.ram, call.ctx, call.rt, to, &r[3]);
+            sq(call.ram, to, &r[3]);
             word(call, to + 0x10) = f[2];
             r[2].ud[0] = sx(world().editMenuGroup);
             word(call, to) = r[2].uw[0];
@@ -218,9 +218,9 @@ namespace dc::game
             goto out;
         r[2].ud[0] = sx(0x293d20);
         r[4].ud[0] = sx(call.sp() + 0x30);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0], &r[3]);
         r[2].ud[0] = dword(call, r[2].uw[0] + 0x10);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = sx((static_cast<uint32_t>(cursor()) << 2) + call.sp());
@@ -1570,10 +1570,10 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x80);
         r[3].ud[0] = 2;
     copyInfo:
-        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        lq(call.ram, r[5].uw[0], &r[2]);
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[3].ud[0] = sx(r[3].uw[0] - 1);
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        sq(call.ram, r[4].uw[0], &r[2]);
         r[4].ud[0] = sx(r[4].uw[0] + 0x10);
         if (sd(r[3].ud[0]) > 0)
         {
@@ -2941,10 +2941,10 @@ namespace dc::game
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(0x293c80);
         r[5].ud[0] = sx(call.sp() + 0xa0);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[4]);
+        lq(call.ram, r[2].uw[0], &r[4]);
         r[3].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x10};
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0x18}));
-        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[4]);
+        sq(call.ram, r[5].uw[0], &r[4]);
         *Ptr<uint64_t>{call.ram, r[5].uw[0] + 0x10} = r[3].ud[0];
         *Ptr<uint16_t>{call.ram, r[5].uw[0] + 0x18} = static_cast<uint16_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x2102e0, 0x210710)) // GetEditMenuMax

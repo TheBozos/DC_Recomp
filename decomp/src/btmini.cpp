@@ -2154,9 +2154,9 @@ namespace dc::game
         r[2].ud[0] = 0x280000;
         r[2].ud[0] = sx(0x27e7f0);
         r[4].ud[0] = sx(call.sp() + 0x40);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0], &r[3]);
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x10};
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         *Ptr<uint64_t>{call.ram, r[4].uw[0] + 0x10} = r[2].ud[0];
         r[5].ud[0] = sx(0xffffffff);
         row();
@@ -3136,9 +3136,9 @@ namespace dc::game
         r[2].ud[0] = 0x280000;
         r[2].ud[0] = sx(0x27e7d0); // the box packs' names, "dun/mainchara/c01d_ex00.chr"...
         r[4].ud[0] = sx(call.sp() + 0x20);
-        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        lq(call.ram, r[2].uw[0], &r[3]);
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x10};
-        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        sq(call.ram, r[4].uw[0], &r[3]);
         *Ptr<uint64_t>{call.ram, r[4].uw[0] + 0x10} = r[2].ud[0];
         w.btBigItem = r[16].uw[0];
         r[5].ud[0] = sx(0xffffffff);

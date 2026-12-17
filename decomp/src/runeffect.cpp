@@ -878,4 +878,153 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_RESUMES(0x163ee0, 0x163f44, 0x163f5c, 0x163f6c, 0x163f7c, 0x163f8c, 0x163f9c, 0x163fac, 0x163fbc, 0x163fcc);
+
+    // CCandleEffect::Draw(): it calls MGRotTransPers3DSprite, MGSetGsZBUF, fptosi, MGSetGsALPHA, GetVif1Packet,
+    // set3DSprite.
+    DC_ROUTINE(0x163b20, "Draw__13CCandleEffectFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x163b98: goto L163b98;
+        case 0x163c60: goto L163c60;
+        case 0x163c6c: goto L163c6c;
+        case 0x163ca4: goto L163ca4;
+        case 0x163cc0: goto L163cc0;
+        case 0x163ce0: goto L163ce0;
+        case 0x163cec: goto L163cec;
+        case 0x163cf8: goto L163cf8;
+        default: break;
+        }
+        call.open(0xa0, saves);
+        r[16] = r[4];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        if (r[3].ud[0] == 0)
+            goto L163b50;
+        r[3].ud[0] = sx(word(call, r[16].uw[0]));
+        if (r[3].ud[0] != 0)
+            goto L163b58;
+    L163b50:
+        goto L163cf8;
+    L163b58:
+        f[0] = word(call, r[16].uw[0] + 0x10);
+        word(call, call.sp() + 0x40) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0x14);
+        word(call, call.sp() + 0x44) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0x18);
+        word(call, call.sp() + 0x48) = f[0];
+        r[2].ud[0] = 0x3f800000;
+        word(call, call.sp() + 0x4c) = r[2].uw[0];
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[5].ud[0] = sx(call.sp() + 0x60);
+        r[6].ud[0] = sx(call.sp() + 0x40);
+        f[12] = word(call, r[16].uw[0] + 0x20);
+        f[13] = word(call, r[16].uw[0] + 0x24);
+        r[7] = {};
+        if (call.callGuest(8, 0x12e740, 0x163b98)) // MGRotTransPers3DSprite
+            return;
+    L163b98:
+        if (r[2].ud[0] == 0)
+            goto L163cf8;
+        r[4].ud[0] = sx(call.sp() + 0x64);
+        r[3].ud[0] = sx(word(call, call.sp() + 0x54));
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(call.sp() + 0x9c);
+        f[0] = gpWord(call, -0x78f4);
+        word(call, r[2].uw[0]) = f[0];
+        r[3].ud[0] = sx(call.sp() + 0x88);
+        r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
+        dword(call, r[3].uw[0]) = r[2].ud[0];
+        r[3].ud[0] = byte(call, call.sp() + 0x88);
+        r[5].ud[0] = 0 & 0x3;
+        r[2].ud[0] = sx(0xfffffffc);
+        r[2].ud[0] = r[3].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[5].ud[0];
+        byte(call, call.sp() + 0x88) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4].ud[0] = byte(call, call.sp() + 0x88);
+        r[3].ud[0] = 0 + 0x8;
+        r[2].ud[0] = sx(0xfffffff3);
+        r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        byte(call, call.sp() + 0x88) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4].ud[0] = byte(call, call.sp() + 0x88);
+        r[3].ud[0] = sx(r[5].uw[0] << 4);
+        r[2].ud[0] = sx(0xffffffcf);
+        r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        byte(call, call.sp() + 0x88) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4].ud[0] = byte(call, call.sp() + 0x88);
+        r[3].ud[0] = 0 + 0x40;
+        r[2].ud[0] = sx(0xffffff3f);
+        r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        byte(call, call.sp() + 0x88) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0x90);
+        r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
+        dword(call, r[4].uw[0]) = r[2].ud[0];
+        r[5].ud[0] = byte(call, call.sp() + 0x94);
+        r[3].ud[0] = 0 + 0x1;
+        r[2].ud[0] = sx(0xfffffffe);
+        r[2].ud[0] = r[5].ud[0] & r[2].ud[0];
+        r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
+        byte(call, call.sp() + 0x94) = static_cast<uint8_t>(r[2].uw[0]);
+        if (call.callGuest(8, 0x12eec0, 0x163c60)) // MGSetGsZBUF
+            return;
+    L163c60:
+        f[12] = word(call, r[16].uw[0] + 0x4);
+        if (call.callGuest(8, 0x1110b0, 0x163c6c)) // fptosi
+            return;
+    L163c6c:
+        r[3].ud[0] = 7;
+        r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+        r[2].ud[0] = r[3].ud[0] & 0x3;
+        if (sd(r[3].ud[0]) >= 0)
+            goto L163c8c;
+        if (r[2].ud[0] == 0)
+            goto L163c8c;
+        r[2].ud[0] = sx(r[2].uw[0] - 0x4);
+    L163c8c:
+        r[17].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 2));
+        r[18].ud[0] = sx(r[2].uw[0] << 5);
+        r[4].ud[0] = sx(call.sp() + 0x88);
+        if (call.callGuest(8, 0x12ef90, 0x163ca4)) // MGSetGsALPHA
+            return;
+    L163ca4:
+        word(call, call.sp() + 0x70) = r[17].uw[0];
+        word(call, call.sp() + 0x74) = r[18].uw[0];
+        r[2].ud[0] = 0x20;
+        word(call, call.sp() + 0x78) = r[2].uw[0];
+        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        if (call.callGuest(8, 0x12e280, 0x163cc0)) // GetVif1Packet
+            return;
+    L163cc0:
+        r[4] = r[2];
+        r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+        r[6].ud[0] = sx(call.sp() + 0x70);
+        r[7].ud[0] = sx(call.sp() + 0x50);
+        r[8].ud[0] = sx(call.sp() + 0x60);
+        r[9].ud[0] = sx(call.sp() + 0x9c);
+        if (call.callGuest(8, 0x15d790, 0x163ce0)) // set3DSprite
+            return;
+    L163ce0:
+        r[4].ud[0] = sx(call.gpRelative(-0x7408));
+        if (call.callGuest(8, 0x12ef90, 0x163cec)) // MGSetGsALPHA
+            return;
+    L163cec:
+        r[4].ud[0] = sx(call.gpRelative(-0x7410));
+        if (call.callGuest(8, 0x12eec0, 0x163cf8)) // MGSetGsZBUF
+            return;
+    L163cf8:
+        goto out;
+    out:
+        call.close(0xa0, saves);
+    }
+    DC_RESUMES(0x163b20, 0x163b98, 0x163c60, 0x163c6c, 0x163ca4, 0x163cc0, 0x163ce0, 0x163cec, 0x163cf8);
 }

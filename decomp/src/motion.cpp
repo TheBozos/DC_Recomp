@@ -17,6 +17,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
@@ -1951,4 +1952,178 @@ namespace dc::game
                0x1481c0, 0x1481f0, 0x148208, 0x148264, 0x14829c, 0x1482cc, 0x1482fc, 0x148310, 0x148388, 0x14839c,
                0x148354, 0x148414, 0x1483ec, 0x148484, 0x14845c, 0x1484f4, 0x148508, 0x148524, 0x148564, 0x148578,
                0x148594, 0x1485ac, 0x1485c0, 0x148634, 0x148648, 0x14868c, 0x1486f8, 0x148768, 0x1487a0);
+
+    // ezMidiInit(): it calls printf.
+    DC_ROUTINE(0x147970, "ezMidiInit__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1479b8: goto L1479b8;
+        case 0x1479c4: goto L1479c4;
+        case 0x147984: goto L147984;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[4] = {};
+        bozo_native_instruction(call.ram, call.ctx, call.rt, 0x14797c); // the port's native site (nothing in its place)
+    L147984:
+        r[2].ud[0] = 0x1cf0000;
+        r[4].ud[0] = 0x1cecec0;
+        r[2].ud[0] = 0x10000;
+        r[5].ud[0] = r[2].ud[0] | 0x2346;
+        r[6] = {};
+        bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147998); // the port's native site (nothing in its place)
+        if (sd(r[2].ud[0]) >= 0)
+            goto L1479c0;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299a20;
+        if (call.callGuest(8, 0x104698, 0x1479b8)) // printf
+            return;
+    L1479b8:
+        if (call.checkpoint(32, 0x1479b8))
+            return;
+        goto L1479b8;
+    L1479c0:
+        r[3].ud[0] = 0x2710;
+    L1479c4:
+        r[2] = r[3];
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1479c4))
+                return;
+            goto L1479c4;
+        }
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1cecee4));
+        if (r[2].ud[0] == 0)
+        {
+            if (call.checkpoint(32, 0x147984))
+                return;
+            goto L147984;
+        }
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x147970, 0x1479b8, 0x1479c4, 0x147984);
+
+    // ezMidi(int, int): a leaf (no calls).
+    DC_ROUTINE(0x147a00, "ezMidi__Fii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
+        switch (call.from)
+        {
+        case 0x147a20: goto L147a20;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[6] = r[4];
+        r[7] = r[5];
+        r[10] = {};
+        r[3] = {};
+        goto L147a24;
+    L147a20:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L147a24:
+        r[2].ud[0] = sd(r[3].ud[0]) < 2000 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x147a20))
+                return;
+            goto L147a20;
+        }
+        r[2].ud[0] = r[6].ud[0] & 0x8000;
+        if (r[2].ud[0] == 0)
+            goto L147a40;
+        r[10].ud[0] = 0x40;
+    L147a40:
+        r[2].ud[0] = r[6].ud[0] & 0x1000;
+        if (r[2].ud[0] == 0)
+            goto L147a80;
+        dword(call, call.sp()) = 0;
+        r[2].ud[0] = 0x1cf0000;
+        r[9].ud[0] = 0x1cece80;
+        r[2].ud[0] = 0x1cf0000;
+        r[4].ud[0] = 0x1cecec0;
+        r[5] = r[6];
+        r[6] = {};
+        r[8].ud[0] = 0x40;
+        r[11] = {};
+        bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147a70); // the port's native site (nothing in its place)
+        goto L147abc;
+    L147a80:
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1cece80) = r[7].uw[0];
+        dword(call, call.sp()) = 0;
+        r[2].ud[0] = 0x1cf0000;
+        r[7].ud[0] = 0x1cece80;
+        r[2].ud[0] = 0x1cf0000;
+        r[9].ud[0] = 0x1cece80;
+        r[2].ud[0] = 0x1cf0000;
+        r[4].ud[0] = 0x1cecec0;
+        r[5] = r[6];
+        r[6] = {};
+        r[8].ud[0] = 0x10;
+        r[11] = {};
+        bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147ab4); // the port's native site (nothing in its place)
+    L147abc:
+        r[1].ud[0] = 0x1cf0000;
+        r[2].ud[0] = sx(word(call, 0x1cece80));
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x147a00, 0x147a20);
+
+    // ezTransToIOP(void *, void *, int): a leaf (no calls).
+    DC_ROUTINE(0x147ae0, "ezTransToIOP__FPvPvi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x147b44: goto L147b44;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1cecef0) = r[5].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1cecef4) = r[4].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1cecef8) = r[6].uw[0];
+        r[1].ud[0] = 0x1cf0000;
+        word(call, 0x1cecefc) = 0;
+        r[4] = {};
+        bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147b10); // the port's native site (nothing in its place)
+        r[2].ud[0] = 0x1cf0000;
+        r[4].ud[0] = 0x1cecef0;
+        r[5].ud[0] = 1;
+        bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147b24); // the port's native site (nothing in its place)
+        r[16] = r[2];
+        if (r[16].ud[0] != 0)
+            goto L147b44;
+        r[2].ud[0] = sx(0xffffffff);
+        goto L147b5c;
+    L147b44:
+        r[4] = r[16];
+        bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147b48); // the port's native site (nothing in its place)
+        if (sd(r[2].ud[0]) >= 0)
+        {
+            if (call.checkpoint(32, 0x147b44))
+                return;
+            goto L147b44;
+        }
+        r[2] = {};
+    L147b5c:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x147ae0, 0x147b44);
 }

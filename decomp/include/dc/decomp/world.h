@@ -1496,6 +1496,18 @@ namespace dc::decomp
         uint32_t editMapList = 0;                  // was 0x2A2850 (gp - 0x6FA0)
         // NowTime: the town's clock (a float's bits; EdGetClock and EdSetClock).
         uint32_t editNowTime = 0;                  // was 0x2A28F4 (gp - 0x6EFC)
+        // LanguageCode: the game's language (LoadSystemMessage, the menus' and the scripts' file names).
+        uint32_t languageCode = 1;                 // was 0x2A1E88 (gp - 0x7968)
+        // NextMapNo: the map the town loop goes to next (main, MapJump, MenuLoop; the port's warp).
+        uint32_t nextMapNo = 0xFFFFFFFFu;          // was 0x2A1E90 (gp - 0x7960)
+        // StartEventNo: the event a map starts with (main, MapJump, EditInit).
+        uint32_t startEventNo = 0;                 // was 0x2A2524 (gp - 0x72CC)
+        // exit_loop: the town editor's loop ends (EdExitLoop sets it; the port's warp reads it).
+        uint32_t editExitLoop = 0;                 // was 0x2A287C (gp - 0x6F74)
+        // Cursor: the language select's cursor (LangsetInit, LangsetLoop).
+        uint32_t langsetCursor = 0;                // was 0x2A2FDC (gp - 0x6814)
+        // Proc: the language select's step (LangsetInit, LangsetLoop).
+        uint32_t langsetProc = 0;                  // was 0x2A2FE0 (gp - 0x6810)
         // BtlWakuMake2: the menu's help window shown (a byte).
         uint8_t battleHelpOn = 0;                  // was 0x2A2D38 (gp - 0x6AB8)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)

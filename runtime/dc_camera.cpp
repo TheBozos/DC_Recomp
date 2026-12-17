@@ -254,11 +254,13 @@ namespace dc::camera
             g_on = std::string(env) == "1";
     }
 
-    void install(Runtime &runtime, bozo::port::Registry &registry)
+    void install(Runtime &runtime, bozo::port::Registry &registry,
+                 RecompiledFunction (*original)(Runtime &, uint32_t))
     {
         if (const char *env = std::getenv("DC_CAMERA_WALLS"))
             g_on = std::string(env) == "1";
-        if ((g_followStep = runtime.functions.generated(kFollowStep)))
+        // Its original: the decompiled routine once bound (decomp's portOriginal), else the recompiled one.
+        if ((g_followStep = original ? original(runtime, kFollowStep) : runtime.functions.generated(kFollowStep)))
             registry.registerFunction(kFollowStep, &followStepHook);
     }
     void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }

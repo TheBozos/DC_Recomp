@@ -291,7 +291,7 @@ namespace dc::game
                 return;
             goto L140fbc;
         }
-        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        r[6].ud[0] = sx(world().languageCode);
         if (sd(r[6].ud[0]) <= 0)
             goto L140ff8;
         r[4].ud[0] = sx(call.sp() + 0x10);
@@ -374,7 +374,7 @@ namespace dc::game
                 return;
             goto L15ff74;
         }
-        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        r[6].ud[0] = sx(world().languageCode);
         if (sd(r[6].ud[0]) <= 0)
             goto L15ffb0;
         r[4].ud[0] = sx(call.sp() + 0x20);

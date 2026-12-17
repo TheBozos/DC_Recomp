@@ -2960,4 +2960,13 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x178170, 0x1781bc);
+
+    // EdExitLoop(): a leaf (no calls).
+    DC_ROUTINE(0x178110, "EdExitLoop__Fv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = 1;
+        world().editExitLoop = r[2].uw[0];
+        return;
+    }
 }

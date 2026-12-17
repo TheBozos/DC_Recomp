@@ -10271,7 +10271,6 @@ namespace dc::game
     }
     DC_RESUMES(0x177d40, 0x177d50, 0x177d70, 0x177d78, 0x177d80, 0x177d90, 0x177da8, 0x177db0, 0x177db8, 0x177dc0,
                0x177dc8, 0x177dd0, 0x177ddc, 0x177df0, 0x177dfc, 0x177e08);
-    DC_WAITS(0x177d40);
 
     // HitValueEntry(CHitValue *, float *, int, int, CFrame *): it calls CHitValue::EntryValue.
     DC_ROUTINE(0x1b6300, "HitValueEntry__FP9CHitValuePfiiP6CFrame", calls, v0)

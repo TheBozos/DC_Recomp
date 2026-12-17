@@ -796,7 +796,6 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_RESUMES(0x159c50, 0x159c6c, 0x159ca0, 0x159cb0, 0x159cbc, 0x159cc4, 0x159c94, 0x159cdc);
-    DC_WAITS(0x159c50);
 
     // SndSetBgmVolf(float): it calls SndGetDefaultBgmVol, fptosi, SndSetBgmVol.
     DC_ROUTINE(0x159d90, "SndSetBgmVolf__Ff", calls, v0)

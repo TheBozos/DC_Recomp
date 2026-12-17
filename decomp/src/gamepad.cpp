@@ -725,6 +725,7 @@ namespace dc::game
     }
     DC_RESUMES(0x12a610, 0x12a63c, 0x12a630, 0x12a6a8, 0x12a708, 0x12a66c, 0x12a770, 0x12a784, 0x12a790, 0x12a79c,
                0x12a7a8, 0x12a7d8, 0x12a7ec, 0x12a7f8, 0x12a804, 0x12a810);
+    // It spins on sceGsSyncV until the pad is ready: the check runs it as the on mode does.
     DC_WAITS(0x12a610);
 
     // CGamePad::GetRX2(): it calls AxisCalibration.

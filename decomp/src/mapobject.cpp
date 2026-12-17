@@ -2186,4 +2186,182 @@ namespace dc::game
         word(call, r[4].uw[0] + 0xc0) = r[3].uw[0];
         return;
     }
+
+    // CDungeonMap::SetNPC(int, unsigned int *, int, float *, float *, int, int, CDataAlloc2<1> *): it calls
+    // CFrameAttr::CFrameAttr, CTexAnimeData::Initialize, CCharacter::InitializeTexAnime, printf, CFrame::SetAttr,
+    // SetFrameAttr, sceVu0CopyVector.
+    DC_ROUTINE(0x1c1c00, "SetNPC__11CDungeonMapFiPUiiPfPfiiP14CDataAlloc2<1>", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
+                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1c1c94: goto L1c1c94;
+        case 0x1c1ce8: goto L1c1ce8;
+        case 0x1c1ca8: goto L1c1ca8;
+        case 0x1c1d34: goto L1c1d34;
+        case 0x1c1d64: goto L1c1d64;
+        case 0x1c1d8c: goto L1c1d8c;
+        case 0x1c1da4: goto L1c1da4;
+        case 0x1c1db4: goto L1c1db4;
+        case 0x1c1dc8: goto L1c1dc8;
+        case 0x1c1ddc: goto L1c1ddc;
+        default: break;
+        }
+        call.open(0x130, saves);
+        r[22] = r[4];
+        r[21] = r[5];
+        r[23] = r[6];
+        r[30] = r[7];
+        word(call, call.sp() + 0xc0) = r[8].uw[0];
+        word(call, call.sp() + 0xb0) = r[9].uw[0];
+        word(call, call.sp() + 0xac) = r[10].uw[0];
+        r[20] = r[11];
+        r[3].ud[0] = 0x1330;
+        r[16].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[21].uw[0], r[3].uw[0]);
+        r[3].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
+        r[19].ud[0] = sx(r[3].uw[0] + 0x4fcc);
+        r[19].ud[0] = sx(r[19].uw[0] + 0x7ff8);
+        r[3].ud[0] = sx(word(call, r[19].uw[0]));
+        if (r[3].ud[0] != 0)
+            goto L1c1e38;
+        r[1].ud[0] = sd(r[21].ud[0]) < 4 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1c1c80;
+        if (sd(r[21].ud[0]) >= 0)
+            goto L1c1c88;
+    L1c1c80:
+        goto L1c1e38;
+    L1c1c88:
+        r[4].ud[0] = sx(call.sp() + 0xd0);
+        if (call.callGuest(8, 0x127d40, 0x1c1c94)) // C::__ct
+            return;
+    L1c1c94:
+        r[2].ud[0] = 1;
+        byte(call, call.sp() + 0xdc) = static_cast<uint8_t>(r[2].uw[0]);
+        r[17] = {};
+        goto L1c1cec;
+    L1c1ca8:
+        r[2].ud[0] = sx(r[21].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 8);
+        r[2].ud[0] = 0x1f00000;
+        r[2].ud[0] = 0x1f02440;
+        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(r[17].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        if (call.callGuest(8, 0x1670d0, 0x1c1ce8)) // CTexAnimeData::Initialize
+            return;
+    L1c1ce8:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L1c1cec:
+        r[2].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1c1ca8))
+                return;
+            goto L1c1ca8;
+        }
+        r[18].ud[0] = sx(r[22].uw[0] + r[16].uw[0]);
+        r[17].ud[0] = sx(r[18].uw[0] + 0x3df8);
+        r[17].ud[0] = sx(r[17].uw[0] + 0x7ff8);
+        r[2].ud[0] = sx(r[21].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 8);
+        r[2].ud[0] = 0x1f00000;
+        r[2].ud[0] = 0x1f02440;
+        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4] = r[17];
+        r[6].ud[0] = 0x20;
+        if (call.callGuest(8, 0x137ff0, 0x1c1d34)) // CCharacter::InitializeTexAnime
+            return;
+    L1c1d34:
+        r[8].ud[0] = sx(r[21].uw[0] + 0x40);
+        r[4] = r[17];
+        r[5] = r[23];
+        r[2].ud[0] = 0x2a0000;
+        r[6].ud[0] = 0x29bdf8;
+        r[7].ud[0] = sx(word(call, call.sp() + 0x130));
+        r[9] = r[7];
+        r[10] = {};
+        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xbc));
+        if (call.callGuest(8, r[25].uw[0], 0x1c1d64))
+            return;
+    L1c1d64:
+        r[2] = r[18];
+        r[17].ud[0] = sx(r[2].uw[0] + 0x3eb4);
+        r[17].ud[0] = sx(r[17].uw[0] + 0x7ff8);
+        r[2].ud[0] = sx(word(call, r[17].uw[0]));
+        if (r[2].ud[0] != 0)
+            goto L1c1d8c;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29be10;
+        if (call.callGuest(8, 0x104698, 0x1c1d8c)) // printf
+            return;
+    L1c1d8c:
+        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+        r[5].ud[0] = sx(call.sp() + 0xd0);
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 0x40;
+        if (call.callGuest(8, 0x128b50, 0x1c1da4)) // CFrame::SetAttr
+            return;
+    L1c1da4:
+        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x125ef0, 0x1c1db4)) // SetFrameAttr
+            return;
+    L1c1db4:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x4fa8);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x7ff8);
+        r[5].ud[0] = sx(word(call, call.sp() + 0xc0));
+        if (call.callGuest(8, 0x121830, 0x1c1dc8)) // sceVu0CopyVector
+            return;
+    L1c1dc8:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x4fb8);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x7ff8);
+        r[5].ud[0] = sx(word(call, call.sp() + 0xb0));
+        if (call.callGuest(8, 0x121830, 0x1c1ddc)) // sceVu0CopyVector
+            return;
+    L1c1ddc:
+        r[4].ud[0] = sx(r[16].uw[0] + r[22].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x3040) = r[30].uw[0];
+        r[3].ud[0] = sx(word(call, call.sp() + 0xac));
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x3038) = r[3].uw[0];
+        r[3].ud[0] = 1;
+        word(call, r[19].uw[0]) = r[3].uw[0];
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x3034) = r[20].uw[0];
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x35a8) = r[20].uw[0];
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x35ac) = 0;
+        r[3].ud[0] = 0xffffffffbf800000ull;
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x35b0) = r[3].uw[0];
+    L1c1e38:
+        goto out;
+    out:
+        call.close(0x130, saves);
+    }
+    DC_RESUMES(0x1c1c00, 0x1c1c94, 0x1c1ce8, 0x1c1ca8, 0x1c1d34, 0x1c1d64, 0x1c1d8c, 0x1c1da4, 0x1c1db4, 0x1c1dc8,
+               0x1c1ddc);
 }

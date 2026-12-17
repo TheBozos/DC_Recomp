@@ -1139,7 +1139,7 @@ namespace dc::game
             word(call, a) = v;
         r[3].ud[0] = 0xd2;
         r[1].ud[0] = 0x1e10000;
-        r[5].ud[0] = sx(gpWord(call, -0x7968));
+        r[5].ud[0] = sx(world().languageCode);
         r[1].ud[0] = r[5].ud[0] < 7 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto loaded;

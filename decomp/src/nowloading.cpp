@@ -104,7 +104,7 @@ namespace dc::game
         }
         if (copyLoop == 0x154094)
             goto pathCopied;
-        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        r[6].ud[0] = sx(world().languageCode);
         if (static_cast<int64_t>(r[6].ud[0]) > 0)
         {
             r[4].ud[0] = sx(call.sp() + kDir);

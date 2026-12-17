@@ -202,13 +202,13 @@ namespace dc::game
         if (r[3].ud[0] == r[2].ud[0])
         {
             r[6].ud[0] = sx(r[16].uw[0] - 5);
-            r[7].ud[0] = sx(gpWord(call, -0x7968));
+            r[7].ud[0] = sx(world().languageCode);
             if (text(0x105058, 0xd0, 0x29b560, 0x1b21ac)) // sprintf "dun/message/ww_mes/steve07_%d_%d.mes"
                 return;
             goto messagesNamed;
         }
         r[6].ud[0] = sx(r[16].uw[0] + 1);
-        r[7].ud[0] = sx(gpWord(call, -0x7968));
+        r[7].ud[0] = sx(world().languageCode);
         if (text(0x105058, 0xd0, 0x29b590, 0x1b21d0)) // "dun/message/ww_mes/steve0%d_%d.mes"
             return;
     messagesNamed:

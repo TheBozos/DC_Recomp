@@ -1209,6 +1209,12 @@ namespace dc::decomp
         {0x2a25a4, 4, offsetof(World, mesAbsDrawOff)},
         {0x2a2850, 4, offsetof(World, editMapList)},
         {0x2a28f4, 4, offsetof(World, editNowTime)},
+        {0x2a1e88, 4, offsetof(World, languageCode)},
+        {0x2a1e90, 4, offsetof(World, nextMapNo)},
+        {0x2a2524, 4, offsetof(World, startEventNo)},
+        {0x2a287c, 4, offsetof(World, editExitLoop)},
+        {0x2a2fdc, 4, offsetof(World, langsetCursor)},
+        {0x2a2fe0, 4, offsetof(World, langsetProc)},
         {0x2a2d38, 1, offsetof(World, battleHelpOn)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];

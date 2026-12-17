@@ -4702,4 +4702,154 @@ namespace dc::game
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1b7530, 0x1b7568, 0x1b759c, 0x1b75a8, 0x1b75dc);
+
+    // CCollisionData::CheckHitUser(float *, int, float): it calls sceVu0CopyVector, DistVector.
+    DC_ROUTINE(0x1b5920, "CheckHitUser__14CCollisionDataFPfif", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
+                                                                    {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1b595c: goto L1b595c;
+        case 0x1b59c0: goto L1b59c0;
+        case 0x1b59d4: goto L1b59d4;
+        case 0x1b5974: goto L1b5974;
+        default: break;
+        }
+        call.open(0x80, saves);
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        r[19] = r[4];
+        r[16] = r[5];
+        r[18] = r[6];
+        f[20] = f[12];
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x121830, 0x1b595c)) // sceVu0CopyVector
+            return;
+    L1b595c:
+        word(call, call.sp() + 0x64) = 0;
+        f[21] = word(call, r[16].uw[0] + 0x4);
+        f[20] = bozo::fadd(call.ctx, f[21], f[20]);
+        r[16] = {};
+        goto L1b5aa4;
+    L1b5974:
+        r[3].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x3c00));
+        if (r[2].ud[0] == 0)
+            goto L1b5aa0;
+        r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[17].ud[0] = sx(r[2].uw[0] << 5);
+        r[5].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
+        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x48));
+        r[2].ud[0] = r[18].ud[0] & r[2].ud[0];
+        if (r[2].ud[0] == 0)
+            goto L1b5aa0;
+        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x70));
+        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x74));
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1b5aa0;
+        r[4].ud[0] = sx(call.sp() + 0x70);
+        if (call.callGuest(8, 0x121830, 0x1b59c0)) // sceVu0CopyVector
+            return;
+    L1b59c0:
+        word(call, call.sp() + 0x74) = 0;
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        if (call.callGuest(8, 0x123590, 0x1b59d4)) // DistVector
+            return;
+    L1b59d4:
+        r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
+        f[1] = word(call, r[2].uw[0] + 0x3c);
+        {
+            const bool c = bozo::ps2f::le(f[0], f[1]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b5aa0;
+        }
+        r[3].ud[0] = 1;
+        f[2] = word(call, r[2].uw[0] + 0x4);
+        f[0] = bozo::fadd(call.ctx, f[2], f[1]);
+        f[1] = bozo::fsub(call.ctx, f[2], f[1]);
+        {
+            const bool c = bozo::ps2f::lt(f[0], f[20]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1b5a20;
+        }
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[20]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b5a20;
+        }
+        r[3] = {};
+    L1b5a20:
+        {
+            const bool c = bozo::ps2f::lt(f[0], f[21]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1b5a44;
+        }
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[21]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b5a44;
+        }
+        r[3] = {};
+    L1b5a44:
+        {
+            const bool c = bozo::ps2f::le(f[0], f[20]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b5a68;
+        }
+        {
+            const bool c = bozo::ps2f::le(f[1], f[21]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1b5a68;
+        }
+        r[3] = {};
+    L1b5a68:
+        {
+            const bool c = bozo::ps2f::lt(f[0], f[20]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1b5a8c;
+        }
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[21]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b5a8c;
+        }
+        r[3] = {};
+    L1b5a8c:
+        if (r[3].ud[0] != 0)
+            goto L1b5aa0;
+        r[2] = r[16];
+        goto L1b5ab4;
+    L1b5aa0:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1b5aa4:
+        r[2].ud[0] = sd(r[16].ud[0]) < 96 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1b5974))
+                return;
+            goto L1b5974;
+        }
+        r[2].ud[0] = sx(0xffffffff);
+    L1b5ab4:
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x80, saves);
+    }
+    DC_RESUMES(0x1b5920, 0x1b595c, 0x1b59c0, 0x1b59d4, 0x1b5974);
 }

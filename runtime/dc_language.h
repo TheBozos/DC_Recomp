@@ -1,7 +1,7 @@
 #pragma once
 // The game's language. The USA disc carries the European release's French, German, Italian and Spanish text and
 // menus next to the English ones (message files <name>_<n>.mes, menu folders commenu/a_<lang>), and its program still
-// has the European language code: LanguageCode (0x2A1E88, 1 on the USA disc) picks the files when the game loads
+// has the European language code: LanguageCode (a gp word, 1 on the USA disc) picks the files when the game loads
 // them. The port sets it at boot from --language or <user folder>/game.ini. The USA disc lacks 48 of Spanish's (6)
 // message files: the port builds them from the English ones and the release's Spanish translation file (dc_text.h).
 // Translation files can also add languages of their own, on top of one of these (their "base").
@@ -12,8 +12,6 @@
 
 namespace dc::language
 {
-    constexpr uint32_t kLanguageCode = 0x2A1E88;
-
     struct Choice
     {
         std::string key;   // in game.ini and --language
@@ -45,6 +43,9 @@ namespace dc::language
     // holds), or nullptr.
     const Choice *current(const uint8_t *ram);
 
-    // The game's language for its next loads: LanguageCode in guest memory (before the first frame).
+    // The game's language for its next loads: LanguageCode (before the first frame).
     void apply(uint8_t *ram, const Choice &choice);
+
+    // Where LanguageCode lives (dc::decomp::home): the native world it moved to. Unset: guest RAM.
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address));
 } // namespace dc::language

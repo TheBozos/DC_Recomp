@@ -2561,4 +2561,79 @@ namespace dc::game
         call.close(0x70, saves);
     }
     DC_RESUMES(0x166e10, 0x166e68, 0x166ec0, 0x166ed4, 0x166eec, 0x166efc, 0x166fe4, 0x167014, 0x167038);
+
+    // CTextureManager::SearchTextureName(char *, int): a leaf (no calls).
+    DC_ROUTINE(0x131180, "SearchTextureName__15CTextureManagerFPci", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x1311d0: goto L1311d0;
+        case 0x1311a0: goto L1311a0;
+        default: break;
+        }
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 4);
+        r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+        r[7].ud[0] = sx(r[3].uw[0] + 0x10f8);
+        goto L131234;
+    L1311a0:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0] + 0x8)));
+        if (r[3].ud[0] == 0)
+            goto L13122c;
+        if (sd(r[6].ud[0]) < 0)
+            goto L1311c0;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
+        if (r[6].ud[0] != r[3].ud[0])
+            goto L13122c;
+    L1311c0:
+        r[8] = r[5];
+        r[9].ud[0] = sx(r[7].uw[0] + 0x8);
+        goto L1311f0;
+    L1311d0:
+        r[4].ud[0] = r[10].ud[0] << 56;
+        r[4].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0]) >> 56);
+        r[3].ud[0] = r[3].ud[0] << 56;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 56);
+        if (r[4].ud[0] != r[3].ud[0])
+            goto L131208;
+        r[8].ud[0] = sx(r[8].uw[0] + 0x1);
+        r[9].ud[0] = sx(r[9].uw[0] + 0x1);
+    L1311f0:
+        r[10].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[8].uw[0])));
+        if (r[10].ud[0] == 0)
+            goto L131208;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[9].uw[0])));
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1311d0))
+                return;
+            goto L1311d0;
+        }
+    L131208:
+        r[3].ud[0] = r[10].ud[0] << 56;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 56);
+        if (r[3].ud[0] != 0)
+            goto L13122c;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[9].uw[0])));
+        if (r[3].ud[0] != 0)
+            goto L13122c;
+        goto L131240;
+    L13122c:
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[7].ud[0] = sx(r[7].uw[0] - 0x50);
+    L131234:
+        if (sd(r[2].ud[0]) >= 0)
+        {
+            if (call.checkpoint(32, 0x1311a0))
+                return;
+            goto L1311a0;
+        }
+        r[2].ud[0] = sx(0xffffffff);
+    L131240:
+        return;
+    }
+    DC_RESUMES(0x131180, 0x1311d0, 0x1311a0);
 }

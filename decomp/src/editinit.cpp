@@ -676,7 +676,7 @@ namespace dc::game
         if (call.callGuest(8, 0x159630, 0x1789fc))
             return;
     L1789fc:
-        r[2].ud[0] = sx(gpWord(call, -0x72cc));
+        r[2].ud[0] = sx(world().startEventNo);
         if (sd(r[2].ud[0]) >= 0)
             goto L178a88;
         r[2].ud[0] = sx(world().editMapList);
@@ -1502,7 +1502,7 @@ namespace dc::game
                 return;
             goto L179504;
         }
-        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        r[6].ud[0] = sx(world().languageCode);
         if (sd(r[6].ud[0]) <= 0)
             goto L179540;
         r[4].ud[0] = sx(call.sp() + 0x250);
@@ -1591,7 +1591,7 @@ namespace dc::game
         if (call.callGuest(8, 0x173aa0, 0x17964c))
             return;
     L17964c:
-        gpWord(call, -0x6f74) = 0;
+        world().editExitLoop = 0;
         world().edFrames = 0;
         world().edFramesSinceJump = 0;
         r[3].ud[0] = 1;
@@ -1643,7 +1643,7 @@ namespace dc::game
         if (call.callGuest(8, 0x177e20, 0x179700)) // InitWorkBuffer__Fv
             return;
     L179700:
-        r[4].ud[0] = sx(gpWord(call, -0x72cc));
+        r[4].ud[0] = sx(world().startEventNo);
         if (sd(r[4].ud[0]) >= 0)
             goto L179724;
         r[4].ud[0] = 0x80;
@@ -1658,7 +1658,7 @@ namespace dc::game
             return;
     L179730:
         r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, -0x72cc) = r[2].uw[0];
+        world().startEventNo = r[2].uw[0];
         r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x179744))
             return;

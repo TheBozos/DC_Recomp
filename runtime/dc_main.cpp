@@ -174,7 +174,7 @@ int main(int argc, char **argv)
     // The hooks below wrap game functions: theirs run the decompiled routines once bound (below), as the Options do.
     dc::cheats::install(d.runtime(), registry, dc::decomp::portOriginal, dc::decomp::portRoutine);
     dc::warp::install(d.runtime(), registry, dc::decomp::portOriginal);
-    dc::camera::install(d.runtime(), registry);
+    dc::camera::install(d.runtime(), registry, dc::decomp::portOriginal);
     // The Options handlers it wraps run the decompiled MenuOptionKey and DrawMenuOption once bound (below).
     dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu, dc::decomp::portOriginal);
     dc::pad::install(registry);
@@ -186,6 +186,7 @@ int main(int argc, char **argv)
     dc::warp::setHome(dc::decomp::home); // the warp's reads of the game's state: the words that moved, natively
     dc::camera::setHome(dc::decomp::home); // the dungeon camera's too (main's mode)
     dc::cheats::setHome(dc::decomp::home); // the cheats' too (the system message's entry)
+    dc::language::setHome(dc::decomp::home); // LanguageCode, set before the first frame
     // Save states: DC's own part (the engine saves its runtime, libraries and host).
     host.stateSections()->add({"dc", [&](bozo::state::Archive &a) { dc::state::serialize(a, d.runtime()); },
                                [] { return dc::state::unsaveable(); }});

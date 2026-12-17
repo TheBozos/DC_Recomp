@@ -3354,4 +3354,151 @@ namespace dc::game
     L1b04e8:
         return;
     }
+
+    // setItemToReserved(char *, int, int, char *, int, int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode,
+    // sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode,
+    // CTextureManager::GetTexture, MoveImageTest.
+    DC_ROUTINE(0x1b1ef0, "setItemToReserved__FPciiPcii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {21, 0x70}, {20, 0x60}, {19, 0x50},
+                                                                    {18, 0x40}, {17, 0x30}, {16, 0x20}};
+        switch (call.from)
+        {
+        case 0x1b1f38: goto L1b1f38;
+        case 0x1b1f48: goto L1b1f48;
+        case 0x1b1f60: goto L1b1f60;
+        case 0x1b1f74: goto L1b1f74;
+        case 0x1b1f80: goto L1b1f80;
+        case 0x1b1f8c: goto L1b1f8c;
+        case 0x1b1fa4: goto L1b1fa4;
+        case 0x1b1fc0: goto L1b1fc0;
+        case 0x1b2030: goto L1b2030;
+        case 0x1b2040: goto L1b2040;
+        case 0x1b2050: goto L1b2050;
+        case 0x1b2068: goto L1b2068;
+        case 0x1b207c: goto L1b207c;
+        case 0x1b2088: goto L1b2088;
+        case 0x1b2094: goto L1b2094;
+        default: break;
+        }
+        call.open(0xa0, saves);
+        r[16] = r[4];
+        r[21] = r[5];
+        r[20] = r[6];
+        r[19] = r[7];
+        r[18] = r[8];
+        r[17] = r[9];
+        r[5] = {};
+        goto L1b1f8c;
+        if (call.callGuest(8, 0x120c80, 0x1b1f38)) // sceVif1PkCnt
+            return;
+    L1b1f38:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        r[5] = {};
+        if (call.callGuest(8, 0x120e38, 0x1b1f48)) // sceVif1PkOpenDirectCode
+            return;
+    L1b1f48:
+        r[2].ud[0] = 0x1c70000;
+        r[2].ud[0] = 0x1c752c0;
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        lq(call.ram, r[2].uw[0], &r[5]);
+        if (call.callGuest(8, 0x120ec0, 0x1b1f60)) // sceVif1PkOpenGifTag
+            return;
+    L1b1f60:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        r[5].ud[0] = 0x3f;
+        r[6] = {};
+        if (call.callGuest(8, 0x121028, 0x1b1f74)) // sceVif1PkAddGsAD
+            return;
+    L1b1f74:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        if (call.callGuest(8, 0x120ed8, 0x1b1f80)) // sceVif1PkCloseGifTag
+            return;
+    L1b1f80:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        if (call.callGuest(8, 0x120e90, 0x1b1f8c)) // sceVif1PkCloseDirectCode
+            return;
+    L1b1f8c:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[16];
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x1b1fa4)) // CTextureManager::GetTexture
+            return;
+    L1b1fa4:
+        r[16] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[19];
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x1b1fc0)) // CTextureManager::GetTexture
+            return;
+    L1b1fc0:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x28));
+        r[5].ud[0] = r[3].ud[0] & 0x3fff;
+        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
+        r[9].ud[0] = r[3].ud[0] & 0x3fff;
+        r[3].ud[0] = dword(call, r[16].uw[0] + 0x28);
+        r[3].ud[0] = r[3].ud[0] >> 14;
+        r[3].ud[0] = r[3].ud[0] & 0x3f;
+        r[6].ud[0] = r[3].ud[0] << 32;
+        r[6].ud[0] = static_cast<uint64_t>(sd(r[6].ud[0]) >> 32);
+        r[2].ud[0] = dword(call, r[2].uw[0] + 0x28);
+        r[2].ud[0] = r[2].ud[0] >> 14;
+        r[2].ud[0] = r[2].ud[0] & 0x3f;
+        r[10].ud[0] = r[2].ud[0] << 32;
+        r[10].ud[0] = static_cast<uint64_t>(sd(r[10].ud[0]) >> 32);
+        word(call, call.sp() + 0x90) = r[21].uw[0];
+        word(call, call.sp() + 0x94) = r[20].uw[0];
+        r[2].ud[0] = 0x20;
+        word(call, call.sp() + 0x98) = r[2].uw[0];
+        word(call, call.sp() + 0x9c) = r[2].uw[0];
+        dword(call, call.sp()) = r[18].ud[0];
+        dword(call, call.sp() + 0x8) = r[17].ud[0];
+        dword(call, call.sp() + 0x10) = 0;
+        r[4].ud[0] = 0;
+        r[7].ud[0] = 0x13;
+        r[8].ud[0] = sx(call.sp() + 0x90);
+        r[11] = r[7];
+        if (call.callGuest(8, 0x140660, 0x1b2030)) // MoveImageTest
+            return;
+    L1b2030:
+        r[5] = {};
+        goto L1b2094;
+        if (call.callGuest(8, 0x120c80, 0x1b2040)) // sceVif1PkCnt
+            return;
+    L1b2040:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        r[5] = {};
+        if (call.callGuest(8, 0x120e38, 0x1b2050)) // sceVif1PkOpenDirectCode
+            return;
+    L1b2050:
+        r[2].ud[0] = 0x1c70000;
+        r[2].ud[0] = 0x1c752c0;
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        lq(call.ram, r[2].uw[0], &r[5]);
+        if (call.callGuest(8, 0x120ec0, 0x1b2068)) // sceVif1PkOpenGifTag
+            return;
+    L1b2068:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        r[5].ud[0] = 0x3f;
+        r[6] = {};
+        if (call.callGuest(8, 0x121028, 0x1b207c)) // sceVif1PkAddGsAD
+            return;
+    L1b207c:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        if (call.callGuest(8, 0x120ed8, 0x1b2088)) // sceVif1PkCloseGifTag
+            return;
+    L1b2088:
+        r[4].ud[0] = sx(gpWord(call, -0x742c));
+        if (call.callGuest(8, 0x120e90, 0x1b2094)) // sceVif1PkCloseDirectCode
+            return;
+    L1b2094:
+        goto out;
+    out:
+        call.close(0xa0, saves);
+    }
+    DC_RESUMES(0x1b1ef0, 0x1b1f38, 0x1b1f48, 0x1b1f60, 0x1b1f74, 0x1b1f80, 0x1b1f8c, 0x1b1fa4, 0x1b1fc0, 0x1b2030,
+               0x1b2040, 0x1b2050, 0x1b2068, 0x1b207c, 0x1b2088, 0x1b2094);
 }

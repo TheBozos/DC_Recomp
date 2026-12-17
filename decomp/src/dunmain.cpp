@@ -1397,7 +1397,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13e630, 0x1daccb0))
             return;
     L1daccb0:
-        r[3].ud[0] = sx(gpWord(call, -0x7968));
+        r[3].ud[0] = sx(world().languageCode);
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1dacce8;
@@ -1742,7 +1742,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x20);
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = 0x1dc2da0;
-        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        r[6].ud[0] = sx(world().languageCode);
         if (call.callGuest(8, 0x105058, 0x1dad1cc))
             return;
     L1dad1cc:
@@ -1805,7 +1805,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x20);
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = 0x1dc2dd0;
-        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        r[6].ud[0] = sx(world().languageCode);
         if (call.callGuest(8, 0x105058, 0x1dad2a4))
             return;
     L1dad2a4:
@@ -3979,7 +3979,7 @@ namespace dc::game
         if (call.callGuest(8, 0x133070, 0x1daf58c))
             return;
     L1daf58c:
-        r[2].ud[0] = sx(gpWord(call, -0x7968));
+        r[2].ud[0] = sx(world().languageCode);
         if (r[2].ud[0] != 0)
             goto L1daf9ac;
         r[4].ud[0] = sx(world().dunNumber);
@@ -4271,7 +4271,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15c310, 0x1daf9ac))
             return;
     L1daf9ac:
-        r[2].ud[0] = sx(gpWord(call, -0x7968));
+        r[2].ud[0] = sx(world().languageCode);
         if (sd(r[2].ud[0]) <= 0)
             goto L1dafdb4;
         r[4].ud[0] = sx(world().dunNumber);

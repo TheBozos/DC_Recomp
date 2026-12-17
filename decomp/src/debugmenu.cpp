@@ -66,7 +66,7 @@ namespace dc::game
             case 2: return w.debugMenuFloor;
             case 3: return w.debugMenuEvent;
             case 4: return w.saveMenuMode;
-            default: return reinterpret_cast<int32_t &>(gpWord(call, -0x7968));
+            default: return reinterpret_cast<int32_t &>(world().languageCode);
             }
         };
         const auto cursor = [&] { return static_cast<uint32_t>(w.debugMenuCursor); };
@@ -246,15 +246,15 @@ namespace dc::game
                 w.saveMenuMode = 0;
             goto language;
         default:
-            r[2].ud[0] = sx(gpWord(call, -0x7968));
+            r[2].ud[0] = sx(world().languageCode);
             if (sd(r[2].ud[0]) < 0)
-                gpWord(call, -0x7968) = 0;
-            r[2].ud[0] = sx(gpWord(call, -0x7968));
+                world().languageCode = 0;
+            r[2].ud[0] = sx(world().languageCode);
             r[1].ud[0] = sd(r[2].ud[0]) < 7 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
                 r[2].ud[0] = 6;
-                gpWord(call, -0x7968) = 6;
+                world().languageCode = 6;
             }
             goto draw;
         }
@@ -383,7 +383,7 @@ namespace dc::game
     row7:
         grow();
         lastRow(2);
-        r[7].ud[0] = sx(gpWord(call, -0x7968));
+        r[7].ud[0] = sx(world().languageCode);
         if (call.callGuest(8, kSprintf, 0x14257c))
             return;
     row8:
@@ -428,7 +428,7 @@ namespace dc::game
         }
         r[2].ud[0] = sx(0xffffffff);
         w.mainOldMap = static_cast<int32_t>(r[2].uw[0]);
-        gpWord(call, -0x7960) = r[2].uw[0];
+        world().nextMapNo = r[2].uw[0];
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = sx(0x1cbc540);
         if (call.callGuest(8, 0x12b8f0, 0x14263c)) // CGamePad::AutoRepeatOff

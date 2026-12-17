@@ -17,6 +17,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         void setPos(const Call &call, CCamera &c, float x, float y, float z)
         {
@@ -850,4 +851,222 @@ namespace dc::game
         call.close(0x110, saves);
     }
     DC_RESUMES(0x124f10, 0x125010, 0x125080, 0x1250a0, 0x124fb4);
+
+    // CCameraFollow::Step(int): it calls sinf, cosf, CCamera::SetNextPos, CCamera::SetNextRef, CCamera::Step, fptodp,
+    // _dpfgt, AngleInterpolate.
+    DC_ROUTINE(0x1247d0, "Step__13CCameraFollowFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x124820: goto L124820;
+        case 0x12483c: goto L12483c;
+        case 0x12486c: goto L12486c;
+        case 0x124888: goto L124888;
+        case 0x124898: goto L124898;
+        case 0x1248ac: goto L1248ac;
+        case 0x1248bc: goto L1248bc;
+        case 0x124958: goto L124958;
+        case 0x124988: goto L124988;
+        case 0x1249a4: goto L1249a4;
+        case 0x1249d4: goto L1249d4;
+        case 0x1249f0: goto L1249f0;
+        case 0x124a00: goto L124a00;
+        case 0x124908: goto L124908;
+        default: break;
+        }
+        call.open(0x50, saves);
+        word(call, call.sp()) = f[20];
+        r[17] = r[4];
+        r[16] = r[5];
+        r[3].ud[0] = sx(gpWord(call, -0x7470));
+        if (r[3].ud[0] != 0)
+            goto L124a2c;
+        if (sd(r[16].ud[0]) >= 0)
+            goto L1248a0;
+        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x2e0));
+        if (r[2].ud[0] == 0)
+            goto L124888;
+        f[12] = word(call, r[17].uw[0] + 0x2d8);
+        word(call, r[17].uw[0] + 0x2dc) = f[12];
+        if (call.callGuest(8, 0x11d8a0, 0x124820)) // sinf
+            return;
+    L124820:
+        f[1] = word(call, r[17].uw[0] + 0x2d0);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = word(call, r[17].uw[0] + 0x2c0);
+        f[20] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[12] = word(call, r[17].uw[0] + 0x2dc);
+        if (call.callGuest(8, 0x11d6b0, 0x12483c)) // cosf
+            return;
+    L12483c:
+        f[1] = word(call, r[17].uw[0] + 0x2d0);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = word(call, r[17].uw[0] + 0x2c8);
+        f[14] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[1] = word(call, r[17].uw[0] + 0x2c4);
+        f[0] = word(call, r[17].uw[0] + 0x2d4);
+        f[13] = bozo::fadd(call.ctx, f[1], f[0]);
+        r[4] = r[17];
+        r[5] = {};
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1242d0, 0x12486c)) // CCamera::SetNextPos
+            return;
+    L12486c:
+        r[4] = r[17];
+        r[5] = {};
+        f[12] = word(call, r[17].uw[0] + 0x2c0);
+        f[13] = word(call, r[17].uw[0] + 0x2c4);
+        f[14] = word(call, r[17].uw[0] + 0x2c8);
+        if (call.callGuest(8, 0x124380, 0x124888)) // CCamera::SetNextRef
+            return;
+    L124888:
+        r[4] = r[17];
+        r[5] = r[16];
+        if (call.callGuest(8, 0x123f30, 0x124898)) // CCamera::Step
+            return;
+    L124898:
+        goto L124a2c;
+    L1248a0:
+        f[12] = word(call, r[17].uw[0] + 0x2d8);
+        if (call.callGuest(8, 0x111240, 0x1248ac)) // fptodp
+            return;
+    L1248ac:
+        r[5].ud[0] = dword(call, call.gpRelative(-0x7ff0));
+        r[4] = r[2];
+        if (call.callGuest(8, 0x100160, 0x1248bc)) // _dpfgt
+            return;
+    L1248bc:
+        if (r[2].ud[0] == 0)
+            goto L1248d4;
+        f[1] = word(call, r[17].uw[0] + 0x2d8);
+        f[0] = gpWord(call, -0x7f20);
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[17].uw[0] + 0x2d8) = f[0];
+    L1248d4:
+        f[1] = word(call, r[17].uw[0] + 0x2d8);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1248fc;
+        }
+        f[0] = gpWord(call, -0x7f20);
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[17].uw[0] + 0x2d8) = f[0];
+    L1248fc:
+        r[18] = {};
+        goto L124a04;
+    L124908:
+        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x2e0));
+        if (r[2].ud[0] == 0)
+            goto L1249f0;
+        r[2].ud[0] = 0x40000000;
+        f[1] = r[2].uw[0];
+        f[0] = word(call, r[17].uw[0] + 0x2a8);
+        f[14] = bozo::fdiv(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x3f800000;
+        f[0] = r[2].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[14], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L124944;
+        }
+        f[14] = f[0];
+    L124944:
+        f[12] = word(call, r[17].uw[0] + 0x2dc);
+        f[13] = word(call, r[17].uw[0] + 0x2d8);
+        r[4].ud[0] = 1;
+        if (call.callGuest(8, 0x1239d0, 0x124958)) // AngleInterpolate
+            return;
+    L124958:
+        word(call, r[17].uw[0] + 0x2dc) = f[0];
+        f[1] = word(call, r[17].uw[0] + 0x2a8);
+        f[0] = gpWord(call, -0x7f0c);
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L12497c;
+        }
+        f[0] = word(call, r[17].uw[0] + 0x2d8);
+        word(call, r[17].uw[0] + 0x2dc) = f[0];
+    L12497c:
+        f[12] = word(call, r[17].uw[0] + 0x2dc);
+        if (call.callGuest(8, 0x11d8a0, 0x124988)) // sinf
+            return;
+    L124988:
+        f[1] = word(call, r[17].uw[0] + 0x2d0);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = word(call, r[17].uw[0] + 0x2c0);
+        f[20] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[12] = word(call, r[17].uw[0] + 0x2dc);
+        if (call.callGuest(8, 0x11d6b0, 0x1249a4)) // cosf
+            return;
+    L1249a4:
+        f[1] = word(call, r[17].uw[0] + 0x2d0);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = word(call, r[17].uw[0] + 0x2c8);
+        f[14] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[1] = word(call, r[17].uw[0] + 0x2c4);
+        f[0] = word(call, r[17].uw[0] + 0x2d4);
+        f[13] = bozo::fadd(call.ctx, f[1], f[0]);
+        r[4] = r[17];
+        r[5] = {};
+        f[12] = f[20];
+        if (call.callGuest(8, 0x1242d0, 0x1249d4)) // CCamera::SetNextPos
+            return;
+    L1249d4:
+        r[4] = r[17];
+        r[5] = {};
+        f[12] = word(call, r[17].uw[0] + 0x2c0);
+        f[13] = word(call, r[17].uw[0] + 0x2c4);
+        f[14] = word(call, r[17].uw[0] + 0x2c8);
+        if (call.callGuest(8, 0x124380, 0x1249f0)) // CCamera::SetNextRef
+            return;
+    L1249f0:
+        r[4] = r[17];
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x123f30, 0x124a00)) // CCamera::Step
+            return;
+    L124a00:
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+    L124a04:
+        r[3].ud[0] = sd(r[18].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x124908))
+                return;
+            goto L124908;
+        }
+        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2e0));
+        if (r[3].ud[0] != 0)
+            goto L124a2c;
+        f[0] = word(call, r[17].uw[0] + 0x2ac);
+        word(call, r[17].uw[0] + 0x2d8) = f[0];
+        f[0] = word(call, r[17].uw[0] + 0x2ac);
+        word(call, r[17].uw[0] + 0x2dc) = f[0];
+    L124a2c:
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x1247d0, 0x124820, 0x12483c, 0x12486c, 0x124888, 0x124898, 0x1248ac, 0x1248bc, 0x124958, 0x124988,
+               0x1249a4, 0x1249d4, 0x1249f0, 0x124a00, 0x124908);
+
+    // CCameraFollow::SetFollow(float, float, float): a leaf (no calls).
+    DC_ROUTINE(0x124ae0, "SetFollow__13CCameraFollowFfff", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        word(call, r[4].uw[0] + 0x2c0) = f[12];
+        word(call, r[4].uw[0] + 0x2c4) = f[13];
+        word(call, r[4].uw[0] + 0x2c8) = f[14];
+        return;
+    }
 }

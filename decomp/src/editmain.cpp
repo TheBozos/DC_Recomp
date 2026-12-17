@@ -874,7 +874,7 @@ namespace dc::game
                 return;
             goto sysCopy;
         }
-        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        r[6].ud[0] = sx(world().languageCode);
         if (sd(r[6].ud[0]) > 0)
         {
             r[4].ud[0] = sx(call.sp() + 0xc0);
@@ -1578,7 +1578,7 @@ namespace dc::game
         local(0x1a0) = 0;
         if (r[20].ud[0] == 0)
             goto out;
-        r[3].ud[0] = sx(gpWord(call, -0x7968));
+        r[3].ud[0] = sx(world().languageCode);
         r[2].ud[0] = 1;
         if (r[3].ud[0] == 1)
             goto japaneseFirst;
@@ -1684,7 +1684,7 @@ namespace dc::game
                 return;
             goto digit;
         }
-        r[3].ud[0] = sx(gpWord(call, -0x7968));
+        r[3].ud[0] = sx(world().languageCode);
         r[2].ud[0] = 1;
         if (r[3].ud[0] == 1)
             goto japaneseLast;
@@ -5858,7 +5858,7 @@ namespace dc::game
         w.edJumpResult = r[2].uw[0];
     L17b6dc:
         w.edFramesSinceJump = 0;
-        r[2].ud[0] = sx(gpWord(call, -0x6f74));
+        r[2].ud[0] = sx(world().editExitLoop);
         if (r[2].ud[0] == 0)
             goto L17b700;
         if (call.callGuest(8, 0x177d40, 0x17b6f4)) // EditExit
@@ -5949,7 +5949,6 @@ namespace dc::game
                0x17b46c, 0x17b47c, 0x17b48c, 0x17b4a0, 0x17b4b4, 0x17b4c8, 0x17b4e8, 0x17b4f8, 0x17b520, 0x17b530,
                0x17b548, 0x17b564, 0x17b580, 0x17b5a0, 0x17b5c4, 0x17b5e4, 0x17b5f0, 0x17b640, 0x17b64c, 0x17b678,
                0x17b684, 0x17b6d0, 0x17b6f4, 0x17b718, 0x17b744, 0x17b794, 0x17b7a4);
-    DC_WAITS(0x1797e0);
 
     // void MainMode(): the town's walk mode set (gameMode) and run.
     DC_ROUTINE(0x17dd10, "MainMode__Fv", calls, none)
@@ -7467,7 +7466,7 @@ namespace dc::game
         r[4].ud[0] = 9;
         r[17].ud[0] = 0x14;
         r[16] = {};
-        r[2].ud[0] = sx(gpWord(call, -0x7968));
+        r[2].ud[0] = sx(world().languageCode);
         if (sd(r[2].ud[0]) <= 0)
             goto L17caf4;
         r[3].ud[0] = 0xc;
@@ -7570,7 +7569,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0xa0);
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29a918;
-        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        r[6].ud[0] = sx(world().languageCode);
         if (call.callGuest(8, 0x105058, 0x177848)) // sprintf
             return;
     L177848:
@@ -7874,7 +7873,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[6].ud[0] = sx(gpWord(call, -0x7968));
+        r[6].ud[0] = sx(world().languageCode);
         if (sd(r[6].ud[0]) <= 0)
             goto L1777bc;
         r[2].ud[0] = 0x2a0000;

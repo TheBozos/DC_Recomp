@@ -66,6 +66,9 @@ namespace dc::decomp
         uint8_t *ram;
         R5900Context *ctx;
         Runtime *rt;
+        // Where the routine starts: 0 at its entry, else one of its labels (DC_RESUMES) where the thread runs on after
+        // a stop inside it, from the guest state the original has there (registers, its frame).
+        uint32_t from = 0;
 
         uint32_t arg(int i) const { return ctx->r[(i < 4 ? 4 : 8) + (i & 3)].uw[0]; }
         float farg(int i) const { return ctx->f[12 + i]; }
@@ -104,7 +107,8 @@ namespace dc::decomp
         // recompiled original (BozoEngine kernel.md section 3b: code under an override leaves at a checkpoint, the stop
         // taken once the override returns). So at each checkpoint a decompiled routine has the registers, sp and its
         // stack frame as the original has them at that pc, and when it leaves it returns at once (`left()`), changing
-        // nothing more. Its own C++ state is then dropped: the original goes on from the guest state alone.
+        // nothing more. Its own C++ state is then dropped: the thread goes on from the guest state alone, in the
+        // original, or in the routine again (`from`) at a label it declares with DC_RESUMES.
 
         // A register saved in the original's frame (sq reg, offset(sp)).
         struct Save

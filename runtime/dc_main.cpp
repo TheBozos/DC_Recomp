@@ -179,7 +179,7 @@ int main(int argc, char **argv)
                                [] { return dc::state::unsaveable(); }});
     // The game state that left guest RAM (decomp/README.md, "Native state"). Optional: a state saved before it existed
     // takes the world from the guest words it had then. Registered here, at start-up, not by a static initializer.
-    host.stateSections()->add({"dc-world", [](bozo::state::Archive &a) { dc::decomp::serializeWorld(a); }, {},
+    host.stateSections()->add({"dc-world", [&](bozo::state::Archive &a) { dc::decomp::serializeWorld(a, d.runtime().memory.ram()); }, {},
                                [&] { dc::decomp::adoptWorld(d.runtime().memory.ram()); }});
     std::string error;
     if (!host.setUp(d, dc_external_table, dc_external_count, &registry, error))

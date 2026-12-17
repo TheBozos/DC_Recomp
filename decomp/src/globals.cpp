@@ -47,6 +47,8 @@ namespace dc::game
     DC_ROUTINE(0x140f20, "PlayTimeCountFlag__Fi", leaf, none) { world().playTimeCounting = call.arg(0); }
     DC_ROUTINE(0x140f30, "PlayTimeCount__Fi", calls, none)
     {
+        if (call.from == 0x140f54) // run on after AddPlayTime
+            return call.close(0x10, {{31, 0}});
         const uint32_t counting = world().playTimeCounting;
         call.open(0x10, {{31, 0}});
         call.leave(3, counting);
@@ -54,7 +56,6 @@ namespace dc::game
         {
             const uint32_t saveData = *Ptr<uint32_t>{call.ram, call.gpRelative(kSaveData)};
             call.leave(4, saveData), call.leave(5, 1);
-            // A stop here goes on in the original from AddPlayTime: neither touches the world again.
             if (call.callSite(8, 0x157b90, 0x140f54))
                 return;
             uint32_t &playTime = *Ptr<uint32_t>{call.ram, saveData + 0x1d4};
@@ -63,4 +64,12 @@ namespace dc::game
         }
         call.close(0x10, {{31, 0}});
     }
+    DC_RESUMES(0x140f30, 0x140f54);
+
+    // The menu's character effect: whether it is loaded (Set/Get), and the last kind asked for (written only).
+    DC_ROUTINE(0x20d050, "SetMenuCharaEffectReadFlag__Fi", leaf, none) { world().menuCharaEffectRead = static_cast<int16_t>(call.arg(0)); }
+    DC_ROUTINE(0x20d060, "GetMenuCharaEffectReadFlag__Fv", leaf, v0) { call.ret(static_cast<uint32_t>(static_cast<int32_t>(world().menuCharaEffectRead))); }
+    DC_ROUTINE(0x20d090, "SetOldEffectKind__Fi", leaf, none) { world().oldEffectKind = static_cast<int16_t>(call.arg(0)); }
+    // int GetNowTestNo(): a debug test number, 1 in the shipped game (nothing writes it).
+    DC_ROUTINE(0x20d1c0, "GetNowTestNo__Fv", leaf, v0) { call.ret(static_cast<uint32_t>(world().nowTestNo)); }
 }

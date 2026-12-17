@@ -6,14 +6,17 @@ ramhash.py a.bin b.bin          -> the byte ranges where the two dumps differ, t
 ram: sha256 of the 32 MB of EE RAM (what build/tmp/np/run.sh prints). masked: the same with the main thread's stack
 (0x1F80000-0x2000000: crt0's _stack 0x1F80000 and its 512 KB, the game's code running near the top, sp 0x1FFFxxx)
 zeroed: what a decompiled routine leaves different there is dead data under sp (the recompiled original's frames).
-The world's old guest homes (MOVED, as decomp/core/world.cpp's kHomes) are zeroed too: dead words once their state
+The world's old guest homes (MOVED, read from decomp/core/world.cpp's kHomes) are zeroed too: dead words once their state
 lives natively (compare the fields themselves with world.py).
 """
-import hashlib, sys
+import hashlib, pathlib, re, sys
 
 RAM = 32 * 1024 * 1024
 STACK = (0x1F80000, 0x2000000)
-MOVED = [(0x2A2D54, 2), (0x2A2D58, 2), (0x2A1F14, 4), (0x2A1E94, 4)]
+# Read from world.cpp's kHomes ({0xADDR, size, offsetof(...)}), so the mask follows the world.
+MOVED = [(int(a, 16), int(n)) for a, n in re.findall(
+    r'\{0x([0-9a-fA-F]+), (\d), offsetof\(World',
+    (pathlib.Path(__file__).resolve().parent.parent / 'core' / 'world.cpp').read_text())]
 
 def load(path):
     with open(path, 'rb') as f:

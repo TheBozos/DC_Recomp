@@ -153,25 +153,39 @@ namespace dc::game
     // in vf16, a3 counting down; a0, a2 and a3 are left past the end.
     DC_ROUTINE(0x1237e0, "ApplyMatrixN__FPA4_fPA4_fPA4_fi", leaf, none)
     {
-        const Mat4 m = matrix(call, 1);
-        for (int i = 0; i < 4; ++i)
-            call.leaveVf(10 + i, &m.row[i]);
-        uint32_t out = call.arg(0), in = call.arg(2), left = call.arg(3) - 1;
-        call.leave(7, left);
-        call.leaveVf(16, at(call.ram, in & ~15u, 16));
+        Mat4 m;
+        Vec4 p;
+        if (call.from == 0x123804) // run on at the loop's head: m in vf10-vf13, the point in vf16
+        {
+            for (int i = 0; i < 4; ++i)
+                call.readVf(10 + i, &m.row[i]);
+            call.readVf(16, &p);
+        }
+        else
+        {
+            m = matrix(call, 1);
+            for (int i = 0; i < 4; ++i)
+                call.leaveVf(10 + i, &m.row[i]);
+            call.leave(7, call.arg(3) - 1);
+            p = *Ptr<Vec4>{call.ram, call.arg(2) & ~15u};
+            call.leaveVf(16, &p);
+        }
         for (;;)
         {
-            const Vec4 p = *Ptr<Vec4>{call.ram, in & ~15u};
-            left -= 1, out += 16, in += 16;
+            const Vec4 q = apply(m, p);
+            call.leaveVf(17, &q);
+            const uint32_t left = call.arg(3) - 1, out = call.arg(0) + 16, in = call.arg(2) + 16;
             call.leave(7, left), call.leave(4, out), call.leave(6, in);
-            *Ptr<Vec4>{call.ram, (out - 16) & ~15u} = apply(m, p);
-            call.leaveVf(16, at(call.ram, in & ~15u, 16));
+            *Ptr<Vec4>{call.ram, (out - 16) & ~15u} = q;
+            p = *Ptr<Vec4>{call.ram, in & ~15u};
+            call.leaveVf(16, &p);
             if (static_cast<int32_t>(left) < 0)
                 break;
             if (call.checkpoint(32, 0x123804))
                 return;
         }
     }
+    DC_RESUMES(0x1237e0, 0x123804);
 
     // void sceVu0CopyVectorXYZ(float *to, float *from): x, y, z (through f0, f1).
     DC_ROUTINE(0x1220c8, "sceVu0CopyVectorXYZ", leaf, none)
@@ -272,4 +286,137 @@ namespace dc::game
         *call.quad(0) = max(max(max(a, b), c), d);
         *call.quad(1) = min(min(min(a, b), c), d);
     }
+
+    // void sceVu0CameraMatrix(m, p, zd, yd): the view matrix of an eye at p looking along zd with yd up, through the
+    // library's own steps (guest code each: UnitMatrix, OuterProduct, Normalize twice, OuterProduct, TransMatrix,
+    // InversMatrix) on a matrix at the frame's bottom and two rows of it (+ 0x40, + 0x20). The library saves and moves
+    // the registers 64 bits at a time (sd, daddu): s4 m, s3 p, s2 zd, s1 yd, s0 the row being built.
+    DC_ROUTINE(0x121bb8, "sceVu0CameraMatrix", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto d = [&](int to, uint64_t v) { r[to].ud[0] = v; };
+        auto sx = [](uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); };
+        auto at64 = [&](uint32_t o) -> uint64_t & { return *Ptr<uint64_t>{call.ram, call.sp() + o}; };
+        auto sp = [&] { return r[29].ud[0]; };
+        switch (call.from)
+        {
+        case 0x121bec: goto unit;
+        case 0x121c00: goto across;
+        case 0x121c0c: goto normal1;
+        case 0x121c1c: goto normal2;
+        case 0x121c2c: goto up;
+        case 0x121c3c: goto moved;
+        case 0x121c48: goto done;
+        default: break;
+        }
+        d(29, sx(call.sp() - 0xb0));
+        at64(0x90) = r[20].ud[0], d(20, r[4].ud[0]);
+        at64(0x80) = r[19].ud[0];
+        at64(0x70) = r[18].ud[0], d(19, r[5].ud[0]);
+        at64(0x60) = r[17].ud[0], d(18, r[6].ud[0]);
+        d(17, r[7].ud[0]);
+        at64(0x50) = r[16].ud[0];
+        at64(0xa0) = r[31].ud[0];
+        d(4, sp());
+        if (call.callGuest(8, 0x1218a8, 0x121bec)) // sceVu0UnitMatrix(work)
+            return;
+    unit:
+        d(16, sx(call.sp() + 0x40));
+        d(5, r[17].ud[0]), d(4, r[16].ud[0]), d(6, r[18].ud[0]);
+        if (call.callGuest(8, 0x121600, 0x121c00)) // sceVu0OuterProduct(work + 0x40, yd, zd)
+            return;
+    across:
+        d(5, r[16].ud[0]), d(4, sp());
+        if (call.callGuest(8, 0x121648, 0x121c0c)) // sceVu0Normalize(work, work + 0x40)
+            return;
+    normal1:
+        d(16, sx(call.sp() + 0x20));
+        d(5, r[18].ud[0]), d(4, r[16].ud[0]);
+        if (call.callGuest(8, 0x121648, 0x121c1c)) // sceVu0Normalize(work + 0x20, zd)
+            return;
+    normal2:
+        d(5, r[16].ud[0]), d(4, sx(call.sp() + 0x10)), d(6, sp());
+        if (call.callGuest(8, 0x121600, 0x121c2c)) // sceVu0OuterProduct(work + 0x10, work + 0x20, work)
+            return;
+    up:
+        d(6, r[19].ud[0]), d(4, sp()), d(5, sp());
+        if (call.callGuest(8, 0x121800, 0x121c3c)) // sceVu0TransMatrix(work, work, p)
+            return;
+    moved:
+        d(4, r[20].ud[0]), d(5, sp());
+        if (call.callGuest(8, 0x1216c8, 0x121c48)) // sceVu0InversMatrix(m, work)
+            return;
+    done:
+        d(31, at64(0xa0));
+        d(20, at64(0x90)), d(19, at64(0x80)), d(18, at64(0x70)), d(17, at64(0x60)), d(16, at64(0x50));
+        d(29, sx(call.sp() + 0xb0));
+    }
+    DC_RESUMES(0x121bb8, 0x121bec, 0x121c00, 0x121c0c, 0x121c1c, 0x121c2c, 0x121c3c, 0x121c48);
+
+    // void sceVu0RotMatrixY(float out[4][4], float m[4][4], float angle): m turned about y. The angle goes to
+    // _sceVu0ecossin as pi/2 - angle (pi/2 + angle when negative, a3 1), which leaves cos and sin in vf5's fields; the
+    // rotation's rows are built in vf6-vf9 (vf4's z, w zeroed) and every row of m goes through them as ApplyMatrix
+    // does. Registers as the original's: ra kept in a2 across the call, t0/vf6 the angle's bits, a3 the rows left, a0
+    // and a1 past the end; the loop's head 0x121B10.
+    DC_ROUTINE(0x121a98, "sceVu0RotMatrixY", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &vf = call.ctx->vu0_vf;
+        switch (call.from)
+        {
+        case 0x121adc: goto rotation;
+        case 0x121b10: goto row;
+        default: break;
+        }
+        {
+            call.ctx->fu[0] = 0;
+            const bool negative = ps2::less(call.farg(0), 0.0f);
+            call.leaveCondition(negative);
+            r[1].ud[0] = 0x3fc90fdb;
+            call.ctx->fu[0] = 0x3fc90fdb;
+            const float quarter = ps2::value(0x3fc90fdb);
+            if (negative)
+                call.leaveF(12, ps2::add(quarter, call.farg(0))), r[7].ud[0] = 1;
+            else
+                call.leaveF(12, ps2::sub(quarter, call.farg(0))), r[7].ud[0] = 0;
+            r[8].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(call.ctx->fu[12])));
+            std::memcpy(&vf[6], &r[8], 16);
+            r[6].ud[0] = r[31].ud[0];
+            if (call.callGuest(8, 0x1218d0, 0x121adc)) // _sceVu0ecossin
+                return;
+        }
+    rotation:
+        r[31].ud[0] = r[6].ud[0];
+        vf[6] = vf[5], vf[7] = vf[5], vf[8] = vf[5], vf[9] = vf[5];
+        vf[7].f[1] = vu::add(vf[5].f[1], 1.0f);
+        vf[9].f[3] = vu::add(vf[5].f[3], 1.0f);
+        vf[4].f[2] = vu::sub(vf[4].f[2], vf[4].f[2]);
+        vf[4].f[3] = vu::sub(vf[4].f[3], vf[4].f[3]);
+        vf[6].f[2] = vu::sub(vf[5].f[2], vf[4].f[0]);
+        vf[6].f[0] = vu::add(vf[5].f[0], vf[4].f[1]);
+        vf[8].f[0] = vu::add(vf[5].f[0], vf[4].f[0]);
+        vf[8].f[2] = vu::add(vf[5].f[2], vf[4].f[1]);
+        r[7].ud[0] = 4;
+    row:
+        {
+            Mat4 m;
+            for (int i = 0; i < 4; ++i)
+                std::memcpy(&m.row[i], &vf[6 + i], 16);
+            Vec4 p = *Ptr<Vec4>{call.ram, r[5].uw[0] & ~15u};
+            call.leaveVf(4, &p);
+            const Vec4 q = apply(m, p);
+            call.leaveVf(5, &q);
+            *Ptr<Vec4>{call.ram, r[4].uw[0] & ~15u} = q;
+        }
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(r[7].uw[0] - 1)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(r[5].uw[0] + 16)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(r[4].uw[0] + 16)));
+        if (r[7].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x121b10))
+                return;
+            goto row;
+        }
+    }
+    DC_RESUMES(0x121a98, 0x121adc, 0x121b10);
 }

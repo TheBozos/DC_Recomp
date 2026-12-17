@@ -35,11 +35,18 @@ namespace dc::decomp
         {
             Routine *routine;
             RecompiledFunction original;
-            uint64_t calls = 0, checked = 0, skipped = 0, failed = 0;
+            RecompiledFunction originalResume = nullptr; // the original's resume entry (it runs on from ctx->pc)
+            uint64_t calls = 0, checked = 0, skipped = 0, failed = 0, resumed = 0;
             bool skip = false;
             bool trace = false; // DC_DECOMP_SKIP: the original runs, as with DC_DECOMP=off (to find a routine by halves)
         };
         std::vector<Bound> g_bound; // sorted by address
+        struct Label
+        {
+            uint32_t pc;
+            size_t bound; // index in g_bound
+        };
+        std::vector<Label> g_labels; // every DC_RESUMES label, sorted
 
         Bound *find(uint32_t address)
         {
@@ -58,31 +65,6 @@ namespace dc::decomp
             std::fprintf(stderr, "[dc:decomp] %s 0x%06x: came back at 0x%08x, not its return address\n", what, address, pc);
             std::fflush(stderr);
             std::abort();
-        }
-
-        // Guest code run to its return on a copy of the context (GuestCall, and the original of a routine that calls
-        // others): BozoEngine runs guest code an override runs on a context of its own to its return, no event taken
-        // and no stop made (kernel.md section 3b). Its limit is lifted from the start, so nothing in it reaches the
-        // scheduler either (the scheduler's pending timer time is then added at the thread's next checkpoint, as it
-        // would be after the decompiled routine). Everything it changes is then the thread's but the scheduling.
-        void runToReturn(RecompiledFunction fn, uint8_t *ram, R5900Context *ctx, Runtime *rt, uint32_t address,
-                         R5900Context &copy, uint32_t ra)
-        {
-            copy.cycleLimit = ~0ull;
-            copy.leaving = 0;
-            fn(ram, &copy, rt);
-            if (copy.leaving || copy.pc != ra)
-                fault("guest code at", address, copy.pc);
-            const uint64_t limit = ctx->cycleLimit;
-            const uint32_t outcall = ctx->outcall, noStop = ctx->noStop, inPlace = ctx->inPlace, stopDue = ctx->stopDue,
-                           leaving = ctx->leaving;
-            *ctx = copy;
-            ctx->cycleLimit = limit;
-            ctx->outcall = outcall;
-            ctx->noStop = noStop;
-            ctx->inPlace = inPlace;
-            ctx->stopDue = stopDue;
-            ctx->leaving = leaving;
         }
 
         // ---- Where the world lives (dc/decomp/world.h) ------------------------------------------------------------
@@ -138,17 +120,35 @@ namespace dc::decomp
             bool moved_;
         };
 
-        void runOriginal(const Bound &b, uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        // The check's reference side: the original from the routine's entry, or from `from` (one of its labels) to the
+        // routine's return; false when it came back elsewhere than `ra` (a resumed one's return address is in its frame:
+        // the decompiled side's is used).
+        bool runOriginal(const Bound &b, uint8_t *ram, R5900Context *ctx, Runtime *rt, uint32_t from, uint32_t ra)
         {
             GuestHome home(ram);
-            if (b.routine->kind != Kind::calls)
+            if (b.routine->kind != Kind::calls && from == 0)
             {
                 b.original(ram, ctx, rt); // a leaf has no checkpoint: run in place
-                return;
+                return true;
             }
-            R5900Context *copy = new R5900Context(*ctx);
-            runToReturn(b.original, ram, ctx, rt, b.routine->address, *copy, ctx->r[31].uw[0]);
-            delete copy;
+            R5900Context copy(*ctx);
+            copy.cycleLimit = ~0ull;
+            copy.leaving = 0;
+            copy.pc = from ? from : b.routine->address;
+            (from ? b.originalResume : b.original)(ram, &copy, rt);
+            if (copy.leaving)
+                fault("guest code at", from ? from : b.routine->address, copy.pc);
+            const uint64_t limit = ctx->cycleLimit;
+            const uint32_t outcall = ctx->outcall, noStop = ctx->noStop, inPlace = ctx->inPlace, stopDue = ctx->stopDue,
+                           leaving = ctx->leaving;
+            *ctx = copy;
+            ctx->cycleLimit = limit;
+            ctx->outcall = outcall;
+            ctx->noStop = noStop;
+            ctx->inPlace = inPlace;
+            ctx->stopDue = stopDue;
+            ctx->leaving = leaving;
+            return ctx->pc == ra;
         }
         bool g_noStops = false; // the check's decompiled side runs: its checkpoints only charge, its guest calls on copies
         int g_depth = 0;      // decompiled routines running (one inside another's GuestCall): only the outermost is checked
@@ -207,14 +207,13 @@ namespace dc::decomp
                          b.routine->symbol, b.routine->address, b.calls, what, original, decompiled);
         }
 
-        void check(Bound &b, uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        void check(Bound &b, uint8_t *ram, R5900Context *ctx, Runtime *rt, uint32_t from)
         {
             if (!g_before)
             {
                 g_before.reset(new uint8_t[kFlatSize]);
                 g_decompiled.reset(new uint8_t[kFlatSize]);
             }
-            const uint32_t sp = ctx->r[29].uw[0];
             std::memcpy(g_before.get(), ram, kFlatSize);
             R5900Context *before = new R5900Context(*ctx);
             const World worldBefore = world();
@@ -222,7 +221,7 @@ namespace dc::decomp
             const uint64_t limit = ctx->cycleLimit;
             ctx->cycleLimit = ~0ull;
             g_noStops = true;
-            b.routine->body(Call{ram, ctx, rt});
+            b.routine->body(Call{ram, ctx, rt, from});
             g_noStops = false;
             ctx->cycleLimit = limit;
             if (ctx->leaving)
@@ -236,9 +235,17 @@ namespace dc::decomp
             *ctx = *before;
             world() = worldBefore;
             ++g_reference;
-            runOriginal(b, ram, ctx, rt);
+            const bool returned = runOriginal(b, ram, ctx, rt, from, from ? decompiled->pc : before->r[31].uw[0]);
             --g_reference;
-            if (ctx->leaving || ctx->pc != before->r[31].uw[0])
+            if (from && !returned)
+            {
+                report(b, "resumed: pc", ctx->pc, decompiled->pc);
+                ++b.failed;
+                delete before;
+                delete decompiled;
+                return;
+            }
+            if (ctx->leaving || (!from && ctx->pc != before->r[31].uw[0]))
             {
                 ++b.skipped; // the original left on an event due: nothing comparable (the run goes on from it)
                 delete before;
@@ -247,6 +254,7 @@ namespace dc::decomp
             }
             ++b.checked;
             bool ok = true;
+            const uint32_t sp = decompiled->r[29].uw[0]; // the caller's: a resumed routine's frame is dead too
             uint32_t where = 0;
             if (!sameMemory(ram, g_decompiled.get(), sp, where))
             {
@@ -312,12 +320,30 @@ namespace dc::decomp
 
         // Every decompiled routine is reached here: the runtime sets ctx->pc to the address called before an override
         // runs (bozo/runtime.h, FunctionTable).
+        void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt);
         void entry(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             Bound *b = find(ctx->pc);
             if (!b)
                 std::abort();
-            ++b->calls;
+            run(b, 0, ram, ctx, rt);
+        }
+        // A stop inside a routine (one of its DC_RESUMES labels): the dispatcher runs the thread on here.
+        void resume(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t pc = ctx->pc;
+            auto it = std::lower_bound(g_labels.begin(), g_labels.end(), pc,
+                                       [](const Label &l, uint32_t a) { return l.pc < a; });
+            if (it == g_labels.end() || it->pc != pc)
+                std::abort();
+            run(&g_bound[it->bound], pc, ram, ctx, rt);
+        }
+        void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            if (from)
+                ++b->resumed;
+            else
+                ++b->calls;
             if (b->trace && b->calls <= 16) // DC_DECOMP_TRACE=a,b: the first calls' sp and ra (which thread, which caller)
                 std::fprintf(stderr, "[dc:decomp] trace %s call %" PRIu64 ": sp 0x%08x ra 0x%08x\n", b->routine->symbol,
                              b->calls, ctx->r[29].uw[0], ctx->r[31].uw[0]);
@@ -326,21 +352,23 @@ namespace dc::decomp
                 b->original(ram, ctx, rt);
                 return;
             }
+            if (from)
+                ctx->pc = from; // the original's resume entry runs on from ctx->pc
             if (g_mode == Mode::off || b->skip || g_reference > 0)
             {
                 // In place, as if nothing were bound: it may leave like any guest code (or, inside the check's
                 // reference side, run on the copy that cannot).
                 GuestHome home(ram);
-                b->original(ram, ctx, rt);
+                (from ? b->originalResume : b->original)(ram, ctx, rt);
                 return;
             }
             NativeHome home(ram);
             ++g_depth;
-            if (g_mode == Mode::check && g_depth == 1 && sampled(*b))
-                check(*b, ram, ctx, rt);
+            if (g_mode == Mode::check && g_depth == 1 && (from ? b->resumed <= 4096 || g_every : sampled(*b)))
+                check(*b, ram, ctx, rt, from);
             else
             {
-                const Call call{ram, ctx, rt};
+                const Call call{ram, ctx, rt, from};
                 b->routine->body(call);
                 if (!ctx->leaving) // left: ctx->pc is where the thread goes on, in the original
                     finish(call);
@@ -367,8 +395,9 @@ namespace dc::decomp
                 failed += b.failed;
                 checked += b.checked;
                 if (g_mode == Mode::check && (b.calls || std::getenv("DC_DECOMP_ALL")) && b.routine->kind != Kind::probe)
-                    std::fprintf(stderr, "[dc:decomp] %-48s 0x%06x calls %8" PRIu64 " checked %6" PRIu64 " skipped %" PRIu64 " failed %" PRIu64 "\n",
-                                 b.routine->symbol, b.routine->address, b.calls, b.checked, b.skipped, b.failed);
+                    std::fprintf(stderr, "[dc:decomp] %-48s 0x%06x calls %8" PRIu64 " checked %6" PRIu64 " skipped %" PRIu64 " failed %" PRIu64 "%s\n",
+                                 b.routine->symbol, b.routine->address, b.calls, b.checked, b.skipped, b.failed,
+                                 b.resumed ? (" resumed " + std::to_string(b.resumed)).c_str() : "");
             }
             size_t called = 0;
             for (const Bound &b : g_bound)
@@ -462,6 +491,23 @@ namespace dc::decomp
                 std::abort();
             }
             g_bound.push_back(Bound{r, original});
+            if (r->resumeCount)
+            {
+                const BozoResumeEntry *e = rt.functions.resumeEntry(r->address);
+                if (!e || e->start != r->address)
+                {
+                    std::fprintf(stderr, "[dc:decomp] %s @0x%06x: no resume entry\n", r->symbol, r->address);
+                    std::abort();
+                }
+                g_bound.back().originalResume = e->resume;
+                for (uint32_t i = 0; i < r->resumeCount; ++i)
+                    if (r->resumes[i] <= e->start || r->resumes[i] >= e->end || registry.find(r->resumes[i]))
+                    {
+                        std::fprintf(stderr, "[dc:decomp] %s: label 0x%06x is not inside it [0x%06x, 0x%06x)%s\n", r->symbol,
+                                     r->resumes[i], e->start, e->end, registry.find(r->resumes[i]) ? " or already bound" : "");
+                        std::abort();
+                    }
+            }
         }
         // DC_DECOMP_SKIP=a,b,...: routines whose symbol contains one of them, or at one of these addresses (0x...),
         // keep their original. DC_DECOMP_ONLY=...: the same, the other way round.
@@ -489,8 +535,21 @@ namespace dc::decomp
         g_every = std::getenv("DC_DECOMP_EVERY") != nullptr;
         std::sort(g_bound.begin(), g_bound.end(),
                   [](const Bound &a, const Bound &b) { return a.routine->address < b.routine->address; });
-        for (const Bound &b : g_bound)
-            registry.registerFunction(b.routine->address, &entry);
+        for (size_t i = 0; i < g_bound.size(); ++i)
+        {
+            registry.registerFunction(g_bound[i].routine->address, &entry);
+            // DC_DECOMP=off leaves the labels unbound: the original then runs on from them as with nothing bound. (Bound,
+            // it would run on inside an override, where a recursive original's every return leaves it: SearchFrame
+            // stopped more often, and the town walk ran a frame counter a tick further.)
+            if (g_mode == Mode::off)
+                continue;
+            for (uint32_t k = 0; k < g_bound[i].routine->resumeCount; ++k)
+            {
+                g_labels.push_back(Label{g_bound[i].routine->resumes[k], i});
+                registry.registerFunction(g_bound[i].routine->resumes[k], &resume);
+            }
+        }
+        std::sort(g_labels.begin(), g_labels.end(), [](const Label &a, const Label &b) { return a.pc < b.pc; });
         std::atexit(summary);
     }
 }

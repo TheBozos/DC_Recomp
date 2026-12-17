@@ -23,7 +23,8 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `include/dc/decomp/routine.h` | `DC_ROUTINE(address, symbol, kind) { ... }`: a decompiled routine and its binding. |
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
-| `tools/ref.sh`, `tools/ramhash.py` | The deterministic reference run and its RAM hashes and diffs. |
+| `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
+| `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 
 Every `.cpp` here is built into `dc-headless` and `dc` (an object library, CMakeLists.txt). The address in each
 `DC_ROUTINE` line is read by `tools/dc_bozo_externals.py`, which makes it an external of the generated code, so every
@@ -55,7 +56,20 @@ call to it, direct or indirect, reaches the decompiled routine.
   (`call.open(size, {saves})` as its prologue, `call.close` as its epilogue), ra at a call (`call.callSite(8, callee,
   site)`), VU0 registers a loop keeps (`ApplyMatrixN`'s matrix). When a checkpoint says the thread leaves
   (`call.checkpoint`/`callSite` true, `call.left()` after a nested routine) the routine returns at once and changes
-  nothing more: its C++ state is dropped and the original runs on from the guest state. Guest code is called on the
+  nothing more: its C++ state is dropped and the thread runs on from the guest state.
+- Running on after a stop: in the routine again. Every pc the dispatcher can run a function on from after a stop
+  inside it (each call's return address, each loop head a checkpoint names) is declared after the routine,
+  `DC_RESUMES(0xADDR, 0xLABEL, ...)`, and bound at that pc (an `override` external there changes no generated code: a
+  branch to it stays a goto; the dispatcher prefers an override at the pc to the original's resume entry). The body
+  starts there with `call.from` = the label, from the guest state alone (`switch (call.from)` to a C++ label; the
+  values it needs are in the registers and its frame, as the original's are). A nested level of a recursive routine
+  runs on at its own label, its callers at theirs as each returns. So no original runs after a stop inside one of ours,
+  which native state needs (an original would read the field's old guest word). `tools/resumes.py <build>/dc_gen`
+  checks every routine's labels against the generated code's. DC_DECOMP=off leaves them unbound (bound, the
+  original would run on inside an override, where generated code leaves at each recursive return: the town walk then
+  drifts by a frame counter's tick); DC_DECOMP_SKIP runs the original's resume entry there. The check compares a resumed routine to the original's resume entry, run to the return the C++ side
+  reached (every resume up to 4,096 per routine, then the usual sampling).
+- Guest code is called on the
   thread's context (`call.callGuest(8, callee, site)`), so its own stops are taken as the original's would be (a
   recursive callee's return leaves too). A charge without the stop is not enough: VP2S found one that passed thousands
   of checks and still moved two scenes' RAM (the thread stopped later, at the caller's next checkpoint); in DC the
@@ -92,11 +106,12 @@ for 2,900 frames. `decomp/tools/verify.sh <build>/dc-headless.exe [tag]` runs al
 
 | Reference | Frames | `ram` (baseline) | `masked` |
 |---|---|---|---|
-| r3 | 54,600 | 051db307a44527b2 | 6965e2aaf5fe6181 |
-| r2 | 54,062 | 1e64422bdcde0da8 | 181dea7f6d87e3eb |
-| t (town) | 57,400 | cff6d1c9c3d67a6f | 7676c66ee851a7c8 |
+| r3 | 54,600 | 051db307a44527b2 | 73d94947afe5e41c |
+| r2 | 54,062 | 1e64422bdcde0da8 | 76f3bfc9c85249b7 |
+| t (town) | 57,400 | cff6d1c9c3d67a6f | 43e9fef2d389dbca |
 
-(the 32 MB RAM build, BozoEngine 0.7.60 and 0.7.81 alike, DC_DECOMP=off; `build/tmp/np/run.sh` gives the same r3/r2 `ram` hashes from `build/bozo`; the town needs
+(`masked` with the fifteen old homes masked: it changes with each field that moves; the 32 MB RAM build, BozoEngine
+0.7.60 and 0.7.81 alike, DC_DECOMP=off; `build/tmp/np/run.sh` gives the same r3/r2 `ram` hashes from `build/bozo`; the town needs
 `--cheat-script`, which the headless build now takes too.) A routine the references never call is not verified by
 them: the check's summary lists the called ones.
 
@@ -112,40 +127,64 @@ and 868 by the town walk; the ranking is in `build/tmp/decomp/probe-rank.txt` (l
 
 ## Done
 
-146 routines bound: 114 leaves and 32 that call others (11 of them guest code through `callGuest`; two recursive). All but 28 `CObject`
-accessors are reached by the references; the check gives 0 failed on all three (r3 27,046 checks, r2 23,242, town
-31,219), and the whole runs give the baseline's `masked` RAM.
+213 routines bound: 143 leaves and 70 that call others (71 calls to guest code through `callGuest`; three recursive),
+76 of them with resume labels. All but 28 `CObject` accessors are reached by the references (the check's summary lists
+the called ones; `SetSystemMes`, `CreateSinTable` run before or outside them); the check gives 0 failed on all three,
+and the whole runs give the baseline's `masked` RAM.
 
 | File | Routines | Reached |
 |---|---|---|
-| `src/vector.cpp` (+ `vector.h`, the math as C++) | libvu0: `sceVu0CopyVector`, `CopyVectorXYZ`, `AddVector`, `SubVector`, `ScaleVector`, `ScaleVectorXYZ`, `InterVectorXYZ`, `InnerProduct`, `OuterProduct`, `Normalize`, `ApplyMatrix`, `CopyMatrix`, `UnitMatrix`, `TransposeMatrix`, `InversMatrix`, `TransMatrix`; `MulMatrix`, `ApplyMatrixN`, `DistVector` (both), `vuabs`, `StretchBind2`, `pre_trance_normal`, `trance_normal`, `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all (about 20 million calls per run) |
+| `src/vector.cpp` (+ `vector.h`, the math as C++) | libvu0: `sceVu0CopyVector`, `CopyVectorXYZ`, `AddVector`, `SubVector`, `ScaleVector`, `ScaleVectorXYZ`, `InterVectorXYZ`, `InnerProduct`, `OuterProduct`, `Normalize`, `ApplyMatrix`, `CopyMatrix`, `UnitMatrix`, `TransposeMatrix`, `InversMatrix`, `TransMatrix`, `CameraMatrix`, `RotMatrixY`; `MulMatrix`, `ApplyMatrixN`, `DistVector` (both), `vuabs`, `StretchBind2`, `pre_trance_normal`, `trance_normal`, `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all (about 20 million calls per run) |
 | `src/camera.cpp` | `CCamera`: `SetPos` (both), `SetNextPos`, `SetNextRef`, `GetDir`, `SetSpeed`, `GetAngleH`, `GetPos`, `GetRef`; `CCameraFollow`: `Get`/`Add` `Angle`, `Distance`, `Height` | all |
-| `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable` | all (`AxisCalibration` and the int getters checked inside their callers) |
-| `src/frame.cpp` | `QuatToMat`; `CFrame`: `SetTransMatrix`, `SetPosition` (both), `SetRotation(fff)`, `GetRotation(f*)`, `SetRotType`, `SetScale` (both), `GetInverseMatrix` and `GetWorldPosition` (`GetLWMatrix` as guest code), `SearchFrame` (recursive); `CFrameAttr::Initialize` | all |
-| `src/texture.cpp` | `CTextureManager`: `GetTexture(int)`, `GetTexture(char *, int)`, `GetTextureHandle` (its lookup as guest code) | all |
-| `src/runscript.cpp` | `CRunScript`: `check_stack`, `push`, `push_int`, `push_float`, `push_ptr`, `pop`; `GetStackFloat`, `SetStack` | all |
-| `src/savedata.cpp` | `CSaveData` `GetDngStatus`, `GetConfigData`, `GetMapFlag`; `EdGetMapFlag` | all but `GetMapFlag` (reached only through `EdGetMapFlag`) |
-| `src/editparts.cpp` | `CEditPartsInfo` `GetPartsInfo`, `CheckComplete`; `CheckPartsInfo`; `CEditGround::GetPartsObject`; `GetSprite` | town |
-| `src/globals.cpp` | `Get`/`Set` `EscapeDngFlag`, `InteriorOutFlag`; `EdSetKeyMode`, `check_key_mode`; `PlayTimeCountFlag`, `PlayTimeCount`, `CSaveData::AddPlayTime` | all but `GetEscapeDngFlag` |
-| `src/strings.cpp` | `StrCmp` (names up to `__`), `search_tree` (recursive, `strcasecmp` as guest code) | all |
-| `src/events.cpp` | `CDungeonEventData::CheckSwitch`, `EdCheckTime`, `CHitPointMark::Step`, `MGSetAmbient`, `MGSetPLight` | all |
-| `src/trig.cpp`, `src/character.cpp` | `Sinf` (the game's table, `__fixsfsi` as guest code); `CCharacter::GetPosition` | all |
+| `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable` | all |
+| `src/frame.cpp` | `QuatToMat`; `CFrame`: `SetTransMatrix`, `SetPosition` (both), `SetRotation(fff)`, `GetRotation(f*)`, `SetRotType`, `SetScale` (both), `GetInverseMatrix`, `GetWorldPosition`, `SearchFrame` (recursive); `CFrameAttr::Initialize`; `CFrameVu1`: `Initialize`, `GetVisual`, `SetVisual`; `CVisualMDTVu1::GetMDTDataAddress` | all |
+| `src/texture.cpp` | `CTextureManager`: `GetTexture(int)`, `GetTexture(char *, int)`, `GetTextureHandle` | all |
+| `src/runscript.cpp` | `CRunScript`: `check_stack`, `push`, `push_int`, `push_float`, `push_ptr`, `pop`, `ext`; `GetStackFloat`, `SetStack`, `is_true` | all |
+| `src/savedata.cpp` | `CSaveData` `GetDngStatus`, `GetConfigData`, `GetMapFlag`; `EdGetMapFlag` | all |
+| `src/editparts.cpp` | `CEditPartsInfo` `GetPartsInfo`, `CheckComplete`; `CheckPartsInfo`; `CEditGround` `GetPartsObject`, `GetAreaCode`; `CEditArea` `CheckArea`, `GetCode`, `GetPos` (both); `GetSprite`; `run_event_check` | town |
+| `src/editor.cpp` | `EdSaveFrameImage`, its `Task` and `Init` (native state); `CheckEditEffect` | town |
+| `src/sysmes.cpp` | the system message: `SystemMesCheck`, `ClearSystemMes`, `SystemMesStep`, `SystemMesDraw`, `SetSystemMes` (native state) | all but `SetSystemMes` |
+| `src/globals.cpp` | `Get`/`Set` `EscapeDngFlag`, `InteriorOutFlag`; `EdSetKeyMode`, `check_key_mode`; `PlayTimeCountFlag`, `PlayTimeCount`, `CSaveData::AddPlayTime`; `Get`/`SetMenuCharaEffectReadFlag`, `SetOldEffectKind`, `GetNowTestNo` (native state) | all but `GetEscapeDngFlag` |
+| `src/strings.cpp` | `StrCmp`, `search_tree` (recursive, `strcasecmp` as guest code) | all |
+| `src/events.cpp` | `CDungeonEventData::CheckSwitch`, `EdCheckTime`, `CheckEventPoint`, `CHitPointMark::Step`, `MGSetAmbient`, `MGGetAmbient`, `MGSetPLight`, `MGGetPLight` | all |
+| `src/collision.cpp` (+ `chain.h`) | `Check_Point_Poly3_XYZ`, `IntersectionPoint_line_poly3` | all |
+| `src/trig.cpp`, `src/motion.cpp` | `Sinf`, `Cosf`, `RotMatrixY`, `CreateSinTable` (the table's size and scale native); `QuatSlerp` | all but `CreateSinTable` |
+| `src/character.cpp` | `CCharacter`: `GetPosition`, `GetWorldPosition`, `SetPosition(fff)`, `GetMotionParam`, `TextureAnime`, `FootSoundEnable`; `CNPCharacter`: `CheckDraw`, `ShadowStep` | all |
+| `src/misc.cpp` | `CBound` `SetDir`, `UpDate` (recursive); `CDataAlloc2::Alloc`; `CWind::GetWindNoise`; `CMapParts::GetPosition`; `CMapObject::GetCollisionFrame`; `CNPCharacter::CheckSeq`; `CUserStatus::CheckLife`; `CSound::GetMidiState`; `GetSeInfo`, `GetCommonItemInfo`, `GetMenuIconInfo`, `GetMenuLangFlag`, `MenuTextureReload`, `GetNumberKeta`, `StatusErrCheck`, `FrameOnOff`, `CheckChar` (both copies), `keylock`, `setbilinear`, `EdCheckItemOver`, `EdSystemMesCheck`, `EdPadDown` | all but a few town-only ones in r3/r2 |
 | `src/loading.cpp` | `check_now_loading`, `check_now_loading_vsync_end` | both (47 million calls in the town walk) |
-| `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=` | 7 (`SetPosition(fff)`, `SetRotation(fff)`, `GetRotation(float *)`, `SetScale(fff)`, `Initialize`, `SetVelocity`, `GetVelocity(CVector3 *)`); the other 28 written from the recompiled code, not yet checked |
+| `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=` | 7; the other 28 written from the recompiled code, not yet checked |
 
 ## Native state
 
 Step 3 moves a piece of state out of guest RAM once no recompiled code reads or writes it. The first candidates are
 gp-relative globals: every access to them is in the generated code as `gp + offset` or as an absolute `lui`/`addiu`
-pair, so "no recompiled access left" can be checked exactly (a class reached through pointers cannot). Four have left:
-`EscapeDngFlag` (was 0x2A2D54), `InteriorOutFlag` (0x2A2D58), the town's key mode (0x2A1F14, `check_key_mode`, 22,000
-calls in the town walk) and the play-time switch (0x2A1E94). Their readers and writers are in `src/globals.cpp`.
+pair, so "no recompiled access left" can be checked exactly (a class reached through pointers cannot, nor a global
+whose address a routine hands out: `BtGetStatusPal` returns pointers into its palettes, so those stay). Fifteen have
+left (`world.h`, each with its old home):
+
+| State | Fields (old homes) | Readers and writers |
+|---|---|---|
+| dungeon exits | `EscapeDngFlag` (0x2A2D54), `InteriorOutFlag` (0x2A2D58) | `src/globals.cpp` |
+| the town's key mode | 0x2A1F14 (`check_key_mode`: 22,000 calls in the town walk) | `src/globals.cpp` |
+| play time | the counting switch (0x2A1E94) | `src/globals.cpp` |
+| the menu's character effect | loaded (0x2A2DD0), last kind (0x2A2DD4) | `src/globals.cpp` |
+| the debug test number | 0x2A20D8 | `src/globals.cpp` |
+| the editor's frame image | waiting to be saved (0x2A27AC) | `src/editor.cpp` |
+| the system message | message (0x2A1EF0), position (0x2A1EF4), frames left (0x2A265C), delay (0x2A2660), wait for the button (0x2A2664) | `src/sysmes.cpp` |
+| the sine table | its size (0x2A1E80), steps per radian (0x2A1E84) | `src/trig.cpp` |
+
+A field moves only when every routine that touches it is decompiled *and resumable*: a stop inside one of them must
+not run the rest of it as original code, which would use the dead guest word (see "Running on after a stop").
+Candidates come from listing each gp word's accessors in the generated code (`BZ_W(28) + 0x...` and absolute
+`lui`/`addiu` pairs), then checking none of them hands its address out; `tools/resumes.py` checks the labels.
 
 - **Home**: `dc::decomp::World` (`include/dc/decomp/world.h`), initialised as the ELF initialises the guest words
-  (`.sdata`: key mode 0xFFFF, play time on; `.sbss`: 0). One live copy: the guest words are dead.
+  (`.sdata`: key mode 0xFFFF, play time on, test number 1, no message (-1) at position 8, the sine table's 1024 and
+  1024 / 2 pi; `.sbss`: 0). One live copy: the guest words are dead.
 - **Save states**: the section `dc-world` (BozoEngine 0.7.81's optional sections, registered in `dc_main.cpp` at start-up,
-  not by a static initializer). A state saved before it existed loads through `absent`: the world is taken from the guest
-  words, which are then zeroed.
+  not by a static initializer): the number of fields, then each one at its guest size. A state saved before the section
+  existed loads through `absent`: the world is taken from the guest words, which are then zeroed; one saved with fewer
+  fields takes the later ones the same way (fields are only ever added at the end).
 - **Original code** (DC_DECOMP=off, DC_DECOMP_SKIP, the check's reference side) still reads and writes the guest words.
   While it runs, the world is in its old guest home: copied there when original code starts under decompiled code, back
   when it ends, and the guest words are put back as they were (`GuestHome`/`NativeHome`, `core/install.cpp`). The check
@@ -161,8 +200,9 @@ calls in the town walk) and the play-time switch (0x2A1E94). Their readers and w
 ## Next
 
 - More references: combat, a boot from no state (title, new game), the other towns and dungeons (`place`,
-  `dungeon` in the cheat script).
-- The probe ranking's next: the remaining `CFrame` methods (`GetWorldPosition`, `SetScale`, `GetRotation`, the
-  matrix getters), `CEditPartsInfo`/`CEditGround` (town), `CSaveData` getters, `Sinf`/`Cosf`/`RotMatrixY`,
-  `IntersectionPoint_line_poly3`, `Check_Point_Poly3_XYZ`, `CHitPointMark`/`CHitValue`.
-- Then the native state (step 3 above), once a class's every reader and writer is ported.
+  `dungeon` in the cheat script). `SetSystemMes` and `CreateSinTable` need one (a message shown; a boot).
+- The probe ranking's next: `PickUpNearPoly`, `CHitPointMark::Draw`, `CHitValue::Step`, `CHitMark::Step`,
+  `CMapParts::CheckBox2`/`DrawEffect`/`DrawLOD`, `CDungeonParts::Draw`, `CFrame::Initialize`, `CCharacter::ClothStep`,
+  `CNPCharacter::Step`, the menu's 2D sprites.
+- More native state: the town editor's message (0x2A2778.., eight routines), the BGM state (0x2A25F0.., the `SndBgm`
+  family), the loading screen's flags (0x2A1ED0, with `init_now_loading` and the vsync callback).

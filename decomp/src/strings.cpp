@@ -13,109 +13,149 @@ namespace dc::game
     {
         int8_t at(const Call &call, uint32_t p) { return static_cast<int8_t>(*Ptr<uint8_t>{call.ram, p}); }
 
-        // A name's length up to its end or to "__" (what follows is a suffix StrCmp ignores): the original's loop at
-        // `label`, its checkpoint (32 cycles) at each character. The pointer and the count in registers `pointer`,
-        // `count` (left alone when it stops at once); v0 the character it stops at ('_' at "__"), v1 '_' once it has
-        // seen a character. False: the thread left.
-        bool nameLength(const Call &call, uint32_t p, int pointer, int count, uint32_t label, uint32_t &n)
-        {
-            for (n = 0;; )
-            {
-                const int8_t c = at(call, p + n);
-                call.leave(2, static_cast<uint32_t>(static_cast<int32_t>(c)));
-                if (c == 0)
-                    return true;
-                if (call.checkpoint(32, label))
-                    return false;
-                call.leave(3, '_');
-                if (c == '_')
-                {
-                    const int8_t d = at(call, p + n + 1);
-                    call.leave(2, static_cast<uint32_t>(static_cast<int32_t>(d)));
-                    if (d == '_')
-                        return true;
-                }
-                ++n;
-                call.leave(count, n), call.leave(pointer, p + n);
-            }
-        }
+        uint64_t sx(int64_t v) { return static_cast<uint64_t>(v); }
+        uint64_t sx32(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
     }
 
-    // int StrCmp(char *a, char *b): 1 when the names (up to "__") are the same, else 0.
-    void strCmp(const Call &call)
+    // int StrCmp(char *a, char *b): 1 when the names are the same up to their ends or to "__" (what follows is a
+    // suffix StrCmp ignores), else 0. Three loops, each with its checkpoint, in the original's registers so the thread
+    // can run on at any of their heads (`from`): a2/t0 the first name's pointer and length, a3/t1 the second's, then
+    // a0/a1 the pointers and a2 the index comparing them; v0 the character read (v1 '_').
+    void strCmp(const Call &call, uint32_t from)
     {
         auto &r = call.ctx->r;
-        const uint32_t a = call.arg(0), b = call.arg(1);
-        call.leaveCopy(6, 4), call.leaveCopy(7, 5);
-        r[8] = {}, r[9] = {};
-        uint32_t n = 0, m = 0;
-        if (!nameLength(call, a, 6, 8, 0x128608, n) || !nameLength(call, b, 7, 9, 0x128644, m))
-            return;
-        if (n != m)
+        auto byte = [&](uint32_t p) { return sx(at(call, p)); };
+        switch (from)
+        {
+        case 0x128608: goto first;
+        case 0x128644: goto second;
+        case 0x128698: goto compare;
+        default: break;
+        }
+        r[6] = r[4], r[7] = r[5], r[8] = {}, r[9] = {};
+        goto firstTest;
+    first:
+        r[2].ud[0] = sx(static_cast<int8_t>(r[2].ud[0]));
+        r[3].ud[0] = '_';
+        if (r[2].ud[0] == '_')
+        {
+            r[2].ud[0] = byte(r[6].uw[0] + 1);
+            if (r[2].ud[0] == '_')
+                goto secondTest;
+        }
+        r[8].ud[0] = sx32(r[8].uw[0] + 1);
+        r[6].ud[0] = sx32(r[6].uw[0] + 1);
+    firstTest:
+        r[2].ud[0] = byte(r[6].uw[0]);
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x128608))
+                return;
+            goto first;
+        }
+        goto secondTest;
+    second:
+        r[2].ud[0] = sx(static_cast<int8_t>(r[2].ud[0]));
+        r[3].ud[0] = '_';
+        if (r[2].ud[0] == '_')
+        {
+            r[2].ud[0] = byte(r[7].uw[0] + 1);
+            if (r[2].ud[0] == '_')
+                goto lengths;
+        }
+        r[9].ud[0] = sx32(r[9].uw[0] + 1);
+        r[7].ud[0] = sx32(r[7].uw[0] + 1);
+    secondTest:
+        r[2].ud[0] = byte(r[7].uw[0]);
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x128644))
+                return;
+            goto second;
+        }
+    lengths:
+        if (r[8].ud[0] != r[9].ud[0])
         {
             r[2] = {};
             return;
         }
         r[6] = {};
-        for (uint32_t i = 0; i < n; ++i)
+        goto compareTest;
+    compare:
+        r[3].ud[0] = byte(r[4].uw[0]);
+        r[2].ud[0] = byte(r[5].uw[0]);
+        if (r[3].ud[0] != r[2].ud[0])
         {
-            call.leave(2, 1); // i < n
+            r[2] = {};
+            return;
+        }
+        r[4].ud[0] = sx32(r[4].uw[0] + 1);
+        r[5].ud[0] = sx32(r[5].uw[0] + 1);
+        r[6].ud[0] = sx32(r[6].uw[0] + 1);
+    compareTest:
+        r[2].ud[0] = static_cast<int64_t>(r[6].ud[0]) < static_cast<int64_t>(r[8].ud[0]) ? 1u : 0u;
+        if (r[2].ud[0] != 0)
+        {
             if (call.checkpoint(32, 0x128698))
                 return;
-            const int8_t x = at(call, a + i), y = at(call, b + i);
-            call.leave(3, static_cast<uint32_t>(static_cast<int32_t>(x)));
-            call.leave(2, static_cast<uint32_t>(static_cast<int32_t>(y)));
-            if (x != y)
-            {
-                r[2] = {};
-                return;
-            }
-            call.leave(4, a + i + 1), call.leave(5, b + i + 1), call.leave(6, i + 1);
+            goto compare;
         }
-        call.ret(1);
+        r[2].ud[0] = 1;
     }
 
-    DC_ROUTINE(0x1285f0, "StrCmp__FPcPc", leaf, v0) { strCmp(call); }
+    DC_ROUTINE(0x1285f0, "StrCmp__FPcPc", leaf, v0) { strCmp(call, call.from); }
+    DC_RESUMES(0x1285f0, 0x128608, 0x128644, 0x128698);
 
     namespace
     {
         // NAME_TREE *search_tree(NAME_TREE *, char *), one level of it: the node (+ 0x00 its name, strcasecmp: guest
         // code) or the first of its children (+ 0x08 the first, + 0x0C the next) that has the name. The registers
         // move as the original's: s1 the node, then the child; s0 the name.
-        void searchTree(const Call &call)
+        void searchTree(const Call &call, uint32_t from)
         {
             constexpr uint32_t kStrcasecmp = 0x105238;
             auto &r = call.ctx->r;
+            switch (from)
+            {
+            case 0x13ef14: goto compared;
+            case 0x13ef34: goto child;
+            case 0x13ef44: goto searched;
+            default: break;
+            }
             call.open(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
             r[17] = r[4], r[16] = r[5];
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(*Ptr<uint32_t>{call.ram, r[17].uw[0]})));
+            r[4].ud[0] = sx32(*Ptr<uint32_t>{call.ram, r[17].uw[0]});
             if (call.callGuest(8, kStrcasecmp, 0x13ef14))
                 return;
+        compared:
             if (r[2].ud[0] == 0)
-                r[2] = r[17];
-            else
             {
-                r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(*Ptr<uint32_t>{call.ram, r[17].uw[0] + 0x8})));
-                while (r[17].ud[0] != 0)
-                {
-                    if (call.checkpoint(32, 0x13ef34))
-                        return;
-                    r[4] = r[17], r[5] = r[16];
-                    if (call.callSite(8, 0x13eef0, 0x13ef44))
-                        return;
-                    searchTree(call);
-                    if (call.left())
-                        return;
-                    if (r[2].ud[0] != 0)
-                        break;
-                    r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(*Ptr<uint32_t>{call.ram, r[17].uw[0] + 0xc})));
-                }
-                if (r[17].ud[0] == 0)
-                    r[2] = {};
+                r[2] = r[17];
+                goto done;
             }
+            r[17].ud[0] = sx32(*Ptr<uint32_t>{call.ram, r[17].uw[0] + 0x8});
+            while (r[17].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x13ef34))
+                    return;
+            child:
+                r[4] = r[17], r[5] = r[16];
+                if (call.callSite(8, 0x13eef0, 0x13ef44))
+                    return;
+                searchTree(call, 0);
+                if (call.left())
+                    return;
+            searched:
+                if (r[2].ud[0] != 0)
+                    goto done;
+                r[17].ud[0] = sx32(*Ptr<uint32_t>{call.ram, r[17].uw[0] + 0xc});
+            }
+            r[2] = {};
+        done:
             call.close(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
         }
     }
 
-    DC_ROUTINE(0x13eef0, "search_tree__FP9NAME_TREEPc", calls, v0) { searchTree(call); }
+    DC_ROUTINE(0x13eef0, "search_tree__FP9NAME_TREEPc", calls, v0) { searchTree(call, call.from); }
+    DC_RESUMES(0x13eef0, 0x13ef14, 0x13ef34, 0x13ef44);
 }

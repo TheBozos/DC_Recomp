@@ -24,6 +24,8 @@ namespace dc::game
         // the registers.
         void copyOut(const Call &call, uint32_t offset, uint32_t site)
         {
+            if (call.from == site) // run on after the copy (sceVu0CopyVector's return)
+                return call.close(0x10, {{31, 0}});
             const uint32_t self = call.arg(0), out = call.arg(1);
             call.open(0x10, {{31, 0}});
             call.leaveCopy(2, 4);
@@ -46,6 +48,8 @@ namespace dc::game
     // void CCamera::SetPos(float *xyz): SetPos(nullptr, x, y, z).
     DC_ROUTINE(0x124290, "SetPos__7CCameraFPf", calls, none)
     {
+        if (call.from == 0x1242b4)
+            return call.close(0x10, {{31, 0}});
         const float *xyz = reinterpret_cast<const float *>(at(call.ram, call.arg(1), 12));
         call.open(0x10, {{31, 0}});
         call.leaveCopy(2, 5);
@@ -56,10 +60,13 @@ namespace dc::game
         setPos(call, *call.ptr<CCamera>(0), xyz[0], xyz[1], xyz[2]);
         call.close(0x10, {{31, 0}});
     }
+    DC_RESUMES(0x124290, 0x1242b4);
 
     // void CCamera::GetPos(float *), GetRef(float *): the eye, the point looked at (16 bytes, sceVu0CopyVector).
     DC_ROUTINE(0x124670, "GetPos__7CCameraFPf", calls, none) { copyOut(call, offsetof(CCamera, position), 0x12468c); }
+    DC_RESUMES(0x124670, 0x12468c);
     DC_ROUTINE(0x1246a0, "GetRef__7CCameraFPf", calls, none) { copyOut(call, offsetof(CCamera, ref), 0x1246bc); }
+    DC_RESUMES(0x1246a0, 0x1246bc);
 
     // void CCamera::SetNextPos(CFrame *, float x, float y, float z): Step's target for the eye.
     DC_ROUTINE(0x1242d0, "SetNextPos__7CCameraFP6CFramefff", leaf, none)

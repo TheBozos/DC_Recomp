@@ -55,6 +55,8 @@ namespace dc::game
     // int EdGetMapFlag(int flag): the current map's flag (flag > 0), from the save record.
     DC_ROUTINE(0x178050, "EdGetMapFlag__Fi", calls, v0)
     {
+        if (call.from == 0x178080) // run on after GetMapFlag
+            return call.close(0x10, {{31, 0}});
         const int32_t flag = static_cast<int32_t>(call.arg(0));
         call.open(0x10, {{31, 0}});
         call.leaveCopy(6, 4);
@@ -71,4 +73,5 @@ namespace dc::game
         }
         call.close(0x10, {{31, 0}});
     }
+    DC_RESUMES(0x178050, 0x178080);
 }

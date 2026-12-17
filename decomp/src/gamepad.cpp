@@ -77,8 +77,10 @@ namespace dc::game
     namespace
     {
         constexpr uint32_t kAxisCalibration = 0x12b230;
-        void axis(const Call &call, int32_t CGamePad::*stick, uint32_t site)
+        void axis(const Call &call, int32_t CGamePad::*stick, uint32_t site, uint32_t from)
         {
+            if (from == site) // run on after AxisCalibration (its result in v0)
+                return call.close(0x10, {{31, 0}});
             const int32_t raw = (*call.ptr<CGamePad>(0)).*stick;
             call.open(0x10, {{31, 0}});
             call.leave(4, static_cast<uint32_t>(raw)); // AxisCalibration's argument
@@ -90,12 +92,15 @@ namespace dc::game
         // float CGamePad::GetLXf() ...: the stick (GetLX ..., `getter`, its call returning to `site`), / 128 (-1..1).
         void axisf(const Call &call, int32_t CGamePad::*stick, uint32_t getter, uint32_t site, uint32_t getterSite)
         {
-            call.open(0x10, {{31, 0}});
-            if (call.callSite(8, getter, site))
-                return;
-            axis(call, stick, getterSite);
-            if (call.left())
-                return;
+            if (call.from != site)
+            {
+                call.open(0x10, {{31, 0}});
+                if (call.callSite(8, getter, site))
+                    return;
+                axis(call, stick, getterSite, 0);
+                if (call.left())
+                    return;
+            }
             const float value = ps2::fromInt(static_cast<int32_t>(call.ctx->r[2].uw[0]));
             call.leaveF(1, value);
             call.leave(2, 0x43000000u); // 128.0f, moved to f0 to divide
@@ -103,14 +108,22 @@ namespace dc::game
             call.close(0x10, {{31, 0}});
         }
     }
-    DC_ROUTINE(0x12b2b0, "GetRX__8CGamePadFv", calls, v0) { axis(call, &CGamePad::rx, 0x12b2c4); }
-    DC_ROUTINE(0x12b2e0, "GetRY__8CGamePadFv", calls, v0) { axis(call, &CGamePad::ry, 0x12b2f4); }
-    DC_ROUTINE(0x12b310, "GetLX__8CGamePadFv", calls, v0) { axis(call, &CGamePad::lx, 0x12b324); }
-    DC_ROUTINE(0x12b340, "GetLY__8CGamePadFv", calls, v0) { axis(call, &CGamePad::ly, 0x12b354); }
+    DC_ROUTINE(0x12b2b0, "GetRX__8CGamePadFv", calls, v0) { axis(call, &CGamePad::rx, 0x12b2c4, call.from); }
+    DC_RESUMES(0x12b2b0, 0x12b2c4);
+    DC_ROUTINE(0x12b2e0, "GetRY__8CGamePadFv", calls, v0) { axis(call, &CGamePad::ry, 0x12b2f4, call.from); }
+    DC_RESUMES(0x12b2e0, 0x12b2f4);
+    DC_ROUTINE(0x12b310, "GetLX__8CGamePadFv", calls, v0) { axis(call, &CGamePad::lx, 0x12b324, call.from); }
+    DC_RESUMES(0x12b310, 0x12b324);
+    DC_ROUTINE(0x12b340, "GetLY__8CGamePadFv", calls, v0) { axis(call, &CGamePad::ly, 0x12b354, call.from); }
+    DC_RESUMES(0x12b340, 0x12b354);
     DC_ROUTINE(0x12b690, "GetRXf__8CGamePadFv", calls, f0) { axisf(call, &CGamePad::rx, 0x12b2b0, 0x12b6a0, 0x12b2c4); }
+    DC_RESUMES(0x12b690, 0x12b6a0);
     DC_ROUTINE(0x12b6d0, "GetRYf__8CGamePadFv", calls, f0) { axisf(call, &CGamePad::ry, 0x12b2e0, 0x12b6e0, 0x12b2f4); }
+    DC_RESUMES(0x12b6d0, 0x12b6e0);
     DC_ROUTINE(0x12b710, "GetLXf__8CGamePadFv", calls, f0) { axisf(call, &CGamePad::lx, 0x12b310, 0x12b720, 0x12b324); }
+    DC_RESUMES(0x12b710, 0x12b720);
     DC_ROUTINE(0x12b750, "GetLYf__8CGamePadFv", calls, f0) { axisf(call, &CGamePad::ly, 0x12b340, 0x12b760, 0x12b354); }
+    DC_RESUMES(0x12b750, 0x12b760);
 
     // int CGamePad::On(int buttons): any of them down.
     DC_ROUTINE(0x12b810, "On__8CGamePadFi", leaf, v0)

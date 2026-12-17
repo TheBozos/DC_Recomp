@@ -6,7 +6,8 @@
 //       call.ptr<CObject>(0)->position = ...;
 //   }
 //
-// The body sees `call` (dc::decomp::Call: the arguments, the results). Returning to the caller is done for it. The
+// The body sees `call` (dc::decomp::Call: the arguments, the results; `from`, where it starts). Returning to the caller
+// is done for it. The
 // address is what tools/dc_bozo_externals.py reads to make the routine an external of the generated code, so it must
 // be written as a literal in the macro.
 #pragma once
@@ -46,12 +47,24 @@ namespace dc::decomp
         Result result;
         void (*body)(const Call &call);
         Routine *next;
+        // The labels the routine runs on from after a stop inside it (DC_RESUMES): call.from is one of them.
+        const uint32_t *resumes = nullptr;
+        uint32_t resumeCount = 0;
     };
 
     // Every DC_ROUTINE adds itself here before main().
     struct Add
     {
         explicit Add(Routine &routine);
+    };
+    struct AddResumes
+    {
+        template <size_t N>
+        AddResumes(Routine &routine, const uint32_t (&labels)[N])
+        {
+            routine.resumes = labels;
+            routine.resumeCount = static_cast<uint32_t>(N);
+        }
     };
 
     // Binds every decompiled routine (dc_main.cpp calls it after the port's own overrides).
@@ -69,6 +82,15 @@ namespace dc::decomp
         nullptr};                                                                                                      \
     static ::dc::decomp::Add DC_DECOMP_CAT(dc_routine_add_, address){DC_DECOMP_CAT(dc_routine_entry_, address)};      \
     static void DC_DECOMP_CAT(dc_routine_, address)([[maybe_unused]] const ::dc::decomp::Call &call)
+
+// The labels inside a routine where the thread runs on after a stop inside it, each one bound (as an override at that
+// pc, which the dispatcher prefers to the original's resume entry) to the routine again with call.from = the label:
+// the return address of each of its calls, and the head of each loop whose back edge has a checkpoint. Written after
+// the routine's body, on one line (tools/dc_bozo_externals.py reads the addresses).
+#define DC_RESUMES(address, ...)                                                                                       \
+    static const uint32_t DC_DECOMP_CAT(dc_resumes_, address)[] = {__VA_ARGS__};                                       \
+    static ::dc::decomp::AddResumes DC_DECOMP_CAT(dc_resumes_add_, address){DC_DECOMP_CAT(dc_routine_entry_, address), \
+                                                                           DC_DECOMP_CAT(dc_resumes_, address)}
 
 // A routine not decompiled yet, bound only to count its calls in a check run (what a reference covers).
 #define DC_PROBE(address, symbol)                                                                                      \

@@ -31,8 +31,10 @@ namespace dc::game
         constexpr uint32_t kStackOverflow = 0x23d710, kCheckStack = 0x23d980;
 
         // void CRunScript::check_stack(): stkoverflow() (guest code) once the stack is full. this in a0.
-        void checkStack(const Call &call)
+        void checkStack(const Call &call, uint32_t from)
         {
+            if (from == 0x23d9a4) // run on after the overflow's report
+                return call.close(0x10, {{31, 0}});
             const CRunScript &script = *call.ptr<CRunScript>(0);
             call.open(0x10, {{31, 0}});
             call.leave(5, script.top);
@@ -60,22 +62,25 @@ namespace dc::game
         }
     }
 
-    DC_ROUTINE(0x23d980, "check_stack__10CRunScriptFv", calls, none) { checkStack(call); }
+    DC_ROUTINE(0x23d980, "check_stack__10CRunScriptFv", calls, none) { checkStack(call, call.from); }
+    DC_RESUMES(0x23d980, 0x23d9a4);
 
     // void CRunScript::push(RS_STACKDATA): the slot comes whole in a1 (64 bits: type, value), kept on the stack.
     DC_ROUTINE(0x23d9c0, "push__10CRunScriptF12RS_STACKDATA", calls, none)
     {
-        const uint32_t self = call.arg(0);
-        call.open(0x30, {{31, 0x10}, {16, 0}});
-        call.ctx->r[16] = call.ctx->r[4];
+        if (call.from != 0x23d9dc)
+        {
+            call.open(0x30, {{31, 0x10}, {16, 0}});
+            call.ctx->r[16] = call.ctx->r[4];
+            *Ptr<uint64_t>{call.ram, call.sp() + 0x28} = call.ctx->r[5].ud[0];
+            if (call.callSite(8, kCheckStack, 0x23d9dc))
+                return;
+            checkStack(call, 0);
+            if (call.left())
+                return;
+        }
         const uint32_t copy = call.sp() + 0x28;
-        *Ptr<uint64_t>{call.ram, copy} = call.ctx->r[5].ud[0];
-        if (call.callSite(8, kCheckStack, 0x23d9dc))
-            return;
-        checkStack(call);
-        if (call.left())
-            return;
-        CRunScript &script = *Ptr<CRunScript>{call.ram, self};
+        CRunScript &script = *Ptr<CRunScript>{call.ram, call.ctx->r[16].uw[0]};
         const uint32_t slot = script.top;
         call.leave(4, slot);
         script.top = slot + sizeof(RS_STACKDATA);
@@ -85,49 +90,59 @@ namespace dc::game
         *Ptr<RS_STACKDATA>{call.ram, slot} = data;
         call.close(0x30, {{31, 0x10}, {16, 0}});
     }
+    DC_RESUMES(0x23d9c0, 0x23d9dc);
 
     // void CRunScript::push_int(int), push_ptr(RS_STACKDATA *): this in s1, the value in s0 across check_stack.
     namespace
     {
         void pushWord(const Call &call, int32_t type, uint32_t site)
         {
-            call.open(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
-            call.ctx->r[17] = call.ctx->r[4], call.ctx->r[16] = call.ctx->r[5];
-            if (call.callSite(8, kCheckStack, site))
-                return;
-            checkStack(call);
-            if (call.left())
-                return;
+            if (call.from != site)
+            {
+                call.open(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
+                call.ctx->r[17] = call.ctx->r[4], call.ctx->r[16] = call.ctx->r[5];
+                if (call.callSite(8, kCheckStack, site))
+                    return;
+                checkStack(call, 0);
+                if (call.left())
+                    return;
+            }
             pushTyped(call, call.ctx->r[17].uw[0], type, call.ctx->r[16].uw[0]);
             call.close(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
         }
     }
     DC_ROUTINE(0x23da10, "push_int__10CRunScriptFi", calls, none) { pushWord(call, kInt, 0x23da30); }
+    DC_RESUMES(0x23da10, 0x23da30);
     DC_ROUTINE(0x23dac0, "push_ptr__10CRunScriptFP12RS_STACKDATA", calls, none) { pushWord(call, kPointer, 0x23dae0); }
+    DC_RESUMES(0x23dac0, 0x23dae0);
 
     // void CRunScript::push_float(float): this in s0, the value in f20 (saved as a word) across check_stack.
     DC_ROUTINE(0x23db20, "push_float__10CRunScriptFf", calls, none)
     {
-        call.open(0x30, {{31, 0x20}, {16, 0x10}});
-        *Ptr<uint32_t>{call.ram, call.sp()} = call.ctx->fu[20];
-        call.ctx->r[16] = call.ctx->r[4];
-        call.ctx->fu[20] = call.ctx->fu[12];
-        if (call.callSite(8, kCheckStack, 0x23db40))
-            return;
-        checkStack(call);
-        if (call.left())
-            return;
+        if (call.from != 0x23db40)
+        {
+            call.open(0x30, {{31, 0x20}, {16, 0x10}});
+            *Ptr<uint32_t>{call.ram, call.sp()} = call.ctx->fu[20];
+            call.ctx->r[16] = call.ctx->r[4];
+            call.ctx->fu[20] = call.ctx->fu[12];
+            if (call.callSite(8, kCheckStack, 0x23db40))
+                return;
+            checkStack(call, 0);
+            if (call.left())
+                return;
+        }
         pushTyped(call, call.ctx->r[16].uw[0], kFloat, call.ctx->fu[20]);
         call.close(0x30, {{31, 0x20}, {16, 0x10}});
         call.ctx->fu[20] = *Ptr<uint32_t>{call.ram, call.sp() - 0x30};
     }
+    DC_RESUMES(0x23db20, 0x23db40);
 
     // RS_STACKDATA CRunScript::pop(): the top slot, returned through a0 (this in a1); through a2, v1, f1, f0.
     DC_ROUTINE(0x23db80, "pop__10CRunScriptFv", leaf, none)
     {
         CRunScript &script = *Ptr<CRunScript>{call.ram, call.arg(1)};
         const uint32_t top = script.top;
-        const RS_STACKDATA slot = *Ptr<RS_STACKDATA>{call.ram, top - sizeof(RS_STACKDATA)};
+        const RS_STACKDATA slot = *Ptr<RS_STACKDATA>{call.ram, top - static_cast<uint32_t>(sizeof(RS_STACKDATA))};
         script.top = top - sizeof(RS_STACKDATA);
         *Ptr<RS_STACKDATA>{call.ram, call.arg(0)} = slot;
         call.leave(6, top), call.leave(3, top - sizeof(RS_STACKDATA));
@@ -154,4 +169,78 @@ namespace dc::game
             call.leave(3, slot.value);
         }
     }
+
+    // bool is_true(RS_STACKDATA v): v (64 bits in a0) stored at sp - 8 as the original's frame has it; its value
+    // (v1) and type: true unless both 0.
+    DC_ROUTINE(0x23d7b0, "is_true__F12RS_STACKDATA", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        const uint32_t slot = call.sp() - 0x10 + 8;
+        *Ptr<uint64_t>{call.ram, slot} = r[4].ud[0];
+        const uint32_t type = *Ptr<uint32_t>{call.ram, slot}, value = *Ptr<uint32_t>{call.ram, slot + 4};
+        call.leave(3, value);
+        r[2].ud[0] = (type == 0 && value == 0) ? 0 : 1;
+    }
+
+    // int CRunScript::ext(RS_STACKDATA *args, int count): calls script extension args[0].value (a function of the
+    // table at this + 4, this + 0 of them) with the rest of the arguments (args + 1, count - 1); an unknown number or
+    // an empty slot prints an error (printf, guest code), a failed call another. s0 args.
+    DC_ROUTINE(0x23dd00, "ext__10CRunScriptFP12RS_STACKDATAi", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto sxw = [](uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); };
+        switch (call.from)
+        {
+        case 0x23dd3c:
+        case 0x23dd6c:
+        case 0x23dda0: goto done;
+        case 0x23dd84: goto called;
+        default: break;
+        }
+        call.open(0x20, {{31, 0x10}, {16, 0}});
+        r[16] = r[5];
+        r[5].ud[0] = sxw(*Ptr<uint32_t>{call.ram, r[5].uw[0] + 4});
+        if (static_cast<int64_t>(r[5].ud[0]) >= 0)
+        {
+            r[2].ud[0] = sxw(*Ptr<uint32_t>{call.ram, r[4].uw[0]});
+            r[2].ud[0] = static_cast<int64_t>(r[5].ud[0]) < static_cast<int64_t>(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                r[3].ud[0] = sxw(r[5].uw[0] << 2);
+                r[2].ud[0] = sxw(*Ptr<uint32_t>{call.ram, r[4].uw[0] + 4});
+                r[2].ud[0] = sxw(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = sxw(*Ptr<uint32_t>{call.ram, r[2].uw[0]});
+                if (r[2].ud[0] == 0)
+                {
+                    r[2].ud[0] = 0x2a0000;
+                    r[4].ud[0] = 0x29f840;
+                    if (call.callGuest(8, 0x104698, 0x23dd6c))
+                        return;
+                    goto done;
+                }
+                r[5].ud[0] = sxw(r[6].uw[0] - 1);
+                r[4].ud[0] = sxw(r[16].uw[0] + 8);
+                if (call.callGuest(8, r[2].uw[0], 0x23dd84))
+                    return;
+                goto called;
+            }
+        }
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29f840;
+        if (call.callGuest(8, 0x104698, 0x23dd3c))
+            return;
+        goto done;
+    called:
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = 0x29f860;
+            r[5].ud[0] = sxw(*Ptr<uint32_t>{call.ram, r[16].uw[0] + 4});
+            if (call.callGuest(8, 0x104698, 0x23dda0))
+                return;
+        }
+    done:
+        call.close(0x20, {{31, 0x10}, {16, 0}});
+    }
+    DC_RESUMES(0x23dd00, 0x23dd3c, 0x23dd6c, 0x23dd84, 0x23dda0);
 }

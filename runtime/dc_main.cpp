@@ -199,13 +199,19 @@ int main(int argc, char **argv)
     // registry answers (the decompiled overlay routines and their labels; without them every call there ran the
     // original). One there while another overlay is resident runs that overlay's function (decomp/core/install.cpp).
     std::vector<BozoExternalEntry> externals(dc_external_table, dc_external_table + dc_external_count);
+    // The main image's functions the recompiler left out of its table (the toml's `native` ones: DC's soft-double
+    // libm, libsdr's client side) that the registry answers: an override there too, else the decompiled routine (sqrt)
+    // would never run and its recompiled body would read guest RAM.
+    for (size_t i = 0; i < dc_function_count; ++i)
+        if (registry.find(dc_function_table[i].address))
+            externals.push_back({dc_function_table[i].address, 2u});
     for (const auto &[table, count] : {std::pair{title_external_table, title_external_count},
                                        std::pair{dun_external_table, dun_external_count}})
         for (size_t i = 0; i < count; ++i)
             if (registry.find(table[i].address))
                 externals.push_back(table[i]);
-    std::sort(externals.begin(), externals.end(),
-              [](const BozoExternalEntry &a, const BozoExternalEntry &b) { return a.address < b.address; });
+    std::stable_sort(externals.begin(), externals.end(), // the table's own entry first: it stays
+                     [](const BozoExternalEntry &a, const BozoExternalEntry &b) { return a.address < b.address; });
     externals.erase(std::unique(externals.begin(), externals.end(),
                                 [](const BozoExternalEntry &a, const BozoExternalEntry &b) { return a.address == b.address; }),
                     externals.end());

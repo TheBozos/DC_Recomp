@@ -64,12 +64,16 @@ namespace dc::decomp
                 // (sceCdRead) takes its chunks out once. Its text, before, stays in guest RAM.
                 {"overlay", 0x1DC4414u, 0x1426ECu, false, 10},
                 // GlobalDataBuffer: the data arena (CDataAlloc<1, 0x1690000> and the allocators InitializeDataBuffer
-                // carves after it: models, textures, motions, maps, scripts), in 32 blocks of equal whole
+                // carves after it: models, textures, motions, maps, scripts), in 24 blocks of equal whole
                 // host pages: the engine's file reads into it and its sound transfers from it take one chunk out.
                 // DC_ARENA=0 leaves it in guest RAM. The range starts at SinTable (0x2AA010) so that the host page
                 // with the allocators themselves (VisualData..ActiveData1, 0x2AB010..0x2AB080: each a CDataAlloc's
                 // base, top and size, passed as `this`) and SinTable's last 0x50 bytes is the first chunk's.
-                {"arena", 0x2AA010u, 0x19CA980u, false, 32},
+                {"arena", 0x2AA010u, 0x19CA980u, false, 24},
+                // The main program's .data (__data_start..the first word World holds, 0x24FAC0..0x2A1E80): its tables,
+                // its strings and its other initialised state. The engine's services read their strings there (a
+                // format, a file's name) and take one block out.
+                {"data", 0x24FAC0u, 0x523C0u, false, 8},
             };
             constexpr int chunkCount()
             {

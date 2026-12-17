@@ -30389,7 +30389,6 @@ namespace dc::game
         call.close(0x90, saves);
     }
     DC_RESUMES(0x11db30, 0x11db58, 0x11db74, 0x11db8c, 0x11dbe4, 0x11dbf4, 0x11dc10);
-    DC_REPLACED(0x11db30); // the engine answers it by name
 
     // acosf(): it calls __ieee754_acosf, isnanf, fabsf, fptodp, matherr, __errno, dptofp.
     DC_ROUTINE(0x11dc40, "acosf", calls, v0)

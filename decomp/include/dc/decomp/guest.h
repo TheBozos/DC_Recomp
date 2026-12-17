@@ -33,7 +33,8 @@ namespace dc::decomp
     extern uint32_t g_blocksLo, g_blocksSpan;
     extern uint8_t g_blockPage[kBlockPages];
 
-    // The native home of `size` bytes at a (RAM) guest address, if a native block holds them all now.
+    // The native home of `size` bytes at a (RAM) guest address, if native blocks hold them all now: one, or a region's
+    // chunks after it (an object across a chunk's end), each home, which lie one after the other in the region's pool.
     inline uint8_t *nativeAt(uint32_t a, uint32_t size)
     {
         const uint32_t o = a - g_blocksLo;
@@ -41,8 +42,22 @@ namespace dc::decomp
             if (const uint8_t k = g_blockPage[o >> 12])
             {
                 const NativeBlock &b = g_blocks[k - 1];
-                if (b.native && a - b.lo < b.size && size <= b.size - (a - b.lo))
-                    return b.native + (a - b.lo);
+                const uint32_t at = a - b.lo;
+                if (!b.native || at >= b.size)
+                    return nullptr;
+                if (size <= b.size - at)
+                    return b.native + at;
+                uint32_t need = size - (b.size - at), end = b.lo + b.size;
+                const uint8_t *expect = b.native + b.size;
+                for (int n = k; n < kBlocks; ++n)
+                {
+                    const NativeBlock &c = g_blocks[n];
+                    if (c.lo != end || c.native != expect)
+                        break;
+                    if (need <= c.size)
+                        return b.native + at;
+                    need -= c.size, end += c.size, expect += c.size;
+                }
             }
         return nullptr;
     }

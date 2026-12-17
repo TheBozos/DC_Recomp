@@ -26,6 +26,10 @@
 #include <thread>
 #include <vector>
 
+// The main image's external table (the recompiler's dc_table.cpp: what FreeHost::setUp binds by name).
+extern const BozoExternalEntry dc_external_table[];
+extern const size_t dc_external_count;
+
 // The compiled IOP modules' save-state part (runtime/dc_audio.cpp), for the check's rollback.
 namespace dc
 {
@@ -713,10 +717,16 @@ namespace dc::decomp
         g_routines = &routine;
     }
 
-    // Whether BozoEngine answers a function of that symbol itself (FreeHost::setUp: a kernel call by name, else one of
-    // its libraries' functions), in place of the game's code there.
-    static bool engineAnswers(const char *symbol)
+    // Whether BozoEngine answers the main image's function at that address itself, in place of the game's code there:
+    // as FreeHost::setUp, at an address of the external table (the recompiler's; the toml's `native` functions, DC's
+    // soft-double libm, are not there: their code runs), a kernel call by name, else one of its libraries' functions.
+    static bool engineAnswers(uint32_t address, const char *symbol)
     {
+        const BozoExternalEntry *const end = dc_external_table + dc_external_count;
+        const BozoExternalEntry *const e = std::lower_bound(
+            dc_external_table, end, address, [](const BozoExternalEntry &x, uint32_t a) { return x.address < a; });
+        if (e == end || e->address != address)
+            return false;
         static const std::set<std::string> libraries = [] {
             std::vector<bozo::libs::Function> f;
             bozo::libs::addLibc(f), bozo::libs::addLibm(f), bozo::libs::addGs(f), bozo::libs::addDma(f);
@@ -779,10 +789,11 @@ namespace dc::decomp
             };
             RecompiledFunction original = generatedIn(r->address);
             // Overridden by the port (a wrapping override runs it), or answered by BozoEngine itself in place of the
-            // game's code: its kernel calls and libraries, which the host binds by symbol at every ELF function of that
-            // name (__kernel_sinf, sqrt, SyncDCache...). Bound, the routine would take the engine's answer away.
-            const bool overridden =
-                (registry.find(r->address) && !wrapped(r->address)) || (!r->module && engineAnswers(r->symbol));
+            // game's code: its kernel calls and libraries, which the host binds by symbol at the external table's
+            // functions of that name (__kernel_sinf, SyncDCache...). Bound, the routine would take the engine's answer
+            // away.
+            const bool overridden = (registry.find(r->address) && !wrapped(r->address)) ||
+                                    (!r->module && engineAnswers(r->address, r->symbol));
             if ((!original || overridden) && r->kind == Kind::probe)
                 continue; // a probe only counts: one the port or nothing answers is left out
             if (!original || overridden != r->replaced)

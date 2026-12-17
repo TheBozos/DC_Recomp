@@ -27,6 +27,7 @@
 #include "bozo/hash.h"
 #include "bozo/libs/guest.h"
 #include "bozo/runtime_api.h"
+#include "dc/decomp/guest.h"
 
 #include <array>
 #include <algorithm>
@@ -165,30 +166,40 @@ namespace dc::native
         uint32_t g_skyDrawIndex = 0;
         std::atomic<uint64_t> g_gateSkipped{0};
 
+        // The game's bytes where they live: a decompiled native block's home (dc/decomp/guest.h) while the block is
+        // there, else guest RAM. Reading the guest pages of a block that is native would take it out of its home.
+        const uint8_t *gameBytes(const uint8_t *rdram, uint32_t address, uint32_t size)
+        {
+            const uint32_t a = address & 0x1FFFFFFu;
+            if (const uint8_t *p = dc::decomp::nativeAt(a, size))
+                return p;
+            return rdram + a;
+        }
+
         uint32_t rd32(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value = 0;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), sizeof(value));
+            std::memcpy(&value, gameBytes(rdram, address, sizeof(value)), sizeof(value));
             return value;
         }
 
         float rdf(const uint8_t *rdram, uint32_t address)
         {
             float value = 0.0f;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), sizeof(value));
+            std::memcpy(&value, gameBytes(rdram, address, sizeof(value)), sizeof(value));
             return value;
         }
 
         uint64_t rd64(const uint8_t *rdram, uint32_t address)
         {
             uint64_t value = 0;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), sizeof(value));
+            std::memcpy(&value, gameBytes(rdram, address, sizeof(value)), sizeof(value));
             return value;
         }
 
         void wr64(uint8_t *rdram, uint32_t address, uint64_t value)
         {
-            std::memcpy(rdram + (address & 0x1FFFFFFu), &value, sizeof(value));
+            std::memcpy(const_cast<uint8_t *>(gameBytes(rdram, address, sizeof(value))), &value, sizeof(value));
         }
 
         // Widescreen (the engine's Settings::widescreen, posted each frame by dc_main): the frame is 16:9, 853.33 GS

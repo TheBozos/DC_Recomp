@@ -57,6 +57,14 @@ namespace dc::decomp
                 {"monster anime", 0x1D87380u, 0x8700u, false},
                 // DngWeaponFrm: the dungeon's weapon frames.
                 {"dungeon weapons", 0x1D91630u, 0xD440u, false},
+                // header_buff: the pack files' headers (their names' tree, read by strcasecmp; 256 KB).
+                {"pack headers", 0x1C7B0C0u, 0x40000u, false},
+                // sq_inf_tbl and se_inf_tbl: the sound driver's sequence and sound effect tables (GetSeNo's).
+                {"sound tables", 0x1CE8640u, 0x4800u, false},
+                // FrameObjAnim: the map's animated objects' sequences (OBJ_ANIME_SEQ).
+                {"object anime", 0x1D81F20u, 0x1B00u, false},
+                // SaveFileInfo: the save files' table the memory card menus fill.
+                {"save files", 0x1D9EF80u, 0x18C0u, false},
             };
             constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
             constexpr uint32_t poolSize()
@@ -68,8 +76,8 @@ namespace dc::decomp
             }
             alignas(64) uint8_t g_pool[poolSize()];
             // The libraries' memcpy and memset (native services: they copy guest RAM directly).
-            constexpr uint32_t kMemcpy = 0x1033B0u, kMemset = 0x103568u;
-            uint64_t g_libc[2] = {}; // the calls whose bytes moved natively: memcpy, memset
+            constexpr uint32_t kMemcpy = 0x1033B0u, kMemset = 0x103568u, kStrcpy = 0x105568u;
+            uint64_t g_libc[3] = {}; // the calls whose bytes moved natively: memcpy, memset, strcpy
 
             struct Block
             {
@@ -226,9 +234,9 @@ namespace dc::decomp
 #endif
         }
 
-        bool libc(uint8_t *ram, uint32_t callee, uint32_t to, uint32_t from, uint32_t bytes)
+        bool libc(uint8_t *ram, uint32_t callee, uint32_t (&args)[3])
         {
-            if ((callee != kMemcpy && callee != kMemset) || !bytes || !g_ram)
+            if ((callee != kMemcpy && callee != kMemset && callee != kStrcpy) || !g_ram)
                 return false;
             auto touches = [](uint32_t a, uint32_t n)
             {
@@ -237,6 +245,33 @@ namespace dc::decomp
                         return true;
                 return false;
             };
+            const uint32_t to = args[0], from = args[1];
+            if (callee == kStrcpy)
+            {
+                // The string's length found through at(); its bytes and the NUL copied the same way. The library then
+                // copies an empty string onto itself: a NUL in guest RAM (the copy's, else the source's), so it writes
+                // nothing that changes and returns as before (the caller sets v0, the library's dst).
+                uint32_t n = 0;
+                while (*at(ram, from + n, 1))
+                    if (++n >= 0x100000u)
+                        return false;
+                if (!touches(to, n + 1) && !touches(from, n + 1))
+                    return false;
+                const uint32_t nul = !touches(to + n, 1) ? to + n : !touches(from + n, 1) ? from + n : 0;
+                if (!nul)
+                    return false;
+                std::vector<uint8_t> copy(n + 1);
+                for (uint32_t i = 0; i <= n; ++i)
+                    copy[i] = *at(ram, from + i, 1);
+                for (uint32_t i = 0; i <= n; ++i)
+                    *at(ram, to + i, 1) = copy[i];
+                args[0] = args[1] = nul;
+                ++g_libc[2];
+                return true;
+            }
+            const uint32_t bytes = args[2];
+            if (!bytes)
+                return false;
             if (!touches(to, bytes) && !(callee == kMemcpy && touches(from, bytes)))
                 return false;
             // Byte by byte through at(): each byte where it lives (a block's native home, else guest RAM); memcpy as
@@ -253,6 +288,7 @@ namespace dc::decomp
                     *at(ram, to + i, 1) = copy[i];
             }
             ++g_libc[callee == kMemset];
+            args[2] = 0;
             return true;
         }
 
@@ -300,9 +336,10 @@ namespace dc::decomp
 
         void report(const std::function<std::string(uint32_t)> &name)
         {
-            if (g_libc[0] || g_libc[1])
-                std::printf("[dc:record] natively: %llu memcpy, %llu memset\n", (unsigned long long)g_libc[0],
-                            (unsigned long long)g_libc[1]);
+            if (g_libc[0] || g_libc[1] || g_libc[2])
+                std::printf("[dc:record] natively: %llu memcpy, %llu memset, %llu strcpy\n",
+                            static_cast<unsigned long long>(g_libc[0]), static_cast<unsigned long long>(g_libc[1]),
+                            static_cast<unsigned long long>(g_libc[2]));
             for (int i = 0; i < kBlocks; ++i)
             {
                 const Block &b = g_state[i];

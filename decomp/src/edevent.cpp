@@ -25,6 +25,9 @@ namespace dc::game
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         constexpr uint32_t kCopyVector = 0x121830, kGetPosRot = 0x1838f0;
         // The town menu's kind asked for (0x2A2A18, the script's), its records waiting for the item and the number
@@ -2962,4 +2965,245 @@ namespace dc::game
         r[2].ud[0] = sx(w.edTalkInfo);
         return;
     }
+
+    // void EdEventSpriteDraw(): the town editor's event pictures (its sprite table) drawn.
+    DC_ROUTINE(0x1989d0, "EdEventSpriteDraw__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
+                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
+                                                                    {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x198a24: goto L198a24;
+        case 0x198a8c: goto L198a8c;
+        case 0x198a9c: goto L198a9c;
+        case 0x198b18: goto L198b18;
+        case 0x198b30: goto L198b30;
+        case 0x198b40: goto L198b40;
+        case 0x198b74: goto L198b74;
+        case 0x198b9c: goto L198b9c;
+        case 0x198bac: goto L198bac;
+        case 0x198be8: goto L198be8;
+        case 0x198a18: goto L198a18;
+        case 0x198a08: goto L198a08;
+        case 0x198c10: goto L198c10;
+        case 0x198c28: goto L198c28;
+        case 0x198c38: goto L198c38;
+        default: break;
+        }
+        call.open(0xd0, saves);
+        r[16].ud[0] = 0x2d;
+        goto L198bfc;
+    L198a08:
+        r[17] = {};
+        r[18] = {};
+        goto L198bec;
+    L198a18:
+        r[4] = r[18];
+        if (call.callGuest(8, 0x18a150, 0x198a24)) // GetSprite
+            return;
+    L198a24:
+        r[19] = r[2];
+        if (r[19].ud[0] == 0)
+            goto L198bf8;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+        if (r[2].ud[0] == 0)
+            goto L198be8;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
+        if (r[2].ud[0] == 0)
+            goto L198be8;
+        r[21].ud[0] = sx(call.sp() + 0xbc);
+        word(call, r[21].uw[0]) = 0;
+        r[20].ud[0] = sx(call.sp() + 0xb8);
+        word(call, r[20].uw[0]) = 0;
+        r[2].ud[0] = sx(call.sp() + 0xb4);
+        word(call, r[2].uw[0]) = 0;
+        word(call, call.sp() + 0xb0) = 0;
+        r[22].ud[0] = sx(call.sp() + 0xcc);
+        word(call, r[22].uw[0]) = 0;
+        r[23].ud[0] = sx(call.sp() + 0xc8);
+        word(call, r[23].uw[0]) = 0;
+        r[30].ud[0] = sx(call.sp() + 0xc4);
+        word(call, r[30].uw[0]) = 0;
+        word(call, call.sp() + 0xc0) = 0;
+        f[12] = word(call, r[19].uw[0] + 0x8);
+        if (call.callGuest(8, 0x1110b0, 0x198a8c)) // fptosi
+            return;
+    L198a8c:
+        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        f[12] = word(call, r[19].uw[0] + 0xc);
+        if (call.callGuest(8, 0x1110b0, 0x198a9c)) // fptosi
+            return;
+    L198a9c:
+        r[3].ud[0] = sx(call.sp() + 0xb4);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x10)));
+        word(call, r[20].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x12)));
+        word(call, r[21].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x14)));
+        word(call, call.sp() + 0xc0) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x16)));
+        word(call, r[30].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x18)));
+        word(call, r[23].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x1a)));
+        word(call, r[22].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[20].uw[0]));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L198ae8;
+        r[2].ud[0] = sx(word(call, r[23].uw[0]));
+        word(call, r[20].uw[0]) = r[2].uw[0];
+    L198ae8:
+        r[2].ud[0] = sx(word(call, r[21].uw[0]));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L198afc;
+        r[2].ud[0] = sx(word(call, r[22].uw[0]));
+        word(call, r[21].uw[0]) = r[2].uw[0];
+    L198afc:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x38)));
+        if (r[2].ud[0] != r[16].ud[0])
+            goto L198be8;
+        if (r[17].ud[0] != 0)
+            goto L198b34;
+        if (call.callGuest(8, 0x12e280, 0x198b18)) // GetVif1Packet
+            return;
+    L198b18:
+        r[3].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[2];
+        r[6] = r[16];
+        if (call.callGuest(8, 0x133070, 0x198b30)) // CTextureManager::ReloadTexture
+            return;
+    L198b30:
+        r[17].ud[0] = 1;
+    L198b34:
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        if (call.callGuest(8, 0x15bc10, 0x198b40)) // setbilinear
+            return;
+    L198b40:
+        f[1] = word(call, r[19].uw[0] + 0x2c);
+        f[0] = word(call, r[19].uw[0] + 0x8);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[19].uw[0] + 0x8) = f[0];
+        f[1] = word(call, r[19].uw[0] + 0x30);
+        f[0] = word(call, r[19].uw[0] + 0xc);
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        word(call, r[19].uw[0] + 0xc) = f[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+        if (r[2].ud[0] != 0)
+            goto L198ba4;
+        if (call.callGuest(8, 0x12e280, 0x198b74)) // GetVif1Packet
+            return;
+    L198b74:
+        r[8].ud[0] = byte(call, r[19].uw[0] + 0x1c);
+        r[9].ud[0] = byte(call, r[19].uw[0] + 0x1e);
+        r[10].ud[0] = byte(call, r[19].uw[0] + 0x20);
+        r[11].ud[0] = byte(call, r[19].uw[0] + 0x22);
+        r[4] = r[2];
+        r[5].ud[0] = sx(r[19].uw[0] + 0x38);
+        r[6].ud[0] = sx(call.sp() + 0xb0);
+        r[7].ud[0] = sx(call.sp() + 0xc0);
+        if (call.callGuest(8, 0x15c630, 0x198b9c)) // set2DSprite
+            return;
+    L198b9c:
+        goto L198be8;
+    L198ba4:
+        if (call.callGuest(8, 0x12e280, 0x198bac)) // GetVif1Packet
+            return;
+    L198bac:
+        r[3].ud[0] = byte(call, r[19].uw[0] + 0x20);
+        dword(call, call.sp()) = r[3].ud[0];
+        r[3].ud[0] = byte(call, r[19].uw[0] + 0x22);
+        dword(call, call.sp() + 0x8) = r[3].ud[0];
+        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x24)));
+        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x26)));
+        r[10].ud[0] = byte(call, r[19].uw[0] + 0x1c);
+        r[11].ud[0] = byte(call, r[19].uw[0] + 0x1e);
+        r[4] = r[2];
+        r[5].ud[0] = sx(r[19].uw[0] + 0x38);
+        r[6].ud[0] = sx(call.sp() + 0xb0);
+        r[7].ud[0] = sx(call.sp() + 0xc0);
+        f[12] = word(call, r[19].uw[0] + 0x28);
+        if (call.callGuest(8, 0x15ead0, 0x198be8)) // set2DSpriteRot
+            return;
+    L198be8:
+        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+    L198bec:
+        r[2].ud[0] = sd(r[18].ud[0]) < 16 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x198a18))
+                return;
+            goto L198a18;
+        }
+    L198bf8:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L198bfc:
+        r[1].ud[0] = sd(r[16].ud[0]) < 50 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x198a08))
+                return;
+            goto L198a08;
+        }
+        if (call.callGuest(8, 0x12e280, 0x198c10)) // GetVif1Packet
+            return;
+    L198c10:
+        r[3].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[2];
+        r[6].ud[0] = 0x2d;
+        if (call.callGuest(8, 0x133070, 0x198c28)) // CTextureManager::ReloadTexture
+            return;
+    L198c28:
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d48e70;
+        if (call.callGuest(8, 0x12ba20, 0x198c38)) // CSpriteTable::DrawTable
+            return;
+    L198c38:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0xd0, saves);
+    }
+    DC_RESUMES(0x1989d0, 0x198a24, 0x198a8c, 0x198a9c, 0x198b18, 0x198b30, 0x198b40, 0x198b74, 0x198b9c, 0x198bac,
+               0x198be8, 0x198a18, 0x198a08, 0x198c10, 0x198c28, 0x198c38);
+
+    // void EdEventBackSpriteDraw(): the town editor's event background picture drawn.
+    DC_ROUTINE(0x198c70, "EdEventBackSpriteDraw__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x198c80: goto L198c80;
+        case 0x198c98: goto L198c98;
+        case 0x198ca8: goto L198ca8;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x12e280, 0x198c80)) // GetVif1Packet
+            return;
+    L198c80:
+        r[3].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = r[2];
+        r[6].ud[0] = 0x2e;
+        if (call.callGuest(8, 0x133070, 0x198c98)) // CTextureManager::ReloadTexture
+            return;
+    L198c98:
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d48f10;
+        if (call.callGuest(8, 0x12ba20, 0x198ca8)) // CSpriteTable::DrawTable
+            return;
+    L198ca8:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x198c70, 0x198c80, 0x198c98, 0x198ca8);
 }

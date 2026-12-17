@@ -574,13 +574,20 @@ namespace dc::decomp
             // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
             // does a recursive call's return there; the thread then runs on from there in recompiled code.
             const uint32_t native = record::native(); // the native blocks (record.h), if the callee takes one out
-            const uint64_t bytes = ctx->r[6].ud[0];
-            const bool moved = native && record::libc(ram, callee, ctx->r[4].uw[0], ctx->r[5].uw[0], ctx->r[6].uw[0]);
-            if (moved)
-                ctx->r[6].ud[0] = 0; // memcpy or memset with its bytes moved: the library runs with none
+            const uint64_t was[3] = {ctx->r[4].ud[0], ctx->r[5].ud[0], ctx->r[6].ud[0]};
+            uint32_t args[3] = {ctx->r[4].uw[0], ctx->r[5].uw[0], ctx->r[6].uw[0]};
+            const bool moved = native && record::libc(ram, callee, args);
+            if (moved) // memcpy, memset or strcpy with its bytes moved: the library runs on none
+                for (int i = 0; i < 3; ++i)
+                    ctx->r[4 + i].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(args[i])));
             bozo_call_indirect(ram, ctx, rt, callee);
             if (moved)
-                ctx->r[6].ud[0] = bytes; // (as the library leaves it)
+            {
+                for (int i = 0; i < 3; ++i)
+                    ctx->r[4 + i].ud[0] = was[i]; // (as the library leaves them)
+                ctx->r[2].sd[0] = static_cast<int32_t>(static_cast<uint32_t>(was[0])); // its return value: dst
+                ctx->r[2].ud[1] = 0;
+            }
             if (ctx->leaving)
                 return true; // (a block taken out comes home at a routine's entry in a later frame)
             if (native)

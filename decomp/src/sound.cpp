@@ -27,6 +27,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint64_t get(int32_t v) { return sx(static_cast<uint32_t>(v)); }
         int32_t as(uint32_t v) { return static_cast<int32_t>(v); }
         uint64_t sound(const Call &call) { return sx(call.gpRelative(kSound)); }
@@ -779,4 +780,66 @@ namespace dc::game
         r[3].ud[0] = sx(info);
         word(call, info + 0xc) = r[4].uw[0];
     }
+
+    // float SndGetVolf(int, float): a sound effect's volume, from its table.
+    DC_ROUTINE(0x15a970, "SndGetVolf__Fif", calls, f0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x15a98c: goto L15a98c;
+        case 0x15a9b0: goto L15a9b0;
+        case 0x15a9e8: goto L15a9e8;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp()) = f[20];
+        f[20] = f[12];
+        if (call.callGuest(8, 0x15a0b0, 0x15a98c)) // GetSeInfo
+            return;
+    L15a98c:
+        r[16] = r[2];
+        if (r[16].ud[0] != 0)
+            goto L15a9a4;
+        r[2] = {};
+        goto L15aa0c;
+    L15a9a4:
+        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+        if (call.callGuest(8, 0x143b60, 0x15a9b0)) // CSound::GetSeInfTbl
+            return;
+    L15a9b0:
+        r[6].ud[0] = 0x40;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+        if (sd(r[3].ud[0]) < 0)
+            goto L15a9d0;
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
+    L15a9d0:
+        f[0] = r[6].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::fmul(call.ctx, f[0], f[20]);
+        if (call.callGuest(8, 0x1110b0, 0x15a9e8)) // fptosi
+            return;
+    L15a9e8:
+        r[6] = r[2];
+        if (sd(r[6].ud[0]) >= 0)
+            goto L15a9f8;
+        r[6] = {};
+    L15a9f8:
+        r[1].ud[0] = sd(r[6].ud[0]) < 128 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L15aa08;
+        r[6].ud[0] = 0x7f;
+    L15aa08:
+        r[2] = r[6];
+    L15aa0c:
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x15a970, 0x15a98c, 0x15a9b0, 0x15a9e8);
 }

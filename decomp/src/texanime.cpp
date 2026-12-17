@@ -24,6 +24,7 @@ namespace dc::game
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint64_t sh(uint16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint64_t get(int32_t v) { return sx(static_cast<uint32_t>(v)); }
         int32_t as(uint32_t v) { return static_cast<int32_t>(v); }
@@ -534,4 +535,187 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_RESUMES(0x167ae0, 0x167b10, 0x167b00);
+
+    // CTexAnimeData *CTextureAnime::NewTexAnimeData(): a free texture animation data entry, taken.
+    DC_ROUTINE(0x1678a0, "NewTexAnimeData__13CTextureAnimeFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x1678c4: goto L1678c4;
+        default: break;
+        }
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1e0));
+        if (r[2].ud[0] != 0)
+            goto L1678b8;
+        r[2] = {};
+        goto L1678f8;
+    L1678b8:
+        r[6] = {};
+        goto L1678e4;
+    L1678c4:
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[3].ud[0] = sx(0xffffffff);
+        if (r[5].ud[0] != r[3].ud[0])
+            goto L1678dc;
+        goto L1678f8;
+    L1678dc:
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x58);
+    L1678e4:
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1e4));
+        r[3].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1678c4))
+                return;
+            goto L1678c4;
+        }
+        r[2] = {};
+    L1678f8:
+        return;
+    }
+    DC_RESUMES(0x1678a0, 0x1678c4);
+
+    // int CTextureAnime::NewTexAnimeGroupData(int): a group's data, taken.
+    DC_ROUTINE(0x167900, "NewTexAnimeGroupData__13CTextureAnimeFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x167944: goto L167944;
+        case 0x167968: goto L167968;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[16] = r[4];
+        r[18] = r[5];
+        if (sd(r[18].ud[0]) < 0)
+            goto L167930;
+        r[2].ud[0] = sd(r[18].ud[0]) < 24 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L16793c;
+    L167930:
+        r[2] = {};
+        goto L1679c0;
+    L16793c:
+        if (call.callGuest(8, 0x1678a0, 0x167944)) // CTextureAnime::NewTexAnimeData
+            return;
+    L167944:
+        r[17] = r[2];
+        if (r[17].ud[0] != 0)
+            goto L16795c;
+        r[2] = {};
+        goto L1679c0;
+    L16795c:
+        r[4] = r[17];
+        if (call.callGuest(8, 0x1670d0, 0x167968)) // CTexAnimeData::Initialize
+            return;
+    L167968:
+        r[4].ud[0] = sx(r[18].uw[0] << 2);
+        r[2].ud[0] = sx(r[4].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] + 0xc0);
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xc0));
+        if (r[2].ud[0] == 0)
+            goto L167984;
+        word(call, r[2].uw[0] + 0x54) = r[17].uw[0];
+    L167984:
+        word(call, r[3].uw[0]) = r[17].uw[0];
+        word(call, r[17].uw[0] + 0x54) = 0;
+        r[2].ud[0] = sx(r[4].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] + 0x120);
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x120));
+        if (r[2].ud[0] != 0)
+            goto L1679a4;
+        word(call, r[3].uw[0]) = r[17].uw[0];
+    L1679a4:
+        r[2].ud[0] = sx(r[4].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] + 0x60);
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
+        if (r[2].ud[0] != 0)
+            goto L1679bc;
+        word(call, r[3].uw[0]) = r[17].uw[0];
+    L1679bc:
+        r[2] = r[17];
+    L1679c0:
+        goto out;
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x167900, 0x167944, 0x167968);
+
+    // int CTextureAnime::EnterTexAnime(CTexAnimeData *): an animation entered in its group and slot.
+    DC_ROUTINE(0x1679e0, "EnterTexAnime__13CTextureAnimeFP13CTexAnimeData", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1679fc: goto L1679fc;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[5];
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x2)));
+        if (call.callGuest(8, 0x167900, 0x1679fc)) // CTextureAnime::NewTexAnimeGroupData
+            return;
+    L1679fc:
+        if (r[2].ud[0] != 0)
+            goto L167a10;
+        r[2] = {};
+        goto L167ac4;
+    L167a10:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        half(call, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x2)));
+        half(call, r[2].uw[0] + 0x2) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+        half(call, r[2].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));
+        half(call, r[2].uw[0] + 0x6) = static_cast<uint16_t>(r[3].uw[0]);
+        r[5].ud[0] = dword(call, r[16].uw[0] + 0x8);
+        r[4].ud[0] = dword(call, r[16].uw[0] + 0x10);
+        r[3].ud[0] = dword(call, r[16].uw[0] + 0x18);
+        dword(call, r[2].uw[0] + 0x8) = r[5].ud[0];
+        dword(call, r[2].uw[0] + 0x10) = r[4].ud[0];
+        dword(call, r[2].uw[0] + 0x18) = r[3].ud[0];
+        r[5].ud[0] = dword(call, r[16].uw[0] + 0x20);
+        r[4].ud[0] = dword(call, r[16].uw[0] + 0x28);
+        r[3].ud[0] = dword(call, r[16].uw[0] + 0x30);
+        dword(call, r[2].uw[0] + 0x20) = r[5].ud[0];
+        dword(call, r[2].uw[0] + 0x28) = r[4].ud[0];
+        dword(call, r[2].uw[0] + 0x30) = r[3].ud[0];
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x38)));
+        half(call, r[2].uw[0] + 0x38) = static_cast<uint16_t>(r[3].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xc)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x3a)));
+        r[4].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x3e)));
+        r[3].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
+        half(call, r[2].uw[0] + 0x3a) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x3c)));
+        half(call, r[2].uw[0] + 0x3c) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x3e)));
+        half(call, r[2].uw[0] + 0x3e) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x40)));
+        half(call, r[2].uw[0] + 0x40) = static_cast<uint16_t>(r[3].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x24)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x42)));
+        r[4].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x3e)));
+        r[3].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
+        half(call, r[2].uw[0] + 0x42) = static_cast<uint16_t>(r[3].uw[0]);
+        f[0] = word(call, r[16].uw[0] + 0x44);
+        word(call, r[2].uw[0] + 0x44) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0x48);
+        word(call, r[2].uw[0] + 0x48) = f[0];
+        r[2].ud[0] = 1;
+    L167ac4:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1679e0, 0x1679fc);
 }

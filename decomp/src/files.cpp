@@ -612,4 +612,133 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x13f6f0, 0x13f710);
+
+    // int LoadFile2(char *, void *, int *, int): a file read into a buffer (its size returned).
+    DC_ROUTINE(0x13f3d0, "LoadFile2__FPcPvPii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x13f430: goto L13f430;
+        case 0x13f48c: goto L13f48c;
+        case 0x13f4b0: goto L13f4b0;
+        case 0x13f4dc: goto L13f4dc;
+        case 0x13f4f4: goto L13f4f4;
+        case 0x13f528: goto L13f528;
+        case 0x13f53c: goto L13f53c;
+        default: break;
+        }
+        call.open(0x260, saves);
+        r[18] = r[5];
+        r[17] = r[6];
+        if (r[17].ud[0] == 0)
+            goto L13f3f8;
+        word(call, r[17].uw[0]) = 0;
+    L13f3f8:
+        r[2].ud[0] = 0x250000;
+        r[2].ud[0] = 0x251680;
+        r[3].ud[0] = sx(call.sp() + 0x140);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        r[2].ud[0] = 0x250000;
+        r[2].ud[0] = 0x251690;
+        r[3].ud[0] = sx(call.sp() + 0x150);
+        lq(call.ram, r[2].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        r[5] = r[4];
+        r[6].ud[0] = sx(call.sp() + 0x40);
+        goto L13f450;
+    L13f430:
+        r[3].ud[0] = r[7].ud[0] << 56;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 56);
+        r[2].ud[0] = 0x3a;
+        if (r[3].ud[0] == r[2].ud[0])
+            goto L13f45c;
+        byte(call, r[6].uw[0]) = static_cast<uint8_t>(r[7].uw[0]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L13f450:
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])));
+        if (r[7].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x13f430))
+                return;
+            goto L13f430;
+        }
+    L13f45c:
+        if (r[7].ud[0] == 0)
+            goto L13f470;
+        r[4].ud[0] = sx(r[5].uw[0] + 0x1);
+        goto L13f470;
+    L13f470:
+        r[16] = r[4];
+        r[4].ud[0] = sx(call.sp() + 0x40);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x299170;
+        r[6].ud[0] = 4;
+        if (call.callGuest(8, 0x103318, 0x13f48c)) // memcmp
+            return;
+    L13f48c:
+        if (r[2].ud[0] == 0)
+            goto L13f4b8;
+        r[2].ud[0] = 0x250000;
+        r[4].ud[0] = 0x251580;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x299178;
+        r[6].ud[0] = 4;
+        if (call.callGuest(8, 0x103318, 0x13f4b0)) // memcmp
+            return;
+    L13f4b0:
+        if (r[2].ud[0] != 0)
+            goto L13f4b8;
+    L13f4b8:
+        r[1].ud[0] = 0x2000000;
+        r[1].ud[0] = r[1].ud[0] | 0x1;
+        r[1].ud[0] = sd(r[18].ud[0]) < sd(r[1].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L13f4e4;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x299078;
+        if (call.callGuest(8, 0x104698, 0x13f4dc)) // printf
+            return;
+    L13f4dc:
+        if (call.checkpoint(32, 0x13f4dc))
+            return;
+        goto L13f4dc;
+    L13f4e4:
+        r[2].ud[0] = 0x250000;
+        r[6].ud[0] = 0x2516a0;
+        r[5].ud[0] = sx(call.sp() + 0x160);
+        r[4].ud[0] = 8;
+    L13f4f4:
+        lq(call.ram, r[6].uw[0], &r[3]);
+        lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x20);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x20);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x13f4f4))
+                return;
+            goto L13f4f4;
+        }
+        r[4].ud[0] = sx(call.sp() + 0x160);
+        r[5] = r[16];
+        if (call.callGuest(8, 0x1052f0, 0x13f528)) // strcat
+            return;
+    L13f528:
+        r[4].ud[0] = sx(call.sp() + 0x160);
+        r[5] = r[18];
+        r[6] = r[17];
+        if (call.callGuest(8, 0x13f560, 0x13f53c)) // CDRead
+            return;
+    L13f53c:
+        goto out;
+    out:
+        call.close(0x260, saves);
+    }
+    DC_RESUMES(0x13f3d0, 0x13f430, 0x13f48c, 0x13f4b0, 0x13f4dc, 0x13f4f4, 0x13f528, 0x13f53c);
 }

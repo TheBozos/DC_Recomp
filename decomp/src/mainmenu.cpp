@@ -7670,4 +7670,133 @@ namespace dc::game
     L22bbf0:
         return;
     }
+
+    // void DrawMenu2DSprite(CTexture *, CRect<int>, CRect<int>, int): a menu sprite (its alpha).
+    DC_ROUTINE(0x22cf20, "DrawMenu2DSprite__FP8CTexture8CRect<i>8CRect<i>i", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22cf58: goto L22cf58;
+        case 0x22cf74: goto L22cf74;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[17] = r[4];
+        r[16] = r[7];
+        r[3].ud[0] = sx(call.sp() + 0x30);
+        lq(call.ram, r[5].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        r[3].ud[0] = sx(call.sp() + 0x40);
+        lq(call.ram, r[6].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        if (call.callGuest(8, 0x12e280, 0x22cf58)) // GetVif1Packet
+            return;
+    L22cf58:
+        r[8].ud[0] = r[16].ud[0] & 0xff;
+        r[4] = r[2];
+        r[5] = r[17];
+        r[6].ud[0] = sx(call.sp() + 0x30);
+        r[7].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x15c310, 0x22cf74)) // set2DSprite
+            return;
+    L22cf74:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x22cf20, 0x22cf58, 0x22cf74);
+
+    // void DrawMenu2DSprite(CTexture *, CRect<int>, CRect<int>, unsigned char, unsigned char, unsigned char, int): a
+    // menu sprite (its colour).
+    DC_ROUTINE(0x22cf90, "DrawMenu2DSprite__FP8CTexture8CRect<i>8CRect<i>UcUcUci", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x22cfe0: goto L22cfe0;
+        case 0x22d008: goto L22d008;
+        default: break;
+        }
+        call.open(0x80, saves);
+        r[20] = r[4];
+        r[19] = r[7];
+        r[18] = r[8];
+        r[17] = r[9];
+        r[16] = r[10];
+        r[3].ud[0] = sx(call.sp() + 0x60);
+        lq(call.ram, r[5].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        r[3].ud[0] = sx(call.sp() + 0x70);
+        lq(call.ram, r[6].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        if (call.callGuest(8, 0x12e280, 0x22cfe0)) // GetVif1Packet
+            return;
+    L22cfe0:
+        r[11].ud[0] = r[16].ud[0] & 0xff;
+        r[4] = r[2];
+        r[5] = r[20];
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        r[7].ud[0] = sx(call.sp() + 0x70);
+        r[8] = r[19];
+        r[9] = r[18];
+        r[10] = r[17];
+        if (call.callGuest(8, 0x15c630, 0x22d008)) // set2DSprite
+            return;
+    L22d008:
+        goto out;
+    out:
+        call.close(0x80, saves);
+    }
+    DC_RESUMES(0x22cf90, 0x22cfe0, 0x22d008);
+
+    // void DrawMenu2DSprite(CTexture *, CRect<int>, CRect<int>, spRGBA *, spRGBA *, spRGBA *, spRGBA *): a menu sprite
+    // (its corners' colours).
+    DC_ROUTINE(0x22d030, "DrawMenu2DSprite__FP8CTexture8CRect<i>8CRect<i>P6spRGBAP6spRGBAP6spRGBAP6spRGBA", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
+                                                                    {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x22d080: goto L22d080;
+        case 0x22d0b0: goto L22d0b0;
+        default: break;
+        }
+        call.open(0x90, saves);
+        r[20] = r[4];
+        r[19] = r[7];
+        r[18] = r[8];
+        r[17] = r[9];
+        r[16] = r[10];
+        r[3].ud[0] = sx(call.sp() + 0x70);
+        lq(call.ram, r[5].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        r[3].ud[0] = sx(call.sp() + 0x80);
+        lq(call.ram, r[6].uw[0], &r[2]);
+        sq(call.ram, r[3].uw[0], &r[2]);
+        if (call.callGuest(8, 0x12e280, 0x22d080)) // GetVif1Packet
+            return;
+    L22d080:
+        r[3].ud[0] = 1;
+        dword(call, call.sp()) = r[3].ud[0];
+        r[4] = r[2];
+        r[5] = r[20];
+        r[6].ud[0] = sx(call.sp() + 0x70);
+        r[7].ud[0] = sx(call.sp() + 0x80);
+        r[8] = r[19];
+        r[9] = r[18];
+        r[10] = r[17];
+        r[11] = r[16];
+        if (call.callGuest(8, 0x15c980, 0x22d0b0)) // set2DSprite
+            return;
+    L22d0b0:
+        goto out;
+    out:
+        call.close(0x90, saves);
+    }
+    DC_RESUMES(0x22d030, 0x22d080, 0x22d0b0);
 }

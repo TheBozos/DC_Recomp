@@ -87,9 +87,9 @@ namespace dc::decomp
                 {"hit marks", 0x1EBE140u, 0x6600u, false},
                 {"collision data", 0x1EFC140u, 0x3D90u, false},
                 // GlobalDataBuffer: the data arena (CDataAlloc<1, 0x1690000> and the allocators InitializeDataBuffer
-                // carves after it: models, textures, motions, maps, scripts), native with DC_ARENA=1, in kArenaChunks
-                // blocks of equal whole host pages: the engine's file reads into it and its sound transfers from it
-                // take one chunk out.
+                // carves after it: models, textures, motions, maps, scripts), in kArenaChunks blocks of equal whole
+                // host pages: the engine's file reads into it and its sound transfers from it take one chunk out.
+                // DC_ARENA=0 leaves it in guest RAM.
                 {"arena", 0x2AB080u, 0x19C9910u, false},
             };
             constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
@@ -206,7 +206,7 @@ namespace dc::decomp
             AddVectoredExceptionHandler(1, handler);
             uint32_t offset = 0;
             const char *arena = std::getenv("DC_ARENA");
-            const bool arenaOn = arena && arena[0] == '1';
+            const bool arenaOn = !(arena && arena[0] == '0');
             for (int k = 0; k <= kSpecBlocks; ++k)
             {
                 const Spec &s = kSpecs[k];

@@ -27,7 +27,7 @@ namespace dc::decomp
     // The .bss blocks (record.cpp's kSpecs) and the data arena's chunks (DC_ARENA): an engine service that reaches the
     // arena (a file read into it, a sound bank sent from it) takes one chunk out, not the whole 26 MB.
     constexpr int kSpecBlocks = 25, kArenaChunks = 32, kBlocks = kSpecBlocks + kArenaChunks;
-    constexpr uint32_t kBlockPages = 8192; // up to 32 MB: the data arena's census (DC_ARENA) reaches from 0x2AB080
+    constexpr uint32_t kBlockPages = 8192; // up to 32 MB: the data arena reaches from 0x2AB080
     extern NativeBlock g_blocks[kBlocks];
     extern uint32_t g_blocksLo, g_blocksSpan;
     extern uint8_t g_blockPage[kBlockPages];

@@ -24,6 +24,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 19 scenarios warped to from the reference state, none against on. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 
 Every `.cpp` here is built into `dc-headless` and `dc` (an object library, CMakeLists.txt). The address in each
@@ -177,6 +178,16 @@ check mode (`DC_VERIFY_MODES="none on check"` adds the baseline).
 0.7.60 and 0.7.81 alike, DC_DECOMP=off; `build/tmp/np/run.sh` gives the same r3/r2 `ram` hashes from `build/bozo`; the town needs
 `--cheat-script`, which the headless build now takes too.) A routine the references never call is not verified by
 them: the check's summary lists the called ones.
+
+**Coverage.** The four references see a dungeon, a town and the boot. `decomp/tools/coverage.sh
+<build>/dc-headless.exe <tag> [frames] [jobs] [scenario...]` runs 19 more from the reference state, none against on to
+frame 58,200: each a cheat script of `decomp/tools/coverage` warping to one of the seven dungeons (a monster summoned
+every 800 frames), the seven towns, chapters 2, 4 and 6, the georama or the world map, then the same pad script
+(`wander.pad`: walking, attacking, menus). It prints the masked hashes side by side and the frame ends whose EE clock
+differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 19 end equal, in RAM and in every clock.
+A run from a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the
+run that wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS`
+on the first frame that differs.
 
 ## Choosing what to do next
 

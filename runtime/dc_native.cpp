@@ -66,6 +66,18 @@ namespace dc::native
             return rdram + a;
         }
         uint8_t gameByte(const uint8_t *rdram, uint32_t address) { return *gameBytes(rdram, address, 1); }
+        // `size` game bytes copied out where they live: in one piece from a native block or guest RAM, else (a range
+        // across a native block's end, or two blocks) byte by byte, so no block leaves its native home.
+        void gameCopy(const uint8_t *rdram, uint32_t address, uint32_t size, void *out)
+        {
+            const uint8_t *span = gameBytes(rdram, address, size);
+            const uint32_t a = address & 0x1FFFFFFu;
+            if (size > 1 && span == rdram + a && (dc::decomp::nativeAt(a, 1) || dc::decomp::nativeAt(a + size - 1, 1)))
+                for (uint32_t i = 0; i < size; ++i)
+                    static_cast<uint8_t *>(out)[i] = gameByte(rdram, a + i);
+            else
+                std::memcpy(out, span, size);
+        }
         uint8_t *gameOut(uint8_t *rdram, uint32_t address, uint32_t size)
         {
             return const_cast<uint8_t *>(gameBytes(rdram, address, size));
@@ -439,7 +451,8 @@ namespace dc::native
             auto matches = [&](uint32_t record) {
                 return record >= first && (record-first)%0x50u == 0 &&
                        static_cast<int32_t>((record-first)/0x50u) <= last &&
-                       std::memcmp(rdram+record,binding.identity.data(),0x28)==0 &&
+                       [&] { uint8_t name[0x28]; gameCopy(rdram,record,0x28,name);
+                             return std::memcmp(name,binding.identity.data(),0x28)==0; }() &&
                        rd64(rdram,record+0x28)==binding.tex0() &&
                        rd32(rdram,record+0x38)==binding.word(0x38) &&
                        rd32(rdram,record+0x48)==binding.word(0x48);
@@ -567,7 +580,8 @@ namespace dc::native
                         binding.record = textureRecord(rdram, mdt + model.materials + static_cast<uint32_t>(primitive.material)*0x60u+0x34u);
                         if (binding.record)
                         {
-                            std::memcpy(binding.identity.data(),rdram+binding.record,binding.identity.size());
+                            gameCopy(rdram,binding.record,static_cast<uint32_t>(binding.identity.size()),
+                                     binding.identity.data());
                             binding.image = recordTexture(rdram,binding.record);
                         }
                     }
@@ -1757,7 +1771,8 @@ namespace dc::native
                     if (g_sampleSkyDraws && p == 0u && g_skyDrawIndex <= 8u)
                     {
                         std::fprintf(stderr,"[dc:sky-draw] part %u mdt %08x record %08x name %.32s tex %llx version %llu frame %u/%u ambient %g,%g,%g,%g material %g,%g,%g,%g\n",
-                            g_skyDrawIndex,mdt,record,record?reinterpret_cast<const char *>(rdram+record+8):"",
+                            g_skyDrawIndex,mdt,record,
+                            record?reinterpret_cast<const char *>(gameBytes(rdram,record+8,32)):"",
                             static_cast<unsigned long long>(material.tex0),static_cast<unsigned long long>(texture?texture->version:0),
                             material.fromFrame,material.source,lighting.ambient[0],lighting.ambient[1],lighting.ambient[2],lighting.ambient[3],
                             lighting.material[0],lighting.material[1],lighting.material[2],lighting.material[3]);
@@ -3643,15 +3658,17 @@ namespace dc::native
             constexpr uint32_t count = 196, stride = 0x50;
             const uint32_t first = getRegU32(ctx,4)+0x10F8u, link = getRegU32(ctx,31);
             std::array<std::array<uint8_t,stride>,count> before;
-            std::memcpy(before.data(),rdram+first,sizeof(before));
+            gameCopy(rdram,first,sizeof(before),before.data());
             g_cleanupTextureList(rdram,ctx,runtime);
             if (ctx->pc != link || ctx->leaving) return;
             std::unordered_map<uint32_t,uint32_t> moved;
             std::array<bool,count> used{};
+            std::array<std::array<uint8_t,stride>,count> after;
+            gameCopy(rdram,first,sizeof(after),after.data());
             for (uint32_t old=0;old<count;++old)
                 if (before[old][8])
                     for (uint32_t now=0;now<count;++now)
-                        if (!used[now] && std::memcmp(before[old].data(),rdram+first+now*stride,stride)==0)
+                        if (!used[now] && std::memcmp(before[old].data(),after[now].data(),stride)==0)
                         { moved[first+old*stride]=first+now*stride; used[now]=true; break; }
             auto destination = [&](uint32_t at) {
                 if (at<first || at>=first+count*stride || (at-first)%stride) return at;

@@ -421,9 +421,11 @@ code touching each; a table of their host pages maps an address to its block. Ea
 host pages, since guest RAM is not page-aligned on the host. The bytes on a partial page at either end stay in guest
 RAM. The save record also takes its first page whole (its other bytes, `SystemMesBuffer`'s last, are touched only
 once, at boot); its last 0 to 4 KB stay (the page after is the sound driver's, touched all the time). In on mode only:
-the check copies all of RAM around each routine it checks. The texture manager's records (`TexManager`) stay in guest
-RAM for now: as a block they were taken out some 35000 times a town run (the port's native texture hooks,
-`ReloadTexture` and `SearchTextureName`, and `CFrameVu1::DrawVu1`, still recompiled, reach them there).
+the check copies all of RAM around each routine it checks. The texture manager (`TexManager`, 0x1C75870, 0x4E50 bytes:
+its 196 texture records) is a block too since its readers reach it where it lives: the routines are decompiled, and
+the port's texture hooks (`resolveBinding`, the model's bindings, `CleanUpTextureList`'s record moves) and the in-game
+menu's font read it through `gameBytes`/`gameCopy` and `gameHome` (as raw guest reads it was taken out 44,000 times in
+r3).
 
 - **Its users first**: every loader of a block's pointers is decompiled (the save data's, the dungeon status's, the
   menus' and the dungeon's own copies, all gp words now native); then a census with the access watch

@@ -59,4 +59,7 @@ namespace dc::cheats
     // Where a game word lives (dc::decomp::home): the words that left guest RAM for the native world are read and
     // written there. Unset: guest RAM.
     void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address));
+    // The byte at a game address where it lives now (setHome's: a native block, the native world, else guest RAM),
+    // for the in-game menu's reads and writes.
+    uint8_t *gameHome(const uint8_t *ram, uint32_t address);
 }

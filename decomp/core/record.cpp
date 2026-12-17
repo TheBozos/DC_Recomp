@@ -86,6 +86,9 @@ namespace dc::decomp
                 {"npc units", 0x1EA8460u, 0x7BC0u, false},
                 {"hit marks", 0x1EBE140u, 0x6600u, false},
                 {"collision data", 0x1EFC140u, 0x3D90u, false},
+                // TexManager: the CTextureManager every model's material finds its texture in (its records' names,
+                // sizes and GS places; the port's texture hooks and the in-game menu's font read them through home).
+                {"texture manager", 0x1C75870u, 0x4E50u, false},
                 // GlobalDataBuffer: the data arena (CDataAlloc<1, 0x1690000> and the allocators InitializeDataBuffer
                 // carves after it: models, textures, motions, maps, scripts), in kArenaChunks blocks of equal whole
                 // host pages: the engine's file reads into it and its sound transfers from it take one chunk out.

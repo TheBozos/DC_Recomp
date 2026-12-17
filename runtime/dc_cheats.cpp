@@ -640,4 +640,5 @@ namespace dc::cheats
     }
 
     void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }
+    uint8_t *gameHome(const uint8_t *ram, uint32_t address) { return home(ram, address); }
 }

@@ -78,8 +78,10 @@ std::atomic<bool> quitRequested{false};
 std::atomic<bozo::app::video::Shared (*)()> videoShared{nullptr};
 std::atomic<void (*)(const bozo::app::video::Settings &,bool)> videoPost{nullptr};
 bozo::app::video::Shared windowSettings(){const auto f=videoShared.load(std::memory_order_acquire);return f?f():bozo::app::video::Shared{};}
-template<class T> T read(const uint8_t *r,uint32_t at){T v;std::memcpy(&v,r+at,sizeof(v));return v;}
-template<class T> void write(uint8_t *r,uint32_t at,T v){std::memcpy(r+at,&v,sizeof(v));}
+// The game's bytes where they live now (gameHome: the native blocks and world, else guest RAM).
+template<class T> T read(const uint8_t *r,uint32_t at){T v;std::memcpy(&v,gameHome(r,at),sizeof(v));return v;}
+template<class T> void write(uint8_t *r,uint32_t at,T v){std::memcpy(gameHome(r,at),&v,sizeof(v));}
+uint8_t byteAt(const uint8_t *r,uint32_t at){return *gameHome(r,at);}
 void done(R5900Context *c){setReturnS32(c,0);c->pc=getRegU32(c,31);}
 
 std::shared_ptr<const bozo::render::Texture> fontFromGame(const uint8_t *ram)
@@ -87,7 +89,9 @@ std::shared_ptr<const bozo::render::Texture> fontFromGame(const uint8_t *ram)
     const int last=std::clamp(read<int32_t>(ram,0x1c75870),-1,1023);
     for(int i=last;i>=0;--i){
         const uint32_t record=0x1c76968+uint32_t(i)*80;
-        if(std::memcmp(ram+record+8,"ankfnt24",9)!=0)continue;
+        char name[9];
+        for(uint32_t k=0;k<9;++k)name[k]=static_cast<char>(byteAt(ram,record+8+k));
+        if(std::memcmp(name,"ankfnt24",9)!=0)continue;
         const uint32_t w=read<uint32_t>(ram,record)>>16,h=read<uint32_t>(ram,record+4)&65535;
         const uint32_t kind=read<uint32_t>(ram,record+4)>>16,p=read<uint32_t>(ram,record+0x38)&0x1ffffff;
         if(w!=128 || h!=128 || (kind!=3 && kind!=4) || !p || p>0x2000000-w*h*kind || read<uint32_t>(ram,record+0x4c))return {};
@@ -97,8 +101,8 @@ std::shared_ptr<const bozo::render::Texture> fontFromGame(const uint8_t *ram)
         // coverage into alpha once per menu opening, retaining an owned image.
         for(uint32_t n=0;n<w*h;++n){
             const uint32_t at=p+n*kind;
-            uint32_t coverage=std::max({ram[at],ram[at+1],ram[at+2]});
-            if(kind==4)coverage=coverage*std::min(128u,uint32_t(ram[at+3]))/128;
+            uint32_t coverage=std::max({byteAt(ram,at),byteAt(ram,at+1),byteAt(ram,at+2)});
+            if(kind==4)coverage=coverage*std::min(128u,uint32_t(byteAt(ram,at+3)))/128;
             const uint32_t x=n%w,y=n/w,glyphX=x/8,glyphY=y/16;
             const uint32_t destination=(glyphY*18+1+y%16)*font->width+glyphX*10+1+x%8;
             font->rgba[destination]=0x00ffffffu|((coverage*128+127)/255)<<24;

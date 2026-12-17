@@ -101,8 +101,12 @@ namespace dc::decomp
             }
             alignas(64) uint8_t g_pool[poolSize()];
             // The libraries' memcpy and memset (native services: they copy guest RAM directly).
-            constexpr uint32_t kMemcpy = 0x1033B0u, kMemset = 0x103568u, kStrcpy = 0x105568u;
-            uint64_t g_libc[3] = {}; // the calls whose bytes moved natively: memcpy, memset, strcpy
+            constexpr uint32_t kMemcpy = 0x1033B0u, kMemset = 0x103568u, kStrcpy = 0x105568u, kStrcmp = 0x105420u,
+                               kStrlen = 0x105680u;
+            // A zero byte of guest RAM that nothing writes: the game's text at 0x100000 (its first word, a nop). The
+            // string functions run on an empty string there when the call reached none in guest RAM.
+            constexpr uint32_t kTextZero = 0x100000u;
+            uint64_t g_libc[5] = {}; // the calls done natively: memcpy, memset, strcpy, strcmp, strlen
 
             struct Block
             {
@@ -262,9 +266,11 @@ namespace dc::decomp
 #endif
         }
 
-        bool libc(uint8_t *ram, uint32_t callee, uint32_t (&args)[3])
+        bool libc(uint8_t *ram, uint32_t callee, uint32_t (&args)[3], int32_t &v0)
         {
-            if ((callee != kMemcpy && callee != kMemset && callee != kStrcpy) || !g_ram)
+            const bool known = callee == kMemcpy || callee == kMemset || callee == kStrcpy || callee == kStrcmp ||
+                               callee == kStrlen;
+            if (!known || !g_ram)
                 return false;
             auto touches = [](uint32_t a, uint32_t n)
             {
@@ -274,6 +280,48 @@ namespace dc::decomp
                 return false;
             };
             const uint32_t to = args[0], from = args[1];
+            const uint32_t zero = ram[kTextZero] == 0 ? kTextZero : 0;
+            // The length of a string through at() (0x100000 at most), or ~0u.
+            auto length = [ram](uint32_t s)
+            {
+                for (uint32_t n = 0; n < 0x100000u; ++n)
+                    if (!*at(ram, s + n, 1))
+                        return n;
+                return ~0u;
+            };
+            if (callee == kStrlen)
+            {
+                const uint32_t n = length(to);
+                if (n == ~0u || !touches(to, n + 1) || !zero)
+                    return false;
+                args[0] = zero;
+                v0 = static_cast<int32_t>(n);
+                ++g_libc[4];
+                return true;
+            }
+            if (callee == kStrcmp)
+            {
+                // The engine's: -1, 0 or 1 (never the bytes' difference), the first bytes that differ, else the NUL.
+                int32_t result = 0;
+                uint32_t i = 0;
+                for (;; ++i)
+                {
+                    const uint8_t x = *at(ram, to + i, 1), y = *at(ram, from + i, 1);
+                    if (x != y)
+                    {
+                        result = x < y ? -1 : 1;
+                        break;
+                    }
+                    if (!x || i >= 0x100000u)
+                        break;
+                }
+                if (i >= 0x100000u || (!touches(to, i + 1) && !touches(from, i + 1)) || !zero)
+                    return false;
+                args[0] = args[1] = zero;
+                v0 = result;
+                ++g_libc[3];
+                return true;
+            }
             if (callee == kStrcpy)
             {
                 // The string's length found through at(); its bytes and the NUL copied the same way. The library then
@@ -285,7 +333,7 @@ namespace dc::decomp
                         return false;
                 if (!touches(to, n + 1) && !touches(from, n + 1))
                     return false;
-                const uint32_t nul = !touches(to + n, 1) ? to + n : !touches(from + n, 1) ? from + n : 0;
+                const uint32_t nul = !touches(to + n, 1) ? to + n : !touches(from + n, 1) ? from + n : zero;
                 if (!nul)
                     return false;
                 std::vector<uint8_t> copy(n + 1);
@@ -294,6 +342,7 @@ namespace dc::decomp
                 for (uint32_t i = 0; i <= n; ++i)
                     *at(ram, to + i, 1) = copy[i];
                 args[0] = args[1] = nul;
+                v0 = static_cast<int32_t>(to);
                 ++g_libc[2];
                 return true;
             }
@@ -317,6 +366,7 @@ namespace dc::decomp
             }
             ++g_libc[callee == kMemset];
             args[2] = 0;
+            v0 = static_cast<int32_t>(to);
             return true;
         }
 
@@ -364,10 +414,11 @@ namespace dc::decomp
 
         void report(const std::function<std::string(uint32_t)> &name)
         {
-            if (g_libc[0] || g_libc[1] || g_libc[2])
-                std::printf("[dc:record] natively: %llu memcpy, %llu memset, %llu strcpy\n",
+            if (g_libc[0] || g_libc[1] || g_libc[2] || g_libc[3] || g_libc[4])
+                std::printf("[dc:record] natively: %llu memcpy, %llu memset, %llu strcpy, %llu strcmp, %llu strlen\n",
                             static_cast<unsigned long long>(g_libc[0]), static_cast<unsigned long long>(g_libc[1]),
-                            static_cast<unsigned long long>(g_libc[2]));
+                            static_cast<unsigned long long>(g_libc[2]), static_cast<unsigned long long>(g_libc[3]),
+                            static_cast<unsigned long long>(g_libc[4]));
             for (int i = 0; i < kBlocks; ++i)
             {
                 const Block &b = g_state[i];

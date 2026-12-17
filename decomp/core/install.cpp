@@ -634,8 +634,9 @@ namespace dc::decomp
             const uint32_t native = record::native(); // the native blocks (record.h), if the callee takes one out
             const uint64_t was[3] = {ctx->r[4].ud[0], ctx->r[5].ud[0], ctx->r[6].ud[0]};
             uint32_t args[3] = {ctx->r[4].uw[0], ctx->r[5].uw[0], ctx->r[6].uw[0]};
-            const bool moved = native && record::libc(ram, callee, args);
-            if (moved) // memcpy, memset or strcpy with its bytes moved: the library runs on none
+            int32_t v0 = 0;
+            const bool moved = native && record::libc(ram, callee, args, v0);
+            if (moved) // the engine's memcpy, memset, strcpy, strcmp or strlen done natively: the library runs on none
                 for (int i = 0; i < 3; ++i)
                     ctx->r[4 + i].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(args[i])));
             bozo_call_indirect(ram, ctx, rt, callee);
@@ -643,7 +644,7 @@ namespace dc::decomp
             {
                 for (int i = 0; i < 3; ++i)
                     ctx->r[4 + i].ud[0] = was[i]; // (as the library leaves them)
-                ctx->r[2].sd[0] = static_cast<int32_t>(static_cast<uint32_t>(was[0])); // its return value: dst
+                ctx->r[2].sd[0] = v0; // its return value
                 ctx->r[2].ud[1] = 0;
             }
             if (ctx->leaving)

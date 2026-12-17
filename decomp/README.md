@@ -439,12 +439,13 @@ recompiled, reach them there).
   (the texture animation, the fire, the texture list's clean-up, the HUD's, the probes') run the decompiled routine
   once it is bound (`originalOf`); the routines it only calls (the cheats' item and weapon lookups, `portRoutine`)
   stay bound and run decompiled too.
-- **The libraries' `memcpy`, `memset` and `strcpy`** called by a decompiled routine on a native block do not take it
-  out: the bytes move through `at()`, then the library runs on none (`memcpy` and `memset` with 0 bytes, `strcpy` an
-  empty string copied onto itself in guest RAM), its arguments and return value put back (the engine charges no time
-  by length). "[dc:record] natively" counts them. Guest code's calls still take the block out. The game's own string
-  routines that the engine's library does not take (`strcasecmp`, `strcat`, `strncmp`, `strncpy`: `src/clib.cpp`) are
-  decompiled, so they read through `at()` too.
+- **The engine's `memcpy`, `memset`, `strcpy`, `strcmp` and `strlen`** called by a decompiled routine on a native
+  block do not take it out: the work is done through `at()` (`strcmp` with the engine's -1, 0 or 1), then the library
+  runs on none (`memcpy` and `memset` with 0 bytes, the string functions on an empty string in guest RAM: one the call
+  reached, else the zero word of the game's text at 0x100000), its arguments put back and v0 set to its result (the
+  engine charges no time by length). "[dc:record] natively" counts them. Guest code's calls still take the block out.
+  The game's own string routines that the engine's library does not take (`memcmp`, `memmove`, `strcasecmp`,
+  `strcat`, `strncmp`, `strncpy`: `src/clib.cpp`) are decompiled, so they read through `at()` too.
 - **Save states** keep the blocks in the RAM section: saving or loading touches the pages, which brings them out first.
 - DC_RECORD=0 keeps them in guest RAM.
 
@@ -455,9 +456,9 @@ recompiled, reach them there).
   `menumanual`, `optionmenu`, `savemenu`,
   `thunder`, `edevent`, `dungeonmap`, `worldcoord`, `texture` and `partscursor` is only checked where the references reach it).
   `SetSystemMes` needs one (a message shown).
-- Every routine is decompiled (3,793: each of the main ELF's 3,561 functions with a body of its own, and 232 of the
-  overlays'); what is left out is the 385 library functions the engine stubs and 8 alternate entries. The work left
-  is the native state on top of them.
+- Every routine is decompiled (3,933: each of the main ELF's functions whose code runs, and 232 of the overlays');
+  what is left out is the library functions the engine answers itself (by name, `FreeHost::setUp`) and 8 alternate
+  entries. 111 of them are `DC_REPLACED`. The work left is the native state on top of them.
 - More native state: the loading screen's flags (0x2A1ED0, with `init_now_loading` and the vsync callback); the
   large cluster that is left (most of the game's other gp words, reached by hundreds of routines).
   `CGamePad::UpDate`'s words stay: the port's warp hooks it.

@@ -3400,7 +3400,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13ecc0, 0x16cac4)) // StartReadBG
             return;
     L16cac4:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4] = r[16];
         r[6] = {};
         if (call.callGuest(8, 0x13eab0, 0x16cad8))

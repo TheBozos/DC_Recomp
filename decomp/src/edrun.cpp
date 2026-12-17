@@ -19,6 +19,7 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         constexpr uint32_t kPad = 0x1cbc540;
     }
@@ -1747,4 +1748,207 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.close(0x10, saves);
     }
     DC_RESUMES(0x195e60, 0x195e74);
+
+    // int _LOAD_BGM(RS_STACKDATA *, int): the script's LOAD_BGM.
+    DC_ROUTINE(0x195c70, "_LOAD_BGM__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x195c88: goto L195c88;
+        case 0x195c94: goto L195c94;
+        case 0x195ca8: goto L195ca8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x13ecc0, 0x195c88)) // StartReadBG
+            return;
+    L195c88:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x18a350, 0x195c94)) // GetStackInt
+            return;
+    L195c94:
+        r[4] = r[2];
+        r[5].ud[0] = sx(w.readBuffer);
+        r[6] = {};
+        if (call.callGuest(8, 0x1599f0, 0x195ca8)) // SndBgmLoadBG
+            return;
+    L195ca8:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x195c70, 0x195c88, 0x195c94, 0x195ca8);
+
+    // int _LOAD_SOUND_SET(RS_STACKDATA *, int): the script's LOAD_SOUND_SET.
+    DC_ROUTINE(0x195bd0, "_LOAD_SOUND_SET__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x195be8: goto L195be8;
+        case 0x195bf4: goto L195bf4;
+        case 0x195c08: goto L195c08;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x13ecc0, 0x195be8)) // StartReadBG
+            return;
+    L195be8:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x18a350, 0x195bf4)) // GetStackInt
+            return;
+    L195bf4:
+        r[4] = r[2];
+        r[5].ud[0] = sx(w.readBuffer);
+        r[6] = {};
+        if (call.callGuest(8, 0x15a580, 0x195c08)) // SndSoundLoadBG
+            return;
+    L195c08:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x195bd0, 0x195be8, 0x195bf4, 0x195c08);
+
+    // int _LOAD_VOICE_SET(RS_STACKDATA *, int): the script's LOAD_VOICE_SET.
+    DC_ROUTINE(0x195c20, "_LOAD_VOICE_SET__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x195c38: goto L195c38;
+        case 0x195c44: goto L195c44;
+        case 0x195c58: goto L195c58;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x13ecc0, 0x195c38)) // StartReadBG
+            return;
+    L195c38:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x18a350, 0x195c44)) // GetStackInt
+            return;
+    L195c44:
+        r[4] = r[2];
+        r[5].ud[0] = sx(w.readBuffer);
+        r[6] = {};
+        if (call.callGuest(8, 0x15b480, 0x195c58)) // SndVoiceLoadBG
+            return;
+    L195c58:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x195c20, 0x195c38, 0x195c44, 0x195c58);
+
+    // int _LOAD_SPECIAL_SE(RS_STACKDATA *, int): the script's LOAD_SPECIAL_SE.
+    DC_ROUTINE(0x196230, "_LOAD_SPECIAL_SE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x196248: goto L196248;
+        case 0x196254: goto L196254;
+        case 0x196268: goto L196268;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x13ecc0, 0x196248)) // StartReadBG
+            return;
+    L196248:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x18a350, 0x196254)) // GetStackInt
+            return;
+    L196254:
+        r[4] = r[2];
+        r[5].ud[0] = sx(w.readBuffer);
+        r[6] = {};
+        if (call.callGuest(8, 0x15b760, 0x196268)) // SndSPSeLoadBG
+            return;
+    L196268:
+        r[2].ud[0] = 1;
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x196230, 0x196248, 0x196254, 0x196268);
+
+    // int _LOAD_ITEM_FILE(RS_STACKDATA *, int): the script's LOAD_ITEM_FILE.
+    DC_ROUTINE(0x18da50, "_LOAD_ITEM_FILE__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x18da64: goto L18da64;
+        case 0x18da78: goto L18da78;
+        case 0x18daa4: goto L18daa4;
+        case 0x18dabc: goto L18dabc;
+        case 0x18daec: goto L18daec;
+        default: break;
+        }
+        call.open(0x130, saves);
+        if (call.callGuest(8, 0x18a350, 0x18da64)) // GetStackInt
+            return;
+    L18da64:
+        r[4] = r[2];
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        r[6].ud[0] = sx(call.sp() + 0xa0);
+        if (call.callGuest(8, 0x173350, 0x18da78)) // EdGetItemFile
+            return;
+    L18da78:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0x20)));
+        if (r[2].ud[0] == 0)
+            goto L18da90;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0xa0)));
+        if (r[2].ud[0] != 0)
+            goto L18da9c;
+    L18da90:
+        r[2] = {};
+        goto L18daf0;
+    L18da9c:
+        if (call.callGuest(8, 0x13ecc0, 0x18daa4)) // StartReadBG
+            return;
+    L18daa4:
+        r[16].ud[0] = sx(w.readBuffer);
+        r[4].ud[0] = sx(call.sp() + 0xa0);
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x12c);
+        if (call.callGuest(8, 0x13eab0, 0x18dabc)) // LoadFileBG
+            return;
+    L18dabc:
+        r[2].ud[0] = sx(word(call, call.sp() + 0x12c));
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 6));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[2].ud[0] = sx(r[2].uw[0] << 6);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
+        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0x20);
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0x12c);
+        if (call.callGuest(8, 0x13eab0, 0x18daec)) // LoadFileBG
+            return;
+    L18daec:
+        r[2].ud[0] = 1;
+    L18daf0:
+        goto out;
+    out:
+        call.close(0x130, saves);
+    }
+    DC_RESUMES(0x18da50, 0x18da64, 0x18da78, 0x18daa4, 0x18dabc, 0x18daec);
 }

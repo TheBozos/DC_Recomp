@@ -26,7 +26,7 @@ namespace dc::game
 
     // void MemCheckInit(): InitializeDataBuffer; SetDataBuffer(0x2AB030, 100000); SetPacketReadBuffer(10000, 100000);
     // CTextureManager::Initialize(0x3FE0 entries) at 0x1C75870, EnterTextureFile(0x251FD0), LoadTextureBlock(-1,
-    // gp - 0x746C's); MGSetBGColor(0, 0, 0, 0); then 0x11DF80, its failure printed (0x299590); the state 0, 2, 0, 0.
+    // readBuffer's); MGSetBGColor(0, 0, 0, 0); then 0x11DF80, its failure printed (0x299590); the state 0, 2, 0, 0.
     DC_ROUTINE(0x1427a0, "MemCheckInit__Fv", calls, none)
     {
         auto &r = call.ctx->r;
@@ -79,7 +79,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x133d30, 0x142820)) // CTextureManager::LoadTextureBlock
             return;
     background:
@@ -267,7 +267,7 @@ namespace dc::game
 
     // void InitSave(): the save screen's set-up from the title: the data buffers (InitializeDataBuffer;
     // SetDataBuffer(0x2AB030, 100000); SetPacketReadBuffer(10000, 100000)); the textures (CTextureManager::Initialize
-    // with 0x3FE0 entries, EnterTextureFile(0x2522D0), LoadTextureBlock(-1, gp - 0x746C's)); the menu's data
+    // with 0x3FE0 entries, EnterTextureFile(0x2522D0), LoadTextureBlock(-1, readBuffer's)); the menu's data
     // (0x299688) and its fixed textures; "stayframe"'s texture kept (world.h: stayFrameTexture); the system window's
     // messages (0x1DA2350, systemMesEntry's); 0x1D243C0 = 0x1CF8B40; InitMenuSave(saveMenuMode, 1, the buffer).
     DC_ROUTINE(0x142b00, "InitSave__Fv", calls, none)
@@ -276,7 +276,6 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
         constexpr uint32_t kTextures = 0x1c75870;
-        constexpr int16_t kBuffer = -0x746c;
         switch (call.from)
         {
         case 0x142b10: goto buffers;
@@ -325,17 +324,17 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(gpWord(call, kBuffer));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x133d30, 0x142b80)) // CTextureManager::LoadTextureBlock
             return;
     menuData:
-        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x299688);
         if (call.callGuest(8, 0x22bb40, 0x142b94)) // LoadFileMenuData
             return;
     fixed:
-        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         if (call.callGuest(8, 0x132930, 0x142ba8)) // CTextureManager::EnterFixTextureZ
@@ -360,7 +359,7 @@ namespace dc::game
         r[2].ud[0] = sx(0x1cf8b40);
         r[1].ud[0] = 0x1d20000;
         word(call, 0x1d243c0) = r[2].uw[0];
-        r[6].ud[0] = sx(gpWord(call, kBuffer));
+        r[6].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(world().saveMenuMode);
         r[5].ud[0] = 1;
         if (call.callGuest(8, 0x21fb10, 0x142c00)) // InitMenuSave

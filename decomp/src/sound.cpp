@@ -246,7 +246,7 @@ namespace dc::game
     }
     DC_RESUMES(0x1591a0, 0x1591d0, 0x1591f0);
 
-    // void SndInitialize(int, int, int, int): the read buffer the loader's (gp - 0x746C); the music, ambience and SE
+    // void SndInitialize(int, int, int, int): the read buffer the loader's (readBuffer); the music, ambience and SE
     // sequences reset; no set, voice, SP SE or table loaded, no background read (their names emptied).
     DC_ROUTINE(0x159200, "SndInitialize__Fiiii", calls, none)
     {
@@ -260,7 +260,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, {{31, 0}});
-        r[2].ud[0] = sx(word(call, call.gpRelative(-0x746c)));
+        r[2].ud[0] = sx(world().readBuffer);
         w.sndReadBuffer = as(r[2].uw[0]);
         if (call.callGuest(8, 0x159930, 0x159218)) // SndBgmInit
             return;

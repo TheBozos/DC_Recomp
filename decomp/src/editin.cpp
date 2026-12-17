@@ -1884,12 +1884,12 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto motionNext;
         r[4] = r[17];
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x19f3d8)) // LoadFile
             return;
     motionFile:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[8].ud[0] = sx(r[16].uw[0] + 0x32);
         r[4] = r[18];
         r[2].ud[0] = 0x2a0000;
@@ -4344,4 +4344,47 @@ namespace dc::game
     }
     DC_RESUMES(0x19b9a0, 0x19b9e8, 0x19b9f8, 0x19ba04, 0x19ba50, 0x19ba64, 0x19ba74, 0x19ba84, 0x19bac8, 0x19bae0,
                0x19bb04, 0x19bb34, 0x19bb58, 0x19bb7c, 0x19bba0, 0x19bba8, 0x19bbb8, 0x19bbf0, 0x19bc14);
+
+    // void InitWorkBuffer(): the inside view's own: its work buffers set up.
+    DC_ROUTINE(0x19bda0, "InitWorkBuffer__Fv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        r[1].ud[0] = 0x1d20000;
+        r[5].ud[0] = sx(word(call, 0x1d1b358));
+        r[4].ud[0] = sx(r[5].uw[0] << 4);
+        r[1].ud[0] = 0x1d20000;
+        r[3].ud[0] = sx(word(call, 0x1d1b350));
+        r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[1].ud[0] = 0x1d20000;
+        r[3].ud[0] = sx(word(call, 0x1d1b35c));
+        r[5].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 6));
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        r[4].ud[0] = sx(r[3].uw[0] << 6);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3c0) = r[4].uw[0];
+        r[3].ud[0] = sx(r[5].uw[0] - 0x4);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3cc) = r[3].uw[0];
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3c8) = 0;
+        r[1].ud[0] = 0x1d20000;
+        r[3].ud[0] = sx(word(call, 0x1d1b368));
+        if (sd(r[3].ud[0]) <= 0)
+            goto L19bdfc;
+    L19bdfc:
+        r[4].ud[0] = sx(w.readBuffer);
+        r[1].ud[0] = 0xffffffffffe80000ull;
+        r[3].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3d0) = r[3].uw[0];
+        r[3].ud[0] = 0x30000;
+        r[3].ud[0] = r[3].ud[0] | 0xa2e0;
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3dc) = r[3].uw[0];
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3d8) = 0;
+        return;
+    }
 }

@@ -5441,7 +5441,7 @@ namespace dc::game
         r[1].ud[0] = 0x80000;
         r[1].ud[0] = r[1].ud[0] | 0x8b80;
         r[2].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        gpWord(call, -0x746c) = r[2].uw[0];
+        world().readBuffer = r[2].uw[0];
     L1db4b14:
         r[1].ud[0] = 0x1d50000;
         r[4].ud[0] = sx(word(call, 0x1d56770));
@@ -5474,7 +5474,7 @@ namespace dc::game
             return;
     L1db4b7c:
         r[2].ud[0] = sx(w.dunDataBuffer);
-        gpWord(call, -0x746c) = r[2].uw[0];
+        world().readBuffer = r[2].uw[0];
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1eb0000;
         word(call, 0x1eb7adc) = r[3].uw[0];
@@ -5592,7 +5592,7 @@ namespace dc::game
             return;
     L1db4cf4:
         r[2].ud[0] = sx(w.dunDataBuffer);
-        gpWord(call, -0x746c) = r[2].uw[0];
+        world().readBuffer = r[2].uw[0];
         if (call.callGuest(8, 0x1b5640, 0x1db4d04)) // ClearGateKeyStack
             return;
     L1db4d04:

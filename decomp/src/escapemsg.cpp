@@ -90,13 +90,13 @@ namespace dc::game
             return;
     named:
         r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6].ud[0] = sx(call.sp() + 0x10c);
         if (call.callGuest(8, 0x13f360, 0x20f038)) // LoadFile
             return;
     loaded:
         r[17].ud[0] = 0x17;
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x290000;
         r[5].ud[0] = sx(0x293c20);
         r[4].ud[0] = sx(call.sp() + 0xa0);

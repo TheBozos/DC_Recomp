@@ -654,7 +654,7 @@ namespace dc::game
         constexpr uint32_t kTextures = 0x1c75870, kGetPackFile = 0x13f720, kLoadFile = 0x13f360, kVsync = 0x153f70,
                            kEnterImg = 0x132ba0, kBlock2 = 0x133f20, kMds = 0x1262b0, kSetAttr = 0x128b50,
                            kGetTexture = 0x1312d0, kAnime = 0x1d35c60, kAnimeData = 0x1d35e50;
-        constexpr int16_t kBuffer = -0x746c, kMapList = -0x6fa0;
+        constexpr int16_t kMapList = -0x6fa0;
         // The pack's files: their names, where their entries' file words are (sp + at) and the call's return.
         static constexpr uint32_t kMes[3][3] = {{0x29ae78, 0x84, 0x180cd0}, {0x29ae88, 0x90, 0x180cec},
                                                 {0x29ae98, 0x9c, 0x180d08}};
@@ -666,7 +666,7 @@ namespace dc::game
         const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         // GetPackFile(the load buffer, name, 0).
         const auto packFile = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(gpWord(call, kBuffer));
+            r[4].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = sx(name);
             r[6] = {};
@@ -837,7 +837,7 @@ namespace dc::game
         }
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29ae60); // "meswin/mes_tex.pak"
-        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, kLoadFile, 0x180cb0)) // LoadFile
             return;
@@ -886,7 +886,7 @@ namespace dc::game
         }
     sysNamed:
         r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, kLoadFile, 0x180d84))
             return;
@@ -1220,7 +1220,7 @@ namespace dc::game
         r[4].ud[0] = sx(kTextures);
         r[5].ud[0] = sx(0xffffffff);
         r[6].ud[0] = sx(call.sp() + 0x540);
-        r[7].ud[0] = sx(gpWord(call, kBuffer));
+        r[7].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x133d60, 0x1813fc)) // CTextureManager::LoadTextureBlock (with the buffer)
             return;
     done:
@@ -7694,4 +7694,90 @@ namespace dc::game
     }
     DC_RESUMES(0x177800, 0x177848, 0x177854, 0x177860, 0x177874, 0x177888, 0x177898, 0x1778b0, 0x1778d4, 0x177904,
                0x177928, 0x17794c, 0x177968, 0x1779a0, 0x1779c4);
+
+    // int EdLoadFile(char *): a town file read into the read buffer.
+    DC_ROUTINE(0x177610, "EdLoadFile__FPc", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x17762c: goto L17762c;
+        case 0x177654: goto L177654;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[5] = {};
+        if (call.callGuest(8, 0x13f6f0, 0x17762c)) // GetPackFile
+            return;
+    L17762c:
+        if (r[2].ud[0] == 0)
+            goto L17763c;
+        goto L177670;
+    L17763c:
+        r[4] = r[16];
+        r[5].ud[0] = sx(w.readBuffer);
+        r[6] = {};
+        r[7] = {};
+        if (call.callGuest(8, 0x13f3d0, 0x177654)) // LoadFile2
+            return;
+    L177654:
+        if (r[2].ud[0] != 0)
+            goto L177668;
+        r[2] = {};
+        goto L177670;
+    L177668:
+        r[2].ud[0] = sx(w.readBuffer);
+    L177670:
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x177610, 0x17762c, 0x177654);
+
+    // void InitWorkBuffer(): the town's work buffers set up.
+    DC_ROUTINE(0x177e20, "InitWorkBuffer__Fv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        r[1].ud[0] = 0x1d20000;
+        r[5].ud[0] = sx(word(call, 0x1d1b358));
+        r[4].ud[0] = sx(r[5].uw[0] << 4);
+        r[1].ud[0] = 0x1d20000;
+        r[3].ud[0] = sx(word(call, 0x1d1b350));
+        r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[1].ud[0] = 0x1d20000;
+        r[3].ud[0] = sx(word(call, 0x1d1b35c));
+        r[5].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b360) = r[4].uw[0];
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b36c) = r[5].uw[0];
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b368) = 0;
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 6));
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        r[4].ud[0] = sx(r[3].uw[0] << 6);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3c0) = r[4].uw[0];
+        r[3].ud[0] = sx(r[5].uw[0] - 0x4);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3cc) = r[3].uw[0];
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3c8) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[1].ud[0] = 0xffffffffffe80000ull;
+        r[3].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3d0) = r[3].uw[0];
+        r[3].ud[0] = 0x30000;
+        r[3].ud[0] = r[3].ud[0] | 0xa2e0;
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3dc) = r[3].uw[0];
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b3d8) = 0;
+        return;
+    }
 }

@@ -3134,7 +3134,7 @@ namespace dc::game
             goto L21e4fc;
         goto L21e504;
     L21e4fc:
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
     L21e504:
         r[4] = r[6];
         if (call.callGuest(8, 0x22bc00, 0x21e510)) // MenuCalcBufAlignment

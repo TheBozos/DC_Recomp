@@ -763,7 +763,7 @@ namespace dc::game
             return;
     aligned:
         world().weaponEffectReadBuf = r[2].uw[0];
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         if (print(0x29dfb0, 0x20dcc8)) // "read buffer           = %p\n"
             return;
     log2:

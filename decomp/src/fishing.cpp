@@ -727,7 +727,7 @@ namespace dc::game
         r[17] = {};
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29b4a0); // "chara/f00s.chr"
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1a8a3c)) // LoadFile
             return;
@@ -1325,13 +1325,13 @@ namespace dc::game
         r[16] = r[5];
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29b470;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1a8810)) // LoadFile
             return;
     L1a8810:
         world().fishData = r[16].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29b488;
         r[6] = {};
@@ -1347,7 +1347,7 @@ namespace dc::game
             return;
     L1a8848:
         world().fishHookFrame = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29b498;
         r[6] = {};
@@ -4770,4 +4770,82 @@ namespace dc::game
     DC_RESUMES(0x1f35f0, 0x1f3638, 0x1f3678, 0x1f371c, 0x1f36d4, 0x1f3780, 0x1f37d0, 0x1f3800, 0x1f381c, 0x1f3854,
                0x1f3880, 0x1f38ac, 0x1f396c, 0x1f397c, 0x1f39b8, 0x1f39d0, 0x1f39fc, 0x1f3a60, 0x1f3894, 0x1f3abc,
                0x1f3b10, 0x1f3b70, 0x1f3b98, 0x1f3bc4, 0x1f3bdc, 0x1f3bec, 0x1f3c04);
+
+    // void LoadFish(CFish *, int, int, CDataAlloc2<1> *, int): a fish loaded (its model and motions).
+    DC_ROUTINE(0x2411e0, "LoadFish__FP5CFishiiP14CDataAlloc2<1>i", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x241244: goto L241244;
+        case 0x241250: goto L241250;
+        case 0x241284: goto L241284;
+        case 0x2412ac: goto L2412ac;
+        case 0x2412b8: goto L2412b8;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[20] = r[4];
+        r[19] = r[5];
+        r[18] = r[6];
+        r[17] = r[7];
+        r[16] = r[8];
+        if (sd(r[19].ud[0]) < 0)
+            goto L241224;
+        r[3].ud[0] = sd(r[19].ud[0]) < 18 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L24122c;
+    L241224:
+        goto L2412bc;
+    L24122c:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29fc98;
+        r[5].ud[0] = sx(w.readBuffer);
+        r[6] = {};
+        if (call.callGuest(8, 0x13f360, 0x241244)) // LoadFile
+            return;
+    L241244:
+        r[4] = r[20];
+        if (call.callGuest(8, 0x241140, 0x241250)) // C::Initialize
+            return;
+    L241250:
+        r[4].ud[0] = sx(r[20].uw[0] + 0xa0);
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x2a0000;
+        r[6].ud[0] = 0x29fca8;
+        r[7] = r[17];
+        r[8] = r[18];
+        r[9] = r[17];
+        r[10] = r[16];
+        r[11] = {};
+        r[25].ud[0] = sx(word(call, r[20].uw[0] + 0x140));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc0));
+        if (call.callGuest(8, r[25].uw[0], 0x241284))
+            return;
+    L241284:
+        r[2].ud[0] = sx(r[19].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x296050;
+        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = sx(r[20].uw[0] + 0x4);
+        r[6].ud[0] = 0x48;
+        if (call.callGuest(8, 0x1033b0, 0x2412ac)) // memcpy
+            return;
+    L2412ac:
+        r[4] = r[20];
+        if (call.callGuest(8, 0x240d60, 0x2412b8)) // C::SetScale
+            return;
+    L2412b8:
+        word(call, r[20].uw[0]) = r[19].uw[0];
+    L2412bc:
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x2411e0, 0x241244, 0x241250, 0x241284, 0x2412ac, 0x2412b8);
 }

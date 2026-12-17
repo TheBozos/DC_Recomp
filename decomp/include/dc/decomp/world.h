@@ -1458,6 +1458,9 @@ namespace dc::decomp
         uint32_t nowDngMap = 0;                    // was 0x2A34B8 (gp - 0x6338)
         // The equipped weapon (a WEAPON_HAVE * into the save data).
         uint32_t nowWeaponHave = 0;                // was 0x2A34F4 (gp - 0x62FC)
+        // The read buffer (read_buffer): where the files read from the disc land before they are unpacked (each loader
+        // sets it: the menus, the towns, the inside view, the dungeon, the opening, the fishing).
+        uint32_t readBuffer = 0;                   // was 0x2A2384 (gp - 0x746C)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
         uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority

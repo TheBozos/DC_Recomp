@@ -7645,4 +7645,29 @@ namespace dc::game
         call.close(0x50, saves);
     }
     DC_RESUMES(0x20dd60, 0x20dd8c, 0x20dd98, 0x20dda8, 0x20ddf0, 0x20de00, 0x20de44, 0x20de50);
+
+    // int BtlMenuBufferSet(int): the battle menu's buffer, in the read buffer.
+    DC_ROUTINE(0x22bbb0, "BtlMenuBufferSet__Fi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        r[3].ud[0] = 1;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L22bbd8;
+        if (r[4].ud[0] == 0)
+            goto L22bbcc;
+        goto L22bbf0;
+    L22bbcc:
+        r[2].ud[0] = sx(w.readBuffer);
+        goto L22bbf0;
+    L22bbd8:
+        r[1].ud[0] = 0x1d20000;
+        r[2].ud[0] = sx(word(call, 0x1d1b3d8));
+        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[1].ud[0] = 0x1d20000;
+        r[2].ud[0] = sx(word(call, 0x1d1b3d0));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+    L22bbf0:
+        return;
+    }
 }

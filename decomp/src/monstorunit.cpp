@@ -377,7 +377,7 @@ namespace dc::game
             return;
     L1dff18:
         r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1dff2c)) // LoadFile
             return;
@@ -397,7 +397,7 @@ namespace dc::game
             return;
     L1dff5c:
         r[4] = r[21];
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x2a0000;
         r[6].ud[0] = 0x29cfd8;
         r[7] = r[17];
@@ -442,7 +442,7 @@ namespace dc::game
             return;
     L1e0000:
         r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1e0014)) // LoadFile
             return;
@@ -455,7 +455,7 @@ namespace dc::game
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[3].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
         r[4].ud[0] = sx(r[3].uw[0] + 0xa0);
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x2a0000;
         r[6].ud[0] = 0x29cfd8;
         r[7] = r[17];
@@ -499,7 +499,7 @@ namespace dc::game
             return;
     L1e00b8:
         r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6].ud[0] = sx(call.sp() + 0x14c);
         if (call.callGuest(8, 0x13f360, 0x1e00cc)) // LoadFile
             return;
@@ -528,7 +528,7 @@ namespace dc::game
     L1e011c:
         r[6].ud[0] = sx(word(call, call.sp() + 0x14c));
         r[4].ud[0] = sx(word(call, r[16].uw[0]));
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1033b0, 0x1e0130)) // memcpy
             return;
     L1e0130:
@@ -562,7 +562,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4].ud[0] = sx(w.dunMonsterData);
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         r[7] = r[22];
         r[8] = r[17];
         r[9] = r[16];
@@ -594,7 +594,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4].ud[0] = sx(w.dunMonsterData);
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         r[7] = r[22];
         r[8] = r[17];
         r[9] = r[16];

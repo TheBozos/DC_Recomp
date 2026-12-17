@@ -473,7 +473,7 @@ namespace dc::game
         constexpr uint32_t kMotions = 0x266b90, kKeys = 0x1d28f70, kPad = 0x1cbc540, kFptosi = 0x1110b0;
         constexpr uint32_t kSePlay = 0x15a6b0, kSyncBG = 0x15b800, kFadeOut = 0x159f10, kPacket = 0x12e280;
         constexpr uint32_t kReload = 0x133070, kFillBox = 0x12fa70, kSprite = 0x15bd00, kMotionInfo = 0x138470;
-        constexpr int16_t kBuffer = -0x746c, kDrawOff = -0x70bc;
+        constexpr int16_t kDrawOff = -0x70bc;
 
         // A key's address: kKeys + 28 i.
         void keyAt(const Call &call, int n, int base)
@@ -866,7 +866,7 @@ namespace dc::game
             return;
     started:
         r[4].ud[0] = 0x2f;
-        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6].ud[0] = sx(call.sp() + 0x6c);
         if (call.callGuest(8, 0x15b760, 0x168738)) // SndSPSeLoadBG
             return;

@@ -5560,7 +5560,7 @@ namespace dc::game
     L1db943c:
         r[2].ud[0] = 0x1dc0000;
         r[4].ud[0] = 0x1dc30c0;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db9454)) // LoadFile
             return;
@@ -5568,7 +5568,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153f70, 0x1db945c)) // wait_now_loading_vsync
             return;
     L1db945c:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1f00000;
         r[5].ud[0] = 0x1f066d0;
         if (call.callGuest(8, 0x126f70, 0x1db9470)) // LoadCollisionFile

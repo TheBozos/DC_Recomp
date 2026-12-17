@@ -1744,7 +1744,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
         constexpr uint32_t kLoadFile = 0x13f360, kWait = 0x153f70, kSetReverb = 0x143c50, kSetVol = 0x146960;
-        constexpr int16_t kSound = -0x72c4, kBuffer = -0x746c;
+        constexpr int16_t kSound = -0x72c4;
         // CSound::SetVol(&sound, se, 0x100).
         const auto volume = [&](uint32_t se, uint32_t ret) {
             r[4].ud[0] = sx(call.gpRelative(kSound));
@@ -1803,7 +1803,7 @@ namespace dc::game
     modelled:
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = sx(0x1ddda30);
-        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, kLoadFile, 0x1db4f28)) // LoadFile
             return;
@@ -1831,7 +1831,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.gpRelative(kSound));
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1ddda50);
-        r[6].ud[0] = sx(gpWord(call, kBuffer));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1440d0, 0x1db4f80)) // CSound::LoadSoundFileFromPack
             return;
     soundLoaded:
@@ -1862,7 +1862,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1db5750, 0x1db5000)) // SetDanceMotion
             return;
     danced:
-        r[2].ud[0] = sx(gpWord(call, kBuffer));
+        r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x10c900;
         r[5].ud[0] = sx(r[2].uw[0] + 0x10c900);
         r[2].ud[0] = 0x1de0000;
@@ -1871,7 +1871,7 @@ namespace dc::game
         if (call.callGuest(8, kLoadFile, 0x1db5024))
             return;
     pack1:
-        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = sx(0x1ddda80);
         r[6] = {};
@@ -1906,7 +1906,6 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
         constexpr uint32_t kLoadPackData = 0x139820, kLoadFileBG = 0x13eab0, kDancer = 0x1df6c44,
                            kDancerFrame = 0x1df6bf0, kPartner = 0x1df7df4;
-        constexpr int16_t kBuffer = -0x746c;
         // The first and length words of table + index * 16 into the motion at ptr, its frame (float) at frame.
         const auto setMotion = [&](uint32_t table, uint32_t ptr, uint32_t frame) {
             for (const uint32_t k : {0u, 4u})
@@ -1973,7 +1972,7 @@ namespace dc::game
         if (r[4].ud[0] == r[3].ud[0])
             goto set;
         word(call, 0x1defe68) = 0;
-        r[2].ud[0] = sx(gpWord(call, kBuffer));
+        r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x10c900;
         r[5].ud[0] = sx(r[2].uw[0] + 0x10c900);
         r[2].ud[0] = sx(r[4].uw[0] << 3);
@@ -1991,7 +1990,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[2].uw[0] + call.sp());
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = sx(0x1df7ab0);
-        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x64));
         r[7].ud[0] = sx(0x1defe40);
         r[8].ud[0] = sx(0x1defe60);
@@ -2012,7 +2011,7 @@ namespace dc::game
             goto cleared;
         r[2].ud[0] = sx(r[4].uw[0] << 3);
         r[3].ud[0] = sx(r[2].uw[0] + call.sp());
-        r[2].ud[0] = sx(gpWord(call, kBuffer));
+        r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x10c900;
         r[5].ud[0] = sx(r[2].uw[0] + 0x10c900);
         r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x10));
@@ -2022,7 +2021,7 @@ namespace dc::game
     read1:
         r[2].ud[0] = sx(static_cast<uint32_t>(w.opAMotion) << 3);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
         r[6] = {};
         if (call.callGuest(8, kLoadFileBG, 0x1db931c))
@@ -2061,7 +2060,7 @@ namespace dc::game
     // (world.h: opDSound..., a word and its static's guard each): at 111 seven sounds of the scene's bank (0xE, 0x28:
     // 42, 44, 49, 51, 45, 47, 48); at 101 (with the message, 0x1DE1FEC, at 101 too) and 115 the opening music played
     // and sequence 1 started; at 110 and 118 the sequence faded out; at 123 every sound stopped, the sequence and
-    // voice 0 stopped, two reverbs, the sound file (gp - 0x746C's buffer) loaded, four volumes, the background synced
+    // voice 0 stopped, two reverbs, the sound file (readBuffer's buffer) loaded, four volumes, the background synced
     // and music 0 and sequence 1 played. With the dancer shown (0x1DE1F74): a step sound (0x15, pan 0x14 or 0x15)
     // as its frame (0x1E07540) passes 44 or 54, then 4 frames' rest.
     DC_OVERLAY_ROUTINE(title, 0x1dc5600, "OpD_SoundProcess__Fv", calls, none)
@@ -2331,7 +2330,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.gpRelative(kSound));
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1ddfdd8);
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1440d0, 0x1dc5970)) // CSound::LoadSoundFileFromPack
             return;
     loaded:
@@ -2754,7 +2753,7 @@ namespace dc::game
     // 5); the wind's pan (0x1DD67A0: 200, 500, SE 15 / 16 / 20); with the cloud up (world.h: titleCloudUp) a sound (15
     // / 16 / 28) played once (5), else at kind 44 (0x1DE1B00) the fire's pan (0x1DD67B0: 100, 400); 6 and 7 (a 128.0f)
     // only reset; at kind 44, once the dancer's frame (by opDancerScene) passes 249, the next scene's file read once
-    // (8: the file named at 0x1DDDF50 into gp - 0x746C's buffer, the background synced first); at kind 14 once (9) the
+    // (8: the file named at 0x1DDDF50 into readBuffer's buffer, the background synced first); at kind 14 once (9) the
     // sound stopped, a reverb, the next sound file (0x1DDDF70) loaded and the music played.
     DC_OVERLAY_ROUTINE(title, 0x1db7b90, "OpA_SoundProcess__Fv", calls, none)
     {
@@ -2764,7 +2763,7 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
         constexpr uint32_t kOpPlayVolPanSE = 0x1db0f40, kOpSetVolPanSE = 0x1db10a0, kOpBgmPlay = 0x1db0eb0,
                            kFptosi = 0x1110b0, kStep = 0x1de1bd0, kKind = 0x1de1b00;
-        constexpr int16_t kSound = -0x72c4, kSoundBuffer = -0x746c;
+        constexpr int16_t kSound = -0x72c4;
         // A static's first use (its word 0, or init; its guard 1) through register reg.
         const auto guard = [&](int i, int reg, uint32_t init = 0) {
             r[reg].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.opASoundStarted[i])));
@@ -3090,7 +3089,7 @@ namespace dc::game
                 return;
             goto sync;
         }
-        r[5].ud[0] = sx(gpWord(call, kSoundBuffer));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = sx(0x1dddf50);
         r[6] = {};
@@ -3130,7 +3129,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.gpRelative(kSound));
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1dddf70);
-        r[6].ud[0] = sx(gpWord(call, kSoundBuffer));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1440d0, 0x1db829c)) // CSound::LoadSoundFileFromPack
             return;
     soundLoaded:
@@ -3149,7 +3148,7 @@ namespace dc::game
                        0x1db81f0, 0x1db8210, 0x1db826c, 0x1db8284, 0x1db829c, 0x1db82a8);
 
     // void OpB_InitProcess2(): scene B's set-up once its first part is read: the 15 texture entries (0x1DD76A0)
-    // with 14 of their files from the pack (GetPackFile, gp - 0x746C) and the textures loaded (block 0x3FE0); the
+    // with 14 of their files from the pack (GetPackFile, readBuffer) and the textures loaded (block 0x3FE0); the
     // scene's script (OPAnalyz) and models; the map object's model (its file loaded, LoadMDSFile) set into the map
     // object (0x1E2AA40), two words cleared; three characters (0x1E28FC0, 0x1DFAFC0, 0x1DF8C60) loaded from their
     // packs with their frames' attributes (10 and 0.05 at + 0x2B0.., two cleared; the second's named frame hidden),
@@ -3167,7 +3166,7 @@ namespace dc::game
                            kSetVol = 0x146960, kStop = 0x145af0, kVolSQ = 0x1db12f0, kLitodp = 0x1103f0,
                            kDpmul = 0x10fe78, kDptofp = 0x110648, kFtoi = 0x1110b0,
                            kObjAnime = 0x1e2a170;
-        constexpr int16_t kSound = -0x72c4, kBuffer = -0x746c;
+        constexpr int16_t kSound = -0x72c4;
         // The pack's files: their names and where their entries' file words are (sp + at).
         static constexpr uint32_t kFiles[14][3] = {
             {0x1dde8e8, 0x5c, 0x1dba220}, {0x1dde8f8, 0x68, 0x1dba23c}, {0x1dde908, 0x74, 0x1dba258},
@@ -3180,7 +3179,7 @@ namespace dc::game
         const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         // LoadFile(name, the load buffer, 0).
         const auto load = [&](uint32_t name, uint32_t ret) {
-            r[5].ud[0] = sx(gpWord(call, kBuffer));
+            r[5].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[4].ud[0] = sx(name);
             r[6] = {};
@@ -3190,7 +3189,7 @@ namespace dc::game
         const auto pack = [&](uint32_t chara, uint32_t name, uint32_t alloc, uint32_t ret) {
             r[2].ud[0] = sx(chara & 0xffff0000u);
             r[4].ud[0] = sx(chara);
-            r[5].ud[0] = sx(gpWord(call, kBuffer));
+            r[5].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[6].ud[0] = sx(name);
             r[2].ud[0] = 0x1df0000;
@@ -3303,7 +3302,7 @@ namespace dc::game
         }
         for (n = 0; n < 14; ++n)
         {
-            r[4].ud[0] = sx(gpWord(call, kBuffer));
+            r[4].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = sx(kFiles[n][0]);
             r[6] = {};
@@ -3339,7 +3338,7 @@ namespace dc::game
     modelFile:
         r[1].ud[0] = 0x1df0000;
         word(call, 0x1defeb8) = 0;
-        r[4].ud[0] = sx(gpWord(call, kBuffer));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = sx(0x1defeb0);
         r[6].ud[0] = 2;
@@ -3582,7 +3581,7 @@ namespace dc::game
         constexpr uint32_t kGetPackFile = 0x13f720, kLoadPack = 0x1397f0, kAttrCtor = 0x127d40, kSetAttr = 0x128b50,
                            kSetVol = 0x146960, kReverb = 0x143c50, kFptodp = 0x111240, kDpmul = 0x10fe78,
                            kLitodp = 0x1103f0, kDpdiv = 0x110120, kDptofp = 0x110648;
-        constexpr int16_t kSound = -0x72c4, kBuffer = -0x746c;
+        constexpr int16_t kSound = -0x72c4;
         // The volumes' calls: the channel and its return.
         static constexpr uint32_t kVolumes[4][2] = {
             {0xf, 0x1dc4ec8}, {0xe, 0x1dc4edc}, {0xd, 0x1dc4ef0}, {0xc, 0x1dc4f04}};
@@ -3621,7 +3620,7 @@ namespace dc::game
         };
         // CCharacter::LoadPackData(chara, the load buffer, its name, its allocator, 0).
         const auto pack = [&](uint32_t ret) {
-            r[5].ud[0] = sx(gpWord(call, kBuffer));
+            r[5].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[6].ud[0] = sx(0x1ddfd90);
             r[2].ud[0] = 0x1df0000;
@@ -3731,7 +3730,7 @@ namespace dc::game
         *Ptr<uint64_t>{call.ram, r[5].uw[0]} = r[3].ud[0];
         word(call, r[5].uw[0] + 8) = f[2];
     texNext:
-        r[4].ud[0] = sx(gpWord(call, kBuffer));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1ddfd08 + n * 0x10);
         r[6] = {};
@@ -3770,7 +3769,7 @@ namespace dc::game
     object:
         r[20].ud[0] = sx(r[17].uw[0] << 5);
         r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-        r[4].ud[0] = sx(gpWord(call, kBuffer));
+        r[4].ud[0] = sx(world().readBuffer);
         r[5].ud[0] = sx(word(call, r[2].uw[0] + 0xb0));
         r[6] = {};
         if (call.callGuest(8, kGetPackFile, 0x1dc4ab4))
@@ -4004,7 +4003,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.gpRelative(kSound));
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1ddfda0);
-        r[6].ud[0] = sx(gpWord(call, kBuffer));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1440d0, 0x1dc4eb4)) // CSound::LoadSoundFileFromPack
             return;
     soundLoaded:
@@ -5727,7 +5726,7 @@ namespace dc::game
 
     // void OpC_InitProcess3(): scene C's third set-up, once the background read is done: texture blocks 7, 5, 6,
     // 4, 9 and 10 dropped and the buffer cleaned; textures 10 (three files), 15, 16 and 17 loaded from the pack
-    // (gp - 0x746C); the cloth characters (0x1DF1090, 0x1DF33F0) loaded, their frames set and their cloth set
+    // (readBuffer); the cloth characters (0x1DF1090, 0x1DF33F0) loaded, their frames set and their cloth set
     // (10.0, 0.5); four map objects (0x1E2B6D0, 0x1E2B7C0, 0x1E2B8B0, 0x1E2B9A0) loaded from their models, framed,
     // placed and turned (the third by gp - 0x7C74..); the sound's reverb, scene C's sounds and four volumes set;
     // the bomb cue (world.h: opCCuePlayed), the sound frame (world.h: opCSoundFrame) and 0x1DE1B20 cleared.
@@ -5746,7 +5745,7 @@ namespace dc::game
             return call.callGuest(8, 0x133700, ret); // CTextureManager::DeleteTextureBlock
         };
         const auto pack = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(gpWord(call, -0x746c));
+            r[4].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = sx(name);
             r[6] = {};
@@ -5769,7 +5768,7 @@ namespace dc::game
         const auto chara = [&](uint32_t c, uint32_t name, uint32_t ret) {
             r[2].ud[0] = 0x1df0000;
             r[4].ud[0] = sx(c);
-            r[5].ud[0] = sx(gpWord(call, -0x746c));
+            r[5].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[6].ud[0] = sx(name);
             r[2].ud[0] = 0x1df0000;
@@ -6161,7 +6160,7 @@ namespace dc::game
         r[4].ud[0] = sx(kSound);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1ddf0d8);
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1440d0, 0x1dbd9a0)) // CSound::LoadSoundFileFromPack
             return;
     d9a0:
@@ -6839,7 +6838,7 @@ namespace dc::game
 
     // void OpC_InitProcess5(): scene C's fifth set-up, once the background read is done: texture blocks 13, 17
     // and 0 dropped and the buffer cleaned; the textures (0x1DD7E70's table, then four files of block 17, two of 3
-    // and one of 14) loaded from the pack (gp - 0x746C); the map (MapLoad2); six cloth characters (0x1DFC170,
+    // and one of 14) loaded from the pack (readBuffer); the map (MapLoad2); six cloth characters (0x1DFC170,
     // 0x1DF9E10, 0x1DFE4D0, 0x1E03D40, 0x1DF1090, 0x1DF33F0) loaded, framed and clothed (10.0 / 5.0, 0.5 / 1.0),
     // the first's wind 0x1E2AC90; the object animations (0x1E2AB70, 0x1E2AC00, five at 0x1E2ACF0, 0x1E2B170) set
     // up with their names and frames; the effect buffer allocated (0x3200 bytes: world.h: opCEffectBuffer) for
@@ -6861,7 +6860,7 @@ namespace dc::game
             return call.callGuest(8, 0x133700, ret); // CTextureManager::DeleteTextureBlock
         };
         const auto pack = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(gpWord(call, -0x746c));
+            r[4].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = sx(name);
             r[6] = {};
@@ -6876,7 +6875,7 @@ namespace dc::game
         const auto chara = [&](uint32_t c, uint32_t name, uint32_t alloc, uint32_t ret) {
             r[2].ud[0] = hi(c);
             r[4].ud[0] = sx(c);
-            r[5].ud[0] = sx(gpWord(call, -0x746c));
+            r[5].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[6].ud[0] = sx(name);
             r[2].ud[0] = 0x1df0000;
@@ -7334,7 +7333,7 @@ namespace dc::game
     DC_OVERLAY_WAITS(title, 0x1dbdcf0);
 
     // void OpD_InitProcess(): scene D's set-up. The background read waited out (ReadBGSync), the 17 texture blocks
-    // deleted and the buffer cleaned; 9 texture entries (0x1DDAD60) with 7 of their files from the pack (gp - 0x746C)
+    // deleted and the buffer cleaned; 9 texture entries (0x1DDAD60) with 7 of their files from the pack (readBuffer)
     // loaded together, then two more blocks (1 and 2) of one file each; the sky's model (LoadMDSFile, 0x1DEFEB0's
     // allocator) set into its map object (0x1E1F6B0: two words cleared, no position, no rotation); the ground's model
     // (0x1E2D2B0, its three copies and four words); the scene's script (OPAnalyz) and models; four characters
@@ -7352,7 +7351,7 @@ namespace dc::game
         constexpr uint32_t kTextures = 0x1c75870, kGetPackFile = 0x13f720, kLoadBlock = 0x133f20, kMds = 0x1262b0,
                            kLoadPack = 0x1397f0, kAttrCtor = 0x127d40, kSetAttr = 0x128b50, kReverb = 0x143c50,
                            kSetVol = 0x146960, kSky = 0x1e1f6b0, kAlloc = 0x1defe60;
-        constexpr int16_t kSound = -0x72c4, kBuffer = -0x746c, kBlend = -0x7d6c;
+        constexpr int16_t kSound = -0x72c4, kBlend = -0x7d6c;
         // The pack's first seven files: their names and where their entries' file words are (sp + at).
         static constexpr uint32_t kFiles[7][3] = {{0x1ddfb38, 0x5c, 0x1dc4244}, {0x1ddfb48, 0x68, 0x1dc4264},
                                                   {0x1ddfb58, 0x74, 0x1dc4284}, {0x1ddfb68, 0x80, 0x1dc42a0},
@@ -7364,7 +7363,7 @@ namespace dc::game
         const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         // GetPackFile(the load buffer, name, 0).
         const auto packFile = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(gpWord(call, kBuffer));
+            r[4].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = sx(name);
             r[6] = {};
@@ -7391,7 +7390,7 @@ namespace dc::game
         const auto pack = [&](uint32_t chara, uint32_t name, uint32_t ret) {
             r[2].ud[0] = sx(hi(chara));
             r[4].ud[0] = sx(chara);
-            r[5].ud[0] = sx(gpWord(call, kBuffer));
+            r[5].ud[0] = sx(world().readBuffer);
             r[2].ud[0] = 0x1de0000;
             r[6].ud[0] = sx(name);
             r[2].ud[0] = 0x1df0000;
@@ -7741,7 +7740,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.gpRelative(kSound));
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1ddfc58);
-        r[6].ud[0] = sx(gpWord(call, kBuffer));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1440d0, 0x1dc4798)) // CSound::LoadSoundFileFromPack
             return;
     sound:
@@ -7779,7 +7778,7 @@ namespace dc::game
         r[4].ud[0] = sx(kTextures);
         r[5].ud[0] = sx(0xffffffff);
         r[6].ud[0] = sx(call.sp() + 0x1e0);
-        r[7].ud[0] = sx(gpWord(call, kBuffer));
+        r[7].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x133d60, 0x1dc4838)) // CTextureManager::LoadTextureBlock (info, buffer)
             return;
     loaded3:
@@ -9618,13 +9617,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1052f0, 0x1db31e8))
             return;
     L1db31e8:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x170);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db31fc))
             return;
     L1db31fc:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x127800, 0x1db3208))
             return;
     L1db3208:
@@ -9896,13 +9895,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1052f0, 0x1db35e0))
             return;
     L1db35e0:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x170);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db35f4))
             return;
     L1db35f4:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 2;
@@ -10014,13 +10013,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1052f0, 0x1db3794))
             return;
     L1db3794:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x170);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db37a8))
             return;
     L1db37a8:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 2;
@@ -10099,13 +10098,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1052f0, 0x1db38b4))
             return;
     L1db38b4:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x170);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db38c8))
             return;
     L1db38c8:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 2;
@@ -10254,7 +10253,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x370);
         r[2].ud[0] = 0x1e20000;
         r[5].ud[0] = 0x1e1a440;
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         r[7] = {};
         if (call.callGuest(8, 0x1277f0, 0x1db3af8))
             return;
@@ -10478,13 +10477,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1052f0, 0x1db3de0))
             return;
     L1db3de0:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x170);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db3df4))
             return;
     L1db3df4:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 2;
@@ -10632,7 +10631,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x370);
         r[2].ud[0] = 0x1e20000;
         r[5].ud[0] = 0x1e1a440;
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         r[7] = {};
         if (call.callGuest(8, 0x1277f0, 0x1db4020))
             return;
@@ -10828,13 +10827,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1052f0, 0x1db42b0))
             return;
     L1db42b0:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x170);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db42c4))
             return;
     L1db42c4:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[5].ud[0] = 0xe;
         r[6] = {};
         if (call.callGuest(8, 0x1274a0, 0x1db42d8))
@@ -10923,13 +10922,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1052f0, 0x1db4410))
             return;
     L1db4410:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x170);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db4424))
             return;
     L1db4424:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x127800, 0x1db4430))
             return;
     L1db4430:
@@ -13039,7 +13038,7 @@ namespace dc::game
                 return;
             goto L1db94c8;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde848;
         r[6] = {};
@@ -13047,7 +13046,7 @@ namespace dc::game
             return;
     L1db94f0:
         word(call, call.sp() + 0xbc) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde858;
         r[6] = {};
@@ -13055,7 +13054,7 @@ namespace dc::game
             return;
     L1db950c:
         word(call, call.sp() + 0xc8) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde868;
         r[6] = {};
@@ -13063,7 +13062,7 @@ namespace dc::game
             return;
     L1db9528:
         word(call, call.sp() + 0xd4) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde878;
         r[6] = {};
@@ -13071,7 +13070,7 @@ namespace dc::game
             return;
     L1db9544:
         word(call, call.sp() + 0xe0) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde888;
         r[6] = {};
@@ -13079,7 +13078,7 @@ namespace dc::game
             return;
     L1db9560:
         word(call, call.sp() + 0xec) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde898;
         r[6] = {};
@@ -13087,7 +13086,7 @@ namespace dc::game
             return;
     L1db957c:
         word(call, call.sp() + 0xf8) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8a8;
         r[6] = {};
@@ -13095,7 +13094,7 @@ namespace dc::game
             return;
     L1db9598:
         word(call, call.sp() + 0x104) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8b8;
         r[6] = {};
@@ -13103,7 +13102,7 @@ namespace dc::game
             return;
     L1db95b4:
         word(call, call.sp() + 0x110) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8c8;
         r[6] = {};
@@ -13111,7 +13110,7 @@ namespace dc::game
             return;
     L1db95d0:
         word(call, call.sp() + 0x11c) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8d8;
         r[6] = {};
@@ -13119,7 +13118,7 @@ namespace dc::game
             return;
     L1db95ec:
         word(call, call.sp() + 0x128) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8e8;
         r[6] = {};
@@ -13127,7 +13126,7 @@ namespace dc::game
             return;
     L1db9608:
         word(call, call.sp() + 0x134) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8f8;
         r[6] = {};
@@ -13135,7 +13134,7 @@ namespace dc::game
             return;
     L1db9624:
         word(call, call.sp() + 0x140) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde908;
         r[6] = {};
@@ -13143,7 +13142,7 @@ namespace dc::game
             return;
     L1db9640:
         word(call, call.sp() + 0x14c) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde918;
         r[6] = {};
@@ -13151,7 +13150,7 @@ namespace dc::game
             return;
     L1db965c:
         word(call, call.sp() + 0x158) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde928;
         r[6] = {};
@@ -13159,7 +13158,7 @@ namespace dc::game
             return;
     L1db9678:
         word(call, call.sp() + 0x164) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde938;
         r[6] = {};
@@ -13167,7 +13166,7 @@ namespace dc::game
             return;
     L1db9694:
         word(call, call.sp() + 0x170) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde948;
         r[6] = {};
@@ -13175,7 +13174,7 @@ namespace dc::game
             return;
     L1db96b0:
         word(call, call.sp() + 0x17c) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde958;
         r[6] = {};
@@ -13223,7 +13222,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.gpRelative(-0x72c4));
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde968;
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1440d0, 0x1db976c))
             return;
     L1db976c:
@@ -13323,12 +13322,12 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x1a0));
         if (r[4].ud[0] == 0)
             goto L1db98dc;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db98b8))
             return;
     L1db98b8:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 2;
@@ -13530,12 +13529,12 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x1a4));
         if (r[4].ud[0] == 0)
             goto L1db9ba4;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db9b78))
             return;
     L1db9b78:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 0xe;
@@ -13583,12 +13582,12 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xa80));
         if (r[4].ud[0] == 0)
             goto L1db9c3c;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1db9c18))
             return;
     L1db9c18:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 2;
@@ -13786,7 +13785,7 @@ namespace dc::game
                 return;
             goto L1db9bf4;
         }
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = 0x1dde9a0;
         r[6] = {};
@@ -13797,7 +13796,7 @@ namespace dc::game
         word(call, 0x1defe68) = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1df9e10;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[6].ud[0] = 0x1dde9b8;
         r[2].ud[0] = 0x1df0000;
@@ -14133,7 +14132,7 @@ namespace dc::game
                 return;
             goto L1dbc06c;
         }
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded08;
         r[6] = {};
@@ -14142,7 +14141,7 @@ namespace dc::game
     L1dbc0a8:
         r[16].ud[0] = sx(call.sp() + 0xa8);
         word(call, r[16].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded18;
         r[6] = {};
@@ -14151,7 +14150,7 @@ namespace dc::game
     L1dbc0c8:
         r[17].ud[0] = sx(call.sp() + 0xb4);
         word(call, r[17].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded28;
         r[6] = {};
@@ -14160,7 +14159,7 @@ namespace dc::game
     L1dbc0e8:
         r[18].ud[0] = sx(call.sp() + 0xc0);
         word(call, r[18].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded38;
         r[6] = {};
@@ -14169,7 +14168,7 @@ namespace dc::game
     L1dbc108:
         r[19].ud[0] = sx(call.sp() + 0xcc);
         word(call, r[19].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded48;
         r[6] = {};
@@ -14178,7 +14177,7 @@ namespace dc::game
     L1dbc128:
         r[20].ud[0] = sx(call.sp() + 0xd8);
         word(call, r[20].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded58;
         r[6] = {};
@@ -14186,7 +14185,7 @@ namespace dc::game
             return;
     L1dbc148:
         word(call, call.sp() + 0xe4) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded68;
         r[6] = {};
@@ -14194,7 +14193,7 @@ namespace dc::game
             return;
     L1dbc164:
         word(call, call.sp() + 0xf0) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded78;
         r[6] = {};
@@ -14202,7 +14201,7 @@ namespace dc::game
             return;
     L1dbc180:
         word(call, call.sp() + 0xfc) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded88;
         r[6] = {};
@@ -14210,7 +14209,7 @@ namespace dc::game
             return;
     L1dbc19c:
         word(call, call.sp() + 0x108) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dded98;
         r[6] = {};
@@ -14218,7 +14217,7 @@ namespace dc::game
             return;
     L1dbc1b8:
         word(call, call.sp() + 0x114) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddeda8;
         r[6] = {};
@@ -14226,7 +14225,7 @@ namespace dc::game
             return;
     L1dbc1d4:
         word(call, call.sp() + 0x120) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddedb8;
         r[6] = {};
@@ -14234,7 +14233,7 @@ namespace dc::game
             return;
     L1dbc1f0:
         word(call, call.sp() + 0x12c) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddedc8;
         r[6] = {};
@@ -14242,7 +14241,7 @@ namespace dc::game
             return;
     L1dbc20c:
         word(call, call.sp() + 0x138) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddedd8;
         r[6] = {};
@@ -14250,7 +14249,7 @@ namespace dc::game
             return;
     L1dbc228:
         word(call, call.sp() + 0x144) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddede8;
         r[6] = {};
@@ -14258,7 +14257,7 @@ namespace dc::game
             return;
     L1dbc244:
         word(call, call.sp() + 0x150) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddedf8;
         r[6] = {};
@@ -14266,7 +14265,7 @@ namespace dc::game
             return;
     L1dbc260:
         word(call, call.sp() + 0x15c) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddee08;
         r[6] = {};
@@ -14287,14 +14286,14 @@ namespace dc::game
         if (call.callGuest(8, 0x133f20, 0x1dbc2ac)) // CTextureManager::LoadTextureBlock
             return;
     L1dbc2ac:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = 0x1ddee20;
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1dbc2c4)) // LoadFile
             return;
     L1dbc2c4:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddee38;
         r[6] = {};
@@ -14305,7 +14304,7 @@ namespace dc::game
         r[2].ud[0] = 0xc;
         word(call, call.sp() + 0x64) = r[2].uw[0];
         word(call, call.sp() + 0x68) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddee48;
         r[6] = {};
@@ -14316,7 +14315,7 @@ namespace dc::game
         r[2].ud[0] = 0xc;
         word(call, call.sp() + 0x70) = r[2].uw[0];
         word(call, call.sp() + 0x74) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddee58;
         r[6] = {};
@@ -14327,7 +14326,7 @@ namespace dc::game
         r[2].ud[0] = 2;
         word(call, call.sp() + 0x7c) = r[2].uw[0];
         word(call, call.sp() + 0x80) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddee68;
         r[6] = {};
@@ -14338,7 +14337,7 @@ namespace dc::game
         r[2].ud[0] = 2;
         word(call, call.sp() + 0x88) = r[2].uw[0];
         word(call, call.sp() + 0x8c) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddee78;
         r[6] = {};
@@ -14349,7 +14348,7 @@ namespace dc::game
         r[2].ud[0] = 0xd;
         word(call, call.sp() + 0x94) = r[2].uw[0];
         word(call, call.sp() + 0x98) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddee88;
         r[6] = {};
@@ -14360,7 +14359,7 @@ namespace dc::game
         r[2].ud[0] = 0xe;
         word(call, call.sp() + 0xa0) = r[2].uw[0];
         word(call, call.sp() + 0xa4) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddee98;
         r[6] = {};
@@ -14371,7 +14370,7 @@ namespace dc::game
         r[2].ud[0] = 7;
         word(call, call.sp() + 0xac) = r[2].uw[0];
         word(call, call.sp() + 0xb0) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddeea8;
         r[6] = {};
@@ -14382,7 +14381,7 @@ namespace dc::game
         r[2].ud[0] = 7;
         word(call, call.sp() + 0xb8) = r[2].uw[0];
         word(call, call.sp() + 0xbc) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddeeb8;
         r[6] = {};
@@ -14393,7 +14392,7 @@ namespace dc::game
         r[2].ud[0] = 8;
         word(call, call.sp() + 0xc4) = r[2].uw[0];
         word(call, call.sp() + 0xc8) = 0;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddeec8;
         r[6] = {};
@@ -14479,7 +14478,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.gpRelative(-0x72c4));
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddeed8;
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1440d0, 0x1dbc580)) // CSound::LoadSoundFileFromPack
             return;
     L1dbc580:
@@ -14568,7 +14567,7 @@ namespace dc::game
         word(call, 0x1defe08) = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1dfc170;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[6].ud[0] = 0x1ddeee8;
         r[2].ud[0] = 0x1df0000;
@@ -14602,7 +14601,7 @@ namespace dc::game
         word(call, 0x1dfc478) = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1e02b90;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[6].ud[0] = 0x1ddeef8;
         r[2].ud[0] = 0x1df0000;
@@ -14636,7 +14635,7 @@ namespace dc::game
         word(call, 0x1e02e98) = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1e03d40;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[6].ud[0] = 0x1ddef08;
         r[2].ud[0] = 0x1df0000;
@@ -14670,7 +14669,7 @@ namespace dc::game
         word(call, 0x1e04048) = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1dfd320;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[6].ud[0] = 0x1ddef18;
         r[2].ud[0] = 0x1df0000;
@@ -14706,7 +14705,7 @@ namespace dc::game
         word(call, 0x1defe68) = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1dfe4d0;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[6].ud[0] = 0x1ddef28;
         r[2].ud[0] = 0x1df0000;
@@ -16904,12 +16903,12 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x90));
         if (r[4].ud[0] == 0)
             goto L1dbe66c;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1dbe648)) // LoadFile
             return;
     L1dbe648:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 2;
@@ -17111,12 +17110,12 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x94));
         if (r[4].ud[0] == 0)
             goto L1dbe934;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1dbe908)) // LoadFile
             return;
     L1dbe908:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 0xe;
@@ -17164,12 +17163,12 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xa50));
         if (r[4].ud[0] == 0)
             goto L1dbe9cc;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1dbe9a8)) // LoadFile
             return;
     L1dbe9a8:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 2;
@@ -17482,7 +17481,7 @@ namespace dc::game
         r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x90));
         if (r[5].ud[0] == 0)
             goto L1dbed2c;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f720, 0x1dbed08)) // GetPackFile
             return;
@@ -17689,12 +17688,12 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x94));
         if (r[4].ud[0] == 0)
             goto L1dbeff4;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1dbefc8)) // LoadFile
             return;
     L1dbefc8:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1df0000;
         r[5].ud[0] = 0x1defeb0;
         r[6].ud[0] = 0xe;
@@ -17742,7 +17741,7 @@ namespace dc::game
         r[5].ud[0] = sx(word(call, r[2].uw[0] + 0xa70));
         if (r[5].ud[0] == 0)
             goto L1dbf08c;
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x13f720, 0x1dbf068)) // GetPackFile
             return;
@@ -21837,4 +21836,1757 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1db1360, 0x1db1374, 0x1db13a0, 0x1db13b4, 0x1db13c8, 0x1db13dc, 0x1db13e8);
+
+    // void LoadScene(): an opening scene's data read.
+    DC_OVERLAY_ROUTINE(title, 0x1daf6c0, "LoadScene__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1daf718: goto L1daf718;
+        case 0x1daf754: goto L1daf754;
+        case 0x1daf6fc: goto L1daf6fc;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[3].ud[0] = 0x1dd0000;
+        r[3].ud[0] = 0x1dd5800;
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        bozo::load128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[4]);
+        r[3].ud[0] = dword(call, 0x1dd5810);
+        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[4]);
+        dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
+        r[16] = {};
+        goto L1daf7b4;
+    L1daf6fc:
+        r[17].ud[0] = sx(r[16].uw[0] << 3);
+        r[2].ud[0] = sx(r[17].uw[0] + call.sp());
+        r[5].ud[0] = sx(w.readBuffer);
+        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
+        r[6] = {};
+        if (call.callGuest(8, 0x13f360, 0x1daf718)) // LoadFile
+            return;
+    L1daf718:
+        r[2].ud[0] = 0x11b0;
+        r[18].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+        r[2].ud[0] = 0x1e10000;
+        r[2].ud[0] = 0x1e098d0;
+        r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[6].ud[0] = sx(r[17].uw[0] + call.sp());
+        r[3].ud[0] = sx(r[16].uw[0] << 4);
+        r[2].ud[0] = 0x1df0000;
+        r[2].ud[0] = 0x1defe80;
+        r[7].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[5].ud[0] = sx(w.readBuffer);
+        r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x44));
+        r[8] = {};
+        if (call.callGuest(8, 0x1397f0, 0x1daf754)) // CCharacter::LoadPackData
+            return;
+    L1daf754:
+        r[4].ud[0] = 0x3f800000;
+        r[3].ud[0] = 0x1e10000;
+        r[3].ud[0] = 0x1e09bc0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = r[4].uw[0];
+        r[3].ud[0] = 0x1e10000;
+        r[3].ud[0] = 0x1e09bc8;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = r[4].uw[0];
+        r[3].ud[0] = 0x1e10000;
+        r[3].ud[0] = 0x1e09bd4;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = 0;
+        r[3].ud[0] = 0x1e10000;
+        r[3].ud[0] = 0x1e09bd8;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = 0;
+        r[3].ud[0] = 0x1e10000;
+        r[4].ud[0] = 0x1e095e0;
+        r[3].ud[0] = 0x1e10000;
+        r[3].ud[0] = 0x1e09be0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = r[4].uw[0];
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L1daf7b4:
+        r[3].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1daf6fc))
+                return;
+            goto L1daf6fc;
+        }
+        goto out;
+    out:
+        call.close(0x60, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1daf6c0, 0x1daf718, 0x1daf754, 0x1daf6fc);
+
+    // void LoadTexture(): the opening's textures read.
+    DC_OVERLAY_ROUTINE(title, 0x1db5070, "LoadTexture__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1db5088: goto L1db5088;
+        case 0x1db50c8: goto L1db50c8;
+        case 0x1db50e0: goto L1db50e0;
+        case 0x1db50f8: goto L1db50f8;
+        case 0x1db5114: goto L1db5114;
+        case 0x1db5130: goto L1db5130;
+        case 0x1db514c: goto L1db514c;
+        case 0x1db5168: goto L1db5168;
+        case 0x1db5184: goto L1db5184;
+        case 0x1db51a0: goto L1db51a0;
+        case 0x1db51bc: goto L1db51bc;
+        case 0x1db51d8: goto L1db51d8;
+        case 0x1db51f4: goto L1db51f4;
+        case 0x1db5210: goto L1db5210;
+        case 0x1db522c: goto L1db522c;
+        case 0x1db5248: goto L1db5248;
+        case 0x1db5264: goto L1db5264;
+        case 0x1db5280: goto L1db5280;
+        case 0x1db529c: goto L1db529c;
+        case 0x1db52b8: goto L1db52b8;
+        case 0x1db52d4: goto L1db52d4;
+        case 0x1db52f0: goto L1db52f0;
+        case 0x1db530c: goto L1db530c;
+        case 0x1db5328: goto L1db5328;
+        case 0x1db5344: goto L1db5344;
+        case 0x1db5360: goto L1db5360;
+        case 0x1db537c: goto L1db537c;
+        case 0x1db5398: goto L1db5398;
+        case 0x1db53b4: goto L1db53b4;
+        default: break;
+        }
+        call.open(0x180, saves);
+        r[2].ud[0] = 0x1dd0000;
+        r[6].ud[0] = 0x1dd6280;
+        r[5].ud[0] = sx(call.sp() + 0x10);
+        r[4].ud[0] = 0xb;
+    L1db5088:
+        bozo::load128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[3]);
+        bozo::load128(call.ram, call.ctx, call.rt, (r[6].uw[0] + 0x10), &r[2]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x20);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[3]);
+        bozo::store128(call.ram, call.ctx, call.rt, (r[5].uw[0] + 0x10), &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x20);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x1db5088))
+                return;
+            goto L1db5088;
+        }
+        r[2].ud[0] = dword(call, r[6].uw[0]);
+        dword(call, r[5].uw[0]) = r[2].ud[0];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0x3fe0;
+        if (call.callGuest(8, 0x130fc0, 0x1db50c8)) // CTextureManager::Initialize
+            return;
+    L1db50c8:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1dddb20;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f360, 0x1db50e0)) // LoadFile
+            return;
+    L1db50e0:
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddb40;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db50f8)) // GetPackFile
+            return;
+    L1db50f8:
+        word(call, call.sp() + 0x40) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddb50;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5114)) // GetPackFile
+            return;
+    L1db5114:
+        word(call, call.sp() + 0x4c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddb60;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5130)) // GetPackFile
+            return;
+    L1db5130:
+        word(call, call.sp() + 0x58) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddb70;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db514c)) // GetPackFile
+            return;
+    L1db514c:
+        word(call, call.sp() + 0x64) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddb80;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5168)) // GetPackFile
+            return;
+    L1db5168:
+        word(call, call.sp() + 0x70) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddb90;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5184)) // GetPackFile
+            return;
+    L1db5184:
+        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddba0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db51a0)) // GetPackFile
+            return;
+    L1db51a0:
+        word(call, call.sp() + 0x88) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddbb0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db51bc)) // GetPackFile
+            return;
+    L1db51bc:
+        word(call, call.sp() + 0x94) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddbc0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db51d8)) // GetPackFile
+            return;
+    L1db51d8:
+        word(call, call.sp() + 0xa0) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddbd0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db51f4)) // GetPackFile
+            return;
+    L1db51f4:
+        word(call, call.sp() + 0xac) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddbe0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5210)) // GetPackFile
+            return;
+    L1db5210:
+        word(call, call.sp() + 0xb8) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddbf0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db522c)) // GetPackFile
+            return;
+    L1db522c:
+        word(call, call.sp() + 0xc4) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc00;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5248)) // GetPackFile
+            return;
+    L1db5248:
+        word(call, call.sp() + 0xd0) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc10;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5264)) // GetPackFile
+            return;
+    L1db5264:
+        word(call, call.sp() + 0xdc) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc18;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5280)) // GetPackFile
+            return;
+    L1db5280:
+        word(call, call.sp() + 0xe8) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc28;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db529c)) // GetPackFile
+            return;
+    L1db529c:
+        word(call, call.sp() + 0xf4) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc38;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db52b8)) // GetPackFile
+            return;
+    L1db52b8:
+        word(call, call.sp() + 0x100) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc48;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db52d4)) // GetPackFile
+            return;
+    L1db52d4:
+        word(call, call.sp() + 0x10c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc58;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db52f0)) // GetPackFile
+            return;
+    L1db52f0:
+        word(call, call.sp() + 0x118) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc68;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db530c)) // GetPackFile
+            return;
+    L1db530c:
+        word(call, call.sp() + 0x124) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc78;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5328)) // GetPackFile
+            return;
+    L1db5328:
+        word(call, call.sp() + 0x130) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc88;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5344)) // GetPackFile
+            return;
+    L1db5344:
+        word(call, call.sp() + 0x13c) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddc98;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5360)) // GetPackFile
+            return;
+    L1db5360:
+        word(call, call.sp() + 0x148) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddca8;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db537c)) // GetPackFile
+            return;
+    L1db537c:
+        word(call, call.sp() + 0x154) = r[2].uw[0];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dddcb8;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1db5398)) // GetPackFile
+            return;
+    L1db5398:
+        word(call, call.sp() + 0x160) = r[2].uw[0];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = sx(0xffffffff);
+        r[6].ud[0] = sx(call.sp() + 0x10);
+        if (call.callGuest(8, 0x133f20, 0x1db53b4)) // CTextureManager::LoadTextureBlock
+            return;
+    L1db53b4:
+        r[3].ud[0] = 1;
+        r[1].ud[0] = 0x1e10000;
+        byte(call, 0x1e095b0) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = 2;
+        r[1].ud[0] = 0x1e10000;
+        byte(call, 0x1e095b1) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e10000;
+        byte(call, 0x1e095b4) = static_cast<uint8_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1e10000;
+        byte(call, 0x1e095b5) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = 4;
+        r[1].ud[0] = 0x1e10000;
+        byte(call, 0x1e095b3) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = 3;
+        r[1].ud[0] = 0x1e10000;
+        byte(call, 0x1e095b2) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = 5;
+        r[1].ud[0] = 0x1e10000;
+        byte(call, 0x1e095b6) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = 6;
+        r[1].ud[0] = 0x1e10000;
+        byte(call, 0x1e095b7) = static_cast<uint8_t>(r[3].uw[0]);
+        goto out;
+    out:
+        call.close(0x180, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db5070, 0x1db5088, 0x1db50c8, 0x1db50e0, 0x1db50f8, 0x1db5114, 0x1db5130, 0x1db514c,
+                              0x1db5168, 0x1db5184, 0x1db51a0, 0x1db51bc, 0x1db51d8, 0x1db51f4, 0x1db5210, 0x1db522c,
+                              0x1db5248, 0x1db5264, 0x1db5280, 0x1db529c, 0x1db52b8, 0x1db52d4, 0x1db52f0, 0x1db530c,
+                              0x1db5328, 0x1db5344, 0x1db5360, 0x1db537c, 0x1db5398, 0x1db53b4);
+
+    // void SetDanceMotion(): the opening's dance motions read and set.
+    DC_OVERLAY_ROUTINE(title, 0x1db5750, "SetDanceMotion__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1db5770: goto L1db5770;
+        case 0x1db57a0: goto L1db57a0;
+        case 0x1db5808: goto L1db5808;
+        case 0x1db5838: goto L1db5838;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1dddd50;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f360, 0x1db5770)) // LoadFile
+            return;
+    L1db5770:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df6900;
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[6].ud[0] = 0x1dddd70;
+        r[2].ud[0] = 0x1df0000;
+        r[7].ud[0] = 0x1defe40;
+        r[2].ud[0] = 0x1df0000;
+        r[8].ud[0] = 0x1defe60;
+        r[9] = {};
+        if (call.callGuest(8, 0x139820, 0x1db57a0)) // CCharacter::LoadPackData
+            return;
+    L1db57a0:
+        r[2].ud[0] = 0x42f00000;
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df6bf0) = r[2].uw[0];
+        f[0] = gpWord(call, -0x7f80);
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df6bf8) = f[0];
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df6c04) = 0;
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df6c08) = 0;
+        r[1].ud[0] = 0x1dd0000;
+        r[3].ud[0] = sx(word(call, 0x1dd6140));
+        r[1].ud[0] = 0x1df0000;
+        r[2].ud[0] = sx(word(call, 0x1df6c44));
+        word(call, r[2].uw[0]) = r[3].uw[0];
+        r[1].ud[0] = 0x1dd0000;
+        r[3].ud[0] = sx(word(call, 0x1dd6144));
+        r[1].ud[0] = 0x1df0000;
+        r[2].ud[0] = sx(word(call, 0x1df6c44));
+        word(call, r[2].uw[0] + 0x4) = r[3].uw[0];
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1dddd80;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f360, 0x1db5808)) // LoadFile
+            return;
+    L1db5808:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df7ab0;
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[6].ud[0] = 0x1dddda0;
+        r[2].ud[0] = 0x1df0000;
+        r[7].ud[0] = 0x1defe40;
+        r[2].ud[0] = 0x1df0000;
+        r[8].ud[0] = 0x1defe60;
+        r[9] = {};
+        if (call.callGuest(8, 0x139820, 0x1db5838)) // CCharacter::LoadPackData
+            return;
+    L1db5838:
+        r[3].ud[0] = 0x3f800000;
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df7da0) = r[3].uw[0];
+        f[0] = gpWord(call, -0x7f80);
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df7da8) = f[0];
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df7db4) = 0;
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df7db8) = 0;
+        r[1].ud[0] = 0x1dd0000;
+        r[4].ud[0] = sx(word(call, 0x1dd61e0));
+        r[1].ud[0] = 0x1df0000;
+        r[3].ud[0] = sx(word(call, 0x1df7df4));
+        word(call, r[3].uw[0]) = r[4].uw[0];
+        r[1].ud[0] = 0x1dd0000;
+        r[4].ud[0] = sx(word(call, 0x1dd61e4));
+        r[1].ud[0] = 0x1df0000;
+        r[3].ud[0] = sx(word(call, 0x1df7df4));
+        word(call, r[3].uw[0] + 0x4) = r[4].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db5750, 0x1db5770, 0x1db57a0, 0x1db5808, 0x1db5838);
+
+    // void LoadCharaData(int, int): an opening character's data read.
+    DC_OVERLAY_ROUTINE(title, 0x1db8f00, "LoadCharaData__Fii", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
+                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1db8f38: goto L1db8f38;
+        case 0x1db8fbc: goto L1db8fbc;
+        case 0x1db8fd4: goto L1db8fd4;
+        case 0x1db900c: goto L1db900c;
+        case 0x1db904c: goto L1db904c;
+        default: break;
+        }
+        call.open(0xa0, saves);
+        r[21] = r[4];
+        r[20] = r[5];
+        r[3].ud[0] = 0x1dd0000;
+        r[6].ud[0] = 0x1dd6950;
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        r[4].ud[0] = 3;
+    L1db8f38:
+        bozo::load128(call.ram, call.ctx, call.rt, r[6].uw[0], &r[3]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x10);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[3]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x1db8f38))
+                return;
+            goto L1db8f38;
+        }
+        r[3].ud[0] = sx(r[20].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[20].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[20].uw[0]);
+        r[19].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = 0x1de0000;
+        r[3].ud[0] = 0x1de1b5c;
+        r[16].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+        r[3].ud[0] = 2;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L1db8fec;
+        r[3].ud[0] = 1;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L1db8fcc;
+        if (r[4].ud[0] == 0)
+            goto L1db8fa0;
+        goto L1db90ac;
+    L1db8fa0:
+        r[2].ud[0] = sx(r[20].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[5].ud[0] = sx(w.readBuffer);
+        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1db8fbc)) // LoadFileBG
+            return;
+    L1db8fbc:
+        r[3].ud[0] = 1;
+        word(call, r[16].uw[0]) = r[3].uw[0];
+        goto L1db90ac;
+    L1db8fcc:
+        if (call.callGuest(8, 0x13ee30, 0x1db8fd4)) // ReadBGSync
+            return;
+    L1db8fd4:
+        if (r[2].ud[0] != 0)
+            goto L1db90ac;
+        r[3].ud[0] = 2;
+        word(call, r[16].uw[0]) = r[3].uw[0];
+        goto L1db90ac;
+    L1db8fec:
+        r[2].ud[0] = 0x11b0;
+        r[18].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[20].uw[0], r[2].uw[0]);
+        r[2].ud[0] = 0x1df0000;
+        r[2].ud[0] = 0x1defee0;
+        r[17].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[4] = r[17];
+        if (call.callGuest(8, 0x1399d0, 0x1db900c)) // CCharacter::Initialize
+            return;
+    L1db900c:
+        r[4].ud[0] = sx(r[21].uw[0] << 4);
+        r[2].ud[0] = 0x1df0000;
+        r[2].ud[0] = 0x1defe08;
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        word(call, r[2].uw[0]) = 0;
+        r[2].ud[0] = sx(r[20].uw[0] << 3);
+        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = 0x1df0000;
+        r[2].ud[0] = 0x1defe00;
+        r[7].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[4] = r[17];
+        r[5].ud[0] = sx(w.readBuffer);
+        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x74));
+        r[8] = {};
+        if (call.callGuest(8, 0x1397f0, 0x1db904c)) // CCharacter::LoadPackData
+            return;
+    L1db904c:
+        r[4].ud[0] = 0x41200000;
+        r[3].ud[0] = 0x1df0000;
+        r[3].ud[0] = 0x1df01d0;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = r[4].uw[0];
+        f[0] = gpWord(call, -0x7d6c);
+        r[3].ud[0] = 0x1df0000;
+        r[3].ud[0] = 0x1df01d8;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = f[0];
+        r[3].ud[0] = 0x1df0000;
+        r[3].ud[0] = 0x1df01e4;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = 0;
+        r[3].ud[0] = 0x1df0000;
+        r[3].ud[0] = 0x1df01e8;
+        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        word(call, r[3].uw[0]) = 0;
+        r[4].ud[0] = sx(0xffffffff);
+        r[3].ud[0] = 0x1de0000;
+        r[3].ud[0] = 0x1de1b58;
+        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+        word(call, r[3].uw[0]) = r[4].uw[0];
+        word(call, r[16].uw[0]) = r[4].uw[0];
+    L1db90ac:
+        goto out;
+    out:
+        call.close(0xa0, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db8f00, 0x1db8f38, 0x1db8fbc, 0x1db8fd4, 0x1db900c, 0x1db904c);
+
+    // void LoadCharaMajin(): the genie's data read.
+    DC_OVERLAY_ROUTINE(title, 0x1dbfb10, "LoadCharaMajin__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dbfb60: goto L1dbfb60;
+        case 0x1dbfb7c: goto L1dbfb7c;
+        case 0x1dbfba8: goto L1dbfba8;
+        case 0x1dbfbd0: goto L1dbfbd0;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[1].ud[0] = 0x1de0000;
+        r[4].ud[0] = sx(word(call, 0x1de1c2c));
+        r[3].ud[0] = 2;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L1dbfb98;
+        r[3].ud[0] = 1;
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L1dbfb74;
+        if (r[4].ud[0] == 0)
+            goto L1dbfb48;
+        goto L1dbfc0c;
+    L1dbfb48:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddf910;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dbfb60)) // LoadFileBG
+            return;
+    L1dbfb60:
+        r[3].ud[0] = 1;
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1c2c) = r[3].uw[0];
+        goto L1dbfc0c;
+    L1dbfb74:
+        if (call.callGuest(8, 0x13ee30, 0x1dbfb7c)) // ReadBGSync
+            return;
+    L1dbfb7c:
+        if (r[2].ud[0] != 0)
+            goto L1dbfc0c;
+        r[3].ud[0] = 2;
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1c2c) = r[3].uw[0];
+        goto L1dbfc0c;
+    L1dbfb98:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df45a0;
+        if (call.callGuest(8, 0x1399d0, 0x1dbfba8)) // CCharacter::Initialize
+            return;
+    L1dbfba8:
+        r[2].ud[0] = 0x1df0000;
+        r[4].ud[0] = 0x1df45a0;
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[6].ud[0] = 0x1ddf928;
+        r[2].ud[0] = 0x1df0000;
+        r[7].ud[0] = 0x1defe60;
+        r[8] = {};
+        if (call.callGuest(8, 0x1397f0, 0x1dbfbd0)) // CCharacter::LoadPackData
+            return;
+    L1dbfbd0:
+        r[3].ud[0] = 0x40a00000;
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df4890) = r[3].uw[0];
+        r[3].ud[0] = 0x3f800000;
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df4898) = r[3].uw[0];
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df48a4) = 0;
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1df48a8) = 0;
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1c28) = r[3].uw[0];
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1c2c) = r[3].uw[0];
+    L1dbfc0c:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dbfb10, 0x1dbfb60, 0x1dbfb7c, 0x1dbfba8, 0x1dbfbd0);
+
+    // void OpB_LoadDataBG(): the opening's part B background read.
+    DC_OVERLAY_ROUTINE(title, 0x1db93d0, "OpB_LoadDataBG__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1db93e0: goto L1db93e0;
+        case 0x1db93d8: goto L1db93d8;
+        case 0x1db9400: goto L1db9400;
+        default: break;
+        }
+        call.open(0x10, saves);
+    L1db93d8:
+        if (call.callGuest(8, 0x13ee30, 0x1db93e0)) // ReadBGSync
+            return;
+    L1db93e0:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1db93d8))
+                return;
+            goto L1db93d8;
+        }
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1dde3d0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1db9400)) // LoadFileBG
+            return;
+    L1db9400:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b1c) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db93d0, 0x1db93e0, 0x1db93d8, 0x1db9400);
+
+    // void OpB_LoadDataBG2(): the opening's part B second background read.
+    DC_OVERLAY_ROUTINE(title, 0x1db9420, "OpB_LoadDataBG2__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1db9430: goto L1db9430;
+        case 0x1db9428: goto L1db9428;
+        case 0x1db9450: goto L1db9450;
+        default: break;
+        }
+        call.open(0x10, saves);
+    L1db9428:
+        if (call.callGuest(8, 0x13ee30, 0x1db9430)) // ReadBGSync
+            return;
+    L1db9430:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1db9428))
+                return;
+            goto L1db9428;
+        }
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1dde3f0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1db9450)) // LoadFileBG
+            return;
+    L1db9450:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b1c) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1db9420, 0x1db9430, 0x1db9428, 0x1db9450);
+
+    // void OpC_LoadDataBG(): the opening's part C background read.
+    DC_OVERLAY_ROUTINE(title, 0x1dbbea0, "OpC_LoadDataBG__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dbbeb0: goto L1dbbeb0;
+        case 0x1dbbea8: goto L1dbbea8;
+        case 0x1dbbed0: goto L1dbbed0;
+        default: break;
+        }
+        call.open(0x10, saves);
+    L1dbbea8:
+        if (call.callGuest(8, 0x13ee30, 0x1dbbeb0)) // ReadBGSync
+            return;
+    L1dbbeb0:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dbbea8))
+                return;
+            goto L1dbbea8;
+        }
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddebd0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dbbed0)) // LoadFileBG
+            return;
+    L1dbbed0:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b1c) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dbbea0, 0x1dbbeb0, 0x1dbbea8, 0x1dbbed0);
+
+    // void OpC_LoadDataBG2(): the opening's part C second background read.
+    DC_OVERLAY_ROUTINE(title, 0x1dbbef0, "OpC_LoadDataBG2__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dbbf00: goto L1dbbf00;
+        case 0x1dbbef8: goto L1dbbef8;
+        case 0x1dbbf20: goto L1dbbf20;
+        default: break;
+        }
+        call.open(0x10, saves);
+    L1dbbef8:
+        if (call.callGuest(8, 0x13ee30, 0x1dbbf00)) // ReadBGSync
+            return;
+    L1dbbf00:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dbbef8))
+                return;
+            goto L1dbbef8;
+        }
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddebf0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dbbf20)) // LoadFileBG
+            return;
+    L1dbbf20:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b1c) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dbbef0, 0x1dbbf00, 0x1dbbef8, 0x1dbbf20);
+
+    // void OpC_LoadDataBG3(): the opening's part C third background read.
+    DC_OVERLAY_ROUTINE(title, 0x1dbbf40, "OpC_LoadDataBG3__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dbbf50: goto L1dbbf50;
+        case 0x1dbbf48: goto L1dbbf48;
+        case 0x1dbbf70: goto L1dbbf70;
+        default: break;
+        }
+        call.open(0x10, saves);
+    L1dbbf48:
+        if (call.callGuest(8, 0x13ee30, 0x1dbbf50)) // ReadBGSync
+            return;
+    L1dbbf50:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dbbf48))
+                return;
+            goto L1dbbf48;
+        }
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddec10;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dbbf70)) // LoadFileBG
+            return;
+    L1dbbf70:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b1c) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dbbf40, 0x1dbbf50, 0x1dbbf48, 0x1dbbf70);
+
+    // void OpC_LoadDataBG4(): the opening's part C fourth background read.
+    DC_OVERLAY_ROUTINE(title, 0x1dbbf90, "OpC_LoadDataBG4__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dbbfa0: goto L1dbbfa0;
+        case 0x1dbbf98: goto L1dbbf98;
+        case 0x1dbbfc0: goto L1dbbfc0;
+        default: break;
+        }
+        call.open(0x10, saves);
+    L1dbbf98:
+        if (call.callGuest(8, 0x13ee30, 0x1dbbfa0)) // ReadBGSync
+            return;
+    L1dbbfa0:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dbbf98))
+                return;
+            goto L1dbbf98;
+        }
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddebd0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dbbfc0)) // LoadFileBG
+            return;
+    L1dbbfc0:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b1c) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dbbf90, 0x1dbbfa0, 0x1dbbf98, 0x1dbbfc0);
+
+    // void OpC_LoadDataBG5(): the opening's part C fifth background read.
+    DC_OVERLAY_ROUTINE(title, 0x1dbbfe0, "OpC_LoadDataBG5__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dbbff0: goto L1dbbff0;
+        case 0x1dbbfe8: goto L1dbbfe8;
+        case 0x1dbc010: goto L1dbc010;
+        default: break;
+        }
+        call.open(0x10, saves);
+    L1dbbfe8:
+        if (call.callGuest(8, 0x13ee30, 0x1dbbff0)) // ReadBGSync
+            return;
+    L1dbbff0:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dbbfe8))
+                return;
+            goto L1dbbfe8;
+        }
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddec30;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dbc010)) // LoadFileBG
+            return;
+    L1dbc010:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b1c) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dbbfe0, 0x1dbbff0, 0x1dbbfe8, 0x1dbc010);
+
+    // void OpC_InitProcess2(): the opening's part C second process set up.
+    DC_OVERLAY_ROUTINE(title, 0x1dbcdd0, "OpC_InitProcess2__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1dbcdec: goto L1dbcdec;
+        case 0x1dbcde4: goto L1dbcde4;
+        case 0x1dbce08: goto L1dbce08;
+        case 0x1dbce1c: goto L1dbce1c;
+        case 0x1dbce2c: goto L1dbce2c;
+        case 0x1dbce3c: goto L1dbce3c;
+        case 0x1dbce78: goto L1dbce78;
+        case 0x1dbcea4: goto L1dbcea4;
+        case 0x1dbcebc: goto L1dbcebc;
+        case 0x1dbceec: goto L1dbceec;
+        case 0x1dbcf0c: goto L1dbcf0c;
+        case 0x1dbcf2c: goto L1dbcf2c;
+        case 0x1dbcf38: goto L1dbcf38;
+        case 0x1dbcf74: goto L1dbcf74;
+        case 0x1dbcf9c: goto L1dbcf9c;
+        case 0x1dbcfc4: goto L1dbcfc4;
+        case 0x1dbcfd0: goto L1dbcfd0;
+        case 0x1dbcff0: goto L1dbcff0;
+        case 0x1dbd02c: goto L1dbd02c;
+        case 0x1dbd054: goto L1dbd054;
+        case 0x1dbd07c: goto L1dbd07c;
+        case 0x1dbd088: goto L1dbd088;
+        case 0x1dbd0a8: goto L1dbd0a8;
+        case 0x1dbd0f4: goto L1dbd0f4;
+        case 0x1dbd100: goto L1dbd100;
+        case 0x1dbd120: goto L1dbd120;
+        case 0x1dbd15c: goto L1dbd15c;
+        case 0x1dbd184: goto L1dbd184;
+        case 0x1dbd1ac: goto L1dbd1ac;
+        case 0x1dbd1b8: goto L1dbd1b8;
+        case 0x1dbd1d8: goto L1dbd1d8;
+        case 0x1dbd218: goto L1dbd218;
+        case 0x1dbd240: goto L1dbd240;
+        case 0x1dbd268: goto L1dbd268;
+        case 0x1dbd274: goto L1dbd274;
+        case 0x1dbd294: goto L1dbd294;
+        default: break;
+        }
+        call.open(0x2e0, saves);
+    L1dbcde4:
+        if (call.callGuest(8, 0x13ee30, 0x1dbcdec)) // ReadBGSync
+            return;
+    L1dbcdec:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dbcde4))
+                return;
+            goto L1dbcde4;
+        }
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = {};
+        if (call.callGuest(8, 0x133700, 0x1dbce08)) // CTextureManager::DeleteTextureBlock
+            return;
+    L1dbce08:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0xe;
+        if (call.callGuest(8, 0x133700, 0x1dbce1c)) // CTextureManager::DeleteTextureBlock
+            return;
+    L1dbce1c:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        if (call.callGuest(8, 0x1337f0, 0x1dbce2c)) // CTextureManager::CleanUpBuffer
+            return;
+    L1dbce2c:
+        r[2].ud[0] = 0x1dd0000;
+        r[5].ud[0] = 0x1dd7cf0;
+        r[4].ud[0] = sx(call.sp() + 0x40);
+        r[3].ud[0] = 0xb;
+    L1dbce3c:
+        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x1dbce3c))
+                return;
+            goto L1dbce3c;
+        }
+        f[2] = word(call, r[5].uw[0]);
+        word(call, r[4].uw[0]) = f[2];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded08;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbce78)) // GetPackFile
+            return;
+    L1dbce78:
+        r[16].ud[0] = sx(call.sp() + 0x4c);
+        word(call, r[16].uw[0]) = r[2].uw[0];
+        word(call, call.sp() + 0x50) = 0;
+        word(call, call.sp() + 0x54) = 0;
+        word(call, call.sp() + 0x58) = 0;
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = {};
+        r[6].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x133f20, 0x1dbcea4)) // CTextureManager::LoadTextureBlock
+            return;
+    L1dbcea4:
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddef68;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbcebc)) // GetPackFile
+            return;
+    L1dbcebc:
+        word(call, call.sp() + 0x40) = r[2].uw[0];
+        r[5].ud[0] = 0x11;
+        r[17].ud[0] = sx(call.sp() + 0x44);
+        word(call, r[17].uw[0]) = r[5].uw[0];
+        r[18].ud[0] = sx(call.sp() + 0x48);
+        word(call, r[18].uw[0]) = 0;
+        word(call, r[16].uw[0]) = 0;
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[6].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x133f20, 0x1dbceec)) // CTextureManager::LoadTextureBlock
+            return;
+    L1dbceec:
+        r[1].ud[0] = 0x1df0000;
+        word(call, 0x1defe68) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddef78;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbcf0c)) // GetPackFile
+            return;
+    L1dbcf0c:
+        r[4] = r[2];
+        r[2].ud[0] = 0x1df0000;
+        r[5].ud[0] = 0x1defe60;
+        r[6].ud[0] = 2;
+        r[7] = {};
+        r[8] = {};
+        if (call.callGuest(8, 0x1262b0, 0x1dbcf2c)) // LoadMDSFile
+            return;
+    L1dbcf2c:
+        r[5] = {};
+        goto L1dbcf50;
+    L1dbcf38:
+        r[4].ud[0] = sx(r[5].uw[0] << 2);
+        r[3].ud[0] = 0x1e30000;
+        r[3].ud[0] = 0x1e2d230;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L1dbcf50:
+        r[3].ud[0] = sd(r[5].ud[0]) < 16 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dbcf38))
+                return;
+            goto L1dbcf38;
+        }
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddef88;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbcf74)) // GetPackFile
+            return;
+    L1dbcf74:
+        word(call, call.sp() + 0x40) = r[2].uw[0];
+        r[5].ud[0] = 4;
+        word(call, r[17].uw[0]) = r[5].uw[0];
+        word(call, r[18].uw[0]) = 0;
+        word(call, r[16].uw[0]) = 0;
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[6].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x133f20, 0x1dbcf9c)) // CTextureManager::LoadTextureBlock
+            return;
+    L1dbcf9c:
+        r[2].ud[0] = 0x1e00000;
+        r[4].ud[0] = 0x1dff680;
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[6].ud[0] = 0x1ddef98;
+        r[2].ud[0] = 0x1df0000;
+        r[7].ud[0] = 0x1defe60;
+        r[8] = {};
+        if (call.callGuest(8, 0x1397f0, 0x1dbcfc4)) // CCharacter::LoadPackData
+            return;
+    L1dbcfc4:
+        r[4].ud[0] = sx(call.sp() + 0x100);
+        if (call.callGuest(8, 0x127d40, 0x1dbcfd0)) // CFrameAttr::CFrameAttr
+            return;
+    L1dbcfd0:
+        byte(call, call.sp() + 0x108) = static_cast<uint8_t>(0);
+        r[1].ud[0] = 0x1e00000;
+        r[4].ud[0] = sx(word(call, 0x1dff73c));
+        r[5].ud[0] = sx(call.sp() + 0x100);
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 4;
+        if (call.callGuest(8, 0x128b50, 0x1dbcff0)) // CFrame::SetAttr
+            return;
+    L1dbcff0:
+        r[2].ud[0] = 0x3f800000;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1dff970) = r[2].uw[0];
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1dff978) = r[2].uw[0];
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1dff984) = 0;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1dff988) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddefa8;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbd02c)) // GetPackFile
+            return;
+    L1dbd02c:
+        word(call, call.sp() + 0x40) = r[2].uw[0];
+        r[5].ud[0] = 9;
+        word(call, r[17].uw[0]) = r[5].uw[0];
+        word(call, r[18].uw[0]) = 0;
+        word(call, r[16].uw[0]) = 0;
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[6].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x133f20, 0x1dbd054)) // CTextureManager::LoadTextureBlock
+            return;
+    L1dbd054:
+        r[2].ud[0] = 0x1e00000;
+        r[4].ud[0] = 0x1e04ef0;
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[6].ud[0] = 0x1ddefb8;
+        r[2].ud[0] = 0x1df0000;
+        r[7].ud[0] = 0x1defe60;
+        r[8] = {};
+        if (call.callGuest(8, 0x1397f0, 0x1dbd07c)) // CCharacter::LoadPackData
+            return;
+    L1dbd07c:
+        r[4].ud[0] = sx(call.sp() + 0x160);
+        if (call.callGuest(8, 0x127d40, 0x1dbd088)) // CFrameAttr::CFrameAttr
+            return;
+    L1dbd088:
+        byte(call, call.sp() + 0x168) = static_cast<uint8_t>(0);
+        r[1].ud[0] = 0x1e00000;
+        r[4].ud[0] = sx(word(call, 0x1e04fac));
+        r[5].ud[0] = sx(call.sp() + 0x160);
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 4;
+        if (call.callGuest(8, 0x128b50, 0x1dbd0a8)) // CFrame::SetAttr
+            return;
+    L1dbd0a8:
+        r[2].ud[0] = 0x3f800000;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e051e0) = r[2].uw[0];
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e051e8) = r[2].uw[0];
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e051f4) = 0;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e051f8) = 0;
+        r[2].ud[0] = 0x1e00000;
+        r[4].ud[0] = 0x1e060a0;
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[6].ud[0] = 0x1ddefc8;
+        r[2].ud[0] = 0x1df0000;
+        r[7].ud[0] = 0x1defe60;
+        r[8] = {};
+        if (call.callGuest(8, 0x1397f0, 0x1dbd0f4)) // CCharacter::LoadPackData
+            return;
+    L1dbd0f4:
+        r[4].ud[0] = sx(call.sp() + 0x1c0);
+        if (call.callGuest(8, 0x127d40, 0x1dbd100)) // CFrameAttr::CFrameAttr
+            return;
+    L1dbd100:
+        byte(call, call.sp() + 0x1c8) = static_cast<uint8_t>(0);
+        r[1].ud[0] = 0x1e00000;
+        r[4].ud[0] = sx(word(call, 0x1e0615c));
+        r[5].ud[0] = sx(call.sp() + 0x1c0);
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 4;
+        if (call.callGuest(8, 0x128b50, 0x1dbd120)) // CFrame::SetAttr
+            return;
+    L1dbd120:
+        r[2].ud[0] = 0x3f800000;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e06390) = r[2].uw[0];
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e06398) = r[2].uw[0];
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e063a4) = 0;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e063a8) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddefd8;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbd15c)) // GetPackFile
+            return;
+    L1dbd15c:
+        word(call, call.sp() + 0x40) = r[2].uw[0];
+        r[5].ud[0] = 5;
+        word(call, r[17].uw[0]) = r[5].uw[0];
+        word(call, r[18].uw[0]) = 0;
+        word(call, r[16].uw[0]) = 0;
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[6].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x133f20, 0x1dbd184)) // CTextureManager::LoadTextureBlock
+            return;
+    L1dbd184:
+        r[2].ud[0] = 0x1e00000;
+        r[4].ud[0] = 0x1e00830;
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[6].ud[0] = 0x1ddefe8;
+        r[2].ud[0] = 0x1df0000;
+        r[7].ud[0] = 0x1defe60;
+        r[8] = {};
+        if (call.callGuest(8, 0x1397f0, 0x1dbd1ac)) // CCharacter::LoadPackData
+            return;
+    L1dbd1ac:
+        r[4].ud[0] = sx(call.sp() + 0x220);
+        if (call.callGuest(8, 0x127d40, 0x1dbd1b8)) // CFrameAttr::CFrameAttr
+            return;
+    L1dbd1b8:
+        byte(call, call.sp() + 0x228) = static_cast<uint8_t>(0);
+        r[1].ud[0] = 0x1e00000;
+        r[4].ud[0] = sx(word(call, 0x1e008ec));
+        r[5].ud[0] = sx(call.sp() + 0x220);
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 4;
+        if (call.callGuest(8, 0x128b50, 0x1dbd1d8)) // CFrame::SetAttr
+            return;
+    L1dbd1d8:
+        r[2].ud[0] = 0x43960000;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e00b20) = r[2].uw[0];
+        r[2].ud[0] = 0x3f000000;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e00b28) = r[2].uw[0];
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e00b34) = 0;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e00b38) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddeff8;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbd218)) // GetPackFile
+            return;
+    L1dbd218:
+        word(call, call.sp() + 0x40) = r[2].uw[0];
+        r[5].ud[0] = 6;
+        word(call, r[17].uw[0]) = r[5].uw[0];
+        word(call, r[18].uw[0]) = 0;
+        word(call, r[16].uw[0]) = 0;
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[6].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x133f20, 0x1dbd240)) // CTextureManager::LoadTextureBlock
+            return;
+    L1dbd240:
+        r[2].ud[0] = 0x1e00000;
+        r[4].ud[0] = 0x1e019e0;
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[6].ud[0] = 0x1ddf008;
+        r[2].ud[0] = 0x1df0000;
+        r[7].ud[0] = 0x1defe60;
+        r[8] = {};
+        if (call.callGuest(8, 0x1397f0, 0x1dbd268)) // CCharacter::LoadPackData
+            return;
+    L1dbd268:
+        r[4].ud[0] = sx(call.sp() + 0x280);
+        if (call.callGuest(8, 0x127d40, 0x1dbd274)) // CFrameAttr::CFrameAttr
+            return;
+    L1dbd274:
+        byte(call, call.sp() + 0x288) = static_cast<uint8_t>(0);
+        r[1].ud[0] = 0x1e00000;
+        r[4].ud[0] = sx(word(call, 0x1e01a9c));
+        r[5].ud[0] = sx(call.sp() + 0x280);
+        r[6].ud[0] = 1;
+        r[7].ud[0] = 4;
+        if (call.callGuest(8, 0x128b50, 0x1dbd294)) // CFrame::SetAttr
+            return;
+    L1dbd294:
+        r[3].ud[0] = 0x43960000;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e01cd0) = r[3].uw[0];
+        r[3].ud[0] = 0x3f000000;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e01cd8) = r[3].uw[0];
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e01ce4) = 0;
+        r[1].ud[0] = 0x1e00000;
+        word(call, 0x1e01ce8) = 0;
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b20) = 0;
+        goto out;
+    out:
+        call.close(0x2e0, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dbcdd0, 0x1dbcdec, 0x1dbcde4, 0x1dbce08, 0x1dbce1c, 0x1dbce2c, 0x1dbce3c, 0x1dbce78,
+                              0x1dbcea4, 0x1dbcebc, 0x1dbceec, 0x1dbcf0c, 0x1dbcf2c, 0x1dbcf38, 0x1dbcf74, 0x1dbcf9c,
+                              0x1dbcfc4, 0x1dbcfd0, 0x1dbcff0, 0x1dbd02c, 0x1dbd054, 0x1dbd07c, 0x1dbd088, 0x1dbd0a8,
+                              0x1dbd0f4, 0x1dbd100, 0x1dbd120, 0x1dbd15c, 0x1dbd184, 0x1dbd1ac, 0x1dbd1b8, 0x1dbd1d8,
+                              0x1dbd218, 0x1dbd240, 0x1dbd268, 0x1dbd274, 0x1dbd294);
+
+    // void OpC_InitProcess4(): the opening's part C fourth process set up.
+    DC_OVERLAY_ROUTINE(title, 0x1dbda20, "OpC_InitProcess4__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dbda30: goto L1dbda30;
+        case 0x1dbda28: goto L1dbda28;
+        case 0x1dbda4c: goto L1dbda4c;
+        case 0x1dbda60: goto L1dbda60;
+        case 0x1dbda74: goto L1dbda74;
+        case 0x1dbda84: goto L1dbda84;
+        case 0x1dbda94: goto L1dbda94;
+        case 0x1dbdad0: goto L1dbdad0;
+        case 0x1dbdaf4: goto L1dbdaf4;
+        case 0x1dbdb1c: goto L1dbdb1c;
+        case 0x1dbdb44: goto L1dbdb44;
+        case 0x1dbdb6c: goto L1dbdb6c;
+        case 0x1dbdb94: goto L1dbdb94;
+        case 0x1dbdbbc: goto L1dbdbbc;
+        case 0x1dbdbe4: goto L1dbdbe4;
+        case 0x1dbdc0c: goto L1dbdc0c;
+        case 0x1dbdc34: goto L1dbdc34;
+        case 0x1dbdc5c: goto L1dbdc5c;
+        case 0x1dbdc84: goto L1dbdc84;
+        case 0x1dbdcac: goto L1dbdcac;
+        case 0x1dbdcd8: goto L1dbdcd8;
+        default: break;
+        }
+        call.open(0xd0, saves);
+    L1dbda28:
+        if (call.callGuest(8, 0x13ee30, 0x1dbda30)) // ReadBGSync
+            return;
+    L1dbda30:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dbda28))
+                return;
+            goto L1dbda28;
+        }
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5] = {};
+        if (call.callGuest(8, 0x133700, 0x1dbda4c)) // CTextureManager::DeleteTextureBlock
+            return;
+    L1dbda4c:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0xa;
+        if (call.callGuest(8, 0x133700, 0x1dbda60)) // CTextureManager::DeleteTextureBlock
+            return;
+    L1dbda60:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0xb;
+        if (call.callGuest(8, 0x133700, 0x1dbda74)) // CTextureManager::DeleteTextureBlock
+            return;
+    L1dbda74:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        if (call.callGuest(8, 0x1337f0, 0x1dbda84)) // CTextureManager::CleanUpBuffer
+            return;
+    L1dbda84:
+        r[2].ud[0] = 0x1dd0000;
+        r[5].ud[0] = 0x1dd7db0;
+        r[4].ud[0] = sx(call.sp() + 0x10);
+        r[3].ud[0] = 0xb;
+    L1dbda94:
+        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x1dbda94))
+                return;
+            goto L1dbda94;
+        }
+        f[2] = word(call, r[5].uw[0]);
+        word(call, r[4].uw[0]) = f[2];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded08;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdad0)) // GetPackFile
+            return;
+    L1dbdad0:
+        word(call, call.sp() + 0x1c) = r[2].uw[0];
+        word(call, call.sp() + 0x20) = 0;
+        word(call, call.sp() + 0x24) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded18;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdaf4)) // GetPackFile
+            return;
+    L1dbdaf4:
+        word(call, call.sp() + 0x28) = r[2].uw[0];
+        r[2].ud[0] = 0xa;
+        word(call, call.sp() + 0x2c) = r[2].uw[0];
+        word(call, call.sp() + 0x30) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded28;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdb1c)) // GetPackFile
+            return;
+    L1dbdb1c:
+        word(call, call.sp() + 0x34) = r[2].uw[0];
+        r[2].ud[0] = 0xa;
+        word(call, call.sp() + 0x38) = r[2].uw[0];
+        word(call, call.sp() + 0x3c) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded38;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdb44)) // GetPackFile
+            return;
+    L1dbdb44:
+        word(call, call.sp() + 0x40) = r[2].uw[0];
+        r[2].ud[0] = 0xa;
+        word(call, call.sp() + 0x44) = r[2].uw[0];
+        word(call, call.sp() + 0x48) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded48;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdb6c)) // GetPackFile
+            return;
+    L1dbdb6c:
+        word(call, call.sp() + 0x4c) = r[2].uw[0];
+        r[2].ud[0] = 0xa;
+        word(call, call.sp() + 0x50) = r[2].uw[0];
+        word(call, call.sp() + 0x54) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded58;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdb94)) // GetPackFile
+            return;
+    L1dbdb94:
+        word(call, call.sp() + 0x58) = r[2].uw[0];
+        r[2].ud[0] = 0xa;
+        word(call, call.sp() + 0x5c) = r[2].uw[0];
+        word(call, call.sp() + 0x60) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded68;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdbbc)) // GetPackFile
+            return;
+    L1dbdbbc:
+        word(call, call.sp() + 0x64) = r[2].uw[0];
+        r[2].ud[0] = 0xa;
+        word(call, call.sp() + 0x68) = r[2].uw[0];
+        word(call, call.sp() + 0x6c) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded78;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdbe4)) // GetPackFile
+            return;
+    L1dbdbe4:
+        word(call, call.sp() + 0x70) = r[2].uw[0];
+        r[2].ud[0] = 0xb;
+        word(call, call.sp() + 0x74) = r[2].uw[0];
+        word(call, call.sp() + 0x78) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded88;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdc0c)) // GetPackFile
+            return;
+    L1dbdc0c:
+        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        r[2].ud[0] = 0xb;
+        word(call, call.sp() + 0x80) = r[2].uw[0];
+        word(call, call.sp() + 0x84) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1dded98;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdc34)) // GetPackFile
+            return;
+    L1dbdc34:
+        word(call, call.sp() + 0x88) = r[2].uw[0];
+        r[2].ud[0] = 0xb;
+        word(call, call.sp() + 0x8c) = r[2].uw[0];
+        word(call, call.sp() + 0x90) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddeda8;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdc5c)) // GetPackFile
+            return;
+    L1dbdc5c:
+        word(call, call.sp() + 0x94) = r[2].uw[0];
+        r[2].ud[0] = 0xb;
+        word(call, call.sp() + 0x98) = r[2].uw[0];
+        word(call, call.sp() + 0x9c) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddf0e8;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdc84)) // GetPackFile
+            return;
+    L1dbdc84:
+        word(call, call.sp() + 0xa0) = r[2].uw[0];
+        r[2].ud[0] = 0x11;
+        word(call, call.sp() + 0xa4) = r[2].uw[0];
+        word(call, call.sp() + 0xa8) = 0;
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddf0f8;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dbdcac)) // GetPackFile
+            return;
+    L1dbdcac:
+        word(call, call.sp() + 0xac) = r[2].uw[0];
+        r[2].ud[0] = 0x11;
+        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        word(call, call.sp() + 0xb4) = 0;
+        word(call, call.sp() + 0xb8) = 0;
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = sx(0xffffffff);
+        r[6].ud[0] = sx(call.sp() + 0x10);
+        if (call.callGuest(8, 0x133f20, 0x1dbdcd8)) // CTextureManager::LoadTextureBlock
+            return;
+    L1dbdcd8:
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b20) = 0;
+        goto out;
+    out:
+        call.close(0xd0, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dbda20, 0x1dbda30, 0x1dbda28, 0x1dbda4c, 0x1dbda60, 0x1dbda74, 0x1dbda84, 0x1dbda94,
+                              0x1dbdad0, 0x1dbdaf4, 0x1dbdb1c, 0x1dbdb44, 0x1dbdb6c, 0x1dbdb94, 0x1dbdbbc, 0x1dbdbe4,
+                              0x1dbdc0c, 0x1dbdc34, 0x1dbdc5c, 0x1dbdc84, 0x1dbdcac, 0x1dbdcd8);
+
+    // void OpD_LoadDataBG(): the opening's part D background read.
+    DC_OVERLAY_ROUTINE(title, 0x1dc40b0, "OpD_LoadDataBG__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dc40c0: goto L1dc40c0;
+        case 0x1dc40b8: goto L1dc40b8;
+        case 0x1dc40e0: goto L1dc40e0;
+        default: break;
+        }
+        call.open(0x10, saves);
+    L1dc40b8:
+        if (call.callGuest(8, 0x13ee30, 0x1dc40c0)) // ReadBGSync
+            return;
+    L1dc40c0:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dc40b8))
+                return;
+            goto L1dc40b8;
+        }
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddfa40;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dc40e0)) // LoadFileBG
+            return;
+    L1dc40e0:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b1c) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dc40b0, 0x1dc40c0, 0x1dc40b8, 0x1dc40e0);
+
+    // void OpD_LoadDataBG2(): the opening's part D second background read.
+    DC_OVERLAY_ROUTINE(title, 0x1dc4100, "OpD_LoadDataBG2__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dc4110: goto L1dc4110;
+        case 0x1dc4108: goto L1dc4108;
+        case 0x1dc4130: goto L1dc4130;
+        case 0x1dc4158: goto L1dc4158;
+        default: break;
+        }
+        call.open(0x20, saves);
+    L1dc4108:
+        if (call.callGuest(8, 0x13ee30, 0x1dc4110)) // ReadBGSync
+            return;
+    L1dc4110:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dc4108))
+                return;
+            goto L1dc4108;
+        }
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddfa60;
+        r[6].ud[0] = sx(call.sp() + 0x1c);
+        if (call.callGuest(8, 0x13eab0, 0x1dc4130)) // LoadFileBG
+            return;
+    L1dc4130:
+        r[2].ud[0] = sx(word(call, call.sp() + 0x1c));
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
+        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[5].ud[0] = sx(r[2].uw[0] + 0x10);
+        r[4] = {};
+        r[6] = {};
+        if (call.callGuest(8, 0x1599f0, 0x1dc4158)) // SndBgmLoadBG
+            return;
+    L1dc4158:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1de0000;
+        word(call, 0x1de1b1c) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dc4100, 0x1dc4110, 0x1dc4108, 0x1dc4130, 0x1dc4158);
 }

@@ -17,7 +17,9 @@ namespace dc::game
     namespace
     {
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         constexpr uint32_t kWaitLoading = 0x153f70, kFrameAttr = 0x127d40, kSetAttr = 0x128b50,
                            kInitialize = 0x1399d0, kGetPackFile = 0x13f720, kLoadMDS = 0x1262b0, kLoadMDS2 = 0x1274a0,
@@ -98,7 +100,7 @@ namespace dc::game
         r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
         r[2].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x30));
         r[2].ud[0] = 0x1df0000;
         r[7].ud[0] = sx(0x1defe00);
@@ -147,7 +149,7 @@ namespace dc::game
         if (call.callGuest(8, kInitialize, kSets[set].initialized)) // CCharacter::Initialize
             return;
     setInitialized:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(kSets[set].name);
         r[6] = {};
@@ -202,7 +204,7 @@ namespace dc::game
         if (call.callGuest(8, kWaitLoading, 0x1db5674))
             return;
     waited:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1dddd30);
         r[6] = {};
@@ -244,7 +246,7 @@ namespace dc::game
         if (call.callGuest(8, 0x164ac0, 0x1db5704)) // CEffectGroup::Clear
             return;
     cleared:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1dddd40);
         r[6] = {};
@@ -349,4 +351,374 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1db7a80, 0x1db7b0c, 0x1db7b1c, 0x1db7b38, 0x1db7b50, 0x1db7b5c, 0x1db7b6c);
+
+    // void DataLoad(): the title's data read.
+    DC_OVERLAY_ROUTINE(title, 0x1dcb2b0, "DataLoad__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dcb2d4: goto L1dcb2d4;
+        case 0x1dcb2cc: goto L1dcb2cc;
+        case 0x1dcb30c: goto L1dcb30c;
+        case 0x1dcb32c: goto L1dcb32c;
+        case 0x1dcb34c: goto L1dcb34c;
+        case 0x1dcb36c: goto L1dcb36c;
+        case 0x1dcb38c: goto L1dcb38c;
+        case 0x1dcb3ac: goto L1dcb3ac;
+        case 0x1dcb3cc: goto L1dcb3cc;
+        case 0x1dcb3ec: goto L1dcb3ec;
+        case 0x1dcb40c: goto L1dcb40c;
+        case 0x1dcb42c: goto L1dcb42c;
+        case 0x1dcb324: goto L1dcb324;
+        case 0x1dcb344: goto L1dcb344;
+        case 0x1dcb364: goto L1dcb364;
+        case 0x1dcb384: goto L1dcb384;
+        case 0x1dcb3a4: goto L1dcb3a4;
+        case 0x1dcb3c4: goto L1dcb3c4;
+        case 0x1dcb3e4: goto L1dcb3e4;
+        case 0x1dcb404: goto L1dcb404;
+        case 0x1dcb424: goto L1dcb424;
+        case 0x1dcb444: goto L1dcb444;
+        case 0x1dcb468: goto L1dcb468;
+        case 0x1dcb460: goto L1dcb460;
+        case 0x1dcb478: goto L1dcb478;
+        case 0x1dcb4a8: goto L1dcb4a8;
+        case 0x1dcb4b8: goto L1dcb4b8;
+        case 0x1dcb4c8: goto L1dcb4c8;
+        case 0x1dcb4d8: goto L1dcb4d8;
+        case 0x1dcb4e8: goto L1dcb4e8;
+        case 0x1dcb4f8: goto L1dcb4f8;
+        case 0x1dcb508: goto L1dcb508;
+        case 0x1dcb518: goto L1dcb518;
+        case 0x1dcb528: goto L1dcb528;
+        case 0x1dcb538: goto L1dcb538;
+        case 0x1dcb4b0: goto L1dcb4b0;
+        case 0x1dcb4c0: goto L1dcb4c0;
+        case 0x1dcb4d0: goto L1dcb4d0;
+        case 0x1dcb4e0: goto L1dcb4e0;
+        case 0x1dcb4f0: goto L1dcb4f0;
+        case 0x1dcb500: goto L1dcb500;
+        case 0x1dcb510: goto L1dcb510;
+        case 0x1dcb520: goto L1dcb520;
+        case 0x1dcb530: goto L1dcb530;
+        case 0x1dcb540: goto L1dcb540;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[1].ud[0] = 0x1e30000;
+        r[4].ud[0] = sx(word(call, 0x1e2e9dc));
+        r[3].ud[0] = sx(0xffffffff);
+        if (r[4].ud[0] == r[3].ud[0])
+            goto L1dcb2dc;
+    L1dcb2cc:
+        if (call.callGuest(8, 0x13ee30, 0x1dcb2d4)) // ReadBGSync
+            return;
+    L1dcb2d4:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dcb2cc))
+                return;
+            goto L1dcb2cc;
+        }
+    L1dcb2dc:
+        r[1].ud[0] = 0x1e30000;
+        r[5].ud[0] = sx(word(call, 0x1e2e9dc));
+        r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1dcb444;
+        r[3].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1de0110;
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        {
+            const uint32_t target = r[3].uw[0];
+            if (call.checkpoint(8, target))
+                return;
+            switch (target)
+            {
+            case 0x1dcb30c: goto L1dcb30c;
+            case 0x1dcb32c: goto L1dcb32c;
+            case 0x1dcb34c: goto L1dcb34c;
+            case 0x1dcb36c: goto L1dcb36c;
+            case 0x1dcb38c: goto L1dcb38c;
+            case 0x1dcb3ac: goto L1dcb3ac;
+            case 0x1dcb3cc: goto L1dcb3cc;
+            case 0x1dcb3ec: goto L1dcb3ec;
+            case 0x1dcb40c: goto L1dcb40c;
+            case 0x1dcb42c: goto L1dcb42c;
+            default: break;
+            }
+            call.callGuest(8, target, 0);
+            return;
+        }
+    L1dcb30c:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddffb0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f360, 0x1dcb324)) // LoadFile
+            return;
+    L1dcb324:
+        goto L1dcb444;
+    L1dcb32c:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddffd0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dcb344)) // LoadFileBG
+            return;
+    L1dcb344:
+        goto L1dcb444;
+    L1dcb34c:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1ddfff0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dcb364)) // LoadFileBG
+            return;
+    L1dcb364:
+        goto L1dcb444;
+    L1dcb36c:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1de0010;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dcb384)) // LoadFileBG
+            return;
+    L1dcb384:
+        goto L1dcb444;
+    L1dcb38c:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1de0030;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dcb3a4)) // LoadFileBG
+            return;
+    L1dcb3a4:
+        goto L1dcb444;
+    L1dcb3ac:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1de0050;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dcb3c4)) // LoadFileBG
+            return;
+    L1dcb3c4:
+        goto L1dcb444;
+    L1dcb3cc:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1de0070;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dcb3e4)) // LoadFileBG
+            return;
+    L1dcb3e4:
+        goto L1dcb444;
+    L1dcb3ec:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1de0090;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dcb404)) // LoadFileBG
+            return;
+    L1dcb404:
+        goto L1dcb444;
+    L1dcb40c:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1de00b0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dcb424)) // LoadFileBG
+            return;
+    L1dcb424:
+        goto L1dcb444;
+    L1dcb42c:
+        r[5].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1de00d0;
+        r[6] = {};
+        if (call.callGuest(8, 0x13eab0, 0x1dcb444)) // LoadFileBG
+            return;
+    L1dcb444:
+        r[4].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1e30000;
+        word(call, 0x1e2e9dc) = r[4].uw[0];
+        r[1].ud[0] = 0x1e30000;
+        r[3].ud[0] = sx(word(call, 0x1e2e9e0));
+        if (r[3].ud[0] == r[4].ud[0])
+            goto L1dcb478;
+    L1dcb460:
+        if (call.callGuest(8, 0x13ee30, 0x1dcb468)) // ReadBGSync
+            return;
+    L1dcb468:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1dcb460))
+                return;
+            goto L1dcb460;
+        }
+        if (call.callGuest(8, 0x13ecc0, 0x1dcb478)) // StartReadBG
+            return;
+    L1dcb478:
+        r[1].ud[0] = 0x1e30000;
+        r[5].ud[0] = sx(word(call, 0x1e2e9e0));
+        r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1dcb540;
+        r[3].ud[0] = 0x1de0000;
+        r[4].ud[0] = 0x1de00e0;
+        r[3].ud[0] = sx(r[5].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        {
+            const uint32_t target = r[3].uw[0];
+            if (call.checkpoint(8, target))
+                return;
+            switch (target)
+            {
+            case 0x1dcb4a8: goto L1dcb4a8;
+            case 0x1dcb4b8: goto L1dcb4b8;
+            case 0x1dcb4c8: goto L1dcb4c8;
+            case 0x1dcb4d8: goto L1dcb4d8;
+            case 0x1dcb4e8: goto L1dcb4e8;
+            case 0x1dcb4f8: goto L1dcb4f8;
+            case 0x1dcb508: goto L1dcb508;
+            case 0x1dcb518: goto L1dcb518;
+            case 0x1dcb528: goto L1dcb528;
+            case 0x1dcb538: goto L1dcb538;
+            default: break;
+            }
+            call.callGuest(8, target, 0);
+            return;
+        }
+    L1dcb4a8:
+        if (call.callGuest(8, 0x1dcb560, 0x1dcb4b0)) // InitProcA
+            return;
+    L1dcb4b0:
+        goto L1dcb540;
+    L1dcb4b8:
+        if (call.callGuest(8, 0x1dcc570, 0x1dcb4c0)) // InitProcB
+            return;
+    L1dcb4c0:
+        goto L1dcb540;
+    L1dcb4c8:
+        if (call.callGuest(8, 0x1dcd460, 0x1dcb4d0)) // InitProcC
+            return;
+    L1dcb4d0:
+        goto L1dcb540;
+    L1dcb4d8:
+        if (call.callGuest(8, 0x1dcde60, 0x1dcb4e0)) // InitProcD
+            return;
+    L1dcb4e0:
+        goto L1dcb540;
+    L1dcb4e8:
+        if (call.callGuest(8, 0x1dce6a0, 0x1dcb4f0)) // InitProcE
+            return;
+    L1dcb4f0:
+        goto L1dcb540;
+    L1dcb4f8:
+        if (call.callGuest(8, 0x1dcee10, 0x1dcb500)) // InitProcF
+            return;
+    L1dcb500:
+        goto L1dcb540;
+    L1dcb508:
+        if (call.callGuest(8, 0x1dcf720, 0x1dcb510)) // InitProcG
+            return;
+    L1dcb510:
+        goto L1dcb540;
+    L1dcb518:
+        if (call.callGuest(8, 0x1dcfef0, 0x1dcb520)) // InitProcH
+            return;
+    L1dcb520:
+        goto L1dcb540;
+    L1dcb528:
+        if (call.callGuest(8, 0x1dd0ca0, 0x1dcb530)) // InitProcI
+            return;
+    L1dcb530:
+        goto L1dcb540;
+    L1dcb538:
+        if (call.callGuest(8, 0x1dd1760, 0x1dcb540)) // InitProcTitle
+            return;
+    L1dcb540:
+        r[3].ud[0] = sx(0xffffffff);
+        r[1].ud[0] = 0x1e30000;
+        word(call, 0x1e2e9e0) = r[3].uw[0];
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dcb2b0, 0x1dcb2d4, 0x1dcb2cc, 0x1dcb30c, 0x1dcb32c, 0x1dcb34c, 0x1dcb36c, 0x1dcb38c,
+                              0x1dcb3ac, 0x1dcb3cc, 0x1dcb3ec, 0x1dcb40c, 0x1dcb42c, 0x1dcb324, 0x1dcb344, 0x1dcb364,
+                              0x1dcb384, 0x1dcb3a4, 0x1dcb3c4, 0x1dcb3e4, 0x1dcb404, 0x1dcb424, 0x1dcb444, 0x1dcb468,
+                              0x1dcb460, 0x1dcb478, 0x1dcb4a8, 0x1dcb4b8, 0x1dcb4c8, 0x1dcb4d8, 0x1dcb4e8, 0x1dcb4f8,
+                              0x1dcb508, 0x1dcb518, 0x1dcb528, 0x1dcb538, 0x1dcb4b0, 0x1dcb4c0, 0x1dcb4d0, 0x1dcb4e0,
+                              0x1dcb4f0, 0x1dcb500, 0x1dcb510, 0x1dcb520, 0x1dcb530, 0x1dcb540);
+    DC_OVERLAY_WAITS(title, 0x1dcb2b0);
+
+    // void InitProcTitle(): the title's process set up.
+    DC_OVERLAY_ROUTINE(title, 0x1dd1760, "InitProcTitle__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1dd1778: goto L1dd1778;
+        case 0x1dd17bc: goto L1dd17bc;
+        case 0x1dd17d4: goto L1dd17d4;
+        case 0x1dd17ec: goto L1dd17ec;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1ddba70;
+        r[4].ud[0] = sx(call.sp() + 0x10);
+        r[3].ud[0] = 3;
+    L1dd1778:
+        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x1dd1778))
+                return;
+            goto L1dd1778;
+        }
+        r[3].ud[0] = dword(call, r[5].uw[0]);
+        f[2] = word(call, r[5].uw[0] + 0x8);
+        dword(call, r[4].uw[0]) = r[3].ud[0];
+        word(call, r[4].uw[0] + 0x8) = f[2];
+        r[4].ud[0] = sx(w.readBuffer);
+        r[2].ud[0] = 0x1de0000;
+        r[5].ud[0] = 0x1de0bc8;
+        r[6] = {};
+        if (call.callGuest(8, 0x13f720, 0x1dd17bc)) // GetPackFile
+            return;
+    L1dd17bc:
+        word(call, call.sp() + 0x34) = r[2].uw[0];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0x3fe0;
+        if (call.callGuest(8, 0x130fc0, 0x1dd17d4)) // CTextureManager::Initialize
+            return;
+    L1dd17d4:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = sx(0xffffffff);
+        r[6].ud[0] = sx(call.sp() + 0x10);
+        if (call.callGuest(8, 0x133f20, 0x1dd17ec)) // CTextureManager::LoadTextureBlock
+            return;
+    L1dd17ec:
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_OVERLAY_RESUMES(title, 0x1dd1760, 0x1dd1778, 0x1dd17bc, 0x1dd17d4, 0x1dd17ec);
 }

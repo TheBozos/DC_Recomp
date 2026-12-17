@@ -221,23 +221,23 @@ namespace dc::game
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = sx(0xffffffff);
         r[6].ud[0] = sx(call.sp() + 0x50);
-        r[7].ud[0] = sx(gpWord(call, -0x746c));
+        r[7].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x133d60, 0x1dd1c98)) // CTextureManager::LoadTextureBlock
             return;
     L1dd1c98:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = 0x1de0d58;
         if (call.callGuest(8, 0x22bb40, 0x1dd1cac)) // LoadFileMenuData
             return;
     L1dd1cac:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         if (call.callGuest(8, 0x132930, 0x1dd1cc0)) // CTextureManager::EnterFixTextureZ
             return;
     L1dd1cc0:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = 0x1de0d70;
         r[6] = {};
@@ -264,7 +264,7 @@ namespace dc::game
         }
         r[2].ud[0] = dword(call, r[6].uw[0]);
         dword(call, r[5].uw[0]) = r[2].ud[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0d88;
         r[6] = {};
@@ -272,7 +272,7 @@ namespace dc::game
             return;
     L1dd1d2c:
         word(call, call.sp() + 0xe0) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0d90;
         r[6] = {};
@@ -280,7 +280,7 @@ namespace dc::game
             return;
     L1dd1d48:
         word(call, call.sp() + 0xec) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0da0;
         r[6] = {};
@@ -288,7 +288,7 @@ namespace dc::game
             return;
     L1dd1d64:
         word(call, call.sp() + 0xf8) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0db0;
         r[6] = {};
@@ -296,7 +296,7 @@ namespace dc::game
             return;
     L1dd1d80:
         word(call, call.sp() + 0x104) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0dc0;
         r[6] = {};
@@ -304,7 +304,7 @@ namespace dc::game
             return;
     L1dd1d9c:
         word(call, call.sp() + 0x110) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0dd0;
         r[6] = {};
@@ -312,7 +312,7 @@ namespace dc::game
             return;
     L1dd1db8:
         word(call, call.sp() + 0x11c) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0de0;
         r[6] = {};
@@ -320,7 +320,7 @@ namespace dc::game
             return;
     L1dd1dd4:
         word(call, call.sp() + 0x128) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0df0;
         r[6] = {};
@@ -328,7 +328,7 @@ namespace dc::game
             return;
     L1dd1df0:
         word(call, call.sp() + 0x134) = r[2].uw[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0e00;
         r[6] = {};
@@ -343,7 +343,7 @@ namespace dc::game
         if (call.callGuest(8, 0x133f20, 0x1dd1e28)) // CTextureManager::LoadTextureBlock
             return;
     L1dd1e28:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0e10;
         r[6] = {};
@@ -368,7 +368,7 @@ namespace dc::game
     L1dd1e78:
         r[2].ud[0] = 0x1e50000;
         r[4].ud[0] = 0x1e51be0;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[6].ud[0] = 0x1de0e18;
         r[2].ud[0] = 0x2b0000;
@@ -402,7 +402,7 @@ namespace dc::game
     L1dd1efc:
         r[2].ud[0] = 0x1e50000;
         r[4].ud[0] = 0x1e52d90;
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[6].ud[0] = 0x1de0e28;
         r[2].ud[0] = 0x2b0000;
@@ -454,7 +454,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[4] = r[18];
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x170));
         r[2].ud[0] = 0x2b0000;
         r[7].ud[0] = 0x2ab020;
@@ -521,7 +521,7 @@ namespace dc::game
         r[4].ud[0] = sx(call.gpRelative(-0x72c4));
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0e38;
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x1440d0, 0x1dd20b0)) // CSound::LoadSoundFileFromPack
             return;
     L1dd20b0:
@@ -1354,7 +1354,7 @@ namespace dc::game
         r[5].ud[0] = sx(call.sp() + 0x78);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7520));
         dword(call, r[5].uw[0]) = r[2].ud[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         if (call.callGuest(8, 0x23ce60, 0x1dd2a68)) // InitOpeningBook
             return;
     L1dd2a68:

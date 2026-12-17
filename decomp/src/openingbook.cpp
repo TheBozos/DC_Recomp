@@ -30,6 +30,7 @@ namespace dc::game
         uint64_t sh(int16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(v)); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
 
         // A global as the original reaches it: at (r1) loaded with its upper half first.
         uint32_t &word1(const Call &call, uint32_t base, int32_t off)
@@ -470,4 +471,61 @@ namespace dc::game
     DC_RESUMES(0x23cf10, 0x23cf2c, 0x23cf60, 0x23cf78, 0x23cf90, 0x23cfd0, 0x23cfec, 0x23d008, 0x23d018, 0x23d030,
         0x23d058, 0x23d074, 0x23d104, 0x23d150, 0x23d184, 0x23d204, 0x23d250, 0x23d294, 0x23d2e4, 0x23d35c, 0x23d3c4,
         0x23d414, 0x23d470, 0x23d484, 0x23d498, 0x23d4d4, 0x23d534, 0x23d548, 0x23d550);
+
+    // void InitOpeningBook(...): the opening book set up (its pages read).
+    DC_ROUTINE(0x23ce60, "InitOpeningBook__FP1Pi", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x23ce94: goto L23ce94;
+        case 0x23cea0: goto L23cea0;
+        case 0x23ceb4: goto L23ceb4;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[5];
+        r[16] = r[4];
+        if (r[4].ud[0] != 0)
+            goto L23ce88;
+        r[16].ud[0] = sx(w.readBuffer);
+    L23ce88:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x22bc00, 0x23ce94)) // MenuCalcBufAlignment
+            return;
+    L23ce94:
+        r[16] = r[2];
+        if (call.callGuest(8, 0x13ecc0, 0x23cea0)) // StartReadBG
+            return;
+    L23cea0:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29f6c8;
+        r[5] = r[16];
+        if (call.callGuest(8, 0x22bab0, 0x23ceb4)) // LoadFileBGMenuData
+            return;
+    L23ceb4:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1dabc72) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1dabc74) = static_cast<uint16_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1dabc70) = static_cast<uint16_t>(0);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1dabc78) = static_cast<uint16_t>(0);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1dabc76) = static_cast<uint16_t>(0);
+        r[3].ud[0] = 0x80;
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1dabc7a) = static_cast<uint16_t>(r[3].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1dabc7c) = static_cast<uint16_t>(0);
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x23ce60, 0x23ce94, 0x23cea0, 0x23ceb4);
 }

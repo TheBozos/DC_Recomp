@@ -1,5 +1,5 @@
 // The event script's character file loads (_LOAD_CHR_FILE, _LOAD_SYNC): the files named on the script's stack read
-// in the background one after another into the buffer at gp - 0x746C's, each one's address in the table at
+// in the background one after another into the buffer at readBuffer's, each one's address in the table at
 // 0x1D4A4D0 (16 slots, emptied first; each file's size rounded up to 64 bytes); _LOAD_SYNC waits for the reads and
 // pushes the result. The "loading" flag between them left guest RAM for the native world (world.h: loadChrPending).
 #include "dc/decomp/routine.h"
@@ -48,7 +48,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13ecc0, 0x18c378)) // StartReadBG
             return;
     started:
-        r[16].ud[0] = sx(word(call, call.gpRelative(-0x746c)));
+        r[16].ud[0] = sx(world().readBuffer);
         r[17] = {};
         goto clearTest;
     clear:

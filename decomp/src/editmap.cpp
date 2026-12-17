@@ -462,7 +462,7 @@ namespace dc::game
     DC_RESUMES(0x1741e0, 0x174200, 0x174220, 0x174270, 0x1742bc, 0x174308, 0x17434c);
 
     // int LoadEditMapData(EDIT_MAP_INFO *info, char *file, int map): the scene file loaded into the load buffer
-    // (gp - 0x746C; LoadFile2, else the "g" form of its extension's third letter with LoadFile), the info emptied and
+    // (readBuffer; LoadFile2, else the "g" form of its extension's third letter with LoadFile), the info emptied and
     // its defaults set (the scene name "scene.scn", the screen's 320 x 740, 2, 52, 32, the fog and the light's
     // defaults, 16 slots -1), the counters reset; then a ".cfb" file's list run (each tag's handler with its
     // arguments' addresses at sp + 0xFA90), or the text parsed, each tag's handler called and the tag's number and
@@ -530,7 +530,7 @@ namespace dc::game
             goto dotCheck;
         }
     dotFound:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4] = r[16];
         r[6].ud[0] = sx(call.sp() + 0x8c);
         r[7] = {};
@@ -541,13 +541,13 @@ namespace dc::game
             goto loaded;
         r[2].ud[0] = 0x67;
         byte(call, r[17].uw[0] + 2) = 0x67; // 'g'
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4] = r[16];
         r[6].ud[0] = sx(call.sp() + 0x8c);
         if (call.callGuest(8, 0x13f360, 0x174440)) // LoadFile
             return;
     loaded:
-        r[18].ud[0] = sx(gpWord(call, -0x746c));
+        r[18].ud[0] = sx(world().readBuffer);
         r[16].ud[0] = sx(call.sp() + 0x90);
         w.editMapLight = 0;
         r[1].ud[0] = 0x1d20000;

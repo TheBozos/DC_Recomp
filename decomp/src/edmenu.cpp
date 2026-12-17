@@ -231,7 +231,7 @@ namespace dc::game
             return;
         goto opened;
     move:
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = 5;
         r[5].ud[0] = 0x10;
         if (call.callGuest(8, 0x207ef0, 0x172eec)) // InitMenuMove

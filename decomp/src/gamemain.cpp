@@ -18,6 +18,7 @@ namespace dc::game
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint64_t sb(uint8_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
 
@@ -1128,4 +1129,219 @@ namespace dc::game
                0x141b4c, 0x141b60, 0x141b7c, 0x141b98, 0x141bb4, 0x141680, 0x141bc4, 0x141bcc, 0x141c90, 0x141cf4,
                0x141d18, 0x141d10, 0x14129c);
     DC_WAITS(0x1410b0);
+
+    // void MenuInit(): the menus set up (their data read into the read buffer).
+    DC_ROUTINE(0x141d40, "MenuInit__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x141d50: goto L141d50;
+        case 0x141d68: goto L141d68;
+        case 0x141d7c: goto L141d7c;
+        case 0x141d90: goto L141d90;
+        case 0x141da8: goto L141da8;
+        case 0x141dc0: goto L141dc0;
+        case 0x141de4: goto L141de4;
+        case 0x141e48: goto L141e48;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x125990, 0x141d50)) // InitializeDataBuffer
+            return;
+    L141d50:
+        r[2].ud[0] = 0x2b0000;
+        r[4].ud[0] = 0x2ab030;
+        r[2].ud[0] = 0x10000;
+        r[5].ud[0] = r[2].ud[0] | 0x86a0;
+        if (call.callGuest(8, 0x125a90, 0x141d68)) // SetDataBuffer
+            return;
+    L141d68:
+        r[4].ud[0] = 0x2710;
+        r[2].ud[0] = 0x10000;
+        r[5].ud[0] = r[2].ud[0] | 0x86a0;
+        if (call.callGuest(8, 0x125ae0, 0x141d7c)) // SetPacketReadBuffer
+            return;
+    L141d7c:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0x3fe0;
+        if (call.callGuest(8, 0x130fc0, 0x141d90)) // CTextureManager::Initialize
+            return;
+    L141d90:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[2].ud[0] = 0x250000;
+        r[5].ud[0] = 0x251c50;
+        if (call.callGuest(8, 0x134260, 0x141da8)) // CTextureManager::EnterTextureFile
+            return;
+    L141da8:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = sx(0xffffffff);
+        r[6].ud[0] = sx(w.readBuffer);
+        if (call.callGuest(8, 0x133d30, 0x141dc0)) // CTextureManager::LoadTextureBlock
+            return;
+    L141dc0:
+        f[12] = 0;
+        f[13] = f[12];
+        r[2].ud[0] = 0x43000000;
+        f[15] = r[2].uw[0];
+        f[14] = f[15];
+        if (call.callGuest(8, 0x12e090, 0x141de4)) // MGSetBGColor
+            return;
+    L141de4:
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2994a0;
+        r[1].ud[0] = 0x1ce0000;
+        word(call, 0x1ce7350) = r[2].uw[0];
+        r[2].ud[0] = 0x10;
+        r[1].ud[0] = 0x1ce0000;
+        word(call, 0x1ce7340) = r[2].uw[0];
+        r[1].ud[0] = 0x1ce0000;
+        word(call, 0x1ce7344) = r[2].uw[0];
+        r[2].ud[0] = 0x100;
+        r[1].ud[0] = 0x1ce0000;
+        word(call, 0x1ce7348) = r[2].uw[0];
+        r[2].ud[0] = 0xe0;
+        r[1].ud[0] = 0x1ce0000;
+        word(call, 0x1ce734c) = r[2].uw[0];
+        r[2].ud[0] = 0x40;
+        r[1].ud[0] = 0x1ce0000;
+        word(call, 0x1ce7354) = r[2].uw[0];
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0xf000;
+        r[6].ud[0] = 0x19;
+        r[7].ud[0] = 3;
+        if (call.callGuest(8, 0x12b560, 0x141e48)) // CGamePad::SetAutoRepeat
+            return;
+    L141e48:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x141d40, 0x141d50, 0x141d68, 0x141d7c, 0x141d90, 0x141da8, 0x141dc0, 0x141de4, 0x141e48);
+
+    // void LangsetInit(): the language's set-up (its message files read).
+    DC_ROUTINE(0x244b30, "LangsetInit__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x244b40: goto L244b40;
+        case 0x244b58: goto L244b58;
+        case 0x244b70: goto L244b70;
+        case 0x244b88: goto L244b88;
+        case 0x244b9c: goto L244b9c;
+        case 0x244bb8: goto L244bb8;
+        case 0x244bc8: goto L244bc8;
+        case 0x244c08: goto L244c08;
+        case 0x244c24: goto L244c24;
+        case 0x244c40: goto L244c40;
+        case 0x244c54: goto L244c54;
+        default: break;
+        }
+        call.open(0x50, saves);
+        if (call.callGuest(8, 0x125990, 0x244b40)) // InitializeDataBuffer
+            return;
+    L244b40:
+        r[2].ud[0] = 0x2b0000;
+        r[4].ud[0] = 0x2ab010;
+        r[2].ud[0] = 0x30000;
+        r[5].ud[0] = r[2].ud[0] | 0xd40;
+        if (call.callGuest(8, 0x125a90, 0x244b58)) // SetDataBuffer
+            return;
+    L244b58:
+        r[2].ud[0] = 0x2b0000;
+        r[4].ud[0] = 0x2ab020;
+        r[2].ud[0] = 0x70000;
+        r[5].ud[0] = r[2].ud[0] | 0xa120;
+        if (call.callGuest(8, 0x125a90, 0x244b70)) // SetDataBuffer
+            return;
+    L244b70:
+        r[2].ud[0] = 0x2b0000;
+        r[4].ud[0] = 0x2ab030;
+        r[2].ud[0] = 0x40000;
+        r[5].ud[0] = r[2].ud[0] | 0x93e0;
+        if (call.callGuest(8, 0x125a90, 0x244b88)) // SetDataBuffer
+            return;
+    L244b88:
+        r[4].ud[0] = 0x9c40;
+        r[2].ud[0] = 0x40000;
+        r[5].ud[0] = r[2].ud[0] | 0x93e0;
+        if (call.callGuest(8, 0x125ae0, 0x244b9c)) // SetPacketReadBuffer
+            return;
+    L244b9c:
+        f[12] = 0;
+        r[2].ud[0] = 0x43000000;
+        f[15] = r[2].uw[0];
+        f[13] = f[12];
+        f[14] = f[12];
+        if (call.callGuest(8, 0x12e090, 0x244bb8)) // MGSetBGColor
+            return;
+    L244bb8:
+        r[2].ud[0] = 0x290000;
+        r[5].ud[0] = 0x296630;
+        r[4].ud[0] = sx(call.sp() + 0x10);
+        r[3].ud[0] = 3;
+    L244bc8:
+        bozo::load128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+        if (sd(r[3].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x244bc8))
+                return;
+            goto L244bc8;
+        }
+        r[3].ud[0] = dword(call, r[5].uw[0]);
+        f[2] = word(call, r[5].uw[0] + 0x8);
+        dword(call, r[4].uw[0]) = r[3].ud[0];
+        word(call, r[4].uw[0] + 0x8) = f[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = 0x3fe0;
+        if (call.callGuest(8, 0x130fc0, 0x244c08)) // CTextureManager::Initialize
+            return;
+    L244c08:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = 0x1c75870;
+        r[5].ud[0] = sx(0xffffffff);
+        r[6].ud[0] = sx(call.sp() + 0x10);
+        r[7].ud[0] = sx(w.readBuffer);
+        if (call.callGuest(8, 0x133d60, 0x244c24)) // CTextureManager::LoadTextureBlock
+            return;
+    L244c24:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x5000;
+        r[6].ud[0] = 0x1e;
+        r[7].ud[0] = 9;
+        if (call.callGuest(8, 0x12b560, 0x244c40)) // CGamePad::SetAutoRepeat
+            return;
+    L244c40:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x78;
+        if (call.callGuest(8, 0x12b920, 0x244c54)) // CGamePad::MenuModeOn
+            return;
+    L244c54:
+        gpWord(call, -0x6818) = 0;
+        gpWord(call, -0x6814) = 0;
+        gpWord(call, -0x6810) = 0;
+        goto out;
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x244b30, 0x244b40, 0x244b58, 0x244b70, 0x244b88, 0x244b9c, 0x244bb8, 0x244bc8, 0x244c08, 0x244c24,
+               0x244c40, 0x244c54);
 }

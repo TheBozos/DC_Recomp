@@ -51,7 +51,7 @@ namespace dc::game
     L2384c8:
         if (r[17].ud[0] != 0)
             goto L2384dc;
-        r[17].ud[0] = sx(gpWord(call, -0x746c));
+        r[17].ud[0] = sx(world().readBuffer);
         goto L2384dc;
     L2384dc:
         r[4] = r[17];

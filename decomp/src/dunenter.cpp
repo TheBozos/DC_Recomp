@@ -2253,7 +2253,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13ecc0, 0x226158)) // StartReadBG
             return;
     L226158:
-        r[16].ud[0] = sx(gpWord(call, -0x746c));
+        r[16].ud[0] = sx(world().readBuffer);
         r[4] = r[16];
         if (call.callGuest(8, 0x22bc00, 0x226168)) // MenuCalcBufAlignment
             return;

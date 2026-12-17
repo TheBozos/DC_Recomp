@@ -110,7 +110,7 @@ namespace dc::game
         r[6].ud[0] = sx(call.sp() + 0x28);
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7808)};
         *Ptr<uint64_t>{call.ram, r[6].uw[0]} = r[2].ud[0];
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[5].ud[0] = 0x17;
         r[7].ud[0] = sx(w.btMiniChr);
         if (call.callGuest(8, 0x228680, 0x1d3388)) // StartQuickChange
@@ -249,7 +249,7 @@ namespace dc::game
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1d3440, 0x1d34ec, 0x1d3534);
-    // void BtEscape_Init(): the escape effect's allocator (0x1F06850) set over gp - 0x746C's buffer (0x445C0 big,
+    // void BtEscape_Init(): the escape effect's allocator (0x1F06850) set over readBuffer's buffer (0x445C0 big,
     // from 0), its read started: "dun/effect/escape.chr" at its top (kept, gp - 0x6B94), the allocator past it
     // (rounded to 64), then sound set 8 read past that and the allocator past it too. The battle unpaused, the
     // camera's flags set, 0x1DC12C0(0), the target none, 0x1DC1400, 0x1DC448C cleared, 0x1DC451C set, step 0,
@@ -293,7 +293,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        r[2].ud[0] = sx(gpWord(call, -0x746c));
+        r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x1f00000;
         word(call, kAlloc) = r[2].uw[0];
         r[2].ud[0] = 0x40000;
@@ -493,7 +493,7 @@ namespace dc::game
                0x1d3e7c, 0x1d3e90, 0x1d3ea0, 0x1d3eb4);
 
     // void BtGetGateKey_Init(int item): the gate key's pickup: its model's and texture's paths (BtGetItemNamePath),
-    // the escape's allocator (0x1F06850) set over gp - 0x746C's buffer (0x445C0 big) and both read in the background
+    // the escape's allocator (0x1F06850) set over readBuffer's buffer (0x445C0 big) and both read in the background
     // into it (each rounded up to 64 bytes), the move power reset, the battle paused, its event 0, its message on,
     // step 0 and the auto camera's trial. The item and the step left guest RAM for the native world (world.h:
     // btGateKeyItem, btGetStep).
@@ -543,7 +543,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1b7120, 0x1d3580)) // BtGetItemNamePath
             return;
     named:
-        r[2].ud[0] = sx(gpWord(call, -0x746c));
+        r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x1f00000;
         word(call, kAllocator) = r[2].uw[0];
         r[2].ud[0] = 0x445c0;
@@ -2226,7 +2226,7 @@ namespace dc::game
         if (call.callGuest(8, kPrintf, 0x1d2274))
             return;
     printed3:
-        r[2].ud[0] = sx(gpWord(call, -0x746c));
+        r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x1f00000;
         word(call, kAllocator) = r[2].uw[0];
         r[2].ud[0] = 0x40000;
@@ -2342,7 +2342,7 @@ namespace dc::game
         call.open(0x20, saves);
         r[2].ud[0] = 1;
         world().btAtraShortStarted = 1;
-        r[2].ud[0] = sx(gpWord(call, -0x746c));
+        r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x1f00000;
         word(call, kAllocator) = r[2].uw[0];
         r[2].ud[0] = 0x445c0;
@@ -2954,7 +2954,7 @@ namespace dc::game
     // for a weapon (CheckWeaponRot 10 or more: a sound, the message 0x49 + CheckWeaponUser) the empty box's step
     // (10, its height -20, the mini map off). Else (the item 0x12F becomes 0x130 once PlayerAllItemCheck says so)
     // its kind by CheckWeaponUser (1: 1, 5: 2, 3: 3, else 0), the item kept, the box's word -1, its model and image
-    // ("BtGetItemNamePath") read into the allocator over gp - 0x746C's buffer, the player's box pack (0x27E7D0's
+    // ("BtGetItemNamePath") read into the allocator over readBuffer's buffer, the player's box pack (0x27E7D0's
     // names, by the character) and the box's sounds (SndSPSeLoadBG 2), the lid turned back, step 0. Either way the
     // battle paused, the event's message on and the auto camera's trial. The step, the item, its kind and the three
     // files left guest RAM (world.h: btBoxStep, btBigItem, btBigKind, btPickup...).
@@ -3150,7 +3150,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1b7120, 0x1d1624)) // BtGetItemNamePath
             return;
     named:
-        r[2].ud[0] = sx(gpWord(call, -0x746c));
+        r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x1f00000;
         word(call, kAllocator) = r[2].uw[0];
         r[2].ud[0] = 0x445c0;
@@ -3281,7 +3281,7 @@ namespace dc::game
         r[2].ud[0] = 0x27e7b0;
         r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
         r[4].ud[0] = sx(word(call, r[2].uw[0]));
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6].ud[0] = sx(call.sp() + 0x19c);
         if (call.callGuest(8, 0x13f360, 0x1d10b0)) // LoadFile
             return;
@@ -3297,7 +3297,7 @@ namespace dc::game
         word(call, call.sp() + 0x19c) = r[2].uw[0];
         r[2].ud[0] = sx(word(call, call.sp() + 0x19c));
         r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(gpWord(call, -0x746c));
+        r[2].ud[0] = sx(world().readBuffer);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = 0x280000;
         r[2].ud[0] = 0x27e790;
@@ -3389,7 +3389,7 @@ namespace dc::game
     L1d1218:
         r[4] = r[18];
         r[5] = {};
-        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        r[6].ud[0] = sx(world().readBuffer);
         r[7] = r[16];
         r[8] = r[17];
         r[9] = r[19];
@@ -3422,7 +3422,7 @@ namespace dc::game
             return;
     L1d128c:
         r[4].ud[0] = sx(call.sp() + 0x150);
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6].ud[0] = sx(call.sp() + 0x19c);
         if (call.callGuest(8, 0x13f360, 0x1d12a0)) // LoadFile
             return;
@@ -3437,7 +3437,7 @@ namespace dc::game
             return;
     L1d12bc:
         r[4] = r[16];
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};
         if (call.callGuest(8, 0x1dba230, 0x1d12d0)) // MainChara_Effect
             return;
@@ -3461,7 +3461,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15b3f0, 0x1d1310)) // SndVoiceLoad
             return;
     L1d1310:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29c5a0;
         if (call.callGuest(8, 0x22bb40, 0x1d1324)) // LoadFileMenuData
@@ -3470,7 +3470,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153f70, 0x1d132c)) // wait_now_loading_vsync
             return;
     L1d132c:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = 0x28;
         if (call.callGuest(8, 0x1dabff0, 0x1d133c)) // SetTempTexture
             return;
@@ -3514,7 +3514,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29c5a0;
         if (call.callGuest(8, 0x22bb40, 0x1d13bc)) // LoadFileMenuData
@@ -3523,7 +3523,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153f70, 0x1d13c4)) // wait_now_loading_vsync
             return;
     L1d13c4:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = 0x28;
         if (call.callGuest(8, 0x1dabff0, 0x1d13d4)) // SetTempTexture
             return;

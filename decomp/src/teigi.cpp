@@ -1537,7 +1537,7 @@ namespace dc::game
         r[22] = r[2];
         goto L1cf860;
     L1cf820:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x1f0);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1cf834)) // LoadFile
@@ -1546,7 +1546,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153f70, 0x1cf83c)) // wait_now_loading_vsync
             return;
     L1cf83c:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1f00000;
         r[5].ud[0] = 0x1f06650;
         r[6] = {};
@@ -1764,7 +1764,7 @@ namespace dc::game
         r[21] = r[2];
         goto L1cfb70;
     L1cfb3c:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x1f0);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1cfb50)) // LoadFile
@@ -1773,7 +1773,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153f70, 0x1cfb58)) // wait_now_loading_vsync
             return;
     L1cfb58:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1f00000;
         r[5].ud[0] = 0x1f06650;
         if (call.callGuest(8, 0x126f70, 0x1cfb6c)) // LoadCollisionFile
@@ -1949,7 +1949,7 @@ namespace dc::game
         r[20] = r[2];
         goto L1cfddc;
     L1cfda8:
-        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[5].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(call.sp() + 0x1f0);
         r[6] = {};
         if (call.callGuest(8, 0x13f360, 0x1cfdbc)) // LoadFile
@@ -1958,7 +1958,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153f70, 0x1cfdc4)) // wait_now_loading_vsync
             return;
     L1cfdc4:
-        r[4].ud[0] = sx(gpWord(call, -0x746c));
+        r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1f00000;
         r[5].ud[0] = 0x1f06650;
         if (call.callGuest(8, 0x126f70, 0x1cfdd8)) // LoadCollisionFile

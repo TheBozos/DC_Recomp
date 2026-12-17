@@ -397,26 +397,29 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
 
 ### The native blocks
 
-Some state is reached through pointers, so its bytes cannot move word by word. All of the game's .bss but its small
-data, and its .data, move as regions, each in blocks of equal whole host pages (`core/record.cpp`'s `kSpecs`, 64
-blocks at most): the data arena (`GlobalDataBuffer` and the allocators `InitializeDataBuffer` carves after it: 26 MB
-of models, textures, motions, maps and scripts, 0x2AB080..0x1C74990, with the allocators themselves,
-`VisualData`..`ActiveData1`, by their host page: the range starts at `SinTable`, 0x2AA010), in 24 blocks; the main
-program's .bss after it, to the overlays (0x1C74990..0x1DABD00, 1.2 MB: the texture manager's records, `TexManager`;
-the pack files' headers, `header_buff`, the names' tree `strcasecmp` searches; the system messages, `SystemMesBuffer`;
-`CSaveData`, `save_data`: the play time, the flags, the party, the items and weapons, the towns, the dungeon's status;
-the bone matrices, `def_vrtx`; the messages and their windows; the loading screen; the town's villagers, `EdVillager`;
-the characters' animations and texture animations; the inside view's and the motions' parts; the dungeon map's build
-data; the scripts' arguments; the map's animated objects; the files' paths; the bees' and the monsters' tables; the
-dungeon's weapon frames; the save files' table; the rest of the game's tables there) in 21 blocks and the sound
-driver's sequence and effect tables (`sq_inf_tbl`, `se_inf_tbl`) in one, but for two places the engine's services
-reach every frame: the pad's buffers (`GamePad`, 0x1CBC540..0x1CBC9B0: the pad library reads into them) and the sound
-driver's (`msinCtx`..`transData`, 0x1CE7570..0x1CECF00: `ezTransToIOP` sends them); and the overlays' data (the
-dungeon overlay's .bss, 0x1DC4414..0x1F06B00: its shot effects, monsters, the characters' effects, the map field, the
-NPCs, the hit marks, the collision data; the title overlay has its .data and .bss at the same addresses) in 10; and
-the main program's .data (`__data_start`..the first word the native world holds, 0x24FAC0..0x2A1E80: its tables,
-strings and other initialised state) in 8. An engine service that reaches a region (a file read into it, `sceCdRead`;
-a sound bank sent from it, `ezTransToIOP`; `sprintf` on a name there, or with a format there; an overlay's load;
+Some state is reached through pointers, so its bytes cannot move word by word. All of the game's .bss and .data move
+as regions, each in blocks of equal whole host pages (`core/record.cpp`'s `kSpecs`, 64 blocks at most): the data arena
+(`GlobalDataBuffer` and the allocators `InitializeDataBuffer` carves after it: 26 MB of models, textures, motions,
+maps and scripts, 0x2AB080..0x1C74990, with the allocators themselves, `VisualData`..`ActiveData1`, by their host
+page: the range starts at `SinTable`, 0x2AA010), in 22 blocks; the main program's .bss after it, to the overlays
+(0x1C74990..0x1DABD00, 1.2 MB: the texture manager's records, `TexManager`; the pack files' headers, `header_buff`,
+the names' tree `strcasecmp` searches; the system messages, `SystemMesBuffer`; `CSaveData`, `save_data`: the play
+time, the flags, the party, the items and weapons, the towns, the dungeon's status; the bone matrices, `def_vrtx`; the
+messages and their windows; the loading screen; the town's villagers, `EdVillager`; the characters' animations and
+texture animations; the inside view's and the motions' parts; the dungeon map's build data; the scripts' arguments;
+the map's animated objects; the files' paths; the bees' and the monsters' tables; the dungeon's weapon frames; the
+save files' table; the rest of the game's tables there) in 21 blocks and the sound driver's sequence and effect tables
+(`sq_inf_tbl`, `se_inf_tbl`) in one, but for two places the engine's services reach every frame: the pad's buffers
+(`GamePad`, 0x1CBC540..0x1CBC9B0: the pad library reads into them) and the sound driver's (`msinCtx`..`transData`,
+0x1CE7570..0x1CECF00: `ezTransToIOP` sends them); and the overlays' data (the dungeon overlay's .bss,
+0x1DC4414..0x1F06B00: its shot effects, monsters, the characters' effects, the map field, the NPCs, the hit marks, the
+collision data; the title overlay has its .data and .bss at the same addresses) in 10; and the main program's .data
+(`__data_start`..the first word the native world holds, 0x24FAC0..0x2A1E80: its tables, strings and other initialised
+state) in 8; and the small data after it, to the arena (0x2A1E80..0x2AA010: the game's .sdata and .sbss, the objects
+whose address is passed, `statusRGBColor_*`, `Fade`, `CFade`, `WindowPos`, `use_item`..., and the libraries' .bss,
+which the engine's own services never read) in 2, where the words the native world holds keep old copies nothing reads
+(`home` finds the world first). An engine service that reaches a region (a file read into it, `sceCdRead`; a sound
+bank sent from it, `ezTransToIOP`; `sprintf` on a name there, or with a format there; an overlay's load;
 `sceSdRemote`'s request to the IOP) takes one block out until the next frame, not the region: in r3 and r2 only the
 save state's load does; in the town walk, 493 in 4,200 frames (the arena's and the .bss's at a load, the .data's under
 the sound's debug `printf` and `sceSdRemote`); at boot, 138. An object across a chunk's end is reached natively while
@@ -466,8 +469,9 @@ times in r3).
   `thunder`, `edevent`, `dungeonmap`, `worldcoord`, `texture` and `partscursor` is only checked where the references reach it).
   `SetSystemMes` needs one (a message shown).
 - Every routine is decompiled (3,933: each of the main ELF's functions whose code runs, and 232 of the overlays');
-  what is left out is the library functions the engine answers itself (by name, `FreeHost::setUp`) and 8 alternate
-  entries. 111 of them are `DC_REPLACED`. The work left is the native state on top of them.
-- More native state: the loading screen's flags (0x2A1ED0, with `init_now_loading` and the vsync callback); the
-  large cluster that is left (most of the game's other gp words, reached by hundreds of routines).
-  `CGamePad::UpDate`'s words stay: the port's warp hooks it.
+  what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
+  addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.
+- The game's state is native: 1,227 words in the native world, every other byte of its .data and .bss in the native
+  blocks. What stays in guest RAM is what the engine's own services read and write there every frame (the pad's
+  buffers, the sound driver's), the stacks, the heap, the code, and the bytes on the partial host pages at the ends
+  of the regions.

@@ -702,12 +702,13 @@ namespace dc::decomp
 
     uint8_t *home(uint8_t *ram, uint32_t address)
     {
-        if (uint8_t *p = nativeAt(address, 1))
-            return p;
+        // The world's words first: the small data's block holds their old guest copies too.
         if (!g_guestHome)
             for (size_t i = 0; i < kHomeCount; ++i)
                 if (address - kHomes[i].guest < kHomes[i].size)
                     return reinterpret_cast<uint8_t *>(&world()) + kHomes[i].field + (address - kHomes[i].guest);
+        if (uint8_t *p = nativeAt(address, 1))
+            return p;
         return ram + address;
     }
 

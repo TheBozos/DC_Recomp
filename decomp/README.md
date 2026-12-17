@@ -78,7 +78,10 @@ call to it, direct or indirect, reaches the decompiled routine.
   spins until a vsync handler ends it: `wait_now_loading_vsync`) is marked `DC_WAITS(0xADDR)` (or
   `DC_OVERLAY_WAITS(module, 0xADDR)`) after it: the check cannot run it on its side, where nothing stops and the wait
   never ends, so it runs as in the on mode and is counted skipped. Its results are compared by the on mode's hashes
-  and world (`tools/world.py`). Marked so far: `BtSystemScriptLoad`, the title's `RushInit`, `LoadData` and `OpeningInit`.
+  and world (`tools/world.py`). Marked so far: `BtSystemScriptLoad`, the title's `RushInit`, `LoadData` and
+  `OpeningInit`, `CGamePad::Init`, `MGInitVSyncCallBack` and `init_now_loading`, the shot effects' `Entry`s; a caller
+  of a marked one is marked too. A check that runs past two minutes is named and ends the run (`[dc:decomp] the
+  check of ... has run for two minutes`).
 - A routine the port wraps (the in-game cheats menu wraps the options' `MenuOptionKey` and `DrawMenuOption`,
   `runtime/dc_ingame_cheats.cpp`) is bound at its address all the same: the port's wrapper stays the address's
   function and calls the original through `dc::decomp::portOriginal(rt, addr)` (`core/install.cpp`), which runs the
@@ -111,18 +114,19 @@ Three checks, all needed before a routine counts as done:
    disc's name tree) then stops far more often than in the game (frame 0 reached 11.8 million EE cycles later). The
    same holds for a routine skipped with `DC_DECOMP_SKIP`/`ONLY` (its labels stay bound): skipping `search_tree`
    moves the boot by 95 million cycles, so on the boot a bisection by skipping must leave it decompiled.
-2. **Per call, differential.** `DC_DECOMP=check`: at the first 64 calls of each routine, every 256th after up to
-   1,000 checks, then every 65,536th (`DC_DECOMP_EVERY=1`: every call), the state (RAM, scratchpad, registers) is kept, the decompiled routine runs, the
-   state is put back and the recompiled original runs (the decompiled routines it calls run their originals too; both
-   sides with the cycle limit lifted, the decompiled side's guest calls on copies of the context, so neither stops
-   half-way), and
-   the two outcomes are compared: all of memory except the dead stack under the caller's sp, every GPR (128 bits) and
-   FPR, HI/LO, FCR31, the return address, and the EE time charged (cycles and checkpoints). VU0's state is counted
-   apart. The native state the decompiled side's calls move outside RAM is put back with the rest before the original
-   runs: rand's sequence, the game's heap, the IOP heap, the disc library's drive and stream (not its open disc), the
-   memory card library's (the cards, the result `sceMcSync` hands over, open files), and the compiled IOP modules'
-   (the sound driver: its save-state part, `dc_audio.cpp`) when they can be saved then. The run goes on from the
-   original's outcome. At exit it prints each routine's calls, checks and failures; mismatches are printed as they
+2. **Per call, differential.** `DC_DECOMP=check`: at the first 64 calls of each routine, every 256th after up to 1,000
+   checks, then every 65,536th; called inside another decompiled routine (most calls, now the frame loops are decompiled
+   too), until 8 checks, then every 65,536th call; never while a check runs (`DC_DECOMP_OUTER=1`: the outermost routine
+   only; `DC_DECOMP_EVERY=1`: every call), the state (RAM, scratchpad, registers) is kept, the decompiled routine runs,
+   the state is put back and the recompiled original runs (the decompiled routines it calls run their originals too;
+   both sides with the cycle limit lifted, the decompiled side's guest calls on copies of the context, so neither stops
+   half-way), and the two outcomes are compared: all of memory except the dead stack under the caller's sp, every GPR
+   (128 bits) and FPR, HI/LO, FCR31, the return address, and the EE time charged (cycles and checkpoints). VU0's state
+   is counted apart. The native state the decompiled side's calls move outside RAM is put back with the rest before the
+   original runs: rand's sequence, the game's heap, the IOP heap, the disc library's drive and stream (not its open
+   disc), the memory card library's (the cards, the result `sceMcSync` hands over, open files), and the compiled IOP
+   modules' (the sound driver: its save-state part, `dc_audio.cpp`) when they can be saved then. The run goes on from
+   the original's outcome. At exit it prints each routine's calls, checks and failures; mismatches are printed as they
    happen (40, or `DC_DECOMP_REPORTS=n`).
 3. **The whole run.** With the routines on (the default), the reference's RAM must be the baseline's with the game
    thread's stack and the world's old guest homes masked (`ramhash.py`'s `masked`: 0x1F80000-0x2000000, where the

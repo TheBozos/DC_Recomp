@@ -1512,6 +1512,29 @@ namespace dc::decomp
         uint32_t dmaCh8 = 0;                       // was 0x2A23C0 (gp - 0x7430)
         // CursorVibeCnt: the menus' cursor wobble counter (the battle, edit, shop and title menus).
         uint32_t cursorVibeCnt = 0;                // was 0x2A2EE8 (gp - 0x6908)
+        // end_flag: the loading screen is over (check_now_loading, init_now_loading; its vblank callback returns at
+        // once).
+        uint32_t loadingEnd = 1;                   // was 0x2A1ED0 (gp - 0x7920)
+        // VSyncCallBack2: the game's vblank callback VSyncCallBack calls (MGInitVSyncCallBack sets it).
+        uint32_t vsyncCallback = 0;                // was 0x2A2408 (gp - 0x73E8)
+        // call_back_active: VSyncCallBack is running (MGInitVSyncCallBack waits while it is).
+        uint32_t vsyncCallbackActive = 0;          // was 0x2A240C (gp - 0x73E4)
+        // nl_start_cnt: the loading screen's frames before it shows (init_now_loading, VSyncCallBack_Load).
+        uint32_t loadingStartCount = 0;            // was 0x2A25BC (gp - 0x7234)
+        // col_cnt: the loading screen's fade (a float).
+        uint32_t loadingColour = 0;                // was 0x2A25C0 (gp - 0x7230)
+        // col_add: the fade's step (a float).
+        uint32_t loadingColourStep = 0;            // was 0x2A25C4 (gp - 0x722C)
+        // logo_count: the loading screen's logo animation.
+        uint32_t loadingLogoCount = 0;             // was 0x2A25C8 (gp - 0x7228)
+        // count: the loading screen's frame count.
+        uint32_t loadingCount = 0;                 // was 0x2A25CC (gp - 0x7224)
+        // map_title_no: the map whose title the loading screen shows (0x321: the logo).
+        uint32_t loadingTitleNo = 0;               // was 0x2A25D0 (gp - 0x7220)
+        // now_loading_vsync_end: VSyncCallBack_Load's frame is done (wait_now_loading_vsync spins on it).
+        uint32_t loadingVSyncEnd = 0;              // was 0x2A25D8 (gp - 0x7218)
+        // VSyncField (nowloading's): the field the GS CSR gave at the loading screen's vblank.
+        uint32_t loadingField = 0;                 // was 0x2A25DC (gp - 0x7214)
         // BtlWakuMake2: the menu's help window shown (a byte).
         uint8_t battleHelpOn = 0;                  // was 0x2A2D38 (gp - 0x6AB8)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)

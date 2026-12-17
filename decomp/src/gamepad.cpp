@@ -1784,7 +1784,7 @@ namespace dc::game
         if (call.callGuest(8, 0x113de8, 0x12c6d8))
             return;
     L12c6d8:
-        gpWord(call, -0x73e8) = 0;
+        world().vsyncCallback = 0;
         gpWord(call, -0x73f0) = 0;
         f[23] = word(call, call.sp() + 0xc);
         f[22] = word(call, call.sp() + 0x8);
@@ -1804,15 +1804,73 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
     L12c700:
-        r[3].ud[0] = sx(gpWord(call, -0x73e4));
+        r[3].ud[0] = sx(world().vsyncCallbackActive);
         if (r[3].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x12c700))
                 return;
             goto L12c700;
         }
-        gpWord(call, -0x73e8) = r[4].uw[0];
+        world().vsyncCallback = r[4].uw[0];
         return;
     }
     DC_WAITS(0x12c700);
+
+    // VSyncCallBack(int): the vblank interrupt's handler (MGInit's AddIntcHandler). Inside it (gp - 0x73e4 set), the
+    // field from the GS CSR (0x12001000, which the port answers natively at its native site) to gp - 0x7428, the
+    // game's callback (gp - 0x73e8, MGInitVSyncCallBack's) called, the vblank count (gp - 0x73f0) up; interrupts
+    // enabled again (ei, as the original). It calls iFlushCache. An interrupt handler that enables interrupts: the
+    // check cannot run it twice (the main loop then waits for ever), so it runs as in the on mode: DC_WAITS.
+    DC_ROUTINE(0x12c170, "VSyncCallBack__Fi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x12c18c: goto L12c18c;
+        case 0x12c1d0: goto L12c1d0;
+        case 0x12c1f4: goto L12c1f4;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[4] = {};
+        if (call.callGuest(8, 0x1145d0, 0x12c18c)) // iFlushCache
+            return;
+    L12c18c:
+        r[2].ud[0] = 1;
+        world().vsyncCallbackActive = r[2].uw[0];
+        r[2].ud[0] = 0x12000000;
+        r[2].ud[0] = r[2].ud[0] | 0x1000;
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x12c19c)) // the port's native site (the GS CSR)
+            r[2].ud[0] = dword(call, r[2].uw[0]);
+        r[2].ud[0] = r[2].ud[0] & 0x1;
+        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+        r[2].ud[0] = r[2].ud[0] ^ 0x1;
+        r[2].ud[0] = r[2].ud[0] & 0xff;
+        gpWord(call, -0x7428) = r[2].uw[0];
+        r[2].ud[0] = sx(world().vsyncCallback);
+        if (r[2].ud[0] == 0)
+            goto L12c1d0;
+        r[4] = r[16];
+        if (call.callGuest(8, r[2].uw[0], 0x12c1d0))
+            return;
+    L12c1d0:
+        r[2].ud[0] = sx(gpWord(call, -0x73f0));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        gpWord(call, -0x73f0) = r[2].uw[0];
+        world().vsyncCallbackActive = 0;
+        /* no caches, no pipeline to drain */
+        call.ctx->pc = 0x12c1e4; bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
+        r[4] = {};
+        if (call.callGuest(8, 0x1145d0, 0x12c1f4)) // iFlushCache
+            return;
+    L12c1f4:
+        r[2] = {};
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x12c170, 0x12c18c, 0x12c1d0, 0x12c1f4);
+    DC_WAITS(0x12c170);
 }

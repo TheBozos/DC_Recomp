@@ -257,13 +257,14 @@ namespace dc::decomp
 
         // The first 64 calls, then every 256th up to 1,000 checks, then every 65,536th: each check copies all of RAM
         // three times, and the hottest routines are called millions of times a run. Inside another decompiled routine
-        // (most of them, under the loops that are decompiled too): the first 8 calls, then every 65,536th.
+        // (most of them, under the loops that are decompiled too): until 8 checks (calls inside another's check do not
+        // count: there it cannot be checked), then every 65,536th call.
         bool sampled(const Bound &b, bool nested)
         {
             if (g_every)
                 return true;
             if (nested)
-                return b.calls <= 8 || (b.calls & 65535u) == 0;
+                return b.checked + b.skipped < 8 || (b.calls & 65535u) == 0;
             if (b.calls <= 64)
                 return true;
             return b.checked + b.skipped < 1000 ? (b.calls & 255u) == 0 : (b.calls & 65535u) == 0;

@@ -1217,6 +1217,17 @@ namespace dc::decomp
         {0x2a2fe0, 4, offsetof(World, langsetProc)},
         {0x2a23c0, 4, offsetof(World, dmaCh8)},
         {0x2a2ee8, 4, offsetof(World, cursorVibeCnt)},
+        {0x2a1ed0, 4, offsetof(World, loadingEnd)},
+        {0x2a2408, 4, offsetof(World, vsyncCallback)},
+        {0x2a240c, 4, offsetof(World, vsyncCallbackActive)},
+        {0x2a25bc, 4, offsetof(World, loadingStartCount)},
+        {0x2a25c0, 4, offsetof(World, loadingColour)},
+        {0x2a25c4, 4, offsetof(World, loadingColourStep)},
+        {0x2a25c8, 4, offsetof(World, loadingLogoCount)},
+        {0x2a25cc, 4, offsetof(World, loadingCount)},
+        {0x2a25d0, 4, offsetof(World, loadingTitleNo)},
+        {0x2a25d8, 4, offsetof(World, loadingVSyncEnd)},
+        {0x2a25dc, 4, offsetof(World, loadingField)},
         {0x2a2d38, 1, offsetof(World, battleHelpOn)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];

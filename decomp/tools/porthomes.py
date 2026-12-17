@@ -1,7 +1,7 @@
 """porthomes.py [repo]: the port's own code (runtime/, recomp/) that names a guest address which is now a native field's
 old home (core/world.cpp kHomes). Each hit must reach the word through dc::decomp::home (the warp's rd/wr do), never
 guest RAM directly: the guest word is dead while the world is native. Lists them; exits 1 when a hit's file does not
-use home (dc_warp.cpp's setHome).
+use home (dc_warp.cpp's setHome) and the line does not call it (dc::decomp::home, dc_native.cpp's homeWord).
 
 Then the decompiled routines (decomp/src): a gp offset (gpWord(call, -0x....)) or a 0x2Axxxx address in code (not
 comments) that is an old home means a routine still reaches the moved word in guest RAM, where nobody else looks for
@@ -21,8 +21,9 @@ for pattern in ('runtime/*.cpp', 'runtime/*.h', 'recomp/*.patches', 'recomp/*.to
 bad = 0
 for fn in sorted(files):
     text = open(fn, encoding='utf-8', errors='replace').read()
-    routed = 'g_home' in text  # dc_warp.cpp: its rd/wr go through the home it is given
+    whole = 'g_home' in text  # dc_warp.cpp: its rd/wr go through the home it is given
     for i, line in enumerate(text.splitlines(), 1):
+        routed = whole or re.search(r'\b(decomp::home|homeWord)\(', line)  # dc_native.cpp's diagnostics: per line
         for m in re.finditer(r'0x0*([0-9A-Fa-f]{5,8})u?\b', line):
             v = int(m.group(1), 16)
             if any(a <= v < a + s for a, s in homes):

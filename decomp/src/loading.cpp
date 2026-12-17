@@ -1,5 +1,6 @@
 // The loading screen's flags (0x153f40.. in SCUS_971.11), read every frame by the town's loop.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 
 namespace dc::game
 {
@@ -10,19 +11,16 @@ namespace dc::game
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        // Globals in the small-data area (gp-relative): set while a map loads, and when its vsync wait has ended.
-        constexpr int16_t kNowLoading = -0x7920, kNowLoadingVsyncEnd = -0x7218;
-        uint32_t global(const Call &call, int16_t offset) { return *Ptr<uint32_t>{call.ram, call.gpRelative(offset)}; }
     }
 
     // int check_now_loading(): 47 million calls in the town walk (a busy wait on it).
-    DC_ROUTINE(0x153f40, "check_now_loading__Fv", leaf, v0) { call.ret(global(call, kNowLoading)); }
-    DC_ROUTINE(0x153f60, "check_now_loading_vsync_end__Fv", leaf, v0) { call.ret(global(call, kNowLoadingVsyncEnd)); }
+    DC_ROUTINE(0x153f40, "check_now_loading__Fv", leaf, v0) { call.ret(world().loadingEnd); }
+    DC_ROUTINE(0x153f60, "check_now_loading_vsync_end__Fv", leaf, v0) { call.ret(world().loadingVSyncEnd); }
 
     // clear_now_loading_vsync_end(): a leaf (no calls).
     DC_ROUTINE(0x153f50, "clear_now_loading_vsync_end__Fv", leaf, v0)
     {
-        gpWord(call, -0x7218) = 0;
+        world().loadingVSyncEnd = 0;
         return;
     }
 
@@ -38,7 +36,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[3].ud[0] = sx(gpWord(call, -0x7920));
+        r[3].ud[0] = sx(world().loadingEnd);
         if (r[3].ud[0] != 0)
             goto L153f9c;
         if (call.callGuest(8, 0x153f50, 0x153f8c)) // clear_now_loading_vsync_end

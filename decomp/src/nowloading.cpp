@@ -19,6 +19,8 @@ namespace dc::game
     {
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         constexpr uint32_t kSprintf = 0x105058, kLoadFile2 = 0x13f3d0, kPictures = 0x1cfb390;
@@ -69,7 +71,7 @@ namespace dc::game
         call.open(kFrame, saves);
         r[17] = r[4];
         r[3].ud[0] = 1;
-        gpWord(call, -0x7920) = 1;
+        world().loadingEnd = 1;
         r[3].ud[0] = sx(w.nowLoadingOff);
         if (r[3].ud[0] != 0)
         {
@@ -209,9 +211,9 @@ namespace dc::game
         if (call.callGuest(8, 0x154950, 0x154238)) // the TM2's load (the port's hook)
             return;
     loaded:
-        gpWord(call, -0x7220) = r[17].uw[0];
+        world().loadingTitleNo = r[17].uw[0];
         r[2].ud[0] = 0x14;
-        gpWord(call, -0x7234) = 0x14;
+        world().loadingStartCount = 0x14;
         r[2].ud[0] = 0x1d00000;
         r[4].ud[0] = sx(0x1cfb140);
         r[5] = {};
@@ -237,14 +239,14 @@ namespace dc::game
         if (call.callGuest(8, 0x120c08, 0x1542c8))
             return;
     colours:
-        gpWord(call, -0x7230) = 0;
+        world().loadingColour = 0;
         r[2].ud[0] = 0x3f800000;
-        gpWord(call, -0x722c) = 0x3f800000; // 1.0
-        gpWord(call, -0x7224) = 0;
-        gpWord(call, -0x7228) = 0;
-        gpWord(call, -0x7920) = 0;
+        world().loadingColourStep = 0x3f800000; // 1.0
+        world().loadingCount = 0;
+        world().loadingLogoCount = 0;
+        world().loadingEnd = 0;
         r[2].ud[0] = 1;
-        gpWord(call, -0x7218) = 1;
+        world().loadingVSyncEnd = 1;
         r[2].ud[0] = 0x150000;
         r[4].ud[0] = sx(0x154320);
         if (call.callGuest(8, 0x12c700, 0x1542f8)) // MGInitVSyncCallBack(VSyncCallBack_Load)
@@ -629,4 +631,325 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x154f90, 0x154fa8);
+
+    // VSyncCallBack_Load(int): the loading screen's vblank callback (init_now_loading sets it). The field from the GS
+    // CSR (0x12001000, the port's native site), the loading animation's sprites drawn (set2DSprite: the port's native
+    // sprites), the buffers swapped; it sets the flag wait_now_loading_vsync spins on (gp - 0x7218). Its VIF1 packet
+    // reset (0x120C18, which the port retires) is never run (its jump skips it), kept only for the resumes. It calls
+    // sceVif1PkReset, fptosi, set2DSprite, sceVif1PkEnd, sceVif1PkTerminate, sceGsSetHalfOffset, iSyncDCache,
+    // sceGsSwapDBuff. The vblank interrupt's callback: like VSyncCallBack, not checked (DC_WAITS).
+    DC_ROUTINE(0x154320, "VSyncCallBack_Load__Fi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x154398: goto L154398;
+        case 0x1543f0: goto L1543f0;
+        case 0x154414: goto L154414;
+        case 0x15445c: goto L15445c;
+        case 0x154480: goto L154480;
+        case 0x1545a0: goto L1545a0;
+        case 0x1545c4: goto L1545c4;
+        case 0x154678: goto L154678;
+        case 0x154688: goto L154688;
+        case 0x1546fc: goto L1546fc;
+        case 0x154718: goto L154718;
+        case 0x15472c: goto L15472c;
+        default: break;
+        }
+        call.open(0x70, saves);
+        r[2].ud[0] = sx(world().loadingEnd);
+        if (r[2].ud[0] == 0)
+            goto L154348;
+        r[2].ud[0] = 1;
+        world().loadingVSyncEnd = r[2].uw[0];
+        r[2] = {};
+        goto L154760;
+    L154348:
+        r[1].ud[0] = 0x12000000;
+        if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x15434c)) // the port's native site (the GS CSR)
+            r[2].ud[0] = dword(call, 0x12001000);
+        r[2].ud[0] = r[2].ud[0] & 0x1;
+        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+        r[2].ud[0] = r[2].ud[0] ^ 0x1;
+        r[2].ud[0] = r[2].ud[0] & 0xff;
+        world().loadingField = r[2].uw[0];
+        r[2].ud[0] = sx(world().loadingStartCount);
+        if (r[2].ud[0] != 0)
+            goto L1546a8;
+        r[4].ud[0] = sx(gpWord(call, -0x7438));
+        r[5] = {};
+        r[6] = {};
+        goto L154398;
+        if (call.callGuest(8, 0x120c18, 0x154398)) // sceVif1PkReset
+            return;
+    L154398:
+        r[3].ud[0] = sx(world().loadingTitleNo);
+        r[2].ud[0] = 0x321;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L154568;
+        r[2].ud[0] = sx(world().loadingLogoCount);
+        if (r[2].ud[0] != 0)
+            goto L154414;
+        word(call, call.sp() + 0x20) = 0;
+        word(call, call.sp() + 0x24) = 0;
+        r[6].ud[0] = 0x1c0;
+        word(call, call.sp() + 0x28) = r[6].uw[0];
+        r[3].ud[0] = 0x40;
+        word(call, call.sp() + 0x2c) = r[3].uw[0];
+        r[2].ud[0] = 0x60;
+        word(call, call.sp() + 0x10) = r[2].uw[0];
+        r[2].ud[0] = 0xc0;
+        word(call, call.sp() + 0x14) = r[2].uw[0];
+        word(call, call.sp() + 0x18) = r[6].uw[0];
+        word(call, call.sp() + 0x1c) = r[3].uw[0];
+        f[12] = world().loadingColour;
+        if (call.callGuest(8, 0x1110b0, 0x1543f0)) // fptosi
+            return;
+    L1543f0:
+        r[8].ud[0] = r[2].ud[0] & 0xff;
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb370;
+        r[2].ud[0] = 0x1d00000;
+        r[5].ud[0] = 0x1cfb390;
+        r[6].ud[0] = sx(call.sp() + 0x10);
+        r[7].ud[0] = sx(call.sp() + 0x20);
+        if (call.callGuest(8, 0x15c310, 0x154414)) // set2DSprite
+            return;
+    L154414:
+        r[3].ud[0] = sx(world().loadingLogoCount);
+        r[2].ud[0] = 1;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L154480;
+        word(call, call.sp() + 0x40) = 0;
+        word(call, call.sp() + 0x44) = 0;
+        r[3].ud[0] = 0x80;
+        word(call, call.sp() + 0x48) = r[3].uw[0];
+        word(call, call.sp() + 0x4c) = r[3].uw[0];
+        r[2].ud[0] = 0x100;
+        word(call, call.sp() + 0x30) = r[2].uw[0];
+        r[2].ud[0] = 0xa0;
+        word(call, call.sp() + 0x34) = r[2].uw[0];
+        word(call, call.sp() + 0x38) = r[3].uw[0];
+        word(call, call.sp() + 0x3c) = r[3].uw[0];
+        f[12] = world().loadingColour;
+        if (call.callGuest(8, 0x1110b0, 0x15445c)) // fptosi
+            return;
+    L15445c:
+        r[8].ud[0] = r[2].ud[0] & 0xff;
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb370;
+        r[2].ud[0] = 0x1d00000;
+        r[5].ud[0] = 0x1cfb3e0;
+        r[6].ud[0] = sx(call.sp() + 0x30);
+        r[7].ud[0] = sx(call.sp() + 0x40);
+        if (call.callGuest(8, 0x15c310, 0x154480)) // set2DSprite
+            return;
+    L154480:
+        r[2].ud[0] = sx(world().loadingCount);
+        if (r[2].ud[0] != 0)
+            goto L1544a8;
+        f[2] = world().loadingColour;
+        r[2].ud[0] = 0x40000000;
+        f[1] = r[2].uw[0];
+        f[0] = world().loadingColourStep;
+        f[0] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[2], f[0]);
+        world().loadingColour = f[0];
+    L1544a8:
+        f[1] = world().loadingColour;
+        r[3].ud[0] = 0x43000000;
+        f[0] = r[3].uw[0];
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1544e8;
+        }
+        r[2].ud[0] = 0xdc;
+        world().loadingCount = r[2].uw[0];
+        world().loadingColour = r[3].uw[0];
+        r[2].ud[0] = 0xffffffffbf800000ull;
+        f[1] = r[2].uw[0];
+        f[0] = world().loadingColourStep;
+        f[0] = bozo::fmul(call.ctx, f[0], f[1]);
+        world().loadingColourStep = f[0];
+    L1544e8:
+        f[1] = world().loadingColour;
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L154544;
+        }
+        r[2].ud[0] = 0x64;
+        world().loadingCount = r[2].uw[0];
+        world().loadingColour = 0;
+        r[2].ud[0] = 0xffffffffbf800000ull;
+        f[1] = r[2].uw[0];
+        f[0] = world().loadingColourStep;
+        f[0] = bozo::fmul(call.ctx, f[0], f[1]);
+        world().loadingColourStep = f[0];
+        r[3].ud[0] = sx(world().loadingLogoCount);
+        r[2].ud[0] = 1;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L154538;
+        world().loadingEnd = r[2].uw[0];
+    L154538:
+        r[2].ud[0] = sx(world().loadingLogoCount);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+        world().loadingLogoCount = r[2].uw[0];
+    L154544:
+        r[2].ud[0] = sx(world().loadingCount);
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        world().loadingCount = r[2].uw[0];
+        r[2].ud[0] = sx(world().loadingCount);
+        if (sd(r[2].ud[0]) >= 0)
+            goto L154664;
+        world().loadingCount = 0;
+        goto L154664;
+    L154568:
+        word(call, call.sp() + 0x60) = 0;
+        word(call, call.sp() + 0x64) = 0;
+        r[6].ud[0] = 0x180;
+        word(call, call.sp() + 0x68) = r[6].uw[0];
+        r[3].ud[0] = 0x80;
+        word(call, call.sp() + 0x6c) = r[3].uw[0];
+        word(call, call.sp() + 0x50) = r[3].uw[0];
+        r[2].ud[0] = 0xa0;
+        word(call, call.sp() + 0x54) = r[2].uw[0];
+        word(call, call.sp() + 0x58) = r[6].uw[0];
+        word(call, call.sp() + 0x5c) = r[3].uw[0];
+        f[12] = world().loadingColour;
+        if (call.callGuest(8, 0x1110b0, 0x1545a0)) // fptosi
+            return;
+    L1545a0:
+        r[8].ud[0] = r[2].ud[0] & 0xff;
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb370;
+        r[2].ud[0] = 0x1d00000;
+        r[5].ud[0] = 0x1cfb390;
+        r[6].ud[0] = sx(call.sp() + 0x50);
+        r[7].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x15c310, 0x1545c4)) // set2DSprite
+            return;
+    L1545c4:
+        r[2].ud[0] = sx(world().loadingCount);
+        if (r[2].ud[0] != 0)
+            goto L1545e0;
+        f[1] = world().loadingColour;
+        f[0] = world().loadingColourStep;
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        world().loadingColour = f[0];
+    L1545e0:
+        f[1] = world().loadingColour;
+        r[3].ud[0] = 0x43000000;
+        f[0] = r[3].uw[0];
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L154620;
+        }
+        r[2].ud[0] = 0x78;
+        world().loadingCount = r[2].uw[0];
+        world().loadingColour = r[3].uw[0];
+        r[2].ud[0] = 0xffffffffbf800000ull;
+        f[1] = r[2].uw[0];
+        f[0] = world().loadingColourStep;
+        f[0] = bozo::fmul(call.ctx, f[0], f[1]);
+        world().loadingColourStep = f[0];
+    L154620:
+        f[1] = world().loadingColour;
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L154648;
+        }
+        r[2].ud[0] = 1;
+        world().loadingEnd = r[2].uw[0];
+        world().loadingColour = 0;
+    L154648:
+        r[2].ud[0] = sx(world().loadingCount);
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        world().loadingCount = r[2].uw[0];
+        r[2].ud[0] = sx(world().loadingCount);
+        if (sd(r[2].ud[0]) >= 0)
+            goto L154664;
+        world().loadingCount = 0;
+    L154664:
+        goto L154688;
+        r[5] = {};
+        if (call.callGuest(8, 0x120de0, 0x154678)) // sceVif1PkEnd
+            return;
+    L154678:
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb370;
+        if (call.callGuest(8, 0x120c28, 0x154688)) // sceVif1PkTerminate
+            return;
+    L154688:
+        r[4] = {};
+        r[4].ud[0] = sx(gpWord(call, -0x7438));
+        r[1].ud[0] = 0x1d00000;
+        r[5].ud[0] = 0;
+    L1546a8:
+        r[2].ud[0] = sx(world().loadingStartCount);
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        world().loadingStartCount = r[2].uw[0];
+        r[2].ud[0] = sx(world().loadingStartCount);
+        if (sd(r[2].ud[0]) >= 0)
+            goto L1546c4;
+        world().loadingStartCount = 0;
+    L1546c4:
+        goto L15472c;
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb290;
+        goto L1546e8;
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb1a0;
+    L1546e8:
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().loadingField));
+        r[5].ud[0] = 0x800;
+        r[6] = r[5];
+        if (call.callGuest(8, 0x113e48, 0x1546fc)) // sceGsSetHalfOffset
+            return;
+    L1546fc:
+        r[2].ud[0] = 0x1d00000;
+        r[3].ud[0] = 0x1cfb140;
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb140;
+        r[5].ud[0] = 0x1cfb370;
+        if (call.callGuest(8, 0x114c50, 0x154718)) // iSyncDCache
+            return;
+    L154718:
+        r[2].ud[0] = 0x1d00000;
+        r[4].ud[0] = 0x1cfb140;
+        r[5].ud[0] = sx(gpWord(call, -0x7440));
+        if (call.callGuest(8, 0x112ea0, 0x15472c)) // sceGsSwapDBuff
+            return;
+    L15472c:
+        r[2].ud[0] = sx(gpWord(call, -0x7440));
+        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+        r[2].ud[0] = r[2].ud[0] ^ 0x1;
+        r[2].ud[0] = r[2].ud[0] & 0xff;
+        gpWord(call, -0x7440) = r[2].uw[0];
+        r[4].ud[0] = sx(gpWord(call, -0x7434));
+        r[5] = {};
+        r[6] = {};
+        r[2].ud[0] = 1;
+        world().loadingVSyncEnd = r[2].uw[0];
+        r[2] = {};
+    L154760:
+        goto out;
+    out:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x154320, 0x154398, 0x1543f0, 0x154414, 0x15445c, 0x154480, 0x1545a0, 0x1545c4, 0x154678, 0x154688,
+               0x1546fc, 0x154718, 0x15472c);
+    DC_WAITS(0x154320);
 }

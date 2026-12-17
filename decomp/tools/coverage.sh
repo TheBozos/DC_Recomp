@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# The coverage suite (decomp/README.md, "Verifying"): every scenario of decomp/tools/coverage (a cheat script
-# warping from the reference state to a dungeon, a town, a chapter, the georama or the world map, then the same pad
-# script, wander.pad, unless the scenario has its own: save.pad saves to the memory card from the town's menu) run to
-# <frames> in none and in on mode. A scenario with a <name>.boot instead ("<scenario> <frames>": load.boot) boots
-# from power-on with its pad script for that many frames, on the cards another scenario's none run left (made first:
-# a save is game data, never in the repo). One line a scenario: the masked RAM hashes side by side (same or DIFF), the
-# frame ends whose EE clock differs (their count, the first), and how each run ended.
+# The coverage suite (decomp/README.md, "Verifying"): every scenario of decomp/tools/coverage (a cheat script warping
+# from the reference state to a dungeon, a town, a chapter, the georama or the world map, then the same pad script,
+# wander.pad, unless the scenario has its own: save.pad saves to the memory card from the town's menu) run to <frames>
+# in none and in on mode. A scenario with a <name>.boot instead ("<scenario> <frames>": load.boot) boots from power-on
+# with its pad script for that many frames, on the cards another scenario's none run left (made first: a save is game
+# data, never in the repo), or on the reference cards ("-": newgame.boot). One line a scenario: the masked RAM hashes
+# side by side (same or DIFF), the frame ends whose EE clock differs (their count, the first), and how each run ended.
 #   decomp/tools/coverage.sh <dc-headless.exe> <tag> [frames (58200)] [jobs (8)] [scenario...]
 set -u
 exe=$1 tag=$2 frames=${3:-58200} jobs=${4:-8}; shift $(($# < 4 ? $# : 4))
@@ -20,6 +20,7 @@ done
 for s in "${names[@]}"; do
     [ -f "$here/coverage/$s.boot" ] || continue
     read -r src _ < "$here/coverage/$s.boot"
+    [ "$src" = - ] && continue
     DC_REF_KEEP_CARDS=1 DC_DECOMP=none DC_REF_PAD=$here/coverage/$src.pad bash "$here/ref.sh" "$exe" \
         "$tag-cards-$src" 56000 --cheat-script "$here/coverage/$src.cheat" > /dev/null
 done
@@ -28,7 +29,8 @@ for s in "${names[@]}"; do
     for v in none on; do
         if [ -f "$here/coverage/$s.boot" ]; then
             read -r src boot < "$here/coverage/$s.boot"
-            (DC_DECOMP=$v DC_REF_BOOT=1 DC_REF_CARDS=$O/$tag-cards-$src-cards bash "$here/ref.sh" "$exe" \
+            cards=$O/$tag-cards-$src-cards; [ "$src" = - ] && cards=$R/re/map/cards
+            (DC_DECOMP=$v DC_REF_BOOT=1 DC_REF_CARDS=$cards bash "$here/ref.sh" "$exe" \
                 "$tag-$v-$s" "$boot" --pad-script "$here/coverage/$s.pad" > "$O/$tag-$v-$s.line") &
         else
             pad=$here/coverage/$s.pad; [ -f "$pad" ] || pad=$here/coverage/wander.pad

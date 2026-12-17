@@ -1,5 +1,6 @@
 // The town editor's parts (Georama): CEditPartsInfo (each part's state, methods at 0x199f90..) and CEditGround's
-// placed objects (0x1a1880..), and the sprite table.
+// placed objects (0x1a1880..), and the sprite table. The info lives in the save data (save_data + 0x6E4 on): its
+// requests and completed events (GetRequest, GetCompEvent, SetCompEvent), the next parts, Clear and Initialize.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
@@ -429,4 +430,257 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x177b70, 0x177bdc);
+
+    namespace
+    {
+        // The guest's words by reference (this file's word() above reads a float).
+        uint32_t &gWord(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &gHalf(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
+        uint8_t &gByte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
+        uint64_t &gDword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
+    }
+
+    // void CEditPartsInfo::Clear(): the info cleared.
+    DC_ROUTINE(0x19a280, "Clear__14CEditPartsInfoFv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x19a28c: goto L19a28c;
+        default: break;
+        }
+        r[5] = {};
+        goto L19a2ac;
+    L19a28c:
+        r[3].ud[0] = sx(r[5].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        gWord(call, r[3].uw[0] + 0x70) = 0;
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L19a2ac:
+        r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19a28c))
+                return;
+            goto L19a28c;
+        }
+        return;
+    }
+    DC_RESUMES(0x19a280, 0x19a28c);
+
+    // void CEditPartsInfo::Initialize(int, EPARTS_INFO_HEADER *): the info set up from its header.
+    DC_ROUTINE(0x19a740, "Initialize__14CEditPartsInfoFiP18EPARTS_INFO_HEADER", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x19a774: goto L19a774;
+        default: break;
+        }
+        r[3].ud[0] = sx(r[5].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[7].ud[0] = sx(r[3].uw[0] << 3);
+        r[3].ud[0] = sx(r[7].uw[0] + r[4].uw[0]);
+        gWord(call, r[3].uw[0] + 0x64) = r[5].uw[0];
+        gWord(call, r[3].uw[0] + 0x6c) = 0;
+        gWord(call, r[3].uw[0] + 0x68) = 0;
+        gWord(call, r[3].uw[0] + 0x70) = 0;
+        r[5] = {};
+        goto L19a778;
+    L19a774:
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L19a778:
+        r[3].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19a774))
+                return;
+            goto L19a774;
+        }
+        r[3].ud[0] = sx(gWord(call, r[6].uw[0] + 0x8));
+        r[4].ud[0] = sx(r[7].uw[0] + r[4].uw[0]);
+        gWord(call, r[4].uw[0] + 0x80) = r[3].uw[0];
+        r[3].ud[0] = sx(gWord(call, r[6].uw[0] + 0xc));
+        gWord(call, r[4].uw[0] + 0x84) = r[3].uw[0];
+        gWord(call, r[4].uw[0] + 0x148) = r[6].uw[0];
+        return;
+    }
+    DC_RESUMES(0x19a740, 0x19a774);
+
+    // int CEditPartsInfo::GetRequest(int): a part's request.
+    DC_ROUTINE(0x19a140, "GetRequest__14CEditPartsInfoFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L19a154;
+        r[2].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L19a160;
+    L19a154:
+        r[2] = {};
+        goto L19a170;
+    L19a160:
+        r[2].ud[0] = sx(r[5].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4));
+    L19a170:
+        return;
+    }
+
+    // int CEditPartsInfo::GetCompEvent(int): whether a part's event is completed (GetPartsInfo).
+    DC_ROUTINE(0x19a100, "GetCompEvent__14CEditPartsInfoFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x19a110: goto L19a110;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x199fd0, 0x19a110)) // CEditPartsInfo::GetPartsInfo
+            return;
+    L19a110:
+        if (r[2].ud[0] != 0)
+            goto L19a124;
+        r[2] = {};
+        goto L19a130;
+    L19a124:
+        r[2].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4));
+        r[2].ud[0] = r[2].ud[0] & 0x1;
+        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+    L19a130:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x19a100, 0x19a110);
+
+    // void CEditPartsInfo::SetCompEvent(int, int): a part's event marked completed.
+    DC_ROUTINE(0x19a0a0, "SetCompEvent__14CEditPartsInfoFii", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x19a0b8: goto L19a0b8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[6];
+        if (call.callGuest(8, 0x199fd0, 0x19a0b8)) // CEditPartsInfo::GetPartsInfo
+            return;
+    L19a0b8:
+        if (r[2].ud[0] == 0)
+            goto L19a0ec;
+        if (r[16].ud[0] == 0)
+            goto L19a0dc;
+        r[3].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4));
+        r[3].ud[0] = r[3].ud[0] | 0x1;
+        gWord(call, r[2].uw[0] + 0x4) = r[3].uw[0];
+        goto L19a0ec;
+    L19a0dc:
+        r[4].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4));
+        r[3].ud[0] = sx(0xfffffffe);
+        r[3].ud[0] = r[4].ud[0] & r[3].ud[0];
+        gWord(call, r[2].uw[0] + 0x4) = r[3].uw[0];
+    L19a0ec:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x19a0a0, 0x19a0b8);
+
+    // int CEditPartsInfo::GetNextParts(int): the next part (CheckPartsInfo), -1 if none.
+    DC_ROUTINE(0x19a210, "GetNextParts__14CEditPartsInfoFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x19a23c: goto L19a23c;
+        case 0x19a250: goto L19a250;
+        case 0x19a228: goto L19a228;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+    L19a228:
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        r[4] = r[17];
+        r[5] = r[16];
+        if (call.callGuest(8, 0x199fd0, 0x19a23c)) // CEditPartsInfo::GetPartsInfo
+            return;
+    L19a23c:
+        if (r[2].ud[0] == 0)
+            goto L19a264;
+        r[4] = r[2];
+        if (call.callGuest(8, 0x199f90, 0x19a250)) // CheckPartsInfo
+            return;
+    L19a250:
+        if (r[2].ud[0] == 0)
+        {
+            if (call.checkpoint(32, 0x19a228))
+                return;
+            goto L19a228;
+        }
+        r[2] = r[16];
+        goto L19a268;
+    L19a264:
+        r[2].ud[0] = sx(0xffffffff);
+    L19a268:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x19a210, 0x19a23c, 0x19a250, 0x19a228);
+
+    // int CEditPartsInfo::GetNextPartsNum(int): the parts left (CheckPartsInfo).
+    DC_ROUTINE(0x19a180, "GetNextPartsNum__14CEditPartsInfoFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x19a1b8: goto L19a1b8;
+        case 0x19a1cc: goto L19a1cc;
+        case 0x19a1a8: goto L19a1a8;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[4];
+        r[16] = {};
+        r[17].ud[0] = sx(r[5].uw[0] + 0x1);
+        goto L19a1dc;
+    L19a1a8:
+        r[4] = r[18];
+        r[5] = r[17];
+        if (call.callGuest(8, 0x199fd0, 0x19a1b8)) // CEditPartsInfo::GetPartsInfo
+            return;
+    L19a1b8:
+        if (r[2].ud[0] == 0)
+            goto L19a1e8;
+        r[4] = r[2];
+        if (call.callGuest(8, 0x199f90, 0x19a1cc)) // CheckPartsInfo
+            return;
+    L19a1cc:
+        if (r[2].ud[0] == 0)
+            goto L19a1d8;
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+    L19a1d8:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L19a1dc:
+        r[2].ud[0] = sd(r[17].ud[0]) < 24 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19a1a8))
+                return;
+            goto L19a1a8;
+        }
+    L19a1e8:
+        r[2] = r[16];
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x19a180, 0x19a1b8, 0x19a1cc, 0x19a1a8);
 }

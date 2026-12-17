@@ -1,0 +1,332 @@
+// CStockItem, the save data's stock (save_data + 0x7FF8): items, weapons and attachments kept in town.
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
+
+#include "bozo/recomp.h"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace dc::game
+{
+    using namespace decomp;
+
+    namespace
+    {
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
+        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
+    }
+
+    // void CStockItem::Initialize(): the stock cleared.
+    DC_ROUTINE(0x23f590, "Initialize__10CStockItemFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x23f5b0: goto L23f5b0;
+        case 0x23f5c4: goto L23f5c4;
+        case 0x23f5d8: goto L23f5d8;
+        case 0x23f5ec: goto L23f5ec;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[5] = {};
+        r[6].ud[0] = 0x78;
+        if (call.callGuest(8, 0x103568, 0x23f5b0)) // memset
+            return;
+    L23f5b0:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x78);
+        r[5] = {};
+        r[6].ud[0] = 0x78;
+        if (call.callGuest(8, 0x103568, 0x23f5c4)) // memset
+            return;
+    L23f5c4:
+        r[4].ud[0] = sx(r[16].uw[0] + 0xf0);
+        r[5] = {};
+        r[6].ud[0] = 0x1d10;
+        if (call.callGuest(8, 0x103568, 0x23f5d8)) // memset
+            return;
+    L23f5d8:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x1e00);
+        r[5] = {};
+        r[6].ud[0] = 0x3c0;
+        if (call.callGuest(8, 0x103568, 0x23f5ec)) // memset
+            return;
+    L23f5ec:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x23f590, 0x23f5b0, 0x23f5c4, 0x23f5d8, 0x23f5ec);
+
+    // int CStockItem::SearchSpace(int, int): a free place of a kind.
+    DC_ROUTINE(0x23f600, "SearchSpace__10CStockItemFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2] = {};
+        r[3].ud[0] = 2;
+        if (r[6].ud[0] == r[3].ud[0])
+            goto L23f690;
+        r[3].ud[0] = 1;
+        if (r[6].ud[0] == r[3].ud[0])
+            goto L23f664;
+        if (r[6].ud[0] == 0)
+            goto L23f62c;
+        goto L23f6b4;
+    L23f62c:
+        r[2].ud[0] = sx(r[5].uw[0] << 1);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[3].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L23f658;
+        r[1].ud[0] = sd(r[2].ud[0]) < 256 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L23f658;
+        goto L23f6b4;
+    L23f658:
+        r[2] = {};
+        goto L23f6b4;
+    L23f664:
+        r[3].ud[0] = sx(r[5].uw[0] << 5);
+        r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xf0)));
+        r[3].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+            goto L23f6b4;
+        r[2] = r[4];
+        goto L23f6b4;
+    L23f690:
+        r[2].ud[0] = sx(r[5].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x1e00)));
+        r[1].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L23f6b4;
+        r[2] = {};
+        goto L23f6b4;
+    L23f6b4:
+        return;
+    }
+
+    // int CStockItem::GetNowModeSpace(int): the free places of a kind (SearchSpace).
+    DC_ROUTINE(0x23ff90, "GetNowModeSpace__10CStockItemFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x23fff0: goto L23fff0;
+        case 0x23ffdc: goto L23ffdc;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[19] = r[4];
+        r[18] = r[5];
+        r[16].ud[0] = sx(0xffffffff);
+        r[2].ud[0] = 0x290000;
+        r[4].ud[0] = 0x296038;
+        r[3].ud[0] = sx(call.sp() + 0x50);
+        r[2].ud[0] = dword(call, r[4].uw[0]);
+        f[0] = word(call, 0x296040);
+        dword(call, r[3].uw[0]) = r[2].ud[0];
+        word(call, r[3].uw[0] + 0x8) = f[0];
+        r[17] = {};
+        goto L240008;
+    L23ffdc:
+        r[4] = r[19];
+        r[5] = r[17];
+        r[6] = r[18];
+        if (call.callGuest(8, 0x23f600, 0x23fff0)) // CStockItem::SearchSpace
+            return;
+    L23fff0:
+        if (r[2].ud[0] != 0)
+            goto L240004;
+        r[16] = r[17];
+        goto L240020;
+    L240004:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L240008:
+        r[2].ud[0] = sx(r[18].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x50));
+        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x23ffdc))
+                return;
+            goto L23ffdc;
+        }
+    L240020:
+        r[2] = r[16];
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x23ff90, 0x23fff0, 0x23ffdc);
+
+    // void CStockItem::SetItemToPos(int, short *, short *): an item put at a place.
+    DC_ROUTINE(0x23f6c0, "SetItemToPos__10CStockItemFiPsPs", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        r[3].ud[0] = sx(r[5].uw[0] << 1);
+        r[5].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
+        half(call, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, r[6].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x78)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
+        half(call, r[5].uw[0] + 0x78) = static_cast<uint16_t>(r[3].uw[0]);
+        half(call, r[7].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+        return;
+    }
+
+    // void CStockItem::GetItemInfo(int, short *, short *): the item at a place.
+    DC_ROUTINE(0x23f6f0, "GetItemInfo__10CStockItemFiPsPs", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        r[3].ud[0] = sx(r[5].uw[0] << 1);
+        r[4].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        half(call, r[6].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x78)));
+        half(call, r[7].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        return;
+    }
+
+    // void CStockItem::SetWepToPos(int, WEAPON_HAVE *): a weapon put at a place.
+    DC_ROUTINE(0x23f710, "SetWepToPos__10CStockItemFiP11WEAPON_HAVE", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x23f74c: goto L23f74c;
+        case 0x23f760: goto L23f760;
+        case 0x23f774: goto L23f774;
+        default: break;
+        }
+        call.open(0x130, saves);
+        r[17] = r[6];
+        r[2].ud[0] = sx(r[5].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[16].ud[0] = sx(r[2].uw[0] + 0xf0);
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[5] = r[16];
+        r[6].ud[0] = 0xf8;
+        if (call.callGuest(8, 0x1033b0, 0x23f74c)) // memcpy
+            return;
+    L23f74c:
+        r[4] = r[16];
+        r[5] = r[17];
+        r[6].ud[0] = 0xf8;
+        if (call.callGuest(8, 0x1033b0, 0x23f760)) // memcpy
+            return;
+    L23f760:
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        r[6].ud[0] = 0xf8;
+        if (call.callGuest(8, 0x1033b0, 0x23f774)) // memcpy
+            return;
+    L23f774:
+        call.close(0x130, saves);
+    }
+    DC_RESUMES(0x23f710, 0x23f74c, 0x23f760, 0x23f774);
+
+    // WEAPON_HAVE *CStockItem::GetWeaponInfo(int, WEAPON_HAVE *): the weapon at a place, copied.
+    DC_ROUTINE(0x23f790, "GetWeaponInfo__10CStockItemFiP11WEAPON_HAVE", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x23f7bc: goto L23f7bc;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(r[5].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[4] = r[6];
+        r[5].ud[0] = sx(r[2].uw[0] + 0xf0);
+        r[6].ud[0] = 0xf8;
+        if (call.callGuest(8, 0x1033b0, 0x23f7bc)) // memcpy
+            return;
+    L23f7bc:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x23f790, 0x23f7bc);
+
+    // void CStockItem::SetAttachToPos(int, ATTACH_LIST *): an attachment put at a place.
+    DC_ROUTINE(0x23f7d0, "SetAttachToPos__10CStockItemFiP11ATTACH_LIST", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x23f804: goto L23f804;
+        case 0x23f818: goto L23f818;
+        case 0x23f82c: goto L23f82c;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[17] = r[6];
+        r[2].ud[0] = sx(r[5].uw[0] << 5);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[16].ud[0] = sx(r[2].uw[0] + 0x1e00);
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[5] = r[16];
+        r[6].ud[0] = 0x20;
+        if (call.callGuest(8, 0x1033b0, 0x23f804)) // memcpy
+            return;
+    L23f804:
+        r[4] = r[16];
+        r[5] = r[17];
+        r[6].ud[0] = 0x20;
+        if (call.callGuest(8, 0x1033b0, 0x23f818)) // memcpy
+            return;
+    L23f818:
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        r[6].ud[0] = 0x20;
+        if (call.callGuest(8, 0x1033b0, 0x23f82c)) // memcpy
+            return;
+    L23f82c:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x23f7d0, 0x23f804, 0x23f818, 0x23f82c);
+
+    // ATTACH_LIST *CStockItem::GetAttachInfo(int, ATTACH_LIST *): the attachment at a place, copied.
+    DC_ROUTINE(0x23f850, "GetAttachInfo__10CStockItemFiP11ATTACH_LIST", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x23f874: goto L23f874;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(r[5].uw[0] << 5);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[4] = r[6];
+        r[5].ud[0] = sx(r[2].uw[0] + 0x1e00);
+        r[6].ud[0] = 0x20;
+        if (call.callGuest(8, 0x1033b0, 0x23f874)) // memcpy
+            return;
+    L23f874:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x23f850, 0x23f874);
+}

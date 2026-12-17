@@ -1,0 +1,1137 @@
+// CSaveData, the game's save data (save_data at 0x1CD4140, 0x131C0 bytes; reached through the pointer at 0x2A250C):
+// its accessors and small setters. Its layout as these read it: the menu cursor's state (+0x650 and on), the game
+// flags (bits from +0x268), the int flags (+0x668), the characters' names (64 bytes each from +0x48), the time
+// (+0x1D0 now, +0x1D4 the play time, +0x1D8 the day), the fishing points and ranks (+0x1DC, 16 bytes each from
+// +0x1E0), the ground data (+0x67C), the edit parts info (+0x6E4), the map flags (+0x6E8) and map-init flags
+// (+0x1AE8), the parts (16 bytes each from +0x924), the NPCs' data (+0x1144), the quest dungeons (+0x2F98), the
+// element data (256 bytes each from +0x4CCC), the dungeon status (CDngStatusData, +0x540C), the stock (CStockItem,
+// +0x7FF8).
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
+
+#include "bozo/recomp.h"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace dc::game
+{
+    using namespace decomp;
+
+    namespace
+    {
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
+        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
+    }
+
+    // CSaveData::CSaveData(): the menu cursor placed (InitPos), then Initialize.
+    DC_ROUTINE(0x158d30, "__ct__9CSaveDataFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x158d50: goto L158d50;
+        case 0x158d5c: goto L158d5c;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        half(call, r[4].uw[0] + 0x650) = static_cast<uint16_t>(0);
+        r[4].ud[0] = sx(r[16].uw[0] + 0x650);
+        if (call.callGuest(8, 0x158ae0, 0x158d50)) // CMenuCursor::InitPos
+            return;
+    L158d50:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x158b60, 0x158d5c)) // CSaveData::Initialize
+            return;
+    L158d5c:
+        r[2] = r[16];
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x158d30, 0x158d50, 0x158d5c);
+
+    // SV_CONFIG_SYS *CSaveData::GetConfigData(): the config (at the data's start).
+    DC_ROUTINE(0x157b30, "GetConfigData__9CSaveDataFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2] = r[4];
+        return;
+    }
+
+    // void CSaveData::ConvertConfig(SV_CONFIG_SYS *): the config to the system's copy.
+    DC_ROUTINE(0x158940, "ConvertConfig__9CSaveDataFP13SV_CONFIG_SYS", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x158984: goto L158984;
+        case 0x15899c: goto L15899c;
+        case 0x158990: goto L158990;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[5];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x650)));
+        word(call, r[4].uw[0] + 0x40) = r[2].uw[0];
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x68b8));
+        word(call, r[4].uw[0] + 0x3c) = r[2].uw[0];
+        r[16] = r[4];
+        r[4] = r[17];
+        r[5] = {};
+        r[6].ud[0] = 0x40;
+        if (call.callGuest(8, 0x103568, 0x158984)) // memset
+            return;
+    L158984:
+        r[5] = {};
+        goto L1589d4;
+    L158990:
+        r[6] = {};
+        goto L1589c4;
+    L15899c:
+        r[3].ud[0] = sx(r[6].uw[0] << 2);
+        r[3].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+        r[3].ud[0] = sx(r[5].uw[0] << 3);
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 1);
+        r[3].ud[0] = sx(r[17].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
+        byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L1589c4:
+        r[3].ud[0] = sd(r[6].ud[0]) < 18 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x15899c))
+                return;
+            goto L15899c;
+        }
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L1589d4:
+        r[3].ud[0] = sd(r[5].ud[0]) < 3 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158990))
+                return;
+            goto L158990;
+        }
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x158940, 0x158984, 0x15899c, 0x158990);
+
+    // void CSaveData::InvertConfig(SV_CONFIG_SYS *): the config from the system's copy, the menu cursor placed.
+    DC_ROUTINE(0x158a00, "InvertConfig__9CSaveDataFP13SV_CONFIG_SYS", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x158a1c: goto L158a1c;
+        case 0x158a70: goto L158a70;
+        case 0x158ab4: goto L158ab4;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[6] = {};
+        goto L158a58;
+    L158a1c:
+        r[4].ud[0] = sx(r[6].uw[0] + r[5].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x12)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0])));
+        if (r[2].ud[0] == r[3].ud[0])
+            goto L158a3c;
+        r[2] = {};
+        goto L158ac8;
+    L158a3c:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x24)));
+        if (r[2].ud[0] == r[3].ud[0])
+            goto L158a54;
+        r[2] = {};
+        goto L158ac8;
+    L158a54:
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L158a58:
+        r[2].ud[0] = sd(r[6].ud[0]) < 18 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158a1c))
+                return;
+            goto L158a1c;
+        }
+        r[4] = {};
+        goto L158a88;
+    L158a70:
+        r[2].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        word(call, r[2].uw[0]) = r[3].uw[0];
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L158a88:
+        r[2].ud[0] = sd(r[4].ud[0]) < 18 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158a70))
+                return;
+            goto L158a70;
+        }
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x40));
+        half(call, r[16].uw[0] + 0x650) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x650)));
+        if (r[2].ud[0] == 0)
+            goto L158ab4;
+        r[4].ud[0] = sx(r[16].uw[0] + 0x650);
+        if (call.callGuest(8, 0x158ae0, 0x158ab4)) // CMenuCursor::InitPos
+            return;
+    L158ab4:
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x3c));
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] - 0x68b8) = r[2].uw[0];
+        r[2].ud[0] = 1;
+    L158ac8:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x158a00, 0x158a1c, 0x158a70, 0x158ab4);
+
+    // CMenuCursor *CSaveData::GetMenuCursor(): the menu cursor (+0x650).
+    DC_ROUTINE(0x157b40, "GetMenuCursor__9CSaveDataFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(r[4].uw[0] + 0x650);
+        return;
+    }
+
+    // char *CSaveData::GetCharaName(int): a character's name (64 bytes each from +0x48).
+    DC_ROUTINE(0x157b50, "GetCharaName__9CSaveDataFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L157b64;
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L157b70;
+    L157b64:
+        r[2] = {};
+        goto L157b7c;
+    L157b70:
+        r[2].ud[0] = sx(r[5].uw[0] << 6);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x48);
+    L157b7c:
+        return;
+    }
+
+    // float CSaveData::GetNowTime(): the time of day (+0x1D0).
+    DC_ROUTINE(0x157bd0, "GetNowTime__9CSaveDataFv", leaf, f0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        f[0] = word(call, r[4].uw[0] + 0x1d0);
+        return;
+    }
+
+    // void CSaveData::SetNowTime(float): the time of day set.
+    DC_ROUTINE(0x157bc0, "SetNowTime__9CSaveDataFf", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        word(call, r[4].uw[0] + 0x1d0) = f[12];
+        return;
+    }
+
+    // void CSaveData::AddNowTime(float): the time of day moved on; past its day, the day turns (AddDay).
+    DC_ROUTINE(0x157be0, "AddNowTime__9CSaveDataFf", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x157c24: goto L157c24;
+        case 0x157c38: goto L157c38;
+        case 0x157c50: goto L157c50;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        f[1] = word(call, r[4].uw[0] + 0x1d0);
+        f[0] = bozo::fadd(call.ctx, f[1], f[12]);
+        word(call, r[4].uw[0] + 0x1d0) = f[0];
+        r[3].ud[0] = 0x41080000;
+        f[0] = r[3].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L157c50;
+        }
+        f[12] = word(call, r[16].uw[0] + 0x1d0);
+        if (call.callGuest(8, 0x111240, 0x157c24)) // fptodp
+            return;
+    L157c24:
+        r[3].ud[0] = 0x40210000;
+        r[5].ud[0] = r[3].ud[0] << 32;
+        r[4] = r[2];
+        if (call.callGuest(8, 0x100180, 0x157c38)) // _dpfge
+            return;
+    L157c38:
+        if (r[2].ud[0] == 0)
+            goto L157c50;
+        r[4] = r[16];
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x157d10, 0x157c50)) // CSaveData::AddDay
+            return;
+    L157c50:
+        f[1] = word(call, r[16].uw[0] + 0x1d0);
+        r[3].ud[0] = 0x41400000;
+        f[0] = r[3].uw[0];
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L157c78;
+        }
+        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, r[16].uw[0] + 0x1d0) = f[0];
+    L157c78:
+        f[1] = word(call, r[16].uw[0] + 0x1d0);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L157ca8;
+        }
+        r[3].ud[0] = 0x41400000;
+        f[0] = r[3].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[16].uw[0] + 0x1d0) = f[0];
+    L157ca8:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x157be0, 0x157c24, 0x157c38, 0x157c50);
+
+    // int CSaveData::GetPlayTime(): the play time in frames (+0x1D4).
+    DC_ROUTINE(0x157bb0, "GetPlayTime__9CSaveDataFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1d4));
+        return;
+    }
+
+    // int CSaveData::GetDay(): the day (+0x1D8).
+    DC_ROUTINE(0x157d00, "GetDay__9CSaveDataFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        return;
+    }
+
+    // void CSaveData::SetDay(int): the day set.
+    DC_ROUTINE(0x157cc0, "SetDay__9CSaveDataFi", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        word(call, r[4].uw[0] + 0x1d8) = r[5].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        r[1].ud[0] = sd(r[3].ud[0]) < 9999 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L157cdc;
+        r[3].ud[0] = 0x270e;
+        word(call, r[4].uw[0] + 0x1d8) = r[3].uw[0];
+    L157cdc:
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        if (sd(r[3].ud[0]) >= 0)
+            goto L157cec;
+        word(call, r[4].uw[0] + 0x1d8) = 0;
+    L157cec:
+        return;
+    }
+
+    // int CSaveData::AddDay(int): days added (SetDay).
+    DC_ROUTINE(0x157d10, "AddDay__9CSaveDataFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x157d30: goto L157d30;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
+        word(call, r[4].uw[0] + 0x1d8) = r[2].uw[0];
+        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        if (call.callGuest(8, 0x157cc0, 0x157d30)) // CSaveData::SetDay
+            return;
+    L157d30:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x157d10, 0x157d30);
+
+    // void CSaveData::SetFishingPoint(int): the fishing points (+0x1DC) set.
+    DC_ROUTINE(0x157d80, "SetFishingPoint__9CSaveDataFi", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        word(call, r[4].uw[0] + 0x1dc) = r[5].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        r[1].ud[0] = sd(r[3].ud[0]) < 10000 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L157d9c;
+        r[3].ud[0] = 0x270f;
+        word(call, r[4].uw[0] + 0x1dc) = r[3].uw[0];
+    L157d9c:
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        if (sd(r[3].ud[0]) >= 0)
+            goto L157dac;
+        word(call, r[4].uw[0] + 0x1dc) = 0;
+    L157dac:
+        return;
+    }
+
+    // void CSaveData::AddFishingPoint(int): fishing points added.
+    DC_ROUTINE(0x157d40, "AddFishingPoint__9CSaveDataFi", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        word(call, r[4].uw[0] + 0x1dc) = r[3].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        r[1].ud[0] = sd(r[3].ud[0]) < 10000 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L157d64;
+        r[3].ud[0] = 0x270f;
+        word(call, r[4].uw[0] + 0x1dc) = r[3].uw[0];
+    L157d64:
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        if (sd(r[3].ud[0]) >= 0)
+            goto L157d74;
+        word(call, r[4].uw[0] + 0x1dc) = 0;
+    L157d74:
+        return;
+    }
+
+    // int CSaveData::GetFishingRank(int): a fish's rank (16 bytes each from +0x1E0).
+    DC_ROUTINE(0x157f40, "GetFishingRank__9CSaveDataFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        if (sd(r[5].ud[0]) < 0)
+            goto L157f54;
+        r[2].ud[0] = sd(r[5].ud[0]) < 64 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L157f60;
+    L157f54:
+        r[2] = {};
+        goto L157fa0;
+    L157f60:
+        r[2].ud[0] = sx(r[5].uw[0] << 4);
+        r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        f[1] = word(call, r[3].uw[0] + 0x1e4);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L157f90;
+        }
+        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x1e0));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L157f9c;
+    L157f90:
+        r[2] = {};
+        goto L157fa0;
+    L157f9c:
+        r[2].ud[0] = sx(r[3].uw[0] + 0x1e0);
+    L157fa0:
+        return;
+    }
+
+    // int CSaveData::GetGameFlag(int): a game flag (a bit from +0x268).
+    DC_ROUTINE(0x158200, "GetGameFlag__9CSaveDataFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) >= 0)
+            goto L158214;
+        r[2] = {};
+        goto L15826c;
+    L158214:
+        r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[5].uw[0]) >> 5));
+        r[2].ud[0] = sd(r[6].ud[0]) < 256 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158230;
+        r[2] = {};
+        goto L15826c;
+    L158230:
+        r[3].ud[0] = r[5].ud[0] & 0x1f;
+        if (sd(r[5].ud[0]) >= 0)
+            goto L158248;
+        if (r[3].ud[0] == 0)
+            goto L158248;
+        r[3].ud[0] = sx(r[3].uw[0] - 0x20);
+    L158248:
+        r[2].ud[0] = 1;
+        r[3].ud[0] = sx(r[2].uw[0] << (r[3].uw[0] & 31));
+        r[2].ud[0] = sx(r[6].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x268));
+        r[2].ud[0] = r[2].ud[0] & r[3].ud[0];
+        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+    L15826c:
+        return;
+    }
+
+    // int CSaveData::SetGameFlag(int, int): a game flag set or cleared.
+    DC_ROUTINE(0x158280, "SetGameFlag__9CSaveDataFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) >= 0)
+            goto L158294;
+        r[2] = {};
+        goto L15830c;
+    L158294:
+        r[7].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[5].uw[0]) >> 5));
+        r[2].ud[0] = sd(r[7].ud[0]) < 256 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1582b0;
+        r[2] = {};
+        goto L15830c;
+    L1582b0:
+        r[3].ud[0] = r[5].ud[0] & 0x1f;
+        if (sd(r[5].ud[0]) >= 0)
+            goto L1582c8;
+        if (r[3].ud[0] == 0)
+            goto L1582c8;
+        r[3].ud[0] = sx(r[3].uw[0] - 0x20);
+    L1582c8:
+        r[2].ud[0] = 1;
+        r[5].ud[0] = sx(r[2].uw[0] << (r[3].uw[0] & 31));
+        r[2].ud[0] = sx(r[7].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0x268;
+        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = ~(r[5].ud[0] | 0);
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = r[2].ud[0] & r[3].ud[0];
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        if (r[6].ud[0] == 0)
+            goto L158308;
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = r[2].ud[0] | r[5].ud[0];
+        word(call, r[4].uw[0]) = r[2].uw[0];
+    L158308:
+        r[2] = r[6];
+    L15830c:
+        return;
+    }
+
+    // int CSaveData::GetGameIntFlag(int): an int flag (+0x668).
+    DC_ROUTINE(0x158320, "GetGameIntFlag__9CSaveDataFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158338;
+        r[2] = {};
+        goto L158350;
+    L158338:
+        r[2].ud[0] = sx(r[5].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x668));
+    L158350:
+        return;
+    }
+
+    // int CSaveData::SetGameIntFlag(int, int): an int flag set.
+    DC_ROUTINE(0x158360, "SetGameIntFlag__9CSaveDataFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158378;
+        r[2] = {};
+        goto L158390;
+    L158378:
+        r[2].ud[0] = sx(r[5].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] + 0x668) = r[6].uw[0];
+        r[2] = r[6];
+    L158390:
+        return;
+    }
+
+    // void *CSaveData::GetGrdData(int): the ground data (+0x67C).
+    DC_ROUTINE(0x157fb0, "GetGrdData__9CSaveDataFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L157fc4;
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L157fd0;
+    L157fc4:
+        r[2] = {};
+        goto L157fe0;
+    L157fd0:
+        r[2].ud[0] = 0xbb8;
+        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x67c);
+    L157fe0:
+        return;
+    }
+
+    // CEditPartsInfo *CSaveData::GetEditPartsInfo(int, int): a village's edit parts info (from +0x6E4).
+    DC_ROUTINE(0x157ff0, "GetEditPartsInfo__9CSaveDataFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L158004;
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158010;
+    L158004:
+        r[2] = {};
+        goto L158050;
+    L158010:
+        if (sd(r[6].ud[0]) < 0)
+            goto L158024;
+        r[2].ud[0] = sd(r[6].ud[0]) < 24 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158030;
+    L158024:
+        r[2] = {};
+        goto L158050;
+    L158030:
+        r[2].ud[0] = 0xbb8;
+        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
+        r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[6].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x6e4);
+    L158050:
+        return;
+    }
+
+    // int CSaveData::GetMapFlag(int, int): a map flag (bits from +0x6E8).
+    DC_ROUTINE(0x1583a0, "GetMapFlag__9CSaveDataFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L1583b4;
+        r[2].ud[0] = sd(r[5].ud[0]) < 80 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1583c0;
+    L1583b4:
+        r[2] = {};
+        goto L158434;
+    L1583c0:
+        if (sd(r[6].ud[0]) >= 0)
+            goto L1583d4;
+        r[2] = {};
+        goto L158434;
+    L1583d4:
+        r[7].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[6].uw[0]) >> 5));
+        r[2].ud[0] = sd(r[7].ud[0]) < 16 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1583f0;
+        r[2] = {};
+        goto L158434;
+    L1583f0:
+        r[3].ud[0] = r[6].ud[0] & 0x1f;
+        if (sd(r[6].ud[0]) >= 0)
+            goto L158408;
+        if (r[3].ud[0] == 0)
+            goto L158408;
+        r[3].ud[0] = sx(r[3].uw[0] - 0x20);
+    L158408:
+        r[2].ud[0] = 1;
+        r[6].ud[0] = sx(r[2].uw[0] << (r[3].uw[0] & 31));
+        r[2].ud[0] = sx(r[5].uw[0] << 6);
+        r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[7].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x6e8));
+        r[2].ud[0] = r[2].ud[0] & r[6].ud[0];
+        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+    L158434:
+        return;
+    }
+
+    // int CSaveData::SetMapFlag(int, int, int): a map flag set or cleared.
+    DC_ROUTINE(0x158440, "SetMapFlag__9CSaveDataFiii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L158454;
+        r[2].ud[0] = sd(r[5].ud[0]) < 80 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158460;
+    L158454:
+        r[2] = {};
+        goto L1584f4;
+    L158460:
+        if (sd(r[6].ud[0]) >= 0)
+            goto L158474;
+        r[2] = {};
+        goto L1584f4;
+    L158474:
+        r[8].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[6].uw[0]) >> 5));
+        r[2].ud[0] = sd(r[8].ud[0]) < 16 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158490;
+        r[2] = {};
+        goto L1584f4;
+    L158490:
+        r[3].ud[0] = r[6].ud[0] & 0x1f;
+        if (sd(r[6].ud[0]) >= 0)
+            goto L1584a8;
+        if (r[3].ud[0] == 0)
+            goto L1584a8;
+        r[3].ud[0] = sx(r[3].uw[0] - 0x20);
+    L1584a8:
+        r[2].ud[0] = 1;
+        r[6].ud[0] = sx(r[2].uw[0] << (r[3].uw[0] & 31));
+        r[2].ud[0] = sx(r[5].uw[0] << 6);
+        r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[8].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0x6e8;
+        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = ~(r[6].ud[0] | 0);
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = r[2].ud[0] & r[3].ud[0];
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        if (r[7].ud[0] == 0)
+            goto L1584f0;
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = r[2].ud[0] | r[6].ud[0];
+        word(call, r[4].uw[0]) = r[2].uw[0];
+    L1584f0:
+        r[2] = r[7];
+    L1584f4:
+        return;
+    }
+
+    // int CSaveData::GetMapInitFlag(int, int): a map-init flag (bits from +0x1AE8).
+    DC_ROUTINE(0x158500, "GetMapInitFlag__9CSaveDataFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L158514;
+        r[2].ud[0] = sd(r[5].ud[0]) < 80 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158520;
+    L158514:
+        r[2] = {};
+        goto L158594;
+    L158520:
+        if (sd(r[6].ud[0]) >= 0)
+            goto L158534;
+        r[2] = {};
+        goto L158594;
+    L158534:
+        r[7].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[6].uw[0]) >> 5));
+        r[2].ud[0] = sd(r[7].ud[0]) < 16 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158550;
+        r[2] = {};
+        goto L158594;
+    L158550:
+        r[3].ud[0] = r[6].ud[0] & 0x1f;
+        if (sd(r[6].ud[0]) >= 0)
+            goto L158568;
+        if (r[3].ud[0] == 0)
+            goto L158568;
+        r[3].ud[0] = sx(r[3].uw[0] - 0x20);
+    L158568:
+        r[2].ud[0] = 1;
+        r[6].ud[0] = sx(r[2].uw[0] << (r[3].uw[0] & 31));
+        r[2].ud[0] = sx(r[5].uw[0] << 6);
+        r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[7].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x1ae8));
+        r[2].ud[0] = r[2].ud[0] & r[6].ud[0];
+        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+    L158594:
+        return;
+    }
+
+    // int CSaveData::SetMapInitFlag(int, int, int): a map-init flag set or cleared.
+    DC_ROUTINE(0x1585a0, "SetMapInitFlag__9CSaveDataFiii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L1585b4;
+        r[2].ud[0] = sd(r[5].ud[0]) < 80 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1585c0;
+    L1585b4:
+        r[2] = {};
+        goto L158654;
+    L1585c0:
+        if (sd(r[6].ud[0]) >= 0)
+            goto L1585d4;
+        r[2] = {};
+        goto L158654;
+    L1585d4:
+        r[8].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[6].uw[0]) >> 5));
+        r[2].ud[0] = sd(r[8].ud[0]) < 16 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1585f0;
+        r[2] = {};
+        goto L158654;
+    L1585f0:
+        r[3].ud[0] = r[6].ud[0] & 0x1f;
+        if (sd(r[6].ud[0]) >= 0)
+            goto L158608;
+        if (r[3].ud[0] == 0)
+            goto L158608;
+        r[3].ud[0] = sx(r[3].uw[0] - 0x20);
+    L158608:
+        r[2].ud[0] = 1;
+        r[6].ud[0] = sx(r[2].uw[0] << (r[3].uw[0] & 31));
+        r[2].ud[0] = sx(r[5].uw[0] << 6);
+        r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[8].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0x1ae8;
+        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = ~(r[6].ud[0] | 0);
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = r[2].ud[0] & r[3].ud[0];
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        if (r[7].ud[0] == 0)
+            goto L158650;
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = r[2].ud[0] | r[6].ud[0];
+        word(call, r[4].uw[0]) = r[2].uw[0];
+    L158650:
+        r[2] = r[7];
+    L158654:
+        return;
+    }
+
+    // void CSaveData::GetParts(int, int *): a part's counts (16 bytes each from +0x924).
+    DC_ROUTINE(0x158060, "GetParts__9CSaveDataFiPi", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x15809c: goto L15809c;
+        default: break;
+        }
+        if (sd(r[5].ud[0]) < 0)
+            goto L158074;
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158080;
+    L158074:
+        r[2] = {};
+        goto L1580c4;
+    L158080:
+        r[2].ud[0] = 0xbb8;
+        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x924);
+        r[4] = {};
+        goto L1580b4;
+    L15809c:
+        r[3].ud[0] = sx(r[4].uw[0] << 4);
+        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        if (sd(r[3].ud[0]) < 0)
+            goto L1580c0;
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L1580b4:
+        r[3].ud[0] = sd(r[4].ud[0]) < 130 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x15809c))
+                return;
+            goto L15809c;
+        }
+    L1580c0:
+        word(call, r[6].uw[0]) = r[4].uw[0];
+    L1580c4:
+        return;
+    }
+    DC_RESUMES(0x158060, 0x15809c);
+
+    // void *CSaveData::GetGrdNPCData(int, int): an NPC's data (from +0x1144).
+    DC_ROUTINE(0x1580d0, "GetGrdNPCData__9CSaveDataFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x1580e0: goto L1580e0;
+        default: break;
+        }
+        r[2].ud[0] = sd(r[5].ud[0]) < 11 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158138;
+        r[6] = {};
+    L1580e0:
+        r[3].ud[0] = sx(r[6].uw[0] << 2);
+        r[2].ud[0] = 0x260000;
+        r[2].ud[0] = 0x25df50;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L158108;
+        r[2] = {};
+        goto L158198;
+    L158108:
+        if (r[5].ud[0] != r[2].ud[0])
+            goto L15812c;
+        r[2].ud[0] = sx(r[6].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x52cc);
+        goto L158198;
+    L15812c:
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        if (call.checkpoint(32, 0x1580e0))
+            return;
+        goto L1580e0;
+    L158138:
+        if (sd(r[5].ud[0]) < 0)
+            goto L15814c;
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158158;
+    L15814c:
+        r[2] = {};
+        goto L158198;
+    L158158:
+        if (sd(r[6].ud[0]) < 0)
+            goto L15816c;
+        r[2].ud[0] = sd(r[6].ud[0]) < 20 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158178;
+    L15816c:
+        r[2] = {};
+        goto L158198;
+    L158178:
+        r[2].ud[0] = 0xbb8;
+        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
+        r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[6].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x1144);
+    L158198:
+        return;
+    }
+    DC_RESUMES(0x1580d0, 0x1580e0);
+
+    // int CSaveData::VisitMap(int, int): whether a map was visited, or marks it.
+    DC_ROUTINE(0x158800, "VisitMap__9CSaveDataFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L158814;
+        r[2].ud[0] = sd(r[5].ud[0]) < 80 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L158820;
+    L158814:
+        r[2] = {};
+        goto L158860;
+    L158820:
+        r[2].ud[0] = sx(r[5].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0x2ee8;
+        r[3].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[1].ud[0] = sd(r[2].ud[0]) < 10000 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L158858;
+        r[2].ud[0] = 0x270f;
+        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+    L158858:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+    L158860:
+        return;
+    }
+
+    // int CSaveData::QuestDungeon(int, int): a dungeon's quest state (+0x2F98), or sets it.
+    DC_ROUTINE(0x158870, "QuestDungeon__9CSaveDataFii", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = 6;
+        if (r[5].ud[0] != r[2].ud[0])
+            goto L1588d4;
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x2f98));
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] + 0x2f98) = r[2].uw[0];
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x2f98));
+        r[1].ud[0] = sd(r[2].ud[0]) < 10000 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L1588c0;
+        r[2].ud[0] = 0x270f;
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] + 0x2f98) = r[2].uw[0];
+    L1588c0:
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x2f98));
+        goto L158934;
+    L1588d4:
+        if (sd(r[5].ud[0]) < 0)
+            goto L1588e8;
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1588f4;
+    L1588e8:
+        r[2] = {};
+        goto L158934;
+    L1588f4:
+        r[2].ud[0] = sx(r[5].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0x2f88;
+        r[3].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[2].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[1].ud[0] = sd(r[2].ud[0]) < 10000 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L15892c;
+        r[2].ud[0] = 0x270f;
+        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+    L15892c:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+    L158934:
+        return;
+    }
+
+    // void *CSaveData::GetElemData(int): an element's data (256 bytes each from +0x4CCC).
+    DC_ROUTINE(0x1581a0, "GetElemData__9CSaveDataFi", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        if (sd(r[5].ud[0]) < 0)
+            goto L1581b4;
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L1581c0;
+    L1581b4:
+        r[2] = {};
+        goto L1581cc;
+    L1581c0:
+        r[2].ud[0] = sx(r[5].uw[0] << 8);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x4ccc);
+    L1581cc:
+        return;
+    }
+
+    // int CSaveData::AtraChipGet(int, int): an Atla chip got (its element data).
+    DC_ROUTINE(0x158760, "AtraChipGet__9CSaveDataFii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x158778: goto L158778;
+        case 0x1587ac: goto L1587ac;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[6];
+        if (call.callGuest(8, 0x1581a0, 0x158778)) // CSaveData::GetElemData
+            return;
+    L158778:
+        if (sd(r[16].ud[0]) >= 0)
+            goto L15878c;
+        r[2] = {};
+        goto L1587e0;
+    L15878c:
+        if (r[2].ud[0] != 0)
+            goto L1587a0;
+        r[2] = {};
+        goto L1587e0;
+    L1587a0:
+        r[4] = {};
+        goto L1587d0;
+    L1587ac:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        if (sd(r[3].ud[0]) >= 0)
+            goto L1587c8;
+        half(call, r[2].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
+        r[2].ud[0] = 1;
+        goto L1587e0;
+    L1587c8:
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x2);
+    L1587d0:
+        r[3].ud[0] = sd(r[4].ud[0]) < 128 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1587ac))
+                return;
+            goto L1587ac;
+        }
+        r[2] = {};
+    L1587e0:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x158760, 0x158778, 0x1587ac);
+
+    // CDngStatusData *CSaveData::GetDngStatus(): the dungeon status (+0x540C).
+    DC_ROUTINE(0x1581e0, "GetDngStatus__9CSaveDataFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(r[4].uw[0] + 0x540c);
+        return;
+    }
+
+    // CStockItem *CSaveData::GetStockItem(): the stock (+0x7FF8).
+    DC_ROUTINE(0x1581f0, "GetStockItem__9CSaveDataFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(r[4].uw[0] + 0x60b0);
+        r[2].ud[0] = sx(r[2].uw[0] + 0x7ff8);
+        return;
+    }
+}

@@ -20,6 +20,7 @@
 #include <vector>
 #include <algorithm>
 #include "dc_native_api.h"
+#include "dc/decomp/watch.h"
 #include "dun_functions.h"
 #include "title_functions.h"
 #ifdef DC_AUDIT_INDIRECT
@@ -389,9 +390,13 @@ int main(int argc, char **argv)
             audio.open();
 #endif
         uint64_t frames = 0;
+        // DC_WATCH=lo-hi: the census of a guest block's readers and writers (decomp/include/dc/decomp/watch.h).
+        dc::decomp::watch::start(d.runtime().memory.ram(), [&d]
+                                 { const auto *frame = d.currentFrame(); return frame ? frame->ctx.pc : 0u; });
         try
         {
             frames = host.run();
+            dc::decomp::watch::stop();
         }
         catch (const std::exception &e)
         {
@@ -406,6 +411,7 @@ int main(int argc, char **argv)
                 std::fclose(f);
             }
         std::printf("[dc] frames=%llu end=%s\n", (unsigned long long)frames, host.endReason().c_str());
+        dc::decomp::watch::report([&host](uint32_t pc) { return host.functionAt(pc); });
         const auto &stats = host.stats();
         std::printf("[dc] compatibility: %llu register accesses, %llu unknown; %llu native VU0 calls\n",
                     (unsigned long long)stats.ioAccesses, (unsigned long long)stats.ioUnknown,

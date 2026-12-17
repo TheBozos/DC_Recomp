@@ -46,20 +46,28 @@ namespace dc::camera
             static const bool on = std::getenv("DC_PROBE_CAMERA") != nullptr;
             return on;
         }
+        // A word of the game's state where it lives now: guest RAM, or the native world it moved to (setHome).
+        uint8_t *(*g_home)(uint8_t *ram, uint32_t address) = nullptr;
+        uint8_t *at(const uint8_t *ram, uint32_t address)
+        {
+            uint8_t *const r = const_cast<uint8_t *>(ram);
+            address &= 0x1FFFFFFu;
+            return g_home ? g_home(r, address) : r + address;
+        }
         uint32_t rd32(const uint8_t *ram, uint32_t address)
         {
             uint32_t v;
-            std::memcpy(&v, ram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&v, at(ram, address), 4);
             return v;
         }
         float rdf(const uint8_t *ram, uint32_t address)
         {
             float v;
-            std::memcpy(&v, ram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&v, at(ram, address), 4);
             return v;
         }
-        void wr32(uint8_t *ram, uint32_t address, uint32_t v) { std::memcpy(ram + (address & 0x1FFFFFFu), &v, 4); }
-        void wrf(uint8_t *ram, uint32_t address, float v) { std::memcpy(ram + (address & 0x1FFFFFFu), &v, 4); }
+        void wr32(uint8_t *ram, uint32_t address, uint32_t v) { std::memcpy(at(ram, address), &v, 4); }
+        void wrf(uint8_t *ram, uint32_t address, float v) { std::memcpy(at(ram, address), &v, 4); }
 
         struct V
         {
@@ -253,4 +261,5 @@ namespace dc::camera
         if ((g_followStep = runtime.functions.generated(kFollowStep)))
             registry.registerFunction(kFollowStep, &followStepHook);
     }
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }
 }

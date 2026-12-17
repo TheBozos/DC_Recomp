@@ -1,0 +1,2362 @@
+// An interior's set-up (EditInInit, the town editor's inside view): the fog, the interior's info cleared and named,
+// play time counting, its script loaded, its ten villagers initialised, its textures, the background read's info file
+// (GetReadBGFile 1, copied into the data allocator and parsed by LoadInfo), its data and characters, the render info,
+// lights, ambient and background colour from the info, the player reset through its virtual calls and placed at the map
+// jump's position, a door's closing sound at the player, the camera's follow off, the event parameters, the work
+// buffer, the frame image's save, the menus and the sound sources. The camera box's frame it clears left guest RAM for
+// the native world (world.h: interiorCameraFrame; SetCameraPos is its other user), and with GotoInterior and the
+// interior's MoveCamera, which are their only other users, the camera's distance, the event to run on arrival and
+// whether the way in was a door (world.h: interiorCameraDistance, interiorEvent, interiorThroughDoor). LoadData loads
+// an interior's map info, parts, effects, event points, motion parts and water; the entrance it reads and the effect
+// count it sets left too (world.h: interiorEntrance, mapEffectCount; GotoInterior, MainDraw and LoadInfo their other
+// users). MainDraw draws an interior's frame; its two unused function statics are native too (world.h:
+// interiorMainDrawStatic).
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
+
+#include "bozo/recomp.h"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace dc::game
+{
+    using namespace decomp;
+
+    namespace
+    {
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
+
+        // The interior's gp words (0x2A97F0 + off).
+        constexpr int16_t kInfo = -0x6d70, kScriptWord = -0x6dec, kScale = -0x6d50, kPlayer = -0x6d54,
+                          kWordA4 = -0x6d5c, kWord94 = -0x6d6c, kDoor = -0x6fc8,
+                          kWord9C = -0x6d64, kCamera = -0x6d58, kEventNo = -0x6d38,
+                          kEventLast = -0x6d34, kEvent0 = -0x6d30, kEvent1 = -0x6d2c, kEvent2 = -0x6d28,
+                          kEvent3 = -0x6d24, kPartsCount = -0x6d44;
+        constexpr uint32_t kAllocator = 0x1d1b350; // CDataAlloc2<1>: base +0, used blocks +8, size +0xC, ...
+        constexpr uint32_t kVillagers = 0x1d25b90, kVillagerSize = 0x14a0, kPlayerSource = 0x1d19bb0,
+                           kFollow = 0x1d53ab0, kWorkUsed = 0x1d1b3c8;
+        // A virtual call on the player: r25 its slot at vtable (+0xA0) + slot, the call made through it.
+        bool virtualCall(const Call &call, uint32_t slot, uint32_t ret)
+        {
+            auto &r = call.ctx->r;
+            r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + slot));
+            return call.callGuest(8, r[25].uw[0], ret);
+        }
+    }
+
+    // int EditInInit(float scale, char *name): 0. s0 name, then the villager and the background file; s1 the
+    // villager's offset, then the file's copy; f20 scale (saved at sp + 0).
+    DC_ROUTINE(0x19be30, "EditInInit__FfPc", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x19be90: goto fog;
+        case 0x19bea4: goto cleared;
+        case 0x19bec0: goto named;
+        case 0x19becc: goto counting;
+        case 0x19bed8: goto script;
+        case 0x19bef4: goto third;
+        case 0x19bf08: goto villager;
+        case 0x19bf30: goto initialised;
+        case 0x19bf5c: goto textures;
+        case 0x19bf68: goto file;
+        case 0x19bf90: goto allocated;
+        case 0x19bfa8: goto copied;
+        case 0x19bfb8: goto info;
+        case 0x19bfc0: goto data;
+        case 0x19c00c: goto printed;
+        case 0x19c014: goto charas;
+        case 0x19c03c: goto render;
+        case 0x19c050: goto light;
+        case 0x19c060: goto ambient;
+        case 0x19c070: goto colour;
+        case 0x19c0b0: goto faded;
+        case 0x19c0cc: goto fadeIn;
+        case 0x19c100: goto placed;
+        case 0x19c124: goto moved;
+        case 0x19c130: goto jumped;
+        case 0x19c148: goto turned;
+        case 0x19c180: goto position;
+        case 0x19c1a8: goto heard;
+        case 0x19c1c0: goto again;
+        case 0x19c1d0: goto door;
+        case 0x19c1d8: goto moveInit;
+        case 0x19c1f0: goto follow;
+        case 0x19c240: goto events;
+        case 0x19c248: goto work;
+        case 0x19c26c: goto workPrinted;
+        case 0x19c274: goto frameImage;
+        case 0x19c280: goto menus;
+        case 0x19c288: goto out;
+        default: break;
+        }
+        call.open(0x60, saves);
+        word(call, call.sp()) = f[20];
+        f[20] = f[12];
+        r[16] = r[4];
+        r[2].ud[0] = 0x2710;
+        f[0] = r[2].uw[0];
+        f[12] = bozo::ps2f::fromInt(f[0]); // fog 10000 .. 50000, colour (0, 0, 0), 255, 255
+        r[2].ud[0] = 0xc350;
+        f[0] = r[2].uw[0];
+        f[13] = bozo::ps2f::fromInt(f[0]);
+        r[2].ud[0] = 0x437f0000;
+        f[14] = r[2].uw[0];
+        f[15] = f[14];
+        r[4] = {};
+        r[5] = {};
+        r[6] = {};
+        if (call.callGuest(8, 0x12e010, 0x19be90)) // MGSetFogParm
+            return;
+    fog:
+        r[4].ud[0] = sx(gpWord(call, kInfo));
+        r[5] = {};
+        r[6].ud[0] = 0x44c0;
+        if (call.callGuest(8, 0x103568, 0x19bea4)) // memset
+            return;
+    cleared:
+        r[3].ud[0] = 0x44480000; // 800.0
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        word(call, r[2].uw[0] + 0x4c0) = r[3].uw[0];
+        r[4].ud[0] = sx(gpWord(call, kInfo));
+        r[5] = r[16];
+        if (call.callGuest(8, 0x105568, 0x19bec0)) // strcpy
+            return;
+    named:
+        r[4].ud[0] = 1;
+        if (call.callGuest(8, 0x140f20, 0x19becc)) // PlayTimeCountFlag
+            return;
+    counting:
+        gpWord(call, kScriptWord) = 0;
+        if (call.callGuest(8, 0x19b9a0, 0x19bed8)) // LoadScript
+            return;
+    script:
+        gpWord(call, kScale) = f[20];
+        r[2].ud[0] = 0x40400000;
+        f[0] = 0x40400000;
+        f[12] = bozo::fdiv(call.ctx, f[20], f[0]);
+        if (call.callGuest(8, 0x1110b0, 0x19bef4)) // fptosi(scale / 3), unused
+            return;
+    third:
+        r[1].ud[0] = 0x1d20000;
+        word(call, kAllocator + 8) = 0;
+        r[16] = {};
+        for (;;)
+        {
+            r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
+            if (call.checkpoint(32, 0x19bf08))
+                return;
+        villager:
+            r[2].ud[0] = sx(r[16].uw[0] << 5);
+            r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx(r[3].uw[0] << 2);
+            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[17].ud[0] = sx(r[2].uw[0] << 5);
+            r[2].ud[0] = sx(kVillagers);
+            r[4].ud[0] = sx(kVillagers + r[17].uw[0]);
+            if (call.callGuest(8, 0x1569e0, 0x19bf30)) // CNPCharacter::Initialize
+                return;
+        initialised:
+            r[3].ud[0] = 0x36;
+            r[2].ud[0] = sx(kVillagers + 0x148c + r[17].uw[0]); // 0x1D2701C
+            word(call, r[2].uw[0]) = 0x36;
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        }
+        static_assert(kVillagers + 0x148c == 0x1d2701c && kVillagerSize == 0x14a0);
+        if (call.callGuest(8, 0x19ecb0, 0x19bf5c)) // LoadTexture
+            return;
+    textures:
+        r[4].ud[0] = 1;
+        if (call.callGuest(8, 0x13ec60, 0x19bf68)) // GetReadBGFile
+            return;
+    file:
+        r[16] = r[2];
+        if (r[16].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x90));
+            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
+            r[5].ud[0] = sx(r[2].uw[0] + 1);
+            r[2].ud[0] = 0x1d20000;
+            r[4].ud[0] = sx(kAllocator);
+            if (call.callGuest(8, 0x1278a0, 0x19bf90)) // CDataAlloc2<1>::Alloc
+                return;
+        allocated:
+            r[17] = r[2];
+            r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x90));
+            r[4] = r[17];
+            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            if (call.callGuest(8, 0x1033b0, 0x19bfa8)) // memcpy
+                return;
+        copied:
+            r[4] = r[17];
+            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x90));
+            if (call.callGuest(8, 0x19fb70, 0x19bfb8)) // LoadInfo
+                return;
+        }
+    info:
+        if (call.callGuest(8, 0x19eed0, 0x19bfc0)) // LoadData
+            return;
+    data: // the allocator's work area after its used blocks, its free blocks; printf("buffer %d\n", free)
+        r[1].ud[0] = 0x1d20000;
+        r[4].ud[0] = sx(word(call, kAllocator + 8));
+        r[3].ud[0] = sx(r[4].uw[0] << 4);
+        r[2].ud[0] = sx(word(call, kAllocator));
+        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, kAllocator + 0xc));
+        r[5].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
+        word(call, kAllocator + 0x10) = r[3].uw[0];
+        word(call, kAllocator + 0x1c) = r[5].uw[0];
+        word(call, kAllocator + 0x18) = 0;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29b2b8; // "buffer %d\n"
+        if (call.callGuest(8, 0x104698, 0x19c00c)) // printf
+            return;
+    printed:
+        if (call.callGuest(8, 0x19eec0, 0x19c014)) // LoadChara
+            return;
+    charas:
+        r[2].ud[0] = 0x40a00000;
+        f[13] = 0x40a00000; // 5.0
+        r[3].ud[0] = sx(gpWord(call, kInfo));
+        r[2].ud[0] = 0xffff;
+        f[0] = 0xffff;
+        f[14] = bozo::ps2f::fromInt(f[0]);
+        f[12] = word(call, r[3].uw[0] + 0x4c0);
+        if (call.callGuest(8, 0x12d6e0, 0x19c03c)) // MGSetRenderInfo
+            return;
+    render:
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        r[4].ud[0] = sx(r[2].uw[0] + 0x4e0);
+        r[5].ud[0] = sx(r[2].uw[0] + 0x520);
+        if (call.callGuest(8, 0x12dc20, 0x19c050)) // MGSetPLight
+            return;
+    light:
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        r[4].ud[0] = sx(r[2].uw[0] + 0x4d0);
+        if (call.callGuest(8, 0x12dd00, 0x19c060)) // MGSetAmbient
+            return;
+    ambient:
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        r[4].ud[0] = sx(r[2].uw[0] + 0x560);
+        if (call.callGuest(8, 0x12e210, 0x19c070)) // MGSetBGColor
+            return;
+    colour:
+        r[1].ud[0] = 0x1d20000;
+        r[2].ud[0] = sx(word(call, kPlayerSource));
+        gpWord(call, kPlayer) = r[2].uw[0];
+        r[2].ud[0] = 1;
+        w.interiorCameraDistance = 1;
+        r[4].ud[0] = sx(gpWord(call, kPlayer));
+        if (r[4].ud[0] != 0)
+        {
+            f[13] = 0;
+            f[12] = f[13];
+            f[14] = f[13];
+            if (virtualCall(call, 0x18, 0x19c0b0))
+                return;
+        }
+    faded:
+        f[12] = 0;
+        f[13] = f[12];
+        f[14] = f[12];
+        r[4].ud[0] = 0x40;
+        if (call.callGuest(8, 0x189710, 0x19c0cc)) // EdFadeIn
+            return;
+    fadeIn:
+        gpWord(call, kWordA4) = 0;
+        gpWord(call, kWord94) = 0;
+        r[2].ud[0] = sx(gpWord(call, kPlayer));
+        word(call, r[2].uw[0] + 0xc98) = 0;
+        f[12] = 0;
+        f[13] = f[12];
+        f[14] = f[12];
+        r[4].ud[0] = sx(gpWord(call, kPlayer));
+        if (virtualCall(call, 0x18, 0x19c100))
+            return;
+    placed:
+        f[12] = 0;
+        f[13] = f[12];
+        f[14] = f[12];
+        r[4].ud[0] = sx(gpWord(call, kPlayer));
+        if (virtualCall(call, 0x30, 0x19c124))
+            return;
+    moved:
+        r[4].ud[0] = sx(gpWord(call, kPlayer));
+        if (call.callGuest(8, 0x19e2f0, 0x19c130)) // GetMapJumpPos
+            return;
+    jumped:
+        r[4].ud[0] = sx(gpWord(call, kPlayer));
+        r[5].ud[0] = ~0ull;
+        if (virtualCall(call, 0x94, 0x19c148))
+            return;
+    turned:
+        r[2].ud[0] = sx(gpWord(call, kDoor));
+        if (sd(r[2].ud[0]) >= 0) // a door: its closing sound at the player, 10 lower
+        {
+            r[2].ud[0] = 0x26a640;
+            r[3].ud[0] = sx(call.sp() + 0x50);
+            bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+            bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+            r[4].ud[0] = sx(gpWord(call, kPlayer));
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (virtualCall(call, 0xa0, 0x19c180))
+                return;
+        position:
+            f[1] = word(call, call.sp() + 0x48);
+            r[2].ud[0] = 0x41200000;
+            f[0] = 0x41200000;
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            word(call, call.sp() + 0x48) = f[0];
+            r[4].ud[0] = sx(call.sp() + 0x40);
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x159740, 0x19c1a8)) // SndSetCamera
+                return;
+        heard:
+            r[4].ud[0] = sx(gpWord(call, kPlayer));
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (virtualCall(call, 0xa0, 0x19c1c0))
+                return;
+        again:
+            r[4].ud[0] = sx(gpWord(call, kDoor));
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x172160, 0x19c1d0)) // EdDoorCloseSe
+                return;
+        }
+    door:
+        if (call.callGuest(8, 0x169fd0, 0x19c1d8)) // EdMoveCharaInit
+            return;
+    moveInit:
+        w.interiorCameraFrame = 0;
+        gpWord(call, kWord9C) = 0;
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = kFollow;
+        if (call.callGuest(8, 0x124b10, 0x19c1f0)) // CCameraFollow::FollowOff
+            return;
+    follow:
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = kFollow;
+        gpWord(call, kCamera) = kFollow;
+        r[2].ud[0] = sx(static_cast<uint32_t>(w.interiorEvent));
+        gpWord(call, kEventNo) = r[2].uw[0];
+        r[2].ud[0] = ~0ull;
+        gpWord(call, kEventLast) = r[2].uw[0];
+        gpWord(call, kEvent0) = 0;
+        gpWord(call, kEvent1) = 0;
+        gpWord(call, kEvent2) = 0;
+        gpWord(call, kEvent3) = 0;
+        r[2].ud[0] = sx(gpWord(call, kPartsCount));
+        r[1].ud[0] = 0x1d40000;
+        word(call, 0x1d3d424) = r[2].uw[0];
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = 0x1d4d5f0;
+        word(call, 0x1d3d428) = 0x1d4d5f0;
+        if (call.callGuest(8, 0x197220, 0x19c240)) // EdInitEventParam
+            return;
+    events:
+        if (call.callGuest(8, 0x19bda0, 0x19c248)) // InitWorkBuffer
+            return;
+    work: // printf("buffer %d\n", the work buffer's end - its start)
+        r[1].ud[0] = 0x1d20000;
+        r[3].ud[0] = sx(word(call, kWorkUsed + 4));
+        r[2].ud[0] = sx(word(call, kWorkUsed));
+        r[5].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29b2b8;
+        if (call.callGuest(8, 0x104698, 0x19c26c)) // printf
+            return;
+    workPrinted:
+        if (call.callGuest(8, 0x173ed0, 0x19c274)) // EdSaveFrameImageInit
+            return;
+    frameImage:
+        r[4].ud[0] = ~0ull;
+        if (call.callGuest(8, 0x172cd0, 0x19c280)) // EdInitMenu
+            return;
+    menus:
+        if (call.callGuest(8, 0x171800, 0x19c288)) // EdInitSoundSrc
+            return;
+    out:
+        r[2] = {};
+        f[20] = word(call, call.sp());
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x19be30, 0x19be90, 0x19bea4, 0x19bec0, 0x19becc, 0x19bed8, 0x19bef4, 0x19bf08, 0x19bf30, 0x19bf5c,
+               0x19bf68, 0x19bf90, 0x19bfa8, 0x19bfb8, 0x19bfc0, 0x19c00c, 0x19c014, 0x19c03c, 0x19c050, 0x19c060,
+               0x19c070, 0x19c0b0, 0x19c0cc, 0x19c100, 0x19c124, 0x19c130, 0x19c148, 0x19c180, 0x19c1a8, 0x19c1c0,
+               0x19c1d0, 0x19c1d8, 0x19c1f0, 0x19c240, 0x19c248, 0x19c26c, 0x19c274, 0x19c280, 0x19c288);
+
+    // void MoveCamera(CCameraFollow *follow), the interior's: the right stick turns the camera (its x by a step) and
+    // raises it (its y, the height kept above 30), buttons 8 and 4 turn it by fixed steps, and button 0x10 steps its
+    // distance through 20, 60 and 100 (the table at 0x26A690). s0 follow; f20 the stick's x (saved at sp + 0).
+    DC_ROUTINE(0x19e080, "MoveCamera__FP13CCameraFollow", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        constexpr uint32_t kPad = 0x1cbc540, kAddAngle = 0x124b50, kOn = 0x12b810;
+        constexpr uint32_t kDistances = 0x26a690;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x19e0a4: goto rx;
+        case 0x19e0b8: goto ry;
+        case 0x19e0c8: goto raised;
+        case 0x19e0d4: goto height;
+        case 0x19e0fc: goto clamped;
+        case 0x19e114: goto turned;
+        case 0x19e128: goto on8;
+        case 0x19e140: goto step8;
+        case 0x19e154: goto on4;
+        case 0x19e16c: goto step4;
+        case 0x19e190: goto distance;
+        case 0x19e1a4: goto down;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp()) = f[20];
+        r[16] = r[4];
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = kPad;
+        if (call.callGuest(8, 0x12b690, 0x19e0a4)) // CGamePad::GetRXf
+            return;
+    rx:
+        f[20] = f[0];
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = kPad;
+        if (call.callGuest(8, 0x12b6d0, 0x19e0b8)) // CGamePad::GetRYf
+            return;
+    ry:
+        f[12] = f[0] ^ 0x80000000u;
+        r[4] = r[16];
+        if (call.callGuest(8, 0x124bd0, 0x19e0c8)) // CCameraFollow::AddHeight(-ry)
+            return;
+    raised:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x124bc0, 0x19e0d4)) // CCameraFollow::GetHeight
+            return;
+    height:
+        r[2].ud[0] = 0x41f00000;
+        f[12] = 0x41f00000; // 30
+        call.leaveCondition(bozo::ps2f::le(f[0], f[12]));
+        if (!bozo::ps2f::le(f[0], f[12]))
+        {
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124bb0, 0x19e0fc)) // CCameraFollow::SetHeight(30)
+                return;
+        }
+    clamped:
+        f[1] = f[20] ^ 0x80000000u;
+        f[0] = gpWord(call, -0x7dfc);
+        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[4] = r[16];
+        if (call.callGuest(8, kAddAngle, 0x19e114))
+            return;
+    turned:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = kPad;
+        r[5].ud[0] = 8;
+        if (call.callGuest(8, kOn, 0x19e128))
+            return;
+    on8:
+        if (r[2].ud[0] != 0)
+        {
+            r[4] = r[16];
+            f[12] = gpWord(call, -0x7dc8);
+            if (call.callGuest(8, kAddAngle, 0x19e140))
+                return;
+        }
+    step8:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = kPad;
+        r[5].ud[0] = 4;
+        if (call.callGuest(8, kOn, 0x19e154))
+            return;
+    on4:
+        if (r[2].ud[0] != 0)
+        {
+            r[4] = r[16];
+            f[12] = gpWord(call, -0x7e88);
+            if (call.callGuest(8, kAddAngle, 0x19e16c))
+                return;
+        }
+    step4:
+        r[2].ud[0] = sx(static_cast<uint32_t>(w.interiorCameraDistance));
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(kDistances + r[3].uw[0]);
+        r[4] = r[16];
+        f[12] = word(call, r[2].uw[0]);
+        if (call.callGuest(8, 0x124b70, 0x19e190)) // CCameraFollow::SetDistance
+            return;
+    distance:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = kPad;
+        r[5].ud[0] = 0x10;
+        if (call.callGuest(8, 0x12b870, 0x19e1a4)) // CGamePad::Down
+            return;
+    down:
+        if (r[2].ud[0] != 0)
+        {
+            r[3].ud[0] = sx(static_cast<uint32_t>(w.interiorCameraDistance));
+            r[3].ud[0] = sx(r[3].uw[0] + 1);
+            w.interiorCameraDistance = static_cast<int32_t>(r[3].uw[0]);
+        }
+        r[3].ud[0] = sx(static_cast<uint32_t>(w.interiorCameraDistance));
+        r[3].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
+        if (r[3].ud[0] == 0)
+            w.interiorCameraDistance = 0;
+        f[20] = word(call, call.sp());
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x19e080, 0x19e0a4, 0x19e0b8, 0x19e0c8, 0x19e0d4, 0x19e0fc, 0x19e114, 0x19e128, 0x19e140, 0x19e154,
+               0x19e16c, 0x19e190, 0x19e1a4);
+
+    // int GotoInterior(char *name, int entrance, int door, ED_EVENT_PARAM *event, int runEvent): 1. The interior's
+    // file name for the time of day ("%sin/%s/%s%s": the town's folder, name, name, the time's suffix) and the
+    // interior's name copied; through a door (door != 0, from the event): the player at its place and turned by its
+    // virtual calls, opened by EdGetDoorMotion, the camera at the event's; otherwise at the place EdSearchEvent finds
+    // for the name, or where the player and camera are; then the fade out (100 frames), the ten villagers' words
+    // cleared and the event to run on arrival (0x80 when none). s0 the time; s1 runEvent; s2 event; s3 door;
+    // s4 entrance; s5 name.
+    DC_ROUTINE(0x17ede0, "GotoInterior__FPciiP14ED_EVENT_PARAMi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        constexpr uint32_t kCopyVector = 0x121830, kSetPos = 0x124290, kSetRef = 0x124350, kStep = 0x1247d0;
+        constexpr uint32_t kPos = 0x1d35950, kRot = 0x1d35960, kRef = 0x1d35970, kCameraObject = 0x1d34540;
+        constexpr int16_t kTime = -0x6efc, kPlayer2 = -0x789c;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
+                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
+        // The camera's reference at the place, 14 higher.
+        auto setRef = [&](uint32_t ret) {
+            r[2].ud[0] = 0x41600000;
+            f[1] = 0x41600000;
+            r[1].ud[0] = 0x1d30000;
+            f[0] = word(call, kPos + 4);
+            f[13] = bozo::fadd(call.ctx, f[1], f[0]);
+            r[2].ud[0] = 0x1d30000;
+            r[4].ud[0] = kCameraObject;
+            f[12] = word(call, kPos);
+            f[14] = word(call, kPos + 8);
+            return call.callGuest(8, kSetRef, ret);
+        };
+        auto copy = [&](uint32_t to, uint32_t from, uint32_t ret) {
+            r[2].ud[0] = 0x1d30000;
+            r[4].ud[0] = to;
+            r[5].ud[0] = sx(from);
+            return call.callGuest(8, kCopyVector, ret);
+        };
+        auto place = [&](uint32_t ret) { // the player's position (virtual 0x14)
+            r[4].ud[0] = sx(gpWord(call, kPlayer2));
+            r[2].ud[0] = 0x1d30000;
+            r[5].ud[0] = kPos;
+            return virtualCall(call, 0x14, ret);
+        };
+        auto turn = [&](uint32_t ret) { // its rotation (virtual 0x30)
+            r[4].ud[0] = sx(gpWord(call, kPlayer2));
+            r[1].ud[0] = 0x1d30000;
+            f[12] = word(call, kRot);
+            f[13] = word(call, kRot + 4);
+            f[14] = word(call, kRot + 8);
+            return virtualCall(call, 0x30, ret);
+        };
+        auto cameraAt = [&](uint32_t ret) {
+            r[2].ud[0] = 0x1d30000;
+            r[4].ud[0] = kCameraObject;
+            r[5].ud[0] = kRef;
+            return call.callGuest(8, kSetPos, ret);
+        };
+        switch (call.from)
+        {
+        case 0x17ee3c: goto time;
+        case 0x17ee54: goto copied;
+        case 0x17ee84: goto path;
+        case 0x17eea0: goto named;
+        case 0x17ef1c: goto opened;
+        case 0x17ef48: goto doorPos;
+        case 0x17ef5c: goto doorRot;
+        case 0x17ef78: goto doorPlaced;
+        case 0x17efa4: goto doorTurned;
+        case 0x17efbc: goto doorMoved;
+        case 0x17efd0: goto doorRef;
+        case 0x17efe8: goto doorCamera;
+        case 0x17f01c: goto doorRefSet;
+        case 0x17f02c: goto followOff;
+        case 0x17f040: goto stepped;
+        case 0x17f054: goto fade;
+        case 0x17f07c: goto searched;
+        case 0x17f098: goto foundPos;
+        case 0x17f0ac: goto foundRot;
+        case 0x17f0c8: goto foundPlaced;
+        case 0x17f0f4: goto foundTurned;
+        case 0x17f108: goto foundRef;
+        case 0x17f120: goto foundCamera;
+        case 0x17f154: goto fade;
+        case 0x17f174: goto herePos;
+        case 0x17f18c: goto hereRot;
+        case 0x17f1a0: goto hereCopied;
+        case 0x17f1b4: goto hereRotCopied;
+        case 0x17f1c8: goto cameraPos;
+        case 0x17f1dc: goto cameraRef;
+        case 0x17f1f0: goto hereRef;
+        case 0x17f224: goto fade;
+        case 0x17f240: goto faded;
+        case 0x17f24c: goto villager;
+        default: break;
+        }
+        call.open(0x150, saves);
+        r[21] = r[4];
+        r[20] = r[5];
+        r[19] = r[6];
+        r[18] = r[7];
+        r[17] = r[8];
+        r[2].ud[0] = 0x269480; // the five suffixes, copied to sp + 0x70
+        r[4].ud[0] = sx(call.sp() + 0x70);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        f[2] = word(call, r[2].uw[0] + 0x10);
+        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        word(call, r[4].uw[0] + 0x10) = f[2];
+        f[12] = gpWord(call, kTime);
+        if (call.callGuest(8, 0x187e60, 0x17ee3c)) // EdGetTime
+            return;
+    time:
+        r[16] = r[2];
+        r[2].ud[0] = 0x1d20000;
+        r[4].ud[0] = 0x1d1b500;
+        r[5] = r[21];
+        if (call.callGuest(8, 0x105568, 0x17ee54)) // strcpy
+            return;
+    copied:
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[4].ud[0] = sx(call.sp() + 0x90);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29ac68; // "%sin/%s/%s%s"
+        r[2].ud[0] = 0x1d20000;
+        r[6].ud[0] = 0x1d1b3e0;
+        r[7] = r[21];
+        r[8] = r[21];
+        r[9].ud[0] = sx(word(call, r[3].uw[0] + 0x70));
+        if (call.callGuest(8, 0x105058, 0x17ee84)) // sprintf
+            return;
+    path:
+        r[2].ud[0] = 0x1d30000;
+        r[4].ud[0] = 0x1d35980;
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29ac78; // "%s"
+        r[6].ud[0] = sx(call.sp() + 0x90);
+        if (call.callGuest(8, 0x105058, 0x17eea0)) // sprintf
+            return;
+    named:
+        w.interiorEntrance = static_cast<int32_t>(r[20].uw[0]);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1b358) = 0;
+        if (r[18].ud[0] == 0)
+            r[19] = {};
+        gpWord(call, -0x6fcc) = 0;
+        if (r[18].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x50));
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 4));
+            gpWord(call, -0x6fcc) = r[2].uw[0];
+        }
+        gpWord(call, -0x6ecc) = r[19].uw[0];
+        r[3].ud[0] = 0xa0;
+        gpWord(call, -0x6ed0) = 0xa0;
+        r[2].ud[0] = 0xb;
+        gpWord(call, -0x78a0) = 0xb; // the town's game mode: 0xB, into an interior
+        r[2].ud[0] = ~0ull;
+        gpWord(call, -0x6fc8) = r[2].uw[0];
+        if (r[19].ud[0] == 0)
+            goto noDoor;
+        r[2].ud[0] = 1;
+        w.interiorThroughDoor = 1;
+        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x50));
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
+        gpWord(call, -0x6fc8) = r[2].uw[0];
+        r[5].ud[0] = 0 < static_cast<int64_t>(r[19].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x50));
+        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
+        if (call.callGuest(8, 0x1721c0, 0x17ef1c)) // EdGetDoorMotion
+            return;
+    opened:
+        r[3].ud[0] = sx(gpWord(call, kPlayer2));
+        word(call, r[3].uw[0] + 0xc68) = r[2].uw[0];
+        r[2].ud[0] = 6;
+        word(call, r[3].uw[0] + 0xc64) = 6;
+        r[2].ud[0] = 0xffffffffbf800000ull;
+        word(call, r[3].uw[0] + 0xc60) = 0xbf800000;
+        if (copy(kPos, r[18].uw[0] + 0x10, 0x17ef48))
+            return;
+    doorPos:
+        if (copy(kRot, r[18].uw[0] + 0x30, 0x17ef5c))
+            return;
+    doorRot:
+        if (place(0x17ef78))
+            return;
+    doorPlaced:
+        if (turn(0x17efa4))
+            return;
+    doorTurned:
+        r[4].ud[0] = sx(gpWord(call, kPlayer2));
+        r[5].ud[0] = ~0ull;
+        if (virtualCall(call, 0x94, 0x17efbc))
+            return;
+    doorMoved:
+        if (copy(kRef, r[18].uw[0] + 0x20, 0x17efd0))
+            return;
+    doorRef:
+        if (cameraAt(0x17efe8))
+            return;
+    doorCamera:
+        if (setRef(0x17f01c))
+            return;
+    doorRefSet:
+        r[2].ud[0] = 0x1d30000;
+        r[4].ud[0] = kCameraObject;
+        if (call.callGuest(8, 0x124b10, 0x17f02c)) // CCameraFollow::FollowOff
+            return;
+    followOff:
+        r[2].ud[0] = 0x1d30000;
+        r[4].ud[0] = kCameraObject;
+        r[5].ud[0] = 0xa;
+        if (call.callGuest(8, kStep, 0x17f040))
+            return;
+    stepped:
+        r[2].ud[0] = 0x1d30000;
+        r[4].ud[0] = kCameraObject;
+        r[5].ud[0] = ~0ull;
+        if (call.callGuest(8, kStep, 0x17f054))
+            return;
+        goto fade;
+
+    noDoor:
+        w.interiorThroughDoor = 0;
+        gpWord(call, -0x6f60) = r[3].uw[0];
+        r[4].ud[0] = sx(call.sp() + 0xd0);
+        r[5] = r[21];
+        r[6] = {};
+        f[12] = gpWord(call, kTime);
+        if (call.callGuest(8, 0x184cb0, 0x17f07c)) // EdSearchEvent
+            return;
+    searched:
+        if (r[2].ud[0] == 0)
+            goto here;
+        if (copy(kPos, call.sp() + 0xe0, 0x17f098))
+            return;
+    foundPos:
+        if (copy(kRot, call.sp() + 0x100, 0x17f0ac))
+            return;
+    foundRot:
+        if (place(0x17f0c8))
+            return;
+    foundPlaced:
+        if (turn(0x17f0f4))
+            return;
+    foundTurned:
+        if (copy(kRef, call.sp() + 0xf0, 0x17f108))
+            return;
+    foundRef:
+        if (cameraAt(0x17f120))
+            return;
+    foundCamera:
+        if (setRef(0x17f154))
+            return;
+        goto fade;
+
+    here: // where the player and the camera are
+        r[4].ud[0] = sx(gpWord(call, kPlayer2));
+        r[5].ud[0] = sx(call.sp() + 0x130);
+        if (virtualCall(call, 0xa0, 0x17f174))
+            return;
+    herePos:
+        r[4].ud[0] = sx(gpWord(call, kPlayer2));
+        r[5].ud[0] = sx(call.sp() + 0x140);
+        if (virtualCall(call, 0x58, 0x17f18c))
+            return;
+    hereRot:
+        if (copy(kPos, call.sp() + 0x130, 0x17f1a0))
+            return;
+    hereCopied:
+        if (copy(kRot, call.sp() + 0x140, 0x17f1b4))
+            return;
+    hereRotCopied:
+        r[2].ud[0] = 0x1d30000;
+        r[4].ud[0] = kCameraObject;
+        r[5].ud[0] = sx(call.sp() + 0x130);
+        if (call.callGuest(8, 0x124670, 0x17f1c8)) // CCamera::GetPos
+            return;
+    cameraPos:
+        r[2].ud[0] = 0x1d30000;
+        r[4].ud[0] = kCameraObject;
+        r[5].ud[0] = sx(call.sp() + 0x140);
+        if (call.callGuest(8, 0x1246a0, 0x17f1dc)) // CCamera::GetRef
+            return;
+    cameraRef:
+        if (copy(kRef, call.sp() + 0x130, 0x17f1f0))
+            return;
+    hereRef:
+        if (setRef(0x17f224))
+            return;
+
+    fade:
+        f[12] = 0;
+        f[13] = f[12];
+        f[14] = f[12];
+        r[4].ud[0] = 0x64;
+        if (call.callGuest(8, 0x189790, 0x17f240)) // EdFadeOut
+            return;
+    faded:
+        r[4] = {};
+        for (;;)
+        {
+            r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
+            if (call.checkpoint(32, 0x17f24c))
+                return;
+        villager:
+            r[2].ud[0] = sx(r[4].uw[0] << 5);
+            r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+            r[2].ud[0] = sx(r[3].uw[0] << 2);
+            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[3].ud[0] = sx(r[2].uw[0] << 5);
+            r[2].ud[0] = sx(0x1d27004 + r[3].uw[0]);
+            word(call, r[2].uw[0]) = 0;
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        }
+        w.interiorEvent = static_cast<int32_t>(r[17].uw[0]);
+        if (static_cast<int64_t>(r[17].ud[0]) < 0)
+        {
+            r[2].ud[0] = 0x80;
+            w.interiorEvent = 0x80;
+        }
+        r[2].ud[0] = 1;
+        call.close(0x150, saves);
+    }
+    DC_RESUMES(0x17ede0, 0x17ee3c, 0x17ee54, 0x17ee84, 0x17eea0, 0x17ef1c, 0x17ef48, 0x17ef5c, 0x17ef78, 0x17efa4,
+               0x17efbc, 0x17efd0, 0x17efe8, 0x17f01c, 0x17f02c, 0x17f040, 0x17f054, 0x17f07c, 0x17f098, 0x17f0ac,
+               0x17f0c8, 0x17f0f4, 0x17f108, 0x17f120, 0x17f154, 0x17f174, 0x17f18c, 0x17f1a0, 0x17f1b4, 0x17f1c8,
+               0x17f1dc, 0x17f1f0, 0x17f224, 0x17f240, 0x17f24c);
+
+    // void MainDraw(): the interior's frame, unless paused (gp - 0x6F94): the event flag (mode 5), two words from
+    // 0x1D3D4AC kept, the player's position (its virtual +0xA0), and unless the second of them is set: the texture
+    // group 15 sent, its animation stepped, the map's parts drawn; the frame buffer copied into water_buff, the
+    // camera's ref, the water's surface drawn with the Z buffer's test off; on the event screen (mode 4) its
+    // sprites and items; the player and the ten villagers (all shown but in mode 2, the event's info on mode 4);
+    // the effects stepped (not in event mode 5 with gp - 0x6F84 off) and the four characters stepped; the edit
+    // effects checked and drawn, the four characters drawn (texture groups 50..53), the system cursor, the event's
+    // sprites, its message windows (modes 3 and 4), the monsters' names (mode 0) or their reset, the system
+    // message; two function statics (each a word cleared once, with its started byte: world.h:
+    // interiorMainDrawStatic) that nothing reads; then, unless gp - 0x70BC is set, in event mode 5 or with
+    // gp - 0x6F84 set, a dark box and the "pause" sprite; the fade.
+    // GS use, reported plainly: the texture groups go through GetVif1Packet's packet to ReloadTexture, the frame
+    // buffer copy (MGGetFBuffTex, MGMoveImage) and the Z buffer's state (MGSetGsZBUF), MGFillBox and set2DSprite
+    // are GS packet calls; the port runs them natively.
+    DC_ROUTINE(0x19d2d0, "MainDraw__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        constexpr uint32_t kTextures = 0x1c75870, kPacket = 0x12e280, kReload = 0x133070, kGetTexture = 0x1312d0,
+                           kZbuf = 0x12eec0, kMesWin = 0x153310, kCharacters = 0x1d4f030;
+        constexpr int16_t kEffectGroup = -0x6fb8;
+        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
+        const auto rect = [&](uint32_t at, uint32_t x, uint32_t y, uint32_t width, uint32_t height) {
+            local(at) = x;
+            local(at + 4) = y;
+            local(at + 8) = width;
+            local(at + 0xc) = height;
+        };
+        const auto mode = [&] { return sx(gpWord(call, kWord94)); };
+        // CTextureManager::ReloadTexture(&textures, the packet in v0, group).
+        const auto reload = [&](uint32_t group, uint32_t ret) {
+            r[3].ud[0] = 0x1c70000;
+            r[4].ud[0] = sx(kTextures);
+            r[5] = r[2];
+            r[6].ud[0] = group;
+            return call.callGuest(8, kReload, ret);
+        };
+        const auto character = [&] {
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], 0x11b0);
+            r[2].ud[0] = 0x1d50000;
+            r[2].ud[0] = sx(kCharacters);
+            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        };
+        const auto mesWin = [&](uint32_t mes, uint32_t ret) {
+            r[2].ud[0] = 0x1d20000;
+            r[4].ud[0] = sx(mes);
+            return call.callGuest(8, kMesWin, ret); // ClsMes::DrawMesWin
+        };
+        const auto guard = [&](uint32_t &value, uint8_t &started) {
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(started)));
+            if (r[2].ud[0] == 0)
+            {
+                value = 0;
+                r[2].ud[0] = 1;
+                started = 1;
+            }
+        };
+        switch (call.from)
+        {
+        case 0x19d348: goto placed;
+        case 0x19d360: goto truncated;
+        case 0x19d374: goto packet1;
+        case 0x19d38c: goto reloaded1;
+        case 0x19d3a0: goto animated;
+        case 0x19d3a8: goto animSet;
+        case 0x19d3c8: goto part;
+        case 0x19d404: goto partDrawn;
+        case 0x19d424: goto fbuff;
+        case 0x19d458: goto waterBuff;
+        case 0x19d480: goto moved;
+        case 0x19d494: goto ref;
+        case 0x19d4c0: goto zbufOff;
+        case 0x19d4cc: goto water;
+        case 0x19d4d8: goto zbufOn;
+        case 0x19d4f0: goto backSprites;
+        case 0x19d508: goto items;
+        case 0x19d51c: goto viewMode;
+        case 0x19d550: goto shown;
+        case 0x19d5b0: goto charactersDrawn;
+        case 0x19d5b8: goto packet2;
+        case 0x19d5d0: goto reloaded2;
+        case 0x19d608: goto effectStepped;
+        case 0x19d614: goto macroStepped;
+        case 0x19d624: goto groupStepped;
+        case 0x19d630: goto step;
+        case 0x19d64c: goto stepped;
+        case 0x19d664: goto effectStepped2;
+        case 0x19d684: goto effect;
+        case 0x19d694: goto checked;
+        case 0x19d6b0: goto effectDrawn;
+        case 0x19d6d4: goto groupDrawn;
+        case 0x19d6e0: goto draw;
+        case 0x19d6e8: goto packet3;
+        case 0x19d700: goto reloaded3;
+        case 0x19d71c: goto drawn;
+        case 0x19d744: goto reloaded4;
+        case 0x19d758: goto cursor;
+        case 0x19d770: goto sprites;
+        case 0x19d7a0: goto reloaded5;
+        case 0x19d7b0: goto mes1;
+        case 0x19d7d0: goto mes2;
+        case 0x19d7e0: goto mes3;
+        case 0x19d7f4: case 0x19d808: goto names;
+        case 0x19d810: goto systemStepped;
+        case 0x19d818: goto systemDrawn;
+        case 0x19d88c: goto packet4;
+        case 0x19d8a4: goto reloaded6;
+        case 0x19d8d8: goto filled;
+        case 0x19d8e4: goto bilinearOff;
+        case 0x19d91c: goto packet5;
+        case 0x19d938: goto pauseTexture;
+        case 0x19d954: goto fadeIn;
+        case 0x19d95c: goto out;
+        default: break;
+        }
+        call.open(0x120, saves);
+        r[3].ud[0] = sx(w.edDrawOff);
+        if (r[3].ud[0] != 0)
+            goto out;
+        r[3].ud[0] = mode();
+        r[2].ud[0] = 5;
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            r[2].ud[0] = 1;
+            gpWord(call, -0x7170) = 1;
+        }
+        else
+            gpWord(call, -0x7170) = 0;
+        r[1].ud[0] = 0x1d40000;
+        r[2].ud[0] = sx(word(call, 0x1d3d4ac));
+        world().edMapFlag[0] = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, 0x1d3d4b0));
+        world().edMapFlag[1] = r[2].uw[0];
+        r[4].ud[0] = sx(gpWord(call, kPlayer));
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        if (virtualCall(call, 0xa0, 0x19d348))
+            return;
+    placed:
+        r[2].ud[0] = 0x40400000;
+        f[1] = 0x40400000; // 3.0f
+        f[0] = gpWord(call, kScale);
+        f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
+        if (call.callGuest(8, 0x1110b0, 0x19d360)) // __fixsfsi, unused
+            return;
+    truncated:
+        r[2].ud[0] = sx(world().edMapFlag[0]);
+        if (r[2].ud[0] != 0)
+            goto noParts;
+        if (call.callGuest(8, kPacket, 0x19d374)) // GetVif1Packet
+            return;
+    packet1:
+        if (reload(0xf, 0x19d38c))
+            return;
+    reloaded1:
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = sx(0x1d4bda0);
+        r[5].ud[0] = 0xf;
+        if (call.callGuest(8, 0x167170, 0x19d3a0)) // CTextureAnime::TexAnime
+            return;
+    animated:
+        if (call.callGuest(8, 0x19f9b0, 0x19d3a8)) // setTexAnim
+            return;
+    animSet:
+        r[2].ud[0] = 0x270000;
+        r[2].ud[0] = sx(0x26a650);
+        r[3].ud[0] = sx(call.sp() + 0x60);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        r[16] = {};
+        goto parts;
+    part:
+        r[2].ud[0] = sx(r[16].uw[0] << 3);
+        r[3].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = sx(0x1d4d5f0);
+        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        f[12] = gpWord(call, kScale);
+        r[5].ud[0] = sx(call.sp() + 0x60);
+        r[6] = {};
+        r[7] = {};
+        r[8] = {};
+        if (call.callGuest(8, 0x19b260, 0x19d404)) // CMapParts::DrawParts
+            return;
+    partDrawn:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+    parts:
+        r[2].ud[0] = sx(gpWord(call, kPartsCount));
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19d3c8))
+                return;
+            goto part;
+        }
+    noParts:
+        r[4].ud[0] = sx(call.sp() + 0x100);
+        if (call.callGuest(8, 0x12f130, 0x19d424)) // MGGetFBuffTex
+            return;
+    fbuff:
+        rect(0x70, 0, 0, 0x280, 0xe0);
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = sx(0x29b310); // "water_buff"
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, kGetTexture, 0x19d458)) // CTextureManager::GetTexture
+            return;
+    waterBuff:
+        r[6].ud[0] = sx(call.sp() + 0x108);
+        r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x28};
+        *Ptr<uint64_t>{call.ram, r[6].uw[0]} = r[2].ud[0];
+        r[4].ud[0] = sx(call.sp() + 0x100);
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        r[7] = {};
+        r[8] = {};
+        r[9] = {};
+        if (call.callGuest(8, 0x12f210, 0x19d480)) // MGMoveImage
+            return;
+    moved:
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = sx(kFollow);
+        r[5].ud[0] = sx(call.sp() + 0x80);
+        if (call.callGuest(8, 0x1246a0, 0x19d494)) // CCamera::GetRef
+            return;
+    ref:
+        r[4].ud[0] = sx(call.sp() + 0x110);
+        r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7410)};
+        *Ptr<uint64_t>{call.ram, r[4].uw[0]} = r[2].ud[0];
+        r[5].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x114};
+        r[3].ud[0] = 1;
+        r[2].ud[0] = sx(0xfffffffe);
+        r[2].ud[0] = r[5].ud[0] & r[2].ud[0];
+        r[2].ud[0] |= r[3].ud[0];
+        *Ptr<uint8_t>{call.ram, call.sp() + 0x114} = static_cast<uint8_t>(r[2].uw[0]);
+        if (call.callGuest(8, kZbuf, 0x19d4c0)) // MGSetGsZBUF
+            return;
+    zbufOff:
+        r[4].ud[0] = sx(gpWord(call, kCamera));
+        if (call.callGuest(8, 0x19d980, 0x19d4cc)) // DrawWaterSurface
+            return;
+    water:
+        r[4].ud[0] = sx(call.gpRelative(-0x7410));
+        if (call.callGuest(8, kZbuf, 0x19d4d8))
+            return;
+    zbufOn:
+        r[3].ud[0] = mode();
+        r[2].ud[0] = 4;
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            if (call.callGuest(8, 0x198c70, 0x19d4f0)) // EdEventBackSpriteDraw
+                return;
+        }
+    backSprites:
+        r[3].ud[0] = mode();
+        r[2].ud[0] = 4;
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            if (call.callGuest(8, 0x173380, 0x19d508)) // EdDrawItem
+                return;
+        }
+    items:
+        r[17] = {};
+        r[18].ud[0] = 3;
+        r[19].ud[0] = sx(call.sp() + 0x90);
+        if (call.callGuest(8, 0x16a120, 0x19d51c)) // EdCheckViewMode
+            return;
+    viewMode:
+        if (r[2].ud[0] != 0)
+            r[18] = {};
+        r[4].ud[0] = mode();
+        r[2].ud[0] = 2;
+        if (r[4].ud[0] == r[2].ud[0])
+        {
+            r[19] = {};
+            goto shownAll;
+        }
+        r[16] = {};
+        goto shownTest;
+    shown:
+        r[3].ud[0] = 3;
+        r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
+        word(call, r[2].uw[0] + 0x90) = 3;
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+    shownTest:
+        r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19d550))
+                return;
+            goto shown;
+        }
+    shownAll:
+        r[2].ud[0] = 4;
+        if (r[4].ud[0] == r[2].ud[0])
+        {
+            r[2].ud[0] = 0x1d40000;
+            r[17].ud[0] = sx(0x1d3d1d0);
+            r[18].ud[0] = 3;
+        }
+        r[4].ud[0] = sx(gpWord(call, kPlayer));
+        r[5] = r[18];
+        r[6].ud[0] = 0xa;
+        r[2].ud[0] = 0x1d20000;
+        r[7].ud[0] = sx(kVillagers);
+        r[8] = r[19];
+        r[9].ud[0] = 1;
+        r[10] = r[17];
+        if (call.callGuest(8, 0x1725f0, 0x19d5b0)) // EdDrawCharacter
+            return;
+    charactersDrawn:
+        if (call.callGuest(8, kPacket, 0x19d5b8))
+            return;
+    packet2:
+        if (reload(0x18, 0x19d5d0))
+            return;
+    reloaded2:
+        r[2].ud[0] = 0x270000;
+        r[2].ud[0] = sx(0x26a660);
+        r[3].ud[0] = sx(call.sp() + 0xc0);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        r[3].ud[0] = mode();
+        r[2].ud[0] = 5;
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            r[2].ud[0] = sx(w.edPaused);
+            if (r[2].ud[0] != 0)
+                goto effects2;
+        }
+        if (call.callGuest(8, 0x166d10, 0x19d608)) // EditEffectStep
+            return;
+    effectStepped:
+        r[4].ud[0] = sx(call.sp() + 0xc0);
+        if (call.callGuest(8, 0x164b30, 0x19d614)) // EffectMacroStep
+            return;
+    macroStepped:
+        r[4].ud[0] = sx(call.gpRelative(kEffectGroup));
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x1649f0, 0x19d624)) // CEffectGroup::Step
+            return;
+    groupStepped:
+        r[16] = {};
+        goto steps;
+    step:
+        character();
+        if (call.callGuest(8, 0x138530, 0x19d64c)) // CCharacter::Step
+            return;
+    stepped:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+    steps:
+        r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19d630))
+                return;
+            goto step;
+        }
+    effects2:
+        if (call.callGuest(8, 0x166de0, 0x19d664)) // EditEffectStep2
+            return;
+    effectStepped2:
+        r[2].ud[0] = sx(world().edMapFlag[0]);
+        if (r[2].ud[0] != 0)
+            goto effectsDrawn;
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        r[17].ud[0] = sx(r[2].uw[0] + 0x1d30);
+        r[16] = {};
+        goto effectTest;
+    effect:
+        r[4] = r[17];
+        f[12] = gpWord(call, kScale);
+        if (call.callGuest(8, 0x166bb0, 0x19d694)) // CheckEditEffect
+            return;
+    checked:
+        if (r[2].ud[0] != 0)
+        {
+            r[4] = r[17];
+            r[5].ud[0] = sx(gpWord(call, kCamera));
+            r[6].ud[0] = sx(call.gpRelative(kEffectGroup));
+            if (call.callGuest(8, 0x166e10, 0x19d6b0)) // DrawEditEffect
+                return;
+        }
+    effectDrawn:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+        r[17].ud[0] = sx(r[17].uw[0] + 0x70);
+    effectTest:
+        r[2].ud[0] = sx(static_cast<uint32_t>(w.mapEffectCount));
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19d684))
+                return;
+            goto effect;
+        }
+    effectsDrawn:
+        r[4].ud[0] = sx(call.gpRelative(kEffectGroup));
+        if (call.callGuest(8, 0x164a60, 0x19d6d4)) // CEffectGroup::Draw
+            return;
+    groupDrawn:
+        r[16] = {};
+        goto drawTest;
+    draw:
+        if (call.callGuest(8, kPacket, 0x19d6e8))
+            return;
+    packet3:
+        r[6].ud[0] = sx(r[16].uw[0] + 0x32);
+        r[3].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5] = r[2];
+        if (call.callGuest(8, kReload, 0x19d700))
+            return;
+    reloaded3:
+        character();
+        if (call.callGuest(8, 0x139310, 0x19d71c)) // CCharacter::Draw
+            return;
+    drawn:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+    drawTest:
+        r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19d6e0))
+                return;
+            goto draw;
+        }
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5].ud[0] = 0;
+        r[6].ud[0] = 0x14;
+        if (call.callGuest(8, kReload, 0x19d744))
+            return;
+    reloaded4:
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        r[4].ud[0] = sx(r[2].uw[0] + 0x2b30);
+        r[5].ud[0] = 0x20;
+        if (call.callGuest(8, 0x17cbf0, 0x19d758)) // EdDrawSysCursor
+            return;
+    cursor:
+        r[3].ud[0] = mode();
+        r[2].ud[0] = 4;
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            if (call.callGuest(8, 0x1989d0, 0x19d770)) // EdEventSpriteDraw
+                return;
+        }
+    sprites:
+        r[2].ud[0] = sx(static_cast<uint32_t>(mode()) - 3u);
+        r[1].ud[0] = r[2].ud[0] < 2 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto mes3;
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5].ud[0] = 0;
+        r[1].ud[0] = 0x1d20000;
+        r[6].ud[0] = sx(word(call, 0x1d1cc9c));
+        if (call.callGuest(8, kReload, 0x19d7a0))
+            return;
+    reloaded5:
+        if (mesWin(0x1d1b550, 0x19d7b0))
+            return;
+    mes1:
+        r[3].ud[0] = mode();
+        r[2].ud[0] = 4;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto mes3;
+        if (mesWin(0x1d1e4d0, 0x19d7d0))
+            return;
+    mes2:
+        if (mesWin(0x1d22c10, 0x19d7e0))
+            return;
+    mes3:
+        r[2].ud[0] = mode();
+        if (r[2].ud[0] == 0)
+        {
+            if (call.callGuest(8, 0x20ee70, 0x19d7f4)) // MonsterNameDraw
+                return;
+        }
+        else
+        {
+            r[4].ud[0] = sx(0xffffffff);
+            if (call.callGuest(8, 0x20ed90, 0x19d808)) // MonsterNameMake
+                return;
+        }
+    names:
+        if (call.callGuest(8, 0x173660, 0x19d810)) // EdSystemMesStep
+            return;
+    systemStepped:
+        if (call.callGuest(8, 0x173750, 0x19d818)) // EdSystemMesDraw
+            return;
+    systemDrawn:
+        guard(w.interiorMainDrawStatic[0], w.interiorMainDrawStarted[0]);
+        guard(w.interiorMainDrawStatic[1], w.interiorMainDrawStarted[1]);
+        r[2].ud[0] = sx(gpWord(call, -0x70bc));
+        if (r[2].ud[0] != 0)
+            goto fadeIn;
+        r[3].ud[0] = sx(call.sp() + 0x118);
+        f[0] = gpWord(call, -0x7858); // "pause"
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, call.gpRelative(-0x7854)}));
+        word(call, r[3].uw[0]) = f[0];
+        *Ptr<uint16_t>{call.ram, r[3].uw[0] + 4} = static_cast<uint16_t>(r[2].uw[0]);
+        r[3].ud[0] = mode();
+        r[2].ud[0] = 5;
+        if (r[3].ud[0] != r[2].ud[0])
+        {
+            r[2].ud[0] = sx(w.edPaused);
+            if (r[2].ud[0] == 0)
+                goto fadeIn;
+        }
+        if (call.callGuest(8, kPacket, 0x19d88c))
+            return;
+    packet4:
+        if (reload(0x14, 0x19d8a4))
+            return;
+    reloaded6:
+        rect(0xd0, 0, 0, 0x2800, 0xe00);
+        r[2].ud[0] = 0xe00;
+        r[4].ud[0] = sx(call.sp() + 0xd0);
+        r[5] = {};
+        r[6] = {};
+        r[7] = {};
+        r[8].ud[0] = 0x40;
+        if (call.callGuest(8, 0x12fa70, 0x19d8d8)) // MGFillBox
+            return;
+    filled:
+        r[4] = {};
+        if (call.callGuest(8, 0x15bc10, 0x19d8e4)) // setbilinear
+            return;
+    bilinearOff:
+        r[4].ud[0] = 0x80;
+        r[3].ud[0] = 0x28;
+        rect(0xf0, 0, 0, 0x80, 0x28);
+        r[2].ud[0] = 0xcc;
+        rect(0xe0, 0x100, 0xcc, 0x80, 0x28);
+        if (call.callGuest(8, kPacket, 0x19d91c))
+            return;
+    packet5:
+        r[16] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5].ud[0] = sx(call.sp() + 0x118);
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, kGetTexture, 0x19d938))
+            return;
+    pauseTexture:
+        r[4] = r[16];
+        r[5] = r[2];
+        r[6].ud[0] = sx(call.sp() + 0xe0);
+        r[7].ud[0] = sx(call.sp() + 0xf0);
+        r[8].ud[0] = 0x80;
+        if (call.callGuest(8, 0x15c310, 0x19d954)) // set2DSprite
+            return;
+    fadeIn:
+        if (call.callGuest(8, 0x189860, 0x19d95c)) // EdFadeInOut
+            return;
+    out:
+        call.close(0x120, saves);
+    }
+    DC_RESUMES(0x19d2d0, 0x19d348, 0x19d360, 0x19d374, 0x19d38c, 0x19d3a0, 0x19d3a8, 0x19d3c8, 0x19d404, 0x19d424,
+               0x19d458, 0x19d480, 0x19d494, 0x19d4c0, 0x19d4cc, 0x19d4d8, 0x19d4f0, 0x19d508, 0x19d51c, 0x19d550,
+               0x19d5b0, 0x19d5b8, 0x19d5d0, 0x19d608, 0x19d614, 0x19d624, 0x19d630, 0x19d64c, 0x19d664, 0x19d684,
+               0x19d694, 0x19d6b0, 0x19d6d4, 0x19d6e0, 0x19d6e8, 0x19d700, 0x19d71c, 0x19d744, 0x19d758, 0x19d770,
+               0x19d7a0, 0x19d7b0, 0x19d7d0, 0x19d7e0, 0x19d7f4, 0x19d808, 0x19d810, 0x19d818, 0x19d88c, 0x19d8a4,
+               0x19d8d8, 0x19d8e4, 0x19d91c, 0x19d938, 0x19d954, 0x19d95c);
+
+    // void LoadData(): an interior's data. The map info (gp - 0x6D40: 0x6000 bytes and 16 per allocated block of the
+    // data allocator) and 0x600 bytes of the allocator; its 128 records' kinds cleared and its count (gp - 0x6D3C)
+    // 0. Each parts file (SearchPTS in the background file's PTS list: s1 its index) is loaded into its map parts
+    // (0x1D4D5F0, 0x2A0 each: its index, 15) and its function points appended to the map info; at the interior's
+    // entrance (world.h: interiorEntrance, from GotoInterior) the editor's part info (0x1D19BF0) copied (29 pairs)
+    // and its objects switched on or off by the door (gp - 0x6FCC + 1); its nine frames (four of its own, its
+    // collision frame, three more and its frame placed and turned) hold the new records' object animations (up to
+    // 32, gp - 0x6D4C) and its 24 effect slots cleared before its effects (the count, world.h: mapEffectCount, 32)
+    // are entered; its event points. The parts' count kept (gp - 0x6D44); each record's kind mapped through its
+    // part (0x1D4D6A0) and its map flag set once (its init flag); the camera boxes (kind 7) counted (gp - 0x6D60);
+    // the four motion parts (gp - 0x6D70's + 0x3D30) loaded as characters (0x1D4F030) and placed, turned and
+    // scaled; the water (0x1D53710 cleared) and the first water surface (+ 0x3EC0) set up as a CWater (0x1D536F0).
+    DC_ROUTINE(0x19eed0, "LoadData__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                     {17, 0x10}, {16, 0}};
+        constexpr int16_t kObjAnimes = -0x6d4c, kBoxes = -0x6d60, kSaveA = -0x72e4, kSaveB = -0x72d8;
+        constexpr uint32_t kParts = 0x1d4d5f0, kCharas = 0x1d4f030, kWater = 0x1d536f0, kCopy = 0x121830;
+        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
+        // r[to] = the map info's record r[i] (0xC0 each), r[tmp] its offset.
+        const auto record = [&](int i, int tmp, int to) {
+            r[2].ud[0] = sx(r[i].uw[0] << 1);
+            r[2].ud[0] = sx(r[2].uw[0] + r[i].uw[0]);
+            r[tmp].ud[0] = sx(r[2].uw[0] << 6);
+            r[2].ud[0] = sx(w.mapRecords);
+            r[to].ud[0] = sx(r[2].uw[0] + r[tmp].uw[0]);
+        };
+        const auto vector = [&](uint32_t target, uint32_t from, uint32_t ret) {
+            f[12] = word(call, from);
+            f[13] = word(call, from + 4);
+            f[14] = word(call, from + 8);
+            return call.callGuest(8, target, ret);
+        };
+        // A corner (sp + at) of the surface: the 16 bytes at from, then its three floats.
+        const auto corner = [&](uint32_t from, uint32_t at, uint32_t x, uint32_t z) {
+            r[2].ud[0] = 0x270000;
+            r[2].ud[0] = sx(from);
+            r[3].ud[0] = sx(call.sp() + at);
+            bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+            bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+            f[0] = word(call, r[17].uw[0] + x);
+            local(at) = f[0];
+            f[0] = word(call, r[17].uw[0] + 0x24);
+            local(at + 4) = f[0];
+            f[0] = word(call, r[17].uw[0] + z);
+            local(at + 8) = f[0];
+        };
+        // The save's map flags: r4, r5 (gp - 0x72E4, gp - 0x72D8).
+        const auto save = [&] {
+            r[4].ud[0] = sx(gpWord(call, kSaveA));
+            r[5].ud[0] = sx(gpWord(call, kSaveB));
+        };
+        switch (call.from)
+        {
+        case 0x19ef10: goto allocated;
+        case 0x19ef28: goto reserved;
+        case 0x19ef34: goto clear;
+        case 0x19ef6c: goto bgFile;
+        case 0x19ef84: goto pts;
+        case 0x19ef94: goto ptsFound;
+        case 0x19efd0: goto ptsLoaded;
+        case 0x19f004: goto points;
+        case 0x19f02c: goto partInfo;
+        case 0x19f040: goto pairs;
+        case 0x19f07c: goto frames;
+        case 0x19f088: goto frameClear;
+        case 0x19f0b0: goto frameCopy;
+        case 0x19f0e8: goto collision;
+        case 0x19f128: goto placed;
+        case 0x19f140: goto turned;
+        case 0x19f174: goto slots;
+        case 0x19f19c: goto effect;
+        case 0x19f1b8: goto entered;
+        case 0x19f1f4: goto animated;
+        case 0x19f240: goto eventPoints;
+        case 0x19f25c: goto kind;
+        case 0x19f2c0: goto initFlag;
+        case 0x19f2e8: goto initSet;
+        case 0x19f314: goto kindNext;
+        case 0x19f33c: goto box;
+        case 0x19f378: goto motion;
+        case 0x19f3b8: goto motionInit;
+        case 0x19f3d8: goto motionFile;
+        case 0x19f408: goto motionPack;
+        case 0x19f420: goto motionPos;
+        case 0x19f438: goto motionRot;
+        case 0x19f450: goto motionNext;
+        case 0x19f46c: goto waterClear;
+        case 0x19f4a8: goto surface;
+        case 0x19f5b8: goto named;
+        case 0x19f5d0: goto copied;
+        case 0x19f5dc: goto ints;
+        case 0x19f60c: goto shakes;
+        case 0x19f628: goto shakeNext;
+        case 0x19f654: goto vertexed;
+        case 0x19f664: goto positioned;
+        case 0x19f680: goto sized;
+        case 0x19f69c: goto param;
+        case 0x19f6b8: goto surfaceNext;
+        default: break;
+        }
+        call.open(0x1c0, saves);
+        r[1].ud[0] = 0x1d20000;
+        r[2].ud[0] = sx(word(call, 0x1d1b358));
+        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[1].ud[0] = 0x1d20000;
+        r[2].ud[0] = sx(word(call, kAllocator));
+        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = 0x6000;
+        if (call.callGuest(8, 0x127b90, 0x19ef10)) // operator new[]
+            return;
+    allocated:
+        w.mapRecords = r[2].uw[0];
+        r[2].ud[0] = 0x1d20000;
+        r[4].ud[0] = sx(kAllocator);
+        r[5].ud[0] = 0x600;
+        if (call.callGuest(8, 0x1278a0, 0x19ef28)) // CDataAlloc2_1::Alloc
+            return;
+    reserved:
+        r[4] = {};
+        goto clearTest;
+    clear:
+        r[3].ud[0] = sx(w.mapRecords);
+        r[2].ud[0] = sx(r[4].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 6);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        word(call, r[2].uw[0] + 0x10) = 0;
+        r[4].ud[0] = sx(r[4].uw[0] + 1);
+    clearTest:
+        r[2].ud[0] = sd(r[4].ud[0]) < 128 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19ef34))
+                return;
+            goto clear;
+        }
+        w.mapRecordCount = 0;
+        r[4] = {};
+        if (call.callGuest(8, 0x13ec60, 0x19ef6c)) // GetReadBGFile
+            return;
+    bgFile:
+        r[16] = {};
+        if (r[2].ud[0] != 0)
+            r[16].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+        r[17] = {};
+    pts:
+        r[4] = r[16];
+        r[5] = r[17];
+        if (call.callGuest(8, 0x13e5c0, 0x19ef94)) // SearchPTS
+            return;
+    ptsFound:
+        r[18] = r[2];
+        if (r[18].ud[0] == 0)
+            goto ptsDone;
+        r[2].ud[0] = sx(r[17].uw[0] << 3);
+        r[3].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 5);
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = sx(kParts);
+        r[19].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4] = r[19];
+        r[5] = r[18];
+        if (call.callGuest(8, 0x19f6f0, 0x19efd0)) // LoadPTS
+            return;
+    ptsLoaded:
+        word(call, r[19].uw[0] + 0xe8) = r[17].uw[0];
+        r[2].ud[0] = 0xf;
+        word(call, r[19].uw[0] + 0xe4) = 0xf;
+        r[20].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
+        record(20, 3, 6);
+        r[4] = r[17];
+        r[5] = r[18];
+        if (call.callGuest(8, 0x19f930, 0x19f004)) // GetFuncPoint
+            return;
+    points:
+        r[3].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        w.mapRecordCount = static_cast<int32_t>(r[2].uw[0]);
+        r[5].ud[0] = sx(static_cast<uint32_t>(w.interiorEntrance));
+        if (sd(r[5].ud[0]) < 0)
+            goto frames;
+        r[2].ud[0] = 0x1d20000;
+        r[4].ud[0] = sx(0x1d19bf0);
+        if (call.callGuest(8, 0x199fd0, 0x19f02c)) // CEditPartsInfo::GetPartsInfo
+            return;
+    partInfo:
+        if (r[2].ud[0] == 0)
+            goto frames;
+        r[6].ud[0] = sx(call.sp() + 0x60);
+        r[5].ud[0] = 0x1d;
+        r[7] = r[2];
+    pairs:
+        r[4].ud[0] = sx(word(call, r[7].uw[0]));
+        r[3].ud[0] = sx(word(call, r[7].uw[0] + 4));
+        r[7].ud[0] = sx(r[7].uw[0] + 8);
+        r[5].ud[0] = sx(r[5].uw[0] - 1);
+        word(call, r[6].uw[0]) = r[4].uw[0];
+        word(call, r[6].uw[0] + 4) = r[3].uw[0];
+        r[6].ud[0] = sx(r[6].uw[0] + 8);
+        if (sd(r[5].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x19f040))
+                return;
+            goto pairs;
+        }
+        r[3].ud[0] = sx(gpWord(call, -0x6fcc));
+        r[6].ud[0] = sx(r[3].uw[0] + 1);
+        r[4] = r[19];
+        r[5] = r[2];
+        if (call.callGuest(8, 0x1850a0, 0x19f07c)) // EdPartsObjectOnOff
+            return;
+    frames:
+        r[3] = {};
+        goto frameClearTest;
+    frameClear:
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        word(call, r[2].uw[0] + 0x150) = 0;
+        r[3].ud[0] = sx(r[3].uw[0] + 1);
+    frameClearTest:
+        r[2].ud[0] = sd(r[3].ud[0]) < 9 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19f088))
+                return;
+            goto frameClear;
+        }
+        r[3] = {};
+        goto frameCopyTest;
+    frameCopy:
+        r[5].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[5].uw[0] + r[19].uw[0]);
+        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xb0));
+        r[2].ud[0] = sx(r[5].uw[0] + call.sp());
+        word(call, r[2].uw[0] + 0x150) = r[4].uw[0];
+        r[3].ud[0] = sx(r[3].uw[0] + 1);
+    frameCopyTest:
+        r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19f0b0))
+                return;
+            goto frameCopy;
+        }
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xd4));
+        local(0x160) = r[2].uw[0];
+        r[4] = r[19];
+        if (call.callGuest(8, 0x1574f0, 0x19f0e8)) // CMapObject::GetCollisionFrame
+            return;
+    collision:
+        local(0x164) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xd8));
+        local(0x168) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x104));
+        local(0x16c) = r[2].uw[0];
+        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0xdc));
+        if (r[4].ud[0] == 0)
+        {
+            r[2] = {};
+            goto frame;
+        }
+        f[12] = word(call, r[19].uw[0] + 0x10);
+        f[13] = word(call, r[19].uw[0] + 0x14);
+        f[14] = word(call, r[19].uw[0] + 0x18);
+        if (call.callGuest(8, 0x127e80, 0x19f128)) // CFrame::SetPosition
+            return;
+    placed:
+        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0xdc));
+        f[12] = word(call, r[19].uw[0] + 0x60);
+        f[13] = word(call, r[19].uw[0] + 0x64);
+        f[14] = word(call, r[19].uw[0] + 0x68);
+        if (call.callGuest(8, 0x128dc0, 0x19f140)) // CFrame::SetRotation
+            return;
+    turned:
+        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xdc));
+    frame:
+        local(0x170) = r[2].uw[0];
+        record(20, 3, 18);
+        r[2].ud[0] = 0x20;
+        w.mapEffectCount = 0x20;
+        r[3] = {};
+        goto slotTest;
+    slots:
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+        word(call, r[2].uw[0] + 0x1d8) = 0;
+        word(call, r[2].uw[0] + 0x238) = 0;
+        r[3].ud[0] = sx(r[3].uw[0] + 1);
+    slotTest:
+        r[2].ud[0] = sd(r[3].ud[0]) < 24 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19f174))
+                return;
+            goto slots;
+        }
+        goto effectTest;
+    effect:
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        r[4] = r[19];
+        r[5] = r[18];
+        r[6].ud[0] = sx(r[2].uw[0] + 0x1d30);
+        r[7].ud[0] = 0x20;
+        if (call.callGuest(8, 0x172ac0, 0x19f1b8)) // EnterPartsEffect
+            return;
+    entered:
+        r[3].ud[0] = sx(gpWord(call, kObjAnimes));
+        r[1].ud[0] = sd(r[3].ud[0]) < 32 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto effectNext;
+        r[2].ud[0] = sx(r[3].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[7].ud[0] = sx(r[2].uw[0] + 0xb30);
+        r[4].ud[0] = sx(call.sp() + 0x150);
+        r[5].ud[0] = 9;
+        r[6] = r[18];
+        if (call.callGuest(8, 0x166010, 0x19f1f4)) // InitObjAnime
+            return;
+    animated:
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(gpWord(call, kObjAnimes));
+            r[2].ud[0] = sx(r[2].uw[0] + 1);
+            gpWord(call, kObjAnimes) = r[2].uw[0];
+        }
+    effectNext:
+        r[20].ud[0] = sx(r[20].uw[0] + 1);
+        r[18].ud[0] = sx(r[18].uw[0] + 0xc0);
+    effectTest:
+        r[7].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
+        r[2].ud[0] = sd(r[20].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19f19c))
+                return;
+            goto effect;
+        }
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        r[4] = r[19];
+        r[5] = {};
+        r[6].ud[0] = sx(w.mapRecords);
+        r[8].ud[0] = sx(r[2].uw[0] + 0x2b30);
+        r[9].ud[0] = 0x20;
+        if (call.callGuest(8, 0x183d50, 0x19f240)) // EdInitEventPoint
+            return;
+    eventPoints:
+        r[17].ud[0] = sx(r[17].uw[0] + 1);
+        if (call.checkpoint(32, 0x19ef84))
+            return;
+        goto pts;
+    ptsDone:
+        gpWord(call, kPartsCount) = r[17].uw[0];
+        r[16] = {};
+        goto kindTest;
+    kind:
+        r[4].ud[0] = sx(w.mapRecords);
+        r[3].ud[0] = sx(r[16].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[17].ud[0] = sx(r[3].uw[0] << 6);
+        r[5].ud[0] = sx(r[17].uw[0] + r[4].uw[0]);
+        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x14));
+        r[3].ud[0] = sx(r[4].uw[0] << 3);
+        r[4].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
+        r[4].ud[0] = sx(r[3].uw[0] << 5);
+        r[3].ud[0] = 0x1d50000;
+        r[3].ud[0] = sx(0x1d4d6a0);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        word(call, r[5].uw[0] + 0x14) = r[3].uw[0];
+        r[3].ud[0] = sx(w.mapRecords);
+        r[3].ud[0] = sx(r[17].uw[0] + r[3].uw[0]);
+        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
+        if (sd(r[6].ud[0]) <= 0)
+            goto kindNext;
+        save();
+        if (call.callGuest(8, 0x158500, 0x19f2c0)) // CSaveData::GetMapInitFlag
+            return;
+    initFlag:
+        if (r[2].ud[0] != 0)
+            goto kindNext;
+        r[2].ud[0] = sx(w.mapRecords);
+        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        save();
+        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
+        r[7].ud[0] = 1;
+        if (call.callGuest(8, 0x1585a0, 0x19f2e8)) // CSaveData::SetMapInitFlag
+            return;
+    initSet:
+        r[2].ud[0] = sx(w.mapRecords);
+        r[3].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[3].uw[0] + 0x28}));
+        r[2].ud[0] = r[2].ud[0] != 0 ? 1 : 0;
+        r[2].ud[0] ^= 1;
+        r[7].ud[0] = r[2].ud[0] & 0xff;
+        save();
+        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
+        if (call.callGuest(8, 0x158440, 0x19f314)) // CSaveData::SetMapFlag
+            return;
+    kindNext:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+    kindTest:
+        r[7].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
+        r[3].ud[0] = sd(r[16].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19f25c))
+                return;
+            goto kind;
+        }
+        gpWord(call, kBoxes) = 0;
+        r[5].ud[0] = sx(w.mapRecords);
+        r[6] = {};
+        goto boxTest;
+    box:
+        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x10));
+        r[3].ud[0] = 7;
+        if (r[4].ud[0] == r[3].ud[0])
+        {
+            r[3].ud[0] = sx(gpWord(call, kBoxes));
+            r[3].ud[0] = sx(r[3].uw[0] + 1);
+            gpWord(call, kBoxes) = r[3].uw[0];
+        }
+        r[6].ud[0] = sx(r[6].uw[0] + 1);
+        r[5].ud[0] = sx(r[5].uw[0] + 0xc0);
+    boxTest:
+        r[3].ud[0] = sd(r[6].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19f33c))
+                return;
+            goto box;
+        }
+        r[16] = {};
+        goto motionTest;
+    motion:
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(gpWord(call, kInfo));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[17].ud[0] = sx(r[2].uw[0] + 0x3d30);
+        r[2].ud[0] = 0x11b0;
+        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = sx(kCharas);
+        r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4] = r[18];
+        if (call.callGuest(8, 0x1399d0, 0x19f3b8)) // CCharacter::Initialize
+            return;
+    motionInit:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[17].uw[0]}));
+        if (r[3].ud[0] == 0)
+            goto motionNext;
+        r[4] = r[17];
+        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[6] = {};
+        if (call.callGuest(8, 0x13f360, 0x19f3d8)) // LoadFile
+            return;
+    motionFile:
+        r[5].ud[0] = sx(gpWord(call, -0x746c));
+        r[8].ud[0] = sx(r[16].uw[0] + 0x32);
+        r[4] = r[18];
+        r[2].ud[0] = 0x2a0000;
+        r[6].ud[0] = sx(0x29b358);
+        r[2].ud[0] = 0x1d20000;
+        r[7].ud[0] = sx(kAllocator);
+        r[2].ud[0] = 0x1d20000;
+        r[9].ud[0] = sx(kAllocator);
+        r[10] = {};
+        if (call.callGuest(8, 0x139850, 0x19f408)) // CCharacter::LoadPackData2
+            return;
+    motionPack:
+        r[4] = r[18];
+        if (vector(0x138fb0, r[17].uw[0] + 0x40, 0x19f420)) // CCharacter::SetPosition
+            return;
+    motionPos:
+        r[4] = r[18];
+        if (vector(0x139150, r[17].uw[0] + 0x4c, 0x19f438)) // CCharacter::SetRotation
+            return;
+    motionRot:
+        r[4] = r[18];
+        if (vector(0x139250, r[17].uw[0] + 0x58, 0x19f450)) // CCharacter::SetScale
+            return;
+    motionNext:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+    motionTest:
+        r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19f378))
+                return;
+            goto motion;
+        }
+        r[5] = {};
+        goto waterTest;
+    waterClear:
+        r[3].ud[0] = sx(r[5].uw[0] << 4);
+        r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+        r[4].ud[0] = sx(r[3].uw[0] << 4);
+        r[3].ud[0] = 0x1d50000;
+        r[3].ud[0] = sx(0x1d53710);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0]) = 0;
+        r[5].ud[0] = sx(r[5].uw[0] + 1);
+    waterTest:
+        if (sd(r[5].ud[0]) <= 0)
+        {
+            if (call.checkpoint(32, 0x19f46c))
+                return;
+            goto waterClear;
+        }
+        r[16] = {};
+        goto surfaceTest;
+    surface:
+        r[3].ud[0] = sx(r[16].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[4].ud[0] = sx(r[3].uw[0] << 6);
+        r[3].ud[0] = sx(gpWord(call, kInfo));
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[17].ud[0] = sx(r[3].uw[0] + 0x3ec0);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x3ed0));
+        if (sd(r[3].ud[0]) <= 0)
+            goto out;
+        r[2].ud[0] = sx(r[16].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = sx(kWater);
+        r[20].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[18].ud[0] = sx(r[20].uw[0] + 0x90);
+        corner(0x26a770, 0x180, 0x20, 0x28);
+        corner(0x26a780, 0x190, 0x30, 0x28);
+        corner(0x26a790, 0x1a0, 0x20, 0x38);
+        corner(0x26a7a0, 0x1b0, 0x30, 0x38);
+        r[2].ud[0] = 1;
+        word(call, r[20].uw[0] + 0x20) = 1;
+        r[4] = r[20];
+        r[5] = r[17];
+        if (call.callGuest(8, 0x105568, 0x19f5b8)) // strcpy
+            return;
+    named:
+        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x18));
+        word(call, r[20].uw[0] + 0x34) = r[2].uw[0];
+        r[4].ud[0] = sx(r[20].uw[0] + 0x40);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x40);
+        if (call.callGuest(8, kCopy, 0x19f5d0)) // sceVu0CopyVector
+            return;
+    copied:
+        r[4] = {};
+        goto intTest;
+    ints:
+        r[5].ud[0] = sx(r[4].uw[0] << 2);
+        r[2].ud[0] = sx(r[5].uw[0] + r[17].uw[0]);
+        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
+        r[2].ud[0] = sx(r[5].uw[0] + r[20].uw[0]);
+        word(call, r[2].uw[0] + 0x24) = r[3].uw[0];
+        r[4].ud[0] = sx(r[4].uw[0] + 1);
+    intTest:
+        r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19f5dc))
+                return;
+            goto ints;
+        }
+        r[19] = {};
+        goto shakeTest;
+    shakes:
+        r[2].ud[0] = sx(r[19].uw[0] << 4);
+        r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[4].ud[0] = sx(r[3].uw[0] + 0x50);
+        r[5].ud[0] = sx(r[2].uw[0] + 0x80);
+        if (call.callGuest(8, kCopy, 0x19f628))
+            return;
+    shakeNext:
+        r[19].ud[0] = sx(r[19].uw[0] + 1);
+    shakeTest:
+        r[2].ud[0] = sd(r[19].ud[0]) < 4 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19f60c))
+                return;
+            goto shakes;
+        }
+        r[4] = r[18];
+        r[5].ud[0] = sx(call.sp() + 0x180);
+        r[6].ud[0] = sx(call.sp() + 0x190);
+        r[7].ud[0] = sx(call.sp() + 0x1a0);
+        r[8].ud[0] = sx(call.sp() + 0x1b0);
+        if (call.callGuest(8, 0x1612e0, 0x19f654)) // CWater::SetVertex
+            return;
+    vertexed:
+        r[4].ud[0] = sx(r[18].uw[0] + 0xb0);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x40);
+        if (call.callGuest(8, 0x127ee0, 0x19f664)) // CFrame::SetPosition(float *)
+            return;
+    positioned:
+        r[4] = r[18];
+        r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
+        r[6].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
+        r[2].ud[0] = 0x1d20000;
+        r[7].ud[0] = sx(kAllocator);
+        if (call.callGuest(8, 0x161410, 0x19f680)) // CWater::SetSize
+            return;
+    sized:
+        r[4] = r[18];
+        f[12] = word(call, r[17].uw[0] + 0x60);
+        f[13] = word(call, r[17].uw[0] + 0x64);
+        f[14] = word(call, r[17].uw[0] + 0x68);
+        f[15] = word(call, r[17].uw[0] + 0x6c);
+        if (call.callGuest(8, 0x1607a0, 0x19f69c)) // CWater::SetParam
+            return;
+    param:
+        r[5].ud[0] = *Ptr<uint8_t>{call.ram, r[17].uw[0] + 0x50};
+        r[6].ud[0] = *Ptr<uint8_t>{call.ram, r[17].uw[0] + 0x54};
+        r[7].ud[0] = *Ptr<uint8_t>{call.ram, r[17].uw[0] + 0x58};
+        r[4] = r[18];
+        r[8].ud[0] = 0x80;
+        if (call.callGuest(8, 0x1607c0, 0x19f6b8)) // CWater::SetColor
+            return;
+    surfaceNext:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+    surfaceTest:
+        if (sd(r[16].ud[0]) <= 0)
+        {
+            if (call.checkpoint(32, 0x19f4a8))
+                return;
+            goto surface;
+        }
+    out:
+        call.close(0x1c0, saves);
+    }
+    DC_RESUMES(0x19eed0, 0x19ef10, 0x19ef28, 0x19ef34, 0x19ef6c, 0x19ef84, 0x19ef94, 0x19efd0, 0x19f004, 0x19f02c,
+               0x19f040, 0x19f07c, 0x19f088, 0x19f0b0, 0x19f0e8, 0x19f128, 0x19f140, 0x19f174, 0x19f19c, 0x19f1b8,
+               0x19f1f4, 0x19f240, 0x19f25c, 0x19f2c0, 0x19f2e8, 0x19f314, 0x19f33c, 0x19f378, 0x19f3b8, 0x19f3d8,
+               0x19f408, 0x19f420, 0x19f438, 0x19f450, 0x19f46c, 0x19f4a8, 0x19f5b8, 0x19f5d0, 0x19f5dc, 0x19f60c,
+               0x19f628, 0x19f654, 0x19f664, 0x19f680, 0x19f69c, 0x19f6b8);
+
+    // void MoveCharacter(): an interior's walk: the move info (0x1D19690..), EdMoveChara; with edDebugCamera button
+    // 0x20 switches the free camera (gp - 0x7860, the camera's place kept); the follow camera on or off, MoveCamera,
+    // the events (RunSystemEvent, RunEvent), a door's map jump (SearchMapJump, GetDoorPos, the fade).
+    DC_ROUTINE(0x19dcf0, "MoveCharacter__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x19dd90: goto L19dd90;
+        case 0x19ddb0: goto L19ddb0;
+        case 0x19dde4: goto L19dde4;
+        case 0x19de00: goto L19de00;
+        case 0x19de18: goto L19de18;
+        case 0x19de30: goto L19de30;
+        case 0x19de58: goto L19de58;
+        case 0x19de68: goto L19de68;
+        case 0x19de88: goto L19de88;
+        case 0x19deb0: goto L19deb0;
+        case 0x19ded8: goto L19ded8;
+        case 0x19df20: goto L19df20;
+        case 0x19df38: goto L19df38;
+        case 0x19df48: goto L19df48;
+        case 0x19df5c: goto L19df5c;
+        case 0x19df8c: goto L19df8c;
+        case 0x19dfbc: goto L19dfbc;
+        case 0x19dfd0: goto L19dfd0;
+        case 0x19dfec: goto L19dfec;
+        case 0x19e018: goto L19e018;
+        case 0x19e02c: goto L19e02c;
+        case 0x19e044: goto L19e044;
+        case 0x19e068: goto L19e068;
+        default: break;
+        }
+        call.open(0x70, saves);
+        f[0] = gpWord(call, -0x6d50);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19670) = f[0];
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = 0x1d53ab0;
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19678) = r[2].uw[0];
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = 0x1d543b0;
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d1967c) = r[2].uw[0];
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19680) = 0;
+        r[2].ud[0] = sx(gpWord(call, -0x6d54));
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19674) = r[2].uw[0];
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19688) = r[2].uw[0];
+        r[2].ud[0] = 0x1d50000;
+        r[2].ud[0] = 0x1d4d5f0;
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19690) = r[2].uw[0];
+        r[2].ud[0] = sx(gpWord(call, -0x6d44));
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19694) = r[2].uw[0];
+        r[2].ud[0] = sx(gpWord(call, -0x6d70));
+        r[2].ud[0] = sx(r[2].uw[0] + 0x2b30);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19700) = r[2].uw[0];
+        r[2].ud[0] = 0x20;
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19704) = r[2].uw[0];
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d19710) = 0;
+        if (call.callGuest(8, 0x16a160, 0x19dd90)) // EdMoveChara
+            return;
+    L19dd90:
+        r[2].ud[0] = sx(w.edDebugCamera);
+        if (r[2].ud[0] == 0)
+            goto L19dde4;
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x20;
+        if (call.callGuest(8, 0x12b870, 0x19ddb0)) // CGamePad::Down
+            return;
+    L19ddb0:
+        if (r[2].ud[0] == 0)
+            goto L19dde4;
+        r[2].ud[0] = sx(gpWord(call, -0x7860));
+        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+        r[2].ud[0] = r[2].ud[0] ^ 0x1;
+        r[2].ud[0] = r[2].ud[0] & 0xff;
+        gpWord(call, -0x7860) = r[2].uw[0];
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d53ab0;
+        r[2].ud[0] = 0x1d50000;
+        r[5].ud[0] = 0x1d54940;
+        if (call.callGuest(8, 0x124670, 0x19dde4)) // CCamera::GetPos
+            return;
+    L19dde4:
+        r[2].ud[0] = sx(gpWord(call, -0x7860));
+        if (r[2].ud[0] == 0)
+            goto L19de08;
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d53ab0;
+        if (call.callGuest(8, 0x124b10, 0x19de00)) // CCamera::FollowOff
+            return;
+    L19de00:
+        goto L19de68;
+    L19de08:
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d53ab0;
+        if (call.callGuest(8, 0x124b00, 0x19de18)) // CCamera::FollowOn
+            return;
+    L19de18:
+        r[4].ud[0] = sx(gpWord(call, -0x6d54));
+        r[5].ud[0] = sx(call.sp() + 0x20);
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+        if (call.callGuest(8, r[25].uw[0], 0x19de30))
+            return;
+    L19de30:
+        r[2].ud[0] = 0x41600000;
+        f[1] = r[2].uw[0];
+        f[0] = word(call, call.sp() + 0x24);
+        f[13] = bozo::fadd(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d53ab0;
+        f[12] = word(call, call.sp() + 0x20);
+        f[14] = word(call, call.sp() + 0x28);
+        if (call.callGuest(8, 0x124ae0, 0x19de58)) // CCameraFollow::SetFollow
+            return;
+    L19de58:
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d53ab0;
+        if (call.callGuest(8, 0x19e080, 0x19de68)) // MoveCamera
+            return;
+    L19de68:
+        r[1].ud[0] = 0x1d20000;
+        r[4].ud[0] = sx(word(call, 0x1d1970c));
+        if (sd(r[4].ud[0]) <= 0)
+            goto L19de90;
+        r[2].ud[0] = 0x1d50000;
+        r[5].ud[0] = 0x1d53ab0;
+        if (call.callGuest(8, 0x19bd00, 0x19de88)) // RunSystemEvent
+            return;
+    L19de88:
+        goto L19e068;
+    L19de90:
+        r[1].ud[0] = 0x1d20000;
+        r[4].ud[0] = sx(word(call, 0x1d19708));
+        if (sd(r[4].ud[0]) <= 0)
+            goto L19deb8;
+        r[2].ud[0] = 0x1d50000;
+        r[5].ud[0] = 0x1d53ab0;
+        if (call.callGuest(8, 0x19bc40, 0x19deb0)) // RunEvent
+            return;
+    L19deb0:
+        goto L19e068;
+    L19deb8:
+        r[1].ud[0] = 0x1d20000;
+        r[3].ud[0] = sx(word(call, 0x1d19710));
+        if (r[3].ud[0] != 0)
+            goto L19e068;
+        r[4].ud[0] = 0x40;
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x169990, 0x19ded8)) // EdPadDown
+            return;
+    L19ded8:
+        if (r[2].ud[0] == 0)
+            goto L19e068;
+        r[2].ud[0] = 0x270000;
+        r[2].ud[0] = 0x26a670;
+        r[3].ud[0] = sx(call.sp() + 0x40);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        r[2].ud[0] = 0x270000;
+        r[2].ud[0] = 0x26a680;
+        r[3].ud[0] = sx(call.sp() + 0x50);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[3].uw[0], &r[2]);
+        r[4].ud[0] = sx(gpWord(call, -0x6d54));
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+        if (call.callGuest(8, r[25].uw[0], 0x19df20))
+            return;
+    L19df20:
+        r[4].ud[0] = sx(gpWord(call, -0x6d54));
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+        if (call.callGuest(8, r[25].uw[0], 0x19df38))
+            return;
+    L19df38:
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x19e1f0, 0x19df48)) // SearchMapJump
+            return;
+    L19df48:
+        r[16] = r[2];
+        if (r[2].ud[0] == 0)
+            goto L19e068;
+        if (call.callGuest(8, 0x169fd0, 0x19df5c)) // EdMoveCharaInit
+            return;
+    L19df5c:
+        word(call, call.sp() + 0x6c) = 0;
+        r[2].ud[0] = 0x8c;
+        gpWord(call, -0x6d5c) = r[2].uw[0];
+        if (r[16].ud[0] == 0)
+            goto L19df8c;
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        r[6].ud[0] = sx(call.sp() + 0x50);
+        r[7].ud[0] = sx(call.gpRelative(-0x6fc8));
+        r[8].ud[0] = sx(call.sp() + 0x6c);
+        if (call.callGuest(8, 0x19e420, 0x19df8c)) // GetDoorPos
+            return;
+    L19df8c:
+        r[2].ud[0] = sx(word(call, call.sp() + 0x6c));
+        r[3].ud[0] = sx(gpWord(call, -0x6d54));
+        word(call, r[3].uw[0] + 0xc68) = r[2].uw[0];
+        r[2].ud[0] = 6;
+        word(call, r[3].uw[0] + 0xc64) = r[2].uw[0];
+        r[2].ud[0] = 0xffffffffbf800000ull;
+        word(call, r[3].uw[0] + 0xc60) = r[2].uw[0];
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d4d5d0;
+        r[5].ud[0] = sx(call.sp() + 0x30);
+        if (call.callGuest(8, 0x121830, 0x19dfbc)) // sceVu0CopyVector
+            return;
+    L19dfbc:
+        r[2].ud[0] = 0x1d50000;
+        r[4].ud[0] = 0x1d4d5e0;
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x121830, 0x19dfd0)) // sceVu0CopyVector
+            return;
+    L19dfd0:
+        r[4].ud[0] = sx(gpWord(call, -0x6d54));
+        r[2].ud[0] = 0x1d50000;
+        r[5].ud[0] = 0x1d4d5d0;
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+        if (call.callGuest(8, r[25].uw[0], 0x19dfec))
+            return;
+    L19dfec:
+        r[4].ud[0] = sx(gpWord(call, -0x6d54));
+        r[1].ud[0] = 0x1d50000;
+        f[12] = word(call, 0x1d4d5e0);
+        r[1].ud[0] = 0x1d50000;
+        f[13] = word(call, 0x1d4d5e4);
+        r[1].ud[0] = 0x1d50000;
+        f[14] = word(call, 0x1d4d5e8);
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
+        if (call.callGuest(8, r[25].uw[0], 0x19e018))
+            return;
+    L19e018:
+        r[4].ud[0] = sx(gpWord(call, -0x6d54));
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
+        if (call.callGuest(8, r[25].uw[0], 0x19e02c))
+            return;
+    L19e02c:
+        r[4].ud[0] = sx(gpWord(call, -0x6d54));
+        r[5].ud[0] = sx(0xffffffff);
+        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x94));
+        if (call.callGuest(8, r[25].uw[0], 0x19e044))
+            return;
+    L19e044:
+        r[2].ud[0] = 1;
+        gpWord(call, -0x6d6c) = r[2].uw[0];
+        f[12] = 0;
+        f[13] = f[12];
+        f[14] = f[12];
+        r[4].ud[0] = 0x64;
+        if (call.callGuest(8, 0x189790, 0x19e068)) // EdFadeOut
+            return;
+    L19e068:
+        call.close(0x70, saves);
+    }
+    DC_RESUMES(0x19dcf0, 0x19dd90, 0x19ddb0, 0x19dde4, 0x19de00, 0x19de18, 0x19de30, 0x19de58, 0x19de68, 0x19de88,
+               0x19deb0, 0x19ded8, 0x19df20, 0x19df38, 0x19df48, 0x19df5c, 0x19df8c, 0x19dfbc, 0x19dfd0, 0x19dfec,
+               0x19e018, 0x19e02c, 0x19e044, 0x19e068);
+}

@@ -2,6 +2,7 @@
 // placed objects (0x1a1880..), and the sprite table.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 
 #include <cstdint>
 #include <initializer_list>
@@ -343,9 +344,9 @@ namespace dc::game
     }
     DC_RESUMES(0x1a16b0, 0x1a16e8, 0x1a1710);
 
-    // int run_event_check(): whether an event keeps the town editor busy: one of four gp flags (0x2A2878, 0x2A2888,
-    // 0x2A2898, 0x2A2894), the system message (EdSystemMesCheck), the items-over warning (EdCheckItemOver). 1, or v0
-    // cleared whole.
+    // int run_event_check(): whether an event keeps the town editor busy: one of four flags (0x2A2878, 0x2A2888,
+    // 0x2A2898, edEventFlag4), the system message (EdSystemMesCheck), the items-over warning (EdCheckItemOver). 1, or
+    // v0 cleared whole.
     DC_ROUTINE(0x177ec0, "run_event_check__Fv", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -356,12 +357,15 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, {{31, 0}});
-        for (int16_t flag : {int16_t(-0x6f78), int16_t(-0x6f68), int16_t(-0x6f58), int16_t(-0x6f5c)})
+        for (int16_t flag : {int16_t(-0x6f78), int16_t(-0x6f68), int16_t(-0x6f58)})
         {
             r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(flag)});
             if (r[2].ud[0] != 0)
                 goto yes;
         }
+        r[2].ud[0] = sx(static_cast<uint32_t>(world().edEventFlag4));
+        if (r[2].ud[0] != 0)
+            goto yes;
         if (call.callGuest(8, 0x173640, 0x177f00))
             return;
     message:
@@ -381,4 +385,48 @@ namespace dc::game
         call.close(0x10, {{31, 0}});
     }
     DC_RESUMES(0x177ec0, 0x177f00, 0x177f10);
+
+    // int FadeOutToEvent(int event, int priority): with the editor's events on (gp - 0x78D0), and no fade to an event
+    // pending (gp - 0x6F58) or one of a lower priority (edFadePriority below this one): the event and its priority
+    // kept, the fade to black started (0x189790: colour 0, 0, 0 over 60 frames); 1. Otherwise 0.
+    DC_ROUTINE(0x177b70, "FadeOutToEvent__Fii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        World &w = world();
+        switch (call.from)
+        {
+        case 0x177bdc: goto faded;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(-0x78d0)});
+        if (r[2].ud[0] == 0)
+            goto no;
+        r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(-0x6f58)});
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(static_cast<uint32_t>(w.edFadePriority));
+            r[1].ud[0] = sd(r[2].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
+            if (r[1].ud[0] == 0)
+                goto no;
+        }
+        *Ptr<uint32_t>{call.ram, call.gpRelative(-0x6f58)} = r[4].uw[0];
+        w.edFadePriority = static_cast<int32_t>(r[5].uw[0]);
+        f[12] = 0;
+        f[13] = f[12];
+        f[14] = f[12];
+        r[4].ud[0] = 0x3c;
+        if (call.callGuest(8, 0x189790, 0x177bdc))
+            return;
+    faded:
+        r[2].ud[0] = 1;
+        goto out;
+    no:
+        r[2] = {};
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x177b70, 0x177bdc);
 }

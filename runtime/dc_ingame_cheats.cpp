@@ -495,10 +495,10 @@ void message(uint8_t *r,R5900Context *c,Runtime *rt){
     if(customPage() && getRegU32(c,31)==0x1F6640u && getRegU32(c,4)==0x1DA2350u)done(c);else originalMessage(r,c,rt);
 }
 }
-void installIngameMenu(Runtime &rt,bozo::port::Registry &registry,void (*prepare)())
+void installIngameMenu(Runtime &rt,bozo::port::Registry &registry,void (*prepare)(),Original (*original)(Runtime &,uint32_t))
 {
-    originalInit=rt.functions.generated(kInit);originalExit=rt.functions.generated(kExit);
-    originalKey=rt.functions.generated(kKey);originalDraw=rt.functions.generated(kDraw);
+    const auto resolve=[&](uint32_t a){return original?original(rt,a):rt.functions.generated(a);};
+    originalInit=resolve(kInit);originalExit=resolve(kExit);originalKey=resolve(kKey);originalDraw=resolve(kDraw);
     if(!originalInit || !originalExit || !originalKey || !originalDraw)throw std::runtime_error("in-game cheats: Options handlers unavailable");
     originalHelp=registry.find(kHelp);if(!originalHelp)originalHelp=rt.functions.generated(kHelp);
     originalMessage=registry.find(kMessage);if(!originalMessage)originalMessage=rt.functions.generated(kMessage);

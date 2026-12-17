@@ -1,0 +1,367 @@
+// The menus' "sort" (seiton) commands: the items, attachments, Atla tips, the shop's lists and the stock's, each sorted
+// by one of several orders that the command steps through. Each list's current order (a word, .sdata = 1) left guest
+// RAM for the native world (world.h: seiton...); its board (the command) and its sub (one sort) are its only readers
+// and writers. A sub fills its order table (the orders from the current one, the table's first word their count),
+// then bubble-sorts the list by comparing pairs, swapping the ones out of order (and the shop's price table with
+// them); it answers whether anything moved. The board tries the orders in turn until one moves something.
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace dc::game
+{
+    using namespace decomp;
+
+    namespace
+    {
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        uint64_t sh(int16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(v)); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        int16_t half(const Call &call, uint32_t a) { return *Ptr<int16_t>{call.ram, a}; }
+
+        constexpr std::initializer_list<Call::Save> kSaves5 = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        constexpr std::initializer_list<Call::Save> kSaves7 = {
+            {31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        constexpr std::initializer_list<Call::Save> kSaves4 = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        constexpr std::initializer_list<Call::Save> kSaves3 = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        constexpr std::initializer_list<Call::Save> kSaves2 = {{31, 0x10}, {16, 0}};
+
+        // What a sub sorts: an item pack's ids (halfwords from + 0xE, its count the pack's first byte; SwapItem(pack,
+        // i, j)); attachments (32 bytes each; swapped whole); halfword ids (the stock's charge items: swapped with
+        // their second table, + 0x78; the Atla tips, the list at 0x1DA8110).
+        enum class Kind
+        {
+            item,
+            attach,
+            charge,
+            tip
+        };
+
+        struct Sub
+        {
+            Kind kind;
+            int32_t World::*order;
+            uint32_t frame;
+            const std::initializer_list<Call::Save> *saves;
+            uint32_t table, count, fillHead;
+            int base, result, outer, inner; // registers
+            int32_t outerCount, innerCount; // 0: the pack's
+            uint32_t outerHead, innerHead;
+            uint32_t compare, compared, swap, swapped;
+            uint32_t extra, extraDone; // the shop's price swap, the charge items' second swap: 0 none
+            int16_t prices;            // gp: the shop's price table
+        };
+
+        constexpr uint32_t kSwapItem = 0x2317c0, kSwapInts = 0x22e510, kSwapAttach = 0x22e5d0, kSwapShorts = 0x22e4e0;
+
+        constexpr Sub kShopItemSub = {Kind::item, &World::seitonShopItem, 0x50, &kSaves5, 0x2927d0, 9, 0x1ebc9c, 19, 18,
+            16, 17, 0, 0, 0x1ebcf0, 0x1ebcfc, 0x1ebb50, 0x1ebd1c, kSwapItem, 0x1ebd38, kSwapInts, 0x1ebd54, -0x6b6c};
+        constexpr Sub kItemSub = {Kind::item, &World::seitonItem, 0x50, &kSaves5, 0x2955f0, 9, 0x23194c, 19, 18, 16,
+            17, 0, 0, 0x2319a0, 0x2319ac, 0x231800, 0x2319cc, kSwapItem, 0x2319e8, 0, 0, 0};
+        constexpr Sub kShopAttachSub = {Kind::attach, &World::seitonShopAttach, 0x70, &kSaves7, 0x292800, 5, 0x1ebf74,
+            19, 18, 16, 17, 39, 40, 0x1ebfc8, 0x1ebfd4, 0x1ebe40, 0x1ebff4, kSwapAttach, 0x1ec00c, kSwapInts, 0x1ec028,
+            -0x6b64};
+        constexpr Sub kAttachSub = {Kind::attach, &World::seitonAttach, 0x70, &kSaves7, 0x295620, 5, 0x231ca4, 17, 19,
+            16, 18, 39, 40, 0x231cf8, 0x231d04, 0x231b70, 0x231d24, kSwapAttach, 0x231d3c, 0, 0, 0};
+        constexpr Sub kChargeItemSub = {Kind::charge, &World::seitonChargeItem, 0x70, &kSaves7, 0x295ff0, 9, 0x23fb74,
+            17, 19, 16, 18, 59, 60, 0x23fbc8, 0x23fbd4, 0x23fa20, 0x23fbf4, kSwapShorts, 0x23fc0c, kSwapShorts,
+            0x23fc1c, 0};
+        constexpr Sub kChargeAttachSub = {Kind::attach, &World::seitonChargeAttach, 0x70, &kSaves7, 0x296020, 5,
+            0x23fe24, 17, 19, 16, 18, 29, 30, 0x23fe78, 0x23fe84, 0x23fcf0, 0x23fea4, kSwapAttach, 0x23febc, 0, 0, 0};
+        constexpr Sub kTipSub = {Kind::tip, &World::seitonAtoraTip, 0x40, &kSaves4, 0x293eb0, 3, 0x21c184, 16, 8, 17,
+            18, 119, 120, 0x21c1e0, 0x21c1ec, 0x21c090, 0x21c20c, kSwapShorts, 0x21c224, 0, 0, 0};
+
+        // A sub: 1 when the sort moved something, else 0.
+        void sub(const Call &call, const Sub &s)
+        {
+            auto &r = call.ctx->r;
+            World &w = world();
+            const bool tip = s.kind == Kind::tip;
+            const int order = tip ? 5 : 4, index = tip ? 4 : 16;
+            const int a = tip ? 10 : 21, b = tip ? 9 : 20; // the pair's elements (attach, charge, tip)
+            const uint32_t from = call.from;
+            if (from == s.fillHead)
+                goto fill;
+            if (from == s.outerHead)
+                goto outerBody;
+            if (from == s.innerHead)
+                goto innerBody;
+            if (from == s.compared)
+                goto compared;
+            if (from == s.swapped)
+                goto swapped;
+            if (s.extra != 0 && from == s.extraDone)
+                goto extraDone;
+            call.open(s.frame, *s.saves);
+            if (!tip)
+                r[s.base] = r[4];
+            r[order].ud[0] = sx(static_cast<uint32_t>(w.*s.order));
+            r[index] = r[0];
+            for (;;)
+            {
+                r[2].ud[0] = sd(r[index].ud[0]) < s.count ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
+                if (call.checkpoint(32, s.fillHead))
+                    return;
+            fill:
+                r[3].ud[0] = sx(r[order].uw[0] << 2);
+                r[2].ud[0] = 0x290000;
+                r[2].ud[0] = sx(s.table);
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                word(call, r[2].uw[0]) = r[index].uw[0];
+                r[order].ud[0] = sx(r[order].uw[0] + 1);
+                r[2].ud[0] = sd(r[order].ud[0]) < s.count ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    r[order] = r[0];
+                r[index].ud[0] = sx(r[index].uw[0] + 1);
+            }
+            r[2].ud[0] = s.count;
+            r[1].ud[0] = 0x290000;
+            word(call, s.table) = s.count;
+            r[s.result] = r[0];
+            if (tip)
+            {
+                r[1].ud[0] = 0x1db0000;
+                r[16].ud[0] = sx(word(call, 0x1da8110));
+            }
+            r[s.outer] = r[0];
+            for (;;)
+            {
+                if (s.kind == Kind::item)
+                {
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[s.base].uw[0]}));
+                    r[2].ud[0] = sx(r[2].uw[0] - 1);
+                    r[2].ud[0] = sd(r[s.outer].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                }
+                else
+                    r[2].ud[0] = sd(r[s.outer].ud[0]) < s.outerCount ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
+                if (call.checkpoint(32, s.outerHead))
+                    return;
+            outerBody:
+                r[s.inner].ud[0] = sx(r[s.outer].uw[0] + 1);
+                for (;;)
+                {
+                    if (s.kind == Kind::item)
+                    {
+                        r[2].ud[0] =
+                            static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[s.base].uw[0]}));
+                        r[2].ud[0] = sd(r[s.inner].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                    }
+                    else
+                        r[2].ud[0] = sd(r[s.inner].ud[0]) < s.innerCount ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, s.innerHead))
+                        return;
+                innerBody:
+                    switch (s.kind)
+                    {
+                    case Kind::item:
+                        r[2].ud[0] = sx(r[s.outer].uw[0] << 1);
+                        r[2].ud[0] = sx(r[2].uw[0] + r[s.base].uw[0]);
+                        r[4].ud[0] = sh(half(call, r[2].uw[0] + 0xe));
+                        r[2].ud[0] = sx(r[s.inner].uw[0] << 1);
+                        r[2].ud[0] = sx(r[2].uw[0] + r[s.base].uw[0]);
+                        r[5].ud[0] = sh(half(call, r[2].uw[0] + 0xe));
+                        break;
+                    case Kind::attach:
+                        r[2].ud[0] = sx(r[s.outer].uw[0] << 5);
+                        r[a].ud[0] = sx(r[s.base].uw[0] + r[2].uw[0]);
+                        r[2].ud[0] = sx(r[s.inner].uw[0] << 5);
+                        r[b].ud[0] = sx(r[s.base].uw[0] + r[2].uw[0]);
+                        r[4] = r[a], r[5] = r[b];
+                        break;
+                    case Kind::charge:
+                    case Kind::tip:
+                        r[2].ud[0] = sx(r[s.outer].uw[0] << 1);
+                        r[a].ud[0] = sx(r[s.base].uw[0] + r[2].uw[0]);
+                        r[4].ud[0] = sh(half(call, r[a].uw[0]));
+                        r[2].ud[0] = sx(r[s.inner].uw[0] << 1);
+                        r[b].ud[0] = sx(r[s.base].uw[0] + r[2].uw[0]);
+                        r[5].ud[0] = sh(half(call, r[b].uw[0]));
+                        break;
+                    }
+                    if (call.callGuest(8, s.compare, s.compared))
+                        return;
+                compared:
+                    if (sd(r[2].ud[0]) > 0)
+                    {
+                        if (s.kind == Kind::item)
+                            r[4] = r[s.base], r[5] = r[s.outer], r[6] = r[s.inner];
+                        else
+                            r[4] = r[a], r[5] = r[b];
+                        if (call.callGuest(8, s.swap, s.swapped))
+                            return;
+                    swapped:
+                        if (s.extra != 0)
+                        {
+                            if (s.kind == Kind::charge)
+                            {
+                                r[4].ud[0] = sx(r[a].uw[0] + 0x78);
+                                r[5].ud[0] = sx(r[b].uw[0] + 0x78);
+                            }
+                            else
+                            {
+                                r[3].ud[0] = sx(word(call, call.gpRelative(s.prices)));
+                                r[2].ud[0] = sx(r[s.outer].uw[0] << 2);
+                                r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                                r[2].ud[0] = sx(r[s.inner].uw[0] << 2);
+                                r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                            }
+                            if (call.callGuest(8, s.extra, s.extraDone))
+                                return;
+                        }
+                    extraDone:
+                        r[s.result].ud[0] = 1;
+                    }
+                    r[s.inner].ud[0] = sx(r[s.inner].uw[0] + 1);
+                }
+                r[s.outer].ud[0] = sx(r[s.outer].uw[0] + 1);
+            }
+            r[2] = r[s.result];
+            call.close(s.frame, *s.saves);
+        }
+
+        // A board: no list (when it takes one), nothing; else up to `count` orders tried from the current one, each
+        // that moved nothing passing to the next (after the last, `wrap`), until one moves something. The attachment
+        // boards answer 1 (0 for no list).
+        enum class Check
+        {
+            none,
+            item,
+            attach
+        };
+
+        struct Board
+        {
+            Check check;
+            bool tip; // no list: the Atla tips
+            int32_t World::*order;
+            uint32_t sub, returned, head;
+            int32_t count, wrap;
+            int temp;          // the register the loop's test and the order's step use
+            uint32_t argument; // added to the list: the stock's attachments at + 0x1E00
+        };
+
+        void board(const Call &call, const Board &b)
+        {
+            auto &r = call.ctx->r;
+            World &w = world();
+            const auto &saves = b.tip ? kSaves2 : kSaves3;
+            const uint32_t frame = b.tip ? 0x20 : 0x30;
+            const int t = b.temp;
+            if (call.from == b.head)
+                goto body;
+            if (call.from == b.returned)
+                goto returned;
+            call.open(frame, saves);
+            if (!b.tip)
+            {
+                r[17] = r[4];
+                if (b.check == Check::item && r[17].ud[0] == 0)
+                    goto out;
+                if (b.check == Check::attach && r[17].ud[0] == 0)
+                {
+                    r[2] = r[0];
+                    goto out;
+                }
+            }
+            r[16] = r[0];
+            for (;;)
+            {
+                r[t].ud[0] = sd(r[16].ud[0]) < b.count ? 1 : 0;
+                if (r[t].ud[0] == 0)
+                    break;
+                if (call.checkpoint(32, b.head))
+                    return;
+            body:
+                if (!b.tip)
+                {
+                    if (b.argument != 0)
+                        r[4].ud[0] = sx(r[17].uw[0] + b.argument);
+                    else
+                        r[4] = r[17];
+                }
+                if (call.callGuest(8, b.sub, b.returned))
+                    return;
+            returned:
+                if (r[2].ud[0] != 0)
+                    goto moved;
+                r[t].ud[0] = sx(static_cast<uint32_t>(w.*b.order));
+                r[t].ud[0] = sx(r[t].uw[0] + 1);
+                w.*b.order = static_cast<int32_t>(r[t].uw[0]);
+                r[t].ud[0] = sx(static_cast<uint32_t>(w.*b.order));
+                r[t].ud[0] = sd(r[t].ud[0]) < b.count ? 1 : 0;
+                if (r[t].ud[0] == 0)
+                {
+                    if (b.wrap != 0)
+                        r[t].ud[0] = static_cast<uint32_t>(b.wrap);
+                    w.*b.order = b.wrap;
+                }
+                r[16].ud[0] = sx(r[16].uw[0] + 1);
+            }
+        moved:
+            if (b.check == Check::attach)
+                r[2].ud[0] = 1;
+        out:
+            call.close(frame, saves);
+        }
+    }
+
+    DC_ROUTINE(0x1ebc70, "SeitonShopItemBoardSub__FP9ITEM_PACK", calls, v0) { sub(call, kShopItemSub); }
+    DC_RESUMES(0x1ebc70, 0x1ebc9c, 0x1ebcf0, 0x1ebcfc, 0x1ebd1c, 0x1ebd38, 0x1ebd54);
+    DC_ROUTINE(0x231920, "SeitonItemBoardSub__FP9ITEM_PACK", calls, v0) { sub(call, kItemSub); }
+    DC_RESUMES(0x231920, 0x23194c, 0x2319a0, 0x2319ac, 0x2319cc, 0x2319e8);
+    DC_ROUTINE(0x1ebf40, "SeitonShopAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kShopAttachSub); }
+    DC_RESUMES(0x1ebf40, 0x1ebf74, 0x1ebfc8, 0x1ebfd4, 0x1ebff4, 0x1ec00c, 0x1ec028);
+    DC_ROUTINE(0x231c70, "SeitonAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kAttachSub); }
+    DC_RESUMES(0x231c70, 0x231ca4, 0x231cf8, 0x231d04, 0x231d24, 0x231d3c);
+    DC_ROUTINE(0x23fb40, "SeitonChargeItemBoardSub__10CStockItemFv", calls, v0) { sub(call, kChargeItemSub); }
+    DC_RESUMES(0x23fb40, 0x23fb74, 0x23fbc8, 0x23fbd4, 0x23fbf4, 0x23fc0c, 0x23fc1c);
+    DC_ROUTINE(0x23fdf0, "SeitonAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kChargeAttachSub); }
+    DC_RESUMES(0x23fdf0, 0x23fe24, 0x23fe78, 0x23fe84, 0x23fea4, 0x23febc);
+    DC_ROUTINE(0x21c160, "SeitonAtoraTipBoardSub__Fv", calls, v0) { sub(call, kTipSub); }
+    DC_RESUMES(0x21c160, 0x21c184, 0x21c1e0, 0x21c1ec, 0x21c20c, 0x21c224);
+
+    DC_ROUTINE(0x1ebdb0, "SeitonShopItemBoard__FP9ITEM_PACK", calls, none)
+    {
+        board(call, {Check::item, false, &World::seitonShopItem, 0x1ebc70, 0x1ebde4, 0x1ebdd8, 9, 1, 3, 0});
+    }
+    DC_RESUMES(0x1ebdb0, 0x1ebdd8, 0x1ebde4);
+    DC_ROUTINE(0x231a40, "SeitonItemBoard__FP9ITEM_PACK", calls, none)
+    {
+        board(call, {Check::item, false, &World::seitonItem, 0x231920, 0x231a74, 0x231a68, 9, 1, 3, 0});
+    }
+    DC_RESUMES(0x231a40, 0x231a68, 0x231a74);
+    DC_ROUTINE(0x1ec080, "SeitonShopAttachBoard__FP11ATTACH_LIST", calls, v0)
+    {
+        board(call, {Check::attach, false, &World::seitonShopAttach, 0x1ebf40, 0x1ec0c0, 0x1ec0b4, 5, 0, 2, 0});
+    }
+    DC_RESUMES(0x1ec080, 0x1ec0b4, 0x1ec0c0);
+    DC_ROUTINE(0x231d90, "SeitonAttachBoard__FP11ATTACH_LIST", calls, v0)
+    {
+        board(call, {Check::attach, false, &World::seitonAttach, 0x231c70, 0x231dd0, 0x231dc4, 5, 0, 2, 0});
+    }
+    DC_RESUMES(0x231d90, 0x231dc4, 0x231dd0);
+    DC_ROUTINE(0x23fc70, "SeitonItem__10CStockItemFv", calls, none)
+    {
+        board(call, {Check::none, false, &World::seitonChargeItem, 0x23fb40, 0x23fc9c, 0x23fc90, 9, 1, 3, 0});
+    }
+    DC_RESUMES(0x23fc70, 0x23fc90, 0x23fc9c);
+    DC_ROUTINE(0x23ff10, "SeitonAttach__10CStockItemFv", calls, none)
+    {
+        board(call, {Check::none, false, &World::seitonChargeAttach, 0x23fdf0, 0x23ff3c, 0x23ff30, 5, 0, 3, 0x1e00});
+    }
+    DC_RESUMES(0x23ff10, 0x23ff30, 0x23ff3c);
+    DC_ROUTINE(0x21c270, "SeitonAtoraTipBoard__Fv", calls, none)
+    {
+        board(call, {Check::none, true, &World::seitonAtoraTip, 0x21c160, 0x21c290, 0x21c288, 3, 1, 3, 0});
+    }
+    DC_RESUMES(0x21c270, 0x21c288, 0x21c290);
+}

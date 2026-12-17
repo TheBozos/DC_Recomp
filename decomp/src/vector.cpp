@@ -69,7 +69,7 @@ namespace dc::game
         Vec4 &a = *call.quad(0), &b = *call.quad(1);
         const Vec4 k = *call.quad(2);
         const Vec4 d = sub(a, b);
-        // |d|² in VU0's accumulator: x*x, then + y*y, then + z*z.
+        // |d|^2 in VU0's accumulator: x*x, then + y*y, then + z*z.
         const float length2 = vu::madd(vu::madd(vu::mul(d.x, d.x), vu::add(0.0f, d.y), d.y), vu::add(0.0f, d.z), d.z);
         const float s = vu::rsqrt(k.x, length2);
         for (int i = 0; i < 3; ++i)

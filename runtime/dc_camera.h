@@ -18,4 +18,7 @@ namespace dc::camera
     void setSettingsFile(const std::filesystem::path &file);
 
     void install(Runtime &runtime, bozo::port::Registry &registry);
+    // Where a game word lives (dc::decomp::home): the words that left guest RAM for the native world (main's mode)
+    // are read there. Unset: guest RAM.
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address));
 }

@@ -2,6 +2,7 @@
 // texture filter switch, CheckChar.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 
 #include "vector.h"
 
@@ -17,7 +18,6 @@ namespace dc::game
     namespace
     {
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        constexpr int16_t kKeyLock = -0x710c;    // gp: 0x2A26E4, the editor's locked keys
         constexpr int16_t kBilinear = -0x7908;   // gp: 0x2A1EE8, the sprites' texture filter
     }
 
@@ -53,10 +53,10 @@ namespace dc::game
     }
     DC_RESUMES(0x13d840, 0x13d87c, 0x13d88c);
 
-    // int keylock(): the editor's key lock, its low two bits.
+    // int keylock(): the editor's key lock (world.h: edKeyLock), its low two bits.
     DC_ROUTINE(0x1699e0, "keylock__Fv", leaf, v0)
     {
-        call.ctx->r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.gpRelative(kKeyLock)}) & 3;
+        call.ctx->r[2].ud[0] = sx(static_cast<uint32_t>(world().edKeyLock)) & 3;
     }
     // void setbilinear(int on).
     DC_ROUTINE(0x15bc10, "setbilinear__Fi", leaf, none) { *Ptr<uint32_t>{call.ram, call.gpRelative(kBilinear)} = call.arg(0); }
@@ -495,13 +495,13 @@ namespace dc::game
     DC_RESUMES(0x17dd40, 0x17dd80);
 
     // SE_INFO *GetSeInfo(int se): a sound effect's entry (6 bytes each). 0-99 and 500-2799 from the common table
-    // (0x25DFB0); 100-299 from the loaded bank's (gp - 0x71CC indexes the bank list at gp - 0x7918, 100 the first);
-    // 300-399 and 400-499 from the map's and the event's tables (gp - 0x71D0 into 0x265BA0, gp - 0x7200 into 0x266580),
+    // (0x25DFB0); 100-299 from the loaded bank's (sndSeBankTable indexes the bank list at gp - 0x7918, 100 the
+    // first); 300-399 and 400-499 from the map's and the voice set's tables (sndSeMapTable into 0x265BA0, sndVoiceNo
+    // into 0x266580),
     // when one is loaded; else from the common table. Out of range: v0 cleared whole. Registers as the original's.
     DC_ROUTINE(0x15a0b0, "GetSeInfo__Fi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        auto gpWord = [&](int16_t o) { return sx(*Ptr<uint32_t>{call.ram, call.gpRelative(o)}); };
         auto word = [&](uint32_t a) { return sx(*Ptr<uint32_t>{call.ram, a}); };
         auto lt = [](uint64_t a, int64_t b) { return static_cast<int64_t>(a) < b ? 1ull : 0ull; };
         const uint32_t se = r[4].uw[0];
@@ -516,7 +516,7 @@ namespace dc::game
         r[2].ud[0] = lt(r[4].ud[0], 2800);
         if (r[2].ud[0] == 0)
             return void(r[2] = {});
-        r[3].ud[0] = gpWord(-0x71cc);
+        r[3].ud[0] = sx(static_cast<uint32_t>(world().sndSeBankTable));
         if (static_cast<int64_t>(r[3].ud[0]) >= 0)
         {
             r[2].ud[0] = lt(r[4].ud[0], 100);
@@ -537,8 +537,8 @@ namespace dc::game
                 }
             }
         }
-        for (const auto [first, last, slot, list] : {std::tuple{300u, 400ll, int16_t(-0x71d0), 0x265ba0u},
-                                                     std::tuple{400u, 500ll, int16_t(-0x7200), 0x266580u}})
+        for (const auto [first, last, slot, list] : {std::tuple{300u, 400ll, &World::sndSeMapTable, 0x265ba0u},
+                                                     std::tuple{400u, 500ll, &World::sndVoiceNo, 0x266580u}})
         {
             r[2].ud[0] = lt(r[4].ud[0], first);
             if (r[2].ud[0] != 0)
@@ -546,7 +546,7 @@ namespace dc::game
             r[1].ud[0] = lt(r[4].ud[0], last);
             if (r[1].ud[0] == 0)
                 continue;
-            r[2].ud[0] = gpWord(slot);
+            r[2].ud[0] = sx(static_cast<uint32_t>(world().*slot));
             if (static_cast<int64_t>(r[2].ud[0]) < 0)
                 continue;
             r[3].ud[0] = sx(r[2].uw[0] << 2);
@@ -561,4 +561,57 @@ namespace dc::game
         r[3].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = sx(0x25dfb0 + r[3].uw[0]);
     }
+
+    // CTexture *RetCTex(short item, int &u, int &v): an item's icon. 0 without its info or with no icon (+ 4 < 0); else
+    // its cell's u ((icon + 8) mod 8 x 32) and v (icon / 8 x 32), and the texture by its kind (+ 0: 0 and 2 the weapon
+    // icons' (world.h: weaponIconTexture), 1 the item icons' (itemIconTexture); another kind leaves s0 as it was).
+    DC_ROUTINE(0x22dd90, "RetCTex__FsRiRi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        const auto word = [&](uint32_t a) -> uint32_t & { return *Ptr<uint32_t>{call.ram, a}; };
+        if (call.from == 0x22ddbc)
+            goto info;
+        call.open(0x40, saves);
+        r[18] = r[5];
+        r[17] = r[6];
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(r[4].ud[0])));
+        if (call.callGuest(8, 0x1d0dd0, 0x22ddbc)) // GetCommonItemInfo
+            return;
+    info:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+            goto out;
+        }
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 4}));
+        if (static_cast<int64_t>(r[5].ud[0]) < 0)
+        {
+            r[2] = {};
+            goto out;
+        }
+        r[4].ud[0] = sx(r[5].uw[0] + 8);
+        r[3].ud[0] = r[4].ud[0] & 7;
+        if (static_cast<int64_t>(r[4].ud[0]) < 0 && r[3].ud[0] != 0)
+            r[3].ud[0] = sx(r[3].uw[0] - 8);
+        r[3].ud[0] = sx(r[3].uw[0] << 5);
+        word(r[18].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[5].uw[0]) >> 3));
+        r[3].ud[0] = sx(r[3].uw[0] << 5);
+        word(r[17].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0]}));
+        r[2].ud[0] = 2;
+        if (r[3].ud[0] == 2 || r[3].ud[0] == 0)
+            r[16].ud[0] = sx(world().weaponIconTexture);
+        else
+        {
+            r[2].ud[0] = 1;
+            if (r[3].ud[0] == 1)
+                r[16].ud[0] = sx(world().itemIconTexture);
+        }
+        r[2] = r[16];
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x22dd90, 0x22ddbc);
 }

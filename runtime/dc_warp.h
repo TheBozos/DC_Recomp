@@ -46,4 +46,7 @@ namespace dc::warp
     void onFrame(uint64_t frame);
 
     void install(Runtime &runtime, bozo::port::Registry &registry);
+    // Where a game word lives (dc::decomp::home): the words that left guest RAM for the native world are read and
+    // written there. Unset: guest RAM.
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address));
 }

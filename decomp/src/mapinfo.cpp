@@ -1,0 +1,851 @@
+// A map's info script (LoadInfo): read by a CScriptInterpreter tag by tag (its 15 tags at 0x26A7F0: AMBIENT, LIGHT_C,
+// FOG, BG_COL, PROJECTION, PEOPLE, CD, OBJ_ANIME, FIRE, FLAME, BRIGHT, DEBUG, MOTION_PARTS, WATER_SURFACE, WATER_SHAKE;
+// their handlers at 0x26ADD0), each tag's handler called with its arguments. Its counters and the DEBUG flag left guest
+// RAM for the native world (world.h: mapInfo...): LoadInfo, DEBUG, MOTION_PARTS and WATER_SURFACE / WATER_SHAKE are
+// their only accessors. SetCameraPos puts the camera in the map's camera boxes (its 60-frame counter: cameraPosCount).
+// The map's records (world.h: mapRecords, mapRecordCount; LoadData in src/editin.cpp makes them) are searched for a map
+// jump near a point (SearchMapJump), the jump a character arrives at (GetMapJumpPos) and a door (GetDoorPos).
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
+
+#include "bozo/recomp.h"
+
+#include <cstdint>
+#include <initializer_list>
+#include <tuple>
+
+namespace dc::game
+{
+    using namespace decomp;
+
+    namespace
+    {
+        constexpr uint32_t kStrcpy = 0x105568, kStrcat = 0x1052f0;
+        constexpr uint32_t kTags = 0x26a7f0, kHandlers = 0x26add0, kPartsPrefix = 0x1d54950;
+
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
+        uint64_t get(uint32_t v) { return sx(v); }
+    }
+
+    // void LoadInfo(char *script, int size): the interpreter at sp + 0x30 made and handed the script and the tags; the
+    // parts' name prefix (0x1D54950) emptied, the counters and the DEBUG flag 0. Each tag's handler is called with
+    // the arguments at sp + 0x454 until none is left; two counters are then kept (gp - 0x6D4C, mapEffectCount).
+    DC_ROUTINE(0x19fb70, "LoadInfo__FPci", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x19fb94: goto made;
+        case 0x19fba8: goto handed;
+        case 0x19fbc0: goto tagged;
+        case 0x19fbe4: goto next;
+        case 0x19fbf0: goto got;
+        case 0x19fc18: goto handled;
+        default: break;
+        }
+        call.open(0x8c0, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        if (call.callGuest(8, 0x15f2b0, 0x19fb94)) // CScriptInterpreter::CScriptInterpreter
+            return;
+    made:
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[5] = r[17];
+        r[6] = r[16];
+        if (call.callGuest(8, 0x15f270, 0x19fba8)) // CScriptInterpreter::SetScript
+            return;
+    handed:
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[2].ud[0] = 0x270000;
+        r[5].ud[0] = sx(kTags);
+        r[6].ud[0] = 0xf;
+        if (call.callGuest(8, 0x15f250, 0x19fbc0)) // CScriptInterpreter::SetTAG
+            return;
+    tagged:
+        r[1].ud[0] = 0x1d50000;
+        *Ptr<uint8_t>{call.ram, kPartsPrefix} = 0;
+        w.mapInfoA = 0;
+        w.mapInfoB = 0;
+        w.mapInfoC = 0;
+        w.mapInfoMotionParts = 0;
+        w.mapInfoWater = 0;
+        w.mapInfoLastWater = 0;
+        w.mapInfoDebug = 0;
+        for (;;)
+        {
+        next:
+            r[4].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x15f100, 0x19fbf0)) // CScriptInterpreter::GetNextTAG
+                return;
+        got:
+            if (sd(r[2].ud[0]) < 0)
+                break;
+            r[4].ud[0] = sx(call.sp() + 0x454);
+            r[3].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = sx(kHandlers + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            if (call.callGuest(8, r[2].uw[0], 0x19fc18)) // the tag's handler
+                return;
+        handled:
+            if (call.checkpoint(32, 0x19fbe4))
+                return;
+        }
+        r[3].ud[0] = get(w.mapInfoB);
+        gpWord(call, -0x6d4c) = r[3].uw[0];
+        r[3].ud[0] = get(w.mapInfoC);
+        w.mapEffectCount = static_cast<int32_t>(r[3].uw[0]);
+        call.close(0x8c0, saves);
+    }
+    DC_RESUMES(0x19fb70, 0x19fb94, 0x19fba8, 0x19fbc0, 0x19fbe4, 0x19fbf0, 0x19fc18);
+
+    // void CommandDEBUG(void **args): the DEBUG flag set.
+    DC_ROUTINE(0x1a0130, "CommandDEBUG__FPPv", leaf, none)
+    {
+        call.ctx->r[3].ud[0] = 1;
+        world().mapInfoDebug = 1;
+    }
+
+    // void CommandMOTION_PARTS(void **args): the next of four motion parts (100 bytes each from gp - 0x6D70's +
+    // 0x3D30): its name the prefix (0x1D54950) and args[0], its nine floats args[1..9] at + 0x40.
+    DC_ROUTINE(0x1a0140, "CommandMOTION_PARTS__FPPv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1a01a0: goto copied;
+        case 0x1a01b0: goto named;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[4].ud[0] = get(w.mapInfoMotionParts);
+        r[1].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto out;
+        r[2].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 2);
+        r[2].ud[0] = sx(gpWord(call, -0x6d70));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[16].ud[0] = sx(r[2].uw[0] + 0x3d30);
+        r[2].ud[0] = sx(r[4].uw[0] + 1);
+        w.mapInfoMotionParts = r[2].uw[0];
+        r[4] = r[16];
+        r[2].ud[0] = 0x1d50000;
+        r[5].ud[0] = sx(kPartsPrefix);
+        if (call.callGuest(8, kStrcpy, 0x1a01a0))
+            return;
+    copied:
+        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[4] = r[16];
+        if (call.callGuest(8, kStrcat, 0x1a01b0))
+            return;
+    named:
+        for (uint32_t i = 0; i < 9; ++i)
+        {
+            r[3].ud[0] = sx(word(call, r[17].uw[0] + 4 + 4 * i));
+            f[0] = word(call, r[3].uw[0]);
+            word(call, r[16].uw[0] + 0x40 + 4 * i) = f[0];
+        }
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1a0140, 0x1a01a0, 0x1a01b0);
+    // void CommandWATER_SURFACE(void **args): the next of eight water surfaces (0xC0 bytes each from gp - 0x6D70's +
+    // 0x3EC0): its name args[0], two ints, three vectors of three floats (w 1), four floats, six ints; - 1 at + 0x18;
+    // it becomes the last surface.
+    DC_ROUTINE(0x1a0240, "CommandWATER_SURFACE__FPPv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        // Each argument's word to the surface: its offset there, and whether the original moves it through f0.
+        struct Copy
+        {
+            uint8_t to;
+            bool viaFloat;
+        };
+        static constexpr Copy kCopies[21] = {{0x10, false}, {0x14, false}, {0x20, true}, {0x24, true}, {0x28, true},
+                                             {0x2c, false}, {0x30, true},  {0x34, true},  {0x38, true}, {0x3c, false},
+                                             {0x40, true},  {0x44, true},  {0x48, true},  {0x4c, false}, {0x60, true},
+                                             {0x64, true},  {0x68, true},  {0x6c, true},  {0x50, false}, {0x54, false},
+                                             {0x58, false}};
+        uint32_t arg = 4;
+        if (call.from == 0x1a0294)
+            goto named;
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[4].ud[0] = sx(w.mapInfoWater);
+        r[1].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto out;
+        r[2].ud[0] = sx(r[4].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 6);
+        r[2].ud[0] = sx(gpWord(call, -0x6d70));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[16].ud[0] = sx(r[2].uw[0] + 0x3ec0);
+        r[2].ud[0] = sx(r[4].uw[0] + 1);
+        w.mapInfoWater = r[2].uw[0];
+        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[4] = r[16];
+        if (call.callGuest(8, kStrcpy, 0x1a0294))
+            return;
+    named:
+        for (const Copy &c : kCopies)
+        {
+            if (c.to == 0x2c || c.to == 0x3c || c.to == 0x4c) // the vectors' w: 1.0f
+            {
+                if (c.to == 0x2c)
+                    r[4].ud[0] = 0x3f800000;
+                word(call, r[16].uw[0] + c.to) = r[4].uw[0];
+                continue;
+            }
+            r[3].ud[0] = sx(word(call, r[17].uw[0] + arg));
+            arg += 4;
+            if (c.viaFloat)
+            {
+                f[0] = word(call, r[3].uw[0]);
+                word(call, r[16].uw[0] + c.to) = f[0];
+            }
+            else
+            {
+                r[3].ud[0] = sx(word(call, r[3].uw[0]));
+                word(call, r[16].uw[0] + c.to) = r[3].uw[0];
+            }
+        }
+        for (const uint8_t to : {0x70, 0x74, 0x78})
+        {
+            r[3].ud[0] = sx(word(call, r[17].uw[0] + arg));
+            arg += 4;
+            r[3].ud[0] = sx(word(call, r[3].uw[0]));
+            word(call, r[16].uw[0] + to) = r[3].uw[0];
+        }
+        r[3].ud[0] = sx(0xffffffff);
+        word(call, r[16].uw[0] + 0x18) = 0xffffffff;
+        w.mapInfoLastWater = r[16].uw[0];
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1a0240, 0x1a0294);
+    // void CommandWATER_SHAKE(void **args): on the last water surface, the first of its shakes (16 bytes each from
+    // + 0x80) whose two floats (+ 0x88, + 0x8C) are both 0 takes args[0..1] (ints, as floats) and args[3], args[2].
+    // The search is unbounded, as in the original.
+    DC_ROUTINE(0x1a03d0, "CommandWATER_SHAKE__FPPv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        if (call.from == 0x1a03e0)
+            goto shake;
+        r[6].ud[0] = sx(world().mapInfoLastWater);
+        if (r[6].ud[0] == 0)
+            return;
+        r[3] = {};
+        for (;;)
+        {
+        shake:
+            r[5].ud[0] = sx(r[3].uw[0] << 4);
+            r[5].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
+            f[0] = word(call, r[5].uw[0] + 0x8c);
+            f[1] = 0;
+            call.leaveCondition(bozo::ps2f::eq(f[1], f[0]));
+            if (bozo::ps2f::eq(f[1], f[0]))
+            {
+                f[0] = word(call, r[5].uw[0] + 0x88);
+                call.leaveCondition(bozo::ps2f::eq(f[1], f[0]));
+                if (bozo::ps2f::eq(f[1], f[0]))
+                    break;
+            }
+            r[3].ud[0] = sx(r[3].uw[0] + 1);
+            if (call.checkpoint(32, 0x1a03e0))
+                return;
+        }
+        for (const auto [from, to, toFloat] : {std::tuple{0u, 0x80u, true}, std::tuple{4u, 0x84u, true},
+                                               std::tuple{0xcu, 0x88u, false}, std::tuple{8u, 0x8cu, false}})
+        {
+            r[3].ud[0] = sx(word(call, r[4].uw[0] + from));
+            f[0] = word(call, r[3].uw[0]);
+            if (toFloat)
+                f[0] = bozo::ps2f::fromInt(f[0]);
+            word(call, r[5].uw[0] + to) = f[0];
+        }
+    }
+    DC_RESUMES(0x1a03d0, 0x1a03e0);
+
+    // void SetCameraPos(CFrame *frame, CCamera *camera, CCharacter *who): the map's camera boxes: the first 8 records
+    // of kind 7 among the map's info (gp - 0x6D40, its count gp - 0x6D3C) copied into 8 stack frames (the flag at
+    // +0x20, the box's corners at +0x60 and +0x70, the frame's matrix: the named frame's (+0x14, +0x30) world matrix x
+    // the record's +0x80); the first flagged box holding who's position (in its frame's inverse space; else the last
+    // flagless box) becomes the camera's frame (world.h: interiorCameraFrame, which EditInInit clears), kept 20
+    // frames past leaving it (gp - 0x6D64, which EditInLoop clears too); the camera then sits at that frame's world
+    // position 17 up from the default (0x26A6A0) and looks at who. Its 60-frame counter (a function static with its
+    // started byte) left guest RAM for the native world (world.h: cameraPosCount).
+    DC_ROUTINE(0x19e520, "SetCameraPos__FP6CFrameP7CCameraP10CCharacter", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
+                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
+        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
+        static constexpr uint32_t kFrames[8] = {0xf0, 0x3e0, 0x6d0, 0x9c0, 0xcb0, 0xfa0, 0x1290, 0x1580};
+        static constexpr uint32_t kMade[8] = {0x19e56c, 0x19e578, 0x19e584, 0x19e590, 0x19e59c, 0x19e5a8, 0x19e5b4,
+                                              0x19e5c0};
+        uint32_t made = 0;
+        switch (call.from)
+        {
+        case 0x19e560: goto posed;
+        case 0x19e56c: made = 1; goto construct;
+        case 0x19e578: made = 2; goto construct;
+        case 0x19e584: made = 3; goto construct;
+        case 0x19e590: made = 4; goto construct;
+        case 0x19e59c: made = 5; goto construct;
+        case 0x19e5a8: made = 6; goto construct;
+        case 0x19e5b4: made = 7; goto construct;
+        case 0x19e5c0: made = 8; goto construct;
+        case 0x19e5d0: goto record;
+        case 0x19e618: goto corner1;
+        case 0x19e628: goto corner2;
+        case 0x19e634: goto unit;
+        case 0x19e64c: goto searched;
+        case 0x19e664: goto matrixGot;
+        case 0x19e678: goto multiplied;
+        case 0x19e688: goto boxSet;
+        case 0x19e6e0: goto box;
+        case 0x19e720: goto inverted;
+        case 0x19e73c: goto applied;
+        case 0x19e87c: goto worldPos;
+        case 0x19e8a8: goto camPos;
+        case 0x19e8b8: goto camRef;
+        case 0x19e8d4: goto camNextPos;
+        case 0x19e8f0: goto out;
+        default: break;
+        }
+        call.open(0x1860, saves);
+        r[20] = r[5];
+        r[17].ud[0] = sx(w.mapRecords);
+        r[4] = r[6];
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        r[25].ud[0] = sx(word(call, r[6].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+        if (call.callGuest(8, r[25].uw[0], 0x19e560)) // who's position (virtual)
+            return;
+    posed:
+    construct:
+        for (; made < 8; ++made)
+        {
+            r[4].ud[0] = sx(call.sp() + kFrames[made]);
+            if (call.callGuest(8, 0x12a1c0, kMade[made])) // CFrame::CFrame
+                return;
+        }
+        r[18] = {};
+        r[16] = {};
+        goto recordTest;
+    record:
+        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
+        r[3].ud[0] = 7;
+        if (r[4].ud[0] != 7)
+            goto recordNext;
+        r[2].ud[0] = sx(r[18].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] - r[18].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[19].ud[0] = sx(r[2].uw[0] + 0x90);
+        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x20));
+        word(call, r[19].uw[0] + 0x2e0) = r[2].uw[0];
+        r[21].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
+        r[4].ud[0] = sx(r[19].uw[0] + 0x2d0);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x60);
+        if (call.callGuest(8, 0x121830, 0x19e618)) // sceVu0CopyVector
+            return;
+    corner1:
+        r[4].ud[0] = sx(r[19].uw[0] + 0x2c0);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x70);
+        if (call.callGuest(8, 0x121830, 0x19e628))
+            return;
+    corner2:
+        r[4].ud[0] = sx(call.sp() + 0x1810);
+        if (call.callGuest(8, 0x1218a8, 0x19e634)) // sceVu0UnitMatrix
+            return;
+    unit:
+        if (r[21].ud[0] == 0)
+            goto matrixGot;
+        r[5].ud[0] = sx(r[17].uw[0] + 0x30);
+        r[4] = r[21];
+        if (call.callGuest(8, 0x128700, 0x19e64c)) // CFrame::SearchFrame
+            return;
+    searched:
+        if (r[2].ud[0] == 0)
+            goto matrixGot;
+        r[4] = r[2];
+        r[5].ud[0] = sx(call.sp() + 0x1810);
+        if (call.callGuest(8, 0x1281b0, 0x19e664)) // CFrame::GetLWMatrix
+            return;
+    matrixGot:
+        r[4].ud[0] = sx(call.sp() + 0x1810);
+        r[5] = r[4];
+        r[6].ud[0] = sx(r[17].uw[0] + 0x80);
+        if (call.callGuest(8, 0x1215b8, 0x19e678)) // sceVu0MulMatrix
+            return;
+    multiplied:
+        r[4].ud[0] = sx(r[19].uw[0] + 0x60);
+        r[5].ud[0] = sx(call.sp() + 0x1810);
+        if (call.callGuest(8, 0x128560, 0x19e688)) // CFrame::SetTransMatrix
+            return;
+    boxSet:
+        r[18].ud[0] = sx(r[18].uw[0] + 1);
+        r[1].ud[0] = static_cast<int64_t>(r[18].ud[0]) < 8 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto recordsDone;
+    recordNext:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+        r[17].ud[0] = sx(r[17].uw[0] + 0xc0);
+    recordTest:
+        r[3].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
+        r[3].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19e5d0))
+                return;
+            goto record;
+        }
+    recordsDone:
+        if (static_cast<int64_t>(r[18].ud[0]) <= 0)
+            goto out;
+        r[17] = {};
+        r[3].ud[0] = sx(w.cameraPosCountStarted);
+        if (r[3].ud[0] == 0)
+        {
+            w.cameraPosCount = 0;
+            r[3].ud[0] = 1;
+            w.cameraPosCountStarted = 1;
+        }
+        r[16] = {};
+        goto boxTest;
+    box:
+        r[3].ud[0] = sx(r[16].uw[0] << 1);
+        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 4);
+        r[3].ud[0] = sx(r[3].uw[0] - r[16].uw[0]);
+        r[3].ud[0] = sx(r[3].uw[0] << 4);
+        r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+        r[19].ud[0] = sx(r[3].uw[0] + 0x90);
+        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x2e0));
+        if (r[3].ud[0] == 0)
+        {
+            r[17] = r[19];
+            goto boxNext;
+        }
+        r[4].ud[0] = sx(r[19].uw[0] + 0x60);
+        if (call.callGuest(8, 0x128510, 0x19e720)) // CFrame::GetInverseMatrix
+            return;
+    inverted:
+        r[3].ud[0] = 0x3f800000;
+        local(0x7c) = 0x3f800000; // 1.0f
+        r[4].ud[0] = sx(call.sp() + 0x80);
+        r[5] = r[2];
+        r[6].ud[0] = sx(call.sp() + 0x70);
+        if (call.callGuest(8, 0x121588, 0x19e73c)) // sceVu0ApplyMatrix
+            return;
+    applied:
+    {
+        f[1] = local(0x80);
+        f[0] = word(call, r[19].uw[0] + 0x2d0);
+        bool c = bozo::ps2f::lt(f[1], f[0]);
+        call.leaveCondition(c);
+        if (c)
+            goto boxNext;
+        f[2] = local(0x84);
+        f[0] = word(call, r[19].uw[0] + 0x2d4);
+        c = bozo::ps2f::lt(f[2], f[0]);
+        call.leaveCondition(c);
+        if (c)
+            goto boxNext;
+        f[3] = local(0x88);
+        f[0] = word(call, r[19].uw[0] + 0x2d8);
+        c = bozo::ps2f::lt(f[3], f[0]);
+        call.leaveCondition(c);
+        if (c)
+            goto boxNext;
+        f[0] = word(call, r[19].uw[0] + 0x2c0);
+        c = bozo::ps2f::le(f[1], f[0]);
+        call.leaveCondition(c);
+        if (!c)
+            goto boxNext;
+        f[0] = word(call, r[19].uw[0] + 0x2c4);
+        c = bozo::ps2f::le(f[2], f[0]);
+        call.leaveCondition(c);
+        if (!c)
+            goto boxNext;
+        f[0] = word(call, r[19].uw[0] + 0x2c8);
+        c = bozo::ps2f::le(f[3], f[0]);
+        call.leaveCondition(c);
+        if (!c)
+            goto boxNext;
+        r[17] = r[19];
+        goto found;
+    }
+    boxNext:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+    boxTest:
+        r[3].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(r[18].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19e6e0))
+                return;
+            goto box;
+        }
+    found:
+        w.cameraPosCount += 1;
+        r[3].ud[0] = sx(static_cast<uint32_t>(w.cameraPosCount));
+        r[1].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 61 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            w.cameraPosCount = 0;
+        r[3].ud[0] = sx(w.interiorCameraFrame);
+        if (r[3].ud[0] == 0)
+            w.interiorCameraFrame = r[17].uw[0];
+        if (r[17].ud[0] == 0)
+            goto out;
+        r[3].ud[0] = sx(gpWord(call, -0x6d64));
+        if (static_cast<int64_t>(r[3].ud[0]) <= 0)
+        {
+            w.interiorCameraFrame = r[17].uw[0];
+            gpWord(call, -0x6d64) = 0;
+        }
+        r[4].ud[0] = sx(w.interiorCameraFrame);
+        if (r[17].ud[0] == r[4].ud[0])
+        {
+            r[3].ud[0] = 0x14;
+            gpWord(call, -0x6d64) = 0x14;
+        }
+        else
+        {
+            r[3].ud[0] = sx(gpWord(call, -0x6d64));
+            r[3].ud[0] = sx(r[3].uw[0] - 1);
+            gpWord(call, -0x6d64) = r[3].uw[0];
+        }
+        if (r[4].ud[0] == 0)
+            goto out;
+        r[2].ud[0] = sx(0x26a6a0);
+        r[5].ud[0] = sx(call.sp() + 0x1850);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x60);
+        r[6] = r[5];
+        if (call.callGuest(8, 0x128d60, 0x19e87c)) // CFrame::GetWorldPosition
+            return;
+    worldPos:
+        r[16].ud[0] = sx(call.sp() + 0x74);
+        f[1] = word(call, r[16].uw[0]);
+        r[2].ud[0] = 0x41880000;
+        f[0] = 0x41880000; // 17.0f
+        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        word(call, r[16].uw[0]) = f[0];
+        r[4] = r[20];
+        r[5].ud[0] = sx(call.sp() + 0x1850);
+        if (call.callGuest(8, 0x124290, 0x19e8a8)) // CCamera::SetPos
+            return;
+    camPos:
+        r[4] = r[20];
+        r[5].ud[0] = sx(call.sp() + 0x70);
+        if (call.callGuest(8, 0x124310, 0x19e8b8)) // CCamera::SetRef
+            return;
+    camRef:
+        r[4] = r[20];
+        r[5] = {};
+        f[12] = local(0x1850);
+        f[13] = local(0x1854);
+        f[14] = local(0x1858);
+        if (call.callGuest(8, 0x1242d0, 0x19e8d4)) // CCamera::SetNextPos
+            return;
+    camNextPos:
+        r[4] = r[20];
+        r[5] = {};
+        f[12] = local(0x70);
+        f[13] = word(call, r[16].uw[0]);
+        f[14] = local(0x78);
+        if (call.callGuest(8, 0x124380, 0x19e8f0)) // CCamera::SetNextRef
+            return;
+    out:
+        call.close(0x1860, saves);
+    }
+    DC_RESUMES(0x19e520, 0x19e560, 0x19e56c, 0x19e578, 0x19e584, 0x19e590, 0x19e59c, 0x19e5a8, 0x19e5b4, 0x19e5c0,
+               0x19e5d0, 0x19e618, 0x19e628, 0x19e634, 0x19e64c, 0x19e664, 0x19e678, 0x19e688, 0x19e6e0, 0x19e720,
+               0x19e73c, 0x19e87c, 0x19e8a8, 0x19e8b8, 0x19e8d4, 0x19e8f0);
+
+    // CMapPartsInfo *SearchMapJump(float *pos, float *dir): the map's first jump record (kind 2; world.h:
+    // mapRecords, mapRecordCount) whose point (its frame's world position of + 0x40, w 1) is under 10 from pos and
+    // whose angle (+ 0x54) matches dir's y (AngleCmp, within gp - 0x7D60's); each one tried leaves its jump number
+    // (+ 0x20) at gp - 0x6FCC. 0 when none.
+    DC_ROUTINE(0x19e1f0, "SearchMapJump__FPfPf", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                     {16, 0}};
+        switch (call.from)
+        {
+        case 0x19e220: goto record;
+        case 0x19e24c: goto placed;
+        case 0x19e264: goto distance;
+        case 0x19e294: goto angle;
+        default: break;
+        }
+        call.open(0x60, saves);
+        r[19] = r[4];
+        r[18] = r[5];
+        r[17].ud[0] = sx(w.mapRecords);
+        r[16] = {};
+        goto test;
+    record:
+        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
+        r[2].ud[0] = 2;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto next;
+        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
+        r[2].ud[0] = 0x3f800000;
+        word(call, r[17].uw[0] + 0x4c) = 0x3f800000;
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        r[6].ud[0] = sx(r[17].uw[0] + 0x40);
+        if (call.callGuest(8, 0x128d60, 0x19e24c)) // CFrame::GetWorldPosition
+            return;
+    placed:
+        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x20));
+        gpWord(call, -0x6fcc) = r[2].uw[0];
+        r[4] = r[19];
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x123590, 0x19e264)) // DistVector
+            return;
+    distance:
+        r[2].ud[0] = 0x41200000;
+        f[1] = 0x41200000; // 10.0f
+        call.leaveCondition(bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::ps2f::lt(f[0], f[1]))
+            goto next;
+        f[12] = word(call, r[18].uw[0] + 4);
+        f[13] = word(call, r[17].uw[0] + 0x54);
+        f[14] = gpWord(call, -0x7d60);
+        if (call.callGuest(8, 0x123b30, 0x19e294)) // AngleCmp
+            return;
+    angle:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = r[17];
+            goto out;
+        }
+    next:
+        r[16].ud[0] = sx(r[16].uw[0] + 1);
+        r[17].ud[0] = sx(r[17].uw[0] + 0xc0);
+    test:
+        r[2].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19e220))
+                return;
+            goto record;
+        }
+        r[2] = {};
+    out:
+        call.close(0x60, saves);
+    }
+    DC_RESUMES(0x19e1f0, 0x19e220, 0x19e24c, 0x19e264, 0x19e294);
+
+    // void GetMapJumpPos(CCharacter *chara): the character put at the map's jump record (kind 2) numbered gp -
+    // 0x6FCC: placed at its point (+ 0x40, virtual + 0x18), the point printed ("%f %f %f"-style, 0x29B320) and
+    // turned to its angle (+ 0x54) plus gp - 0x7ED8's (AngleLimit; virtual + 0x30, x and z 0).
+    DC_ROUTINE(0x19e2f0, "GetMapJumpPos__FP10CCharacter", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                     {16, 0}};
+        const auto vcall = [&](uint32_t slot, uint32_t ret) {
+            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + slot));
+            return call.callGuest(8, r[25].uw[0], ret);
+        };
+        switch (call.from)
+        {
+        case 0x19e31c: goto record;
+        case 0x19e35c: goto placed;
+        case 0x19e368: goto x;
+        case 0x19e378: goto y;
+        case 0x19e388: goto z;
+        case 0x19e3a4: goto printed;
+        case 0x19e3b8: goto limited;
+        case 0x19e3dc: goto out;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[17] = r[4];
+        r[16].ud[0] = sx(w.mapRecords);
+        r[5] = {};
+        goto test;
+    record:
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+        r[3].ud[0] = 2;
+        if (r[4].ud[0] != r[3].ud[0])
+            goto next;
+        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
+        r[3].ud[0] = sx(gpWord(call, -0x6fcc));
+        if (r[4].ud[0] != r[3].ud[0])
+            goto next;
+        r[4] = r[17];
+        f[12] = word(call, r[16].uw[0] + 0x40);
+        f[13] = word(call, r[16].uw[0] + 0x44);
+        f[14] = word(call, r[16].uw[0] + 0x48);
+        if (vcall(0x18, 0x19e35c)) // SetPosition
+            return;
+    placed:
+        f[12] = word(call, r[16].uw[0] + 0x40);
+        if (call.callGuest(8, 0x111240, 0x19e368)) // fptodp
+            return;
+    x:
+        r[19] = r[2];
+        f[12] = word(call, r[16].uw[0] + 0x44);
+        if (call.callGuest(8, 0x111240, 0x19e378))
+            return;
+    y:
+        r[18] = r[2];
+        f[12] = word(call, r[16].uw[0] + 0x48);
+        if (call.callGuest(8, 0x111240, 0x19e388))
+            return;
+    z:
+        r[3].ud[0] = 0x2a0000;
+        r[4].ud[0] = sx(0x29b320);
+        r[5] = r[19];
+        r[6] = r[18];
+        r[7] = r[2];
+        if (call.callGuest(8, 0x104698, 0x19e3a4)) // printf
+            return;
+    printed:
+        f[1] = word(call, r[16].uw[0] + 0x54);
+        f[0] = gpWord(call, -0x7ed8);
+        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
+        if (call.callGuest(8, 0x123be0, 0x19e3b8)) // AngleLimit
+            return;
+    limited:
+        f[12] = 0;
+        f[14] = f[12];
+        r[4] = r[17];
+        f[13] = f[0];
+        if (vcall(0x30, 0x19e3dc)) // SetRotation
+            return;
+        goto out;
+    next:
+        r[5].ud[0] = sx(r[5].uw[0] + 1);
+        r[16].ud[0] = sx(r[16].uw[0] + 0xc0);
+    test:
+        r[3].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19e31c))
+                return;
+            goto record;
+        }
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x19e2f0, 0x19e31c, 0x19e35c, 0x19e368, 0x19e378, 0x19e388, 0x19e3a4, 0x19e3b8, 0x19e3dc);
+
+    // int GetDoorPos(int door, float *pos, float *dir, int *motion, int *kind): the map's door record (kind 10, or 11)
+    // numbered door: its point (+ 0x40) and direction (+ 0x50) copied, its motion (+ 0x70, a float) as an int and the
+    // door's motion for it (EdGetDoorMotion, kind 10 or not) stored; 1 for kind 11, else 0. -1 when none.
+    DC_ROUTINE(0x19e420, "GetDoorPos__FiPfPfPiPi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                     {16, 0}};
+        switch (call.from)
+        {
+        case 0x19e454: goto record;
+        case 0x19e48c: goto pos;
+        case 0x19e49c: goto dir;
+        case 0x19e4a8: goto motion;
+        case 0x19e4c4: goto door;
+        default: break;
+        }
+        call.open(0x50, saves);
+        r[19] = r[6];
+        r[18] = r[7];
+        r[17] = r[8];
+        r[16].ud[0] = sx(w.mapRecords);
+        r[3] = {};
+        goto test;
+    record:
+        r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+        r[2].ud[0] = 0xa;
+        if (r[6].ud[0] != r[2].ud[0])
+        {
+            r[2].ud[0] = 0xb;
+            if (r[6].ud[0] != r[2].ud[0])
+                goto next;
+        }
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
+        if (r[2].ud[0] != r[4].ud[0])
+            goto next;
+        r[4] = r[5];
+        r[5].ud[0] = sx(r[16].uw[0] + 0x40);
+        if (call.callGuest(8, 0x121830, 0x19e48c)) // sceVu0CopyVector
+            return;
+    pos:
+        r[4] = r[19];
+        r[5].ud[0] = sx(r[16].uw[0] + 0x50);
+        if (call.callGuest(8, 0x121830, 0x19e49c))
+            return;
+    dir:
+        f[12] = word(call, r[16].uw[0] + 0x70);
+        if (call.callGuest(8, 0x1110b0, 0x19e4a8)) // fptosi
+            return;
+    motion:
+        word(call, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+        r[2].ud[0] ^= 0xa;
+        r[5].ud[0] = r[2].ud[0] < 1 ? 1 : 0;
+        r[4].ud[0] = sx(word(call, r[18].uw[0]));
+        if (call.callGuest(8, 0x1721c0, 0x19e4c4)) // EdGetDoorMotion
+            return;
+    door:
+        word(call, r[17].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+        r[2].ud[0] ^= 0xb;
+        r[2].ud[0] = r[2].ud[0] < 1 ? 1 : 0;
+        goto out;
+    next:
+        r[3].ud[0] = sx(r[3].uw[0] + 1);
+        r[16].ud[0] = sx(r[16].uw[0] + 0xc0);
+    test:
+        r[2].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
+        r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x19e454))
+                return;
+            goto record;
+        }
+        r[2].ud[0] = sx(0xffffffff);
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x19e420, 0x19e454, 0x19e48c, 0x19e49c, 0x19e4a8, 0x19e4c4);
+}

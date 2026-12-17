@@ -16,6 +16,7 @@
 #include "dc_camera.h"
 #include <string>
 #include <cstdlib>
+#include <utility>
 #include <vector>
 #include <algorithm>
 #include "dc_native_api.h"
@@ -170,10 +171,16 @@ int main(int argc, char **argv)
     dc::cheats::install(d.runtime(), registry);
     dc::warp::install(d.runtime(), registry);
     dc::camera::install(d.runtime(), registry);
-    dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu);
+    // The Options handlers it wraps run the decompiled MenuOptionKey and DrawMenuOption once bound (below).
+    dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu, dc::decomp::portOriginal);
     dc::pad::install(registry);
-    // The decompiled routines (decomp/README.md), last: none may replace one of the port's own overrides.
-    dc::decomp::install(d.runtime(), registry);
+    // The decompiled routines (decomp/README.md), last: none may replace one of the port's own overrides. The
+    // overlays' tables (registered as modules below) for the routines of theirs that are bound.
+    dc::decomp::install(d.runtime(), registry,
+                        {{"title", title_function_table, title_function_count, title_resume_table, title_resume_count},
+                         {"dun", dun_function_table, dun_function_count, dun_resume_table, dun_resume_count}});
+    dc::warp::setHome(dc::decomp::home); // the warp's reads of the game's state: the words that moved, natively
+    dc::camera::setHome(dc::decomp::home); // the dungeon camera's too (main's mode)
     // Save states: DC's own part (the engine saves its runtime, libraries and host).
     host.stateSections()->add({"dc", [&](bozo::state::Archive &a) { dc::state::serialize(a, d.runtime()); },
                                [] { return dc::state::unsaveable(); }});
@@ -181,8 +188,22 @@ int main(int argc, char **argv)
     // takes the world from the guest words it had then. Registered here, at start-up, not by a static initializer.
     host.stateSections()->add({"dc-world", [&](bozo::state::Archive &a) { dc::decomp::serializeWorld(a, d.runtime().memory.ram()); }, {},
                                [&] { dc::decomp::adoptWorld(d.runtime().memory.ram()); }});
+    // The host binds the registry's overrides at the externals it is given: the main image's, and the overlays' the
+    // registry answers (the decompiled overlay routines and their labels; without them every call there ran the
+    // original). One there while another overlay is resident runs that overlay's function (decomp/core/install.cpp).
+    std::vector<BozoExternalEntry> externals(dc_external_table, dc_external_table + dc_external_count);
+    for (const auto &[table, count] : {std::pair{title_external_table, title_external_count},
+                                       std::pair{dun_external_table, dun_external_count}})
+        for (size_t i = 0; i < count; ++i)
+            if (registry.find(table[i].address))
+                externals.push_back(table[i]);
+    std::sort(externals.begin(), externals.end(),
+              [](const BozoExternalEntry &a, const BozoExternalEntry &b) { return a.address < b.address; });
+    externals.erase(std::unique(externals.begin(), externals.end(),
+                                [](const BozoExternalEntry &a, const BozoExternalEntry &b) { return a.address == b.address; }),
+                    externals.end());
     std::string error;
-    if (!host.setUp(d, dc_external_table, dc_external_count, &registry, error))
+    if (!host.setUp(d, externals.data(), externals.size(), &registry, error))
     {
         std::fprintf(stderr, "%s\n", error.c_str());
         return 2;
@@ -376,6 +397,7 @@ int main(int argc, char **argv)
             std::fprintf(stderr, "[dc] native failure: %s\n", e.what());
             return 1;
         }
+        dc::decomp::worldLeaving(d.runtime().memory.ram()); // the world, if in its guest home, for the exit's summary
         if (!dumpRam.empty())
             if (FILE *f = std::fopen(dumpRam.c_str(), "wb"))
             {

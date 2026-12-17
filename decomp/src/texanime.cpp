@@ -1,0 +1,369 @@
+// A model's texture-animation script (CTextureAnime::LoadCFGFile): its tags (TEX_ANIME, TEX_ANIME_DATA,
+// TEX_ANIME_DATA2, TEX_SCROLL_DATA, TEX_ANIME_END; 0x266970, handlers at 0x266B70) run through a CScriptInterpreter
+// and enter each animation in the anime. The anime being loaded and the group its tags fill left guest RAM for the
+// native world (world.h: texAnime...), so the loader and every handler that reads them are here, written register by
+// register and resumable at each of their calls. The anime (CTextureAnime) and the textures stay the original's.
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
+
+#include "bozo/recomp.h"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace dc::game
+{
+    using namespace decomp;
+
+    namespace
+    {
+        constexpr uint32_t kTexAnimeData = 0x1670a0, kGetTexture = 0x1312d0, kCopy = 0x167060, kEnter = 0x1679e0;
+        constexpr uint32_t kTextures = 0x1c75870; // the CTextureManager
+
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        uint64_t sh(uint16_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(v))); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
+        uint64_t get(int32_t v) { return sx(static_cast<uint32_t>(v)); }
+        int32_t as(uint32_t v) { return static_cast<int32_t>(v); }
+
+        // The data's head as each handler fills it from args (s1): its group (+ 2, the group's low half), the first
+        // texture's name (a1), the keys' four halves (+ 0x38..), the second's name (s0), two more halves (+ 0x40..).
+        void head(const Call &call, uint32_t data)
+        {
+            auto &r = call.ctx->r;
+            const uint32_t args = r[17].uw[0];
+            auto take = [&](uint32_t arg, uint32_t to) {
+                r[2].ud[0] = sx(word(call, args + arg));
+                r[2].ud[0] = sh(half(call, r[2].uw[0]));
+                half(call, to) = static_cast<uint16_t>(r[2].uw[0]);
+            };
+            r[2].ud[0] = sh(static_cast<uint16_t>(world().texAnimeGroup));
+            half(call, data + 2) = static_cast<uint16_t>(r[2].uw[0]);
+            r[5].ud[0] = sx(word(call, args));
+            take(4, data + 0x38), take(8, data + 0x3a), take(0xc, data + 0x3c), take(0x10, data + 0x3e);
+            r[16].ud[0] = sx(word(call, args + 0x14));
+            take(0x18, data + 0x40), take(0x1c, data + 0x42);
+        }
+    }
+
+    // void CTextureAnime::LoadCFGFile(char *text, int size): every slot disabled (DisableAll), then the text's tags
+    // run one by one (GetNextTAG) through their handlers (given the interpreter's arguments at sp + 0x454), the
+    // anime and group 0 noted for them. The interpreter at sp + 0x30. s1 text, s0 size.
+    DC_ROUTINE(0x167bc0, "LoadCFGFile__13CTextureAnimeFPci", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x167be8: goto disabled;
+        case 0x167bf4: goto made;
+        case 0x167c08: goto set;
+        case 0x167c20: goto tag;
+        case 0x167c2c: goto next;
+        case 0x167c54: goto handled;
+        default: break;
+        }
+        call.open(0x8c0, saves);
+        r[17] = r[5], r[16] = r[6];
+        world().texAnime = as(r[4].uw[0]);
+        world().texAnimeGroup = 0;
+        if (call.callGuest(8, 0x167ae0, 0x167be8)) // DisableAll
+            return;
+    disabled:
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        if (call.callGuest(8, 0x15f2b0, 0x167bf4)) // CScriptInterpreter::CScriptInterpreter
+            return;
+    made:
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[5] = r[17], r[6] = r[16];
+        if (call.callGuest(8, 0x15f270, 0x167c08)) // SetScript
+            return;
+    set:
+        r[2].ud[0] = 0x260000;
+        r[5].ud[0] = sx(0x266970);
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        r[6].ud[0] = 5;
+        if (call.callGuest(8, 0x15f250, 0x167c20)) // SetTAG
+            return;
+        for (;;)
+        {
+        tag:
+            r[4].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x15f100, 0x167c2c)) // GetNextTAG
+                return;
+        next:
+            if (static_cast<int64_t>(r[2].ud[0]) < 0)
+                break;
+            r[4].ud[0] = sx(call.sp() + 0x454);
+            r[3].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = sx(0x266b70 + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            if (call.callGuest(8, r[2].uw[0], 0x167c54)) // the tag's handler
+                return;
+        handled:
+            if (call.checkpoint(32, 0x167c20))
+                return;
+        }
+        call.close(0x8c0, saves);
+    }
+    DC_RESUMES(0x167bc0, 0x167be8, 0x167bf4, 0x167c08, 0x167c20, 0x167c2c, 0x167c54);
+
+    // TEX_ANIME group on: the group the next data fill; the group's slot enabled or disabled.
+    DC_ROUTINE(0x167c80, "CommandTEX_ANIME__FPPv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        if (call.from)
+            goto done;
+        call.open(0x10, saves);
+        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        w.texAnimeGroup = as(r[2].uw[0]);
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 4));
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        {
+            const bool on = r[2].ud[0] != 0;
+            r[4].ud[0] = get(w.texAnime);
+            r[5].ud[0] = get(w.texAnimeGroup);
+            if (on ? call.callGuest(8, 0x167b40, 0x167cb4)  // Enable
+                   : call.callGuest(8, 0x167b80, 0x167ccc)) // Disable
+                return;
+        }
+    done:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x167c80, 0x167cb4, 0x167ccc);
+
+    // TEX_ANIME_DATA from to k0 k1 k2 k3 ... loop: a texture copied over another (CTexAnimeData at sp + 0x50, kind 0):
+    // both textures found (GetTexture(name, -1)), copies of them made at sp + 0x58 and + 0x70 (each cleared, its
+    // first half -1), and the data entered in the anime; + 4 is -1 for a looping one. s3/s2 the copies, s1 args then
+    // the first texture, s0 the second's name then the texture.
+    DC_ROUTINE(0x167ce0, "CommandTEX_ANIME_DATA__FPPv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x167d08: goto made;
+        case 0x167da0: goto first;
+        case 0x167dbc: goto second;
+        case 0x167dd8: goto cleared;
+        case 0x167df8: goto cleared2;
+        case 0x167e20: goto copied;
+        case 0x167e30: goto copied2;
+        case 0x167e40: goto done;
+        default: break;
+        }
+        call.open(0xb0, saves);
+        r[17] = r[4];
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, kTexAnimeData, 0x167d08)) // CTexAnimeData::CTexAnimeData
+            return;
+    made:
+    {
+        const uint32_t data = call.sp() + 0x50, args = r[17].uw[0];
+        half(call, data) = 0;
+        head(call, data);
+        r[2].ud[0] = sx(word(call, args + 0x20));
+        r[2].ud[0] = sh(half(call, r[2].uw[0]));
+        r[3].ud[0] = sx(data + 4);
+        half(call, data + 4) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = sx(word(call, args + 0x24));
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(0xffffffffu);
+            half(call, data + 4) = 0xffff;
+        }
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[6].ud[0] = sx(0xffffffffu);
+        if (call.callGuest(8, kGetTexture, 0x167da0)) // CTextureManager::GetTexture(from, -1)
+            return;
+    }
+    first:
+        r[17] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5] = r[16];
+        r[6].ud[0] = sx(0xffffffffu);
+        if (call.callGuest(8, kGetTexture, 0x167dbc)) // CTextureManager::GetTexture(to, -1)
+            return;
+    second:
+        r[16] = r[2];
+        r[18].ud[0] = sx(call.sp() + 0x58);
+        r[4] = r[18], r[5] = r[0], r[6].ud[0] = 0x18;
+        if (call.callGuest(8, 0x103568, 0x167dd8)) // memset
+            return;
+    cleared:
+        r[2].ud[0] = sx(0xffffffffu);
+        half(call, r[18].uw[0]) = 0xffff;
+        r[19].ud[0] = sx(call.sp() + 0x70);
+        r[4] = r[19], r[5] = r[0], r[6].ud[0] = 0x18;
+        if (call.callGuest(8, 0x103568, 0x167df8)) // memset
+            return;
+    cleared2:
+        r[3].ud[0] = sx(0xffffffffu);
+        half(call, r[19].uw[0]) = 0xffff;
+        if (r[17].ud[0] == 0 || r[16].ud[0] == 0)
+            goto done;
+        r[4] = r[18], r[5] = r[17];
+        if (call.callGuest(8, kCopy, 0x167e20)) // CTextureTexAnime::Copy
+            return;
+    copied:
+        r[4] = r[19], r[5] = r[16];
+        if (call.callGuest(8, kCopy, 0x167e30))
+            return;
+    copied2:
+        r[4].ud[0] = get(world().texAnime);
+        r[5].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, kEnter, 0x167e40)) // EnterTexAnime
+            return;
+    done:
+        call.close(0xb0, saves);
+    }
+    DC_RESUMES(0x167ce0, 0x167d08, 0x167da0, 0x167dbc, 0x167dd8, 0x167df8, 0x167e20, 0x167e30, 0x167e40);
+
+    namespace
+    {
+        // TEX_ANIME_DATA2's and TEX_SCROLL_DATA's end: both textures found, copied into the data (+ 8, + 0x20; the
+        // CTexAnimeData at sp + 0x30) and the data entered. site: the five calls' return addresses.
+        bool textures(const Call &call, const uint32_t (&site)[5])
+        {
+            auto &r = call.ctx->r;
+            if (call.from == site[0])
+                goto first;
+            if (call.from == site[1])
+                goto second;
+            if (call.from == site[2])
+                goto copied;
+            if (call.from == site[3])
+                goto copied2;
+            if (call.from == site[4])
+                return false;
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = sx(kTextures);
+            r[6].ud[0] = sx(0xffffffffu);
+            if (call.callGuest(8, kGetTexture, site[0]))
+                return true;
+        first:
+            r[17] = r[2];
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = sx(kTextures);
+            r[5] = r[16];
+            r[6].ud[0] = sx(0xffffffffu);
+            if (call.callGuest(8, kGetTexture, site[1]))
+                return true;
+        second:
+            r[16] = r[2];
+            if (r[17].ud[0] == 0 || r[16].ud[0] == 0)
+                return false;
+            r[4].ud[0] = sx(call.sp() + 0x38);
+            r[5] = r[17];
+            if (call.callGuest(8, kCopy, site[2]))
+                return true;
+        copied:
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[5] = r[16];
+            if (call.callGuest(8, kCopy, site[3]))
+                return true;
+        copied2:
+            r[4].ud[0] = get(world().texAnime);
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            return call.callGuest(8, kEnter, site[4]);
+        }
+        constexpr std::initializer_list<Call::Save> kSaves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+    }
+
+    // TEX_ANIME_DATA2 from to k0 k1 k2 k3 ... loop wait: as TEX_ANIME_DATA (kind 0) with a wait (+ 6), the copies in
+    // the data itself.
+    DC_ROUTINE(0x167e60, "CommandTEX_ANIME_DATA2__FPPv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr uint32_t kSite[5] = {0x167f24, 0x167f40, 0x167f64, 0x167f74, 0x167f84};
+        if (call.from == 0x167e80)
+            goto made;
+        if (call.from)
+            goto end;
+        call.open(0x90, kSaves);
+        r[17] = r[4];
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        if (call.callGuest(8, kTexAnimeData, 0x167e80)) // CTexAnimeData::CTexAnimeData
+            return;
+    made:
+    {
+        const uint32_t data = call.sp() + 0x30, args = r[17].uw[0];
+        half(call, data) = 0;
+        head(call, data);
+        r[2].ud[0] = sx(word(call, args + 0x20));
+        r[2].ud[0] = sh(half(call, r[2].uw[0]));
+        r[4].ud[0] = sx(data + 4);
+        half(call, data + 4) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = sx(word(call, args + 0x24));
+        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(word(call, args + 0x28));
+        r[2].ud[0] = sh(half(call, r[2].uw[0]));
+        half(call, data + 6) = static_cast<uint16_t>(r[2].uw[0]);
+        if (r[3].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(0xffffffffu);
+            half(call, data + 4) = 0xffff;
+        }
+    }
+    end:
+        if (textures(call, kSite))
+            return;
+        call.close(0x90, kSaves);
+    }
+    DC_RESUMES(0x167e60, 0x167e80, 0x167f24, 0x167f40, 0x167f64, 0x167f74, 0x167f84);
+
+    // TEX_SCROLL_DATA from to k0 k1 k2 k3 ... u v wait loop: a scroll (kind 1) by (u, v) a frame (+ 0x44, + 0x48).
+    DC_ROUTINE(0x167fa0, "CommandTEX_SCROLL_DATA__FPPv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr uint32_t kSite[5] = {0x168074, 0x168090, 0x1680b4, 0x1680c4, 0x1680d4};
+        if (call.from == 0x167fc0)
+            goto made;
+        if (call.from)
+            goto end;
+        call.open(0x90, kSaves);
+        r[17] = r[4];
+        r[4].ud[0] = sx(call.sp() + 0x30);
+        if (call.callGuest(8, kTexAnimeData, 0x167fc0)) // CTexAnimeData::CTexAnimeData
+            return;
+    made:
+    {
+        const uint32_t data = call.sp() + 0x30, args = r[17].uw[0];
+        r[2].ud[0] = sh(static_cast<uint16_t>(world().texAnimeGroup));
+        half(call, data + 2) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = 1;
+        half(call, data) = 1;
+        head(call, data);
+        r[2].ud[0] = sx(word(call, args + 0x20));
+        call.ctx->fu[0] = word(call, r[2].uw[0]);
+        word(call, data + 0x44) = call.ctx->fu[0];
+        r[2].ud[0] = sx(word(call, args + 0x24));
+        call.ctx->fu[0] = word(call, r[2].uw[0]);
+        word(call, data + 0x48) = call.ctx->fu[0];
+        r[2].ud[0] = sx(word(call, args + 0x28));
+        r[2].ud[0] = sh(half(call, r[2].uw[0]));
+        r[3].ud[0] = sx(data + 4);
+        half(call, data + 4) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = sx(word(call, args + 0x2c));
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(0xffffffffu);
+            half(call, data + 4) = 0xffff;
+        }
+    }
+    end:
+        if (textures(call, kSite))
+            return;
+        call.close(0x90, kSaves);
+    }
+    DC_RESUMES(0x167fa0, 0x167fc0, 0x168074, 0x168090, 0x1680b4, 0x1680c4, 0x1680d4);
+}

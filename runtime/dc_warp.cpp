@@ -123,25 +123,36 @@ namespace dc::warp
         }
 
         // ---- guest access ----
+        // A word of the game's state where it lives now: guest RAM, or the native world it moved to (setHome).
+        uint8_t *(*g_home)(uint8_t *ram, uint32_t address) = nullptr;
+        uint8_t *at(const uint8_t *ram, uint32_t address)
+        {
+            uint8_t *const r = const_cast<uint8_t *>(ram);
+            address &= 0x1FFFFFFu;
+            return g_home ? g_home(r, address) : r + address;
+        }
         template <typename T> T rd(const uint8_t *ram, uint32_t address)
         {
             T value;
-            std::memcpy(&value, ram + (address & 0x1FFFFFFu), sizeof(T));
+            std::memcpy(&value, at(ram, address), sizeof(T));
             return value;
         }
         template <typename T> void wr(uint8_t *ram, uint32_t address, T value)
         {
-            std::memcpy(ram + (address & 0x1FFFFFFu), &value, sizeof(T));
+            std::memcpy(at(ram, address), &value, sizeof(T));
         }
-        // A compiled game routine on a copy of the hook's context: its frame below the current stack, its return to a
-        // sentinel; false when it did not come back there (never for the routines called here).
+        // A game routine on a copy of the hook's context, as the game's own call reaches it (its override first: a
+        // decompiled routine, which keeps the native world's words): its frame below the current stack, its return to
+        // a sentinel; false when it did not come back there (never for the routines called here).
         bool call(Runtime *rt, uint8_t *ram, const R5900Context *ctx, uint32_t address, std::initializer_list<uint32_t> ints,
                   std::initializer_list<float> floats = {}, int32_t *result = nullptr)
         {
-            RecompiledFunction routine = rt->functions.generated(address);
+            bool isOverride = false;
+            RecompiledFunction routine = rt->functions.callTarget(address, isOverride);
             if (!routine)
                 return false;
             R5900Context c = *ctx;
+            c.pc = address; // an override reads where it was reached
             int reg = 4;
             for (const uint32_t a : ints)
                 c.r[reg++].ud[0] = uint64_t(int64_t(int32_t(a)));
@@ -976,4 +987,5 @@ namespace dc::warp
         if ((g_interiorLoop = runtime.functions.generated(kInteriorLoop)))
             registry.registerFunction(kInteriorLoop, &interiorLoopHook);
     }
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }
 }

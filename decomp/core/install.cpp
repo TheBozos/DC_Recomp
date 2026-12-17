@@ -2,10 +2,12 @@
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
+#include "bozo/libs/libraries.h"
 #include "bozo/port.h"
 #include "bozo/recomp.h"
 #include "bozo/runtime_api.h"
 #include "bozo/runtime.h"
+#include "bozo/state.h"
 
 #include <algorithm>
 #include <atomic>
@@ -13,9 +15,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
+
+// The compiled IOP modules' save-state part (runtime/dc_audio.cpp), for the check's rollback.
+namespace dc
+{
+    void audioState(bozo::state::Archive &);
+    std::string audioUnsaveable();
+}
 
 namespace dc::decomp
 {
@@ -47,12 +57,38 @@ namespace dc::decomp
             size_t bound; // index in g_bound
         };
         std::vector<Label> g_labels; // every DC_RESUMES label, sorted
+        // The port's overrides that run a routine as their original (portOriginal): address, its recompiled function.
+        std::vector<std::pair<uint32_t, RecompiledFunction>> g_wrapped;
+        bool wrapped(uint32_t address)
+        {
+            return std::any_of(g_wrapped.begin(), g_wrapped.end(), [&](const auto &w) { return w.first == address; });
+        }
 
         Bound *find(uint32_t address)
         {
             auto it = std::lower_bound(g_bound.begin(), g_bound.end(), address,
                                        [](const Bound &b, uint32_t a) { return b.routine->address < a; });
             return it != g_bound.end() && it->routine->address == address ? &*it : nullptr;
+        }
+        // The routine bound at address that is there now: the resident ELF's, or the overlay routine whose module is
+        // resident (the runtime's generated function there is its original). Null when another module's function is
+        // there (or none).
+        Bound *resident(uint32_t address, Runtime *rt)
+        {
+            auto it = std::lower_bound(g_bound.begin(), g_bound.end(), address,
+                                       [](const Bound &b, uint32_t a) { return b.routine->address < a; });
+            RecompiledFunction here = nullptr;
+            bool asked = false;
+            for (; it != g_bound.end() && it->routine->address == address; ++it)
+            {
+                if (!it->routine->module)
+                    return &*it;
+                if (!asked)
+                    here = rt->functions.generated(address), asked = true;
+                if (here == it->original)
+                    return &*it;
+            }
+            return nullptr;
         }
 
         void finish(const Call &call)
@@ -71,7 +107,43 @@ namespace dc::decomp
         // Natively, but in its old guest home while original code runs (an original reads and writes the guest words):
         // copied there when original code starts under decompiled code (or at the top), back when it ends, the guest
         // words then put back as they were. And the other way round for a decompiled routine called by original code.
+        // DC_DECOMP=off: in its guest home the whole run, as before it moved (its labels unbound, an original that
+        // stopped runs on from them outside any routine's GuestHome).
         bool g_guestHome = false;
+
+        // The disc library's drive and stream, as a save state keeps them (BozoEngine libraries_state.cpp): not its
+        // DiscImage, whose copy would close the disc's file as it went (sceCdRead failing from then on).
+        struct CdDrive
+        {
+            std::map<int32_t, bozo::libs::CdState::File> files;
+            int32_t nextFile;
+            bool initialized, callbackConfigured, streaming, paused;
+            int32_t error;
+            uint64_t readEnd, produced, producedAt;
+            uint32_t readBytes, callback, callbackGp, callbackStack, ringSectors, banks, iopBuffer, streamLbn, delivered,
+                pendingSectors, pendingBuffer, pendingError, head;
+
+            explicit CdDrive(const bozo::libs::CdState &c)
+                : files(c.files), nextFile(c.nextFile), initialized(c.initialized),
+                  callbackConfigured(c.callbackConfigured), streaming(c.streaming), paused(c.paused), error(c.error),
+                  readEnd(c.readEnd), produced(c.produced), producedAt(c.producedAt), readBytes(c.readBytes),
+                  callback(c.callback), callbackGp(c.callbackGp), callbackStack(c.callbackStack),
+                  ringSectors(c.ringSectors), banks(c.banks), iopBuffer(c.iopBuffer), streamLbn(c.streamLbn),
+                  delivered(c.delivered), pendingSectors(c.pendingSectors), pendingBuffer(c.pendingBuffer),
+                  pendingError(c.pendingError), head(c.head)
+            {
+            }
+            void restore(bozo::libs::CdState &c) const
+            {
+                c.files = files, c.nextFile = nextFile, c.initialized = initialized;
+                c.callbackConfigured = callbackConfigured, c.streaming = streaming, c.paused = paused, c.error = error;
+                c.readEnd = readEnd, c.produced = produced, c.producedAt = producedAt, c.readBytes = readBytes;
+                c.callback = callback, c.callbackGp = callbackGp, c.callbackStack = callbackStack;
+                c.ringSectors = ringSectors, c.banks = banks, c.iopBuffer = iopBuffer, c.streamLbn = streamLbn;
+                c.delivered = delivered, c.pendingSectors = pendingSectors, c.pendingBuffer = pendingBuffer;
+                c.pendingError = pendingError, c.head = head;
+            }
+        };
         class GuestHome
         {
         public:
@@ -217,6 +289,20 @@ namespace dc::decomp
             std::memcpy(g_before.get(), ram, kFlatSize);
             R5900Context *before = new R5900Context(*ctx);
             const World worldBefore = world();
+            // The native state the game's calls move outside RAM, rolled back with the rest: rand's sequence, the
+            // game's heap, the disc library's, the memory card library's (the cards, the pending operation's result
+            // sceMcSync hands over, open files), and the compiled IOP modules' (the sound driver's memory, heap,
+            // tasks and disc requests: dc_audio.cpp's save-state part), unless it cannot be saved now.
+            bozo::libs::Libraries &libraries = bozo::port::libraries(rt);
+            const bozo::libs::Rand randBefore = libraries.rand;
+            const bozo::libs::Heap heapBefore = libraries.heap;
+            const bozo::libs::McState mcBefore = libraries.mc;
+            const bozo::libs::IopHeap iopHeapBefore = libraries.sif.heap;
+            const CdDrive cdBefore(libraries.cd);
+            bozo::state::Archive iop;
+            const bool iopSaved = dc::audioUnsaveable().empty();
+            if (iopSaved)
+                dc::audioState(iop);
 
             const uint64_t limit = ctx->cycleLimit;
             ctx->cycleLimit = ~0ull;
@@ -224,6 +310,17 @@ namespace dc::decomp
             b.routine->body(Call{ram, ctx, rt, from});
             g_noStops = false;
             ctx->cycleLimit = limit;
+            const uint64_t randDecompiled = libraries.rand.state;
+            libraries.rand = randBefore;
+            libraries.heap = heapBefore;
+            libraries.mc = mcBefore;
+            libraries.sif.heap = iopHeapBefore;
+            cdBefore.restore(libraries.cd);
+            if (iopSaved)
+            {
+                bozo::state::Archive back(iop.data());
+                dc::audioState(back);
+            }
             if (ctx->leaving)
                 fault("the check's decompiled side of", b.routine->address, ctx->pc);
             finish(Call{ram, ctx, rt});
@@ -304,6 +401,8 @@ namespace dc::decomp
                         ok = false;
                     }
                 }
+            if (libraries.rand.state != randDecompiled)
+                report(b, "rand", libraries.rand.state, randDecompiled), ok = false;
             if (ctx->cycles != decompiled->cycles)
                 report(b, "cycles", ctx->cycles, decompiled->cycles), ok = false;
             if (ctx->checkpoints != decompiled->checkpoints)
@@ -323,10 +422,31 @@ namespace dc::decomp
         void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt);
         void entry(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
-            Bound *b = find(ctx->pc);
+            Bound *b = resident(ctx->pc, rt);
             if (!b)
+            {
+                // An overlay routine's address while another module is resident: that module's function, as unbound;
+                // or, when the address is a label inside one of its functions (a thread running on there after a stop:
+                // the dispatcher asks the overrides first), that function from there.
+                if (RecompiledFunction other = rt->functions.generated(ctx->pc))
+                    return other(ram, ctx, rt);
+                if (const BozoResumeEntry *e = rt->functions.resumeEntry(ctx->pc))
+                    return e->resume(ram, ctx, rt);
+                std::fprintf(stderr, "[dc:decomp] 0x%06x called with no module resident there\n", ctx->pc);
                 std::abort();
+            }
             run(b, 0, ram, ctx, rt);
+        }
+        // A port override's original (portOriginal): the routine when bound, else the recompiled function.
+        void original(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            if (Bound *b = find(ctx->pc))
+                return run(b, 0, ram, ctx, rt);
+            for (const auto &w : g_wrapped)
+                if (w.first == ctx->pc)
+                    return w.second(ram, ctx, rt);
+            std::fprintf(stderr, "[dc:decomp] a port override's original entered at 0x%06x\n", ctx->pc);
+            std::abort();
         }
         // A stop inside a routine (one of its DC_RESUMES labels): the dispatcher runs the thread on here.
         void resume(uint8_t *ram, R5900Context *ctx, Runtime *rt)
@@ -336,7 +456,25 @@ namespace dc::decomp
                                        [](const Label &l, uint32_t a) { return l.pc < a; });
             if (it == g_labels.end() || it->pc != pc)
                 std::abort();
-            run(&g_bound[it->bound], pc, ram, ctx, rt);
+            const BozoResumeEntry *e = nullptr;
+            bool asked = false;
+            for (; it != g_labels.end() && it->pc == pc; ++it)
+            {
+                Bound &b = g_bound[it->bound];
+                if (!b.routine->module)
+                    return run(&b, pc, ram, ctx, rt);
+                if (!asked)
+                    e = rt->functions.resumeEntry(pc), asked = true;
+                if (e && e->resume == b.originalResume)
+                    return run(&b, pc, ram, ctx, rt);
+            }
+            // An overlay routine's label while another module is resident: its function runs on, as unbound.
+            if (!asked)
+                e = rt->functions.resumeEntry(pc);
+            if (e)
+                return e->resume(ram, ctx, rt);
+            std::fprintf(stderr, "[dc:decomp] resumed at 0x%06x with no module resident there\n", pc);
+            std::abort();
         }
         void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
@@ -364,7 +502,10 @@ namespace dc::decomp
             }
             NativeHome home(ram);
             ++g_depth;
-            if (g_mode == Mode::check && g_depth == 1 && (from ? b->resumed <= 4096 || g_every : sampled(*b)))
+            if (g_mode == Mode::check && g_depth == 1 && b->routine->waits)
+                ++b->skipped;
+            if (g_mode == Mode::check && g_depth == 1 && !b->routine->waits &&
+                (from ? b->resumed <= 4096 || g_every : sampled(*b)))
                 check(*b, ram, ctx, rt, from);
             else
             {
@@ -378,7 +519,8 @@ namespace dc::decomp
 
         void summary()
         {
-            // The world as the run leaves it, for comparing with a reference's guest words (decomp/tools/world.py).
+            // The world as the run leaves it (worldLeaving brought it from its guest home: guest RAM is gone by now),
+            // for comparing with a reference's guest words (decomp/tools/world.py).
             std::fprintf(stderr, "[dc:decomp] world:");
             for (size_t i = 0; i < kHomeCount; ++i)
             {
@@ -465,25 +607,82 @@ namespace dc::decomp
         return false;
     }
 
+    void worldArrived(uint8_t *ram)
+    {
+        if (g_mode == Mode::off)
+            toGuest(ram), g_guestHome = true;
+    }
+    void worldLeaving(uint8_t *ram)
+    {
+        if (g_guestHome)
+            fromGuest(ram);
+    }
+    uint8_t *home(uint8_t *ram, uint32_t address)
+    {
+        if (!g_guestHome)
+            for (size_t i = 0; i < kHomeCount; ++i)
+                if (address - kHomes[i].guest < kHomes[i].size)
+                    return reinterpret_cast<uint8_t *>(&world()) + kHomes[i].field + (address - kHomes[i].guest);
+        return ram + address;
+    }
+
     Add::Add(Routine &routine)
     {
         routine.next = g_routines;
         g_routines = &routine;
     }
 
-    void install(Runtime &rt, bozo::port::Registry &registry)
+    void install(Runtime &rt, bozo::port::Registry &registry, std::initializer_list<Module> modules)
     {
+        bool none = false;
         if (const char *env = std::getenv("DC_DECOMP"))
         {
             const std::string v = env;
-            g_mode = v == "off" || v == "0" ? Mode::off : v == "check" ? Mode::check : Mode::on;
+            none = v == "none";
+            g_mode = v == "off" || v == "0" || none ? Mode::off : v == "check" ? Mode::check : Mode::on;
         }
+        g_guestHome = g_mode == Mode::off; // the game's own words, as loaded
+        // DC_DECOMP=none: nothing bound, not even the off mode's wrappers (an original entered through one runs inside
+        // an override, where a recursive original's inner returns leave it: search_tree at boot stops more often than
+        // in the game). The plain recompiled game, the references' baseline; the world in its guest home throughout.
+        if (none)
+            return;
         for (Routine *r = g_routines; r; r = r->next)
         {
-            RecompiledFunction original = rt.functions.generated(r->address);
-            if ((!original || registry.find(r->address)) && r->kind == Kind::probe)
+            // An overlay's routine: its module's own tables (no module is resident yet, and another may be later).
+            const Module *module = nullptr;
+            if (r->module)
+            {
+                for (const Module &m : modules)
+                    if (std::strcmp(m.name, r->module) == 0)
+                        module = &m;
+                if (!module)
+                {
+                    std::fprintf(stderr, "[dc:decomp] %s @0x%06x: no module %s\n", r->symbol, r->address, r->module);
+                    std::abort();
+                }
+            }
+            const auto generatedIn = [&](uint32_t address) -> RecompiledFunction {
+                if (!module)
+                    return rt.functions.generated(address);
+                const BozoFunctionEntry *end = module->functions + module->count;
+                const BozoFunctionEntry *f = std::lower_bound(module->functions, end, address,
+                                                              [](const BozoFunctionEntry &x, uint32_t a) { return x.address < a; });
+                return f != end && f->address == address ? f->function : nullptr;
+            };
+            const auto resumeIn = [&](uint32_t address) -> const BozoResumeEntry * {
+                if (!module)
+                    return rt.functions.resumeEntry(address);
+                for (size_t i = 0; i < module->resumeCount; ++i)
+                    if (module->resume[i].start <= address && address < module->resume[i].end)
+                        return &module->resume[i];
+                return nullptr;
+            };
+            RecompiledFunction original = generatedIn(r->address);
+            const bool overridden = registry.find(r->address) && !wrapped(r->address); // a wrapping override runs it
+            if ((!original || overridden) && r->kind == Kind::probe)
                 continue; // a probe only counts: one the port or nothing answers is left out
-            if (!original || registry.find(r->address))
+            if (!original || overridden)
             {
                 // No recompiled function there, or the port already overrides it: a mistake in the routine's address.
                 std::fprintf(stderr, "[dc:decomp] %s @0x%06x: %s\n", r->symbol, r->address,
@@ -493,7 +692,7 @@ namespace dc::decomp
             g_bound.push_back(Bound{r, original});
             if (r->resumeCount)
             {
-                const BozoResumeEntry *e = rt.functions.resumeEntry(r->address);
+                const BozoResumeEntry *e = resumeIn(r->address);
                 if (!e || e->start != r->address)
                 {
                     std::fprintf(stderr, "[dc:decomp] %s @0x%06x: no resume entry\n", r->symbol, r->address);
@@ -537,7 +736,8 @@ namespace dc::decomp
                   [](const Bound &a, const Bound &b) { return a.routine->address < b.routine->address; });
         for (size_t i = 0; i < g_bound.size(); ++i)
         {
-            registry.registerFunction(g_bound[i].routine->address, &entry);
+            if (!wrapped(g_bound[i].routine->address)) // a wrapping override stays, and calls it (original)
+                registry.registerFunction(g_bound[i].routine->address, &entry);
             // DC_DECOMP=off leaves the labels unbound: the original then runs on from them as with nothing bound. (Bound,
             // it would run on inside an override, where a recursive original's every return leaves it: SearchFrame
             // stopped more often, and the town walk ran a frame counter a tick further.)
@@ -551,5 +751,15 @@ namespace dc::decomp
         }
         std::sort(g_labels.begin(), g_labels.end(), [](const Label &a, const Label &b) { return a.pc < b.pc; });
         std::atexit(summary);
+    }
+
+    RecompiledFunction portOriginal(Runtime &rt, uint32_t address)
+    {
+        const RecompiledFunction generated = rt.functions.generated(address);
+        if (!generated)
+            return nullptr;
+        if (!wrapped(address))
+            g_wrapped.push_back({address, generated});
+        return &original;
     }
 }

@@ -1,10 +1,12 @@
 // CGamePad: a pad's state as the game reads it each frame (methods at 0x12b230-0x12b9bc in SCUS_971.11), and the
-// analog sticks' calibration.
+// analog sticks' calibration; pad_button_read, its last buttons native (world.h: padLastButtons).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 
 namespace dc::game
 {
@@ -162,4 +164,66 @@ namespace dc::game
     }
 
     DC_ROUTINE(0x12b9b0, "VibrationEnable__8CGamePadFi", leaf, none) { call.ptr<CGamePad>(0)->vibration = call.arg(1); }
+
+    // int pad_button_read(PAD_STATUS *status, int port, int slot): scePadRead into sp + 0x30; 0 when it reads
+    // nothing or its first byte (the result) is not 0. Else the buttons (bytes 2, 3, active low) inverted into
+    // status + 0 and kept (world.h: padLastButtons), the sticks (bytes 4..7) into + 0x10, + 0xC, + 8, + 4, and the
+    // mode (byte 1's upper four bits) returned.
+    DC_ROUTINE(0x12a830, "pad_button_read__FP10PAD_STATUSii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        const auto byte = [&](uint32_t off) -> uint64_t { return *Ptr<uint8_t>{call.ram, call.sp() + off}; };
+        const auto word = [&](uint32_t a) -> uint32_t & { return *Ptr<uint32_t>{call.ram, a}; };
+        if (call.from == 0x12a874)
+            goto read;
+        call.open(0x50, saves);
+        r[16] = r[4];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.padLastStarted)));
+        if (r[2].ud[0] == 0)
+        {
+            w.padLastButtons = 0;
+            r[2].ud[0] = 1;
+            w.padLastStarted = 1;
+        }
+        r[17] = {};
+        r[4] = r[5];
+        r[5] = r[6];
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(call.sp() + 0x30)));
+        if (call.callGuest(8, 0x11fae0, 0x12a874)) // scePadRead
+            return;
+    read:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+            goto out;
+        }
+        r[2].ud[0] = byte(0x30);
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = byte(0x32);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(r[2].uw[0] << 8)));
+            r[2].ud[0] = byte(0x33);
+            r[2].ud[0] = r[3].ud[0] | r[2].ud[0];
+            r[3].ud[0] = r[2].ud[0] ^ 0xffff;
+            r[2].ud[0] = r[3].ud[0] & 0xffff;
+            word(r[16].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = byte(0x34);
+            word(r[16].uw[0] + 0x10) = r[2].uw[0];
+            r[2].ud[0] = byte(0x35);
+            word(r[16].uw[0] + 0xc) = r[2].uw[0];
+            r[2].ud[0] = byte(0x36);
+            word(r[16].uw[0] + 8) = r[2].uw[0];
+            r[2].ud[0] = byte(0x37);
+            word(r[16].uw[0] + 4) = r[2].uw[0];
+            w.padLastButtons = static_cast<uint16_t>(r[3].uw[0]);
+            r[2].ud[0] = byte(0x31);
+            r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
+        }
+        r[2] = r[17];
+    out:
+        call.close(0x50, saves);
+    }
+    DC_RESUMES(0x12a830, 0x12a874);
 }

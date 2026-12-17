@@ -74,14 +74,43 @@ call to it, direct or indirect, reaches the decompiled routine.
   recursive callee's return leaves too). A charge without the stop is not enough: VP2S found one that passed thousands
   of checks and still moved two scenes' RAM (the thread stopped later, at the caller's next checkpoint); in DC the
   routines had deferred 3,000 stops in r3 and 23,000 in the town walk before this rule. A routine of ours whose original
-  calls blocking code works the same way (the block leaves in the callee).
+  calls blocking code works the same way (the block leaves in the callee). One that waits for a frame (a callee that
+  spins until a vsync handler ends it: `wait_now_loading_vsync`) is marked `DC_WAITS(0xADDR)` (or
+  `DC_OVERLAY_WAITS(module, 0xADDR)`) after it: the check cannot run it on its side, where nothing stops and the wait
+  never ends, so it runs as in the on mode and is counted skipped. Its results are compared by the on mode's hashes
+  and world (`tools/world.py`). Marked so far: `BtSystemScriptLoad`, the title's `RushInit`, `LoadData` and `OpeningInit`.
+- A routine the port wraps (the in-game cheats menu wraps the options' `MenuOptionKey` and `DrawMenuOption`,
+  `runtime/dc_ingame_cheats.cpp`) is bound at its address all the same: the port's wrapper stays the address's
+  function and calls the original through `dc::decomp::portOriginal(rt, addr)` (`core/install.cpp`), which runs the
+  decompiled routine (or, unbound, the generated one). Any other routine already overridden by the port stops the
+  install.
+- A routine in an overlay (the title's `title` module or the dungeon's `dun`, BozoEngine modules that share
+  0x1DABD00..0x1F00000) is written with `DC_OVERLAY_ROUTINE(module, address, ...)` and `DC_OVERLAY_RESUMES(module,
+  ...)`. It is bound at its address like any routine, but runs only while its module is the one resident there
+  (`FunctionTable::generated(address)` is the module's function): otherwise the address belongs to the other overlay
+  and its own generated code runs (`core/install.cpp`, `resident`). The modules' tables are passed to `install` by
+  `dc_main.cpp`; `tools/dc_bozo_externals.py` writes the overlay routines' addresses to `dc_overlay_overrides.txt`,
+  which becomes the overlay externals' overrides, and `tools/resumes.py` checks their labels against that module's
+  generated code. The host binds the registry's overrides only at the externals `FreeHost::setUp` is given, so
+  `dc_main.cpp` gives it the main image's together with each overlay external the registry answers. (Before that, no
+  overlay routine ever ran: every call there went to the original, which kept the moved words in their guest homes.)
+  The overlays' addresses collide: one overlay's routine can be another's call return label. A thread running on at
+  such a pc while the other overlay is resident reaches the override first. `entry` then runs that overlay's function
+  holding the pc from there (its resume entry), as the dispatcher would have with nothing bound.
 
 ## Verifying
 
 Three checks, all needed before a routine counts as done:
 
 1. **Binding alone changes nothing.** `DC_DECOMP=off` binds every routine but calls the recompiled original in
-   place: the reference hashes must be the baseline's, bit for bit.
+   place, with the world in its old guest home for the whole run (as loaded, back there after a state; brought out
+   for the exit's summary and for a state written): the reference hashes must be the baseline's, bit for bit.
+   `DC_DECOMP=none` binds nothing at all, the baseline itself (the world in its guest home too). The two agree on
+   r3, r2 and the town walk, not on the boot: an original entered through off's wrapper runs inside an override,
+   where a recursive original's every inner return leaves it, and `search_tree` (13.5 million calls building the
+   disc's name tree) then stops far more often than in the game (frame 0 reached 11.8 million EE cycles later). The
+   same holds for a routine skipped with `DC_DECOMP_SKIP`/`ONLY` (its labels stay bound): skipping `search_tree`
+   moves the boot by 95 million cycles, so on the boot a bisection by skipping must leave it decompiled.
 2. **Per call, differential.** `DC_DECOMP=check`: at the first 64 calls of each routine, every 256th after up to
    1,000 checks, then every 65,536th (`DC_DECOMP_EVERY=1`: every call), the state (RAM, scratchpad, registers) is kept, the decompiled routine runs, the
    state is put back and the recompiled original runs (the decompiled routines it calls run their originals too; both
@@ -89,8 +118,12 @@ Three checks, all needed before a routine counts as done:
    half-way), and
    the two outcomes are compared: all of memory except the dead stack under the caller's sp, every GPR (128 bits) and
    FPR, HI/LO, FCR31, the return address, and the EE time charged (cycles and checkpoints). VU0's state is counted
-   apart. The run goes on from the original's outcome. At exit it prints each routine's calls, checks and failures;
-   mismatches are printed as they happen (40, or `DC_DECOMP_REPORTS=n`).
+   apart. The native state the decompiled side's calls move outside RAM is put back with the rest before the original
+   runs: rand's sequence, the game's heap, the IOP heap, the disc library's drive and stream (not its open disc), the
+   memory card library's (the cards, the result `sceMcSync` hands over, open files), and the compiled IOP modules'
+   (the sound driver: its save-state part, `dc_audio.cpp`) when they can be saved then. The run goes on from the
+   original's outcome. At exit it prints each routine's calls, checks and failures; mismatches are printed as they
+   happen (40, or `DC_DECOMP_REPORTS=n`).
 3. **The whole run.** With the routines on (the default), the reference's RAM must be the baseline's with the game
    thread's stack and the world's old guest homes masked (`ramhash.py`'s `masked`: 0x1F80000-0x2000000, where the
    dead frames are; "Native state" below), and the world equal to the baseline's guest words (`world.py`). With
@@ -102,15 +135,17 @@ Three checks, all needed before a routine counts as done:
 The references (local inputs, not in the repo: `build/re/map/dun.state`, its memory cards, `build/tmp/np/walk.pad`;
 for the town, `build/re/decomp/town.cheat` and `town.pad`), deterministic: r3 and r2 walk the dungeon state with a
 pad script; `t` warps from it to Norune with the port's cheat script (`54010 place 0`), walks, talks and opens menus
-for 2,900 frames. `decomp/tools/verify.sh <build>/dc-headless.exe [tag]` runs all three, on and in check mode.
+for 2,900 frames; `b` boots from power-on with no pad for 3,000 frames (`DC_REF_BOOT=1`: the disc's file table,
+the sound's set-up, the opening). `decomp/tools/verify.sh <build>/dc-headless.exe [tag]` runs all four, on and in
+check mode (`DC_VERIFY_MODES="none on check"` adds the baseline).
 
 | Reference | Frames | `ram` (baseline) | `masked` |
 |---|---|---|---|
-| r3 | 54,600 | 051db307a44527b2 | 73d94947afe5e41c |
-| r2 | 54,062 | 1e64422bdcde0da8 | 76f3bfc9c85249b7 |
-| t (town) | 57,400 | cff6d1c9c3d67a6f | 43e9fef2d389dbca |
+| r3 | 54,600 | 051db307a44527b2 | b58262489ff8541d |
+| r2 | 54,062 | 1e64422bdcde0da8 | ffee5883de2ab732 |
+| t (town) | 57,400 | cff6d1c9c3d67a6f | e30ba050f2288532 |
 
-(`masked` with the fifteen old homes masked: it changes with each field that moves; the 32 MB RAM build, BozoEngine
+(`masked` with the world's old homes masked: it changes with each field that moves; the 32 MB RAM build, BozoEngine
 0.7.60 and 0.7.81 alike, DC_DECOMP=off; `build/tmp/np/run.sh` gives the same r3/r2 `ram` hashes from `build/bozo`; the town needs
 `--cheat-script`, which the headless build now takes too.) A routine the references never call is not verified by
 them: the check's summary lists the called ones.
@@ -127,31 +162,59 @@ and 868 by the town walk; the ranking is in `build/tmp/decomp/probe-rank.txt` (l
 
 ## Done
 
-213 routines bound: 143 leaves and 70 that call others (71 calls to guest code through `callGuest`; three recursive),
-76 of them with resume labels. All but 28 `CObject` accessors are reached by the references (the check's summary lists
-the called ones; `SetSystemMes`, `CreateSinTable` run before or outside them); the check gives 0 failed on all three,
-and the whole runs give the baseline's `masked` RAM.
+769 routines bound: 241 leaves and 528 that call others (three recursive), 543 of them with resume labels; 72 of them
+in the overlays (`title`, `dun`). Most are reached by the references (the check's summary lists the called ones; the
+28 `CObject` accessors, `SetSystemMes`, `CreateSinTable`, most of the sound module's loads, the battle music's start
+and stop, the title's and the menus' screens run before or outside them); the check gives 0 failed on all three, and
+the whole runs give the baseline's `masked` RAM. The boot (`b`) gives the baseline's `masked` RAM on and two known
+check failures: `init_all` (0x25099C) and `SndInit` (0x250AA4) each leave an IOP RPC client's word one step behind
+the original's, because the check runs the original first and the IOP side has already answered it (a check-mode
+effect of the boot's library calls; the on run matches).
 
 | File | Routines | Reached |
 |---|---|---|
 | `src/vector.cpp` (+ `vector.h`, the math as C++) | libvu0: `sceVu0CopyVector`, `CopyVectorXYZ`, `AddVector`, `SubVector`, `ScaleVector`, `ScaleVectorXYZ`, `InterVectorXYZ`, `InnerProduct`, `OuterProduct`, `Normalize`, `ApplyMatrix`, `CopyMatrix`, `UnitMatrix`, `TransposeMatrix`, `InversMatrix`, `TransMatrix`, `CameraMatrix`, `RotMatrixY`; `MulMatrix`, `ApplyMatrixN`, `DistVector` (both), `vuabs`, `StretchBind2`, `pre_trance_normal`, `trance_normal`, `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all (about 20 million calls per run) |
 | `src/camera.cpp` | `CCamera`: `SetPos` (both), `SetNextPos`, `SetNextRef`, `GetDir`, `SetSpeed`, `GetAngleH`, `GetPos`, `GetRef`; `CCameraFollow`: `Get`/`Add` `Angle`, `Distance`, `Height` | all |
-| `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable` | all |
+| `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable`; the pad's read (`pad_button_read`, native state) | all |
 | `src/frame.cpp` | `QuatToMat`; `CFrame`: `SetTransMatrix`, `SetPosition` (both), `SetRotation(fff)`, `GetRotation(f*)`, `SetRotType`, `SetScale` (both), `GetInverseMatrix`, `GetWorldPosition`, `SearchFrame` (recursive); `CFrameAttr::Initialize`; `CFrameVu1`: `Initialize`, `GetVisual`, `SetVisual`; `CVisualMDTVu1::GetMDTDataAddress` | all |
-| `src/texture.cpp` | `CTextureManager`: `GetTexture(int)`, `GetTexture(char *, int)`, `GetTextureHandle` | all |
+| `src/texture.cpp` | `CTextureManager`: `GetTexture(int)`, `GetTexture(char *, int)`, `GetTextureHandle`; `EnterTexture` (native state) | all but `EnterTexture` |
 | `src/runscript.cpp` | `CRunScript`: `check_stack`, `push`, `push_int`, `push_float`, `push_ptr`, `pop`, `ext`; `GetStackFloat`, `SetStack`, `is_true` | all |
 | `src/savedata.cpp` | `CSaveData` `GetDngStatus`, `GetConfigData`, `GetMapFlag`; `EdGetMapFlag` | all |
 | `src/editparts.cpp` | `CEditPartsInfo` `GetPartsInfo`, `CheckComplete`; `CheckPartsInfo`; `CEditGround` `GetPartsObject`, `GetAreaCode`; `CEditArea` `CheckArea`, `GetCode`, `GetPos` (both); `GetSprite`; `run_event_check` | town |
 | `src/editor.cpp` | `EdSaveFrameImage`, its `Task` and `Init` (native state); `CheckEditEffect` | town |
 | `src/sysmes.cpp` | the system message: `SystemMesCheck`, `ClearSystemMes`, `SystemMesStep`, `SystemMesDraw`, `SetSystemMes` (native state) | all but `SetSystemMes` |
-| `src/globals.cpp` | `Get`/`Set` `EscapeDngFlag`, `InteriorOutFlag`; `EdSetKeyMode`, `check_key_mode`; `PlayTimeCountFlag`, `PlayTimeCount`, `CSaveData::AddPlayTime`; `Get`/`SetMenuCharaEffectReadFlag`, `SetOldEffectKind`, `GetNowTestNo` (native state) | all but `GetEscapeDngFlag` |
+| `src/globals.cpp` | `Get`/`Set` `EscapeDngFlag`, `InteriorOutFlag`; `EdSetKeyMode`, `check_key_mode`; `PlayTimeCountFlag`, `PlayTimeCount`, `CSaveData::AddPlayTime`; `Get`/`SetMenuCharaEffectReadFlag`, `SetOldEffectKind`, `GetNowTestNo`, `initialize_data`, the boot's `init_all` (the IOP reboot and modules, the CD, the DMA channels' register blocks: two of the three words, GIF's and fromSPR's, are read nowhere, DMA remnants the native graphics never use) (native state) | all but `GetEscapeDngFlag`; `init_all` at boot |
 | `src/strings.cpp` | `StrCmp`, `search_tree` (recursive, `strcasecmp` as guest code) | all |
 | `src/events.cpp` | `CDungeonEventData::CheckSwitch`, `EdCheckTime`, `CheckEventPoint`, `CHitPointMark::Step`, `MGSetAmbient`, `MGGetAmbient`, `MGSetPLight`, `MGGetPLight` | all |
 | `src/collision.cpp` (+ `chain.h`) | `Check_Point_Poly3_XYZ`, `IntersectionPoint_line_poly3` | all |
 | `src/trig.cpp`, `src/motion.cpp` | `Sinf`, `Cosf`, `RotMatrixY`, `CreateSinTable` (the table's size and scale native); `QuatSlerp` | all but `CreateSinTable` |
 | `src/character.cpp` | `CCharacter`: `GetPosition`, `GetWorldPosition`, `SetPosition(fff)`, `GetMotionParam`, `TextureAnime`, `FootSoundEnable`; `CNPCharacter`: `CheckDraw`, `ShadowStep` | all |
-| `src/misc.cpp` | `CBound` `SetDir`, `UpDate` (recursive); `CDataAlloc2::Alloc`; `CWind::GetWindNoise`; `CMapParts::GetPosition`; `CMapObject::GetCollisionFrame`; `CNPCharacter::CheckSeq`; `CUserStatus::CheckLife`; `CSound::GetMidiState`; `GetSeInfo`, `GetCommonItemInfo`, `GetMenuIconInfo`, `GetMenuLangFlag`, `MenuTextureReload`, `GetNumberKeta`, `StatusErrCheck`, `FrameOnOff`, `CheckChar` (both copies), `keylock`, `setbilinear`, `EdCheckItemOver`, `EdSystemMesCheck`, `EdPadDown` | all but a few town-only ones in r3/r2 |
+| `src/misc.cpp` | `CBound` `SetDir`, `UpDate` (recursive); `CDataAlloc2::Alloc`; `CWind::GetWindNoise`; `CMapParts::GetPosition`; `CMapObject::GetCollisionFrame`; `CNPCharacter::CheckSeq`; `CUserStatus::CheckLife`; `CSound::GetMidiState`; `GetSeInfo`, `GetCommonItemInfo`, `GetMenuIconInfo`, `GetMenuLangFlag`, `MenuTextureReload`, `RetCTex`, `GetNumberKeta`, `StatusErrCheck`, `FrameOnOff`, `CheckChar` (both copies), `keylock`, `setbilinear`, `EdCheckItemOver`, `EdSystemMesCheck`, `EdPadDown` | all but a few town-only ones in r3/r2 |
 | `src/loading.cpp` | `check_now_loading`, `check_now_loading_vsync_end` | both (47 million calls in the town walk) |
+| `src/edmes.cpp` | the town editor's messages: `EdSetSystemMes`, `EdSetHelpMes`, `EdClearSystemMes`, `EdSystemMesStep`, `EdSystemMesDraw`, `EdEditMainHelpMes`, `EdWalkToEditMes`, `EdEditBuildHelpMes`, `EdEditMoveHelpMes`, `EdFishingWalkHelpMes`, `EdFishingLostEsaMes` (native state) | town |
+| `src/bgm.cpp` | the music: `SetBGMFile`, `SndBgmInit`, `Load`, `LoadBG`, `Play`, `Stop`, `RePlay`, `Check`, `SndGetBgmNo`, `SndSetBgmVol`, `SndGetBgmVol`, `SndGetDefaultBgmVol`, `SndBgmFadeIn`, `FadeOut`, `FadeInOut`, `SndCheckFade`; the battle music's `Init`, `Stop`, `Excg` (native state) | the volume, fade and battle mix every frame |
+| `src/sound.cpp` | the rest of the sound module's state: `SndInit`, `SndInitialize`, `SndSetReadBuffer`, the sound set's, voice set's and SP SE set's `Set...File`, `Load`, `LoadBG`, `SyncBG` (and the music's `SyncBG`), `SndGetNowSetNo`, `SndSePlay(iii)`, the ambience (`Init`, `Play`, `Stop`, `SetVol`, `SetVolf`, `GetAmbientDefaultVol`), `LoadSoundInfo` and its tags `CommandREVERBE`, `CommandTABLE` (native state) | the ambience and SEs; the loads at boot and map changes |
+| `src/edscreen.cpp`, `src/readbg.cpp` | the town editor's fade (`EdFadeInit`, `In`, `Out`, `OutCheck`, `InOut`) and opened item box (`EdInit`/`Set`/`Step`/`DrawOpenItemBox`); `InitReadBG`, `ReadBG` (native state) | town; `ReadBG` every frame |
+| `src/cloth.cpp`, `src/texanime.cpp`, `src/files.cpp` | the cloth file's reader (`InitCloth` and its tags `SIZE`, `FRAME`, `NORMAL`, `FOLLOW`, `K`, `WINDEFFECT`, `GRAVITY`, `POLYDIVE`, `BOUND`); the texture animations' (`LoadCFGFile`, `TEX_ANIME`, `TEX_ANIME_DATA`, `DATA2`, `TEX_SCROLL_DATA`); the disc's file table (`InitCDFile`, `create_word_tree`, `SearchFile`, `CDRead`, `LoadFileBG`, `LoadPackFile`, `GetPackFile`) (native state) | the boot and map loads |
+| `src/effects.cpp`, `src/worldcoord.cpp`, `src/motionproc.cpp` | the map's small effects (`EffectMacroStep`, `EffectSmoke`, `EffectWaterSpray`, `EffectHamon`); an event's coordinates (`SetWorldCoord`, `GetWorldPos`, `GetLocalPos`, `_SET_WORLD_COORD`, `RunEvent(CRunScript *...)`); `MotionProc2` (VU0 macro code as the original runs it) (native state) | |
+| `src/dungeonmap.cpp`, `src/menuchara.cpp`, `src/thunder.cpp`, `src/edevent.cpp`, `src/weaponmenu.cpp`, `src/menuwaku.cpp`, `src/memcard.cpp`, `src/partscursor.cpp`, `src/openingbook.cpp`, `src/objanime.cpp`, `src/csound.cpp`, `src/seiton.cpp`, `src/riverchain.cpp` | `_SET_DUNGEON_MAP`; `StartLoadCharaMDS`, `MenuCharaMDSBuild2`; `EdInitThunderEffect`, `EdThunderEffect`; `EdEventPointDraw`, `EdEventPointCpPoly`, `EdDrawSysCursor`; `WeaponMenuAttachModeKey` and the menu's weapon models (`EnterWeaponModel`, `WeaponModelBuildFunc`); `DrawMenuWaku`; `CMemoryCardAccess::SearchMcType`, `MakeDir` (a jump table); `CEditGround::DrawPartsCursor`; `OpeningBookKey` (its jump table's targets resumable too); `ObjAnimePlay`, `ObjAnimeAllStop`, `ObjAnimeAllStart`; `CSound::Init`, `CSound::Step`; the 14 `Seiton...` boards and subs; `CEditArea::CheckRiverChain` (recursive, as `search_tree`) (native state) | |
+| `src/mds.cpp`, `src/eddebug.cpp`, `src/readinfo.cpp` | a model file's load (`LoadMDSFile`, `CreateVisual`); the town editor's debug print and camera (`EdDDebug`, `EdDSetFont`, `EdDDrawFont`, `EdDCheck`, `EdOutPutFile`, `AddStr`, `EdDPrint`, `EdDPrintVector`, `EdDMoveCamera`, `EdDMoveCameraRef`); a character's info file (`ReadInfo` and its handlers `MODEL`, `SHADOW_MODEL`, `MOTION`, `SHADOW_MOTION`, `KEY_START`, `KEY`, `MOTION_END`, `CLOTH`, `BODY_SIZE`, `VERTEX_ANIME`, `SHADOW_VERTEX_ANIME`, the four `ALLOC_...`, `IMG`, `IMG_END`, `FOOT`, `EVENT`) (native state) | the map loads |
+| `src/menumanual.cpp`, `src/optionmenu.cpp`, `src/savemenu.cpp` | the main menu's manual (`InitMenuManual`, `SetManualMsgBuffer`, `MenuManualKey`, `DrawManualMsg`, `ExitManualMenu`), options (`OptionMenuDraw`, `DrawOptionLRCur`, `MenuOptionKey`, `DrawMenuOption`: the last two wrapped by the port, below) and save screen (`SaveMenuTextureEnter`, `DrawMenuSave`, `DrawSaveBoard`, `DrawNewFileTemplete`) (native state) | not by the references |
+| `src/btsystemscript.cpp` | the battle system's event script (`BtSystemScriptLoad`, `BtSystemScriptRun`, `BtSystemScriptAfter`, `BtSetMapJumpFloor`) (native state) | the map loads |
+| `src/editbutton.cpp`, `src/memcheck.cpp`, `src/mapinfo.cpp`, `src/loadchr.cpp`, `src/edmenu.cpp`, `src/edrun.cpp`, `src/edeye.cpp`, `src/eastking.cpp`, `src/atoramenu.cpp`, `src/nowloading.cpp` | the editor's buttons (`EBInit`, `EBInitIntro`, `DrawButtonSub`, `init_draw_ok`, `set_draw_ok`, `button_scale`, `draw_ok`, `draw_ok_loop`) and their timed sequence (`EBInitialize`, `EBSetMotion`, `EBSetKey`, `EBLoop`, `EBDraw`, `EBIntroLoop`, `EBExit`, `EBDebug`, `EBFinishSound`); the memory check (`MemCheckInit`, `MemCheckLoop`) and the save screen's set-up (`InitSave`); a map's info file (`LoadInfo` and its tags `DEBUG`, `MOTION_PARTS`, `WATER_SURFACE`, `WATER_SHAKE`) its camera boxes (`SetCameraPos`), map jumps and doors (`SearchMapJump`, `GetMapJumpPos`, `GetDoorPos`); `_LOAD_CHR_FILE`, `_LOAD_SYNC`; the town editor's menus (`EdInitMenu`, `EdInitModeFinish` and `EdMenuMode`, both jump tables, `EdSetShopNo`, `EdSetNameRegChara`) and its event scripts (`EdSetEventScript`, `EdEventInit`, `EdInitEventParam`, `EdInitEventParamSimple`, `get_pack_file`, `get_buffer`, the script commands `_SKIP`, `_CLEAR_VILLAGER_BUFF`, `_ACTIVE_FILE_BUFFER` and `_GET_DUNGEON_FLOOR`); its eye camera (`InitEyeCamera`, `EyeCamera`, `EdEyeCamera`, `EdAGetViewAngleV`, `EdASetViewAngle`); the East King's event (`InitEastKingEvent`, `GetPrevEastKingSndVol`, `EastKingEventKey`); the Atla menu's first page (`InitMenuAtora1`) and its message after the fade (`MenuAtoraAfterFadeIn`); the "now loading" screen's start (`init_now_loading`, `now_loading_off`) (native state) | the map loads; the town |
+| `src/btmini.cpp`, `src/btstatus.cpp`, `src/fishing.cpp`, `src/monstername.cpp`, `src/escapemsg.cpp`, `src/menuchara.cpp`, `src/charastatus.cpp`, `src/atoratip.cpp`, `src/atoratex.cpp`, `src/shotfirebar.cpp`, `src/trushitem.cpp` | the battle's small selects (`BtMiniChrSelect_Init`, `_Loop`, `BtMiniItemSelect`, `_Loop`) and escape (`BtEscape_Init`, `_Loop`), the gate key's and an attachment's pickups (`BtGetGateKey_Init`, `_Loop`, `BtGetAttach_Init`, `_Loop`), Atla found in a dungeon (`BtAtraGetShort_Init`, `BtAtraGetShort_Loop`, a jump table) and a small and a big treasure box (`BtGetTreasureboxSmall_Init`, `BtGetTreasureboxSmall_Loop`, `BtGetTreasureboxBig_Init`, `BtGetTreasureboxBig_Loop`: the big one's item grows into its place between the lid's frames 50 and 55); its status effects (`HealingWater`, `BtStatusAlarmInit`, `BtStatusAlarmAnime`, `BtStatusErrStep`, `WaterSplash_Init`, `StepWaterLing`); the fish exchange menu's set-up (`FishMenuTextureLoad`); the fishing's (`FishingInit`, `FishingExit`, the pond's fish `FishingLoadFish`, `FishingInitFish`, `FishingFishStatus`, `FishingFishKind`, `FishingInitFishStatus`, the bait's `FishingLoadEsa`, `FishingDeleteEsa`, `FishingGetEsaItemNo`, `FishingStepFish`, `FishingDrawFish`, `FishingBattleFish`, `FishingBattleToAngleFish`, `FishingGetBattleFish`, `FishingAngleFish`, `FishingGetAngleFishSize`, `FishingDeleteAngleFish`; `FishingDrawFish` has `ReloadTexture` send the fish's texture group through `GetVif1Packet`'s packet, which the port runs natively, keeping a record of what each GS memory place holds); the monster name window (`MonsterNameInit`, `MonsterNameMake`, `MonsterNamePosSet`, `MonsterNameDraw`, `Set`/`GetMonsterNameDrawFlag`); the dungeon's escape question (`DngEscapeMsgInit`, `DngEscapeMsgLoop`, `DngEscapeMsgDraw`); the battle's character change (`CharaChangeInitToGL`, `BtMenuLoadChara`, `CharaChangeInitToGL2`), `StartReadWepMDS`, the weapon effect (`DngWepEffectReadStart`, `MenuWeaponEffectSet`, `GetDngWepEffectPointer`, `Get`/`SetWepEffectMenuReadBuf`); a character's status icon (`CharaStatusMsgDraw`) and an item's arrows (`ItemNaviCursor`); the Atla plates (`DrawAtora`), the tips' relation marks (`AtoraTipRelationDraw`) and textures (`AtoraTextureEnter`, `AtoraTexInfoGet`, `RetCTexAtora`, `AtoraTipHoleTexInfoGet`); the fire bar shot (`CSHOT_FIREBAR::Step`); the item-throw window (`DrawTrushItem`) (native state) | the dungeon references; the menus |
+| `src/titlekey.cpp`, `src/titletex.cpp`, `src/titlecloud.cpp`, `src/titlerush.cpp`, `src/titledraw.cpp`, `src/titleload.cpp`, `src/opening.cpp` (overlay `title`), `src/ozumond.cpp`, `src/dunloader.cpp`, `src/dunchara.cpp` (overlay `dun`) | the title's waits (`WaitKeyProcess`, `EffectSeireiKing`), its demo's pause (`PauseProcess`) and texture animations (`setTexAnime` and `setCloudTexScroll` through `MoveImageTest`, `setTexAnim` through `MGMoveImage`: all copy bands between the textures' GS base pointers, which the port runs natively between its texture records; their dead VIF1 packets throw if reached), its cloud (`DrawCloud`), its attract run (`RushInit`, `RushLoop`), its menu's frame (`DrawProcess` at 0x1DC9E70, a jump table; it draws the frame before from `MGGetFBuffBackTex`'s GS TEX0 word, which the port gives natively as the same identity, no GS), its screen (`DrawProcTitle`), scene A (`DrawProcA` in `src/titlescenea.cpp`: a storm's lightning over the characters, the map and its fires; its textures through `ReloadTexture`, once with `GetVif1Packet`'s packet, and its alpha through `setAlphaFlag`'s sceGsAlpha, GS-era calls the port runs natively) and the light on Atla (`AtraLight`, the rolling light `RollLight`, Atla's prism `EffectAtraPrizum`); the opening's set-up (`OpeningInit`), frame (`OpeningLoop`), subtitles' and scenes' loads (`LoadMessage`, a jump table, `LoadSceneBG`), music (`OpBgmPlay`), motion (`MotionProcess` at 0x1DB0090, a jump table), subtitles (`DrawMess`), scene A's set-up, dancers, motion and sounds (`OpA_InitProcess`, `LoadMotionData`, `OpA_MotionProcess`, `OpA_SoundProcess`) and scene B's set-up, motion and sounds (`OpB_InitProcess2`, `OpB_MotionProcess`, `OpB_SoundProcess`), scene C's third and fifth set-ups, sounds and motion (`OpC_InitProcess3`, `OpC_InitProcess5`, `OpC_SoundProcess`, `OpC_MotionProcess`), scene D's set-ups, draw and lens flare (`OpD_InitProcess`, `OpD_InitProcess2`, `OpD_DrawProcess`, `LensFreaProcess`, through the guest `LensFlare`), scene D's (`OpD_MotionProcess`, `OpD_SoundProcess`), its data load (`LoadData` at 0x1DB5420) and shadow (`DrawShadow`); Ozumond's actions (`BattleActionOn_Ozumond`, `_H`, `_F`, `BattleActionPlay_Ozumond`, `_H`, `_F`); the dungeon's debug loader menu (`LoaderLoop`, its dead VIF1 packet end resumable only); the dungeon's main character load and shot effects (`LoadChara2`, `MainChara_Effect`) (native state) | not by the references (the title, the boss) |
+| `src/dununit.cpp` (overlay `dun`) | the target cursor (`DrawtargetCursor`), a unit's damage flash (`setUnitDamageColor`), its ambient pulse (`RsetUnitAmbientAnime`, `setUnitAmbientAnime`, `unitAmbientAnime`) (native state) | the dungeon references |
+| `src/titlesmoke.cpp`, `src/setsumei.cpp` (overlay `title`) | both copies of `SmokeProcess` and of `setTexScroll` (two `MoveImageTest` copies a frame between the textures' GS base pointers: the port runs it natively, between its texture records); the instructions screen `Setsumei` (23 sprites, five moving objects) (native state) | not by the references (the title) |
+| `src/editmap.cpp` | the town's map data: `InitInfo`, `LoadEditMapData` (its tag interpreter, 0x10000 bytes of frame) and 49 of its tags' commands (`SCN`, the lights, `FOG`, the backgrounds' colours, `DOF`, `IMGSub`, `SKY`, `SUN`, `GROUND`, `BUILD`, `WATER`, `WATER_SURFACE`, `WATER_SHAKE`, `EDITAREA`, the parts' (`BLD_`, `GRD_`, `ROAD_`, `RIVER_PARTS`, `PARTS_INFO`, `ROAD`, `RIVER`, `BRIDGE`, `LAKE`, `ON_RIVER`), `OBJ_ANIME`, `ENTRANCE`, `MAPJUMP`, `PEOPLE`, `PEOPLE2`, `PEOPLE_LIST`, the timetable's, `SKY_FOLLOW`, `SHADOW_LEVEL`, `EDITAREA_RECT`, `BGM_NO`, `SOUND_SET`, `REVERBE`, `MOTION_PARTS`, `SE_AMBIENT_OFF`, `WIND`, the talks' (`TALK_EVENT`, `TALK_ROT`, `TALK_DIR`), `CHARA_AMBIENT`); the tags that touch none of its words stay recompiled (native state) | the town load |
+| `src/teigi.cpp`, `src/bodycol.cpp`, `src/dunmain.cpp` (overlay `dun`) | the floor definitions' parser `TEIGIAnalyz`; the dungeon script's body colours (`_SET_BODY_COL`, `_SET_BODY_COL_PARA`); the main unit's draw (`Draw_MainUnit`: the lamp's point light, the ambient pulse, the status error's and damage colours, the main character's and companion's draw) (native state) | the dungeon references |
+| `src/dunwater.cpp`, `src/wepdamage.cpp`, `src/editmenu.cpp`, `src/dunenter.cpp`, `src/itemview.cpp` | the dungeon map's water (`CDungeonMap::DrawWater`: the nearest water cell's `CWater`, its parameters every 30 frames, its ripples, its VU1 draw called with no packet, a GS-era argument the port's native water draw ignores, the cell's frame and the water's sound by its distance); a weapon's damage panel (`DrawWepDamageDraw`: its frame, exp bar and numbers, a pulse whose sine the original throws away) and the repair / build choice (`DrawWeaponSelectDialog`); the town's menu (`EditMenuLoop`, a jump table of 22 modes; `EditMenuSelect`, a jump table: Atla's, the editor, the save, the option, the manual; `EditMenuInit`, `EditMenuDraw`, a jump table, `EditMenuStart`, `EditMenuToExit`, `EditMenuExit`), its moving icons (`DrawMoveMenuIcon`, `CalMoveFromMenuIcon`), its help window's switch (`GetDrawHelpWindow`), Atla's select (`AtoraSelect`, `AtoraSelectDraw`), the save's, option's and manual's screens' keys and draws (`EditSaveKey`, `EditSaveDraw`, `EdOptionSelect`, `OptionDraw`, `EdMenuManualKey`, `EdMenuManualDraw`) and the analysis screen (`AnalyzeBackDraw`, `ToAnalyzeEditDraw`, `ToAnalyzeEdit`, `AnalyzeEditDraw`, `AnalyzeEdit`, `FromAnalyzeEditDraw`, `FromAnalyzeEdit`, its three bars `AnalyzeBarDraw`); the menus' turning item model (`InitItemPolygonView`, `EnterItemPolygonView`, `LocalDrawItemPolygonView`, `DrawItemPolygonView`) and the debug item list (`DebugItemGetKey`, `DebugItemGetDraw`, `DrawItemDataView`); the dungeon's entrance screen (`DunEnterDraw`: its box is `MGFillBox`, a GS-era call the port runs natively), its keys (`DunEnterMenuKey`) and a floor's row (`DrawDunEnterFloorName`) (native state) | the dungeon references; the menus |
+| `src/mainmenu.cpp`, `src/editin.cpp` | the main menu's set-up (`BattleMenuInit`), textures (`BattleMenuTexEnter`), choice (`BattleMenuSelect`, a jump table of 9 screens), icon bar (`DrawBtlMenuBar`), exit (`ExitBattleMenu`) and textures by name (`BtlMenuTexBlockEnter`); the icon bar coming in, drawn, going out and back (`BattleMenuAppear`, `DrawBattleMain`, `ToFromSelect`, `ForBackMenu`) and its screens' keys (`BattleMenuAtoraKey`, `BattleMenuOptionKey`, `BattleMenuSaveKey`, `BattleManualKey`, `InitItemTrushStart`); an interior's way in (`GotoInterior`), set-up (`EditInInit`), data (`LoadData`: map info, parts, effects, motion parts, water), camera (its `MoveCamera`) and frame (its `MainDraw`: texture groups through `GetVif1Packet`'s packet to `ReloadTexture`, the frame buffer's copy for the water (`MGGetFBuffTex`, `MGMoveImage`), the Z buffer's state (`MGSetGsZBUF`), `MGFillBox` and `set2DSprite`: GS-era calls the port runs natively) (native state) | the menus; the interiors |
+| `src/itemmenu.cpp` | the menus' item mode's set-up (`InitItemMode`: the personal board, the save data's cursor, the bag's throwable goods, the weapon's slot, the icons' read, the character's model, the messages) and the character change (`ChangeMenuChara`) (native state) | the menus |
+| `src/personalboard.cpp`, `src/editmain.cpp`, `src/itemshop.cpp`, `src/mapjump.cpp`, `src/eventitem.cpp` | the menus' tab row (`PersonalBoardTagDraw`: the characters', weapons' or villages' tabs; the behind tabs through `GetVif1Packet`'s packet to `set2DSprite`, which the port runs natively); the town editor's frame (`MainEditMode`: lights, water, wind, villagers, object animations, the clock and its keys, the day's banner, music and ambience, the windows lit by night, the timed parts) and its textures and models (`LoadTexture`); the item shop's textures (`ShopTextureLoadFix`) and work lists (`ItemShopMemoryAlloc`) and a cancelled deal undone (`ShopCancelGoodReturn2`); a dungeon map jump's load (`BtMapJumpLoad`: messages by floor band, the map's config, data, images and models, the treasure boxes, the item-get motions) and its cache cleared (`BtMapJumpCashClear`); the event and fishing item list's set-up (`InitEventItemSelect`), board (`DrawEventAndFishMenuBoard`), draw (`EventItemSelectDraw`), keys, frame and exit (`EventItemSelectKey`, `EventItemSelectLoop`, `EventItemSelectExit`) (native state) | the menus; the town; the map loads |
+| `src/weaponlevelup.cpp` | the weapon level-up's frame (`CWeaponLevelUp::Step`: its states through a jump table, the effect's files, model, place, scale and sound, the waits on its motion) (native state) | the menus |
+| `src/debugmenu.cpp` | the debug start menu (`MenuLoop`: its rows, keys, text through the debug font, and the pick) (native state) | not reached by the checks (main's debug mode) |
+| `src/gamemain.cpp`, `src/editinit.cpp`, `src/editdraw.cpp`, `src/edmovechara.cpp`, `src/duncamera.cpp`, `src/dunbattle.cpp`, `src/dunmain.cpp` (the last three overlay `dun`) | the game's `main` (its mode loop: the debug menu, the title, the town editor, the dungeon, the save screen; the VIF1 channel, the old map); the town editor's set-up (`EditInit`: its effect buffer, the item box's model, the event flag, the system message) and frame (`MainDraw` at 0x17B7D0: the map flags, a black frame), the character's walk in town (`EdMoveChara`: its range, the music, the fishing's states, the key lock) and its reset (`EdMoveCharaInit`); the eye camera's yaw (`EdAGetViewAngleH`); the script's `_WORLD_MAP`, `_GET_OLD_MAPNO`, `_DRAW_THUNDER`, `_ALL_DRAW_FLAG` and the fade to an event (`FadeOutToEvent`); the Atla select's draw (`DrawAtoraSelect`); the dungeon's set-up (`GameInit`: the lamp, the mini map, the stay-frame and shadow textures), frame (`MainDraw` at 0x1DAE2A0: the minigames' shown flags and item model, four spinning parts, the lamp, the "wepready" texture; it calls MG's GS register setters `MGSetGsZBUF` and `MGSetGsALPHA` as guest code, as the original does), the follow camera's trial (`autoCamTrial`), a damage's sound and effect (`BtCheckDamageProc`) and the motion's drive (`motionDrive`); the opening's model load (`OPMdsLoad`), scene A's draw (`OpA_DrawProcess`), scene B's set-up (`OpB_InitProcess`), scene C's draw (`OpC_DrawProcess`: the fog colour, a flash), the rush's motion and sounds (`MotionProcess` at 0x1DC90A0, `SoundProcess`) (native state) | `main` and the dungeon's frame every run; the town; the opening at boot |
 | `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=` | 7; the other 28 written from the recompiled code, not yet checked |
 
 ## Native state
@@ -159,8 +222,8 @@ and the whole runs give the baseline's `masked` RAM.
 Step 3 moves a piece of state out of guest RAM once no recompiled code reads or writes it. The first candidates are
 gp-relative globals: every access to them is in the generated code as `gp + offset` or as an absolute `lui`/`addiu`
 pair, so "no recompiled access left" can be checked exactly (a class reached through pointers cannot, nor a global
-whose address a routine hands out: `BtGetStatusPal` returns pointers into its palettes, so those stay). Fifteen have
-left (`world.h`, each with its old home):
+whose address a routine hands out: `BtGetStatusPal` returns pointers into its palettes, so those stay). 810 words have left
+(`world.h`, each with its old home):
 
 | State | Fields (old homes) | Readers and writers |
 |---|---|---|
@@ -172,9 +235,131 @@ left (`world.h`, each with its old home):
 | the editor's frame image | waiting to be saved (0x2A27AC) | `src/editor.cpp` |
 | the system message | message (0x2A1EF0), position (0x2A1EF4), frames left (0x2A265C), delay (0x2A2660), wait for the button (0x2A2664) | `src/sysmes.cpp` |
 | the sine table | its size (0x2A1E80), steps per radian (0x2A1E84) | `src/trig.cpp` |
+| the town editor's messages | 13 words, 0x2A1F48, 0x2A1F4C, 0x2A276C..0x2A2794 | `src/edmes.cpp` |
+| the music | tune, state, volume, fade (0x2A25F4..0x2A260C); the battle mix (0x2A2BD8..0x2A2BE0) | `src/bgm.cpp` |
+| the sound module | the read buffer, the loaded sound, voice and SP SE sets, the ambience, the SE tables, the four background reads, the sound info (0x2A25E0..0x2A2658, one byte at 0x2A2650) | `src/sound.cpp` |
+| the editor's fade and item box | 0x2A29F8..0x2A2A00, 0x2A2798..0x2A27A8 | `src/edscreen.cpp` |
+| the background reads | the vsync last served, a frame count (0x2A24F4, 0x2A24F8) | `src/readbg.cpp` |
+| the cloth file | the cloth, its bounds' tail, the frame, the allocator (0x2A24FC..0x2A2508) | `src/cloth.cpp` |
+| the texture animations | the animation and its group being read (0x2A2684, 0x2A2688) | `src/texanime.cpp` |
+| the disc's files | the count, the loaded pack, the name tree, DATA.DAT's first sector (0x2A24E4..0x2A24F0) | `src/files.cpp` |
+| the map's effects | the frame count, the smoke's, spray's and ripple's textures (0x2A266C..0x2A2678) | `src/effects.cpp` |
+| an event's coordinates | set or not (0x2A2A34) | `src/worldcoord.cpp` |
+| the script's dungeon map | its number (0x2A2BE8) | `src/dungeonmap.cpp` |
+| the motion | its data's base (0x2A25A0) | `src/motionproc.cpp` |
+| the menu's character | its pack's read slot (0x2A2DE4) | `src/menuchara.cpp` |
+| the editor's thunder | the flash, the first, the wait (0x2A274C..0x2A2754) | `src/thunder.cpp` |
+| the editor's event points | the marker's turn, the twinkle's size and wait, their first-call bytes, their character made, the villagers' arrow bob and the point cursor's spin (0x2A2994..0x2A29A0, 0x2A29DC..0x2A29F4) | `src/edevent.cpp` |
+| the weapon menu | a word it clears, its models' build buffer (0x2A2D98, 0x2A2DE0) | `src/weaponmenu.cpp` |
+| the menus' frame | its cycle (0x2A2EEC), started (a byte, 0x2A2EF0) | `src/menuwaku.cpp` |
+| the memory card | the type search: formatted at its start (0x2A2E84); the save directory: the file being written, its flag (a byte) (0x2A2E88, 0x2A2E8C) | `src/memcard.cpp` |
+| the texture manager | a word its first texture sets, never read; that flag (a byte) (0x2A2470, 0x2A2474) | `src/texture.cpp` |
+| the town editor's part cursor | a word its first call sets, never read; that flag (a byte) (0x2A2B20, 0x2A2B24) | `src/partscursor.cpp` |
+| the opening's book | the name entry's buffer (0x2A2FCC) | `src/openingbook.cpp` |
+| the map's animated objects | all held (0x2A267C) | `src/objanime.cpp` |
+| the sound driver (`CSound`) | its IOP buffer; two words it clears; its first-call flag (a byte) (0x2A2588..0x2A2594) | `src/csound.cpp` |
+| the town editor's river check | the kind of the part last looked at; its flag (a byte) (0x2A2728, 0x2A272C) | `src/riverchain.cpp` |
+| a model file's load | the visuals' size, the frame count, loaded, its first-call byte (0x2A2390..0x2A239C) | `src/mds.cpp` |
+| the editor's debug print | on (0x2A1F24, .sdata 1), the font, the frame count, its first-call byte (0x2A2740..0x2A2748) | `src/eddebug.cpp` |
+| the menus' manual, options and save screen | the manual's message (0x2A2F9C); the options' texture, cursor breathing and mark's turn with their first-call bytes (0x2A2EC8, 0x2A2F08..0x2A2F14); the save screen's texture, cursor breathing and its byte (0x2A2EC4, 0x2A2F18, 0x2A2F1C) | `src/menumanual.cpp`, `src/optionmenu.cpp`, `src/savemenu.cpp` |
+| a character's info file | the character, its pack, the four allocators, the texture block, the flags, vertex animation (model, shadow), the motion being read and its keys, the cloths made, the name lists' counts, the file and its size (26 words, 0x2A247C..0x2A24E0) | `src/readinfo.cpp` |
+| the battle system's script | its buffer (0x2A3600) | `src/btsystemscript.cpp` |
+| the dungeon's unit effects | the target cursor's size, the damage flash's colour, phase and switch, the ambient pulse's period, phase, turns and switch, with their first-call bytes (0x2A36D8..0x2A3700) | `src/dununit.cpp` |
+| the title's smoke and scrolls | each copy's frame count, scroll position and offset with their first-call bytes (0x2A3114, 0x2A3118, 0x2A3174..0x2A3180, 0x2A3258..0x2A3264) | `src/titlesmoke.cpp` |
+| the title's instructions screen | its two blink clocks, five alphas, the five objects' positions and headings, each with its first-call byte (44 words, 0x2A32F0..0x2A339C) | `src/setsumei.cpp` |
+| the editor's buttons | the select (0x2A1F10, .sdata -1), two button words, their texture, the OK's button, frames and kind (0x2A26AC, 0x2A26C0, 0x2A26C8, 0x2A26D4..0x2A26DC) | `src/editbutton.cpp` |
+| the editor's button sequence | on, the intro, their frames, the end's wait, the length, the result, the keys done and set, who moves, the finish's two sound switches, the debug, the OK's texture, a word read and never written, every key hit, a word written and never read, the pixels per frame (0x2A268C..0x2A26D0, 0x2A1F04..0x2A1F0C; .sdata 1, -1.0, 1.0) | `src/editbutton.cpp` |
+| the memory check | its state, wait and two words (0x2A2578..0x2A2584) | `src/memcheck.cpp` |
+| the debug start menu | the town, floor and event rows' values, the cursor, its first-call byte (0x2A2564..0x2A2574) | `src/debugmenu.cpp` |
+| the battle's character change and weapon model | the weapon effect and its buffer, its character (a half), its buffer's start, the character's file and three weapons there, the buffer and voice (0x2A2DD8, 0x2A2DDC, 0x2A2DE8..0x2A2E04); the weapon model's buffer (0x2A2DCC) | `src/menuchara.cpp` |
+| a map's info file | three words, the debug flag, the motion parts, the water and the last water (0x2A2B04..0x2A2B1C); the camera boxes' counter (0x2A2AF4, 0x2A2AF8) | `src/mapinfo.cpp` |
+| the pad's read | the buttons last read and its guard (0x2A23A0, 0x2A23A4) | `src/gamepad.cpp` |
+| the battle's small selects and escape | the character select's step, character and wait, the item select's step, the escape's file and step (0x2A2C3C..0x2A2C4C, 0x2A2C5C, 0x2A2C60) | `src/btmini.cpp` |
+| the battle's status effects | the healing water's time and switch, the alarm's phase, the error's frames, the splash's timer (0x2A2B84..0x2A2BC8) | `src/btstatus.cpp` |
+| the title's waits and pause | each wait and its first-call byte, the pause's state and byte (0x2A3028..0x2A303C, 0x2A32E8, 0x2A32EC) | `src/titlekey.cpp` |
+| the title's texture animations | each one's phase and frame, the cloud scroll's position and line, their first-call bytes (0x2A3184..0x2A3190, 0x2A31BC, 0x2A31C0, 0x2A3268, 0x2A326C) | `src/titletex.cpp` |
+| character file loads | the pending load (0x2A2A10) | `src/loadchr.cpp` |
+| the fishing | the bait, the angled and the battle fish, the fish's texture group (0x2A2B40, 0x2A2B5C, 0x2A2B60, 0x2A2B50) | `src/fishing.cpp` |
+| the dungeon floor | a map jump's floor (0x2A2BE4) | `src/globals.cpp` (`initialize_data`), `src/edrun.cpp` (`_GET_DUNGEON_FLOOR`), `src/btsystemscript.cpp` (`BtSetMapJumpFloor`, `BtSystemScriptAfter`) |
+| Ozumond | its action wait, its attack's effect and shot timers (0x2A369C, 0x2A36A4..0x2A36B0), the machine gun's and flame's counters, a static the flame writes and its first-call byte (0x2A36A0, 0x2A36B4..0x2A36BC) | `src/ozumond.cpp` |
+| the monster name window | the window, drawn, a half it clears (0x2A2E08, 0x2A2E10, 0x2A2E14) | `src/monstername.cpp` |
+| the dungeon's escape question | its second window, picture texture and block (a half), answered (a half), the fade and choice (halves, .sdata: 128, 1) (0x2A2E0C, 0x2A2E18, 0x2A2E1C, 0x2A2E20, 0x2A20DC, 0x2A20E0) | `src/escapemsg.cpp` |
+| the town editor's menus | the frame count, the kind, the shop, the naming character (0x2A2758, 0x2A275C, 0x2A2764, 0x2A2768) | `src/edmenu.cpp` |
+| the town editor's event scripts | a script set, a word EdEventInit clears, the skip count, the script's stack record, the active file and buffer (0x2A2A08, 0x2A2A0C, 0x2A2A30, 0x2A2A48, 0x2A2A4C, 0x2A2A50) | `src/edrun.cpp` |
+| the town editor's eye camera | its pitch (0x2A26F4) | `src/edeye.cpp` |
+| the East King's event | the music playing before it (a half), the event music's buffer, the music's volume before it (a half) (0x2A2FA0, 0x2A2FA8, 0x2A2FA4) | `src/eastking.cpp` |
+| the Atla menu | the village texture block (0x2A2EDC) | `src/atoramenu.cpp` |
+| the title's rolling light | its angle, its first-call byte (0x2A32E0, 0x2A32E4) | `src/titledraw.cpp` |
+| Atla's prism on the title | its two angles and their first-call bytes (0x2A32D0..0x2A32DC) | `src/titledraw.cpp` |
+| the opening's music | its play form, next cue and the cue index (0x2A301C, 0x2A3020, 0x2A3024) | `src/opening.cpp` |
+| the opening's scenes | the furthest end (0x2A3010), the scenes' file buffer, a pause only ever 0, the load's slot, scene and state, a scene read (0x2A2FE4, 0x2A2FFC..0x2A300C) | `src/opening.cpp` |
+| the opening's end | the message buffer, the end's byte and frames (0x2A2FE8, 0x2A3014, 0x2A3018) | `src/opening.cpp`, `src/titlekey.cpp` |
+| the opening's subtitles | the last message, the mark's blink and their first-call bytes (0x2A3040..0x2A304C) | `src/opening.cpp` |
+| the opening's scene B | its swings' and cries' rests and their first-call bytes (0x2A31AC..0x2A31B8) | `src/opening.cpp` |
+| the "now loading" screen | its skip, a word it clears (0x2A25B8, 0x2A25D4) | `src/nowloading.cpp` |
+| a character's status icon and an item's arrows | the bob's phase, the arrows' cycle, their first-call bytes (0x2A2DAC..0x2A2DB8) | `src/charastatus.cpp` |
+| the Atla tips' relation marks and plates | the blink cycle, its first-call byte (0x2A2EF4, 0x2A2EF8), the plates' frame count (0x2A2F00) | `src/atoratip.cpp` |
+| the Atla parts' textures | the gray and gold holes, the two chip sheets (0x2A2EA8..0x2A2EB4) | `src/atoratex.cpp` |
+| the title's cloud | its size, its first-call byte (0x2A310C, 0x2A3110) | `src/titlecloud.cpp` |
+| the item-throw window | its pulse and first-call byte (0x2A2DA4, 0x2A2DA8) | `src/trushitem.cpp` |
+| the title's attract run | ending (a byte), its fade's count, a word set once (0x2A33A4..0x2A33AC) | `src/titlerush.cpp` |
+| the title menu, its screen and the light on Atla | the menu shown, its blink and first-call byte, the ring's spin, "press start"'s fade and its wait, the light's pulse (0x2A33B4..0x2A33C8, 0x2A33DC, 0x2A33E0) | `src/titledraw.cpp` |
+| the title's opening data | its shadow model and effect buffer (0x2A30BC, 0x2A30D0) | `src/titleload.cpp` |
+| the fire bar shot | its hit cycle, its first-call byte (0x2A2B7C, 0x2A2B80) | `src/shotfirebar.cpp` |
+| the dungeon's loader menu | its choice, its first-call byte (0x2A3704, 0x2A3708) | `src/dunloader.cpp` |
+| the dungeon's main character | Osmond's / Ruby's effect file (0x2A35DC) | `src/dunchara.cpp` |
+| the town's map data | the info, the counts of its images, models, object animations, lights, entrances, water surfaces, people, edit area boxes and motion parts, a map jump's target, the timetable, the current sky, model, part, water surface and talker, the last part number, compiled (0x2A27B0..0x2A2808) | `src/editmap.cpp` |
+| the boot's DMA channels | GIF's and fromSPR's register blocks (0x2A253C, 0x2A2540), read nowhere | `src/globals.cpp` (`init_all`) |
+| the floor definitions | the end mark (0x2A2BF8) | `src/teigi.cpp` |
+| the main menu | two words it zeroes, read nowhere (0x2A2E94, 0x2A2E9C); its fourth texture block, a weapon's level-up shown (0x2A2D00, 0x2A2D78); the music's volume when it opened (0x2A2CCC) | `src/mainmenu.cpp`, `src/weaponlevelup.cpp` |
+| the menus' turning item model | its frame, loaded, entered (0x2A2F84..0x2A2F8C) | `src/itemview.cpp` |
+| the villages' tabs | "viltag"'s and "vilname"'s textures (0x2A2EBC, 0x2A2EC0) | `src/personalboard.cpp`, `src/mainmenu.cpp`, `src/atoratex.cpp`, `src/editmenu.cpp` |
+| the item icons | "itemicon"'s texture (0x2A2E98) | `src/mainmenu.cpp`, `src/eventitem.cpp`, `src/itemshop.cpp`, `src/fishing.cpp`, `src/itemview.cpp`, `src/misc.cpp` |
+| the town editor's frame | the day counting on, the house whose windows it sets, the next timed part, each with its first-call byte (0x2A29AC..0x2A29C0) | `src/editmain.cpp` |
+| the town editor's models | the name mark, the arrow, the active point's cursor (0x2A28FC, 0x2A2900, 0x2A2904) | `src/editmain.cpp`, `src/edevent.cpp` |
+| the waiting frame | "stayframe"'s texture (0x2A280C) | `src/memcheck.cpp`, `src/editmain.cpp` |
+| the item shop | the held goods' list (0x2A2C94) | `src/itemshop.cpp` |
+| a dungeon map jump | the map loaded, the floor band whose messages are loaded (0x2A2BCC, 0x2A2BD0) | `src/mapjump.cpp` |
+| the event item list | its scroll bar, its place, its rows' scroll, its boards, bag, texture block and loaded flag, its cursor's place (0x2A2F20..0x2A2F40, 0x2A2F48, 0x2A2F4C) | `src/eventitem.cpp` |
+| the title's scene B | its map object's model (0x2A3194) | `src/opening.cpp` |
+| the title's scene D | its lens flare's model (0x2A3274) | `src/opening.cpp` |
+| the menus' item mode | its model buffer (0x2A2CF8) | `src/itemmenu.cpp` |
+| the battle menu | its command and cursor (0x2A2D48, 0x2A2D4C) | `src/mainmenu.cpp` |
+| the title's scene A | the lightning's frames and brightness, their first-call bytes, the thunder once (0x2A340C..0x2A3418, 0x2A33C4; `RushInit` clears the last) | `src/titlescenea.cpp`, `src/titlerush.cpp` |
+| a treasure box, a pickup | the box's step (0x2A2C18), the big box's item, kind, aim and item's size (0x2A2C20, 0x2A2C24, 0x2A2C28, 0x2A354C), a pickup's model, image and pack files (0x2A353C..0x2A3544) | `src/btmini.cpp` |
+| the interiors | the camera box's frame (0x2A2A88, `SetCameraPos` in `src/mapinfo.cpp` too), the camera's distance (0x2A1F94, .sdata 1), the event on arrival (0x2A282C), the way in a door (0x2A2928), the entrance (0x2A2820), the map's effect count (0x2A2AA8, `LoadInfo` in `src/mapinfo.cpp` too), the map's records and their count (0x2A2AB0, 0x2A2AB4; `SetCameraPos`, `SearchMapJump`, `GetMapJumpPos`, `GetDoorPos` in `src/mapinfo.cpp` too) | `src/editin.cpp` |
+| the dungeon's main unit draw | the ambient pulse's angle and first-call byte (0x2A3628, 0x2A362C) | `src/dunmain.cpp` |
+| the dungeon map's water | its 30 frames' counter and first-call byte (0x2A2BEC, 0x2A2BF0) | `src/dunwater.cpp` |
+| a weapon's damage panel | its pulse's frames and first-call byte (0x2A2D80, 0x2A2D84) | `src/wepdamage.cpp` |
+| the opening's scene A | the dancers' next motion and the end mark (0x2A30D8, 0x2A30DC) | `src/opening.cpp` |
+| the opening's scene B motion | the scene's frame last seen and its first-call byte (0x2A31A4, 0x2A31A8) | `src/opening.cpp` |
+| the battle's pickups | the gate key's item, the pickup's step (0x2A2C50, 0x2A2C54) | `src/btmini.cpp` |
+| Atla found in a dungeon, a small treasure box | the step, Atla's box, its sparkle's file, Atla's message, its window's fade (0x2A2C1C, 0x2A2C38, 0x2A3530, 0x2A2C34, 0x2A352C); the box's item and its count, the item's scale (0x2A2C2C, 0x2A2C30, 0x2A3534) | `src/btmini.cpp` |
+| the pond's fish | the fish and their count (0x2A2B58, 0x2A2B64) | `src/fishing.cpp` |
+| the town's menu | its mode (0x2A2E44), the analysis bars' texture and speed-up (0x2A2E28, 0x2A2E60, a half), its buffer, group and rect, the help window's slide, message lines, remake flag and shown flag, the frame image's alpha (a half), the analysis step (a half), the sub-step, the icons' move and its time, back from a screen (a half), the analysis panels' texture (0x2A2E24..0x2A2E80) | `src/editmenu.cpp` |
+| Atla's messages | their file (0x2A2ED0) | `src/editmenu.cpp`, `src/mainmenu.cpp`, `src/atoramenu.cpp` |
+| the repair / build choice, the dungeon's entrance screen | each cursor's frames and first-call byte (0x2A2D88..0x2A2D94, 0x2A2F60, 0x2A2F64); the entrance's dungeon names texture (0x2A2F58) | `src/wepdamage.cpp`, `src/dunenter.cpp` |
+| an interior's frame | two function statics and their first-call bytes, read nowhere (0x2A2AE4..0x2A2AF0) | `src/editin.cpp` |
+| the opening's scene D draw | three sprite fades (function statics) and their first-call bytes (0x2A32B8..0x2A32CC), the sky's ambient (0x2A3270) | `src/opening.cpp` |
+| the opening's scene A motion | the camera shake's divisor, the third character's lift (0x2A311C, 0x2A3120) and the title cloud's up byte (0x2A30B8) | `src/opening.cpp`, `src/titlecloud.cpp` |
+| the opening's scene C set-up | the sound cues' frame, the effect buffer (0x2A31F4, 0x2A31D0) | `src/opening.cpp` |
+| the opening's scene C motion | three function statics (the last kind, the glow, the sway's scale) and their first-call bytes (0x2A31F8..0x2A320C) | `src/opening.cpp` |
+| the opening's scene C sounds | seven function statics (a 40.0f, a reset word, a played flag, four step sounds' rests) and their first-call bytes (0x2A3210..0x2A3244) | `src/opening.cpp` |
+| the opening's scene A sounds | ten function statics (the music, four rests, a played flag, two reset words, the next scene read, the sound file loaded) and their first-call bytes (0x2A3124..0x2A3170) | `src/opening.cpp` |
+| the opening's scene D | its six sounds' flags, the step sounds' rest, the motion's step, each with its first-call byte (0x2A3278..0x2A32B4) | `src/opening.cpp` |
+| the analysis screen | its background's frame (0x2A2E64, a half) | `src/editmenu.cpp`, cleared by `EditMenuSelect` |
+| the dungeon script's body colours | the slot set last (0x2A2C70) | `src/bodycol.cpp` |
+| the menus' sort commands | each list's order: the shop's items and attachments, the Atla tips, the items, the attachments, the stock's (0x2A2000, 0x2A2004, 0x2A2148, 0x2A21B0, 0x2A21B4, 0x2A2218, 0x2A221C; .sdata, 1) | `src/seiton.cpp` |
 
 A field moves only when every routine that touches it is decompiled *and resumable*: a stop inside one of them must
-not run the rest of it as original code, which would use the dead guest word (see "Running on after a stop").
+not run the rest of it as original code, which would use the dead guest word (see "Running on after a stop"). The
+port's own code that reads the game's state by address goes through `dc::decomp::home` (the word where it lives now;
+`tools/porthomes.py` lists the port's addresses that are old homes and fails on one not routed there; it also fails on
+a decompiled routine that still names an old home's gp offset or address in its code, which is how `EBInit`'s texture,
+`SetCameraPos`'s box, the title's alpha and `BattleActionOn_Ozumond_F`'s counter were found writing dead words):
+the warp (`runtime/dc_warp.cpp`) reads the editor's fade and the map jump's floor, and calls game routines through
+their overrides, so a decompiled one keeps the native world (before this, the town reference's warp waited on the
+dead guest words and the run left the baseline's path).
 Candidates come from listing each gp word's accessors in the generated code (`BZ_W(28) + 0x...` and absolute
 `lui`/`addiu` pairs), then checking none of them hands its address out; `tools/resumes.py` checks the labels.
 
@@ -188,7 +373,8 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
 - **Original code** (DC_DECOMP=off, DC_DECOMP_SKIP, the check's reference side) still reads and writes the guest words.
   While it runs, the world is in its old guest home: copied there when original code starts under decompiled code, back
   when it ends, and the guest words are put back as they were (`GuestHome`/`NativeHome`, `core/install.cpp`). The check
-  compares the world as well as RAM and registers.
+  compares the world as well as RAM and registers. DC_DECOMP=off keeps it there for the whole run: its labels unbound,
+  an original that stopped inside a routine runs on outside any `GuestHome` and must still find the guest words.
 - **Verifying**: `tools/ramhash.py` masks the old homes as it masks the stack. `tools/world.py <log> <ram.bin>` compares the
   world printed at exit with a reference run's guest words (one made before the move).
 - **Round trip**: a state saved with `dc-world` and loaded again reproduces the run bit for bit (the r3 walk saved at
@@ -199,10 +385,14 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
 
 ## Next
 
-- More references: combat, a boot from no state (title, new game), the other towns and dungeons (`place`,
-  `dungeon` in the cheat script). `SetSystemMes` and `CreateSinTable` need one (a message shown; a boot).
+- More references: combat, a new game, the other towns and dungeons (`place`, `dungeon` in the cheat script), the
+  menus' screens and the memory card (the native state of `menuchara`, `menuwaku`, `weaponmenu`, `memcard`,
+  `menumanual`, `optionmenu`, `savemenu`,
+  `thunder`, `edevent`, `dungeonmap`, `worldcoord`, `texture` and `partscursor` is only checked where the references reach it).
+  `SetSystemMes` needs one (a message shown).
 - The probe ranking's next: `PickUpNearPoly`, `CHitPointMark::Draw`, `CHitValue::Step`, `CHitMark::Step`,
   `CMapParts::CheckBox2`/`DrawEffect`/`DrawLOD`, `CDungeonParts::Draw`, `CFrame::Initialize`, `CCharacter::ClothStep`,
   `CNPCharacter::Step`, the menu's 2D sprites.
-- More native state: the town editor's message (0x2A2778.., eight routines), the BGM state (0x2A25F0.., the `SndBgm`
-  family), the loading screen's flags (0x2A1ED0, with `init_now_loading` and the vsync callback).
+- More native state: the loading screen's flags (0x2A1ED0, with `init_now_loading` and the vsync callback); the
+  large cluster that is left (most of the game's other gp words, reached by hundreds of routines).
+  `CGamePad::UpDate`'s words stay: the port's warp hooks it.

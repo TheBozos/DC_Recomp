@@ -1,13 +1,19 @@
 #pragma once
 #include "bozo/app/video_settings.h"
+#include <cstdint>
 #include <filesystem>
 struct Runtime;
+struct R5900Context;
 namespace bozo::port { class Registry; }
 namespace bozo::state { class Archive; }
 namespace dc::cheats {
     // The original Options lifecycle stays in charge of loading, fading and
     // returning to gameplay. Native pages share the existing cheat controls.
-    void installIngameMenu(Runtime &, bozo::port::Registry &, void (*prepareScene)() = nullptr);
+    // original: what the four Options handlers run as theirs (decomp/README.md: the decompiled routine when there is
+    // one); without it, the recompiled functions.
+    using Original = void (*)(uint8_t *, R5900Context *, Runtime *);
+    void installIngameMenu(Runtime &, bozo::port::Registry &, void (*prepareScene)() = nullptr,
+                           Original (*original)(Runtime &, uint32_t) = nullptr);
     bool takeIngameQuitRequest(); // consumed at the application's frame boundary
     // The windowed build, before the game thread starts: the window's settings for the Graphics page (without them,
     // as headless, the page says they are unavailable).

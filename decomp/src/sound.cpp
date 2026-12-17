@@ -1,0 +1,782 @@
+// The sound module's state (the original's snd.cpp): which sound set, voice set, SP SE set and ambience are loaded,
+// the files being read for them in the background, the read buffer, the sound info the set's script fills. It left
+// guest RAM for the native world (world.h: snd..., ambient...), so every routine that reads or writes it is here
+// (the background music's in bgm.cpp), written register by register and resumable at each of its calls. The sound
+// itself (CSound at gp - 0x72C4) stays the original's.
+#include "chain.h"
+
+#include "dc/decomp/ps2float.h"
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
+
+#include "bozo/recomp.h"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace dc::game
+{
+    using namespace decomp;
+
+    namespace
+    {
+        constexpr int16_t kSound = -0x72c4; // gp: the CSound
+        constexpr uint32_t kLoadSoundFileFromPack = 0x1440d0, kSetVol = 0x146960, kGetMidiState = 0x143b50;
+        constexpr uint32_t kLoadFile2 = 0x13f3d0, kLoadFileBG = 0x13eab0, kReadBGSync = 0x13ee30;
+
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint64_t get(int32_t v) { return sx(static_cast<uint32_t>(v)); }
+        int32_t as(uint32_t v) { return static_cast<int32_t>(v); }
+        uint64_t sound(const Call &call) { return sx(call.gpRelative(kSound)); }
+
+        // A kind of sound file the module loads: its loaded number, the background read's (number, destination),
+        // where the read's file name goes, and its Get...File / Set...File.
+        struct Bank
+        {
+            int32_t World::*no;
+            int32_t World::*bgNo;
+            int32_t World::*bgTo;
+            uint32_t name, getFile, setFile;
+        };
+        constexpr Bank kBgm{&World::bgmNo, &World::bgmBgNo, &World::bgmBgTo, 0x1cfb490, 0x159790, 0x159810};
+        constexpr Bank kSet{&World::sndSetNo, &World::sndSetBgNo, &World::sndSetBgTo, 0x1cfb4b0, 0x15a240, 0x15a2c0};
+        constexpr Bank kVoice{&World::sndVoiceNo, &World::sndVoiceBgNo, &World::sndVoiceBgTo, 0x1cfb4d0, 0x15b310,
+                              0x15b390};
+        constexpr Bank kSPSe{&World::sndSPSeNo, &World::sndSPSeBgNo, &World::sndSPSeBgTo, 0x1cfb4f0, 0x15b5f0,
+                             0x15b670};
+
+        // int Snd...Load(int no): the file read whole to the read buffer (Get...File, LoadFile2) and set (Set...File),
+        // unless it is the loaded one. 1 when loaded. s0 no; frame 0xC0, the name at sp + 0x20, the pack's at + 0xA0.
+        void load(const Call &call, const Bank &b, const uint32_t (&site)[3])
+        {
+            auto &r = call.ctx->r;
+            static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+            if (call.from == site[0])
+                goto file;
+            if (call.from == site[1])
+                goto read;
+            if (call.from == site[2])
+                goto set;
+            call.open(0xc0, saves);
+            r[16] = r[4];
+            r[2].ud[0] = get(world().*b.no);
+            if (r[2].ud[0] == r[16].ud[0])
+            {
+                r[2] = {};
+                return call.close(0xc0, saves);
+            }
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            r[6].ud[0] = sx(call.sp() + 0xa0);
+            if (call.callGuest(8, b.getFile, site[0]))
+                return;
+        file:
+            r[4].ud[0] = sx(call.sp() + 0x20);
+            r[5].ud[0] = get(world().sndReadBuffer);
+            r[6] = {}, r[7] = {};
+            if (call.callGuest(8, kLoadFile2, site[1]))
+                return;
+        read:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                return call.close(0xc0, saves);
+            }
+            r[4] = r[16];
+            r[5].ud[0] = get(world().sndReadBuffer);
+            r[6].ud[0] = sx(call.sp() + 0xa0);
+            if (call.callGuest(8, b.setFile, site[2]))
+                return;
+        set:
+            r[2].ud[0] = 1;
+            call.close(0xc0, saves);
+        }
+
+        // int Snd...LoadBG(int no, unsigned *to, int *done): the file's read started in the background (LoadFileBG;
+        // *done cleared first) and noted for Snd...SyncBG, unless it is the loaded one (when `check`). 1 when started.
+        // s2 no, s1 to, s0 done; frame 0xC0, the pack's name at sp + 0x40.
+        void loadBG(const Call &call, const Bank &b, bool check, const uint32_t (&site)[2])
+        {
+            auto &r = call.ctx->r;
+            static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+            if (call.from == site[0])
+                goto file;
+            if (call.from == site[1])
+                goto started;
+            call.open(0xc0, saves);
+            r[18] = r[4], r[17] = r[5], r[16] = r[6];
+            if (r[16].ud[0] != 0)
+                word(call, r[16].uw[0]) = 0;
+            if (check)
+            {
+                r[2].ud[0] = get(world().*b.no);
+                if (r[2].ud[0] == r[18].ud[0])
+                {
+                    r[2] = {};
+                    return call.close(0xc0, saves);
+                }
+            }
+            r[4] = r[18];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            r[2].ud[0] = 0x1d00000;
+            r[6].ud[0] = sx(b.name);
+            if (call.callGuest(8, b.getFile, site[0]))
+                return;
+        file:
+            r[4].ud[0] = sx(call.sp() + 0x40);
+            r[5] = r[17], r[6] = r[16];
+            if (call.callGuest(8, kLoadFileBG, site[1]))
+                return;
+        started:
+            if (r[2].ud[0] == 0)
+                r[2] = {};
+            else
+            {
+                world().*b.bgNo = as(r[18].uw[0]);
+                world().*b.bgTo = as(r[17].uw[0]);
+                r[2].ud[0] = 1;
+            }
+            call.close(0xc0, saves);
+        }
+
+        // int Snd...SyncBG(): with a background read noted, 1 while it runs (ReadBGSync); once done, the file set
+        // (Set...File from the read's name) and the read forgotten. 0 then, or with none.
+        void syncBG(const Call &call, const Bank &b, const uint32_t (&site)[2])
+        {
+            auto &r = call.ctx->r;
+            World &w = world();
+            if (call.from == site[0])
+                goto synced;
+            if (call.from == site[1])
+                goto set;
+            call.open(0x10, {{31, 0}});
+            r[2].ud[0] = get(w.*b.bgNo);
+            if (sd(r[2].ud[0]) >= 0)
+            {
+                r[2].ud[0] = get(w.*b.bgTo);
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.callGuest(8, kReadBGSync, site[0]))
+                        return;
+                    goto synced;
+                }
+            }
+            r[2] = {};
+            return call.close(0x10, {{31, 0}});
+        synced:
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 1;
+                return call.close(0x10, {{31, 0}});
+            }
+            r[4].ud[0] = get(w.*b.bgNo);
+            r[5].ud[0] = get(w.*b.bgTo);
+            r[2].ud[0] = 0x1d00000;
+            r[6].ud[0] = sx(b.name);
+            if (call.callGuest(8, b.setFile, site[1]))
+                return;
+        set:
+            w.*b.bgNo = -1, w.*b.bgTo = 0;
+            r[2] = {};
+            call.close(0x10, {{31, 0}});
+        }
+
+        // void Set...File(int no, unsigned *data, char *name) for the voice and SP SE sets: the file handed to the
+        // sound (LoadSoundFileFromPack), its channel's volume full (SetVol 0x100), the set noted. s0 no.
+        void setFile(const Call &call, const Bank &b, uint32_t channel, const uint32_t (&site)[2])
+        {
+            auto &r = call.ctx->r;
+            static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+            if (call.from == site[0])
+                goto handed;
+            if (call.from == site[1])
+                goto set;
+            call.open(0x20, saves);
+            r[16] = r[4];
+            r[2] = r[5];
+            r[4].ud[0] = sound(call);
+            r[5] = r[6], r[6] = r[2];
+            if (call.callGuest(8, kLoadSoundFileFromPack, site[0]))
+                return;
+        handed:
+            r[4].ud[0] = sound(call);
+            r[5].ud[0] = channel, r[6].ud[0] = 0x100;
+            if (call.callGuest(8, kSetVol, site[1]))
+                return;
+        set:
+            world().*b.no = as(r[16].uw[0]);
+            call.close(0x20, saves);
+        }
+
+        template <uint32_t Channel>
+        void setVol(const Call &c)
+        {
+            c.ctx->r[4].ud[0] = sound(c);
+            c.ctx->r[5].ud[0] = Channel, c.ctx->r[6].ud[0] = 0x100;
+        }
+    }
+
+    // void SndInit(): once: the CSound initialised (Init(0, 0, 0, 0)), then SndInitialize(4, 30, 4, 5).
+    DC_ROUTINE(0x1591a0, "SndInit__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        switch (call.from)
+        {
+        case 0x1591d0: goto ready;
+        case 0x1591f0: goto done;
+        default: break;
+        }
+        call.open(0x10, {{31, 0}});
+        r[3].ud[0] = get(world().sndInitDone);
+        if (r[3].ud[0] != 0)
+            goto done;
+        r[4].ud[0] = sound(call);
+        r[5] = {}, r[6] = {}, r[7] = {}, r[8] = {};
+        if (call.callGuest(8, 0x144d60, 0x1591d0)) // CSound::Init
+            return;
+    ready:
+        r[2].ud[0] = 1;
+        world().sndInitDone = 1;
+        r[4].ud[0] = 4, r[5].ud[0] = 0x1e, r[6] = r[4], r[7].ud[0] = 5;
+        if (call.callGuest(8, 0x159200, 0x1591f0)) // SndInitialize
+            return;
+    done:
+        call.close(0x10, {{31, 0}});
+    }
+    DC_RESUMES(0x1591a0, 0x1591d0, 0x1591f0);
+
+    // void SndInitialize(int, int, int, int): the read buffer the loader's (gp - 0x746C); the music, ambience and SE
+    // sequences reset; no set, voice, SP SE or table loaded, no background read (their names emptied).
+    DC_ROUTINE(0x159200, "SndInitialize__Fiiii", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        switch (call.from)
+        {
+        case 0x159218: goto bgm;
+        case 0x159220: goto ambient;
+        case 0x159228: goto sequences;
+        default: break;
+        }
+        call.open(0x10, {{31, 0}});
+        r[2].ud[0] = sx(word(call, call.gpRelative(-0x746c)));
+        w.sndReadBuffer = as(r[2].uw[0]);
+        if (call.callGuest(8, 0x159930, 0x159218)) // SndBgmInit
+            return;
+    bgm:
+        if (call.callGuest(8, 0x15b0f0, 0x159220)) // SndAmbientInit
+            return;
+    ambient:
+        if (call.callGuest(8, 0x15aed0, 0x159228)) // SndSeSeqInit
+            return;
+    sequences:
+        r[3].ud[0] = sx(0xffffffffu);
+        w.sndSetNo = -1, w.sndVoiceNo = -1, w.sndSetDirty = 0, w.ambientNo = -1, w.ambientVol = -1;
+        w.sndSPSeNo = -1, w.sndSeMapTable = -1, w.sndSeBankTable = -1;
+        r[1].ud[0] = 0x1d00000;
+        for (const Bank *b : {&kBgm, &kSet, &kVoice})
+        {
+            w.*b->bgNo = -1, w.*b->bgTo = 0;
+            *at(call.ram, b->name, 1) = 0;
+        }
+        call.close(0x10, {{31, 0}});
+    }
+    DC_RESUMES(0x159200, 0x159218, 0x159220, 0x159228);
+
+    // void SndSetReadBuffer(unsigned *buffer): the read buffer, rounded up to 64 bytes. a1 the remainder (made
+    // negative for a negative address), v1 the step.
+    DC_ROUTINE(0x159630, "SndSetReadBuffer__FPUi", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        r[5].ud[0] = r[4].ud[0] & 0x3f;
+        if (sd(r[4].ud[0]) < 0 && r[5].ud[0] != 0)
+            r[5].ud[0] = sx(r[5].uw[0] - 0x40);
+        if (r[5].ud[0] != 0)
+        {
+            r[3].ud[0] = sx(0x40 - r[5].uw[0]);
+            r[4].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+        }
+        world().sndReadBuffer = as(r[4].uw[0]);
+    }
+
+    DC_ROUTINE(0x159ab0, "SndBgmSyncBG__Fv", calls, v0) { syncBG(call, kBgm, {0x159ae4, 0x159b10}); }
+    DC_RESUMES(0x159ab0, 0x159ae4, 0x159b10);
+
+    // void SetSoundFile(int no, unsigned *data, char *name): the set handed to the sound, five channels' volume full
+    // (SetVol 0x100: 15, 14, 10, 13, 12), the set noted, the ambience forgotten, every SE stopped; then its info file
+    // (the name up to its '.' + 0x299F80's extension) looked up in the pack and, when there, read (LoadSoundInfo, at
+    // sp + 0x80): its reverb set, its SE tables noted. s2 no, s1 data, s0 name.
+    DC_ROUTINE(0x15a2c0, "SetSoundFile__FiPUiPc", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        static constexpr Step kHand[] = {
+            {kLoadSoundFileFromPack, 0x15a2f4,
+             [](const Call &c) {
+                 c.ctx->r[4].ud[0] = sound(c);
+                 c.ctx->r[5] = c.ctx->r[16], c.ctx->r[6] = c.ctx->r[17];
+             }},
+            {kSetVol, 0x15a308, setVol<0xf>},
+            {kSetVol, 0x15a31c, setVol<0xe>},
+            {kSetVol, 0x15a330, setVol<0xa>},
+            {kSetVol, 0x15a344, setVol<0xd>},
+            {kSetVol, 0x15a358, setVol<0xc>},
+        };
+        const uint32_t from = call.from;
+        switch (from)
+        {
+        case 0x15a370: goto stopped;
+        case 0x15a37c: goto copy;
+        case 0x15a3c0: goto named;
+        case 0x15a3d4: goto found;
+        case 0x15a3f0: goto info;
+        case 0x15a408: goto reverb;
+        case 0:
+            call.open(0xa0, saves);
+            r[18] = r[4], r[17] = r[5], r[16] = r[6];
+            break;
+        default: break; // after one of the hand-over's calls
+        }
+        if (!chain(call, kHand, from))
+            return;
+        w.sndSetNo = as(r[18].uw[0]);
+        w.sndSetDirty = 0;
+        r[2].ud[0] = sx(0xffffffffu);
+        w.ambientNo = -1;
+        if (call.callGuest(8, 0x15a450, 0x15a370)) // SndStopAllSe
+            return;
+    stopped:
+        r[4].ud[0] = sx(call.sp() + 0x40);
+        for (;;)
+        {
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*at(call.ram, r[16].uw[0], 1))));
+            if (r[5].ud[0] == 0)
+                break;
+            if (call.checkpoint(32, 0x15a37c))
+                return;
+        copy:
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(r[5].ud[0])));
+            r[2].ud[0] = 0x2e;
+            if (r[3].ud[0] == 0x2e)
+                break;
+            *at(call.ram, r[4].uw[0], 1) = static_cast<uint8_t>(r[5].uw[0]);
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        }
+        *at(call.ram, r[4].uw[0], 1) = 0;
+        r[4].ud[0] = sx(call.sp() + 0x40);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x299f80;
+        if (call.callGuest(8, 0x1052f0, 0x15a3c0)) // strcat
+            return;
+    named:
+        r[4] = r[17];
+        r[5].ud[0] = sx(call.sp() + 0x40);
+        r[6].ud[0] = sx(call.sp() + 0x9c);
+        if (call.callGuest(8, 0x13f720, 0x15a3d4)) // GetPackFile
+            return;
+    found:
+        r[5] = r[2];
+        if (r[5].ud[0] == 0)
+            goto done;
+        r[4].ud[0] = sx(call.sp() + 0x80);
+        r[6].ud[0] = sx(word(call, call.sp() + 0x9c));
+        if (call.callGuest(8, 0x15bab0, 0x15a3f0)) // LoadSoundInfo
+            return;
+    info:
+        r[4].ud[0] = sound(call);
+        r[5].ud[0] = 1;
+        r[6].ud[0] = sx(word(call, call.sp() + 0x80));
+        r[7].ud[0] = sx(word(call, call.sp() + 0x84));
+        if (call.callGuest(8, 0x143c50, 0x15a408)) // CSound::SetReverb
+            return;
+    reverb:
+        r[3].ud[0] = sx(word(call, call.sp() + 0x88));
+        w.sndSeBankTable = as(r[3].uw[0]);
+        r[3].ud[0] = sx(word(call, call.sp() + 0x8c));
+        w.sndSeMapTable = as(r[3].uw[0]);
+    done:
+        call.close(0xa0, saves);
+    }
+    DC_RESUMES(0x15a2c0, 0x15a2f4, 0x15a308, 0x15a31c, 0x15a330, 0x15a344, 0x15a358, 0x15a370, 0x15a37c, 0x15a3c0,
+               0x15a3d4, 0x15a3f0, 0x15a408);
+
+    // int SndGetNowSetNo(): the loaded sound set.
+    DC_ROUTINE(0x15a440, "SndGetNowSetNo__Fv", leaf, v0) { call.ret(static_cast<uint32_t>(world().sndSetNo)); }
+
+    DC_ROUTINE(0x15a4f0, "SndSoundLoad__Fi", calls, v0) { load(call, kSet, {0x15a528, 0x15a540, 0x15a55c}); }
+    DC_RESUMES(0x15a4f0, 0x15a528, 0x15a540, 0x15a55c);
+    DC_ROUTINE(0x15a580, "SndSoundLoadBG__FiPUiPi", calls, v0) { loadBG(call, kSet, true, {0x15a5dc, 0x15a5f0}); }
+    DC_RESUMES(0x15a580, 0x15a5dc, 0x15a5f0);
+    DC_ROUTINE(0x15a630, "SndSoundSyncBG__Fv", calls, v0) { syncBG(call, kSet, {0x15a664, 0x15a690}); }
+    DC_RESUMES(0x15a630, 0x15a664, 0x15a690);
+
+    // void SndSePlay(int se, int vol, int pan): the effect's entry (GetSeInfo; none: nothing), its port (GetPortNo);
+    // a volume < 0 played with the entry's own (SE_Play(port, its + 4, pan)), else with its two bytes
+    // (SE_Play(port, b0, b1, vol, pan)); an entry whose + 4 is negative plays at 0x7F. The first play ever clears
+    // sePlayed. t0 vol, t1 pan, a3 the entry.
+    DC_ROUTINE(0x15a6b0, "SndSePlay__Fiii", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto half = [&](uint32_t a) {
+            return static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, a}));
+        };
+        auto byte = [&](uint32_t a) {
+            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*at(call.ram, a, 1))));
+        };
+        switch (call.from)
+        {
+        case 0x15a6c8: goto entry;
+        case 0x15a6ec: goto port;
+        case 0x15a724:
+        case 0x15a744: goto done;
+        default: break;
+        }
+        call.open(0x10, {{31, 0}});
+        r[8] = r[5], r[9] = r[6];
+        if (call.callGuest(8, 0x15a0b0, 0x15a6c8)) // GetSeInfo
+            return;
+    entry:
+        r[7] = r[2];
+        if (r[7].ud[0] == 0)
+            goto done;
+        r[2].ud[0] = half(r[7].uw[0] + 4);
+        if (sd(r[2].ud[0]) < 0)
+            r[8].ud[0] = 0x7f;
+        if (call.callGuest(8, 0x15a200, 0x15a6ec)) // GetPortNo
+            return;
+    port:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(world().sePlayFirst)));
+        if (r[3].ud[0] == 0)
+        {
+            world().sePlayed = 0;
+            r[3].ud[0] = 1;
+            world().sePlayFirst = 1;
+        }
+        if (sd(r[8].ud[0]) < 0)
+        {
+            r[6].ud[0] = half(r[7].uw[0] + 4);
+            r[4].ud[0] = sound(call);
+            r[5] = r[2], r[7] = r[9];
+            if (call.callGuest(8, 0x1457c0, 0x15a724)) // CSound::SE_Play(int, int, int)
+                return;
+            goto done;
+        }
+        r[6].ud[0] = byte(r[7].uw[0]);
+        r[7].ud[0] = byte(r[7].uw[0] + 1);
+        r[4].ud[0] = sound(call);
+        r[5] = r[2];
+        if (call.callGuest(8, 0x145820, 0x15a744)) // CSound::SE_Play(int, int, int, int, int)
+            return;
+    done:
+        call.close(0x10, {{31, 0}});
+    }
+    DC_RESUMES(0x15a6b0, 0x15a6c8, 0x15a6ec, 0x15a724, 0x15a744);
+
+    // The ambience (channel 1): one sequence of the set's, looping.
+
+    // int SndAmbientInit(): none, not playing, volume 0. 1.
+    DC_ROUTINE(0x15b0f0, "SndAmbientInit__Fv", leaf, v0)
+    {
+        world().ambientNo = -1, world().ambientPlaying = 0, world().ambientVol = 0;
+        call.ret(1);
+    }
+
+    // void SndAmbientPlay(int no): the ambience played (SQ_Play(1, no)) at its default volume, unless it already is.
+    // s0 no.
+    DC_ROUTINE(0x15b110, "SndAmbientPlay__Fi", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x15b144: goto stopped;
+        case 0x15b158: goto played;
+        case 0x15b164: goto volume;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[3].ud[0] = get(w.ambientNo);
+        if (r[3].ud[0] == r[16].ud[0])
+        {
+            r[4].ud[0] = get(w.ambientPlaying);
+            r[3].ud[0] = 1;
+            if (r[4].ud[0] == 1)
+                goto done;
+        }
+        if (call.callGuest(8, 0x15b190, 0x15b144)) // SndAmbientStop
+            return;
+    stopped:
+        r[4].ud[0] = sound(call);
+        r[5].ud[0] = 1, r[6] = r[16];
+        if (call.callGuest(8, 0x145220, 0x15b158)) // CSound::SQ_Play
+            return;
+    played:
+        w.ambientNo = as(r[16].uw[0]);
+        if (call.callGuest(8, 0x15b2a0, 0x15b164)) // SndGetAmbientDefaultVol
+            return;
+    volume:
+        w.ambientVol = as(r[2].uw[0]);
+        r[3].ud[0] = 1;
+        w.ambientPlaying = 1;
+    done:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x15b110, 0x15b144, 0x15b158, 0x15b164);
+
+    // void SndAmbientStop(): a playing ambience stopped (Stop(1)).
+    DC_ROUTINE(0x15b190, "SndAmbientStop__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        if (call.from == 0x15b1c0)
+            goto stopped;
+        call.open(0x10, {{31, 0}});
+        r[3].ud[0] = get(world().ambientNo);
+        if (sd(r[3].ud[0]) < 0)
+            goto done;
+        r[3].ud[0] = get(world().ambientPlaying);
+        if (r[3].ud[0] == 0)
+            goto done;
+        r[4].ud[0] = sound(call);
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x146910, 0x15b1c0)) // CSound::Stop
+            return;
+    stopped:
+        world().ambientPlaying = 0;
+    done:
+        call.close(0x10, {{31, 0}});
+    }
+    DC_RESUMES(0x15b190, 0x15b1c0);
+
+    // void SndAmbientSetVol(int vol): the ambience's volume (>= 128: 127) set (SetVol(1, vol)) when it changes.
+    DC_ROUTINE(0x15b1e0, "SndAmbientSetVol__Fi", calls, none)
+    {
+        auto &r = call.ctx->r;
+        if (call.from == 0x15b230)
+            goto done;
+        call.open(0x10, {{31, 0}});
+        r[6] = r[4];
+        r[3].ud[0] = get(world().ambientNo);
+        if (sd(r[3].ud[0]) < 0)
+            goto done;
+        r[3].ud[0] = get(world().ambientVol);
+        if (r[3].ud[0] == r[6].ud[0] || sd(r[6].ud[0]) < 0)
+            goto done;
+        r[1].ud[0] = sd(r[6].ud[0]) < 128 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            r[6].ud[0] = 0x7f;
+        world().ambientVol = as(r[6].uw[0]);
+        r[4].ud[0] = sound(call);
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, kSetVol, 0x15b230))
+            return;
+    done:
+        call.close(0x10, {{31, 0}});
+    }
+    DC_RESUMES(0x15b1e0, 0x15b230);
+
+    // void SndAmbientSetVolf(float scale): the ambience at its default volume times scale (fptosi). f20 kept at sp.
+    DC_ROUTINE(0x15b240, "SndAmbientSetVolf__Ff", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        switch (call.from)
+        {
+        case 0x15b264: goto volume;
+        case 0x15b27c: goto rounded;
+        case 0x15b288: goto done;
+        default: break;
+        }
+        call.open(0x20, {{31, 0x10}});
+        word(call, call.sp()) = f[20];
+        f[20] = f[12];
+        r[3].ud[0] = get(world().ambientNo);
+        if (sd(r[3].ud[0]) < 0)
+            goto done;
+        if (call.callGuest(8, 0x15b2a0, 0x15b264)) // SndGetAmbientDefaultVol
+            return;
+    volume:
+        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
+        f[12] = ps2::bits(ps2::mul(ps2::value(f[0]), ps2::value(f[20])));
+        if (call.callGuest(8, 0x1110b0, 0x15b27c)) // fptosi
+            return;
+    rounded:
+        r[4] = r[2];
+        if (call.callGuest(8, 0x15b1e0, 0x15b288)) // SndAmbientSetVol
+            return;
+    done:
+        f[20] = word(call, call.sp());
+        call.close(0x20, {{31, 0x10}});
+    }
+    DC_RESUMES(0x15b240, 0x15b264, 0x15b27c, 0x15b288);
+
+    // int SndGetAmbientDefaultVol(): the ambience's own volume (the set's sequence table, GetMidiState + 0x130,
+    // its + 0x0C), 0x40 when it has none.
+    DC_ROUTINE(0x15b2a0, "SndGetAmbientDefaultVol__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto entry = [&] {
+            r[3].ud[0] = get(world().ambientNo);
+            r[3].ud[0] = sx(r[3].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x130));
+        };
+        switch (call.from)
+        {
+        case 0x15b2b4: goto state;
+        case 0x15b2d8: goto again;
+        default: break;
+        }
+        call.open(0x10, {{31, 0}});
+        r[4].ud[0] = sound(call);
+        if (call.callGuest(8, kGetMidiState, 0x15b2b4))
+            return;
+    state:
+        entry();
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 0x40;
+            return call.close(0x10, {{31, 0}});
+        }
+        r[4].ud[0] = sound(call);
+        if (call.callGuest(8, kGetMidiState, 0x15b2d8))
+            return;
+    again:
+        entry();
+        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+        call.close(0x10, {{31, 0}});
+    }
+    DC_RESUMES(0x15b2a0, 0x15b2b4, 0x15b2d8);
+
+    DC_ROUTINE(0x15b390, "SetVoiceFile__FiPUiPc", calls, none) { setFile(call, kVoice, 0xb, {0x15b3b8, 0x15b3cc}); }
+    DC_RESUMES(0x15b390, 0x15b3b8, 0x15b3cc);
+    DC_ROUTINE(0x15b3f0, "SndVoiceLoad__Fi", calls, v0) { load(call, kVoice, {0x15b428, 0x15b440, 0x15b45c}); }
+    DC_RESUMES(0x15b3f0, 0x15b428, 0x15b440, 0x15b45c);
+    DC_ROUTINE(0x15b480, "SndVoiceLoadBG__FiPUiPi", calls, v0) { loadBG(call, kVoice, true, {0x15b4dc, 0x15b4f0}); }
+    DC_RESUMES(0x15b480, 0x15b4dc, 0x15b4f0);
+    DC_ROUTINE(0x15b530, "SndVoiceSyncBG__Fv", calls, v0) { syncBG(call, kVoice, {0x15b564, 0x15b590}); }
+    DC_RESUMES(0x15b530, 0x15b564, 0x15b590);
+
+    DC_ROUTINE(0x15b670, "SetSPSeFile__FiPUiPc", calls, none) { setFile(call, kSPSe, 0xc, {0x15b698, 0x15b6ac}); }
+    DC_RESUMES(0x15b670, 0x15b698, 0x15b6ac);
+    DC_ROUTINE(0x15b6d0, "SndSPSeLoad__Fi", calls, v0) { load(call, kSPSe, {0x15b708, 0x15b720, 0x15b73c}); }
+    DC_RESUMES(0x15b6d0, 0x15b708, 0x15b720, 0x15b73c);
+    // The SP SE's background read does not check the loaded set.
+    DC_ROUTINE(0x15b760, "SndSPSeLoadBG__FiPUiPi", calls, v0) { loadBG(call, kSPSe, false, {0x15b7a4, 0x15b7b8}); }
+    DC_RESUMES(0x15b760, 0x15b7a4, 0x15b7b8);
+    DC_ROUTINE(0x15b800, "SndSPSeSyncBG__Fv", calls, v0) { syncBG(call, kSPSe, {0x15b834, 0x15b860}); }
+    DC_RESUMES(0x15b800, 0x15b834, 0x15b860);
+
+    // void LoadSoundInfo(SND_INFO *info, char *text, int size): the info cleared (memset, then again byte by byte),
+    // made the one the tags fill (sndInfo), then the text's tags run (a CScriptInterpreter at sp + 0x50, the tag
+    // table 0x266740, each tag's handler from the table at gp - 0x7910 with sp + 0x474). s3 info, s1 text, s2 size.
+    DC_ROUTINE(0x15bab0, "LoadSoundInfo__FP8SND_INFOPci", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {
+            {31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x15bae8: goto cleared;
+        case 0x15baf4: goto clear;
+        case 0x15bb20: goto made;
+        case 0x15bb34: goto script;
+        case 0x15bb4c: goto next;
+        case 0x15bb58: goto tag;
+        case 0x15bb7c: goto handled;
+        default: break;
+        }
+        call.open(0x8e0, saves);
+        r[19] = r[4], r[18] = r[6], r[17] = r[5], r[16] = r[19];
+        r[5] = {};
+        r[6].ud[0] = 0x10;
+        if (call.callGuest(8, 0x103568, 0x15bae8)) // memset
+            return;
+    cleared:
+        r[3] = {};
+        for (;;)
+        {
+            r[2].ud[0] = r[3].ud[0] < 0x10 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
+            if (call.checkpoint(32, 0x15baf4))
+                return;
+        clear:
+            *at(call.ram, r[16].uw[0], 1) = 0;
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+            r[3].ud[0] = sx(r[3].uw[0] + 1);
+        }
+        world().sndInfoCount = 0;
+        world().sndInfo = as(r[19].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x15f2b0, 0x15bb20)) // CScriptInterpreter::CScriptInterpreter
+            return;
+    made:
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[5] = r[17], r[6] = r[18];
+        if (call.callGuest(8, 0x15f270, 0x15bb34)) // SetScript
+            return;
+    script:
+        r[2].ud[0] = 0x260000;
+        r[5].ud[0] = 0x266740;
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[6].ud[0] = 2;
+        if (call.callGuest(8, 0x15f250, 0x15bb4c)) // SetTAG
+            return;
+        for (;;)
+        {
+        next:
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x15f100, 0x15bb58)) // GetNextTAG
+                return;
+        tag:
+            if (sd(r[2].ud[0]) < 0)
+                break;
+            r[4].ud[0] = sx(call.sp() + 0x474);
+            r[3].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = sx(call.gpRelative(-0x7910));
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            if (call.callGuest(8, r[2].uw[0], 0x15bb7c))
+                return;
+        handled:
+            if (call.checkpoint(32, 0x15bb4c))
+                return;
+        }
+        call.close(0x8e0, saves);
+    }
+    DC_RESUMES(0x15bab0, 0x15bae8, 0x15baf4, 0x15bb20, 0x15bb34, 0x15bb4c, 0x15bb58, 0x15bb7c);
+
+    // The sound info's tags: each copies its two values (the words its arguments point at) to the info.
+    // void CommandREVERBE(void **args): the reverb (+ 0x00, + 0x04).
+    DC_ROUTINE(0x15bbb0, "CommandREVERBE__FPPv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        const uint32_t info = static_cast<uint32_t>(world().sndInfo);
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = sx(word(call, r[3].uw[0]));
+        word(call, info) = r[5].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 4));
+        r[4].ud[0] = sx(word(call, r[3].uw[0]));
+        r[3].ud[0] = sx(info);
+        word(call, info + 4) = r[4].uw[0];
+    }
+
+    // void CommandTABLE(void **args): the SE tables (+ 0x08, + 0x0C).
+    DC_ROUTINE(0x15bbe0, "CommandTABLE__FPPv", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        const uint32_t info = static_cast<uint32_t>(world().sndInfo);
+        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = sx(word(call, r[3].uw[0]));
+        word(call, info + 8) = r[5].uw[0];
+        r[3].ud[0] = sx(word(call, r[4].uw[0] + 4));
+        r[4].ud[0] = sx(word(call, r[3].uw[0]));
+        r[3].ud[0] = sx(info);
+        word(call, info + 0xc) = r[4].uw[0];
+    }
+}

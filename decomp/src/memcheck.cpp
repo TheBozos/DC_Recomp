@@ -1,0 +1,373 @@
+// The memory check's start (MemCheckInit, the debug mode the boot can enter): the data and packet-read buffers
+// set, the texture manager made with the font's texture file entered and loaded, a black background; the memory
+// card's check started (its failure printed), then the check's state cleared. MemCheckLoop runs a frame of it: the
+// save check, then its two screens (a button goes back or on). Its four words left guest RAM for the native world
+// (world.h: memCheck...).
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
+
+#include "bozo/recomp.h"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace dc::game
+{
+    using namespace decomp;
+
+    namespace
+    {
+        constexpr uint32_t kTextures = 0x1c75870;
+
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
+    }
+
+    // void MemCheckInit(): InitializeDataBuffer; SetDataBuffer(0x2AB030, 100000); SetPacketReadBuffer(10000, 100000);
+    // CTextureManager::Initialize(0x3FE0 entries) at 0x1C75870, EnterTextureFile(0x251FD0), LoadTextureBlock(-1,
+    // gp - 0x746C's); MGSetBGColor(0, 0, 0, 0); then 0x11DF80, its failure printed (0x299590); the state 0, 2, 0, 0.
+    DC_ROUTINE(0x1427a0, "MemCheckInit__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x1427b0: goto buffers;
+        case 0x1427c8: goto packets;
+        case 0x1427dc: goto textures;
+        case 0x1427f0: goto entered;
+        case 0x142808: goto block;
+        case 0x142820: goto background;
+        case 0x14283c: goto check;
+        case 0x142844: goto checked;
+        case 0x14285c: goto cleared;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x125990, 0x1427b0)) // InitializeDataBuffer
+            return;
+    buffers:
+        r[2].ud[0] = 0x2b0000;
+        r[4].ud[0] = sx(0x2ab030);
+        r[2].ud[0] = 0x10000;
+        r[5].ud[0] = 0x186a0;
+        if (call.callGuest(8, 0x125a90, 0x1427c8)) // SetDataBuffer
+            return;
+    packets:
+        r[4].ud[0] = 0x2710;
+        r[2].ud[0] = 0x10000;
+        r[5].ud[0] = 0x186a0;
+        if (call.callGuest(8, 0x125ae0, 0x1427dc)) // SetPacketReadBuffer
+            return;
+    textures:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5].ud[0] = 0x3fe0;
+        if (call.callGuest(8, 0x130fc0, 0x1427f0)) // CTextureManager::Initialize
+            return;
+    entered:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[2].ud[0] = 0x250000;
+        r[5].ud[0] = sx(0x251fd0);
+        if (call.callGuest(8, 0x134260, 0x142808)) // CTextureManager::EnterTextureFile
+            return;
+    block:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5].ud[0] = sx(0xffffffff);
+        r[6].ud[0] = sx(gpWord(call, -0x746c));
+        if (call.callGuest(8, 0x133d30, 0x142820)) // CTextureManager::LoadTextureBlock
+            return;
+    background:
+        f[12] = 0;
+        f[15] = f[12];
+        f[13] = f[12];
+        f[14] = f[12];
+        if (call.callGuest(8, 0x12e090, 0x14283c)) // MGSetBGColor
+            return;
+    check:
+        if (call.callGuest(8, 0x11df80, 0x142844))
+            return;
+    checked:
+        if (r[2].ud[0] == 0)
+            goto cleared;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = sx(0x299590);
+        if (call.callGuest(8, 0x104698, 0x14285c)) // printf
+            return;
+    cleared:
+        w.memCheckState = 0;
+        r[3].ud[0] = 2;
+        w.memCheckWait = 2;
+        w.memCheckA = 0;
+        w.memCheckB = 0;
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x1427a0, 0x1427b0, 0x1427c8, 0x1427dc, 0x1427f0, 0x142808, 0x142820, 0x14283c, 0x142844, 0x14285c);
+    // bool MemCheckLoop(): the frame's draw count cleared (0x1CE7358), the textures' group set from 0x12E280's. By
+    // the state: 0, once the wait is out, SaveEnableCheck: -1 to state 3, 0 to state 2, 1 gives 1 (done); 2 and 3
+    // draw their screen (0x2995A8's or 0x2995B8's texture, 640 x 448, by 0x15BD00), the pad's 0x20 back to 0 with a
+    // wait of 3, its 0x40 on to 4; 4 gives 1. Else the wait counts down to 0, and 0.
+    DC_ROUTINE(0x142880, "MemCheckLoop__Fv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        uint32_t rect = 0x20, name = 0x2995a8; // state 2's screen; state 3's at sp + 0x30, 0x2995B8
+        // A screen's return sites: from 0x12E280, GetTexture, 0x15BD00, the two pad checks.
+        static constexpr uint32_t kScreen2[5] = {0x142980, 0x1429a0, 0x1429bc, 0x1429d0, 0x1429f8};
+        static constexpr uint32_t kScreen3[5] = {0x142a30, 0x142a50, 0x142a6c, 0x142a80, 0x142aa8};
+        const uint32_t *sites = kScreen2;
+        switch (call.from)
+        {
+        case 0x14289c: goto started;
+        case 0x1428b4: goto grouped;
+        case 0x14290c: goto checked;
+        case 0x142980: goto screen1;
+        case 0x1429a0: goto screen2;
+        case 0x1429bc: goto screen3;
+        case 0x1429d0: goto screen4;
+        case 0x1429f8: goto screen5;
+        case 0x142a30: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen1;
+        case 0x142a50: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen2;
+        case 0x142a6c: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen3;
+        case 0x142a80: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen4;
+        case 0x142aa8: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen5;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[1].ud[0] = 0x1ce0000;
+        *Ptr<uint32_t>{call.ram, 0x1ce7358} = 0;
+        if (call.callGuest(8, 0x12e280, 0x14289c))
+            return;
+    started:
+        r[3].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5] = r[2];
+        r[6] = {};
+        if (call.callGuest(8, 0x133070, 0x1428b4))
+            return;
+    grouped:
+        r[3].ud[0] = sx(w.memCheckState);
+        switch (r[3].ud[0])
+        {
+        case 4:
+            r[2].ud[0] = 4;
+            r[2].ud[0] = 1;
+            goto out;
+        case 3:
+            r[2].ud[0] = 3;
+            sites = kScreen3, rect = 0x30, name = 0x2995b8;
+            goto screen;
+        case 2:
+            r[2].ud[0] = 2;
+            goto screen;
+        case 1:
+            r[2].ud[0] = 1;
+            goto wait;
+        case 0:
+            r[2].ud[0] = 1;
+            break;
+        default:
+            r[2].ud[0] = 1;
+            goto wait;
+        }
+        r[2].ud[0] = sx(w.memCheckWait);
+        if (static_cast<int64_t>(r[2].ud[0]) > 0)
+            goto wait;
+        if (call.callGuest(8, 0x223ac0, 0x14290c)) // SaveEnableCheck
+            return;
+    checked:
+        r[3].ud[0] = sx(0xffffffff);
+        if (r[2].ud[0] == r[3].ud[0])
+        {
+            r[2].ud[0] = 3;
+            w.memCheckState = 3;
+            goto wait;
+        }
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 2;
+            w.memCheckState = 2;
+            goto wait;
+        }
+        r[3].ud[0] = 1;
+        if (r[2].ud[0] == r[3].ud[0])
+        {
+            r[2] = r[3];
+            goto out;
+        }
+        goto wait;
+    screen:
+        word(call, call.sp() + rect) = 0;
+        word(call, call.sp() + rect + 4) = 0;
+        r[2].ud[0] = 0x280;
+        word(call, call.sp() + rect + 8) = 0x280;
+        r[2].ud[0] = 0x1c0;
+        word(call, call.sp() + rect + 0xc) = 0x1c0;
+        if (call.callGuest(8, 0x12e280, sites[0]))
+            return;
+    screen1:
+        r[16] = r[2];
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = sx(name);
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, sites[1])) // CTextureManager::GetTexture
+            return;
+    screen2:
+        r[4] = r[16];
+        r[5] = r[2];
+        r[6].ud[0] = sx(call.sp() + rect);
+        r[7] = {};
+        r[8] = {};
+        if (call.callGuest(8, 0x15bd00, sites[2]))
+            return;
+    screen3:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = sx(0x1cbc540);
+        r[5].ud[0] = 0x20;
+        if (call.callGuest(8, 0x12b870, sites[3])) // CGamePad::Down
+            return;
+    screen4:
+        if (r[2].ud[0] != 0)
+        {
+            w.memCheckState = 0;
+            r[2].ud[0] = 3;
+            w.memCheckWait = 3;
+        }
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = sx(0x1cbc540);
+        r[5].ud[0] = 0x40;
+        if (call.callGuest(8, 0x12b870, sites[4])) // CGamePad::Down
+            return;
+    screen5:
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 4;
+            w.memCheckState = 4;
+        }
+    wait:
+        r[2].ud[0] = sx(w.memCheckWait - 1);
+        w.memCheckWait = r[2].uw[0];
+        r[2].ud[0] = sx(w.memCheckWait);
+        if (static_cast<int64_t>(r[2].ud[0]) < 0)
+            w.memCheckWait = 0;
+        r[2] = {};
+    out:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x142880, 0x14289c, 0x1428b4, 0x14290c, 0x142980, 0x1429a0, 0x1429bc, 0x1429d0, 0x1429f8, 0x142a30,
+               0x142a50, 0x142a6c, 0x142a80, 0x142aa8);
+
+    // void InitSave(): the save screen's set-up from the title: the data buffers (InitializeDataBuffer;
+    // SetDataBuffer(0x2AB030, 100000); SetPacketReadBuffer(10000, 100000)); the textures (CTextureManager::Initialize
+    // with 0x3FE0 entries, EnterTextureFile(0x2522D0), LoadTextureBlock(-1, gp - 0x746C's)); the menu's data
+    // (0x299688) and its fixed textures; "stayframe"'s texture kept (world.h: stayFrameTexture); the system window's
+    // messages (0x1DA2350, gp - 0x72C8's); 0x1D243C0 = 0x1CF8B40; InitMenuSave(saveMenuMode, 1, the buffer).
+    DC_ROUTINE(0x142b00, "InitSave__Fv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        constexpr uint32_t kTextures = 0x1c75870;
+        constexpr int16_t kBuffer = -0x746c;
+        switch (call.from)
+        {
+        case 0x142b10: goto buffers;
+        case 0x142b28: goto packets;
+        case 0x142b3c: goto textures;
+        case 0x142b50: goto entered;
+        case 0x142b68: goto block;
+        case 0x142b80: goto menuData;
+        case 0x142b94: goto fixed;
+        case 0x142ba8: goto stay;
+        case 0x142bc4: goto stayGot;
+        case 0x142bdc: goto mes;
+        case 0x142c00: goto out;
+        default: break;
+        }
+        call.open(0x10, saves);
+        if (call.callGuest(8, 0x125990, 0x142b10)) // InitializeDataBuffer
+            return;
+    buffers:
+        r[2].ud[0] = 0x2b0000;
+        r[4].ud[0] = sx(0x2ab030);
+        r[2].ud[0] = 0x10000;
+        r[5].ud[0] = 0x186a0;
+        if (call.callGuest(8, 0x125a90, 0x142b28)) // SetDataBuffer
+            return;
+    packets:
+        r[4].ud[0] = 0x2710;
+        r[2].ud[0] = 0x10000;
+        r[5].ud[0] = 0x186a0;
+        if (call.callGuest(8, 0x125ae0, 0x142b3c)) // SetPacketReadBuffer
+            return;
+    textures:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5].ud[0] = 0x3fe0;
+        if (call.callGuest(8, 0x130fc0, 0x142b50)) // CTextureManager::Initialize
+            return;
+    entered:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[2].ud[0] = 0x250000;
+        r[5].ud[0] = sx(0x2522d0);
+        if (call.callGuest(8, 0x134260, 0x142b68)) // CTextureManager::EnterTextureFile
+            return;
+    block:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[5].ud[0] = sx(0xffffffff);
+        r[6].ud[0] = sx(gpWord(call, kBuffer));
+        if (call.callGuest(8, 0x133d30, 0x142b80)) // CTextureManager::LoadTextureBlock
+            return;
+    menuData:
+        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = sx(0x299688);
+        if (call.callGuest(8, 0x22bb40, 0x142b94)) // LoadFileMenuData
+            return;
+    fixed:
+        r[5].ud[0] = sx(gpWord(call, kBuffer));
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        if (call.callGuest(8, 0x132930, 0x142ba8)) // CTextureManager::EnterFixTextureZ
+            return;
+    stay:
+        r[2].ud[0] = 0x1c70000;
+        r[4].ud[0] = sx(kTextures);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = sx(0x299698);
+        r[6].ud[0] = sx(0xffffffff);
+        if (call.callGuest(8, 0x1312d0, 0x142bc4)) // CTextureManager::GetTexture ("stayframe")
+            return;
+    stayGot:
+        w.stayFrameTexture = r[2].uw[0];
+        r[2].ud[0] = 0x1da0000;
+        r[4].ud[0] = sx(0x1da2350);
+        r[5].ud[0] = sx(gpWord(call, -0x72c8));
+        if (call.callGuest(8, 0x14da30, 0x142bdc)) // ClsMes::SetBuff_system
+            return;
+    mes:
+        r[2].ud[0] = 0x1d00000;
+        r[2].ud[0] = sx(0x1cf8b40);
+        r[1].ud[0] = 0x1d20000;
+        word(call, 0x1d243c0) = r[2].uw[0];
+        r[6].ud[0] = sx(gpWord(call, kBuffer));
+        r[4].ud[0] = sx(world().saveMenuMode);
+        r[5].ud[0] = 1;
+        if (call.callGuest(8, 0x21fb10, 0x142c00)) // InitMenuSave
+            return;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x142b00, 0x142b10, 0x142b28, 0x142b3c, 0x142b50, 0x142b68, 0x142b80, 0x142b94, 0x142ba8, 0x142bc4,
+               0x142bdc, 0x142c00);
+}

@@ -1,0 +1,662 @@
+// A model file's load (LoadMDSFile: an MDS file's frames made, each with its visual, CreateVisual). What they keep in
+// globals (the visuals' running size, the file's frame count, a loaded flag and its first-call byte) left guest RAM
+// for the native world (world.h: mds...); these two are its only readers and writers. The frames, the visuals and the
+// allocator stay in guest memory.
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
+#include "bozo/recomp.h"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace dc::game
+{
+    using namespace decomp;
+
+    namespace
+    {
+        constexpr uint32_t kPrintf = 0x104698, kFlushCache = 0x1145a0, kReserve = 0x1278a0, kNewArray = 0x127b90,
+                           kNew = 0x127b80, kConstructArray = 0x122400, kFrameCtor = 0x12a260, kMemcmp = 0x103318,
+                           kSetScale = 0x127f50, kRotate = 0x128dc0, kSetPosition = 0x127e80, kStrcpy = 0x105568,
+                           kSetTransMatrix = 0x128560, kSetFrameAttr = 0x125ef0, kSetParent = 0x128080,
+                           kCreateBBox = 0x1274e0, kFrameNameComp = 0x1286e0, kCreateVisual = 0x126770,
+                           kSetVisual = 0x12a210, kMdtCtor = 0x134fb0, kVisualCtor = 0x134f00, kAlign64 = 0x127980,
+                           kShadowMdt = 0x136530, kArrangeShadow = 0x126b30, kMdt = 0x135aa0, kMemcpy = 0x1033b0;
+        constexpr uint32_t kFrameSize = 0x270;
+        constexpr std::initializer_list<Call::Save> kLoadSaves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
+            {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        constexpr std::initializer_list<Call::Save> kVisualSaves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
+            {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+
+        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
+        uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+
+        // n * 0x270 into v0, as the original multiplies (shifts, adds, a subtraction), each step a word.
+        void frames(const Call &call, int n)
+        {
+            auto &r = call.ctx->r;
+            r[2].ud[0] = sx(r[n].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + r[n].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 3);
+            r[2].ud[0] = sx(r[2].uw[0] - r[n].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 4);
+        }
+    }
+
+    // CFrameVu1 *LoadMDSFile(unsigned *file, CDataAlloc2<1> *alloc, int attr, char **shadowed, char **lit): the file
+    // (16-byte aligned, else a warning) after a cache flush; its frames (file + 8, 0x70 bytes each from file + 0x10)
+    // made as CFrameVu1s (0x270 bytes, new[] from the allocator), each whose name is not "dummy" (0x298DA8) set up:
+    // its virtual (+ 0x250, + 0x10), scale 1, no rotation, at 0, its matrix (sp + 0xB0, the entry's 4x4 at + 0x30), its
+    // name, parent (+ 0x2C: -1 none), and when it has a model (+ 0x28) its box's eight corners and its visual
+    // (CreateVisual, its attributes | 2 | 4 when named in `shadowed`, | 2 in `lit`). The array, or 0 for no file.
+    DC_ROUTINE(0x1262b0, "LoadMDSFile__FPUiP14CDataAlloc2<1>iPPcPPc", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        const auto sp = [&] { return call.sp(); };
+        switch (call.from)
+        {
+        case 0x126338: goto warned;
+        case 0x126344: goto flushed;
+        case 0x126398: goto reserved;
+        case 0x1263c8: goto allocated;
+        case 0x1263e8: goto constructed;
+        case 0x1263f8: goto frame;
+        case 0x126418: goto compared;
+        case 0x12644c: goto virtualDone;
+        case 0x12646c: goto scaled;
+        case 0x126488: goto rotated;
+        case 0x1264a4: goto placed;
+        case 0x1264b0: goto row;
+        case 0x1264bc: goto cell;
+        case 0x12650c: goto named;
+        case 0x12651c: goto matrixSet;
+        case 0x12652c: goto attrSet;
+        case 0x126548: goto parented;
+        case 0x126574: goto parented;
+        case 0x12659c: goto boxed;
+        case 0x1265b8: goto corner;
+        case 0x126648: goto shadowName;
+        case 0x126654: goto shadowCompared;
+        case 0x126694: goto litName;
+        case 0x1266a0: goto litCompared;
+        case 0x1266dc: goto visualMade;
+        case 0x1266f8: goto visualSet;
+        case 0x126710: goto visualSet;
+        default: break;
+        }
+        call.open(0x100, kLoadSaves);
+        r[21] = r[4], r[30] = r[5], r[20] = r[6];
+        word(call, sp() + 0xac) = r[7].uw[0];
+        word(call, sp() + 0xa8) = r[8].uw[0];
+        if (r[21].ud[0] == 0)
+        {
+            r[2] = r[0];
+            goto out;
+        }
+        r[2].ud[0] = r[21].ud[0] & 0xf;
+        if (sd(r[21].ud[0]) < 0 && r[2].ud[0] != 0)
+            r[2].ud[0] = sx(r[2].uw[0] - 0x10);
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = sx(0x298d90);
+            r[5] = r[21];
+            if (call.callGuest(8, kPrintf, 0x126338))
+                return;
+        }
+    warned:
+        r[4] = r[0];
+        if (call.callGuest(8, kFlushCache, 0x126344))
+            return;
+    flushed:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.mdsStarted)));
+        if (r[2].ud[0] == 0)
+        {
+            w.mdsLoaded = 0;
+            r[2].ud[0] = 1;
+            w.mdsStarted = 1;
+        }
+        r[17] = r[21];
+        r[21].ud[0] = sx(r[21].uw[0] + 0x10);
+        w.mdsVisualSize = 0;
+        r[2].ud[0] = sx(word(call, r[17].uw[0] + 8));
+        w.mdsFrameCount = static_cast<int32_t>(r[2].uw[0]);
+        r[3].ud[0] = sx(word(call, r[17].uw[0] + 8));
+        frames(call, 3);
+        r[5].ud[0] = sx(r[2].uw[0] >> 4);
+        r[4] = r[30];
+        if (call.callGuest(8, kReserve, 0x126398))
+            return;
+    reserved:
+        // new[] of count * 0x270 + 16 (the count first), in doublewords as the original computes it.
+        r[16].ud[0] = word(call, r[17].uw[0] + 8);
+        r[3].ud[0] = r[16].ud[0] << 2;
+        r[3].ud[0] = r[3].ud[0] + r[16].ud[0];
+        r[3].ud[0] = r[3].ud[0] << 3;
+        r[3].ud[0] = r[3].ud[0] - r[16].ud[0];
+        r[3].ud[0] = r[3].ud[0] << 4;
+        r[3].ud[0] = r[3].ud[0] + 0x10;
+        r[4].ud[0] = sx(r[3].uw[0]);
+        r[5] = r[2];
+        if (call.callGuest(8, kNewArray, 0x1263c8))
+            return;
+    allocated:
+        r[4] = r[2];
+        r[2].ud[0] = 0x130000;
+        r[5].ud[0] = sx(kFrameCtor);
+        r[6] = r[0];
+        r[7].ud[0] = kFrameSize;
+        r[8] = r[16];
+        if (call.callGuest(8, kConstructArray, 0x1263e8))
+            return;
+    constructed:
+        r[23] = r[2];
+        r[16] = r[0];
+        for (;;)
+        {
+            r[2].ud[0] = sx(word(call, r[17].uw[0] + 8));
+            r[2].ud[0] = r[16].ud[0] < r[2].ud[0] ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
+            if (call.checkpoint(32, 0x1263f8))
+                return;
+        frame:
+            r[18] = r[21];
+            r[21].ud[0] = sx(r[21].uw[0] + 0x70);
+            r[4].ud[0] = sx(r[18].uw[0] + 8);
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = sx(0x298da8);
+            r[6].ud[0] = 5;
+            if (call.callGuest(8, kMemcmp, 0x126418))
+                return;
+        compared:
+            if (r[2].ud[0] == 0)
+                goto next;
+            frames(call, 16);
+            r[19].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
+            r[4] = r[19];
+            r[25].ud[0] = sx(word(call, r[19].uw[0] + 0x250));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x10));
+            if (call.callGuest(8, r[25].uw[0], 0x12644c))
+                return;
+        virtualDone:
+            r[2].ud[0] = 0x3f800000;
+            f[13] = 0x3f800000, f[14] = f[13], f[12] = f[13];
+            r[4] = r[19];
+            if (call.callGuest(8, kSetScale, 0x12646c))
+                return;
+        scaled:
+            f[13] = 0, f[12] = f[13], f[14] = f[13];
+            r[4] = r[19];
+            if (call.callGuest(8, kRotate, 0x126488))
+                return;
+        rotated:
+            f[12] = 0, f[13] = f[12], f[14] = f[12];
+            r[4] = r[19];
+            if (call.callGuest(8, kSetPosition, 0x1264a4))
+                return;
+        placed:
+            // The entry's matrix (+ 0x30, 4x4) to sp + 0xB0.
+            r[3] = r[0];
+            for (;;)
+            {
+                r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
+                if (call.checkpoint(32, 0x1264b0))
+                    return;
+            row:
+                r[4] = r[0];
+                for (;;)
+                {
+                    r[2].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x1264bc))
+                        return;
+                cell:
+                    r[5].ud[0] = sx(r[3].uw[0] << 2);
+                    r[6].ud[0] = sx(r[4].uw[0] << 4);
+                    r[2].ud[0] = sx(r[6].uw[0] + r[18].uw[0]);
+                    r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+                    f[0] = word(call, r[2].uw[0] + 0x30);
+                    r[2].ud[0] = sx(r[6].uw[0] + sp());
+                    r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+                    word(call, r[2].uw[0] + 0xb0) = f[0];
+                    r[4].ud[0] = sx(r[4].uw[0] + 1);
+                }
+                r[3].ud[0] = sx(r[3].uw[0] + 1);
+            }
+            r[4].ud[0] = sx(r[19].uw[0] + 0x118);
+            r[5].ud[0] = sx(r[18].uw[0] + 8);
+            if (call.callGuest(8, kStrcpy, 0x12650c))
+                return;
+        named:
+            r[4] = r[19];
+            r[5].ud[0] = sx(sp() + 0xb0);
+            if (call.callGuest(8, kSetTransMatrix, 0x12651c))
+                return;
+        matrixSet:
+            r[4] = r[19];
+            r[5] = r[0];
+            if (call.callGuest(8, kSetFrameAttr, 0x12652c))
+                return;
+        attrSet:
+            r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x2c));
+            if (sd(r[3].ud[0]) < 0)
+            {
+                r[4] = r[19];
+                r[5] = r[0];
+                if (call.callGuest(8, kSetParent, 0x126548))
+                    return;
+            }
+            else
+            {
+                frames(call, 3);
+                r[5].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
+                r[4] = r[19];
+                if (call.callGuest(8, kSetParent, 0x126574))
+                    return;
+            }
+        parented:
+            r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x28));
+            if (r[2].ud[0] == 0)
+                goto next;
+            r[3].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x10));
+            r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[6].ud[0] = sx(word(call, r[3].uw[0] + 0xc));
+            r[4].ud[0] = sx(r[19].uw[0] + 0x10);
+            if (call.callGuest(8, kCreateBBox, 0x12659c))
+                return;
+        boxed:
+            // The box's eight corners (+ 0x30 + i * 16: each axis from the min, + 0x10, or the max, + 0x20; w 1).
+            r[2].ud[0] = sx(r[19].uw[0] + 0x20);
+            word(call, sp() + 0xf8) = r[2].uw[0];
+            r[2].ud[0] = sx(r[19].uw[0] + 0x10);
+            word(call, sp() + 0xfc) = r[2].uw[0];
+            r[3] = r[0];
+            for (;;)
+            {
+                r[2].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
+                if (call.checkpoint(32, 0x1265b8))
+                    return;
+            corner:
+                r[4].ud[0] = 0x3f800000;
+                r[2].ud[0] = sx(r[3].uw[0] << 4);
+                r[2].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+                word(call, r[2].uw[0] + 0x3c) = r[4].uw[0];
+                for (uint32_t axis = 0; axis < 3; ++axis)
+                {
+                    r[4].ud[0] = r[3].ud[0] & (1ull << axis);
+                    r[4].ud[0] = 0 < r[4].ud[0] ? 1 : 0;
+                    r[4].ud[0] = sx(r[4].uw[0] << 2);
+                    r[4].ud[0] = sx(r[4].uw[0] + sp());
+                    r[4].ud[0] = sx(word(call, r[4].uw[0] + 0xf8));
+                    f[0] = word(call, r[4].uw[0] + axis * 4);
+                    word(call, r[2].uw[0] + 0x30 + axis * 4) = f[0];
+                }
+                r[3].ud[0] = sx(r[3].uw[0] + 1);
+            }
+            word(call, sp() + 0xa4) = r[20].uw[0];
+            r[22].ud[0] = sx(word(call, sp() + 0xac));
+            r[2] = r[22];
+            if (r[2].ud[0] != 0)
+            {
+                for (;;)
+                {
+                    r[5].ud[0] = sx(word(call, r[22].uw[0]));
+                    if (r[5].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x126648))
+                        return;
+                shadowName:
+                    r[4].ud[0] = sx(r[19].uw[0] + 0x118);
+                    if (call.callGuest(8, kFrameNameComp, 0x126654))
+                        return;
+                shadowCompared:
+                    if (r[2].ud[0] != 0)
+                    {
+                        r[20].ud[0] |= 2;
+                        r[20].ud[0] |= 4;
+                        break;
+                    }
+                    r[22].ud[0] = sx(r[22].uw[0] + 4);
+                }
+            }
+            r[22].ud[0] = sx(word(call, sp() + 0xa8));
+            r[2] = r[22];
+            if (r[2].ud[0] != 0)
+            {
+                for (;;)
+                {
+                    r[5].ud[0] = sx(word(call, r[22].uw[0]));
+                    if (r[5].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x126694))
+                        return;
+                litName:
+                    r[4].ud[0] = sx(r[19].uw[0] + 0x118);
+                    if (call.callGuest(8, kFrameNameComp, 0x1266a0))
+                        return;
+                litCompared:
+                    if (r[2].ud[0] != 0)
+                    {
+                        r[20].ud[0] |= 2;
+                        break;
+                    }
+                    r[22].ud[0] = sx(r[22].uw[0] + 4);
+                }
+            }
+            r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x28));
+            r[4].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+            r[5] = r[30], r[6] = r[20];
+            if (call.callGuest(8, kCreateVisual, 0x1266dc))
+                return;
+        visualMade:
+            r[3].ud[0] = r[20].ud[0] & 2;
+            r[4] = r[19], r[5] = r[2];
+            if (call.callGuest(8, kSetVisual, r[3].ud[0] != 0 ? 0x1266f8 : 0x126710))
+                return;
+        visualSet:
+            r[20].ud[0] = sx(word(call, sp() + 0xa4));
+        next:
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        }
+        r[2].ud[0] = 1;
+        w.mdsLoaded = 1;
+        r[2] = r[23];
+    out:
+        call.close(0x100, kLoadSaves);
+    }
+    DC_RESUMES(0x1262b0, 0x126338, 0x126344, 0x126398, 0x1263c8, 0x1263e8, 0x1263f8, 0x126418, 0x12644c, 0x12646c,
+        0x126488, 0x1264a4, 0x1264b0, 0x1264bc, 0x12650c, 0x12651c, 0x12652c, 0x126548, 0x126574, 0x12659c, 0x1265b8,
+        0x126648, 0x126654, 0x126694, 0x1266a0, 0x1266dc, 0x1266f8, 0x126710);
+
+    // CVisualVu1 *CreateVisual(unsigned *model, CDataAlloc2<1> *alloc, int attr): the visual made in the allocator
+    // (attr 8: a CVisualMDTVu1, 0x30 bytes, its vtable 0x2A1180 when also 2; else 2: a CVisualMDTVu1 as constructed;
+    // else a CVisualVu1, 0x20 bytes), initialized (its virtual + 8), its packets built from the model (attr 8: the
+    // shadow's, 0x136530, and the model arranged for it; else 0x135AA0), their size (+ 0x1C) reserved and added to
+    // the running total; with attr 2 the model copied into the allocator (and handed to its virtual + 0xC), attr 0x10
+    // its flag (+ 0x24), attr 4 (without 0x10) a second packet set (+ 0x28, + 0x2C). 0 for no model.
+    DC_ROUTINE(0x126770, "CreateVisual__FPUiP14CDataAlloc2<1>i", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        World &w = world();
+        // The packets' source: the allocator's (+ 0) at its count (+ 8) * 16, in a1; a0 the visual, a2 the model.
+        const auto source = [&] {
+            r[2].ud[0] = sx(word(call, r[21].uw[0] + 8));
+            r[3].ud[0] = sx(r[2].uw[0] << 4);
+            r[2].ud[0] = sx(word(call, r[21].uw[0]));
+            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[16], r[6] = r[22];
+        };
+        switch (call.from)
+        {
+        case 0x1267e0: goto reservedA;
+        case 0x1267f0: goto newA;
+        case 0x126808: goto constructedA;
+        case 0x12682c: goto reservedB;
+        case 0x12683c: goto newB;
+        case 0x126850: goto constructedB;
+        case 0x126878: goto reservedC;
+        case 0x126888: goto newC;
+        case 0x1268a0: goto constructedC;
+        case 0x1268c4: goto reservedD;
+        case 0x1268d4: goto newD;
+        case 0x1268e8: goto constructedD;
+        case 0x126900: goto initialized;
+        case 0x12690c: goto aligned;
+        case 0x126938: goto shadowBuilt;
+        case 0x126954: goto built;
+        case 0x126984: goto built;
+        case 0x126994: goto sized;
+        case 0x1269b0: goto aligned2;
+        case 0x1269c4: goto aligned3;
+        case 0x1269e0: goto copyReserved;
+        case 0x1269f8: goto copied;
+        case 0x126a18: goto handed;
+        case 0x126a4c: goto aligned4;
+        case 0x126a7c: goto secondBuilt;
+        case 0x126ab4: goto secondBuilt;
+        case 0x126ac4: goto secondSized;
+        case 0x126af0: goto done;
+        default: break;
+        }
+        call.open(0x90, kVisualSaves);
+        r[22] = r[4], r[21] = r[5], r[20] = r[6];
+        if (r[22].ud[0] == 0)
+        {
+            r[2] = r[0];
+            goto out;
+        }
+        r[17].ud[0] = r[20].ud[0] & 2;
+        if (r[17].ud[0] != 0)
+        {
+            r[2].ud[0] = r[20].ud[0] & 8;
+            if (r[2].ud[0] != 0)
+            {
+                r[4] = r[21];
+                r[5].ud[0] = 3;
+                if (call.callGuest(8, kReserve, 0x1267e0))
+                    return;
+            reservedA:
+                r[4].ud[0] = 0x30;
+                r[5] = r[2];
+                if (call.callGuest(8, kNew, 0x1267f0))
+                    return;
+            newA:
+                r[16] = r[2];
+                if (r[16].ud[0] != 0)
+                {
+                    r[4] = r[16];
+                    if (call.callGuest(8, kMdtCtor, 0x126808))
+                        return;
+                constructedA:
+                    r[2].ud[0] = 0x2a0000;
+                    r[2].ud[0] = sx(0x2a1180);
+                    word(call, r[16].uw[0] + 8) = r[2].uw[0];
+                }
+                goto made;
+            }
+            r[4] = r[21];
+            r[5].ud[0] = 3;
+            if (call.callGuest(8, kReserve, 0x12682c))
+                return;
+        reservedB:
+            r[4].ud[0] = 0x30;
+            r[5] = r[2];
+            if (call.callGuest(8, kNew, 0x12683c))
+                return;
+        newB:
+            if (r[2].ud[0] != 0)
+            {
+                r[4] = r[2];
+                if (call.callGuest(8, kMdtCtor, 0x126850))
+                    return;
+            }
+        constructedB:
+            r[16] = r[2];
+            goto made;
+        }
+        r[2].ud[0] = r[20].ud[0] & 8;
+        if (r[2].ud[0] != 0)
+        {
+            r[4] = r[21];
+            r[5].ud[0] = 3;
+            if (call.callGuest(8, kReserve, 0x126878))
+                return;
+        reservedC:
+            r[4].ud[0] = 0x30;
+            r[5] = r[2];
+            if (call.callGuest(8, kNew, 0x126888))
+                return;
+        newC:
+            r[16] = r[2];
+            if (r[16].ud[0] != 0)
+            {
+                r[4] = r[16];
+                if (call.callGuest(8, kMdtCtor, 0x1268a0))
+                    return;
+            constructedC:
+                r[2].ud[0] = 0x2a0000;
+                r[2].ud[0] = sx(0x2a1180);
+                word(call, r[16].uw[0] + 8) = r[2].uw[0];
+            }
+            goto made;
+        }
+        r[4] = r[21];
+        r[5].ud[0] = 2;
+        if (call.callGuest(8, kReserve, 0x1268c4))
+            return;
+    reservedD:
+        r[4].ud[0] = 0x20;
+        r[5] = r[2];
+        if (call.callGuest(8, kNew, 0x1268d4))
+            return;
+    newD:
+        if (r[2].ud[0] != 0)
+        {
+            r[4] = r[2];
+            if (call.callGuest(8, kVisualCtor, 0x1268e8))
+                return;
+        }
+    constructedD:
+        r[16] = r[2];
+
+    made:
+        r[4] = r[16];
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 8));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 8));
+        if (call.callGuest(8, r[25].uw[0], 0x126900))
+            return;
+    initialized:
+        r[4] = r[21];
+        if (call.callGuest(8, kAlign64, 0x12690c))
+            return;
+    aligned:
+        r[19].ud[0] = r[20].ud[0] & 8;
+        if (r[19].ud[0] != 0)
+        {
+            source();
+            if (call.callGuest(8, kShadowMdt, 0x126938))
+                return;
+        shadowBuilt:
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+            word(call, r[16].uw[0] + 0x28) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+            word(call, r[16].uw[0] + 0x2c) = r[2].uw[0];
+            r[4] = r[22];
+            if (call.callGuest(8, kArrangeShadow, 0x126954))
+                return;
+        }
+        else
+        {
+            source();
+            r[7] = r[0], r[8] = r[0];
+            if (call.callGuest(8, kMdt, 0x126984))
+                return;
+        }
+    built:
+        r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x1c));
+        r[4] = r[21];
+        if (call.callGuest(8, kReserve, 0x126994))
+            return;
+    sized:
+        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x1c));
+        r[2].ud[0] = sx(static_cast<uint32_t>(w.mdsVisualSize));
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        w.mdsVisualSize = static_cast<int32_t>(r[2].uw[0]);
+        r[4] = r[21];
+        if (call.callGuest(8, kAlign64, 0x1269b0))
+            return;
+    aligned2:
+        if (r[17].ud[0] == 0)
+            goto last;
+        r[4] = r[21];
+        if (call.callGuest(8, kAlign64, 0x1269c4))
+            return;
+    aligned3:
+        // The model copied (its size + 8, in 16-byte units + 1, reserved).
+        r[18].ud[0] = sx(r[22].uw[0] + 8);
+        r[2].ud[0] = sx(word(call, r[22].uw[0] + 8));
+        r[2].ud[0] = sx(r[2].uw[0] >> 4);
+        r[5].ud[0] = sx(r[2].uw[0] + 1);
+        r[4] = r[21];
+        if (call.callGuest(8, kReserve, 0x1269e0))
+            return;
+    copyReserved:
+        r[23] = r[2];
+        r[4] = r[23], r[5] = r[22];
+        r[6].ud[0] = sx(word(call, r[18].uw[0]));
+        if (call.callGuest(8, kMemcpy, 0x1269f8))
+            return;
+    copied:
+        if (r[17].ud[0] != 0)
+        {
+            r[4] = r[16], r[5] = r[23];
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 8));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc));
+            if (call.callGuest(8, r[25].uw[0], 0x126a18))
+                return;
+        }
+    handed:
+        r[3].ud[0] = r[20].ud[0] & 0x10;
+        if (r[3].ud[0] != 0)
+        {
+            r[2].ud[0] = 1;
+            word(call, r[16].uw[0] + 0x24) = 1;
+        }
+        r[2].ud[0] = r[20].ud[0] & 4;
+        if (r[2].ud[0] == 0 || r[3].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+            word(call, r[16].uw[0] + 0x28) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+            word(call, r[16].uw[0] + 0x2c) = r[2].uw[0];
+            goto last;
+        }
+        r[4] = r[21];
+        if (call.callGuest(8, kAlign64, 0x126a4c))
+            return;
+    aligned4:
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+        word(call, r[16].uw[0] + 0x28) = r[2].uw[0];
+        source();
+        if (r[19].ud[0] != 0)
+        {
+            if (call.callGuest(8, kShadowMdt, 0x126a7c))
+                return;
+        }
+        else
+        {
+            r[7] = r[0], r[8] = r[0];
+            if (call.callGuest(8, kMdt, 0x126ab4))
+                return;
+        }
+    secondBuilt:
+        r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x1c));
+        r[4] = r[21];
+        if (call.callGuest(8, kReserve, 0x126ac4))
+            return;
+    secondSized:
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+        word(call, r[16].uw[0] + 0x2c) = r[2].uw[0];
+    last:
+        r[4] = r[21];
+        if (call.callGuest(8, kAlign64, 0x126af0))
+            return;
+    done:
+        r[2] = r[16];
+    out:
+        call.close(0x90, kVisualSaves);
+    }
+    DC_RESUMES(0x126770, 0x1267e0, 0x1267f0, 0x126808, 0x12682c, 0x12683c, 0x126850, 0x126878, 0x126888, 0x1268a0,
+        0x1268c4, 0x1268d4, 0x1268e8, 0x126900, 0x12690c, 0x126938, 0x126954, 0x126984, 0x126994, 0x1269b0, 0x1269c4,
+        0x1269e0, 0x1269f8, 0x126a18, 0x126a4c, 0x126a7c, 0x126ab4, 0x126ac4, 0x126af0);
+}

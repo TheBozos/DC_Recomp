@@ -169,8 +169,9 @@ int main(int argc, char **argv)
     d.setFunctions(dc_function_table, dc_function_count, dc_resume_table, dc_resume_count);
     bozo::port::Registry registry;
     dc::install(d.runtime(), registry);
-    dc::cheats::install(d.runtime(), registry);
-    dc::warp::install(d.runtime(), registry);
+    // The hooks below wrap game functions: theirs run the decompiled routines once bound (below), as the Options do.
+    dc::cheats::install(d.runtime(), registry, dc::decomp::portOriginal);
+    dc::warp::install(d.runtime(), registry, dc::decomp::portOriginal);
     dc::camera::install(d.runtime(), registry);
     // The Options handlers it wraps run the decompiled MenuOptionKey and DrawMenuOption once bound (below).
     dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu, dc::decomp::portOriginal);

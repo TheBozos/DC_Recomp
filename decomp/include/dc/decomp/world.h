@@ -1279,6 +1279,15 @@ namespace dc::decomp
         uint32_t dunNumber = 0;                    // was 0x2A3594 (gp - 0x625C)
         // The floor's collision data (its CCollisionData: the shots', bombs' and monsters' hits).
         uint32_t dunCollision = 0;                 // was 0x2A35E0 (gp - 0x6210)
+        // The option menu:
+        // The option menu's config (an SV_CONFIG_SYS * into the save data: GetConfigData; InitMenuOption,
+        // ExitMenuOption).
+        uint32_t menuOptionConfig = 0;             // was 0x2A2F04 (gp - 0x68EC)
+        // The dungeon-entry menu:
+        // The dungeon-entry menu's frames while loading (InitDunEnterMenu clears it, DunEnterMenuKey counts).
+        uint32_t dunEnterLoadFrame = 0;            // was 0x2A2F50 (gp - 0x68A0)
+        // The dungeon-entry menu's dungeon status (a CDngStatusData * into the save data, from gp - 0x6388).
+        uint32_t dunEnterStatus = 0;               // was 0x2A2F5C (gp - 0x6894)
         int32_t mainOldMap = 0;          // was 0x2A251C (gp - 0x72D4): the map main ran before (-1 none)
         uint32_t edWorldMapResult = 0;   // was 0x2A2A24 (gp - 0x6DCC): where the world map's pick goes (guest)
         int32_t edFadePriority = 0;      // was 0x2A289C (gp - 0x6F54): the pending fade to an event's priority

@@ -329,4 +329,135 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23f850, 0x23f874);
+
+    // int CStockItem::SearchItem(int): an item's place in the stock (printed if none).
+    DC_ROUTINE(0x23f890, "SearchItem__10CStockItemFi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x23f8e4: goto L23f8e4;
+        case 0x23f948: goto L23f948;
+        case 0x23f9a4: goto L23f9a4;
+        case 0x23f9ec: goto L23f9ec;
+        case 0x23fa04: goto L23fa04;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[1].ud[0] = sd(r[5].ud[0]) < 81 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L23f8b4;
+        r[2] = {};
+        goto L23fa08;
+    L23f8b4:
+        r[16] = {};
+        if (sd(r[5].ud[0]) <= 0)
+            goto L23f8cc;
+        r[2].ud[0] = sd(r[5].ud[0]) < 81 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L23f8d8;
+    L23f8cc:
+        r[2].ud[0] = sd(r[5].ud[0]) < 257 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L23f924;
+    L23f8d8:
+        r[3] = {};
+        goto L23f910;
+    L23f8e4:
+        r[2].ud[0] = sx(r[3].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xf0)));
+        if (r[2].ud[0] != r[5].ud[0])
+            goto L23f90c;
+        r[16].ud[0] = 1;
+        goto L23f9d4;
+    L23f90c:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L23f910:
+        r[2].ud[0] = sd(r[3].ud[0]) < 30 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x23f8e4))
+                return;
+            goto L23f8e4;
+        }
+        goto L23f9d4;
+    L23f924:
+        r[2].ud[0] = sd(r[5].ud[0]) < 81 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L23f980;
+        r[1].ud[0] = sd(r[5].ud[0]) < 132 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L23f980;
+        r[3] = {};
+        goto L23f96c;
+    L23f948:
+        r[2].ud[0] = sx(r[3].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x1e00)));
+        if (r[2].ud[0] != r[5].ud[0])
+            goto L23f968;
+        r[16].ud[0] = 1;
+        goto L23f9d4;
+    L23f968:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L23f96c:
+        r[2].ud[0] = sd(r[3].ud[0]) < 30 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x23f948))
+                return;
+            goto L23f948;
+        }
+        goto L23f9d4;
+    L23f980:
+        r[2].ud[0] = sd(r[5].ud[0]) < 132 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L23f9d4;
+        r[1].ud[0] = sd(r[5].ud[0]) < 256 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L23f9d4;
+        r[3] = {};
+        goto L23f9c8;
+    L23f9a4:
+        r[2].ud[0] = sx(r[3].uw[0] << 1);
+        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        if (r[5].ud[0] != r[2].ud[0])
+            goto L23f9c4;
+        r[16].ud[0] = 1;
+        goto L23f9d4;
+    L23f9c4:
+        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+    L23f9c8:
+        r[2].ud[0] = sd(r[3].ud[0]) < 60 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x23f9a4))
+                return;
+            goto L23f9a4;
+        }
+    L23f9d4:
+        if (r[16].ud[0] == 0)
+            goto L23f9f4;
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29fc00;
+        if (call.callGuest(8, 0x104698, 0x23f9ec)) // printf
+            return;
+    L23f9ec:
+        goto L23fa04;
+    L23f9f4:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29fc20;
+        if (call.callGuest(8, 0x104698, 0x23fa04)) // printf
+            return;
+    L23fa04:
+        r[2] = r[16];
+    L23fa08:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x23f890, 0x23f8e4, 0x23f948, 0x23f9a4, 0x23f9ec, 0x23fa04);
 }

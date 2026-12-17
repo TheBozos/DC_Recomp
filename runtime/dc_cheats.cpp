@@ -588,11 +588,12 @@ namespace dc::cheats
     void requestSpawn(int id,int count){if(spawnable(id))pendingSpawn.store(uint32_t(id)|uint32_t(std::clamp(count,1,10))<<16,std::memory_order_relaxed);}
     void refreshPlayer(const uint8_t *r,const R5900Context *c){publishPlayer(r,playerStatus(r,c));buildSpawnList(r);}
     void applyPlayerEdits(uint8_t *r,const R5900Context *c){editPlayer(r,playerStatus(r,c));}
-    void install(Runtime &runtime, bozo::port::Registry &registry)
+    void install(Runtime &runtime, bozo::port::Registry &registry, Original (*original)(Runtime &, uint32_t))
     {
-        addLife = runtime.functions.generated(kAddLife); setLife = runtime.functions.generated(kSetLife);
-        addDrink = runtime.functions.generated(kAddDrink); step = runtime.functions.generated(kStep);
-        wear = runtime.functions.generated(kWear);
+        const auto resolve = [&](uint32_t a) { return original ? original(runtime, a) : runtime.functions.generated(a); };
+        addLife = resolve(kAddLife); setLife = resolve(kSetLife);
+        addDrink = resolve(kAddDrink); step = resolve(kStep);
+        wear = resolve(kWear);
         if (!addLife || !setLife || !addDrink || !step || !wear) throw std::runtime_error("cheats: resource routines unavailable");
         registry.registerFunction(kAddLife, addLifeHook); registry.registerFunction(kSetLife, setLifeHook);
         registry.registerFunction(kAddDrink, addDrinkHook); registry.registerFunction(kStep, stepHook);

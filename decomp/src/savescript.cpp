@@ -907,4 +907,90 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1bd400, 0x1bd420);
+
+    // int _SGET_REQUEST(RS_STACKDATA *, int): the script command that pushes a request's state (GetGrdData).
+    DC_ROUTINE(0x195890, "_SGET_REQUEST__FP12RS_STACKDATAi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1958a8: goto L1958a8;
+        case 0x1958b8: goto L1958b8;
+        case 0x1958d0: goto L1958d0;
+        case 0x1958ec: goto L1958ec;
+        case 0x195930: goto L195930;
+        case 0x19596c: goto L19596c;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+        if (call.callGuest(8, 0x18a350, 0x1958a8)) // GetStackInt
+            return;
+    L1958a8:
+        r[5].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        if (call.callGuest(8, 0x157fb0, 0x1958b8)) // CSaveData::GetGrdData
+            return;
+    L1958b8:
+        if (r[2].ud[0] != 0)
+            goto L1958dc;
+        r[4] = r[16];
+        r[5] = {};
+        if (call.callGuest(8, 0x18a3e0, 0x1958d0)) // SetStack
+            return;
+    L1958d0:
+        r[2] = {};
+        goto L195970;
+    L1958dc:
+        r[5] = {};
+        r[4] = {};
+        goto L195908;
+    L1958ec:
+        r[3].ud[0] = sx(r[4].uw[0] << 2);
+        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+        if (r[3].ud[0] == 0)
+            goto L195904;
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L195904:
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L195908:
+        r[3].ud[0] = sd(r[4].ud[0]) < 24 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1958ec))
+                return;
+            goto L1958ec;
+        }
+        r[6].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[5].ud[0] != r[6].ud[0])
+            goto L195938;
+        r[4] = r[16];
+        r[5].ud[0] = 0x64;
+        if (call.callGuest(8, 0x18a3e0, 0x195930)) // SetStack
+            return;
+    L195930:
+        goto L19596c;
+    L195938:
+        r[4] = r[16];
+        r[2].ud[0] = sx(r[5].uw[0] << 2);
+        r[3].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
+        r[2].ud[0] = sx(r[3].uw[0] << 2);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 2);
+        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[6].uw[0]);
+        if (r[6].ud[0] != 0)
+            goto L195960;
+        call.ctx->pc = 0x19595c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+    L195960:
+        r[5].ud[0] = call.ctx->lo;
+        if (call.callGuest(8, 0x18a3e0, 0x19596c)) // SetStack
+            return;
+    L19596c:
+        r[2].ud[0] = 1;
+    L195970:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x195890, 0x1958a8, 0x1958b8, 0x1958d0, 0x1958ec, 0x195930, 0x19596c);
 }

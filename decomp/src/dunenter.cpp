@@ -362,7 +362,7 @@ namespace dc::game
     // background read is in (ReadBGSync) and not yet loaded (0x1DA8B8C), its texture block (0x294180's entry, block
     // 0x1DA8B8D) reloaded with "dunenter.img", the "dunenter" (dunEnterTexture) and "kaisou" (world.h:
     // dunEnterFloorTexture) textures found, its messages (dunlog.bin) set, the message window made; while loading a
-    // frame counted (gp - 0x68A0). Loaded, its frame counted (0x1DA8D28) to 31: mode 0, or 2 with the last floor
+    // frame counted (dunEnterLoadFrame). Loaded, its frame counted (0x1DA8D28) to 31: mode 0, or 2 with the last floor
     // (0x1DA8B83) picked (0x1DA8B90) when there is one (1). 2 (closing): 47 frames, then 1. 0: the cursor's floor
     // (0x1DA8B82) and the list's top (0x1DA8B81) moved by up / down (0x1000 / 0x4000) or five at a time (0x200A /
     // 0x8005), kept in the floors (0x1DA8B8F) with five shown; a jump of five or more rows resets the scroll bar's
@@ -543,9 +543,9 @@ namespace dc::game
             return;
         goto wait;
     counted:
-        r[2].ud[0] = sx(gpWord(call, -0x68a0));
+        r[2].ud[0] = sx(world().dunEnterLoadFrame);
         r[2].ud[0] = sx(r[2].uw[0] + 1);
-        gpWord(call, -0x68a0) = r[2].uw[0];
+        world().dunEnterLoadFrame = r[2].uw[0];
     wait:
         r[2].ud[0] = get(kLoaded);
         if (r[2].ud[0] != 0)
@@ -2208,4 +2208,312 @@ namespace dc::game
         call.close(0x80, saves);
     }
     DC_RESUMES(0x228270, 0x2282d8, 0x22832c);
+
+    namespace
+    {
+        // The game's CSaveData * (0x2A250C, .sdata; written by nothing, so it stays in guest RAM).
+        constexpr int16_t kSaveData = -0x72e4;
+    }
+
+    // int InitDunEnterMenu(int, int, int): the dungeon-entry menu set up: its status (dunEnterStatus), the floors'
+    // Atlas and kills, its background and messages read (dunEnterLoadFrame cleared).
+    DC_ROUTINE(0x226110, "InitDunEnterMenu__Fiii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        World &w = world();
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
+                                                                    {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x226148: goto L226148;
+        case 0x226158: goto L226158;
+        case 0x226168: goto L226168;
+        case 0x226180: goto L226180;
+        case 0x226194: goto L226194;
+        case 0x2261ac: goto L2261ac;
+        case 0x2261c0: goto L2261c0;
+        case 0x2261c8: goto L2261c8;
+        case 0x226270: goto L226270;
+        case 0x2262b8: goto L2262b8;
+        case 0x2262dc: goto L2262dc;
+        case 0x226300: goto L226300;
+        case 0x2262a4: goto L2262a4;
+        case 0x226410: goto L226410;
+        case 0x226428: goto L226428;
+        case 0x2264dc: goto L2264dc;
+        case 0x2264f0: goto L2264f0;
+        default: break;
+        }
+        call.open(0xb0, saves);
+        r[18] = r[4];
+        r[20] = r[5];
+        r[17] = r[6];
+        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[6].ud[0] = 1;
+        if (call.callGuest(8, 0x158870, 0x226148)) // CSaveData::QuestDungeon
+            return;
+    L226148:
+        r[2].ud[0] = sx(gpWord(call, -0x6388));
+        w.dunEnterStatus = r[2].uw[0];
+        if (call.callGuest(8, 0x13ecc0, 0x226158)) // StartReadBG
+            return;
+    L226158:
+        r[16].ud[0] = sx(gpWord(call, -0x746c));
+        r[4] = r[16];
+        if (call.callGuest(8, 0x22bc00, 0x226168)) // MenuCalcBufAlignment
+            return;
+    L226168:
+        r[16] = r[2];
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b80) = static_cast<uint8_t>(r[20].uw[0]);
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        if (call.callGuest(8, 0x22ba50, 0x226180)) // GetPathReadDifferntLang
+            return;
+    L226180:
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x29ee80;
+        if (call.callGuest(8, 0x1052f0, 0x226194)) // strcat
+            return;
+    L226194:
+        r[1].ud[0] = 0x1db0000;
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b80)));
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[5] = r[4];
+        if (call.callGuest(8, 0x105058, 0x2261ac)) // sprintf
+            return;
+    L2261ac:
+        r[4].ud[0] = sx(call.sp() + 0x60);
+        r[5] = r[16];
+        r[6].ud[0] = sx(call.sp() + 0xac);
+        if (call.callGuest(8, 0x13eab0, 0x2261c0)) // LoadFileBG
+            return;
+    L2261c0:
+        if (call.callGuest(8, 0x13ece0, 0x2261c8)) // ReadBG
+            return;
+    L2261c8:
+        w.dunEnterLoadFrame = 0;
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b8d) = static_cast<uint8_t>(r[18].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b8c) = static_cast<uint8_t>(0);
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b8e) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da8d28) = 0;
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da8d24) = static_cast<uint16_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b83) = static_cast<uint8_t>(r[17].uw[0]);
+        if (sd(r[17].ud[0]) < 0)
+            goto L22621c;
+        r[3].ud[0] = 3;
+        r[1].ud[0] = 0x1db0000;
+        half(call, 0x1da8d24) = static_cast<uint16_t>(r[3].uw[0]);
+        goto L2264f4;
+    L22621c:
+        r[16].ud[0] = sx(0xffffffff);
+        r[2].ud[0] = sx(w.dunEnterStatus);
+        r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
+        r[17].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x42bf)));
+        r[2].ud[0] = 5;
+        if (r[20].ud[0] != r[2].ud[0])
+            goto L226270;
+        r[3].ud[0] = sx(r[20].uw[0] << 2);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x294150;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+            goto L22625c;
+        r[17].ud[0] = sx(r[3].uw[0] - 0x1);
+    L22625c:
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29ee98;
+        r[5] = r[17];
+        if (call.callGuest(8, 0x104698, 0x226270)) // printf
+            return;
+    L226270:
+        if (sd(r[17].ud[0]) < 0)
+            goto L22628c;
+        r[2].ud[0] = sx(r[17].uw[0] + 0x1);
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b8f) = static_cast<uint8_t>(r[2].uw[0]);
+        goto L226298;
+    L22628c:
+        r[2].ud[0] = 1;
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b8f) = static_cast<uint8_t>(r[2].uw[0]);
+    L226298:
+        r[17] = {};
+        goto L226350;
+    L2262a4:
+        r[4].ud[0] = sx(w.dunEnterStatus);
+        r[5] = r[20];
+        r[6] = r[17];
+        if (call.callGuest(8, 0x1bf7f0, 0x2262b8)) // CDngStatusData::GetMaxAtraNum
+            return;
+    L2262b8:
+        r[3].ud[0] = 0x1db0000;
+        r[3].ud[0] = 0x1da8b91;
+        r[19].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+        byte(call, r[19].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4].ud[0] = sx(w.dunEnterStatus);
+        r[5] = r[20];
+        r[6] = r[17];
+        if (call.callGuest(8, 0x1bf770, 0x2262dc)) // CDngStatusData::GetAtraNum
+            return;
+    L2262dc:
+        r[3].ud[0] = 0x1db0000;
+        r[3].ud[0] = 0x1da8bf5;
+        r[18].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+        byte(call, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4].ud[0] = sx(w.dunEnterStatus);
+        r[5] = r[20];
+        r[6] = r[17];
+        if (call.callGuest(8, 0x1bf740, 0x226300)) // CDngStatusData::ChkKills
+            return;
+    L226300:
+        r[4].ud[0] = sx(r[17].uw[0] << 1);
+        r[3].ud[0] = 0x1db0000;
+        r[3].ud[0] = 0x1da8c5a;
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[1].ud[0] = sd(r[2].ud[0]) < 1000 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L22632c;
+        r[2].ud[0] = 0x3e7;
+        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+    L22632c:
+        r[2].ud[0] = sx(0xffffffff);
+        if (r[16].ud[0] != r[2].ud[0])
+            goto L22634c;
+        r[3].ud[0] = byte(call, r[19].uw[0]);
+        r[2].ud[0] = byte(call, r[18].uw[0]);
+        if (r[3].ud[0] == r[2].ud[0])
+            goto L22634c;
+        r[16] = r[17];
+    L22634c:
+        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+    L226350:
+        r[3].ud[0] = sx(r[20].uw[0] << 2);
+        r[2].ud[0] = 0x290000;
+        r[2].ud[0] = 0x294150;
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x2262a4))
+                return;
+            goto L2262a4;
+        }
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b82) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b82)));
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b81) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = sd(r[16].ud[0]) < 0 ? 1 : 0;
+        if (r[1].ud[0] != 0)
+            goto L2263b8;
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b82) = static_cast<uint8_t>(r[16].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b82)));
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b81) = static_cast<uint8_t>(r[2].uw[0]);
+    L2263b8:
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[2].ud[0] = sx(r[2].uw[0] - 0x5);
+        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L2263f8;
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b81) = static_cast<uint8_t>(r[2].uw[0]);
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        if (sd(r[2].ud[0]) >= 0)
+            goto L2263f8;
+        r[1].ud[0] = 0x1db0000;
+        byte(call, 0x1da8b81) = static_cast<uint8_t>(0);
+    L2263f8:
+        r[1].ud[0] = 0x1db0000;
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b82)));
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29eeb0;
+        if (call.callGuest(8, 0x104698, 0x226410)) // printf
+            return;
+    L226410:
+        r[1].ud[0] = 0x1db0000;
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[2].ud[0] = 0x2a0000;
+        r[4].ud[0] = 0x29eed0;
+        if (call.callGuest(8, 0x104698, 0x226428)) // printf
+            return;
+    L226428:
+        r[2].ud[0] = 0x42200000;
+        f[1] = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x42ec0000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fsub(call.ctx, f[0], f[1]);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da8b84) = f[0];
+        r[1].ud[0] = 0x1db0000;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[1].ud[0] = sd(r[3].ud[0]) < 5 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L226478;
+        r[3].ud[0] = 5;
+    L226478:
+        r[2].ud[0] = 0x42d80000;
+        f[1] = r[2].uw[0];
+        r[1].ud[0] = 0x1db0000;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+        f[0] = r[3].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+        r[2].ud[0] = 0x42f40000;
+        f[0] = r[2].uw[0];
+        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        r[1].ud[0] = 0x1db0000;
+        word(call, 0x1da8b88) = f[0];
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0xf00f;
+        r[6].ud[0] = 0x1e;
+        r[7].ud[0] = 5;
+        if (call.callGuest(8, 0x12b560, 0x2264dc)) // CGamePad::SetAutoRepeat
+            return;
+    L2264dc:
+        r[2].ud[0] = 0x1cc0000;
+        r[4].ud[0] = 0x1cbc540;
+        r[5].ud[0] = 0x78;
+        if (call.callGuest(8, 0x12b920, 0x2264f0)) // CGamePad::MenuModeOn
+            return;
+    L2264f0:
+        r[2].ud[0] = 1;
+    L2264f4:
+        call.close(0xb0, saves);
+    }
+    DC_RESUMES(0x226110, 0x226148, 0x226158, 0x226168, 0x226180, 0x226194, 0x2261ac, 0x2261c0, 0x2261c8, 0x226270,
+               0x2262b8, 0x2262dc, 0x226300, 0x2262a4, 0x226410, 0x226428, 0x2264dc, 0x2264f0);
 }

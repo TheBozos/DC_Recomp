@@ -21,6 +21,9 @@ namespace dc::game
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
+        uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint64_t shalf(const Call &call, uint32_t a)
         {
@@ -653,4 +656,407 @@ namespace dc::game
     }
     DC_RESUMES(0x1fc220, 0x1fc284, 0x1fc298, 0x1fc2a8, 0x1fc31c, 0x1fc370, 0x1fc3e8, 0x1fc444, 0x1fc4a4, 0x1fc4bc,
                0x1fc4c8, 0x1fc534, 0x1fc5b0, 0x1fc5ec, 0x1fc630, 0x1fc63c, 0x1fc670, 0x1fc688, 0x1fc694, 0x1fc71c);
+
+    namespace
+    {
+        // The game's CSaveData * (0x2A250C, .sdata; written by nothing, so it stays in guest RAM).
+        constexpr int16_t kSaveData = -0x72e4;
+    }
+
+    // int BattleSubWeaponDmg(float, int): a sub weapon's use in battle: its active item spent, its attachments, the
+    // message and sound.
+    DC_ROUTINE(0x1b5d90, "BattleSubWeaponDmg__Ffi", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
+                                                                    {17, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x1b5e28: goto L1b5e28;
+        case 0x1b5f38: goto L1b5f38;
+        case 0x1b5f50: goto L1b5f50;
+        case 0x1b5f98: goto L1b5f98;
+        case 0x1b5fcc: goto L1b5fcc;
+        case 0x1b600c: goto L1b600c;
+        case 0x1b6050: goto L1b6050;
+        case 0x1b605c: goto L1b605c;
+        case 0x1b60b0: goto L1b60b0;
+        case 0x1b60bc: goto L1b60bc;
+        case 0x1b60dc: goto L1b60dc;
+        case 0x1b6140: goto L1b6140;
+        case 0x1b614c: goto L1b614c;
+        case 0x1b616c: goto L1b616c;
+        case 0x1b6094: goto L1b6094;
+        case 0x1b6220: goto L1b6220;
+        case 0x1b629c: goto L1b629c;
+        default: break;
+        }
+        call.open(0x90, saves);
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        f[21] = f[12];
+        r[20] = r[4];
+        r[2].ud[0] = 0x270000;
+        r[2].ud[0] = 0x26b1d0;
+        r[4].ud[0] = sx(call.sp() + 0x70);
+        bozo::load128(call.ram, call.ctx, call.rt, r[2].uw[0], &r[3]);
+        r[2].ud[0] = dword(call, 0x26b1e0);
+        bozo::store128(call.ram, call.ctx, call.rt, r[4].uw[0], &r[3]);
+        dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
+        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x4)));
+        r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
+        r[2].ud[0] = sx(r[3].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = 0xaa8;
+        r[19].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+        r[2].ud[0] = sx(r[4].uw[0] + r[19].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[18].ud[0] = sx(r[2].uw[0] + 0x450c);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+        r[2].ud[0] = 0x10c;
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1b5e3c;
+        r[4].ud[0] = sx(gpWord(call, kSaveData));
+        r[5].ud[0] = 0x30;
+        if (call.callGuest(8, 0x158200, 0x1b5e28)) // CSaveData::GetGameFlag
+            return;
+    L1b5e28:
+        if (r[2].ud[0] != 0)
+            goto L1b5e3c;
+        r[2] = {};
+        goto L1b62d4;
+    L1b5e3c:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xee)));
+        r[2].ud[0] = r[3].ud[0] & 0x200;
+        if (r[2].ud[0] == 0)
+            goto L1b5e5c;
+        r[2].ud[0] = 0x3f000000;
+        f[0] = r[2].uw[0];
+        f[21] = bozo::fmul(call.ctx, f[21], f[0]);
+    L1b5e5c:
+        r[2].ud[0] = r[3].ud[0] & 0x100;
+        if (r[2].ud[0] == 0)
+            goto L1b5e78;
+        r[2].ud[0] = 0x40000000;
+        f[0] = r[2].uw[0];
+        f[21] = bozo::fmul(call.ctx, f[21], f[0]);
+    L1b5e78:
+        r[2].ud[0] = sx(r[16].uw[0] << 2);
+        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
+        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
+        r[2].ud[0] = sx(r[3].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+        if (r[17].ud[0] != r[2].ud[0])
+            goto L1b5ebc;
+        r[2] = {};
+        goto L1b62d4;
+    L1b5ebc:
+        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = gpWord(call, -0x7bec);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[2].ud[0] = 0x3fc00000;
+        f[0] = r[2].uw[0];
+        f[2] = bozo::fsub(call.ctx, f[0], f[1]);
+        f[20] = word(call, r[18].uw[0] + 0x10);
+        f[2] = bozo::fmul(call.ctx, f[2], f[21]);
+        f[0] = r[20].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = gpWord(call, -0x7f80);
+        f[0] = bozo::fmul(call.ctx, f[0], f[1]);
+        f[2] = bozo::fadd(call.ctx, f[2], f[0]);
+        f[1] = bozo::fsub(call.ctx, f[20], f[2]);
+        word(call, r[18].uw[0] + 0x10) = f[1];
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b5f98;
+        }
+        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[5].ud[0] = 0xb7;
+        if (call.callGuest(8, 0x1be460, 0x1b5f38)) // CDngStatusData::CheckActItemSlot
+            return;
+    L1b5f38:
+        r[3].ud[0] = sx(0xffffffff);
+        if (r[2].ud[0] == r[3].ud[0])
+            goto L1b5f98;
+        r[4].ud[0] = sx(r[2].uw[0] + 0x1);
+        if (call.callGuest(8, 0x1dbf9d0, 0x1b5f50)) // DelActiveItem
+            return;
+    L1b5f50:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
+        f[0] = r[2].uw[0];
+        f[0] = bozo::ps2f::fromInt(f[0]);
+        word(call, r[18].uw[0] + 0x10) = f[0];
+        r[2].ud[0] = 0xbc;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76b4) = r[2].uw[0];
+        r[2].ud[0] = 0xf0;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea7694) = r[2].uw[0];
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76ac) = 0;
+        r[4].ud[0] = 0x18;
+        r[5].ud[0] = sx(0xffffffff);
+        r[6] = {};
+        if (call.callGuest(8, 0x15a6b0, 0x1b5f98)) // SndSePlay
+            return;
+    L1b5f98:
+        f[1] = word(call, r[18].uw[0] + 0x10);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b61d8;
+        }
+        word(call, r[18].uw[0] + 0x10) = 0;
+        r[4].ud[0] = 0xe0;
+        r[5].ud[0] = sx(0xffffffff);
+        r[6] = {};
+        if (call.callGuest(8, 0x15a6b0, 0x1b5fcc)) // SndSePlay
+            return;
+    L1b5fcc:
+        r[4].ud[0] = sx(gpWord(call, -0x6388));
+        r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
+        r[5].ud[0] = sx(r[2].uw[0] + 0x4340);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
+        r[2].ud[0] = sx(r[3].uw[0] << 5);
+        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[4].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+        r[3].ud[0] = sx(r[17].uw[0] + 0x1);
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1b6074;
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+        if (call.callGuest(8, 0x1d1000, 0x1b600c)) // GetCommonItemDataSystemMsg
+            return;
+    L1b600c:
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea769c) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76a4) = r[2].uw[0];
+        r[2].ud[0] = 0xa1;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76b4) = r[2].uw[0];
+        r[2].ud[0] = 0x1e0;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea7694) = r[2].uw[0];
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76ac) = 0;
+        r[4] = r[17];
+        r[5] = r[18];
+        if (call.callGuest(8, 0x232490, 0x1b6050)) // WepDataListToHaveCopy
+            return;
+    L1b6050:
+        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        if (call.callGuest(8, 0x225aa0, 0x1b605c)) // SetWeaponAttachStatus
+            return;
+    L1b605c:
+        r[2].ud[0] = sx(gpWord(call, -0x62fc));
+        word(call, r[2].uw[0] + 0x10) = 0;
+        word(call, r[18].uw[0] + 0x10) = 0;
+        r[2].ud[0] = 1;
+        goto L1b62d4;
+    L1b6074:
+        r[2].ud[0] = r[2].ud[0] << 48;
+        r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0]) >> 48);
+        if (r[3].ud[0] == r[2].ud[0])
+            goto L1b61d8;
+        r[19].ud[0] = sx(r[4].uw[0] + 0x450c);
+        r[4] = {};
+        goto L1b61cc;
+    L1b6094:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+        if (r[3].ud[0] != r[17].ud[0])
+            goto L1b6124;
+        byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        if (call.callGuest(8, 0x225aa0, 0x1b60b0)) // SetWeaponAttachStatus
+            return;
+    L1b60b0:
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+        if (call.callGuest(8, 0x1d1000, 0x1b60bc)) // GetCommonItemDataSystemMsg
+            return;
+    L1b60bc:
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea769c) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76a4) = r[2].uw[0];
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+        if (call.callGuest(8, 0x1d1000, 0x1b60dc)) // GetCommonItemDataSystemMsg
+            return;
+    L1b60dc:
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76a0) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76a8) = r[2].uw[0];
+        r[2].ud[0] = 0xa0;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76b4) = r[2].uw[0];
+        r[2].ud[0] = 0x1e0;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea7694) = r[2].uw[0];
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76ac) = 0;
+        r[2].ud[0] = sx(0xffffffff);
+        half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = 1;
+        goto L1b62d4;
+    L1b6124:
+        r[2].ud[0] = sx(r[17].uw[0] + 0x1);
+        if (r[3].ud[0] != r[2].ud[0])
+            goto L1b61c4;
+        byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+        r[4].ud[0] = sx(gpWord(call, -0x62fc));
+        if (call.callGuest(8, 0x225aa0, 0x1b6140)) // SetWeaponAttachStatus
+            return;
+    L1b6140:
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+        if (call.callGuest(8, 0x1d1000, 0x1b614c)) // GetCommonItemDataSystemMsg
+            return;
+    L1b614c:
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea769c) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76a4) = r[2].uw[0];
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+        if (call.callGuest(8, 0x1d1000, 0x1b616c)) // GetCommonItemDataSystemMsg
+            return;
+    L1b616c:
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76a0) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76a8) = r[2].uw[0];
+        r[2].ud[0] = 0xa0;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76b4) = r[2].uw[0];
+        r[2].ud[0] = 0x1e0;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea7694) = r[2].uw[0];
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76ac) = 0;
+        r[2].ud[0] = 3;
+        if (r[16].ud[0] != r[2].ud[0])
+            goto L1b61b0;
+        byte(call, r[19].uw[0] + 0x16) = static_cast<uint8_t>(0);
+    L1b61b0:
+        r[2].ud[0] = sx(0xffffffff);
+        half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = 2;
+        goto L1b62d4;
+    L1b61c4:
+        r[19].ud[0] = sx(r[19].uw[0] + 0xf8);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+    L1b61cc:
+        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x1b6094))
+                return;
+            goto L1b6094;
+        }
+    L1b61d8:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = gpWord(call, -0x7f80);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        {
+            const bool c = bozo::ps2f::le(f[1], f[20]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b6254;
+        }
+        f[0] = word(call, r[18].uw[0] + 0x10);
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1b6254;
+        }
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+        if (call.callGuest(8, 0x1d1000, 0x1b6220)) // GetCommonItemDataSystemMsg
+            return;
+    L1b6220:
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea769c) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76a4) = r[2].uw[0];
+        r[2].ud[0] = 0x97;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76b4) = r[2].uw[0];
+        r[2].ud[0] = 0xf0;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea7694) = r[2].uw[0];
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76ac) = 0;
+    L1b6254:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
+        f[0] = r[2].uw[0];
+        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[0] = gpWord(call, -0x7b40);
+        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        {
+            const bool c = bozo::ps2f::le(f[1], f[20]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L1b62d0;
+        }
+        f[0] = word(call, r[18].uw[0] + 0x10);
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L1b62d0;
+        }
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+        if (call.callGuest(8, 0x1d1000, 0x1b629c)) // GetCommonItemDataSystemMsg
+            return;
+    L1b629c:
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea769c) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76a4) = r[2].uw[0];
+        r[2].ud[0] = 0x98;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76b4) = r[2].uw[0];
+        r[2].ud[0] = 0xf0;
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea7694) = r[2].uw[0];
+        r[1].ud[0] = 0x1ea0000;
+        word(call, 0x1ea76ac) = 0;
+    L1b62d0:
+        r[2] = {};
+    L1b62d4:
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        call.close(0x90, saves);
+    }
+    DC_RESUMES(0x1b5d90, 0x1b5e28, 0x1b5f38, 0x1b5f50, 0x1b5f98, 0x1b5fcc, 0x1b600c, 0x1b6050, 0x1b605c, 0x1b60b0,
+               0x1b60bc, 0x1b60dc, 0x1b6140, 0x1b614c, 0x1b616c, 0x1b6094, 0x1b6220, 0x1b629c);
 }

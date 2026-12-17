@@ -47,7 +47,10 @@ namespace dc::cheats
     // entry/exit and gameplay updates, never against inventory preview copies.
     void refreshPlayer(const uint8_t *ram,const R5900Context *ctx);
     void applyPlayerEdits(uint8_t *ram,const R5900Context *ctx);
-    void install(Runtime &runtime, bozo::port::Registry &registry);
+    // original: what the hooks below run as the game's own (decomp/README.md: the decompiled routine when there is
+    // one); without it, the recompiled functions.
+    using Original = void (*)(uint8_t *, R5900Context *, Runtime *);
+    void install(Runtime &runtime, bozo::port::Registry &registry, Original (*original)(Runtime &, uint32_t) = nullptr);
     void registerMenu();
     // Save states: after a load, the mirrors of game values and the queued edits are dropped.
     void stateLoaded();

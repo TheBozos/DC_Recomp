@@ -978,13 +978,14 @@ namespace dc::warp
         }
     }
 
-    void install(Runtime &runtime, bozo::port::Registry &registry)
+    void install(Runtime &runtime, bozo::port::Registry &registry, RecompiledFunction (*original)(Runtime &, uint32_t))
     {
-        if ((g_padUpdate = runtime.functions.generated(kPadUpdate)))
+        const auto resolve = [&](uint32_t a) { return original ? original(runtime, a) : runtime.functions.generated(a); };
+        if ((g_padUpdate = resolve(kPadUpdate)))
             registry.registerFunction(kPadUpdate, &padUpdateHook);
-        if ((g_enterMenu = runtime.functions.generated(kEnterMenu)))
+        if ((g_enterMenu = resolve(kEnterMenu)))
             registry.registerFunction(kEnterMenu, &enterMenuHook);
-        if ((g_interiorLoop = runtime.functions.generated(kInteriorLoop)))
+        if ((g_interiorLoop = resolve(kInteriorLoop)))
             registry.registerFunction(kInteriorLoop, &interiorLoopHook);
     }
     void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }

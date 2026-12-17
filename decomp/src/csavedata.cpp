@@ -1134,4 +1134,381 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + 0x7ff8);
         return;
     }
+
+    // void CSaveData::Initialize(): the save data cleared (memset), the dungeon status and the stock set up.
+    DC_ROUTINE(0x158b60, "Initialize__9CSaveDataFv", calls, none)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x158b8c: goto L158b8c;
+        case 0x158bb0: goto L158bb0;
+        case 0x158ba4: goto L158ba4;
+        case 0x158c0c: goto L158c0c;
+        case 0x158c38: goto L158c38;
+        case 0x158c18: goto L158c18;
+        case 0x158c70: goto L158c70;
+        case 0x158bf8: goto L158bf8;
+        case 0x158cb0: goto L158cb0;
+        case 0x158cc0: goto L158cc0;
+        case 0x158cd4: goto L158cd4;
+        case 0x158cf0: goto L158cf0;
+        case 0x158d0c: goto L158d0c;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[4];
+        r[5] = {};
+        r[2].ud[0] = 0x10000;
+        r[6].ud[0] = r[2].ud[0] | 0x31c0;
+        if (call.callGuest(8, 0x103568, 0x158b8c)) // memset
+            return;
+    L158b8c:
+        r[2].ud[0] = sx(0xffffffff);
+        word(call, r[18].uw[0] + 0x1cc) = r[2].uw[0];
+        word(call, r[18].uw[0] + 0x1d0) = 0;
+        r[5] = {};
+        goto L158bdc;
+    L158ba4:
+        r[6] = {};
+        goto L158bcc;
+    L158bb0:
+        r[4].ud[0] = sx(0xffffffff);
+        r[2].ud[0] = sx(r[5].uw[0] << 8);
+        r[3].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[2].ud[0] = sx(r[6].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        half(call, r[2].uw[0] + 0x4ccc) = static_cast<uint16_t>(r[4].uw[0]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L158bcc:
+        r[2].ud[0] = sd(r[6].ud[0]) < 128 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158bb0))
+                return;
+            goto L158bb0;
+        }
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L158bdc:
+        r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158ba4))
+                return;
+            goto L158ba4;
+        }
+        r[17].ud[0] = sx(r[18].uw[0] + 0x67c);
+        r[16] = {};
+        goto L158c98;
+    L158bf8:
+        r[4] = r[17];
+        r[5] = {};
+        r[6].ud[0] = 0xbb8;
+        if (call.callGuest(8, 0x103568, 0x158c0c)) // memset
+            return;
+    L158c0c:
+        r[5] = {};
+        goto L158c58;
+    L158c18:
+        r[2].ud[0] = sx(r[5].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
+        r[2].ud[0] = sx(r[2].uw[0] << 3);
+        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] + 0x68);
+        r[6] = {};
+        goto L158c48;
+    L158c38:
+        r[2].ud[0] = sx(r[6].uw[0] << 1);
+        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        half(call, r[2].uw[0] + 0xa) = static_cast<uint16_t>(0);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+    L158c48:
+        r[2].ud[0] = sd(r[6].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158c38))
+                return;
+            goto L158c38;
+        }
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L158c58:
+        r[2].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158c18))
+                return;
+            goto L158c18;
+        }
+        r[5] = {};
+        goto L158c84;
+    L158c70:
+        r[3].ud[0] = sx(0xffffffff);
+        r[2].ud[0] = sx(r[5].uw[0] << 4);
+        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        half(call, r[2].uw[0] + 0x2a8) = static_cast<uint16_t>(r[3].uw[0]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+    L158c84:
+        r[2].ud[0] = sd(r[5].ud[0]) < 130 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158c70))
+                return;
+            goto L158c70;
+        }
+        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        r[17].ud[0] = sx(r[17].uw[0] + 0xbb8);
+    L158c98:
+        r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x158bf8))
+                return;
+            goto L158bf8;
+        }
+        r[4].ud[0] = sx(r[18].uw[0] + 0x540c);
+        if (call.callGuest(8, 0x1bf340, 0x158cb0)) // CDngStatusData::Initialize
+            return;
+    L158cb0:
+        r[4].ud[0] = sx(r[18].uw[0] + 0x60b0);
+        r[4].ud[0] = sx(r[4].uw[0] + 0x7ff8);
+        if (call.callGuest(8, 0x23f590, 0x158cc0)) // CStockItem::Initialize
+            return;
+    L158cc0:
+        r[4] = r[18];
+        r[5] = {};
+        r[6].ud[0] = 0x48;
+        if (call.callGuest(8, 0x103568, 0x158cd4)) // memset
+            return;
+    L158cd4:
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0x268;
+        r[4].ud[0] = sx(r[18].uw[0] + r[1].uw[0]);
+        r[5] = {};
+        r[6].ud[0] = 0x400;
+        if (call.callGuest(8, 0x103568, 0x158cf0)) // memset
+            return;
+    L158cf0:
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0x6e8;
+        r[4].ud[0] = sx(r[18].uw[0] + r[1].uw[0]);
+        r[5] = {};
+        r[6].ud[0] = 4;
+        if (call.callGuest(8, 0x103568, 0x158d0c)) // memset
+            return;
+    L158d0c:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x158b60, 0x158b8c, 0x158bb0, 0x158ba4, 0x158c0c, 0x158c38, 0x158c18, 0x158c70, 0x158bf8, 0x158cb0,
+               0x158cc0, 0x158cd4, 0x158cf0, 0x158d0c);
+
+    // void CSaveData::SetFishingRank(int, float): a fish's rank set by its size.
+    DC_ROUTINE(0x157dc0, "SetFishingRank__9CSaveDataFif", leaf, none)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {};
+        switch (call.from)
+        {
+        case 0x157ddc: goto L157ddc;
+        case 0x157e88: goto L157e88;
+        case 0x157e7c: goto L157e7c;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[3].ud[0] = 0xffffffffbf800000ull;
+        f[1] = r[3].uw[0];
+        r[6].ud[0] = sx(0xffffffff);
+        r[7] = {};
+        goto L157e40;
+    L157ddc:
+        r[3].ud[0] = sx(r[7].uw[0] << 4);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[8].ud[0] = sx(r[3].uw[0] + 0x1e4);
+        f[2] = word(call, r[3].uw[0] + 0x1e4);
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[2], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L157e14;
+        }
+        word(call, r[8].uw[0]) = f[12];
+        word(call, r[3].uw[0] + 0x1e0) = r[5].uw[0];
+        goto L157e4c;
+    L157e14:
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (c)
+                goto L157e34;
+        }
+        {
+            const bool c = bozo::ps2f::le(f[1], f[2]);
+            call.leaveCondition(c);
+            if (c)
+                goto L157e3c;
+        }
+    L157e34:
+        r[6] = r[7];
+        f[1] = f[2];
+    L157e3c:
+        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+    L157e40:
+        r[3].ud[0] = sd(r[7].ud[0]) < 64 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x157ddc))
+                return;
+            goto L157ddc;
+        }
+    L157e4c:
+        r[3].ud[0] = 0x40;
+        if (r[7].ud[0] != r[3].ud[0])
+            goto L157e70;
+        if (sd(r[6].ud[0]) < 0)
+            goto L157e70;
+        r[3].ud[0] = sx(r[6].uw[0] << 4);
+        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        word(call, r[3].uw[0] + 0x1e4) = f[12];
+        word(call, r[3].uw[0] + 0x1e0) = r[5].uw[0];
+    L157e70:
+        r[7] = {};
+        goto L157f28;
+    L157e7c:
+        r[8].ud[0] = sx(r[7].uw[0] + 0x1);
+        goto L157f18;
+    L157e88:
+        r[3].ud[0] = sx(r[7].uw[0] << 4);
+        r[6].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        f[1] = word(call, r[6].uw[0] + 0x1e4);
+        r[3].ud[0] = sx(r[8].uw[0] << 4);
+        r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        f[0] = word(call, r[5].uw[0] + 0x1e4);
+        {
+            const bool c = bozo::ps2f::lt(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L157f14;
+        }
+        r[3].ud[0] = sx(call.sp() + 0x0);
+        f[3] = word(call, r[6].uw[0] + 0x1e0);
+        f[2] = word(call, r[6].uw[0] + 0x1e4);
+        f[1] = word(call, r[6].uw[0] + 0x1e8);
+        f[0] = word(call, r[6].uw[0] + 0x1ec);
+        word(call, r[3].uw[0]) = f[3];
+        word(call, r[3].uw[0] + 0x4) = f[2];
+        word(call, r[3].uw[0] + 0x8) = f[1];
+        word(call, r[3].uw[0] + 0xc) = f[0];
+        f[3] = word(call, r[5].uw[0] + 0x1e0);
+        f[2] = word(call, r[5].uw[0] + 0x1e4);
+        f[1] = word(call, r[5].uw[0] + 0x1e8);
+        f[0] = word(call, r[5].uw[0] + 0x1ec);
+        word(call, r[6].uw[0] + 0x1e0) = f[3];
+        word(call, r[6].uw[0] + 0x1e4) = f[2];
+        word(call, r[6].uw[0] + 0x1e8) = f[1];
+        word(call, r[6].uw[0] + 0x1ec) = f[0];
+        f[3] = word(call, r[3].uw[0]);
+        f[2] = word(call, r[3].uw[0] + 0x4);
+        f[1] = word(call, r[3].uw[0] + 0x8);
+        f[0] = word(call, r[3].uw[0] + 0xc);
+        word(call, r[5].uw[0] + 0x1e0) = f[3];
+        word(call, r[5].uw[0] + 0x1e4) = f[2];
+        word(call, r[5].uw[0] + 0x1e8) = f[1];
+        word(call, r[5].uw[0] + 0x1ec) = f[0];
+    L157f14:
+        r[8].ud[0] = sx(r[8].uw[0] + 0x1);
+    L157f18:
+        r[3].ud[0] = sd(r[8].ud[0]) < 64 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x157e88))
+                return;
+            goto L157e88;
+        }
+        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+    L157f28:
+        r[3].ud[0] = sd(r[7].ud[0]) < 63 ? 1 : 0;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.checkpoint(32, 0x157e7c))
+                return;
+            goto L157e7c;
+        }
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x157dc0, 0x157ddc, 0x157e88, 0x157e7c);
+
+    // int CSaveData::AtraPartsGet(int, int): an Atla part got (its village's edit parts info).
+    DC_ROUTINE(0x158660, "AtraPartsGet__9CSaveDataFii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x158684: goto L158684;
+        case 0x1586ac: goto L1586ac;
+        default: break;
+        }
+        call.open(0x40, saves);
+        r[18] = r[5];
+        r[17] = r[6];
+        if (call.callGuest(8, 0x157ff0, 0x158684)) // CSaveData::GetEditPartsInfo
+            return;
+    L158684:
+        r[16] = r[2];
+        if (r[16].ud[0] != 0)
+            goto L15869c;
+        r[2] = {};
+        goto L158744;
+    L15869c:
+        r[4] = r[18];
+        r[5] = r[17];
+        if (call.callGuest(8, 0x158e00, 0x1586ac)) // GetEditAtraPartsData
+            return;
+    L1586ac:
+        if (r[2].ud[0] != 0)
+            goto L1586c0;
+        r[2] = {};
+        goto L158744;
+    L1586c0:
+        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+        if (sd(r[3].ud[0]) <= 0)
+            goto L158720;
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+        if (r[3].ud[0] != 0)
+            goto L1586e8;
+        r[2].ud[0] = 5;
+        half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+        goto L158710;
+    L1586e8:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x8)));
+        r[3].ud[0] = sx(r[3].uw[0] + 0x5);
+        half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[3].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x8)));
+        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L158710;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+    L158710:
+        r[2].ud[0] = 1;
+        half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+        goto L158740;
+    L158720:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+        if (r[2].ud[0] == 0)
+            goto L158738;
+        r[2] = {};
+        goto L158744;
+    L158738:
+        r[2].ud[0] = 1;
+        half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+    L158740:
+        r[2].ud[0] = 1;
+    L158744:
+        call.close(0x40, saves);
+    }
+    DC_RESUMES(0x158660, 0x158684, 0x1586ac);
 }

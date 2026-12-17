@@ -16,8 +16,9 @@ labels = {}
 for f in gen.glob('*.cpp'):
     image = f.name.split('_')[0] # dc, or an overlay's module (title, dun): they share addresses
     text = f.read_text(errors='replace')
-    for m in re.finditer(r'^static void body_0x([0-9a-f]+)\(.*?\n\{\n(.*?)\n\}\n', text, re.S | re.M):
-        start, body = int(m.group(1), 16), m.group(2)
+    head = r'^(?:// .*?\[0x[0-9a-f]+, 0x([0-9a-f]+)\)\n)?'  # the function's range, when the line before gives it
+    for m in re.finditer(head + r'static void body_0x([0-9a-f]+)\(.*?\n\{\n(.*?)\n\}\n', text, re.S | re.M):
+        end, start, body = int(m.group(1) or 'f' * 8, 16), int(m.group(2), 16), m.group(3)
         here = set(int(x, 16) for x in re.findall(r'^L_([0-9a-f]+):;', body, re.M))
         sites = set(int(x, 16) for x in re.findall(r'BZ_D\(31\) = 0x([0-9a-f]+)ull;', body))
         heads = set(int(x, 16) for x in re.findall(r'bozo::checkpoint\(rdram, ctx, rt, \d+, 0x([0-9a-f]+)u\)', body))
@@ -25,7 +26,9 @@ for f in gen.glob('*.cpp'):
         for line in body.splitlines():
             if 'bozo_jump(' in line and 'switch (target)' in line:
                 heads.update(int(x, 16) for x in re.findall(r'case 0x([0-9a-f]+)u: goto L_', line))
-        labels.setdefault((image, start), set()).update((sites | (heads & here)) - {start})
+        # A call's return past the end (a callee that does not return, then the next routine): a stop there resumes
+        # in that routine, so it is no label of this one.
+        labels.setdefault((image, start), set()).update(x for x in (sites | (heads & here)) - {start} if x < end)
 declared, routines = {}, {}
 for p in (root / 'src').glob('*.cpp'):
     t = re.sub(r'"\s*\n\s*"', '', p.read_text())  # a long name split over adjacent literals

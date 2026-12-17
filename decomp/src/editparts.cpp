@@ -9201,4 +9201,123 @@ namespace dc::game
         call.close(0xb0, saves);
     }
     DC_RESUMES(0x1a6750, 0x1a67bc, 0x1a67dc, 0x1a6824, 0x1a6830, 0x1a6840, 0x1a6850);
+
+    // ED_SPRITE::ED_SPRITE(): it calls CTexture::CTexture.
+    DC_ROUTINE(0x199f50, "__ct__9ED_SPRITEFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x199f6c: goto L199f6c;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[4].ud[0] = sx(r[16].uw[0] + 0x38);
+        if (call.callGuest(8, 0x130ef0, 0x199f6c)) // CTexture::CTexture
+            return;
+    L199f6c:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x199f50, 0x199f6c);
+
+    // CEditGround::CEditGround(): it calls __construct_array, CEditGround::Initialize.
+    DC_ROUTINE(0x1a59f0, "__ct__11CEditGroundFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1a5a20: goto L1a5a20;
+        case 0x1a5a48: goto L1a5a48;
+        case 0x1a5a70: goto L1a5a70;
+        case 0x1a5abc: goto L1a5abc;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[4].ud[0] = sx(r[16].uw[0] + 0x30);
+        r[2].ud[0] = 0x1a0000;
+        r[5].ud[0] = 0x19a960;
+        r[6] = {};
+        r[7].ud[0] = 0x2a0;
+        r[8].ud[0] = 0x80;
+        if (call.callGuest(8, 0x1222d0, 0x1a5a20)) // __construct_array
+            return;
+    L1a5a20:
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0x5040;
+        r[4].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = 0x1a0000;
+        r[5].ud[0] = 0x1a5ae0;
+        r[6] = {};
+        r[7].ud[0] = 0x3b0;
+        r[8].ud[0] = 4;
+        if (call.callGuest(8, 0x1222d0, 0x1a5a48)) // __construct_array
+            return;
+    L1a5a48:
+        r[1].ud[0] = 0x10000;
+        r[1].ud[0] = r[1].ud[0] | 0x5f40;
+        r[4].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = 0x1a0000;
+        r[5].ud[0] = 0x19a960;
+        r[6] = {};
+        r[7].ud[0] = 0x2a0;
+        r[8].ud[0] = 0x40;
+        if (call.callGuest(8, 0x1222d0, 0x1a5a70)) // __construct_array
+            return;
+    L1a5a70:
+        r[1].ud[0] = 0x20000;
+        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] + 0x744) = 0;
+        r[1].ud[0] = 0x20000;
+        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] + 0x758) = 0;
+        r[1].ud[0] = 0x20000;
+        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] + 0x750) = 0;
+        r[1].ud[0] = 0x20000;
+        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] + 0x74c) = 0;
+        r[2].ud[0] = 0x3f800000;
+        r[1].ud[0] = 0x20000;
+        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        word(call, r[1].uw[0] + 0x748) = r[2].uw[0];
+        r[4] = r[16];
+        if (call.callGuest(8, 0x1a5800, 0x1a5abc)) // CEditGround::Initialize
+            return;
+    L1a5abc:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1a59f0, 0x1a5a20, 0x1a5a48, 0x1a5a70, 0x1a5abc);
+
+    // CGroundWater::CGroundWater(): it calls CWater::CWater.
+    DC_ROUTINE(0x1a5ae0, "__ct__12CGroundWaterFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1a5afc: goto L1a5afc;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[4].ud[0] = sx(r[16].uw[0] + 0x90);
+        if (call.callGuest(8, 0x1615c0, 0x1a5afc)) // CWater::__ct
+            return;
+    L1a5afc:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1a5ae0, 0x1a5afc);
 }

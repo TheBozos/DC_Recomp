@@ -2598,4 +2598,26 @@ namespace dc::game
     }
     DC_RESUMES(0x19b790, 0x19b7cc, 0x19b7d8, 0x19b824, 0x19b834, 0x19b7f8, 0x19b868, 0x19b878, 0x19b8a0, 0x19b884,
                0x19b8d4, 0x19b8f0, 0x19b924, 0x19b94c, 0x19b968);
+
+    // CFrameAttr::CFrameAttr(): it calls CFrameAttr::Initialize.
+    DC_ROUTINE(0x127d40, "__ct__10CFrameAttrFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x127d58: goto L127d58;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x127cc0, 0x127d58)) // CFrameAttr::Initialize
+            return;
+    L127d58:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x127d40, 0x127d58);
 }

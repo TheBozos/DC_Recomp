@@ -589,4 +589,82 @@ namespace dc::game
     }
     DC_RESUMES(0x157220, 0x1572ac, 0x1572e0, 0x1572f8, 0x157308, 0x157320, 0x15734c, 0x1573ac, 0x1573f0, 0x157408,
                0x157420, 0x15742c);
+
+    // CWater::__as(CWater &): it calls CVisualPolyVu1::__as, CFrameVu1::__as.
+    DC_ROUTINE(0x143260, "__as__6CWaterFR6CWater", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1432ac: goto L1432ac;
+        case 0x1432f8: goto L1432f8;
+        case 0x143338: goto L143338;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        r[2].ud[0] = sx(word(call, r[5].uw[0]));
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x4));
+        word(call, r[4].uw[0] + 0x4) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+        word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+        f[1] = word(call, r[5].uw[0] + 0xc);
+        f[0] = word(call, r[5].uw[0] + 0x10);
+        word(call, r[4].uw[0] + 0xc) = f[1];
+        word(call, r[4].uw[0] + 0x10) = f[0];
+        r[6].ud[0] = sx(r[16].uw[0] + 0x20);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x20);
+        r[4].ud[0] = 8;
+    L1432ac:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x1432ac))
+                return;
+            goto L1432ac;
+        }
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x60));
+        word(call, r[17].uw[0] + 0x60) = r[2].uw[0];
+        f[1] = word(call, r[16].uw[0] + 0x64);
+        f[0] = word(call, r[16].uw[0] + 0x68);
+        word(call, r[17].uw[0] + 0x64) = f[1];
+        word(call, r[17].uw[0] + 0x68) = f[0];
+        r[4].ud[0] = sx(r[17].uw[0] + 0x70);
+        r[5].ud[0] = sx(r[16].uw[0] + 0x70);
+        if (call.callGuest(8, 0x143360, 0x1432f8)) // CVisualPolyVu1::__as
+            return;
+    L1432f8:
+        f[0] = word(call, r[16].uw[0] + 0x90);
+        word(call, r[17].uw[0] + 0x90) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0x94);
+        word(call, r[17].uw[0] + 0x94) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0x98);
+        word(call, r[17].uw[0] + 0x98) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0x9c);
+        word(call, r[17].uw[0] + 0x9c) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0xa0);
+        word(call, r[17].uw[0] + 0xa0) = f[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xa4));
+        word(call, r[17].uw[0] + 0xa4) = r[2].uw[0];
+        r[4].ud[0] = sx(r[17].uw[0] + 0xb0);
+        r[5].ud[0] = sx(r[16].uw[0] + 0xb0);
+        if (call.callGuest(8, 0x12a2b0, 0x143338)) // C::__as
+            return;
+    L143338:
+        r[2] = r[17];
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x143260, 0x1432ac, 0x1432f8, 0x143338);
 }

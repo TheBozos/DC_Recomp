@@ -2831,4 +2831,25 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23de40, 0x23de5c);
+
+    // CRunScript::CRunScript(): a leaf (no calls).
+    DC_ROUTINE(0x23d940, "__ct__10CRunScriptFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1c));
+        word(call, r[4].uw[0] + 0x20) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1c));
+        word(call, r[4].uw[0] + 0x24) = r[2].uw[0];
+        word(call, r[4].uw[0] + 0x30) = 0;
+        word(call, r[4].uw[0]) = 0;
+        word(call, r[4].uw[0] + 0x8) = 0;
+        word(call, r[4].uw[0] + 0x18) = 0;
+        word(call, r[4].uw[0] + 0x38) = 0;
+        r[2] = r[4];
+        return;
+    }
 }

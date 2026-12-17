@@ -5751,4 +5751,187 @@ namespace dc::game
                0x155a24, 0x155a74, 0x155a90, 0x155aa8, 0x155af8, 0x155b24, 0x155bb8, 0x155bd8, 0x155bf4, 0x155d14,
                0x155d30, 0x155d48, 0x155d54, 0x155d90, 0x155d9c, 0x155dd4, 0x155df0, 0x155e08, 0x155e20, 0x155cc8,
                0x155eb0, 0x155ee8, 0x155ef4, 0x155f84);
+
+    // CVisualPolyVu1::__as(const CVisualPolyVu1 &): it calls CVisualVu1::__as.
+    DC_ROUTINE(0x143360, "__as__14CVisualPolyVu1FRC14CVisualPolyVu1", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x143378: goto L143378;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x143390, 0x143378)) // CVisualVu1::__as
+            return;
+    L143378:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x143360, 0x143378);
+
+    // CVisualVu1::__as(const CVisualVu1 &): it calls CVisual::__as.
+    DC_ROUTINE(0x143390, "__as__10CVisualVu1FRC10CVisualVu1", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1433b0: goto L1433b0;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        if (call.callGuest(8, 0x1433f0, 0x1433b0)) // CVisual::__as
+            return;
+    L1433b0:
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+        word(call, r[17].uw[0] + 0x10) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x14));
+        word(call, r[17].uw[0] + 0x14) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+        word(call, r[17].uw[0] + 0x18) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x1c));
+        word(call, r[17].uw[0] + 0x1c) = r[2].uw[0];
+        r[2] = r[17];
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x143390, 0x1433b0);
+
+    // CVisual::__as(const CVisual &): a leaf (no calls).
+    DC_ROUTINE(0x1433f0, "__as__7CVisualFRC7CVisual", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2].ud[0] = sx(word(call, r[5].uw[0]));
+        word(call, r[4].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x4));
+        word(call, r[4].uw[0] + 0x4) = r[2].uw[0];
+        r[2] = r[4];
+        return;
+    }
+
+    // CategoryAttr::CategoryAttr(): it calls CategoryAttr::Initialize.
+    DC_ROUTINE(0x143410, "__ct__12CategoryAttrFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x143428: goto L143428;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x143440, 0x143428)) // CategoryAttr::Initialize
+            return;
+    L143428:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x143410, 0x143428);
+
+    // CBombEffect::CBombEffect(): it calls CBombEffect::Initialize.
+    DC_ROUTINE(0x143460, "__ct__11CBombEffectFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x143478: goto L143478;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x143490, 0x143478)) // CBombEffect::Initialize
+            return;
+    L143478:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x143460, 0x143478);
+
+    // CMajinBeem::CMajinBeem(): it calls CMajinBeem::Initialize.
+    DC_ROUTINE(0x1434c0, "__ct__10CMajinBeemFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1434d8: goto L1434d8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x1434f0, 0x1434d8)) // CMajinBeem::Initialize
+            return;
+    L1434d8:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1434c0, 0x1434d8);
+
+    // MAP_NPC_MODEL::MAP_NPC_MODEL(): it calls CCharacter::CCharacter.
+    DC_ROUTINE(0x143500, "__ct__13MAP_NPC_MODELFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x143518: goto L143518;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x143530, 0x143518)) // CCharacter::CCharacter
+            return;
+    L143518:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x143500, 0x143518);
+
+    // MotionParam::MotionParam(): a leaf (no calls).
+    DC_ROUTINE(0x143610, "__ct__11MotionParamFv", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        r[2] = r[4];
+        return;
+    }
+
+    // CTextureAnime::CTextureAnime(): it calls CTextureAnime::CTextureAnime.
+    DC_ROUTINE(0x143620, "__ct__13CTextureAnimeFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
+        switch (call.from)
+        {
+        case 0x143638: goto L143638;
+        default: break;
+        }
+        call.open(0x10, saves);
+        r[5] = {};
+        r[6] = {};
+        if (call.callGuest(8, 0x167870, 0x143638)) // CTextureAnime::__ct
+            return;
+    L143638:
+        goto out;
+    out:
+        call.close(0x10, saves);
+    }
+    DC_RESUMES(0x143620, 0x143638);
 }

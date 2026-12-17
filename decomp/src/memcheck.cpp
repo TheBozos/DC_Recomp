@@ -21,6 +21,7 @@ namespace dc::game
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
 
@@ -424,4 +425,461 @@ namespace dc::game
         r[2] = {};
         return;
     }
+
+    // MAP_NPC_MODEL::__as(const MAP_NPC_MODEL &): it calls CCharacter::__as.
+    DC_ROUTINE(0x142c90, "__as__13MAP_NPC_MODELFRC13MAP_NPC_MODEL", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x142cb0: goto L142cb0;
+        case 0x142d1c: goto L142d1c;
+        case 0x142d4c: goto L142d4c;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        if (call.callGuest(8, 0x142da0, 0x142cb0)) // CCharacter::__as
+            return;
+    L142cb0:
+        f[3] = word(call, r[16].uw[0] + 0x11b0);
+        f[2] = word(call, r[16].uw[0] + 0x11b4);
+        f[1] = word(call, r[16].uw[0] + 0x11b8);
+        f[0] = word(call, r[16].uw[0] + 0x11bc);
+        word(call, r[17].uw[0] + 0x11b0) = f[3];
+        word(call, r[17].uw[0] + 0x11b4) = f[2];
+        word(call, r[17].uw[0] + 0x11b8) = f[1];
+        word(call, r[17].uw[0] + 0x11bc) = f[0];
+        f[3] = word(call, r[16].uw[0] + 0x11c0);
+        f[2] = word(call, r[16].uw[0] + 0x11c4);
+        f[1] = word(call, r[16].uw[0] + 0x11c8);
+        f[0] = word(call, r[16].uw[0] + 0x11cc);
+        word(call, r[17].uw[0] + 0x11c0) = f[3];
+        word(call, r[17].uw[0] + 0x11c4) = f[2];
+        word(call, r[17].uw[0] + 0x11c8) = f[1];
+        word(call, r[17].uw[0] + 0x11cc) = f[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x11d0));
+        word(call, r[17].uw[0] + 0x11d0) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x11d4));
+        word(call, r[17].uw[0] + 0x11d4) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x11d8));
+        word(call, r[17].uw[0] + 0x11d8) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x11dc));
+        word(call, r[17].uw[0] + 0x11dc) = r[2].uw[0];
+        r[6].ud[0] = sx(r[16].uw[0] + 0x11e0);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x11e0);
+        r[4].ud[0] = 0x20;
+    L142d1c:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142d1c))
+                return;
+            goto L142d1c;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0x12e0);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x12e0);
+        r[4].ud[0] = 8;
+    L142d4c:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142d4c))
+                return;
+            goto L142d4c;
+        }
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x1320));
+        word(call, r[17].uw[0] + 0x1320) = r[2].uw[0];
+        r[2] = r[17];
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x142c90, 0x142cb0, 0x142d1c, 0x142d4c);
+
+    // CCharacter::__as(const CCharacter &): it calls CObject::__as.
+    DC_ROUTINE(0x142da0, "__as__10CCharacterFRC10CCharacter", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x142dc0: goto L142dc0;
+        case 0x142e24: goto L142e24;
+        case 0x142e64: goto L142e64;
+        case 0x142e94: goto L142e94;
+        case 0x142ec4: goto L142ec4;
+        case 0x142ef4: goto L142ef4;
+        case 0x142f24: goto L142f24;
+        case 0x142f54: goto L142f54;
+        case 0x142f84: goto L142f84;
+        case 0x142fb4: goto L142fb4;
+        case 0x143014: goto L143014;
+        case 0x14305c: goto L14305c;
+        case 0x1430ec: goto L1430ec;
+        case 0x14311c: goto L14311c;
+        case 0x14316c: goto L14316c;
+        case 0x14319c: goto L14319c;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        if (call.callGuest(8, 0x1431e0, 0x142dc0)) // CObject::__as
+            return;
+    L142dc0:
+        f[0] = word(call, r[16].uw[0] + 0xb0);
+        word(call, r[17].uw[0] + 0xb0) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0xb4);
+        word(call, r[17].uw[0] + 0xb4) = f[0];
+        f[0] = word(call, r[16].uw[0] + 0xb8);
+        word(call, r[17].uw[0] + 0xb8) = f[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+        word(call, r[17].uw[0] + 0xbc) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc0));
+        word(call, r[17].uw[0] + 0xc0) = r[2].uw[0];
+        f[3] = word(call, r[16].uw[0] + 0xc4);
+        f[2] = word(call, r[16].uw[0] + 0xc8);
+        f[1] = word(call, r[16].uw[0] + 0xcc);
+        f[0] = word(call, r[16].uw[0] + 0xd0);
+        word(call, r[17].uw[0] + 0xc4) = f[3];
+        word(call, r[17].uw[0] + 0xc8) = f[2];
+        word(call, r[17].uw[0] + 0xcc) = f[1];
+        word(call, r[17].uw[0] + 0xd0) = f[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xd4));
+        word(call, r[17].uw[0] + 0xd4) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xd8));
+        word(call, r[17].uw[0] + 0xd8) = r[2].uw[0];
+        r[6].ud[0] = sx(r[16].uw[0] + 0xdc);
+        r[5].ud[0] = sx(r[17].uw[0] + 0xdc);
+        r[4].ud[0] = 0x3e;
+    L142e24:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142e24))
+                return;
+            goto L142e24;
+        }
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x2cc));
+        word(call, r[17].uw[0] + 0x2cc) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x2d0));
+        word(call, r[17].uw[0] + 0x2d0) = r[2].uw[0];
+        r[6].ud[0] = sx(r[16].uw[0] + 0x2e0);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x2e0);
+        r[4].ud[0] = 4;
+    L142e64:
+        lq(call.ram, r[6].uw[0], &r[3]);
+        lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x20);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x20);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142e64))
+                return;
+            goto L142e64;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0x360);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x360);
+        r[4].ud[0] = 4;
+    L142e94:
+        lq(call.ram, r[6].uw[0], &r[3]);
+        lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
+        r[6].ud[0] = sx(r[6].uw[0] + 0x20);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        sq(call.ram, r[5].uw[0], &r[3]);
+        sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
+        r[5].ud[0] = sx(r[5].uw[0] + 0x20);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142e94))
+                return;
+            goto L142e94;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0x3e0);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x3e0);
+        r[4].ud[0] = 4;
+    L142ec4:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142ec4))
+                return;
+            goto L142ec4;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0x400);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x400);
+        r[4].ud[0] = 4;
+    L142ef4:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142ef4))
+                return;
+            goto L142ef4;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0x420);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x420);
+        r[4].ud[0] = 0x80;
+    L142f24:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142f24))
+                return;
+            goto L142f24;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0x820);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x820);
+        r[4].ud[0] = 0x80;
+    L142f54:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142f54))
+                return;
+            goto L142f54;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0xc20);
+        r[5].ud[0] = sx(r[17].uw[0] + 0xc20);
+        r[4].ud[0] = 4;
+    L142f84:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142f84))
+                return;
+            goto L142f84;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0xc40);
+        r[5].ud[0] = sx(r[17].uw[0] + 0xc40);
+        r[4].ud[0] = 4;
+    L142fb4:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x142fb4))
+                return;
+            goto L142fb4;
+        }
+        f[0] = word(call, r[16].uw[0] + 0xc60);
+        word(call, r[17].uw[0] + 0xc60) = f[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc64));
+        word(call, r[17].uw[0] + 0xc64) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc68));
+        word(call, r[17].uw[0] + 0xc68) = r[2].uw[0];
+        f[0] = word(call, r[16].uw[0] + 0xc6c);
+        word(call, r[17].uw[0] + 0xc6c) = f[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc70));
+        word(call, r[17].uw[0] + 0xc70) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc74));
+        word(call, r[17].uw[0] + 0xc74) = r[2].uw[0];
+        r[6].ud[0] = sx(r[16].uw[0] + 0xc78);
+        r[5].ud[0] = sx(r[17].uw[0] + 0xc78);
+        r[4].ud[0] = 4;
+    L143014:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x143014))
+                return;
+            goto L143014;
+        }
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc98));
+        word(call, r[17].uw[0] + 0xc98) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc9c));
+        word(call, r[17].uw[0] + 0xc9c) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xca0));
+        word(call, r[17].uw[0] + 0xca0) = r[2].uw[0];
+        r[6].ud[0] = sx(r[16].uw[0] + 0xcb0);
+        r[5].ud[0] = sx(r[17].uw[0] + 0xcb0);
+        r[4].ud[0] = 4;
+    L14305c:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x14305c))
+                return;
+            goto L14305c;
+        }
+        f[3] = word(call, r[16].uw[0] + 0xcd0);
+        f[2] = word(call, r[16].uw[0] + 0xcd4);
+        f[1] = word(call, r[16].uw[0] + 0xcd8);
+        f[0] = word(call, r[16].uw[0] + 0xcdc);
+        word(call, r[17].uw[0] + 0xcd0) = f[3];
+        word(call, r[17].uw[0] + 0xcd4) = f[2];
+        word(call, r[17].uw[0] + 0xcd8) = f[1];
+        word(call, r[17].uw[0] + 0xcdc) = f[0];
+        f[3] = word(call, r[16].uw[0] + 0xce0);
+        f[2] = word(call, r[16].uw[0] + 0xce4);
+        f[1] = word(call, r[16].uw[0] + 0xce8);
+        f[0] = word(call, r[16].uw[0] + 0xcec);
+        word(call, r[17].uw[0] + 0xce0) = f[3];
+        word(call, r[17].uw[0] + 0xce4) = f[2];
+        word(call, r[17].uw[0] + 0xce8) = f[1];
+        word(call, r[17].uw[0] + 0xcec) = f[0];
+        f[3] = word(call, r[16].uw[0] + 0xcf0);
+        f[2] = word(call, r[16].uw[0] + 0xcf4);
+        f[1] = word(call, r[16].uw[0] + 0xcf8);
+        f[0] = word(call, r[16].uw[0] + 0xcfc);
+        word(call, r[17].uw[0] + 0xcf0) = f[3];
+        word(call, r[17].uw[0] + 0xcf4) = f[2];
+        word(call, r[17].uw[0] + 0xcf8) = f[1];
+        word(call, r[17].uw[0] + 0xcfc) = f[0];
+        r[6].ud[0] = sx(r[16].uw[0] + 0xd00);
+        r[5].ud[0] = sx(r[17].uw[0] + 0xd00);
+        r[4].ud[0] = 0xc;
+    L1430ec:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x1430ec))
+                return;
+            goto L1430ec;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0xd60);
+        r[5].ud[0] = sx(r[17].uw[0] + 0xd60);
+        r[4].ud[0] = 0xf;
+    L14311c:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x14311c))
+                return;
+            goto L14311c;
+        }
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xdd8));
+        word(call, r[17].uw[0] + 0xdd8) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xddc));
+        word(call, r[17].uw[0] + 0xddc) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xde0));
+        word(call, r[17].uw[0] + 0xde0) = r[2].uw[0];
+        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xde4));
+        word(call, r[17].uw[0] + 0xde4) = r[2].uw[0];
+        r[6].ud[0] = sx(r[16].uw[0] + 0xde8);
+        r[5].ud[0] = sx(r[17].uw[0] + 0xde8);
+        r[4].ud[0] = 0x50;
+    L14316c:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x14316c))
+                return;
+            goto L14316c;
+        }
+        r[6].ud[0] = sx(r[16].uw[0] + 0x1068);
+        r[5].ud[0] = sx(r[17].uw[0] + 0x1068);
+        r[4].ud[0] = 0x28;
+    L14319c:
+        r[3].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
+        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+        word(call, r[5].uw[0]) = r[3].uw[0];
+        word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+        r[5].ud[0] = sx(r[5].uw[0] + 0x8);
+        if (sd(r[4].ud[0]) > 0)
+        {
+            if (call.checkpoint(32, 0x14319c))
+                return;
+            goto L14319c;
+        }
+        r[2] = r[17];
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x142da0, 0x142dc0, 0x142e24, 0x142e64, 0x142e94, 0x142ec4, 0x142ef4, 0x142f24, 0x142f54, 0x142f84,
+               0x142fb4, 0x143014, 0x14305c, 0x1430ec, 0x14311c, 0x14316c, 0x14319c);
 }

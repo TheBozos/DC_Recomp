@@ -3,6 +3,7 @@
 #include "dc/decomp/record.h"
 #include "dc/decomp/world.h"
 
+#include "bozo/ee/dispatcher.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/port.h"
 #include "bozo/recomp.h"
@@ -19,6 +20,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <chrono>
 #include <string>
 #include <thread>
@@ -710,6 +712,23 @@ namespace dc::decomp
         g_routines = &routine;
     }
 
+    // Whether BozoEngine answers a function of that symbol itself (FreeHost::setUp: a kernel call by name, else one of
+    // its libraries' functions), in place of the game's code there.
+    static bool engineAnswers(const char *symbol)
+    {
+        static const std::set<std::string> libraries = [] {
+            std::vector<bozo::libs::Function> f;
+            bozo::libs::addLibc(f), bozo::libs::addLibm(f), bozo::libs::addGs(f), bozo::libs::addDma(f);
+            bozo::libs::addPad(f), bozo::libs::addPad2(f), bozo::libs::addMc(f), bozo::libs::addCd(f);
+            bozo::libs::addMpeg(f), bozo::libs::addSif(f), bozo::libs::addTimer(f);
+            std::set<std::string> names;
+            for (const bozo::libs::Function &x : f)
+                names.insert(x.name);
+            return names;
+        }();
+        return bozo::ee::kernelCallByName(symbol) != bozo::ee::KernelCall::None || libraries.count(symbol) != 0;
+    }
+
     void install(Runtime &rt, bozo::port::Registry &registry, std::initializer_list<Module> modules)
     {
         bool none = false;
@@ -725,6 +744,7 @@ namespace dc::decomp
         // in the game). The plain recompiled game, the references' baseline; the world in its guest home throughout.
         if (none)
             return;
+        bool mistakes = false;
         for (Routine *r = g_routines; r; r = r->next)
         {
             // An overlay's routine: its module's own tables (no module is resident yet, and another may be later).
@@ -757,16 +777,26 @@ namespace dc::decomp
                 return nullptr;
             };
             RecompiledFunction original = generatedIn(r->address);
-            const bool overridden = registry.find(r->address) && !wrapped(r->address); // a wrapping override runs it
+            // Overridden by the port (a wrapping override runs it), or answered by BozoEngine itself in place of the
+            // game's code: its kernel calls and libraries, which the host binds by symbol at every ELF function of that
+            // name (__kernel_sinf, sqrt, SyncDCache...). Bound, the routine would take the engine's answer away.
+            const bool overridden =
+                (registry.find(r->address) && !wrapped(r->address)) || (!r->module && engineAnswers(r->symbol));
             if ((!original || overridden) && r->kind == Kind::probe)
                 continue; // a probe only counts: one the port or nothing answers is left out
-            if (!original || overridden)
+            if (!original || overridden != r->replaced)
             {
-                // No recompiled function there, or the port already overrides it: a mistake in the routine's address.
+                // No recompiled function there, the port already overrides it (no DC_REPLACED), or a DC_REPLACED one it
+                // does not: a mistake in the routine's address. All of them listed, then the stop.
                 std::fprintf(stderr, "[dc:decomp] %s @0x%06x: %s\n", r->symbol, r->address,
-                             original ? "already overridden by the port" : "no recompiled function at that address");
-                std::abort();
+                             !original    ? "no recompiled function at that address"
+                             : overridden ? "already answered by the port or the engine (DC_REPLACED?)"
+                                          : "DC_REPLACED, but neither the port nor the engine answers it");
+                mistakes = true;
+                continue;
             }
+            if (r->replaced)
+                continue; // the port's or the engine's (DC_REPLACED): written out, never bound
             g_bound.push_back(Bound{r, original});
             if (r->resumeCount)
             {
@@ -786,6 +816,8 @@ namespace dc::decomp
                     }
             }
         }
+        if (mistakes)
+            std::abort();
         // DC_DECOMP_SKIP=a,b,...: routines whose symbol contains one of them, or at one of these addresses (0x...),
         // keep their original. DC_DECOMP_ONLY=...: the same, the other way round.
         auto listed = [](const char *env, const Routine &r) {

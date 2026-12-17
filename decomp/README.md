@@ -85,8 +85,15 @@ call to it, direct or indirect, reaches the decompiled routine.
 - A routine the port wraps (the in-game cheats menu wraps the options' `MenuOptionKey` and `DrawMenuOption`,
   `runtime/dc_ingame_cheats.cpp`) is bound at its address all the same: the port's wrapper stays the address's
   function and calls the original through `dc::decomp::portOriginal(rt, addr)` (`core/install.cpp`), which runs the
-  decompiled routine (or, unbound, the generated one). Any other routine already overridden by the port stops the
-  install.
+  decompiled routine (or, unbound, the generated one).
+- A routine the port replaces outright (its native renderer's sprites, packets and GS state: `src/sprite.cpp` and 76
+  others) or one BozoEngine answers itself by its name (a kernel call such as `SyncDCache` or `_iSuspendThread`, a
+  library function such as `__kernel_sinf` or `sqrt`: `FreeHost::setUp` binds them at every ELF function of that name)
+  is decompiled all the same and marked `DC_REPLACED(0xADDR)`: never bound. Bound, it would take the port's or the
+  engine's answer away (b87: the decompiled `__kernel_sinf` ran the game's float kernel where the engine's answers,
+  and on mode drifted from none by a byte of the script VM's stack within 4 frames). The install asks the engine's
+  library tables and kernel-call names (`engineAnswers`), lists every routine answered by the port or the engine
+  without the mark and every mark neither answers, then stops.
 - A routine in an overlay (the title's `title` module or the dungeon's `dun`, BozoEngine modules that share
   0x1DABD00..0x1F00000) is written with `DC_OVERLAY_ROUTINE(module, address, ...)` and `DC_OVERLAY_RESUMES(module,
   ...)`. It is bound at its address like any routine, but runs only while its module is the one resident there
@@ -448,9 +455,9 @@ recompiled, reach them there).
   `menumanual`, `optionmenu`, `savemenu`,
   `thunder`, `edevent`, `dungeonmap`, `worldcoord`, `texture` and `partscursor` is only checked where the references reach it).
   `SetSystemMes` needs one (a message shown).
-- The probe ranking's next: `PickUpNearPoly`, `CHitPointMark::Draw`, `CHitValue::Step`, `CHitMark::Step`,
-  `CMapParts::CheckBox2`/`DrawEffect`/`DrawLOD`, `CDungeonParts::Draw`, `CFrame::Initialize`, `CCharacter::ClothStep`,
-  `CNPCharacter::Step`, the menu's 2D sprites.
+- Every routine is decompiled (3,793: each of the main ELF's 3,561 functions with a body of its own, and 232 of the
+  overlays'); what is left out is the 385 library functions the engine stubs and 8 alternate entries. The work left
+  is the native state on top of them.
 - More native state: the loading screen's flags (0x2A1ED0, with `init_now_loading` and the vsync callback); the
   large cluster that is left (most of the game's other gp words, reached by hundreds of routines).
   `CGamePad::UpDate`'s words stay: the port's warp hooks it.

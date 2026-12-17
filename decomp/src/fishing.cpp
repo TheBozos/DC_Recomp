@@ -7192,4 +7192,137 @@ namespace dc::game
         call.close(0x20, saves);
     }
     DC_RESUMES(0x241140, 0x241194, 0x2411a8);
+
+    // CFish::CFish(): it calls CObject::CObject, CTextureAnime::CTextureAnime, __construct_array, CFish::Initialize.
+    DC_ROUTINE(0x1a8dc0, "__ct__5CFishFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1a8de4: goto L1a8de4;
+        case 0x1a8e04: goto L1a8e04;
+        case 0x1a8e24: goto L1a8e24;
+        case 0x1a8e44: goto L1a8e44;
+        case 0x1a8e64: goto L1a8e64;
+        case 0x1a8e78: goto L1a8e78;
+        case 0x1a8e8c: goto L1a8e8c;
+        case 0x1a8eac: goto L1a8eac;
+        case 0x1a8ecc: goto L1a8ecc;
+        case 0x1a8eec: goto L1a8eec;
+        case 0x1a8f0c: goto L1a8f0c;
+        case 0x1a8f20: goto L1a8f20;
+        case 0x1a8f2c: goto L1a8f2c;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[2].ud[0] = 0x3f800000;
+        f[12] = r[2].uw[0];
+        r[4].ud[0] = sx(r[16].uw[0] + 0xa0);
+        if (call.callGuest(8, 0x157010, 0x1a8de4)) // CObject::CObject
+            return;
+    L1a8de4:
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a12b0;
+        word(call, r[16].uw[0] + 0x140) = r[2].uw[0];
+        r[4].ud[0] = sx(r[16].uw[0] + 0x17c);
+        r[5] = {};
+        r[6] = {};
+        if (call.callGuest(8, 0x167870, 0x1a8e04)) // CTextureAnime::__ct
+            return;
+    L1a8e04:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x4c0);
+        r[2].ud[0] = 0x140000;
+        r[5].ud[0] = 0x143610;
+        r[6] = {};
+        r[7].ud[0] = 0x80;
+        r[8].ud[0] = 8;
+        if (call.callGuest(8, 0x1222d0, 0x1a8e24)) // __construct_array
+            return;
+    L1a8e24:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x8c0);
+        r[2].ud[0] = 0x140000;
+        r[5].ud[0] = 0x143610;
+        r[6] = {};
+        r[7].ud[0] = 0x80;
+        r[8].ud[0] = 8;
+        if (call.callGuest(8, 0x1222d0, 0x1a8e44)) // __construct_array
+            return;
+    L1a8e44:
+        r[4].ud[0] = sx(r[16].uw[0] + 0xda0);
+        r[2].ud[0] = 0x150000;
+        r[5].ud[0] = 0x156b60;
+        r[6] = {};
+        r[7].ud[0] = 0x30;
+        r[8].ud[0] = 2;
+        if (call.callGuest(8, 0x1222d0, 0x1a8e64)) // __construct_array
+            return;
+    L1a8e64:
+        r[4].ud[0] = sx(r[16].uw[0] + 0xa0);
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x140));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        if (call.callGuest(8, r[25].uw[0], 0x1a8e78))
+            return;
+    L1a8e78:
+        r[2].ud[0] = 0x3f800000;
+        f[12] = r[2].uw[0];
+        r[4].ud[0] = sx(r[16].uw[0] + 0x1250);
+        if (call.callGuest(8, 0x157010, 0x1a8e8c)) // CObject::CObject
+            return;
+    L1a8e8c:
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a12b0;
+        word(call, r[16].uw[0] + 0x12f0) = r[2].uw[0];
+        r[4].ud[0] = sx(r[16].uw[0] + 0x132c);
+        r[5] = {};
+        r[6] = {};
+        if (call.callGuest(8, 0x167870, 0x1a8eac)) // CTextureAnime::__ct
+            return;
+    L1a8eac:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x1670);
+        r[2].ud[0] = 0x140000;
+        r[5].ud[0] = 0x143610;
+        r[6] = {};
+        r[7].ud[0] = 0x80;
+        r[8].ud[0] = 8;
+        if (call.callGuest(8, 0x1222d0, 0x1a8ecc)) // __construct_array
+            return;
+    L1a8ecc:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x1a70);
+        r[2].ud[0] = 0x140000;
+        r[5].ud[0] = 0x143610;
+        r[6] = {};
+        r[7].ud[0] = 0x80;
+        r[8].ud[0] = 8;
+        if (call.callGuest(8, 0x1222d0, 0x1a8eec)) // __construct_array
+            return;
+    L1a8eec:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x1f50);
+        r[2].ud[0] = 0x150000;
+        r[5].ud[0] = 0x156b60;
+        r[6] = {};
+        r[7].ud[0] = 0x30;
+        r[8].ud[0] = 2;
+        if (call.callGuest(8, 0x1222d0, 0x1a8f0c)) // __construct_array
+            return;
+    L1a8f0c:
+        r[4].ud[0] = sx(r[16].uw[0] + 0x1250);
+        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x12f0));
+        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        if (call.callGuest(8, r[25].uw[0], 0x1a8f20))
+            return;
+    L1a8f20:
+        r[4] = r[16];
+        if (call.callGuest(8, 0x241140, 0x1a8f2c)) // CFish::Initialize
+            return;
+    L1a8f2c:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1a8dc0, 0x1a8de4, 0x1a8e04, 0x1a8e24, 0x1a8e44, 0x1a8e64, 0x1a8e78, 0x1a8e8c, 0x1a8eac, 0x1a8ecc,
+               0x1a8eec, 0x1a8f0c, 0x1a8f20, 0x1a8f2c);
 }

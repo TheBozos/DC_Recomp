@@ -19,6 +19,7 @@ namespace dc::game
     {
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
+        uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
@@ -952,4 +953,304 @@ namespace dc::game
     DC_RESUMES(0x154320, 0x154398, 0x1543f0, 0x154414, 0x15445c, 0x154480, 0x1545a0, 0x1545c4, 0x154678, 0x154688,
                0x1546fc, 0x154718, 0x15472c);
     DC_WAITS(0x154320);
+
+    // CActionSeq::CActionSeq(): it calls CActionSeq::Initialize.
+    DC_ROUTINE(0x154b80, "__ct__10CActionSeqFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x154ba0: goto L154ba0;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        r[5] = {};
+        r[6] = {};
+        if (call.callGuest(8, 0x154b30, 0x154ba0)) // CActionSeq::Initialize
+            return;
+    L154ba0:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x154b80, 0x154ba0);
+
+    // LoadTexture(char *, unsigned char *, CTexture *, int, int): it calls SetTextureInfo, sceGsSetDefLoadImage,
+    // FlushCache, sceGsExecLoadImage.
+    DC_ROUTINE(0x154770, "LoadTexture__FPcPUcP8CTextureii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x1547b0: goto L1547b0;
+        case 0x154800: goto L154800;
+        case 0x15480c: goto L15480c;
+        case 0x15481c: goto L15481c;
+        case 0x154854: goto L154854;
+        case 0x15488c: goto L15488c;
+        case 0x154898: goto L154898;
+        case 0x1548b8: goto L1548b8;
+        default: break;
+        }
+        call.open(0xb0, saves);
+        r[3] = r[4];
+        r[2] = r[5];
+        r[19] = r[6];
+        r[18] = r[7];
+        r[17] = r[8];
+        r[4] = r[19];
+        r[5] = r[3];
+        r[6] = r[2];
+        if (call.callGuest(8, 0x134a90, 0x1547b0)) // SetTextureInfo
+            return;
+    L1547b0:
+        r[16].ud[0] = sx(r[19].uw[0] + 0x28);
+        r[5].ud[0] = r[18].ud[0] << 48;
+        r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 48);
+        r[2].ud[0] = dword(call, r[19].uw[0] + 0x28);
+        r[2].ud[0] = r[2].ud[0] << 44;
+        r[2].ud[0] = r[2].ud[0] >> 58;
+        r[6].ud[0] = r[2].ud[0] << 48;
+        r[6].ud[0] = static_cast<uint64_t>(sd(r[6].ud[0]) >> 48);
+        r[2].ud[0] = half(call, r[19].uw[0] + 0x2a);
+        r[2].ud[0] = r[2].ud[0] << 54;
+        r[2].ud[0] = r[2].ud[0] >> 58;
+        r[7].ud[0] = r[2].ud[0] << 48;
+        r[7].ud[0] = static_cast<uint64_t>(sd(r[7].ud[0]) >> 48);
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[8] = {};
+        r[9] = {};
+        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
+        r[11].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+        if (call.callGuest(8, 0x1132b0, 0x154800)) // sceGsSetDefLoadImage
+            return;
+    L154800:
+        r[4] = {};
+        if (call.callGuest(8, 0x1145a0, 0x15480c)) // FlushCache
+            return;
+    L15480c:
+        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x38));
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x1135d8, 0x15481c)) // sceGsExecLoadImage
+            return;
+    L15481c:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        if (r[2].ud[0] != 0)
+            goto L154854;
+        r[5].ud[0] = r[17].ud[0] << 48;
+        r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 48);
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[6].ud[0] = 1;
+        r[7] = {};
+        r[8] = {};
+        r[9] = {};
+        r[10].ud[0] = 8;
+        r[11].ud[0] = 2;
+        if (call.callGuest(8, 0x1132b0, 0x154854)) // sceGsSetDefLoadImage
+            return;
+    L154854:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[6].ud[0] = 1;
+        if (r[2].ud[0] != r[6].ud[0])
+            goto L15488c;
+        r[5].ud[0] = r[17].ud[0] << 48;
+        r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 48);
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[7] = {};
+        r[8] = {};
+        r[9] = {};
+        r[10].ud[0] = 0x10;
+        r[11] = r[10];
+        if (call.callGuest(8, 0x1132b0, 0x15488c)) // sceGsSetDefLoadImage
+            return;
+    L15488c:
+        r[4] = {};
+        if (call.callGuest(8, 0x1145a0, 0x154898)) // FlushCache
+            return;
+    L154898:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L1548b8;
+        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x48));
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x1135d8, 0x1548b8)) // sceGsExecLoadImage
+            return;
+    L1548b8:
+        r[5].ud[0] = half(call, r[16].uw[0]);
+        r[4].ud[0] = r[18].ud[0] & 0x3fff;
+        r[3].ud[0] = sx(0xffffc000);
+        r[3].ud[0] = r[5].ud[0] & r[3].ud[0];
+        r[3].ud[0] = r[3].ud[0] | r[4].ud[0];
+        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        r[5].ud[0] = byte(call, r[16].uw[0] + 0x4);
+        r[4].ud[0] = 0 + 0x4;
+        r[3].ud[0] = sx(0xfffffffb);
+        r[3].ud[0] = r[5].ud[0] & r[3].ud[0];
+        r[3].ud[0] = r[3].ud[0] | r[4].ud[0];
+        byte(call, r[16].uw[0] + 0x4) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = r[17].ud[0] << 32;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 32);
+        r[6].ud[0] = dword(call, r[16].uw[0]);
+        r[3].ud[0] = r[3].ud[0] & 0x3fff;
+        r[5].ud[0] = r[3].ud[0] << 37;
+        r[3].ud[0] = 0xfffffffffff80000ull;
+        r[3].ud[0] = r[3].ud[0] | 0x1f;
+        r[4].ud[0] = r[3].ud[0] << 32;
+        r[3].ud[0] = 0xffff;
+        r[3].ud[0] = r[3].ud[0] << 16;
+        r[3].ud[0] = r[3].ud[0] | 0xffff;
+        r[3].ud[0] = r[3].ud[0] | r[4].ud[0];
+        r[3].ud[0] = r[6].ud[0] & r[3].ud[0];
+        r[3].ud[0] = r[3].ud[0] | r[5].ud[0];
+        dword(call, r[16].uw[0]) = r[3].ud[0];
+        goto out;
+    out:
+        call.close(0xb0, saves);
+    }
+    DC_RESUMES(0x154770, 0x1547b0, 0x154800, 0x15480c, 0x15481c, 0x154854, 0x15488c, 0x154898, 0x1548b8);
+    DC_REPLACED(0x154770);
+
+    // LoadTexture(TM2_head *, CTexture *, int, int): it calls SetTextureInfo, sceGsSetDefLoadImage, FlushCache,
+    // sceGsExecLoadImage.
+    DC_ROUTINE(0x154950, "LoadTexture__FP8TM2_headP8CTextureii", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
+                                                                    {16, 0}};
+        switch (call.from)
+        {
+        case 0x154990: goto L154990;
+        case 0x1549e0: goto L1549e0;
+        case 0x1549ec: goto L1549ec;
+        case 0x1549fc: goto L1549fc;
+        case 0x154a34: goto L154a34;
+        case 0x154a6c: goto L154a6c;
+        case 0x154a78: goto L154a78;
+        case 0x154a98: goto L154a98;
+        default: break;
+        }
+        call.open(0xb0, saves);
+        r[3] = r[4];
+        r[19] = r[5];
+        r[18] = r[6];
+        r[17] = r[7];
+        r[4] = r[19];
+        r[2].ud[0] = 0x2a0000;
+        r[5].ud[0] = 0x299bf0;
+        r[6] = r[3];
+        if (call.callGuest(8, 0x134760, 0x154990)) // SetTextureInfo
+            return;
+    L154990:
+        r[16].ud[0] = sx(r[19].uw[0] + 0x28);
+        r[5].ud[0] = r[18].ud[0] << 48;
+        r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 48);
+        r[2].ud[0] = dword(call, r[19].uw[0] + 0x28);
+        r[2].ud[0] = r[2].ud[0] << 44;
+        r[2].ud[0] = r[2].ud[0] >> 58;
+        r[6].ud[0] = r[2].ud[0] << 48;
+        r[6].ud[0] = static_cast<uint64_t>(sd(r[6].ud[0]) >> 48);
+        r[2].ud[0] = half(call, r[19].uw[0] + 0x2a);
+        r[2].ud[0] = r[2].ud[0] << 54;
+        r[2].ud[0] = r[2].ud[0] >> 58;
+        r[7].ud[0] = r[2].ud[0] << 48;
+        r[7].ud[0] = static_cast<uint64_t>(sd(r[7].ud[0]) >> 48);
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[8] = {};
+        r[9] = {};
+        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
+        r[11].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+        if (call.callGuest(8, 0x1132b0, 0x1549e0)) // sceGsSetDefLoadImage
+            return;
+    L1549e0:
+        r[4] = {};
+        if (call.callGuest(8, 0x1145a0, 0x1549ec)) // FlushCache
+            return;
+    L1549ec:
+        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x38));
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x1135d8, 0x1549fc)) // sceGsExecLoadImage
+            return;
+    L1549fc:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        if (r[2].ud[0] != 0)
+            goto L154a34;
+        r[5].ud[0] = r[17].ud[0] << 48;
+        r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 48);
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[6].ud[0] = 1;
+        r[7] = {};
+        r[8] = {};
+        r[9] = {};
+        r[10].ud[0] = 8;
+        r[11].ud[0] = 2;
+        if (call.callGuest(8, 0x1132b0, 0x154a34)) // sceGsSetDefLoadImage
+            return;
+    L154a34:
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[6].ud[0] = 1;
+        if (r[2].ud[0] != r[6].ud[0])
+            goto L154a6c;
+        r[5].ud[0] = r[17].ud[0] << 48;
+        r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 48);
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        r[7] = {};
+        r[8] = {};
+        r[9] = {};
+        r[10].ud[0] = 0x10;
+        r[11] = r[10];
+        if (call.callGuest(8, 0x1132b0, 0x154a6c)) // sceGsSetDefLoadImage
+            return;
+    L154a6c:
+        r[4] = {};
+        if (call.callGuest(8, 0x1145a0, 0x154a78)) // FlushCache
+            return;
+    L154a78:
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
+        if (r[1].ud[0] == 0)
+            goto L154a98;
+        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x48));
+        r[4].ud[0] = sx(call.sp() + 0x50);
+        if (call.callGuest(8, 0x1135d8, 0x154a98)) // sceGsExecLoadImage
+            return;
+    L154a98:
+        r[5].ud[0] = half(call, r[16].uw[0]);
+        r[4].ud[0] = r[18].ud[0] & 0x3fff;
+        r[3].ud[0] = sx(0xffffc000);
+        r[3].ud[0] = r[5].ud[0] & r[3].ud[0];
+        r[3].ud[0] = r[3].ud[0] | r[4].ud[0];
+        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        r[5].ud[0] = byte(call, r[16].uw[0] + 0x4);
+        r[4].ud[0] = 0 + 0x4;
+        r[3].ud[0] = sx(0xfffffffb);
+        r[3].ud[0] = r[5].ud[0] & r[3].ud[0];
+        r[3].ud[0] = r[3].ud[0] | r[4].ud[0];
+        byte(call, r[16].uw[0] + 0x4) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = r[17].ud[0] << 32;
+        r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 32);
+        r[6].ud[0] = dword(call, r[16].uw[0]);
+        r[3].ud[0] = r[3].ud[0] & 0x3fff;
+        r[5].ud[0] = r[3].ud[0] << 37;
+        r[3].ud[0] = 0xfffffffffff80000ull;
+        r[3].ud[0] = r[3].ud[0] | 0x1f;
+        r[4].ud[0] = r[3].ud[0] << 32;
+        r[3].ud[0] = 0xffff;
+        r[3].ud[0] = r[3].ud[0] << 16;
+        r[3].ud[0] = r[3].ud[0] | 0xffff;
+        r[3].ud[0] = r[3].ud[0] | r[4].ud[0];
+        r[3].ud[0] = r[6].ud[0] & r[3].ud[0];
+        r[3].ud[0] = r[3].ud[0] | r[5].ud[0];
+        dword(call, r[16].uw[0]) = r[3].ud[0];
+        goto out;
+    out:
+        call.close(0xb0, saves);
+    }
+    DC_RESUMES(0x154950, 0x154990, 0x1549e0, 0x1549ec, 0x1549fc, 0x154a34, 0x154a6c, 0x154a78, 0x154a98);
+    DC_REPLACED(0x154950);
 }

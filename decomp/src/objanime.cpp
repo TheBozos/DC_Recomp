@@ -989,4 +989,26 @@ namespace dc::game
     L1661d0:
         return;
     }
+
+    // OBJ_ANIME_SEQ::OBJ_ANIME_SEQ(): it calls OBJ_ANIME_SEQ::Initialize.
+    DC_ROUTINE(0x165cb0, "__ct__13OBJ_ANIME_SEQFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x165cc8: goto L165cc8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x165c90, 0x165cc8)) // OBJ_ANIME_SEQ::Initialize
+            return;
+    L165cc8:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x165cb0, 0x165cc8);
 }

@@ -3,6 +3,7 @@
 // and enter each animation in the anime. The anime being loaded and the group its tags fill left guest RAM for the
 // native world (world.h: texAnime...), so the loader and every handler that reads them are here, written register by
 // register and resumable at each of their calls. The anime (CTextureAnime) and the textures stay the original's.
+#include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -1217,4 +1218,48 @@ namespace dc::game
     DC_RESUMES(0x167170, 0x1671b0, 0x1671c0, 0x1671d8, 0x1671ec, 0x1671f8, 0x167204, 0x16724c, 0x167210, 0x1672f0,
                0x167414, 0x167430, 0x167440, 0x1674a4, 0x167504, 0x167564, 0x1675c0, 0x1672a4, 0x167268, 0x16779c,
                0x1677ac, 0x1677c4, 0x1677d8, 0x1677e4, 0x1677f0);
+
+    // CTexAnimeData::CTexAnimeData(): it calls CTexAnimeData::Initialize.
+    DC_ROUTINE(0x1670a0, "__ct__13CTexAnimeDataFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1670b8: goto L1670b8;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x1670d0, 0x1670b8)) // CTexAnimeData::Initialize
+            return;
+    L1670b8:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x1670a0, 0x1670b8);
+
+    // CTextureAnime::CTextureAnime(CTexAnimeData *, int): it calls CTextureAnime::Initialize.
+    DC_ROUTINE(0x167870, "__ct__13CTextureAnimeFP13CTexAnimeDatai", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x167888: goto L167888;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (call.callGuest(8, 0x167820, 0x167888)) // CTextureAnime::Initialize
+            return;
+    L167888:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x167870, 0x167888);
 }

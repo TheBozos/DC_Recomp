@@ -1069,4 +1069,184 @@ namespace dc::game
         word(call, r[4].uw[0] + 0x2c8) = f[14];
         return;
     }
+
+    // CCamera::CCamera(float): it calls CFrame::CFrame.
+    DC_ROUTINE(0x1246f0, "__ct__7CCameraFf", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x12471c: goto L12471c;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp()) = f[20];
+        r[16] = r[4];
+        f[20] = f[12];
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a10b0;
+        word(call, r[4].uw[0] + 0x2b8) = r[2].uw[0];
+        if (call.callGuest(8, 0x12a1c0, 0x12471c)) // C::__ct
+            return;
+    L12471c:
+        word(call, r[16].uw[0] + 0x2a8) = f[20];
+        f[1] = f[20];
+        f[0] = 0;
+        {
+            const bool c = bozo::ps2f::le(f[1], f[0]);
+            call.leaveCondition(c);
+            if (!c)
+                goto L124744;
+        }
+        r[2].ud[0] = 0x3f800000;
+        word(call, r[16].uw[0] + 0x2a8) = r[2].uw[0];
+    L124744:
+        word(call, r[16].uw[0] + 0x2a4) = 0;
+        word(call, r[16].uw[0] + 0x2a0) = 0;
+        f[0] = gpWord(call, -0x7f34);
+        word(call, r[16].uw[0] + 0x2b4) = f[0];
+        r[2] = r[16];
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x1246f0, 0x12471c);
+
+    // CCamera::~CCamera(): it calls __dl.
+    DC_ROUTINE(0x124770, "__dt__7CCameraFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x1247ac: goto L1247ac;
+        default: break;
+        }
+        call.open(0x20, saves);
+        r[16] = r[4];
+        if (r[16].ud[0] == 0)
+            goto L1247ac;
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a10b0;
+        word(call, r[16].uw[0] + 0x2b8) = r[2].uw[0];
+        r[2].ud[0] = r[5].ud[0] << 48;
+        r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0]) >> 48);
+        if (sd(r[2].ud[0]) <= 0)
+            goto L1247ac;
+        if (call.callGuest(8, 0x122550, 0x1247ac)) // __dl
+            return;
+    L1247ac:
+        r[2] = r[16];
+        goto out;
+    out:
+        call.close(0x20, saves);
+    }
+    DC_RESUMES(0x124770, 0x1247ac);
+
+    // CCameraFollow::__as(const CCameraFollow &): a leaf (no calls).
+    DC_ROUTINE(0x124aa0, "__as__13CCameraFollowFRC13CCameraFollow", leaf, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        f[0] = word(call, r[5].uw[0] + 0x2c0);
+        word(call, r[4].uw[0] + 0x2c0) = f[0];
+        f[0] = word(call, r[5].uw[0] + 0x2c4);
+        word(call, r[4].uw[0] + 0x2c4) = f[0];
+        f[0] = word(call, r[5].uw[0] + 0x2c8);
+        word(call, r[4].uw[0] + 0x2c8) = f[0];
+        f[0] = word(call, r[5].uw[0] + 0x2cc);
+        word(call, r[4].uw[0] + 0x2cc) = f[0];
+        f[0] = word(call, r[5].uw[0] + 0x2d0);
+        word(call, r[4].uw[0] + 0x2d0) = f[0];
+        f[0] = word(call, r[5].uw[0] + 0x2d4);
+        word(call, r[4].uw[0] + 0x2d4) = f[0];
+        r[2] = r[4];
+        return;
+    }
+
+    // CCameraFollow::CCameraFollow(float, float, float, float): it calls CCamera::CCamera.
+    DC_ROUTINE(0x124bf0, "__ct__13CCameraFollowFffff", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        auto &f = call.ctx->fu;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
+        switch (call.from)
+        {
+        case 0x124c24: goto L124c24;
+        default: break;
+        }
+        call.open(0x30, saves);
+        word(call, call.sp() + 0x8) = f[22];
+        word(call, call.sp() + 0x4) = f[21];
+        word(call, call.sp()) = f[20];
+        r[16] = r[4];
+        f[22] = f[12];
+        f[21] = f[13];
+        f[20] = f[14];
+        f[12] = f[15];
+        if (call.callGuest(8, 0x1246f0, 0x124c24)) // CCamera::__ct
+            return;
+    L124c24:
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a1090;
+        word(call, r[16].uw[0] + 0x2b8) = r[2].uw[0];
+        word(call, r[16].uw[0] + 0x2c0) = 0;
+        word(call, r[16].uw[0] + 0x2c4) = 0;
+        word(call, r[16].uw[0] + 0x2c8) = 0;
+        word(call, r[16].uw[0] + 0x2d8) = f[20];
+        word(call, r[16].uw[0] + 0x2dc) = f[20];
+        word(call, r[16].uw[0] + 0x2d0) = f[22];
+        word(call, r[16].uw[0] + 0x2d4) = f[21];
+        r[2].ud[0] = 1;
+        word(call, r[16].uw[0] + 0x2e0) = r[2].uw[0];
+        r[2] = r[16];
+        f[22] = word(call, call.sp() + 0x8);
+        f[21] = word(call, call.sp() + 0x4);
+        f[20] = word(call, call.sp());
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x124bf0, 0x124c24);
+
+    // CCameraFollow::~CCameraFollow(): it calls CCamera::__dt, __dl.
+    DC_ROUTINE(0x124c80, "__dt__13CCameraFollowFv", calls, v0)
+    {
+        auto &r = call.ctx->r;
+        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
+        switch (call.from)
+        {
+        case 0x124cb8: goto L124cb8;
+        case 0x124cd4: goto L124cd4;
+        default: break;
+        }
+        call.open(0x30, saves);
+        r[17] = r[4];
+        r[16] = r[5];
+        if (r[17].ud[0] == 0)
+            goto L124cd4;
+        r[2].ud[0] = 0x2a0000;
+        r[2].ud[0] = 0x2a1090;
+        word(call, r[17].uw[0] + 0x2b8) = r[2].uw[0];
+        r[5] = {};
+        if (call.callGuest(8, 0x124770, 0x124cb8)) // CCamera::__dt
+            return;
+    L124cb8:
+        r[2].ud[0] = r[16].ud[0] << 48;
+        r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0]) >> 48);
+        if (sd(r[2].ud[0]) <= 0)
+            goto L124cd4;
+        r[4] = r[17];
+        if (call.callGuest(8, 0x122550, 0x124cd4)) // __dl
+            return;
+    L124cd4:
+        r[2] = r[17];
+        goto out;
+    out:
+        call.close(0x30, saves);
+    }
+    DC_RESUMES(0x124c80, 0x124cb8, 0x124cd4);
 }

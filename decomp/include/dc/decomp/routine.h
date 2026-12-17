@@ -58,6 +58,10 @@ namespace dc::decomp
         const char *module = nullptr;
         // It waits for a frame (DC_WAITS): never checked, its check's side can make no stop to let one come.
         bool waits = false;
+        // The port replaces it outright (DC_REPLACED: its native renderer's sprite and packet routines), or BozoEngine
+        // answers it by name (its kernel calls, its libm and libc): never bound, the original's code written out all
+        // the same.
+        bool replaced = false;
     };
 
     // Every DC_ROUTINE adds itself here before main().
@@ -68,6 +72,10 @@ namespace dc::decomp
     struct MarkWaits
     {
         explicit MarkWaits(Routine &routine) { routine.waits = true; }
+    };
+    struct MarkReplaced
+    {
+        explicit MarkReplaced(Routine &routine) { routine.replaced = true; }
     };
     struct AddResumes
     {
@@ -134,6 +142,13 @@ namespace dc::decomp
 #define DC_OVERLAY_WAITS(module, address)                                                                              \
     static ::dc::decomp::MarkWaits DC_DECOMP_CAT(dc_waits_##module##_, address){                                      \
         DC_DECOMP_CAT(dc_routine_entry_##module##_, address)}
+
+// A routine the port replaces with its own override (one that never runs the original: the native renderer's sprites,
+// packets and GS state), or one BozoEngine answers itself by its name (a kernel call such as SyncDCache, a library
+// function such as __kernel_sinf): the original's code all the same, never bound. The install stops on a routine the
+// port or the engine answers that has no such mark, and on a mark neither answers (each a mistake in the address).
+#define DC_REPLACED(address)                                                                                           \
+    static ::dc::decomp::MarkReplaced DC_DECOMP_CAT(dc_replaced_, address){DC_DECOMP_CAT(dc_routine_entry_, address)}
 
 // An overlay's routine: bound at its address while its module is the one resident there (the runtime's identity
 // check, FunctionTable::generated); another module's function at that address runs as if nothing were bound. `module`

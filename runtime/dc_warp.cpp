@@ -63,6 +63,7 @@ namespace dc::warp
         constexpr uint32_t kPartsLoad = 0x0019A3F0u, kEdGetItem = 0x001730A0u, kEquipDefault = 0x0020BFB0u;
         constexpr uint32_t kReturnSentinel = 0x00080000u; // not code: a routine's jr ra lands here
         constexpr uint32_t kRunTownEvent = 0x001779F0u, kTownCamera = 0x002A28F0u; // RunEvent(n, NowCamera), outdoor maps
+        constexpr uint32_t kEventRequest = 0x002A28C0u; // the event EditLoop starts next (-1: none)
 
         const Place kPlaces[] = {
             {0, "Norune Village"}, {1, "Matataki Village"}, {2, "Queens"}, {3, "Muska Lacka"}, {4, "Sun Giant georama"},
@@ -84,7 +85,8 @@ namespace dc::warp
 
         // ---- requests ----
         enum class Kind { Place, Dungeon, Monster, Georama, World, Chapter, Cheat, Flag, IntFlag, Where, Talk, Wait, Peek,
-                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop, Menu, Box };
+                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop, Menu, Box,
+                           Request, Poke };
         struct Command
         {
             Kind kind;
@@ -657,7 +659,14 @@ namespace dc::warp
                     now = g_immediate.front();
                     g_immediate.pop_front();
                 }
-                if (now.kind == Kind::Peek)
+                if (now.kind == Kind::Peek && now.a)
+                {
+                    char text[64];
+                    const uint32_t address = static_cast<uint32_t>(now.a);
+                    std::snprintf(text, sizeof text, "peek 0x%06x: 0x%08x", address, rd<uint32_t>(ram, address));
+                    say(text);
+                }
+                else if (now.kind == Kind::Peek)
                     say(where(ram));
                 else if (now.kind == Kind::Talk)
                     say((g_talk = now.a != 0) ? "Dialogue advance on" : "Dialogue advance off");
@@ -831,6 +840,21 @@ namespace dc::warp
                     finish("Town event " + std::to_string(g_current.a) + " started");
                 }
                 return;
+            case Kind::Request:
+                // request <n>: the town's event n as EditLoop starts a trigger's (its request word, gp - 0x6F30, read
+                // into EdEventInit with the town's event.stb): the talk mode's state set first, as townevent does not.
+                if (townIdle(ram))
+                {
+                    wr<int32_t>(ram, kEventRequest, g_current.a);
+                    finish("Town event " + std::to_string(g_current.a) + " requested");
+                }
+                return;
+            case Kind::Poke:
+                // poke <address> <value> (hex): a word of the game's state, through its native home if it moved. A
+                // test's tool, at once (no idle wait).
+                wr<uint32_t>(ram, static_cast<uint32_t>(g_current.a), static_cast<uint32_t>(g_current.b));
+                finish("Poked");
+                return;
             case Kind::Item:
                 if (idle)
                 {
@@ -944,8 +968,13 @@ namespace dc::warp
                 return out.kind = Kind::IntFlag, true;
             if (word == "where")
                 return out.kind = Kind::Where, true;
-            if (word == "peek")
+            if (word == "peek") // peek [address]: where the game is, or a word of its state (hex, through its home)
+            {
+                uint32_t address = 0;
+                if (in >> std::hex >> address >> std::dec)
+                    out.a = static_cast<int>(address);
                 return out.kind = Kind::Peek, true;
+            }
             if (word == "talk" && (in >> out.a))
                 return out.kind = Kind::Talk, true;
 
@@ -967,6 +996,17 @@ namespace dc::warp
                 return out.kind = Kind::Npc, true;
             if (word == "townevent" && (in >> out.a))
                 return out.kind = Kind::TownEvent, true;
+            if (word == "request" && (in >> out.a))
+                return out.kind = Kind::Request, true;
+            if (word == "poke")
+            {
+                uint32_t address = 0, value = 0;
+                if (in >> std::hex >> address >> value >> std::dec)
+                {
+                    out.a = static_cast<int>(address), out.b = static_cast<int>(value);
+                    return out.kind = Kind::Poke, true;
+                }
+            }
             if (word == "party" && (in >> out.a))
                 return out.kind = Kind::Party, true;
             if (word == "item" && (in >> out.a))
@@ -1047,9 +1087,11 @@ namespace dc::warp
     // The file's lines: "<frame> <command> [args]", '#' starts a comment. Commands: place <map>, dungeon <d> <floor
     // 1-based>, monster, box (next to the floor's next treasure box), georama, world, chapter <1..7>, flag <i>
     // <0|1>, intflag <i> <value>, cheat <name> <0|1> (health durability thirst stamina time fast fishing map onehit
-    // nodamage key), where (the state, logged, in turn), peek (the same at once), talk <0|1> (Cross tapped through
-    // dialogue and events), npc <0..9> (the player next to a town's villager), shop <n> (a shop's menu, as its keeper's
-    // talk opens it), menu <k> (the town's menu of kind k), wait <frames> (the next command that much later).
+    // nodamage key), where (the state, logged, in turn), peek [address] (the same at once, or a word of the game's
+    // state, hex), poke <address> <value> (hex, at once), talk <0|1> (Cross tapped through dialogue and events),
+    // npc <0..9> (the player next to a town's villager), shop <n> (a shop's menu, as its keeper's talk opens it),
+    // menu <k> (the town's menu of kind k), townevent <n> (a town event run), request <n> (one asked for, as
+    // EditLoop starts a trigger's), item <n> [count], wait <frames> (the next command that much later).
     // Each is queued when the game reaches its frame and carried out when the game is idle, in order.
     bool loadScript(const std::string &path)
     {

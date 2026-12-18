@@ -498,7 +498,16 @@ namespace dc::decomp
         // Every decompiled routine is reached here: the runtime sets ctx->pc to the address called before an override
         // runs (bozo/runtime.h, FunctionTable).
         void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt, bool outcall = true);
+        // The routines run() is in, outermost first (to g_depth): a crash's report names them (crashNote).
+        constexpr int kRunning = 64;
+        struct Running
+        {
+            const Bound *bound;
+            uint32_t from;
+        };
+        Running g_running[kRunning];
         void resume(uint8_t *ram, R5900Context *ctx, Runtime *rt);
+        void resumeAt(uint8_t *ram, R5900Context *ctx, Runtime *rt);
         void entry(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             Bound *b = resident(ctx->pc, rt);
@@ -537,7 +546,22 @@ namespace dc::decomp
             std::abort();
         }
         // A stop inside a routine (one of its DC_RESUMES labels): the dispatcher runs the thread on here.
+        // The dispatcher runs a thread on at a label as at any override (FreeHost::runOverride), whose return address
+        // is r31 as the label found it: what the last call there left (a callee returning to the label), not where the
+        // routine returns. An override that does not come back to its return address stops there (abi.md section 3:
+        // the thread runs on from there), the same as the generated code's return to the dispatcher, except at 0: the
+        // bottom of a handler or a thread, which returns there to end, and stopped there faulted ("no code at 0x0":
+        // the vblank handler resumed after its round trip at PlayTimeCount, the options screen open in town). There
+        // the override gives runOverride its return address back and leaves r31 (0) for Dispatcher::enter, which
+        // takes it as the pc: the handler ends as the original's does.
         void resume(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t ra = ctx->r[31].uw[0];
+            resumeAt(ram, ctx, rt);
+            if (ctx->pc == 0 && !ctx->leaving)
+                ctx->pc = ra;
+        }
+        void resumeAt(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             const uint32_t pc = ctx->pc;
             auto it = std::lower_bound(g_labels.begin(), g_labels.end(), pc,
@@ -596,6 +620,8 @@ namespace dc::decomp
             NativeHome home(ram);
             record::reclaim(); // the native blocks back in their homes, if guest code took one out in an earlier frame
             ++g_depth;
+            if (g_depth <= kRunning)
+                g_running[g_depth - 1] = {b, from};
             // Checked at any depth while no check runs (its decompiled side: g_noStops; its original: g_reference,
             // above): a check keeps one copy of the state at a time. DC_DECOMP_OUTER=1: the outermost routine only.
             const bool checkable = g_mode == Mode::check && !g_noStops && (!g_outerOnly || g_depth == 1);
@@ -772,6 +798,18 @@ namespace dc::decomp
             fromGuest(ram);
     }
     bool running() { return g_mode != Mode::off; }
+
+    void crashNote(std::FILE *out)
+    {
+        std::fprintf(out, "[dc:crash] in %d decompiled routine(s)%s", g_depth,
+                     g_mode == Mode::check ? " (check mode)" : "");
+        for (int i = 0; i < g_depth && i < kRunning; ++i)
+            if (g_running[i].from)
+                std::fprintf(out, " %s@0x%06x", g_running[i].bound->routine->symbol, g_running[i].from);
+            else
+                std::fprintf(out, " %s", g_running[i].bound->routine->symbol);
+        std::fputc('\n', out);
+    }
 
     uint8_t *home(uint8_t *ram, uint32_t address)
     {

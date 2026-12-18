@@ -6695,7 +6695,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = 0x250000;
         word(call, 0x2509e0) = 0;
-        call.callGuest(8, 0x1159e8, r[31].uw[0]); // sceTtyInit, a tail call (it returns to the caller)
+        bozo_tail_call(call.ram, call.ctx, call.rt, 0x1159e8); // sceTtyInit, a tail call (it returns to the caller)
         return;
     }
 

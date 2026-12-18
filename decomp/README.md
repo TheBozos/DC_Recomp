@@ -24,7 +24,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 50 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 55 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 | `tools/audit.py` | Static checks against the generated originals: address constants and gp offsets no original uses, addresses taken from sp before `call.open`. |
@@ -75,7 +75,10 @@ call to it, direct or indirect, reaches the decompiled routine.
 - A tail call the generated code makes to a known function (`j callee` after the epilogue: the frame popped, then the
   callee called directly, with no checkpoint) is `call.tailCall(callee)` after `r[29]` is set back: `callGuest` would
   charge a checkpoint and 8 cycles the original does not, and the frame left on would return with sp one frame low (the
-  check found both in `sceVu0RotMatrix` and `sceVu0LightColorMatrix`; 21 tail calls, 10 of them popping a frame).
+  check found both in `sceVu0RotMatrix` and `sceVu0LightColorMatrix`; 21 tail calls, 10 of them popping a frame). Where
+  the generated code makes it with `bozo_tail_call` (`sceResetttyinit`), the routine calls that too.
+- Every register is compared at a routine's return, the dead ones too: `at` (r1) left as the original leaves it (the
+  page of the last global it wrote, `InitEastKingEvent`), and the temporaries.
 - Guest code is called on the thread's context (`call.callGuest(8, callee, site)`), so its own stops are taken as the
   original's would be (a recursive callee's return leaves too). A charge without the stop is not enough: VP2S found
   one that passed thousands of checks and still moved two scenes' RAM (the thread stopped later, at the caller's next
@@ -291,25 +294,38 @@ integers in a0..t3, `f<number>` floats in f12.., `buf[+hex]` a scratch buffer be
 and the floats 1..16): `memchr`, `memmove`, the soft double's helpers, `_sprintf_r` with `%f %e %g` (its `_dtoa_r` and
 bignum routines), `strtodf`, the VU0 vector and matrix helpers, the C++ runtime's number decoders (`__floatdidf` was
 left out: the original dies there too). These direct calls check the decompiled routines on the inputs given, not on the
-game's; they found the tail calls above. 323 routines no other scenario reaches, checked alone: none failed. The warp's
-`poke <address> <value>` writes a word of the game's state and `peek <address>` prints one (hex, through its native home
-if it moved); `request <n>` starts a town event as `EditLoop` does a trigger's. It prints the masked hashes side by side
-and the frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 50 end
-equal, in RAM and in every clock, and the save written to the card is byte for byte the baseline's
-(`DC_REF_KEEP_CARDS=1` keeps a run's cards in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with
-`DC_REF_BOOT=1` a pad script goes with the extra arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's
-calls, as the check does: what a scenario reaches past where its check stops. The 50 scenarios and the references reach
-3,045 of the 3,821 routines bound (110 more are the port's, `DC_REPLACED`); the rest are library code (300 routines: the
-kernel's calls, the disc, SIF and file libraries' internals, the exception runtime), debug screens and the features none
-goes to (the title's scenes an idle boot does not show). A run from a save state does not retrace a full run (a state
-written at frame n and loaded gives other hashes than the run that wrote it), so a difference is narrowed with full runs
-(`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the first frame that differs. The check is for the four
-references and short runs: on long coverage runs it can stop before the end, where none and on run equal (a hang: in the
-menus run, 30,031 checks with none failed, then at frame 58,150 the next map's event script waits for its sound to load,
-`_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and on the check's sides, where no event is taken, it never loads;
-marking `CRunScript::run` `DC_WAITS` would take the monsters' scripts out of the check); the load and new-game scenarios
-check with only the boot's two known failures. A world field's comparison once copied the 8-byte `oldVCount` into a
-4-byte word and overwrote the check's own saved state (a crash freeing it); the crash report named the routine.
+game's; they found the tail calls above. 323 routines no other scenario reaches, checked alone: none failed.
+`libtown1`..`libtown5` call the rest that can be called alone, 581 routines in Norune: each routine was first called by
+itself from a town save state (one run of 75 frames, about 2 s; `hex hex 0 0`, then zeros, then `1` and three buffers),
+and those that return go into the scenarios, one call every 4 frames. In a sequence a call can break the next ones with
+the bad state it leaves (the original does the same): the frame tables `__register_frame*` registers from a buffer go
+last, `CEditGround::Save` first, and `EdSetVillagerNextPos` and `CSHOT_EFFECT::EndEffect` (a null object) were left out;
+`_mprec_log10` gets 14 (a buffer's address as its count would loop for minutes in the check). 528 routines no other
+scenario reaches; their checks found `InitEastKingEvent`'s `at` and `sceResetttyinit`'s tail call. Five checks still
+fail there, all check-mode effects of the kernel's and the IOP's state, which the check does not roll back:
+`cmd_sem_init` (the semaphore the original side created), `cdvd_exit` (the semaphore it deleted), `PowerOffCB` (the
+thread it made), `isceSifSetDma` (its DMA id) and `_send_to_iop` (its RPC count, as the boot's two); none and on answer
+the same in each and end equal. The warp's `poke <address> <value>` writes a word of the game's state and `peek
+<address>` prints one (hex, through its native home if it moved); `request <n>` starts a town event as `EditLoop` does a
+trigger's. It prints the masked hashes side by side and the frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the
+clock line's interval, 60 by default). All 55 end equal, in RAM and in every clock, and the save written to the card is
+byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts
+from others; with `DC_REF_BOOT=1` a pad script goes with the extra arguments). With `DC_DECOMP_CALLS=1` the on runs
+print each routine's calls, as the check does: what a scenario reaches past where its check stops. The 55 scenarios and
+the references reach 3,565 of the 3,821 routines bound (110 more are the port's, `DC_REPLACED`). Of the other 256, 82
+make a kernel call the port has no service for, because the game never makes it (`ExecPS2`, `SetVTLBRefillHandler`, the
+event flags, `exit`, `abort` and the C++ runtime's `terminate`); 23 wait for the IOP's disc or module services the port
+answers natively (`sceCdStream`, `sceSifLoadElf`); the rest need an object of the game's (a method of `CStockItem`,
+`CWeaponLevelUp`, `CNPCharacter`) or a scene the scenarios do not go to. A run from a save state does not retrace a full
+run (a state written at frame n and loaded gives other hashes than the run that wrote it), so a difference is narrowed
+with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the first frame that differs. The check is for
+the four references and short runs: on long coverage runs it can stop before the end, where none and on run equal (a
+hang: in the menus run, 30,031 checks with none failed, then at frame 58,150 the next map's event script waits for its
+sound to load, `_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and on the check's sides, where no event is taken, it
+never loads; marking `CRunScript::run` `DC_WAITS` would take the monsters' scripts out of the check); the load and
+new-game scenarios check with only the boot's two known failures. A world field's comparison once copied the 8-byte
+`oldVCount` into a 4-byte word and overwrote the check's own saved state (a crash freeing it); the crash report named
+the routine.
 
 What no scenario reaches, the check never sees: `tools/audit.py <decomp/src> <build>/dc_gen` reads every routine (all
 3,936, one-line bodies too) against its original's generated body. An address-like constant (0x100000..0x20000000, the
@@ -651,7 +667,7 @@ times in r3).
 
 ## Next
 
-- More coverage. The 50 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
+- More coverage. The 55 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
   chapters, the georama, the world map, every screen of the town's menu, a save to the memory card, its load from the
   title and a new game's start; the dungeon's menu and map, five shops, fishing (a fish caught too), a house, the
   georama's edit menu, the opening, the town menu's random walks, the title's attract scenes, the treasure boxes, three

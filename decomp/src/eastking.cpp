@@ -339,6 +339,7 @@ namespace dc::game
         half(call, kAnswers + 2) = 0;
         half(call, kLevel) = 0;
         half(call, kShown) = 0;
+        r[1].ud[0] = 0x1db0000; // the record's page, as the original leaves it (at)
         r[5].ud[0] = sx(r[4].uw[0] + 0xe6);
         r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x158200, 0x232f98)) // CSaveData::GetGameFlag

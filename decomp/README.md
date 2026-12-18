@@ -24,7 +24,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 45 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 50 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 | `tools/audit.py` | Static checks against the generated originals: address constants and gp offsets no original uses, addresses taken from sp before `call.open`. |
@@ -72,6 +72,10 @@ call to it, direct or indirect, reaches the decompiled routine.
   original would run on inside an override, where generated code leaves at each recursive return: the town walk then
   drifts by a frame counter's tick); DC_DECOMP_SKIP runs the original's resume entry there. The check compares a resumed routine to the original's resume entry, run to the return the C++ side
   reached (every resume up to 4,096 per routine, then the usual sampling).
+- A tail call the generated code makes to a known function (`j callee` after the epilogue: the frame popped, then the
+  callee called directly, with no checkpoint) is `call.tailCall(callee)` after `r[29]` is set back: `callGuest` would
+  charge a checkpoint and 8 cycles the original does not, and the frame left on would return with sp one frame low (the
+  check found both in `sceVu0RotMatrix` and `sceVu0LightColorMatrix`; 21 tail calls, 10 of them popping a frame).
 - Guest code is called on the thread's context (`call.callGuest(8, callee, site)`), so its own stops are taken as the
   original's would be (a recursive callee's return leaves too). A charge without the stop is not enough: VP2S found
   one that passed thousands of checks and still moved two scenes' RAM (the thread stopped later, at the caller's next
@@ -273,25 +277,39 @@ the other unreached commands in none of the scripts loaded on arrival in the 52 
 their own). `deepfloors` fights the monsters of five deeper floors in turn (Divine Beast Cave 14, Wise Owl Forest 8 and
 16, Shipwreck 9 and 17, the warp's `monster` four times on each, no damage taken): their scripts' commands that floor
 2's monsters do not use (`_SET_ROT_CANSEL`, `_STATUS_SET_CLIPLEVEL`, `_SET_LOCKON_SW`, `_GET_MOVE_VEC`,
-`_CHK_USER_INNER_PRODUCT`...), 14 routines no other scenario reaches, checked alone: 240 checks, none failed. The warp's
+`_CHK_USER_INNER_PRODUCT`...), 14 routines no other scenario reaches, checked alone: 240 checks, none failed. `gatekey`
+sets each monster of Divine Beast Cave's third floor to carry a gate key (`poke`: `CMonstorUnit` + 0x1E40C + 0x190 x the
+monster's index), defeats them and steps on what they drop (the warp's `drop`: the next item of `CRandomItem`'s 32
+slots, the player put on it): the key's pickup (`BtGetGateKey_Init`, `_Loop`, `SetGateKeyStack`); other dropped items
+take paths already reached. `savewalk` walks the save screen with a seeded pad (`AtoraSelect`). `scripttown` and
+`scriptdun` call the script commands no loaded script calls, in Norune and in Divine Beast Cave's second floor (the
+warp's `ext <address> [int...]`: the routine called as the script VM's ext calls one, four zeros as its RS_STACKDATA
+arguments, one every 6 frames, `_RUN_SCRIPT` last, as it keeps the dungeon busy); three that crash outside their own
+scene were left out (`_EXIT_FISHING`, `_LOAD_BG_SPRITE_TEXTURE`, `_INIT_BEE`) and one that waits for ever
+(`_GET_OBJ_POS`). `libcalls` calls 42 library routines the game never calls (the warp's `call <address> [arg...]`: hex
+integers in a0..t3, `f<number>` floats in f12.., `buf[+hex]` a scratch buffer below the stack holding a format string
+and the floats 1..16): `memchr`, `memmove`, the soft double's helpers, `_sprintf_r` with `%f %e %g` (its `_dtoa_r` and
+bignum routines), `strtodf`, the VU0 vector and matrix helpers, the C++ runtime's number decoders (`__floatdidf` was
+left out: the original dies there too). These direct calls check the decompiled routines on the inputs given, not on the
+game's; they found the tail calls above. 323 routines no other scenario reaches, checked alone: none failed. The warp's
 `poke <address> <value>` writes a word of the game's state and `peek <address>` prints one (hex, through its native home
 if it moved); `request <n>` starts a town event as `EditLoop` does a trigger's. It prints the masked hashes side by side
-and the frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 45 end
+and the frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 50 end
 equal, in RAM and in every clock, and the save written to the card is byte for byte the baseline's
 (`DC_REF_KEEP_CARDS=1` keeps a run's cards in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with
 `DC_REF_BOOT=1` a pad script goes with the extra arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's
-calls, as the check does: what a scenario reaches past where its check stops. The 45 scenarios and the references reach
-2,722 of the 3,821 routines bound (110 more are the port's, `DC_REPLACED`); the rest are script commands no scene of
-theirs uses, library code, debug screens and the features none goes to (the title's scenes an idle boot does not show).
-A run from a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the
-run that wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on
-the first frame that differs. The check is for the four references and short runs: on long coverage runs it can stop
-before the end, where none and on run equal (a hang: in the menus run, 30,031 checks with none failed, then at frame
-58,150 the next map's event script waits for its sound to load, `_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and
-on the check's sides, where no event is taken, it never loads; marking `CRunScript::run` `DC_WAITS` would take the
-monsters' scripts out of the check); the load and new-game scenarios check with only the boot's two known failures. A
-world field's comparison once copied the 8-byte `oldVCount` into a 4-byte word and overwrote the check's own saved state
-(a crash freeing it); the crash report named the routine.
+calls, as the check does: what a scenario reaches past where its check stops. The 50 scenarios and the references reach
+3,045 of the 3,821 routines bound (110 more are the port's, `DC_REPLACED`); the rest are library code (300 routines: the
+kernel's calls, the disc, SIF and file libraries' internals, the exception runtime), debug screens and the features none
+goes to (the title's scenes an idle boot does not show). A run from a save state does not retrace a full run (a state
+written at frame n and loaded gives other hashes than the run that wrote it), so a difference is narrowed with full runs
+(`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the first frame that differs. The check is for the four
+references and short runs: on long coverage runs it can stop before the end, where none and on run equal (a hang: in the
+menus run, 30,031 checks with none failed, then at frame 58,150 the next map's event script waits for its sound to load,
+`_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and on the check's sides, where no event is taken, it never loads;
+marking `CRunScript::run` `DC_WAITS` would take the monsters' scripts out of the check); the load and new-game scenarios
+check with only the boot's two known failures. A world field's comparison once copied the 8-byte `oldVCount` into a
+4-byte word and overwrote the check's own saved state (a crash freeing it); the crash report named the routine.
 
 What no scenario reaches, the check never sees: `tools/audit.py <decomp/src> <build>/dc_gen` reads every routine (all
 3,936, one-line bodies too) against its original's generated body. An address-like constant (0x100000..0x20000000, the
@@ -633,7 +651,7 @@ times in r3).
 
 ## Next
 
-- More coverage. The 45 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
+- More coverage. The 50 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
   chapters, the georama, the world map, every screen of the town's menu, a save to the memory card, its load from the
   title and a new game's start; the dungeon's menu and map, five shops, fishing (a fish caught too), a house, the
   georama's edit menu, the opening, the town menu's random walks, the title's attract scenes, the treasure boxes, three

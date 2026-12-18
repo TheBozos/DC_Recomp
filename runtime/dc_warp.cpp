@@ -49,6 +49,7 @@ namespace dc::warp
         constexpr uint32_t kMonsterUnit = 0x002A34D0u;         // CMonstorUnit * (16 slots)
         constexpr uint32_t kPlayer = 0x01EA1D20u, kCamera = 0x01DC45E0u;
         constexpr uint32_t kNowDngMap = 0x002A34B8u; // the dungeon's CDungeonMap (gp - 0x6338)
+        constexpr uint32_t kRandomItems = 0x002A34F8u; // the floor's dropped items, CRandomItem (gp - 0x62F8)
         constexpr uint32_t kDunResident = 0x01DB7450u;
         constexpr uint32_t kGameClear = 0x002A2510u;
         constexpr uint32_t kEditPartsLive = 0x01D19BF0u;       // CEditPartsInfo of the loaded town
@@ -85,13 +86,15 @@ namespace dc::warp
 
         // ---- requests ----
         enum class Kind { Place, Dungeon, Monster, Georama, World, Chapter, Cheat, Flag, IntFlag, Where, Talk, Wait, Peek,
-                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop, Menu, Box,
-                           Request, Poke };
+                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop, Menu, Box, Drop,
+                          Ext, Call, Request, Poke };
         struct Command
         {
             Kind kind;
             int a = 0, b = 0;
             std::string text;
+            std::vector<int32_t> args; // ext's
+            std::vector<std::string> words; // call's
         };
         std::mutex g_mutex;
         std::deque<Command> g_queue;
@@ -236,7 +239,7 @@ namespace dc::warp
         int g_presetFloor = -1;      // the entrance menu's preset for the warp under way
         bool g_interiorExit = false; // EditInLoop's next call answers 99 (an interior left for the map named)
         int g_nextMonster = 0;
-        int g_nextBox = 0;
+        int g_nextBox = 0, g_nextDrop = 0;
         // talk 1 (scripts): Cross tapped every 16 frames while a town talk or event (GameMode 2 / 0xE) or a dungeon
         // event (gameTask 0x191) waits, so a scripted run reads through the story; never in free walk or a menu.
         bool g_talk = false;
@@ -490,6 +493,36 @@ namespace dc::warp
             finish("No treasure box on this floor");
         }
 
+        // The next item the floor's monsters dropped (a gate key, an attachment), cycling: CRandomItem's 32 slots
+        // (+ 0x290 -1 for none, the item at + 0x310; its place at + 0x10, CRandomItem::Set's, 1.75 above the ground). A
+        // monster drops the item it carries (CMonstorUnit + 0x1E40C + 0x190 x its index, 0 none; CMonstorUnit::Step's).
+        // The player put on it: the floor's step then picks it up (CRandomItem::checkEvent's pickup, then
+        // BtGetGateKey_Init's or BtGetAttach_Init's message).
+        void teleportToDrop(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t items = rd<uint32_t>(ram, kRandomItems) & 0x1FFFFFFu;
+            if (!items)
+                return finish("No dropped items");
+            for (int k = 0; k < 32; ++k)
+            {
+                const int i = (g_nextDrop + k) % 32;
+                if (rd<int32_t>(ram, items + 0x290u + static_cast<uint32_t>(i) * 4u) < 0)
+                    continue;
+                const int item = rd<int32_t>(ram, items + 0x310u + static_cast<uint32_t>(i) * 4u);
+                const uint32_t place = items + 0x10u + static_cast<uint32_t>(i) * 16u;
+                const float x = rd<float>(ram, place), y = rd<float>(ram, place + 4u) - 1.75f;
+                const float z = rd<float>(ram, place + 8u);
+                call(rt, ram, ctx, kSetPosition, {kPlayer}, {x, y, z});
+                call(rt, ram, ctx, kSetFollow, {kCamera}, {x, y + 13.0f, z});
+                call(rt, ram, ctx, kCameraStep, {kCamera, 0xFFFFFFFFu});
+                g_nextDrop = i + 1;
+                char text[96];
+                std::snprintf(text, sizeof text, "On dropped item %d (slot %d) at %.0f %.0f %.0f", item, i, x, y, z);
+                return finish(text);
+            }
+            finish("No dropped item on this floor");
+        }
+
         // Every georama part of every town, as the dungeons' Atla tables give them (AtraAppearData), through the
         // game's AtraPartsGet / AtraChipGet; elements already owned (in the inventory or attached) are not given twice.
         // The dungeons' Atla are then marked collected (a never-entered dungeon is marked entered, so none are placed).
@@ -733,6 +766,12 @@ namespace dc::warp
                 else if (mainMode(ram) != 3)
                     finish("Box teleport: only in a dungeon");
                 return;
+            case Kind::Drop:
+                if (dungeonIdle(ram, rt))
+                    teleportToDrop(ram, ctx, rt);
+                else if (mainMode(ram) != 3)
+                    finish("Drop teleport: only in a dungeon");
+                return;
             case Kind::Georama:
                 if (idle)
                     giveGeorama(ram, ctx, rt);
@@ -849,6 +888,75 @@ namespace dc::warp
                     finish("Town event " + std::to_string(g_current.a) + " requested");
                 }
                 return;
+            case Kind::Ext:
+                // ext <address> [int...] (a test's tool): a script command (its routine, hex) called as the script VM's
+                // ext calls one, in a town's or a dungeon's free play: its arguments an RS_STACKDATA array (8 bytes
+                // each: kind 0, an int, as GetStackInt reads it), their count, the array below the stack; then the
+                // routine's answer printed.
+                if (idle)
+                {
+                    R5900Context c = *ctx;
+                    const uint32_t sp = c.r[29].uw[0], array = (sp - 0x400u) & ~15u;
+                    for (size_t i = 0; i < g_current.args.size(); ++i)
+                    {
+                        wr<uint32_t>(ram, array + static_cast<uint32_t>(i) * 8u, 0u);
+                        wr<int32_t>(ram, array + static_cast<uint32_t>(i) * 8u + 4u, g_current.args[i]);
+                    }
+                    c.r[29].ud[0] = array - 0x10u;
+                    int32_t answer = 0;
+                    const bool back = call(rt, ram, &c, static_cast<uint32_t>(g_current.a),
+                                           {array, static_cast<uint32_t>(g_current.args.size())}, {}, &answer);
+                    char text[96];
+                    std::snprintf(text, sizeof text, "ext 0x%06x: %s %d", static_cast<uint32_t>(g_current.a),
+                                  back ? "answered" : "did not come back,", answer);
+                    finish(text);
+                }
+                return;
+            case Kind::Call:
+                // call <address> [argument...] (a test's tool): a routine (hex) called with the arguments given, in a
+                // town's or a dungeon's free play: a hex number the next integer register (a0..a3, t0..t3, 64 bits),
+                // f<number> the next float register (f12..), buf[+hex] a scratch buffer below the stack (2 KB: a string
+                // at + 0, sixteen floats 1..16 at + 0x40, the rest zero, written anew for each call). Its v0 printed.
+                if (idle)
+                {
+                    R5900Context c = *ctx;
+                    const uint32_t buffer = (c.r[29].uw[0] - 0x1000u) & ~63u;
+                    std::memset(at(ram, buffer), 0, 0x800);
+                    static const char kText[] = "1234.5e2 %d %f %s %e %g";
+                    std::memcpy(at(ram, buffer), kText, sizeof kText);
+                    for (int i = 0; i < 16; ++i)
+                        wr<float>(ram, buffer + 0x40u + static_cast<uint32_t>(i) * 4u, 1.0f + static_cast<float>(i));
+                    int reg = 4, freg = 12;
+                    for (const std::string &w : g_current.words)
+                    {
+                        if (w.rfind("buf", 0) == 0)
+                            c.r[reg++].ud[0] = buffer + (w.size() > 4 ? std::stoul(w.substr(4), nullptr, 16) : 0u);
+                        else if (w[0] == 'f')
+                            c.f[freg++] = std::stof(w.substr(1));
+                        else
+                            c.r[reg++].ud[0] = std::stoull(w, nullptr, 16);
+                    }
+                    c.r[29].ud[0] = buffer - 0x20u;
+                    bool isOverride = false;
+                    const RecompiledFunction routine =
+                        rt->functions.callTarget(static_cast<uint32_t>(g_current.a), isOverride);
+                    char text[112];
+                    if (routine && reg <= 12)
+                    {
+                        c.pc = static_cast<uint32_t>(g_current.a);
+                        c.r[31].ud[0] = kReturnSentinel;
+                        c.leaving = false;
+                        routine(ram, &c, rt);
+                        const bool back = c.pc == kReturnSentinel && !c.leaving;
+                        std::snprintf(text, sizeof text, "call 0x%06x: %s 0x%llx", static_cast<uint32_t>(g_current.a),
+                                      back ? "answered" : "did not come back,",
+                                      static_cast<unsigned long long>(c.r[2].ud[0]));
+                    }
+                    else
+                        std::snprintf(text, sizeof text, "call 0x%06x: no routine", static_cast<uint32_t>(g_current.a));
+                    finish(text);
+                }
+                return;
             case Kind::Poke:
                 // poke <address> <value> (hex): a word of the game's state, through its native home if it moved. A
                 // test's tool, at once (no idle wait).
@@ -956,6 +1064,8 @@ namespace dc::warp
                 return out.kind = Kind::Monster, true;
             if (word == "box")
                 return out.kind = Kind::Box, true;
+            if (word == "drop")
+                return out.kind = Kind::Drop, true;
             if (word == "georama")
                 return out.kind = Kind::Georama, true;
             if (word == "world")
@@ -1006,6 +1116,26 @@ namespace dc::warp
                     out.a = static_cast<int>(address), out.b = static_cast<int>(value);
                     return out.kind = Kind::Poke, true;
                 }
+            }
+            if (word == "call")
+            {
+                uint32_t address = 0;
+                if (!(in >> std::hex >> address >> std::dec))
+                    return false;
+                out.a = static_cast<int>(address);
+                for (std::string w; in >> w;)
+                    out.words.push_back(w);
+                return out.kind = Kind::Call, true;
+            }
+            if (word == "ext")
+            {
+                uint32_t address = 0;
+                if (!(in >> std::hex >> address >> std::dec))
+                    return false;
+                out.a = static_cast<int>(address);
+                for (int32_t v = 0; in >> v;)
+                    out.args.push_back(v);
+                return out.kind = Kind::Ext, true;
             }
             if (word == "party" && (in >> out.a))
                 return out.kind = Kind::Party, true;

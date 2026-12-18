@@ -24,7 +24,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 55 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 56 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 | `tools/audit.py` | Static checks against the generated originals: address constants and gp offsets no original uses, addresses taken from sp before `call.open`. |
@@ -305,16 +305,18 @@ scenario reaches; their checks found `InitEastKingEvent`'s `at` and `sceResettty
 fail there, all check-mode effects of the kernel's and the IOP's state, which the check does not roll back:
 `cmd_sem_init` (the semaphore the original side created), `cdvd_exit` (the semaphore it deleted), `PowerOffCB` (the
 thread it made), `isceSifSetDma` (its DMA id) and `_send_to_iop` (its RPC count, as the boot's two); none and on answer
-the same in each and end equal. The warp's `poke <address> <value>` writes a word of the game's state and `peek
-<address>` prints one (hex, through its native home if it moved); `request <n>` starts a town event as `EditLoop` does a
-trigger's. It prints the masked hashes side by side and the frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the
-clock line's interval, 60 by default). All 55 end equal, in RAM and in every clock, and the save written to the card is
-byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts
-from others; with `DC_REF_BOOT=1` a pad script goes with the extra arguments). With `DC_DECOMP_CALLS=1` the on runs
-print each routine's calls, as the check does: what a scenario reaches past where its check stops. The 55 scenarios and
-the references reach 3,565 of the 3,821 routines bound (110 more are the port's, `DC_REPLACED`). Of the other 256, 82
-make a kernel call the port has no service for, because the game never makes it (`ExecPS2`, `SetVTLBRefillHandler`, the
-event flags, `exit`, `abort` and the C++ runtime's `terminate`); 23 wait for the IOP's disc or module services the port
+the same in each and end equal. `libdun` does the same from Divine Beast Cave's second floor for what crashes in town
+(83 calls: the dungeon's status, the battle's mini screens, the shots' effects): 70 routines no other scenario reaches,
+70 checks, none failed. The warp's `poke <address> <value>` writes a word of the game's state and `peek <address>`
+prints one (hex, through its native home if it moved); `request <n>` starts a town event as `EditLoop` does a trigger's.
+It prints the masked hashes side by side and the frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the clock
+line's interval, 60 by default). All 56 end equal, in RAM and in every clock, and the save written to the card is byte
+for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from
+others; with `DC_REF_BOOT=1` a pad script goes with the extra arguments). With `DC_DECOMP_CALLS=1` the on runs print
+each routine's calls, as the check does: what a scenario reaches past where its check stops. The 56 scenarios and the
+references reach 3,635 of the 3,821 routines bound (110 more are the port's, `DC_REPLACED`). Of the other 186, 82 make a
+kernel call the port has no service for, because the game never makes it (`ExecPS2`, `SetVTLBRefillHandler`, the event
+flags, `exit`, `abort` and the C++ runtime's `terminate`); 23 wait for the IOP's disc or module services the port
 answers natively (`sceCdStream`, `sceSifLoadElf`); the rest need an object of the game's (a method of `CStockItem`,
 `CWeaponLevelUp`, `CNPCharacter`) or a scene the scenarios do not go to. A run from a save state does not retrace a full
 run (a state written at frame n and loaded gives other hashes than the run that wrote it), so a difference is narrowed
@@ -667,7 +669,7 @@ times in r3).
 
 ## Next
 
-- More coverage. The 55 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
+- More coverage. The 56 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
   chapters, the georama, the world map, every screen of the town's menu, a save to the memory card, its load from the
   title and a new game's start; the dungeon's menu and map, five shops, fishing (a fish caught too), a house, the
   georama's edit menu, the opening, the town menu's random walks, the title's attract scenes, the treasure boxes, three

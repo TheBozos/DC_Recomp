@@ -71,19 +71,23 @@ call to it, direct or indirect, reaches the decompiled routine.
   original would run on inside an override, where generated code leaves at each recursive return: the town walk then
   drifts by a frame counter's tick); DC_DECOMP_SKIP runs the original's resume entry there. The check compares a resumed routine to the original's resume entry, run to the return the C++ side
   reached (every resume up to 4,096 per routine, then the usual sampling).
-- Guest code is called on the
-  thread's context (`call.callGuest(8, callee, site)`), so its own stops are taken as the original's would be (a
-  recursive callee's return leaves too). A charge without the stop is not enough: VP2S found one that passed thousands
-  of checks and still moved two scenes' RAM (the thread stopped later, at the caller's next checkpoint); in DC the
-  routines had deferred 3,000 stops in r3 and 23,000 in the town walk before this rule. A routine of ours whose original
-  calls blocking code works the same way (the block leaves in the callee). One that waits for a frame (a callee that
-  spins until a vsync handler ends it: `wait_now_loading_vsync`) is marked `DC_WAITS(0xADDR)` (or
-  `DC_OVERLAY_WAITS(module, 0xADDR)`) after it: the check cannot run it on its side, where nothing stops and the wait
-  never ends, so it runs as in the on mode and is counted skipped. Its results are compared by the on mode's hashes
-  and world (`tools/world.py`). Marked so far: `BtSystemScriptLoad`, the title's `RushInit`, `LoadData` and
-  `OpeningInit`, `CGamePad::Init`, `MGInitVSyncCallBack` and `init_now_loading`, the shot effects' `Entry`s; a caller
-  of a marked one is marked too. A check that runs past two minutes is named and ends the run (`[dc:decomp] the
-  check of ... has run for two minutes`).
+- Guest code is called on the thread's context (`call.callGuest(8, callee, site)`), so its own stops are taken as the
+  original's would be (a recursive callee's return leaves too). A charge without the stop is not enough: VP2S found
+  one that passed thousands of checks and still moved two scenes' RAM (the thread stopped later, at the caller's next
+  checkpoint); in DC the routines had deferred 3,000 stops in r3 and 23,000 in the town walk before this rule. A
+  routine of ours whose original calls blocking code works the same way (the block leaves in the callee). One that
+  waits for a frame (a callee that spins until a vsync handler ends it: `wait_now_loading_vsync`) is marked
+  `DC_WAITS(0xADDR)` (or `DC_OVERLAY_WAITS(module, 0xADDR)`) after it: the check cannot run it on its side, where
+  nothing stops and the wait never ends, so it runs as in the on mode and is counted skipped. Its results are compared
+  by the on mode's hashes and world (`tools/world.py`). Marked so far: `BtSystemScriptLoad`, the title's `RushInit`,
+  `LoadData` and `OpeningInit`, `CGamePad::Init`, `MGInitVSyncCallBack` and `init_now_loading`, the shot effects'
+  `Entry`s, `SndBgmFadeOutStop` (it waits for vblanks with `sceGsSyncV` as the music fades: its frames ended inside
+  the check of `EditExit`, which put the clock back behind the last frame's end and stopped the run); a caller of a
+  marked one is marked too (`EditExit`, `EditInLoop`). A routine that calls `sceGsSyncV`, `WaitVSync` or `MGEndFrame`,
+  or a caller of one, is marked (`main` and `EditLoop` among them). A check that runs past two minutes is named and
+  ends the run (`[dc:decomp] the check of ... has run for two minutes`). A game frame that ends on a check's
+  decompiled side is named too and ends the run (`[dc:decomp] a game frame ended in the check of ...`): the host's
+  frame count and its last frame's clock cannot be put back with the rest.
 - Where the generated code goes back to the dispatcher, ours does too, or the EE clock parts from the original's by a
   dispatch (8 cycles, a checkpoint) and the events due are taken elsewhere: a vblank then lands on the other side of a
   frame's end in some scene, and the game counts one frame more or less (coverage scenarios d1, d3 and d5 parted from
@@ -206,10 +210,12 @@ save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` 
 a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the run that
 wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the
 first frame that differs. The check is for the four references and short runs: on long coverage runs it can stop
-before the end, where none and on run equal (a hang; in the menus run, after 29,801 checks with none failed, the main
-loop waiting 600 fields at `EditSave` as the town is left, frame 58,147); the load and new-game scenarios check with
-only the boot's two known failures. A world field's comparison once copied the 8-byte `oldVCount` into a 4-byte word
-and overwrote the check's own saved state (a crash freeing it); the crash report named the routine.
+before the end, where none and on run equal (a hang: in the menus run, 30,031 checks with none failed, then at frame
+58,150 the next map's event script waits for its sound to load, `_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and
+on the check's sides, where no event is taken, it never loads; marking `CRunScript::run` `DC_WAITS` would take the
+monsters' scripts out of the check); the load and new-game scenarios check with only the boot's two known failures. A
+world field's comparison once copied the 8-byte `oldVCount` into a 4-byte word and overwrote the check's own saved
+state (a crash freeing it); the crash report named the routine.
 
 ## Speed
 

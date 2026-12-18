@@ -4,6 +4,7 @@
 #include "dc/decomp/world.h"
 
 #include "bozo/ee/dispatcher.h"
+#include "bozo/host/free_host.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/port.h"
 #include "bozo/recomp.h"
@@ -393,11 +394,25 @@ namespace dc::decomp
             if (iopSaved)
                 dc::audioState(iop);
 
+            // A game frame that ends on the decompiled side (a routine that waits for vblanks) cannot be taken back:
+            // the host's frame count and its last frame's clock would run ahead of the state put back (the clock then
+            // behind its last frame's end: "no game frame ended for 600 fields"). Such a routine is DC_WAITS.
+            const auto *host = dynamic_cast<const bozo::host::FreeHost *>(&bozo::port::host(rt));
+            const uint64_t framesBefore = host ? host->framesEnded() : 0;
             const uint64_t limit = ctx->cycleLimit;
             ctx->cycleLimit = ~0ull;
             g_noStops = true;
             b.routine->body(Call{ram, ctx, rt, from});
             g_noStops = false;
+            if (host && host->framesEnded() != framesBefore)
+            {
+                std::fprintf(stderr,
+                             "[dc:decomp] a game frame ended in the check of %s@0x%06x (its decompiled side): it "
+                             "waits for vblanks, mark it (or its callee that waits) DC_WAITS\n",
+                             b.routine->symbol, from ? from : b.routine->address);
+                std::fflush(stderr);
+                std::abort();
+            }
             ctx->cycleLimit = limit;
             const uint64_t randDecompiled = libraries.rand.state;
             libraries.rand = randBefore;

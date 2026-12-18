@@ -7,6 +7,7 @@ the check cannot see in a routine no scenario reaches.
   comments left out) that its original never forms: not a literal or a callee of its generated body, nor a lui's value
   plus (or ori) an immediate of the body, nor gp (0x2A97F0) plus one, nor such an address plus one more offset. A
   mistyped table address (0x1DEFFEE0 for 0x1DEFEE0) shows here (and a value the original would build some other way).
+- gp: a gp offset (gpRelative, gpWord and the like) the original never takes from gp.
 - frame: an address taken from sp before the routine's call.open, at its top level: on a call that is the caller's
   frame (only a resume, the frame already open, gets its own).
 
@@ -91,11 +92,18 @@ def main(src_dir, gen_dir):
                 findings.append(f'nobody {where}: no generated body')
                 continue
             known = formed(body)
+            gp = {int(x, 16) for x in re.findall(r'BZ_W\(28\) \+ 0x([0-9a-f]+)u', body)}
+            gp = {v - 0x100000000 if v >= 0x80000000 else v for v in gp}
+            for sign, x in re.findall(r'gp(?:Relative\(|[A-Z]\w*\(call, )(-?)0x([0-9a-fA-F]+)\)', code):
+                v = -int(x, 16) if sign else int(x, 16)
+                if v not in gp:
+                    findings.append(f'gp {where}: {"-" if v < 0 else ""}{abs(v):#x}')
             code = '\n'.join(line.split('//')[0] for line in code.split('\n'))
             for x in sorted({int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]+)', code)}):
                 if 0x100000 <= x < 0x20000000 and x not in known and not any(lo <= x < hi for lo, hi in HARDWARE):
                     findings.append(f'constant {where}: {x:#x}')
-    print('\n'.join(findings))
+    if findings:
+        print('\n'.join(findings))
 
 
 if __name__ == '__main__':

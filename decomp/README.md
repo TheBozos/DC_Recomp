@@ -212,29 +212,31 @@ item (`GotoInterior`, `EditInLoop`); its check stops at frame 55,488 at the even
 none failed). `edit`: the warp's `menu 1` (`menu <k>` asks for the town's menu of kind k, `EdInitMenu`'s) opens the
 georama's edit menu and visits its entries (`edit.pad`: the edit mode's cursor, Analyze, the edit's save; its check
 64,464 checks, none failed). `opening`: the warp's `place 400` (map 400: main mode 5, the opening's) plays the story's
-prologue (`OpeningInit`, its scenes' motion and drawing: 37 routines no other scenario reaches; its check 27,031 checks,
-none failed, once two mistyped constants of its scenes' character tables, 0x1DEFFEE0 for 0x1DEFEE0 and 0x1DEFFF9C for
-0x1DEFF9C, no longer put a character outside RAM). `load` (`load.boot`) boots from power-on on the cards `save`'s none
-run left (made first: a save is game data, never in the repo) and loads it from the title (START through the attract
-run, Continue, the card, the file) into the town, 7,000 frames; `newgame` (`newgame.boot`) the same presses on the
-reference cards, where there is no save to continue: a new game, its default names and the opening book, 9,000 frames;
-`attract` (`attract.boot`) boots on the reference cards and runs 12,000 frames with only one L2 press (frame 100): the
-title's attract scenes (`InitProcTitle`, `InitProcB` and the next; 21 routines no other scenario reaches; its check
-45,020 checks, only the boot's two known failures). It prints the masked hashes side by side and the frame ends whose EE
-clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 30 end equal, in RAM and in every
-clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards in
-`<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the extra
-arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario reaches
-past where its check stops. The 30 scenarios and the references reach 2,379 of the 3,925 routines bound (107 more are
-the port's, `DC_REPLACED`); the rest are script commands no scene of theirs uses, library code, debug screens and the
-features none goes to (the title's scenes an idle boot does not show). A run from a save state does not retrace a full
-run (a state written at frame n and loaded gives other hashes than the run that wrote it), so a difference is narrowed
-with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the first frame that differs. The check is for
-the four references and short runs: on long coverage runs it can stop before the end, where none and on run equal (a
-hang: in the menus run, 30,031 checks with none failed, then at frame 58,150 the next map's event script waits for its
-sound to load, `_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and on the check's sides, where no event is taken, it
-never loads; marking `CRunScript::run` `DC_WAITS` would take the monsters' scripts out of the check); the load and
-new-game scenarios check with only the boot's two known failures. A world field's comparison once copied the 8-byte
+prologue (`OpeningInit`, its scenes' motion and drawing), its first three scenes, to frame 80,000 (`opening.frames`: a
+scenario's own frame count): 57 routines no other scenario reaches; its check 146,438 checks, none failed, once two
+mistyped constants of its scenes' character tables (0x1DEFFEE0 for 0x1DEFEE0 and 0x1DEFFF9C for 0x1DEFF9C) no longer put
+a character outside RAM, and both title `SmokeProcess` routines take their puff's address from their own frame (taken
+before `call.open`, it was the caller's: in on mode the second scene hung). `load` (`load.boot`) boots from power-on on
+the cards `save`'s none run left (made first: a save is game data, never in the repo) and loads it from the title (START
+through the attract run, Continue, the card, the file) into the town, 7,000 frames; `newgame` (`newgame.boot`) the same
+presses on the reference cards, where there is no save to continue: a new game, its default names and the opening book,
+9,000 frames; `attract` (`attract.boot`) boots on the reference cards and runs 12,000 frames with only one L2 press
+(frame 100): the title's attract scenes (`InitProcTitle`, `InitProcB` and the next; 21 routines no other scenario
+reaches; its check 45,020 checks, only the boot's two known failures). It prints the masked hashes side by side and the
+frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 30 end equal, in
+RAM and in every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a
+run's cards in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the
+extra arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario
+reaches past where its check stops. The 30 scenarios and the references reach 2,399 of the 3,925 routines bound (107
+more are the port's, `DC_REPLACED`); the rest are script commands no scene of theirs uses, library code, debug screens
+and the features none goes to (the title's scenes an idle boot does not show). A run from a save state does not retrace
+a full run (a state written at frame n and loaded gives other hashes than the run that wrote it), so a difference is
+narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the first frame that differs. The
+check is for the four references and short runs: on long coverage runs it can stop before the end, where none and on run
+equal (a hang: in the menus run, 30,031 checks with none failed, then at frame 58,150 the next map's event script waits
+for its sound to load, `_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and on the check's sides, where no event is
+taken, it never loads; marking `CRunScript::run` `DC_WAITS` would take the monsters' scripts out of the check); the load
+and new-game scenarios check with only the boot's two known failures. A world field's comparison once copied the 8-byte
 `oldVCount` into a 4-byte word and overwrote the check's own saved state (a crash freeing it); the crash report named
 the routine.
 

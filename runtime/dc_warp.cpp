@@ -916,7 +916,9 @@ namespace dc::warp
                 // call <address> [argument...] (a test's tool): a routine (hex) called with the arguments given, in a
                 // town's or a dungeon's free play: a hex number the next integer register (a0..a3, t0..t3, 64 bits),
                 // f<number> the next float register (f12..), buf[+hex] a scratch buffer below the stack (2 KB: a string
-                // at + 0, sixteen floats 1..16 at + 0x40, the rest zero, written anew for each call). Its v0 printed.
+                // at + 0, sixteen floats 1..16 at + 0x40, the rest zero, written anew for each call), "text a string
+                // put in the buffer from + 0x600 (no spaces; a closing quote dropped), @hex the word at that address
+                // (a pointer the game keeps). Its v0 printed.
                 if (idle)
                 {
                     R5900Context c = *ctx;
@@ -927,9 +929,26 @@ namespace dc::warp
                     for (int i = 0; i < 16; ++i)
                         wr<float>(ram, buffer + 0x40u + static_cast<uint32_t>(i) * 4u, 1.0f + static_cast<float>(i));
                     int reg = 4, freg = 12;
+                    uint32_t strings = buffer + 0x600u;
                     for (const std::string &w : g_current.words)
                     {
-                        if (w.rfind("buf", 0) == 0)
+                        if (w[0] == '"')
+                        {
+                            std::string t = w.substr(1);
+                            if (!t.empty() && t.back() == '"')
+                                t.pop_back();
+                            t = t.substr(0, buffer + 0x7f0u - strings);
+                            std::memcpy(at(ram, strings), t.c_str(), t.size() + 1);
+                            c.r[reg++].ud[0] = strings;
+                            strings = (strings + static_cast<uint32_t>(t.size()) + 16u) & ~15u;
+                        }
+                        else if (w[0] == '@')
+                        {
+                            const uint32_t from = static_cast<uint32_t>(std::stoul(w.substr(1), nullptr, 16));
+                            const int32_t value = static_cast<int32_t>(rd<uint32_t>(ram, from));
+                            c.r[reg++].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(value));
+                        }
+                        else if (w.rfind("buf", 0) == 0)
                             c.r[reg++].ud[0] = buffer + (w.size() > 4 ? std::stoul(w.substr(4), nullptr, 16) : 0u);
                         else if (w[0] == 'f')
                             c.f[freg++] = std::stof(w.substr(1));

@@ -68,7 +68,7 @@ namespace dc::decomp
             Routine *routine;
             RecompiledFunction original;
             RecompiledFunction originalResume = nullptr; // the original's resume entry (it runs on from ctx->pc)
-            uint64_t calls = 0, checked = 0, skipped = 0, failed = 0, resumed = 0;
+            uint64_t calls = 0, checked = 0, skipped = 0, failed = 0, resumed = 0, vfDiffs = 0;
             bool skip = false;
             bool direct = false; // registered as itself (entry), no port's override wrapping it: callGuest calls it
             bool trace = false; // DC_DECOMP_SKIP: the original runs, as with DC_DECOMP=off (to find a routine by halves)
@@ -522,6 +522,17 @@ namespace dc::decomp
                 report(b, "checkpoints", ctx->checkpoints, decompiled->checkpoints), ok = false;
             if (!ok)
                 ++b.failed;
+            // DC_DECOMP_VF=n: the routines whose decompiled run leaves VU0's vf<n> other than the original's (the
+            // check lets VU0 state differ; a caller that stores a register whole, w and all, carries it to memory).
+            if (static const int vf = std::getenv("DC_DECOMP_VF") ? std::atoi(std::getenv("DC_DECOMP_VF")) : -1;
+                vf > 0 && vf < 32 &&
+                std::memcmp(&ctx->vu0_vf[vf], &decompiled->vu0_vf[vf], sizeof ctx->vu0_vf[vf]) != 0 && b.vfDiffs++ < 3)
+                std::fprintf(stderr,
+                             "[dc:decomp] vf%d %s 0x%06x: original %08x %08x %08x %08x,"
+                             " decompiled %08x %08x %08x %08x\n",
+                             vf, b.routine->symbol, b.routine->address, ctx->vu0_vf[vf].u[0], ctx->vu0_vf[vf].u[1],
+                             ctx->vu0_vf[vf].u[2], ctx->vu0_vf[vf].u[3], decompiled->vu0_vf[vf].u[0],
+                             decompiled->vu0_vf[vf].u[1], decompiled->vu0_vf[vf].u[2], decompiled->vu0_vf[vf].u[3]);
             g_tempDiffs += std::memcmp(ctx->vu0_vf, decompiled->vu0_vf, sizeof ctx->vu0_vf) != 0 ||
                            std::memcmp(&ctx->vu0_acc, &decompiled->vu0_acc, sizeof ctx->vu0_acc) != 0 ||
                            ctx->vu0_q_bits != decompiled->vu0_q_bits || ctx->vu0_status != decompiled->vu0_status ||

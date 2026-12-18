@@ -61,7 +61,17 @@ namespace dc::game
     DC_ROUTINE(0x1235d0, "MulMatrix__FPA4_fPA4_fPA4_f", leaf, none)
     {
         const Mat4 a = *decomp::Ptr<Mat4>{call.ram, call.arg(1) & ~15u}, b = *decomp::Ptr<Mat4>{call.ram, call.arg(2) & ~15u};
-        *decomp::Ptr<Mat4>{call.ram, call.arg(0) & ~15u} = multiply(a, b);
+        const Mat4 out = multiply(a, b);
+        *decomp::Ptr<Mat4>{call.ram, call.arg(0) & ~15u} = out;
+        // The original works in VU0 registers and leaves them: a's rows in vf1-vf4, b's in vf5-vf8, the product's in
+        // vf20-vf23. A later routine stores vf22 whole after a partial write (trance_normal's normal takes its w): the
+        // product's third row's w reaches the collision polygons (the gallery25 scenario's ten words at 0x3C + 0x50 i).
+        for (int i = 0; i < 4; ++i)
+        {
+            call.leaveVf(1 + i, &a.row[i]);
+            call.leaveVf(5 + i, &b.row[i]);
+            call.leaveVf(20 + i, &out.row[i]);
+        }
     }
 
     // void StretchBind2(float *a, float *b, float *k): pulls a and b toward a set distance from each other, as a

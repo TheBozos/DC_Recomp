@@ -24,7 +24,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 40 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 41 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 | `tools/audit.py` | Static checks against the generated originals: address constants and gp offsets no original uses, addresses taken from sp before `call.open`. |
@@ -169,12 +169,14 @@ Three checks, all needed before a routine counts as done:
    goes on from the original's outcome. At exit it prints each routine's calls, checks and failures; mismatches are printed as they
    happen (40, or `DC_DECOMP_REPORTS=n`).
 3. **The whole run.** With the routines on (the default), the reference's RAM must be the baseline's with the game
-   thread's stack and the world's old guest homes masked (`ramhash.py`'s `masked`: 0x1F80000-0x2000000, where the
-   dead frames are; "Native state" below), and the world equal to the baseline's guest words (`world.py`). With
-   the originals' frames written (above), r3 and r2 give the same `ram` on as off, bit for bit; the town walk differs
-   in 124 bytes of dead stack under sp. `ramhash.py a.bin b.bin` lists the ranges
-   that differ. To find which routine moves it: `DC_DECOMP_ONLY=a,b` (symbol parts or 0x addresses) keeps only those
-   decompiled, `DC_DECOMP_SKIP=a,b` the other way; `DC_DECOMP_TRACE=a,b` prints the first calls' sp and ra.
+   thread's stack and the world's old guest homes masked (`ramhash.py`'s `masked`: 0x1F80000-0x2000000, where the dead
+   frames are; "Native state" below), and the world equal to the baseline's guest words (`world.py`). With the
+   originals' frames written (above), r3 and r2 give the same `ram` on as off, bit for bit; the town walk differs in 124
+   bytes of dead stack under sp. `ramhash.py a.bin b.bin` lists the ranges that differ. To find which routine moves it:
+   `DC_DECOMP_ONLY=a,b` (symbol parts or 0x addresses) keeps only those decompiled, `DC_DECOMP_SKIP=a,b` the other way;
+   `DC_DECOMP_TRACE=a,b` prints the first calls' sp and ra. The check lets VU0's registers differ; `DC_DECOMP_VF=n`
+   (with the check) names the routines whose decompiled run leaves vf<n> other than the original's (three calls each),
+   for a difference a later routine carries from a register to memory.
 
 The references (local inputs, not in the repo: `build/re/map/dun.state`, its memory cards, `build/tmp/np/walk.pad`;
 for the town, `build/re/decomp/town.cheat` and `town.pad`), deterministic: r3 and r2 walk the dungeon state with a
@@ -254,15 +256,21 @@ choice that ends the game); none is kept. `boss0`, `boss1` and `boss4` fight a d
 ends at the death screen, the dungeon's mode 0xCA, `DeadMes`, where `kill` waits for a free play that does not come),
 then `kill` (the boss's death as from a blow, its defeat scene); 25 routines no other scenario reaches (the scenes'
 `_LOAD_SCENE`, `_SYNC_SCENE_*`, sprites, the monsters' `_STATUS_SET_DEAD`), checked alone: 306 checks, none failed. The
-other dungeons' bosses do not come on the save the scenarios start from: they are beaten in it. The warp's `poke
-<address> <value>` writes a word of the game's state and `peek <address>` prints one (hex, through its native home if it
-moved); `request <n>` starts a town event as `EditLoop` does a trigger's. It prints the masked hashes side by side and
-the frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 40 end
+other dungeons' bosses do not come on the save the scenarios start from: they are beaten in it. `gallery25` goes to the
+Gallery of Time's last floor, whose arrival starts the story's scenes that follow (three maps of events with sprites,
+lights and the sky; 21 routines no other scenario reaches; its check stops at frame 54,988 at an event script's wait, so
+they were checked alone). It found `MulMatrix` leaving VU0 as it found it: the original keeps its rows in vf1-vf8 and
+the product's in vf20-vf23, and `trance_normal` stores vf22 whole into each collision polygon's normal, so the product's
+third row's w reached ten words of the collision scratch at 0x3C + 0x50 i (on and none ended apart; `DC_DECOMP_VF=22`
+named the routines leaving vf22 other than the original's, `MGSetViewMatrix_sub` through its `MulMatrix`). The warp's
+`poke <address> <value>` writes a word of the game's state and `peek <address>` prints one (hex, through its native home
+if it moved); `request <n>` starts a town event as `EditLoop` does a trigger's. It prints the masked hashes side by side
+and the frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 41 end
 equal, in RAM and in every clock, and the save written to the card is byte for byte the baseline's
 (`DC_REF_KEEP_CARDS=1` keeps a run's cards in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with
 `DC_REF_BOOT=1` a pad script goes with the extra arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's
-calls, as the check does: what a scenario reaches past where its check stops. The 40 scenarios and the references reach
-2,674 of the 3,821 routines bound (110 more are the port's, `DC_REPLACED`); the rest are script commands no scene of
+calls, as the check does: what a scenario reaches past where its check stops. The 41 scenarios and the references reach
+2,695 of the 3,821 routines bound (110 more are the port's, `DC_REPLACED`); the rest are script commands no scene of
 theirs uses, library code, debug screens and the features none goes to (the title's scenes an idle boot does not show).
 A run from a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the
 run that wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on
@@ -614,12 +622,13 @@ times in r3).
 
 ## Next
 
-- More coverage. The 40 scenarios reach every dungeon (with battles), every town, three chapters, the georama, the world
+- More coverage. The 41 scenarios reach every dungeon (with battles), every town, three chapters, the georama, the world
   map, every screen of the town's menu, a save to the memory card, its load from the title and a new game's start; the
   dungeon's menu and map, five shops, fishing (a fish caught too), a house, the georama's edit menu, the opening, the
-  town menu's random walks, the title's attract scenes, the treasure boxes and three bosses; `thunder`, `edevent`,
-  `worldcoord`, `texture` and `partscursor` only as far as the scenarios happen to reach them. A big treasure box
-  (`BtGetTreasureboxBig_*`) needs one. What none reaches, `tools/audit.py` reads statically.
+  town menu's random walks, the title's attract scenes, the treasure boxes, three bosses and the Gallery of Time's last
+  floor's scenes; `thunder`, `edevent`, `worldcoord`, `texture` and `partscursor` only as far as the scenarios happen to
+  reach them. A big treasure box (`BtGetTreasureboxBig_*`) needs one. What none reaches, `tools/audit.py` reads
+  statically.
 - Every routine is decompiled (3,932: each of the main ELF's functions whose code runs, and 232 of the overlays');
   what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
   addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.

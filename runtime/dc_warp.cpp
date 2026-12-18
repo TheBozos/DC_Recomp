@@ -83,7 +83,7 @@ namespace dc::warp
 
         // ---- requests ----
         enum class Kind { Place, Dungeon, Monster, Georama, World, Chapter, Cheat, Flag, IntFlag, Where, Talk, Wait, Peek,
-                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent };
+                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop };
         struct Command
         {
             Kind kind;
@@ -379,6 +379,36 @@ namespace dc::warp
                     finish("Arrived: " + targetName());
                 break;
             }
+        }
+
+        // npc <i>: the town player (0x1D19674's character) put 4 units from villager i (EdSearchNearNPC's: 10 of
+        // 0x14A0 bytes from 0x1D25B90, there while + 0x1444 >= 0 and + 0x146C > 0; talkable once + 0x1470 > 0 too: a
+        // town's walkers show near the player), toward where the player stood: Cross then starts its talk as when
+        // walked there.
+        void teleportToNpc(uint8_t *ram, const R5900Context *ctx, Runtime *rt, int i)
+        {
+            const uint32_t player = rd<uint32_t>(ram, 0x01D19674u) & 0x1FFFFFFu;
+            const uint32_t npc = 0x01D25B90u + static_cast<uint32_t>(i) * 0x14A0u;
+            if (!player || i < 0 || i >= 10)
+                return finish("Villager: no town player, or not 0..9");
+            if (rd<int32_t>(ram, npc + 0x1444u) < 0 || rd<int32_t>(ram, npc + 0x146Cu) <= 0)
+                return finish("Villager " + std::to_string(i) + ": none to talk to (" +
+                              std::to_string(rd<int32_t>(ram, npc + 0x1444u)) + " " +
+                              std::to_string(rd<int32_t>(ram, npc + 0x146Cu)) + " " +
+                              std::to_string(rd<int32_t>(ram, npc + 0x1470u)) + ")");
+            const float nx = rd<float>(ram, npc + 0x10u), ny = rd<float>(ram, npc + 0x14u);
+            const float nz = rd<float>(ram, npc + 0x18u);
+            const float px = rd<float>(ram, player + 0x10u), pz = rd<float>(ram, player + 0x18u);
+            float dx = px - nx, dz = pz - nz;
+            const float length = std::sqrt(dx * dx + dz * dz);
+            if (length > 0.001f)
+                dx /= length, dz /= length;
+            else
+                dx = 0.0f, dz = 1.0f;
+            call(rt, ram, ctx, kSetPosition, {player}, {nx + dx * 4.0f, ny, nz + dz * 4.0f});
+            char text[96];
+            std::snprintf(text, sizeof text, "Next to villager %d at %.0f %.0f %.0f", i, nx, ny, nz);
+            return finish(text);
         }
 
         // The next live monster of the floor (state 1, HP > 0), cycling; the player put 20 units from it, toward where
@@ -719,6 +749,22 @@ namespace dc::warp
                     finish("Party: " + std::to_string(rd<int8_t>(ram, kDngStatusInSave + 5u)));
                 }
                 return;
+            case Kind::Shop:
+                // shop <n>: what TalkMode does when a shopkeeper's talk ends (EdTalkMode answers 2): the shop's number
+                // set (EdSetShopNo), the town's menu asked for (GotoMenu 3) and free walk (GameMode 1); EditLoop opens
+                // the shop's menu at its next frame.
+                if (townIdle(ram))
+                {
+                    call(rt, ram, ctx, 0x00172CC0u, {static_cast<uint32_t>(g_current.a)});
+                    wr<int32_t>(ram, 0x002A2888u, 3);
+                    wr<int32_t>(ram, kTownGameMode, 1);
+                    finish("Shop " + std::to_string(g_current.a) + " opened");
+                }
+                return;
+            case Kind::Npc:
+                if (townIdle(ram))
+                    teleportToNpc(ram, ctx, rt, g_current.a);
+                return;
             case Kind::TownEvent:
                 // townevent <n>: a town or area map's own event (its event.stb), as its triggers run it: RunEvent.
                 if (townIdle(ram))
@@ -853,6 +899,10 @@ namespace dc::warp
             }
             if (word == "kill")
                 return out.kind = Kind::Kill, true;
+            if (word == "shop" && (in >> out.a))
+                return out.kind = Kind::Shop, true;
+            if (word == "npc" && (in >> out.a))
+                return out.kind = Kind::Npc, true;
             if (word == "townevent" && (in >> out.a))
                 return out.kind = Kind::TownEvent, true;
             if (word == "party" && (in >> out.a))
@@ -935,8 +985,9 @@ namespace dc::warp
     // The file's lines: "<frame> <command> [args]", '#' starts a comment. Commands: place <map>, dungeon <d> <floor
     // 1-based>, monster, georama, world, chapter <1..7>, flag <i> <0|1>, intflag <i> <value>, cheat <name> <0|1>
     // (health durability thirst stamina time fast fishing map onehit nodamage key), where (the state, logged, in turn),
-    // peek (the same at once), talk <0|1>
-    // (Cross tapped through dialogue and events), wait <frames> (the next command that much later).
+    // peek (the same at once), talk <0|1> (Cross tapped through dialogue and events), npc <0..9> (the player next
+    // to a town's villager), shop <n> (a shop's menu, as its keeper's talk opens it), wait <frames> (the next
+    // command that much later).
     // Each is queued when the game reaches its frame and carried out when the game is idle, in order.
     bool loadScript(const std::string &path)
     {

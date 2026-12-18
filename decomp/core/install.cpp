@@ -681,6 +681,12 @@ namespace dc::decomp
                 std::fprintf(stderr, " 0x%06x/%u 0x%" PRIx64, kHomes[i].guest, kHomes[i].size, v);
             }
             std::fprintf(stderr, "\n");
+            // DC_DECOMP_CALLS=1: the on mode's calls too (what a scenario reaches past where its check stops).
+            if (g_mode == Mode::on && std::getenv("DC_DECOMP_CALLS"))
+                for (const Bound &b : g_bound)
+                    if ((b.calls || b.resumed) && b.routine->kind != Kind::probe)
+                        std::fprintf(stderr, "[dc:decomp] %-48s 0x%06x calls %8" PRIu64 " resumed %" PRIu64 "\n",
+                                     b.routine->symbol, b.routine->address, b.calls, b.resumed);
             if (g_mode == Mode::on)
                 return;
             uint64_t failed = 0, checked = 0;

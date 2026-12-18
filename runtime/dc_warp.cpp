@@ -48,6 +48,7 @@ namespace dc::warp
         constexpr uint32_t kEventNext = 0x01D5676Cu, kEventReload = 0x01D56774u; // BtEventInfo +0x2C, +0x34
         constexpr uint32_t kMonsterUnit = 0x002A34D0u;         // CMonstorUnit * (16 slots)
         constexpr uint32_t kPlayer = 0x01EA1D20u, kCamera = 0x01DC45E0u;
+        constexpr uint32_t kNowDngMap = 0x002A34B8u; // the dungeon's CDungeonMap (gp - 0x6338)
         constexpr uint32_t kDunResident = 0x01DB7450u;
         constexpr uint32_t kGameClear = 0x002A2510u;
         constexpr uint32_t kEditPartsLive = 0x01D19BF0u;       // CEditPartsInfo of the loaded town
@@ -83,7 +84,7 @@ namespace dc::warp
 
         // ---- requests ----
         enum class Kind { Place, Dungeon, Monster, Georama, World, Chapter, Cheat, Flag, IntFlag, Where, Talk, Wait, Peek,
-                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop, Menu };
+                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop, Menu, Box };
         struct Command
         {
             Kind kind;
@@ -233,6 +234,7 @@ namespace dc::warp
         int g_presetFloor = -1;      // the entrance menu's preset for the warp under way
         bool g_interiorExit = false; // EditInLoop's next call answers 99 (an interior left for the map named)
         int g_nextMonster = 0;
+        int g_nextBox = 0;
         // talk 1 (scripts): Cross tapped every 16 frames while a town talk or event (GameMode 2 / 0xE) or a dungeon
         // event (gameTask 0x191) waits, so a scripted run reads through the story; never in free walk or a menu.
         bool g_talk = false;
@@ -444,6 +446,42 @@ namespace dc::warp
                 return finish(text);
             }
             finish("No live monster on this floor");
+        }
+
+        // The next treasure box of the floor, cycling: an event of the dungeon map's table (48 of 0x50 bytes from
+        // + 0x8D58: its kind, 2 a box, its place at + 0x08, its reach at + 0x1C) as GetActiveIvent reads it; the player
+        // put within half its reach, toward where the player stood, as for a monster. The action button then opens it.
+        void teleportToBox(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t map = rd<uint32_t>(ram, kNowDngMap) & 0x1FFFFFFu;
+            if (!map)
+                return finish("No dungeon map");
+            for (int k = 0; k < 48; ++k)
+            {
+                const int i = (g_nextBox + k) % 48;
+                const uint32_t event = map + 0x8D58u + static_cast<uint32_t>(i) * 0x50u;
+                if (rd<int32_t>(ram, event) != 2)
+                    continue;
+                const float bx = rd<float>(ram, event + 0x08u), by = rd<float>(ram, event + 0x0Cu);
+                const float bz = rd<float>(ram, event + 0x10u), reach = rd<float>(ram, event + 0x1Cu);
+                const float px = rd<float>(ram, kPlayer + 0x10u), pz = rd<float>(ram, kPlayer + 0x18u);
+                float dx = px - bx, dz = pz - bz;
+                const float length = std::sqrt(dx * dx + dz * dz), away = std::min(8.0f, reach * 0.5f);
+                if (length > 0.001f)
+                    dx /= length, dz /= length;
+                else
+                    dx = 0.0f, dz = 1.0f;
+                const float x = bx + dx * away, z = bz + dz * away;
+                call(rt, ram, ctx, kSetPosition, {kPlayer}, {x, by, z});
+                call(rt, ram, ctx, kSetFollow, {kCamera}, {x, by + 13.0f, z});
+                call(rt, ram, ctx, kCameraStep, {kCamera, 0xFFFFFFFFu});
+                g_nextBox = i + 1;
+                char text[96];
+                std::snprintf(text, sizeof text, "Next to treasure box (event %d, reach %.0f) at %.0f %.0f %.0f", i,
+                              reach, bx, by, bz);
+                return finish(text);
+            }
+            finish("No treasure box on this floor");
         }
 
         // Every georama part of every town, as the dungeons' Atla tables give them (AtraAppearData), through the
@@ -676,6 +714,12 @@ namespace dc::warp
                 else if (mainMode(ram) != 3)
                     finish("Monster teleport: only in a dungeon");
                 return;
+            case Kind::Box:
+                if (dungeonIdle(ram, rt))
+                    teleportToBox(ram, ctx, rt);
+                else if (mainMode(ram) != 3)
+                    finish("Box teleport: only in a dungeon");
+                return;
             case Kind::Georama:
                 if (idle)
                     giveGeorama(ram, ctx, rt);
@@ -882,6 +926,8 @@ namespace dc::warp
                 return out.kind = Kind::Dungeon, out.b = std::clamp(out.b - 1, 0, kDungeons[out.a].floors - 1), true;
             if (word == "monster")
                 return out.kind = Kind::Monster, true;
+            if (word == "box")
+                return out.kind = Kind::Box, true;
             if (word == "georama")
                 return out.kind = Kind::Georama, true;
             if (word == "world")
@@ -995,11 +1041,11 @@ namespace dc::warp
     bool busy() { return g_busy.load(); }
 
     // The file's lines: "<frame> <command> [args]", '#' starts a comment. Commands: place <map>, dungeon <d> <floor
-    // 1-based>, monster, georama, world, chapter <1..7>, flag <i> <0|1>, intflag <i> <value>, cheat <name> <0|1>
-    // (health durability thirst stamina time fast fishing map onehit nodamage key), where (the state, logged, in turn),
-    // peek (the same at once), talk <0|1> (Cross tapped through dialogue and events), npc <0..9> (the player next
-    // to a town's villager), shop <n> (a shop's menu, as its keeper's talk opens it), menu <k> (the
-    // town's menu of kind k), wait <frames> (the next command that much later).
+    // 1-based>, monster, box (next to the floor's next treasure box), georama, world, chapter <1..7>, flag <i>
+    // <0|1>, intflag <i> <value>, cheat <name> <0|1> (health durability thirst stamina time fast fishing map onehit
+    // nodamage key), where (the state, logged, in turn), peek (the same at once), talk <0|1> (Cross tapped through
+    // dialogue and events), npc <0..9> (the player next to a town's villager), shop <n> (a shop's menu, as its keeper's
+    // talk opens it), menu <k> (the town's menu of kind k), wait <frames> (the next command that much later).
     // Each is queued when the game reaches its frame and carried out when the game is idle, in order.
     bool loadScript(const std::string &path)
     {

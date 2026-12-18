@@ -24,7 +24,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 30 scenarios (the opening, the title's attract scenes, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 31 scenarios (the opening, the title's attract scenes, treasure boxes, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 | `tools/audit.py` | Static checks against the generated originals: address constants and gp offsets no original uses, addresses taken from sp before `call.open`. |
@@ -194,50 +194,54 @@ check mode (`DC_VERIFY_MODES="none on check"` adds the baseline).
 `--cheat-script`, which the headless build now takes too.) A routine the references never call is not verified by
 them: the check's summary lists the called ones.
 
-**Coverage.** The four references see a dungeon, a town and the boot. `decomp/tools/coverage.sh
-<build>/dc-headless.exe <tag> [frames] [jobs] [scenario...]` runs 23 more, none against on: 21 from the reference
-state to frame 58,200, each a cheat script of `decomp/tools/coverage` warping to one of the seven dungeons (a monster
-summoned every 800 frames), the seven towns, chapters 2, 4 and 6, the georama or the world map, then the same pad
-script (`wander.pad`: walking, attacking, menus); `save` goes to Norune and saves to the memory card from the main
-menu (its own `save.pad`: the menu's sixth entry in town, a new save directory, its file and icons); `menus` goes
-there too and opens every screen of the town's menu but the save, a few keys in each (`menus.pad`: the characters, the
-weapons, the items, Atla's, the options, the manual, then the move); `dmenus` the same in the first dungeon
-(`dmenus.pad`: the dungeon menu's entries a few keys each, the map on SELECT); `shops` opens five of Norune's shops in
-turn with the warp's `shop <n>` (what a shopkeeper's talk does when it ends: `EdSetShopNo`, the town's menu asked
-for), a few keys in each, then leaves it (`shops.pad`, 134 routines no other scenario reaches; its check runs to the
-end, 31,630 checks, none failed). The warp's `npc <i>` puts the player next to a villager of the sub-maps for a talk.
-`fishing`: Muska Lacka's map event 133 (`townevent 133`) starts fishing (town mode 16); the fish-bite cheat on, Cross
-held and tapped casts and reels (`fishing.pad`; its check 63,219 checks, none failed, once the port's native depth of
-field's haze seed is rolled back with the rest). `interior`: the same town's event 131 walks into a house and gets an
-item (`GotoInterior`, `EditInLoop`); its check stops at frame 55,488 at the event script's sound wait (36,285 checks,
-none failed). `edit`: the warp's `menu 1` (`menu <k>` asks for the town's menu of kind k, `EdInitMenu`'s) opens the
-georama's edit menu and visits its entries (`edit.pad`: the edit mode's cursor, Analyze, the edit's save; its check
-64,464 checks, none failed). `opening`: the warp's `place 400` (map 400: main mode 5, the opening's) plays the story's
-prologue (`OpeningInit`, its scenes' motion and drawing), its first three scenes, to frame 80,000 (`opening.frames`: a
-scenario's own frame count): 57 routines no other scenario reaches; its check 146,438 checks, none failed, once two
-mistyped constants of its scenes' character tables (0x1DEFFEE0 for 0x1DEFEE0 and 0x1DEFFF9C for 0x1DEFF9C) no longer put
-a character outside RAM, and both title `SmokeProcess` routines take their puff's address from their own frame (taken
-before `call.open`, it was the caller's: in on mode the second scene hung). `load` (`load.boot`) boots from power-on on
-the cards `save`'s none run left (made first: a save is game data, never in the repo) and loads it from the title (START
-through the attract run, Continue, the card, the file) into the town, 7,000 frames; `newgame` (`newgame.boot`) the same
-presses on the reference cards, where there is no save to continue: a new game, its default names and the opening book,
-9,000 frames; `attract` (`attract.boot`) boots on the reference cards and runs 12,000 frames with only one L2 press
-(frame 100): the title's attract scenes (`InitProcTitle`, `InitProcB` and the next; 21 routines no other scenario
-reaches; its check 45,020 checks, only the boot's two known failures). It prints the masked hashes side by side and the
-frame ends whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 30 end equal, in
-RAM and in every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a
-run's cards in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the
-extra arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario
-reaches past where its check stops. The 30 scenarios and the references reach 2,399 of the 3,925 routines bound (107
-more are the port's, `DC_REPLACED`); the rest are script commands no scene of theirs uses, library code, debug screens
-and the features none goes to (the title's scenes an idle boot does not show). A run from a save state does not retrace
-a full run (a state written at frame n and loaded gives other hashes than the run that wrote it), so a difference is
-narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the first frame that differs. The
-check is for the four references and short runs: on long coverage runs it can stop before the end, where none and on run
-equal (a hang: in the menus run, 30,031 checks with none failed, then at frame 58,150 the next map's event script waits
-for its sound to load, `_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and on the check's sides, where no event is
-taken, it never loads; marking `CRunScript::run` `DC_WAITS` would take the monsters' scripts out of the check); the load
-and new-game scenarios check with only the boot's two known failures. A world field's comparison once copied the 8-byte
+**Coverage.** The four references see a dungeon, a town and the boot. `decomp/tools/coverage.sh <build>/dc-headless.exe
+<tag> [frames] [jobs] [scenario...]` runs 23 more, none against on: 21 from the reference state to frame 58,200, each a
+cheat script of `decomp/tools/coverage` warping to one of the seven dungeons (a monster summoned every 800 frames), the
+seven towns, chapters 2, 4 and 6, the georama or the world map, then the same pad script (`wander.pad`: walking,
+attacking, menus); `save` goes to Norune and saves to the memory card from the main menu (its own `save.pad`: the menu's
+sixth entry in town, a new save directory, its file and icons); `menus` goes there too and opens every screen of the
+town's menu but the save, a few keys in each (`menus.pad`: the characters, the weapons, the items, Atla's, the options,
+the manual, then the move); `dmenus` the same in the first dungeon (`dmenus.pad`: the dungeon menu's entries a few keys
+each, the map on SELECT); `shops` opens five of Norune's shops in turn with the warp's `shop <n>` (what a shopkeeper's
+talk does when it ends: `EdSetShopNo`, the town's menu asked for), a few keys in each, then leaves it (`shops.pad`, 134
+routines no other scenario reaches; its check runs to the end, 31,630 checks, none failed). The warp's `npc <i>` puts
+the player next to a villager of the sub-maps for a talk. `fishing`: Muska Lacka's map event 133 (`townevent 133`)
+starts fishing (town mode 16); the fish-bite cheat on, Cross held and tapped casts and reels (`fishing.pad`; its check
+63,219 checks, none failed, once the port's native depth of field's haze seed is rolled back with the rest). `interior`:
+the same town's event 131 walks into a house and gets an item (`GotoInterior`, `EditInLoop`); its check stops at frame
+55,488 at the event script's sound wait (36,285 checks, none failed). `edit`: the warp's `menu 1` (`menu <k>` asks for
+the town's menu of kind k, `EdInitMenu`'s) opens the georama's edit menu and visits its entries (`edit.pad`: the edit
+mode's cursor, Analyze, the edit's save; its check 64,464 checks, none failed). `opening`: the warp's `place 400` (map
+400: main mode 5, the opening's) plays the story's prologue (`OpeningInit`, its scenes' motion and drawing), its first
+three scenes, to frame 80,000 (`opening.frames`: a scenario's own frame count): 57 routines no other scenario reaches;
+its check 146,438 checks, none failed, once two mistyped constants of its scenes' character tables (0x1DEFFEE0 for
+0x1DEFEE0 and 0x1DEFFF9C for 0x1DEFF9C) no longer put a character outside RAM, and both title `SmokeProcess` routines
+take their puff's address from their own frame (taken before `call.open`, it was the caller's: in on mode the second
+scene hung). `load` (`load.boot`) boots from power-on on the cards `save`'s none run left (made first: a save is game
+data, never in the repo) and loads it from the title (START through the attract run, Continue, the card, the file) into
+the town, 7,000 frames; `newgame` (`newgame.boot`) the same presses on the reference cards, where there is no save to
+continue: a new game, its default names and the opening book, 9,000 frames; `attract` (`attract.boot`) boots on the
+reference cards and runs 12,000 frames with only one L2 press (frame 100): the title's attract scenes (`InitProcTitle`,
+`InitProcB` and the next; 21 routines no other scenario reaches; its check 45,020 checks, only the boot's two known
+failures). `boxes`: the warp's `box` puts the player next to the floor's next treasure box (the dungeon map's events of
+kind 2, as `GetActiveIvent` reads them) and Cross opens it: two of the Divine Beast Cave's second floor, four of a fifth
+floor of the fourth dungeon, to frame 60,200 (`BtGetTreasureboxSmall_Init` and its step, `CheckItemGet`, `SetSystemMes`:
+19 routines no other scenario reaches; its check stops at the dungeon warp's script wait as `d0`'s does, so they were
+checked alone, `DC_DECOMP_ONLY`: 4,340 checks, none failed). It prints the masked hashes side by side and the frame ends
+whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 31 end equal, in RAM and in
+every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards
+in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the extra
+arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario reaches
+past where its check stops. The 31 scenarios and the references reach 2,418 of the 3,925 routines bound (107 more are
+the port's, `DC_REPLACED`); the rest are script commands no scene of theirs uses, library code, debug screens and the
+features none goes to (the title's scenes an idle boot does not show). A run from a save state does not retrace a full
+run (a state written at frame n and loaded gives other hashes than the run that wrote it), so a difference is narrowed
+with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the first frame that differs. The check is for
+the four references and short runs: on long coverage runs it can stop before the end, where none and on run equal (a
+hang: in the menus run, 30,031 checks with none failed, then at frame 58,150 the next map's event script waits for its
+sound to load, `_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and on the check's sides, where no event is taken, it
+never loads; marking `CRunScript::run` `DC_WAITS` would take the monsters' scripts out of the check); the load and
+new-game scenarios check with only the boot's two known failures. A world field's comparison once copied the 8-byte
 `oldVCount` into a 4-byte word and overwrote the check's own saved state (a crash freeing it); the crash report named
 the routine.
 
@@ -309,7 +313,7 @@ the same layout, one file per class or subsystem.
 | `src/savedata.cpp` | `CSaveData` `GetDngStatus`, `GetConfigData`, `GetMapFlag`; `EdGetMapFlag` | all |
 | `src/editparts.cpp` | `CEditPartsInfo` `GetPartsInfo`, `CheckComplete`; `CheckPartsInfo`; `CEditGround` `GetPartsObject`, `GetAreaCode`; `CEditArea` `CheckArea`, `GetCode`, `GetPos` (both); `GetSprite`; `run_event_check` | town |
 | `src/editor.cpp` | `EdSaveFrameImage`, its `Task` and `Init` (native state); `CheckEditEffect` | town |
-| `src/sysmes.cpp` | the system message: `SystemMesCheck`, `ClearSystemMes`, `SystemMesStep`, `SystemMesDraw`, `SetSystemMes` (native state) | all but `SetSystemMes` |
+| `src/sysmes.cpp` | the system message: `SystemMesCheck`, `ClearSystemMes`, `SystemMesStep`, `SystemMesDraw`, `SetSystemMes` (native state) | all |
 | `src/globals.cpp` | `Get`/`Set` `EscapeDngFlag`, `InteriorOutFlag`; `EdSetKeyMode`, `check_key_mode`; `PlayTimeCountFlag`, `PlayTimeCount`, `CSaveData::AddPlayTime`; `Get`/`SetMenuCharaEffectReadFlag`, `SetOldEffectKind`, `GetNowTestNo`, `initialize_data`, the boot's `init_all` (the IOP reboot and modules, the CD, the DMA channels' register blocks: two of the three words, GIF's and fromSPR's, are read nowhere, DMA remnants the native graphics never use) (native state) | all but `GetEscapeDngFlag`; `init_all` at boot |
 | `src/strings.cpp` | `StrCmp`, `search_tree` (recursive, `strcasecmp` as guest code) | all |
 | `src/events.cpp` | `CDungeonEventData::CheckSwitch`, `EdCheckTime`, `CheckEventPoint`, `CHitPointMark::Step`, `MGSetAmbient`, `MGGetAmbient`, `MGSetPLight`, `MGGetPLight` | all |
@@ -579,12 +583,12 @@ times in r3).
 
 ## Next
 
-- More coverage. The 30 scenarios reach every dungeon (with battles), every town, three chapters, the georama, the
-  world map, every screen of the town's menu, a save to the memory card, its load from the title and a new game's
-  start; the dungeon's menu and map, five shops, fishing, a house, the georama's edit menu, the opening's first three
-  scenes and the title's attract scenes; `thunder`, `edevent`, `worldcoord`, `texture` and `partscursor` only as far as
-  the scenarios happen to reach them. `SetSystemMes` needs one (a message shown). What none reaches, `tools/audit.py`
-  reads statically.
+- More coverage. The 31 scenarios reach every dungeon (with battles), every town, three chapters, the georama, the world
+  map, every screen of the town's menu, a save to the memory card, its load from the title and a new game's start; the
+  dungeon's menu and map, five shops, fishing, a house, the georama's edit menu, the opening's first three scenes, the
+  title's attract scenes and the treasure boxes; `thunder`, `edevent`, `worldcoord`, `texture` and `partscursor` only as
+  far as the scenarios happen to reach them. A big treasure box (`BtGetTreasureboxBig_*`) needs one. What none reaches,
+  `tools/audit.py` reads statically.
 - Every routine is decompiled (3,932: each of the main ELF's functions whose code runs, and 232 of the overlays');
   what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
   addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.

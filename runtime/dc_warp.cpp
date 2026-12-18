@@ -83,7 +83,7 @@ namespace dc::warp
 
         // ---- requests ----
         enum class Kind { Place, Dungeon, Monster, Georama, World, Chapter, Cheat, Flag, IntFlag, Where, Talk, Wait, Peek,
-                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop };
+                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop, Menu };
         struct Command
         {
             Kind kind;
@@ -761,6 +761,16 @@ namespace dc::warp
                     finish("Shop " + std::to_string(g_current.a) + " opened");
                 }
                 return;
+            case Kind::Menu:
+                // menu <k>: the town's menu of kind k asked for (GotoMenu, EdInitMenu's kind: 1 the georama's edit
+                // menu, 3 a shop, ...) in free walk, as a talk or a key asks for it.
+                if (townIdle(ram))
+                {
+                    wr<int32_t>(ram, 0x002A2888u, g_current.a);
+                    wr<int32_t>(ram, kTownGameMode, 1);
+                    finish("Menu " + std::to_string(g_current.a) + " asked for");
+                }
+                return;
             case Kind::Npc:
                 if (townIdle(ram))
                     teleportToNpc(ram, ctx, rt, g_current.a);
@@ -899,6 +909,8 @@ namespace dc::warp
             }
             if (word == "kill")
                 return out.kind = Kind::Kill, true;
+            if (word == "menu" && (in >> out.a))
+                return out.kind = Kind::Menu, true;
             if (word == "shop" && (in >> out.a))
                 return out.kind = Kind::Shop, true;
             if (word == "npc" && (in >> out.a))
@@ -986,8 +998,8 @@ namespace dc::warp
     // 1-based>, monster, georama, world, chapter <1..7>, flag <i> <0|1>, intflag <i> <value>, cheat <name> <0|1>
     // (health durability thirst stamina time fast fishing map onehit nodamage key), where (the state, logged, in turn),
     // peek (the same at once), talk <0|1> (Cross tapped through dialogue and events), npc <0..9> (the player next
-    // to a town's villager), shop <n> (a shop's menu, as its keeper's talk opens it), wait <frames> (the next
-    // command that much later).
+    // to a town's villager), shop <n> (a shop's menu, as its keeper's talk opens it), menu <k> (the
+    // town's menu of kind k), wait <frames> (the next command that much later).
     // Each is queued when the game reaches its frame and carried out when the game is idle, in order.
     bool loadScript(const std::string &path)
     {

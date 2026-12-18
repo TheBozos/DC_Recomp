@@ -43,6 +43,10 @@ namespace dc
         std::shared_ptr<IngameMenuCopy> copyIngameMenu();
         void restoreIngameMenu(const IngameMenuCopy &);
     }
+    namespace native
+    {
+        uint64_t &hazeSeed(); // runtime/dc_native.cpp: the native depth of field's haze, a random walk of its own
+    }
 }
 
 namespace dc::decomp
@@ -389,6 +393,9 @@ namespace dc::decomp
             // Circle goes back to the root page there, and from the root starts the screen's fade): the decompiled
             // side's call would leave the original's another page (BattleMenuCursor, EdMenuMode).
             const std::shared_ptr<dc::cheats::IngameMenuCopy> menuBefore = dc::cheats::copyIngameMenu();
+            // The port's native depth of field (EdDrawDOF's DepthOfField, taken over) walks the haze (0x1D18A00) with
+            // a seed of its own: each side draws the same numbers (MainDraw, EdDrawDOF in the fishing scenario).
+            const uint64_t hazeBefore = dc::native::hazeSeed();
             bozo::state::Archive iop;
             const bool iopSaved = dc::audioUnsaveable().empty();
             if (iopSaved)
@@ -421,6 +428,7 @@ namespace dc::decomp
             libraries.sif.heap = iopHeapBefore;
             cdBefore.restore(libraries.cd);
             dc::cheats::restoreIngameMenu(*menuBefore);
+            dc::native::hazeSeed() = hazeBefore;
             if (iopSaved)
             {
                 bozo::state::Archive back(iop.data());

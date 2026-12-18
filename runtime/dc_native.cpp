@@ -5700,4 +5700,7 @@ namespace dc::native
             return "the debug font is drawing a picture";
         return {};
     }
+
+    // The haze's random walk (depthOfFieldHook's seed): the decomp's check puts it back with the rest of the state.
+    uint64_t &hazeSeed() { return g_hazeSeed; }
 }

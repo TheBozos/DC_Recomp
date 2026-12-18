@@ -184,7 +184,9 @@ namespace dc::game
         auto &r = call.ctx->r;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        const uint32_t p = call.sp() + 0x20, group = call.gpRelative(-0x6728);
+        // The puff (sp + 0x20 of its frame): the frame opened first on a call, opened before on a resume.
+        const uint32_t group = call.gpRelative(-0x6728);
+        uint32_t p = call.sp() + 0x20;
         switch (call.from)
         {
         case 0x1db69a4: goto initialized;
@@ -203,6 +205,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x140, saves);
+        p = call.sp() + 0x20;
         countFrame(call, w.titleSmokeCount, w.titleSmokeStarted);
         puffClear(call, p);
         if (call.callGuest(8, kParamInit, 0x1db69a4))
@@ -484,7 +487,9 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        const uint32_t point = call.sp() + 0x20, group = call.gpRelative(-0x6618);
+        // The puff (sp + 0x20 of its frame): the frame opened first on a call, opened before on a resume.
+        const uint32_t group = call.gpRelative(-0x6618);
+        uint32_t point = call.sp() + 0x20;
         uint32_t p = 0, colour = 0;
         int puff = 0;
         // Resuming inside a puff: which one, from the return address.
@@ -508,6 +513,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x270, saves);
+        point = call.sp() + 0x20;
         countFrame(call, w.titleSmoke2Count, w.titleSmoke2Started);
         r[2].ud[0] = sx(static_cast<uint32_t>(w.titleSmoke2Count));
         if (r[2].ud[0] != 0)

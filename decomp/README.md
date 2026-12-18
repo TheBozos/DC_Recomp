@@ -342,7 +342,7 @@ the same layout, one file per class or subsystem.
 | `src/weaponlevelup.cpp` | the weapon level-up's frame (`CWeaponLevelUp::Step`: its states through a jump table, the effect's files, model, place, scale and sound, the waits on its motion) (native state) | the menus |
 | `src/debugmenu.cpp` | the debug start menu (`MenuLoop`: its rows, keys, text through the debug font, and the pick) (native state) | not reached by the checks (main's debug mode) |
 | `src/gamemain.cpp`, `src/editinit.cpp`, `src/editdraw.cpp`, `src/edmovechara.cpp`, `src/duncamera.cpp`, `src/dunbattle.cpp`, `src/dunmain.cpp` (the last three overlay `dun`) | the game's `main` (its mode loop: the debug menu, the title, the town editor, the dungeon, the save screen; the VIF1 channel, the old map); the town editor's set-up (`EditInit`: its effect buffer, the item box's model, the event flag, the system message) and frame (`MainDraw` at 0x17B7D0: the map flags, a black frame), the character's walk in town (`EdMoveChara`: its range, the music, the fishing's states, the key lock) and its reset (`EdMoveCharaInit`); the eye camera's yaw (`EdAGetViewAngleH`); the script's `_WORLD_MAP`, `_GET_OLD_MAPNO`, `_DRAW_THUNDER`, `_ALL_DRAW_FLAG` and the fade to an event (`FadeOutToEvent`); the Atla select's draw (`DrawAtoraSelect`); the dungeon's set-up (`GameInit`: the lamp, the mini map, the stay-frame and shadow textures), frame (`MainDraw` at 0x1DAE2A0: the minigames' shown flags and item model, four spinning parts, the lamp, the "wepready" texture; it calls MG's GS register setters `MGSetGsZBUF` and `MGSetGsALPHA` as guest code, as the original does), the follow camera's trial (`autoCamTrial`), a damage's sound and effect (`BtCheckDamageProc`) and the motion's drive (`motionDrive`); the opening's model load (`OPMdsLoad`), scene A's draw (`OpA_DrawProcess`), scene B's set-up (`OpB_InitProcess`), scene C's draw (`OpC_DrawProcess`: the fog colour, a flash), the rush's motion and sounds (`MotionProcess` at 0x1DC90A0, `SoundProcess`) (native state) | `main` and the dungeon's frame every run; the town; the opening at boot |
-| `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=` | 7; the other 28 written from the recompiled code, not yet checked |
+| `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=`, `Step`, `GetDistance`, `GetDir`; `CObjectFrame`'s frame, switch and draws; `CWater`'s `operator=` | 15 of its 42 reached by the references and the coverage suite; the other 27 read by `tools/audit.py` only |
 
 ## Native state
 
@@ -575,11 +575,16 @@ times in r3).
   The game's own string routines that the engine's library does not take (`memcmp`, `memmove`, `strcasecmp`,
   `strcat`, `strncmp`, `strncpy`: `src/clib.cpp`) are decompiled, so they read through `at()` too.
 - **Save states** keep the blocks in the RAM section: saving or loading touches the pages, which brings them out first.
-- DC_RECORD=0 keeps them in guest RAM. ## Next - More coverage. The 28 scenarios reach every dungeon (with battles),
-  every town, three chapters, the georama, the world map, every screen of the town's menu, a save to the memory card,
-  its load from the title and a new game's start; the dungeon's menu and map, five shops, fishing, a house, the
-  georama's edit menu; `thunder`, `edevent`, `worldcoord`, `texture` and `partscursor` only as far as the scenarios
-  happen to reach them. `SetSystemMes` needs one (a message shown).
+- DC_RECORD=0 keeps them in guest RAM.
+
+## Next
+
+- More coverage. The 30 scenarios reach every dungeon (with battles), every town, three chapters, the georama, the
+  world map, every screen of the town's menu, a save to the memory card, its load from the title and a new game's
+  start; the dungeon's menu and map, five shops, fishing, a house, the georama's edit menu, the opening's first three
+  scenes and the title's attract scenes; `thunder`, `edevent`, `worldcoord`, `texture` and `partscursor` only as far as
+  the scenarios happen to reach them. `SetSystemMes` needs one (a message shown). What none reaches, `tools/audit.py`
+  reads statically.
 - Every routine is decompiled (3,932: each of the main ELF's functions whose code runs, and 232 of the overlays');
   what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
   addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.

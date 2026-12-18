@@ -1,0 +1,104 @@
+"""Static checks of the decompiled routines against the recompiled originals (decomp/README.md, "Verifying"): what
+the check cannot see in a routine no scenario reaches.
+
+  python decomp/tools/audit.py <decomp/src> <the build's dc_gen directory>
+
+- constants: each address-like constant of a routine's code (0x100000..0x20000000 but the hardware's registers,
+  comments left out) that its original never forms: not a literal or a callee of its generated body, nor a lui's value
+  plus (or ori) an immediate of the body, nor gp (0x2A97F0) plus one, nor such an address plus one more offset. A
+  mistyped table address (0x1DEFFEE0 for 0x1DEFEE0) shows here (and a value the original would build some other way).
+- frame: an address taken from sp before the routine's call.open, at its top level: on a call that is the caller's
+  frame (only a resume, the frame already open, gets its own).
+
+One line a finding; none: no line.
+"""
+import os
+import re
+import sys
+
+GP = 0x2A97F0  # the game's gp (main's mode, gp - 0x72BC, is 0x2A2534)
+# The hardware's register windows (the EE's, VU's, GS's): constants there are no addresses of RAM.
+HARDWARE = ((0x10000000, 0x10010000), (0x11000000, 0x11010000), (0x12000000, 0x12002000))
+
+
+def generated(gen_dir):
+    """(overlay, address) -> the generated body's text, for dc_NNN.cpp (the main program: "dc") and the overlays."""
+    bodies = {}
+    for name in sorted(os.listdir(gen_dir)):
+        m = re.match(r'([a-z]+)_(\d+)\.cpp$', name)
+        if not m:
+            continue
+        text = open(os.path.join(gen_dir, name), encoding='utf-8', errors='replace').read()
+        for b in re.finditer(r'^static void body_0x([0-9a-f]+)\(.*?\n\{\n(.*?)\n\}\n', text, re.S | re.M):
+            bodies[(m.group(1), int(b.group(1), 16))] = b.group(2)
+    return bodies
+
+
+def formed(body):
+    """The addresses a generated body forms (see the module's text)."""
+    literals = {int(x, 16) for x in re.findall(r'0x([0-9a-f]+)u', body)}
+    literals.update(int(x, 16) for x in re.findall(r'\b[a-z]+_\w*_0x([0-9a-f]+)\(', body))  # direct and tail calls
+    his = [v for v in literals if (v & 0xFFFF) == 0 and v < 0x20000000]
+    offsets = set()
+    for x in re.findall(r'\+ 0x([0-9a-f]+)u\)', body):
+        v = int(x, 16)
+        if v < 0x10000:
+            offsets.add(v)
+        elif v >= 0xFFFF0000:
+            offsets.add(v - 0x100000000)
+    ors = {int(x, 16) for x in re.findall(r'\| 0x([0-9a-f]+)u', body)}
+    out = set(literals)
+    for h in his:
+        out.update(h + o for o in offsets)
+        out.update(h | o for o in ors if o < 0x10000)
+    for x in re.findall(r'BZ_W\(28\) \+ 0x([0-9a-f]+)u', body):
+        v = int(x, 16)
+        out.add(GP + (v - 0x100000000 if v >= 0x80000000 else v))
+    for t in [t for t in out if 0x100000 <= t < 0x20000000]:
+        out.update(t + o for o in offsets if 0 <= o < 0x1000)
+    return out
+
+
+def main(src_dir, gen_dir):
+    bodies = generated(gen_dir)
+    findings = []
+    routine = re.compile(r'DC_(OVERLAY_)?ROUTINE\(([^\n]*)\n    \{\n(.*?)\n    \}\n', re.S)
+    for name in sorted(os.listdir(src_dir)):
+        if not name.endswith('.cpp'):
+            continue
+        text = open(os.path.join(src_dir, name), encoding='utf-8').read()
+        for m in routine.finditer(text):
+            if m.group(1):
+                a = re.match(r'(\w+), 0x([0-9a-fA-F]+), "([^"]+)"', m.group(2))
+                overlay = 'dun' if a.group(1) == 'dungeon' else a.group(1)
+                address, symbol = int(a.group(2), 16), a.group(3)
+            else:
+                a = re.match(r'0x([0-9a-fA-F]+), "([^"]+)"', m.group(2))
+                overlay, address, symbol = 'dc', int(a.group(1), 16), a.group(2)
+            where = f'{name} {symbol}@{address:#x}'
+            code = m.group(3)
+            if 'call.open(' in code:
+                opened = code.index('call.open(')
+                for line in code[:opened].split('\n'):
+                    d = re.match(r'^        (?:static )?(?:const )?(?:uint32_t|auto|int|int32_t|uint64_t) (\w+) = (.*)',
+                                 line)
+                    if d and 'call.sp()' in d.group(2) and not d.group(2).startswith('['):
+                        # taken again once the frame is open: right on a call too
+                        if not re.search(r'\n        ' + d.group(1) + r' = call\.sp\(\)', code[opened:]):
+                            findings.append(f'frame {where}: {line.strip()}')
+            body = bodies.get((overlay, address))
+            if body is None:
+                findings.append(f'nobody {where}: no generated body')
+                continue
+            known = formed(body)
+            code = '\n'.join(line.split('//')[0] for line in code.split('\n'))
+            for x in sorted({int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]+)', code)}):
+                if 0x100000 <= x < 0x20000000 and x not in known and not any(lo <= x < hi for lo, hi in HARDWARE):
+                    findings.append(f'constant {where}: {x:#x}')
+    print('\n'.join(findings))
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2])

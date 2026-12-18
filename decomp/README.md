@@ -27,6 +27,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 30 scenarios (the opening, the title's attract scenes, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
+| `tools/audit.py` | Static checks against the generated originals: address constants no original forms, addresses taken from sp before `call.open`. |
 
 Every `.cpp` here is built into `dc-headless` and `dc` (an object library, CMakeLists.txt). The address in each
 `DC_ROUTINE` line is read by `tools/dc_bozo_externals.py`, which makes it an external of the generated code, so every
@@ -239,6 +240,13 @@ taken, it never loads; marking `CRunScript::run` `DC_WAITS` would take the monst
 and new-game scenarios check with only the boot's two known failures. A world field's comparison once copied the 8-byte
 `oldVCount` into a 4-byte word and overwrote the check's own saved state (a crash freeing it); the crash report named
 the routine.
+
+What no scenario reaches, the check never sees: `tools/audit.py <decomp/src> <build>/dc_gen` reads every routine
+against its original's generated body. An address-like constant (0x100000..0x20000000, the hardware's registers
+aside) that the original never forms (a literal, a callee, a lui's value plus or ori an immediate, gp plus one, such
+an address plus one more offset) is a likely typo; so is an address taken from sp before the routine's `call.open`
+(on a call, the caller's frame). It found the opening's two mistyped character tables (0x1DEFFEE0 in three routines)
+and the title smokes' frame, the bugs the `opening` scenario ran into, and nothing else: it prints no line.
 
 ## Speed
 

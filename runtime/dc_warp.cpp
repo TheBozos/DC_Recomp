@@ -476,9 +476,13 @@ namespace dc::warp
                 call(rt, ram, ctx, kSetFollow, {kCamera}, {x, by + 13.0f, z});
                 call(rt, ram, ctx, kCameraStep, {kCamera, 0xFFFFFFFFu});
                 g_nextBox = i + 1;
-                char text[96];
-                std::snprintf(text, sizeof text, "Next to treasure box (event %d, reach %.0f) at %.0f %.0f %.0f", i,
-                              reach, bx, by, bz);
+                // Its box (the event's + 0x20, 0x40 bytes a box from + 0xB660): + 0x28 set, a small one; else + 0x30
+                // 0, a big one, or another kind.
+                const uint32_t box = map + 0xB660u + (rd<uint32_t>(ram, event + 0x20u) & 63u) * 0x40u;
+                const int small = rd<int32_t>(ram, box + 0x28u), kind = rd<int32_t>(ram, box + 0x30u);
+                char text[128];
+                std::snprintf(text, sizeof text, "Next to treasure box (event %d, %s %d, reach %.0f) at %.0f %.0f %.0f",
+                              i, small ? "small" : kind ? "kind" : "big", kind, reach, bx, by, bz);
                 return finish(text);
             }
             finish("No treasure box on this floor");

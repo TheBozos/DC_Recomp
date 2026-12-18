@@ -12,8 +12,8 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
    checked against the recompiled original, below.
 3. **Native state.** Once no recompiled code touches a piece of state any more, its storage moves out of guest RAM
    into a native struct, in a save-state section the netplay lockstep hashes (BozoEngine `FreeHost::hashSections`).
-   Never two live copies. Started with four small globals (below, "Native state"); this branch pins BozoEngine
-   0.7.81 for its optional state sections, so older save states still load.
+   Never two live copies. Now all of the game's .data and .bss (below, "Native state"); this branch pins
+   BozoEngine 0.7.81 for its optional state sections, so older save states still load.
 
 ## Layout
 
@@ -232,7 +232,7 @@ whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by d
 every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards
 in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the extra
 arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario reaches
-past where its check stops. The 31 scenarios and the references reach 2,418 of the 3,925 routines bound (107 more are
+past where its check stops. The 31 scenarios and the references reach 2,418 of the 3,821 routines bound (110 more are
 the port's, `DC_REPLACED`); the rest are script commands no scene of theirs uses, library code, debug screens and the
 features none goes to (the title's scenes an idle boot does not show). A run from a save state does not retrace a full
 run (a state written at frame n and loaded gives other hashes than the run that wrote it), so a difference is narrowed

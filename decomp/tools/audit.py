@@ -60,24 +60,46 @@ def formed(body):
     return out
 
 
+def routines(text):
+    """Each DC_ROUTINE / DC_OVERLAY_ROUTINE: (where it starts, overlay or not, its arguments, its body), the macro's
+    parentheses and the body's braces matched (one-line bodies and arguments over two lines too)."""
+    for d in re.finditer(r'\bDC_(OVERLAY_)?ROUTINE\(', text):
+        if text[d.start() - 8:d.start()] == '#define ':
+            continue
+        i, depth = d.end(), 1
+        while depth:
+            depth += {'(': 1, ')': -1}.get(text[i], 0)
+            i += 1
+        args = ' '.join(text[d.end():i - 1].split())
+        j = text.index('{', i)
+        k, depth = j + 1, 1
+        while depth:
+            depth += {'{': 1, '}': -1}.get(text[k], 0)
+            k += 1
+        yield d.start(), d.group(1), args, text[j + 1:k - 1]
+
+
 def main(src_dir, gen_dir):
     bodies = generated(gen_dir)
+    # every code address the generated code knows (bodies and resume labels): a routine may pass another's
+    labels = {int(x, 16) for body in bodies.values() for x in re.findall(r'case 0x([0-9a-f]+)u:', body)}
+    labels |= {address for _, address in bodies}
     findings = []
-    routine = re.compile(r'DC_(OVERLAY_)?ROUTINE\(([^\n]*)\n    \{\n(.*?)\n    \}\n', re.S)
     for name in sorted(os.listdir(src_dir)):
         if not name.endswith('.cpp'):
             continue
         text = open(os.path.join(src_dir, name), encoding='utf-8').read()
-        for m in routine.finditer(text):
-            if m.group(1):
-                a = re.match(r'(\w+), 0x([0-9a-fA-F]+), "([^"]+)"', m.group(2))
+        named = [(d.start(), d.group(1), int(d.group(2), 16))
+                 for d in re.finditer(r'\b(k[A-Z]\w*) = (0x[0-9a-fA-F]+)\b', text)]
+        for start, overlaid, args, code in routines(text):
+            if overlaid:
+                a = re.match(r'(\w+), 0x([0-9a-fA-F]+), "([^"]+)"', args)
                 overlay = 'dun' if a.group(1) == 'dungeon' else a.group(1)
                 address, symbol = int(a.group(2), 16), a.group(3)
             else:
-                a = re.match(r'0x([0-9a-fA-F]+), "([^"]+)"', m.group(2))
+                a = re.match(r'0x([0-9a-fA-F]+), "([^"]+)"', args)
                 overlay, address, symbol = 'dc', int(a.group(1), 16), a.group(2)
             where = f'{name} {symbol}@{address:#x}'
-            code = m.group(3)
             if 'call.open(' in code:
                 opened = code.index('call.open(')
                 for line in code[:opened].split('\n'):
@@ -99,8 +121,19 @@ def main(src_dir, gen_dir):
                 if v not in gp:
                     findings.append(f'gp {where}: {"-" if v < 0 else ""}{abs(v):#x}')
             code = '\n'.join(line.split('//')[0] for line in code.split('\n'))
-            for x in sorted({int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]+)', code)}):
-                if 0x100000 <= x < 0x20000000 and x not in known and not any(lo <= x < hi for lo, hi in HARDWARE):
+            values = {int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]+)', code)}
+            # the file's named constants (k... = 0x...) the routine uses: a mistyped kTown hides from the literals
+            # (a name the routine declares itself is in its literals; else the nearest declaration before it). A
+            # named base passes when the original forms it or an address up to 0x1000 past it (kItem + 0x2).
+            for k in {k for _, k, _ in named if re.search(r'\b' + k + r'\b', code)}:
+                before = [v for at, n, v in named if n == k and at < start]
+                if before and not re.search(r'\b' + k + r' = ', code):
+                    v = before[-1]
+                    if 0x100000 <= v < 0x20000000 and not any(v <= x < v + 0x1000 for x in known):
+                        findings.append(f'constant {where}: {k} {v:#x}')
+            for x in sorted(values):
+                if (0x100000 <= x < 0x20000000 and x not in known and x not in labels
+                        and not any(lo <= x < hi for lo, hi in HARDWARE)):
                     findings.append(f'constant {where}: {x:#x}')
     if findings:
         print('\n'.join(findings))

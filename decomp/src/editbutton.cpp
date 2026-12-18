@@ -467,11 +467,11 @@ namespace dc::game
     DC_RESUMES(0x169340, 0x16938c, 0x16939c, 0x1693e0, 0x1693f8);
 
     // The button sequence: the motions' table (0x266B90, five words each: the motion, then its start and end frames
-    // and speed as floats, then its frames), the keys (0x1D28F70, seven words each, at most 64: the frame, the
+    // and speed as floats, then its frames), the keys (0x1D18F70, eb_key: seven words each, at most 64: the frame, the
     // button, the kind, the buttons pressed, done, shown, late) and its state (world.h: eb...).
     namespace
     {
-        constexpr uint32_t kMotions = 0x266b90, kKeys = 0x1d28f70, kPad = 0x1cbc540, kFptosi = 0x1110b0;
+        constexpr uint32_t kMotions = 0x266b90, kKeys = 0x1d18f70, kPad = 0x1cbc540, kFptosi = 0x1110b0;
         constexpr uint32_t kSePlay = 0x15a6b0, kSyncBG = 0x15b800, kFadeOut = 0x159f10, kPacket = 0x12e280;
         constexpr uint32_t kReload = 0x133070, kFillBox = 0x12fa70, kSprite = 0x15bd00, kMotionInfo = 0x138470;
         constexpr int16_t kDrawOff = -0x70bc;

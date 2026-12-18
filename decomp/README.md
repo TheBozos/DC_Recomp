@@ -156,7 +156,10 @@ Three checks, all needed before a routine counts as done:
    is counted apart. The native state the decompiled side's calls move outside RAM is put back with the rest before the
    original runs: rand's sequence, the game's heap, the IOP heap, the disc library's drive and stream (not its open
    disc), the memory card library's (the cards, the result `sceMcSync` hands over, open files), and the compiled IOP
-   modules' (the sound driver: its save-state part, `dc_audio.cpp`) when they can be saved then. The run goes on from
+   modules' (the sound driver: its save-state part, `dc_audio.cpp`) when they can be saved then; and the port's in-game
+   Options pages (`dc_ingame_cheats.cpp`), which wrap the options screen's keys with a page of their own (a Circle there
+   goes back to their root page, and from the root starts the screen's fade: without it the two sides differed in
+   `BattleMenuCursor` and `EdMenuMode`). The run goes on from
    the original's outcome. At exit it prints each routine's calls, checks and failures; mismatches are printed as they
    happen (40, or `DC_DECOMP_REPORTS=n`).
 3. **The whole run.** With the routines on (the default), the reference's RAM must be the baseline's with the game
@@ -203,9 +206,10 @@ save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` 
 a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the run that
 wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on the
 first frame that differs. The check is for the four references and short runs: on long coverage runs it can stop
-before the end, where none and on run equal: a hang, or, in the menus run, a crash while a resumed routine's check
-frees one of its own vectors (`EdMenuMode` at 0x172fbc, `BattleMenuCursor` at 0x1f683c: the heap corrupted, still
-open); the load and new-game scenarios check with only the boot's two known failures.
+before the end, where none and on run equal (a hang; in the menus run, after 29,801 checks with none failed, the main
+loop waiting 600 fields at `EditSave` as the town is left, frame 58,147); the load and new-game scenarios check with
+only the boot's two known failures. A world field's comparison once copied the 8-byte `oldVCount` into a 4-byte word
+and overwrote the check's own saved state (a crash freeing it); the crash report named the routine.
 
 ## Speed
 

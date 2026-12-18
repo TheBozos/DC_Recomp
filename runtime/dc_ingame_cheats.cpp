@@ -526,6 +526,10 @@ void menuState(bozo::state::Archive &a,const uint8_t *ram)
     if(menu.active && menu.page==Page::Language)openLanguage(ram);
     quitRequested.store(false,std::memory_order_relaxed);
 }
+struct IngameMenuCopy { Menu menu; LanguagePage language; Travel travel; };
+std::shared_ptr<IngameMenuCopy> copyIngameMenu()
+{return std::make_shared<IngameMenuCopy>(IngameMenuCopy{menu,languagePage,travel});}
+void restoreIngameMenu(const IngameMenuCopy &c){menu=c.menu;languagePage=c.language;travel=c.travel;}
 void setLanguageFile(const std::filesystem::path &file){languageFile=file;}
 void setGraphicsAccess(bozo::app::video::Shared (*shared)(),void (*post)(const bozo::app::video::Settings &,bool))
 {videoPost.store(post,std::memory_order_release);videoShared.store(shared,std::memory_order_release);}

@@ -30,11 +30,18 @@
 extern const BozoExternalEntry dc_external_table[];
 extern const size_t dc_external_count;
 
-// The compiled IOP modules' save-state part (runtime/dc_audio.cpp), for the check's rollback.
+// The compiled IOP modules' save-state part (runtime/dc_audio.cpp) and the port's Options pages
+// (runtime/dc_ingame_cheats.cpp), for the check's rollback.
 namespace dc
 {
     void audioState(bozo::state::Archive &);
     std::string audioUnsaveable();
+    namespace cheats
+    {
+        struct IngameMenuCopy; // runtime/dc_ingame_cheats.h: the port's Options pages, which wrap the options' keys
+        std::shared_ptr<IngameMenuCopy> copyIngameMenu();
+        void restoreIngameMenu(const IngameMenuCopy &);
+    }
 }
 
 namespace dc::decomp
@@ -377,6 +384,10 @@ namespace dc::decomp
             const bozo::libs::McState mcBefore = libraries.mc;
             const bozo::libs::IopHeap iopHeapBefore = libraries.sif.heap;
             const CdDrive cdBefore(libraries.cd);
+            // The port's in-game Options pages wrap the options screen's key handler with state of their own (its page:
+            // Circle goes back to the root page there, and from the root starts the screen's fade): the decompiled
+            // side's call would leave the original's another page (BattleMenuCursor, EdMenuMode).
+            const std::shared_ptr<dc::cheats::IngameMenuCopy> menuBefore = dc::cheats::copyIngameMenu();
             bozo::state::Archive iop;
             const bool iopSaved = dc::audioUnsaveable().empty();
             if (iopSaved)
@@ -394,6 +405,7 @@ namespace dc::decomp
             libraries.mc = mcBefore;
             libraries.sif.heap = iopHeapBefore;
             cdBefore.restore(libraries.cd);
+            dc::cheats::restoreIngameMenu(*menuBefore);
             if (iopSaved)
             {
                 bozo::state::Archive back(iop.data());
@@ -468,7 +480,7 @@ namespace dc::decomp
             if (std::memcmp(&world(), &worldDecompiled, sizeof(World)) != 0)
                 for (size_t i = 0; i < kHomeCount; ++i)
                 {
-                    uint32_t o = 0, d = 0;
+                    uint64_t o = 0, d = 0; // a home is 1, 2, 4 or 8 bytes (oldVCount: 8)
                     std::memcpy(&o, reinterpret_cast<const uint8_t *>(&world()) + kHomes[i].field, kHomes[i].size);
                     std::memcpy(&d, reinterpret_cast<const uint8_t *>(&worldDecompiled) + kHomes[i].field, kHomes[i].size);
                     if (o != d)
@@ -649,9 +661,9 @@ namespace dc::decomp
             std::fprintf(stderr, "[dc:decomp] world:");
             for (size_t i = 0; i < kHomeCount; ++i)
             {
-                uint32_t v = 0;
+                uint64_t v = 0; // a home is 1, 2, 4 or 8 bytes (oldVCount: 8)
                 std::memcpy(&v, reinterpret_cast<const uint8_t *>(&world()) + kHomes[i].field, kHomes[i].size);
-                std::fprintf(stderr, " 0x%06x/%u 0x%x", kHomes[i].guest, kHomes[i].size, v);
+                std::fprintf(stderr, " 0x%06x/%u 0x%" PRIx64, kHomes[i].guest, kHomes[i].size, v);
             }
             std::fprintf(stderr, "\n");
             if (g_mode == Mode::on)

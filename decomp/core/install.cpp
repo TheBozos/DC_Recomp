@@ -288,7 +288,13 @@ namespace dc::decomp
         // been seen, and the game clears VU0's sticky flags before it reads them.
         constexpr uint32_t kFlatSize = bozo::kScratchpadInFlat + bozo::kScratchpadSize;
         constexpr uint32_t kDeadStack = 0x10000u; // how far below the caller's sp a routine's frame may reach
+        // A check copies RAM once (g_before) and keeps of the decompiled side's RAM only the 4 KB pieces it changed
+        // (g_decompiled, g_dirty): one copy and two comparisons of the 32 MB a check, where three copies and one
+        // comparison were (a check run about 7% faster). Those passes are still half of a check run's time.
+        constexpr uint32_t kPiece = 0x1000u, kPieces = kFlatSize / kPiece;
+        static_assert(kFlatSize % kPiece == 0);
         std::unique_ptr<uint8_t[]> g_before, g_decompiled;
+        std::unique_ptr<bool[]> g_dirty;
         uint64_t g_tempDiffs = 0;
         uint32_t g_reportsLeft = std::getenv("DC_DECOMP_REPORTS") ? std::atoi(std::getenv("DC_DECOMP_REPORTS")) : 40;
 
@@ -309,14 +315,29 @@ namespace dc::decomp
             return b.checked + b.skipped < 1000 ? (b.calls & 255u) == 0 : (b.calls & 65535u) == 0;
         }
 
-        bool sameMemory(const uint8_t *a, const uint8_t *b, uint32_t sp, uint32_t &where)
+        // The decompiled side's RAM at a byte: its own piece where it changed one, else the RAM before.
+        const uint8_t *decompiledAt(uint32_t at)
+        {
+            return (g_dirty[at / kPiece] ? g_decompiled.get() : g_before.get()) + at;
+        }
+
+        // The original's RAM (a) against the decompiled side's, but for the caller's dead stack frames.
+        bool sameMemory(const uint8_t *a, uint32_t sp, uint32_t &where)
         {
             const uint32_t deadLow = sp > kDeadStack ? sp - kDeadStack : 0u;
             auto differ = [&](uint32_t from, uint32_t to) {
-                if (from >= to || std::memcmp(a + from, b + from, to - from) == 0)
-                    return false;
-                for (where = from; a[where] == b[where]; ++where) {}
-                return true;
+                for (uint32_t at = from; at < to;)
+                {
+                    const uint32_t end = std::min(to, (at / kPiece + 1) * kPiece);
+                    const uint8_t *b = decompiledAt(at);
+                    if (std::memcmp(a + at, b, end - at) != 0)
+                    {
+                        for (where = at; a[where] == *decompiledAt(where); ++where) {}
+                        return true;
+                    }
+                    at = end;
+                }
+                return false;
             };
             const uint32_t spLow = std::min(deadLow, bozo::kRamSize), spHigh = std::min(sp, bozo::kRamSize);
             return !differ(0, spLow) && !differ(spHigh, kFlatSize);
@@ -375,6 +396,7 @@ namespace dc::decomp
             {
                 g_before.reset(new uint8_t[kFlatSize]);
                 g_decompiled.reset(new uint8_t[kFlatSize]);
+                g_dirty.reset(new bool[kPieces]());
             }
             std::memcpy(g_before.get(), ram, kFlatSize);
             R5900Context *before = new R5900Context(*ctx);
@@ -437,11 +459,20 @@ namespace dc::decomp
             if (ctx->leaving)
                 fault("the check's decompiled side of", b.routine->address, ctx->pc);
             finish(Call{ram, ctx, rt});
-            std::memcpy(g_decompiled.get(), ram, kFlatSize);
+            // The pieces the decompiled side changed kept, and put back as they were.
+            for (uint32_t i = 0; i < kPieces; ++i)
+            {
+                const uint32_t at = i * kPiece;
+                g_dirty[i] = std::memcmp(ram + at, g_before.get() + at, kPiece) != 0;
+                if (g_dirty[i])
+                {
+                    std::memcpy(g_decompiled.get() + at, ram + at, kPiece);
+                    std::memcpy(ram + at, g_before.get() + at, kPiece);
+                }
+            }
             R5900Context *decompiled = new R5900Context(*ctx);
             const World worldDecompiled = world();
 
-            std::memcpy(ram, g_before.get(), kFlatSize);
             *ctx = *before;
             world() = worldBefore;
             ++g_reference;
@@ -466,11 +497,11 @@ namespace dc::decomp
             bool ok = true;
             const uint32_t sp = decompiled->r[29].uw[0]; // the caller's: a resumed routine's frame is dead too
             uint32_t where = 0;
-            if (!sameMemory(ram, g_decompiled.get(), sp, where))
+            if (!sameMemory(ram, sp, where))
             {
                 uint32_t o = 0, d = 0;
                 std::memcpy(&o, ram + (where & ~3u), 4);
-                std::memcpy(&d, g_decompiled.get() + (where & ~3u), 4);
+                std::memcpy(&d, decompiledAt(where & ~3u), 4);
                 char what[64];
                 std::snprintf(what, sizeof what, "memory at 0x%08x", where & ~3u);
                 report(b, what, o, d);
@@ -760,8 +791,16 @@ namespace dc::decomp
 
     bool Call::callGuest(uint32_t cycles, uint32_t callee, uint32_t site) const
     {
-        if (callSite(cycles, callee, site))
-            return true;
+        return callSite(cycles, callee, site) || enter(callee, site);
+    }
+
+    bool Call::tailCall(uint32_t callee) const
+    {
+        return enter(callee, ctx->r[31].uw[0]);
+    }
+
+    bool Call::enter(uint32_t callee, uint32_t site) const
+    {
         if (!g_noStops)
         {
             // As the generated code calls an address it does not know statically: overrides (ours included), library

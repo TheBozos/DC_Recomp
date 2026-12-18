@@ -199,6 +199,11 @@ namespace dc::decomp
         // A call to guest code (a recompiled routine, or anything bound at the address) as the original makes it: the
         // call site, then the callee on the thread's context, which may leave in it. True: the thread left.
         bool callGuest(uint32_t cycles, uint32_t callee, uint32_t site) const;
+        // A tail call as the generated code makes one to a known function (j callee, the frame already popped): no
+        // checkpoint, no cycles; the callee returns to the caller's return address (ra). True: the thread left.
+        bool tailCall(uint32_t callee) const;
+        // The callee entered, on the thread's context or the check's copy (callGuest's and tailCall's common part).
+        bool enter(uint32_t callee, uint32_t site) const;
         // A jump through a register (a jump table's, a tail call's), its checkpoint charged: as the generated code
         // makes it, back to the dispatcher, which runs the thread on from `target` (one of the routine's labels: a
         // dispatch charged, the events due taken there). True: the thread left. False where guest code cannot leave

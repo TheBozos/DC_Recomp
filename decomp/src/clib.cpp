@@ -633,7 +633,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[4].ud[0] = 0 | 0;
-        call.callGuest(8, 0x113f40, r[31].uw[0]); // Exit, a tail call (it returns to the caller)
+        call.tailCall(0x113f40); // Exit, a tail call (it returns to the caller)
         return;
     }
 
@@ -819,7 +819,7 @@ namespace dc::game
     L100208:
         r[31].ud[0] = dword(call, call.sp());
         r[29].ud[0] = sx(call.sp() + 0x10);
-        call.callGuest(8, 0x1001a8, r[31].uw[0]); // abort, a tail call (it returns to the caller)
+        call.tailCall(0x1001a8); // abort, a tail call (it returns to the caller)
         return;
     }
     DC_RESUMES(0x1001e0, 0x100208);
@@ -3410,7 +3410,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[5].ud[0] = 0x100000;
         r[5].ud[0] = sx(0x101820);
-        call.callGuest(8, 0x1024b8, r[31].uw[0]); // _fwalk, a tail call (it returns to the caller)
+        call.tailCall(0x1024b8); // _fwalk, a tail call (it returns to the caller)
         return;
     }
 
@@ -3420,7 +3420,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = 0x250000;
         r[4].ud[0] = sx(word(call, 0x24fdec));
-        call.callGuest(8, 0x101ad0, r[31].uw[0]); // _cleanup_r, a tail call (it returns to the caller)
+        call.tailCall(0x101ad0); // _cleanup_r, a tail call (it returns to the caller)
         return;
     }
 
@@ -12630,7 +12630,7 @@ namespace dc::game
         r[16].ud[0] = dword(call, call.sp());
         r[5].ud[0] = r[2].ud[0] + 0;
         r[29].ud[0] = sx(call.sp() + 0x20);
-        call.callGuest(8, 0x111e18, r[31].uw[0]); // __register_frame_info, a tail call (it returns to the caller)
+        call.tailCall(0x111e18); // __register_frame_info, a tail call (it returns to the caller)
         return;
     }
     DC_RESUMES(0x111e40, 0x111e58);
@@ -12674,7 +12674,7 @@ namespace dc::game
         r[16].ud[0] = dword(call, call.sp());
         r[5].ud[0] = r[2].ud[0] + 0;
         r[29].ud[0] = sx(call.sp() + 0x20);
-        call.callGuest(8, 0x111e70, r[31].uw[0]); // __register_frame_info_table, a tail call (it returns to the caller)
+        call.tailCall(0x111e70); // __register_frame_info_table, a tail call (it returns to the caller)
         return;
     }
     DC_RESUMES(0x111e98, 0x111eb0);
@@ -12737,7 +12737,7 @@ namespace dc::game
         r[31].ud[0] = dword(call, call.sp() + 0x10);
         r[16].ud[0] = dword(call, call.sp());
         r[29].ud[0] = sx(call.sp() + 0x20);
-        call.callGuest(8, 0x1001a8, r[31].uw[0]); // abort, a tail call (it returns to the caller)
+        call.tailCall(0x1001a8); // abort, a tail call (it returns to the caller)
         return;
     L111f2c:
         r[2].ud[0] = r[16].ud[0] + 0;
@@ -30869,7 +30869,7 @@ namespace dc::game
             return;
     L1000a8:
         r[4].ud[0] = r[2].ud[0] | 0;
-        call.callGuest(8, 0x113f40, r[31].uw[0]); // Exit, a tail call (it returns to the caller)
+        call.tailCall(0x113f40); // Exit, a tail call (it returns to the caller)
         return;
     }
     DC_RESUMES(0x100018, 0x100088, 0x100090, 0x1000a8);
@@ -30982,7 +30982,8 @@ namespace dc::game
         r[18].ud[0] = dword(call, call.sp() + 0x20);
         r[17].ud[0] = dword(call, call.sp() + 0x10);
         r[16].ud[0] = dword(call, call.sp());
-        call.callGuest(8, 0x1000b0, r[31].uw[0]); // _exit, a tail call (it returns to the caller)
+        r[29].ud[0] = sx(call.sp() + 0x60);
+        call.tailCall(0x1000b0); // _exit, a tail call (it returns to the caller)
         return;
     }
     DC_RESUMES(0x101770, 0x1017d0, 0x1017c0, 0x1017a8, 0x1017fc);

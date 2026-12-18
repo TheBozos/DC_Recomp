@@ -4699,7 +4699,7 @@ namespace dc::game
         f[14] = f[20];
         r[2].ud[0] = 0x11b0;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(0x1deffee0);
+        r[2].ud[0] = sx(0x1defee0);
         r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4] = r[17];
         f[12] = f[20];
@@ -5084,7 +5084,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
         constexpr uint32_t kKind = 0x1de1b00, kStep = 0x1de1b14, kTextures = 0x1c75870, kAmbient = 0x12dd00,
-                           kCopy = 0x121830, kSky = 0x1e1f6b0, kCharas = 0x1deffee0, kReload = 0x133070,
+                           kCopy = 0x121830, kSky = 0x1e1f6b0, kCharas = 0x1defee0, kReload = 0x133070,
                            kGetTexture = 0x1312d0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
@@ -5127,7 +5127,7 @@ namespace dc::game
             r[3].ud[0] = sx(0x1de1b30 + r[4].uw[0]);
             r[3].ud[0] = byte(r[3].uw[0]);
         };
-        // r[to] = the character r[16] (0x1DEFFEE0 + 0x11B0 each).
+        // r[to] = the character r[16] (0x1DEFEE0 + 0x11B0 each).
         const auto chara = [&](int to) {
             r[2].ud[0] = 0x11b0;
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
@@ -5546,7 +5546,7 @@ namespace dc::game
         r[2].ud[0] = 0x11b0;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
         r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = sx(0x1defff9c);
+        r[2].ud[0] = sx(0x1deff9c);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         r[4].ud[0] = sx(call.sp() + 0x60);
@@ -6212,7 +6212,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
         constexpr uint32_t kKind = 0x1de1b00, kCamera = 0x1e095e0, kRand = 0x1046f8, kAtan2 = 0x11dd40,
-                           kRotation = 0x139150, kPosition = 0x138fb0, kCharas = 0x1deffee0, kLoad = 0x1de1c68;
+                           kRotation = 0x139150, kPosition = 0x138fb0, kCharas = 0x1defee0, kLoad = 0x1de1c68;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         // MGSetRenderInfo(the far clip, depth, 65535): depthFirst as the original orders the loads.
@@ -6253,7 +6253,7 @@ namespace dc::game
             f[0] = bozo::fadd(call.ctx, f[0], f[1]);
             local(at) = f[0];
         };
-        // r[4] = the character r[16] (0x1DEFFEE0 + 0x11B0 each), r[3] its offset.
+        // r[4] = the character r[16] (0x1DEFEE0 + 0x11B0 each), r[3] its offset.
         const auto chara = [&] {
             r[2].ud[0] = 0x11b0;
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);

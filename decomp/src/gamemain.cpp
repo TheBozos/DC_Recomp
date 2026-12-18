@@ -28,7 +28,7 @@ namespace dc::game
     // 7 becomes 1 with map 801; the mode's overlay loaded (LoadOverlay), the render info, the map ids cleared for
     // modes 7, 9, 10 and 14; the mode run by its table (0x299430, modes 0..14: the title, the opening, the town, the
     // dungeon, the editor, the menus...), each returning the next map (gp - 0x7960); the map picks the next mode:
-    // below 200 the town (2), below 300 the dungeon (3, its floor - 200: mainSubMap), 400 the editor (5), 800 and
+    // below 200 the town (2), below 300 the dungeon (3, its floor - 200: mainSubMap), 400 the opening (5), 800 and
     // 801 the title's two modes (0, 1), 1000 the ending (13, saveMenuMode 2); the trial's end (CheckTrialEnd) gives
     // mode 11; then it waits for the reads (ReadBGSync). The mode, the sub-map, the ending flag and the statics left
     // guest RAM for the native world (world.h: main...). It never returns: DC_WAITS (the check runs it as "on").

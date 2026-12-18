@@ -11,6 +11,7 @@
 #include <windows.h>
 
 #include <atomic>
+#include <csignal>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -72,10 +73,27 @@ namespace
         return EXCEPTION_CONTINUE_SEARCH;
     }
 
+    // abort() (std::terminate's too) ends the process by a fast fail, which no exception filter sees: its stack and the
+    // decompiled routines running, printed first.
+    void aborted(int)
+    {
+        CONTEXT c{};
+        RtlCaptureContext(&c);
+        uint64_t stack[64];
+        const int n = walk(c, stack, 64);
+        std::fprintf(stderr, "[dc:crash] abort; stack");
+        for (int i = 0; i < n; ++i)
+            std::fprintf(stderr, " %llx", (unsigned long long)rebased(stack[i]));
+        std::fputc('\n', stderr);
+        dc::decomp::crashNote(stderr);
+        std::fflush(stderr);
+    }
+
     struct CrashReport
     {
         CrashReport()
         {
+            std::signal(SIGABRT, aborted);
             SetUnhandledExceptionFilter(crashed);
             ULONG guarantee = 64 * 1024; // room for the report on a thread that overflowed its stack
             SetThreadStackGuarantee(&guarantee);

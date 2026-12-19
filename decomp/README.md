@@ -381,7 +381,7 @@ world field's comparison once copied the 8-byte `oldVCount` into a 4-byte word a
 (a crash freeing it); the crash report named the routine.
 
 What no scenario reaches, the check never sees: `tools/audit.py <decomp/src> <build>/dc_gen` reads every routine (all
-3,936, one-line bodies too) against its original's generated body. An address-like constant (0x100000..0x20000000, the
+3,943, one-line bodies too) against its original's generated body. An address-like constant (0x100000..0x20000000, the
 hardware's registers aside) that the original never forms (a literal, a callee, a lui's value plus or ori an immediate,
 gp plus one, such an address plus one more offset) is a likely typo, a code address of any routine aside; so is a named
 constant of the file (`kTown = 0x...`) the routine uses when the original forms neither it nor an address up to 0x1000
@@ -425,8 +425,8 @@ and 868 by the town walk; the ranking is in `build/tmp/decomp/probe-rank.txt` (l
 
 ## Done
 
-Every function of the game whose code runs is decompiled: 3,936 routines. 3,434 are DC's own, in 141 files (2,621 that
-call others, 813 leaves; 3,202 in the main program and 232 in the overlays, 171 in `title` and 61 in `dun`); 502 of
+Every function of the game whose code runs is decompiled: 3,943 routines. 3,441 are DC's own, in 142 files (2,628 that
+call others, 813 leaves; 3,202 in the main program and 239 in the overlays, 177 in `title` and 62 in `dun`); 502 of
 the main program's, its library code, are BozoEngine's shared routines ("Shared library routines"), DC's copies of them
 gone from the tree. 110 of DC's own are `DC_REPLACED`: written and checked, never bound, the port's or the engine's own code answering
 there. Left out are the library functions the engine answers by name and 8 alternate entries ("Next"). The four
@@ -714,9 +714,8 @@ lives: `dc_main.cpp` gives the engine's memory a resolver (BozoEngine's `GuestMe
 (`runtime/dc_sound.cpp`), and the native world's copies to and from its old guest home go through `at()`. What still
 reaches a block's guest pages takes one block out until the next frame, not the region: in r3, r2 and the town walk,
 nothing (every block native the whole run; before the resolver, 493 evictions in the town walk's 4,200 frames); at boot,
-13 (a file read across two regions or across a region's start, which the engine writes in guest RAM since no one
-native run holds it all; the libgraph's `sceGsSyncVCallback`, which the port runs as recompiled code; the title
-overlay's static initializers). An object
+4 (a file read across two regions or across a region's start, which the engine writes in guest RAM since no one
+native run holds it all; the libgraph's `sceGsSyncVCallback`, which the port runs as recompiled code). An object
 across a chunk's end is reached natively while both chunks are home (`nativeAt`). DC_ARENA=0 leaves the arena in guest
 RAM. A census (below) listed the guest code touching each; a table of their host pages maps an address to its block.
 Each moves whole (`include/dc/decomp/record.h`) into a native array, which `at()` and `home()` reach instead of guest
@@ -767,7 +766,7 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
   bosses, the Gallery of Time's last floor's scenes and talks with villagers; `thunder`, `edevent`, `worldcoord`,
   `texture` and `partscursor` only as far as the scenarios happen to reach them. A big treasure box
   (`BtGetTreasureboxBig_*`) needs one. What none reaches, `tools/audit.py` reads statically.
-- Every routine is decompiled (3,932: each of the main ELF's functions whose code runs, and 232 of the overlays');
+- Every routine is decompiled (3,943: each of the main ELF's functions whose code runs, and 239 of the overlays');
   what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
   addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.
 - The game's state is native: 1,227 words in the native world, every other byte of its .data and .bss in the native

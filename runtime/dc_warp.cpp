@@ -95,6 +95,7 @@ namespace dc::warp
             std::string text;
             std::vector<int32_t> args; // ext's
             std::vector<std::string> words; // call's
+            bool chain = false;             // call+, poke+: the next command at once, in the same frame
         };
         std::mutex g_mutex;
         std::deque<Command> g_queue;
@@ -233,6 +234,7 @@ namespace dc::warp
 
         // ---- the executor ----
         bool g_active = false;
+        bool g_chainNext = false; // a call+ finished: the next command runs before the frame goes on
         Command g_current;
         int g_phase = 0;
         uint32_t g_waited = 0;
@@ -974,6 +976,7 @@ namespace dc::warp
                     else
                         std::snprintf(text, sizeof text, "call 0x%06x: no routine", static_cast<uint32_t>(g_current.a));
                     finish(text);
+                    g_chainNext = g_current.chain;
                 }
                 return;
             case Kind::Poke:
@@ -981,6 +984,7 @@ namespace dc::warp
                 // test's tool, at once (no idle wait).
                 wr<uint32_t>(ram, static_cast<uint32_t>(g_current.a), static_cast<uint32_t>(g_current.b));
                 finish("Poked");
+                g_chainNext = g_current.chain;
                 return;
             case Kind::Item:
                 if (idle)
@@ -1050,6 +1054,13 @@ namespace dc::warp
         void padUpdateHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             stepExecutor(ram, ctx, rt);
+            // call+ and poke+ (a test's tools): the next command at once, before the game's frame goes on (MenuInit, then the
+            // menu's loop, before the town it tears down runs again).
+            for (int chained = 0; g_chainNext && chained < 16; ++chained)
+            {
+                g_chainNext = false;
+                stepExecutor(ram, ctx, rt);
+            }
             const bool tap = g_talk && talking(ram) && (++g_talkClock % 16u) == 0u;
             uint32_t held = tap ? 0x40u : 0u; // Cross, for this frame's read only
             if (g_pressFrames)
@@ -1127,8 +1138,9 @@ namespace dc::warp
                 return out.kind = Kind::TownEvent, true;
             if (word == "request" && (in >> out.a))
                 return out.kind = Kind::Request, true;
-            if (word == "poke")
+            if (word == "poke" || word == "poke+")
             {
+                out.chain = word == "poke+";
                 uint32_t address = 0, value = 0;
                 if (in >> std::hex >> address >> value >> std::dec)
                 {
@@ -1136,8 +1148,9 @@ namespace dc::warp
                     return out.kind = Kind::Poke, true;
                 }
             }
-            if (word == "call")
+            if (word == "call" || word == "call+")
             {
+                out.chain = word == "call+";
                 uint32_t address = 0;
                 if (!(in >> std::hex >> address >> std::dec))
                     return false;

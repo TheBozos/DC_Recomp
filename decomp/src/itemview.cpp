@@ -854,7 +854,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto enter;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da8fc0));
+        r[4].ud[0] = sx(debugItemGet(call.ram).select);
         if (call.callGuest(8, 0x22b1f0, 0x22b998)) // ConvDebugSelectToExcelListNo
             return;
     item:
@@ -930,7 +930,7 @@ namespace dc::game
         local(0x50) = r[2].uw[0];
         table(0x2943a0, 0x60);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8fc4));
+        r[3].ud[0] = sx(debugItemGet(call.ram).page);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[16].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
@@ -977,13 +977,13 @@ namespace dc::game
             return;
     drawn:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da8fc0));
+        r[4].ud[0] = sx(debugItemGet(call.ram).select);
         if (call.callGuest(8, 0x22b1f0, 0x22b6e8)) // ConvDebugSelectToExcelListNo
             return;
     item:
         r[16] = r[2];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8fc8));
+        r[2].ud[0] = sx(debugItemGet(call.ram).view);
         if (r[2].ud[0] != 0)
         {
             r[4] = r[16];
@@ -992,8 +992,8 @@ namespace dc::game
         }
     viewed:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8fc0));
-        r[2].ud[0] = sx(word(call, 0x1da8fc4));
+        r[3].ud[0] = sx(debugItemGet(call.ram).select);
+        r[2].ud[0] = sx(debugItemGet(call.ram).page);
         r[2].ud[0] = sx(r[2].uw[0] << 6);
         r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         r[2].ud[0] = r[3].ud[0] & 7;

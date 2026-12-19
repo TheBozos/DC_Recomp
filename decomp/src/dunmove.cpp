@@ -1180,7 +1180,7 @@ namespace dc::game
             return;
     L1db104c:
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc2560) = f[0];
+        velo2(call.ram).x = f[0];
         f[12] = f[24];
         if (call.callGuest(8, 0x111240, 0x1db1060)) // fptodp
             return;
@@ -1218,7 +1218,7 @@ namespace dc::game
             return;
     L1db10c4:
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc2568) = f[0];
+        velo2(call.ram).z = f[0];
         r[2].ud[0] = 0x1dc0000;
         r[4].ud[0] = 0x1dc2550;
         if (call.callGuest(8, 0x123560, 0x1db10dc)) // DistVector
@@ -3851,11 +3851,11 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L1db35c8;
         r[1].ud[0] = 0x1dc0000;
-        f[0] = word(call, 0x1dc2570);
+        f[0] = blowVelo(call.ram).x;
         r[1].ud[0] = 0x1dc0000;
         velo(call.ram).velX = f[0];
         r[1].ud[0] = 0x1dc0000;
-        f[0] = word(call, 0x1dc2578);
+        f[0] = blowVelo(call.ram).z;
         r[1].ud[0] = 0x1dc0000;
         velo(call.ram).velZ = f[0];
         r[4] = {};
@@ -4222,7 +4222,7 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         f[1] = velo(call.ram).velY;
         r[1].ud[0] = 0x1f00000;
-        word(call, 0x1f00144) = f[1];
+        veloOld(call.ram).y = f[1];
         f[0] = gpWord(call, -0x7f80);
         f[1] = bozo::fsub(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1dc0000;
@@ -4556,7 +4556,7 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         f[1] = velo(call.ram).velY;
         r[1].ud[0] = 0x1f00000;
-        word(call, 0x1f00144) = f[1];
+        veloOld(call.ram).y = f[1];
         f[0] = gpWord(call, -0x7f80);
         f[1] = bozo::fsub(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1dc0000;
@@ -5147,17 +5147,17 @@ namespace dc::game
         r[2].ud[0] = 0x40e00000;
         f[2] = r[2].uw[0];
         r[1].ud[0] = 0x1f00000;
-        f[0] = word(call, 0x1f068a0);
+        f[0] = refOff(call.ram).x;
         f[0] = bozo::fmul(call.ctx, f[2], f[0]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0x520) = f[0];
         r[2].ud[0] = 0x40000000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1f00000;
-        f[0] = word(call, 0x1f068a4);
+        f[0] = refOff(call.ram).y;
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1dc0000;
-        f[0] = word(call, 0x1dc2764);
+        f[0] = moveCharaReference(call.ram).y;
         f[1] = bozo::fadd(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x40c00000;
         f[0] = r[2].uw[0];
@@ -5172,7 +5172,7 @@ namespace dc::game
         r[2].ud[0] = sx(call.sp() + 0x528);
         f[1] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1f00000;
-        f[0] = word(call, 0x1f068a8);
+        f[0] = refOff(call.ram).z;
         f[0] = bozo::fmul(call.ctx, f[2], f[0]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         word(call, r[2].uw[0]) = f[0];
@@ -5249,7 +5249,7 @@ namespace dc::game
         f[0] = word(call, r[17].uw[0]);
         f[1] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1dc0000;
-        f[0] = word(call, 0x1dc2764);
+        f[0] = moveCharaReference(call.ram).y;
         f[1] = bozo::fadd(call.ctx, f[1], f[0]);
         f[0] = word(call, r[18].uw[0]);
         f[1] = bozo::fadd(call.ctx, f[0], f[1]);
@@ -5840,9 +5840,9 @@ namespace dc::game
     L1db5034:
         r[5].ud[0] = sx(world().btUraDungeon);
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8818) = 0;
+        mainMonstorUnit(call.ram).word48 = 0;
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8860) = 0;
+        mainMonstorUnit(call.ram).currentUnit = 0;
         r[6] = {};
         goto L1db507c;
     L1db5054:
@@ -5866,7 +5866,7 @@ namespace dc::game
         }
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8864) = r[2].uw[0];
+        mainMonstorUnit(call.ram).pendingEvent = r[2].uw[0];
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1df87d0;
         if (call.callGuest(8, 0x1df9f0, 0x1db50a4)) // CMonstorUnit::CleanViewMonstor
@@ -6756,7 +6756,7 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         f[1] = velo(call.ram).velY;
         r[1].ud[0] = 0x1f00000;
-        word(call, 0x1f00144) = f[1];
+        veloOld(call.ram).y = f[1];
         f[0] = gpWord(call, -0x7f80);
         f[1] = bozo::fsub(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1dc0000;
@@ -7505,7 +7505,7 @@ namespace dc::game
         r[2].ud[0] = 0x1dc2790;
         r[4].ud[0] = sx(call.sp() + 0x6e0);
         lq(call.ram, r[2].uw[0], &r[3]);
-        f[2] = word(call, 0x1dc27a0);
+        f[2] = dunBattleMenuParams(call.ram).menuTexBlock;
         sq(call.ram, r[4].uw[0], &r[3]);
         word(call, r[4].uw[0] + 0x10) = f[2];
         r[5] = {};
@@ -7693,16 +7693,16 @@ namespace dc::game
         btActStatus(call.ram).motion = 0;
         w.dunMode = 0;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb4738) = 0;
+        newChangeFx(call.ram).motionNo = 0;
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb4734) = r[2].uw[0];
+        newChangeFx(call.ram).motionFlags = r[2].uw[0];
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb4730) = r[2].uw[0];
+        newChangeFx(call.ram).motionOverride = r[2].uw[0];
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb3dc0) = r[2].uw[0];
+        newChangeFx(call.ram).motionFrame = r[2].uw[0];
         r[2].ud[0] = 1;
         w.dunSeStopped = r[2].uw[0];
         if (call.callGuest(8, 0x15b060, 0x1db6990)) // SndSeSeqAllStop
@@ -8365,7 +8365,7 @@ namespace dc::game
     L1db72e0:
         r[2].ud[0] = 0x78;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb3ac8) = r[2].uw[0];
+        rogoAlphaW(call.ram).wait = r[2].uw[0];
         r[2].ud[0] = sx(r[4].uw[0] + 0x1);
         w.dunFloorTitleFrame = r[2].uw[0];
     L1db72f4:
@@ -8378,12 +8378,12 @@ namespace dc::game
         goto L1db73c4;
     L1db7314:
         r[1].ud[0] = 0x1eb0000;
-        r[2].ud[0] = sx(word(call, 0x1eb3ac8));
+        r[2].ud[0] = sx(rogoAlphaW(call.ram).wait);
         if (sd(r[2].ud[0]) <= 0)
             goto L1db7338;
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb3ac8) = r[2].uw[0];
+        rogoAlphaW(call.ram).wait = r[2].uw[0];
         goto L1db7340;
     L1db7338:
         r[2].ud[0] = sx(r[4].uw[0] + 0x1);

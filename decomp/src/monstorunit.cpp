@@ -128,7 +128,7 @@ namespace dc::game
         r[6].ud[0] = 0x2917f0;
         r[5].ud[0] = sx(call.sp() + 0x80);
         r[3].ud[0] = dword(call, r[6].uw[0]);
-        f[0] = word(call, 0x2917f8);
+        f[0] = keyChoices(call.ram).choice2;
         dword(call, r[5].uw[0]) = r[3].ud[0];
         word(call, r[5].uw[0] + 0x8) = f[0];
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x44));

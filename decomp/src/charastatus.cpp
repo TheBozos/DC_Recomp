@@ -4,6 +4,7 @@
 // three pairs of arrows blinking on a 60-frame cycle, by the item's kind). Their phase, cycle and first-call bytes
 // left guest RAM for the native world (world.h: charaStatus..., itemNavi...).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -88,7 +89,7 @@ namespace dc::game
             r[4].ud[0] = 1;
             flag(0x9d, 1);
             r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, 0x1d9ebf2}));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara)));
             r[5].ud[0] = sx(world().menuUserStatus);
             r[3].ud[0] = sx(r[3].uw[0] << 1);
             r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);

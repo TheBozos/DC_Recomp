@@ -744,6 +744,15 @@ references instead (`...Fields`, the same syntax): from one lookup when its byte
 else each field its own. Nothing moves, so a view changes no RAM: none and on still give the baseline's masked RAM,
 and the blocks native the whole run are as many as before.
 
+The views below name the records by size; past them, every other object the decompiled routines still reached at a
+fixed address (234 symbols, 589 accesses: small state, the float vectors and matrices, the class objects such as the
+effect models, and the `@NNN` initializers, .data arrays a routine copies to its stack) has a view too (`FVector` and
+`FMatrix` shared by the plain vectors and matrices, the other instances of a class added to that class's view). recview
+also rewrites `*Ptr<intN_t>{call.ram, 0x...}` (a signed read cast back to its sign), and an object whose size is no
+multiple of its widest field's has the tail padding in its struct (its array elements still step by its own size).
+What stays an address: the dungeon maps' copy loops (`MainDungeonMap`, `UraDungeonMap`, a field each of 46 words), the
+accesses between two fields or narrower than a field's write, and the few addresses no symbol covers.
+
 | View | Fields | Readers and writers |
 |---|---|---|
 | `ShopMenu` (0x1D900D0, 424 bytes) | the item shops: the shop, the focus, the bag's tab, the cursor, both lists' scroll (rows and eased pixels), the cursor frame, the phase and its frames, the fade, the keeper's model, motion, talk and message, the idle frames | `src/itemshop.cpp`, `src/shopdraw.cpp`, `src/saveusers.cpp` |

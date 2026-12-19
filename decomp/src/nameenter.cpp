@@ -171,7 +171,7 @@ namespace dc::game
         r[5].ud[0] = 0x2959c0;
         r[4].ud[0] = sx(call.sp() + 0x88);
         r[3].ud[0] = dword(call, r[5].uw[0]);
-        f[0] = word(call, 0x2959c8);
+        f[0] = nameTextureInit(call.ram).texture2;
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         r[3].ud[0] = sx(w.nameTexture3);
@@ -540,8 +540,8 @@ namespace dc::game
         r[3].ud[0] = 0x2959f0;
         r[8].ud[0] = sx(call.sp() + 0x90);
         lq(call.ram, r[3].uw[0], &r[7]);
-        r[6].ud[0] = dword(call, 0x295a00);
-        f[3] = word(call, 0x295a08);
+        r[6].ud[0] = nameCharWidths(call.ram).widths45;
+        f[3] = nameCharWidths(call.ram).width6;
         sq(call.ram, r[8].uw[0], &r[7]);
         dword(call, r[8].uw[0] + 0x10) = r[6].ud[0];
         word(call, r[8].uw[0] + 0x18) = f[3];
@@ -2003,8 +2003,8 @@ namespace dc::game
         r[2].ud[0] = 0x295b00;
         r[8].ud[0] = sx(call.sp() + 0xb0);
         lq(call.ram, r[2].uw[0], &r[7]);
-        f[6] = word(call, 0x295b10);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x295b14)));
+        f[6] = nameCursorXs(call.ram).cursorX89;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(nameCursorXs(call.ram).cursorX10));
         sq(call.ram, r[8].uw[0], &r[7]);
         word(call, r[8].uw[0] + 0x10) = f[6];
         half(call, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
@@ -3040,7 +3040,7 @@ namespace dc::game
         r[4].ud[0] = 0x295b18;
         r[3].ud[0] = sx(call.sp() + 0xb0);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x295b20);
+        f[0] = nameEnterKeyInit(call.ram).word08;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[2].ud[0] = 0x1cc0000;

@@ -71,7 +71,7 @@ namespace dc::game
         r[2].ud[0] = 0x294230;
         r[4].ud[0] = sx(call.sp() + 0x60);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x294240);
+        r[2].ud[0] = quickChangeTexInit(call.ram).dword10;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         word(call, call.sp() + 0x64) = r[18].uw[0];
@@ -641,7 +641,7 @@ namespace dc::game
         r[2].ud[0] = 0x294280;
         r[6].ud[0] = sx(call.sp() + 0x50);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x294290);
+        r[2].ud[0] = charaChangeTexInit(call.ram).dword10;
         sq(call.ram, r[6].uw[0], &r[3]);
         dword(call, r[6].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(w.ccCursor));

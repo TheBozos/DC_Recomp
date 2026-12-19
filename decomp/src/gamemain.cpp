@@ -2,6 +2,7 @@
 // guest RAM for the native world (world.h: mainMode, mainSubMap, saveMenuMode, main...).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1202,21 +1203,21 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2994a0;
         r[1].ud[0] = 0x1ce0000;
-        word(call, 0x1ce7350) = r[2].uw[0];
+        menuDebugFont(call.ram).texName = r[2].uw[0];
         r[2].ud[0] = 0x10;
         r[1].ud[0] = 0x1ce0000;
-        word(call, 0x1ce7340) = r[2].uw[0];
+        menuDebugFont(call.ram).x = r[2].uw[0];
         r[1].ud[0] = 0x1ce0000;
-        word(call, 0x1ce7344) = r[2].uw[0];
+        menuDebugFont(call.ram).y = r[2].uw[0];
         r[2].ud[0] = 0x100;
         r[1].ud[0] = 0x1ce0000;
-        word(call, 0x1ce7348) = r[2].uw[0];
+        menuDebugFont(call.ram).boxW = r[2].uw[0];
         r[2].ud[0] = 0xe0;
         r[1].ud[0] = 0x1ce0000;
-        word(call, 0x1ce734c) = r[2].uw[0];
+        menuDebugFont(call.ram).boxH = r[2].uw[0];
         r[2].ud[0] = 0x40;
         r[1].ud[0] = 0x1ce0000;
-        word(call, 0x1ce7354) = r[2].uw[0];
+        menuDebugFont(call.ram).texAlpha = r[2].uw[0];
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
         r[5].ud[0] = 0xf000;
@@ -1553,7 +1554,7 @@ namespace dc::game
         word(call, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1dabc80));
+        r[5].ud[0] = sx(langsetAlpha(call.ram).row0Alpha);
         if (call.callGuest(8, 0x245270, 0x244f8c)) // Fader::Get
             return;
     L244f8c:
@@ -1588,7 +1589,7 @@ namespace dc::game
         word(call, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1dabc84));
+        r[5].ud[0] = sx(langsetAlpha(call.ram).row1Alpha);
         if (call.callGuest(8, 0x245270, 0x245008)) // Fader::Get
             return;
     L245008:
@@ -1623,7 +1624,7 @@ namespace dc::game
         word(call, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1dabc88));
+        r[5].ud[0] = sx(langsetAlpha(call.ram).row2Alpha);
         if (call.callGuest(8, 0x245270, 0x245084)) // Fader::Get
             return;
     L245084:
@@ -1658,7 +1659,7 @@ namespace dc::game
         word(call, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1dabc8c));
+        r[5].ud[0] = sx(langsetAlpha(call.ram).row3Alpha);
         if (call.callGuest(8, 0x245270, 0x245100)) // Fader::Get
             return;
     L245100:
@@ -1693,7 +1694,7 @@ namespace dc::game
         word(call, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1dabc90));
+        r[5].ud[0] = sx(langsetAlpha(call.ram).row4Alpha);
         if (call.callGuest(8, 0x245270, 0x24517c)) // Fader::Get
             return;
     L24517c:

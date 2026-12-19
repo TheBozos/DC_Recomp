@@ -710,7 +710,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L14423c:
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce9f40));
+        r[2].ud[0] = sx(sqInfTbl(call.ram).count);
         r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -720,7 +720,7 @@ namespace dc::game
         }
     L144250:
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce9f40));
+        r[2].ud[0] = sx(sqInfTbl(call.ram).count);
         r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1442ac;
@@ -790,7 +790,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L144350:
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce9f40));
+        r[2].ud[0] = sx(sqInfTbl(call.ram).count);
         r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -800,7 +800,7 @@ namespace dc::game
         }
     L144364:
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce9f40));
+        r[2].ud[0] = sx(sqInfTbl(call.ram).count);
         r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1443c0;
@@ -870,7 +870,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L144464:
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce9f40));
+        r[2].ud[0] = sx(sqInfTbl(call.ram).count);
         r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -880,7 +880,7 @@ namespace dc::game
         }
     L144478:
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce9f40));
+        r[2].ud[0] = sx(sqInfTbl(call.ram).count);
         r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1444d4;
@@ -1358,7 +1358,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
     L143bb4:
         r[1].ud[0] = 0x1cf0000;
-        r[7].ud[0] = sx(word(call, 0x1cece30));
+        r[7].ud[0] = sx(seInfTbl(call.ram).count);
         r[3].ud[0] = sd(r[2].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
@@ -1420,7 +1420,7 @@ namespace dc::game
         half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
         byte(call, r[4].uw[0] + 0x6) = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1cece30) = 0;
+        seInfTbl(call.ram).count = 0;
         r[4] = r[16];
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x299888;
@@ -1445,7 +1445,7 @@ namespace dc::game
             return;
     L144c60:
         r[1].ud[0] = 0x1cf0000;
-        r[3].ud[0] = sx(word(call, 0x1cece30));
+        r[3].ud[0] = sx(seInfTbl(call.ram).count);
         r[4].ud[0] = sx(r[3].uw[0] << 2);
         r[3].ud[0] = 0x1cf0000;
         r[3].ud[0] = 0x1ce9f50;
@@ -1467,7 +1467,7 @@ namespace dc::game
             return;
     L144cac:
         r[1].ud[0] = 0x1cf0000;
-        r[3].ud[0] = sx(word(call, 0x1cece30));
+        r[3].ud[0] = sx(seInfTbl(call.ram).count);
         r[4].ud[0] = sx(r[3].uw[0] << 2);
         r[3].ud[0] = 0x1cf0000;
         r[3].ud[0] = 0x1ce9f51;
@@ -1489,7 +1489,7 @@ namespace dc::game
             return;
     L144cf8:
         r[1].ud[0] = 0x1cf0000;
-        r[3].ud[0] = sx(word(call, 0x1cece30));
+        r[3].ud[0] = sx(seInfTbl(call.ram).count);
         r[4].ud[0] = sx(r[3].uw[0] << 2);
         r[3].ud[0] = 0x1cf0000;
         r[3].ud[0] = 0x1ce9f52;
@@ -1501,10 +1501,10 @@ namespace dc::game
             return;
     L144d24:
         r[1].ud[0] = 0x1cf0000;
-        r[3].ud[0] = sx(word(call, 0x1cece30));
+        r[3].ud[0] = sx(seInfTbl(call.ram).count);
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1cece30) = r[3].uw[0];
+        seInfTbl(call.ram).count = r[3].uw[0];
     L144d38:
         if (r[2].ud[0] != 0)
         {
@@ -1571,7 +1571,7 @@ namespace dc::game
         goto L144b9c;
     L144b08:
         r[1].ud[0] = 0x1cf0000;
-        r[3].ud[0] = sx(word(call, 0x1ce9f40));
+        r[3].ud[0] = sx(sqInfTbl(call.ram).count);
         r[4].ud[0] = sx(r[3].uw[0] << 4);
         r[3].ud[0] = 0x1cf0000;
         r[3].ud[0] = 0x1ce8640;
@@ -1596,17 +1596,17 @@ namespace dc::game
             return;
     L144b5c:
         r[1].ud[0] = 0x1cf0000;
-        r[3].ud[0] = sx(word(call, 0x1ce9f40));
+        r[3].ud[0] = sx(sqInfTbl(call.ram).count);
         r[4].ud[0] = sx(r[3].uw[0] << 4);
         r[3].ud[0] = 0x1cf0000;
         r[3].ud[0] = 0x1ce864c;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         word(call, r[3].uw[0]) = r[2].uw[0];
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce9f40));
+        r[2].ud[0] = sx(sqInfTbl(call.ram).count);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce9f40) = r[2].uw[0];
+        sqInfTbl(call.ram).count = r[2].uw[0];
         r[4] = {};
         r[5].ud[0] = sx(call.sp() + 0x20);
         if (call.callGuest(8, 0x106a88, 0x144b9c)) // strtok

@@ -3909,8 +3909,8 @@ namespace dc::game
         r[2].ud[0] = 0x293460;
         r[4].ud[0] = sx(call.sp() + 0x1f0);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        f[0] = word(call, 0x293468);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x29346c)));
+        f[0] = weaponMenuMesOffsets(call.ram).lang4And5;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(weaponMenuMesOffsets(call.ram).lang6));
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         half(call, r[4].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
@@ -4291,7 +4291,7 @@ namespace dc::game
         if (sd(r[2].ud[0]) <= 0)
             goto L200920;
         r[1].ud[0] = 0x290000;
-        r[2].ud[0] = sx(word(call, 0x292b28));
+        r[2].ud[0] = sx(numberSprite(call.ram).digitW);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
         r[5].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
     L200920:
@@ -5679,7 +5679,7 @@ namespace dc::game
         r[3].ud[0] = 0x2932c0;
         r[5].ud[0] = sx(call.sp() + 0xa0);
         lq(call.ram, r[3].uw[0], &r[4]);
-        r[3].ud[0] = dword(call, 0x2932d0);
+        r[3].ud[0] = weaponMenuScreenMes(call.ram).screens8To11;
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         r[1].ud[0] = 0x1da0000;
@@ -5721,7 +5721,7 @@ namespace dc::game
         r[6].ud[0] = 0x2932d8;
         r[8].ud[0] = sx(call.sp() + 0xd8);
         r[7].ud[0] = dword(call, r[6].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x2932e0)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(weaponMenuSelectTable(call.ram).half08));
         dword(call, r[8].uw[0]) = r[7].ud[0];
         half(call, r[8].uw[0] + 0x8) = static_cast<uint16_t>(r[6].uw[0]);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[9].uw[0] + 0xd2)));
@@ -5991,7 +5991,7 @@ namespace dc::game
         r[3].ud[0] = 0x2932f0;
         r[5].ud[0] = sx(call.sp() + 0xc0);
         lq(call.ram, r[3].uw[0], &r[4]);
-        f[3] = word(call, 0x293300);
+        f[3] = weaponMenuStepMes(call.ram).steps8And9;
         sq(call.ram, r[5].uw[0], &r[4]);
         word(call, r[5].uw[0] + 0x10) = f[3];
         r[1].ud[0] = 0x1da0000;
@@ -7573,7 +7573,7 @@ namespace dc::game
         r[2].ud[0] = 0x2932a0;
         r[4].ud[0] = sx(call.sp() + 0x220);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x2932b0);
+        r[2].ud[0] = btlWeaponCharaTex(call.ram).chara4And5;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         word(call, call.sp() + 0x250) = 0;
@@ -7889,8 +7889,8 @@ namespace dc::game
         r[2].ud[0] = 0x293358;
         r[4].ud[0] = sx(call.sp() + 0x98);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        f[0] = word(call, 0x293360);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x293364)));
+        f[0] = buildUpSelectMesOffsets(call.ram).lang4And5;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(buildUpSelectMesOffsets(call.ram).lang6));
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         half(call, r[4].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
@@ -9063,9 +9063,9 @@ namespace dc::game
             return;
     L1fa314:
         r[1].ud[0] = 0x290000;
-        r[3].ud[0] = sx(word(call, 0x293074));
+        r[3].ud[0] = sx(weaponVolumeNumberRect(call.ram).texV);
         r[1].ud[0] = 0x290000;
-        r[2].ud[0] = sx(word(call, 0x293070));
+        r[2].ud[0] = sx(weaponVolumeNumberRect(call.ram).texU);
         r[2].ud[0] = sx(r[2].uw[0] + 0x78);
         word(call, call.sp() + 0x160) = r[2].uw[0];
         word(call, call.sp() + 0x164) = r[3].uw[0];
@@ -9147,7 +9147,7 @@ namespace dc::game
         goto L1fa45c;
     L1fa448:
         r[1].ud[0] = 0x290000;
-        r[3].ud[0] = sx(word(call, 0x293078));
+        r[3].ud[0] = sx(weaponVolumeNumberRect(call.ram).digitW);
         r[3].ud[0] = sx(r[3].uw[0] << 1);
         r[17].ud[0] = sx(r[17].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
@@ -9172,9 +9172,9 @@ namespace dc::game
     L1fa490:
         r[17] = r[2];
         r[1].ud[0] = 0x290000;
-        r[3].ud[0] = sx(word(call, 0x293074));
+        r[3].ud[0] = sx(weaponVolumeNumberRect(call.ram).texV);
         r[1].ud[0] = 0x290000;
-        r[2].ud[0] = sx(word(call, 0x293070));
+        r[2].ud[0] = sx(weaponVolumeNumberRect(call.ram).texU);
         r[2].ud[0] = sx(r[2].uw[0] + 0x78);
         word(call, call.sp() + 0x1a0) = r[2].uw[0];
         word(call, call.sp() + 0x1a4) = r[3].uw[0];
@@ -9335,7 +9335,7 @@ namespace dc::game
         r[7].ud[0] = 0x2930f0;
         r[6].ud[0] = sx(call.sp() + 0x1b0);
         r[3].ud[0] = dword(call, r[7].uw[0]);
-        f[0] = word(call, 0x2930f8);
+        f[0] = wepStatusBarValues(call.ram).base;
         dword(call, r[6].uw[0]) = r[3].ud[0];
         word(call, r[6].uw[0] + 0x8) = f[0];
         r[3].ud[0] = 0x64;
@@ -9534,14 +9534,14 @@ namespace dc::game
         r[3].ud[0] = 0x293110;
         r[7].ud[0] = sx(call.sp() + 0xe0);
         lq(call.ram, r[3].uw[0], &r[6]);
-        f[3] = word(call, 0x293120);
+        f[3] = wepElemAttachUp(call.ram).elem4;
         sq(call.ram, r[7].uw[0], &r[6]);
         word(call, r[7].uw[0] + 0x10) = f[3];
         r[3].ud[0] = 0x290000;
         r[3].ud[0] = 0x293130;
         r[7].ud[0] = sx(call.sp() + 0x100);
         lq(call.ram, r[3].uw[0], &r[6]);
-        f[3] = word(call, 0x293140);
+        f[3] = wepElemCompare(call.ram).elem4;
         sq(call.ram, r[7].uw[0], &r[6]);
         word(call, r[7].uw[0] + 0x10) = f[3];
         if (r[20].ud[0] != 0)
@@ -9595,7 +9595,7 @@ namespace dc::game
         r[7].ud[0] = 0x293148;
         r[6].ud[0] = sx(call.sp() + 0x160);
         r[3].ud[0] = dword(call, r[7].uw[0]);
-        f[0] = word(call, 0x293150);
+        f[0] = wepElemBarValues(call.ram).base;
         dword(call, r[6].uw[0]) = r[3].ud[0];
         word(call, r[6].uw[0] + 0x8) = f[0];
         r[3].ud[0] = 0x64;
@@ -9933,7 +9933,7 @@ namespace dc::game
         r[2].ud[0] = 0x293948;
         r[6].ud[0] = sx(call.sp() + 0xe0);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        r[2].ud[0] = byte(call, 0x293950);
+        r[2].ud[0] = wepHoleColors(call.ram).color2B;
         dword(call, r[6].uw[0]) = r[3].ud[0];
         byte(call, r[6].uw[0] + 0x8) = static_cast<uint8_t>(r[2].uw[0]);
         f[0] = r[21].uw[0];
@@ -11714,7 +11714,7 @@ namespace dc::game
         r[4].ud[0] = 0x293170;
         r[3].ud[0] = sx(call.sp() + 0x140);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x293178);
+        f[0] = wepVsMonsterBarValues(call.ram).base;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[2].ud[0] = 0x290000;
@@ -12891,8 +12891,8 @@ namespace dc::game
         r[2].ud[0] = 0x293c60;
         r[6].ud[0] = sx(call.sp() + 0x0);
         lq(call.ram, r[2].uw[0], &r[5]);
-        r[3].ud[0] = dword(call, 0x293c70);
-        f[2] = word(call, 0x293c78);
+        r[3].ud[0] = weaponOptionGoodBad(call.ram).options8To11;
+        f[2] = weaponOptionGoodBad(call.ram).options12To13;
         sq(call.ram, r[6].uw[0], &r[5]);
         dword(call, r[6].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[6].uw[0] + 0x18) = f[2];

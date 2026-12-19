@@ -163,11 +163,11 @@ namespace dc::game
         }
         word(call, call.sp() + 0x6c) = 0;
         r[1].ud[0] = 0x250000;
-        word(call, 0x251b8c) = word(call, call.sp() + 0x60);
-        word(call, 0x251b9c) = word(call, r[16].uw[0]);
+        titleLightMatrix(call.ram).m03 = word(call, call.sp() + 0x60);
+        titleLightMatrix(call.ram).m13 = word(call, r[16].uw[0]);
         f[0] = word(call, r[17].uw[0]);
-        word(call, 0x251bac) = f[0];
-        word(call, 0x251bbc) = 0;
+        titleLightMatrix(call.ram).m23 = f[0];
+        titleLightMatrix(call.ram).m33 = 0;
         f[1] = w.atraLightPhase;
         for (const auto [scale, at] : {std::pair{0x3f560000u, 0x251bf0u}, {0x3f7a0000u, 0x251bf4u},
                                        {0x3f290000u, 0x251bf8u}, {0x3f000000u, 0x251bfcu}})

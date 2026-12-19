@@ -5,6 +5,7 @@
 // renderer replaces): written out all the same, never bound.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -204,7 +205,7 @@ namespace dc::game
             if (c)
                 goto L11536c;
         }
-        r[3].ud[0] = sx(word(call, 0x2509e8));
+        r[3].ud[0] = sx(topId(call.ram).threadId);
         {
             const bool c = r[3].ud[0] != 0;
             r[5].ud[0] = 0x2a0000;

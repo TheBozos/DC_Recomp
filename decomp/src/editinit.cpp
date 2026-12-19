@@ -399,7 +399,7 @@ namespace dc::game
             return;
     L17862c:
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d331b8) = 0;
+        ePartsInfoBuff(call.ram).used = 0;
         r[2].ud[0] = 0x1d40000;
         r[4].ud[0] = 0x1d3a080;
         r[5].ud[0] = 0x81c;
@@ -866,7 +866,7 @@ namespace dc::game
     L178c98:
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d34af4) = r[2].uw[0];
+        editCamera(call.ram).word2B4 = r[2].uw[0];
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d34840;
         r[5].ud[0] = 0xa;
@@ -3093,10 +3093,10 @@ namespace dc::game
         if (r[23].ud[0] == 0)
             goto L18277c;
         r[1].ud[0] = 0x1d30000;
-        r[2].ud[0] = sx(word(call, 0x1d331b8));
+        r[2].ud[0] = sx(ePartsInfoBuff(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d30000;
-        r[2].ud[0] = sx(word(call, 0x1d331b0));
+        r[2].ud[0] = sx(ePartsInfoBuff(call.ram).base);
         r[30].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[16].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
@@ -3319,13 +3319,13 @@ namespace dc::game
             return;
     L125c30:
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab010) = r[2].uw[0];
+        visualData(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x90000;
         r[2].ud[0] = r[2].ud[0] | 0x27c0;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab01c) = r[2].uw[0];
+        visualData(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab018) = 0;
+        visualData(call.ram).used = 0;
         r[2].ud[0] = 0x2b0000;
         r[4].ud[0] = 0x2ab080;
         r[2].ud[0] = 0x30000;
@@ -3334,13 +3334,13 @@ namespace dc::game
             return;
     L125c68:
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab020) = r[2].uw[0];
+        motionData(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x30000;
         r[2].ud[0] = r[2].ud[0] | 0xd40;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab02c) = r[2].uw[0];
+        motionData(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab028) = 0;
+        motionData(call.ram).used = 0;
         r[2].ud[0] = 0x2b0000;
         r[4].ud[0] = 0x2ab080;
         r[2].ud[0] = 0x40000;
@@ -3349,13 +3349,13 @@ namespace dc::game
             return;
     L125ca0:
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab030) = r[2].uw[0];
+        textureData(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x40000;
         r[2].ud[0] = r[2].ud[0] | 0x93e0;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab03c) = r[2].uw[0];
+        textureData(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab038) = 0;
+        textureData(call.ram).used = 0;
         r[2].ud[0] = 0x2b0000;
         r[4].ud[0] = 0x2ab080;
         r[2].ud[0] = 0x10000;
@@ -3364,13 +3364,13 @@ namespace dc::game
             return;
     L125cd8:
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab040) = r[2].uw[0];
+        waterData(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x10000;
         r[2].ud[0] = r[2].ud[0] | 0x5f90;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab04c) = r[2].uw[0];
+        waterData(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab048) = 0;
+        waterData(call.ram).used = 0;
         r[2].ud[0] = 0x2b0000;
         r[4].ud[0] = 0x2ab080;
         r[5].ud[0] = 0x61a8;
@@ -3378,24 +3378,24 @@ namespace dc::game
             return;
     L125d0c:
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab060) = r[2].uw[0];
+        activeData0(call.ram).base = r[2].uw[0];
         r[5].ud[0] = 0x61a8;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab06c) = r[5].uw[0];
+        activeData0(call.ram).size = r[5].uw[0];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab068) = 0;
+        activeData0(call.ram).used = 0;
         r[2].ud[0] = 0x2b0000;
         r[4].ud[0] = 0x2ab080;
         if (call.callGuest(8, 0x127a00, 0x125d38)) // CDataAlloc_1_1690000_::Alloc64
             return;
     L125d38:
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab070) = r[2].uw[0];
+        activeData1(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x61a8;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab07c) = r[2].uw[0];
+        activeData1(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab078) = 0;
+        activeData1(call.ram).used = 0;
         r[2].ud[0] = 0x2b0000;
         r[4].ud[0] = 0x2ab080;
         r[2].ud[0] = 0x10000;
@@ -3411,10 +3411,10 @@ namespace dc::game
             return;
     L125d84:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c74990) = r[2].uw[0];
+        packetWorkBuffer(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x1000;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7499c) = r[2].uw[0];
+        packetWorkBuffer(call.ram).size = r[2].uw[0];
         r[2].ud[0] = 0x1c70000;
         r[2].ud[0] = 0x1c74990;
         world().workBuffer = r[2].uw[0];
@@ -3438,11 +3438,11 @@ namespace dc::game
             return;
     L125de8:
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab048) = 0;
+        waterData(call.ram).used = 0;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab068) = 0;
+        activeData0(call.ram).used = 0;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab078) = 0;
+        activeData1(call.ram).used = 0;
         goto out;
     out:
         call.close(0x20, saves);
@@ -3486,12 +3486,12 @@ namespace dc::game
     L1259e0:
         r[4] = r[2];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab040) = r[4].uw[0];
+        waterData(call.ram).base = r[4].uw[0];
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab04c) = r[2].uw[0];
+        waterData(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab048) = 0;
+        waterData(call.ram).used = 0;
         r[2].ud[0] = 0x2b0000;
         r[4].ud[0] = 0x2ab080;
         r[5].ud[0] = 0x61a8;
@@ -3500,12 +3500,12 @@ namespace dc::game
     L125a14:
         r[4] = r[2];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab060) = r[4].uw[0];
+        activeData0(call.ram).base = r[4].uw[0];
         r[5].ud[0] = 0x61a8;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab06c) = r[5].uw[0];
+        activeData0(call.ram).size = r[5].uw[0];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab068) = 0;
+        activeData0(call.ram).used = 0;
         r[2].ud[0] = 0x2b0000;
         r[4].ud[0] = 0x2ab080;
         if (call.callGuest(8, 0x127a00, 0x125a44)) // CDataAlloc_1_1690000_::Alloc64
@@ -3513,16 +3513,16 @@ namespace dc::game
     L125a44:
         r[4] = r[2];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab070) = r[4].uw[0];
+        activeData1(call.ram).base = r[4].uw[0];
         r[3].ud[0] = 0x61a8;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab07c) = r[3].uw[0];
+        activeData1(call.ram).size = r[3].uw[0];
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab048) = 0;
+        waterData(call.ram).used = 0;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab068) = 0;
+        activeData0(call.ram).used = 0;
         r[1].ud[0] = 0x2b0000;
-        word(call, 0x2ab078) = 0;
+        activeData1(call.ram).used = 0;
         goto out;
     out:
         call.close(0x10, saves);
@@ -3619,7 +3619,7 @@ namespace dc::game
         r[6].ud[0] = 1;
         byte(call, call.sp() + 0x4c) = static_cast<uint8_t>(r[6].uw[0]);
         r[1].ud[0] = 0x1d30000;
-        r[4].ud[0] = sx(word(call, 0x1d3327c));
+        r[4].ud[0] = sx(townMainChara(call.ram).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0x40);
         r[7].ud[0] = 4;
         if (call.callGuest(8, 0x128b50, 0x18158c)) // C::SetAttr
@@ -4550,10 +4550,10 @@ namespace dc::game
             return;
     L125b58:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c74990) = r[2].uw[0];
+        packetWorkBuffer(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x800;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7499c) = r[2].uw[0];
+        packetWorkBuffer(call.ram).size = r[2].uw[0];
         r[2].ud[0] = 0x1c70000;
         r[2].ud[0] = 0x1c74990;
         world().workBuffer = r[2].uw[0];

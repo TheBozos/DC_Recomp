@@ -2631,7 +2631,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L19c4a4;
         r[1].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(word(call, 0x1d4d6a0));
+        r[4].ud[0] = sx(interiorMapParts(call.ram).frame);
         r[2].ud[0] = 0x1d50000;
         r[5].ud[0] = 0x1d53ab0;
         r[6].ud[0] = sx(world().interiorChara);
@@ -4743,7 +4743,7 @@ namespace dc::game
             goto L19ed74;
         r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
         r[1].ud[0] = 0x270000;
-        word(call, 0x26a6b0) = r[2].uw[0];
+        editInTexData(call.ram).tex0 = r[2].uw[0];
         goto L19ee40;
     L19ed74:
         r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
@@ -4760,7 +4760,7 @@ namespace dc::game
             goto L19edac;
         r[2].ud[0] = sx(word(call, call.sp() + 0x58));
         r[1].ud[0] = 0x270000;
-        word(call, 0x26a6b0) = r[2].uw[0];
+        editInTexData(call.ram).tex0 = r[2].uw[0];
     L19edac:
         r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
         r[2].ud[0] = 0x2a0000;

@@ -5,6 +5,7 @@
 // floor's collision data (world.h: dunCollision).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1229,7 +1230,7 @@ namespace dc::game
         r[2].ud[0] = 0x26afe0;
         r[4].ud[0] = sx(call.sp() + 0xe0);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x26aff0);
+        r[2].ud[0] = charaHitHeights(call.ram).heights45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));

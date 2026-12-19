@@ -2803,7 +2803,7 @@ namespace dc::game
         if (r[4].ud[0] == 5)
         {
             r[1].ud[0] = 0x1dc0000;
-            r[6].ud[0] = shw(*Ptr<uint16_t>{call.ram, 0x1dc4512});
+            r[6].ud[0] = shw(btActStatus(call.ram).floorAttrA);
             r[2].ud[0] = 0xa;
             if (r[6].ud[0] == 0xa)
             {
@@ -5503,7 +5503,7 @@ namespace dc::game
         r[2].ud[0] = 0x292e70;
         r[6].ud[0] = sx(call.sp() + 0x110);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x292e80);
+        r[2].ud[0] = dngComStatusInit(call.ram).dword10;
         sq(call.ram, r[6].uw[0], &r[3]);
         dword(call, r[6].uw[0] + 0x10) = r[2].ud[0];
         r[3].ud[0] = sx(call.sp() + 0x240);
@@ -6013,7 +6013,7 @@ namespace dc::game
         r[4].ud[0] = 0x293a98;
         r[3].ud[0] = sx(call.sp() + 0x30);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x293aa0);
+        f[0] = motionStepSpeeds(call.ram).speed2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[3] = r[5];
@@ -9132,7 +9132,7 @@ namespace dc::game
         r[2].ud[0] = 0x2938f0;
         r[5].ud[0] = sx(call.sp() + 0x48);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x2938f8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(mapNoTrans(call.ram).map4));
         dword(call, r[5].uw[0]) = r[3].ud[0];
         half(call, r[5].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = sx(r[4].uw[0] << 1);

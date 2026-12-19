@@ -1318,7 +1318,7 @@ namespace dc::game
         r[2].ud[0] = 0x295850;
         r[4].ud[0] = sx(call.sp() + 0x50);
         lq(call.ram, r[2].uw[0], &r[3]);
-        f[2] = word(call, 0x295860);
+        f[2] = levelUpEffectFiles(call.ram).fileName4;
         sq(call.ram, r[4].uw[0], &r[3]);
         word(call, r[4].uw[0] + 0x10) = f[2];
         r[2].ud[0] = 0x290000;
@@ -1341,8 +1341,8 @@ namespace dc::game
         r[2].ud[0] = 0x2958b0;
         r[4].ud[0] = sx(call.sp() + 0xd8);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        f[0] = word(call, 0x2958b8);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x2958bc)));
+        f[0] = levelUpEffectFileNo(call.ram).fileNo8To11;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(levelUpEffectFileNo(call.ram).fileNo12To13));
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         half(call, r[4].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
@@ -1350,8 +1350,8 @@ namespace dc::game
         r[2].ud[0] = 0x2958c0;
         r[5].ud[0] = sx(call.sp() + 0xb0);
         lq(call.ram, r[2].uw[0], &r[4]);
-        r[3].ud[0] = dword(call, 0x2958d0);
-        f[2] = word(call, 0x2958d8);
+        r[3].ud[0] = levelUpEffectSeNo(call.ram).seNo8To11;
+        f[2] = levelUpEffectSeNo(call.ram).seNo12To13;
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[5].uw[0] + 0x18) = f[2];

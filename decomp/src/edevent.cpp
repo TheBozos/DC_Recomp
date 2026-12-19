@@ -1716,7 +1716,7 @@ namespace dc::game
         if (r[17].ud[0] != 0)
             goto result;
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d4a464));
+        r[2].ud[0] = sx(edEventScript(call.ram).finished);
         if (r[2].ud[0] == 0)
             goto result;
         if (call.callGuest(8, 0x197a50, 0x198780)) // EdEventFinish

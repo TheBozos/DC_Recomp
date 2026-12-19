@@ -322,23 +322,23 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d18f6c) = 0;
+        ebDrawRect(call.ram).h = 0;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d18f68) = 0;
+        ebDrawRect(call.ram).w = 0;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d18f64) = 0;
+        ebDrawRect(call.ram).y = 0;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d18f60) = 0;
+        ebDrawRect(call.ram).x = 0;
         r[3].ud[0] = 0x100;
         r[1].ud[0] = 0x2a0000;
-        word(call, 0x29a1c0) = r[3].uw[0];
+        caution(call.ram).texU = r[3].uw[0];
         r[1].ud[0] = 0x2a0000;
-        word(call, 0x29a1c4) = 0;
+        caution(call.ram).texV = 0;
         r[3].ud[0] = 0x38;
         r[1].ud[0] = 0x2a0000;
-        word(call, 0x29a1c8) = r[3].uw[0];
+        caution(call.ram).width = r[3].uw[0];
         r[1].ud[0] = 0x2a0000;
-        word(call, 0x29a1cc) = r[3].uw[0];
+        caution(call.ram).height = r[3].uw[0];
         return;
     }
 
@@ -559,7 +559,7 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d33260) = r[2].uw[0];
+        townMainChara(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d3329c;
         r[5] = {};
@@ -599,7 +599,7 @@ namespace dc::game
     L2a0458:
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d331c0;
-        r[25].ud[0] = sx(word(call, 0x1d33260));
+        r[25].ud[0] = sx(townMainChara(call.ram).vtable);
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0470))
             return;
@@ -607,10 +607,10 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a11e0;
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d33260) = r[2].uw[0];
+        townMainChara(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d331c0;
-        r[25].ud[0] = sx(word(call, 0x1d33260));
+        r[25].ud[0] = sx(townMainChara(call.ram).vtable);
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0498))
             return;
@@ -884,13 +884,13 @@ namespace dc::game
             return;
     L2a07e8:
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d48e70) = 0;
+        spriteTable(call.ram).entries = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d48e74) = 0;
+        spriteTable(call.ram).count = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d48f10) = 0;
+        spriteTableBack(call.ram).entries = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d48f14) = 0;
+        spriteTableBack(call.ram).count = 0;
         r[2].ud[0] = 0x3f800000;
         f[12] = r[2].uw[0];
         r[2].ud[0] = 0x1d50000;
@@ -1184,7 +1184,7 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d54d20) = r[2].uw[0];
+        townRod(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d54d5c;
         r[5] = {};
@@ -1224,7 +1224,7 @@ namespace dc::game
     L2a0bf4:
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d54c80;
-        r[25].ud[0] = sx(word(call, 0x1d54d20));
+        r[25].ud[0] = sx(townRod(call.ram).vtable);
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0c0c))
             return;
@@ -1469,15 +1469,15 @@ namespace dc::game
             return;
     L2a0e7c:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da6a90) = 0;
+        menuDispRc(call.ram).x = 0;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da6a94) = 0;
+        menuDispRc(call.ram).y = 0;
         r[3].ud[0] = 0x280;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da6a98) = r[3].uw[0];
+        menuDispRc(call.ram).w = r[3].uw[0];
         r[3].ud[0] = 0x1c0;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da6a9c) = r[3].uw[0];
+        menuDispRc(call.ram).h = r[3].uw[0];
         goto out;
     out:
         call.close(0x10, saves);

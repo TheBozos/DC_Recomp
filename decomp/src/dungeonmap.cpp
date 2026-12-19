@@ -51,7 +51,7 @@ namespace dc::game
     copied:
         r[2].ud[0] = sx(static_cast<uint32_t>(world().dungeonMap));
         r[1].ud[0] = 0x1dd0000;
-        *Ptr<uint32_t>{call.ram, 0x1dd09cc} = r[2].uw[0];
+        mainDungeonMap(call.ram).mapNumber = r[2].uw[0];
         r[2].ud[0] = 1;
         call.close(0x20, saves);
     }

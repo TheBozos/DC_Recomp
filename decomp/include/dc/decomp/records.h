@@ -1003,7 +1003,9 @@ namespace dc::decomp
         uint32_t line3Y; // + 0x176C: line 3's y override (-1 none)
         uint8_t gap1770[0x30];
         uint32_t textBuf; // + 0x17A0: pointer to the message data (set by SetBuff)
-        uint8_t gap17A4[0xC];
+        uint8_t gap17A4[0x4];
+        uint32_t messageData; // + 0x17A8: the message data's address (its int16 at + 2 read too; LoadMessage sets it)
+        uint8_t gap17AC[0x4];
         uint32_t glyphBuf; // + 0x17B0: pointer to the window's 256-byte glyph work buffer (cleared by MyTextureMake_InitAll)
         uint8_t gap17B4[0x4];
     };
@@ -1072,6 +1074,7 @@ namespace dc::decomp
     static_assert(offsetof(ClsMes, line3X) == 0x1768);
     static_assert(offsetof(ClsMes, line3Y) == 0x176C);
     static_assert(offsetof(ClsMes, textBuf) == 0x17A0);
+    static_assert(offsetof(ClsMes, messageData) == 0x17A8);
     static_assert(offsetof(ClsMes, glyphBuf) == 0x17B0);
     // the system message window (item-get and other notices)
     constexpr uint32_t kSystemMessage = 0x1CFB630;
@@ -1130,6 +1133,9 @@ namespace dc::decomp
     // the Atla menus' name message window
     constexpr uint32_t kAtoraNameMes = 0x1DA52D0;
     inline ClsMes &atoraNameMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kAtoraNameMes}; }
+    // the opening's subtitle message window
+    constexpr uint32_t kOpMes1 = 0x1E0CDF0;
+    inline ClsMes &opMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kOpMes1}; }
     // </view ClsMes>
 
     // <view BtActStatus>
@@ -1724,7 +1730,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields btCashBuffer(uint8_t *ram)
     {
         const uint32_t o = kBtCashBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1732,7 +1738,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields btSteebMesBuffer(uint8_t *ram)
     {
         const uint32_t o = kBtSteebMesBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1740,7 +1746,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields btSystemScriptFileBuffer(uint8_t *ram)
     {
         const uint32_t o = kBtSystemScriptFileBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1748,7 +1754,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields btScriptBuffer(uint8_t *ram)
     {
         const uint32_t o = kBtScriptBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1756,7 +1762,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields btScriptWorkBuffer(uint8_t *ram)
     {
         const uint32_t o = kBtScriptWorkBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1764,7 +1770,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields btStartLogoBuffer(uint8_t *ram)
     {
         const uint32_t o = kBtStartLogoBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1772,7 +1778,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields btMesBuffer(uint8_t *ram)
     {
         const uint32_t o = kBtMesBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1780,7 +1786,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields charaModelBuffer(uint8_t *ram)
     {
         const uint32_t o = kCharaModelBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1791,7 +1797,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields mapModelBuffer(uint8_t *ram)
     {
         const uint32_t o = kMapModelBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1799,7 +1805,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields masekiModelBuffer(uint8_t *ram)
     {
         const uint32_t o = kMasekiModelBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1807,7 +1813,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields mainModelBuffer(uint8_t *ram)
     {
         const uint32_t o = kMainModelBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1817,7 +1823,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields monstorModelBuffer(uint8_t *ram)
     {
         const uint32_t o = kMonstorModelBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1828,7 +1834,7 @@ namespace dc::decomp
     inline CDataAlloc2Fields weaponModelBuffer(uint8_t *ram)
     {
         const uint32_t o = kWeaponModelBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
@@ -1836,13 +1842,46 @@ namespace dc::decomp
     inline CDataAlloc2Fields wEffectModelBuffer(uint8_t *ram)
     {
         const uint32_t o = kWEffectModelBuffer;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(CDataAlloc2)))
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     // the title overlay's
     constexpr uint32_t kTestBuffer = 0x1DEFED0;
     inline CDataAlloc2 &testBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kTestBuffer}; }
+    // the town's active data buffer 0 (ActiveData0; areas from 0x2AB080's allocator)
+    constexpr uint32_t kActiveData0 = 0x2AB060;
+    inline CDataAlloc2 &activeData0(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kActiveData0}; }
+    // the town's active data buffer 1 (ActiveData1; areas from 0x2AB080's allocator)
+    constexpr uint32_t kActiveData1 = 0x2AB070;
+    inline CDataAlloc2 &activeData1(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kActiveData1}; }
+    // the opening's character data allocators (an array of 7, indexed by LoadCharaData)
+    constexpr uint32_t kOpCharaDataBuffer = 0x1DEFE00; // 7 of them
+    inline CDataAlloc2 &opCharaDataBuffer(uint8_t *ram, uint32_t i) { return *Ptr<CDataAlloc2>{ram, kOpCharaDataBuffer + i * 0x10}; }
+    // the town's parts info buffer (EPartsInfoBuff; LoadObjectParts' EdInitToEPInfo blocks)
+    constexpr uint32_t kEPartsInfoBuff = 0x1D331B0;
+    inline CDataAlloc2 &ePartsInfoBuff(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEPartsInfoBuff}; }
+    // the motion data's buffer
+    constexpr uint32_t kMotionData = 0x2AB020;
+    inline CDataAlloc2 &motionData(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMotionData}; }
+    // the town's texture data buffer (TextureData; areas from 0x2AB080's allocator)
+    constexpr uint32_t kTextureData = 0x2AB030;
+    inline CDataAlloc2 &textureData(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kTextureData}; }
+    // the town's visual data buffer (VisualData; areas from 0x2AB080's allocator)
+    constexpr uint32_t kVisualData = 0x2AB010;
+    inline CDataAlloc2 &visualData(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kVisualData}; }
+    // the town's water data buffer (WaterData; areas from 0x2AB080's allocator)
+    constexpr uint32_t kWaterData = 0x2AB040;
+    inline CDataAlloc2 &waterData(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kWaterData}; }
+    // the town's work buffer (workbuffer; world().workBuffer points to it)
+    constexpr uint32_t kPacketWorkBuffer = 0x1C74990;
+    inline CDataAlloc2Fields packetWorkBuffer(uint8_t *ram)
+    {
+        const uint32_t o = kPacketWorkBuffer;
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
+    }
     // </view CDataAlloc2>
 
     // <view CCharacter>
@@ -1930,6 +1969,33 @@ namespace dc::decomp
     // the opening's props model (komono)
     constexpr uint32_t kOpKomono = 0x1E28FC0;
     inline CCharacter &opKomono(uint8_t *ram) { return *Ptr<CCharacter>{ram, kOpKomono}; }
+    // the dungeon's broken weapon model (CrashWeapon)
+    constexpr uint32_t kCrashWeapon = 0x1EA63E0;
+    inline CCharacter &crashWeapon(uint8_t *ram) { return *Ptr<CCharacter>{ram, kCrashWeapon}; }
+    // the dungeon's default weapon model (DefaultWeapon)
+    constexpr uint32_t kDunDefaultWeapon = 0x1EA5230;
+    inline CCharacter &dunDefaultWeapon(uint8_t *ram) { return *Ptr<CCharacter>{ram, kDunDefaultWeapon}; }
+    // the escape effect's model ("info.cfg" from its pack), placed and turned as the player
+    constexpr uint32_t kEscapeEffect = 0x1EB2900;
+    inline CCharacter &escapeEffect(uint8_t *ram) { return *Ptr<CCharacter>{ram, kEscapeEffect}; }
+    // the dungeon's main weapon model (MainWeapon)
+    constexpr uint32_t kMainWeapon = 0x1EA4080;
+    inline CCharacter &mainWeapon(uint8_t *ram) { return *Ptr<CCharacter>{ram, kMainWeapon}; }
+    // the dungeon's character change effect model
+    constexpr uint32_t kNewChangeFx = 0x1EB3AD0;
+    inline CCharacter &newChangeFx(uint8_t *ram) { return *Ptr<CCharacter>{ram, kNewChangeFx}; }
+    // the town's rod model (Rod)
+    constexpr uint32_t kTownRod = 0x1D54C80;
+    inline CCharacter &townRod(uint8_t *ram) { return *Ptr<CCharacter>{ram, kTownRod}; }
+    // the dungeon's trap circle model
+    constexpr uint32_t kTrapCircle = 0x1EB11D0;
+    inline CCharacter &trapCircle(uint8_t *ram) { return *Ptr<CCharacter>{ram, kTrapCircle}; }
+    // the healing water's splash model
+    constexpr uint32_t kWaterSplash = 0x1EB0020;
+    inline CCharacter &waterSplash(uint8_t *ram) { return *Ptr<CCharacter>{ram, kWaterSplash}; }
+    // Atla's model in the short Atla-found scene ("info.cfg")
+    constexpr uint32_t kShortAtraEffect = 0x1EB4CA0;
+    inline CCharacter &shortAtraEffect(uint8_t *ram) { return *Ptr<CCharacter>{ram, kShortAtraEffect}; }
     // </view CCharacter>
 
     // <view CDebugFont>
@@ -1953,12 +2019,41 @@ namespace dc::decomp
     static_assert(offsetof(CDebugFont, texName) == 0x10);
     static_assert(offsetof(CDebugFont, texAlpha) == 0x14);
     static_assert(offsetof(CDebugFont, textLen) == 0x18);
+    // CDebugFont by its fields, each looked up on its own: an object across a native region's end (above).
+    struct CDebugFontFields
+    {
+        uint32_t &x;
+        uint32_t &y;
+        uint32_t &boxW;
+        uint32_t &boxH;
+        uint32_t &texName;
+        uint32_t &texAlpha;
+        uint32_t &textLen;
+    };
     // the dungeon's debug font
     constexpr uint32_t kDbgMsg = 0x1EB60D0;
     inline CDebugFont &dbgMsg(uint8_t *ram) { return *Ptr<CDebugFont>{ram, kDbgMsg}; }
     // the town's debug font
     constexpr uint32_t kDebugFont = 0x1D32F70;
     inline CDebugFont &debugFont(uint8_t *ram) { return *Ptr<CDebugFont>{ram, kDebugFont}; }
+    // the dungeon loader menu's debug print buffer
+    constexpr uint32_t kDunLoaderFont = 0x1F068E0;
+    inline CDebugFontFields dunLoaderFont(uint8_t *ram)
+    {
+        const uint32_t o = kDunLoaderFont;
+        if (uint8_t *p = viewWhole(ram, o, 0x21C))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC), *reinterpret_cast<uint32_t *>(p + 0x10), *reinterpret_cast<uint32_t *>(p + 0x14), *reinterpret_cast<uint32_t *>(p + 0x18)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}, *Ptr<uint32_t>{ram, o + 0x10}, *Ptr<uint32_t>{ram, o + 0x14}, *Ptr<uint32_t>{ram, o + 0x18}};
+    }
+    // the main program's debug font (DebugFont, set up by MenuInit; MemCheckLoop clears its text)
+    constexpr uint32_t kMenuDebugFont = 0x1CE7340;
+    inline CDebugFontFields menuDebugFont(uint8_t *ram)
+    {
+        const uint32_t o = kMenuDebugFont;
+        if (uint8_t *p = viewWhole(ram, o, 0x21C))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC), *reinterpret_cast<uint32_t *>(p + 0x10), *reinterpret_cast<uint32_t *>(p + 0x14), *reinterpret_cast<uint32_t *>(p + 0x18)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}, *Ptr<uint32_t>{ram, o + 0x10}, *Ptr<uint32_t>{ram, o + 0x14}, *Ptr<uint32_t>{ram, o + 0x18}};
+    }
     // </view CDebugFont>
 
     // <view MenuWepLevelUp>
@@ -2598,6 +2693,9 @@ namespace dc::decomp
     // the opening's scene A fire (OpA_DrawProcess)
     constexpr uint32_t kOpFireC = 0x1E1E020;
     inline CFire &opFireC(uint8_t *ram) { return *Ptr<CFire>{ram, kOpFireC}; }
+    // the town editor's effect fire (DrawEditEffect)
+    constexpr uint32_t kEditFire = 0x1D18EF0;
+    inline CFire &editFire(uint8_t *ram) { return *Ptr<CFire>{ram, kEditFire}; }
     // </view CFire>
 
     // <view CharaTexOp>
@@ -2747,6 +2845,12 @@ namespace dc::decomp
     // the opening scene's fog arguments, set at the map load and passed to MGSetFogParm
     constexpr uint32_t kOpFogRate = 0x1DD5C30;
     inline OpFogRate &opFogRate(uint8_t *ram) { return *Ptr<OpFogRate>{ram, kOpFogRate}; }
+    // the dungeon's fog arguments (the main map)
+    constexpr uint32_t kMainFogRate = 0x1DC24A0;
+    inline OpFogRate &mainFogRate(uint8_t *ram) { return *Ptr<OpFogRate>{ram, kMainFogRate}; }
+    // the dungeon's fog arguments (the sub map)
+    constexpr uint32_t kSubFogRate = 0x1DC24B0;
+    inline OpFogRate &subFogRate(uint8_t *ram) { return *Ptr<OpFogRate>{ram, kSubFogRate}; }
     // </view OpFogRate>
 
     // <view CCursol>
@@ -2850,6 +2954,108 @@ namespace dc::decomp
     // TEIGI_WATERSET
     constexpr uint32_t kTeigiWaterSet = 0x1DD5E30;
     inline TeigiTag &teigiWaterSet(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiWaterSet}; }
+    // TEIGI_AMBIENT: the dungeon floor definitions' tag for the ambient light: its three values into main_ambientlight
+    constexpr uint32_t kDunTeigiAmbient = 0x27A130;
+    inline TeigiTag &dunTeigiAmbient(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiAmbient}; }
+    // TEIGI_BG_COL: the dungeon floor definitions' tag for the background colour: dunBgColour, MGSetBGColor
+    constexpr uint32_t kDunTeigiBgCol = 0x27A180;
+    inline TeigiTag &dunTeigiBgCol(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiBgCol}; }
+    // TEIGI_BG_MODEL: the dungeon floor definitions' tag for the background model: loaded from the pack (GetPackFile, LoadMDSFile)
+    constexpr uint32_t kDunTeigiBgModel = 0x27A370;
+    inline TeigiTag &dunTeigiBgModel(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiBgModel}; }
+    // TEIGI_DRANS_COLS: the dungeon floor definitions' tag for the dran map field's collision (CDranMap::LoadCollision)
+    constexpr uint32_t kDunTeigiDranCols = 0x27A1E8;
+    inline TeigiTag &dunTeigiDranCols(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDranCols}; }
+    // TEIGI_DRANS_PARTS: the dungeon floor definitions' tag for the dran map field's model (CDranMap::LoadModel)
+    constexpr uint32_t kDunTeigiDranParts = 0x27A1D8;
+    inline TeigiTag &dunTeigiDranParts(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDranParts}; }
+    // TEIGI_DRAW_FLAG: the dungeon floor definitions' tag for a draw flag: its frame found (CDungeonMap::GetFrameSearch)
+    constexpr uint32_t kDunTeigiDrawFlag = 0x27A3B0;
+    inline TeigiTag &dunTeigiDrawFlag(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDrawFlag}; }
+    // TEIGI_DUMMY_MODEL: the dungeon floor definitions' tag for a dummy model: loaded (LoadMDSFile), its attributes set (C::SetAttr, SetFrameAttr)
+    constexpr uint32_t kDunTeigiDummyModel = 0x27A380;
+    inline TeigiTag &dunTeigiDummyModel(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDummyModel}; }
+    // TEIGI_DebugFlag: the dungeon floor definitions' tag for the debug value (teigiDebug, printed)
+    constexpr uint32_t kDunTeigiDebugFlag = 0x27A1A8;
+    inline TeigiTag &dunTeigiDebugFlag(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDebugFlag}; }
+    // TEIGI_FIRE_IMG: the dungeon floor definitions' tag for the fire's image: a texture block loaded from the pack
+    constexpr uint32_t kDunTeigiFireImg = 0x27A0C0;
+    inline TeigiTag &dunTeigiFireImg(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiFireImg}; }
+    // TEIGI_FOG: the dungeon floor definitions' tag for the fog: its colour into dunFogColour
+    constexpr uint32_t kDunTeigiFog = 0x27A100;
+    inline TeigiTag &dunTeigiFog(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiFog}; }
+    // TEIGI_GRD_IMG: the dungeon floor definitions' tag for the ground image: a texture block and its texture animation (CTextureAnime)
+    constexpr uint32_t kDunTeigiGrdImg = 0x27A0B0;
+    inline TeigiTag &dunTeigiGrdImg(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiGrdImg}; }
+    // TEIGI_LIGHT_C: the dungeon floor definitions' tag for a light: its direction (normalized) and colour into the floor's light tables (0x1DF86B0..)
+    constexpr uint32_t kDunTeigiLightC = 0x27A150;
+    inline TeigiTag &dunTeigiLightC(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiLightC}; }
+    // TEIGI_MINIMAP_IMG: the dungeon floor definitions' tag for the mini map's image: a texture block loaded from the pack
+    constexpr uint32_t kDunTeigiMinimapImg = 0x27A298;
+    inline TeigiTag &dunTeigiMinimapImg(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiMinimapImg}; }
+    // TEIGI_PT_BASE: the dungeon floor definitions' tag for a part: its model loaded (teigiPartsCount, teigiFilePathCount)
+    constexpr uint32_t kDunTeigiPtBase = 0x27A2B0;
+    inline TeigiTag &dunTeigiPtBase(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtBase}; }
+    // TEIGI_PT_CAM: the dungeon floor definitions' tag for a part's camera collision (LoadCollisionFile, teigiColCount)
+    constexpr uint32_t kDunTeigiPtCam = 0x27A2E0;
+    inline TeigiTag &dunTeigiPtCam(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtCam}; }
+    // TEIGI_PT_COLS: the dungeon floor definitions' tag for a part's collision (LoadCollisionFile, teigiColCount)
+    constexpr uint32_t kDunTeigiPtCols = 0x27A2D0;
+    inline TeigiTag &dunTeigiPtCols(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtCols}; }
+    // TEIGI_PT_DRAW_FLAG: the dungeon floor definitions' tag for a part's draw flag: its frame found (CFrame::SearchFrame)
+    constexpr uint32_t kDunTeigiPtDrawFlag = 0x27A3A0;
+    inline TeigiTag &dunTeigiPtDrawFlag(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtDrawFlag}; }
+    // TEIGI_PT_FIRE: the dungeon floor definitions' tag for a part's fire: a point (kind 3) added to the part's list (at most 6)
+    constexpr uint32_t kDunTeigiPtFire = 0x27A2F0;
+    inline TeigiTag &dunTeigiPtFire(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtFire}; }
+    // TEIGI_PT_GLIGHT: the dungeon floor definitions' tag for a frame animation (InitObjAnime, teigiFrameAnimCount)
+    constexpr uint32_t kDunTeigiPtGlight = 0x27A328;
+    inline TeigiTag &dunTeigiPtGlight(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtGlight}; }
+    // TEIGI_PT_HEAL_ZONE: the dungeon floor definitions' tag for a part's heal zone (CDungeonParts::SetHealZone)
+    constexpr uint32_t kDunTeigiPtHealZone = 0x27A450;
+    inline TeigiTag &dunTeigiPtHealZone(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtHealZone}; }
+    // TEIGI_PT_HIT_MARKER: the dungeon floor definitions' tag for a hit marker: an event slot (CDungeonEventMan::SearchSlot) by the ruby's element
+    constexpr uint32_t kDunTeigiPtHitMarker = 0x27A470;
+    inline TeigiTag &dunTeigiPtHitMarker(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtHitMarker}; }
+    // TEIGI_PT_LIGHT: the dungeon floor definitions' tag for a part's light: a point added to the part's list
+    constexpr uint32_t kDunTeigiPtLight = 0x27A310;
+    inline TeigiTag &dunTeigiPtLight(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtLight}; }
+    // TEIGI_PT_MARKER: the dungeon floor definitions' tag for a marker: an event slot (CDungeonEventMan::SearchSlot) and its frame
+    constexpr uint32_t kDunTeigiPtMarker = 0x27A3C0;
+    inline TeigiTag &dunTeigiPtMarker(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtMarker}; }
+    // TEIGI_PT_NPC: the dungeon floor definitions' tag for an NPC: its model from the pack, set (CDungeonMap::SetNPC)
+    constexpr uint32_t kDunTeigiPtNpc = 0x27A3F0;
+    inline TeigiTag &dunTeigiPtNpc(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtNpc}; }
+    // TEIGI_PT_ROT: the dungeon floor definitions' tag for a turning frame animation (OBJ_ANIME_SEQ::Initialize, InitObjAnime)
+    constexpr uint32_t kDunTeigiPtRot = 0x27A420;
+    inline TeigiTag &dunTeigiPtRot(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtRot}; }
+    // TEIGI_PT_SCALE: the dungeon floor definitions' tag for a scaling frame animation (OBJ_ANIME_SEQ::Initialize, InitObjAnime)
+    constexpr uint32_t kDunTeigiPtScale = 0x27A4A0;
+    inline TeigiTag &dunTeigiPtScale(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtScale}; }
+    // TEIGI_PT_WATER: the dungeon floor definitions' tag for a part's water: its values and colour
+    constexpr uint32_t kDunTeigiPtWater = 0x27A340;
+    inline TeigiTag &dunTeigiPtWater(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtWater}; }
+    // TEIGI_RUN_SPEED: the dungeon floor definitions' tag for the run speed: its value into dunMoveScale
+    constexpr uint32_t kDunTeigiRunSpeed = 0x27A198;
+    inline TeigiTag &dunTeigiRunSpeed(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiRunSpeed}; }
+    // TEIGI_SET_PATH: the dungeon floor definitions' tag for the files' path (strcpy'd for the loads)
+    constexpr uint32_t kDunTeigiSetPath = 0x27A1B8;
+    inline TeigiTag &dunTeigiSetPath(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiSetPath}; }
+    // TEIGI_URA_AMBIENT: the dungeon floor definitions' tag for the second ambient light: its three values into sub_ambientlight
+    constexpr uint32_t kDunTeigiUraAmbient = 0x27A200;
+    inline TeigiTag &dunTeigiUraAmbient(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraAmbient}; }
+    // TEIGI_URA_BG_COL: the dungeon floor definitions' tag for the second background colour: dunBgColour2
+    constexpr uint32_t kDunTeigiUraBgCol = 0x27A280;
+    inline TeigiTag &dunTeigiUraBgCol(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraBgCol}; }
+    // TEIGI_URA_FOG: the dungeon floor definitions' tag for the second fog: its colour into dunFogColour2
+    constexpr uint32_t kDunTeigiUraFog = 0x27A250;
+    inline TeigiTag &dunTeigiUraFog(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraFog}; }
+    // TEIGI_URA_LIGHT_C: the dungeon floor definitions' tag for a second light: its direction (normalized) and colour into the second light tables
+    constexpr uint32_t kDunTeigiUraLightC = 0x27A220;
+    inline TeigiTag &dunTeigiUraLightC(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraLightC}; }
+    // TEIGI_VIEWLEVEL: the dungeon floor definitions' tag for the view level: its value into the dungeon map's +0x3B0
+    constexpr uint32_t kDunTeigiViewLevel = 0x27A1C8;
+    inline TeigiTag &dunTeigiViewLevel(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiViewLevel}; }
     // </view TeigiTag>
 
     // <view TitleVec4>
@@ -2953,13 +3159,21 @@ namespace dc::decomp
     {
         uint8_t gap000[0xA0];
         uint32_t vtable; // + 0xA0: the object's vtable pointer (its slot + 0x94 called by OpC_DrawProcess)
-        uint8_t gap0A4[0x4C];
+        uint8_t gap0A4[0x40];
+        uint32_t wordE4; // + 0xE4: cleared by OpB_InitProcess2 after the object's SetFrame
+        uint32_t wordE8; // + 0xE8: cleared by OpB_InitProcess2 after the object's SetFrame
+        uint8_t gap0EC[0x4];
     };
     static_assert(sizeof(TitleMapObj) == 0xF0);
     static_assert(offsetof(TitleMapObj, vtable) == 0xA0);
+    static_assert(offsetof(TitleMapObj, wordE4) == 0xE4);
+    static_assert(offsetof(TitleMapObj, wordE8) == 0xE8);
     // OP_NornMapObj3: four map objects
     constexpr uint32_t kOpNornMapObj = 0x1E2B6D0; // 4 of them
     inline TitleMapObj &opNornMapObj(uint8_t *ram, uint32_t i) { return *Ptr<TitleMapObj>{ram, kOpNornMapObj + i * 0xF0}; }
+    // the opening's scene B map object (OP_ToanMapObj)
+    constexpr uint32_t kOpToanMapObj = 0x1E2AA40;
+    inline TitleMapObj &opToanMapObj(uint8_t *ram) { return *Ptr<TitleMapObj>{ram, kOpToanMapObj}; }
     // </view TitleMapObj>
 
     // <view TitleSprite>
@@ -3162,6 +3376,2414 @@ namespace dc::decomp
     constexpr uint32_t kTitleScript = 0x1E2E9C0;
     inline CScript &titleScript(uint8_t *ram) { return *Ptr<CScript>{ram, kTitleScript}; }
     // </view CScript>
+
+    // <view ActItemNoInit>
+    // DngActItemModelBuild's three active item numbers' initial values (@1674, 0x2942C0 in .data, copied to its stack; src/itemmenu.cpp): a typed view.
+    struct ActItemNoInit
+    {
+        uint8_t gap000[0x8];
+        uint32_t item2; // + 0x08: the third item's number (0; replaced by the status's half at +0x4366)
+    };
+    static_assert(sizeof(ActItemNoInit) == 0xC);
+    static_assert(offsetof(ActItemNoInit, item2) == 0x8);
+    // DngActItemModelBuild's active item numbers' initial values (@1674)
+    constexpr uint32_t kActItemNoInit = 0x2942C0;
+    inline ActItemNoInit &actItemNoInit(uint8_t *ram) { return *Ptr<ActItemNoInit>{ram, kActItemNoInit}; }
+    // </view ActItemNoInit>
+
+    // <view BaseTexData>
+    // The dungeon's base texture list (texdata, 12-byte entries ended by a null name, 0x1DC2580 in the dungeon overlay's .data; src/dunmain.cpp LoadBaseTexture): a typed view.
+    struct BaseTexData
+    {
+        uint8_t gap000[0x18];
+        uint32_t name2; // + 0x18: the third entry's name (a buffer LoadBaseTexture prints the dungeon's number into)
+        uint8_t gap01C[0xF8];
+    };
+    static_assert(sizeof(BaseTexData) == 0x114);
+    static_assert(offsetof(BaseTexData, name2) == 0x18);
+    // the dungeon's base texture list (12-byte entries)
+    constexpr uint32_t kBaseTexData = 0x1DC2580;
+    inline BaseTexData &baseTexData(uint8_t *ram) { return *Ptr<BaseTexData>{ram, kBaseTexData}; }
+    // </view BaseTexData>
+
+    // <view BtlWeaponCharaTex>
+    // The battle weapon menu's texture names by character (@2250, 6 words at 0x2932A0 in .bss/.data; src/weaponmenu.cpp BtlWeaponDraw): a typed view.
+    struct BtlWeaponCharaTex
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara4And5; // + 0x10: characters 4 and 5's texture name pointers (GetTexture's names)
+    };
+    static_assert(sizeof(BtlWeaponCharaTex) == 0x18);
+    static_assert(offsetof(BtlWeaponCharaTex, chara4And5) == 0x10);
+    // the texture name pointer of each character (wepMenu.character)
+    constexpr uint32_t kBtlWeaponCharaTex = 0x2932A0;
+    inline BtlWeaponCharaTex &btlWeaponCharaTex(uint8_t *ram) { return *Ptr<BtlWeaponCharaTex>{ram, kBtlWeaponCharaTex}; }
+    // </view BtlWeaponCharaTex>
+
+    // <view BuildUpSelectMesOffsets>
+    // The build-up weapon select's help offsets by language (@3968, 7 pairs of signed bytes at 0x293358 in .bss/.data; src/weaponmenu.cpp DrawBuildUpWeaponSelect): a typed view.
+    struct BuildUpSelectMesOffsets
+    {
+        uint8_t gap000[0x8];
+        uint32_t lang4And5; // + 0x08: languages 4 and 5's x and y offsets
+        uint16_t lang6; // + 0x0C: language 6's x and y offsets
+    };
+    static_assert(sizeof(BuildUpSelectMesOffsets) == 0x10); // the object is 0xE bytes: the rest is tail padding
+    static_assert(offsetof(BuildUpSelectMesOffsets, lang4And5) == 0x8);
+    static_assert(offsetof(BuildUpSelectMesOffsets, lang6) == 0xC);
+    // the x and y offsets (signed bytes) of the help window per menuLanguage
+    constexpr uint32_t kBuildUpSelectMesOffsets = 0x293358;
+    inline BuildUpSelectMesOffsets &buildUpSelectMesOffsets(uint8_t *ram) { return *Ptr<BuildUpSelectMesOffsets>{ram, kBuildUpSelectMesOffsets}; }
+    // </view BuildUpSelectMesOffsets>
+
+    // <view BuyMoneyCheckTable>
+    // A three-word table of the shop's money check (@1465, 0x2927A0 in .bss/.data; src/itemshop.cpp BuyMoneyCheck2): a typed view.
+    struct BuyMoneyCheckTable
+    {
+        uint8_t gap000[0x8];
+        uint32_t word08; // + 0x08: used by BuyMoneyCheck2: copied to the stack with the rest of the table and not read there
+    };
+    static_assert(sizeof(BuyMoneyCheckTable) == 0xC);
+    static_assert(offsetof(BuyMoneyCheckTable, word08) == 0x8);
+    // a three-word table copied to BuyMoneyCheck2's stack
+    constexpr uint32_t kBuyMoneyCheckTable = 0x2927A0;
+    inline BuyMoneyCheckTable &buyMoneyCheckTable(uint8_t *ram) { return *Ptr<BuyMoneyCheckTable>{ram, kBuyMoneyCheckTable}; }
+    // </view BuyMoneyCheckTable>
+
+    // <view CCameraFollow>
+    // The town's follow camera (EditCamera, 0x1D34840 in .bss; a CCameraFollow, 752 bytes; src/editinit.cpp): a typed view.
+    struct CCameraFollow
+    {
+        uint8_t gap000[0x2B4];
+        uint32_t word2B4; // + 0x2B4: a float the CCamera constructor sets (gp - 0x7F34); 1.0 from EditInit; used by EditInit
+        uint8_t gap2B8[0x38];
+    };
+    static_assert(sizeof(CCameraFollow) == 0x2F0);
+    static_assert(offsetof(CCameraFollow, word2B4) == 0x2B4);
+    // the town's follow camera (EditCamera)
+    constexpr uint32_t kEditCamera = 0x1D34840;
+    inline CCameraFollow &editCamera(uint8_t *ram) { return *Ptr<CCameraFollow>{ram, kEditCamera}; }
+    // </view CCameraFollow>
+
+    // <view CHitMark>
+    // The dungeon's weapon crash effect (WeaponCrashEffect, 0x1EBDAE0 in the dungeon overlay's .bss; a CHitMark, 1,632 bytes; src/overlaystatics.cpp): a typed view.
+    struct CHitMark
+    {
+        uint8_t gap000[0xA0];
+        uint32_t vtable; // + 0xA0: the vtable pointer (CHitMark's, 0x2A1720), set by the static constructor
+        uint8_t gap0A4[0x5BC];
+    };
+    static_assert(sizeof(CHitMark) == 0x660);
+    static_assert(offsetof(CHitMark, vtable) == 0xA0);
+    // the dungeon's weapon crash effect (WeaponCrashEffect)
+    constexpr uint32_t kWeaponCrashEffect = 0x1EBDAE0;
+    inline CHitMark &weaponCrashEffect(uint8_t *ram) { return *Ptr<CHitMark>{ram, kWeaponCrashEffect}; }
+    // </view CHitMark>
+
+    // <view CHitPointMark>
+    // The dungeon's hit marks (MyHitPointMark, 16 CHitPointMark of 32 bytes at 0x1EC4940 in the dungeon overlay's .bss/.data; src/dunbattle.cpp BtCheckDamageProc): a typed view.
+    struct CHitPointMark
+    {
+        uint8_t gap000[0x10];
+        uint32_t timer; // + 0x10: frames left to show (16 when set by BtCheckDamageProc; Step hides the mark at 0)
+        uint32_t blink; // + 0x14: the blink: toggled every fourth frame by Step; the sprite is drawn while 1
+        uint32_t shown; // + 0x18: 1 while the mark is shown (set by BtCheckDamageProc)
+        uint8_t gap01C[0x1E4];
+    };
+    static_assert(sizeof(CHitPointMark) == 0x200);
+    static_assert(offsetof(CHitPointMark, timer) == 0x10);
+    static_assert(offsetof(CHitPointMark, blink) == 0x14);
+    static_assert(offsetof(CHitPointMark, shown) == 0x18);
+    // the dungeon's hit point marks (16 of 32 bytes; this view is the first)
+    constexpr uint32_t kMyHitPointMark = 0x1EC4940;
+    inline CHitPointMark &myHitPointMark(uint8_t *ram) { return *Ptr<CHitPointMark>{ram, kMyHitPointMark}; }
+    // </view CHitPointMark>
+
+    // <view CMainChara>
+    // The town's main character (MainChara, 0x1D331C0 in .bss; a CMainChara, 4,768 bytes; src/editinit.cpp, src/statics.cpp): a typed view.
+    struct CMainChara
+    {
+        uint8_t gap000[0xA0];
+        uint32_t vtable; // + 0xA0: the vtable pointer: CCharacter's (0x2A12B0), then CMainChara's (0x2A11E0), set by the static constructor
+        uint8_t gap0A4[0x18];
+        uint32_t rootFrame; // + 0xBC: the model's root CFrame pointer; EdLoadMainChara gives it attribute 4 (C::SetAttr)
+        uint8_t gap0C0[0x11E0];
+    };
+    static_assert(sizeof(CMainChara) == 0x12A0);
+    static_assert(offsetof(CMainChara, vtable) == 0xA0);
+    static_assert(offsetof(CMainChara, rootFrame) == 0xBC);
+    // the town's main character (MainChara; world().edChara points to it)
+    constexpr uint32_t kTownMainChara = 0x1D331C0;
+    inline CMainChara &townMainChara(uint8_t *ram) { return *Ptr<CMainChara>{ram, kTownMainChara}; }
+    // </view CMainChara>
+
+    // <view CMapParts>
+    // The interior's map parts (InteriorParts, 10 CMapParts of 0x2A0 bytes at 0x1D4D5F0 in .bss/.data; src/editin.cpp EditInLoop, LoadData): a typed view.
+    struct CMapParts
+    {
+        uint8_t gap000[0xB0];
+        uint32_t frame; // + 0xB0: the part's CFrame pointer (EditInLoop's SetCameraPos frame; LoadData copies each part's into its map record's +0x14)
+        uint8_t gap0B4[0x198C];
+    };
+    static_assert(sizeof(CMapParts) == 0x1A40);
+    static_assert(offsetof(CMapParts, frame) == 0xB0);
+    // the interior's map parts (an array of 10 CMapParts, 0x2A0 bytes each)
+    constexpr uint32_t kInteriorMapParts = 0x1D4D5F0;
+    inline CMapParts &interiorMapParts(uint8_t *ram) { return *Ptr<CMapParts>{ram, kInteriorMapParts}; }
+    // </view CMapParts>
+
+    // <view CRandomItem>
+    // The dungeon's main random items (MainRandomItem, a CRandomItem, 0x1EA76C0 in the dungeon overlay's .bss; dunRandomItem; src/dunmain.cpp BtCleatRandomMap, BtCleatFreeMap): a typed view.
+    struct CRandomItem
+    {
+        uint32_t freeMapTexture; // + 0x00: the free map's texture (dunFreeMapTexture), set when a floor is built
+        uint8_t gap004[0x61C];
+    };
+    static_assert(sizeof(CRandomItem) == 0x620);
+    static_assert(offsetof(CRandomItem, freeMapTexture) == 0x0);
+    // the dungeon's main random items (CRandomItem; dunRandomItem)
+    constexpr uint32_t kMainRandomItem = 0x1EA76C0;
+    inline CRandomItem &mainRandomItem(uint8_t *ram) { return *Ptr<CRandomItem>{ram, kMainRandomItem}; }
+    // the dungeon's second random items (CRandomItem)
+    constexpr uint32_t kSubRandomItem = 0x1EA7CE0;
+    inline CRandomItem &subRandomItem(uint8_t *ram) { return *Ptr<CRandomItem>{ram, kSubRandomItem}; }
+    // </view CRandomItem>
+
+    // <view CShotEffect>
+    // The dungeon's main character's shot effect (CharaMainEffect, 0x1E8DA60 in the dungeon overlay's .bss; a CSHOT_EFFECT, 41,312 bytes: a CCharacter at +0x10 and eight more at +0x11C0; src/overlaystatics.cpp): a typed view.
+    struct CShotEffect
+    {
+        uint8_t gap000[0xB0];
+        uint32_t charaVtable; // + 0xB0: the vtable pointer of the CCharacter at +0x10 (CCharacter's, 0x2A12B0), set by the static constructor
+        uint8_t gap0B4[0xA0AC];
+    };
+    static_assert(sizeof(CShotEffect) == 0xA160);
+    static_assert(offsetof(CShotEffect, charaVtable) == 0xB0);
+    // the dungeon's main character's shot effect (CharaMainEffect)
+    constexpr uint32_t kCharaMainEffect = 0x1E8DA60;
+    inline CShotEffect &charaMainEffect(uint8_t *ram) { return *Ptr<CShotEffect>{ram, kCharaMainEffect}; }
+    // the dungeon's main character's crash shot effect (CharaMainEffectCrash)
+    constexpr uint32_t kCharaMainEffectCrash = 0x1E97BC0;
+    inline CShotEffect &charaMainEffectCrash(uint8_t *ram) { return *Ptr<CShotEffect>{ram, kCharaMainEffectCrash}; }
+    // </view CShotEffect>
+
+    // <view CSpriteTable>
+    // The town's sprite table (SpriteTable, 0x1D48E70 in .bss; a CSpriteTable, 148 bytes; zeroed by the static constructor, src/statics.cpp; set up in src/edrun.cpp): a typed view.
+    struct CSpriteTable
+    {
+        uint32_t entries; // + 0x00: pointer to the SPRITE_TABLE entries (0x38 bytes each; Initialize's argument; 0 from the static constructor)
+        uint32_t count; // + 0x04: the entries (at most 16; 0 from the static constructor)
+        uint8_t gap008[0x8C];
+    };
+    static_assert(sizeof(CSpriteTable) == 0x94);
+    static_assert(offsetof(CSpriteTable, entries) == 0x0);
+    static_assert(offsetof(CSpriteTable, count) == 0x4);
+    // the town's sprite table (SpriteTable)
+    constexpr uint32_t kSpriteTable = 0x1D48E70;
+    inline CSpriteTable &spriteTable(uint8_t *ram) { return *Ptr<CSpriteTable>{ram, kSpriteTable}; }
+    // the town's back sprite table (SpriteTableBack)
+    constexpr uint32_t kSpriteTableBack = 0x1D48F10;
+    inline CSpriteTable &spriteTableBack(uint8_t *ram) { return *Ptr<CSpriteTable>{ram, kSpriteTableBack}; }
+    // </view CSpriteTable>
+
+    // <view CashModelArgs>
+    // CMainItemModel::SetCashModel's six-word local block, zeros, its first two words then set (@862, 0x27EAE0 in .data, copied to its stack; src/trushitem.cpp): a typed view.
+    struct CashModelArgs
+    {
+        uint8_t gap000[0x10];
+        uint64_t dword10; // + 0x10: words 4 and 5 (0, 0); used by SetCashModel
+    };
+    static_assert(sizeof(CashModelArgs) == 0x18);
+    static_assert(offsetof(CashModelArgs, dword10) == 0x10);
+    // SetCashModel's six-word local block (@862)
+    constexpr uint32_t kCashModelArgs = 0x27EAE0;
+    inline CashModelArgs &cashModelArgs(uint8_t *ram) { return *Ptr<CashModelArgs>{ram, kCashModelArgs}; }
+    // </view CashModelArgs>
+
+    // <view Caution>
+    // The town editor's caution sprite's texture rect (Caution, 0x29A1C0 in .bss/.data; src/editbutton.cpp EBDraw, src/statics.cpp): a typed view.
+    struct Caution
+    {
+        uint32_t texU; // + 0x00: the sprite's texture u (0x100 from the static constructor)
+        uint32_t texV; // + 0x04: the sprite's texture v (0)
+        uint32_t width; // + 0x08: the sprite's width (0x38); drawn centred on x 320
+        uint32_t height; // + 0x0C: the sprite's height (0x38); drawn centred on y 224
+    };
+    static_assert(sizeof(Caution) == 0x10);
+    static_assert(offsetof(Caution, texU) == 0x0);
+    static_assert(offsetof(Caution, texV) == 0x4);
+    static_assert(offsetof(Caution, width) == 0x8);
+    static_assert(offsetof(Caution, height) == 0xC);
+    // the caution sprite's texture rect (u, v, width, height)
+    constexpr uint32_t kCaution = 0x29A1C0;
+    inline Caution &caution(uint8_t *ram) { return *Ptr<Caution>{ram, kCaution}; }
+    // </view Caution>
+
+    // <view CharaChangeTexInit>
+    // The quick character change loop's texture block argument's initializer (@1368, 0x294280 in .data; src/charachange.cpp): a typed view.
+    struct CharaChangeTexInit
+    {
+        uint8_t gap000[0x10];
+        uint64_t dword10; // + 0x10: used by CharaChangeLoop (the initializer's last 8 bytes, copied into its LoadTextureBlockEX argument)
+    };
+    static_assert(sizeof(CharaChangeTexInit) == 0x18);
+    static_assert(offsetof(CharaChangeTexInit, dword10) == 0x10);
+    // the initial value of CharaChangeLoop's LoadTextureBlockEX argument (its +4 then ccCursor)
+    constexpr uint32_t kCharaChangeTexInit = 0x294280;
+    inline CharaChangeTexInit &charaChangeTexInit(uint8_t *ram) { return *Ptr<CharaChangeTexInit>{ram, kCharaChangeTexInit}; }
+    // </view CharaChangeTexInit>
+
+    // <view CharaFirstWeapon>
+    // CDngStatusData::Initialize's six characters' first weapon numbers (@781, 0x26B550 in .data, copied to its stack and not read: 0x101, 0x12B, 0x13A, 0x14B, 0x15B, 0x16B; src/dngstatus.cpp): a typed view.
+    struct CharaFirstWeapon
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara45; // + 0x10: characters 4 and 5's (0x15B, 0x16B; two words in one doubleword)
+    };
+    static_assert(sizeof(CharaFirstWeapon) == 0x18);
+    static_assert(offsetof(CharaFirstWeapon, chara45) == 0x10);
+    // Initialize's six characters' first weapon numbers (@781)
+    constexpr uint32_t kCharaFirstWeapon = 0x26B550;
+    inline CharaFirstWeapon &charaFirstWeapon(uint8_t *ram) { return *Ptr<CharaFirstWeapon>{ram, kCharaFirstWeapon}; }
+    // </view CharaFirstWeapon>
+
+    // <view CharaHitHeights>
+    // The heights added to the player's y by the active character (@345, six floats, 0x26AFE0 in .data; src/shotfirebar.cpp checkCollision): a typed view.
+    struct CharaHitHeights
+    {
+        uint8_t gap000[0x10];
+        uint64_t heights45; // + 0x10: characters 4's and 5's heights (two floats; the index the byte at dunStatus + 4)
+    };
+    static_assert(sizeof(CharaHitHeights) == 0x18);
+    static_assert(offsetof(CharaHitHeights, heights45) == 0x10);
+    // the heights added to the player's y by character for the shot check
+    constexpr uint32_t kCharaHitHeights = 0x26AFE0;
+    inline CharaHitHeights &charaHitHeights(uint8_t *ram) { return *Ptr<CharaHitHeights>{ram, kCharaHitHeights}; }
+    // </view CharaHitHeights>
+
+    // <view CharaStatusInit4348>
+    // CDngStatusData::Initialize's six characters' values, written to the status's words at +0x4348 (@783, 0x26B590 in .data, copied to its stack: 3, 1, 12, 23, 38, 46; src/dngstatus.cpp): a typed view.
+    struct CharaStatusInit4348
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara45; // + 0x10: characters 4 and 5's (38, 46; two words in one doubleword)
+    };
+    static_assert(sizeof(CharaStatusInit4348) == 0x18);
+    static_assert(offsetof(CharaStatusInit4348, chara45) == 0x10);
+    // Initialize's six characters' values for the status's +0x4348 (@783)
+    constexpr uint32_t kCharaStatusInit4348 = 0x26B590;
+    inline CharaStatusInit4348 &charaStatusInit4348(uint8_t *ram) { return *Ptr<CharaStatusInit4348>{ram, kCharaStatusInit4348}; }
+    // </view CharaStatusInit4348>
+
+    // <view CharaStatusInit6>
+    // CDngStatusData::Initialize's six characters' values, written to the status's halves at +0x6 and +0x12 (@782, 0x26B570 in .data, copied to its stack: 70, 60, 100, 90, 110, 100; src/dngstatus.cpp): a typed view.
+    struct CharaStatusInit6
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara45; // + 0x10: characters 4 and 5's (110, 100; two words in one doubleword)
+    };
+    static_assert(sizeof(CharaStatusInit6) == 0x18);
+    static_assert(offsetof(CharaStatusInit6, chara45) == 0x10);
+    // Initialize's six characters' values for the status's +0x6 and +0x12 (@782)
+    constexpr uint32_t kCharaStatusInit6 = 0x26B570;
+    inline CharaStatusInit6 &charaStatusInit6(uint8_t *ram) { return *Ptr<CharaStatusInit6>{ram, kCharaStatusInit6}; }
+    // </view CharaStatusInit6>
+
+    // <view ChargeShopMesX>
+    // The charge shop's message x by language (@1363, 7 pairs of int16 at 0x292770 in .bss/.data; src/shopdraw.cpp DrawChargeShop): a typed view.
+    struct ChargeShopMesX
+    {
+        uint8_t gap000[0x10];
+        uint64_t lang4And5X; // + 0x10: languages 4 and 5's x pairs (int16: message 0x519's x, then 0x518's)
+        uint32_t lang6X; // + 0x18: language 6's x pair (int16: message 0x519's x, then 0x518's)
+    };
+    static_assert(sizeof(ChargeShopMesX) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(ChargeShopMesX, lang4And5X) == 0x10);
+    static_assert(offsetof(ChargeShopMesX, lang6X) == 0x18);
+    // the charge shop's message window x, a pair of int16 per language
+    constexpr uint32_t kChargeShopMesX = 0x292770;
+    inline ChargeShopMesX &chargeShopMesX(uint8_t *ram) { return *Ptr<ChargeShopMesX>{ram, kChargeShopMesX}; }
+    // </view ChargeShopMesX>
+
+    // <view CheckWaterInfo>
+    // The healing water check's places (CheckWaterInfo, 0x1D564D0 in .bss: the place kept out of the water at + 0, the place in it at + 0x10, the in-water flag at + 0x20; src/btstatus.cpp CheckHealingWater): a typed view.
+    struct CheckWaterInfo
+    {
+        uint8_t gap000[0x4];
+        uint32_t dryY; // + 0x04: the y of the place kept while out of the water (float bits; the vector at + 0)
+        uint8_t gap008[0xC];
+        uint32_t waterY; // + 0x14: the y of the place in the water, its height clamped (float bits; the vector at + 0x10)
+        uint8_t gap018[0x8];
+        uint32_t inWater; // + 0x20: 1 while the player is in the water (CheckHealingWater; StepWaterLing spawns splashes only then)
+        uint8_t gap024[0xC];
+    };
+    static_assert(sizeof(CheckWaterInfo) == 0x30);
+    static_assert(offsetof(CheckWaterInfo, dryY) == 0x4);
+    static_assert(offsetof(CheckWaterInfo, waterY) == 0x14);
+    static_assert(offsetof(CheckWaterInfo, inWater) == 0x20);
+    // the healing water check's two places and its in-water flag
+    constexpr uint32_t kCheckWaterInfo = 0x1D564D0;
+    inline CheckWaterInfo &checkWaterInfo(uint8_t *ram) { return *Ptr<CheckWaterInfo>{ram, kCheckWaterInfo}; }
+    // </view CheckWaterInfo>
+
+    // <view CurrentDir>
+    // The event scripts' current directory (CurrentDir, 0x1D3EEA0 in .bss; src/edrun.cpp): a typed view.
+    struct CurrentDir
+    {
+        uint8_t firstChar; // + 0x00: the path's first character (a 64-byte string; 0, empty, after EdInitEventParamSimple)
+        uint8_t gap001[0x3F];
+    };
+    static_assert(sizeof(CurrentDir) == 0x40);
+    static_assert(offsetof(CurrentDir, firstChar) == 0x0);
+    // the event scripts' current directory (_SET_CURRENT_DIR; put before file names by GetFileName)
+    constexpr uint32_t kCurrentDir = 0x1D3EEA0;
+    inline CurrentDir &currentDir(uint8_t *ram) { return *Ptr<CurrentDir>{ram, kCurrentDir}; }
+    // </view CurrentDir>
+
+    // <view DebugSetting44Names>
+    // The debug information page's names for debugStatus.setting44 (@1554, six string pointers, 0x26B160 in .data; src/debugmenu.cpp DebugInfomationDraw): a typed view.
+    struct DebugSetting44Names
+    {
+        uint8_t gap000[0x10];
+        uint64_t names45; // + 0x10: the names of values 4 and 5 (two string pointers, printed by sprintf)
+    };
+    static_assert(sizeof(DebugSetting44Names) == 0x18);
+    static_assert(offsetof(DebugSetting44Names, names45) == 0x10);
+    // the debug page's names for debugStatus.setting44
+    constexpr uint32_t kDebugSetting44Names = 0x26B160;
+    inline DebugSetting44Names &debugSetting44Names(uint8_t *ram) { return *Ptr<DebugSetting44Names>{ram, kDebugSetting44Names}; }
+    // </view DebugSetting44Names>
+
+    // <view DebugSetting50Names>
+    // The debug information page's names for debugStatus.setting50 (@1558, three string pointers, 0x26B178 in .data; src/debugmenu.cpp DebugInfomationDraw): a typed view.
+    struct DebugSetting50Names
+    {
+        uint8_t gap000[0x8];
+        uint32_t name2; // + 0x08: the name of value 2 (string pointer, printed by sprintf)
+    };
+    static_assert(sizeof(DebugSetting50Names) == 0xC);
+    static_assert(offsetof(DebugSetting50Names, name2) == 0x8);
+    // the debug page's names for debugStatus.setting50
+    constexpr uint32_t kDebugSetting50Names = 0x26B178;
+    inline DebugSetting50Names &debugSetting50Names(uint8_t *ram) { return *Ptr<DebugSetting50Names>{ram, kDebugSetting50Names}; }
+    // </view DebugSetting50Names>
+
+    // <view DngComStatusInit>
+    // DngComStatus's 24-byte local's initial values (@791, 0x292E70 in .data; src/mainmenu.cpp): a typed view.
+    struct DngComStatusInit
+    {
+        uint8_t gap000[0x10];
+        uint64_t dword10; // + 0x10: used by DngComStatus (copied to the stack)
+    };
+    static_assert(sizeof(DngComStatusInit) == 0x18);
+    static_assert(offsetof(DngComStatusInit, dword10) == 0x10);
+    // DngComStatus's 24-byte local's initial values
+    constexpr uint32_t kDngComStatusInit = 0x292E70;
+    inline DngComStatusInit &dngComStatusInit(uint8_t *ram) { return *Ptr<DngComStatusInit>{ram, kDngComStatusInit}; }
+    // </view DngComStatusInit>
+
+    // <view DranMapField>
+    // The dungeon's dran map field (DranMapField, a CDranMapField, 0x1DE6200 in the dungeon overlay's .bss: its first 0xD440 bytes twelve 0x11B0-byte models GameInit calls; nowDranMapField; src/dunmain.cpp): a typed view.
+    struct DranMapField
+    {
+        uint8_t gap000[0xD4A0];
+        uint32_t wordD4A0; // + 0xD4A0: used by GameInit (cleared at the floor's start)
+        uint32_t wordD4A4; // + 0xD4A4: used by GameInit (cleared at the floor's start)
+        uint8_t gapD4A8[0x8];
+    };
+    static_assert(sizeof(DranMapField) == 0xD4B0);
+    static_assert(offsetof(DranMapField, wordD4A0) == 0xD4A0);
+    static_assert(offsetof(DranMapField, wordD4A4) == 0xD4A4);
+    // the dungeon's dran map field (nowDranMapField)
+    constexpr uint32_t kDranMapField = 0x1DE6200;
+    inline DranMapField &dranMapField(uint8_t *ram) { return *Ptr<DranMapField>{ram, kDranMapField}; }
+    // </view DranMapField>
+
+    // <view DrinkFrame>
+    // The drink's frame by character (@5631, 6 floats at 0x1DC28A0 in the dungeon overlay's .bss/.data; src/dunbattle.cpp BattleActionDrink): a typed view.
+    struct DrinkFrame
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara4And5; // + 0x10: characters 4 and 5's frames (float bits)
+    };
+    static_assert(sizeof(DrinkFrame) == 0x18);
+    static_assert(offsetof(DrinkFrame, chara4And5) == 0x10);
+    // the motion frame (float bits) BattleActionDrink compares with, per character
+    constexpr uint32_t kDrinkFrame = 0x1DC28A0;
+    inline DrinkFrame &drinkFrame(uint8_t *ram) { return *Ptr<DrinkFrame>{ram, kDrinkFrame}; }
+    // </view DrinkFrame>
+
+    // <view DunBattleMenuParams>
+    // The dungeon's battle menu parameters (@2646, 5 ints at 0x1DC2790 in the dungeon overlay's .bss/.data; src/dunmove.cpp MoveChara): a typed view.
+    struct DunBattleMenuParams
+    {
+        uint8_t gap000[0x10];
+        uint32_t menuTexBlock; // + 0x10: the menu texture block (BattleMenuInit's fifth parameter, kept in menuTexBlock)
+    };
+    static_assert(sizeof(DunBattleMenuParams) == 0x14);
+    static_assert(offsetof(DunBattleMenuParams, menuTexBlock) == 0x10);
+    // the parameters MoveChara hands to BattleMenuInit
+    constexpr uint32_t kDunBattleMenuParams = 0x1DC2790;
+    inline DunBattleMenuParams &dunBattleMenuParams(uint8_t *ram) { return *Ptr<DunBattleMenuParams>{ram, kDunBattleMenuParams}; }
+    // </view DunBattleMenuParams>
+
+    // <view DunCharaFirstWeapon>
+    // The characters' first weapon numbers (@4999, 6 ints at 0x1DC27D0 in the dungeon overlay's .bss/.data; src/dunbattle.cpp LoadWeapon2): a typed view.
+    struct DunCharaFirstWeapon
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara4And5; // + 0x10: characters 4 and 5's first weapon numbers (subtracted from the weapon's for BtGetWeaponNamePath2)
+    };
+    static_assert(sizeof(DunCharaFirstWeapon) == 0x18);
+    static_assert(offsetof(DunCharaFirstWeapon, chara4And5) == 0x10);
+    // the number each character's weapons start at
+    constexpr uint32_t kDunCharaFirstWeapon = 0x1DC27D0;
+    inline DunCharaFirstWeapon &dunCharaFirstWeapon(uint8_t *ram) { return *Ptr<DunCharaFirstWeapon>{ram, kDunCharaFirstWeapon}; }
+    // </view DunCharaFirstWeapon>
+
+    // <view DunEnterBoardInit>
+    // DunEnterBoard's 24-byte local table's initial values (@1074, 0x2941C0 in .data; src/dunenter.cpp): a typed view.
+    struct DunEnterBoardInit
+    {
+        uint8_t gap000[0x10];
+        uint64_t dword10; // + 0x10: used by DunEnterBoard (copied to the stack; the copy is not read after)
+    };
+    static_assert(sizeof(DunEnterBoardInit) == 0x18);
+    static_assert(offsetof(DunEnterBoardInit, dword10) == 0x10);
+    // DunEnterBoard's 24-byte local table's initial values
+    constexpr uint32_t kDunEnterBoardInit = 0x2941C0;
+    inline DunEnterBoardInit &dunEnterBoardInit(uint8_t *ram) { return *Ptr<DunEnterBoardInit>{ram, kDunEnterBoardInit}; }
+    // </view DunEnterBoardInit>
+
+    // <view EbDrawRect>
+    // The edit button intro's wipe rect (draw_rect, 0x1D18F60 in .bss/.data; src/editbutton.cpp EBInitIntro, EBIntroLoop, EBDraw): a typed view.
+    struct EbDrawRect
+    {
+        uint32_t x; // + 0x00: the wipe's left edge (640 minus its width; 0 at the end), added x16 to the boxes
+        uint32_t y; // + 0x04: the wipe's top (0)
+        uint32_t w; // + 0x08: the wipe's width (grows 6.4 a frame to 640)
+        uint32_t h; // + 0x0C: the wipe's height (448)
+    };
+    static_assert(sizeof(EbDrawRect) == 0x10);
+    static_assert(offsetof(EbDrawRect, x) == 0x0);
+    static_assert(offsetof(EbDrawRect, y) == 0x4);
+    static_assert(offsetof(EbDrawRect, w) == 0x8);
+    static_assert(offsetof(EbDrawRect, h) == 0xC);
+    // the edit button intro's wipe rect (x, y, width, height)
+    constexpr uint32_t kEbDrawRect = 0x1D18F60;
+    inline EbDrawRect &ebDrawRect(uint8_t *ram) { return *Ptr<EbDrawRect>{ram, kEbDrawRect}; }
+    // </view EbDrawRect>
+
+    // <view EbMotion>
+    // The edit button sequence's motions (eb_motion, 32 entries of 5 words at 0x266B90 in .bss/.data; src/editbutton.cpp EBInit): a typed view.
+    struct EbMotion
+    {
+        uint32_t motion0; // + 0x00: the first entry's motion number (-1 ends the table; set to -1 by EBInit)
+        uint8_t gap004[0x27C];
+    };
+    static_assert(sizeof(EbMotion) == 0x280);
+    static_assert(offsetof(EbMotion, motion0) == 0x0);
+    // the button sequence's motion table (motion, start, end, speed, frames)
+    constexpr uint32_t kEbMotion = 0x266B90;
+    inline EbMotion &ebMotion(uint8_t *ram) { return *Ptr<EbMotion>{ram, kEbMotion}; }
+    // </view EbMotion>
+
+    // <view EdEventScript>
+    // The town event's script runner (EdEventScript, a CRunScript, 0x1D4A430 in .bss/.data; src/edevent.cpp EdEventMode, src/edrun.cpp): a typed view.
+    struct EdEventScript
+    {
+        uint8_t gap000[0x34];
+        uint32_t finished; // + 0x34: 1 once the script ran to its end (set by CRunScript::exe); EdEventMode then finishes the event
+        uint8_t gap038[0x10];
+    };
+    static_assert(sizeof(EdEventScript) == 0x48);
+    static_assert(offsetof(EdEventScript, finished) == 0x34);
+    // the town event's script runner (CRunScript)
+    constexpr uint32_t kEdEventScript = 0x1D4A430;
+    inline EdEventScript &edEventScript(uint8_t *ram) { return *Ptr<EdEventScript>{ram, kEdEventScript}; }
+    // </view EdEventScript>
+
+    // <view EdMapJumpInit>
+    // EdMapJump's 20-byte local's initial values (@691, 0x269950 in .data; src/mapjump.cpp): a typed view.
+    struct EdMapJumpInit
+    {
+        uint8_t gap000[0x10];
+        uint32_t word10; // + 0x10: used by EdMapJump (copied to the stack; the copy is not read after)
+    };
+    static_assert(sizeof(EdMapJumpInit) == 0x14);
+    static_assert(offsetof(EdMapJumpInit, word10) == 0x10);
+    // EdMapJump's 20-byte local's initial values
+    constexpr uint32_t kEdMapJumpInit = 0x269950;
+    inline EdMapJumpInit &edMapJumpInit(uint8_t *ram) { return *Ptr<EdMapJumpInit>{ram, kEdMapJumpInit}; }
+    // </view EdMapJumpInit>
+
+    // <view EditInTexData>
+    // The interior's texture list (texdata$1374, a function-static at 0x26A6B0 in .bss/.data; src/editin.cpp LoadTexture): a typed view.
+    struct EditInTexData
+    {
+        uint32_t tex0; // + 0x00: the texture data's address: the entry's buffer, or its pack's file found by GetPackFileExt
+        uint8_t gap004[0xBC];
+    };
+    static_assert(sizeof(EditInTexData) == 0xC0);
+    static_assert(offsetof(EditInTexData, tex0) == 0x0);
+    // the texture list LoadTexture hands to LoadTextureBlockEX
+    constexpr uint32_t kEditInTexData = 0x26A6B0;
+    inline EditInTexData &editInTexData(uint8_t *ram) { return *Ptr<EditInTexData>{ram, kEditInTexData}; }
+    // </view EditInTexData>
+
+    // <view EditPartsInfo>
+    // The town editor's parts info (EditPartsInfo, a CEditPartsInfo, 0x1D19BF0 in .bss: a count, then 24 flag words from + 4; src/editmain.cpp): a typed view.
+    struct EditPartsInfo
+    {
+        uint32_t goalCount; // + 0x00: the count of set flags among the 24 words from + 4 that ends the editing (EditLoop: FadeOutToEvent(0x83, 9))
+        uint8_t gap004[0x40];
+        uint32_t flag16; // + 0x44: the 17th of the 24 flag words from + 4 (EditLoop: set on map 1 before game flag 0x14, FadeOutToEvent(0xB, 0xA))
+        uint8_t gap048[0x15E0];
+    };
+    static_assert(sizeof(EditPartsInfo) == 0x1628);
+    static_assert(offsetof(EditPartsInfo, goalCount) == 0x0);
+    static_assert(offsetof(EditPartsInfo, flag16) == 0x44);
+    // the town editor's parts info (CEditPartsInfo)
+    constexpr uint32_t kEditPartsInfo = 0x1D19BF0;
+    inline EditPartsInfo &editPartsInfo(uint8_t *ram) { return *Ptr<EditPartsInfo>{ram, kEditPartsInfo}; }
+    // </view EditPartsInfo>
+
+    // <view EscapeHelpMes>
+    // DrawEscapeItem's message numbers by the menu's language, for commonMenuMes1's window (@6188, 0x2937B0 in .data, copied to its stack: 0x138, then 0x1A8 for the six others; src/itemmenu.cpp): a typed view.
+    struct EscapeHelpMes
+    {
+        uint8_t gap000[0x8];
+        uint32_t lang45Mes; // + 0x08: languages 4 and 5's message numbers (0x1A8, 0x1A8; two halves)
+        uint16_t lang6Mes; // + 0x0C: language 6's message number (0x1A8)
+    };
+    static_assert(sizeof(EscapeHelpMes) == 0x10); // the object is 0xE bytes: the rest is tail padding
+    static_assert(offsetof(EscapeHelpMes, lang45Mes) == 0x8);
+    static_assert(offsetof(EscapeHelpMes, lang6Mes) == 0xC);
+    // DrawEscapeItem's message numbers by language (@6188)
+    constexpr uint32_t kEscapeHelpMes = 0x2937B0;
+    inline EscapeHelpMes &escapeHelpMes(uint8_t *ram) { return *Ptr<EscapeHelpMes>{ram, kEscapeHelpMes}; }
+    // </view EscapeHelpMes>
+
+    // <view EscapeHelpWinArgs>
+    // DrawEscapeItem's first float for MenuHelpWinDraw by the menu's language (@6185, 0x293790 in .data, copied to its stack: 8.6, then 9.0 for the six others; src/itemmenu.cpp): a typed view.
+    struct EscapeHelpWinArgs
+    {
+        uint8_t gap000[0x10];
+        uint64_t lang45Arg; // + 0x10: languages 4 and 5's (9.0, 9.0; two floats in one doubleword)
+        uint32_t lang6Arg; // + 0x18: language 6's (9.0; float bits)
+    };
+    static_assert(sizeof(EscapeHelpWinArgs) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(EscapeHelpWinArgs, lang45Arg) == 0x10);
+    static_assert(offsetof(EscapeHelpWinArgs, lang6Arg) == 0x18);
+    // DrawEscapeItem's help window floats by language (@6185)
+    constexpr uint32_t kEscapeHelpWinArgs = 0x293790;
+    inline EscapeHelpWinArgs &escapeHelpWinArgs(uint8_t *ram) { return *Ptr<EscapeHelpWinArgs>{ram, kEscapeHelpWinArgs}; }
+    // </view EscapeHelpWinArgs>
+
+    // <view ExistItemList>
+    // ExistItemMenu's three-word local list: the weapon model and the texture written in, -1 after (@4433, 0x2934B8 in .data, copied to its stack; src/itemmenu.cpp): a typed view.
+    struct ExistItemList
+    {
+        uint8_t gap000[0x8];
+        uint32_t endMark; // + 0x08: -1, after the weapon model and the texture
+    };
+    static_assert(sizeof(ExistItemList) == 0xC);
+    static_assert(offsetof(ExistItemList, endMark) == 0x8);
+    // ExistItemMenu's local list (@4433)
+    constexpr uint32_t kExistItemList = 0x2934B8;
+    inline ExistItemList &existItemList(uint8_t *ram) { return *Ptr<ExistItemList>{ram, kExistItemList}; }
+    // </view ExistItemList>
+
+    // <view EzMidiBuffer>
+    // The ezMidi calls' send and receive buffer (sbuff, 0x1CECE80 in .bss; src/motion.cpp): a typed view.
+    struct EzMidiBuffer
+    {
+        uint32_t value; // + 0x00: ezMidi's second argument sent (on the short call), the call's answer read back
+        uint8_t gap004[0x3C];
+    };
+    static_assert(sizeof(EzMidiBuffer) == 0x40);
+    static_assert(offsetof(EzMidiBuffer, value) == 0x0);
+    // EzMidiBuffer by its fields, each looked up on its own: an object across a native region's end (above).
+    struct EzMidiBufferFields
+    {
+        uint32_t &value;
+    };
+    // the ezMidi calls' send and receive buffer
+    constexpr uint32_t kEzMidiBuffer = 0x1CECE80;
+    inline EzMidiBufferFields ezMidiBuffer(uint8_t *ram)
+    {
+        const uint32_t o = kEzMidiBuffer;
+        if (uint8_t *p = viewWhole(ram, o, 0x40))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}};
+    }
+    // </view EzMidiBuffer>
+
+    // <view EzMidiClient>
+    // The ezMidi IOP module's RPC client (gCd, 0x1CECEC0 in .bss; src/motion.cpp): a typed view.
+    struct EzMidiClient
+    {
+        uint8_t gap000[0x24];
+        uint32_t server; // + 0x24: nonzero once bound to the IOP server (0x12346); ezMidiInit binds until it is
+    };
+    static_assert(sizeof(EzMidiClient) == 0x28);
+    static_assert(offsetof(EzMidiClient, server) == 0x24);
+    // EzMidiClient by its fields, each looked up on its own: an object across a native region's end (above).
+    struct EzMidiClientFields
+    {
+        uint32_t &server;
+    };
+    // the ezMidi IOP module's RPC client
+    constexpr uint32_t kEzMidiClient = 0x1CECEC0;
+    inline EzMidiClientFields ezMidiClient(uint8_t *ram)
+    {
+        const uint32_t o = kEzMidiClient;
+        if (uint8_t *p = viewWhole(ram, o, 0x28))
+            return {*reinterpret_cast<uint32_t *>(p + 0x24)};
+        return {*Ptr<uint32_t>{ram, o + 0x24}};
+    }
+    // </view EzMidiClient>
+
+    // <view FMatrix>
+    // The program's 4x4 float matrices (sceVu0FMATRIX) at fixed addresses: a typed view.
+    struct FMatrix
+    {
+        uint32_t m00; // + 0x00: light 0's direction x (LightSet; float bits)
+        uint32_t m01; // + 0x04: light 1's direction x (LightSet; float bits)
+        uint8_t gap008[0x4];
+        uint32_t m03; // + 0x0C: the point light's direction x (AtraLight; float bits)
+        uint32_t m10; // + 0x10: light 0's direction y (LightSet; a constant from DrawProcI; float bits)
+        uint32_t m11; // + 0x14: light 1's direction y (LightSet; float bits)
+        uint8_t gap018[0x4];
+        uint32_t m13; // + 0x1C: the point light's direction y (AtraLight; float bits)
+        uint32_t m20; // + 0x20: light 0's direction z (LightSet; float bits)
+        uint32_t m21; // + 0x24: light 1's direction z (LightSet; float bits)
+        uint32_t m22; // + 0x28: row 2, column 2 (0: cleared)
+        uint32_t m23; // + 0x2C: the point light's direction z (AtraLight; float bits)
+        uint8_t gap030[0xC];
+        uint32_t m33; // + 0x3C: row 3, column 3 (0 from AtraLight)
+    };
+    static_assert(sizeof(FMatrix) == 0x40);
+    static_assert(offsetof(FMatrix, m00) == 0x0);
+    static_assert(offsetof(FMatrix, m01) == 0x4);
+    static_assert(offsetof(FMatrix, m03) == 0xC);
+    static_assert(offsetof(FMatrix, m10) == 0x10);
+    static_assert(offsetof(FMatrix, m11) == 0x14);
+    static_assert(offsetof(FMatrix, m13) == 0x1C);
+    static_assert(offsetof(FMatrix, m20) == 0x20);
+    static_assert(offsetof(FMatrix, m21) == 0x24);
+    static_assert(offsetof(FMatrix, m22) == 0x28);
+    static_assert(offsetof(FMatrix, m23) == 0x2C);
+    static_assert(offsetof(FMatrix, m33) == 0x3C);
+    // the title's light direction matrix (light)
+    constexpr uint32_t kTitleLightMatrix = 0x251B80;
+    inline FMatrix &titleLightMatrix(uint8_t *ram) { return *Ptr<FMatrix>{ram, kTitleLightMatrix}; }
+    // the zero matrix (mgZeroMatrix)
+    constexpr uint32_t kMgZeroMatrix = 0x1C7A740;
+    inline FMatrix &mgZeroMatrix(uint8_t *ram) { return *Ptr<FMatrix>{ram, kMgZeroMatrix}; }
+    // </view FMatrix>
+
+    // <view FVector>
+    // The program's 16-byte float vectors (sceVu0FVECTOR: x, y, z, w) at fixed addresses: a typed view.
+    struct FVector
+    {
+        uint32_t x; // + 0x00: the ambient's first component (float bits; from the model table in OPMdsLoad)
+        uint32_t y; // + 0x04: the cursor's y (float bits; the picked height)
+        uint32_t z; // + 0x08: the ambient's third component (float bits)
+        uint32_t w; // + 0x0C: w (float bits; 1.0 from ParamDraw)
+    };
+    static_assert(sizeof(FVector) == 0x10);
+    static_assert(offsetof(FVector, x) == 0x0);
+    static_assert(offsetof(FVector, y) == 0x4);
+    static_assert(offsetof(FVector, z) == 0x8);
+    static_assert(offsetof(FVector, w) == 0xC);
+    // FVector by its fields, each looked up on its own: an object across a native region's end (above).
+    struct FVectorFields
+    {
+        uint32_t &x;
+        uint32_t &y;
+        uint32_t &z;
+        uint32_t &w;
+    };
+    // the town editor's cursor place
+    constexpr uint32_t kNowCursorPos = 0x1D35C40;
+    inline FVector &nowCursorPos(uint8_t *ram) { return *Ptr<FVector>{ram, kNowCursorPos}; }
+    // the town editor's parts cursor place
+    constexpr uint32_t kNowPartsCursorPos = 0x1D359C0;
+    inline FVector &nowPartsCursorPos(uint8_t *ram) { return *Ptr<FVector>{ram, kNowPartsCursorPos}; }
+    // the opening's default ambient colour (MGSetAmbient's)
+    constexpr uint32_t kAmbientLight = 0x251C00;
+    inline FVector &ambientLight(uint8_t *ram) { return *Ptr<FVector>{ram, kAmbientLight}; }
+    // the player's knock-back vector
+    constexpr uint32_t kBlowVelo = 0x1DC2570;
+    inline FVector &blowVelo(uint8_t *ram) { return *Ptr<FVector>{ram, kBlowVelo}; }
+    // the fishing hook's place
+    constexpr uint32_t kFishhook = 0x1D56440;
+    inline FVector &fishhook(uint8_t *ram) { return *Ptr<FVector>{ram, kFishhook}; }
+    // the town editor character's held place
+    constexpr uint32_t kFixCharaPos = 0x1D35950;
+    inline FVector &fixCharaPos(uint8_t *ram) { return *Ptr<FVector>{ram, kFixCharaPos}; }
+    // the town editor character's held rotation
+    constexpr uint32_t kFixCharaRot = 0x1D35960;
+    inline FVector &fixCharaRot(uint8_t *ram) { return *Ptr<FVector>{ram, kFixCharaRot}; }
+    // the lock-on marker's place
+    constexpr uint32_t kIventPos = 0x1EB6410;
+    inline FVector &iventPos(uint8_t *ram) { return *Ptr<FVector>{ram, kIventPos}; }
+    // the dungeon floor's ambient light (set from TEIGI_AMBIENT by TEIGIMdsLoad)
+    constexpr uint32_t kMainAmbientLight = 0x1DF8730;
+    inline FVector &mainAmbientLight(uint8_t *ram) { return *Ptr<FVector>{ram, kMainAmbientLight}; }
+    // the world map's marker's step per frame (mapmovev)
+    constexpr uint32_t kMapMoveStep = 0x2936D0;
+    inline FVector &mapMoveStep(uint8_t *ram) { return *Ptr<FVector>{ram, kMapMoveStep}; }
+    // the world map's marker position (mapo)
+    constexpr uint32_t kMapMovePos = 0x2936C0;
+    inline FVector &mapMovePos(uint8_t *ram) { return *Ptr<FVector>{ram, kMapMovePos}; }
+    // the unit vector (mgUnitVector)
+    constexpr uint32_t kMgUnitVector = 0x1C7A6D0;
+    inline FVector &mgUnitVector(uint8_t *ram) { return *Ptr<FVector>{ram, kMgUnitVector}; }
+    // the unit vector with w 0 (mgUnitVector2)
+    constexpr uint32_t kMgUnitVector2 = 0x1C7A6E0;
+    inline FVector &mgUnitVector2(uint8_t *ram) { return *Ptr<FVector>{ram, kMgUnitVector2}; }
+    // the zero vector (mgZeroVector)
+    constexpr uint32_t kMgZeroVector = 0x1C7A6C0;
+    inline FVector &mgZeroVector(uint8_t *ram) { return *Ptr<FVector>{ram, kMgZeroVector}; }
+    // the zero vector with w 1 (mgZeroVector2)
+    constexpr uint32_t kMgZeroVector2 = 0x1C7A6F0;
+    inline FVector &mgZeroVector2(uint8_t *ram) { return *Ptr<FVector>{ram, kMgZeroVector2}; }
+    // the player's position change after MoveCheck
+    constexpr uint32_t kRefOff = 0x1F068A0;
+    inline FVectorFields refOff(uint8_t *ram)
+    {
+        const uint32_t o = kRefOff;
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
+    }
+    // MoveChara's static camera reference vector
+    constexpr uint32_t kMoveCharaReference = 0x1DC2760;
+    inline FVector &moveCharaReference(uint8_t *ram) { return *Ptr<FVector>{ram, kMoveCharaReference}; }
+    // EdMoveChara's static reference vector (its y a height the pad moves)
+    constexpr uint32_t kEdMoveReference = 0x266E90;
+    inline FVector &edMoveReference(uint8_t *ram) { return *Ptr<FVector>{ram, kEdMoveReference}; }
+    // the fishing rod's tip
+    constexpr uint32_t kRodTop = 0x1D56430;
+    inline FVector &rodTop(uint8_t *ram) { return *Ptr<FVector>{ram, kRodTop}; }
+    // the point Ruby's magic shot starts from
+    constexpr uint32_t kRubyEffectPos = 0x1F068B0;
+    inline FVectorFields rubyEffectPos(uint8_t *ram)
+    {
+        const uint32_t o = kRubyEffectPos;
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
+    }
+    // the dungeon floor's second ambient light (set from TEIGI_URA_AMBIENT by TEIGIMdsLoad)
+    constexpr uint32_t kSubAmbientLight = 0x1DF87C0;
+    inline FVector &subAmbientLight(uint8_t *ram) { return *Ptr<FVector>{ram, kSubAmbientLight}; }
+    // the right stick's x and y turned by the camera's horizontal angle
+    constexpr uint32_t kVelo2 = 0x1DC2560;
+    inline FVector &velo2(uint8_t *ram) { return *Ptr<FVector>{ram, kVelo2}; }
+    // the player's previous velocity
+    constexpr uint32_t kVeloOld = 0x1F00140;
+    inline FVector &veloOld(uint8_t *ram) { return *Ptr<FVector>{ram, kVeloOld}; }
+    // the event coordinates' turn (SetWorldCoord; only its y is used)
+    constexpr uint32_t kWorldCoordTurn = 0x1D3EEF0;
+    inline FVector &worldCoordTurn(uint8_t *ram) { return *Ptr<FVector>{ram, kWorldCoordTurn}; }
+    // </view FVector>
+
+    // <view FadeColour>
+    // The event screen's fade colour (fade_col, 0x1D3D1C0 in .bss; src/edscreen.cpp): a typed view.
+    struct FadeColour
+    {
+        uint32_t red; // + 0x00: the fade colour's red (float bits, 0..128)
+        uint32_t green; // + 0x04: the fade colour's green (float bits, 0..128)
+        uint32_t blue; // + 0x08: the fade colour's blue (float bits, 0..128)
+        uint32_t alpha; // + 0x0C: the fade colour's alpha (float bits, 0..128)
+    };
+    static_assert(sizeof(FadeColour) == 0x10);
+    static_assert(offsetof(FadeColour, red) == 0x0);
+    static_assert(offsetof(FadeColour, green) == 0x4);
+    static_assert(offsetof(FadeColour, blue) == 0x8);
+    static_assert(offsetof(FadeColour, alpha) == 0xC);
+    // the event screen's fade colour (EdGetFadeColor)
+    constexpr uint32_t kFadeColour = 0x1D3D1C0;
+    inline FadeColour &fadeColour(uint8_t *ram) { return *Ptr<FadeColour>{ram, kFadeColour}; }
+    // </view FadeColour>
+
+    // <view FishLinePoints>
+    // The fishing line's points (point, 24 16-byte vectors, 0x1D55E30 in .bss; src/fishing.cpp FishLineStep): a typed view.
+    struct FishLinePoints
+    {
+        uint8_t gap000[0x174];
+        uint32_t lastY; // + 0x174: the last point's y (float bits; fishPull added each step)
+        uint8_t gap178[0x8];
+    };
+    static_assert(sizeof(FishLinePoints) == 0x180);
+    static_assert(offsetof(FishLinePoints, lastY) == 0x174);
+    // the fishing line's 24 points
+    constexpr uint32_t kFishLinePoints = 0x1D55E30;
+    inline FishLinePoints &fishLinePoints(uint8_t *ram) { return *Ptr<FishLinePoints>{ram, kFishLinePoints}; }
+    // </view FishLinePoints>
+
+    // <view FishRecordXSteps>
+    // The fish record board's x steps (@3333, three words, 0x292AE8 in .data; src/fishing.cpp FishRecordViewBoard): a typed view.
+    struct FishRecordXSteps
+    {
+        uint8_t gap000[0x8];
+        uint32_t xStep2; // + 0x08: the x step after the third piece
+    };
+    static_assert(sizeof(FishRecordXSteps) == 0xC);
+    static_assert(offsetof(FishRecordXSteps, xStep2) == 0x8);
+    // the fish record board's x steps between its three pieces
+    constexpr uint32_t kFishRecordXSteps = 0x292AE8;
+    inline FishRecordXSteps &fishRecordXSteps(uint8_t *ram) { return *Ptr<FishRecordXSteps>{ram, kFishRecordXSteps}; }
+    // </view FishRecordXSteps>
+
+    // <view HealEffect>
+    // The healing water's effect (HealEffect, a CHealEffect, 0x1EC4B40 in the dungeon overlay's .bss; src/btstatus.cpp HealingWater, src/dunmain.cpp): a typed view.
+    struct HealEffect
+    {
+        uint8_t gap000[0x510];
+        uint32_t busy; // + 0x510: nonzero while the effect plays (HealingWater sets a new one only at 0; GameInit clears it)
+        uint8_t gap514[0xC];
+    };
+    static_assert(sizeof(HealEffect) == 0x520);
+    static_assert(offsetof(HealEffect, busy) == 0x510);
+    // the healing water's effect (CHealEffect)
+    constexpr uint32_t kHealEffect = 0x1EC4B40;
+    inline HealEffect &healEffect(uint8_t *ram) { return *Ptr<HealEffect>{ram, kHealEffect}; }
+    // </view HealEffect>
+
+    // <view HelpMsgLangOffsets>
+    // The main menu's right help message offsets by language (@998, seven pairs of signed bytes, 0x295560 in .data; src/personalboard.cpp GetMainMenuRightHelpMsgLangOffset): a typed view.
+    struct HelpMsgLangOffsets
+    {
+        uint8_t gap000[0x8];
+        uint32_t offsets45; // + 0x08: languages 4's and 5's offset pairs (four signed bytes)
+        uint16_t offsets6; // + 0x0C: language 6's offset pair (two signed bytes)
+    };
+    static_assert(sizeof(HelpMsgLangOffsets) == 0x10); // the object is 0xE bytes: the rest is tail padding
+    static_assert(offsetof(HelpMsgLangOffsets, offsets45) == 0x8);
+    static_assert(offsetof(HelpMsgLangOffsets, offsets6) == 0xC);
+    // the main menu's right help message offsets by language
+    constexpr uint32_t kHelpMsgLangOffsets = 0x295560;
+    inline HelpMsgLangOffsets &helpMsgLangOffsets(uint8_t *ram) { return *Ptr<HelpMsgLangOffsets>{ram, kHelpMsgLangOffsets}; }
+    // </view HelpMsgLangOffsets>
+
+    // <view HookPoints>
+    // The fishing line's three hook points (hookp, three 16-byte vectors, 0x1D562B0 in .bss; src/fishing.cpp FishLineInit, FishLineDraw): a typed view.
+    struct HookPoints
+    {
+        uint8_t gap000[0x10];
+        uint32_t point1X; // + 0x10: the second point's x (float bits; FishLineInit subtracts 1.0)
+        uint8_t gap014[0xC];
+        uint32_t point2X; // + 0x20: the third point's x (float bits; FishLineInit adds 1.0)
+        uint8_t gap024[0xC];
+    };
+    static_assert(sizeof(HookPoints) == 0x30);
+    static_assert(offsetof(HookPoints, point1X) == 0x10);
+    static_assert(offsetof(HookPoints, point2X) == 0x20);
+    // the fishing line's three hook points
+    constexpr uint32_t kHookp = 0x1D562B0;
+    inline HookPoints &hookp(uint8_t *ram) { return *Ptr<HookPoints>{ram, kHookp}; }
+    // </view HookPoints>
+
+    // <view IconAutoGetSlotX>
+    // The menu icons' slot x targets (@1515, 3 ints at 0x2959A0 in .bss/.data; src/saveusers.cpp CMenuIconAutoGet::IconAutoMove): a typed view.
+    struct IconAutoGetSlotX
+    {
+        uint8_t gap000[0x8];
+        uint32_t slot2X; // + 0x08: slot 2's target x (px; the icon moves a quarter of the way each frame)
+    };
+    static_assert(sizeof(IconAutoGetSlotX) == 0xC);
+    static_assert(offsetof(IconAutoGetSlotX, slot2X) == 0x8);
+    // the x each icon slot eases toward
+    constexpr uint32_t kIconAutoGetSlotX = 0x2959A0;
+    inline IconAutoGetSlotX &iconAutoGetSlotX(uint8_t *ram) { return *Ptr<IconAutoGetSlotX>{ram, kIconAutoGetSlotX}; }
+    // </view IconAutoGetSlotX>
+
+    // <view ImpurePtr>
+    // The C library's reentrancy pointer (_impure_ptr, 0x24FDEC in .bss/.data; src/runscript.cpp print, runerror, chk_int, CRunScript::exe): a typed view.
+    struct ImpurePtr
+    {
+        uint32_t reent; // + 0x00: the struct _reent pointer (its +0x8 stdout is flushed, its +0xC stderr printed to)
+    };
+    static_assert(sizeof(ImpurePtr) == 0x4);
+    static_assert(offsetof(ImpurePtr, reent) == 0x0);
+    // ImpurePtr by its fields, each looked up on its own: an object across a native region's end (above).
+    struct ImpurePtrFields
+    {
+        uint32_t &reent;
+    };
+    // the C library's _impure_ptr
+    constexpr uint32_t kImpurePtr = 0x24FDEC;
+    inline ImpurePtrFields impurePtr(uint8_t *ram)
+    {
+        const uint32_t o = kImpurePtr;
+        if (uint8_t *p = viewWhole(ram, o, 0x4))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}};
+    }
+    // </view ImpurePtr>
+
+    // <view ItemAutoGet>
+    // The debug item list's state (ItemAutoGet, 0x1DA8FC0 in .bss/.data; src/itemview.cpp DebugItemGetKey, DebugItemGetDraw, DrawItemDataView): a typed view.
+    struct ItemAutoGet
+    {
+        uint32_t select; // + 0x00: the selected item (0..319), turned into an Excel list number by ConvDebugSelectToExcelListNo
+        uint32_t page; // + 0x04: the list's page (64 items a page), changed by the L1/R1 keys
+        uint32_t view; // + 0x08: 1 while the selected item's model view is shown (key 0x100 switches it)
+    };
+    static_assert(sizeof(ItemAutoGet) == 0xC);
+    static_assert(offsetof(ItemAutoGet, select) == 0x0);
+    static_assert(offsetof(ItemAutoGet, page) == 0x4);
+    static_assert(offsetof(ItemAutoGet, view) == 0x8);
+    // the debug item list's select, page and view
+    constexpr uint32_t kDebugItemGet = 0x1DA8FC0;
+    inline ItemAutoGet &debugItemGet(uint8_t *ram) { return *Ptr<ItemAutoGet>{ram, kDebugItemGet}; }
+    // </view ItemAutoGet>
+
+    // <view ItemCursorOffsets>
+    // ItemMenuModeDraw's three (x, y) offsets the system cursor is moved toward (@5370, 0x293550 in .data, copied to its stack: (0, 0), (24, 24), (28, 13); src/itemmenu.cpp): a typed view.
+    struct ItemCursorOffsets
+    {
+        uint8_t gap000[0x8];
+        uint32_t offset2; // + 0x08: the third (x, y): 28, 13 (two halves)
+    };
+    static_assert(sizeof(ItemCursorOffsets) == 0xC);
+    static_assert(offsetof(ItemCursorOffsets, offset2) == 0x8);
+    // ItemMenuModeDraw's three cursor offsets (@5370)
+    constexpr uint32_t kItemCursorOffsets = 0x293550;
+    inline ItemCursorOffsets &itemCursorOffsets(uint8_t *ram) { return *Ptr<ItemCursorOffsets>{ram, kItemCursorOffsets}; }
+    // </view ItemCursorOffsets>
+
+    // <view ItemHelpWinArgs>
+    // ItemMenuModeDraw's first float for MenuHelpWinDraw by the menu's language (@5342, 0x293510 in .data, copied to its stack: 11.4, then 12.7 for the six others; src/itemmenu.cpp): a typed view.
+    struct ItemHelpWinArgs
+    {
+        uint8_t gap000[0x10];
+        uint64_t lang45Arg; // + 0x10: languages 4 and 5's (12.7, 12.7; two floats in one doubleword)
+        uint32_t lang6Arg; // + 0x18: language 6's (12.7; float bits)
+    };
+    static_assert(sizeof(ItemHelpWinArgs) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(ItemHelpWinArgs, lang45Arg) == 0x10);
+    static_assert(offsetof(ItemHelpWinArgs, lang6Arg) == 0x18);
+    // ItemMenuModeDraw's help window floats by language (@5342)
+    constexpr uint32_t kItemHelpWinArgs = 0x293510;
+    inline ItemHelpWinArgs &itemHelpWinArgs(uint8_t *ram) { return *Ptr<ItemHelpWinArgs>{ram, kItemHelpWinArgs}; }
+    // </view ItemHelpWinArgs>
+
+    // <view ItemIconName>
+    // The texture name "itemicon" DngActiveItemTextureCopy copies to its stack for setItemToReserved (@1707, 0x2942D0 in .data; src/itemmenu.cpp): a typed view.
+    struct ItemIconName
+    {
+        uint8_t gap000[0x8];
+        uint8_t terminator; // + 0x08: the name's terminating NUL
+    };
+    static_assert(sizeof(ItemIconName) == 0x9);
+    static_assert(offsetof(ItemIconName, terminator) == 0x8);
+    // the texture name "itemicon" (@1707)
+    constexpr uint32_t kItemIconName = 0x2942D0;
+    inline ItemIconName &itemIconName(uint8_t *ram) { return *Ptr<ItemIconName>{ram, kItemIconName}; }
+    // </view ItemIconName>
+
+    // <view ItemKindTable>
+    // The items' kinds by category (@1920, 3 ints at 0x295638 in .bss/.data; src/seiton.cpp WhatIsKindofItem): a typed view.
+    struct ItemKindTable
+    {
+        uint8_t gap000[0x8];
+        uint32_t kind2; // + 0x08: the kind for an item whose info's first byte is 2
+    };
+    static_assert(sizeof(ItemKindTable) == 0xC);
+    static_assert(offsetof(ItemKindTable, kind2) == 0x8);
+    // the kind WhatIsKindofItem returns for the item info's first byte
+    constexpr uint32_t kItemKindTable = 0x295638;
+    inline ItemKindTable &itemKindTable(uint8_t *ram) { return *Ptr<ItemKindTable>{ram, kItemKindTable}; }
+    // </view ItemKindTable>
+
+    // <view ItemModeHelpMes>
+    // ItemMenuMainKey's help message numbers by the item menu's mode, for atoraNameMes's window (@5068, 0x293500 in .data, copied to its stack: 0xB4, 0xB6, 0xB6, 0xB6, 0xB5, 0xB6; src/itemmenu.cpp): a typed view.
+    struct ItemModeHelpMes
+    {
+        uint8_t gap000[0x8];
+        uint32_t mode45Mes; // + 0x08: modes 4 and 5's message numbers (0xB5, 0xB6; two halves)
+    };
+    static_assert(sizeof(ItemModeHelpMes) == 0xC);
+    static_assert(offsetof(ItemModeHelpMes, mode45Mes) == 0x8);
+    // ItemMenuMainKey's help message numbers by mode (@5068)
+    constexpr uint32_t kItemModeHelpMes = 0x293500;
+    inline ItemModeHelpMes &itemModeHelpMes(uint8_t *ram) { return *Ptr<ItemModeHelpMes>{ram, kItemModeHelpMes}; }
+    // </view ItemModeHelpMes>
+
+    // <view ItemModeMes>
+    // ItemMenuMainKey's message numbers by the item menu's mode, for its common message window (@4996, 0x2934E0 in .data, copied to its stack: -1, 0xC1, 0xBF, 0xBD, -1, -1, -1; -1 none; src/itemmenu.cpp): a typed view.
+    struct ItemModeMes
+    {
+        uint8_t gap000[0x10];
+        uint64_t mode45Mes; // + 0x10: modes 4 and 5's message numbers (-1, -1: none; two words in one doubleword)
+        uint32_t mode6Mes; // + 0x18: mode 6's message number (-1: none)
+    };
+    static_assert(sizeof(ItemModeMes) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(ItemModeMes, mode45Mes) == 0x10);
+    static_assert(offsetof(ItemModeMes, mode6Mes) == 0x18);
+    // ItemMenuMainKey's message numbers by mode (@4996)
+    constexpr uint32_t kItemModeMes = 0x2934E0;
+    inline ItemModeMes &itemModeMes(uint8_t *ram) { return *Ptr<ItemModeMes>{ram, kItemModeMes}; }
+    // </view ItemModeMes>
+
+    // <view ItemModePos>
+    // ItemMenuModeDraw's (x, y) half pairs by the item menu's mode (@5345, 0x293530 in .data, copied to its stack; mode 0's and mode 5's y replaced from the board cursor; src/itemmenu.cpp): a typed view.
+    struct ItemModePos
+    {
+        uint8_t gap000[0x10];
+        uint64_t mode45Pos; // + 0x10: modes 4 and 5's (x, y): (0, 0), (282, 0) (four halves in one doubleword)
+        uint32_t mode6Pos; // + 0x18: mode 6's (x, y): (0, 0) (two halves)
+    };
+    static_assert(sizeof(ItemModePos) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(ItemModePos, mode45Pos) == 0x10);
+    static_assert(offsetof(ItemModePos, mode6Pos) == 0x18);
+    // ItemMenuModeDraw's (x, y) by mode (@5345)
+    constexpr uint32_t kItemModePos = 0x293530;
+    inline ItemModePos &itemModePos(uint8_t *ram) { return *Ptr<ItemModePos>{ram, kItemModePos}; }
+    // </view ItemModePos>
+
+    // <view ItemOpenBig>
+    // The big treasure box's lid model (itemOpenBig, 0x1EB5F90 in the dungeon overlay's .bss; src/btmini.cpp): a typed view.
+    struct ItemOpenBig
+    {
+        uint32_t model; // + 0x00: the lid's model (CFrame pointer), turned by BtGetTreasureboxBig_Init
+        uint8_t gap004[0x84];
+        uint32_t word88; // + 0x88: set to 10.0 (float bits) by BtGetTreasureboxBig_Loop as the motions start (the other boxes' models take frame 10 at +0x20)
+        uint8_t gap08C[0x14];
+    };
+    static_assert(sizeof(ItemOpenBig) == 0xA0);
+    static_assert(offsetof(ItemOpenBig, model) == 0x0);
+    static_assert(offsetof(ItemOpenBig, word88) == 0x88);
+    // the big treasure box's lid (a CMotionModel: "dun/etc/itemget_b/d01i01m")
+    constexpr uint32_t kItemOpenBig = 0x1EB5F90;
+    inline ItemOpenBig &itemOpenBig(uint8_t *ram) { return *Ptr<ItemOpenBig>{ram, kItemOpenBig}; }
+    // </view ItemOpenBig>
+
+    // <view ItemOpenBigFx>
+    // The big treasure box's opening effect model (itemOpenBigFx, a CMotionModel, 0x1EB6030 in the dungeon overlay's .bss; src/dunmain.cpp LoadData, MainDraw): a typed view.
+    struct ItemOpenBigFx
+    {
+        uint32_t mds; // + 0x00: the model loaded from its pack (CMotionModel::LoadPack); MainDraw draws it with MGDraw while btBigBoxShown
+        uint8_t gap004[0x9C];
+    };
+    static_assert(sizeof(ItemOpenBigFx) == 0xA0);
+    static_assert(offsetof(ItemOpenBigFx, mds) == 0x0);
+    // the big treasure box's opening effect model (a CMotionModel)
+    constexpr uint32_t kItemOpenBigFx = 0x1EB6030;
+    inline ItemOpenBigFx &itemOpenBigFx(uint8_t *ram) { return *Ptr<ItemOpenBigFx>{ram, kItemOpenBigFx}; }
+    // </view ItemOpenBigFx>
+
+    // <view ItemOpenSmall>
+    // The small treasure box's lid model (itemOpenSmall, 0x1EB5E50 in the dungeon overlay's .bss; src/btmini.cpp): a typed view.
+    struct ItemOpenSmall
+    {
+        uint32_t model; // + 0x00: the lid's model (CFrame pointer), turned by BtGetTreasureboxSmall_Init
+        uint8_t gap004[0x1C];
+        uint32_t motionFrame; // + 0x20: the motion's frame (float bits; 10.0 as the box opens)
+        uint8_t gap024[0x7C];
+    };
+    static_assert(sizeof(ItemOpenSmall) == 0xA0);
+    static_assert(offsetof(ItemOpenSmall, model) == 0x0);
+    static_assert(offsetof(ItemOpenSmall, motionFrame) == 0x20);
+    // the small treasure box's lid (a CMotionModel: "dun/etc/itemget_s/d01i02m")
+    constexpr uint32_t kItemOpenSmall = 0x1EB5E50;
+    inline ItemOpenSmall &itemOpenSmall(uint8_t *ram) { return *Ptr<ItemOpenSmall>{ram, kItemOpenSmall}; }
+    // </view ItemOpenSmall>
+
+    // <view ItemShopFocusMes>
+    // The item shop's message by focus (@2851, 3 ints at 0x2929B0 in .bss/.data; src/itemshop.cpp ItemShopDraw2): a typed view.
+    struct ItemShopFocusMes
+    {
+        uint8_t gap000[0x8];
+        uint32_t focus2Mes; // + 0x08: focus 2's message id (shown in atoraNameMes)
+    };
+    static_assert(sizeof(ItemShopFocusMes) == 0xC);
+    static_assert(offsetof(ItemShopFocusMes, focus2Mes) == 0x8);
+    // the message id of each shopMenu.focus
+    constexpr uint32_t kItemShopFocusMes = 0x2929B0;
+    inline ItemShopFocusMes &itemShopFocusMes(uint8_t *ram) { return *Ptr<ItemShopFocusMes>{ram, kItemShopFocusMes}; }
+    // </view ItemShopFocusMes>
+
+    // <view ItemShopMesOffsets>
+    // The item shop's message offsets by language (@2860, 7 pairs of signed bytes at 0x2929C0 in .bss/.data; src/itemshop.cpp ItemShopDraw2): a typed view.
+    struct ItemShopMesOffsets
+    {
+        uint8_t gap000[0x8];
+        uint32_t lang4And5; // + 0x08: languages 4 and 5's offsets (x added to 0x12C, y to 0x64)
+        uint16_t lang6; // + 0x0C: language 6's offsets (x added to 0x12C, y to 0x64)
+    };
+    static_assert(sizeof(ItemShopMesOffsets) == 0x10); // the object is 0xE bytes: the rest is tail padding
+    static_assert(offsetof(ItemShopMesOffsets, lang4And5) == 0x8);
+    static_assert(offsetof(ItemShopMesOffsets, lang6) == 0xC);
+    // the x and y offsets (signed bytes) of commonMenuMes1 per language
+    constexpr uint32_t kItemShopMesOffsets = 0x2929C0;
+    inline ItemShopMesOffsets &itemShopMesOffsets(uint8_t *ram) { return *Ptr<ItemShopMesOffsets>{ram, kItemShopMesOffsets}; }
+    // </view ItemShopMesOffsets>
+
+    // <view KeyChoices>
+    // CMonstorUnit::SetKey's three values, one taken by index as the key (@606, 0x2917F0 in .data, copied to its stack: 196, 198, 205; src/monstorunit.cpp): a typed view.
+    struct KeyChoices
+    {
+        uint8_t gap000[0x8];
+        uint32_t choice2; // + 0x08: the third value (205)
+    };
+    static_assert(sizeof(KeyChoices) == 0xC);
+    static_assert(offsetof(KeyChoices, choice2) == 0x8);
+    // SetKey's three values (@606)
+    constexpr uint32_t kKeyChoices = 0x2917F0;
+    inline KeyChoices &keyChoices(uint8_t *ram) { return *Ptr<KeyChoices>{ram, kKeyChoices}; }
+    // </view KeyChoices>
+
+    // <view LangsetAlpha>
+    // The language screen's rows' alphas (Alpha, 0x1DABC80 in .bss; LangsetDraw; src/gamemain.cpp): a typed view.
+    struct LangsetAlpha
+    {
+        uint32_t row0Alpha; // + 0x00: row 0's alpha for Fader::Get (64; 128 under the cursor)
+        uint32_t row1Alpha; // + 0x04: row 1's alpha for Fader::Get (64; 128 under the cursor)
+        uint32_t row2Alpha; // + 0x08: row 2's alpha for Fader::Get (64; 128 under the cursor)
+        uint32_t row3Alpha; // + 0x0C: row 3's alpha for Fader::Get (64; 128 under the cursor)
+        uint32_t row4Alpha; // + 0x10: row 4's alpha for Fader::Get (64; 128 under the cursor)
+    };
+    static_assert(sizeof(LangsetAlpha) == 0x14);
+    static_assert(offsetof(LangsetAlpha, row0Alpha) == 0x0);
+    static_assert(offsetof(LangsetAlpha, row1Alpha) == 0x4);
+    static_assert(offsetof(LangsetAlpha, row2Alpha) == 0x8);
+    static_assert(offsetof(LangsetAlpha, row3Alpha) == 0xC);
+    static_assert(offsetof(LangsetAlpha, row4Alpha) == 0x10);
+    // LangsetAlpha by its fields, each looked up on its own: an object across a native region's end (above).
+    struct LangsetAlphaFields
+    {
+        uint32_t &row0Alpha;
+        uint32_t &row1Alpha;
+        uint32_t &row2Alpha;
+        uint32_t &row3Alpha;
+        uint32_t &row4Alpha;
+    };
+    // the language screen's five rows' alphas (Alpha)
+    constexpr uint32_t kLangsetAlpha = 0x1DABC80;
+    inline LangsetAlphaFields langsetAlpha(uint8_t *ram)
+    {
+        const uint32_t o = kLangsetAlpha;
+        if (uint8_t *p = viewWhole(ram, o, 0x14))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC), *reinterpret_cast<uint32_t *>(p + 0x10)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}, *Ptr<uint32_t>{ram, o + 0x10}};
+    }
+    // </view LangsetAlpha>
+
+    // <view LastWeaponTable>
+    // The weapons IsLastWeapon checks (@399, 15 int16 at 0x295810 in .bss/.data; src/saveusers.cpp IsLastWeapon): a typed view.
+    struct LastWeaponTable
+    {
+        uint8_t gap000[0x10];
+        uint64_t weapons8To11; // + 0x10: weapons 8..11 (int16 each)
+        uint32_t weapons12To13; // + 0x18: weapons 12 and 13 (int16 each)
+        uint16_t weapon14; // + 0x1C: weapon 14, the last (int16)
+    };
+    static_assert(sizeof(LastWeaponTable) == 0x20); // the object is 0x1E bytes: the rest is tail padding
+    static_assert(offsetof(LastWeaponTable, weapons8To11) == 0x10);
+    static_assert(offsetof(LastWeaponTable, weapons12To13) == 0x18);
+    static_assert(offsetof(LastWeaponTable, weapon14) == 0x1C);
+    // the weapon numbers (int16) IsLastWeapon runs through TransWepNo
+    constexpr uint32_t kLastWeaponTable = 0x295810;
+    inline LastWeaponTable &lastWeaponTable(uint8_t *ram) { return *Ptr<LastWeaponTable>{ram, kLastWeaponTable}; }
+    // </view LastWeaponTable>
+
+    // <view LevelUpEffectFileNo>
+    // The weapon level-up's effect file number by kind (@848, 0x2958B0 in .data; src/weaponlevelup.cpp): a typed view.
+    struct LevelUpEffectFileNo
+    {
+        uint8_t gap000[0x8];
+        uint32_t fileNo8To11; // + 0x08: the entries 8..11 (four bytes) of the file numbers
+        uint16_t fileNo12To13; // + 0x0C: the entries 12..13 (two bytes) of the file numbers
+    };
+    static_assert(sizeof(LevelUpEffectFileNo) == 0x10); // the object is 0xE bytes: the rest is tail padding
+    static_assert(offsetof(LevelUpEffectFileNo, fileNo8To11) == 0x8);
+    static_assert(offsetof(LevelUpEffectFileNo, fileNo12To13) == 0xC);
+    // the weapon level-up effect's file number by its kind (14 bytes, indexes of @846)
+    constexpr uint32_t kLevelUpEffectFileNo = 0x2958B0;
+    inline LevelUpEffectFileNo &levelUpEffectFileNo(uint8_t *ram) { return *Ptr<LevelUpEffectFileNo>{ram, kLevelUpEffectFileNo}; }
+    // </view LevelUpEffectFileNo>
+
+    // <view LevelUpEffectFiles>
+    // The weapon level-up's effect file names (@846, 0x295850 in .data; src/weaponlevelup.cpp): a typed view.
+    struct LevelUpEffectFiles
+    {
+        uint8_t gap000[0x10];
+        uint32_t fileName4; // + 0x10: the fifth effect file's name (string pointer, strcat'd onto the path)
+    };
+    static_assert(sizeof(LevelUpEffectFiles) == 0x14);
+    static_assert(offsetof(LevelUpEffectFiles, fileName4) == 0x10);
+    // the weapon level-up effect files' names (five string pointers)
+    constexpr uint32_t kLevelUpEffectFiles = 0x295850;
+    inline LevelUpEffectFiles &levelUpEffectFiles(uint8_t *ram) { return *Ptr<LevelUpEffectFiles>{ram, kLevelUpEffectFiles}; }
+    // </view LevelUpEffectFiles>
+
+    // <view LevelUpEffectSeNo>
+    // The weapon level-up's effect sound number by kind (@849, 0x2958C0 in .data; src/weaponlevelup.cpp): a typed view.
+    struct LevelUpEffectSeNo
+    {
+        uint8_t gap000[0x10];
+        uint64_t seNo8To11; // + 0x10: the entries 8..11 (four halves) of the sound numbers
+        uint32_t seNo12To13; // + 0x18: the entries 12..13 (two halves) of the sound numbers
+    };
+    static_assert(sizeof(LevelUpEffectSeNo) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(LevelUpEffectSeNo, seNo8To11) == 0x10);
+    static_assert(offsetof(LevelUpEffectSeNo, seNo12To13) == 0x18);
+    // the weapon level-up effect's sound number by its kind (14 halves, for SndSPSeLoadBG)
+    constexpr uint32_t kLevelUpEffectSeNo = 0x2958C0;
+    inline LevelUpEffectSeNo &levelUpEffectSeNo(uint8_t *ram) { return *Ptr<LevelUpEffectSeNo>{ram, kLevelUpEffectSeNo}; }
+    // </view LevelUpEffectSeNo>
+
+    // <view LoadWeapon2Table>
+    // A six-word table of the dungeon's weapon load (@4998, 0x1DC27B0 in the dungeon overlay's .bss/.data; src/dunbattle.cpp LoadWeapon2): a typed view.
+    struct LoadWeapon2Table
+    {
+        uint8_t gap000[0x10];
+        uint64_t dword10; // + 0x10: used by LoadWeapon2: copied to the stack with the rest of the table and not read there
+    };
+    static_assert(sizeof(LoadWeapon2Table) == 0x18);
+    static_assert(offsetof(LoadWeapon2Table, dword10) == 0x10);
+    // a six-word table copied to LoadWeapon2's stack
+    constexpr uint32_t kLoadWeapon2Table = 0x1DC27B0;
+    inline LoadWeapon2Table &loadWeapon2Table(uint8_t *ram) { return *Ptr<LoadWeapon2Table>{ram, kLoadWeapon2Table}; }
+    // </view LoadWeapon2Table>
+
+    // <view LockOnReachTable>
+    // The lock-on's per-character reach factors (@344, 0x1DC1B20 in the dungeon overlay's .data; src/dununit.cpp): a typed view.
+    struct LockOnReachTable
+    {
+        uint8_t gap000[0x10];
+        uint64_t reachScale45; // + 0x10: the fifth and sixth characters' factors (two floats) on a monster's lock-on distance
+    };
+    static_assert(sizeof(LockOnReachTable) == 0x18);
+    static_assert(offsetof(LockOnReachTable, reachScale45) == 0x10);
+    // the six characters' lock-on reach factors (floats, by the active character)
+    constexpr uint32_t kLockOnReachTable = 0x1DC1B20;
+    inline LockOnReachTable &lockOnReachTable(uint8_t *ram) { return *Ptr<LockOnReachTable>{ram, kLockOnReachTable}; }
+    // </view LockOnReachTable>
+
+    // <view MainMonstorUnit>
+    // The dungeon's monster units' table (MainMonstorUnit, a CMonstorUnit, 0x1DF87D0 in the dungeon overlay's .bss: 16 model allocator pointers at + 0, the units 0x510 bytes each; nowMonstorUnit; src/dunmain.cpp, src/dunmove.cpp): a typed view.
+    struct MainMonstorUnit
+    {
+        uint8_t gap000[0x48];
+        uint32_t word48; // + 0x48: used by GameInit, MoveChara (cleared with + 0x90 before CMonstorUnit::CleanViewMonstor)
+        uint8_t gap04C[0x44];
+        uint32_t currentUnit; // + 0x90: the current unit's index (cleared by GameInit and MoveChara)
+        uint32_t pendingEvent; // + 0x94: the battle event to run next (-1 none; copied into btEventInfo.nextEvent; set to -1 by GameInit and MoveChara)
+        uint8_t gap098[0x606B8];
+    };
+    static_assert(sizeof(MainMonstorUnit) == 0x60750);
+    static_assert(offsetof(MainMonstorUnit, word48) == 0x48);
+    static_assert(offsetof(MainMonstorUnit, currentUnit) == 0x90);
+    static_assert(offsetof(MainMonstorUnit, pendingEvent) == 0x94);
+    // the dungeon's monster units' table (nowMonstorUnit)
+    constexpr uint32_t kMainMonstorUnit = 0x1DF87D0;
+    inline MainMonstorUnit &mainMonstorUnit(uint8_t *ram) { return *Ptr<MainMonstorUnit>{ram, kMainMonstorUnit}; }
+    // </view MainMonstorUnit>
+
+    // <view MapJumpName>
+    // The edit map's last map jump name (mapjump_name, 0x1D19B30 in .bss; src/editmap.cpp): a typed view.
+    struct MapJumpName
+    {
+        uint8_t firstChar; // + 0x00: the name's first character (a 128-byte string; 0, empty, after LoadEditMapData)
+        uint8_t gap001[0x7F];
+    };
+    static_assert(sizeof(MapJumpName) == 0x80);
+    static_assert(offsetof(MapJumpName, firstChar) == 0x0);
+    // the last map jump's name, copied into each entrance (CommandENTRANCE)
+    constexpr uint32_t kMapJumpName = 0x1D19B30;
+    inline MapJumpName &mapJumpName(uint8_t *ram) { return *Ptr<MapJumpName>{ram, kMapJumpName}; }
+    // </view MapJumpName>
+
+    // <view MapNoTrans>
+    // The map numbers' translation (@6408, five halves, 0x2938F0 in .data; src/mainmenu.cpp MapNoTransFunc): a typed view.
+    struct MapNoTrans
+    {
+        uint8_t gap000[0x8];
+        uint16_t map4; // + 0x08: the number MapNoTransFunc gives map 4
+    };
+    static_assert(sizeof(MapNoTrans) == 0xA);
+    static_assert(offsetof(MapNoTrans, map4) == 0x8);
+    // the map numbers' translation for maps 0..4
+    constexpr uint32_t kMapNoTrans = 0x2938F0;
+    inline MapNoTrans &mapNoTrans(uint8_t *ram) { return *Ptr<MapNoTrans>{ram, kMapNoTrans}; }
+    // </view MapNoTrans>
+
+    // <view MenuDispRc>
+    // The menu screen's rectangle (MenuDispRc, 0x1DA6A90 in .bss; set by the static constructor, given to DrawMenu2DSprite by DrawFullSizePicture; src/statics.cpp, src/stockitem.cpp): a typed view.
+    struct MenuDispRc
+    {
+        uint32_t x; // + 0x00: the rectangle's x (0)
+        uint32_t y; // + 0x04: the rectangle's y (0)
+        uint32_t w; // + 0x08: the rectangle's width (640)
+        uint32_t h; // + 0x0C: the rectangle's height (448)
+    };
+    static_assert(sizeof(MenuDispRc) == 0x10);
+    static_assert(offsetof(MenuDispRc, x) == 0x0);
+    static_assert(offsetof(MenuDispRc, y) == 0x4);
+    static_assert(offsetof(MenuDispRc, w) == 0x8);
+    static_assert(offsetof(MenuDispRc, h) == 0xC);
+    // the menu screen's rectangle (MenuDispRc)
+    constexpr uint32_t kMenuDispRc = 0x1DA6A90;
+    inline MenuDispRc &menuDispRc(uint8_t *ram) { return *Ptr<MenuDispRc>{ram, kMenuDispRc}; }
+    // </view MenuDispRc>
+
+    // <view MenuIconPos>
+    // The town edit menu's icon places (MenuIconPos, 0x1D9EF20 in .bss: six (x, y) float pairs, 8 bytes each; src/editmenu.cpp): a typed view.
+    struct MenuIconPos
+    {
+        uint32_t x0; // + 0x00: the first icon's x (float bits; 80.0 from EditMenuInit; the menu's slides move it)
+        uint32_t y0; // + 0x04: the first icon's y (float bits; 52.0 from EditMenuInit)
+        uint8_t gap008[0x28];
+    };
+    static_assert(sizeof(MenuIconPos) == 0x30);
+    static_assert(offsetof(MenuIconPos, x0) == 0x0);
+    static_assert(offsetof(MenuIconPos, y0) == 0x4);
+    // the town edit menu's icon places (an (x, y) pair each)
+    constexpr uint32_t kMenuIconPos = 0x1D9EF20;
+    inline MenuIconPos &menuIconPos(uint8_t *ram) { return *Ptr<MenuIconPos>{ram, kMenuIconPos}; }
+    // </view MenuIconPos>
+
+    // <view MgPickZBuff>
+    // The z-buffer pick queries (mgPickZBuff, 16 entries of 16 bytes at 0x1C751C0 in .bss/.data; src/editdraw.cpp EdDrawLensFlare): a typed view.
+    struct MgPickZBuff
+    {
+        uint32_t on; // + 0x00: 1 when the point is queried (set by EdDrawLensFlare)
+        uint32_t x; // + 0x04: the point's screen x
+        uint32_t y; // + 0x08: the point's screen y
+        uint32_t depth; // + 0x0C: the depth read back (-1 off screen); the lens flare is drawn when it is at least the point's z + 100
+        uint8_t gap010[0xF0];
+    };
+    static_assert(sizeof(MgPickZBuff) == 0x100);
+    static_assert(offsetof(MgPickZBuff, on) == 0x0);
+    static_assert(offsetof(MgPickZBuff, x) == 0x4);
+    static_assert(offsetof(MgPickZBuff, y) == 0x8);
+    static_assert(offsetof(MgPickZBuff, depth) == 0xC);
+    // MgPickZBuff by its fields, each looked up on its own: an object across a native region's end (above).
+    struct MgPickZBuffFields
+    {
+        uint32_t &on;
+        uint32_t &x;
+        uint32_t &y;
+        uint32_t &depth;
+    };
+    // the z-buffer depth queries (16 of 16 bytes; this view is the first)
+    constexpr uint32_t kMgPickZBuff = 0x1C751C0;
+    inline MgPickZBuffFields mgPickZBuff(uint8_t *ram)
+    {
+        const uint32_t o = kMgPickZBuff;
+        if (uint8_t *p = viewWhole(ram, o, 0x100))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
+    }
+    // </view MgPickZBuff>
+
+    // <view MinimapTexInit>
+    // The floor images' texture block argument's initializer (@770, 0x27A680 in .data; src/teigi.cpp): a typed view.
+    struct MinimapTexInit
+    {
+        uint8_t gap000[0x10];
+        uint64_t dword10; // + 0x10: used by TEIGIImgLoad (the initializer's last 8 bytes, copied into its LoadTextureBlock argument)
+    };
+    static_assert(sizeof(MinimapTexInit) == 0x18);
+    static_assert(offsetof(MinimapTexInit, dword10) == 0x10);
+    // the initial value of TEIGIImgLoad's LoadTextureBlock argument (its +0 then the mini map's file)
+    constexpr uint32_t kMinimapTexInit = 0x27A680;
+    inline MinimapTexInit &minimapTexInit(uint8_t *ram) { return *Ptr<MinimapTexInit>{ram, kMinimapTexInit}; }
+    // </view MinimapTexInit>
+
+    // <view MotionStepSpeeds>
+    // The menu character's motion speeds by step count (@1136, three floats, 0x293A98 in .data; src/mainmenu.cpp SetNowCharaMotionNo): a typed view.
+    struct MotionStepSpeeds
+    {
+        uint8_t gap000[0x8];
+        uint32_t speed2; // + 0x08: the speed for step count 2 (float bits; written to the motion info's + 8)
+    };
+    static_assert(sizeof(MotionStepSpeeds) == 0xC);
+    static_assert(offsetof(MotionStepSpeeds, speed2) == 0x8);
+    // the menu character's motion speeds by step count
+    constexpr uint32_t kMotionStepSpeeds = 0x293A98;
+    inline MotionStepSpeeds &motionStepSpeeds(uint8_t *ram) { return *Ptr<MotionStepSpeeds>{ram, kMotionStepSpeeds}; }
+    // </view MotionStepSpeeds>
+
+    // <view MoveCameraRefSigns>
+    // EdDMoveCameraRef's corner signs for the bound's eight corners (@449, 0x2A1F30 in .data, copied to its stack: -1.0, 1.0; src/eddebug.cpp): a typed view.
+    struct MoveCameraRefSigns
+    {
+        uint64_t signs; // + 0x00: -1.0 and 1.0 (two floats in one doubleword)
+    };
+    static_assert(sizeof(MoveCameraRefSigns) == 0x8);
+    static_assert(offsetof(MoveCameraRefSigns, signs) == 0x0);
+    // MoveCameraRefSigns by its fields, each looked up on its own: an object across a native region's end (above).
+    struct MoveCameraRefSignsFields
+    {
+        uint64_t &signs;
+    };
+    // EdDMoveCameraRef's corner signs (@449)
+    constexpr uint32_t kMoveCameraRefSigns = 0x2A1F30;
+    inline MoveCameraRefSignsFields moveCameraRefSigns(uint8_t *ram)
+    {
+        const uint32_t o = kMoveCameraRefSigns;
+        if (uint8_t *p = viewWhole(ram, o, 0x8))
+            return {*reinterpret_cast<uint64_t *>(p + 0x0)};
+        return {*Ptr<uint64_t>{ram, o + 0x0}};
+    }
+    // </view MoveCameraRefSigns>
+
+    // <view MoveCameraSigns>
+    // EdDMoveCamera's corner signs for the bound's eight corners (@425, 0x2A1F28 in .data, copied to its stack: -1.0, 1.0; src/eddebug.cpp): a typed view.
+    struct MoveCameraSigns
+    {
+        uint64_t signs; // + 0x00: -1.0 and 1.0 (two floats in one doubleword)
+    };
+    static_assert(sizeof(MoveCameraSigns) == 0x8);
+    static_assert(offsetof(MoveCameraSigns, signs) == 0x0);
+    // MoveCameraSigns by its fields, each looked up on its own: an object across a native region's end (above).
+    struct MoveCameraSignsFields
+    {
+        uint64_t &signs;
+    };
+    // EdDMoveCamera's corner signs (@425)
+    constexpr uint32_t kMoveCameraSigns = 0x2A1F28;
+    inline MoveCameraSignsFields moveCameraSigns(uint8_t *ram)
+    {
+        const uint32_t o = kMoveCameraSigns;
+        if (uint8_t *p = viewWhole(ram, o, 0x8))
+            return {*reinterpret_cast<uint64_t *>(p + 0x0)};
+        return {*Ptr<uint64_t>{ram, o + 0x0}};
+    }
+    // </view MoveCameraSigns>
+
+    // <view MyEffectEntryTbl>
+    // The characters' effect entry pointers (MyEffectEntry_Tbl, 0x1DC21F0 in the dungeon overlay's .data: 15 pointers to 0x70-byte entries, character 3's five at +0xC, character 5's six at +0x24; Get_Main_EffectPtr; src/dunchara.cpp): a typed view.
+    struct MyEffectEntryTbl
+    {
+        uint32_t chara0Effect; // + 0x00: character 0's effect entry (pointer, 0x1DC1B60: "c01_fuusya")
+        uint32_t chara1Effect; // + 0x04: character 1's (Xiao's) effect entry (pointer, 0x1DC1BD0)
+        uint32_t chara2Effect; // + 0x08: character 2's effect entry (pointer, 0x1DC1C40)
+        uint8_t gap00C[0x14];
+        uint32_t chara4Effect; // + 0x20: character 4's effect entry (pointer, 0x1DC1D90)
+        uint8_t gap024[0x18];
+    };
+    static_assert(sizeof(MyEffectEntryTbl) == 0x3C);
+    static_assert(offsetof(MyEffectEntryTbl, chara0Effect) == 0x0);
+    static_assert(offsetof(MyEffectEntryTbl, chara1Effect) == 0x4);
+    static_assert(offsetof(MyEffectEntryTbl, chara2Effect) == 0x8);
+    static_assert(offsetof(MyEffectEntryTbl, chara4Effect) == 0x20);
+    // the characters' effect entries by character (MyEffectEntry_Tbl)
+    constexpr uint32_t kMyEffectEntryTbl = 0x1DC21F0;
+    inline MyEffectEntryTbl &myEffectEntryTbl(uint8_t *ram) { return *Ptr<MyEffectEntryTbl>{ram, kMyEffectEntryTbl}; }
+    // </view MyEffectEntryTbl>
+
+    // <view NameCharWidths>
+    // The entered name's letter widths by language (@417, seven floats, 0x2959F0 in .data; src/nameenter.cpp DrawCharaNameUp): a typed view.
+    struct NameCharWidths
+    {
+        uint8_t gap000[0x10];
+        uint64_t widths45; // + 0x10: languages 4's and 5's widths (two floats; the name's x is 290 - length / 2 x width)
+        uint32_t width6; // + 0x18: language 6's width (float bits)
+    };
+    static_assert(sizeof(NameCharWidths) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(NameCharWidths, widths45) == 0x10);
+    static_assert(offsetof(NameCharWidths, width6) == 0x18);
+    // the entered name's letter widths by language
+    constexpr uint32_t kNameCharWidths = 0x2959F0;
+    inline NameCharWidths &nameCharWidths(uint8_t *ram) { return *Ptr<NameCharWidths>{ram, kNameCharWidths}; }
+    // </view NameCharWidths>
+
+    // <view NameCursorXs>
+    // The name entry's cursor x by cursor, the second layout (@694, eleven halves, 0x295B00 in .data; src/nameenter.cpp NameEnterDraw): a typed view.
+    struct NameCursorXs
+    {
+        uint8_t gap000[0x10];
+        uint32_t cursorX89; // + 0x10: cursors 8's and 9's x (two halves)
+        uint16_t cursorX10; // + 0x14: cursor 10's x
+    };
+    static_assert(sizeof(NameCursorXs) == 0x18); // the object is 0x16 bytes: the rest is tail padding
+    static_assert(offsetof(NameCursorXs, cursorX89) == 0x10);
+    static_assert(offsetof(NameCursorXs, cursorX10) == 0x14);
+    // the name entry's cursor x by cursor (the second layout)
+    constexpr uint32_t kNameCursorXs = 0x295B00;
+    inline NameCursorXs &nameCursorXs(uint8_t *ram) { return *Ptr<NameCursorXs>{ram, kNameCursorXs}; }
+    // </view NameCursorXs>
+
+    // <view NameEnterKeyInit>
+    // NameEnterKey's 12-byte local's initial values (@887, 0x295B18 in .data; src/nameenter.cpp): a typed view.
+    struct NameEnterKeyInit
+    {
+        uint8_t gap000[0x8];
+        uint32_t word08; // + 0x08: used by NameEnterKey (copied to the stack; the copy is not read after)
+    };
+    static_assert(sizeof(NameEnterKeyInit) == 0xC);
+    static_assert(offsetof(NameEnterKeyInit, word08) == 0x8);
+    // NameEnterKey's 12-byte local's initial values
+    constexpr uint32_t kNameEnterKeyInit = 0x295B18;
+    inline NameEnterKeyInit &nameEnterKeyInit(uint8_t *ram) { return *Ptr<NameEnterKeyInit>{ram, kNameEnterKeyInit}; }
+    // </view NameEnterKeyInit>
+
+    // <view NameTextureInit>
+    // The name drawing's texture table's initial values (@365, three words, 0x2959C0 in .data; src/nameenter.cpp DrawCharaName): a typed view.
+    struct NameTextureInit
+    {
+        uint8_t gap000[0x8];
+        uint32_t texture2; // + 0x08: the third slot's initial value (DrawCharaName overwrites it with nameTexture1 at once)
+    };
+    static_assert(sizeof(NameTextureInit) == 0xC);
+    static_assert(offsetof(NameTextureInit, texture2) == 0x8);
+    // the name drawing's three texture slots' initial values
+    constexpr uint32_t kNameTextureInit = 0x2959C0;
+    inline NameTextureInit &nameTextureInit(uint8_t *ram) { return *Ptr<NameTextureInit>{ram, kNameTextureInit}; }
+    // </view NameTextureInit>
+
+    // <view NumberSprite>
+    // The menu numbers' sprite rects (NumberSprite, 0x292B10 in .bss/.data; src/weaponmenu.cpp RepairAndLevelUpDraw; its +0x10 rect is DrawMenuNumber's): a typed view.
+    struct NumberSprite
+    {
+        uint8_t gap000[0x18];
+        uint32_t digitW; // + 0x18: the digits' rect width; RepairAndLevelUpDraw moves a one-digit number right by half of it
+        uint8_t gap01C[0x4];
+    };
+    static_assert(sizeof(NumberSprite) == 0x20);
+    static_assert(offsetof(NumberSprite, digitW) == 0x18);
+    // the menu numbers' sprite rects (the digits' RECT at +0x10)
+    constexpr uint32_t kNumberSprite = 0x292B10;
+    inline NumberSprite &numberSprite(uint8_t *ram) { return *Ptr<NumberSprite>{ram, kNumberSprite}; }
+    // </view NumberSprite>
+
+    // <view OpSceneFiles>
+    // The opening scene's model files (@388, 3 pairs of words at 0x1DD5800 in the title overlay's .bss/.data; src/opening.cpp LoadScene): a typed view.
+    struct OpSceneFiles
+    {
+        uint8_t gap000[0x10];
+        uint64_t model2; // + 0x10: model 2's file name (LoadFile) and pack name (LoadPackData) pointers
+    };
+    static_assert(sizeof(OpSceneFiles) == 0x18);
+    static_assert(offsetof(OpSceneFiles, model2) == 0x10);
+    // the file and pack names of LoadScene's three models
+    constexpr uint32_t kOpSceneFiles = 0x1DD5800;
+    inline OpSceneFiles &opSceneFiles(uint8_t *ram) { return *Ptr<OpSceneFiles>{ram, kOpSceneFiles}; }
+    // </view OpSceneFiles>
+
+    // <view OzumondFire>
+    // Ozumond's flame (OzumondFire, a CSHOT_FIREBAR of 3344 bytes, 0x1EFB2F0 in the dungeon overlay's .bss; src/dunmain.cpp GameInit, src/ozumond.cpp): a typed view.
+    struct OzumondFire
+    {
+        uint8_t gap000[0xD00];
+        uint32_t firstFlame; // + 0xD00: the first flame slot (added to each flame's index into the position, velocity, turn and size arrays; GameInit clears it)
+        uint8_t gapD04[0xC];
+    };
+    static_assert(sizeof(OzumondFire) == 0xD10);
+    static_assert(offsetof(OzumondFire, firstFlame) == 0xD00);
+    // Ozumond's flame (a CSHOT_FIREBAR)
+    constexpr uint32_t kOzumondFire = 0x1EFB2F0;
+    inline OzumondFire &ozumondFire(uint8_t *ram) { return *Ptr<OzumondFire>{ram, kOzumondFire}; }
+    // </view OzumondFire>
+
+    // <view QuickChangeTexInit>
+    // The quick character change's texture block argument's initializer (@1302, 0x294230 in .data; src/charachange.cpp): a typed view.
+    struct QuickChangeTexInit
+    {
+        uint8_t gap000[0x10];
+        uint64_t dword10; // + 0x10: used by StartQuickChange (the initializer's last 8 bytes, copied into its LoadTextureBlockEX argument)
+    };
+    static_assert(sizeof(QuickChangeTexInit) == 0x18);
+    static_assert(offsetof(QuickChangeTexInit, dword10) == 0x10);
+    // the initial value of StartQuickChange's LoadTextureBlockEX argument (its +4 then its second argument)
+    constexpr uint32_t kQuickChangeTexInit = 0x294230;
+    inline QuickChangeTexInit &quickChangeTexInit(uint8_t *ram) { return *Ptr<QuickChangeTexInit>{ram, kQuickChangeTexInit}; }
+    // </view QuickChangeTexInit>
+
+    // <view RandTable>
+    // The speech bubbles' random table (RandTbl, 64 floats, 0x1CF8FF0 in .bss; src/clsmes.cpp MakeRandTbl, DrawMaru, ClsMes::MakeFukidashi_sub): a typed view.
+    struct RandTable
+    {
+        uint32_t value0; // + 0x00: the first of the 64 floats MakeRandTbl fills (float bits)
+        uint8_t gap004[0xFC];
+    };
+    static_assert(sizeof(RandTable) == 0x100);
+    static_assert(offsetof(RandTable, value0) == 0x0);
+    // the speech bubbles' random table (64 floats)
+    constexpr uint32_t kRandTbl = 0x1CF8FF0;
+    inline RandTable &randTbl(uint8_t *ram) { return *Ptr<RandTable>{ram, kRandTbl}; }
+    // the speech bubbles' second random table (64 floats)
+    constexpr uint32_t kRandTbl2 = 0x1CF90F0;
+    inline RandTable &randTbl2(uint8_t *ram) { return *Ptr<RandTable>{ram, kRandTbl2}; }
+    // </view RandTable>
+
+    // <view RandomMapChoices>
+    // buildRandomMap's three values, one picked at random into the map's +0x464 (@3162, 0x27A090 in .data, copied to its stack: 196, 198, 205; src/dunmap.cpp): a typed view.
+    struct RandomMapChoices
+    {
+        uint8_t gap000[0x8];
+        uint32_t choice2; // + 0x08: the third value (205)
+    };
+    static_assert(sizeof(RandomMapChoices) == 0xC);
+    static_assert(offsetof(RandomMapChoices, choice2) == 0x8);
+    // buildRandomMap's three values (@3162)
+    constexpr uint32_t kRandomMapChoices = 0x27A090;
+    inline RandomMapChoices &randomMapChoices(uint8_t *ram) { return *Ptr<RandomMapChoices>{ram, kRandomMapChoices}; }
+    // </view RandomMapChoices>
+
+    // <view RogoAlphaW>
+    // The floor title logo's hold (rogoAlphaW, 0x1EB3AC0 in the dungeon overlay's .bss/.data; src/dunmove.cpp MoveChara): a typed view.
+    struct RogoAlphaW
+    {
+        uint8_t gap000[0x8];
+        uint32_t wait; // + 0x08: frames the logo stays (120 once faded in, counted down to 0)
+    };
+    static_assert(sizeof(RogoAlphaW) == 0xC);
+    static_assert(offsetof(RogoAlphaW, wait) == 0x8);
+    // the floor title logo's hold counter
+    constexpr uint32_t kRogoAlphaW = 0x1EB3AC0;
+    inline RogoAlphaW &rogoAlphaW(uint8_t *ram) { return *Ptr<RogoAlphaW>{ram, kRogoAlphaW}; }
+    // </view RogoAlphaW>
+
+    // <view SceneAPackNames>
+    // The title scene A's character pack names (@881, five string pointers, 0x1DDB220 in the title overlay's .data; src/titlescenea.cpp InitProcA): a typed view.
+    struct SceneAPackNames
+    {
+        uint8_t gap000[0x10];
+        uint32_t name4; // + 0x10: the fifth character's pack name (string pointer; loaded into opChara 4)
+    };
+    static_assert(sizeof(SceneAPackNames) == 0x14);
+    static_assert(offsetof(SceneAPackNames, name4) == 0x10);
+    // the title scene A's character pack names
+    constexpr uint32_t kSceneAPackNames = 0x1DDB220;
+    inline SceneAPackNames &sceneAPackNames(uint8_t *ram) { return *Ptr<SceneAPackNames>{ram, kSceneAPackNames}; }
+    // </view SceneAPackNames>
+
+    // <view SceneDPackNames>
+    // The title scene D's character pack names (@1266, three string pointers, 0x1DDB728 in the title overlay's .data; src/titlescenea.cpp InitProcD): a typed view.
+    struct SceneDPackNames
+    {
+        uint8_t gap000[0x8];
+        uint32_t name2; // + 0x08: the third character's pack name (string pointer; loaded into opChara 2)
+    };
+    static_assert(sizeof(SceneDPackNames) == 0xC);
+    static_assert(offsetof(SceneDPackNames, name2) == 0x8);
+    // the title scene D's character pack names
+    constexpr uint32_t kSceneDPackNames = 0x1DDB728;
+    inline SceneDPackNames &sceneDPackNames(uint8_t *ram) { return *Ptr<SceneDPackNames>{ram, kSceneDPackNames}; }
+    // </view SceneDPackNames>
+
+    // <view SceneFPackNames>
+    // The title scene F's character pack names (@1391, six string pointers, 0x1DDB860 in the title overlay's .data; src/titlescenea.cpp InitProcF): a typed view.
+    struct SceneFPackNames
+    {
+        uint8_t gap000[0x10];
+        uint64_t names45; // + 0x10: the fifth and sixth characters' pack names (two string pointers; opChara 4 and 5)
+    };
+    static_assert(sizeof(SceneFPackNames) == 0x18);
+    static_assert(offsetof(SceneFPackNames, names45) == 0x10);
+    // the title scene F's character pack names
+    constexpr uint32_t kSceneFPackNames = 0x1DDB860;
+    inline SceneFPackNames &sceneFPackNames(uint8_t *ram) { return *Ptr<SceneFPackNames>{ram, kSceneFPackNames}; }
+    // </view SceneFPackNames>
+
+    // <view SceneGPackNames>
+    // The title scene G's character pack names (@1462, three string pointers, 0x1DDB920 in the title overlay's .data; src/titlescenea.cpp InitProcG): a typed view.
+    struct SceneGPackNames
+    {
+        uint8_t gap000[0x8];
+        uint32_t name2; // + 0x08: the third character's pack name (string pointer; loaded into opChara 2)
+    };
+    static_assert(sizeof(SceneGPackNames) == 0xC);
+    static_assert(offsetof(SceneGPackNames, name2) == 0x8);
+    // the title scene G's character pack names
+    constexpr uint32_t kSceneGPackNames = 0x1DDB920;
+    inline SceneGPackNames &sceneGPackNames(uint8_t *ram) { return *Ptr<SceneGPackNames>{ram, kSceneGPackNames}; }
+    // </view SceneGPackNames>
+
+    // <view SceneGPackNames2>
+    // The title scene G's second models' pack names (@1471, three string pointers, 0x1DDB930 in the title overlay's .data; src/titlescenea.cpp InitProcG, the models at 0x1E4C3F0): a typed view.
+    struct SceneGPackNames2
+    {
+        uint8_t gap000[0x8];
+        uint32_t name2; // + 0x08: the third model's pack name (string pointer; loaded into the model at 0x1E4C3F0 + 2 x 0x11B0)
+    };
+    static_assert(sizeof(SceneGPackNames2) == 0xC);
+    static_assert(offsetof(SceneGPackNames2, name2) == 0x8);
+    // the title scene G's second models' pack names
+    constexpr uint32_t kSceneGPackNames2 = 0x1DDB930;
+    inline SceneGPackNames2 &sceneGPackNames2(uint8_t *ram) { return *Ptr<SceneGPackNames2>{ram, kSceneGPackNames2}; }
+    // </view SceneGPackNames2>
+
+    // <view SceneIPackNames>
+    // The title scene I's character pack names (@1613, three string pointers, 0x1DDBA48 in the title overlay's .data; src/titlescenea.cpp InitProcI): a typed view.
+    struct SceneIPackNames
+    {
+        uint8_t gap000[0x8];
+        uint32_t name2; // + 0x08: the third character's pack name (string pointer; loaded into opChara 2)
+    };
+    static_assert(sizeof(SceneIPackNames) == 0xC);
+    static_assert(offsetof(SceneIPackNames, name2) == 0x8);
+    // the title scene I's character pack names
+    constexpr uint32_t kSceneIPackNames = 0x1DDBA48;
+    inline SceneIPackNames &sceneIPackNames(uint8_t *ram) { return *Ptr<SceneIPackNames>{ram, kSceneIPackNames}; }
+    // </view SceneIPackNames>
+
+    // <view SeInfTbl>
+    // The sound effects' table (se_inf_tbl, 0x1CE9F50 in .bss: 3,000 4-byte entries read from the file by LoadSeInf, then the count; src/csound.cpp): a typed view.
+    struct SeInfTbl
+    {
+        uint8_t gap000[0x2EE0];
+        uint32_t count; // + 0x2EE0: the entries read (LoadSeInf counts them; GetSeNo's bound)
+    };
+    static_assert(sizeof(SeInfTbl) == 0x2EE4);
+    static_assert(offsetof(SeInfTbl, count) == 0x2EE0);
+    // SeInfTbl by its fields, each looked up on its own: an object across a native region's end (above).
+    struct SeInfTblFields
+    {
+        uint32_t &count;
+    };
+    // the sound effects' table (se_inf_tbl)
+    constexpr uint32_t kSeInfTbl = 0x1CE9F50;
+    inline SeInfTblFields seInfTbl(uint8_t *ram)
+    {
+        const uint32_t o = kSeInfTbl;
+        if (uint8_t *p = viewWhole(ram, o, 0x2EE4))
+            return {*reinterpret_cast<uint32_t *>(p + 0x2EE0)};
+        return {*Ptr<uint32_t>{ram, o + 0x2EE0}};
+    }
+    // </view SeInfTbl>
+
+    // <view SellTicketTable>
+    // A three-word table of the shop's ticket draw (@1894, 0x292840 in .bss/.data; src/shopdraw.cpp DrawSellTicket22): a typed view.
+    struct SellTicketTable
+    {
+        uint8_t gap000[0x8];
+        uint32_t word08; // + 0x08: used by DrawSellTicket22: copied to the stack with the rest of the table and not read there
+    };
+    static_assert(sizeof(SellTicketTable) == 0xC);
+    static_assert(offsetof(SellTicketTable, word08) == 0x8);
+    // a three-word table copied to DrawSellTicket22's stack
+    constexpr uint32_t kSellTicketTable = 0x292840;
+    inline SellTicketTable &sellTicketTable(uint8_t *ram) { return *Ptr<SellTicketTable>{ram, kSellTicketTable}; }
+    // </view SellTicketTable>
+
+    // <view ShockWave>
+    // The bombs' shock wave light (ShockWave, a CShockWave, 0x1F00110 in the dungeon overlay's .bss; dunBombLight; src/dunmain.cpp GameInit): a typed view.
+    struct ShockWave
+    {
+        uint8_t gap000[0x28];
+        uint32_t active; // + 0x28: nonzero while it runs (CShockWave::Step steps it, clears it when faded; GameInit clears it)
+        uint8_t gap02C[0x4];
+    };
+    static_assert(sizeof(ShockWave) == 0x30);
+    static_assert(offsetof(ShockWave, active) == 0x28);
+    // the bombs' shock wave light (CShockWave; dunBombLight)
+    constexpr uint32_t kShockWave = 0x1F00110;
+    inline ShockWave &shockWave(uint8_t *ram) { return *Ptr<ShockWave>{ram, kShockWave}; }
+    // </view ShockWave>
+
+    // <view ShopFlagCounts>
+    // The shop's flag lists' lengths (@1581, 3 ints at 0x2927B0 in .bss/.data; src/itemshop.cpp CheckBuyItemFunc2): a typed view.
+    struct ShopFlagCounts
+    {
+        uint8_t gap000[0x8];
+        uint32_t attachCount; // + 0x08: the attachment flag list's length
+    };
+    static_assert(sizeof(ShopFlagCounts) == 0xC);
+    static_assert(offsetof(ShopFlagCounts, attachCount) == 0x8);
+    // the lengths of the item, weapon and attachment flag lists
+    constexpr uint32_t kShopFlagCounts = 0x2927B0;
+    inline ShopFlagCounts &shopFlagCounts(uint8_t *ram) { return *Ptr<ShopFlagCounts>{ram, kShopFlagCounts}; }
+    // </view ShopFlagCounts>
+
+    // <view ShopFlagLists>
+    // The shop's flag lists (@1582, 3 words at 0x2927C0 in .bss/.data; src/itemshop.cpp CheckBuyItemFunc2): a typed view.
+    struct ShopFlagLists
+    {
+        uint8_t gap000[0x8];
+        uint32_t attachFlags; // + 0x08: the attachment flag list's slot (replaced by shopAttachFlags on the stack copy)
+    };
+    static_assert(sizeof(ShopFlagLists) == 0xC);
+    static_assert(offsetof(ShopFlagLists, attachFlags) == 0x8);
+    // the item, weapon and attachment flag list slots
+    constexpr uint32_t kShopFlagLists = 0x2927C0;
+    inline ShopFlagLists &shopFlagLists(uint8_t *ram) { return *Ptr<ShopFlagLists>{ram, kShopFlagLists}; }
+    // </view ShopFlagLists>
+
+    // <view SqInfTbl>
+    // The sequences' table (sq_inf_tbl, 0x1CE8640 in .bss: 400 16-byte entries read from the file by LoadSqInf, then the count; src/csound.cpp): a typed view.
+    struct SqInfTbl
+    {
+        uint8_t gap000[0x1900];
+        uint32_t count; // + 0x1900: the entries read (LoadSqInf counts them; LoadSoundFileFromPack's bound)
+    };
+    static_assert(sizeof(SqInfTbl) == 0x1904);
+    static_assert(offsetof(SqInfTbl, count) == 0x1900);
+    // SqInfTbl by its fields, each looked up on its own: an object across a native region's end (above).
+    struct SqInfTblFields
+    {
+        uint32_t &count;
+    };
+    // the sequences' table (sq_inf_tbl)
+    constexpr uint32_t kSqInfTbl = 0x1CE8640;
+    inline SqInfTblFields sqInfTbl(uint8_t *ram)
+    {
+        const uint32_t o = kSqInfTbl;
+        if (uint8_t *p = viewWhole(ram, o, 0x1904))
+            return {*reinterpret_cast<uint32_t *>(p + 0x1900)};
+        return {*Ptr<uint32_t>{ram, o + 0x1900}};
+    }
+    // </view SqInfTbl>
+
+    // <view StartLogoFiles>
+    // The floors' start logos' file names (@6752, seven string pointers, 0x1DC2900 in the dungeon overlay's .data; src/dunmain.cpp LoadStartLogo): a typed view.
+    struct StartLogoFiles
+    {
+        uint8_t gap000[0x10];
+        uint64_t files45; // + 0x10: logos 4's and 5's file names (two string pointers; given to NameExchg)
+        uint32_t file6; // + 0x18: logo 6's file name (string pointer)
+    };
+    static_assert(sizeof(StartLogoFiles) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(StartLogoFiles, files45) == 0x10);
+    static_assert(offsetof(StartLogoFiles, file6) == 0x18);
+    // the floors' start logos' file names
+    constexpr uint32_t kStartLogoFiles = 0x1DC2900;
+    inline StartLogoFiles &startLogoFiles(uint8_t *ram) { return *Ptr<StartLogoFiles>{ram, kStartLogoFiles}; }
+    // </view StartLogoFiles>
+
+    // <view StartLogoTextures>
+    // The floors' start logos' texture names (@6760, seven string pointers, 0x1DC2920 in the dungeon overlay's .data; src/dunmain.cpp LoadStartLogo): a typed view.
+    struct StartLogoTextures
+    {
+        uint8_t gap000[0x10];
+        uint64_t textures45; // + 0x10: logos 4's and 5's texture names (two string pointers; given to CTextureManager::GetTexture)
+        uint32_t texture6; // + 0x18: logo 6's texture name (string pointer)
+    };
+    static_assert(sizeof(StartLogoTextures) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(StartLogoTextures, textures45) == 0x10);
+    static_assert(offsetof(StartLogoTextures, texture6) == 0x18);
+    // the floors' start logos' texture names
+    constexpr uint32_t kStartLogoTextures = 0x1DC2920;
+    inline StartLogoTextures &startLogoTextures(uint8_t *ram) { return *Ptr<StartLogoTextures>{ram, kStartLogoTextures}; }
+    // </view StartLogoTextures>
+
+    // <view StatusErrBits>
+    // The status ailment icons' bits (@1238, five words, 0x26B070 in .data; src/btstatus.cpp BtStatusErrDraw): a typed view.
+    struct StatusErrBits
+    {
+        uint8_t gap000[0x10];
+        uint32_t bit4; // + 0x10: the fifth icon's bit in the active character's status word (dunStatus + 0x42C8)
+    };
+    static_assert(sizeof(StatusErrBits) == 0x14);
+    static_assert(offsetof(StatusErrBits, bit4) == 0x10);
+    // the status ailment icons' bits
+    constexpr uint32_t kStatusErrBits = 0x26B070;
+    inline StatusErrBits &statusErrBits(uint8_t *ram) { return *Ptr<StatusErrBits>{ram, kStatusErrBits}; }
+    // </view StatusErrBits>
+
+    // <view StockModeSpaces>
+    // The stock's place counts by mode (@459, 3 ints at 0x296038 in .bss/.data; src/stockitem.cpp CStockItem::GetNowModeSpace): a typed view.
+    struct StockModeSpaces
+    {
+        uint8_t gap000[0x8];
+        uint32_t mode2Places; // + 0x08: mode 2's place count
+    };
+    static_assert(sizeof(StockModeSpaces) == 0xC);
+    static_assert(offsetof(StockModeSpaces, mode2Places) == 0x8);
+    // the number of places GetNowModeSpace searches for each mode
+    constexpr uint32_t kStockModeSpaces = 0x296038;
+    inline StockModeSpaces &stockModeSpaces(uint8_t *ram) { return *Ptr<StockModeSpaces>{ram, kStockModeSpaces}; }
+    // </view StockModeSpaces>
+
+    // <view SubWeaponCharaItems>
+    // The sub weapon damage's per-character item ids (@612, 0x26B1D0 in .data; src/wepdamage.cpp): a typed view.
+    struct SubWeaponCharaItems
+    {
+        uint8_t gap000[0x10];
+        uint64_t noDamageItem45; // + 0x10: the fifth and sixth characters' item ids (two ints): a match with the active slot's item does nothing
+    };
+    static_assert(sizeof(SubWeaponCharaItems) == 0x18);
+    static_assert(offsetof(SubWeaponCharaItems, noDamageItem45) == 0x10);
+    // the six characters' item ids (ints, by the active character) that BattleSubWeaponDmg skips
+    constexpr uint32_t kSubWeaponCharaItems = 0x26B1D0;
+    inline SubWeaponCharaItems &subWeaponCharaItems(uint8_t *ram) { return *Ptr<SubWeaponCharaItems>{ram, kSubWeaponCharaItems}; }
+    // </view SubWeaponCharaItems>
+
+    // <view SvConfigSys>
+    // The system config file (sys_config, SV_CONFIG_SYS, 64 bytes at 0x1DA0880 in .bss/.data; src/saveusers.cpp LoadSysConfig, SaveToMc): a typed view.
+    struct SvConfigSys
+    {
+        uint8_t gap000[0x11];
+        uint8_t lastSave0; // + 0x11: the save number last written by SaveToMc (1 in a new config), in the first 18-byte block
+        uint8_t gap012[0x11];
+        uint8_t lastSave1; // + 0x23: the same save number, in the second 18-byte block
+        uint8_t gap024[0x11];
+        uint8_t lastSave2; // + 0x35: the same save number, in the third 18-byte block
+        uint8_t gap036[0xA];
+    };
+    static_assert(sizeof(SvConfigSys) == 0x40);
+    static_assert(offsetof(SvConfigSys, lastSave0) == 0x11);
+    static_assert(offsetof(SvConfigSys, lastSave1) == 0x23);
+    static_assert(offsetof(SvConfigSys, lastSave2) == 0x35);
+    // the memory card's system config (SV_CONFIG_SYS)
+    constexpr uint32_t kSysConfig = 0x1DA0880;
+    inline SvConfigSys &sysConfig(uint8_t *ram) { return *Ptr<SvConfigSys>{ram, kSysConfig}; }
+    // </view SvConfigSys>
+
+    // <view SystemEffect>
+    // The town editor's system effect sprites (SystemEffect, eight C3DSprite of 0x40 bytes, 0x1D35750 in .bss; src/editmain.cpp LoadTexture, EditLoop): a typed view.
+    struct SystemEffect
+    {
+        uint8_t gap000[0x18];
+        uint32_t texture; // + 0x18: the first sprite's texture ("s_ef01" from LoadTexture)
+        uint8_t gap01C[0x18];
+        uint32_t alphaBlend; // + 0x34: the first sprite's blend switch (1 from LoadTexture; C3DSprite::Draw calls MGSetGsALPHA while it is positive)
+        uint32_t zMask; // + 0x38: the first sprite's z switch (1 from LoadTexture; C3DSprite::Draw calls MGSetGsZBUF with the mask bit while nonzero)
+        uint8_t gap03C[0x1C4];
+    };
+    static_assert(sizeof(SystemEffect) == 0x200);
+    static_assert(offsetof(SystemEffect, texture) == 0x18);
+    static_assert(offsetof(SystemEffect, alphaBlend) == 0x34);
+    static_assert(offsetof(SystemEffect, zMask) == 0x38);
+    // the town editor's eight 3D sprites (C3DSprite, 0x40 bytes each)
+    constexpr uint32_t kSystemEffect = 0x1D35750;
+    inline SystemEffect &systemEffect(uint8_t *ram) { return *Ptr<SystemEffect>{ram, kSystemEffect}; }
+    // </view SystemEffect>
+
+    // <view SystemMesBuffer>
+    // The system messages' buffer (SystemMesBuffer, a CDataAlloc<1, 6000>: 6000 16-byte blocks then its count, 0x1CBCA00 in .bss; src/sysmes.cpp LoadSystemMessage): a typed view.
+    struct SystemMesBuffer
+    {
+        uint8_t gap000[0x17700];
+        uint32_t used; // + 0x17700: the 16-byte blocks handed out (cleared by LoadSystemMessage)
+        uint8_t gap17704[0xC];
+    };
+    static_assert(sizeof(SystemMesBuffer) == 0x17710);
+    static_assert(offsetof(SystemMesBuffer, used) == 0x17700);
+    // SystemMesBuffer by its fields, each looked up on its own: an object across a native region's end (above).
+    struct SystemMesBufferFields
+    {
+        uint32_t &used;
+    };
+    // the system messages' buffer (CDataAlloc<1, 6000>)
+    constexpr uint32_t kSystemMesBuffer = 0x1CBCA00;
+    inline SystemMesBufferFields systemMesBuffer(uint8_t *ram)
+    {
+        const uint32_t o = kSystemMesBuffer;
+        if (uint8_t *p = viewWhole(ram, o, 0x17710))
+            return {*reinterpret_cast<uint32_t *>(p + 0x17700)};
+        return {*Ptr<uint32_t>{ram, o + 0x17700}};
+    }
+    // </view SystemMesBuffer>
+
+    // <view TempTextureList>
+    // SetTempTexture's texture list template (@665, 24 bytes, 0x1DC2730 in the dungeon overlay's .data; src/dunmain.cpp): a typed view.
+    struct TempTextureList
+    {
+        uint8_t gap000[0x10];
+        uint64_t dword10; // + 0x10: used by SetTempTexture (copied to the stack with the list given to LoadTextureBlockEX)
+    };
+    static_assert(sizeof(TempTextureList) == 0x18);
+    static_assert(offsetof(TempTextureList, dword10) == 0x10);
+    // SetTempTexture's texture list template
+    constexpr uint32_t kTempTextureList = 0x1DC2730;
+    inline TempTextureList &tempTextureList(uint8_t *ram) { return *Ptr<TempTextureList>{ram, kTempTextureList}; }
+    // </view TempTextureList>
+
+    // <view TextureManager>
+    // The texture manager (TexManager, a CTextureManager, 0x1C75870 in .bss; src/editmain.cpp LoadTexture, src/texmanager.cpp): a typed view.
+    struct TextureManager
+    {
+        uint8_t gap000[0x4E38];
+        uint32_t bufBase; // + 0x4E38: the pixel buffer's start (SetBuffer, aligned to 128)
+        uint32_t bufUsed; // + 0x4E3C: the pixel buffer's used 16-byte blocks (cleared by SetBuffer)
+        uint32_t bufSize; // + 0x4E40: the pixel buffer's size (SetBuffer; the town editor's LoadTexture sets it to the used count)
+        uint8_t gap4E44[0x4];
+    };
+    static_assert(sizeof(TextureManager) == 0x4E48);
+    static_assert(offsetof(TextureManager, bufBase) == 0x4E38);
+    static_assert(offsetof(TextureManager, bufUsed) == 0x4E3C);
+    static_assert(offsetof(TextureManager, bufSize) == 0x4E40);
+    // TextureManager by its fields, each looked up on its own: an object across a native region's end (above).
+    struct TextureManagerFields
+    {
+        uint32_t &bufBase;
+        uint32_t &bufUsed;
+        uint32_t &bufSize;
+    };
+    // the texture manager (CTextureManager)
+    constexpr uint32_t kTexManager = 0x1C75870;
+    inline TextureManagerFields texManager(uint8_t *ram)
+    {
+        const uint32_t o = kTexManager;
+        if (uint8_t *p = viewWhole(ram, o, 0x4E48))
+            return {*reinterpret_cast<uint32_t *>(p + 0x4E38), *reinterpret_cast<uint32_t *>(p + 0x4E3C), *reinterpret_cast<uint32_t *>(p + 0x4E40)};
+        return {*Ptr<uint32_t>{ram, o + 0x4E38}, *Ptr<uint32_t>{ram, o + 0x4E3C}, *Ptr<uint32_t>{ram, o + 0x4E40}};
+    }
+    // </view TextureManager>
+
+    // <view ThrowReleaseFrame>
+    // The throw's frame by character (@5574, 6 floats at 0x1DC2860 in the dungeon overlay's .bss/.data; src/dunbattle.cpp BattleActionThlow): a typed view.
+    struct ThrowReleaseFrame
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara4And5; // + 0x10: characters 4 and 5's frames (float bits)
+    };
+    static_assert(sizeof(ThrowReleaseFrame) == 0x18);
+    static_assert(offsetof(ThrowReleaseFrame, chara4And5) == 0x10);
+    // the motion frame (float bits) BattleActionThlow compares with, per character
+    constexpr uint32_t kThrowReleaseFrame = 0x1DC2860;
+    inline ThrowReleaseFrame &throwReleaseFrame(uint8_t *ram) { return *Ptr<ThrowReleaseFrame>{ram, kThrowReleaseFrame}; }
+    // </view ThrowReleaseFrame>
+
+    // <view TitleSpriteFaders>
+    // The title sprites' fader numbers (@929, 0x1DDBD58 in the title overlay's .data; src/title.cpp): a typed view.
+    struct TitleSpriteFaders
+    {
+        uint8_t gap000[0x8];
+        uint16_t faderNo8To9; // + 0x08: the entries 8..9 (two bytes) of the fader numbers
+        uint8_t faderNo10; // + 0x0A: the entry 10 of the fader numbers
+    };
+    static_assert(sizeof(TitleSpriteFaders) == 0xC); // the object is 0xB bytes: the rest is tail padding
+    static_assert(offsetof(TitleSpriteFaders, faderNo8To9) == 0x8);
+    static_assert(offsetof(TitleSpriteFaders, faderNo10) == 0xA);
+    // CSprite::Draw's fader numbers (11 bytes; entries 1..11 given to CScFader::Get)
+    constexpr uint32_t kTitleSpriteFaders = 0x1DDBD58;
+    inline TitleSpriteFaders &titleSpriteFaders(uint8_t *ram) { return *Ptr<TitleSpriteFaders>{ram, kTitleSpriteFaders}; }
+    // </view TitleSpriteFaders>
+
+    // <view TopId>
+    // The thread library's top thread id (topId, 0x2509E8 in .bss/.data; src/syslib.cpp iSuspendThread): a typed view.
+    struct TopId
+    {
+        uint32_t threadId; // + 0x00: the top thread's id (0 when none: suspending the current thread then fails)
+    };
+    static_assert(sizeof(TopId) == 0x4);
+    static_assert(offsetof(TopId, threadId) == 0x0);
+    // TopId by its fields, each looked up on its own: an object across a native region's end (above).
+    struct TopIdFields
+    {
+        uint32_t &threadId;
+    };
+    // the kernel library's top thread id
+    constexpr uint32_t kTopId = 0x2509E8;
+    inline TopIdFields topId(uint8_t *ram)
+    {
+        const uint32_t o = kTopId;
+        if (uint8_t *p = viewWhole(ram, o, 0x4))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}};
+    }
+    // </view TopId>
+
+    // <view TransData>
+    // ezTransToIOP's DMA transfer record (transData, 0x1CECEF0 in .bss; src/motion.cpp): a typed view.
+    struct TransData
+    {
+        uint32_t data; // + 0x00: the EE source (ezTransToIOP's second argument)
+        uint32_t addr; // + 0x04: the IOP destination (ezTransToIOP's first argument)
+        uint32_t size; // + 0x08: the byte count (its third argument)
+        uint32_t mode; // + 0x0C: the transfer mode (0)
+    };
+    static_assert(sizeof(TransData) == 0x10);
+    static_assert(offsetof(TransData, data) == 0x0);
+    static_assert(offsetof(TransData, addr) == 0x4);
+    static_assert(offsetof(TransData, size) == 0x8);
+    static_assert(offsetof(TransData, mode) == 0xC);
+    // TransData by its fields, each looked up on its own: an object across a native region's end (above).
+    struct TransDataFields
+    {
+        uint32_t &data;
+        uint32_t &addr;
+        uint32_t &size;
+        uint32_t &mode;
+    };
+    // ezTransToIOP's DMA transfer to the IOP
+    constexpr uint32_t kEzTransData = 0x1CECEF0;
+    inline TransDataFields ezTransData(uint8_t *ram)
+    {
+        const uint32_t o = kEzTransData;
+        if (uint8_t *p = viewWhole(ram, o, 0x10))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
+    }
+    // </view TransData>
+
+    // <view UngagaKeyTable>
+    // Ungaga's key data entries (@836, 3 ints at 0x2965F0 in .bss/.data; src/charakeys.cpp UngagaKey_Play): a typed view.
+    struct UngagaKeyTable
+    {
+        uint8_t gap000[0x8];
+        uint32_t key2; // + 0x08: the third entry's index into charaMain's key data (16 bytes each)
+    };
+    static_assert(sizeof(UngagaKeyTable) == 0xC);
+    static_assert(offsetof(UngagaKeyTable, key2) == 0x8);
+    // the key data entries UngagaKey_Play goes through
+    constexpr uint32_t kUngagaKeyTable = 0x2965F0;
+    inline UngagaKeyTable &ungagaKeyTable(uint8_t *ram) { return *Ptr<UngagaKeyTable>{ram, kUngagaKeyTable}; }
+    // </view UngagaKeyTable>
+
+    // <view UseItemList>
+    // The town's usable items list (use_item_list, 0x1D19A00 in .bss: 32 item numbers, -1 ending; EdSetUseItem fills it, InitEventItemSelect shows it; src/edmenu.cpp): a typed view.
+    struct UseItemList
+    {
+        uint32_t item0; // + 0x00: the first item's number (100 from EdUseItemInit)
+        uint32_t item1; // + 0x04: the second item's number (-1, the end, from EdUseItemInit)
+        uint8_t gap008[0x78];
+    };
+    static_assert(sizeof(UseItemList) == 0x80);
+    static_assert(offsetof(UseItemList, item0) == 0x0);
+    static_assert(offsetof(UseItemList, item1) == 0x4);
+    // the town's usable items list (use_item_list)
+    constexpr uint32_t kUseItemList = 0x1D19A00;
+    inline UseItemList &useItemList(uint8_t *ram) { return *Ptr<UseItemList>{ram, kUseItemList}; }
+    // </view UseItemList>
+
+    // <view WeaponMenuMesOffsets>
+    // The weapon menu's message offsets by language (@4149, 7 pairs of signed bytes at 0x293460 in .bss/.data; src/weaponmenu.cpp WeaponMenuDraw): a typed view.
+    struct WeaponMenuMesOffsets
+    {
+        uint8_t gap000[0x8];
+        uint32_t lang4And5; // + 0x08: languages 4 and 5's offsets (x added to 0x190, y to 0xBE)
+        uint16_t lang6; // + 0x0C: language 6's offsets (x added to 0x190, y to 0xBE)
+    };
+    static_assert(sizeof(WeaponMenuMesOffsets) == 0x10); // the object is 0xE bytes: the rest is tail padding
+    static_assert(offsetof(WeaponMenuMesOffsets, lang4And5) == 0x8);
+    static_assert(offsetof(WeaponMenuMesOffsets, lang6) == 0xC);
+    // the x and y offsets (signed bytes) of commonMenuMes1 per menuLanguage
+    constexpr uint32_t kWeaponMenuMesOffsets = 0x293460;
+    inline WeaponMenuMesOffsets &weaponMenuMesOffsets(uint8_t *ram) { return *Ptr<WeaponMenuMesOffsets>{ram, kWeaponMenuMesOffsets}; }
+    // </view WeaponMenuMesOffsets>
+
+    // <view WeaponMenuScreenMes>
+    // The weapon menu's message by screen (@2612, 12 int16 at 0x2932C0 in .bss/.data; src/weaponmenu.cpp WeaponMenuSelect): a typed view.
+    struct WeaponMenuScreenMes
+    {
+        uint8_t gap000[0x10];
+        uint64_t screens8To11; // + 0x10: screens 8..11's message ids (int16 each)
+    };
+    static_assert(sizeof(WeaponMenuScreenMes) == 0x18);
+    static_assert(offsetof(WeaponMenuScreenMes, screens8To11) == 0x10);
+    // the message id (int16) of each weapon menu screen
+    constexpr uint32_t kWeaponMenuScreenMes = 0x2932C0;
+    inline WeaponMenuScreenMes &weaponMenuScreenMes(uint8_t *ram) { return *Ptr<WeaponMenuScreenMes>{ram, kWeaponMenuScreenMes}; }
+    // </view WeaponMenuScreenMes>
+
+    // <view WeaponMenuSelectTable>
+    // A five-int16 table of the weapon menu's select (@2616, 0x2932D8 in .bss/.data; src/weaponmenu.cpp WeaponMenuSelect): a typed view.
+    struct WeaponMenuSelectTable
+    {
+        uint8_t gap000[0x8];
+        uint16_t half08; // + 0x08: used by WeaponMenuSelect: copied to the stack with the rest of the table and not read there
+    };
+    static_assert(sizeof(WeaponMenuSelectTable) == 0xA);
+    static_assert(offsetof(WeaponMenuSelectTable, half08) == 0x8);
+    // a five-int16 table copied to WeaponMenuSelect's stack
+    constexpr uint32_t kWeaponMenuSelectTable = 0x2932D8;
+    inline WeaponMenuSelectTable &weaponMenuSelectTable(uint8_t *ram) { return *Ptr<WeaponMenuSelectTable>{ram, kWeaponMenuSelectTable}; }
+    // </view WeaponMenuSelectTable>
+
+    // <view WeaponMenuStepMes>
+    // The weapon menu's message by step (@2679, 10 int16 at 0x2932F0 in .bss/.data; src/weaponmenu.cpp WeaponMenuSelect): a typed view.
+    struct WeaponMenuStepMes
+    {
+        uint8_t gap000[0x10];
+        uint32_t steps8And9; // + 0x10: steps 8 and 9's message ids (int16 each)
+    };
+    static_assert(sizeof(WeaponMenuStepMes) == 0x14);
+    static_assert(offsetof(WeaponMenuStepMes, steps8And9) == 0x10);
+    // the message id (int16) of each wepMenu.stepMessage
+    constexpr uint32_t kWeaponMenuStepMes = 0x2932F0;
+    inline WeaponMenuStepMes &weaponMenuStepMes(uint8_t *ram) { return *Ptr<WeaponMenuStepMes>{ram, kWeaponMenuStepMes}; }
+    // </view WeaponMenuStepMes>
+
+    // <view WeaponNameFirst>
+    // makeWeaponName's six characters' first weapon numbers, taken from the weapon's to number its file (@894, 0x26B210 in .data, copied to its stack: 0x101, 0x12B, 0x13A, 0x14B, 0x15B, 0x16B; src/dngstatus.cpp): a typed view.
+    struct WeaponNameFirst
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara45; // + 0x10: characters 4 and 5's (0x15B, 0x16B; two words in one doubleword)
+    };
+    static_assert(sizeof(WeaponNameFirst) == 0x18);
+    static_assert(offsetof(WeaponNameFirst, chara45) == 0x10);
+    // makeWeaponName's six characters' first weapon numbers (@894)
+    constexpr uint32_t kWeaponNameFirst = 0x26B210;
+    inline WeaponNameFirst &weaponNameFirst(uint8_t *ram) { return *Ptr<WeaponNameFirst>{ram, kWeaponNameFirst}; }
+    // </view WeaponNameFirst>
+
+    // <view WeaponNamePrefix>
+    // makeWeaponName's six characters' weapon file name prefixes (@893, 0x26B1F0 in .data, copied to its stack: pointers to "c01w", "c04w", "c06w", "c05w", "c10w", "c18w"; src/dngstatus.cpp): a typed view.
+    struct WeaponNamePrefix
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara45; // + 0x10: characters 4 and 5's: pointers to "c10w" and "c18w" (two words in one doubleword)
+    };
+    static_assert(sizeof(WeaponNamePrefix) == 0x18);
+    static_assert(offsetof(WeaponNamePrefix, chara45) == 0x10);
+    // makeWeaponName's six characters' weapon name prefixes (@893)
+    constexpr uint32_t kWeaponNamePrefix = 0x26B1F0;
+    inline WeaponNamePrefix &weaponNamePrefix(uint8_t *ram) { return *Ptr<WeaponNamePrefix>{ram, kWeaponNamePrefix}; }
+    // </view WeaponNamePrefix>
+
+    // <view WeaponOptionGoodBad>
+    // The weapon options' good or bad table (@1463, 14 int16 at 0x293C60 in .bss/.data; src/weaponmenu.cpp IsWeaponOptionGoodOrBad): a typed view.
+    struct WeaponOptionGoodBad
+    {
+        uint8_t gap000[0x10];
+        uint64_t options8To11; // + 0x10: options 8..11's values (int16 each)
+        uint32_t options12To13; // + 0x18: options 12 and 13's values (int16 each)
+    };
+    static_assert(sizeof(WeaponOptionGoodBad) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(WeaponOptionGoodBad, options8To11) == 0x10);
+    static_assert(offsetof(WeaponOptionGoodBad, options12To13) == 0x18);
+    // the int16 IsWeaponOptionGoodOrBad returns for each option
+    constexpr uint32_t kWeaponOptionGoodBad = 0x293C60;
+    inline WeaponOptionGoodBad &weaponOptionGoodBad(uint8_t *ram) { return *Ptr<WeaponOptionGoodBad>{ram, kWeaponOptionGoodBad}; }
+    // </view WeaponOptionGoodBad>
+
+    // <view WeaponPathPrefix>
+    // BtGetWeaponNamePath2's six characters' weapon file name prefixes, one copied into 0x1D566C0 and 0x1D56700 (@940, 0x26B230 in .data, copied to its stack: pointers to "c01w" .. "c18w"; src/dngstatus.cpp): a typed view.
+    struct WeaponPathPrefix
+    {
+        uint8_t gap000[0x10];
+        uint64_t chara45; // + 0x10: characters 4 and 5's: pointers to "c10w" and "c18w" (two words in one doubleword)
+    };
+    static_assert(sizeof(WeaponPathPrefix) == 0x18);
+    static_assert(offsetof(WeaponPathPrefix, chara45) == 0x10);
+    // BtGetWeaponNamePath2's six characters' weapon name prefixes (@940)
+    constexpr uint32_t kWeaponPathPrefix = 0x26B230;
+    inline WeaponPathPrefix &weaponPathPrefix(uint8_t *ram) { return *Ptr<WeaponPathPrefix>{ram, kWeaponPathPrefix}; }
+    // </view WeaponPathPrefix>
+
+    // <view WeaponTexPos>
+    // DngActiveWeaponTextureCopy's three weapons' (x, y) places in the reserved texture, given to setItemToReserved (@1731, 0x2942E0 in .data, copied to its stack: (0, 0), (0, 32), (32, 32); src/itemmenu.cpp): a typed view.
+    struct WeaponTexPos
+    {
+        uint8_t gap000[0x8];
+        uint32_t slot2Pos; // + 0x08: the third weapon's (x, y): 32, 32 (two halves)
+    };
+    static_assert(sizeof(WeaponTexPos) == 0xC);
+    static_assert(offsetof(WeaponTexPos, slot2Pos) == 0x8);
+    // the three weapons' places in the reserved texture (@1731)
+    constexpr uint32_t kWeaponTexPos = 0x2942E0;
+    inline WeaponTexPos &weaponTexPos(uint8_t *ram) { return *Ptr<WeaponTexPos>{ram, kWeaponTexPos}; }
+    // </view WeaponTexPos>
+
+    // <view WeaponVolumeNumberRect>
+    // The weapon status's digits rect (WeaponVolumeNumberRect, 0x293070 in .bss/.data; src/weaponmenu.cpp DrawWeaponStatusTag, WepStatusVolumeDraw): a typed view.
+    struct WeaponVolumeNumberRect
+    {
+        uint32_t texU; // + 0x00: the digits' texture u; a mark 0x78 to its right is drawn too
+        uint32_t texV; // + 0x04: the digits' texture v
+        uint32_t digitW; // + 0x08: a digit's width; DrawWeaponStatusTag moves the pen by twice it per extra digit
+        uint8_t gap00C[0x4];
+    };
+    static_assert(sizeof(WeaponVolumeNumberRect) == 0x10);
+    static_assert(offsetof(WeaponVolumeNumberRect, texU) == 0x0);
+    static_assert(offsetof(WeaponVolumeNumberRect, texV) == 0x4);
+    static_assert(offsetof(WeaponVolumeNumberRect, digitW) == 0x8);
+    // the weapon status numbers' digits rect in the status texture
+    constexpr uint32_t kWeaponVolumeNumberRect = 0x293070;
+    inline WeaponVolumeNumberRect &weaponVolumeNumberRect(uint8_t *ram) { return *Ptr<WeaponVolumeNumberRect>{ram, kWeaponVolumeNumberRect}; }
+    // </view WeaponVolumeNumberRect>
+
+    // <view WepElemAttachUp>
+    // The weapon's element attachment bonuses (@2003, 5 ints at 0x293110 in .bss/.data; src/weaponmenu.cpp DrawWeaponElemTag): a typed view.
+    struct WepElemAttachUp
+    {
+        uint8_t gap000[0x10];
+        uint32_t elem4; // + 0x10: element 4's bonus (filled by GetWeaponAttachStatusUp on the stack copy)
+    };
+    static_assert(sizeof(WepElemAttachUp) == 0x14);
+    static_assert(offsetof(WepElemAttachUp, elem4) == 0x10);
+    // the five elements' attachment bonuses
+    constexpr uint32_t kWepElemAttachUp = 0x293110;
+    inline WepElemAttachUp &wepElemAttachUp(uint8_t *ram) { return *Ptr<WepElemAttachUp>{ram, kWepElemAttachUp}; }
+    // </view WepElemAttachUp>
+
+    // <view WepElemBarValues>
+    // The weapon element bar's values (@2020, 3 ints at 0x293148 in .bss/.data; src/weaponmenu.cpp DrawWeaponElemTag): a typed view.
+    struct WepElemBarValues
+    {
+        uint8_t gap000[0x8];
+        uint32_t base; // + 0x08: the bar's third value (the weapon's element, at most 99; filled on the stack copy)
+    };
+    static_assert(sizeof(WepElemBarValues) == 0xC);
+    static_assert(offsetof(WepElemBarValues, base) == 0x8);
+    // the max, value and base handed to WepStatusVolumeDraw
+    constexpr uint32_t kWepElemBarValues = 0x293148;
+    inline WepElemBarValues &wepElemBarValues(uint8_t *ram) { return *Ptr<WepElemBarValues>{ram, kWepElemBarValues}; }
+    // </view WepElemBarValues>
+
+    // <view WepElemCompare>
+    // The weapon's element values compared with (@2004, 5 ints at 0x293130 in .bss/.data; src/weaponmenu.cpp DrawWeaponElemTag): a typed view.
+    struct WepElemCompare
+    {
+        uint8_t gap000[0x10];
+        uint32_t elem4; // + 0x10: element 4's value (filled from the record's int16s at +0x12 on the stack copy)
+    };
+    static_assert(sizeof(WepElemCompare) == 0x14);
+    static_assert(offsetof(WepElemCompare, elem4) == 0x10);
+    // the five elements' values the bars are compared with
+    constexpr uint32_t kWepElemCompare = 0x293130;
+    inline WepElemCompare &wepElemCompare(uint8_t *ram) { return *Ptr<WepElemCompare>{ram, kWepElemCompare}; }
+    // </view WepElemCompare>
+
+    // <view WepHoleColors>
+    // The weapon holes' colours (@6473, 3 RGB triples at 0x293948 in .bss/.data; src/weaponmenu.cpp DrawWepHole): a typed view.
+    struct WepHoleColors
+    {
+        uint8_t gap000[0x8];
+        uint8_t color2B; // + 0x08: the third colour's blue (one of a kind-2 hole's two colours)
+    };
+    static_assert(sizeof(WepHoleColors) == 0x9);
+    static_assert(offsetof(WepHoleColors, color2B) == 0x8);
+    // the three RGB colours a hole is drawn with
+    constexpr uint32_t kWepHoleColors = 0x293948;
+    inline WepHoleColors &wepHoleColors(uint8_t *ram) { return *Ptr<WepHoleColors>{ram, kWepHoleColors}; }
+    // </view WepHoleColors>
+
+    // <view WepStatusBarValues>
+    // The weapon status bar's values (@1946, 3 ints at 0x2930F0 in .bss/.data; src/weaponmenu.cpp DrawWeaponStatusTag): a typed view.
+    struct WepStatusBarValues
+    {
+        uint8_t gap000[0x8];
+        uint32_t base; // + 0x08: the bar's third value (the stat before the bonus, at most the max; filled on the stack copy)
+    };
+    static_assert(sizeof(WepStatusBarValues) == 0xC);
+    static_assert(offsetof(WepStatusBarValues, base) == 0x8);
+    // the max, value and base handed to WepStatusVolumeDraw
+    constexpr uint32_t kWepStatusBarValues = 0x2930F0;
+    inline WepStatusBarValues &wepStatusBarValues(uint8_t *ram) { return *Ptr<WepStatusBarValues>{ram, kWepStatusBarValues}; }
+    // </view WepStatusBarValues>
+
+    // <view WepVsMonsterBarValues>
+    // The weapon's anti-monster bar values (@2057, 3 ints at 0x293170 in .bss/.data; src/weaponmenu.cpp DrawWeaponVsMonster): a typed view.
+    struct WepVsMonsterBarValues
+    {
+        uint8_t gap000[0x8];
+        uint32_t base; // + 0x08: the bar's third value (the weapon's anti-monster stat, at most 99; filled on the stack copy)
+    };
+    static_assert(sizeof(WepVsMonsterBarValues) == 0xC);
+    static_assert(offsetof(WepVsMonsterBarValues, base) == 0x8);
+    // the max, value and base handed to WepStatusVolumeDraw
+    constexpr uint32_t kWepVsMonsterBarValues = 0x293170;
+    inline WepVsMonsterBarValues &wepVsMonsterBarValues(uint8_t *ram) { return *Ptr<WepVsMonsterBarValues>{ram, kWepVsMonsterBarValues}; }
+    // </view WepVsMonsterBarValues>
+
+    // <view WorldMapPacks>
+    // StartLoadWorldMap's six pack file names, one appended to the path (@6227, 0x2937C0 in .data, copied to its stack: "matatagi.pac", "queen.pac", "musuka.pac", "moon.pac", "dark.pac", "lastdng.pac"; src/mapmove.cpp): a typed view.
+    struct WorldMapPacks
+    {
+        uint8_t gap000[0x10];
+        uint64_t pack45; // + 0x10: entries 4 and 5: pointers to "dark.pac" and "lastdng.pac" (two words in one doubleword)
+    };
+    static_assert(sizeof(WorldMapPacks) == 0x18);
+    static_assert(offsetof(WorldMapPacks, pack45) == 0x10);
+    // StartLoadWorldMap's six pack names (@6227)
+    constexpr uint32_t kWorldMapPacks = 0x2937C0;
+    inline WorldMapPacks &worldMapPacks(uint8_t *ram) { return *Ptr<WorldMapPacks>{ram, kWorldMapPacks}; }
+    // </view WorldMapPacks>
 
     // </views>
 }

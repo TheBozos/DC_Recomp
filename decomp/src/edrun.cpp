@@ -654,7 +654,7 @@ namespace dc::game
         edEventInfo(call.ram).result = 0;
         w.edEventFieldShown = 0;
         w.edScriptMenu = 0;
-        *Ptr<uint8_t>{call.ram, 0x1d3eea0} = 0;
+        currentDir(call.ram).firstChar = 0;
         w.edActiveFile = 0;
         w.edActiveBuffer = 0;
         world().edFollowChara = 0;

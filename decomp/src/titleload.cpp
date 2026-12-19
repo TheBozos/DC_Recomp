@@ -928,7 +928,7 @@ namespace dc::game
     L1dd15f4:
         f[0] = gpWord(call, -0x7e30);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251b90) = f[0];
+        titleLightMatrix(call.ram).m10 = f[0];
         r[2].ud[0] = 0x250000;
         r[4].ud[0] = 0x251b80;
         r[2].ud[0] = 0x250000;

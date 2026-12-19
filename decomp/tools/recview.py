@@ -39,7 +39,8 @@ assert prev_end <= size
 at = {b + e * size + f[0]: (i, f, e) for i in insts for b in [i[1]] for e in range(i[4]) for f in fields}
 inside = lambda x: next((i for i in insts if i[1] <= x < i[1] + size * i[4]), None)
 routine = re.compile(r'\bDC_(?:(ROUTINE)|OVERLAY_ROUTINE)\(\s*(\w+)?')
-acc = re.compile(r'\b(byte|half|word|dword)\(call, 0x([0-9a-f]+)\)')
+acc = re.compile(r'\b(byte|half|word|dword)\(call, 0x([0-9a-f]+)\)'
+                 r'|\*Ptr<(u?)int(8|16|32|64)_t>\{call\.ram, 0x([0-9a-f]+)\}')
 changed = {}; counts = {'field': 0, 'cast': 0, 'raw': 0}
 # --from OLD.json: the view as an earlier spec named it (the same record): its fields renamed by offset.
 renames = {}
@@ -66,22 +67,32 @@ for fn in sorted(glob.glob(P + 'decomp/src/*.cpp')):
         if r:
             module = 'main' if r.group(1) else r.group(2)
         def rep(m):
-            a = int(m.group(2), 16)
+            if m.group(1):
+                a, w, signed = int(m.group(2), 16), W[m.group(1)], False
+            else:
+                a, w, signed = int(m.group(5), 16), int(m.group(4)) // 8, m.group(3) != 'u'
             inst = inside(a)
             if inst is None:
                 return m.group(0)
             if inst[3] is not None and OVERLAY[0] <= a < OVERLAY[1] and module not in inst[3]:
                 counts['other module'] = counts.get('other module', 0) + 1; return m.group(0)
-            hit = at.get(a); w = W[m.group(1)]
+            hit = at.get(a)
             if hit is None or hit[0] is not inst:
                 counts['raw'] += 1; return m.group(0)
             i, f, e = hit
             ref = f'{i[0]}(call.ram{", %d" % e if i[4] > 1 else ""}).{f[1]}'
-            if w == f[2]:
-                counts['field'] += 1; return ref
             after = code[m.end():].lstrip()
-            if w < f[2] and not (after.startswith('=') and not after.startswith('==')) and not re.match(r'[-+*/&|^]=|\+\+|--', after):
-                counts['cast'] += 1; return f'static_cast<uint{8 * w}_t>({ref})'
+            write = (after.startswith('=') and not after.startswith('==')) or re.match(r'[-+*/&|^]=|\+\+|--', after)
+            if w == f[2] and not signed:
+                counts['field'] += 1; return ref
+            if w == f[2] and not write:
+                counts['cast'] += 1; return f'static_cast<int{8 * w}_t>({ref})'
+            if w == f[2] and after.startswith('=') and not after.startswith('=='):
+                counts['field'] += 1; return ref  # a plain store: the same bits
+            if w == f[2]:
+                counts['raw'] += 1; return m.group(0)
+            if w < f[2] and not write:
+                counts['cast'] += 1; return f'static_cast<{"" if signed else "u"}int{8 * w}_t>({ref})'
             counts['raw'] += 1; return m.group(0)
         new = acc.sub(rep, code)
         if new != code: n += 1
@@ -111,7 +122,11 @@ for f in fields:
 if size > pos:
     lines.append(f'        uint8_t gap{pos:03X}[0x{size - pos:X}];')
 lines.append('    };')
-lines.append(f'    static_assert(sizeof({T}) == 0x{size:X});')
+align = max([f[2] for f in fields] + [1]); padded = -(-size // align) * align
+if padded == size:
+    lines.append(f'    static_assert(sizeof({T}) == 0x{size:X});')
+else:  # the object's size is no multiple of its widest field's: the struct is that much longer (arrays step by 0x{size})
+    lines.append(f'    static_assert(sizeof({T}) == 0x{padded:X}); // the object is 0x{size:X} bytes: the rest is tail padding')
 for f in fields:
     lines.append(f'    static_assert(offsetof({T}, {f[1]}) == 0x{f[0]:X});')
 regions = [(int(lo, 16), int(lo, 16) + int(n, 16)) for lo, n in
@@ -138,7 +153,7 @@ for inst in insts:
         lines.append(f'    inline {T}Fields {a}({param})')
         lines.append('    {')
         lines.append(f'        const uint32_t o = {addr};')
-        lines.append(f'        if (uint8_t *p = viewWhole(ram, o, sizeof({T})))')
+        lines.append(f'        if (uint8_t *p = viewWhole(ram, o, 0x{size:X}))')
         lines.append(f'            return {{{whole}}};')
         lines.append(f'        return {{{refs}}};')
         lines.append('    }')

@@ -1075,7 +1075,7 @@ namespace dc::game
             return;
     L1dc376c:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1e8db10) = r[2].uw[0];
+        charaMainEffect(call.ram).charaVtable = r[2].uw[0];
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e8db4c;
         r[5] = {};
@@ -1138,7 +1138,7 @@ namespace dc::game
             return;
     L1dc3854:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1e97c70) = r[2].uw[0];
+        charaMainEffectCrash(call.ram).charaVtable = r[2].uw[0];
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e97cac;
         r[5] = {};
@@ -1307,7 +1307,7 @@ namespace dc::game
             return;
     L1dc3ac4:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1ea4120) = r[2].uw[0];
+        mainWeapon(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea415c;
         r[5] = {};
@@ -1360,7 +1360,7 @@ namespace dc::game
             return;
     L1dc3b88:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1ea52d0) = r[2].uw[0];
+        dunDefaultWeapon(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea530c;
         r[5] = {};
@@ -1413,7 +1413,7 @@ namespace dc::game
             return;
     L1dc3c4c:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1ea6480) = r[2].uw[0];
+        crashWeapon(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea64bc;
         r[5] = {};
@@ -1476,7 +1476,7 @@ namespace dc::game
             return;
     L1dc3d34:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1eb00c0) = r[2].uw[0];
+        waterSplash(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb00fc;
         r[5] = {};
@@ -1529,7 +1529,7 @@ namespace dc::game
             return;
     L1dc3df8:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1eb1270) = r[2].uw[0];
+        trapCircle(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb12ac;
         r[5] = {};
@@ -1592,7 +1592,7 @@ namespace dc::game
             return;
     L1dc3ee0:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1eb29a0) = r[2].uw[0];
+        escapeEffect(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb29dc;
         r[5] = {};
@@ -1645,7 +1645,7 @@ namespace dc::game
             return;
     L1dc3fa4:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1eb3b70) = r[2].uw[0];
+        newChangeFx(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb3bac;
         r[5] = {};
@@ -1698,7 +1698,7 @@ namespace dc::game
             return;
     L1dc4068:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1eb4d40) = r[2].uw[0];
+        shortAtraEffect(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb4d7c;
         r[5] = {};
@@ -1786,7 +1786,7 @@ namespace dc::game
             return;
     L1dc419c:
         r[2].ud[0] = 0x2a1720;
-        word(call, 0x1ebdb80) = r[2].uw[0];
+        weaponCrashEffect(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1ec0000;
         r[4].ud[0] = 0x1ebe140;
         r[2].ud[0] = 0x140000;

@@ -357,7 +357,7 @@ namespace dc::game
             goto clear;
         world().btWaterSplashed = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564f0) = 0;
+        checkWaterInfo(call.ram).inWater = 0;
         r[5] = {};
         goto test;
     clear:
@@ -397,7 +397,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(word(call, 0x1d564f0));
+        r[3].ud[0] = sx(checkWaterInfo(call.ram).inWater);
         if (r[3].ud[0] == 0)
             goto ages;
         r[3].ud[0] = sx(w.waterSplashTimer + 1);
@@ -660,13 +660,13 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L1af66c;
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d564f0));
+        r[2].ud[0] = sx(checkWaterInfo(call.ram).inWater);
         if (r[2].ud[0] != 0)
             goto L1af66c;
         r[1].ud[0] = 0x1d50000;
-        f[1] = word(call, 0x1d564d4);
+        f[1] = checkWaterInfo(call.ram).dryY;
         r[1].ud[0] = 0x1d50000;
-        f[0] = word(call, 0x1d564e4);
+        f[0] = checkWaterInfo(call.ram).waterY;
         f[1] = bozo::fsub(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x3f000000;
         f[0] = r[2].uw[0];
@@ -702,7 +702,7 @@ namespace dc::game
     L1af66c:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564f0) = r[2].uw[0];
+        checkWaterInfo(call.ram).inWater = r[2].uw[0];
         goto L1af6a0;
     L1af680:
         r[2].ud[0] = 0x1d50000;
@@ -712,7 +712,7 @@ namespace dc::game
             return;
     L1af694:
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564f0) = 0;
+        checkWaterInfo(call.ram).inWater = 0;
         r[2] = {};
     L1af6a0:
         f[23] = word(call, call.sp() + 0xc);
@@ -1092,7 +1092,7 @@ namespace dc::game
         r[3].ud[0] = 0x26b070;
         r[5].ud[0] = sx(call.sp() + 0x50);
         lq(call.ram, r[3].uw[0], &r[4]);
-        f[3] = word(call, 0x26b080);
+        f[3] = statusErrBits(call.ram).bit4;
         sq(call.ram, r[5].uw[0], &r[4]);
         word(call, r[5].uw[0] + 0x10) = f[3];
         r[3].ud[0] = 0x270000;

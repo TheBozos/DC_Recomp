@@ -2,6 +2,7 @@
 // the floor, the kills; and two of CUserStatus's event flags. Its accessors and small setters.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -657,21 +658,21 @@ namespace dc::game
         r[2].ud[0] = 0x26b550;
         r[4].ud[0] = sx(call.sp() + 0x20);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x26b560);
+        r[2].ud[0] = charaFirstWeapon(call.ram).chara45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = 0x26b570;
         r[4].ud[0] = sx(call.sp() + 0x40);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x26b580);
+        r[2].ud[0] = charaStatusInit6(call.ram).chara45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = 0x26b590;
         r[4].ud[0] = sx(call.sp() + 0x60);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x26b5a0);
+        r[2].ud[0] = charaStatusInit4348(call.ram).chara45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[3] = {};
@@ -4270,14 +4271,14 @@ namespace dc::game
         r[2].ud[0] = 0x26b1f0;
         r[4].ud[0] = sx(call.sp() + 0x40);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x26b200);
+        r[2].ud[0] = weaponNamePrefix(call.ram).chara45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = 0x26b210;
         r[4].ud[0] = sx(call.sp() + 0x60);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x26b220);
+        r[2].ud[0] = weaponNameFirst(call.ram).chara45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[16] = {};
@@ -4495,7 +4496,7 @@ namespace dc::game
         r[2].ud[0] = 0x26b230;
         r[4].ud[0] = sx(call.sp() + 0x50);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x26b240);
+        r[2].ud[0] = weaponPathPrefix(call.ram).chara45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = sx(r[6].uw[0] << 2);

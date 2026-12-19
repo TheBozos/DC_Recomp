@@ -4,6 +4,7 @@
 // writes it is here, written register by register and resumable at each of its calls.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1186,16 +1187,16 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[1].ud[0] = 0x1d40000;
-        f[0] = word(call, 0x1d3d1c0);
+        f[0] = fadeColour(call.ram).red;
         word(call, r[4].uw[0]) = f[0];
         r[1].ud[0] = 0x1d40000;
-        f[0] = word(call, 0x1d3d1c4);
+        f[0] = fadeColour(call.ram).green;
         word(call, r[4].uw[0] + 0x4) = f[0];
         r[1].ud[0] = 0x1d40000;
-        f[0] = word(call, 0x1d3d1c8);
+        f[0] = fadeColour(call.ram).blue;
         word(call, r[4].uw[0] + 0x8) = f[0];
         r[1].ud[0] = 0x1d40000;
-        f[0] = word(call, 0x1d3d1cc);
+        f[0] = fadeColour(call.ram).alpha;
         word(call, r[4].uw[0] + 0xc) = f[0];
         return;
     }

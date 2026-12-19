@@ -1724,22 +1724,22 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         byte(call, call.gpRelative(-0x73ff)) = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6c0) = 0;
+        mgZeroVector(call.ram).x = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6c4) = 0;
+        mgZeroVector(call.ram).y = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6c8) = 0;
+        mgZeroVector(call.ram).z = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6cc) = 0;
+        mgZeroVector(call.ram).w = 0;
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6d0) = r[2].uw[0];
+        mgUnitVector(call.ram).x = r[2].uw[0];
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6d4) = r[2].uw[0];
+        mgUnitVector(call.ram).y = r[2].uw[0];
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6d8) = r[2].uw[0];
+        mgUnitVector(call.ram).z = r[2].uw[0];
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6dc) = r[2].uw[0];
+        mgUnitVector(call.ram).w = r[2].uw[0];
         r[2].ud[0] = 0x1c80000;
         r[4].ud[0] = 0x1c7a6f0;
         r[2].ud[0] = 0x1c80000;
@@ -1756,9 +1756,9 @@ namespace dc::game
     L12c66c:
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6fc) = r[2].uw[0];
+        mgZeroVector2(call.ram).w = r[2].uw[0];
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6ec) = 0;
+        mgUnitVector2(call.ram).w = 0;
         r[2].ud[0] = 0x1c80000;
         r[4].ud[0] = 0x1c7a700;
         if (call.callGuest(8, 0x1218a8, 0x12c690)) // sceVu0UnitMatrix
@@ -1770,13 +1770,13 @@ namespace dc::game
             return;
     L12c6a0:
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a740) = 0;
+        mgZeroMatrix(call.ram).m00 = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a754) = 0;
+        mgZeroMatrix(call.ram).m11 = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a768) = 0;
+        mgZeroMatrix(call.ram).m22 = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a77c) = 0;
+        mgZeroMatrix(call.ram).m33 = 0;
         if (call.callGuest(8, 0x123db0, 0x12c6c8))
             return;
     L12c6c8:
@@ -3298,22 +3298,22 @@ namespace dc::game
         r[1].ud[0] = 0x1c70000;
         giftagAD(call.ram).regsByte = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6c0) = 0;
+        mgZeroVector(call.ram).x = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6c4) = 0;
+        mgZeroVector(call.ram).y = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6c8) = 0;
+        mgZeroVector(call.ram).z = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6cc) = 0;
+        mgZeroVector(call.ram).w = 0;
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6d0) = r[2].uw[0];
+        mgUnitVector(call.ram).x = r[2].uw[0];
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6d4) = r[2].uw[0];
+        mgUnitVector(call.ram).y = r[2].uw[0];
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6d8) = r[2].uw[0];
+        mgUnitVector(call.ram).z = r[2].uw[0];
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6dc) = r[2].uw[0];
+        mgUnitVector(call.ram).w = r[2].uw[0];
         r[2].ud[0] = 0x1c80000;
         r[4].ud[0] = 0x1c7a6f0;
         r[2].ud[0] = 0x1c80000;
@@ -3330,9 +3330,9 @@ namespace dc::game
     L12cfb4:
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6fc) = r[2].uw[0];
+        mgZeroVector2(call.ram).w = r[2].uw[0];
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a6ec) = 0;
+        mgUnitVector2(call.ram).w = 0;
         r[2].ud[0] = 0x1c80000;
         r[4].ud[0] = 0x1c7a700;
         if (call.callGuest(8, 0x1218a8, 0x12cfd8)) // sceVu0UnitMatrix
@@ -3344,13 +3344,13 @@ namespace dc::game
             return;
     L12cfe8:
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a740) = 0;
+        mgZeroMatrix(call.ram).m00 = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a754) = 0;
+        mgZeroMatrix(call.ram).m11 = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a768) = 0;
+        mgZeroMatrix(call.ram).m22 = 0;
         r[1].ud[0] = 0x1c80000;
-        word(call, 0x1c7a77c) = 0;
+        mgZeroMatrix(call.ram).m33 = 0;
         r[2].ud[0] = sx(world().mgClearBackFlag);
         if (r[2].ud[0] == 0)
             goto L12d044;

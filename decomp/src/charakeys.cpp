@@ -351,7 +351,7 @@ namespace dc::game
         r[4].ud[0] = 0x2965f0;
         r[3].ud[0] = sx(call.sp() + 0xe0);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x2965f8);
+        f[0] = ungagaKeyTable(call.ram).key2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[3] = {};

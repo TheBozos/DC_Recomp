@@ -139,7 +139,7 @@ namespace dc::game
         r[4].ud[0] = 0x296038;
         r[3].ud[0] = sx(call.sp() + 0x50);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x296040);
+        f[0] = stockModeSpaces(call.ram).mode2Places;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[17] = {};
@@ -1061,9 +1061,9 @@ namespace dc::game
         if (r[4].ud[0] == 0)
             goto L232814;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1da6a9c));
+        r[3].ud[0] = sx(menuDispRc(call.ram).h);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da6a98));
+        r[2].ud[0] = sx(menuDispRc(call.ram).w);
         word(call, call.sp() + 0x10) = r[5].uw[0];
         word(call, call.sp() + 0x14) = r[6].uw[0];
         word(call, call.sp() + 0x18) = r[2].uw[0];

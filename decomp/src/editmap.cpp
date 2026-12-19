@@ -8,6 +8,7 @@
 // editMap...): these routines are their only readers and writers.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -575,7 +576,7 @@ namespace dc::game
         w.editMapPartsNo = -1;
         w.editMapJumpTarget = 0;
         r[1].ud[0] = 0x1d20000;
-        byte(call, 0x1d19b30) = 0;
+        mapJumpName(call.ram).firstChar = 0;
         w.editMapTimeTable = 0;
         w.editMapWaterSurface = 0;
         w.editMapAreaRects = 0;

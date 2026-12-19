@@ -2848,15 +2848,15 @@ namespace dc::game
             goto L188d20;
         r[3].ud[0] = 1;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c751c0) = r[3].uw[0];
+        mgPickZBuff(call.ram).on = r[3].uw[0];
         r[3].ud[0] = sx(word(call, call.sp() + 0x70));
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c751c4) = r[3].uw[0];
+        mgPickZBuff(call.ram).x = r[3].uw[0];
         r[3].ud[0] = sx(word(call, call.sp() + 0x74));
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c751c8) = r[3].uw[0];
+        mgPickZBuff(call.ram).y = r[3].uw[0];
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(word(call, 0x1c751cc));
+        r[4].ud[0] = sx(mgPickZBuff(call.ram).depth);
         if (sd(r[4].ud[0]) < 0)
             goto L188d20;
         r[3].ud[0] = sx(word(call, call.sp() + 0x78));

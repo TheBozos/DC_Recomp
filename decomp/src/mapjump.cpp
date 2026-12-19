@@ -566,7 +566,7 @@ namespace dc::game
         r[2].ud[0] = 0x269950;
         r[4].ud[0] = sx(call.sp() + 0x30);
         lq(call.ram, r[2].uw[0], &r[3]);
-        f[2] = word(call, 0x269960);
+        f[2] = edMapJumpInit(call.ram).word10;
         sq(call.ram, r[4].uw[0], &r[3]);
         word(call, r[4].uw[0] + 0x10) = f[2];
         if (call.callGuest(8, 0x13ecc0, 0x184f10)) // StartReadBG

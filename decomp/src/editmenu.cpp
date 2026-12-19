@@ -602,9 +602,9 @@ namespace dc::game
         w.editMenuFrameAlpha = 0x40;
         r[2].ud[0] = 0x42a00000;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ef20) = 0x42a00000; // 80.0f
+        menuIconPos(call.ram).x0 = 0x42a00000; // 80.0f
         r[2].ud[0] = 0x42500000;
-        word(call, 0x1d9ef24) = 0x42500000; // 52.0f
+        menuIconPos(call.ram).y0 = 0x42500000; // 52.0f
         r[6].ud[0] = sx(call.sp() + 0x48);
         r[2].ud[0] = dword(call, call.gpRelative(-0x76d8));
         dword(call, r[6].uw[0]) = r[2].ud[0];

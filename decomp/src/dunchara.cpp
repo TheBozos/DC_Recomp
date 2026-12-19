@@ -594,15 +594,15 @@ namespace dc::game
         }
     L1dba088:
         r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(word(call, 0x1dc21f0));
+        r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara0Effect);
         goto L1dba224;
     L1dba098:
         r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(word(call, 0x1dc21f4));
+        r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara1Effect);
         goto L1dba224;
     L1dba0a8:
         r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(word(call, 0x1dc21f8));
+        r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara2Effect);
         goto L1dba224;
     L1dba0b8:
         if (sd(r[5].ud[0]) < 0)
@@ -621,7 +621,7 @@ namespace dc::game
         goto L1dba224;
     L1dba0ec:
         r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(word(call, 0x1dc2210));
+        r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara4Effect);
         goto L1dba224;
     L1dba0fc:
         r[3].ud[0] = sx(world().dunStatus);

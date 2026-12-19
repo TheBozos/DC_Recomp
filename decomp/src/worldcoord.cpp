@@ -907,7 +907,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[1].ud[0] = 0x1d40000;
-        f[0] = word(call, 0x1d3eef4);
+        f[0] = worldCoordTurn(call.ram).y;
         f[12] = bozo::fadd(call.ctx, f[12], f[0]);
         f[0] = gpWord(call, -0x7ed8);
         {
@@ -967,7 +967,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[1].ud[0] = 0x1d40000;
-        f[0] = word(call, 0x1d3eef4);
+        f[0] = worldCoordTurn(call.ram).y;
         f[12] = bozo::fsub(call.ctx, f[12], f[0]);
         f[0] = gpWord(call, -0x7ed8);
         {

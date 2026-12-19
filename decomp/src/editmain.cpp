@@ -1019,7 +1019,7 @@ namespace dc::game
             return;
     effect:
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d35768) = r[2].uw[0];
+        systemEffect(call.ram).texture = r[2].uw[0];
         local(0x840) = 0;
         local(0x844) = 0;
         r[2].ud[0] = 0x20;
@@ -1031,8 +1031,8 @@ namespace dc::game
         lq(call.ram, r[4].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         r[2].ud[0] = 1;
-        word(call, 0x1d35784) = 1;
-        word(call, 0x1d35788) = 1;
+        systemEffect(call.ram).alphaBlend = 1;
+        systemEffect(call.ram).zMask = 1;
         r[4].ud[0] = sx(call.sp() + 0x4c0);
         if (call.callGuest(8, 0x1777d0, 0x181144)) // GetEditDataDir
             return;
@@ -1225,11 +1225,11 @@ namespace dc::game
             return;
     done:
         r[1].ud[0] = 0x1c80000;
-        r[2].ud[0] = sx(word(call, 0x1c7a6ac));
-        word(call, 0x1c7a6b0) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, 0x1c7a6b0));
+        r[2].ud[0] = sx(texManager(call.ram).bufUsed);
+        texManager(call.ram).bufSize = r[2].uw[0];
+        r[2].ud[0] = sx(texManager(call.ram).bufSize);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(word(call, 0x1c7a6a8));
+        r[2].ud[0] = sx(texManager(call.ram).bufBase);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] - r[18].uw[0]);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
@@ -2454,7 +2454,7 @@ namespace dc::game
             return;
     pickAlt:
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d359c4) = f[0];
+        nowPartsCursorPos(call.ram).y = f[0];
         f[20] = word(call, r[18].uw[0]);
         r[4].ud[0] = sx(world().nowFocusParts);
         r[5].ud[0] = sx(call.sp() + 0x90);
@@ -2463,7 +2463,7 @@ namespace dc::game
     pickPos3:
         word(call, r[18].uw[0]) = f[20];
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d35c44) = f[20];
+        nowCursorPos(call.ram).y = f[20];
     pickDelete:
         r[4].ud[0] = sx(world().editGround);
         r[5].ud[0] = sx(call.sp() + 0x118);
@@ -3777,7 +3777,7 @@ namespace dc::game
             return;
     L179bbc:
         r[1].ud[0] = 0x1d30000;
-        f[13] = word(call, 0x1d35964);
+        f[13] = fixCharaRot(call.ram).y;
         f[0] = gpWord(call, -0x7ed8);
         f[13] = bozo::fadd(call.ctx, f[13], f[0]);
         {
@@ -3791,9 +3791,9 @@ namespace dc::game
     L179be4:
         r[4].ud[0] = sx(world().edChara);
         r[1].ud[0] = 0x1d30000;
-        f[12] = word(call, 0x1d35960);
+        f[12] = fixCharaRot(call.ram).x;
         r[1].ud[0] = 0x1d30000;
-        f[14] = word(call, 0x1d35968);
+        f[14] = fixCharaRot(call.ram).z;
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
         if (call.callGuest(8, r[25].uw[0], 0x179c08))
@@ -3814,14 +3814,14 @@ namespace dc::game
         r[2].ud[0] = 0x41600000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1d30000;
-        f[0] = word(call, 0x1d35954);
+        f[0] = fixCharaPos(call.ram).y;
         f[13] = bozo::fadd(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d34540;
         r[1].ud[0] = 0x1d30000;
-        f[12] = word(call, 0x1d35950);
+        f[12] = fixCharaPos(call.ram).x;
         r[1].ud[0] = 0x1d30000;
-        f[14] = word(call, 0x1d35958);
+        f[14] = fixCharaPos(call.ram).z;
         if (call.callGuest(8, 0x124350, 0x179c64)) // CCamera::SetRef
             return;
     L179c64:
@@ -5305,7 +5305,7 @@ namespace dc::game
             goto L17af20;
         }
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19bf0));
+        r[2].ud[0] = sx(editPartsInfo(call.ram).goalCount);
         if (r[16].ud[0] != r[2].ud[0])
             goto L17af70;
         r[4].ud[0] = 0x83;
@@ -5325,7 +5325,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L17afb8;
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19c34));
+        r[2].ud[0] = sx(editPartsInfo(call.ram).flag16);
         if (r[2].ud[0] == 0)
             goto L17afb8;
         r[4].ud[0] = 0xb;
@@ -6529,11 +6529,11 @@ namespace dc::game
     L17e6e4:
         r[4].ud[0] = sx(world().edChara);
         r[1].ud[0] = 0x1d30000;
-        f[12] = word(call, 0x1d35960);
+        f[12] = fixCharaRot(call.ram).x;
         r[1].ud[0] = 0x1d30000;
-        f[13] = word(call, 0x1d35964);
+        f[13] = fixCharaRot(call.ram).y;
         r[1].ud[0] = 0x1d30000;
-        f[14] = word(call, 0x1d35968);
+        f[14] = fixCharaRot(call.ram).z;
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
         if (call.callGuest(8, r[25].uw[0], 0x17e710))
@@ -6549,14 +6549,14 @@ namespace dc::game
         r[2].ud[0] = 0x41600000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1d30000;
-        f[0] = word(call, 0x1d35954);
+        f[0] = fixCharaPos(call.ram).y;
         f[13] = bozo::fadd(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d34540;
         r[1].ud[0] = 0x1d30000;
-        f[12] = word(call, 0x1d35950);
+        f[12] = fixCharaPos(call.ram).x;
         r[1].ud[0] = 0x1d30000;
-        f[14] = word(call, 0x1d35958);
+        f[14] = fixCharaPos(call.ram).z;
         if (call.callGuest(8, 0x124350, 0x17e75c)) // CCamera::SetRef
             return;
     L17e75c:
@@ -7423,7 +7423,7 @@ namespace dc::game
     L17ca14:
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d35c4c) = r[2].uw[0];
+        nowCursorPos(call.ram).w = r[2].uw[0];
         r[4].ud[0] = sx(call.sp() + 0x40);
         r[2].ud[0] = 0x1d30000;
         r[5].ud[0] = 0x1d35c40;

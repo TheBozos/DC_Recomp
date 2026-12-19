@@ -2218,14 +2218,14 @@ namespace dc::game
         r[2].ud[0] = 0x26b160;
         r[4].ud[0] = sx(call.sp() + 0xf0);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x26b170);
+        r[2].ud[0] = debugSetting44Names(call.ram).names45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = 0x270000;
         r[4].ud[0] = 0x26b178;
         r[3].ud[0] = sx(call.sp() + 0x160);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x26b180);
+        f[0] = debugSetting50Names(call.ram).name2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[16] = {};

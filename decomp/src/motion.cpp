@@ -1998,7 +1998,7 @@ namespace dc::game
             goto L1479c4;
         }
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1cecee4));
+        r[2].ud[0] = sx(ezMidiClient(call.ram).server);
         if (r[2].ud[0] == 0)
         {
             if (call.checkpoint(32, 0x147984))
@@ -2059,7 +2059,7 @@ namespace dc::game
         goto L147abc;
     L147a80:
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1cece80) = r[7].uw[0];
+        ezMidiBuffer(call.ram).value = r[7].uw[0];
         dword(call, call.sp()) = 0;
         r[2].ud[0] = 0x1cf0000;
         r[7].ud[0] = 0x1cece80;
@@ -2074,7 +2074,7 @@ namespace dc::game
         bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147ab4); // the port's native site (nothing in its place)
     L147abc:
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1cece80));
+        r[2].ud[0] = sx(ezMidiBuffer(call.ram).value);
         goto out;
     out:
         call.close(0x20, saves);
@@ -2093,13 +2093,13 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1cecef0) = r[5].uw[0];
+        ezTransData(call.ram).data = r[5].uw[0];
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1cecef4) = r[4].uw[0];
+        ezTransData(call.ram).addr = r[4].uw[0];
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1cecef8) = r[6].uw[0];
+        ezTransData(call.ram).size = r[6].uw[0];
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1cecefc) = 0;
+        ezTransData(call.ram).mode = 0;
         r[4] = {};
         bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147b10); // the port's native site (nothing in its place)
         r[2].ud[0] = 0x1cf0000;

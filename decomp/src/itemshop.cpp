@@ -1311,7 +1311,7 @@ namespace dc::game
         r[4].ud[0] = 0x2929b0;
         r[3].ud[0] = sx(call.sp() + 0x60);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x2929b8);
+        f[0] = itemShopFocusMes(call.ram).focus2Mes;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[1].ud[0] = 0x1d90000;
@@ -1376,8 +1376,8 @@ namespace dc::game
         r[2].ud[0] = 0x2929c0;
         r[4].ud[0] = sx(call.sp() + 0x70);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        f[0] = word(call, 0x2929c8);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x2929cc)));
+        f[0] = itemShopMesOffsets(call.ram).lang4And5;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemShopMesOffsets(call.ram).lang6));
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         half(call, r[4].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
@@ -4684,7 +4684,7 @@ namespace dc::game
         r[4].ud[0] = 0x2927a0;
         r[3].ud[0] = sx(call.sp() + 0x10);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x2927a8);
+        f[0] = buyMoneyCheckTable(call.ram).word08;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[2].ud[0] = sx(w.shopParty);
@@ -5112,14 +5112,14 @@ namespace dc::game
         r[7].ud[0] = 0x2927b0;
         r[6].ud[0] = sx(call.sp() + 0x0);
         r[5].ud[0] = dword(call, r[7].uw[0]);
-        f[0] = word(call, 0x2927b8);
+        f[0] = shopFlagCounts(call.ram).attachCount;
         dword(call, r[6].uw[0]) = r[5].ud[0];
         word(call, r[6].uw[0] + 0x8) = f[0];
         r[5].ud[0] = 0x290000;
         r[7].ud[0] = 0x2927c0;
         r[6].ud[0] = sx(call.sp() + 0x10);
         r[5].ud[0] = dword(call, r[7].uw[0]);
-        f[0] = word(call, 0x2927c8);
+        f[0] = shopFlagLists(call.ram).attachFlags;
         dword(call, r[6].uw[0]) = r[5].ud[0];
         word(call, r[6].uw[0] + 0x8) = f[0];
         r[5].ud[0] = sx(w.shopItemFlags);

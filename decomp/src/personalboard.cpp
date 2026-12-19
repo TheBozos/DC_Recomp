@@ -9,6 +9,7 @@
 // left guest RAM (world.h: weaponIconTexture).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -3004,8 +3005,8 @@ namespace dc::game
         r[2].ud[0] = 0x295560;
         r[4].ud[0] = sx(call.sp() + 0x30);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        f[0] = word(call, 0x295568);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x29556c)));
+        f[0] = helpMsgLangOffsets(call.ram).offsets45;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(helpMsgLangOffsets(call.ram).offsets6));
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         half(call, r[4].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);

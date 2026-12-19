@@ -1001,14 +1001,14 @@ namespace dc::game
     L1dc3620:
         f[0] = word(call, call.sp() + 0x40);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251b80) = f[0];
+        titleLightMatrix(call.ram).m00 = f[0];
         r[17].ud[0] = sx(call.sp() + 0x44);
         f[0] = word(call, r[17].uw[0]);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251b90) = f[0];
+        titleLightMatrix(call.ram).m10 = f[0];
         f[0] = word(call, r[16].uw[0]);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251ba0) = f[0];
+        titleLightMatrix(call.ram).m20 = f[0];
         word(call, call.sp() + 0x40) = f[22];
         f[0] = gpWord(call, -0x7c04);
         word(call, r[17].uw[0]) = f[0];
@@ -1022,13 +1022,13 @@ namespace dc::game
     L1dc3670:
         f[0] = word(call, call.sp() + 0x40);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251b84) = f[0];
+        titleLightMatrix(call.ram).m01 = f[0];
         f[0] = word(call, r[17].uw[0]);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251b94) = f[0];
+        titleLightMatrix(call.ram).m11 = f[0];
         f[0] = word(call, r[16].uw[0]);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251ba4) = f[0];
+        titleLightMatrix(call.ram).m21 = f[0];
         r[4].ud[0] = sx(call.sp() + 0x50);
         r[2].ud[0] = 0x250000;
         r[5].ud[0] = 0x251bc0;

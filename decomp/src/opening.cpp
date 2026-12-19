@@ -362,7 +362,7 @@ namespace dc::game
         opScript(call.ram).fadeRequest = 0;
     read:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = *Ptr<uint8_t>{call.ram, 0x1de1fe8};
+        r[3].ud[0] = opScript(call.ram).motionReading;
         if (r[3].ud[0] == 0)
             goto frame;
         if (call.callGuest(8, kSync, 0x1db0198)) // ReadBGSync
@@ -377,7 +377,7 @@ namespace dc::game
         opMotionInfo(call.ram).length = r[3].uw[0];
         f[0] = opScript(call.ram).motionSpeed;
         opMotionInfo(call.ram).speed = f[0];
-        *Ptr<uint8_t>{call.ram, 0x1de1fe8} = 0;
+        opScript(call.ram).motionReading = 0;
         r[4].ud[0] = sx(w.opSceneRead);
         r[3].ud[0] = 1;
         if (r[4].ud[0] == 1)
@@ -551,7 +551,7 @@ namespace dc::game
         r[4].ud[0] = sx(0x1c75870);
         r[5] = {};
         r[1].ud[0] = 0x1e10000;
-        r[6].ud[0] = sx(word(call, 0x1e0e53c));
+        r[6].ud[0] = sx(opMes1(call.ram).fontTexture);
         if (call.callGuest(8, 0x133070, 0x1db0b30)) // CTextureManager::ReloadTexture
             return;
     reloaded:
@@ -653,7 +653,7 @@ namespace dc::game
     place:
         r[1].ud[0] = 0x1de0000;
         r[2].ud[0] = sx(opScript(call.ram).word508);
-        word(call, 0x1e0e4a8) = r[2].uw[0];
+        opMes1(call.ram).pageAutoFrames = r[2].uw[0];
         r[3].ud[0] = sx(opScript(call.ram).messageX);
         mes(0) = r[3].uw[0];
         r[4].ud[0] = sx(opScript(call.ram).messageY);
@@ -1171,12 +1171,12 @@ namespace dc::game
     loaded:
         r[3].ud[0] = sx(w.opMessages);
         r[1].ud[0] = 0x1e10000;
-        word(call, 0x1e0e590) = r[3].uw[0];
-        word(call, 0x1e0e598) = r[3].uw[0];
+        opMes1(call.ram).textBuf = r[3].uw[0];
+        opMes1(call.ram).messageData = r[3].uw[0];
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 2}));
-        r[3].ud[0] = sx(word(call, 0x1e0e598));
+        r[3].ud[0] = sx(opMes1(call.ram).messageData);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        word(call, 0x1e0e598) = r[3].uw[0];
+        opMes1(call.ram).messageData = r[3].uw[0];
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1daf4c0, 0x1daf4dc, 0x1daf5a0, 0x1daf5b8, 0x1daf5c0, 0x1daf5d8, 0x1daf5e0, 0x1daf5f8,
@@ -1977,7 +1977,7 @@ namespace dc::game
         r[3].ud[0] = 2;
         if (r[4].ud[0] == r[3].ud[0])
             goto set;
-        word(call, 0x1defe68) = 0;
+        opCharaDataBuffer(call.ram, 6).used = 0;
         r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x10c900;
         r[5].ud[0] = sx(r[2].uw[0] + 0x10c900);
@@ -3367,8 +3367,8 @@ namespace dc::game
             return;
     objectSet:
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2ab28) = 0;
-        word(call, 0x1e2ab24) = 0;
+        opToanMapObj(call.ram).wordE8 = 0;
+        opToanMapObj(call.ram).wordE4 = 0;
         if (load(0x1ddea60, 0x1dba46c))
             return;
     pack1File:
@@ -6020,7 +6020,7 @@ namespace dc::game
             return;
     d4e8:
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defe68) = 0;
+        opCharaDataBuffer(call.ram, 6).used = 0;
         if (chara(0x1df1090, 0x1ddf078, 0x1dbd518))
             return;
     d518:
@@ -7094,7 +7094,7 @@ namespace dc::game
             return;
     deb0:
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defe68) = 0;
+        opCharaDataBuffer(call.ram, 6).used = 0;
         if (call.callGuest(8, 0x1dbec60, 0x1dbdec0)) // MapLoad2
             return;
     dec0:
@@ -9583,19 +9583,19 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251c00) = f[0];
+        ambientLight(call.ram).x = f[0];
         r[2].ud[0] = 0x1e10000;
         r[2].ud[0] = 0x1e12448;
         r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251c04) = f[0];
+        ambientLight(call.ram).y = f[0];
         r[2].ud[0] = 0x1e10000;
         r[2].ud[0] = 0x1e1244c;
         r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x250000;
-        word(call, 0x251c08) = f[0];
+        ambientLight(call.ram).z = f[0];
         r[2].ud[0] = 0x250000;
         r[4].ud[0] = 0x251c00;
         if (call.callGuest(8, 0x12dd00, 0x1db319c))
@@ -13799,7 +13799,7 @@ namespace dc::game
             return;
     L1db9ecc:
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defe68) = 0;
+        opCharaDataBuffer(call.ram, 6).used = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1df9e10;
         r[5].ud[0] = sx(world().readBuffer);
@@ -14570,7 +14570,7 @@ namespace dc::game
         w.opCMusicStarted = 0;
         w.opCMusicCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defe08) = 0;
+        opCharaDataBuffer(call.ram, 0).used = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1dfc170;
         r[5].ud[0] = sx(world().readBuffer);
@@ -14708,7 +14708,7 @@ namespace dc::game
         r[1].ud[0] = 0x1e00000;
         opChara(call.ram, 12).lastMotion = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defe68) = 0;
+        opCharaDataBuffer(call.ram, 6).used = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1dfe4d0;
         r[5].ud[0] = sx(world().readBuffer);
@@ -17478,7 +17478,7 @@ namespace dc::game
         r[3].ud[0] = 1;
         byte(call, call.sp() + 0xa1c) = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defe08) = 0;
+        opCharaDataBuffer(call.ram, 0).used = 0;
         r[17] = {};
         goto L1dbeff8;
     L1dbece4:
@@ -21863,7 +21863,7 @@ namespace dc::game
         r[3].ud[0] = 0x1dd5800;
         r[5].ud[0] = sx(call.sp() + 0x40);
         lq(call.ram, r[3].uw[0], &r[4]);
-        r[3].ud[0] = dword(call, 0x1dd5810);
+        r[3].ud[0] = opSceneFiles(call.ram).model2;
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         r[16] = {};
@@ -22977,7 +22977,7 @@ namespace dc::game
             return;
     L1dbceec:
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defe68) = 0;
+        opCharaDataBuffer(call.ram, 6).used = 0;
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1ddef78;

@@ -5,6 +5,7 @@
 // the native world (world.h: editButton..., drawOk...).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -135,7 +136,7 @@ namespace dc::game
         w.editButtonA = 0;
         w.ebDebug = 0;
         r[1].ud[0] = 0x260000;
-        word(call, 0x266b90) = 0xffffffff;
+        ebMotion(call.ram).motion0 = 0xffffffff;
         w.ebKeysDone = 0;
         w.ebEndWait = 0;
         w.editButtonB = 0;
@@ -763,8 +764,8 @@ namespace dc::game
         r[3].ud[0] = 0x280;
         r[2].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d18f60) = r[2].uw[0];
-        word(call, 0x1d18f68) = r[4].uw[0];
+        ebDrawRect(call.ram).x = r[2].uw[0];
+        ebDrawRect(call.ram).w = r[4].uw[0];
         r[2].ud[0] = sx(static_cast<uint32_t>(w.ebIntroFrame) + 1);
         w.ebIntroFrame = static_cast<int32_t>(r[2].uw[0]);
         r[2].ud[0] = sx(static_cast<uint32_t>(w.ebIntroFrame));
@@ -1331,7 +1332,7 @@ namespace dc::game
             return;
     introReloaded:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d18f60));
+        r[2].ud[0] = sx(ebDrawRect(call.ram).x);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         for (const uint32_t at : {0x60u, 0x70u, 0x80u})
         {
@@ -1354,11 +1355,11 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto introDrawn;
         r[1].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(word(call, 0x29a1c8));
+        r[5].ud[0] = sx(caution(call.ram).width);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[5].uw[0]) >> 1));
         r[2].ud[0] = 0x140;
         r[6].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[4].ud[0] = sx(word(call, 0x29a1cc));
+        r[4].ud[0] = sx(caution(call.ram).height);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
         r[2].ud[0] = 0xe0;
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
@@ -1373,8 +1374,8 @@ namespace dc::game
         r[5].ud[0] = sx(w.ebOkTexture);
         r[6].ud[0] = sx(call.sp() + 0xd0);
         r[1].ud[0] = 0x2a0000;
-        r[7].ud[0] = sx(word(call, 0x29a1c0));
-        r[8].ud[0] = sx(word(call, 0x29a1c4));
+        r[7].ud[0] = sx(caution(call.ram).texU);
+        r[8].ud[0] = sx(caution(call.ram).texV);
         if (call.callGuest(8, kSprite, 0x168ec8))
             return;
     introDrawn:

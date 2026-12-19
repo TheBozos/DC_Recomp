@@ -145,7 +145,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         call.leave(4, 0x1c75870), call.leave(5, 0);
         r[1].ud[0] = 0x1d00000;
-        r[6].ud[0] = sx(*Ptr<uint32_t>{call.ram, 0x1cfcd7c});
+        r[6].ud[0] = sx(systemMessage(call.ram).fontTexture);
         if (call.callGuest(8, 0x133070, 0x160220))
             return;
     font:
@@ -265,14 +265,14 @@ namespace dc::game
         }
         call.open(0x60, saves);
         r[1].ud[0] = 0x1cd0000;
-        word(call, 0x1cd4100) = 0;
+        systemMesBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbca00;
         if (call.callGuest(8, 0x143790, 0x140f90)) // CDataAlloc_1_6000_::Align64
             return;
     L140f90:
         r[1].ud[0] = 0x1cd0000;
-        r[2].ud[0] = sx(word(call, 0x1cd4100));
+        r[2].ud[0] = sx(systemMesBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = 0x1cc0000;
         r[2].ud[0] = 0x1cbca00;

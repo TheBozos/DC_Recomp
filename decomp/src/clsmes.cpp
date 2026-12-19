@@ -5,6 +5,7 @@
 // natively from its set2DSprite hooks, and the VIF/GS packets built here are the ones the original writes in RAM).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -6345,7 +6346,7 @@ namespace dc::game
     L15110c:
         r[30] = r[2];
         r[1].ud[0] = 0x1d00000;
-        f[12] = word(call, 0x1cf8ff0);
+        f[12] = randTbl(call.ram).value0;
         if (call.callGuest(8, 0x1110b0, 0x151120)) // fptosi
             return;
     L151120:
@@ -6737,7 +6738,7 @@ namespace dc::game
         f[20] = r[2].uw[0];
         f[21] = 0;
         r[1].ud[0] = 0x1d00000;
-        f[0] = word(call, 0x1cf90f0);
+        f[0] = randTbl2(call.ram).value0;
         f[20] = bozo::fmul(call.ctx, f[20], f[0]);
         f[21] = bozo::fmul(call.ctx, f[21], f[0]);
         r[2].ud[0] = 0x3f000000;

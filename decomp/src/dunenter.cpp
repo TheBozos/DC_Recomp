@@ -1663,7 +1663,7 @@ namespace dc::game
         r[2].ud[0] = 0x2941c0;
         r[4].ud[0] = sx(call.sp() + 0x160);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x2941d0);
+        r[2].ud[0] = dunEnterBoardInit(call.ram).dword10;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[20].ud[0] = sx(r[23].uw[0] + 0x82);

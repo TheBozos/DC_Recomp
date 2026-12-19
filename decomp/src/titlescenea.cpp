@@ -745,7 +745,7 @@ namespace dc::game
         r[2].ud[0] = 0x1ddb220;
         r[4].ud[0] = sx(call.sp() + 0xf0);
         lq(call.ram, r[2].uw[0], &r[3]);
-        f[2] = word(call, 0x1ddb230);
+        f[2] = sceneAPackNames(call.ram).name4;
         sq(call.ram, r[4].uw[0], &r[3]);
         word(call, r[4].uw[0] + 0x10) = f[2];
         r[1].ud[0] = 0x1e40000;
@@ -3599,7 +3599,7 @@ namespace dc::game
         r[4].ud[0] = 0x1ddb728;
         r[3].ud[0] = sx(call.sp() + 0x1b0);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x1ddb730);
+        f[0] = sceneDPackNames(call.ram).name2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[1].ud[0] = 0x1e40000;
@@ -4550,7 +4550,7 @@ namespace dc::game
         r[2].ud[0] = 0x1ddb860;
         r[4].ud[0] = sx(call.sp() + 0xc0);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x1ddb870);
+        r[2].ud[0] = sceneFPackNames(call.ram).names45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[1].ud[0] = 0x1e40000;
@@ -5073,7 +5073,7 @@ namespace dc::game
         r[4].ud[0] = 0x1ddb920;
         r[3].ud[0] = sx(call.sp() + 0x1c0);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x1ddb928);
+        f[0] = sceneGPackNames(call.ram).name2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[1].ud[0] = 0x1e40000;
@@ -5317,7 +5317,7 @@ namespace dc::game
         r[4].ud[0] = 0x1ddb930;
         r[3].ud[0] = sx(call.sp() + 0x1d0);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x1ddb938);
+        f[0] = sceneGPackNames2(call.ram).name2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[16] = {};
@@ -6353,7 +6353,7 @@ namespace dc::game
         r[4].ud[0] = 0x1ddba48;
         r[3].ud[0] = sx(call.sp() + 0x220);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x1ddba50);
+        f[0] = sceneIPackNames(call.ram).name2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[1].ud[0] = 0x1e40000;

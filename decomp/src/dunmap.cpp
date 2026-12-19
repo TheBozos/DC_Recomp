@@ -3,6 +3,7 @@
 // collision check. Their state left guest RAM for the native world (world.h: randomMapCount, dunNumber,
 // dunCollision).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1449,7 +1450,7 @@ namespace dc::game
         r[5].ud[0] = 0x27a090;
         r[4].ud[0] = sx(call.sp() + 0xa0);
         r[3].ud[0] = dword(call, r[5].uw[0]);
-        f[0] = word(call, 0x27a098);
+        f[0] = randomMapChoices(call.ram).choice2;
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         if (sd(r[2].ud[0]) < 0)

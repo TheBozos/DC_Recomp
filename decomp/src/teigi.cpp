@@ -596,7 +596,7 @@ namespace dc::game
         goto L1d0d38;
     L1ceadc:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a1a8));
+        r[20].ud[0] = sx(dunTeigiDebugFlag(call.ram).tagId);
         r[2].ud[0] = sx(r[19].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
         r[16].ud[0] = sx(r[2].uw[0] << 4);
@@ -624,7 +624,7 @@ namespace dc::game
             return;
     L1ceb40:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a198));
+        r[20].ud[0] = sx(dunTeigiRunSpeed(call.ram).tagId);
         f[20] = word(call, r[17].uw[0]);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1ceb58)) // fptosi
@@ -639,7 +639,7 @@ namespace dc::game
         w.dunMoveScale = f[0];
     L1ceb74:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a150));
+        r[20].ud[0] = sx(dunTeigiLightC(call.ram).tagId);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1ceb88)) // fptosi
             return;
@@ -720,7 +720,7 @@ namespace dc::game
         word(call, r[2].uw[0]) = f[0];
     L1ceca8:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a130));
+        r[20].ud[0] = sx(dunTeigiAmbient(call.ram).tagId);
         f[20] = word(call, r[17].uw[0]);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1cecc0)) // fptosi
@@ -748,7 +748,7 @@ namespace dc::game
         word(call, 0x1df8738) = f[0];
     L1ced10:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a220));
+        r[20].ud[0] = sx(dunTeigiUraLightC(call.ram).tagId);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1ced24)) // fptosi
             return;
@@ -829,7 +829,7 @@ namespace dc::game
         word(call, r[2].uw[0]) = f[0];
     L1cee44:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a200));
+        r[20].ud[0] = sx(dunTeigiUraAmbient(call.ram).tagId);
         f[20] = word(call, r[17].uw[0]);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1cee5c)) // fptosi
@@ -857,7 +857,7 @@ namespace dc::game
         word(call, 0x1df87c8) = f[0];
     L1ceeac:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a100));
+        r[20].ud[0] = sx(dunTeigiFog(call.ram).tagId);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1ceec0)) // fptosi
             return;
@@ -869,25 +869,25 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc24a0) = f[0];
+        mainFogRate(call.ram).fogNear = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b628;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc24a4) = f[0];
+        mainFogRate(call.ram).fogFar = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b638;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc24a8) = f[0];
+        mainFogRate(call.ram).fogParam2 = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b63c;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc24ac) = f[0];
+        mainFogRate(call.ram).fogParam3 = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b62c;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
@@ -919,7 +919,7 @@ namespace dc::game
         byte(call, call.sp() + 0x19c) = static_cast<uint8_t>(r[2].uw[0]);
     L1cef90:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a180));
+        r[20].ud[0] = sx(dunTeigiBgCol(call.ram).tagId);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1cefa4)) // fptosi
             return;
@@ -1004,7 +1004,7 @@ namespace dc::game
             return;
     L1cf0dc:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a280));
+        r[20].ud[0] = sx(dunTeigiUraBgCol(call.ram).tagId);
         f[20] = word(call, r[17].uw[0]);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1cf0f4)) // fptosi
@@ -1041,7 +1041,7 @@ namespace dc::game
         w.dunBgColour2[2] = static_cast<uint8_t>(r[2].uw[0]);
     L1cf15c:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a250));
+        r[20].ud[0] = sx(dunTeigiUraFog(call.ram).tagId);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1cf170)) // fptosi
             return;
@@ -1053,25 +1053,25 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc24b0) = f[0];
+        subFogRate(call.ram).fogNear = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b628;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc24b4) = f[0];
+        subFogRate(call.ram).fogFar = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b638;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc24b8) = f[0];
+        subFogRate(call.ram).fogParam2 = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b63c;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc24bc) = f[0];
+        subFogRate(call.ram).fogParam3 = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b62c;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
@@ -1103,7 +1103,7 @@ namespace dc::game
         byte(call, call.sp() + 0x19c) = static_cast<uint8_t>(r[2].uw[0]);
     L1cf240:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a1b8));
+        r[20].ud[0] = sx(dunTeigiSetPath(call.ram).tagId);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1cf254)) // fptosi
             return;
@@ -1122,7 +1122,7 @@ namespace dc::game
             return;
     L1cf284:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a1c8));
+        r[20].ud[0] = sx(dunTeigiViewLevel(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cf298)) // fptosi
             return;
@@ -1137,7 +1137,7 @@ namespace dc::game
         word(call, r[2].uw[0] + 0x3b0) = f[0];
     L1cf2b8:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a370));
+        r[20].ud[0] = sx(dunTeigiBgModel(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cf2cc)) // fptosi
             return;
@@ -1187,7 +1187,7 @@ namespace dc::game
         word(call, r[3].uw[0] + 0x3b4) = r[2].uw[0];
     L1cf36c:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a3b0));
+        r[20].ud[0] = sx(dunTeigiDrawFlag(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cf380)) // fptosi
             return;
@@ -1239,7 +1239,7 @@ namespace dc::game
         word(call, r[23].uw[0]) = r[20].uw[0];
     L1cf418:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a380));
+        r[20].ud[0] = sx(dunTeigiDummyModel(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cf42c)) // fptosi
             return;
@@ -1301,7 +1301,7 @@ namespace dc::game
         word(call, r[3].uw[0] + 0x3b8) = r[2].uw[0];
     L1cf4f4:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a1d8));
+        r[20].ud[0] = sx(dunTeigiDranParts(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cf508)) // fptosi
             return;
@@ -1343,7 +1343,7 @@ namespace dc::game
             return;
     L1cf588:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a1e8));
+        r[20].ud[0] = sx(dunTeigiDranCols(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cf59c)) // fptosi
             return;
@@ -1411,7 +1411,7 @@ namespace dc::game
         goto L1cf668;
     L1cf670:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a2b0));
+        r[20].ud[0] = sx(dunTeigiPtBase(call.ram).tagId);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1cf684)) // fptosi
             return;
@@ -1655,7 +1655,7 @@ namespace dc::game
         word(call, call.sp() + 0xc0) = r[2].uw[0];
     L1cf9c4:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a2d0));
+        r[20].ud[0] = sx(dunTeigiPtCols(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cf9d8)) // fptosi
             return;
@@ -1836,7 +1836,7 @@ namespace dc::game
         half(call, r[3].uw[0] + 0x4a0) = static_cast<uint16_t>(r[2].uw[0]);
     L1cfc28:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a2e0));
+        r[20].ud[0] = sx(dunTeigiPtCam(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cfc3c)) // fptosi
             return;
@@ -2008,7 +2008,7 @@ namespace dc::game
         half(call, r[3].uw[0] + 0x498) = static_cast<uint16_t>(r[2].uw[0]);
     L1cfe68:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a3a0));
+        r[20].ud[0] = sx(dunTeigiPtDrawFlag(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cfe7c)) // fptosi
             return;
@@ -2060,7 +2060,7 @@ namespace dc::game
         word(call, r[23].uw[0]) = r[20].uw[0];
     L1cff14:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a328));
+        r[20].ud[0] = sx(dunTeigiPtGlight(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1cff28)) // fptosi
             return;
@@ -2153,7 +2153,7 @@ namespace dc::game
         w.teigiFrameAnimCount = r[2].uw[0];
     L1d006c:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a310));
+        r[20].ud[0] = sx(dunTeigiPtLight(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1d0080)) // fptosi
             return;
@@ -2204,7 +2204,7 @@ namespace dc::game
         half(call, r[6].uw[0] + 0x4a2) = static_cast<uint16_t>(r[2].uw[0]);
     L1d0130:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a450));
+        r[20].ud[0] = sx(dunTeigiPtHealZone(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1d0144)) // fptosi
             return;
@@ -2255,7 +2255,7 @@ namespace dc::game
             return;
     L1d01f4:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a340));
+        r[20].ud[0] = sx(dunTeigiPtWater(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1d0208)) // fptosi
             return;
@@ -2369,7 +2369,7 @@ namespace dc::game
         word(call, r[3].uw[0] + 0x57c) = 0;
     L1d0398:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a3c0));
+        r[20].ud[0] = sx(dunTeigiPtMarker(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1d03ac)) // fptosi
             return;
@@ -2481,7 +2481,7 @@ namespace dc::game
         word(call, r[20].uw[0] + 0x3c) = r[2].uw[0];
     L1d0528:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a470));
+        r[20].ud[0] = sx(dunTeigiPtHitMarker(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1d053c)) // fptosi
             return;
@@ -2597,7 +2597,7 @@ namespace dc::game
         word(call, r[20].uw[0] + 0x3c) = r[2].uw[0];
     L1d06c8:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a420));
+        r[20].ud[0] = sx(dunTeigiPtRot(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1d06dc)) // fptosi
             return;
@@ -2712,7 +2712,7 @@ namespace dc::game
         w.teigiFrameAnimCount = r[2].uw[0];
     L1d087c:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a4a0));
+        r[20].ud[0] = sx(dunTeigiPtScale(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1d0890)) // fptosi
             return;
@@ -2852,7 +2852,7 @@ namespace dc::game
         w.teigiFrameAnimCount = r[2].uw[0];
     L1d0a94:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a3f0));
+        r[20].ud[0] = sx(dunTeigiPtNpc(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1d0aa8)) // fptosi
             return;
@@ -2989,7 +2989,7 @@ namespace dc::game
             return;
     L1d0c70:
         r[1].ud[0] = 0x280000;
-        r[20].ud[0] = sx(word(call, 0x27a2f0));
+        r[20].ud[0] = sx(dunTeigiPtFire(call.ram).tagId);
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1d0c84)) // fptosi
             return;
@@ -3673,7 +3673,7 @@ namespace dc::game
         r[2].ud[0] = 0x27a680;
         r[4].ud[0] = sx(call.sp() + 0x200);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x27a690);
+        r[2].ud[0] = minimapTexInit(call.ram).dword10;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[16] = {};
@@ -3708,7 +3708,7 @@ namespace dc::game
         goto L1ce9a4;
     L1ce584:
         r[1].ud[0] = 0x280000;
-        r[18].ud[0] = sx(word(call, 0x27a1b8));
+        r[18].ud[0] = sx(dunTeigiSetPath(call.ram).tagId);
         r[2].ud[0] = sx(r[16].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         r[22].ud[0] = sx(r[2].uw[0] << 4);
@@ -3733,7 +3733,7 @@ namespace dc::game
             return;
     L1ce5e0:
         r[1].ud[0] = 0x280000;
-        r[18].ud[0] = sx(word(call, 0x27a0b0));
+        r[18].ud[0] = sx(dunTeigiGrdImg(call.ram).tagId);
         f[12] = word(call, r[19].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1ce5f4)) // fptosi
             return;
@@ -3882,7 +3882,7 @@ namespace dc::game
             return;
     L1ce7e0:
         r[1].ud[0] = 0x280000;
-        r[18].ud[0] = sx(word(call, 0x27a0c0));
+        r[18].ud[0] = sx(dunTeigiFireImg(call.ram).tagId);
         f[12] = word(call, r[19].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1ce7f4)) // fptosi
             return;
@@ -3952,7 +3952,7 @@ namespace dc::game
             return;
     L1ce8d0:
         r[1].ud[0] = 0x280000;
-        r[18].ud[0] = sx(word(call, 0x27a298));
+        r[18].ud[0] = sx(dunTeigiMinimapImg(call.ram).tagId);
         f[12] = word(call, r[19].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1ce8e4)) // fptosi
             return;

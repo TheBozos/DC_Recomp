@@ -409,7 +409,7 @@ namespace dc::game
         r[2].ud[0] = 0x1dc1b20;
         r[4].ud[0] = sx(call.sp() + 0x340);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x1dc1b30);
+        r[2].ud[0] = lockOnReachTable(call.ram).reachScale45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));
@@ -881,7 +881,7 @@ namespace dc::game
         r[2].ud[0] = 0x1dc1b20;
         r[5].ud[0] = sx(call.sp() + 0xa0);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x1dc1b30);
+        r[2].ud[0] = lockOnReachTable(call.ram).reachScale45;
         sq(call.ram, r[5].uw[0], &r[3]);
         dword(call, r[5].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x4)));

@@ -740,7 +740,7 @@ namespace dc::game
         r[2].ud[0] = 0x27eae0;
         r[6].ud[0] = sx(call.sp() + 0x90);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x27eaf0);
+        r[2].ud[0] = cashModelArgs(call.ram).dword10;
         sq(call.ram, r[6].uw[0], &r[3]);
         dword(call, r[6].uw[0] + 0x10) = r[2].ud[0];
         word(call, call.sp() + 0x90) = r[17].uw[0];

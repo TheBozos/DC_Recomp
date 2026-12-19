@@ -2583,7 +2583,7 @@ namespace dc::game
         r[4].ud[0] = 0x2959a0;
         r[3].ud[0] = sx(call.sp() + 0x60);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x2959a8);
+        f[0] = iconAutoGetSlotX(call.ram).slot2X;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[18] = {};
@@ -4017,7 +4017,7 @@ namespace dc::game
     L21442c:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1da0891) = static_cast<uint8_t>(r[2].uw[0]);
+        sysConfig(call.ram).lastSave0 = static_cast<uint8_t>(r[2].uw[0]);
         word(call, r[16].uw[0] + 0xe4) = 0;
         r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xc8));
         r[2].ud[0] = 0x1da0000;
@@ -6705,11 +6705,11 @@ namespace dc::game
         }
     L215c10:
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1da0891) = static_cast<uint8_t>(r[17].uw[0]);
+        sysConfig(call.ram).lastSave0 = static_cast<uint8_t>(r[17].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1da08a3) = static_cast<uint8_t>(r[17].uw[0]);
+        sysConfig(call.ram).lastSave1 = static_cast<uint8_t>(r[17].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1da08b5) = static_cast<uint8_t>(r[17].uw[0]);
+        sysConfig(call.ram).lastSave2 = static_cast<uint8_t>(r[17].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x40);
         if (call.callGuest(8, 0x213540, 0x215c34)) // GetOpenAttribute
             return;
@@ -11242,9 +11242,9 @@ namespace dc::game
         r[2].ud[0] = 0x295810;
         r[6].ud[0] = sx(call.sp() + 0x40);
         lq(call.ram, r[2].uw[0], &r[5]);
-        r[4].ud[0] = dword(call, 0x295820);
-        f[3] = word(call, 0x295828);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x29582c)));
+        r[4].ud[0] = lastWeaponTable(call.ram).weapons8To11;
+        f[3] = lastWeaponTable(call.ram).weapons12To13;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(lastWeaponTable(call.ram).weapon14));
         sq(call.ram, r[6].uw[0], &r[5]);
         dword(call, r[6].uw[0] + 0x10) = r[4].ud[0];
         word(call, r[6].uw[0] + 0x18) = f[3];

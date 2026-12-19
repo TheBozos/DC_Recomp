@@ -864,7 +864,7 @@ namespace dc::game
         r[5].ud[0] = 0x295638;
         r[4].ud[0] = sx(call.sp() + 0x10);
         r[3].ud[0] = dword(call, r[5].uw[0]);
-        f[0] = word(call, 0x295640);
+        f[0] = itemKindTable(call.ram).kind2;
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));

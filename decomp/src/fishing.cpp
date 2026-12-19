@@ -1702,9 +1702,9 @@ namespace dc::game
     L1aa58c:
         r[3].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d5643c) = r[3].uw[0];
+        rodTop(call.ram).w = r[3].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d5644c) = r[3].uw[0];
+        fishhook(call.ram).w = r[3].uw[0];
         r[16] = {};
         goto L1aa604;
     L1aa5ac:
@@ -1741,10 +1741,10 @@ namespace dc::game
         }
         f[21] = world().fishPull;
         r[1].ud[0] = 0x1d50000;
-        f[0] = word(call, 0x1d55fa4);
+        f[0] = fishLinePoints(call.ram).lastY;
         f[0] = bozo::fadd(call.ctx, f[0], f[21]);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d55fa4) = f[0];
+        fishLinePoints(call.ram).lastY = f[0];
         r[16] = {};
         goto L1aa690;
     L1aa634:
@@ -3214,17 +3214,17 @@ namespace dc::game
             goto L1a9d10;
         }
         r[1].ud[0] = 0x1d50000;
-        f[0] = word(call, 0x1d562c0);
+        f[0] = hookp(call.ram).point1X;
         r[3].ud[0] = 0x3f800000;
         f[1] = r[3].uw[0];
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d562c0) = f[0];
+        hookp(call.ram).point1X = f[0];
         r[1].ud[0] = 0x1d50000;
-        f[0] = word(call, 0x1d562d0);
+        f[0] = hookp(call.ram).point2X;
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d562d0) = f[0];
+        hookp(call.ram).point2X = f[0];
         r[16] = {};
         goto L1a9dc8;
     L1a9d88:
@@ -4397,7 +4397,7 @@ namespace dc::game
         r[6].ud[0] = 0x292ae8;
         r[3].ud[0] = sx(call.sp() + 0x190);
         r[2].ud[0] = dword(call, r[6].uw[0]);
-        f[0] = word(call, 0x292af0);
+        f[0] = fishRecordXSteps(call.ram).xStep2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[17] = {};

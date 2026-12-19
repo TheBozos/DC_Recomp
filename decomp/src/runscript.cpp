@@ -363,7 +363,7 @@ namespace dc::game
             return;
     L23d8f4:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
         if (call.callGuest(8, 0x101820, 0x23d908)) // fflush
             return;
@@ -525,7 +525,7 @@ namespace dc::game
         call.open(0x10, saves);
         r[6] = r[4];
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29f770;
@@ -585,7 +585,7 @@ namespace dc::game
         goto L23d798;
     L23d768:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29f7a0;
@@ -1823,7 +1823,7 @@ namespace dc::game
         goto L23e8ac;
     L23e87c:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2036,7 +2036,7 @@ namespace dc::game
         goto L23f554;
     L23eaf0:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2124,7 +2124,7 @@ namespace dc::game
         goto L23f554;
     L23ec30:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2212,7 +2212,7 @@ namespace dc::game
         goto L23f554;
     L23ed70:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2312,7 +2312,7 @@ namespace dc::game
         goto L23f554;
     L23eed8:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2449,7 +2449,7 @@ namespace dc::game
         goto L23f554;
     L23f0a4:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2499,7 +2499,7 @@ namespace dc::game
         goto L23f554;
     L23f150:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2549,7 +2549,7 @@ namespace dc::game
         goto L23f554;
     L23f1fc:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2583,7 +2583,7 @@ namespace dc::game
         goto L23f554;
     L23f274:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2625,7 +2625,7 @@ namespace dc::game
         goto L23f554;
     L23f308:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
@@ -2670,7 +2670,7 @@ namespace dc::game
         goto L23f554;
     L23f3a4:
         r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(word(call, 0x24fdec));
+        r[2].ud[0] = sx(impurePtr(call.ram).reent);
         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;

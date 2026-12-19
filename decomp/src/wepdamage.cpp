@@ -697,7 +697,7 @@ namespace dc::game
         r[2].ud[0] = 0x26b1d0;
         r[4].ud[0] = sx(call.sp() + 0x70);
         lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dword(call, 0x26b1e0);
+        r[2].ud[0] = subWeaponCharaItems(call.ram).noDamageItem45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[4].ud[0] = sx(world().dunStatus);

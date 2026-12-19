@@ -4265,8 +4265,8 @@ namespace dc::game
         r[2].ud[0] = 0x2934e0;
         r[5].ud[0] = sx(call.sp() + 0x1d0);
         lq(call.ram, r[2].uw[0], &r[4]);
-        r[3].ud[0] = dword(call, 0x2934f0);
-        f[2] = word(call, 0x2934f8);
+        r[3].ud[0] = itemModeMes(call.ram).mode45Mes;
+        f[2] = itemModeMes(call.ram).mode6Mes;
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[5].uw[0] + 0x18) = f[2];
@@ -4599,7 +4599,7 @@ namespace dc::game
         r[4].ud[0] = 0x293500;
         r[3].ud[0] = sx(call.sp() + 0x200);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x293508);
+        f[0] = itemModeHelpMes(call.ram).mode45Mes;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[1].ud[0] = 0x1da0000;
@@ -4858,8 +4858,8 @@ namespace dc::game
         r[2].ud[0] = 0x293510;
         r[5].ud[0] = sx(call.sp() + 0x90);
         lq(call.ram, r[2].uw[0], &r[4]);
-        r[3].ud[0] = dword(call, 0x293520);
-        f[2] = word(call, 0x293528);
+        r[3].ud[0] = itemHelpWinArgs(call.ram).lang45Arg;
+        f[2] = itemHelpWinArgs(call.ram).lang6Arg;
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[5].uw[0] + 0x18) = f[2];
@@ -4911,8 +4911,8 @@ namespace dc::game
         r[3].ud[0] = 0x293530;
         r[6].ud[0] = sx(call.sp() + 0xb0);
         lq(call.ram, r[3].uw[0], &r[5]);
-        r[4].ud[0] = dword(call, 0x293540);
-        f[3] = word(call, 0x293548);
+        r[4].ud[0] = itemModePos(call.ram).mode45Pos;
+        f[3] = itemModePos(call.ram).mode6Pos;
         sq(call.ram, r[6].uw[0], &r[5]);
         dword(call, r[6].uw[0] + 0x10) = r[4].ud[0];
         word(call, r[6].uw[0] + 0x18) = f[3];
@@ -5050,7 +5050,7 @@ namespace dc::game
         r[5].ud[0] = 0x293550;
         r[4].ud[0] = sx(call.sp() + 0xd0);
         r[3].ud[0] = dword(call, r[5].uw[0]);
-        f[0] = word(call, 0x293558);
+        f[0] = itemCursorOffsets(call.ram).offset2;
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         r[3].ud[0] = sx(r[21].uw[0] << 2);
@@ -6596,8 +6596,8 @@ namespace dc::game
         r[2].ud[0] = 0x293790;
         r[8].ud[0] = sx(call.sp() + 0x60);
         lq(call.ram, r[2].uw[0], &r[7]);
-        r[3].ud[0] = dword(call, 0x2937a0);
-        f[2] = word(call, 0x2937a8);
+        r[3].ud[0] = escapeHelpWinArgs(call.ram).lang45Arg;
+        f[2] = escapeHelpWinArgs(call.ram).lang6Arg;
         sq(call.ram, r[8].uw[0], &r[7]);
         dword(call, r[8].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[8].uw[0] + 0x18) = f[2];
@@ -6711,8 +6711,8 @@ namespace dc::game
         r[2].ud[0] = 0x2937b0;
         r[4].ud[0] = sx(call.sp() + 0xc8);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        f[0] = word(call, 0x2937b8);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x2937bc)));
+        f[0] = escapeHelpMes(call.ram).lang45Mes;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(escapeHelpMes(call.ram).lang6Mes));
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         half(call, r[4].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
@@ -6791,7 +6791,7 @@ namespace dc::game
         r[3].ud[0] = 0x2934b8;
         r[4].ud[0] = sx(call.sp() + 0x20);
         r[2].ud[0] = dword(call, r[3].uw[0]);
-        f[0] = word(call, 0x2934c0);
+        f[0] = existItemList(call.ram).endMark;
         dword(call, r[4].uw[0]) = r[2].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         r[2].ud[0] = sx(w.menuWeaponModel);
@@ -7387,7 +7387,7 @@ namespace dc::game
         r[4].ud[0] = 0x2942c0;
         r[3].ud[0] = sx(call.sp() + 0xa0);
         r[2].ud[0] = dword(call, r[4].uw[0]);
-        f[0] = word(call, 0x2942c8);
+        f[0] = actItemNoInit(call.ram).item2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x4362)));
@@ -7578,7 +7578,7 @@ namespace dc::game
         r[2].ud[0] = 0x2942d0;
         r[4].ud[0] = sx(call.sp() + 0x30);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        r[2].ud[0] = byte(call, 0x2942d8);
+        r[2].ud[0] = itemIconName(call.ram).terminator;
         dword(call, r[4].uw[0]) = r[3].ud[0];
         byte(call, r[4].uw[0] + 0x8) = static_cast<uint8_t>(r[2].uw[0]);
         r[16] = {};
@@ -7672,7 +7672,7 @@ namespace dc::game
         r[5].ud[0] = 0x2942e0;
         r[4].ud[0] = sx(call.sp() + 0x28);
         r[3].ud[0] = dword(call, r[5].uw[0]);
-        f[0] = word(call, 0x2942e8);
+        f[0] = weaponTexPos(call.ram).slot2Pos;
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x38);

@@ -1189,7 +1189,7 @@ namespace dc::game
         f[0] = word(call, call.sp() + 0x174);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x260000;
-        f[0] = word(call, 0x266e94);
+        f[0] = edMoveReference(call.ram).y;
         f[1] = bozo::fadd(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x41600000;
         f[0] = r[2].uw[0];
@@ -2392,12 +2392,12 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L16bd20;
         r[1].ud[0] = 0x260000;
-        f[1] = word(call, 0x266e94);
+        f[1] = edMoveReference(call.ram).y;
         r[2].ud[0] = 0x40000000;
         f[0] = r[2].uw[0];
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x260000;
-        word(call, 0x266e94) = f[0];
+        edMoveReference(call.ram).y = f[0];
     L16bd20:
         r[4].ud[0] = 0x4000;
         if (call.callGuest(8, 0x169af0, 0x16bd2c)) // PadOn
@@ -2406,12 +2406,12 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L16bd54;
         r[1].ud[0] = 0x260000;
-        f[1] = word(call, 0x266e94);
+        f[1] = edMoveReference(call.ram).y;
         r[2].ud[0] = 0x40000000;
         f[0] = r[2].uw[0];
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x260000;
-        word(call, 0x266e94) = f[0];
+        edMoveReference(call.ram).y = f[0];
     L16bd54:
         r[2].ud[0] = sb(w.edMovePressWaitSet);
         if (r[2].ud[0] != 0)

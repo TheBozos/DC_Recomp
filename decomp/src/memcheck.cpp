@@ -143,7 +143,7 @@ namespace dc::game
         }
         call.open(0x40, saves);
         r[1].ud[0] = 0x1ce0000;
-        *Ptr<uint32_t>{call.ram, 0x1ce7358} = 0;
+        menuDebugFont(call.ram).textLen = 0;
         if (call.callGuest(8, 0x12e280, 0x14289c))
             return;
     started:

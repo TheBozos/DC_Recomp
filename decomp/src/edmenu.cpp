@@ -4,6 +4,7 @@
 // exchange or record), and EdMenuMode, which runs a frame of it. The kind, the shop, the character and the frame
 // count left guest RAM for the native world (world.h: edMenu...).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -486,10 +487,10 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[3].ud[0] = 0x64;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19a00) = r[3].uw[0];
+        useItemList(call.ram).item0 = r[3].uw[0];
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19a04) = r[3].uw[0];
+        useItemList(call.ram).item1 = r[3].uw[0];
         gpWord(call, -0x7090) = r[3].uw[0];
         return;
     }

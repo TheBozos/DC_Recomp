@@ -4,6 +4,7 @@
 // first-call byte) left guest RAM for the native world (world.h: edDebug...); these are its only readers and writers.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 #include "bozo/recomp.h"
 
@@ -553,7 +554,7 @@ namespace dc::game
             return;
     frameMade:
         r[3].ud[0] = sx(call.sp() + 0x2e8);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, 0x2a1f28};
+        r[2].ud[0] = moveCameraSigns(call.ram).signs;
         *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
         r[4] = r[0];
         for (;;)
@@ -720,7 +721,7 @@ namespace dc::game
             return;
     frameMade:
         r[3].ud[0] = sx(call.sp() + 0x2e8);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, 0x2a1f30};
+        r[2].ud[0] = moveCameraRefSigns(call.ram).signs;
         *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
         r[4] = r[0];
         for (;;)

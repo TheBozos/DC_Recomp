@@ -4294,8 +4294,8 @@ namespace dc::game
         r[3].ud[0] = 0x1ddbd58;
         r[6].ud[0] = sx(call.sp() + 0xf0);
         r[5].ud[0] = dword(call, r[3].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1ddbd60)));
-        r[3].ud[0] = byte(call, 0x1ddbd62);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(titleSpriteFaders(call.ram).faderNo8To9));
+        r[3].ud[0] = titleSpriteFaders(call.ram).faderNo10;
         dword(call, r[6].uw[0]) = r[5].ud[0];
         half(call, r[6].uw[0] + 0x8) = static_cast<uint16_t>(r[4].uw[0]);
         byte(call, r[6].uw[0] + 0xa) = static_cast<uint8_t>(r[3].uw[0]);

@@ -1309,8 +1309,8 @@ namespace dc::game
         r[2].ud[0] = 0x292770;
         r[6].ud[0] = sx(call.sp() + 0x40);
         lq(call.ram, r[2].uw[0], &r[4]);
-        r[3].ud[0] = dword(call, 0x292780);
-        f[2] = word(call, 0x292788);
+        r[3].ud[0] = chargeShopMesX(call.ram).lang4And5X;
+        f[2] = chargeShopMesX(call.ram).lang6X;
         sq(call.ram, r[6].uw[0], &r[4]);
         dword(call, r[6].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[6].uw[0] + 0x18) = f[2];
@@ -1507,7 +1507,7 @@ namespace dc::game
         r[5].ud[0] = 0x292840;
         r[4].ud[0] = sx(call.sp() + 0x90);
         r[3].ud[0] = dword(call, r[5].uw[0]);
-        f[0] = word(call, 0x292848);
+        f[0] = sellTicketTable(call.ram).word08;
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         r[3].ud[0] = sx(w.shopParty);

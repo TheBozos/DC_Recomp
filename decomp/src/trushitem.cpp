@@ -2,6 +2,7 @@
 // pulsing frame, under the "throw it away?" message. Its 60-frame pulse and first-call byte left guest RAM for the
 // native world (world.h: trush...).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -89,7 +90,7 @@ namespace dc::game
                 goto out;
         }
         r[1].ud[0] = 0x1da0000;
-        r[16].ud[0] = sx(word(call, 0x1d9ec14));
+        r[16].ud[0] = sx(itemMenuMode(call.ram).itemCategory);
         for (const auto [from, to] : {std::pair{0x293470u, 0xc0u}, {0x293480u, 0xd0u}})
         {
             r[4].ud[0] = sx(from);

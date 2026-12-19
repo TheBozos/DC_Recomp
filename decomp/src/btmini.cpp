@@ -12,6 +12,7 @@
 // left guest RAM (world.h: btTreasureScale). BtGetTreasureboxSmall_Init opens it: the item and its count (also an
 // attachment's) left guest RAM (world.h: btItem, btItemCount).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -216,7 +217,7 @@ namespace dc::game
         r[7].ud[0] = 0xb4;
         r[8].ud[0] = 0xd2;
         r[1].ud[0] = 0x1d50000;
-        r[9].ud[0] = sx(word(call, 0x1d567bc));
+        r[9].ud[0] = sx(btEventInfo(call.ram).itemListed);
         r[10] = {};
         if (call.callGuest(8, 0x223c60, 0x1d34ec)) // InitEventItemSelect
             return;
@@ -229,14 +230,14 @@ namespace dc::game
         goto out;
     closing:
         r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(word(call, 0x1d567c0));
+        r[3].ud[0] = sx(btEventInfo(call.ram).itemResultPtr);
         if (r[3].ud[0] != 0)
         {
             r[2].ud[0] = sx(gpWord(call, -0x6298));
             word(call, r[3].uw[0] + 4) = r[2].uw[0];
         }
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567c0) = 0;
+        btEventInfo(call.ram).itemResultPtr = 0;
         r[4].ud[0] = 1;
         if (call.callGuest(8, kPause, 0x1d3534))
             return;

@@ -5,6 +5,7 @@
 // each call. The coordinates themselves stay in guest RAM.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 #include "dc/decomp/world.h"
@@ -766,7 +767,7 @@ namespace dc::game
         if (sd(r[4].ud[0]) < 0)
             goto L18b1dc;
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d3c8));
+        r[2].ud[0] = sx(edEventInfo(call.ram).villagerCount);
         r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L18b1e8;
@@ -780,7 +781,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 5);
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d228));
+        r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
     L18b208:
         return;
@@ -794,13 +795,13 @@ namespace dc::game
         if (r[4].ud[0] != r[2].ud[0])
             goto L18b22c;
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d21c));
+        r[2].ud[0] = sx(edEventInfo(call.ram).player);
         goto L18b274;
     L18b22c:
         if (sd(r[4].ud[0]) < 0)
             goto L18b248;
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d3c8));
+        r[2].ud[0] = sx(edEventInfo(call.ram).villagerCount);
         r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L18b254;
@@ -814,7 +815,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 5);
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d228));
+        r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
     L18b274:
         return;
@@ -894,7 +895,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d3cc));
+        r[2].ud[0] = sx(edEventInfo(call.ram).villagerInfo);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
     L18b358:
         return;
@@ -1520,7 +1521,7 @@ namespace dc::game
             return;
     L18bb30:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d618) = r[2].uw[0];
+        edEventInfo(call.ram).result = r[2].uw[0];
         r[2].ud[0] = 1;
         goto out;
     out:
@@ -1543,7 +1544,7 @@ namespace dc::game
             return;
     L18bb60:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d614) = r[2].uw[0];
+        edEventInfo(call.ram).nextEvent = r[2].uw[0];
         r[2].ud[0] = 1;
         goto out;
     out:
@@ -1571,7 +1572,7 @@ namespace dc::game
             return;
     L18bba0:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d47c) = r[2].uw[0];
+        edEventInfo(call.ram).interiorNo = r[2].uw[0];
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
         if (call.callGuest(8, 0x18a3d0, 0x18bbb8)) // GetStackString
@@ -1591,16 +1592,16 @@ namespace dc::game
             return;
     L18bbe4:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d4a0) = r[2].uw[0];
+        edEventInfo(call.ram).interiorArg = r[2].uw[0];
         goto L18bc00;
     L18bbf4:
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d4a0) = r[2].uw[0];
+        edEventInfo(call.ram).interiorArg = r[2].uw[0];
     L18bc00:
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d618) = r[2].uw[0];
+        edEventInfo(call.ram).result = r[2].uw[0];
         goto out;
     out:
         call.close(0x30, saves);
@@ -1685,12 +1686,12 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d21c));
+        r[4].ud[0] = sx(edEventInfo(call.ram).player);
         if (call.callGuest(8, 0x138020, 0x197830)) // CCharacter::ClearTexAnime
             return;
     L197830:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d220));
+        r[2].ud[0] = sx(edEventInfo(call.ram).playerTexAnime);
         if (r[2].ud[0] == 0)
             goto L1978a4;
         r[16] = {};
@@ -1702,7 +1703,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 3);
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d220));
+        r[2].ud[0] = sx(edEventInfo(call.ram).playerTexAnime);
         r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         if (call.callGuest(8, 0x1670d0, 0x197874)) // CTexAnimeData::Initialize
             return;
@@ -1710,7 +1711,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L197878:
         r[1].ud[0] = 0x1d40000;
-        r[6].ud[0] = sx(word(call, 0x1d3d224));
+        r[6].ud[0] = sx(edEventInfo(call.ram).playerTexAnimeCount);
         r[2].ud[0] = sd(r[16].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -1719,26 +1720,26 @@ namespace dc::game
             goto L19784c;
         }
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d21c));
+        r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(word(call, 0x1d3d220));
+        r[5].ud[0] = sx(edEventInfo(call.ram).playerTexAnime);
         if (call.callGuest(8, 0x137ff0, 0x1978a4)) // CCharacter::InitializeTexAnime
             return;
     L1978a4:
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d21c));
+        r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(word(call, 0x1d3d240));
+        r[5].ud[0] = sx(edEventInfo(call.ram).playerExtTex);
         if (call.callGuest(8, 0x1398d0, 0x1978bc)) // CCharacter::DeleteExtendTexture
             return;
     L1978bc:
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d21c));
+        r[4].ud[0] = sx(edEventInfo(call.ram).player);
         if (call.callGuest(8, 0x139990, 0x1978cc)) // CCharacter::DeleteExtendMotion
             return;
     L1978cc:
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d21c));
+        r[3].ud[0] = sx(edEventInfo(call.ram).player);
         word(call, r[3].uw[0] + 0xc68) = 0;
         word(call, r[3].uw[0] + 0xc64) = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
@@ -1777,7 +1778,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L197954:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d3c8));
+        r[2].ud[0] = sx(edEventInfo(call.ram).villagerCount);
         r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -1786,9 +1787,9 @@ namespace dc::game
             goto L1978f0;
         }
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d21c));
+        r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(word(call, 0x1d3d210));
+        r[5].ud[0] = sx(edEventInfo(call.ram).camera);
         if (call.callGuest(8, 0x138370, 0x197980)) // CCharacter::SetMotionCamera
             return;
     L197980:

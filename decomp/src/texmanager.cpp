@@ -6,6 +6,7 @@
 // read.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -2709,13 +2710,13 @@ namespace dc::game
     L130480:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75840) = r[2].uw[0];
+        mgRenderInfo(call.ram).drawMode = r[2].uw[0];
         r[4] = r[16];
         if (call.callGuest(8, 0x12ed80, 0x130498)) // MGDraw
             return;
     L130498:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75840) = 0;
+        mgRenderInfo(call.ram).drawMode = 0;
         goto L1304b8;
         r[4].ud[0] = sx(gpWord(call, -0x742c));
         r[6] = {};
@@ -2800,13 +2801,13 @@ namespace dc::game
     L1305a0:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75840) = r[2].uw[0];
+        mgRenderInfo(call.ram).drawMode = r[2].uw[0];
         r[4] = r[16];
         if (call.callGuest(8, 0x12ed80, 0x1305b8)) // MGDraw
             return;
     L1305b8:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75840) = 0;
+        mgRenderInfo(call.ram).drawMode = 0;
         goto L1305d8;
         r[4].ud[0] = sx(gpWord(call, -0x742c));
         r[6] = {};
@@ -2895,7 +2896,7 @@ namespace dc::game
     L1306c0:
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75840) = r[2].uw[0];
+        mgRenderInfo(call.ram).drawMode = r[2].uw[0];
         r[4].ud[0] = sx(call.sp() + 0x30);
         r[2].ud[0] = 0x1c70000;
         r[5].ud[0] = 0x1c75750;
@@ -2925,7 +2926,7 @@ namespace dc::game
             return;
     L130728:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75840) = 0;
+        mgRenderInfo(call.ram).drawMode = 0;
         goto L130748;
         r[4].ud[0] = sx(gpWord(call, -0x742c));
         r[6] = {};
@@ -3020,13 +3021,13 @@ namespace dc::game
     L130864:
         r[2].ud[0] = 8;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75840) = r[2].uw[0];
+        mgRenderInfo(call.ram).drawMode = r[2].uw[0];
         r[4] = r[16];
         if (call.callGuest(8, 0x12ed80, 0x13087c)) // MGDraw
             return;
     L13087c:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75840) = 0;
+        mgRenderInfo(call.ram).drawMode = 0;
     L130884:
         goto out;
     out:

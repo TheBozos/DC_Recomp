@@ -6,6 +6,7 @@
 // was); BtSetMapJumpFloor sets the dungeon floor (world.h: dungeonFloor; also initialize_data, _GET_DUNGEON_FLOOR).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -178,7 +179,7 @@ namespace dc::game
         world().btScriptActive = 0;
         r[2].ud[0] = ~0ull;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56770) = 0xffffffff;
+        btEventInfo(call.ram).runEvent = 0xffffffff;
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x1dc12c0, 0x1bb610)) // SetMIniMapStatus
             return;
@@ -198,8 +199,8 @@ namespace dc::game
         word(call, 0x1dc44d8) = 1;
         word(call, 0x1dc44d4) = 1;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d234) = 1;
-        word(call, 0x1d3d230) = 1;
+        edEventInfo(call.ram).npcDrawShadow = 1;
+        edEventInfo(call.ram).npcDraw = 1;
         if (call.callGuest(8, 0x197810, 0x1bb67c)) // EdEventAllClear
             return;
     cleared:
@@ -209,7 +210,7 @@ namespace dc::game
         r[3].ud[0] = ~0ull;
         world().dungeonFloor = -1;
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d214));
+        r[3].ud[0] = sx(edEventInfo(call.ram).resetCamera);
         if (static_cast<int64_t>(r[3].ud[0]) <= 0)
             goto stepped;
         r[4].ud[0] = sx(call.sp() + 0x30);
@@ -227,7 +228,7 @@ namespace dc::game
     {
         f[1] = local(0x44);
         r[1].ud[0] = 0x1d40000;
-        f[0] = word(call, 0x1d3d218);
+        f[0] = edEventInfo(call.ram).resetCameraAngle;
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         f[0] = gpWord(call, -0x7bbc);
         const bool le = bozo::ps2f::le(f[12], f[0]);
@@ -257,7 +258,7 @@ namespace dc::game
             return;
     stepped:
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d214));
+        r[3].ud[0] = sx(edEventInfo(call.ram).resetCamera);
         if (static_cast<int64_t>(r[3].ud[0]) >= 0)
             goto done;
         r[2].ud[0] = 0x1dc0000;
@@ -442,14 +443,14 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         word(call, r[1].uw[0] - 0x74f4) = r[2].uw[0];
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d20c) = r[2].uw[0];
+        edEventInfo(call.ram).projection = r[2].uw[0];
         r[2].ud[0] = sx(world().dunCamera);
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d210) = r[2].uw[0];
+        edEventInfo(call.ram).camera = r[2].uw[0];
         r[2].ud[0] = 0x1ea0000;
         r[2].ud[0] = 0x1ea1d20;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d21c) = r[2].uw[0];
+        edEventInfo(call.ram).player = r[2].uw[0];
         r[4] = {};
         goto L1bb418;
     L1bb3f0:
@@ -474,18 +475,18 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1ea8460;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d228) = r[2].uw[0];
+        edEventInfo(call.ram).villagers = r[2].uw[0];
         r[2].ud[0] = 0x20;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3c4) = r[2].uw[0];
+        edEventInfo(call.ram).charaBlockBase = r[2].uw[0];
         r[2].ud[0] = 0x11;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d240) = r[2].uw[0];
+        edEventInfo(call.ram).playerExtTex = r[2].uw[0];
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3c8) = r[2].uw[0];
+        edEventInfo(call.ram).villagerCount = r[2].uw[0];
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3cc) = 0;
+        edEventInfo(call.ram).villagerInfo = 0;
         r[4] = {};
         goto L1bb484;
     L1bb46c:
@@ -506,11 +507,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 0x1ec0000;
         r[2].ud[0] = 0x1ebab60;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3d4) = r[2].uw[0];
+        edEventInfo(call.ram).mesWin1 = r[2].uw[0];
         r[2].ud[0] = 0x1ec0000;
         r[2].ud[0] = 0x1ebc320;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3d8) = r[2].uw[0];
+        edEventInfo(call.ram).mesWin2 = r[2].uw[0];
         r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x1bb4bc)) // CSaveData::GetConfigData
             return;
@@ -524,19 +525,19 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         f[0] = gpWord(call, -0x7f84);
     L1bb4dc:
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d3d4));
+        r[3].ud[0] = sx(edEventInfo(call.ram).mesWin1);
         word(call, r[3].uw[0] + 0xa4) = f[0];
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d3d8));
+        r[3].ud[0] = sx(edEventInfo(call.ram).mesWin2);
         word(call, r[3].uw[0] + 0xa4) = f[0];
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d3d4));
+        r[3].ud[0] = sx(edEventInfo(call.ram).mesWin1);
         word(call, r[3].uw[0] + 0xa8) = f[0];
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d3d8));
+        r[3].ud[0] = sx(edEventInfo(call.ram).mesWin2);
         word(call, r[3].uw[0] + 0xa8) = f[0];
         r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(word(call, 0x1d567d0));
+        r[3].ud[0] = sx(btEventInfo(call.ram).fadeBetween);
         if (r[3].ud[0] == 0)
             goto L1bb524;
         if (call.callGuest(8, 0x1896d0, 0x1bb524)) // EdFadeInit
@@ -544,7 +545,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bb524:
         r[3].ud[0] = 1;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d0) = r[3].uw[0];
+        btEventInfo(call.ram).fadeBetween = r[3].uw[0];
         r[4] = {};
         goto L1bb56c;
     L1bb53c:
@@ -569,11 +570,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             goto L1bb53c;
         }
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56778) = 0;
+        btEventInfo(call.ram).eventStarted = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567cc) = 0;
+        btEventInfo(call.ram).floorTitleOff = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567f0) = 0;
+        btEventInfo(call.ram).noResetCharaNo = 0;
         r[1].ud[0] = 0x1dc0000;
         word(call, 0x1dc448c) = 0;
         r[3].ud[0] = sx(0xffffffff);
@@ -1947,7 +1948,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d567ec));
+        r[2].ud[0] = sx(btEventInfo(call.ram).itemTrapBox);
         r[3].ud[0] = sx(w.nowDngMap);
         r[2].ud[0] = sx(r[2].uw[0] << 6);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -1970,7 +1971,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         auto &r = call.ctx->r;
         World &w = world();
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d567ec));
+        r[2].ud[0] = sx(btEventInfo(call.ram).itemTrapBox);
         r[3].ud[0] = sx(w.nowDngMap);
         r[2].ud[0] = sx(r[2].uw[0] << 6);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -1978,7 +1979,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         word(call, r[1].uw[0] - 0x4970) = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567ec) = 0;
+        btEventInfo(call.ram).itemTrapBox = 0;
         r[2].ud[0] = 1;
         return;
     }
@@ -2109,7 +2110,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bd700:
         r[3].ud[0] = sx(w.nowDngMap);
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d567ec));
+        r[2].ud[0] = sx(btEventInfo(call.ram).itemTrapBox);
         r[2].ud[0] = sx(r[2].uw[0] << 6);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
@@ -2130,7 +2131,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[4].ud[0] = 0xffffffffc1f00000ull;
         r[3].ud[0] = sx(w.nowDngMap);
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d567ec));
+        r[2].ud[0] = sx(btEventInfo(call.ram).itemTrapBox);
         r[2].ud[0] = sx(r[2].uw[0] << 6);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
@@ -2138,7 +2139,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         word(call, r[1].uw[0] - 0x4974) = r[4].uw[0];
         r[3].ud[0] = sx(w.nowDngMap);
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d567ec));
+        r[2].ud[0] = sx(btEventInfo(call.ram).itemTrapBox);
         r[2].ud[0] = sx(r[2].uw[0] << 6);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x10000;
@@ -3981,47 +3982,47 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         call.open(0x10, saves);
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d5676c) = r[3].uw[0];
+        btEventInfo(call.ram).nextEvent = r[3].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56770) = r[3].uw[0];
+        btEventInfo(call.ram).runEvent = r[3].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56768) = r[2].uw[0];
+        btEventInfo(call.ram).word28 = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56774) = 0;
+        btEventInfo(call.ram).scriptReload = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56760) = r[2].uw[0];
+        btEventInfo(call.ram).word20 = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567c0) = 0;
+        btEventInfo(call.ram).itemResultPtr = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567c4) = 0;
+        btEventInfo(call.ram).entranceResultPtr = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567c8) = 0;
+        btEventInfo(call.ram).escapeResultPtr = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d8) = 0;
+        btEventInfo(call.ram).request = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567dc) = r[3].uw[0];
+        btEventInfo(call.ram).requestEvent = r[3].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567e0) = r[3].uw[0];
+        btEventInfo(call.ram).clearEvent = r[3].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567e4) = 0;
+        btEventInfo(call.ram).clearReload = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567e8) = r[3].uw[0];
+        btEventInfo(call.ram).mainChr = r[3].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567cc) = 0;
+        btEventInfo(call.ram).floorTitleOff = 0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d4) = r[3].uw[0];
+        btEventInfo(call.ram).beeNo = r[3].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d0) = r[2].uw[0];
+        btEventInfo(call.ram).fadeBetween = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567f8) = 0;
+        btEventInfo(call.ram).noStatusRecover = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d20c) = r[2].uw[0];
+        edEventInfo(call.ram).projection = r[2].uw[0];
         r[2].ud[0] = 0x1ea0000;
         r[2].ud[0] = 0x1ea1d20;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d21c) = r[2].uw[0];
+        edEventInfo(call.ram).player = r[2].uw[0];
         r[4] = {};
         goto L1bb148;
     L1bb120:
@@ -4046,18 +4047,18 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1ea8460;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d228) = r[2].uw[0];
+        edEventInfo(call.ram).villagers = r[2].uw[0];
         r[2].ud[0] = 0x20;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3c4) = r[2].uw[0];
+        edEventInfo(call.ram).charaBlockBase = r[2].uw[0];
         r[2].ud[0] = 0x11;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d240) = r[2].uw[0];
+        edEventInfo(call.ram).playerExtTex = r[2].uw[0];
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3c8) = r[2].uw[0];
+        edEventInfo(call.ram).villagerCount = r[2].uw[0];
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3cc) = 0;
+        edEventInfo(call.ram).villagerInfo = 0;
         r[4] = {};
         goto L1bb1b4;
     L1bb19c:
@@ -4078,11 +4079,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 0x1ec0000;
         r[2].ud[0] = 0x1ebab60;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3d4) = r[2].uw[0];
+        edEventInfo(call.ram).mesWin1 = r[2].uw[0];
         r[2].ud[0] = 0x1ec0000;
         r[2].ud[0] = 0x1ebc320;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3d8) = r[2].uw[0];
+        edEventInfo(call.ram).mesWin2 = r[2].uw[0];
         if (call.callGuest(8, 0x197810, 0x1bb1e8)) // EdEventAllClear
             return;
     L1bb1e8:
@@ -4142,7 +4143,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d50000;
-        r[5].ud[0] = sx(word(call, 0x1d56764));
+        r[5].ud[0] = sx(btEventInfo(call.ram).actionMode);
         if (call.callGuest(8, 0x1bb9c0, 0x1bbab8)) // SetStack
             return;
     L1bbab8:
@@ -4176,7 +4177,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bbb08:
         r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567c0) = r[2].uw[0];
+        btEventInfo(call.ram).itemResultPtr = r[2].uw[0];
         r[18].ud[0] = sx(r[18].uw[0] + 0x8);
         r[16] = {};
         goto L1bbb4c;
@@ -4202,13 +4203,13 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             goto L1bbb24;
         }
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567bc) = 0;
+        btEventInfo(call.ram).itemListed = 0;
         r[1].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1bbb7c;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567bc) = r[2].uw[0];
+        btEventInfo(call.ram).itemListed = r[2].uw[0];
     L1bbb7c:
         r[4].ud[0] = sx(0xffffffff);
         r[3].ud[0] = sx(r[16].uw[0] << 2);
@@ -4218,7 +4219,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         word(call, r[2].uw[0]) = r[4].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d8) = r[2].uw[0];
+        btEventInfo(call.ram).request = r[2].uw[0];
     L1bbba0:
         goto out;
     out:
@@ -4556,7 +4557,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bca14:
         r[16] = r[2];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56774) = 0;
+        btEventInfo(call.ram).scriptReload = 0;
         r[2].ud[0] = 2;
         if (r[17].ud[0] != r[2].ud[0])
             goto L1bca44;
@@ -4566,7 +4567,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1bca3c:
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56774) = r[2].uw[0];
+        btEventInfo(call.ram).scriptReload = r[2].uw[0];
     L1bca44:
         r[2].ud[0] = 3;
         if (r[17].ud[0] != r[2].ud[0])
@@ -4577,19 +4578,19 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1bca60:
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56774) = r[2].uw[0];
+        btEventInfo(call.ram).scriptReload = r[2].uw[0];
         r[4] = r[18];
         if (call.callGuest(8, 0x1bb930, 0x1bca74)) // GetStackInt
             return;
     L1bca74:
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d0) = r[2].uw[0];
+        btEventInfo(call.ram).fadeBetween = r[2].uw[0];
     L1bca7c:
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d8) = r[2].uw[0];
+        btEventInfo(call.ram).request = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567dc) = r[16].uw[0];
+        btEventInfo(call.ram).requestEvent = r[16].uw[0];
         r[2].ud[0] = 1;
         goto out;
     out:
@@ -4616,7 +4617,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bcad4:
         r[16] = r[2];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567e4) = 0;
+        btEventInfo(call.ram).clearReload = 0;
         r[1].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1bcb00;
@@ -4625,10 +4626,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1bcaf8:
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567e4) = r[2].uw[0];
+        btEventInfo(call.ram).clearReload = r[2].uw[0];
     L1bcb00:
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567e0) = r[16].uw[0];
+        btEventInfo(call.ram).clearEvent = r[16].uw[0];
         r[2].ud[0] = 1;
         goto out;
     out:
@@ -4707,7 +4708,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1bceb4:
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567e8) = r[16].uw[0];
+        btEventInfo(call.ram).mainChr = r[16].uw[0];
         r[2].ud[0] = 1;
     L1bcec0:
         goto out;
@@ -4729,7 +4730,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(word(call, 0x1d567e8));
+        r[4].ud[0] = sx(btEventInfo(call.ram).mainChr);
         r[2].ud[0] = sx(0xffffffff);
         if (r[4].ud[0] != r[2].ud[0])
             goto L1bcf08;
@@ -4742,7 +4743,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bcf14:
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567e8) = r[3].uw[0];
+        btEventInfo(call.ram).mainChr = r[3].uw[0];
     L1bcf20:
         goto out;
     out:
@@ -4799,7 +4800,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         auto &r = call.ctx->r;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567cc) = r[2].uw[0];
+        btEventInfo(call.ram).floorTitleOff = r[2].uw[0];
         return;
     }
 
@@ -4819,9 +4820,9 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1bd120:
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d4) = r[2].uw[0];
+        btEventInfo(call.ram).beeNo = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(word(call, 0x1d567d4));
+        r[3].ud[0] = sx(btEventInfo(call.ram).beeNo);
         r[2].ud[0] = sx(r[3].uw[0] << 5);
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
@@ -4848,7 +4849,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         auto &r = call.ctx->r;
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d4) = r[2].uw[0];
+        btEventInfo(call.ram).beeNo = r[2].uw[0];
         r[2].ud[0] = 1;
         return;
     }

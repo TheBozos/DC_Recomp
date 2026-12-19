@@ -11,6 +11,7 @@
 // editCursorStatic).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -117,7 +118,7 @@ namespace dc::game
         local(4) = f[21];
         local(0) = f[20];
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d4f0));
+        r[2].ud[0] = sx(edEventInfo(call.ram).lightChanged);
         if (r[2].ud[0] == 0)
         {
             f[12] = world().editNowTime;
@@ -151,7 +152,7 @@ namespace dc::game
             return;
     vector:
         r[1].ud[0] = 0x1d40000;
-        f[1] = word(call, 0x1d3d40c);
+        f[1] = edEventInfo(call.ram).windW;
         f[0] = 0;
         {
             const bool le = bozo::ps2f::le(f[1], f[0]);
@@ -3606,7 +3607,7 @@ namespace dc::game
     L17996c:
         f[0] = world().editNowTime;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3f0) = f[0];
+        edEventInfo(call.ram).nowTime = f[0];
         r[3].ud[0] = sx(world().editGround);
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x10000;
@@ -3926,7 +3927,7 @@ namespace dc::game
             return;
     L179db4:
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d4a4));
+        r[4].ud[0] = sx(edEventInfo(call.ram).outsideNo);
         if (sd(r[4].ud[0]) < 0)
             goto L179dd0;
         r[5] = {};
@@ -4539,7 +4540,7 @@ namespace dc::game
         w.edBgmFade = r[2].uw[0];
     L17a57c:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d200));
+        r[2].ud[0] = sx(edEventInfo(call.ram).mapJumpBgmStop);
         if (r[2].ud[0] == 0)
             goto L17a594;
         if (call.callGuest(8, 0x159c50, 0x17a594)) // SndBgmFadeOutStop
@@ -4715,7 +4716,7 @@ namespace dc::game
     L17a7bc:
         r[2].ud[0] = sx(w.mapEscape);
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d5d0) = r[2].uw[0];
+        edEventInfo(call.ram).iArg = r[2].uw[0];
         r[4].ud[0] = 2;
         r[5].ud[0] = sx(world().talkCamera);
         if (call.callGuest(8, 0x177ac0, 0x17a7d8)) // RunSystemEvent
@@ -5746,7 +5747,7 @@ namespace dc::game
             return;
     L17b548:
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d618));
+        r[3].ud[0] = sx(edEventInfo(call.ram).result);
         r[2].ud[0] = 9;
         if (r[3].ud[0] != r[2].ud[0])
             goto L17b580;
@@ -6239,11 +6240,11 @@ namespace dc::game
         r[2].ud[0] = 0x1d40000;
         r[4].ud[0] = 0x1d3d480;
         r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(word(call, 0x1d3d47c));
+        r[5].ud[0] = sx(edEventInfo(call.ram).interiorNo);
         r[6] = {};
         r[7] = {};
         r[1].ud[0] = 0x1d40000;
-        r[8].ud[0] = sx(word(call, 0x1d3d4a0));
+        r[8].ud[0] = sx(edEventInfo(call.ram).interiorArg);
         if (call.callGuest(8, 0x17ede0, 0x17e9f0)) // GotoInterior
             return;
     L17e9f0:
@@ -6275,7 +6276,7 @@ namespace dc::game
         r[3].ud[0] = 1;
         w.gameMode = r[3].uw[0];
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d214));
+        r[3].ud[0] = sx(edEventInfo(call.ram).resetCamera);
         if (sd(r[3].ud[0]) <= 0)
             goto L17eb28;
         r[4].ud[0] = sx(world().edChara);
@@ -6299,7 +6300,7 @@ namespace dc::game
     L17eaa0:
         f[1] = word(call, call.sp() + 0x44);
         r[1].ud[0] = 0x1d40000;
-        f[0] = word(call, 0x1d3d218);
+        f[0] = edEventInfo(call.ram).resetCameraAngle;
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x123be0, 0x17eab8)) // AngleLimit
             return;
@@ -6336,7 +6337,7 @@ namespace dc::game
             return;
     L17eb28:
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d214));
+        r[3].ud[0] = sx(edEventInfo(call.ram).resetCamera);
         if (sd(r[3].ud[0]) >= 0)
             goto L17ec94;
         r[2].ud[0] = 0x1d30000;
@@ -6444,7 +6445,7 @@ namespace dc::game
             return;
     L17ec94:
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d610));
+        r[4].ud[0] = sx(edEventInfo(call.ram).fadeoutEvent);
         if (sd(r[4].ud[0]) < 0)
             goto L17ecb0;
         r[5] = {};
@@ -6930,7 +6931,7 @@ namespace dc::game
         goto L17fa84;
     L17fa58:
         r[1].ud[0] = 0x1d40000;
-        r[23].ud[0] = sx(word(call, 0x1d3d22c));
+        r[23].ud[0] = sx(edEventInfo(call.ram).npcCollision);
         r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x90);
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
@@ -6939,7 +6940,7 @@ namespace dc::game
             return;
     L17fa78:
         r[1].ud[0] = 0x1d40000;
-        r[19].ud[0] = sx(word(call, 0x1d3d238));
+        r[19].ud[0] = sx(edEventInfo(call.ram).npcFootSound);
     L17fa84:
         r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;

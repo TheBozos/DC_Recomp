@@ -6,6 +6,7 @@
 // block is native too (menuTexBlock); the icons' texture is native (world.h: weaponIconTexture).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -944,9 +945,9 @@ namespace dc::game
         r[16] = {};
         r[17].ud[0] = 6;
         r[1].ud[0] = 0x1da0000;
-        r[18].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[18].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[1].ud[0] = r[4].ud[0] < 0x8 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ff48c;
@@ -987,13 +988,13 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fdfbc;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fdfbc;
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea74) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).weaponSlot = static_cast<uint8_t>(r[2].uw[0]);
     L1fdfbc:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1004,13 +1005,13 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fdff8;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[1].ud[0] = sd(r[2].ud[0]) < 9 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fdff8;
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea74) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).weaponSlot = static_cast<uint8_t>(r[2].uw[0]);
     L1fdff8:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1025,7 +1026,7 @@ namespace dc::game
             return;
     L1fe020:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea70)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).openMode));
         if (r[3].ud[0] == 0)
             goto L1fe044;
         r[2].ud[0] = 2;
@@ -1047,9 +1048,9 @@ namespace dc::game
         world().battleMenuFlag = r[2].uw[0];
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea80) = 0;
+        wepMenu(call.ram).stepFrames = 0;
     L1fe080:
         r[19].ud[0] = 1;
         goto L1fe130;
@@ -1063,18 +1064,18 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fe130;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea70)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).openMode));
         if (r[2].ud[0] == 0)
             goto L1fe0c0;
         goto L1fe12c;
     L1fe0c0:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (call.callGuest(8, 0x1f3da0, 0x1fe0d0)) // GetDefaultWeaponNo
             return;
     L1fe0d0:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[3].ud[0] = sx(r[4].uw[0] << 5);
         r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
         r[4].ud[0] = sx(r[3].uw[0] << 3);
@@ -1092,9 +1093,9 @@ namespace dc::game
     L1fe110:
         r[4].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[4].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[4].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         if (call.callGuest(8, 0x22cef0, 0x1fe12c)) // ComMenuSePlay
             return;
     L1fe12c:
@@ -1111,17 +1112,17 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fe184;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea75) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).character = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[2].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1fe184;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea75) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).character = static_cast<uint8_t>(0);
     L1fe184:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1132,17 +1133,17 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1ff48c;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea75) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).character = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (sd(r[2].ud[0]) >= 0)
             goto L1ff48c;
         r[2].ud[0] = sx(r[17].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea75) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).character = static_cast<uint8_t>(r[2].uw[0]);
         goto L1ff48c;
     L1fe1d8:
         if (call.callGuest(8, 0x1f3f00, 0x1fe1e0)) // GetNowSelectWeapon
@@ -1163,7 +1164,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fe258;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea90));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fe244;
@@ -1172,7 +1173,7 @@ namespace dc::game
             goto L1fe244;
         r[2].ud[0] = sx(r[4].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
         goto L1fe258;
     L1fe244:
         r[5] = r[19];
@@ -1180,7 +1181,7 @@ namespace dc::game
             return;
     L1fe250:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
     L1fe258:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1191,7 +1192,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fe2b4;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1fe2a8;
@@ -1201,12 +1202,12 @@ namespace dc::game
             return;
     L1fe298:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
         goto L1fe2b4;
     L1fe2a8:
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
     L1fe2b4:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1217,15 +1218,15 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fe30c;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (r[2].ud[0] != 0)
             goto L1fe30c;
         r[2].ud[0] = 0xc;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea79) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).yesNoChoice = static_cast<uint8_t>(r[2].uw[0]);
         r[4] = {};
         if (call.callGuest(8, 0x22cef0, 0x1fe304)) // ComMenuSePlay
             return;
@@ -1241,13 +1242,13 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1feb4c;
         r[1].ud[0] = 0x1da0000;
-        r[19].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[19].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[4] = r[17];
         if (call.callGuest(8, 0x1fbeb0, 0x1fe33c)) // NowWeaponStatusValue
             return;
     L1fe33c:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea90));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[1].ud[0] = r[4].ud[0] < 0x7 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ff48c;
@@ -1279,7 +1280,7 @@ namespace dc::game
     L1fe36c:
         r[5].ud[0] = sx(world().menuUserStatus);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x42c8));
@@ -1292,10 +1293,10 @@ namespace dc::game
     L1fe39c:
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
         goto L1ff48c;
     L1fe3bc:
         r[1].ud[0] = 0x10000;
@@ -1306,10 +1307,10 @@ namespace dc::game
             goto L1fe400;
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1fe3f8)) // ComMenuSePlay
             return;
@@ -1322,10 +1323,10 @@ namespace dc::game
             goto L1fe438;
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[4].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[4].uw[0]);
         if (call.callGuest(8, 0x22cef0, 0x1fe430)) // ComMenuSePlay
             return;
     L1fe430:
@@ -1336,7 +1337,7 @@ namespace dc::game
         world().weaponSelectWave = 0;
         r[3].ud[0] = 5;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[3].uw[0]);
         r[2].ud[0] = sx(world().menuUserStatus);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
         r[2].ud[0] = sx(world().menuMode);
@@ -1345,7 +1346,7 @@ namespace dc::game
         if (r[4].ud[0] != r[3].ud[0])
             goto L1fe47c;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (r[2].ud[0] == r[3].ud[0])
             goto L1fe498;
     L1fe47c:
@@ -1353,7 +1354,7 @@ namespace dc::game
         if (r[4].ud[0] != r[3].ud[0])
             goto L1fe4a8;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (r[2].ud[0] != r[3].ud[0])
             goto L1fe4a8;
     L1fe498:
@@ -1371,11 +1372,11 @@ namespace dc::game
     L1fe4bc:
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe8) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).column = static_cast<uint8_t>(0);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x16)));
         if (call.callGuest(8, 0x20d090, 0x1fe4e4)) // SetOldEffectKind
             return;
@@ -1399,9 +1400,9 @@ namespace dc::game
             goto L1fe69c;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x1a)));
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[3].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L1fe548;
@@ -1411,13 +1412,13 @@ namespace dc::game
     L1fe548:
         r[3].ud[0] = 0xa;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
     L1fe554:
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[3].ud[0] = 0xb;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1fe758;
@@ -1434,16 +1435,16 @@ namespace dc::game
     L1fe5a0:
         r[4].ud[0] = sx(r[17].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fe758;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[4].uw[0];
+        wepMenu(call.ram).boardCursor = r[4].uw[0];
         goto L1fe758;
     L1fe5c8:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea90));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
         if (r[3].ud[0] != 0)
@@ -1452,7 +1453,7 @@ namespace dc::game
     L1fe5e4:
         r[3].ud[0] = call.ctx->lo;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea9c) = r[3].uw[0];
+        wepMenu(call.ram).boardScroll = r[3].uw[0];
         r[3].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
         if (r[3].ud[0] != 0)
@@ -1462,22 +1463,22 @@ namespace dc::game
         r[3].ud[0] = call.ctx->lo;
         r[4].ud[0] = sx(r[3].uw[0] - 0x4);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea9c));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardScroll);
         r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fe758;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea9c) = r[4].uw[0];
+        wepMenu(call.ram).boardScroll = r[4].uw[0];
         goto L1fe644;
     L1fe630:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] - 0x5);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
     L1fe644:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
@@ -1488,13 +1489,13 @@ namespace dc::game
         goto L1fe674;
     L1fe660:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] + 0x5);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
     L1fe674:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (sd(r[3].ud[0]) < 0)
         {
             if (call.checkpoint(32, 0x1fe660))
@@ -1504,11 +1505,11 @@ namespace dc::game
         goto L1fe758;
     L1fe68c:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         goto L1fe758;
     L1fe69c:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea90));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
         if (r[3].ud[0] != 0)
@@ -1517,7 +1518,7 @@ namespace dc::game
     L1fe6b8:
         r[3].ud[0] = call.ctx->lo;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea9c) = r[3].uw[0];
+        wepMenu(call.ram).boardScroll = r[3].uw[0];
         r[3].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
         if (r[3].ud[0] != 0)
@@ -1527,22 +1528,22 @@ namespace dc::game
         r[3].ud[0] = call.ctx->lo;
         r[4].ud[0] = sx(r[3].uw[0] - 0x4);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea9c));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardScroll);
         r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fe758;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea9c) = r[4].uw[0];
+        wepMenu(call.ram).boardScroll = r[4].uw[0];
         goto L1fe718;
     L1fe704:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] - 0x5);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
     L1fe718:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
@@ -1553,13 +1554,13 @@ namespace dc::game
         goto L1fe748;
     L1fe734:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] + 0x5);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
     L1fe748:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (sd(r[3].ud[0]) < 0)
         {
             if (call.checkpoint(32, 0x1fe734))
@@ -1570,19 +1571,19 @@ namespace dc::game
         if (sd(r[17].ud[0]) > 0)
             goto L1fe770;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea76) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).attachPicked = static_cast<uint8_t>(0);
         goto L1fe77c;
     L1fe770:
         r[3].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea76) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).attachPicked = static_cast<uint8_t>(r[3].uw[0]);
     L1fe77c:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (sd(r[3].ud[0]) >= 0)
             goto L1fe794;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
     L1fe794:
         r[3].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
@@ -1593,7 +1594,7 @@ namespace dc::game
         r[5].ud[0] = call.ctx->lo;
         r[4].ud[0] = 0x7f;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea9c));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardScroll);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 3);
@@ -1601,11 +1602,11 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea94) = f[0];
+        wepMenu(call.ram).boardListY = f[0];
         r[2].ud[0] = 0x42e40000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        f[0] = word(call, 0x1d9ea9c);
+        f[0] = wepMenu(call.ram).boardScroll;
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
         f[0] = r[5].uw[0];
@@ -1615,7 +1616,7 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea98) = f[0];
+        wepMenu(call.ram).boardThumbY = f[0];
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x1fe828)) // ComMenuSePlay
             return;
@@ -1624,15 +1625,15 @@ namespace dc::game
     L1fe830:
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe8) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).column = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x16)));
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea77) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).elemChoice = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea77)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).elemChoice));
         if (sd(r[2].ud[0]) < 0)
             goto L1fe870;
         r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
@@ -1640,7 +1641,7 @@ namespace dc::game
             goto L1fe878;
     L1fe870:
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea77) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).elemChoice = static_cast<uint8_t>(0);
     L1fe878:
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x1fe884)) // ComMenuSePlay
@@ -1662,7 +1663,7 @@ namespace dc::game
         goto L1ff48c;
     L1fe8b8:
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[4].ud[0] = sx(world().menuUserStatus);
         r[5].ud[0] = 0xb1;
         r[7].ud[0] = 4;
@@ -1712,7 +1713,7 @@ namespace dc::game
     L1fe964:
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         goto L1ff48c;
     L1fe978:
         if (call.callGuest(8, 0x22cef0, 0x1fe980)) // ComMenuSePlay
@@ -1722,7 +1723,7 @@ namespace dc::game
     L1fe988:
         r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (call.callGuest(8, 0x1f3da0, 0x1fe99c)) // GetDefaultWeaponNo
             return;
     L1fe99c:
@@ -1730,10 +1731,10 @@ namespace dc::game
             goto L1fe9d0;
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1fe9c8)) // ComMenuSePlay
             return;
@@ -1750,10 +1751,10 @@ namespace dc::game
             goto L1fea18;
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1fea10)) // ComMenuSePlay
             return;
@@ -1766,10 +1767,10 @@ namespace dc::game
             goto L1fea54;
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 8;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1fea4c)) // ComMenuSePlay
             return;
@@ -1778,10 +1779,10 @@ namespace dc::game
     L1fea54:
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[4].uw[0];
+        wepMenu(call.ram).boardCursor = r[4].uw[0];
         if (call.callGuest(8, 0x22cef0, 0x1fea74)) // ComMenuSePlay
             return;
     L1fea74:
@@ -1816,10 +1817,10 @@ namespace dc::game
             goto L1feafc;
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1feaf4)) // ComMenuSePlay
             return;
@@ -1828,10 +1829,10 @@ namespace dc::game
     L1feafc:
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[4].uw[0];
+        wepMenu(call.ram).boardCursor = r[4].uw[0];
         if (call.callGuest(8, 0x22cef0, 0x1feb1c)) // ComMenuSePlay
             return;
     L1feb1c:
@@ -1839,9 +1840,9 @@ namespace dc::game
     L1feb24:
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x1feb44)) // ComMenuSePlay
             return;
@@ -1857,7 +1858,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1ff48c;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(0);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1feb7c)) // ComMenuSePlay
             return;
@@ -1866,7 +1867,7 @@ namespace dc::game
     L1feb84:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe8) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).column = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
         r[5].ud[0] = 0xf;
@@ -1888,13 +1889,13 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1febf4;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea77)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).elemChoice));
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1febf4;
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea77) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).elemChoice = static_cast<uint8_t>(r[2].uw[0]);
     L1febf4:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1905,13 +1906,13 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fec30;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea77)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).elemChoice));
         r[1].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fec30;
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea77) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).elemChoice = static_cast<uint8_t>(r[2].uw[0]);
     L1fec30:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1932,7 +1933,7 @@ namespace dc::game
             return;
     L1fec6c:
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea77)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).elemChoice));
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x60);
         if (call.callGuest(8, 0x1fc110, 0x1fec84)) // WeaponMenuCheckEnableSetElem
@@ -1962,7 +1963,7 @@ namespace dc::game
             goto L1ff48c;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = sx(world().menuMode);
         if (r[2].ud[0] != 0)
             goto L1fed1c;
@@ -1972,7 +1973,7 @@ namespace dc::game
         if (r[2].ud[0] != r[3].ud[0])
             goto L1fed1c;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (r[2].ud[0] != r[3].ud[0])
             goto L1fed1c;
         if (call.callGuest(8, 0x13ecc0, 0x1fed14)) // StartReadBG
@@ -1996,19 +1997,19 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fed78;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (r[2].ud[0] == 0)
             goto L1fed6c;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         goto L1fed78;
     L1fed6c:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
     L1fed78:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (r[2].ud[0] != 0)
             goto L1fee54;
         r[2].ud[0] = 0x1cc0000;
@@ -2020,7 +2021,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fee54;
         r[1].ud[0] = 0x1da0000;
-        r[19].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[19].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[2].ud[0] = sx(r[19].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] - r[19].uw[0]);
         r[17].ud[0] = sx(r[2].uw[0] << 3);
@@ -2056,11 +2057,11 @@ namespace dc::game
     L1fee24:
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x1fee4c)) // ComMenuSePlay
             return;
@@ -2068,7 +2069,7 @@ namespace dc::game
         goto L1ff48c;
     L1fee54:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1fee84;
@@ -2092,10 +2093,10 @@ namespace dc::game
     L1feea0:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1feec4)) // ComMenuSePlay
             return;
@@ -2111,19 +2112,19 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fef14;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (r[2].ud[0] == 0)
             goto L1fef08;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         goto L1fef14;
     L1fef08:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
     L1fef14:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1fef44;
@@ -2147,10 +2148,10 @@ namespace dc::game
     L1fef60:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1fef84)) // ComMenuSePlay
             return;
@@ -2158,7 +2159,7 @@ namespace dc::game
         goto L1ff48c;
     L1fef8c:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (r[2].ud[0] != 0)
             goto L1ff48c;
         r[2].ud[0] = 0x1cc0000;
@@ -2170,7 +2171,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1ff48c;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[1].ud[0] = 0x1d90000;
         r[2].ud[0] = sx(word(call, 0x1d90418));
         r[3].ud[0] = sx(r[2].uw[0] << 4);
@@ -2195,11 +2196,11 @@ namespace dc::game
     L1ff014:
         r[2].ud[0] = 8;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x1ff03c)) // ComMenuSePlay
             return;
@@ -2230,10 +2231,10 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1ff0a4;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
     L1ff0a4:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -2244,27 +2245,27 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1ff0d4;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
     L1ff0d4:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (sd(r[2].ud[0]) >= 0)
             goto L1ff0f0;
         r[2].ud[0] = sx(r[19].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
     L1ff0f0:
         r[3].ud[0] = sx(r[19].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ff110;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
     L1ff110:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -2276,10 +2277,10 @@ namespace dc::game
             goto L1ff14c;
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         goto L1ff48c;
     L1ff14c:
         r[2].ud[0] = 0x1cc0000;
@@ -2316,7 +2317,7 @@ namespace dc::game
             goto L1ff178;
         }
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[3].ud[0] = sx(r[2].uw[0] + call.sp());
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x160)));
@@ -2330,26 +2331,26 @@ namespace dc::game
         half(call, 0x1dabbbe) = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
         goto L1ff48c;
     L1ff200:
         if (r[4].ud[0] != 0)
             goto L1ff224;
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe8) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).column = static_cast<uint8_t>(0);
         goto L1ff48c;
     L1ff224:
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
         goto L1ff48c;
     L1ff244:
         r[2].ud[0] = 0x1cc0000;
@@ -2361,19 +2362,19 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1ff28c;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (r[2].ud[0] == 0)
             goto L1ff280;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         goto L1ff28c;
     L1ff280:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
     L1ff28c:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1ff2bc;
@@ -2397,10 +2398,10 @@ namespace dc::game
     L1ff2d8:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1ff2fc)) // ComMenuSePlay
             return;
@@ -2408,7 +2409,7 @@ namespace dc::game
         goto L1ff48c;
     L1ff304:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (r[2].ud[0] != 0)
             goto L1ff48c;
         r[2].ud[0] = 0x1cc0000;
@@ -2420,7 +2421,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1ff48c;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[2].ud[0] = sx(r[4].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 3);
@@ -2440,11 +2441,11 @@ namespace dc::game
     L1ff378:
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x1ff3a0)) // ComMenuSePlay
             return;
@@ -2460,17 +2461,17 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1ff400;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe8) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).column = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         if (sd(r[2].ud[0]) >= 0)
             goto L1ff3f4;
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe8) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).column = static_cast<uint8_t>(r[2].uw[0]);
     L1ff3f4:
         r[4] = {};
         if (call.callGuest(8, 0x22cef0, 0x1ff400)) // ComMenuSePlay
@@ -2485,17 +2486,17 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1ff458;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe8) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).column = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1ff44c;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe8) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).column = static_cast<uint8_t>(0);
     L1ff44c:
         r[4] = {};
         if (call.callGuest(8, 0x22cef0, 0x1ff458)) // ComMenuSePlay
@@ -2511,13 +2512,13 @@ namespace dc::game
             goto L1ff48c;
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1ff48c)) // ComMenuSePlay
             return;
     L1ff48c:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (r[18].ud[0] == r[2].ud[0])
             goto L1ff684;
         r[2].ud[0] = sx(world().menuUserStatus);
@@ -2533,7 +2534,7 @@ namespace dc::game
             return;
     L1ff4c8:
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[3].ud[0] = sx(world().menuUserStatus);
         r[2].ud[0] = 0xaa8;
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
@@ -2549,11 +2550,11 @@ namespace dc::game
         world().menuWeaponModelRead = 0;
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea80) = 0;
+        wepMenu(call.ram).stepFrames = 0;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[4].ud[0] = sx(r[18].uw[0] - r[2].uw[0]);
         if (call.callGuest(8, 0x1001c8, 0x1ff528)) // abs
             return;
@@ -2572,7 +2573,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
@@ -2597,7 +2598,7 @@ namespace dc::game
         }
     L1ff5ac:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[4].ud[0] = sx(world().menuUserStatus);
         r[2].ud[0] = 0xaa8;
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
@@ -2607,9 +2608,9 @@ namespace dc::game
         r[2].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea74) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).weaponSlot = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (sd(r[2].ud[0]) < 0)
             goto L1ff5f8;
         r[2].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
@@ -2617,10 +2618,10 @@ namespace dc::game
             goto L1ff600;
     L1ff5f8:
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea74) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).weaponSlot = static_cast<uint8_t>(0);
     L1ff600:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[2].ud[0] = 0xd6;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
         r[2].ud[0] = 0xe8;
@@ -2639,9 +2640,9 @@ namespace dc::game
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         world().weaponSelectSpeed = f[0];
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea80) = 0;
+        wepMenu(call.ram).stepFrames = 0;
         r[16] = {};
         goto L1ff684;
     L1ff678:
@@ -2753,7 +2754,7 @@ namespace dc::game
     L200cb4:
         r[16].ud[0] = 0x80;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L200d08;
@@ -2763,7 +2764,7 @@ namespace dc::game
         goto L200d28;
     L200ce0:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea80));
+        r[3].ud[0] = sx(wepMenu(call.ram).stepFrames);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = sd(r[16].ud[0]) < 129 ? 1 : 0;
@@ -2773,7 +2774,7 @@ namespace dc::game
         goto L200d28;
     L200d08:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea80));
+        r[3].ud[0] = sx(wepMenu(call.ram).stepFrames);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[16].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
@@ -2783,7 +2784,7 @@ namespace dc::game
     L200d28:
         r[17] = {};
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[1].ud[0] = r[6].ud[0] < 0xc ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L201048;
@@ -2821,7 +2822,7 @@ namespace dc::game
         r[8].ud[0] = sx(r[2].uw[0] + r[7].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[8].uw[0])));
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[3].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
@@ -2927,7 +2928,7 @@ namespace dc::game
     L200f00:
         r[18] = r[16];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         if (r[2].ud[0] != 0)
             goto L200f44;
         r[2].ud[0] = sx(w.weaponMenuBlink);
@@ -3008,7 +3009,7 @@ namespace dc::game
             return;
     L201048:
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[1].ud[0] = r[6].ud[0] < 0xc ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L201140;
@@ -3034,7 +3035,7 @@ namespace dc::game
         }
     L201078:
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[2].ud[0] = 0xd6;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[2].uw[0]);
         r[2].ud[0] = 0xe8;
@@ -3051,7 +3052,7 @@ namespace dc::game
         goto L201140;
     L2010c8:
         r[1].ud[0] = 0x1da0000;
-        r[18].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[18].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[2].ud[0] = 0xd6;
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
         f[0] = r[2].uw[0];
@@ -3092,7 +3093,7 @@ namespace dc::game
         world().weaponSelectSpeed = f[0];
         r[18] = r[16];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L2011e8;
@@ -3111,7 +3112,7 @@ namespace dc::game
         goto L2011ec;
     L2011d0:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea80));
+        r[3].ud[0] = sx(wepMenu(call.ram).stepFrames);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         goto L2011ec;
@@ -3134,7 +3135,7 @@ namespace dc::game
         r[20] = r[2];
         f[12] = world().weaponSelectSpeed;
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[4] = r[20];
         r[6] = r[18];
         if (call.callGuest(8, 0x1fb760, 0x201234)) // BtlWeaponDraw
@@ -3154,7 +3155,7 @@ namespace dc::game
             return;
     L201260:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[1].ud[0] = r[4].ud[0] < 0xc ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L201520;
@@ -3266,7 +3267,7 @@ namespace dc::game
             return;
     L2013a4:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + call.sp());
         r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xa0)));
@@ -3281,7 +3282,7 @@ namespace dc::game
         r[4].ud[0] = 0x58;
         r[5].ud[0] = 0x9c;
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = sx(word(call, 0x1d9ea90));
+        r[6].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (call.callGuest(8, 0x200a40, 0x2013ec)) // DrawBuildUpWeaponSelect
             return;
     L2013ec:
@@ -3334,7 +3335,7 @@ namespace dc::game
         r[4].ud[0] = 0x154;
         r[5].ud[0] = 0x78;
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = sx(word(call, 0x1d9ea88));
+        r[6].ud[0] = sx(wepMenu(call.ram).boardKind);
         r[7] = r[16];
         r[8] = {};
         if (call.callGuest(8, 0x22f7d0, 0x2014ac)) // DrawPersonalBoard
@@ -3375,18 +3376,18 @@ namespace dc::game
             return;
     L201520:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (sd(r[3].ud[0]) >= 0)
             goto L201538;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea74) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).weaponSlot = static_cast<uint8_t>(0);
     L201538:
         r[1].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L201550;
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea74) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).weaponSlot = static_cast<uint8_t>(r[2].uw[0]);
     L201550:
         r[2].ud[0] = sx(r[3].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
@@ -3414,7 +3415,7 @@ namespace dc::game
             goto L201580;
         }
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea90)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(wepMenu(call.ram).boardCursor)));
         r[4].ud[0] = sx(r[3].uw[0] << 1);
         r[4].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
         r[4].ud[0] = sx(r[4].uw[0] << 2);
@@ -3425,7 +3426,7 @@ namespace dc::game
         r[4].ud[0] = sx(r[17].uw[0] + r[6].uw[0]);
         half(call, call.sp() + 0xc6) = static_cast<uint16_t>(r[4].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea77)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).elemChoice));
         r[4].ud[0] = sx(r[5].uw[0] << 1);
         r[4].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
         r[4].ud[0] = sx(r[4].uw[0] << 3);
@@ -3459,13 +3460,13 @@ namespace dc::game
         r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         half(call, call.sp() + 0xe4) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + call.sp());
         r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xc0)));
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xc2)));
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 0xc;
         if (r[4].ud[0] != r[3].ud[0])
             goto L201684;
@@ -3477,7 +3478,7 @@ namespace dc::game
             goto L2016b4;
         r[19].ud[0] = 0x171;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea79)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).yesNoChoice));
         r[3].ud[0] = sx(r[4].uw[0] << 1);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 2);
@@ -3564,7 +3565,7 @@ namespace dc::game
         word(call, r[3].uw[0] + 0xc) = f[0];
     L2017d0:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 0xc;
         if (r[4].ud[0] != r[3].ud[0])
             goto L201804;
@@ -3578,7 +3579,7 @@ namespace dc::game
         word(call, call.sp() + 0xbc) = r[3].uw[0];
     L201804:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[3].ud[0] = 0xb;
         if (r[4].ud[0] == r[3].ud[0])
             goto L2019a4;
@@ -3597,13 +3598,13 @@ namespace dc::game
         goto L201ac4;
     L201850:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L201ac4;
         r[18] = {};
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[2].ud[0] = sx(r[3].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 3);
@@ -3626,7 +3627,7 @@ namespace dc::game
         r[5].ud[0] = sx(r[5].uw[0] + 0x1);
     L2018b8:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
         {
@@ -3641,7 +3642,7 @@ namespace dc::game
         goto L201ac4;
     L2018e4:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea8c));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardPage);
         r[3].ud[0] = 2;
         if (r[4].ud[0] == r[3].ud[0])
             goto L201978;
@@ -3651,7 +3652,7 @@ namespace dc::game
         goto L201980;
     L20190c:
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = sx(word(call, 0x1d9ea90));
+        r[6].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[5].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[5].uw[0]);
         r[4].ud[0] = call.ctx->hi;
@@ -3660,7 +3661,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] << 3);
         r[19].ud[0] = sx(r[3].uw[0] + 0x154);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea9c));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardScroll);
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[6].ud[0] = sx(r[6].uw[0] - r[3].uw[0]);
@@ -3689,9 +3690,9 @@ namespace dc::game
         goto L201ac4;
     L2019a4:
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[3].ud[0] = 2;
         if (r[4].ud[0] == r[3].ud[0])
             goto L201a50;
@@ -3765,7 +3766,7 @@ namespace dc::game
         r[7].ud[0] = sx(r[3].uw[0] + 0x504);
         r[7].ud[0] = sx(r[7].uw[0] + 0x7ff8);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         if (sd(r[3].ud[0]) > 0)
             goto L201aec;
         r[18].ud[0] = 0x40;
@@ -3787,7 +3788,7 @@ namespace dc::game
         r[4].ud[0] = sx(world().menuWeapon);
         r[6].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea90));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[4].ud[0] = sx(r[4].uw[0] << 5);
         r[4].ud[0] = sx(r[4].uw[0] + r[6].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x28)));
@@ -3799,7 +3800,7 @@ namespace dc::game
         if (r[3].ud[0] != r[4].ud[0])
             goto L201b88;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea90));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[4].ud[0] = sx(r[4].uw[0] << 5);
         r[4].ud[0] = sx(r[7].uw[0] + r[4].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
@@ -3835,7 +3836,7 @@ namespace dc::game
         r[1].ud[0] = 0x1d90000;
         world().sysCur.y = f[0];
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[4].ud[0] = 0xe;
         if (r[5].ud[0] == r[4].ud[0])
             goto L201c78;
@@ -4462,11 +4463,11 @@ namespace dc::game
             return;
     L1fc788:
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea70) = static_cast<uint16_t>(r[16].uw[0]);
+        wepMenu(call.ram).openMode = static_cast<uint16_t>(r[16].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea75) = static_cast<uint8_t>(r[17].uw[0]);
+        wepMenu(call.ram).character = static_cast<uint8_t>(r[17].uw[0]);
         r[2].ud[0] = 2;
         if (r[16].ud[0] == r[2].ud[0])
             goto L1fc7ec;
@@ -4478,17 +4479,17 @@ namespace dc::game
         goto L1fc7ec;
     L1fc7c8:
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1da0000;
         r[2].ud[0] = 0x1d9eab4;
         w.menuHaveData = r[2].uw[0];
         goto L1fc7ec;
     L1fc7e4:
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
     L1fc7ec:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea80) = 0;
+        wepMenu(call.ram).stepFrames = 0;
         r[4].ud[0] = sx(w.menuModelBuffer);
         r[5] = r[17];
         if (call.callGuest(8, 0x20d1d0, 0x1fc804)) // StartReadWepMDS
@@ -4536,9 +4537,9 @@ namespace dc::game
         r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea74) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).weaponSlot = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (sd(r[2].ud[0]) < 0)
             goto L1fc8b0;
         r[2].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
@@ -4546,7 +4547,7 @@ namespace dc::game
             goto L1fc8b8;
     L1fc8b0:
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea74) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).weaponSlot = static_cast<uint8_t>(0);
     L1fc8b8:
         r[2].ud[0] = 0x436b0000;
         r[1].ud[0] = 0x1d90000;
@@ -4555,7 +4556,7 @@ namespace dc::game
         r[1].ud[0] = 0x1d90000;
         world().sysCur.y = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea75) = static_cast<uint8_t>(r[17].uw[0]);
+        wepMenu(call.ram).character = static_cast<uint8_t>(r[17].uw[0]);
         r[4] = {};
         goto L1fc958;
     L1fc8e4:
@@ -4567,7 +4568,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
@@ -4596,7 +4597,7 @@ namespace dc::game
             goto L1fc8e4;
         }
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[2].ud[0] = 0xd6;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
         r[2].ud[0] = 0xe8;
@@ -4618,7 +4619,7 @@ namespace dc::game
         w.weaponSelectWave = f[0];
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
         byte(call, 0x1dabbc0) = static_cast<uint8_t>(0);
         r[2].ud[0] = 0x1da0000;
@@ -4740,7 +4741,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L1fcb5c;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (r[4].ud[0] != r[2].ud[0])
             goto L1fcb5c;
         r[5].ud[0] = sx(w.menuWeaponModel);
@@ -5032,7 +5033,7 @@ namespace dc::game
         call.open(0xf0, saves);
         r[4].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1fce50;
@@ -5071,9 +5072,9 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto L1fcf5c;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[5].ud[0] = sx(w.menuWeaponModel);
         if (call.callGuest(8, 0x20d4c0, 0x1fcec8)) // EnterWeaponModel
             return;
@@ -5084,7 +5085,7 @@ namespace dc::game
     L1fced4:
         w.menuChara = 0;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea80) = 0;
+        wepMenu(call.ram).stepFrames = 0;
         goto L1fcef0;
     L1fcee8:
         goto L1fde3c;
@@ -5095,7 +5096,7 @@ namespace dc::game
         if (r[4].ud[0] != r[3].ud[0])
             goto L1fcf5c;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[5].ud[0] = sx(w.menuWeaponModel);
         if (call.callGuest(8, 0x20d930, 0x1fcf18)) // WeaponModelBuildFunc
             return;
@@ -5119,21 +5120,21 @@ namespace dc::game
         w.menuWeaponModelRead = r[3].uw[0];
     L1fcf5c:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         if (r[3].ud[0] == 0)
             goto L1fcf88;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea80));
+        r[3].ud[0] = sx(wepMenu(call.ram).stepFrames);
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea80) = r[3].uw[0];
+        wepMenu(call.ram).stepFrames = r[3].uw[0];
         goto L1fcf90;
     L1fcf88:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea80) = 0;
+        wepMenu(call.ram).stepFrames = 0;
     L1fcf90:
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[1].ud[0] = r[5].ud[0] < 0xf ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fd648;
@@ -5168,7 +5169,7 @@ namespace dc::game
         }
     L1fcfc0:
         r[1].ud[0] = 0x1da0000;
-        f[0] = word(call, 0x1d9ea80);
+        f[0] = wepMenu(call.ram).stepFrames;
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[3].ud[0] = 0x41900000;
         f[0] = r[3].uw[0];
@@ -5186,13 +5187,13 @@ namespace dc::game
         r[3].ud[0] = 2;
         world().battleMenuFlag = r[3].uw[0];
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea80) = 0;
+        wepMenu(call.ram).stepFrames = 0;
         goto L1fd648;
     L1fd01c:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea80));
+        r[3].ud[0] = sx(wepMenu(call.ram).stepFrames);
         r[1].ud[0] = sd(r[3].ud[0]) < 21 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1fd648;
@@ -5233,7 +5234,7 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         r[16].ud[0] = sx(word(call, 0x1dabbb4));
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 0xa;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1fd1bc;
@@ -5284,12 +5285,12 @@ namespace dc::game
         goto L1fd1bc;
     L1fd164:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[2].ud[0] = sx(world().menuUserStatus);
         r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (r[2].ud[0] == r[3].ud[0])
             goto L1fd1ac;
         r[2].ud[0] = sx(r[3].uw[0] << 5);
@@ -5309,7 +5310,7 @@ namespace dc::game
         byte(call, 0x1dabbc1) = static_cast<uint8_t>(0);
     L1fd1bc:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 0xa;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1fd1f4;
@@ -5329,7 +5330,7 @@ namespace dc::game
             return;
     L1fd204:
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
         goto L1fd648;
     L1fd214:
         r[2].ud[0] = 0x1cc0000;
@@ -5341,10 +5342,10 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fd648;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[3].uw[0]);
         goto L1fd648;
     L1fd24c:
         r[2].ud[0] = 0x1cc0000;
@@ -5356,7 +5357,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fd648;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
         goto L1fd648;
     L1fd278:
         r[2].ud[0] = 0x1cc0000;
@@ -5384,7 +5385,7 @@ namespace dc::game
     L1fd2c4:
         r[3].ud[0] = 0xe;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[3].uw[0]);
         goto L1fd368;
     L1fd2d8:
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
@@ -5398,7 +5399,7 @@ namespace dc::game
             goto L1fd318;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1fd310)) // ComMenuSePlay
             return;
@@ -5407,7 +5408,7 @@ namespace dc::game
     L1fd318:
         r[2].ud[0] = 0xd;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x1fd330)) // ComMenuSePlay
             return;
@@ -5423,17 +5424,17 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fd368;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
         r[4] = {};
         if (call.callGuest(8, 0x22cef0, 0x1fd368)) // ComMenuSePlay
             return;
     L1fd368:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         if (r[3].ud[0] != 0)
             goto L1fd648;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         goto L1fd648;
     L1fd388:
         r[2].ud[0] = 0x1cc0000;
@@ -5445,16 +5446,16 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fd3dc;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea79)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).yesNoChoice));
         if (r[2].ud[0] == 0)
             goto L1fd3c4;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea79) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).yesNoChoice = static_cast<uint8_t>(0);
         goto L1fd3d0;
     L1fd3c4:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea79) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).yesNoChoice = static_cast<uint8_t>(r[2].uw[0]);
     L1fd3d0:
         r[4] = {};
         if (call.callGuest(8, 0x22cef0, 0x1fd3dc)) // ComMenuSePlay
@@ -5469,7 +5470,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fd4bc;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea79)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).yesNoChoice));
         if (r[2].ud[0] != 0)
             goto L1fd4a0;
         if (call.callGuest(8, 0x1f3f00, 0x1fd410)) // GetNowSelectWeapon
@@ -5498,14 +5499,14 @@ namespace dc::game
             return;
     L1fd458:
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[2].ud[0] = sx(world().menuUserStatus);
         r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (r[2].ud[0] != r[3].ud[0])
             goto L1fd48c;
         if (call.callGuest(8, 0x20bfb0, 0x1fd48c)) // EquipDefaultWeapon
@@ -5518,7 +5519,7 @@ namespace dc::game
         goto L1fd4ec;
     L1fd4a0:
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1fd4b4)) // ComMenuSePlay
             return;
@@ -5534,19 +5535,19 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1fd4ec;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
         r[4] = {};
         if (call.callGuest(8, 0x22cef0, 0x1fd4ec)) // ComMenuSePlay
             return;
     L1fd4ec:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         if (r[3].ud[0] != 0)
             goto L1fd648;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(0);
         goto L1fd648;
     L1fd514:
         f[1] = w.weaponSelectWave;
@@ -5558,26 +5559,26 @@ namespace dc::game
                 goto L1fd534;
         }
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
     L1fd534:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea80));
+        r[3].ud[0] = sx(wepMenu(call.ram).stepFrames);
         r[3].ud[0] = sd(r[3].ud[0]) < 26 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L1fd550;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(0);
+        wepMenu(call.ram).step = static_cast<uint16_t>(0);
     L1fd550:
         r[1].ud[0] = 0x1da0000;
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[1].ud[0] = 0x1da0000;
-        r[17].ud[0] = sx(word(call, 0x1d9ea90));
+        r[17].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[1].ud[0] = 0x1da0000;
-        r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[1].ud[0] = 0x1da0000;
-        r[18].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[18].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[1].ud[0] = 0x1da0000;
-        r[19].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea77)));
+        r[19].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).elemChoice));
         r[1].ud[0] = r[20].ud[0] < 0xc ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fd5ec;
@@ -5627,24 +5628,24 @@ namespace dc::game
             return;
     L1fd5ec:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (r[16].ud[0] != r[3].ud[0])
             goto L1fd63c;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         if (r[20].ud[0] != r[3].ud[0])
             goto L1fd61c;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (r[17].ud[0] != r[3].ud[0])
             goto L1fd63c;
     L1fd61c:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (r[18].ud[0] != r[3].ud[0])
             goto L1fd63c;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea77)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).elemChoice));
         if (r[19].ud[0] == r[3].ud[0])
             goto L1fd648;
     L1fd63c:
@@ -5660,7 +5661,7 @@ namespace dc::game
         r[21].ud[0] = sx(r[3].uw[0] + 0x504);
         r[21].ud[0] = sx(r[21].uw[0] + 0x7ff8);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[3].ud[0] = sx(r[4].uw[0] << 5);
         r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
         r[4].ud[0] = sx(r[3].uw[0] << 3);
@@ -5682,11 +5683,11 @@ namespace dc::game
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea90)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(wepMenu(call.ram).boardCursor)));
         r[3].ud[0] = sx(r[3].uw[0] + 0x68);
         half(call, call.sp() + 0xa2) = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea77)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).elemChoice));
         r[4].ud[0] = sx(r[3].uw[0] + 0x82);
         half(call, call.sp() + 0xa4) = static_cast<uint16_t>(r[4].uw[0]);
         r[4].ud[0] = sx(r[6].uw[0] + 0x1f4);
@@ -5695,18 +5696,18 @@ namespace dc::game
         half(call, call.sp() + 0xaa) = static_cast<uint16_t>(r[4].uw[0]);
         half(call, call.sp() + 0xac) = static_cast<uint16_t>(r[4].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[6].ud[0] = sx(r[4].uw[0] + 0x2);
         r[5].ud[0] = sx(r[6].uw[0] << 2);
         r[5].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
         r[5].ud[0] = sx(r[5].uw[0] << 1);
         r[6].ud[0] = sx(r[5].uw[0] + 0x64);
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[6].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
         half(call, call.sp() + 0xb6) = static_cast<uint16_t>(r[6].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[6].ud[0] = sx(r[10].uw[0] << 1);
         r[9].ud[0] = sx(r[6].uw[0] + call.sp());
         r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[9].uw[0] + 0xa0)));
@@ -5763,7 +5764,7 @@ namespace dc::game
         }
     L1fd7a8:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 0xe;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1fd7dc;
@@ -5818,12 +5819,12 @@ namespace dc::game
         }
     L1fd860:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[3].ud[0] = 5;
         if (r[4].ud[0] != r[3].ud[0])
             goto L1fdacc;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + call.sp());
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x92)));
@@ -5851,7 +5852,7 @@ namespace dc::game
         goto L1fdacc;
     L1fd8e0:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[3].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
         r[21].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x28)));
@@ -5868,7 +5869,7 @@ namespace dc::game
         if (r[21].ud[0] != r[3].ud[0])
             goto L1fdacc;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2a)));
@@ -5883,7 +5884,7 @@ namespace dc::game
             return;
     L1fd954:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0xb)));
         r[3].ud[0] = 2;
@@ -5917,7 +5918,7 @@ namespace dc::game
         goto L1fdacc;
     L1fd9dc:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea8c));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardPage);
         r[3].ud[0] = 2;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1fdac8;
@@ -5944,7 +5945,7 @@ namespace dc::game
         if (r[4].ud[0] != r[3].ud[0])
             goto L1fdacc;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ebc2)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).attachMsgItem));
         if (call.callGuest(8, 0x22a840, 0x1fda54)) // GetWeaponMsgNo2
             return;
     L1fda54:
@@ -5952,7 +5953,7 @@ namespace dc::game
         goto L1fdacc;
     L1fda60:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[4].ud[0] = sx(r[21].uw[0] + r[3].uw[0]);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
@@ -5965,7 +5966,7 @@ namespace dc::game
     L1fda8c:
         r[19] = r[2];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[5].ud[0] = sx(r[21].uw[0] + r[3].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
@@ -5982,7 +5983,7 @@ namespace dc::game
         r[17].ud[0] = 0xbe;
     L1fdacc:
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 0xb;
         if (r[6].ud[0] != r[3].ud[0])
             goto L1fdb14;
@@ -5994,7 +5995,7 @@ namespace dc::game
         sq(call.ram, r[5].uw[0], &r[4]);
         word(call, r[5].uw[0] + 0x10) = f[3];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea78)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).stepMessage));
         r[3].ud[0] = sx(r[3].uw[0] << 1);
         r[3].ud[0] = sx(r[3].uw[0] + call.sp());
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xc0)));
@@ -6062,7 +6063,7 @@ namespace dc::game
     L1fdbf0:
         r[3] = {};
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[5].ud[0] = 5;
         if (r[4].ud[0] == r[5].ud[0])
             goto L1fdc14;
@@ -6184,7 +6185,7 @@ namespace dc::game
         if (r[7].ud[0] == r[16].ud[0])
             goto L1fdda4;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 0xb;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1fdddc;
@@ -6192,7 +6193,7 @@ namespace dc::game
         if (r[7].ud[0] == r[16].ud[0])
             goto L1fddc0;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 0xd;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1fdddc;
@@ -6200,13 +6201,13 @@ namespace dc::game
         if (r[7].ud[0] == r[16].ud[0])
             goto L1fde3c;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 0xe;
         if (r[4].ud[0] != r[3].ud[0])
             goto L1fde3c;
     L1fdddc:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 0xe;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1fde10;
@@ -6376,7 +6377,7 @@ namespace dc::game
         goto L1ff748;
     L1ff71c:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[3].ud[0] = sx(r[4].uw[0] << 5);
         r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
         r[4].ud[0] = sx(r[3].uw[0] << 3);
@@ -6418,19 +6419,19 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto L1ff7c8;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         half(call, r[2].uw[0] + 0x1a) = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         half(call, r[2].uw[0] + 0x6) = static_cast<uint16_t>(r[3].uw[0]);
     L1ff7c8:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea76) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).attachPicked = static_cast<uint8_t>(0);
         if (call.callGuest(8, 0x1f3f00, 0x1ff7ec)) // GetNowSelectWeapon
             return;
     L1ff7ec:
@@ -6443,7 +6444,7 @@ namespace dc::game
         if (r[3].ud[0] != r[4].ud[0])
             goto L1ff82c;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         if (r[3].ud[0] != r[4].ud[0])
             goto L1ff82c;
         if (call.callGuest(8, 0x13ecc0, 0x1ff824)) // StartReadBG
@@ -6499,7 +6500,7 @@ namespace dc::game
             return;
     L1f9718:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[16].ud[0] = sx(r[2].uw[0] - 0x1);
         r[6] = {};
         goto L1f9764;
@@ -6555,7 +6556,7 @@ namespace dc::game
         if (r[30].ud[0] != r[2].ud[0])
             goto L1f97f4;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (r[16].ud[0] != r[2].ud[0])
             goto L1f9898;
     L1f97f4:
@@ -6565,7 +6566,7 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             goto L1f9898;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 8;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1f9828;
@@ -6574,16 +6575,16 @@ namespace dc::game
             goto L1f9838;
     L1f9828:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (r[16].ud[0] == r[2].ud[0])
             goto L1f9898;
     L1f9838:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         if (sd(r[2].ud[0]) <= 0)
             goto L1f9858;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (r[16].ud[0] != r[2].ud[0])
             goto L1f9898;
     L1f9858:
@@ -6601,7 +6602,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L1f98a4;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         if (r[16].ud[0] == r[2].ud[0])
             goto L1f98a4;
     L1f9898:
@@ -6781,11 +6782,11 @@ namespace dc::game
             return;
     L1f9adc:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         if (r[3].ud[0] != 0)
             goto L1f9bec;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         if (r[3].ud[0] != 0)
             goto L1f9bec;
         r[2].ud[0] = 0x1c70000;
@@ -6967,7 +6968,7 @@ namespace dc::game
         f[20] = 0;
     L1fb2f4:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 3);
@@ -7107,7 +7108,7 @@ namespace dc::game
             return;
     L1fb4dc:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[1].ud[0] = r[4].ud[0] < 0xc ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1fb544;
@@ -7251,7 +7252,7 @@ namespace dc::game
     L1fb6c4:
         r[18] = r[2];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[3].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L1fb720;
@@ -7340,7 +7341,7 @@ namespace dc::game
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
         word(call, call.sp() + 0xb0) = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[30].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[30].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x2931f0;
         r[5].ud[0] = sx(call.sp() + 0xc0);
@@ -7435,7 +7436,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L1fbd0c;
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[2].ud[0] = sd(r[6].ud[0]) < 8 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1fb904;
@@ -7464,7 +7465,7 @@ namespace dc::game
         if (r[19].ud[0] == 0)
             goto L1fba24;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 8;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1fb96c;
@@ -7525,7 +7526,7 @@ namespace dc::game
         goto L1fbd0c;
     L1fba34:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = sd(r[3].ud[0]) < 7 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1fba50;
@@ -7588,7 +7589,7 @@ namespace dc::game
         r[2].ud[0] = 0x63;
         word(call, call.sp() + 0x24c) = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[3].ud[0] = sx(r[2].uw[0] + call.sp());
         r[2].ud[0] = 0x1c70000;
@@ -7655,7 +7656,7 @@ namespace dc::game
         if (r[19].ud[0] == 0)
             goto L1fbc24;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 8;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1fbc4c;
@@ -7674,7 +7675,7 @@ namespace dc::game
         r[1].ud[0] = 0x1d90000;
         byte(call, 0x1d903f0) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         if (r[3].ud[0] == 0)
             goto L1fbce0;
         r[2].ud[0] = 8;
@@ -7753,7 +7754,7 @@ namespace dc::game
             goto L1fbdb4;
         r[5] = {};
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[2].ud[0] = 0xa;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1fbda0;
@@ -7776,7 +7777,7 @@ namespace dc::game
             return;
     L1fbdb4:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[3].ud[0] = 8;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1fbe24;
@@ -7806,7 +7807,7 @@ namespace dc::game
             return;
     L1fbe24:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea7c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 8;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1fbe70;
@@ -8062,13 +8063,13 @@ namespace dc::game
             goto L20018c;
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L20018c;
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[2].uw[0];
+        wepMenu(call.ram).boardCursor = r[2].uw[0];
     L20018c:
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
         if (call.callGuest(8, 0x231f10, 0x200198)) // GetWeaponHoleNum
@@ -8076,31 +8077,31 @@ namespace dc::game
     L200198:
         r[18] = r[2];
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea90));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[18].uw[0] - 0x1);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L2001e8;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (sd(r[3].ud[0]) >= 0)
             goto L2001e8;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         r[3].ud[0] = 8;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         goto L200510;
     L2001e8:
         if (sd(r[18].ud[0]) > 0)
             goto L20020c;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         r[3].ud[0] = 8;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         goto L200510;
     L20020c:
         if (r[16].ud[0] != 0)
@@ -8122,7 +8123,7 @@ namespace dc::game
         goto L200510;
     L20024c:
         r[1].ud[0] = 0x1da0000;
-        r[16].ud[0] = sx(word(call, 0x1d9ea90));
+        r[16].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(w.menuHaveData);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
         r[1].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
@@ -8158,7 +8159,7 @@ namespace dc::game
         half(call, r[2].uw[0] + 0x10) = static_cast<uint16_t>(r[18].uw[0]);
         half(call, r[19].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(w.menuHaveData);
         word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
         r[3].ud[0] = 9;
@@ -8216,11 +8217,11 @@ namespace dc::game
         r[2].ud[0] = sx(w.menuHaveData);
         half(call, r[2].uw[0] + 0x10) = static_cast<uint16_t>(r[18].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(w.menuHaveData);
         word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[2].ud[0] = sx(w.menuHaveData);
         word(call, r[2].uw[0] + 0x4) = r[3].uw[0];
         r[4] = r[17];
@@ -8262,31 +8263,31 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L2004b0;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea90));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[18].uw[0] - 0x1);
         r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L200484;
         r[3].ud[0] = sx(r[4].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea90));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         if (sd(r[3].ud[0]) > 0)
             goto L200510;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = 0;
+        wepMenu(call.ram).boardCursor = 0;
         goto L200510;
     L200484:
         r[3].ud[0] = 0xa;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea9c));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardScroll);
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
         goto L200510;
     L2004b0:
         r[2].ud[0] = 0x1cc0000;
@@ -8313,9 +8314,9 @@ namespace dc::game
             goto L200510;
         r[3].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).row = static_cast<uint8_t>(0);
     L200510:
         call.close(0x260, saves);
     }
@@ -8358,12 +8359,12 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L2005bc;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea76)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).attachPicked));
         if (r[3].ud[0] == 0)
             goto L2005a8;
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x1f3f00, 0x200588)) // GetNowSelectWeapon
             return;
     L200588:
@@ -8373,12 +8374,12 @@ namespace dc::game
     L200594:
         r[3].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
         goto L200794;
     L2005a8:
         r[3].ud[0] = 8;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         goto L200794;
     L2005bc:
         r[2].ud[0] = 0x1cc0000;
@@ -8390,7 +8391,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L200720;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea8c));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardPage);
         r[3].ud[0] = 1;
         if (r[4].ud[0] == r[3].ud[0])
             goto L200630;
@@ -8418,7 +8419,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[2].uw[0] + 0x504);
         r[3].ud[0] = sx(r[3].uw[0] + 0x7ff8);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9ea90));
+        r[2].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[16].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
@@ -8448,7 +8449,7 @@ namespace dc::game
         half(call, r[3].uw[0] + 0x10) = static_cast<uint16_t>(r[18].uw[0]);
         half(call, r[16].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea90));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(w.menuHaveData);
         word(call, r[3].uw[0] + 0xc) = r[4].uw[0];
         r[4].ud[0] = 0xa;
@@ -8461,7 +8462,7 @@ namespace dc::game
             goto L2006ec;
         r[3].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea76) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).attachPicked = static_cast<uint8_t>(r[3].uw[0]);
         goto L200794;
     L2006ec:
         if (call.callGuest(8, 0x22e440, 0x2006f4)) // InitHaveData
@@ -9770,7 +9771,7 @@ namespace dc::game
         r[23] = r[8];
         r[18] = r[9];
         r[1].ud[0] = 0x1da0000;
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[17] = {};
         r[30] = {};
         r[3].ud[0] = 1;
@@ -9794,7 +9795,7 @@ namespace dc::game
         word(call, call.sp() + 0xb0) = r[2].uw[0];
     L1fb090:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1fb0b4;
@@ -10483,14 +10484,14 @@ namespace dc::game
         auto &r = call.ctx->r;
         World &w = world();
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea75)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
         r[4].ud[0] = sx(w.menuUserStatus);
         r[2].ud[0] = 0xaa8;
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         r[4].ud[0] = sx(r[2].uw[0] + 0x450c);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea74)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).weaponSlot));
         r[2].ud[0] = sx(r[3].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 3);
@@ -11553,9 +11554,9 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ed74) = static_cast<uint16_t>(r[4].uw[0]);
+        itemMenuMode(call.ram).nowEquipKind = static_cast<uint16_t>(r[4].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ed76) = static_cast<uint16_t>(r[5].uw[0]);
+        itemMenuMode(call.ram).nowEquipNumber = static_cast<uint16_t>(r[5].uw[0]);
         return;
     }
 
@@ -11573,7 +11574,7 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[5];
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ed74)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).nowEquipKind));
         if (call.callGuest(8, 0x1d0dd0, 0x1f3e98)) // GetCommonItemInfo
             return;
     L1f3e98:
@@ -11586,7 +11587,7 @@ namespace dc::game
         word(call, r[17].uw[0]) = 0;
     L1f3eb4:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ed76)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).nowEquipNumber));
         word(call, r[16].uw[0]) = r[3].uw[0];
         goto out;
     out:
@@ -12120,14 +12121,14 @@ namespace dc::game
             goto L1ffae4;
         r[3].ud[0] = 0xa;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9ea9c));
+        r[4].ud[0] = sx(wepMenu(call.ram).boardScroll);
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] + 0xa);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
         goto L1ffb4c;
     L1ffae4:
         r[2].ud[0] = 0x1cc0000;
@@ -12140,9 +12141,9 @@ namespace dc::game
             goto L1ffb1c;
         r[3].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).row = static_cast<uint8_t>(0);
         goto L1ffb4c;
     L1ffb1c:
         r[2].ud[0] = 0x1cc0000;
@@ -12208,26 +12209,26 @@ namespace dc::game
         word(call, r[3].uw[0]) = f[0];
         half(call, r[3].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         if (sd(r[2].ud[0]) >= 0)
             goto L1ffba0;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).row = static_cast<uint8_t>(0);
     L1ffba0:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[2].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[4].ud[0] = sx(r[2].uw[0] + 0x128);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ffbd8;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0])));
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).row = static_cast<uint8_t>(r[2].uw[0]);
     L1ffbd8:
         if (call.callGuest(8, 0x1f3f00, 0x1ffbe0)) // GetNowSelectWeapon
             return;
@@ -12237,7 +12238,7 @@ namespace dc::game
             return;
     L1ffbec:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[3].ud[0] = 2;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1ffe90;
@@ -12258,27 +12259,27 @@ namespace dc::game
             goto L1ffc9c;
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ffc64;
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).row = static_cast<uint8_t>(r[3].uw[0]);
         goto L1ffff0;
     L1ffc64:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea76)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).attachPicked));
         if (r[3].ud[0] == 0)
             goto L1ffc88;
         r[3].ud[0] = 9;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         goto L1ffff0;
     L1ffc88:
         r[3].ud[0] = 8;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         goto L1ffff0;
     L1ffc9c:
         r[2].ud[0] = 0x1cc0000;
@@ -12291,9 +12292,9 @@ namespace dc::game
             goto L1ffcf8;
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[3].ud[0] = sx(r[3].uw[0] << 1);
         r[3].ud[0] = sx(r[3].uw[0] + call.sp());
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x128)));
@@ -12302,7 +12303,7 @@ namespace dc::game
             goto L1ffff0;
         r[3].ud[0] = sx(r[4].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).row = static_cast<uint8_t>(r[3].uw[0]);
         goto L1ffff0;
     L1ffcf8:
         r[2].ud[0] = 0x1cc0000;
@@ -12330,27 +12331,27 @@ namespace dc::game
             goto L1ffdac;
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ffd74;
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).row = static_cast<uint8_t>(r[3].uw[0]);
         goto L1ffff0;
     L1ffd74:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea76)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).attachPicked));
         if (r[3].ud[0] == 0)
             goto L1ffd98;
         r[3].ud[0] = 9;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         goto L1ffff0;
     L1ffd98:
         r[3].ud[0] = 8;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         goto L1ffff0;
     L1ffdac:
         r[2].ud[0] = 0x1cc0000;
@@ -12363,9 +12364,9 @@ namespace dc::game
             goto L1ffe08;
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[3].ud[0] = sx(r[3].uw[0] << 1);
         r[3].ud[0] = sx(r[3].uw[0] + call.sp());
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x128)));
@@ -12374,7 +12375,7 @@ namespace dc::game
             goto L1ffff0;
         r[3].ud[0] = sx(r[4].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).row = static_cast<uint8_t>(r[3].uw[0]);
         goto L1ffff0;
     L1ffe08:
         r[2].ud[0] = 0x1cc0000;
@@ -12397,7 +12398,7 @@ namespace dc::game
             return;
     L1ffe48:
         r[1].ud[0] = 0x1da0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x30);
         if (call.callGuest(8, 0x1fc110, 0x1ffe60)) // WeaponMenuCheckEnableSetElem
@@ -12427,7 +12428,7 @@ namespace dc::game
             goto L1fff20;
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[3].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
         r[3].ud[0] = call.ctx->hi;
@@ -12435,21 +12436,21 @@ namespace dc::game
             goto L1ffee8;
         r[3].ud[0] = sx(r[4].uw[0] - 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).row = static_cast<uint8_t>(r[3].uw[0]);
         goto L1ffff0;
     L1ffee8:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ea76)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).attachPicked));
         if (r[3].ud[0] == 0)
             goto L1fff0c;
         r[3].ud[0] = 9;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         goto L1ffff0;
     L1fff0c:
         r[3].ud[0] = 8;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         goto L1ffff0;
     L1fff20:
         r[2].ud[0] = 0x1cc0000;
@@ -12462,7 +12463,7 @@ namespace dc::game
             goto L1fff7c;
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[3].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
         r[4].ud[0] = call.ctx->hi;
@@ -12471,7 +12472,7 @@ namespace dc::game
             goto L1ffff0;
         r[3].ud[0] = sx(r[5].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).row = static_cast<uint8_t>(r[3].uw[0]);
         goto L1ffff0;
     L1fff7c:
         r[2].ud[0] = 0x1cc0000;
@@ -12484,13 +12485,13 @@ namespace dc::game
             goto L1fffc4;
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[3].ud[0] = sd(r[4].ud[0]) < 5 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L1ffff0;
         r[3].ud[0] = sx(r[4].uw[0] - 0x5);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).row = static_cast<uint8_t>(r[3].uw[0]);
         goto L1ffff0;
     L1fffc4:
         r[2].ud[0] = 0x1cc0000;
@@ -12534,7 +12535,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L2000fc;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
         r[3].ud[0] = 1;
         if (r[4].ud[0] == r[3].ud[0])
             goto L2000d4;
@@ -12546,37 +12547,37 @@ namespace dc::game
         goto L2000fc;
     L20007c:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d9ebe9)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         r[1].ud[0] = sd(r[3].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L2000a4;
         r[3].ud[0] = sx(r[3].uw[0] + 0x5);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ebe9) = static_cast<uint8_t>(r[3].uw[0]);
+        wepMenu(call.ram).row = static_cast<uint8_t>(r[3].uw[0]);
         goto L2000fc;
     L2000a4:
         r[3].ud[0] = 0xa;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea9c));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardScroll);
         r[4].ud[0] = sx(r[3].uw[0] + 0x2);
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
         goto L2000fc;
     L2000d4:
         r[3].ud[0] = 0xa;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea72) = static_cast<uint16_t>(r[3].uw[0]);
+        wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ea9c));
+        r[3].ud[0] = sx(wepMenu(call.ram).boardScroll);
         r[4].ud[0] = sx(r[3].uw[0] + 0x2);
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9ea90) = r[3].uw[0];
+        wepMenu(call.ram).boardCursor = r[3].uw[0];
     L2000fc:
         goto out;
     out:

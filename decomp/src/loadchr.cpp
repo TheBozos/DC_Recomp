@@ -3,6 +3,7 @@
 // 0x1D4A4D0 (16 slots, emptied first; each file's size rounded up to 64 bytes); _LOAD_SYNC waits for the reads and
 // pushes the result. The "loading" flag between them left guest RAM for the native world (world.h: loadChrPending).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -194,7 +195,7 @@ namespace dc::game
         if (r[16].ud[0] != r[2].ud[0])
             goto L18c5ac;
         r[1].ud[0] = 0x1d40000;
-        r[16].ud[0] = sx(word(call, 0x1d3d21c));
+        r[16].ud[0] = sx(edEventInfo(call.ram).player);
         r[4] = r[18];
         if (call.callGuest(8, 0x18a3d0, 0x18c514)) // GetStackString
             return;
@@ -223,7 +224,7 @@ namespace dc::game
     L18c560:
         r[4] = r[16];
         r[1].ud[0] = 0x1d40000;
-        r[8].ud[0] = sx(word(call, 0x1d3d240));
+        r[8].ud[0] = sx(edEventInfo(call.ram).playerExtTex);
         r[9] = r[2];
         r[10] = {};
         r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
@@ -233,7 +234,7 @@ namespace dc::game
     L18c584:
         r[4] = r[16];
         r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(word(call, 0x1d3d210));
+        r[5].ud[0] = sx(edEventInfo(call.ram).camera);
         if (call.callGuest(8, 0x138370, 0x18c598)) // CCharacter::SetMotionCamera
             return;
     L18c598:
@@ -280,7 +281,7 @@ namespace dc::game
             return;
     L18c628:
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d3c4));
+        r[3].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
         r[8].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
         r[4] = r[17];
         r[9] = r[2];
@@ -291,7 +292,7 @@ namespace dc::game
             return;
     L18c650:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d3c4));
+        r[2].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         word(call, r[17].uw[0] + 0x148c) = r[2].uw[0];
         r[2].ud[0] = 1;
@@ -318,7 +319,7 @@ namespace dc::game
         word(call, r[2].uw[0]) = r[3].uw[0];
         r[4] = r[17];
         r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(word(call, 0x1d3d210));
+        r[5].ud[0] = sx(edEventInfo(call.ram).camera);
         if (call.callGuest(8, 0x138370, 0x18c6c8)) // CCharacter::SetMotionCamera
             return;
     L18c6c8:
@@ -390,7 +391,7 @@ namespace dc::game
         goto L18c8ac;
     L18c784:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d3c4));
+        r[2].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
         r[17].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         if (call.callGuest(8, 0x18c2a0, 0x18c798)) // get_pack_file
             return;

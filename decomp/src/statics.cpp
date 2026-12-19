@@ -1,6 +1,7 @@
 // The static initializers of the game's source files (__sinit_<file>.cpp): each constructs its file's global objects
 // (the managers, tables and effects declared at file scope) before main, called from the C++ runtime's start-up.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -114,35 +115,35 @@ namespace dc::game
         r[1].ud[0] = 0x1c70000;
         word(call, 0x1c75510) = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75834) = 0;
+        mgRenderInfo(call.ram).word314 = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75830) = 0;
+        mgRenderInfo(call.ram).word310 = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75838) = 0;
+        mgRenderInfo(call.ram).scissorForce = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7583c) = 0;
+        mgRenderInfo(call.ram).word31C = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75840) = 0;
+        mgRenderInfo(call.ram).drawMode = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75844) = 0;
+        mgRenderInfo(call.ram).word324 = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7584c) = 0;
+        mgRenderInfo(call.ram).fogScale = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75848) = 0;
+        mgRenderInfo(call.ram).fogOffset = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75850) = 0;
+        mgRenderInfo(call.ram).fogMin = 0;
         r[2].ud[0] = 0x437f0000;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75854) = r[2].uw[0];
+        mgRenderInfo(call.ram).fogMax = r[2].uw[0];
         r[2].ud[0] = 0xff;
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c7585a) = static_cast<uint8_t>(r[2].uw[0]);
+        mgRenderInfo(call.ram).fogB = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c75859) = static_cast<uint8_t>(r[2].uw[0]);
+        mgRenderInfo(call.ram).fogG = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c75858) = static_cast<uint8_t>(r[2].uw[0]);
+        mgRenderInfo(call.ram).fogR = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75860) = 0;
+        mgRenderInfo(call.ram).skyFlag = 0;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75888;
         r[2].ud[0] = 0x130000;

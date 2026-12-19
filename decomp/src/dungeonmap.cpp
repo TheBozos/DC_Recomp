@@ -3,6 +3,7 @@
 // dungeonMap); this command is its only reader and writer. `_SET_EVENT_SW` sets an event switch through the
 // dungeon's event manager (world.h: dunEventMan).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include <cstdint>
@@ -293,7 +294,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d8) = r[2].uw[0];
+        btEventInfo(call.ram).request = r[2].uw[0];
         r[2].ud[0] = 1;
         return;
     }
@@ -314,20 +315,20 @@ namespace dc::game
         call.open(0x10, saves);
         r[2].ud[0] = sx(r[4].uw[0] + 0x8);
         r[1].ud[0] = 0x1d50000;
-        f[12] = word(call, 0x1d56740);
+        f[12] = btEventInfo(call.ram).posX;
         if (call.callGuest(8, 0x1bb9e0, 0x1bc33c)) // SetStack
             return;
     L1bc33c:
         r[4] = r[2];
         r[2].ud[0] = sx(r[4].uw[0] + 0x8);
         r[1].ud[0] = 0x1d50000;
-        f[12] = word(call, 0x1d56744);
+        f[12] = btEventInfo(call.ram).posY;
         if (call.callGuest(8, 0x1bb9e0, 0x1bc354)) // SetStack
             return;
     L1bc354:
         r[4] = r[2];
         r[1].ud[0] = 0x1d50000;
-        f[12] = word(call, 0x1d56748);
+        f[12] = btEventInfo(call.ram).posZ;
         if (call.callGuest(8, 0x1bb9e0, 0x1bc368)) // SetStack
             return;
     L1bc368:
@@ -354,20 +355,20 @@ namespace dc::game
         call.open(0x10, saves);
         r[2].ud[0] = sx(r[4].uw[0] + 0x8);
         r[1].ud[0] = 0x1d50000;
-        f[12] = word(call, 0x1d56750);
+        f[12] = btEventInfo(call.ram).rotX;
         if (call.callGuest(8, 0x1bb9e0, 0x1bc39c)) // SetStack
             return;
     L1bc39c:
         r[4] = r[2];
         r[2].ud[0] = sx(r[4].uw[0] + 0x8);
         r[1].ud[0] = 0x1d50000;
-        f[12] = word(call, 0x1d56754);
+        f[12] = btEventInfo(call.ram).rotY;
         if (call.callGuest(8, 0x1bb9e0, 0x1bc3b4)) // SetStack
             return;
     L1bc3b4:
         r[4] = r[2];
         r[1].ud[0] = 0x1d50000;
-        f[12] = word(call, 0x1d56758);
+        f[12] = btEventInfo(call.ram).rotZ;
         if (call.callGuest(8, 0x1bb9e0, 0x1bc3c8)) // SetStack
             return;
     L1bc3c8:
@@ -391,9 +392,9 @@ namespace dc::game
     L1bc3fc:
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567c4) = r[2].uw[0];
+        btEventInfo(call.ram).entranceResultPtr = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d8) = r[3].uw[0];
+        btEventInfo(call.ram).request = r[3].uw[0];
         r[2].ud[0] = 1;
     L1bc414:
         return;
@@ -419,13 +420,13 @@ namespace dc::game
     L1bc444:
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567c8) = r[2].uw[0];
+        btEventInfo(call.ram).escapeResultPtr = r[2].uw[0];
         if (call.callGuest(8, 0x1b7640, 0x1bc458)) // BtBattleMusic_Stop
             return;
     L1bc458:
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d8) = r[2].uw[0];
+        btEventInfo(call.ram).request = r[2].uw[0];
         r[2].ud[0] = 1;
     L1bc468:
         goto out;
@@ -440,7 +441,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567d8) = r[2].uw[0];
+        btEventInfo(call.ram).request = r[2].uw[0];
         r[2].ud[0] = 1;
         return;
     }

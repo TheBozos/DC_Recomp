@@ -19,6 +19,7 @@
 // cloth, wind and camera; their statics left too (world.h: opCSound..., opCMotion...). The opening's other words stay.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -5102,7 +5103,7 @@ namespace dc::game
             f[0] = 0xffff;
             f[14] = bozo::ps2f::fromInt(f[0]);
             r[1].ud[0] = 0x1c70000;
-            f[12] = word(call, 0x1c756c0);
+            f[12] = mgRenderInfo(call.ram).projScaleX;
             return call.callGuest(8, 0x12d6e0, ret); // MGSetRenderInfo
         };
         // A virtual call: entry off of obj's table (+ 0xA0).
@@ -5335,11 +5336,11 @@ namespace dc::game
         r[2].ud[0] = 8;
         r[1].ud[0] = 0x1c70000;
         if (r[16].ud[0] != r[2].ud[0])
-            word(call, 0x1c75860) = 0;
+            mgRenderInfo(call.ram).skyFlag = 0;
         else
         {
             r[2].ud[0] = 1;
-            word(call, 0x1c75860) = 1;
+            mgRenderInfo(call.ram).skyFlag = 1;
         }
         r[2].ud[0] = 7;
         if (r[16].ud[0] == r[2].ud[0])
@@ -6231,7 +6232,7 @@ namespace dc::game
                 f[13] = depth;
             }
             r[1].ud[0] = 0x1c70000;
-            f[12] = word(call, 0x1c756c0);
+            f[12] = mgRenderInfo(call.ram).projScaleX;
             return call.callGuest(8, 0x12d6e0, ret);
         };
         // The reference's coordinate at += rand (r[2]) % the shake / 10.0; a zero shake breaks (break 7) at pc.
@@ -11426,7 +11427,7 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[14] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1c70000;
-        f[12] = word(call, 0x1c756c0);
+        f[12] = mgRenderInfo(call.ram).projScaleX;
         if (call.callGuest(8, 0x12d6e0, 0x1dc067c))
             return;
     L1dc067c:
@@ -11438,7 +11439,7 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[14] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1c70000;
-        f[12] = word(call, 0x1c756c0);
+        f[12] = mgRenderInfo(call.ram).projScaleX;
         if (call.callGuest(8, 0x12d6e0, 0x1dc06ac))
             return;
     L1dc06ac:
@@ -11450,7 +11451,7 @@ namespace dc::game
         r[2].ud[0] = 0x41000000;
         f[13] = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
-        f[12] = word(call, 0x1c756c0);
+        f[12] = mgRenderInfo(call.ram).projScaleX;
         if (call.callGuest(8, 0x12d6e0, 0x1dc06dc))
             return;
     L1dc06dc:
@@ -15790,7 +15791,7 @@ namespace dc::game
         r[2].ud[0] = 0x3f000000;
         f[13] = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
-        f[12] = word(call, 0x1c756c0);
+        f[12] = mgRenderInfo(call.ram).projScaleX;
         if (call.callGuest(8, 0x12d6e0, 0x1dbb258)) // MGSetRenderInfo
             return;
     L1dbb258:

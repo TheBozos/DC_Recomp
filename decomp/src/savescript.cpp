@@ -4,6 +4,7 @@
 // Each reads its arguments from the script's stack (GetStackInt, GetStackFloat) and returns 1.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1026,7 +1027,7 @@ namespace dc::game
     L18ea40:
         r[4] = r[16];
         r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(word(call, 0x1d3d3cc));
+        r[5].ud[0] = sx(edEventInfo(call.ram).villagerInfo);
         r[3].ud[0] = sx(r[2].uw[0] << 3);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 4);
@@ -1070,7 +1071,7 @@ namespace dc::game
         if (r[2].ud[0] != r[3].ud[0])
             goto L18eac8;
         r[1].ud[0] = 0x1d40000;
-        r[16].ud[0] = sx(word(call, 0x1d3d21c));
+        r[16].ud[0] = sx(edEventInfo(call.ram).player);
         goto L18ead8;
     L18eac8:
         r[4] = r[2];
@@ -1166,7 +1167,7 @@ namespace dc::game
         if (r[2].ud[0] != r[3].ud[0])
             goto L18ebf8;
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d21c));
+        r[2].ud[0] = sx(edEventInfo(call.ram).player);
         goto L18ec04;
     L18ebf8:
         r[4] = r[2];
@@ -1331,7 +1332,7 @@ namespace dc::game
         if (sd(r[4].ud[0]) >= 0)
             goto L18edfc;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d230) = r[16].uw[0];
+        edEventInfo(call.ram).npcDraw = r[16].uw[0];
     L18edfc:
         if (sd(r[4].ud[0]) < 0)
             goto L18ee24;
@@ -1399,7 +1400,7 @@ namespace dc::game
         if (sd(r[4].ud[0]) >= 0)
             goto L18eecc;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d234) = r[16].uw[0];
+        edEventInfo(call.ram).npcDrawShadow = r[16].uw[0];
     L18eecc:
         if (sd(r[4].ud[0]) < 0)
             goto L18eef4;
@@ -1468,7 +1469,7 @@ namespace dc::game
         if (sd(r[4].ud[0]) >= 0)
             goto L18ef9c;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d238) = r[16].uw[0];
+        edEventInfo(call.ram).npcFootSound = r[16].uw[0];
     L18ef9c:
         if (sd(r[4].ud[0]) < 0)
             goto L18efc4;
@@ -1599,7 +1600,7 @@ namespace dc::game
         if (r[2].ud[0] != r[3].ud[0])
             goto L18f128;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d22c) = r[16].uw[0];
+        edEventInfo(call.ram).npcCollision = r[16].uw[0];
     L18f128:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L18f12c:
@@ -1658,7 +1659,7 @@ namespace dc::game
         if (r[2].ud[0] != r[3].ud[0])
             goto L18f1d8;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d23c) = r[16].uw[0];
+        edEventInfo(call.ram).npcStop = r[16].uw[0];
     L18f1d8:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L18f1dc:
@@ -1750,7 +1751,7 @@ namespace dc::game
         if (r[2].ud[0] != r[3].ud[0])
             goto L18f2dc;
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d21c));
+        r[2].ud[0] = sx(edEventInfo(call.ram).player);
         goto L18f2e8;
     L18f2dc:
         r[4] = r[2];
@@ -2310,7 +2311,7 @@ namespace dc::game
         goto L18fb30;
     L18fa20:
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d210));
+        r[4].ud[0] = sx(edEventInfo(call.ram).camera);
         if (r[4].ud[0] == 0)
             goto L18fa60;
         r[5].ud[0] = sx(call.sp() + 0x60);
@@ -2318,7 +2319,7 @@ namespace dc::game
             return;
     L18fa3c:
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d210));
+        r[4].ud[0] = sx(edEventInfo(call.ram).camera);
         r[5].ud[0] = sx(call.sp() + 0xa0);
         if (call.callGuest(8, 0x124670, 0x18fa50)) // CCamera::GetPos
             return;
@@ -2521,7 +2522,7 @@ namespace dc::game
         goto L18fdb0;
     L18fc58:
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d210));
+        r[4].ud[0] = sx(edEventInfo(call.ram).camera);
         if (r[4].ud[0] == 0)
             goto L18fc98;
         r[5].ud[0] = sx(call.sp() + 0x40);
@@ -2529,7 +2530,7 @@ namespace dc::game
             return;
     L18fc74:
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d210));
+        r[4].ud[0] = sx(edEventInfo(call.ram).camera);
         r[5].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x124670, 0x18fc88)) // CCamera::GetPos
             return;
@@ -2588,7 +2589,7 @@ namespace dc::game
         if (r[18].ud[0] != r[2].ud[0])
             goto L18fd44;
         r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(word(call, 0x1d3d21c));
+        r[5].ud[0] = sx(edEventInfo(call.ram).player);
         goto L18fd54;
     L18fd44:
         r[4] = r[18];
@@ -2601,7 +2602,7 @@ namespace dc::game
         if (r[6].ud[0] != r[2].ud[0])
             goto L18fd70;
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d21c));
+        r[2].ud[0] = sx(edEventInfo(call.ram).player);
         goto L18fd7c;
     L18fd70:
         r[4] = r[6];
@@ -4316,7 +4317,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567f0) = r[2].uw[0];
+        btEventInfo(call.ram).noResetCharaNo = r[2].uw[0];
         return;
     }
 
@@ -4332,7 +4333,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d50000;
-        r[5].ud[0] = sx(word(call, 0x1d567f4));
+        r[5].ud[0] = sx(btEventInfo(call.ram).charaHelp);
         if (call.callGuest(8, 0x1bb9c0, 0x1bd478)) // SetStack
             return;
     L1bd478:
@@ -4406,7 +4407,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d567f8) = r[2].uw[0];
+        btEventInfo(call.ram).noStatusRecover = r[2].uw[0];
         return;
     }
 }

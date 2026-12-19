@@ -20,6 +20,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | Path | What |
 |---|---|
 | `include/dc/decomp/guest.h` | Guest memory and pointers (`at`, `Ptr<T>`, `Vec4`) and the calling convention (`Call`). |
+| `include/dc/decomp/records.h`, `tools/recview.py`, `tools/recmove.py` | The typed views over records reached through pointers too, and the tools that make them and move the others into the native world ("Typed records", "Typed views"). |
 | `include/dc/decomp/routine.h` | `DC_ROUTINE(address, symbol, kind) { ... }`: a decompiled routine and its binding. |
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
@@ -720,6 +721,29 @@ size and fields) rewrites the accesses and refuses a record any of whose address
 low half that lands in it: `savemenu.cpp` reached its record as `0x1DB0000 + (short)0x8AD4`, now `nB`, which leaves the
 upper half in at as the original does), or a word of the ELF's or the overlays' data pointing into it. Each is checked
 on a scenario that reaches it (none and on equal, the fields equal to the none run's guest words by `tools/world.py`).
+
+### Typed views
+
+A record that something else also reaches through a pointer (passed to a routine, kept in another record, an access
+inside a field) keeps its bytes where they live, in its native block (below), and gets a typed view instead:
+`include/dc/decomp/records.h` lays it out as the original (every offset asserted, the bytes no routine names kept as
+padding), and `shopMenu(call.ram).tab` reads the field through `Ptr` wherever the block is, so the view and every
+pointer access meet the same bytes. Each field keeps the type the routines' accessor gave it (`uint32_t` for a `word`,
+float bits included), so no expression's arithmetic changes. `tools/recview.py <spec.json> [--from <old.json>] --write`
+rewrites the accesses at a field's start and as wide as it (a narrower read is cast; a narrower write, an access between
+fields and a pointer passed on stay as they were, reaching the same bytes) and puts the struct in records.h; `--from`
+renames a view's fields once they are known. Nothing moves, so a view changes no RAM: none and on still give the
+baseline's masked RAM.
+
+| View | Fields | Readers and writers |
+|---|---|---|
+| `ShopMenu` (0x1D900D0, 424 bytes) | the item shops: the shop, the focus, the bag's tab, the cursor, both lists' scroll (rows and eased pixels), the cursor frame, the phase and its frames, the fade, the keeper's model, motion, talk and message, the idle frames | `src/itemshop.cpp`, `src/shopdraw.cpp`, `src/saveusers.cpp` |
+| `ChangeMenu` (0x1DA8D30, 96 bytes) | the dungeon's quick character change: the cursor and its row, the count, the step and its timers, the ring's turn, the variant, the mark, opened by an item | `src/charachange.cpp` |
+| `WepMenu` (0x1D9EA70, 380 bytes) | the weapon menu: how it opened, its screen, the slot and the character, the attach and element choices, the step and its frames, the personal board embedded at + 0x14 (kind, page, cursor, list, thumb, scroll), the attach screens' column and row | `src/weaponmenu.cpp`, `src/mainmenu.cpp`, `src/wepdamage.cpp` |
+| `ItemMenuMode` (0x1D9EBF0, 392 bytes) | the item menu: its mode, the character, the dialog, the categories, the equipped weapon, the step and its frames, the personal board embedded at + 0x20, the messages' weapon | `src/itemmenu.cpp`, `src/saveusers.cpp`, `src/trushitem.cpp`, `src/weaponmenu.cpp` |
+| `EdEventInfo` (0x1D3D1D0, 1104 bytes) | the town's event: its number, the map jump's music, the camera, the player, the villagers and the NPCs' switches, the message windows, the time, the wind, the ground and the parts, the talk, the interior and outside, the background, the filter, the lights, the arguments, the next event, the result | `src/edrun.cpp`, `src/edevent.cpp`, `src/worldcoord.cpp`, `src/btsystemscript.cpp` and 12 others |
+| `BtEventInfo` (0x1D56740, 192 bytes) | the dungeon's event: its place and turn, how it started, the next, running and reloaded events, the script's requests and their results' places, the floor's clear event, the main character, the box or trap, the bee | `src/dunmove.cpp`, `src/btsystemscript.cpp`, `src/dunmain.cpp`, `src/dungeonmap.cpp`, `src/btmini.cpp`, `src/savescript.cpp` |
+| `mgRenderInfo` (0x1C75520, 848 bytes) | the renderer: the projection, the view matrix's column, the screen's scale, centre and depth, the clip distances, the eye, the camera's pitch and yaw, the screen matrix, the draw mode, the fog (its matrices whole stay reached by address) | `src/events.cpp`, `src/editdraw.cpp`, `src/opening.cpp`, `src/statics.cpp`, `src/texmanager.cpp` |
 
 ### The native blocks
 

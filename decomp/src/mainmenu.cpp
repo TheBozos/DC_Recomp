@@ -16,6 +16,7 @@
 // on it (DrawSelCharaStatus). The menu's save data copy left guest RAM (world.h: menuSaveData).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -8839,7 +8840,7 @@ namespace dc::game
             return;
     L1f666c:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ea72)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1f66a0;

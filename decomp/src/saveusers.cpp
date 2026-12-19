@@ -4,6 +4,7 @@
 // weapon.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1312,13 +1313,13 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto L202498;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ec1c));
+        r[3].ud[0] = sx(itemMenuMode(call.ram).boardCursor);
         half(call, r[2].uw[0] + 0x2) = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9ebf0)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).mode));
         half(call, r[2].uw[0] + 0x16) = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9ec14));
+        r[3].ud[0] = sx(itemMenuMode(call.ram).itemCategory);
         half(call, r[2].uw[0] + 0x2a) = static_cast<uint16_t>(r[3].uw[0]);
     L202498:
         call.close(0x10, saves);
@@ -1414,7 +1415,7 @@ namespace dc::game
         if (r[4].ud[0] == 0)
             goto L1eba0c;
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d900d0)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).shopId));
         r[3].ud[0] = 1;
         if (r[5].ud[0] != r[3].ud[0])
             goto L1eba0c;
@@ -10228,7 +10229,7 @@ namespace dc::game
             return;
     L177d90:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d200));
+        r[2].ud[0] = sx(edEventInfo(call.ram).mapJumpBgmStop);
         if (r[2].ud[0] == 0)
             goto L177db8;
         if (call.callGuest(8, 0x159c50, 0x177da8)) // SndBgmFadeOutStop

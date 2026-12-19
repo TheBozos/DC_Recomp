@@ -13,6 +13,7 @@
 // interiorMainDrawStatic).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -356,10 +357,10 @@ namespace dc::game
         world().interiorEvents[3] = 0;
         r[2].ud[0] = sx(world().interiorPartsNum);
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d424) = r[2].uw[0];
+        edEventInfo(call.ram).interiorPartsCount = r[2].uw[0];
         r[2].ud[0] = 0x1d50000;
         r[2].ud[0] = 0x1d4d5f0;
-        word(call, 0x1d3d428) = 0x1d4d5f0;
+        edEventInfo(call.ram).interiorParts = 0x1d4d5f0;
         if (call.callGuest(8, 0x197220, 0x19c240)) // EdInitEventParam
             return;
     events:
@@ -980,9 +981,9 @@ namespace dc::game
         else
             world().texAnimeStopped = 0;
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d4ac));
+        r[2].ud[0] = sx(edEventInfo(call.ram).drawBack);
         world().edMapFlag[0] = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, 0x1d3d4b0));
+        r[2].ud[0] = sx(edEventInfo(call.ram).drawShadow);
         world().edMapFlag[1] = r[2].uw[0];
         r[4].ud[0] = sx(world().interiorChara);
         r[5].ud[0] = sx(call.sp() + 0x50);
@@ -2743,7 +2744,7 @@ namespace dc::game
     L19c5c0:
         f[0] = w.interiorScale;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3f0) = f[0];
+        edEventInfo(call.ram).nowTime = f[0];
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d540b0;
         r[5] = {};
@@ -2791,7 +2792,7 @@ namespace dc::game
         w.interiorGameMode = r[2].uw[0];
     L19c674:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d214));
+        r[2].ud[0] = sx(edEventInfo(call.ram).resetCamera);
         if (sd(r[2].ud[0]) >= 0)
             goto L19c6d4;
         r[2].ud[0] = 0x1d50000;
@@ -2951,7 +2952,7 @@ namespace dc::game
             return;
     L19c894:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d200));
+        r[2].ud[0] = sx(edEventInfo(call.ram).mapJumpBgmStop);
         if (r[2].ud[0] == 0)
             goto L19c8b4;
         if (call.callGuest(8, 0x159c50, 0x19c8ac)) // SndBgmFadeOutStop
@@ -3332,7 +3333,7 @@ namespace dc::game
         goto L19d29c;
     L19cd94:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d4f0));
+        r[2].ud[0] = sx(edEventInfo(call.ram).lightChanged);
         if (r[2].ud[0] == 0)
             goto L19cdcc;
         r[2].ud[0] = 0x1d40000;
@@ -3592,7 +3593,7 @@ namespace dc::game
         goto L19d12c;
     L19d104:
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d618));
+        r[3].ud[0] = sx(edEventInfo(call.ram).result);
         r[2].ud[0] = 9;
         if (r[3].ud[0] != r[2].ud[0])
             goto L19d12c;
@@ -3985,7 +3986,7 @@ namespace dc::game
         goto L19eac4;
     L19ea98:
         r[1].ud[0] = 0x1d40000;
-        r[22].ud[0] = sx(word(call, 0x1d3d22c));
+        r[22].ud[0] = sx(edEventInfo(call.ram).npcCollision);
         r[4].ud[0] = sx(w.interiorChara);
         r[5].ud[0] = sx(call.sp() + 0x90);
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
@@ -3994,7 +3995,7 @@ namespace dc::game
             return;
     L19eab8:
         r[1].ud[0] = 0x1d40000;
-        r[19].ud[0] = sx(word(call, 0x1d3d238));
+        r[19].ud[0] = sx(edEventInfo(call.ram).npcFootSound);
     L19eac4:
         r[2].ud[0] = sx(world().workBuffer);
         word(call, r[2].uw[0] + 0x8) = 0;

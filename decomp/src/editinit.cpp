@@ -2,6 +2,7 @@
 // edEffectBuffer, edEventFlag4, edIbox1Model, edClearedWord, edMessageBuilt, edInitOnce, debugMenuPickedAlt).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -739,69 +740,69 @@ namespace dc::game
             return;
     L178acc:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d1d4) = 0;
+        edEventInfo(call.ram).word04 = 0;
         r[2].ud[0] = sx(world().edChara);
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d21c) = r[2].uw[0];
+        edEventInfo(call.ram).player = r[2].uw[0];
         r[2].ud[0] = 0x1d30000;
         r[2].ud[0] = 0x1d37450;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d220) = r[2].uw[0];
+        edEventInfo(call.ram).playerTexAnime = r[2].uw[0];
         r[2].ud[0] = 0x80;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d224) = r[2].uw[0];
+        edEventInfo(call.ram).playerTexAnimeCount = r[2].uw[0];
         r[2].ud[0] = 0x1d20000;
         r[2].ud[0] = 0x1d25b90;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d228) = r[2].uw[0];
+        edEventInfo(call.ram).villagers = r[2].uw[0];
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3c8) = r[2].uw[0];
+        edEventInfo(call.ram).villagerCount = r[2].uw[0];
         r[2].ud[0] = 0x1d20000;
         r[2].ud[0] = 0x1d1b550;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3d0) = r[2].uw[0];
+        edEventInfo(call.ram).mesWin0 = r[2].uw[0];
         r[2].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x8400;
         r[2].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3cc) = r[2].uw[0];
+        edEventInfo(call.ram).villagerInfo = r[2].uw[0];
         r[3].ud[0] = sx(world().editGround);
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d410) = r[3].uw[0];
+        edEventInfo(call.ram).ground = r[3].uw[0];
         r[2].ud[0] = 0x40;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d414) = r[2].uw[0];
+        edEventInfo(call.ram).fixPartsCount = r[2].uw[0];
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x5f40;
         r[2].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d418) = r[2].uw[0];
+        edEventInfo(call.ram).fixParts = r[2].uw[0];
         r[2].ud[0] = 0x18;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d41c) = r[2].uw[0];
+        edEventInfo(call.ram).editPartsCount = r[2].uw[0];
         r[2].ud[0] = sx(w.edBuildParts);
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d420) = r[2].uw[0];
+        edEventInfo(call.ram).editParts = r[2].uw[0];
         r[2].ud[0] = 8;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d240) = r[2].uw[0];
+        edEventInfo(call.ram).playerExtTex = r[2].uw[0];
         r[2].ud[0] = 0x36;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3c4) = r[2].uw[0];
+        edEventInfo(call.ram).charaBlockBase = r[2].uw[0];
         r[2].ud[0] = 0x1d20000;
         r[2].ud[0] = 0x1d1b550;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3d0) = r[2].uw[0];
+        edEventInfo(call.ram).mesWin0 = r[2].uw[0];
         r[2].ud[0] = 0x1d20000;
         r[2].ud[0] = 0x1d1e4d0;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3d4) = r[2].uw[0];
+        edEventInfo(call.ram).mesWin1 = r[2].uw[0];
         r[2].ud[0] = 0x1d20000;
         r[2].ud[0] = 0x1d22c10;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3d3e0) = r[2].uw[0];
+        edEventInfo(call.ram).mesWin4 = r[2].uw[0];
         if (call.callGuest(8, 0x197220, 0x178bd4))
             return;
     L178bd4:

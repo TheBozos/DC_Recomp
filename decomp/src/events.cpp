@@ -1,6 +1,7 @@
 // Event checks: the dungeon's event data, the town editor's time windows; MGSetAmbient (the scene's ambient light).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 #include "dc/decomp/world.h"
@@ -2462,63 +2463,63 @@ namespace dc::game
         f[0] = f[0] ^ 0x80000000;
         f[0] = bozo::fdiv(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75520) = f[12];
+        mgRenderInfo(call.ram).projection = f[12];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756c0) = f[12];
+        mgRenderInfo(call.ram).projScaleX = f[12];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756c4) = f[12];
+        mgRenderInfo(call.ram).projScaleY = f[12];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756c8) = f[2];
+        mgRenderInfo(call.ram).depthScale = f[2];
         r[2].ud[0] = 0x45000000;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756d0) = r[2].uw[0];
+        mgRenderInfo(call.ram).screenCenterX = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756d4) = r[2].uw[0];
+        mgRenderInfo(call.ram).screenCenterY = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756d8) = f[0];
+        mgRenderInfo(call.ram).depthOffset = f[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756e0) = 0;
+        mgRenderInfo(call.ram).nearVecX = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756e4) = 0;
+        mgRenderInfo(call.ram).nearVecY = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756e8) = f[13];
+        mgRenderInfo(call.ram).nearDist = f[13];
         f[1] = gpWord(call, -0x7f4c);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756f0) = f[1];
+        mgRenderInfo(call.ram).farVecX = f[1];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756f4) = f[1];
+        mgRenderInfo(call.ram).farVecY = f[1];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c756f8) = f[14];
+        mgRenderInfo(call.ram).farDist = f[14];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75740) = 0;
+        mgRenderInfo(call.ram).nearVec2X = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75744) = 0;
+        mgRenderInfo(call.ram).nearVec2Y = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75748) = 0;
+        mgRenderInfo(call.ram).nearVec2Z = 0;
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756e8);
+        f[0] = mgRenderInfo(call.ram).nearDist;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7574c) = f[0];
+        mgRenderInfo(call.ram).nearVec2W = f[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75730) = f[1];
+        mgRenderInfo(call.ram).farVec2X = f[1];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75734) = f[1];
+        mgRenderInfo(call.ram).farVec2Y = f[1];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75738) = 0;
+        mgRenderInfo(call.ram).farVec2Z = 0;
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756f8);
+        f[0] = mgRenderInfo(call.ram).farDist;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7573c) = f[0];
+        mgRenderInfo(call.ram).farVec2W = f[0];
         r[4].ud[0] = sx(call.sp() + 0x20);
         if (call.callGuest(8, 0x1218a8, 0x12d810)) // sceVu0UnitMatrix
             return;
     L12d810:
         r[1].ud[0] = 0x1c70000;
-        f[20] = word(call, 0x1c756e8);
+        f[20] = mgRenderInfo(call.ram).nearDist;
         r[1].ud[0] = 0x1c70000;
-        f[1] = word(call, 0x1c756f8);
+        f[1] = mgRenderInfo(call.ram).farDist;
         r[1].ud[0] = 0x1c70000;
-        f[21] = word(call, 0x1c756c0);
+        f[21] = mgRenderInfo(call.ram).projScaleX;
         r[2].ud[0] = 0x7ff;
         f[0] = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
@@ -2561,9 +2562,9 @@ namespace dc::game
         f[0] = bozo::fmul(call.ctx, f[22], f[0]);
         f[0] = bozo::fdiv(call.ctx, f[0], f[20]);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75790) = f[0];
+        mgRenderInfo(call.ram).screen00 = f[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c757a4) = f[0];
+        mgRenderInfo(call.ram).screen11 = f[0];
         r[3].ud[0] = 0xfe0000;
         r[3].ud[0] = r[3].ud[0] | 0xd260;
         f[0] = r[3].uw[0];
@@ -2574,17 +2575,17 @@ namespace dc::game
         f[0] = r[3].uw[0];
         f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c757b8) = f[0];
+        mgRenderInfo(call.ram).screen22 = f[0];
         f[0] = gpWord(call, -0x7f48);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c757c8) = f[0];
+        mgRenderInfo(call.ram).screen32 = f[0];
         r[3].ud[0] = 0x45000000;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c757c0) = r[3].uw[0];
+        mgRenderInfo(call.ram).screen30 = r[3].uw[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c757c4) = r[3].uw[0];
+        mgRenderInfo(call.ram).screen31 = r[3].uw[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c757cc) = r[4].uw[0];
+        mgRenderInfo(call.ram).screen33 = r[4].uw[0];
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
@@ -2607,9 +2608,9 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1c70000;
-        f[13] = word(call, 0x1c756e8);
+        f[13] = mgRenderInfo(call.ram).nearDist;
         r[1].ud[0] = 0x1c70000;
-        f[14] = word(call, 0x1c756f8);
+        f[14] = mgRenderInfo(call.ram).farDist;
         if (call.callGuest(8, 0x12d6e0, 0x12d980)) // MGSetRenderInfo
             return;
     L12d980:
@@ -2625,7 +2626,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c75520);
+        f[0] = mgRenderInfo(call.ram).projection;
         return;
     }
 
@@ -2666,15 +2667,15 @@ namespace dc::game
     L12dda0:
         f[0] = word(call, r[16].uw[0] + 0x30);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75700) = f[0];
+        mgRenderInfo(call.ram).eyeX = f[0];
         f[0] = word(call, r[16].uw[0] + 0x34);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75704) = f[0];
+        mgRenderInfo(call.ram).eyeY = f[0];
         f[0] = word(call, r[16].uw[0] + 0x38);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75708) = f[0];
+        mgRenderInfo(call.ram).eyeZ = f[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7570c) = 0;
+        mgRenderInfo(call.ram).eyeW = 0;
         r[4].ud[0] = sx(call.sp() + 0x60);
         if (call.callGuest(8, 0x1218a8, 0x12ddd8)) // sceVu0UnitMatrix
             return;
@@ -2693,11 +2694,11 @@ namespace dc::game
             return;
     L12de04:
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c0);
+        f[0] = mgRenderInfo(call.ram).projScaleX;
         word(call, call.sp() + 0xb4) = f[0];
         word(call, call.sp() + 0xa0) = f[0];
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d8);
+        f[0] = mgRenderInfo(call.ram).depthOffset;
         word(call, call.sp() + 0xc8) = f[0];
         word(call, call.sp() + 0xdc) = 0;
         r[2].ud[0] = 0x45000000;
@@ -2706,7 +2707,7 @@ namespace dc::game
         r[2].ud[0] = 0x3f800000;
         word(call, call.sp() + 0xcc) = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c8);
+        f[0] = mgRenderInfo(call.ram).depthScale;
         word(call, call.sp() + 0xd8) = f[0];
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c755f0;
@@ -2723,16 +2724,16 @@ namespace dc::game
             return;
     L12de74:
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c755b8);
+        f[0] = mgRenderInfo(call.ram).viewMat02;
         f[0] = f[0] ^ 0x80000000;
         word(call, call.sp() + 0xe0) = f[0];
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c755c8);
+        f[0] = mgRenderInfo(call.ram).viewMat12;
         f[0] = f[0] ^ 0x80000000;
         r[18].ud[0] = sx(call.sp() + 0xe4);
         word(call, r[18].uw[0]) = f[0];
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c755d8);
+        f[0] = mgRenderInfo(call.ram).viewMat22;
         f[0] = f[0] ^ 0x80000000;
         r[16].ud[0] = sx(call.sp() + 0xe8);
         word(call, r[16].uw[0]) = f[0];
@@ -2756,7 +2757,7 @@ namespace dc::game
             return;
     L12def0:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75724) = f[0];
+        mgRenderInfo(call.ram).cameraYaw = f[0];
         f[0] = word(call, call.sp() + 0xe0);
         call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
         f[0] = word(call, r[16].uw[0]);
@@ -2771,7 +2772,7 @@ namespace dc::game
     L12df20:
         f[0] = f[0] ^ 0x80000000;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75720) = f[0];
+        mgRenderInfo(call.ram).cameraPitch = f[0];
         word(call, r[19].uw[0]) = 0;
         r[4].ud[0] = sx(call.sp() + 0xe0);
         r[5] = r[4];
@@ -2836,15 +2837,15 @@ namespace dc::game
     L12dfcc:
         f[0] = word(call, r[16].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75700) = f[0];
+        mgRenderInfo(call.ram).eyeX = f[0];
         f[0] = word(call, r[16].uw[0] + 0x4);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75704) = f[0];
+        mgRenderInfo(call.ram).eyeY = f[0];
         f[0] = word(call, r[16].uw[0] + 0x8);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75708) = f[0];
+        mgRenderInfo(call.ram).eyeZ = f[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7570c) = 0;
+        mgRenderInfo(call.ram).eyeW = 0;
         goto out;
     out:
         call.close(0x20, saves);
@@ -2857,9 +2858,9 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75850) = f[14];
+        mgRenderInfo(call.ram).fogMin = f[14];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75854) = f[15];
+        mgRenderInfo(call.ram).fogMax = f[15];
         f[2] = bozo::fsub(call.ctx, f[14], f[15]);
         f[0] = bozo::fadd(call.ctx, f[13], f[12]);
         f[0] = bozo::fmul(call.ctx, f[2], f[0]);
@@ -2871,19 +2872,19 @@ namespace dc::game
         f[0] = r[3].uw[0];
         f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75848) = f[0];
+        mgRenderInfo(call.ram).fogOffset = f[0];
         f[0] = f[13] ^ 0x80000000;
         f[0] = bozo::fmul(call.ctx, f[0], f[12]);
         f[0] = bozo::fmul(call.ctx, f[0], f[2]);
         f[0] = bozo::fdiv(call.ctx, f[0], f[3]);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7584c) = f[0];
+        mgRenderInfo(call.ram).fogScale = f[0];
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c75858) = static_cast<uint8_t>(r[4].uw[0]);
+        mgRenderInfo(call.ram).fogR = static_cast<uint8_t>(r[4].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c75859) = static_cast<uint8_t>(r[5].uw[0]);
+        mgRenderInfo(call.ram).fogG = static_cast<uint8_t>(r[5].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c7585a) = static_cast<uint8_t>(r[6].uw[0]);
+        mgRenderInfo(call.ram).fogB = static_cast<uint8_t>(r[6].uw[0]);
         return;
     }
 
@@ -3062,7 +3063,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75838) = r[4].uw[0];
+        mgRenderInfo(call.ram).scissorForce = r[4].uw[0];
         return;
     }
 
@@ -3121,31 +3122,31 @@ namespace dc::game
         word(call, r[20].uw[0]) = f[0];
         f[1] = word(call, call.sp() + 0x70);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c0);
+        f[0] = mgRenderInfo(call.ram).projScaleX;
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0x70) = f[0];
         f[1] = word(call, r[20].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c4);
+        f[0] = mgRenderInfo(call.ram).projScaleY;
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         word(call, r[20].uw[0]) = f[0];
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c8);
+        f[0] = mgRenderInfo(call.ram).depthScale;
         f[0] = bozo::fmul(call.ctx, f[20], f[0]);
         word(call, r[17].uw[0]) = f[0];
         f[1] = word(call, call.sp() + 0x70);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d0);
+        f[0] = mgRenderInfo(call.ram).screenCenterX;
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0x70) = f[0];
         f[1] = word(call, r[20].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d4);
+        f[0] = mgRenderInfo(call.ram).screenCenterY;
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         word(call, r[20].uw[0]) = f[0];
         f[1] = word(call, r[17].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d8);
+        f[0] = mgRenderInfo(call.ram).depthOffset;
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         word(call, r[17].uw[0]) = f[0];
         r[2].ud[0] = 0x41800000;
@@ -3172,13 +3173,13 @@ namespace dc::game
         if (r[18].ud[0] == 0)
             goto L12e450;
         r[1].ud[0] = 0x1c70000;
-        f[1] = word(call, 0x1c75848);
+        f[1] = mgRenderInfo(call.ram).fogOffset;
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c7584c);
+        f[0] = mgRenderInfo(call.ram).fogScale;
         f[0] = bozo::fmul(call.ctx, f[0], f[20]);
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c75850);
+        f[0] = mgRenderInfo(call.ram).fogMin;
         {
             const bool c = bozo::ps2f::le(f[0], f[12]);
             call.leaveCondition(c);
@@ -3188,7 +3189,7 @@ namespace dc::game
         f[12] = f[0];
     L12e428:
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c75854);
+        f[0] = mgRenderInfo(call.ram).fogMax;
         {
             const bool c = bozo::ps2f::lt(f[0], f[12]);
             call.leaveCondition(c);
@@ -3301,31 +3302,31 @@ namespace dc::game
         word(call, r[20].uw[0]) = f[0];
         f[1] = word(call, call.sp() + 0x70);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c0);
+        f[0] = mgRenderInfo(call.ram).projScaleX;
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0x70) = f[0];
         f[1] = word(call, r[20].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c4);
+        f[0] = mgRenderInfo(call.ram).projScaleY;
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         word(call, r[20].uw[0]) = f[0];
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c8);
+        f[0] = mgRenderInfo(call.ram).depthScale;
         f[0] = bozo::fmul(call.ctx, f[20], f[0]);
         word(call, r[19].uw[0]) = f[0];
         f[1] = word(call, call.sp() + 0x70);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d0);
+        f[0] = mgRenderInfo(call.ram).screenCenterX;
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0x70) = f[0];
         f[1] = word(call, r[20].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d4);
+        f[0] = mgRenderInfo(call.ram).screenCenterY;
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         word(call, r[20].uw[0]) = f[0];
         f[1] = word(call, r[19].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d8);
+        f[0] = mgRenderInfo(call.ram).depthOffset;
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         word(call, r[19].uw[0]) = f[0];
         f[12] = word(call, call.sp() + 0x70);
@@ -3346,13 +3347,13 @@ namespace dc::game
         if (r[17].ud[0] == 0)
             goto L12e698;
         r[1].ud[0] = 0x1c70000;
-        f[1] = word(call, 0x1c75848);
+        f[1] = mgRenderInfo(call.ram).fogOffset;
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c7584c);
+        f[0] = mgRenderInfo(call.ram).fogScale;
         f[0] = bozo::fmul(call.ctx, f[0], f[20]);
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c75850);
+        f[0] = mgRenderInfo(call.ram).fogMin;
         {
             const bool c = bozo::ps2f::le(f[0], f[12]);
             call.leaveCondition(c);
@@ -3362,7 +3363,7 @@ namespace dc::game
         f[12] = f[0];
     L12e670:
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c75854);
+        f[0] = mgRenderInfo(call.ram).fogMax;
         {
             const bool c = bozo::ps2f::lt(f[0], f[12]);
             call.leaveCondition(c);
@@ -3436,12 +3437,12 @@ namespace dc::game
         f[2] = r[2].uw[0];
         f[1] = bozo::fmul(call.ctx, f[2], f[12]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c0);
+        f[0] = mgRenderInfo(call.ram).projScaleX;
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         word(call, call.sp()) = f[0];
         f[1] = bozo::fmul(call.ctx, f[2], f[13]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756c4);
+        f[0] = mgRenderInfo(call.ram).projScaleY;
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0x4) = f[0];
         if (r[7].ud[0] != 0)
@@ -3503,16 +3504,16 @@ namespace dc::game
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c75848);
+        f[0] = mgRenderInfo(call.ram).fogOffset;
         word(call, call.sp() + 0x10) = f[0];
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c75854);
+        f[0] = mgRenderInfo(call.ram).fogMax;
         word(call, call.sp() + 0x14) = f[0];
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c75850);
+        f[0] = mgRenderInfo(call.ram).fogMin;
         word(call, call.sp() + 0x18) = f[0];
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c7584c);
+        f[0] = mgRenderInfo(call.ram).fogScale;
         word(call, call.sp() + 0x1c) = f[0];
         r[2].ud[0] = 0x1c70000;
         r[7].ud[0] = 0x1c755f0;
@@ -4578,7 +4579,7 @@ namespace dc::game
         word(call, r[2].uw[0]) = f[0];
         f[1] = word(call, r[3].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756e8);
+        f[0] = mgRenderInfo(call.ram).nearDist;
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
             call.leaveCondition(c);
@@ -4588,7 +4589,7 @@ namespace dc::game
         r[16].ud[0] = r[16].ud[0] | 0x20;
     L12ead8:
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756f8);
+        f[0] = mgRenderInfo(call.ram).farDist;
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
             call.leaveCondition(c);
@@ -4606,7 +4607,7 @@ namespace dc::game
         }
         f[1] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d4);
+        f[0] = mgRenderInfo(call.ram).screenCenterY;
         f[1] = bozo::fsub(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x42e00000;
         f[0] = r[2].uw[0];
@@ -4631,7 +4632,7 @@ namespace dc::game
     L12eb60:
         f[1] = word(call, call.sp() + 0x20);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d0);
+        f[0] = mgRenderInfo(call.ram).screenCenterX;
         f[1] = bozo::fsub(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x43a00000;
         f[0] = r[2].uw[0];
@@ -4657,7 +4658,7 @@ namespace dc::game
     L12ebbc:
         f[1] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d4);
+        f[0] = mgRenderInfo(call.ram).screenCenterY;
         f[1] = bozo::fsub(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x42e00000;
         f[0] = r[2].uw[0];
@@ -4682,7 +4683,7 @@ namespace dc::game
     L12ec10:
         f[1] = word(call, call.sp() + 0x20);
         r[1].ud[0] = 0x1c70000;
-        f[0] = word(call, 0x1c756d0);
+        f[0] = mgRenderInfo(call.ram).screenCenterX;
         f[1] = bozo::fsub(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x43a00000;
         f[0] = r[2].uw[0];

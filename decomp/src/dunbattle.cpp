@@ -2,6 +2,7 @@
 // native world (world.h: btDamage..., motion...).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1250,7 +1251,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto L1db7800;
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d230));
+        r[3].ud[0] = sx(edEventInfo(call.ram).npcDraw);
         if (r[3].ud[0] == 0)
             goto L1db7800;
         r[2].ud[0] = sx(world().dunMainChara);
@@ -1289,7 +1290,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L1db755c;
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d23c));
+        r[2].ud[0] = sx(edEventInfo(call.ram).npcStop);
         if (r[2].ud[0] != 0)
             goto L1db755c;
         r[1].ud[0] = 0x1dc0000;
@@ -1740,7 +1741,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1db7bb8;
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d230));
+        r[2].ud[0] = sx(edEventInfo(call.ram).npcDraw);
         if (r[2].ud[0] == 0)
             goto L1db7bb8;
         r[2].ud[0] = 0x1ea0000;

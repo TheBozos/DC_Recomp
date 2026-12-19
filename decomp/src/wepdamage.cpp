@@ -6,6 +6,7 @@
 // weapon select dialog (DrawWeaponSelectDialog) too, its two pulses' counters native (world.h: weaponSelect...).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1082,10 +1083,10 @@ namespace dc::game
             goto L1fc174;
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(r[2].uw[0]);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
         r[16].ud[0] = 1;
         goto L1fc1b8;
     L1fc174:
@@ -1102,9 +1103,9 @@ namespace dc::game
     L1fc1a0:
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9ea7c) = static_cast<uint16_t>(r[2].uw[0]);
+        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        byte(call, 0x1d9ea78) = static_cast<uint8_t>(0);
+        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(0);
         r[16].ud[0] = 1;
     L1fc1b8:
         if (r[18].ud[0] == 0)

@@ -2,6 +2,7 @@
 // guest RAM for the native world (world.h: edMapFlag, edBlackFrame, mainClearedWord).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -204,10 +205,10 @@ namespace dc::game
             return;
     L17b864:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d4ac));
+        r[2].ud[0] = sx(edEventInfo(call.ram).drawBack);
         w.edMapFlag[0] = r[2].uw[0];
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d4b0));
+        r[2].ud[0] = sx(edEventInfo(call.ram).drawShadow);
         w.edMapFlag[1] = r[2].uw[0];
         r[2].ud[0] = sx(w.edMapFlag[0]);
         if (r[2].ud[0] != 0)
@@ -1222,7 +1223,7 @@ namespace dc::game
             return;
     L17c60c:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3d4d0));
+        r[2].ud[0] = sx(edEventInfo(call.ram).screenFilter);
         if (r[2].ud[0] == 0)
             goto L17c6a0;
         r[4].ud[0] = sx(call.sp() + 0x3b0);
@@ -1874,7 +1875,7 @@ namespace dc::game
         word(call, call.sp() + 0x154) = f[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75860) = r[2].uw[0];
+        mgRenderInfo(call.ram).skyFlag = r[2].uw[0];
         if (r[21].ud[0] == 0)
             goto L18812c;
         r[4] = r[21];
@@ -1919,7 +1920,7 @@ namespace dc::game
             return;
     L1881b0:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75860) = 0;
+        mgRenderInfo(call.ram).skyFlag = 0;
         r[4].ud[0] = sx(call.sp() + 0xf0);
         if (call.callGuest(8, 0x12dd30, 0x1881c4)) // MGGetAmbient
             return;
@@ -2210,7 +2211,7 @@ namespace dc::game
     L1885c8:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75860) = r[2].uw[0];
+        mgRenderInfo(call.ram).skyFlag = r[2].uw[0];
         if (r[21].ud[0] == 0)
             goto L1885ec;
         r[4] = r[21];
@@ -2234,7 +2235,7 @@ namespace dc::game
             return;
     L188624:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75860) = 0;
+        mgRenderInfo(call.ram).skyFlag = 0;
         r[3].ud[0] = 0x43000000;
         word(call, r[20].uw[0]) = r[3].uw[0];
         r[16] = {};

@@ -3,6 +3,7 @@
 // RAM for the native world (world.h: ed...), so every routine that reads or writes it is here, resumable at every
 // label after which it touches it.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -507,7 +508,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(word(call, 0x1d3d42c));
+        r[3].ud[0] = sx(edEventInfo(call.ram).itemFrame0);
         if (r[3].ud[0] == 0)
             goto L1733c8;
         if (call.callGuest(8, 0x12e280, 0x1733a0)) // GetVif1Packet
@@ -521,7 +522,7 @@ namespace dc::game
             return;
     L1733b8:
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3d42c));
+        r[4].ud[0] = sx(edEventInfo(call.ram).itemFrame0);
         if (call.callGuest(8, 0x12ed80, 0x1733c8)) // MGDraw
             return;
     L1733c8:

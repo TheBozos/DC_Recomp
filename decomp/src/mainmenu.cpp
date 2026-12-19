@@ -281,8 +281,8 @@ namespace dc::game
         world().menuItems = r[2].uw[0];
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1d90000;
-        byte(call, 0x1d90472) = 6;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90472)));
+        world().menuCharaRing.count = 6;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.count));
         f[0] = r[2].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = gpWord(call, kTwoPi);
@@ -371,7 +371,7 @@ namespace dc::game
         }
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        byte(call, 0x1d90473) = 1;
+        world().menuCharaRing.state = 1;
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = kLevelUp;
         if (call.callGuest(8, 0x2361f0, 0x1f6124)) // CWeaponLevelUp::Initialize
@@ -2199,23 +2199,14 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr uint32_t kState = 0x1d90473, kFrame = 0x1d90474, kWait = 0x1d90478, kChara = 0x1d90470,
-                           kCount = 0x1d90472, kRing = 0x292b50, kOn = 0x12b810, kDown = 0x12b870, kSe = 0x22cef0,
+        constexpr uint32_t kRing = 0x292b50, kOn = 0x12b810, kDown = 0x12b870, kSe = 0x22cef0,
                            kReadBGSync = 0x13ee30, kBreakReadBG = 0x13eec0, kToFromSelect = 0x1f6f60,
                            kTexDelete = 0x22d130, kCleanUp = 0x133a60, kTexEnter = 0x1f58a0, kGetTexture = 0x1312d0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        // The menu's bytes, halves and words (r1 its upper half, as the original reads them).
-        const auto mb = [&](uint32_t a) -> uint8_t & {
+        // A field of the menu's record (world().menuCharaRing), with r1 the upper half the original's access leaves.
+        const auto mv = [&](auto &field) -> auto & {
             r[1].ud[0] = 0x1d90000;
-            return byte(call, a);
-        };
-        const auto mh = [&](uint32_t a) -> uint16_t & {
-            r[1].ud[0] = 0x1d90000;
-            return *Ptr<uint16_t>{call.ram, a};
-        };
-        const auto mw = [&](uint32_t a) -> uint32_t & {
-            r[1].ud[0] = 0x1d90000;
-            return word(call, a);
+            return field;
         };
         const auto sb = [](uint8_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(v))); };
         const auto shw = [](uint16_t v) {
@@ -2256,8 +2247,8 @@ namespace dc::game
             r[4].ud[0] = sx(kTextures);
             return call.callGuest(8, kCleanUp, ret); // CTextureManager::CleanUpTextureList
         };
-        const auto addOne = [&](uint32_t a) {
-            f[1] = mw(a);
+        const auto addOne = [&] {
+            f[1] = mv(w.menuCharaRing.frame);
             r[3].ud[0] = 0x3f800000; // 1.0
             f[0] = r[3].uw[0];
         };
@@ -2327,7 +2318,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x60, saves);
-        r[4].ud[0] = sb(mb(kState));
+        r[4].ud[0] = sb(mv(w.menuCharaRing.state));
         r[1].ud[0] = r[4].ud[0] < 7 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto done;
@@ -2355,15 +2346,15 @@ namespace dc::game
         call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     change:
-        r[2].ud[0] = sx(mw(kWait));
+        r[2].ud[0] = sx(mv(w.menuCharaRing.wait));
         r[2].ud[0] = sx(r[2].uw[0] + 1);
-        mw(kWait) = r[2].uw[0];
+        mv(w.menuCharaRing.wait) = r[2].uw[0];
         if (call.callGuest(8, kReadBGSync, 0x1f7498))
             return;
     changeSynced:
         if (r[2].ud[0] != 0)
             goto done;
-        r[2].ud[0] = sx(mw(kWait));
+        r[2].ud[0] = sx(mv(w.menuCharaRing.wait));
         r[1].ud[0] = sd(r[2].ud[0]) < 21 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto done;
@@ -2381,18 +2372,18 @@ namespace dc::game
             return;
     changed:
         r[2].ud[0] = 5;
-        mb(kState) = 5;
+        mv(w.menuCharaRing.state) = 5;
         goto done;
     leave:
-        r[2].ud[0] = sx(mw(kWait));
+        r[2].ud[0] = sx(mv(w.menuCharaRing.wait));
         r[2].ud[0] = sx(r[2].uw[0] + 1);
-        mw(kWait) = r[2].uw[0];
+        mv(w.menuCharaRing.wait) = r[2].uw[0];
         if (call.callGuest(8, kReadBGSync, 0x1f7508))
             return;
     leaveSynced:
         if (r[2].ud[0] != 0)
             goto done;
-        r[2].ud[0] = sx(mw(kWait));
+        r[2].ud[0] = sx(mv(w.menuCharaRing.wait));
         r[1].ud[0] = sd(r[2].ud[0]) < 21 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto done;
@@ -2510,20 +2501,20 @@ namespace dc::game
         r[4].ud[0] = sx(world().itemMenuModelBuilt);
         if (r[4].ud[0] != 0)
         {
-            addOne(kFrame);
+            addOne();
             f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-            mw(kFrame) = f[0];
+            mv(w.menuCharaRing.frame) = f[0];
         }
-        f[1] = mw(kFrame);
+        f[1] = mv(w.menuCharaRing.frame);
         r[3].ud[0] = 0x41a00000; // 20.0
         f[0] = r[3].uw[0];
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
             call.leaveCondition(c);
             if (!c)
-                mw(kFrame) = r[3].uw[0];
+                mv(w.menuCharaRing.frame) = r[3].uw[0];
         }
-        f[1] = mw(kFrame);
+        f[1] = mv(w.menuCharaRing.frame);
         r[3].ud[0] = 0x41a00000;
         f[0] = r[3].uw[0];
         {
@@ -2538,8 +2529,8 @@ namespace dc::game
         if (r[4].ud[0] == 0)
             goto done;
         world().menuTurnStep = 0;
-        mb(kState) = 0;
-        mw(kFrame) = 0;
+        mv(w.menuCharaRing.state) = 0;
+        mv(w.menuCharaRing.frame) = 0;
         r[2].ud[0] = 3;
         world().battleMenuFlag = 3;
         goto done;
@@ -2548,9 +2539,9 @@ namespace dc::game
         if (call.callGuest(8, kToFromSelect, 0x1f77e0))
             return;
     turnedOut:
-        addOne(kFrame);
+        addOne();
         f[1] = bozo::fadd(call.ctx, f[1], f[0]);
-        mw(kFrame) = f[1];
+        mv(w.menuCharaRing.frame) = f[1];
         r[3].ud[0] = 0x41a00000;
         f[0] = r[3].uw[0];
         {
@@ -2585,11 +2576,11 @@ namespace dc::game
         world().battleMenuFlag = 0;
         goto done;
     turn:
-        f[1] = mw(kFrame);
+        f[1] = mv(w.menuCharaRing.frame);
         r[2].ud[0] = 0x3f800000;
         f[0] = r[2].uw[0];
         f[1] = bozo::fadd(call.ctx, f[1], f[0]);
-        mw(kFrame) = f[1];
+        mv(w.menuCharaRing.frame) = f[1];
         r[2].ud[0] = 0x41a80000; // 21.0
         f[0] = r[2].uw[0];
         {
@@ -2627,7 +2618,7 @@ namespace dc::game
             byte(call, r[3].uw[0]) = 0;
         r[4].ud[0] = sx(r[4].uw[0] + 1);
     forwardTest:
-        r[5].ud[0] = sb(mb(kCount));
+        r[5].ud[0] = sb(mv(w.menuCharaRing.count));
         r[2].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -2655,7 +2646,7 @@ namespace dc::game
         }
         r[4].ud[0] = sx(r[4].uw[0] + 1);
     backwardTest:
-        r[6].ud[0] = sb(mb(kCount));
+        r[6].ud[0] = sb(mv(w.menuCharaRing.count));
         r[2].ud[0] = sd(r[4].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -2706,8 +2697,8 @@ namespace dc::game
                 return;
             goto help;
         }
-        mb(kState) = 0;
-        mw(kFrame) = 0;
+        mv(w.menuCharaRing.state) = 0;
+        mv(w.menuCharaRing.frame) = 0;
         world().menuTurnStep = 0;
         goto done;
     wait:
@@ -2716,12 +2707,12 @@ namespace dc::game
     waited:
         if (r[2].ud[0] == 0)
             goto done;
-        mb(kState) = 0;
+        mv(w.menuCharaRing.state) = 0;
         if (se(1, 0x1f7aa4))
             return;
         goto done;
     keys:
-        r[16].ud[0] = shw(mh(kChara));
+        r[16].ud[0] = shw(mv(w.menuCharaRing.chara));
         if (pad(kOn, 0x3000, 0x1f7ac8))
             return;
     left:
@@ -2737,16 +2728,16 @@ namespace dc::game
         f[0] = bozo::fdiv(call.ctx, f[0], f[1]);
         world().menuTurnStep = f[0];
         r[2].ud[0] = 3;
-        mb(kState) = 3;
-        mw(kFrame) = 0;
-        r[2].ud[0] = shw(mh(kChara));
+        mv(w.menuCharaRing.state) = 3;
+        mv(w.menuCharaRing.frame) = 0;
+        r[2].ud[0] = shw(mv(w.menuCharaRing.chara));
         r[2].ud[0] = sx(r[2].uw[0] - 1);
-        mh(kChara) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = shw(mh(kChara));
+        mv(w.menuCharaRing.chara) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = shw(mv(w.menuCharaRing.chara));
         if (sd(r[2].ud[0]) < 0)
         {
             r[2].ud[0] = 5;
-            mh(kChara) = 5;
+            mv(w.menuCharaRing.chara) = 5;
         }
         if (se(0, 0x1f7b34))
             return;
@@ -2765,15 +2756,15 @@ namespace dc::game
         f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
         world().menuTurnStep = f[0];
         r[2].ud[0] = 3;
-        mb(kState) = 3;
-        mw(kFrame) = 0;
-        r[2].ud[0] = shw(mh(kChara));
+        mv(w.menuCharaRing.state) = 3;
+        mv(w.menuCharaRing.frame) = 0;
+        r[2].ud[0] = shw(mv(w.menuCharaRing.chara));
         r[2].ud[0] = sx(r[2].uw[0] + 1);
-        mh(kChara) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = shw(mh(kChara));
+        mv(w.menuCharaRing.chara) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = shw(mv(w.menuCharaRing.chara));
         r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
         if (r[1].ud[0] == 0)
-            mh(kChara) = 0;
+            mv(w.menuCharaRing.chara) = 0;
         if (se(0, 0x1f7bc4))
             return;
         goto check;
@@ -2787,8 +2778,8 @@ namespace dc::game
         r[2].ud[0] = 0x13;
         world().battleMenuFlag = 0x13;
         r[4].ud[0] = 2;
-        mb(kState) = 2;
-        mw(kFrame) = 0;
+        mv(w.menuCharaRing.state) = 2;
+        mv(w.menuCharaRing.frame) = 0;
         world().menuScreenFade = 0;
         world().battleEffectCount = 0;
         if (call.callGuest(8, kSe, 0x1f7c14))
@@ -2880,14 +2871,14 @@ namespace dc::game
             return;
     picked:
         r[2].ud[0] = 4;
-        mb(kState) = 4;
-        mw(kWait) = 0;
+        mv(w.menuCharaRing.state) = 4;
+        mv(w.menuCharaRing.wait) = 0;
         r[2].ud[0] = 1;
         goto out;
     slotNext:
         r[2].ud[0] = sx(r[2].uw[0] + 1);
     slotTest:
-        r[6].ud[0] = sb(mb(kCount));
+        r[6].ud[0] = sb(mv(w.menuCharaRing.count));
         r[6].ud[0] = sd(r[2].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
         if (r[6].ud[0] != 0)
         {
@@ -2896,7 +2887,7 @@ namespace dc::game
             goto slot;
         }
     check:
-        r[3].ud[0] = shw(mh(kChara));
+        r[3].ud[0] = shw(mv(w.menuCharaRing.chara));
         if (r[16].ud[0] == r[3].ud[0])
             goto done;
         r[2].ud[0] = sx(world().menuUserStatus);
@@ -2913,7 +2904,7 @@ namespace dc::game
         if (call.callGuest(8, kBreakReadBG, 0x1f7e00))
             return;
     broken:
-        r[5].ud[0] = shw(mh(kChara));
+        r[5].ud[0] = shw(mv(w.menuCharaRing.chara));
         r[4].ud[0] = sx(w.battleMenuCharaBuffer);
         if (call.callGuest(8, 0x20e5b0, 0x1f7e14)) // CharaChangeInitToGL
             return;
@@ -3224,9 +3215,9 @@ namespace dc::game
         world().itemMenuModelBuilt = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        byte(call, 0x1d90473) = static_cast<uint8_t>(r[2].uw[0]);
+        world().menuCharaRing.state = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90474) = 0;
+        world().menuCharaRing.frame = 0;
         r[2].ud[0] = 0x42ec0000;
         w.menuCharaSelectX = r[2].uw[0];
         world().battleEffectCount = 0;
@@ -3240,7 +3231,7 @@ namespace dc::game
         r[6].ud[0] = sx(world().menuUserStatus);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x4)));
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d90470) = static_cast<uint16_t>(r[4].uw[0]);
+        world().menuCharaRing.chara = static_cast<uint16_t>(r[4].uw[0]);
         r[5] = {};
         goto L1f73d8;
     L1f7370:
@@ -3273,7 +3264,7 @@ namespace dc::game
         r[5].ud[0] = sx(r[5].uw[0] + 0x1);
     L1f73d8:
         r[1].ud[0] = 0x1d90000;
-        r[9].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90472)));
+        r[9].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.count));
         r[2].ud[0] = sd(r[5].ud[0]) < sd(r[9].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -3397,7 +3388,7 @@ namespace dc::game
         r[16].ud[0] = 0x80;
         r[17] = r[16];
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90473)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.state));
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1f7f30;
@@ -3415,7 +3406,7 @@ namespace dc::game
         r[2].ud[0] = 0x41200000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        f[0] = word(call, 0x1d90474);
+        f[0] = world().menuCharaRing.frame;
         f[12] = bozo::fmul(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x1f7ee8)) // fptosi
             return;
@@ -3429,7 +3420,7 @@ namespace dc::game
         r[2].ud[0] = 0x41400000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        f[0] = word(call, 0x1d90474);
+        f[0] = world().menuCharaRing.frame;
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         f[12] = bozo::fsub(call.ctx, f[2], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x1f7f20)) // fptosi
@@ -3440,7 +3431,7 @@ namespace dc::game
         goto L1f7f58;
     L1f7f30:
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d90478));
+        r[4].ud[0] = sx(world().menuCharaRing.wait);
         r[2].ud[0] = sx(r[4].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         r[3].ud[0] = 0x80;
@@ -3534,7 +3525,7 @@ namespace dc::game
             return;
     L1f8084:
         r[1].ud[0] = 0x1d90000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90473)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.state));
         r[3].ud[0] = 4;
         if (r[6].ud[0] == r[3].ud[0])
             goto L1f82bc;
@@ -3557,7 +3548,7 @@ namespace dc::game
         f[0] = w.menuCharaSelectX;
         f[0] = bozo::fdiv(call.ctx, f[0], f[2]);
         r[1].ud[0] = 0x1d90000;
-        f[3] = word(call, 0x1d90474);
+        f[3] = world().menuCharaRing.frame;
         f[20] = bozo::fmul(call.ctx, f[0], f[3]);
         f[4] = w.menuSixthTurn;
         r[2].ud[0] = sx(r[17].uw[0] << 1);
@@ -3598,7 +3589,7 @@ namespace dc::game
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L1f8180:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90472)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.count));
         r[3].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
@@ -3625,7 +3616,7 @@ namespace dc::game
         call.ctx->facc = bozo::fmul(call.ctx, f[0], f[1]);
         f[1] = w.menuTurnStep;
         r[1].ud[0] = 0x1d90000;
-        f[0] = word(call, 0x1d90474);
+        f[0] = world().menuCharaRing.frame;
         f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[1], f[0]);
         f[0] = gpWord(call, -0x7f50);
         f[21] = bozo::fadd(call.ctx, f[0], f[1]);
@@ -3684,7 +3675,7 @@ namespace dc::game
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L1f82a0:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90472)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.count));
         r[3].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
@@ -3696,7 +3687,7 @@ namespace dc::game
     L1f82bc:
         f[1] = w.menuCharaSelectX;
         r[1].ud[0] = 0x1d90000;
-        f[0] = word(call, 0x1d90478);
+        f[0] = world().menuCharaRing.wait;
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         w.menuCharaSelectX = f[0];
@@ -3716,7 +3707,7 @@ namespace dc::game
         f[0] = w.menuSixthTurn;
         call.ctx->facc = bozo::fmul(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1d90000;
-        f[0] = word(call, 0x1d90478);
+        f[0] = world().menuCharaRing.wait;
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = w.menuTurnStep;
         f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[1]);
@@ -3777,7 +3768,7 @@ namespace dc::game
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L1f83dc:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90472)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.count));
         r[3].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
@@ -3844,7 +3835,7 @@ namespace dc::game
             goto L1f8518;
     L1f84cc:
         r[1].ud[0] = 0x1d90000;
-        f[1] = word(call, 0x1d90474);
+        f[1] = world().menuCharaRing.frame;
         f[0] = gpWord(call, -0x7d1c);
         f[0] = bozo::fmul(call.ctx, f[0], f[1]);
         f[21] = bozo::fsub(call.ctx, f[23], f[0]);
@@ -3869,7 +3860,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L1f865c;
         r[1].ud[0] = 0x1d90000;
-        f[24] = word(call, 0x1d90474);
+        f[24] = world().menuCharaRing.frame;
         r[2].ud[0] = 0x41a00000;
         f[0] = r[2].uw[0];
         f[1] = bozo::fsub(call.ctx, f[24], f[0]);
@@ -3905,7 +3896,7 @@ namespace dc::game
         goto L1f8608;
     L1f85cc:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90473)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.state));
         r[2].ud[0] = 3;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1f8608;
@@ -3921,7 +3912,7 @@ namespace dc::game
         r[19] = r[2];
     L1f8608:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90473)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.state));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1f8648;
@@ -4135,7 +4126,7 @@ namespace dc::game
         r[18] = {};
     L1f890c:
         r[1].ud[0] = 0x1d90000;
-        r[9].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90473)));
+        r[9].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.state));
         r[8].ud[0] = 5;
         if (r[9].ud[0] == r[8].ud[0])
             goto L1f892c;
@@ -4145,7 +4136,7 @@ namespace dc::game
     L1f892c:
         r[9].ud[0] = 0x80;
         r[1].ud[0] = 0x1d90000;
-        r[8].ud[0] = sx(word(call, 0x1d90478));
+        r[8].ud[0] = sx(world().menuCharaRing.wait);
         r[8].ud[0] = sx(r[8].uw[0] << 1);
         r[18].ud[0] = sx(r[9].uw[0] - r[8].uw[0]);
         if (sd(r[18].ud[0]) >= 0)
@@ -4218,7 +4209,7 @@ namespace dc::game
         r[20].ud[0] = sx(r[20].uw[0] + 0x1);
     L1f8a24:
         r[1].ud[0] = 0x1d90000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90472)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.count));
         r[3].ud[0] = sd(r[20].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
@@ -4232,7 +4223,7 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da0c28) = 0;
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90473)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.state));
         r[3].ud[0] = 5;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1f8cd4;
@@ -9028,7 +9019,7 @@ namespace dc::game
         r[16] = {};
     L1f619c:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1d90473)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().menuCharaRing.state));
         r[2].ud[0] = 4;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1f61bc;

@@ -703,9 +703,11 @@ save state's section, the original code's copies and the masks follow; bytes not
 | `EdCur` (0x1D9EF50, 12 bytes) | the town menu's cursor: x, y, its row | `src/editmenu.cpp` |
 | `EditMenuStatus` (0x1D19BD0, 28 bytes) | the town's edit mode, the part in the cursor, the Atla chosen | `src/atoramenu.cpp`, `src/editdraw.cpp`, `src/editinit.cpp`, `src/editmain.cpp`, `src/editmenu.cpp`, `src/edmenu.cpp` |
 | `EdExchangeInfo` (0x1D19BB0, 28 bytes) | the town player's character and the event points' words | `src/edevent.cpp`, `src/editin.cpp`, `src/editmain.cpp`, `src/edmovechara.cpp`, `src/mapjump.cpp` |
+| `MenuChara` (0x1D90470, 12 bytes) | the battle menu's character ring: the character in focus, their count, the ring's state, its progress, the wait | `src/mainmenu.cpp` |
 
 A record reached through a file's own helper (a constant for its address, a lambda taking an offset) moves once the
-helper names the field instead: `mapmove.cpp`'s `mv(w.menuMove.map)` sets r1 as the original's access does.
+helper names the field instead: `mapmove.cpp`'s `mv(w.menuMove.map)` and `mainmenu.cpp`'s `mv(w.menuCharaRing.state)` set r1
+as the original's access does.
 A record moves only when nothing else can reach it: `tools/recmove.py <spec.json> --game <dir>` (the record's address,
 size and fields) rewrites the accesses and refuses a record any of whose addresses is mentioned another way in
 `decomp/src` or `runtime/` (a pointer to it passed on, an access inside a field, a width that does not fit, a lui base's

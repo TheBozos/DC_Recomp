@@ -173,6 +173,16 @@ namespace dc::decomp
         int32_t word18 = 0; // + 0x18: EdMoveVillager's and EditLoop's
     };
 
+    // The battle menu's character ring (MenuChara, 0x1D90470..0x1D9047C in .bss; src/mainmenu.cpp): a typed record.
+    struct MenuChara
+    {
+        int16_t chara = 0;  // + 0x00: the character in focus in the battle menu's ring (0..5)
+        int8_t count = 0;   // + 0x02: the characters in the ring (6 at the start)
+        int8_t state = 0;   // + 0x03: the ring's state (0 still, 1 opening, 2, 3 turning, 4, 5)
+        uint32_t frame = 0; // + 0x04: the state's progress (float bits, + 1.0 a frame)
+        int32_t wait = 0;   // + 0x08: the frames waited before the change is taken
+    };
+
     struct World
     {
         int16_t escapeDungeon = 0;     // was 0x2A2D54 (gp - 0x6A9C, .sbss): leaving the dungeon by an escape item
@@ -1868,6 +1878,7 @@ namespace dc::decomp
         EdCur edCur; // was 0x1D9EF50 (.bss, EdCur): the town menu's cursor
         EditMenuStatus editMenuStatus; // was 0x1D19BD0 (.bss, EditMenuStatus): the town's edit status
         EdExchangeInfo edExchangeInfo; // was 0x1D19BB0 (.bss, EdExchangeInfo): the town's player and event points
+        MenuChara menuCharaRing; // was 0x1D90470 (.bss, MenuChara): the battle menu's character ring
     };
     World &world();
 

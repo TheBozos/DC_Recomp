@@ -1335,6 +1335,11 @@ namespace dc::decomp
         {0x1d19bc0, 4, offsetof(World, edExchangeInfo.word10)},
         {0x1d19bc4, 4, offsetof(World, edExchangeInfo.word14)},
         {0x1d19bc8, 4, offsetof(World, edExchangeInfo.word18)},
+        {0x1d90470, 2, offsetof(World, menuCharaRing.chara)},
+        {0x1d90472, 1, offsetof(World, menuCharaRing.count)},
+        {0x1d90473, 1, offsetof(World, menuCharaRing.state)},
+        {0x1d90474, 4, offsetof(World, menuCharaRing.frame)},
+        {0x1d90478, 4, offsetof(World, menuCharaRing.wait)},
     };
     const size_t kHomeCount = sizeof kHomes / sizeof kHomes[0];
 

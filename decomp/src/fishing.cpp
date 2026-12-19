@@ -4824,7 +4824,7 @@ namespace dc::game
         r[9] = r[17];
         r[10] = r[16];
         r[11] = {};
-        r[25].ud[0] = sx(word(call, r[20].uw[0] + 0x140));
+        r[25].ud[0] = sx(DC_FIELD(CFish, firstModelVtable, call.ram, r[20].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc0));
         if (call.callGuest(8, r[25].uw[0], 0x241284))
             return;
@@ -4844,7 +4844,7 @@ namespace dc::game
         if (call.callGuest(8, 0x240d60, 0x2412b8)) // C::SetScale
             return;
     L2412b8:
-        word(call, r[20].uw[0]) = r[19].uw[0];
+        DC_FIELD(CFish, kind, call.ram, r[20].uw[0]) = r[19].uw[0];
     L2412bc:
         goto out;
     out:

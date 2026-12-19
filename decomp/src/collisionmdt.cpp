@@ -159,7 +159,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        f[1] = word(call, r[6].uw[0] + 0x10);
+        f[1] = DC_FIELD(BoxCorners, minX, call.ram, r[6].uw[0]);
         f[0] = DC_FIELD(CCollisionMDT, bboxMaxX, call.ram, r[4].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);

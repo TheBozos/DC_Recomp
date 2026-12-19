@@ -1313,13 +1313,13 @@ namespace dc::game
         }
         call.open(0x40, saves);
         r[3].ud[0] = sx(call.sp() + 0x10);
-        r[2].ud[0] = dword(call, r[7].uw[0]);
+        r[2].ud[0] = DC_FIELD(GsTex0Reg, value, call.ram, r[7].uw[0]);
         dword(call, r[3].uw[0]) = r[2].ud[0];
         r[2].ud[0] = sx(call.sp() + 0x18);
-        f[3] = word(call, r[8].uw[0]);
-        f[2] = word(call, r[8].uw[0] + 0x4);
-        f[1] = word(call, r[8].uw[0] + 0x8);
-        f[0] = word(call, r[8].uw[0] + 0xc);
+        f[3] = DC_FIELD(ScreenRect, x, call.ram, r[8].uw[0]);
+        f[2] = DC_FIELD(ScreenRect, y, call.ram, r[8].uw[0]);
+        f[1] = DC_FIELD(ScreenRect, width, call.ram, r[8].uw[0]);
+        f[0] = DC_FIELD(ScreenRect, height, call.ram, r[8].uw[0]);
         word(call, r[2].uw[0]) = f[3];
         word(call, r[2].uw[0] + 0x4) = f[2];
         word(call, r[2].uw[0] + 0x8) = f[1];
@@ -2087,9 +2087,9 @@ namespace dc::game
         r[2].ud[0] = 0x63;
         word(call, r[16].uw[0]) = r[2].uw[0];
     L12abec:
-        byte(call, r[23].uw[0] + 0x2e) = static_cast<uint8_t>(0);
+        DC_FIELD(PadStatus, actAlign0, call.ram, r[23].uw[0]) = static_cast<uint8_t>(0);
         r[2].ud[0] = 1;
-        byte(call, r[23].uw[0] + 0x2f) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(PadStatus, actAlign1, call.ram, r[23].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         goto L12ac14;
     L12ac04:
@@ -2164,22 +2164,22 @@ namespace dc::game
     L12acec:
         if (r[20].ud[0] != 0)
             goto L12ad0c;
-        word(call, r[23].uw[0]) = 0;
+        DC_FIELD(PadStatus, buttons, call.ram, r[23].uw[0]) = 0;
         r[2].ud[0] = 0x80;
-        word(call, r[23].uw[0] + 0x4) = r[2].uw[0];
-        word(call, r[23].uw[0] + 0x8) = r[2].uw[0];
-        word(call, r[23].uw[0] + 0xc) = r[2].uw[0];
-        word(call, r[23].uw[0] + 0x10) = r[2].uw[0];
+        DC_FIELD(PadStatus, leftY, call.ram, r[23].uw[0]) = r[2].uw[0];
+        DC_FIELD(PadStatus, leftX, call.ram, r[23].uw[0]) = r[2].uw[0];
+        DC_FIELD(PadStatus, rightY, call.ram, r[23].uw[0]) = r[2].uw[0];
+        DC_FIELD(PadStatus, rightX, call.ram, r[23].uw[0]) = r[2].uw[0];
     L12ad0c:
         r[3].ud[0] = sx(word(call, r[18].uw[0]));
         r[2].ud[0] = 4;
         if (r[3].ud[0] != r[2].ud[0])
             goto L12ad30;
         r[2].ud[0] = 0x80;
-        word(call, r[23].uw[0] + 0x4) = r[2].uw[0];
-        word(call, r[23].uw[0] + 0x8) = r[2].uw[0];
-        word(call, r[23].uw[0] + 0xc) = r[2].uw[0];
-        word(call, r[23].uw[0] + 0x10) = r[2].uw[0];
+        DC_FIELD(PadStatus, leftY, call.ram, r[23].uw[0]) = r[2].uw[0];
+        DC_FIELD(PadStatus, leftX, call.ram, r[23].uw[0]) = r[2].uw[0];
+        DC_FIELD(PadStatus, rightY, call.ram, r[23].uw[0]) = r[2].uw[0];
+        DC_FIELD(PadStatus, rightX, call.ram, r[23].uw[0]) = r[2].uw[0];
     L12ad30:
         r[2] = {};
         goto out;

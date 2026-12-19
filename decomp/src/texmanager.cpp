@@ -1726,17 +1726,17 @@ namespace dc::game
         auto &r = call.ctx->r;
         if (r[5].ud[0] == 0)
             goto L167098;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[5].uw[0])));
         DC_FIELD(CTextureTexAnime, textureId, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x2)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, width, call.ram, r[5].uw[0])));
         DC_FIELD(CTextureTexAnime, width, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, height, call.ram, r[5].uw[0])));
         DC_FIELD(CTextureTexAnime, height, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x6)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[5].uw[0])));
         DC_FIELD(CTextureTexAnime, kind, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = dword(call, r[5].uw[0] + 0x28);
+        r[3].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[5].uw[0]);
         DC_FIELD(CTextureTexAnime, tex0, call.ram, r[4].uw[0]) = r[3].ud[0];
-        r[3].ud[0] = dword(call, r[5].uw[0] + 0x30);
+        r[3].ud[0] = DC_FIELD(CTexture, tex1, call.ram, r[5].uw[0]);
         DC_FIELD(CTextureTexAnime, mipTbp1, call.ram, r[4].uw[0]) = r[3].ud[0];
     L167098:
         return;
@@ -2418,10 +2418,10 @@ namespace dc::game
         r[17] = r[6];
         if (r[19].ud[0] == 0)
             goto L167038;
-        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[3].ud[0] = sx(DC_FIELD(EditEffectInfo, kind, call.ram, r[19].uw[0]));
         if (sd(r[3].ud[0]) <= 0)
             goto L167038;
-        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x20));
+        r[4].ud[0] = sx(DC_FIELD(EditEffectInfo, frame, call.ram, r[19].uw[0]));
         if (r[4].ud[0] == 0)
             goto L167038;
         r[5].ud[0] = sx(call.sp() + 0x60);
@@ -2429,9 +2429,9 @@ namespace dc::game
         if (call.callGuest(8, 0x128d60, 0x166e68)) // CFrame::GetWorldPosition
             return;
     L166e68:
-        f[12] = word(call, r[19].uw[0] + 0x50);
+        f[12] = DC_FIELD(EditEffectInfo, scaleX, call.ram, r[19].uw[0]);
         f[20] = f[12];
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[5].ud[0] = sx(DC_FIELD(EditEffectInfo, kind, call.ram, r[19].uw[0]));
         r[3].ud[0] = 4;
         if (r[5].ud[0] == r[3].ud[0])
             goto L16701c;
@@ -2460,8 +2460,8 @@ namespace dc::game
     L166ed4:
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d18f30;
-        f[12] = word(call, r[19].uw[0] + 0x50);
-        f[13] = word(call, r[19].uw[0] + 0x54);
+        f[12] = DC_FIELD(EditEffectInfo, scaleX, call.ram, r[19].uw[0]);
+        f[13] = DC_FIELD(EditEffectInfo, scaleY, call.ram, r[19].uw[0]);
         if (call.callGuest(8, 0x163aa0, 0x166eec)) // CCandleEffect::SetScale
             return;
     L166eec:
@@ -2477,7 +2477,7 @@ namespace dc::game
         f[0] = r[3].uw[0];
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0x64) = f[0];
-        f[1] = word(call, r[19].uw[0] + 0x60);
+        f[1] = DC_FIELD(EditEffectInfo, word60, call.ram, r[19].uw[0]);
         f[0] = 0;
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -2508,7 +2508,7 @@ namespace dc::game
         r[1].ud[0] = 0x1d20000;
         editFire(call.ram).posW = r[2].uw[0];
         word(call, call.sp() + 0x6c) = r[2].uw[0];
-        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[3].ud[0] = sx(DC_FIELD(EditEffectInfo, kind, call.ram, r[19].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L166fa8;
@@ -3055,10 +3055,10 @@ namespace dc::game
         call.open(0x90, saves);
         r[22] = r[4];
         r[2].ud[0] = sx(r[6].uw[0] + 0x10);
-        r[16].ud[0] = half(call, r[6].uw[0] + 0x24);
-        r[17].ud[0] = half(call, r[6].uw[0] + 0x26);
+        r[16].ud[0] = DC_FIELD(Tim2Header, imageWidth, call.ram, r[6].uw[0]);
+        r[17].ud[0] = DC_FIELD(Tim2Header, imageHeight, call.ram, r[6].uw[0]);
         r[19] = {};
-        r[6].ud[0] = byte(call, r[6].uw[0] + 0x23);
+        r[6].ud[0] = DC_FIELD(Tim2Header, imageType, call.ram, r[6].uw[0]);
         r[3].ud[0] = 5;
         if (r[6].ud[0] == r[3].ud[0])
             goto L13481c;
@@ -3137,10 +3137,10 @@ namespace dc::game
         if (call.callGuest(8, 0x105568, 0x1348b0)) // strcpy
             return;
     L1348b0:
-        half(call, r[22].uw[0] + 0x2) = static_cast<uint16_t>(r[16].uw[0]);
-        half(call, r[22].uw[0] + 0x4) = static_cast<uint16_t>(r[17].uw[0]);
-        half(call, r[22].uw[0] + 0x6) = static_cast<uint16_t>(r[18].uw[0]);
-        word(call, r[22].uw[0] + 0x38) = r[21].uw[0];
+        DC_FIELD(CTexture, width, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
+        DC_FIELD(CTexture, height, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
+        DC_FIELD(CTexture, kind, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
+        DC_FIELD(CTexture, pixels, call.ram, r[22].uw[0]) = r[21].uw[0];
         r[5].ud[0] = 1;
         goto L1348e4;
     L1348cc:
@@ -3158,7 +3158,7 @@ namespace dc::game
                 return;
             goto L1348cc;
         }
-        word(call, r[22].uw[0] + 0x48) = r[20].uw[0];
+        DC_FIELD(CTexture, palette, call.ram, r[22].uw[0]) = r[20].uw[0];
         r[6] = {};
         r[3] = {};
         r[5] = r[16];
@@ -3228,7 +3228,7 @@ namespace dc::game
             goto L1349ac;
         r[5].ud[0] = 1;
     L1349ac:
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x6)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[22].uw[0])));
         r[1].ud[0] = sd(r[4].ud[0]) < 2 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L134a10;
@@ -3250,7 +3250,7 @@ namespace dc::game
         r[3].ud[0] = 4;
         r[3].ud[0] = r[3].ud[0] << 32;
         r[3].ud[0] = r[4].ud[0] | r[3].ud[0];
-        dword(call, r[22].uw[0] + 0x28) = r[3].ud[0];
+        DC_FIELD(CTexture, tex0, call.ram, r[22].uw[0]) = r[3].ud[0];
         goto L134a60;
     L134a10:
         r[4].ud[0] = r[5].ud[0] << 32;
@@ -3272,7 +3272,7 @@ namespace dc::game
         r[3].ud[0] = r[3].ud[0] | 0x4;
         r[3].ud[0] = r[3].ud[0] << 32;
         r[3].ud[0] = r[4].ud[0] | r[3].ud[0];
-        dword(call, r[22].uw[0] + 0x28) = r[3].ud[0];
+        DC_FIELD(CTexture, tex0, call.ram, r[22].uw[0]) = r[3].ud[0];
     L134a60:
         goto out;
     out:
@@ -5623,7 +5623,7 @@ namespace dc::game
         if (call.callGuest(8, 0x120c28, 0x133164)) // sceVif1PkTerminate
             return;
     L133164:
-        r[16].ud[0] = sx(word(call, r[21].uw[0]));
+        r[16].ud[0] = sx(DC_FIELD(Vif1Packet, current, call.ram, r[21].uw[0]));
         word(call, call.sp() + 0xbc) = r[16].uw[0];
         DC_FIELD(CTextureManager, reloadedBlock, call.ram, r[22].uw[0]) = r[20].uw[0];
         r[17] = {};

@@ -2196,11 +2196,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         default: break;
         }
         call.open(0x10, saves);
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1bb95c;
-        f[12] = word(call, r[4].uw[0] + 0x4);
+        f[12] = DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1bb954)) // fptosi
             return;
     L1bb954:
@@ -2218,7 +2218,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     DC_ROUTINE(0x1bb9b0, "GetStackString__FP12RS_STACKDATA", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
         return;
     }
 
@@ -2226,11 +2226,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     DC_ROUTINE(0x1bb9c0, "SetStack__FP12RS_STACKDATAi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[6].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[3].ud[0] = 3;
         if (r[6].ud[0] != r[3].ud[0])
             goto L1bb9d8;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
         word(call, r[3].uw[0] + 0x4) = r[5].uw[0];
     L1bb9d8:
         return;
@@ -2268,10 +2268,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         if (r[2].ud[0] != 0)
             goto L1bb99c;
-        f[0] = word(call, r[4].uw[0] + 0x4);
+        f[0] = DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]);
         f[0] = bozo::ps2f::fromInt(f[0]);
         goto L1bb9a4;
     L1bb99c:
@@ -2285,11 +2285,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        r[5].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[3].ud[0] = 3;
         if (r[5].ud[0] != r[3].ud[0])
             goto L1bb9f8;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
         word(call, r[3].uw[0] + 0x4) = f[12];
     L1bb9f8:
         return;
@@ -4168,7 +4168,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         call.open(0x40, saves);
         r[18] = r[4];
         r[17] = r[5];
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[2].ud[0] = 3;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1bbb08;

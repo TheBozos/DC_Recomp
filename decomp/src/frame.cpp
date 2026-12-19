@@ -1590,61 +1590,61 @@ namespace dc::game
         r[3].ud[0] = r[16].ud[0] & 0x1;
         if (r[3].ud[0] == 0)
             goto L128bc0;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, half00, call.ram, r[17].uw[0])));
         half(call, r[4].uw[0] + 0xb0) = static_cast<uint16_t>(r[3].uw[0]);
     L128bc0:
         r[3].ud[0] = r[16].ud[0] & 0x2;
         if (r[3].ud[0] == 0)
             goto L128bd4;
-        f[0] = word(call, r[17].uw[0] + 0x4);
+        f[0] = DC_FIELD(FrameAttributes, word04, call.ram, r[17].uw[0]);
         word(call, r[4].uw[0] + 0xb4) = f[0];
     L128bd4:
         r[3].ud[0] = r[16].ud[0] & 0x4;
         if (r[3].ud[0] == 0)
             goto L128be8;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte08, call.ram, r[17].uw[0])));
         byte(call, r[4].uw[0] + 0xb8) = static_cast<uint8_t>(r[3].uw[0]);
     L128be8:
         r[3].ud[0] = r[16].ud[0] & 0x8;
         if (r[3].ud[0] == 0)
             goto L128bfc;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x9)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte09, call.ram, r[17].uw[0])));
         byte(call, r[4].uw[0] + 0xb9) = static_cast<uint8_t>(r[3].uw[0]);
     L128bfc:
         r[3].ud[0] = r[16].ud[0] & 0x10;
         if (r[3].ud[0] == 0)
             goto L128c10;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0xa)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte0A, call.ram, r[17].uw[0])));
         byte(call, r[4].uw[0] + 0xba) = static_cast<uint8_t>(r[3].uw[0]);
     L128c10:
         r[3].ud[0] = r[16].ud[0] & 0x20;
         if (r[3].ud[0] == 0)
             goto L128c24;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0xb)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte0B, call.ram, r[17].uw[0])));
         byte(call, r[4].uw[0] + 0xbb) = static_cast<uint8_t>(r[3].uw[0]);
     L128c24:
         r[3].ud[0] = r[16].ud[0] & 0x40;
         if (r[3].ud[0] == 0)
             goto L128c38;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0xc)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte0C, call.ram, r[17].uw[0])));
         byte(call, r[4].uw[0] + 0xbc) = static_cast<uint8_t>(r[3].uw[0]);
     L128c38:
         r[3].ud[0] = r[16].ud[0] & 0x80;
         if (r[3].ud[0] == 0)
             goto L128c4c;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0xd)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte0D, call.ram, r[17].uw[0])));
         byte(call, r[4].uw[0] + 0xbd) = static_cast<uint8_t>(r[3].uw[0]);
     L128c4c:
         r[3].ud[0] = r[16].ud[0] & 0x100;
         if (r[3].ud[0] == 0)
             goto L128c60;
-        f[0] = word(call, r[17].uw[0] + 0x10);
+        f[0] = DC_FIELD(FrameAttributes, word10, call.ram, r[17].uw[0]);
         word(call, r[4].uw[0] + 0xc0) = f[0];
     L128c60:
         r[3].ud[0] = r[16].ud[0] & 0x200;
         if (r[3].ud[0] == 0)
             goto L128c74;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x14)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte14, call.ram, r[17].uw[0])));
         byte(call, r[4].uw[0] + 0xc4) = static_cast<uint8_t>(r[3].uw[0]);
     L128c74:
         r[3].ud[0] = r[16].ud[0] & 0x400;
@@ -1656,38 +1656,38 @@ namespace dc::game
         r[3].ud[0] = r[16].ud[0] & 0x800;
         if (r[3].ud[0] == 0)
             goto L128c9c;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x50)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, half50, call.ram, r[17].uw[0])));
         half(call, r[4].uw[0] + 0x100) = static_cast<uint16_t>(r[3].uw[0]);
     L128c9c:
         r[3].ud[0] = r[16].ud[0] & 0x1000;
         if (r[3].ud[0] == 0)
             goto L128cb0;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x54)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte54, call.ram, r[17].uw[0])));
         byte(call, r[4].uw[0] + 0x104) = static_cast<uint8_t>(r[3].uw[0]);
     L128cb0:
         r[3].ud[0] = r[16].ud[0] & 0x2000;
         if (r[3].ud[0] == 0)
             goto L128cc4;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x56)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, half56, call.ram, r[17].uw[0])));
         half(call, r[4].uw[0] + 0x106) = static_cast<uint16_t>(r[3].uw[0]);
     L128cc4:
         r[3].ud[0] = r[16].ud[0] & 0x4000;
         if (r[3].ud[0] == 0)
             goto L128cd8;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x58)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, billboard, call.ram, r[17].uw[0])));
         half(call, r[4].uw[0] + 0x108) = static_cast<uint16_t>(r[3].uw[0]);
     L128cd8:
         r[3].ud[0] = r[16].ud[0] & 0x8000;
         if (r[3].ud[0] == 0)
             goto L128cec;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x52)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, half52, call.ram, r[17].uw[0])));
         half(call, r[4].uw[0] + 0x102) = static_cast<uint16_t>(r[3].uw[0]);
     L128cec:
         r[3].ud[0] = 0x10000;
         r[3].ud[0] = r[16].ud[0] & r[3].ud[0];
         if (r[3].ud[0] == 0)
             goto L128d04;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x55)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte55, call.ram, r[17].uw[0])));
         byte(call, r[4].uw[0] + 0x105) = static_cast<uint8_t>(r[3].uw[0]);
     L128d04:
         if (r[6].ud[0] == 0)
@@ -2133,7 +2133,7 @@ namespace dc::game
         r[2] = {};
         goto L12a0d0;
     L129790:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x320));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[16].uw[0]));
         if (r[2].ud[0] == 0)
             goto L1297b4;
         r[4].ud[0] = sx(r[16].uw[0] + 0x2d0);
@@ -2185,10 +2185,10 @@ namespace dc::game
         sq(call.ram, (r[5].uw[0] + 0x30), &vf[23]);
         r[2].ud[0] = 0x3f800000;
         f[1] = r[2].uw[0];
-        f[0] = word(call, r[16].uw[0] + 0x1a0);
+        f[0] = DC_FIELD(MgRenderInfo, projScaleX, call.ram, r[16].uw[0]);
         f[20] = bozo::fdiv(call.ctx, f[1], f[0]);
         r[22] = {};
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x320));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[16].uw[0]));
         if (r[2].ud[0] == 0)
             goto L129984;
         r[4].ud[0] = sx(call.sp() + 0x1e0);
@@ -2328,8 +2328,8 @@ namespace dc::game
         sq(call.ram, r[3].uw[0], &vf[30]);
         sq(call.ram, r[2].uw[0], &vf[31]);
     L129a8c:
-        f[4] = word(call, r[16].uw[0] + 0x1c8);
-        f[5] = word(call, r[16].uw[0] + 0x31c);
+        f[4] = DC_FIELD(MgRenderInfo, nearDist, call.ram, r[16].uw[0]);
+        f[5] = DC_FIELD(MgRenderInfo, word31C, call.ram, r[16].uw[0]);
         goto L129c18;
     L129a9c:
         r[21] = {};
@@ -2457,7 +2457,7 @@ namespace dc::game
         }
     L129c20:
         f[0] = word(call, r[18].uw[0] + 0xb4);
-        word(call, r[16].uw[0] + 0x31c) = f[0];
+        DC_FIELD(MgRenderInfo, word31C, call.ram, r[16].uw[0]) = f[0];
         r[2].ud[0] = 0 < r[19].ud[0] ? 1 : 0;
         if (r[2].ud[0] == 0)
             goto L129c38;
@@ -2469,16 +2469,16 @@ namespace dc::game
         r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L129c58;
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x318));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, scissorForce, call.ram, r[16].uw[0]));
         r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
     L129c58:
         r[2].ud[0] = r[2].ud[0] & 0xff;
-        word(call, r[16].uw[0] + 0x314) = r[2].uw[0];
+        DC_FIELD(MgRenderInfo, word314, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xbc)));
-        word(call, r[16].uw[0] + 0x324) = r[2].uw[0];
+        DC_FIELD(MgRenderInfo, word324, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x106)));
-        word(call, r[16].uw[0] + 0x33c) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x310) = 0;
+        DC_FIELD(MgRenderInfo, frameAttrM, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = sd(r[20].ud[0]) < 8 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L129c8c;
@@ -2486,28 +2486,28 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L129c98;
     L129c8c:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x310));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]));
         r[2].ud[0] = r[2].ud[0] | 0x1;
-        word(call, r[16].uw[0] + 0x310) = r[2].uw[0];
+        DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]) = r[2].uw[0];
     L129c98:
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xba)));
         if (r[2].ud[0] == 0)
             goto L129ca8;
         r[21].ud[0] = 1;
     L129ca8:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x314));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, word314, call.ram, r[16].uw[0]));
         if (r[2].ud[0] == 0)
             goto L129cc0;
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x310));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]));
         r[2].ud[0] = r[2].ud[0] | 0x2;
-        word(call, r[16].uw[0] + 0x310) = r[2].uw[0];
+        DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]) = r[2].uw[0];
     L129cc0:
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xbb)));
         if (r[2].ud[0] == 0)
             goto L129cd8;
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x310));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]));
         r[2].ud[0] = r[2].ud[0] | 0x4;
-        word(call, r[16].uw[0] + 0x310) = r[2].uw[0];
+        DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]) = r[2].uw[0];
     L129cd8:
         r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x260));
         if (r[2].ud[0] == 0)
@@ -2517,7 +2517,7 @@ namespace dc::game
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xb0)));
         if (r[2].ud[0] == 0)
             goto L12a068;
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x320));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[16].uw[0]));
         if (r[2].ud[0] != 0)
             goto L129e9c;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x100)));
@@ -2638,11 +2638,11 @@ namespace dc::game
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xe1)));
         if (r[2].ud[0] == 0)
             goto L129f5c;
-        f[0] = word(call, r[16].uw[0] + 0x150);
+        f[0] = DC_FIELD(MgRenderInfo, light0ColorR, call.ram, r[16].uw[0]);
         word(call, call.sp() + 0x2c0) = f[0];
-        f[0] = word(call, r[16].uw[0] + 0x154);
+        f[0] = DC_FIELD(MgRenderInfo, light0ColorG, call.ram, r[16].uw[0]);
         word(call, call.sp() + 0x2c4) = f[0];
-        f[0] = word(call, r[16].uw[0] + 0x158);
+        f[0] = DC_FIELD(MgRenderInfo, light0ColorB, call.ram, r[16].uw[0]);
         word(call, call.sp() + 0x2c8) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x160);
         r[5].ud[0] = sx(r[16].uw[0] + 0x110);
@@ -2658,24 +2658,24 @@ namespace dc::game
         lq(call.ram, (r[16].uw[0] + 0x190), &r[3]);
         r[2].ud[0] = sx(call.sp() + 0x1a0);
         sq(call.ram, r[2].uw[0], &r[3]);
-        f[2] = word(call, r[16].uw[0] + 0x190);
+        f[2] = DC_FIELD(MgRenderInfo, ambientR, call.ram, r[16].uw[0]);
         f[1] = gpWord(call, -0x7f84);
         f[0] = word(call, call.sp() + 0x2c0);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         f[0] = bozo::fadd(call.ctx, f[2], f[0]);
-        word(call, r[16].uw[0] + 0x190) = f[0];
-        f[2] = word(call, r[16].uw[0] + 0x194);
+        DC_FIELD(MgRenderInfo, ambientR, call.ram, r[16].uw[0]) = f[0];
+        f[2] = DC_FIELD(MgRenderInfo, ambientG, call.ram, r[16].uw[0]);
         f[1] = gpWord(call, -0x7f84);
         f[0] = word(call, call.sp() + 0x2c4);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         f[0] = bozo::fadd(call.ctx, f[2], f[0]);
-        word(call, r[16].uw[0] + 0x194) = f[0];
-        f[2] = word(call, r[16].uw[0] + 0x198);
+        DC_FIELD(MgRenderInfo, ambientG, call.ram, r[16].uw[0]) = f[0];
+        f[2] = DC_FIELD(MgRenderInfo, ambientB, call.ram, r[16].uw[0]);
         f[1] = gpWord(call, -0x7f84);
         f[0] = word(call, call.sp() + 0x2c8);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         f[0] = bozo::fadd(call.ctx, f[2], f[0]);
-        word(call, r[16].uw[0] + 0x198) = f[0];
+        DC_FIELD(MgRenderInfo, ambientB, call.ram, r[16].uw[0]) = f[0];
         goto L129fa8;
     L129f5c:
         r[4].ud[0] = sx(call.sp() + 0x160);
@@ -2693,11 +2693,11 @@ namespace dc::game
         r[2].ud[0] = sx(call.sp() + 0x1a0);
         sq(call.ram, r[2].uw[0], &r[3]);
         f[0] = word(call, r[18].uw[0] + 0xd0);
-        word(call, r[16].uw[0] + 0x190) = f[0];
+        DC_FIELD(MgRenderInfo, ambientR, call.ram, r[16].uw[0]) = f[0];
         f[0] = word(call, r[18].uw[0] + 0xd4);
-        word(call, r[16].uw[0] + 0x194) = f[0];
+        DC_FIELD(MgRenderInfo, ambientG, call.ram, r[16].uw[0]) = f[0];
         f[0] = word(call, r[18].uw[0] + 0xd8);
-        word(call, r[16].uw[0] + 0x198) = f[0];
+        DC_FIELD(MgRenderInfo, ambientB, call.ram, r[16].uw[0]) = f[0];
     L129fa8:
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xba)));
         if (r[2].ud[0] == 0)
@@ -2741,7 +2741,7 @@ namespace dc::game
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, (r[16].uw[0] + 0x190), &r[2]);
     L12a03c:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x320));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[16].uw[0]));
         if (r[2].ud[0] != 0)
             goto L12a068;
         r[5].ud[0] = sx(call.gpRelative(-0x7418));
@@ -3084,7 +3084,7 @@ namespace dc::game
         if (call.callGuest(8, 0x128eb0, 0x12a2d0)) // C::__as
             return;
     L12a2d0:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x260));
+        r[2].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[16].uw[0]));
         DC_FIELD(CFrameVu1, visual, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[2] = r[17];
         goto out;
@@ -3370,7 +3370,7 @@ namespace dc::game
             return;
     L12a13c:
         r[4] = r[18];
-        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(Vif1Packet, current, call.ram, r[17].uw[0]));
         r[6] = r[16];
         r[25].ud[0] = sx(DC_FIELD(CFrameVu1, vtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));

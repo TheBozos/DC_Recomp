@@ -368,14 +368,14 @@ namespace dc::game
             goto L154ce4;
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x154cac))
             return;
     L154cac:
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x40);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
         if (call.callGuest(8, r[25].uw[0], 0x154cc4))
             return;
@@ -1013,7 +1013,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[19].uw[0] + 0x28);
         r[5].ud[0] = r[18].ud[0] << 48;
         r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 48);
-        r[2].ud[0] = dword(call, r[19].uw[0] + 0x28);
+        r[2].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[19].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 44;
         r[2].ud[0] = r[2].ud[0] >> 58;
         r[6].ud[0] = r[2].ud[0] << 48;
@@ -1026,8 +1026,8 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x50);
         r[8] = {};
         r[9] = {};
-        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
-        r[11].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, width, call.ram, r[19].uw[0])));
+        r[11].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, height, call.ram, r[19].uw[0])));
         if (call.callGuest(8, 0x1132b0, 0x154800)) // sceGsSetDefLoadImage
             return;
     L154800:
@@ -1035,12 +1035,12 @@ namespace dc::game
         if (call.callGuest(8, 0x1145a0, 0x15480c)) // FlushCache
             return;
     L15480c:
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x38));
+        r[5].ud[0] = sx(DC_FIELD(CTexture, pixels, call.ram, r[19].uw[0]));
         r[4].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, 0x1135d8, 0x15481c)) // sceGsExecLoadImage
             return;
     L15481c:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
         if (r[2].ud[0] != 0)
             goto L154854;
         r[5].ud[0] = r[17].ud[0] << 48;
@@ -1055,7 +1055,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1132b0, 0x154854)) // sceGsSetDefLoadImage
             return;
     L154854:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
         r[6].ud[0] = 1;
         if (r[2].ud[0] != r[6].ud[0])
             goto L15488c;
@@ -1074,11 +1074,11 @@ namespace dc::game
         if (call.callGuest(8, 0x1145a0, 0x154898)) // FlushCache
             return;
     L154898:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1548b8;
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x48));
+        r[5].ud[0] = sx(DC_FIELD(CTexture, palette, call.ram, r[19].uw[0]));
         r[4].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, 0x1135d8, 0x1548b8)) // sceGsExecLoadImage
             return;
@@ -1151,7 +1151,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[19].uw[0] + 0x28);
         r[5].ud[0] = r[18].ud[0] << 48;
         r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 48);
-        r[2].ud[0] = dword(call, r[19].uw[0] + 0x28);
+        r[2].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[19].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 44;
         r[2].ud[0] = r[2].ud[0] >> 58;
         r[6].ud[0] = r[2].ud[0] << 48;
@@ -1164,8 +1164,8 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x50);
         r[8] = {};
         r[9] = {};
-        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
-        r[11].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, width, call.ram, r[19].uw[0])));
+        r[11].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, height, call.ram, r[19].uw[0])));
         if (call.callGuest(8, 0x1132b0, 0x1549e0)) // sceGsSetDefLoadImage
             return;
     L1549e0:
@@ -1173,12 +1173,12 @@ namespace dc::game
         if (call.callGuest(8, 0x1145a0, 0x1549ec)) // FlushCache
             return;
     L1549ec:
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x38));
+        r[5].ud[0] = sx(DC_FIELD(CTexture, pixels, call.ram, r[19].uw[0]));
         r[4].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, 0x1135d8, 0x1549fc)) // sceGsExecLoadImage
             return;
     L1549fc:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
         if (r[2].ud[0] != 0)
             goto L154a34;
         r[5].ud[0] = r[17].ud[0] << 48;
@@ -1193,7 +1193,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1132b0, 0x154a34)) // sceGsSetDefLoadImage
             return;
     L154a34:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
         r[6].ud[0] = 1;
         if (r[2].ud[0] != r[6].ud[0])
             goto L154a6c;
@@ -1212,11 +1212,11 @@ namespace dc::game
         if (call.callGuest(8, 0x1145a0, 0x154a78)) // FlushCache
             return;
     L154a78:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L154a98;
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x48));
+        r[5].ud[0] = sx(DC_FIELD(CTexture, palette, call.ram, r[19].uw[0]));
         r[4].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, 0x1135d8, 0x154a98)) // sceGsExecLoadImage
             return;

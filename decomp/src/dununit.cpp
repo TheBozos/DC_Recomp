@@ -1486,7 +1486,7 @@ namespace dc::game
         r[19].ud[0] = sx(r[3].uw[0] + 0x450c);
         r[16].ud[0] = sx(0xffffffff);
         r[17] = {};
-        r[18].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+        r[18].ud[0] = sx(DC_FIELD(TrapCircle, effect, call.ram, r[4].uw[0]));
         r[3].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[8].uw[0], r[6].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] + r[20].uw[0]);
         r[3].ud[0] = sx(r[7].uw[0] + r[3].uw[0]);

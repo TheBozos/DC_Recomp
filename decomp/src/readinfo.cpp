@@ -8,6 +8,7 @@
 // lists of eight 16-byte names, and the four texture names at 0x1C7B0B0) stay in guest RAM: LoadMDSFile is handed them.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1196,13 +1197,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1399d0, 0x139cd8)) // CCharacter::Initialize
             return;
     L139cd8:
-        word(call, r[16].uw[0] + 0x11b0) = 0;
-        word(call, r[16].uw[0] + 0x11b4) = 0;
-        word(call, r[16].uw[0] + 0x11b8) = 0;
-        word(call, r[16].uw[0] + 0x11c0) = 0;
-        word(call, r[16].uw[0] + 0x11c4) = 0;
-        word(call, r[16].uw[0] + 0x11c8) = 0;
-        word(call, r[16].uw[0] + 0x11cc) = 0;
+        DC_FIELD(CMainChara, word11B0, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CMainChara, word11B4, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CMainChara, word11B8, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CMainChara, word11C0, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CMainChara, word11C4, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CMainChara, word11C8, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CMainChara, word11CC, call.ram, r[16].uw[0]) = 0;
         goto out;
     out:
         call.close(0x20, saves);
@@ -1277,14 +1278,14 @@ namespace dc::game
         r[2] = {};
         goto L13afec;
     L13ad94:
-        r[2].ud[0] = sx(word(call, r[18].uw[0]));
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(InputText, text, call.ram, r[18].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(InputText, pos, call.ram, r[18].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[20].ud[0] = byte(call, r[2].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-        word(call, r[18].uw[0] + 0x8) = r[2].uw[0];
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x8));
+        DC_FIELD(InputText, pos, call.ram, r[18].uw[0]) = r[2].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(InputText, size, call.ram, r[18].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(InputText, pos, call.ram, r[18].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         r[2].ud[0] = 1;
         if (r[1].ud[0] != 0) r[2].ud[0] = 0;

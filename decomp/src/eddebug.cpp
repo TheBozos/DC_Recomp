@@ -1038,14 +1038,14 @@ namespace dc::game
         if (r[18].ud[0] == 0)
             goto L170f64;
         r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x170bc0))
             return;
     L170bc0:
         r[4] = r[18];
         r[5].ud[0] = sx(call.sp() + 0x90);
-        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
         if (call.callGuest(8, r[25].uw[0], 0x170bd8))
             return;
@@ -1193,14 +1193,14 @@ namespace dc::game
     L170da8:
         r[4] = r[18];
         r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x170dc0))
             return;
     L170dc0:
         r[4] = r[18];
         r[5].ud[0] = sx(call.sp() + 0x90);
-        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
         if (call.callGuest(8, r[25].uw[0], 0x170dd8))
             return;
@@ -1219,7 +1219,7 @@ namespace dc::game
             return;
     L170e04:
         f[1] = gpWord(call, -0x7f2c);
-        f[0] = word(call, r[18].uw[0] + 0xb4);
+        f[0] = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[18].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
         f[0] = word(call, call.sp() + 0x84);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
@@ -1229,7 +1229,7 @@ namespace dc::game
         if (call.callGuest(8, 0x124310, 0x170e2c)) // CCamera::SetRef
             return;
     L170e2c:
-        f[20] = word(call, r[18].uw[0] + 0xce0);
+        f[20] = DC_FIELD(CCharacter, ambientAddR, call.ram, r[18].uw[0]);
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
         r[5].ud[0] = 2;
@@ -1252,16 +1252,16 @@ namespace dc::game
         f[0] = gpWord(call, -0x7f80);
         f[20] = bozo::fsub(call.ctx, f[20], f[0]);
     L170e78:
-        f[0] = word(call, r[18].uw[0] + 0xce0);
+        f[0] = DC_FIELD(CCharacter, ambientAddR, call.ram, r[18].uw[0]);
         {
             const bool c = bozo::ps2f::eq(f[20], f[0]);
             call.leaveCondition(c);
             if (c)
                 goto L170e98;
         }
-        word(call, r[18].uw[0] + 0xce0) = f[20];
-        word(call, r[18].uw[0] + 0xce4) = f[20];
-        word(call, r[18].uw[0] + 0xce8) = f[20];
+        DC_FIELD(CCharacter, ambientAddR, call.ram, r[18].uw[0]) = f[20];
+        DC_FIELD(CCharacter, ambientAddG, call.ram, r[18].uw[0]) = f[20];
+        DC_FIELD(CCharacter, ambientAddB, call.ram, r[18].uw[0]) = f[20];
     L170e98:
         r[4].ud[0] = sx(call.sp() + 0xc0);
         if (call.callGuest(8, 0x12a1c0, 0x170ea4)) // C::__ct

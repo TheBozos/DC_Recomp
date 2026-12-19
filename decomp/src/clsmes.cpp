@@ -5074,7 +5074,7 @@ namespace dc::game
     DC_ROUTINE(0x14c880, "CheckPosInOutForRect__FP4RECTii", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(ScreenRect, x, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[5].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L14c89c;
@@ -5120,16 +5120,16 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(ScreenRect, width, call.ram, r[4].uw[0]));
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(ScreenRect, x, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
         f[0] = r[2].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        r[2].ud[0] = sx(DC_FIELD(ScreenRect, height, call.ram, r[4].uw[0]));
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(ScreenRect, y, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
         f[0] = r[2].uw[0];
@@ -5169,13 +5169,13 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[5];
         r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x14c9ac))
             return;
     L14c9ac:
         f[1] = gpWord(call, -0x7e90);
-        f[0] = word(call, r[17].uw[0] + 0xb4);
+        f[0] = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[17].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
         f[0] = word(call, call.sp() + 0x34);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);

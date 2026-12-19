@@ -2,6 +2,7 @@
 // the characters' in town and in the dungeon; the cheats' no-clip hook wraps it).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -211,8 +212,8 @@ namespace dc::game
         f[0] = word(call, r[22].uw[0]);
         word(call, r[17].uw[0]) = f[0];
     L14a930:
-        word(call, r[18].uw[0] + 0x60) = 0;
-        word(call, r[18].uw[0]) = 0;
+        DC_FIELD(MoveCheckInfo, polyFound, call.ram, r[18].uw[0]) = 0;
+        DC_FIELD(MoveCheckInfo, onFloor, call.ram, r[18].uw[0]) = 0;
         r[2].ud[0] = 0x40000000;
         f[20] = r[2].uw[0];
         f[1] = word(call, r[20].uw[0] + 0x4);
@@ -282,7 +283,7 @@ namespace dc::game
             goto L14a9ec;
         }
         r[3].ud[0] = 1;
-        word(call, r[18].uw[0] + 0x60) = r[3].uw[0];
+        DC_FIELD(MoveCheckInfo, polyFound, call.ram, r[18].uw[0]) = r[3].uw[0];
         r[2].ud[0] = sx(call.sp() + 0xe0);
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, (r[18].uw[0] + 0xc0), &r[2]);
@@ -300,7 +301,7 @@ namespace dc::game
             if (c)
                 goto L14aa98;
         }
-        word(call, r[18].uw[0]) = r[3].uw[0];
+        DC_FIELD(MoveCheckInfo, onFloor, call.ram, r[18].uw[0]) = r[3].uw[0];
         f[1] = word(call, call.sp() + 0x144);
         r[2].ud[0] = 0x3f000000;
         f[0] = r[2].uw[0];
@@ -320,7 +321,7 @@ namespace dc::game
         }
         goto L14aad4;
     L14aa98:
-        word(call, r[18].uw[0]) = 0;
+        DC_FIELD(MoveCheckInfo, onFloor, call.ram, r[18].uw[0]) = 0;
         goto L14aad4;
     L14aaa4:
         f[1] = word(call, call.sp() + 0x160);
@@ -341,7 +342,7 @@ namespace dc::game
             goto L14a978;
         }
     L14aad4:
-        r[2].ud[0] = sx(word(call, r[18].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(MoveCheckInfo, onFloor, call.ram, r[18].uw[0]));
         if (r[2].ud[0] == 0)
             goto L14ab00;
         f[0] = word(call, call.sp() + 0xe0);
@@ -1254,10 +1255,10 @@ namespace dc::game
         f[2] = word(call, r[2].uw[0] + 0x4);
         f[1] = word(call, r[2].uw[0] + 0x8);
         f[0] = word(call, r[2].uw[0] + 0xc);
-        word(call, r[21].uw[0] + 0x40) = f[3];
-        word(call, r[21].uw[0] + 0x44) = f[2];
-        word(call, r[21].uw[0] + 0x48) = f[1];
-        word(call, r[21].uw[0] + 0x4c) = f[0];
+        DC_FIELD(CollisionPoly, attr40, call.ram, r[21].uw[0]) = f[3];
+        DC_FIELD(CollisionPoly, attr44, call.ram, r[21].uw[0]) = f[2];
+        DC_FIELD(CollisionPoly, word48, call.ram, r[21].uw[0]) = f[1];
+        DC_FIELD(CollisionPoly, word4C, call.ram, r[21].uw[0]) = f[0];
         r[2].ud[0] = sd(r[0].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
         f[20] = word(call, call.sp() + 0x10);
         goto out;
@@ -1396,10 +1397,10 @@ namespace dc::game
         f[2] = word(call, r[2].uw[0] + 0x4);
         f[1] = word(call, r[2].uw[0] + 0x8);
         f[0] = word(call, r[2].uw[0] + 0xc);
-        word(call, r[20].uw[0] + 0x40) = f[3];
-        word(call, r[20].uw[0] + 0x44) = f[2];
-        word(call, r[20].uw[0] + 0x48) = f[1];
-        word(call, r[20].uw[0] + 0x4c) = f[0];
+        DC_FIELD(CollisionPoly, attr40, call.ram, r[20].uw[0]) = f[3];
+        DC_FIELD(CollisionPoly, attr44, call.ram, r[20].uw[0]) = f[2];
+        DC_FIELD(CollisionPoly, word48, call.ram, r[20].uw[0]) = f[1];
+        DC_FIELD(CollisionPoly, word4C, call.ram, r[20].uw[0]) = f[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x340)));
         goto out;
     out:

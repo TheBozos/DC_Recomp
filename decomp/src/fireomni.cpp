@@ -1192,7 +1192,7 @@ namespace dc::game
     L1616b4:
         DC_FIELD(CFireOmni, drawCount, call.ram, r[16].uw[0]) = r[2].uw[0];
         DC_FIELD(CFireOmni, seed, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-        word(call, r[16].uw[0]) = 0;
+        DC_FIELD(CFireOmni, word00, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CFireOmni, texture1, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CFireOmni, texture0, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CFireOmni, texSet, call.ram, r[16].uw[0]) = 0;
@@ -1390,7 +1390,7 @@ namespace dc::game
     L162780:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[20].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[20].uw[0]);
         if (call.callGuest(8, 0x121028, 0x162794)) // sceVif1PkAddGsAD
             return;
     L162794:
@@ -1477,7 +1477,7 @@ namespace dc::game
     L1628c0:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[20].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[20].uw[0]);
         if (call.callGuest(8, 0x121028, 0x1628d4)) // sceVif1PkAddGsAD
             return;
     L1628d4:

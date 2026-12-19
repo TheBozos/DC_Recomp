@@ -4,6 +4,7 @@
 // view's pitch and yaw left guest RAM for the native world (world.h: edEyePitch, edEyeYaw); EdMoveChara reads the
 // yaw, EdAGetViewAngleH returns it.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -35,7 +36,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x78));
         if (call.callGuest(8, r[25].uw[0], 0x169da8))
             return;
@@ -222,7 +223,7 @@ namespace dc::game
     applied:
         r[4] = r[19];
         r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, r[19].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[19].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x16a08c))
             return;

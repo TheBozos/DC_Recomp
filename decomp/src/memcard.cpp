@@ -1220,10 +1220,10 @@ namespace dc::game
     DC_ROUTINE(0x216d50, "McCheckMCPs2__FP12MC_CARD_INFO", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(MemoryCardInfo, present, call.ram, r[4].uw[0]));
         if (r[2].ud[0] == 0)
             goto L216d6c;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[3].ud[0] = sx(DC_FIELD(MemoryCardInfo, cardType, call.ram, r[4].uw[0]));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L216d78;

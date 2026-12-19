@@ -4,6 +4,7 @@
 // code runs on after a stop inside them and reads the flag's old guest word.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include <cstdint>
@@ -220,17 +221,17 @@ namespace dc::game
         r[16] = r[5];
         if (r[17].ud[0] != 0)
             goto L16699c;
-        word(call, r[16].uw[0] + 0x20) = 0;
+        DC_FIELD(EditEffectInfo, frame, call.ram, r[16].uw[0]) = 0;
         goto L1669b8;
     L16699c:
         if (call.callGuest(8, 0x128700, 0x1669a4)) // CFrame::SearchFrame
             return;
     L1669a4:
-        word(call, r[16].uw[0] + 0x20) = r[2].uw[0];
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
+        DC_FIELD(EditEffectInfo, frame, call.ram, r[16].uw[0]) = r[2].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(EditEffectInfo, frame, call.ram, r[16].uw[0]));
         if (r[3].ud[0] != 0)
             goto L1669b8;
-        word(call, r[16].uw[0] + 0x20) = r[17].uw[0];
+        DC_FIELD(EditEffectInfo, frame, call.ram, r[16].uw[0]) = r[17].uw[0];
     L1669b8:
         goto out;
     out:
@@ -258,7 +259,7 @@ namespace dc::game
         r[18] = r[4];
         r[17] = r[5];
         r[16] = r[6];
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x10));
+        r[3].ud[0] = sx(DC_FIELD(EditPartFunction, kind, call.ram, r[5].uw[0]));
         r[2].ud[0] = 0x15;
         if (r[3].ud[0] == r[2].ud[0])
             goto L166ab8;
@@ -286,38 +287,38 @@ namespace dc::game
         goto L166ac8;
     L166a5c:
         r[2].ud[0] = 1;
-        word(call, r[16].uw[0] + 0x10) = r[2].uw[0];
+        DC_FIELD(EditEffectInfo, kind, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L166ad4;
     L166a6c:
         r[2].ud[0] = 3;
-        word(call, r[16].uw[0] + 0x10) = r[2].uw[0];
+        DC_FIELD(EditEffectInfo, kind, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L166ad4;
     L166a7c:
         r[2].ud[0] = 2;
-        word(call, r[16].uw[0] + 0x10) = r[2].uw[0];
+        DC_FIELD(EditEffectInfo, kind, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L166ad4;
     L166a8c:
-        word(call, r[16].uw[0] + 0x10) = r[2].uw[0];
+        DC_FIELD(EditEffectInfo, kind, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L166ad4;
     L166a98:
         r[2].ud[0] = 5;
-        word(call, r[16].uw[0] + 0x10) = r[2].uw[0];
+        DC_FIELD(EditEffectInfo, kind, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L166ad4;
     L166aa8:
         r[2].ud[0] = 6;
-        word(call, r[16].uw[0] + 0x10) = r[2].uw[0];
+        DC_FIELD(EditEffectInfo, kind, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L166ad4;
     L166ab8:
         r[2].ud[0] = 7;
-        word(call, r[16].uw[0] + 0x10) = r[2].uw[0];
+        DC_FIELD(EditEffectInfo, kind, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L166ad4;
     L166ac8:
         r[2] = {};
         goto L166b94;
     L166ad4:
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x24));
-        word(call, r[16].uw[0] + 0x14) = r[2].uw[0];
-        r[2].ud[0] = byte(call, r[17].uw[0] + 0x30);
+        r[2].ud[0] = sx(DC_FIELD(EditPartFunction, mapFlag, call.ram, r[17].uw[0]));
+        DC_FIELD(EditEffectInfo, mapFlag, call.ram, r[16].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = DC_FIELD(EditPartFunction, frameName, call.ram, r[17].uw[0]);
         if (r[2].ud[0] == 0)
             goto L166b00;
         r[5].ud[0] = sx(r[17].uw[0] + 0x30);
@@ -332,16 +333,16 @@ namespace dc::game
         if (call.callGuest(8, 0x105568, 0x166b10)) // strcpy
             return;
     L166b10:
-        f[12] = word(call, r[17].uw[0] + 0x18);
+        f[12] = DC_FIELD(EditPartFunction, hourFrom, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x1740f0, 0x166b1c)) // ConvertTime
             return;
     L166b1c:
-        word(call, r[16].uw[0] + 0x18) = f[0];
-        f[12] = word(call, r[17].uw[0] + 0x1c);
+        DC_FIELD(EditEffectInfo, hourFrom, call.ram, r[16].uw[0]) = f[0];
+        f[12] = DC_FIELD(EditPartFunction, hourTo, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x1740f0, 0x166b2c)) // ConvertTime
             return;
     L166b2c:
-        word(call, r[16].uw[0] + 0x1c) = f[0];
+        DC_FIELD(EditEffectInfo, hourTo, call.ram, r[16].uw[0]) = f[0];
         r[4] = {};
         goto L166b6c;
     L166b3c:
@@ -366,7 +367,7 @@ namespace dc::game
             goto L166b3c;
         }
         r[2].ud[0] = 0x3f800000;
-        word(call, r[16].uw[0] + 0x3c) = r[2].uw[0];
+        DC_FIELD(EditEffectInfo, posW, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[4] = r[18];
         r[5] = r[16];
         if (call.callGuest(8, 0x166970, 0x166b90)) // InitEditEffect
@@ -519,41 +520,41 @@ namespace dc::game
         r[3].ud[0] = 3;
         if (r[2].ud[0] != r[3].ud[0])
             goto L1740a4;
-        f[0] = word(call, r[16].uw[0] + 0xa8);
-        word(call, r[16].uw[0] + 0xa4) = f[0];
+        f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[16].uw[0]);
+        DC_FIELD(ClsMes, textSpeed, call.ram, r[16].uw[0]) = f[0];
         r[2].ud[0] = sx(0xffffffff);
-        word(call, r[16].uw[0] + 0x16bc) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x94) = 0;
+        DC_FIELD(ClsMes, mesId, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, fadeIn, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = 0x46;
-        word(call, r[16].uw[0] + 0x18) = r[2].uw[0];
+        DC_FIELD(ClsMes, cols, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = 0xa;
-        word(call, r[16].uw[0] + 0x1c) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x20) = 0;
-        word(call, r[16].uw[0] + 0x24) = 0;
-        word(call, r[16].uw[0] + 0x28) = 0;
-        word(call, r[16].uw[0] + 0x90) = 0;
+        DC_FIELD(ClsMes, rows, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, lineCount, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, textWidthPx, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, textHeightPx, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, fade, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = 1;
-        word(call, r[16].uw[0] + 0x94) = r[2].uw[0];
-        f[0] = word(call, r[16].uw[0] + 0xa8);
-        word(call, r[16].uw[0] + 0xa4) = f[0];
-        word(call, r[16].uw[0] + 0xac) = 0;
-        word(call, r[16].uw[0] + 0xb4) = 0;
-        word(call, r[16].uw[0] + 0xb8) = 0;
-        word(call, r[16].uw[0] + 0xbc) = 0;
-        word(call, r[16].uw[0] + 0xc0) = 0;
+        DC_FIELD(ClsMes, fadeIn, call.ram, r[16].uw[0]) = r[2].uw[0];
+        f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[16].uw[0]);
+        DC_FIELD(ClsMes, textSpeed, call.ram, r[16].uw[0]) = f[0];
+        DC_FIELD(ClsMes, pageEnd, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, shownChars, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, entriesDone, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, pageStart, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, pageLast, call.ram, r[16].uw[0]) = 0;
         r[4] = r[16];
         if (call.callGuest(8, 0x14f590, 0x173fc4)) // ClsMes::InitMesWinTbl
             return;
     L173fc4:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x16a8));
-        word(call, r[16].uw[0] + 0x16ac) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x16b0) = 0;
-        word(call, r[16].uw[0] + 0x16b4) = 0;
-        word(call, r[16].uw[0] + 0x16b8) = 0;
+        r[2].ud[0] = sx(DC_FIELD(ClsMes, clutNow, call.ram, r[16].uw[0]));
+        DC_FIELD(ClsMes, clutDefault, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, waitFrames, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, pageFrames, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = sx(0xffffffff);
-        word(call, r[16].uw[0] + 0x16bc) = r[2].uw[0];
+        DC_FIELD(ClsMes, mesId, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = 0x80;
-        word(call, r[16].uw[0] + 0x16d4) = r[2].uw[0];
+        DC_FIELD(ClsMes, alpha, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[4] = {};
         goto L174008;
     L173ff4:
@@ -585,17 +586,17 @@ namespace dc::game
                 return;
             goto L174020;
         }
-        word(call, r[16].uw[0] + 0x1728) = 0;
-        word(call, r[16].uw[0] + 0x172c) = 0;
+        DC_FIELD(ClsMes, number, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, numberSigned, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = 1;
-        word(call, r[16].uw[0] + 0x1730) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x1734) = 0;
+        DC_FIELD(ClsMes, numberZero, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, numberNarrow, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = sx(0xffffffff);
-        word(call, r[16].uw[0] + 0x1738) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x173c) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x1740) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x1744) = 0;
-        word(call, r[16].uw[0] + 0x1748) = 0;
+        DC_FIELD(ClsMes, extraW, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, extraH, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorY, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ClsMes, cursorOnly, call.ram, r[16].uw[0]) = 0;
         r[4] = {};
         goto L17408c;
     L174074:
@@ -629,7 +630,7 @@ namespace dc::game
     L1740c8:
         goto L1740d4;
     L1740d0:
-        word(call, r[16].uw[0] + 0xa4) = 0;
+        DC_FIELD(ClsMes, textSpeed, call.ram, r[16].uw[0]) = 0;
     L1740d4:
         r[2] = {};
     L1740d8:

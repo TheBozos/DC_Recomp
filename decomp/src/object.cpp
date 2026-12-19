@@ -607,14 +607,14 @@ namespace dc::game
         call.open(0x30, saves);
         r[17] = r[4];
         r[16] = r[5];
-        r[2].ud[0] = sx(word(call, r[5].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CWater, rows, call.ram, r[5].uw[0]));
         DC_FIELD(CWater, rows, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(CWater, columns, call.ram, r[5].uw[0]));
         DC_FIELD(CWater, columns, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(CWater, heights, call.ram, r[5].uw[0]));
         DC_FIELD(CWater, heights, call.ram, r[4].uw[0]) = r[2].uw[0];
-        f[1] = word(call, r[5].uw[0] + 0xc);
-        f[0] = word(call, r[5].uw[0] + 0x10);
+        f[1] = DC_FIELD(CWater, heightsA, call.ram, r[5].uw[0]);
+        f[0] = DC_FIELD(CWater, heightsB, call.ram, r[5].uw[0]);
         DC_FIELD(CWater, heightsA, call.ram, r[4].uw[0]) = f[1];
         DC_FIELD(CWater, heightsB, call.ram, r[4].uw[0]) = f[0];
         r[6].ud[0] = sx(r[16].uw[0] + 0x20);
@@ -634,10 +634,10 @@ namespace dc::game
                 return;
             goto L1432ac;
         }
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x60));
+        r[2].ud[0] = sx(DC_FIELD(CWater, word60, call.ram, r[16].uw[0]));
         DC_FIELD(CWater, word60, call.ram, r[17].uw[0]) = r[2].uw[0];
-        f[1] = word(call, r[16].uw[0] + 0x64);
-        f[0] = word(call, r[16].uw[0] + 0x68);
+        f[1] = DC_FIELD(CWater, vuDataA, call.ram, r[16].uw[0]);
+        f[0] = DC_FIELD(CWater, vuDataB, call.ram, r[16].uw[0]);
         DC_FIELD(CWater, vuDataA, call.ram, r[17].uw[0]) = f[1];
         DC_FIELD(CWater, vuDataB, call.ram, r[17].uw[0]) = f[0];
         r[4].ud[0] = sx(r[17].uw[0] + 0x70);
@@ -645,17 +645,17 @@ namespace dc::game
         if (call.callGuest(8, 0x143360, 0x1432f8)) // CVisualPolyVu1::__as
             return;
     L1432f8:
-        f[0] = word(call, r[16].uw[0] + 0x90);
+        f[0] = DC_FIELD(CWater, color, call.ram, r[16].uw[0]);
         DC_FIELD(CWater, color, call.ram, r[17].uw[0]) = f[0];
-        f[0] = word(call, r[16].uw[0] + 0x94);
+        f[0] = DC_FIELD(CWater, ripple, call.ram, r[16].uw[0]);
         DC_FIELD(CWater, ripple, call.ram, r[17].uw[0]) = f[0];
-        f[0] = word(call, r[16].uw[0] + 0x98);
+        f[0] = DC_FIELD(CWater, damping, call.ram, r[16].uw[0]);
         DC_FIELD(CWater, damping, call.ram, r[17].uw[0]) = f[0];
-        f[0] = word(call, r[16].uw[0] + 0x9c);
+        f[0] = DC_FIELD(CWater, heightScale, call.ram, r[16].uw[0]);
         DC_FIELD(CWater, heightScale, call.ram, r[17].uw[0]) = f[0];
-        f[0] = word(call, r[16].uw[0] + 0xa0);
+        f[0] = DC_FIELD(CWater, slopeScale, call.ram, r[16].uw[0]);
         DC_FIELD(CWater, slopeScale, call.ram, r[17].uw[0]) = f[0];
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xa4));
+        r[2].ud[0] = sx(DC_FIELD(CWater, vuDataBuilt, call.ram, r[16].uw[0]));
         DC_FIELD(CWater, vuDataBuilt, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(r[17].uw[0] + 0xb0);
         r[5].ud[0] = sx(r[16].uw[0] + 0xb0);

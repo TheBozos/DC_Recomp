@@ -64,6 +64,8 @@ def routines(lines):
             assert m, line
             out.append((k, METHOD.match(m.group(1)) or re.match(r'(.+)()()', m.group(1))))
     return out
+
+
 BASE = r'(?:r\[(?P<r{0}>\d+)\]\.uw\[0\]|call\.arg\((?P<a{0}>\d)\))(?: \+ 0x(?P<o{0}>[0-9a-f]+))?'
 ACC = re.compile(r'\b(?P<acc>byte|half|word|dword)\(call, ' + BASE.format(1) + r'\)'
                  r'|\*Ptr<(?P<u>u?)int(?P<bits>8|16|32|64)_t>\{call\.ram, ' + BASE.format(2) + r'\}'

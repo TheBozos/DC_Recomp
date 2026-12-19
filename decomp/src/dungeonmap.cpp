@@ -383,7 +383,7 @@ namespace dc::game
     DC_ROUTINE(0x1bc3e0, "_OPEN_ENTRANCE_WINDOW__FP12RS_STACKDATAi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[3].ud[0] = 3;
         if (r[2].ud[0] == r[3].ud[0])
             goto L1bc3fc;
@@ -411,7 +411,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[2].ud[0] = 3;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1bc444;

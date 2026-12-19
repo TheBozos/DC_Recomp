@@ -1072,10 +1072,10 @@ namespace dc::game
         r[18] = r[4];
         r[17] = r[5];
         r[16] = {};
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x16)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[4].uw[0])));
         if (r[2].ud[0] != r[6].ud[0])
             goto L1fc184;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[18].uw[0])));
         if (call.callGuest(8, 0x1fbfd0, 0x1fc148)) // EnableWeaponElemNone
             return;
     L1fc148:
@@ -1091,14 +1091,14 @@ namespace dc::game
         goto L1fc1b8;
     L1fc174:
         r[2].ud[0] = 5;
-        byte(call, r[18].uw[0] + 0x16) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         goto L1fc1b8;
     L1fc184:
         r[2].ud[0] = sx(r[6].uw[0] + r[17].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
         if (sd(r[2].ud[0]) <= 0)
             goto L1fc1a0;
-        byte(call, r[18].uw[0] + 0x16) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         goto L1fc1b8;
     L1fc1a0:
         r[2].ud[0] = 0xb;
@@ -1110,13 +1110,13 @@ namespace dc::game
     L1fc1b8:
         if (r[18].ud[0] == 0)
             goto L1fc1fc;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0x16)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0])));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29d8c8;
         if (call.callGuest(8, 0x104698, 0x1fc1d4)) // printf
             return;
     L1fc1d4:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0x16)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0])));
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1fc1fc;

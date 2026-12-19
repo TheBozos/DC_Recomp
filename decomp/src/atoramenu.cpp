@@ -3648,7 +3648,7 @@ namespace dc::game
         r[16] = r[6];
         if (r[18].ud[0] == 0)
             goto L21a044;
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x16bc));
+        r[2].ud[0] = sx(DC_FIELD(ClsMes, mesId, call.ram, r[18].uw[0]));
         r[5].ud[0] = 0xc8;
         if (r[2].ud[0] == r[5].ud[0])
             goto L21a000;
@@ -3660,14 +3660,14 @@ namespace dc::game
         if (call.callGuest(8, 0x150550, 0x21a010)) // ClsMes::MakeMesWin
             return;
     L21a010:
-        r[4].ud[0] = sx(word(call, r[18].uw[0] + 0x174c));
+        r[4].ud[0] = sx(DC_FIELD(ClsMes, fontTexture, call.ram, r[18].uw[0]));
         if (call.callGuest(8, 0x22d0e0, 0x21a01c)) // MenuTextureReload
             return;
     L21a01c:
         r[2].ud[0] = 1;
-        word(call, r[18].uw[0] + 0x98) = r[2].uw[0];
-        word(call, r[18].uw[0]) = r[17].uw[0];
-        word(call, r[18].uw[0] + 0x4) = r[16].uw[0];
+        DC_FIELD(ClsMes, fitToText, call.ram, r[18].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, x, call.ram, r[18].uw[0]) = r[17].uw[0];
+        DC_FIELD(ClsMes, y, call.ram, r[18].uw[0]) = r[16].uw[0];
         r[4] = r[18];
         if (call.callGuest(8, 0x14dd90, 0x21a038)) // ClsMes::Step
             return;

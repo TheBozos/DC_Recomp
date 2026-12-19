@@ -406,7 +406,7 @@ namespace dc::game
             goto L172ae4;
         }
     L172b0c:
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xb0));
+        r[4].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[17].uw[0]));
         r[6] = r[16];
         if (call.callGuest(8, 0x1669d0, 0x172b1c)) // InitEditEffect
             return;

@@ -329,7 +329,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1230c0, 0x19afe0)) // VectorMaxMin
             return;
     L19afe0:
-        f[1] = word(call, r[19].uw[0] + 0x10);
+        f[1] = DC_FIELD(BoxCorners, minX, call.ram, r[19].uw[0]);
         f[0] = word(call, call.sp() + 0xe0);
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -340,7 +340,7 @@ namespace dc::game
         r[2] = {};
         goto L19b074;
     L19b004:
-        f[1] = word(call, r[19].uw[0] + 0x18);
+        f[1] = DC_FIELD(BoxCorners, minZ, call.ram, r[19].uw[0]);
         f[0] = word(call, call.sp() + 0xe8);
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -352,7 +352,7 @@ namespace dc::game
         goto L19b074;
     L19b028:
         f[1] = word(call, call.sp() + 0xf0);
-        f[0] = word(call, r[19].uw[0]);
+        f[0] = DC_FIELD(BoxCorners, maxX, call.ram, r[19].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
             call.leaveCondition(c);
@@ -362,7 +362,7 @@ namespace dc::game
         r[2] = {};
         goto L19b074;
     L19b04c:
-        f[1] = word(call, r[19].uw[0] + 0x8);
+        f[1] = DC_FIELD(BoxCorners, maxZ, call.ram, r[19].uw[0]);
         f[0] = word(call, call.sp() + 0xf8);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -1662,7 +1662,7 @@ namespace dc::game
         if (call.callGuest(8, 0x123070, 0x19ae08)) // VectorMaxMin
             return;
     L19ae08:
-        f[1] = word(call, r[16].uw[0] + 0x10);
+        f[1] = DC_FIELD(BoxCorners, minX, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x80);
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -1673,7 +1673,7 @@ namespace dc::game
         r[2] = {};
         goto L19ae9c;
     L19ae2c:
-        f[1] = word(call, r[16].uw[0] + 0x18);
+        f[1] = DC_FIELD(BoxCorners, minZ, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x88);
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -1685,7 +1685,7 @@ namespace dc::game
         goto L19ae9c;
     L19ae50:
         f[1] = word(call, call.sp() + 0x70);
-        f[0] = word(call, r[16].uw[0]);
+        f[0] = DC_FIELD(BoxCorners, maxX, call.ram, r[16].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
             call.leaveCondition(c);
@@ -1695,7 +1695,7 @@ namespace dc::game
         r[2] = {};
         goto L19ae9c;
     L19ae74:
-        f[1] = word(call, r[16].uw[0] + 0x8);
+        f[1] = DC_FIELD(BoxCorners, maxZ, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x78);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -2546,7 +2546,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1262b0, 0x19b8d4)) // LoadMDSFile
             return;
     L19b8d4:
-        word(call, r[20].uw[0] + 0xd4) = r[2].uw[0];
+        DC_FIELD(CMapParts, extraModelA, call.ram, r[20].uw[0]) = r[2].uw[0];
     L19b8d8:
         r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x14));
         if (r[4].ud[0] == 0)
@@ -2555,10 +2555,10 @@ namespace dc::game
         if (call.callGuest(8, 0x126f70, 0x19b8f0)) // LoadCollisionFile
             return;
     L19b8f0:
-        word(call, r[20].uw[0] + 0xd0) = r[2].uw[0];
+        DC_FIELD(CMapParts, collisionFrame, call.ram, r[20].uw[0]) = r[2].uw[0];
         goto L19b900;
     L19b8fc:
-        word(call, r[20].uw[0] + 0xd0) = 0;
+        DC_FIELD(CMapParts, collisionFrame, call.ram, r[20].uw[0]) = 0;
     L19b900:
         r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x18));
         if (r[4].ud[0] == 0)
@@ -2570,7 +2570,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1262b0, 0x19b924)) // LoadMDSFile
             return;
     L19b924:
-        word(call, r[20].uw[0] + 0xd8) = r[2].uw[0];
+        DC_FIELD(CMapParts, extraModelB, call.ram, r[20].uw[0]) = r[2].uw[0];
     L19b928:
         r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x1c));
         if (r[4].ud[0] == 0)
@@ -2582,7 +2582,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1262b0, 0x19b94c)) // LoadMDSFile
             return;
     L19b94c:
-        word(call, r[20].uw[0] + 0x104) = r[2].uw[0];
+        DC_FIELD(CMapParts, subFrame, call.ram, r[20].uw[0]) = r[2].uw[0];
     L19b950:
         r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x20));
         if (r[4].ud[0] == 0)
@@ -2591,7 +2591,7 @@ namespace dc::game
         if (call.callGuest(8, 0x126f70, 0x19b968)) // LoadCollisionFile
             return;
     L19b968:
-        word(call, r[20].uw[0] + 0xdc) = r[2].uw[0];
+        DC_FIELD(CMapParts, collisionFrame2, call.ram, r[20].uw[0]) = r[2].uw[0];
     L19b96c:
         goto out;
     out:

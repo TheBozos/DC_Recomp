@@ -2021,7 +2021,7 @@ namespace dc::game
         if (call.callGuest(8, 0x235320, 0x236cac)) // SetWeaponBuildValue
             return;
     L236cac:
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[17].uw[0])));
         r[3].ud[0] = 0x116;
         if (r[4].ud[0] == r[3].ud[0])
             goto L236cc8;

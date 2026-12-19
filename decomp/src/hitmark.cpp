@@ -1323,15 +1323,15 @@ namespace dc::game
         if (call.callGuest(8, 0x149300, 0x1b6c74)) // AnimeDataInit
             return;
     L1b6c74:
-        word(call, r[22].uw[0] + 0x74) = r[19].uw[0];
-        f[0] = word(call, r[19].uw[0]);
+        DC_FIELD(CMotionModel, motionInfo, call.ram, r[22].uw[0]) = r[19].uw[0];
+        f[0] = DC_FIELD(MotionInfo, startFrame, call.ram, r[19].uw[0]);
         f[0] = bozo::ps2f::fromInt(f[0]);
-        word(call, r[22].uw[0] + 0x20) = f[0];
+        DC_FIELD(CMotionModel, motionTime, call.ram, r[22].uw[0]) = f[0];
         r[3].ud[0] = 0x3f800000;
-        word(call, r[22].uw[0] + 0x28) = r[3].uw[0];
+        DC_FIELD(CMotionModel, blendStep, call.ram, r[22].uw[0]) = r[3].uw[0];
         DC_FIELD(CMotionModel, motionNow, call.ram, r[22].uw[0]) = 0;
         DC_FIELD(CMotionModel, motionLast, call.ram, r[22].uw[0]) = 0;
-        word(call, r[22].uw[0] + 0x3c) = 0;
+        DC_FIELD(CMotionModel, blending, call.ram, r[22].uw[0]) = 0;
         DC_FIELD(CMotionModel, motionRequest, call.ram, r[22].uw[0]) = 0;
         goto out;
     out:

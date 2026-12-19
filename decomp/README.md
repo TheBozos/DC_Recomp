@@ -790,6 +790,15 @@ it is written, a label, or (a register calls don't keep) a call, and names its a
 `nowDngMap`: `DngMap`; `edChara`, `interiorChara`: `CMainChara`), with 7 records of their own (`PersonalBoard`,
 `HaveItem`, `WeaponHave`, `AttachList`, `ItemPack`, `InteriorInfo`, `EditMapInfo`).
 
+**Members through arguments.** A routine's mangled name types its arguments (`SetParent__6CFrameFP6CFrame` takes a
+`CFrame *` in r5; a float takes an FP register, not one of these), so `memview.py --args` follows each pointer or
+reference argument to a class with a type the same way as `this`. The original's records named in those signatures
+got types of their own (44: `ScriptStackData` for `RS_STACKDATA`, `MotionState`, `EditPartRecord`, `PadStatus`,
+`VillagerInfo`, `Tim2Header`...; memview's `ALIAS` maps the original's names to them). Some of them hold the GS
+register values the original builds its packets from (`GsAlphaReg`, `GsTestReg`, `GsTex0Reg`, `GsTexaReg`,
+`GsZbufReg`, `Vif1Packet`, `SpriteRgba`, `Tim2Header`'s pixel format): named, as the original has them, nothing
+new built on them.
+
 | View | Fields | Readers and writers |
 |---|---|---|
 | `ShopMenu` (0x1D900D0, 424 bytes) | the item shops: the shop, the focus, the bag's tab, the cursor, both lists' scroll (rows and eased pixels), the cursor frame, the phase and its frames, the fade, the keeper's model, motion, talk and message, the idle frames | `src/itemshop.cpp`, `src/shopdraw.cpp`, `src/saveusers.cpp` |
@@ -915,5 +924,5 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
   regions; nothing takes a block out in a normal run.
 - Every object a routine reaches at a fixed address is named: a typed record of the native world, or a typed view
   (records.h: 409 objects, 7,019 uses), and no fixed-address access is left. The classes' methods name the members
-  they reach through `this` (87 classes, 4,433 accesses), and every routine those it reaches through the world's
-  pointers (30 pointers, 883 accesses). Every use is checked by `tools/audit.py` against its original.
+  they reach through `this`, every routine those it reaches through its typed arguments and the world's 30
+  pointers (6347 accesses in all; records.h: 358 types). Every use is checked by `tools/audit.py` against its original.

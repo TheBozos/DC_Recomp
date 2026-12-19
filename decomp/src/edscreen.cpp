@@ -1052,7 +1052,7 @@ namespace dc::game
             goto L189484;
         }
         r[3].ud[0] = 1;
-        byte(call, r[18].uw[0] + 0xba) = static_cast<uint8_t>(r[3].uw[0]);
+        DC_FIELD(CFrameVu1, visualDirty, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
     L189518:
         f[28] = word(call, call.sp() + 0x20);
         f[27] = word(call, call.sp() + 0x1c);
@@ -1092,14 +1092,14 @@ namespace dc::game
         r[19] = r[4];
         r[18] = r[5];
         r[2].ud[0] = 0x78;
-        word(call, r[5].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
-        word(call, r[5].uw[0] + 0x8) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        word(call, r[5].uw[0] + 0xc) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x48));
-        word(call, r[5].uw[0] + 0x10) = r[2].uw[0];
-        word(call, r[5].uw[0] + 0x3c) = 0;
+        DC_FIELD(EditPartsInfoHeader, headerSize, call.ram, r[5].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(InitPartsInfo, width, call.ram, r[4].uw[0]));
+        DC_FIELD(EditPartsInfoHeader, width, call.ram, r[5].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(InitPartsInfo, depth, call.ram, r[4].uw[0]));
+        DC_FIELD(EditPartsInfoHeader, depth, call.ram, r[5].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(InitPartsInfo, word48, call.ram, r[4].uw[0]));
+        DC_FIELD(EditPartsInfoHeader, word10, call.ram, r[5].uw[0]) = r[2].uw[0];
+        DC_FIELD(EditPartsInfoHeader, cellMap, call.ram, r[5].uw[0]) = 0;
         r[4] = {};
         goto L1895e0;
     L1895c4:
@@ -1118,9 +1118,9 @@ namespace dc::game
                 return;
             goto L1895c4;
         }
-        r[2].ud[0] = sx(word(call, r[18].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(EditPartsInfoHeader, headerSize, call.ram, r[18].uw[0]));
         r[16].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-        word(call, r[18].uw[0] + 0x3c) = r[16].uw[0];
+        DC_FIELD(EditPartsInfoHeader, cellMap, call.ram, r[18].uw[0]) = r[16].uw[0];
         r[4] = {};
         goto L18961c;
     L189604:
@@ -1131,8 +1131,8 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         r[4].ud[0] = sx(r[4].uw[0] + 0x1);
     L18961c:
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x8));
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0xc));
+        r[3].ud[0] = sx(DC_FIELD(EditPartsInfoHeader, width, call.ram, r[18].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(EditPartsInfoHeader, depth, call.ram, r[18].uw[0]));
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
@@ -1173,8 +1173,8 @@ namespace dc::game
             goto L189640;
         }
         r[2].ud[0] = sx(r[16].uw[0] - r[18].uw[0]);
-        word(call, r[18].uw[0] + 0x4) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+        DC_FIELD(EditPartsInfoHeader, totalSize, call.ram, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(EditPartsInfoHeader, totalSize, call.ram, r[18].uw[0]));
         goto out;
     out:
         call.close(0x60, saves);

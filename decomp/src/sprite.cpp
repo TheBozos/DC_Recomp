@@ -4,6 +4,7 @@
 // DC_REPLACED where it does); the original's code all the same.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -43,7 +44,7 @@ namespace dc::game
         if (call.callGuest(8, 0x120c28, 0x14c248)) // sceVif1PkTerminate
             return;
     L14c248:
-        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(Vif1Packet, current, call.ram, r[17].uw[0]));
         gpWord(call, -0x7244) = r[3].uw[0];
         r[3].ud[0] = sx(gpWord(call, -0x7244));
         gpWord(call, -0x7240) = r[3].uw[0];
@@ -73,7 +74,7 @@ namespace dc::game
         dword(call, r[5].uw[0] + 0x30) = r[3].ud[0];
         r[3].ud[0] = 0x14;
         dword(call, r[5].uw[0] + 0x38) = r[3].ud[0];
-        r[3].ud[0] = dword(call, r[16].uw[0] + 0x28);
+        r[3].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]);
         dword(call, r[5].uw[0] + 0x40) = r[3].ud[0];
         r[3].ud[0] = 6;
         dword(call, r[5].uw[0] + 0x48) = r[3].ud[0];
@@ -287,7 +288,7 @@ namespace dc::game
         call.open(0x30, saves);
         r[8] = r[6];
         r[3].ud[0] = sx(call.sp() + 0x28);
-        r[2].ud[0] = dword(call, r[5].uw[0] + 0x28);
+        r[2].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[5].uw[0]);
         dword(call, r[3].uw[0]) = r[2].ud[0];
         r[2].ud[0] = 0x10;
         dword(call, call.sp()) = r[2].ud[0];
@@ -407,7 +408,7 @@ namespace dc::game
     L14ce94:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[20].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[20].uw[0]);
         if (call.callGuest(8, 0x121028, 0x14cea8)) // sceVif1PkAddGsAD
             return;
     L14cea8:
@@ -547,7 +548,7 @@ namespace dc::game
     L15bcb8:
         r[4] = r[17];
         r[5].ud[0] = 0x42;
-        r[6].ud[0] = dword(call, r[16].uw[0]);
+        r[6].ud[0] = DC_FIELD(GsAlphaReg, value, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15bccc)) // sceVif1PkAddGsAD
             return;
     L15bccc:
@@ -702,7 +703,7 @@ namespace dc::game
     L15bea0:
         r[4] = r[20];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[19].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[19].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15beb4)) // sceVif1PkAddGsAD
             return;
     L15beb4:
@@ -931,7 +932,7 @@ namespace dc::game
     L15c198:
         r[4] = r[19];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[18].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[18].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15c1ac)) // sceVif1PkAddGsAD
             return;
     L15c1ac:
@@ -1168,7 +1169,7 @@ namespace dc::game
     L15c4b8:
         r[4] = r[20];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[19].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[19].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15c4cc)) // sceVif1PkAddGsAD
             return;
     L15c4cc:
@@ -1414,7 +1415,7 @@ namespace dc::game
     L15c804:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[20].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[20].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15c818)) // sceVif1PkAddGsAD
             return;
     L15c818:
@@ -1662,7 +1663,7 @@ namespace dc::game
     L15cb0c:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[23].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[23].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15cb20)) // sceVif1PkAddGsAD
             return;
     L15cb20:
@@ -2172,14 +2173,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15d250)) // sceVif1PkAddGsAD
             return;
     L15d250:
-        r[2].ud[0] = byte(call, r[18].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[18].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[18].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[18].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[18].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[18].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[18].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[18].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0xac);
@@ -2203,14 +2204,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15d2c4)) // sceVif1PkAddGsAD
             return;
     L15d2c4:
-        r[2].ud[0] = byte(call, r[17].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[17].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[17].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[17].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[17].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[17].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[17].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[17].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0xac);
@@ -2234,14 +2235,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15d338)) // sceVif1PkAddGsAD
             return;
     L15d338:
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[16].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0xac);
@@ -2384,14 +2385,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15d564)) // sceVif1PkAddGsAD
             return;
     L15d564:
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[16].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0x9c);
@@ -2405,7 +2406,7 @@ namespace dc::game
     L15d5ac:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[23].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[23].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15d5c0)) // sceVif1PkAddGsAD
             return;
     L15d5c0:
@@ -2596,14 +2597,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15d834)) // sceVif1PkAddGsAD
             return;
     L15d834:
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[16].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0x7c);
@@ -2617,7 +2618,7 @@ namespace dc::game
     L15d87c:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[20].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[20].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15d890)) // sceVif1PkAddGsAD
             return;
     L15d890:
@@ -2782,7 +2783,7 @@ namespace dc::game
     L15da88:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[22].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[22].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15da9c)) // sceVif1PkAddGsAD
             return;
     L15da9c:
@@ -2985,14 +2986,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15dd44)) // sceVif1PkAddGsAD
             return;
     L15dd44:
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[16].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0x7c);
@@ -3006,7 +3007,7 @@ namespace dc::game
     L15dd8c:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[20].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[20].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15dda0)) // sceVif1PkAddGsAD
             return;
     L15dda0:
@@ -3394,14 +3395,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15e28c)) // sceVif1PkAddGsAD
             return;
     L15e28c:
-        r[2].ud[0] = byte(call, r[19].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[19].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[19].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[19].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[19].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[19].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[19].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[19].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0x8c);
@@ -3430,14 +3431,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15e314)) // sceVif1PkAddGsAD
             return;
     L15e314:
-        r[2].ud[0] = byte(call, r[18].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[18].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[18].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[18].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[18].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[18].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[18].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[18].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0x8c);
@@ -3468,14 +3469,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15e3a4)) // sceVif1PkAddGsAD
             return;
     L15e3a4:
-        r[2].ud[0] = byte(call, r[17].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[17].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[17].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[17].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[17].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[17].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[17].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[17].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0x8c);
@@ -3506,14 +3507,14 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x15e434)) // sceVif1PkAddGsAD
             return;
     L15e434:
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x1);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, green, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] << 8;
-        r[2].ud[0] = byte(call, r[16].uw[0]);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, red, call.ram, r[16].uw[0]);
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x2);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, blue, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 16;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
-        r[2].ud[0] = byte(call, r[16].uw[0] + 0x3);
+        r[2].ud[0] = DC_FIELD(SpriteRgba, alpha, call.ram, r[16].uw[0]);
         r[2].ud[0] = r[2].ud[0] << 24;
         r[3].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(call.sp() + 0x8c);
@@ -4276,7 +4277,7 @@ namespace dc::game
     L15ee40:
         r[4] = r[19];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[22].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[22].uw[0]);
         if (call.callGuest(8, 0x121028, 0x15ee54)) // sceVif1PkAddGsAD
             return;
     L15ee54:
@@ -4703,7 +4704,7 @@ namespace dc::game
     L183518:
         r[4] = r[19];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[22].uw[0] + 0x28);
+        r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[22].uw[0]);
         if (call.callGuest(8, 0x121028, 0x18352c)) // sceVif1PkAddGsAD
             return;
     L18352c:

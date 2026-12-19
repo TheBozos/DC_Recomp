@@ -1260,13 +1260,13 @@ namespace dc::game
             return;
     L1645f4:
         r[16].ud[0] = sx(DC_FIELD(CEffect, texture, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0xe0));
+        r[2].ud[0] = sx(DC_FIELD(CEffect, texRectX, call.ram, r[17].uw[0]));
         word(call, call.sp() + 0xe0) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0xe4));
+        r[2].ud[0] = sx(DC_FIELD(CEffect, texRectY, call.ram, r[17].uw[0]));
         word(call, call.sp() + 0xe4) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0xe8));
+        r[2].ud[0] = sx(DC_FIELD(CEffect, texRectW, call.ram, r[17].uw[0]));
         word(call, call.sp() + 0xe8) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0xec));
+        r[2].ud[0] = sx(DC_FIELD(CEffect, texRectH, call.ram, r[17].uw[0]));
         word(call, call.sp() + 0xec) = r[2].uw[0];
         r[6].ud[0] = sx(DC_FIELD(CEffect, animList, call.ram, r[17].uw[0]));
         if (r[6].ud[0] == 0)

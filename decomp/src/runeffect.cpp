@@ -764,17 +764,17 @@ namespace dc::game
         r[2].ud[0] = 1;
         DC_FIELD(CEffect, active, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         DC_FIELD(CEffect, frame, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(CEffectParam, flat, call.ram, r[5].uw[0]))));
         DC_FIELD(CEffect, flat, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(CEffectParam, life, call.ram, r[5].uw[0]))));
         DC_FIELD(CEffect, life, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(CEffectParam, swayFlags, call.ram, r[5].uw[0]));
         DC_FIELD(CEffect, posWaveFlags, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x14));
+        r[2].ud[0] = sx(DC_FIELD(CEffectParam, sizeSwayFlags, call.ram, r[5].uw[0]));
         DC_FIELD(CEffect, scaleWaveFlags, call.ram, r[4].uw[0]) = r[2].uw[0];
-        f[0] = word(call, r[5].uw[0] + 0x8);
+        f[0] = DC_FIELD(CEffectParam, width, call.ram, r[5].uw[0]);
         DC_FIELD(CEffect, width, call.ram, r[4].uw[0]) = f[0];
-        f[0] = word(call, r[5].uw[0] + 0xc);
+        f[0] = DC_FIELD(CEffectParam, height, call.ram, r[5].uw[0]);
         DC_FIELD(CEffect, height, call.ram, r[4].uw[0]) = f[0];
         r[4].ud[0] = sx(r[17].uw[0] + 0x20);
         r[5].ud[0] = sx(r[16].uw[0] + 0x20);
@@ -823,17 +823,17 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x163fcc)) // sceVu0CopyVector
             return;
     L163fcc:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xb0));
+        r[3].ud[0] = sx(DC_FIELD(CEffectParam, fadeMode, call.ram, r[16].uw[0]));
         DC_FIELD(CEffect, fadeMode, call.ram, r[17].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xb4));
+        r[3].ud[0] = sx(DC_FIELD(CEffectParam, blend, call.ram, r[16].uw[0]));
         DC_FIELD(CEffect, blendFlags, call.ram, r[17].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+        r[3].ud[0] = sx(DC_FIELD(CEffectParam, texture, call.ram, r[16].uw[0]));
         DC_FIELD(CEffect, texture, call.ram, r[17].uw[0]) = r[3].uw[0];
         lq(call.ram, (r[16].uw[0] + 0xc0), &r[3]);
         sq(call.ram, (r[17].uw[0] + 0xe0), &r[3]);
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xd0));
+        r[3].ud[0] = sx(DC_FIELD(CEffectParam, texAnime, call.ram, r[16].uw[0]));
         DC_FIELD(CEffect, animList, call.ram, r[17].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xd4));
+        r[3].ud[0] = sx(DC_FIELD(CEffectParam, texAnimeLoop, call.ram, r[16].uw[0]));
         DC_FIELD(CEffect, animPeriod, call.ram, r[17].uw[0]) = r[3].uw[0];
         r[4].ud[0] = sx(DC_FIELD(CEffect, fadeMode, call.ram, r[17].uw[0]));
         r[3].ud[0] = 2;
@@ -846,14 +846,14 @@ namespace dc::game
             goto L164028;
         goto L1640a0;
     L164028:
-        f[0] = word(call, r[16].uw[0] + 0xb8);
+        f[0] = DC_FIELD(CEffectParam, alpha, call.ram, r[16].uw[0]);
         DC_FIELD(CEffect, alpha, call.ram, r[17].uw[0]) = f[0];
         DC_FIELD(CEffect, alphaStep, call.ram, r[17].uw[0]) = 0;
         goto L1640a0;
     L16403c:
-        f[0] = word(call, r[16].uw[0] + 0xb8);
+        f[0] = DC_FIELD(CEffectParam, alpha, call.ram, r[16].uw[0]);
         DC_FIELD(CEffect, alpha, call.ram, r[17].uw[0]) = f[0];
-        f[1] = word(call, r[16].uw[0] + 0xb8);
+        f[1] = DC_FIELD(CEffectParam, alpha, call.ram, r[16].uw[0]);
         r[3].ud[0] = 0x3f800000;
         f[0] = r[3].uw[0];
         f[1] = bozo::fsub(call.ctx, f[0], f[1]);
@@ -864,9 +864,9 @@ namespace dc::game
         DC_FIELD(CEffect, alphaStep, call.ram, r[17].uw[0]) = f[0];
         goto L1640a0;
     L164078:
-        f[0] = word(call, r[16].uw[0] + 0xb8);
+        f[0] = DC_FIELD(CEffectParam, alpha, call.ram, r[16].uw[0]);
         DC_FIELD(CEffect, alpha, call.ram, r[17].uw[0]) = f[0];
-        f[0] = word(call, r[16].uw[0] + 0xb8);
+        f[0] = DC_FIELD(CEffectParam, alpha, call.ram, r[16].uw[0]);
         f[1] = f[0] ^ 0x80000000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CEffect, life, call.ram, r[17].uw[0])));
         f[0] = r[3].uw[0];

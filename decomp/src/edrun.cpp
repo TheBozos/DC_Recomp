@@ -882,13 +882,13 @@ namespace dc::game
     DC_ROUTINE(0x18bf00, "_WORLD_MAP__FP12RS_STACKDATAi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         if (r[3].ud[0] != 3)
         {
             r[2] = {};
             return;
         }
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
         world().edWorldMapResult = r[2].uw[0];
         r[2].ud[0] = 7;
         world().edScriptMenu = r[2].uw[0]; // the event menu's kind
@@ -1120,7 +1120,7 @@ namespace dc::game
         call.open(0xc0, saves);
         r[18] = r[4];
         r[17] = r[5];
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[2].ud[0] = 3;
         if (r[3].ud[0] == r[2].ud[0])
             goto L18be28;
@@ -1185,7 +1185,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x90, saves);
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[2].ud[0] = 3;
         if (r[3].ud[0] == r[2].ud[0])
             goto L18c1e4;

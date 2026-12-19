@@ -753,10 +753,10 @@ namespace dc::game
         case 0x13ef98: goto L13ef98;
         default: break;
         }
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[3].ud[0] = sx(DC_FIELD(NameTree, firstChild, call.ram, r[4].uw[0]));
         if (r[3].ud[0] != 0)
             goto L13ef98;
-        word(call, r[4].uw[0] + 0x8) = r[5].uw[0];
+        DC_FIELD(NameTree, firstChild, call.ram, r[4].uw[0]) = r[5].uw[0];
         goto L13efbc;
     L13ef98:
         r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xc));
@@ -778,16 +778,16 @@ namespace dc::game
     DC_ROUTINE(0x13e950, "copy_data_head__FP11DATA_HEADERP16DATA_HEADER_READ", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, r[5].uw[0]));
-        word(call, r[4].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x10));
-        word(call, r[4].uw[0] + 0x4) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x14));
-        word(call, r[4].uw[0] + 0x8) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x18));
-        word(call, r[4].uw[0] + 0xc) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x1c));
-        word(call, r[4].uw[0] + 0x10) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(DataFileRecord, pathOffset, call.ram, r[5].uw[0]));
+        DC_FIELD(DataFileHeader, pathOffset, call.ram, r[4].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(DataFileRecord, word10, call.ram, r[5].uw[0]));
+        DC_FIELD(DataFileHeader, word04, call.ram, r[4].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(DataFileRecord, size, call.ram, r[5].uw[0]));
+        DC_FIELD(DataFileHeader, size, call.ram, r[4].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(DataFileRecord, sector, call.ram, r[5].uw[0]));
+        DC_FIELD(DataFileHeader, sector, call.ram, r[4].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(DataFileRecord, sectorCount, call.ram, r[5].uw[0]));
+        DC_FIELD(DataFileHeader, sectorCount, call.ram, r[4].uw[0]) = r[3].uw[0];
         return;
     }
 

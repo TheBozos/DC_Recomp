@@ -342,7 +342,7 @@ namespace dc::game
         r[17].ud[0] = sx(w.mapRecords);
         r[4] = r[6];
         r[5].ud[0] = sx(call.sp() + 0x70);
-        r[25].ud[0] = sx(word(call, r[6].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[6].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x19e560)) // who's position (virtual)
             return;
@@ -1159,7 +1159,7 @@ namespace dc::game
         if (call.callGuest(8, 0x126f70, 0x19f87c)) // LoadCollisionFile
             return;
     L19f87c:
-        word(call, r[17].uw[0] + 0xd0) = r[2].uw[0];
+        DC_FIELD(CMapParts, collisionFrame, call.ram, r[17].uw[0]) = r[2].uw[0];
     L19f880:
         r[4].ud[0] = sx(word(call, call.sp() + 0x50));
         if (r[4].ud[0] == 0)
@@ -1169,10 +1169,10 @@ namespace dc::game
         if (call.callGuest(8, 0x126f70, 0x19f89c)) // LoadCollisionFile
             return;
     L19f89c:
-        word(call, r[17].uw[0] + 0xdc) = r[2].uw[0];
+        DC_FIELD(CMapParts, collisionFrame2, call.ram, r[17].uw[0]) = r[2].uw[0];
         goto L19f8ac;
     L19f8a8:
-        word(call, r[17].uw[0] + 0xdc) = 0;
+        DC_FIELD(CMapParts, collisionFrame2, call.ram, r[17].uw[0]) = 0;
     L19f8ac:
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = 0x26a7e0;
@@ -1186,7 +1186,7 @@ namespace dc::game
         f[0] = word(call, r[16].uw[0] + 0x2c);
         word(call, call.sp() + 0x68) = f[0];
         r[4] = r[17];
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[17].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x19f8ec))
             return;
@@ -1195,7 +1195,7 @@ namespace dc::game
         f[12] = word(call, r[16].uw[0] + 0x30);
         f[13] = word(call, r[16].uw[0] + 0x34);
         f[14] = word(call, r[16].uw[0] + 0x38);
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[17].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
         if (call.callGuest(8, r[25].uw[0], 0x19f90c))
             return;

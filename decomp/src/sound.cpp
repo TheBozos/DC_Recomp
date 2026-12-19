@@ -7,6 +7,7 @@
 
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1928,7 +1929,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[3].ud[0] = sx(0xffffffff);
-        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_FIELD(SeSequence, seNo, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         return;
     }
 

@@ -25045,7 +25045,7 @@ namespace dc::game
         r[18] = r[4];
         r[16] = r[8];
         r[17] = r[6];
-        r[2].ud[0] = sx(word(call, r[7].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(ScriptCommand, argCount, call.ram, r[7].uw[0]));
         if (r[2].ud[0] == 0)
             goto L1dac14c;
         if (call.callGuest(8, 0x1dacc50, 0x1dac148)) // CScript::CheckArg
@@ -26174,7 +26174,7 @@ namespace dc::game
     L1dad048:
         r[20].ud[0] = sx(r[20].uw[0] + 0x1);
     L1dad04c:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(ScriptCommand, argCount, call.ram, r[16].uw[0]));
         r[2].ud[0] = sd(r[20].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -28952,7 +28952,7 @@ namespace dc::game
             goto L1dc501c;
         }
         r[3].ud[0] = 1;
-        byte(call, r[16].uw[0] + 0xba) = static_cast<uint8_t>(r[3].uw[0]);
+        DC_FIELD(CFrameVu1, visualDirty, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
     L1dc50b0:
         goto out;
     out:

@@ -1408,7 +1408,7 @@ namespace dc::game
         r[20] = r[4];
         r[19] = r[5];
         r[16] = {};
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[4].uw[0])));
         if (call.callGuest(8, 0x231e20, 0x22efc4)) // WhatIsKindofItem
             return;
     L22efc4:
@@ -1443,16 +1443,16 @@ namespace dc::game
         if (call.callGuest(8, 0x22e4e0, 0x22f034)) // MenuDataSwap
             return;
     L22f034:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[20].uw[0])));
         r[2].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L22f054;
-        word(call, r[20].uw[0] + 0x4) = 0;
+        DC_FIELD(HaveItem, kind, call.ram, r[20].uw[0]) = 0;
         r[2].ud[0] = sx(w.pbBoard);
         r[2].ud[0] = sx(DC_FIELD(PersonalBoard, cursor, call.ram, r[2].uw[0]));
-        word(call, r[20].uw[0] + 0xc) = r[2].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[20].uw[0]) = r[2].uw[0];
     L22f054:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[20].uw[0])));
         r[1].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L22f074;
@@ -1496,7 +1496,7 @@ namespace dc::game
         r[22] = r[4];
         r[21] = r[5];
         r[16] = {};
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[4].uw[0])));
         if (call.callGuest(8, 0x231e20, 0x22f0e0)) // WhatIsKindofItem
             return;
     L22f0e0:
@@ -1529,7 +1529,7 @@ namespace dc::game
         r[2] = {};
         goto L22f3c0;
     L22f158:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[22].uw[0])));
         r[2].ud[0] = 0xb1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L22f1d4;
@@ -1565,7 +1565,7 @@ namespace dc::game
     L22f1d0:
         r[16].ud[0] = 2;
     L22f1d4:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[22].uw[0])));
         r[2].ud[0] = 0xb2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L22f254;
@@ -1610,7 +1610,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[17].ud[0] != r[2].ud[0])
             goto L22f328;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[22].uw[0])));
         if (call.callGuest(8, 0x231e90, 0x22f280)) // WhoIsWeaponEquip
             return;
     L22f280:
@@ -1620,7 +1620,7 @@ namespace dc::game
         r[16] = {};
         goto L22f3bc;
     L22f298:
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x10)));
+        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[22].uw[0])));
         r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
         r[2].ud[0] = sx(w.pbBoard);
         r[4].ud[0] = sx(r[2].uw[0] + 0x44);
@@ -1628,7 +1628,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22e540, 0x22f2b4)) // MenuDataSwap
             return;
     L22f2b4:
-        half(call, r[22].uw[0] + 0x10) = static_cast<uint16_t>(r[18].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
         half(call, r[20].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
         r[2].ud[0] = sx(w.pbWeapons);
         r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
@@ -1654,8 +1654,8 @@ namespace dc::game
         DC_FIELD(PersonalBoard, heldEquipSlot, call.ram, r[2].uw[0]) = r[3].uw[0];
     L22f314:
         r[16].ud[0] = 1;
-        word(call, r[22].uw[0] + 0x4) = r[16].uw[0];
-        word(call, r[22].uw[0] + 0xc) = r[21].uw[0];
+        DC_FIELD(HaveItem, kind, call.ram, r[22].uw[0]) = r[16].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[22].uw[0]) = r[21].uw[0];
         goto L22f3bc;
     L22f328:
         r[3].ud[0] = sx(0xffffffff);
@@ -1673,10 +1673,10 @@ namespace dc::game
         byte(call, r[2].uw[0] + 0x4340) = static_cast<uint8_t>(r[3].uw[0]);
     L22f35c:
         r[2].ud[0] = 1;
-        word(call, r[22].uw[0] + 0x4) = r[2].uw[0];
-        word(call, r[22].uw[0] + 0xc) = r[21].uw[0];
+        DC_FIELD(HaveItem, kind, call.ram, r[22].uw[0]) = r[2].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[22].uw[0]) = r[21].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
-        half(call, r[22].uw[0] + 0x10) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = sx(w.pbBoard);
         r[4].ud[0] = sx(r[2].uw[0] + 0x44);
         r[5] = r[20];
@@ -1693,7 +1693,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[2].ud[0]) < 257 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L22f3b8;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[22].uw[0])));
         r[2].ud[0] = sd(r[2].ud[0]) < 257 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L22f3bc;
@@ -1724,7 +1724,7 @@ namespace dc::game
         r[17] = r[4];
         r[18] = r[5];
         r[16] = {};
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[4].uw[0])));
         if (call.callGuest(8, 0x231e20, 0x22f424)) // WhatIsKindofItem
             return;
     L22f424:
@@ -1735,14 +1735,14 @@ namespace dc::game
             goto L22f4a0;
     L22f438:
         r[2].ud[0] = 2;
-        word(call, r[17].uw[0] + 0x4) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0xc) = r[18].uw[0];
+        DC_FIELD(HaveItem, kind, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[17].uw[0]) = r[18].uw[0];
         r[2].ud[0] = sx(w.pbWeapons);
         r[3].ud[0] = sx(r[2].uw[0] + 0x504);
         r[3].ud[0] = sx(r[3].uw[0] + 0x7ff8);
         r[2].ud[0] = sx(r[18].uw[0] << 5);
         r[18].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x10)));
+        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[17].uw[0])));
         r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
         r[2].ud[0] = sx(w.pbBoard);
         r[4] = r[18];
@@ -1750,9 +1750,9 @@ namespace dc::game
         if (call.callGuest(8, 0x22e5d0, 0x22f474)) // MenuDataSwap
             return;
     L22f474:
-        half(call, r[17].uw[0] + 0x10) = static_cast<uint16_t>(r[20].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[20].uw[0]);
         half(call, r[18].uw[0]) = static_cast<uint16_t>(r[19].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[17].uw[0])));
         r[1].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L22f49c;
@@ -3066,7 +3066,7 @@ namespace dc::game
             return;
     L22e490:
         r[3].ud[0] = sx(0xffffffff);
-        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_FIELD(WeaponHave, weaponId, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         goto out;
     out:
         call.close(0x20, saves);

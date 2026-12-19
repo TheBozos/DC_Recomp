@@ -722,10 +722,10 @@ namespace dc::game
         r[18] = r[5];
         r[17] = r[6];
         r[16] = r[7];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[4].uw[0]));
         r[2].ud[0] = 0x53;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[4].uw[0]));
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         if (r[2].ud[0] != 0)
             goto L219258;
@@ -1106,7 +1106,7 @@ namespace dc::game
         r[21] = r[4];
         r[1].ud[0] = 0x1db0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-        r[5].ud[0] = sx(word(call, r[21].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[21].uw[0]));
         if (call.callGuest(8, 0x158e00, 0x218648)) // GetEditAtraPartsData
             return;
     L218648:
@@ -1122,7 +1122,7 @@ namespace dc::game
         goto L21874c;
     L218674:
         r[4].ud[0] = sx(w.edPartsInfo);
-        r[5].ud[0] = sx(word(call, r[21].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[21].uw[0]));
         if (call.callGuest(8, 0x19a020, 0x218684)) // CEditPartsInfo::CheckComplete
             return;
     L218684:
@@ -1132,8 +1132,8 @@ namespace dc::game
         r[19] = {};
         if (r[21].ud[0] == 0)
             goto L218724;
-        r[3].ud[0] = sx(word(call, r[21].uw[0] + 0xc));
-        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x18));
+        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[21].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[21].uw[0]));
         if (r[3].ud[0] != r[2].ud[0])
             goto L2186b0;
         r[17] = r[18];
@@ -1169,7 +1169,7 @@ namespace dc::game
                 return;
             goto L2186bc;
         }
-        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, flags, call.ram, r[21].uw[0]));
         r[2].ud[0] = r[2].ud[0] & 0x1;
         if (r[2].ud[0] == 0)
             goto L218724;
@@ -1213,8 +1213,8 @@ namespace dc::game
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         r[16].ud[0] = sx(r[5].uw[0] + 0x8);
-        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xc));
+        r[4].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[19].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);
         r[2].ud[0] = 0xa;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
@@ -1274,8 +1274,8 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x219408)) // DrawMenu2DSprite
             return;
     L219408:
-        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x18));
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xc));
+        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[19].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[19].uw[0]));
         r[4].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         r[5].ud[0] = sx(r[16].uw[0] - 0x7);
         r[6].ud[0] = sx(r[18].uw[0] + 0x5);

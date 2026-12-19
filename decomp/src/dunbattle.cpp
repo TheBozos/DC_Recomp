@@ -2673,7 +2673,7 @@ namespace dc::game
         word(call, call.sp()) = f[20];
         r[16] = r[4];
         r[18] = r[5];
-        f[20] = word(call, r[4].uw[0] + 0x2f0);
+        f[20] = DC_FIELD(CCharacter, motionFrame, call.ram, r[4].uw[0]);
         r[2].ud[0] = sx(world().nowWeaponHave);
         r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half04, call.ram, r[2].uw[0])));
         r[4].ud[0] = 8;
@@ -2704,7 +2704,7 @@ namespace dc::game
         r[3].ud[0] = 0xb;
         r[1].ud[0] = 0x1dc0000;
         btActStatus(call.ram).motion = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x344));
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, keyData, call.ram, r[16].uw[0]));
         f[0] = word(call, r[3].uw[0] + 0xb4);
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[3].ud[0] = 0x40000000;
@@ -3008,7 +3008,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1db9b30, 0x1dbcde4)) // SwordDmgCheck1
             return;
     L1dbcde4:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x344));
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, keyData, call.ram, r[16].uw[0]));
         f[0] = word(call, r[3].uw[0] + 0xd4);
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[3].ud[0] = 0x40000000;
@@ -3392,7 +3392,7 @@ namespace dc::game
     L1dbd09c:
         if (r[19].ud[0] != 0)
             goto L1dbd200;
-        r[4].ud[0] = sx(word(call, r[20].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[20].uw[0]));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = 0x1dc30e0;
         r[2].ud[0] = 0x1f00000;
@@ -3492,7 +3492,7 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x60);
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
-        r[4].ud[0] = sx(word(call, r[20].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[20].uw[0]));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = 0x1dc30e0;
         if (call.callGuest(8, 0x128700, 0x1dbd228)) // CFrame::SearchFrame
@@ -4189,7 +4189,7 @@ namespace dc::game
         word(call, call.sp()) = f[20];
         r[18] = r[4];
         r[17] = r[5];
-        f[20] = word(call, r[4].uw[0] + 0x2f0);
+        f[20] = DC_FIELD(CCharacter, motionFrame, call.ram, r[4].uw[0]);
         r[3].ud[0] = sx(world().nowWeaponHave);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[3].uw[0])));
         r[1].ud[0] = 0x1dc0000;
@@ -4242,7 +4242,7 @@ namespace dc::game
         btActStatus(call.ram).attackKind = r[2].uw[0];
         r[1].ud[0] = 0x1dc0000;
         btActStatus(call.ram).attackScale = 0;
-        r[4].ud[0] = sx(word(call, r[18].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[18].uw[0]));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = 0x1dc3390;
         if (call.callGuest(8, 0x128700, 0x1dbd444)) // CFrame::SearchFrame
@@ -4335,7 +4335,7 @@ namespace dc::game
         btActStatus(call.ram).attackKind = r[2].uw[0];
         r[1].ud[0] = 0x1dc0000;
         btActStatus(call.ram).attackScale = 0;
-        r[4].ud[0] = sx(word(call, r[18].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[18].uw[0]));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = 0x1dc3390;
         if (call.callGuest(8, 0x128700, 0x1dbd584)) // CFrame::SearchFrame
@@ -4400,7 +4400,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15a6b0, 0x1dbd64c)) // SndSePlay
             return;
     L1dbd64c:
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x344));
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, keyData, call.ram, r[18].uw[0]));
         f[0] = word(call, r[3].uw[0] + 0xb4);
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[3].ud[0] = 0x3f800000;
@@ -4728,7 +4728,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15a6b0, 0x1dbdaac)) // SndSePlay
             return;
     L1dbdaac:
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x344));
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, keyData, call.ram, r[18].uw[0]));
         f[0] = word(call, r[3].uw[0] + 0x104);
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[3].ud[0] = 0x3f800000;
@@ -5827,7 +5827,7 @@ namespace dc::game
         f[13] = f[12];
         f[14] = f[12];
         r[4] = r[17];
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x18));
         if (call.callGuest(8, r[25].uw[0], 0x1db960c))
             return;
@@ -5836,12 +5836,12 @@ namespace dc::game
         f[13] = f[12];
         f[14] = f[12];
         r[4] = r[17];
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
         if (call.callGuest(8, r[25].uw[0], 0x1db9630))
             return;
     L1db9630:
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[17].uw[0]));
         r[5] = r[16];
         if (call.callGuest(8, 0x128180, 0x1db9640)) // CFrame::SetReference
             return;

@@ -5037,7 +5037,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1728b8;
         r[4] = r[22];
-        r[25].ud[0] = sx(word(call, r[22].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[22].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xb0));
         if (call.callGuest(8, r[25].uw[0], 0x1728b8))
             return;
@@ -5112,7 +5112,7 @@ namespace dc::game
             return;
     L17299c:
         r[4] = r[22];
-        r[25].ud[0] = sx(word(call, r[22].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[22].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xac));
         if (call.callGuest(8, r[25].uw[0], 0x1729b0))
             return;
@@ -5222,7 +5222,7 @@ namespace dc::game
         r[17].ud[0] = sx(0xffffffff);
         f[20] = 0;
         r[5].ud[0] = sx(call.sp() + 0xc0);
-        r[25].ud[0] = sx(word(call, r[21].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[21].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
         if (call.callGuest(8, r[25].uw[0], 0x198d20))
             return;
@@ -5254,7 +5254,7 @@ namespace dc::game
         word(call, r[2].uw[0] + 0x1468) = 0;
         r[4] = r[21];
         r[5].ud[0] = sx(call.sp() + 0xe0);
-        r[25].ud[0] = sx(word(call, r[21].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[21].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x198d98))
             return;
@@ -5282,7 +5282,7 @@ namespace dc::game
         f[1] = f[1] ^ 0x80000000;
         goto L198dec;
     L198dec:
-        f[0] = word(call, r[21].uw[0] + 0xb4);
+        f[0] = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[21].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
             call.leaveCondition(c);

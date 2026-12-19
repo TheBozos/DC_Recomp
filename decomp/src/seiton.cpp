@@ -465,7 +465,7 @@ namespace dc::game
         call.open(0x40, saves);
         r[17] = r[4];
         r[16] = r[5];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
         if (call.callGuest(8, 0x231ad0, 0x1ebe68)) // GetAttachKind
             return;
     L1ebe68:
@@ -474,7 +474,7 @@ namespace dc::game
         r[2].ud[0] = 0x292800;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[18].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
         if (call.callGuest(8, 0x231ad0, 0x1ebe88)) // GetAttachKind
             return;
     L1ebe88:
@@ -483,13 +483,13 @@ namespace dc::game
         r[2].ud[0] = 0x292800;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
         r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ebeb0;
         r[18].ud[0] = 5;
     L1ebeb0:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ebec4;
@@ -781,7 +781,7 @@ namespace dc::game
         call.open(0x40, saves);
         r[17] = r[4];
         r[16] = r[5];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
         if (call.callGuest(8, 0x231ad0, 0x231b98)) // GetAttachKind
             return;
     L231b98:
@@ -790,7 +790,7 @@ namespace dc::game
         r[2].ud[0] = 0x295620;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[18].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
         if (call.callGuest(8, 0x231ad0, 0x231bb8)) // GetAttachKind
             return;
     L231bb8:
@@ -799,13 +799,13 @@ namespace dc::game
         r[2].ud[0] = 0x295620;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
         r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L231be0;
         r[18].ud[0] = 5;
     L231be0:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L231bf4;
@@ -1017,7 +1017,7 @@ namespace dc::game
         call.open(0x40, saves);
         r[17] = r[4];
         r[16] = r[5];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
         if (call.callGuest(8, 0x231ad0, 0x23fd18)) // GetAttachKind
             return;
     L23fd18:
@@ -1026,7 +1026,7 @@ namespace dc::game
         r[2].ud[0] = 0x296020;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[18].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
         if (call.callGuest(8, 0x231ad0, 0x23fd38)) // GetAttachKind
             return;
     L23fd38:
@@ -1035,13 +1035,13 @@ namespace dc::game
         r[2].ud[0] = 0x296020;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
         r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L23fd60;
         r[18].ud[0] = 5;
     L23fd60:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L23fd74;

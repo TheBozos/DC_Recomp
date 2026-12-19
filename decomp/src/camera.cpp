@@ -1152,17 +1152,17 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        f[0] = word(call, r[5].uw[0] + 0x2c0);
+        f[0] = DC_FIELD(CCameraFollow, followX, call.ram, r[5].uw[0]);
         DC_FIELD(CCameraFollow, followX, call.ram, r[4].uw[0]) = f[0];
-        f[0] = word(call, r[5].uw[0] + 0x2c4);
+        f[0] = DC_FIELD(CCameraFollow, followY, call.ram, r[5].uw[0]);
         DC_FIELD(CCameraFollow, followY, call.ram, r[4].uw[0]) = f[0];
-        f[0] = word(call, r[5].uw[0] + 0x2c8);
+        f[0] = DC_FIELD(CCameraFollow, followZ, call.ram, r[5].uw[0]);
         DC_FIELD(CCameraFollow, followZ, call.ram, r[4].uw[0]) = f[0];
-        f[0] = word(call, r[5].uw[0] + 0x2cc);
+        f[0] = DC_FIELD(CCameraFollow, followW, call.ram, r[5].uw[0]);
         DC_FIELD(CCameraFollow, followW, call.ram, r[4].uw[0]) = f[0];
-        f[0] = word(call, r[5].uw[0] + 0x2d0);
+        f[0] = DC_FIELD(CCameraFollow, distance, call.ram, r[5].uw[0]);
         DC_FIELD(CCameraFollow, distance, call.ram, r[4].uw[0]) = f[0];
-        f[0] = word(call, r[5].uw[0] + 0x2d4);
+        f[0] = DC_FIELD(CCameraFollow, height, call.ram, r[5].uw[0]);
         DC_FIELD(CCameraFollow, height, call.ram, r[4].uw[0]) = f[0];
         r[2] = r[4];
         return;

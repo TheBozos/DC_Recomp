@@ -4,6 +4,7 @@
 // motionBase); this routine is its only reader and writer.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -344,28 +345,28 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[5];
         r[21] = r[6];
-        r[2].ud[0] = sx(word(call, r[6].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(MotionFileInfo, bbpName, call.ram, r[6].uw[0]));
         if (r[2].ud[0] == 0)
             goto L1490f8;
-        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(MotionFileInfo, bbpSize, call.ram, r[21].uw[0]));
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[5].ud[0] = sx(r[2].uw[0] + 0x1);
         r[4] = r[16];
         if (call.callGuest(8, 0x1278a0, 0x1490e0)) // CDataAlloc2_1_::Alloc
             return;
     L1490e0:
-        word(call, r[17].uw[0]) = r[2].uw[0];
-        r[6].ud[0] = sx(word(call, r[21].uw[0] + 0x8));
-        r[4].ud[0] = sx(word(call, r[17].uw[0]));
-        r[5].ud[0] = sx(word(call, r[21].uw[0] + 0x4));
+        DC_FIELD(MotionType, bbpData, call.ram, r[17].uw[0]) = r[2].uw[0];
+        r[6].ud[0] = sx(DC_FIELD(MotionFileInfo, bbpSize, call.ram, r[21].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(MotionType, bbpData, call.ram, r[17].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(MotionFileInfo, bbpData, call.ram, r[21].uw[0]));
         if (call.callGuest(8, 0x1033b0, 0x1490f8)) // memcpy
             return;
     L1490f8:
-        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0xc));
+        r[2].ud[0] = sx(DC_FIELD(MotionFileInfo, motName, call.ram, r[21].uw[0]));
         if (r[2].ud[0] == 0)
             goto L1491e0;
-        r[20].ud[0] = sx(word(call, r[21].uw[0] + 0x10));
-        word(call, r[17].uw[0] + 0x4) = 0;
+        r[20].ud[0] = sx(DC_FIELD(MotionFileInfo, motData, call.ram, r[21].uw[0]));
+        DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]) = 0;
     L14910c:
         r[19] = r[20];
         r[4] = r[16];
@@ -400,7 +401,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1033b0, 0x149184)) // memcpy
             return;
     L149184:
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]));
         if (r[2].ud[0] != 0)
             goto L14919c;
         word(call, r[18].uw[0] + 0x14) = 0;
@@ -408,7 +409,7 @@ namespace dc::game
     L14919c:
         word(call, r[18].uw[0] + 0x14) = r[2].uw[0];
     L1491a0:
-        word(call, r[17].uw[0] + 0x4) = r[18].uw[0];
+        DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]) = r[18].uw[0];
         r[2].ud[0] = word(call, r[19].uw[0] + 0x14);
         if (r[2].ud[0] != 0)
         {
@@ -422,23 +423,23 @@ namespace dc::game
         r[4] = r[3];
         r[3] = r[5];
         r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x14));
-        word(call, r[17].uw[0] + 0x4) = r[2].uw[0];
+        DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]) = r[2].uw[0];
         word(call, r[5].uw[0] + 0x14) = r[4].uw[0];
     L1491d0:
-        r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
+        r[5].ud[0] = sx(DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]));
         if (r[5].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x1491bc))
                 return;
             goto L1491bc;
         }
-        word(call, r[17].uw[0] + 0x4) = r[3].uw[0];
+        DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]) = r[3].uw[0];
     L1491e0:
-        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x18));
+        r[2].ud[0] = sx(DC_FIELD(MotionFileInfo, wgtName, call.ram, r[21].uw[0]));
         if (r[2].ud[0] == 0)
             goto L1492c8;
-        r[20].ud[0] = sx(word(call, r[21].uw[0] + 0x1c));
-        word(call, r[17].uw[0] + 0x8) = 0;
+        r[20].ud[0] = sx(DC_FIELD(MotionFileInfo, wgtData, call.ram, r[21].uw[0]));
+        DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]) = 0;
     L1491f4:
         r[19] = r[20];
         r[4] = r[16];
@@ -473,7 +474,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1033b0, 0x14926c)) // memcpy
             return;
     L14926c:
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]));
         if (r[2].ud[0] != 0)
             goto L149284;
         word(call, r[18].uw[0] + 0x14) = 0;
@@ -481,7 +482,7 @@ namespace dc::game
     L149284:
         word(call, r[18].uw[0] + 0x14) = r[2].uw[0];
     L149288:
-        word(call, r[17].uw[0] + 0x8) = r[18].uw[0];
+        DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]) = r[18].uw[0];
         r[2].ud[0] = word(call, r[19].uw[0] + 0x14);
         if (r[2].ud[0] != 0)
         {
@@ -495,17 +496,17 @@ namespace dc::game
         r[4] = r[3];
         r[3] = r[5];
         r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x14));
-        word(call, r[17].uw[0] + 0x8) = r[2].uw[0];
+        DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]) = r[2].uw[0];
         word(call, r[5].uw[0] + 0x14) = r[4].uw[0];
     L1492b8:
-        r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x8));
+        r[5].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]));
         if (r[5].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x1492a4))
                 return;
             goto L1492a4;
         }
-        word(call, r[17].uw[0] + 0x8) = r[3].uw[0];
+        DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]) = r[3].uw[0];
     L1492c8:
         r[2].ud[0] = 1;
         goto out;
@@ -544,7 +545,7 @@ namespace dc::game
         r[22] = r[4];
         r[23] = r[6];
         r[21] = r[7];
-        r[17].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+        r[17].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[5].uw[0]));
         r[18].ud[0] = sx(0xffffffff);
         if (call.callGuest(8, 0x128020, 0x1493e8)) // C::GetFrameNum
             return;
@@ -840,33 +841,33 @@ namespace dc::game
         r[18] = r[6];
         r[17] = r[7];
         r[16] = r[8];
-        r[2].ud[0] = sx(word(call, r[7].uw[0] + 0x18));
-        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x14));
+        r[2].ud[0] = sx(DC_FIELD(MotionState, motionPlaying, call.ram, r[7].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(MotionState, motion, call.ram, r[7].uw[0]));
         if (r[2].ud[0] != r[3].ud[0])
             goto L148d4c;
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x1c));
+        r[2].ud[0] = sx(DC_FIELD(MotionState, blending, call.ram, r[17].uw[0]));
         if (r[2].ud[0] == 0)
             goto L148ea0;
     L148d4c:
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x1c));
+        r[2].ud[0] = sx(DC_FIELD(MotionState, blending, call.ram, r[17].uw[0]));
         if (r[2].ud[0] != 0)
             goto L148d5c;
-        word(call, r[17].uw[0] + 0x4) = 0;
+        DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = 0;
     L148d5c:
         r[2].ud[0] = 1;
-        word(call, r[17].uw[0] + 0x1c) = r[2].uw[0];
-        f[12] = word(call, r[17].uw[0]);
+        DC_FIELD(MotionState, blending, call.ram, r[17].uw[0]) = r[2].uw[0];
+        f[12] = DC_FIELD(MotionState, time, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x111140, 0x148d70)) // fptoui
             return;
     L148d70:
-        word(call, r[17].uw[0] + 0xc) = r[2].uw[0];
-        f[1] = word(call, r[17].uw[0] + 0x8);
-        f[0] = word(call, r[17].uw[0] + 0x4);
+        DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) = r[2].uw[0];
+        f[1] = DC_FIELD(MotionState, blendStep, call.ram, r[17].uw[0]);
+        f[0] = DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[17].uw[0] + 0x4) = f[0];
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
-        word(call, r[17].uw[0] + 0x18) = r[3].uw[0];
-        f[1] = word(call, r[17].uw[0] + 0x4);
+        DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = f[0];
+        r[3].ud[0] = sx(DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]));
+        DC_FIELD(MotionState, motionPlaying, call.ram, r[17].uw[0]) = r[3].uw[0];
+        f[1] = DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]);
         r[3].ud[0] = 0x3f800000;
         f[0] = r[3].uw[0];
         {
@@ -875,7 +876,7 @@ namespace dc::game
             if (c)
                 goto L148dfc;
         }
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
+        r[3].ud[0] = sx(DC_FIELD(MotionState, nextKey, call.ram, r[17].uw[0]));
         if (sd(r[3].ud[0]) < 0)
             goto L148dcc;
         f[0] = r[3].uw[0];
@@ -889,13 +890,13 @@ namespace dc::game
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fadd(call.ctx, f[0], f[0]);
     L148de8:
-        word(call, r[17].uw[0]) = f[0];
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
-        word(call, r[17].uw[0] + 0xc) = r[3].uw[0];
-        word(call, r[17].uw[0] + 0x4) = 0;
-        word(call, r[17].uw[0] + 0x1c) = 0;
+        DC_FIELD(MotionState, time, call.ram, r[17].uw[0]) = f[0];
+        r[3].ud[0] = sx(DC_FIELD(MotionState, nextKey, call.ram, r[17].uw[0]));
+        DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) = r[3].uw[0];
+        DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(MotionState, blending, call.ram, r[17].uw[0]) = 0;
     L148dfc:
-        r[7].ud[0] = sx(word(call, r[19].uw[0] + 0x4));
+        r[7].ud[0] = sx(DC_FIELD(MotionType, motKeys, call.ram, r[19].uw[0]));
         goto L148e20;
     L148e08:
         r[4] = r[20];
@@ -912,26 +913,26 @@ namespace dc::game
                 return;
             goto L148e08;
         }
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x24));
+        r[3].ud[0] = sx(DC_FIELD(MotionState, lookAtOn, call.ram, r[17].uw[0]));
         if (r[3].ud[0] == 0)
             goto L148e6c;
-        r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
+        r[5].ud[0] = sx(DC_FIELD(MotionState, lookTarget, call.ram, r[17].uw[0]));
         if (r[5].ud[0] == 0)
             goto L148e58;
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x28));
-        r[6].ud[0] = sx(word(call, r[17].uw[0] + 0x40));
+        r[4].ud[0] = sx(DC_FIELD(MotionState, lookFrame, call.ram, r[17].uw[0]));
+        r[6].ud[0] = sx(DC_FIELD(MotionState, lookConstraint, call.ram, r[17].uw[0]));
         if (call.callGuest(8, 0x149bd0, 0x148e50)) // LookAt
             return;
     L148e50:
         goto L148e6c;
     L148e58:
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x28));
+        r[4].ud[0] = sx(DC_FIELD(MotionState, lookFrame, call.ram, r[17].uw[0]));
         r[5].ud[0] = sx(r[17].uw[0] + 0x30);
-        r[6].ud[0] = sx(word(call, r[17].uw[0] + 0x40));
+        r[6].ud[0] = sx(DC_FIELD(MotionState, lookConstraint, call.ram, r[17].uw[0]));
         if (call.callGuest(8, 0x149910, 0x148e6c)) // LookAt
             return;
     L148e6c:
-        r[7].ud[0] = sx(word(call, r[19].uw[0] + 0x8));
+        r[7].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[19].uw[0]));
         goto L148e90;
     L148e78:
         r[4] = r[20];
@@ -950,16 +951,16 @@ namespace dc::game
         }
         goto L14906c;
     L148ea0:
-        word(call, r[17].uw[0] + 0x18) = r[3].uw[0];
-        f[12] = word(call, r[17].uw[0]);
+        DC_FIELD(MotionState, motionPlaying, call.ram, r[17].uw[0]) = r[3].uw[0];
+        f[12] = DC_FIELD(MotionState, time, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x111140, 0x148eb0)) // fptoui
             return;
     L148eb0:
-        word(call, r[17].uw[0] + 0xc) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
+        DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(MotionState, key, call.ram, r[17].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        word(call, r[17].uw[0] + 0x10) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
+        DC_FIELD(MotionState, nextKey, call.ram, r[17].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(MotionState, key, call.ram, r[17].uw[0]));
         if (sd(r[2].ud[0]) < 0)
             goto L148ee0;
         f[0] = r[2].uw[0];
@@ -973,10 +974,10 @@ namespace dc::game
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fadd(call.ctx, f[1], f[1]);
     L148efc:
-        f[0] = word(call, r[17].uw[0]);
+        f[0] = DC_FIELD(MotionState, time, call.ram, r[17].uw[0]);
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-        word(call, r[17].uw[0] + 0x4) = f[0];
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x4));
+        DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = f[0];
+        r[2].ud[0] = sx(DC_FIELD(MotionType, motKeys, call.ram, r[19].uw[0]));
         goto L148f28;
     L148f14:
         r[4] = r[20];
@@ -991,26 +992,26 @@ namespace dc::game
                 return;
             goto L148f14;
         }
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x24));
+        r[2].ud[0] = sx(DC_FIELD(MotionState, lookAtOn, call.ram, r[17].uw[0]));
         if (r[2].ud[0] == 0)
             goto L148f74;
-        r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x2c));
+        r[5].ud[0] = sx(DC_FIELD(MotionState, lookTarget, call.ram, r[17].uw[0]));
         if (r[5].ud[0] == 0)
             goto L148f60;
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x28));
-        r[6].ud[0] = sx(word(call, r[17].uw[0] + 0x40));
+        r[4].ud[0] = sx(DC_FIELD(MotionState, lookFrame, call.ram, r[17].uw[0]));
+        r[6].ud[0] = sx(DC_FIELD(MotionState, lookConstraint, call.ram, r[17].uw[0]));
         if (call.callGuest(8, 0x149bd0, 0x148f58)) // LookAt
             return;
     L148f58:
         goto L148f74;
     L148f60:
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x28));
+        r[4].ud[0] = sx(DC_FIELD(MotionState, lookFrame, call.ram, r[17].uw[0]));
         r[5].ud[0] = sx(r[17].uw[0] + 0x30);
-        r[6].ud[0] = sx(word(call, r[17].uw[0] + 0x40));
+        r[6].ud[0] = sx(DC_FIELD(MotionState, lookConstraint, call.ram, r[17].uw[0]));
         if (call.callGuest(8, 0x149910, 0x148f74)) // LookAt
             return;
     L148f74:
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[19].uw[0]));
         goto L148f98;
     L148f80:
         r[4] = r[20];
@@ -1026,17 +1027,17 @@ namespace dc::game
                 return;
             goto L148f80;
         }
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
+        r[2].ud[0] = sx(DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
         f[1] = word(call, r[2].uw[0] + 0x8);
-        f[0] = word(call, r[17].uw[0]);
+        f[0] = DC_FIELD(MotionState, time, call.ram, r[17].uw[0]);
         f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[17].uw[0]) = f[12];
+        DC_FIELD(MotionState, time, call.ram, r[17].uw[0]) = f[12];
         if (call.callGuest(8, 0x111140, 0x148fc4)) // fptoui
             return;
     L148fc4:
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
+        r[3].ud[0] = sx(DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]));
         r[3].ud[0] = sx(r[3].uw[0] << 4);
         r[4].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
         r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
@@ -1048,18 +1049,18 @@ namespace dc::game
         f[0] = r[5].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fsub(call.ctx, f[0], f[1]);
-        f[0] = word(call, r[17].uw[0]);
+        f[0] = DC_FIELD(MotionState, time, call.ram, r[17].uw[0]);
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-        word(call, r[17].uw[0]) = f[0];
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
+        DC_FIELD(MotionState, time, call.ram, r[17].uw[0]) = f[0];
+        r[3].ud[0] = sx(DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]));
         r[3].ud[0] = sx(r[3].uw[0] << 4);
         r[3].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(word(call, r[3].uw[0]));
-        word(call, r[17].uw[0] + 0xc) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
+        DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(MotionState, key, call.ram, r[17].uw[0]));
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        word(call, r[17].uw[0] + 0x10) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
+        DC_FIELD(MotionState, nextKey, call.ram, r[17].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(MotionState, key, call.ram, r[17].uw[0]));
         if (sd(r[3].ud[0]) < 0)
             goto L149044;
         f[0] = r[3].uw[0];
@@ -1073,9 +1074,9 @@ namespace dc::game
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fadd(call.ctx, f[1], f[1]);
     L149060:
-        f[0] = word(call, r[17].uw[0]);
+        f[0] = DC_FIELD(MotionState, time, call.ram, r[17].uw[0]);
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-        word(call, r[17].uw[0] + 0x4) = f[0];
+        DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = f[0];
     L14906c:
         goto out;
     out:
@@ -1096,7 +1097,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x18));
+        r[2].ud[0] = sx(DC_FIELD(MotionState, motionPlaying, call.ram, r[5].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         r[3].ud[0] = sx(word(call, r[2].uw[0]));
@@ -1104,12 +1105,12 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         f[0] = r[2].uw[0];
         f[2] = bozo::ps2f::fromInt(f[0]);
-        f[1] = word(call, r[5].uw[0]);
+        f[1] = DC_FIELD(MotionState, time, call.ram, r[5].uw[0]);
         f[0] = r[3].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
         f[1] = bozo::fdiv(call.ctx, f[0], f[2]);
-        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x14));
+        r[2].ud[0] = sx(DC_FIELD(MotionState, motion, call.ram, r[5].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         r[16].ud[0] = sx(word(call, r[2].uw[0]));

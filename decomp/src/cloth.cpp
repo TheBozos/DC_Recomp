@@ -6,6 +6,7 @@
 // the original's.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -590,14 +591,14 @@ namespace dc::game
         r[2] = {};
         goto L1402f4;
     L14009c:
-        r[2].ud[0] = sx(word(call, r[18].uw[0]));
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(InputText, text, call.ram, r[18].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(InputText, pos, call.ram, r[18].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[20].ud[0] = byte(call, r[2].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-        word(call, r[18].uw[0] + 0x8) = r[2].uw[0];
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x8));
+        DC_FIELD(InputText, pos, call.ram, r[18].uw[0]) = r[2].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(InputText, size, call.ram, r[18].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(InputText, pos, call.ram, r[18].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         r[2].ud[0] = 1;
         if (r[1].ud[0] != 0) r[2].ud[0] = 0;
@@ -802,14 +803,14 @@ namespace dc::game
     L14035c:
         r[16] = {};
     L140360:
-        r[2].ud[0] = sx(word(call, r[19].uw[0]));
-        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(InputText, text, call.ram, r[19].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(InputText, pos, call.ram, r[19].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[17].ud[0] = byte(call, r[2].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-        word(call, r[19].uw[0] + 0x8) = r[2].uw[0];
-        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x4));
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x8));
+        DC_FIELD(InputText, pos, call.ram, r[19].uw[0]) = r[2].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(InputText, size, call.ram, r[19].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(InputText, pos, call.ram, r[19].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         r[2].ud[0] = 1;
         if (r[1].ud[0] != 0) r[2].ud[0] = 0;
@@ -888,8 +889,8 @@ namespace dc::game
         }
         call.open(0x40, saves);
         r[18] = r[4];
-        r[16].ud[0] = sx(word(call, r[4].uw[0]));
-        r[17].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[16].ud[0] = sx(DC_FIELD(InputText, text, call.ram, r[4].uw[0]));
+        r[17].ud[0] = sx(DC_FIELD(InputText, pos, call.ram, r[4].uw[0]));
         goto L1404b4;
     L140498:
         r[2].ud[0] = sx(r[16].uw[0] + r[17].uw[0]);
@@ -901,7 +902,7 @@ namespace dc::game
             goto L1404c4;
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L1404b4:
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(InputText, size, call.ram, r[18].uw[0]));
         r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -910,8 +911,8 @@ namespace dc::game
             goto L140498;
         }
     L1404c4:
-        word(call, r[18].uw[0] + 0x8) = r[17].uw[0];
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+        DC_FIELD(InputText, pos, call.ram, r[18].uw[0]) = r[17].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(InputText, size, call.ram, r[18].uw[0]));
         r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1404e4;

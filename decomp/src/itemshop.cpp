@@ -1725,7 +1725,7 @@ namespace dc::game
         word(call, r[19].uw[0]) = r[2].uw[0];
     L1e6da4:
         r[2].ud[0] = sx(0xffffffff);
-        half(call, r[21].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(ShopIconMove, half02, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         DC_FIELD(ShopIconMove, cell, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
@@ -8786,7 +8786,7 @@ namespace dc::game
         call.open(0x10, saves);
         if (r[4].ud[0] == 0)
             goto L1e6918;
-        half(call, r[4].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(ShopListItem, itemId, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
         r[4].ud[0] = sx(r[4].uw[0] + 0x4);
         r[5] = {};
         r[6].ud[0] = 0xf8;

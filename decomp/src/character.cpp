@@ -5791,13 +5791,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1433f0, 0x1433b0)) // CVisual::__as
             return;
     L1433b0:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+        r[2].ud[0] = sx(DC_FIELD(CVisualVu1, word10, call.ram, r[16].uw[0]));
         DC_FIELD(CVisualVu1, word10, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x14));
+        r[2].ud[0] = sx(DC_FIELD(CVisualVu1, word14, call.ram, r[16].uw[0]));
         DC_FIELD(CVisualVu1, word14, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+        r[2].ud[0] = sx(DC_FIELD(CVisualVu1, vuData, call.ram, r[16].uw[0]));
         DC_FIELD(CVisualVu1, vuData, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x1c));
+        r[2].ud[0] = sx(DC_FIELD(CVisualVu1, vuDataSize, call.ram, r[16].uw[0]));
         DC_FIELD(CVisualVu1, vuDataSize, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[2] = r[17];
         goto out;
@@ -5810,9 +5810,9 @@ namespace dc::game
     DC_ROUTINE(0x1433f0, "__as__7CVisualFRC7CVisual", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[5].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CVisual, word00, call.ram, r[5].uw[0]));
         DC_FIELD(CVisual, word00, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(CVisual, word04, call.ram, r[5].uw[0]));
         DC_FIELD(CVisual, word04, call.ram, r[4].uw[0]) = r[2].uw[0];
         r[2] = r[4];
         return;

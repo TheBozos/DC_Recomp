@@ -3,6 +3,7 @@
 // partsCursor...); this routine is their only reader and writer.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -509,15 +510,15 @@ namespace dc::game
     L1a2ca0:
         if (sd(r[2].ud[0]) >= 0)
             goto L1a2cd4;
-        word(call, r[16].uw[0] + 0x8) = 0;
-        word(call, r[16].uw[0] + 0x4) = 0;
-        word(call, r[16].uw[0]) = 0;
+        DC_FIELD(BoxCorners, maxZ, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(BoxCorners, maxY, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(BoxCorners, maxX, call.ram, r[16].uw[0]) = 0;
         r[3].ud[0] = 0x3f800000;
-        word(call, r[16].uw[0] + 0xc) = r[3].uw[0];
-        word(call, r[16].uw[0] + 0x18) = 0;
-        word(call, r[16].uw[0] + 0x14) = 0;
-        word(call, r[16].uw[0] + 0x10) = 0;
-        word(call, r[16].uw[0] + 0x1c) = r[3].uw[0];
+        DC_FIELD(BoxCorners, maxW, call.ram, r[16].uw[0]) = r[3].uw[0];
+        DC_FIELD(BoxCorners, minZ, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(BoxCorners, minY, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(BoxCorners, minX, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(BoxCorners, minW, call.ram, r[16].uw[0]) = r[3].uw[0];
         goto L1a2cf4;
     L1a2cd4:
         r[3].ud[0] = sx(r[2].uw[0] << 2);

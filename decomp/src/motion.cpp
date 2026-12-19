@@ -1164,9 +1164,9 @@ namespace dc::game
         r[20] = r[4];
         r[19] = r[5];
         r[18] = r[6];
-        r[8].ud[0] = sx(word(call, r[5].uw[0] + 0xc));
+        r[8].ud[0] = sx(DC_FIELD(MotionState, key, call.ram, r[5].uw[0]));
         r[7] = {};
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0xc));
+        r[2].ud[0] = sx(DC_FIELD(MotionKeyList, keyCount, call.ram, r[6].uw[0]));
         r[5] = r[2];
         goto L147da0;
     L147d6c:

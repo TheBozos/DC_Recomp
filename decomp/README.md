@@ -27,10 +27,10 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `src/shared.cpp`, `core/shared_sites.cpp` | The library functions BozoEngine's shared routines answer (`DC_SHARED`), and the generated code's sites their binding needs ("Shared library routines"). |
 | `tools/shared_sites.py`, `tools/drop_routines.py` | Write `core/shared_sites.cpp` from the generated code; take DC's own copies of the `DC_SHARED` functions out of `src/`. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 77 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the East King's event, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 78 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the East King's event, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
-| `tools/audit.py` | Static checks against the generated originals: address constants and gp offsets no original uses, addresses taken from sp before `call.open`. |
+| `tools/audit.py` | Static checks against the generated originals: address constants, typed views' fields and gp offsets no original uses, addresses taken from sp before `call.open`. |
 
 Every `.cpp` here is built into `dc-headless` and `dc` (an object library, CMakeLists.txt). The address in each
 `DC_ROUTINE` line is read by `tools/dc_bozo_externals.py`, which makes it an external of the generated code, so every
@@ -243,7 +243,11 @@ the floor's next treasure box (the dungeon map's events of kind 2, as `GetActive
 two of the Divine Beast Cave's second floor, four of a fifth floor of the fourth dungeon, to frame 60,200
 (`BtGetTreasureboxSmall_Init` and its step, `CheckItemGet`, `SetSystemMes`: 19 routines no other scenario reaches; its
 check stops at the dungeon warp's script wait as `d0`'s does, so they were checked alone, `DC_DECOMP_ONLY`: 4,340
-checks, none failed). `menuwalk` goes to Norune and walks the town's menu twice with random keys (`menuwalk.pad`, two
+checks, none failed). `bigbox` opens a big treasure box, which no floor the scenarios reach holds (a scan of 58 floors of
+the seven dungeons found small boxes and other kinds only): on the Divine Beast Cave's second floor the warp's `poke`
+clears the first two boxes' small word (+ 0x28 of their 0x40-byte box in `MainDungeonMap`, at 0x1DD0268 and 0x1DD02A8:
+`MoveChara` then takes the big box's mode, 0x78) and `box` and Cross open them, to frame 57,000
+(`BtGetTreasureboxBig_Init` twice, its step 298 times: 300 checks, none failed). `menuwalk` goes to Norune and walks the town's menu twice with random keys (`menuwalk.pad`, two
 seeded walks of 40 keys in each entry but the save, chosen for the routines they reach): the weapons' status, attach and
 costume screens, the items' sort, 52 routines no other scenario reaches; its check runs 106,066 checks, none failed,
 until frame 74,783, where the town's script waits as `menus`' does. It found the Atla menu's texture load reading the
@@ -349,8 +353,10 @@ whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by d
 every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards
 in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the extra
 arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario reaches
-past where its check stops. The 76 scenarios and the references reach 3,793 of the 3,821 routines bound (502 of them
-BozoEngine's shared routines; 110 more are the port's, `DC_REPLACED`). The scenes the others need, reached: `menuinit`, `initsave` and `langset` call the debug
+past where its check stops. The 78 scenarios and the references reach 3,793 of the 3,821 routines bound (502 of them
+BozoEngine's shared routines; 110 more are the port's, `DC_REPLACED`); the 28 left are all SDK library routines the game
+links and never calls in play (the CD's streaming, tray and pause, the SIF's ELF loading, `sceVpu0Reset`, the thread
+roots, the exception unwinder). The scenes the others need, reached: `menuinit`, `initsave` and `langset` call the debug
 start menu's set-up, its save's and the language select's from the town, the frame after (what follows tears the town
 down, so the run ends there); `intwalk` puts the interior's event in free walk for three frames with its fourth event
 word set, where `EditInLoop` moves the characters (`MoveCharacter`); `dtrash` puts an item past the full bag's 50 (the
@@ -394,6 +400,9 @@ past it; so are a gp offset the original never takes and an address taken from s
 call, the caller's frame). It found the opening's two mistyped character tables (0x1DEFFEE0 in three routines), the
 title smokes' frame, the Atla menu's town number (`kTown`) and the edit buttons' keys (`kKeys` 0x1D28F70, inside
 `EdVillager`, for `eb_key` 0x1D18F70: no scenario runs the sequence), and nothing else: it prints no line.
+A typed view's field is checked the same way: `shopMenu(call.ram).tab` (or an element, `opChara(call.ram, 4).vtable`)
+is its instance's base, element and offset, read from records.h, and the original must form that address (all 6,959
+uses do; a view's base moved by 0x100 gives 90 findings).
 
 ## Speed
 
@@ -865,13 +874,13 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
 
 ## Next
 
-- More coverage. The 76 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
+- More coverage. The 78 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
   chapters, the georama, the world map, every screen of the town's menu, a save to the memory card, its load from the
   title and a new game's start; the dungeon's menu and map, five shops, fishing (a fish caught too), a house, the
-  georama's edit menu, the opening, the town menu's random walks, the title's attract scenes, the treasure boxes, three
+  georama's edit menu, the opening, the town menu's random walks, the title's attract scenes, the treasure boxes (a big one too), three
   bosses, the Gallery of Time's last floor's scenes and talks with villagers; `thunder`, `edevent`, `worldcoord`,
-  `texture` and `partscursor` only as far as the scenarios happen to reach them. A big treasure box
-  (`BtGetTreasureboxBig_*`) needs one. What none reaches, `tools/audit.py` reads statically.
+  `texture` and `partscursor` only as far as the scenarios happen to reach them.
+  What none reaches, `tools/audit.py` reads statically.
 - Every routine is decompiled (3,943: each of the main ELF's functions whose code runs, and 239 of the overlays');
   what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
   addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.

@@ -10,6 +10,9 @@ the check cannot see in a routine no scenario reaches.
 - gp: a gp offset (gpRelative, gpWord and the like) the original never takes from gp.
 - frame: an address taken from sp before the routine's call.open, at its top level: on a call that is the caller's
   frame (only a resume, the frame already open, gets its own).
+- view: a typed view's field (include/dc/decomp/records.h: `shopMenu(call.ram).tab`, `opChara(call.ram, 4).vtable`)
+  whose address (the instance's base, its element, the field's offset) the original never forms, as for a constant: a
+  view's mistyped base or offset shows here.
 
 One line a finding; none: no line.
 """
@@ -60,6 +63,23 @@ def formed(body):
     return out
 
 
+def views(records_h):
+    """accessor -> (base, element size or None, {field: offset}) from records.h's views."""
+    text = open(records_h, encoding='utf-8').read()
+    consts = {k: int(v, 16) for k, v in re.findall(r'constexpr uint32_t (k\w+) = 0x([0-9a-fA-F]+);', text)}
+    fields = {}
+    for t, f, o in re.findall(r'static_assert\(offsetof\((\w+), (\w+)\) == 0x([0-9a-fA-F]+)\);', text):
+        fields.setdefault(t, {})[f] = int(o, 16)
+    out = {}
+    for m in re.finditer(r'inline (\w+?)(?:Fields)? &?(\w+)\(uint8_t \*ram(, uint32_t i)?\)', text):
+        t, acc = m.group(1), m.group(2)
+        rest = text[m.end():text.find('\n    inline ', m.end()) if '\n    inline ' in text[m.end():] else len(text)]
+        k = re.search(r'\b(k[A-Z]\w*)\b(?: \+ i \* 0x([0-9a-fA-F]+))?', rest)
+        if k and k.group(1) in consts and t in fields:
+            out[acc] = (consts[k.group(1)], int(k.group(2), 16) if k.group(2) else None, fields[t])
+    return out
+
+
 def routines(text):
     """Each DC_ROUTINE / DC_OVERLAY_ROUTINE: (where it starts, overlay or not, its arguments, its body), the macro's
     parentheses and the body's braces matched (one-line bodies and arguments over two lines too)."""
@@ -81,6 +101,8 @@ def routines(text):
 
 def main(src_dir, gen_dir):
     bodies = generated(gen_dir)
+    typed = views(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
+    view_ref = re.compile(r'\b(%s)\(call\.ram(?:, (\d+))?\)\.(\w+)' % '|'.join(sorted(typed, key=len, reverse=True)))
     # every code address the generated code knows (bodies and resume labels): a routine may pass another's
     labels = {int(x, 16) for body in bodies.values() for x in re.findall(r'case 0x([0-9a-f]+)u:', body)}
     labels |= {address for _, address in bodies}
@@ -131,6 +153,13 @@ def main(src_dir, gen_dir):
                     v = before[-1]
                     if 0x100000 <= v < 0x20000000 and not any(v <= x < v + 0x1000 for x in known):
                         findings.append(f'constant {where}: {k} {v:#x}')
+            for acc, e, f in sorted(set(view_ref.findall(code))):
+                base, size, offs = typed[acc]
+                if f not in offs:
+                    continue
+                x = base + (int(e) * size if e and size else 0) + offs[f]
+                if x not in known and not any(lo <= x < hi for lo, hi in HARDWARE):
+                    findings.append(f'view {where}: {acc}{"[" + e + "]" if e else ""}.{f} {x:#x}')
             for x in sorted(values):
                 if (0x100000 <= x < 0x20000000 and x not in known and x not in labels
                         and not any(lo <= x < hi for lo, hi in HARDWARE)):

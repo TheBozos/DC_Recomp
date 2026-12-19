@@ -1636,7 +1636,7 @@ namespace dc::game
         case 0x1009c4: goto L1009c4;
         default: break;
         }
-        call.callGuest(8, r[4].uw[0], 0);
+        call.tailCall(r[4].uw[0]); // not a case of the table: dispatched (bozo_call_indirect)
         return;
     L100980:
         r[4].ud[0] = sx(0xffffffff);
@@ -12333,7 +12333,7 @@ namespace dc::game
         case 0x111dd8: goto L111dd8;
         default: break;
         }
-        call.callGuest(8, r[4].uw[0], 0);
+        call.tailCall(r[4].uw[0]); // not a case of the table: dispatched (bozo_call_indirect)
         return;
     L111b1c:
         r[2].ud[0] = bozo::lwl(call.ram, call.ctx, call.rt, (r[16].uw[0] + 0x3), r[2].ud[0]);
@@ -14237,7 +14237,7 @@ namespace dc::game
         case 0x105ba4: goto L105ba4;
         default: break;
         }
-        call.callGuest(8, r[4].uw[0], 0);
+        call.tailCall(r[4].uw[0]); // not a case of the table: dispatched (bozo_call_indirect)
         return;
     L105ba4:
         r[2].ud[0] = 1;
@@ -16328,7 +16328,7 @@ namespace dc::game
         case 0x1073e8: goto L1073e8;
         default: break;
         }
-        call.callGuest(8, r[4].uw[0], 0);
+        call.tailCall(r[4].uw[0]); // not a case of the table: dispatched (bozo_call_indirect)
         return;
     L1070ec:
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0x90)));
@@ -17790,7 +17790,7 @@ namespace dc::game
         case 0x108384: goto L108384;
         default: break;
         }
-        call.callGuest(8, r[4].uw[0], 0);
+        call.tailCall(r[4].uw[0]); // not a case of the table: dispatched (bozo_call_indirect)
         return;
     L107e80:
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0x1d1)));

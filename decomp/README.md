@@ -76,7 +76,9 @@ call to it, direct or indirect, reaches the decompiled routine.
   callee called directly, with no checkpoint) is `call.tailCall(callee)` after `r[29]` is set back: `callGuest` would
   charge a checkpoint and 8 cycles the original does not, and the frame left on would return with sp one frame low (the
   check found both in `sceVu0RotMatrix` and `sceVu0LightColorMatrix`; 21 tail calls, 10 of them popping a frame). Where
-  the generated code makes it with `bozo_tail_call` (`sceResetttyinit`), the routine calls that too.
+  the generated code makes it with `bozo_tail_call` (`sceResetttyinit`), the routine calls that too. A jump table's
+  target that is none of its cases is dispatched as the generated code does (`bozo_call_indirect`: no checkpoint, ra
+  kept), which is `call.tailCall(target)` too (8 routines; TMB's review of the shared library copies found it).
 - Every register is compared at a routine's return, the dead ones too: `at` (r1) left as the original leaves it (the
   page of the last global it wrote, `InitEastKingEvent`), and the temporaries.
 - Guest code is called on the thread's context (`call.callGuest(8, callee, site)`), so its own stops are taken as the

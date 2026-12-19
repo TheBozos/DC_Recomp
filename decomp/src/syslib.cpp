@@ -7129,7 +7129,7 @@ namespace dc::game
         case 0x116060: goto L116060;
         default: break;
         }
-        call.callGuest(8, r[4].uw[0], 0);
+        call.tailCall(r[4].uw[0]); // not a case of the table: dispatched (bozo_call_indirect)
         return;
     L115f0c:
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0x1)));

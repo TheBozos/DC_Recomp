@@ -4291,7 +4291,7 @@ namespace dc::game
         case 0x205554: goto L205554;
         default: break;
         }
-        call.callGuest(8, r[2].uw[0], 0);
+        call.tailCall(r[2].uw[0]); // not a case of the table: dispatched (bozo_call_indirect)
         return;
     L205504:
         r[3].ud[0] = sx(r[17].uw[0] << 1);

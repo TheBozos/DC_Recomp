@@ -75,7 +75,7 @@ namespace dc::game
         if (call.callGuest(8, kMemset, 0x213e7c))
             return;
     cleared:
-        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[17].uw[0]));
         r[5].ud[0] = 1;
         r[6].ud[0] = sx(r[16].uw[0] + 4);
         r[7].ud[0] = sx(r[16].uw[0] + 0x18);
@@ -2121,9 +2121,9 @@ namespace dc::game
         DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
         r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
         word(call, r[18].uw[0] + 0xc) = r[2].uw[0];
-        word(call, r[18].uw[0] + 0x8) = r[19].uw[0];
+        DC_MEMBER(CMemoryCardAccess, errorFileNo, call.ram, r[18].uw[0] + 0x8) = r[19].uw[0];
         r[2].ud[0] = 1;
-        word(call, r[18].uw[0]) = r[2].uw[0];
+        DC_MEMBER(CMemoryCardAccess, errorKind, call.ram, r[18].uw[0]) = r[2].uw[0];
         goto L215a00;
     L2158b0:
         r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[20].uw[0]));
@@ -2162,7 +2162,7 @@ namespace dc::game
             return;
     L215930:
         r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1c8));
+        r[2].ud[0] = sx(DC_FIELD(CSaveData, mapNo, call.ram, r[2].uw[0]));
         word(call, r[17].uw[0] + 0x30) = r[2].uw[0];
         r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
         if (call.callGuest(8, 0x157bb0, 0x215948)) // CSaveData::GetPlayTime

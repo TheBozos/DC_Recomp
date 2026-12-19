@@ -530,7 +530,7 @@ namespace dc::game
             return;
     L188dc0:
         r[21].ud[0] = sx(r[2].uw[0] + 0x1);
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x40));
+        r[2].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, r[19].uw[0]));
         if (r[2].ud[0] == 0)
             goto L188dd4;
         r[21] = r[20];

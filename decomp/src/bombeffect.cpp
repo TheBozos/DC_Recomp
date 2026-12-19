@@ -139,17 +139,17 @@ namespace dc::game
         r[2].ud[0] = 0x41f00000;
         f[0] = r[2].uw[0];
         f[0] = bozo::fmul(call.ctx, f[0], f[20]);
-        word(call, r[17].uw[0] + 0x10) = f[0];
-        word(call, r[17].uw[0] + 0x14) = f[0];
-        word(call, r[17].uw[0] + 0x18) = 0;
+        DC_FIELD(CShockWave, sizeGrowth, call.ram, r[17].uw[0]) = f[0];
+        DC_FIELD(CShockWave, baseSize, call.ram, r[17].uw[0]) = f[0];
+        DC_FIELD(CShockWave, size, call.ram, r[17].uw[0]) = 0;
         r[2].ud[0] = 0x41700000;
         f[0] = r[2].uw[0];
         f[0] = bozo::fmul(call.ctx, f[0], f[20]);
-        word(call, r[17].uw[0] + 0x1c) = f[0];
-        word(call, r[17].uw[0] + 0x20) = 0;
-        word(call, r[17].uw[0] + 0x24) = 0;
+        DC_FIELD(CShockWave, duration, call.ram, r[17].uw[0]) = f[0];
+        DC_FIELD(CShockWave, phase, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(CShockWave, alpha, call.ram, r[17].uw[0]) = 0;
         r[2].ud[0] = 1;
-        word(call, r[17].uw[0] + 0x28) = r[2].uw[0];
+        DC_FIELD(CShockWave, active, call.ram, r[17].uw[0]) = r[2].uw[0];
         goto L1d5b00;
     L1d5af0:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);

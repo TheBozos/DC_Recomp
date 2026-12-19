@@ -194,7 +194,7 @@ namespace dc::game
         r[1].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 501 ? 1 : 0;
         if (r[1].ud[0] != 0)
             return;
-        word(call, r[4].uw[0]) = 0;
+        DC_MEMBER(CDebugFont, textLen, call.ram, r[4].uw[0]) = 0;
     }
 
     // void EdOutPutFile(): with the debug print on and a font, its text written to a file (0x29A270, mode 0x602).

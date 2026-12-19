@@ -5427,7 +5427,7 @@ namespace dc::game
         r[18] = r[8];
         r[4] = r[5];
         r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x186d34))
             return;
@@ -5591,7 +5591,7 @@ namespace dc::game
         call.open(0x50, saves);
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
-        r[16].ud[0] = sx(word(call, r[4].uw[0] + 0xc98));
+        r[16].ud[0] = sx(DC_FIELD(CCharacter, clothWind, call.ram, r[4].uw[0]));
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).npcStop);
         if (r[2].ud[0] != 0)
@@ -5600,21 +5600,21 @@ namespace dc::game
         word(call, call.sp() + 0x44) = 0;
         word(call, call.sp() + 0x48) = 0;
         r[5].ud[0] = sx(call.sp() + 0x40);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x1c));
         if (call.callGuest(8, r[25].uw[0], 0x198820))
             return;
     L198820:
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x198838))
             return;
     L198838:
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x90));
         if (call.callGuest(8, r[25].uw[0], 0x198850))
             return;
@@ -5676,7 +5676,7 @@ namespace dc::game
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[5] = {};
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x94));
         if (call.callGuest(8, r[25].uw[0], 0x198928))
             return;

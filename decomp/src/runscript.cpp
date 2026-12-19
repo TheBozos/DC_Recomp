@@ -667,11 +667,11 @@ namespace dc::game
     L23da80:
         r[4].ud[0] = 2;
         r[3].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
-        word(call, r[3].uw[0]) = r[4].uw[0];
+        DC_FIELD(ScriptStackData, type, call.ram, r[3].uw[0]) = r[4].uw[0];
         r[4].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] + 0x8);
         DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[3].uw[0];
-        word(call, r[4].uw[0] + 0x4) = r[16].uw[0];
+        DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]) = r[16].uw[0];
         goto out;
     out:
         call.close(0x30, saves);

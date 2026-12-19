@@ -22292,7 +22292,7 @@ namespace dc::game
         r[3].ud[0] = sx(opNoroiMotion(call.ram, 0).firstFrame);
         r[1].ud[0] = 0x1df0000;
         r[2].ud[0] = sx(opChara(call.ram, 6).keyData);
-        word(call, r[2].uw[0]) = r[3].uw[0];
+        DC_FIELD(MotionInfo, startFrame, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[1].ud[0] = 0x1dd0000;
         r[3].ud[0] = sx(opNoroiMotion(call.ram, 0).length);
         r[1].ud[0] = 0x1df0000;
@@ -22332,7 +22332,7 @@ namespace dc::game
         r[4].ud[0] = sx(opDancerMotion(call.ram, 0).firstFrame);
         r[1].ud[0] = 0x1df0000;
         r[3].ud[0] = sx(opChara(call.ram, 7).keyData);
-        word(call, r[3].uw[0]) = r[4].uw[0];
+        DC_FIELD(MotionInfo, startFrame, call.ram, r[3].uw[0]) = r[4].uw[0];
         r[1].ud[0] = 0x1dd0000;
         r[4].ud[0] = sx(opDancerMotion(call.ram, 0).length);
         r[1].ud[0] = 0x1df0000;

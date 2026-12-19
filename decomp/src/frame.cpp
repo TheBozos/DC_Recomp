@@ -1939,7 +1939,7 @@ namespace dc::game
             return;
     L1294d8:
         f[23] = f[0];
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x108)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, billboard, call.ram, r[18].uw[0])));
         r[2].ud[0] = r[3].ud[0] & 0x2;
         if (r[2].ud[0] == 0)
             goto L12954c;

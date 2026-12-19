@@ -314,7 +314,7 @@ namespace dc::game
         r[4].ud[0] = sx(DC_FIELD(ObjectHandle, mapParts, call.ram, r[4].uw[0]));
         if (r[4].ud[0] == 0)
             goto L18ac90;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x88));
         if (call.callGuest(8, r[25].uw[0], 0x18ac88))
             return;
@@ -377,7 +377,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto L18ad40;
         r[4] = r[3];
-        r[25].ud[0] = sx(word(call, r[3].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[3].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8c));
         if (call.callGuest(8, r[25].uw[0], 0x18ad38))
             return;
@@ -1740,10 +1740,10 @@ namespace dc::game
     L1978cc:
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).player);
-        word(call, r[3].uw[0] + 0xc68) = 0;
-        word(call, r[3].uw[0] + 0xc64) = 0;
+        DC_FIELD(CCharacter, motionNo, call.ram, r[3].uw[0]) = 0;
+        DC_FIELD(CCharacter, motionFlags, call.ram, r[3].uw[0]) = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
-        word(call, r[3].uw[0] + 0xc60) = r[2].uw[0];
+        DC_FIELD(CCharacter, motionOverride, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[16] = {};
         goto L197954;
     L1978f0:

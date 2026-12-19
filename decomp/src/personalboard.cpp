@@ -1016,7 +1016,7 @@ namespace dc::game
         r[2].ud[0] = sx(DC_FIELD(PersonalBoard, tab, call.ram, r[2].uw[0]));
         if (sd(r[2].ud[0]) >= 0)
             goto L22ea34;
-        word(call, r[4].uw[0]) = r[3].uw[0];
+        DC_MEMBER(PersonalBoard, tab, call.ram, r[4].uw[0]) = r[3].uw[0];
     L22ea34:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1047,7 +1047,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L22eaa8;
-        word(call, r[3].uw[0]) = 0;
+        DC_MEMBER(PersonalBoard, tab, call.ram, r[3].uw[0]) = 0;
     L22eaa8:
         r[2].ud[0] = sx(w.pbBoard);
         r[2].ud[0] = sx(DC_FIELD(PersonalBoard, tab, call.ram, r[2].uw[0]));
@@ -1131,7 +1131,7 @@ namespace dc::game
         r[4].ud[0] = sx(DC_FIELD(PersonalBoard, topRow, call.ram, r[4].uw[0]));
         if (sd(r[4].ud[0]) >= 0)
             goto L22eba4;
-        word(call, r[5].uw[0]) = 0;
+        DC_MEMBER(PersonalBoard, topRow, call.ram, r[5].uw[0]) = 0;
     L22eba4:
         r[6].ud[0] = sx(w.pbBoard);
         r[5].ud[0] = sx(DC_FIELD(PersonalBoard, topRow, call.ram, r[6].uw[0]));
@@ -1255,9 +1255,9 @@ namespace dc::game
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L22ed54;
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(PersonalBoard, topRow, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-        word(call, r[4].uw[0]) = r[2].uw[0];
+        DC_MEMBER(PersonalBoard, topRow, call.ram, r[4].uw[0]) = r[2].uw[0];
     L22ed54:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1300,9 +1300,9 @@ namespace dc::game
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L22edf8;
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(PersonalBoard, topRow, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        word(call, r[4].uw[0]) = r[2].uw[0];
+        DC_MEMBER(PersonalBoard, topRow, call.ram, r[4].uw[0]) = r[2].uw[0];
     L22edf8:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1898,7 +1898,7 @@ namespace dc::game
         r[3].ud[0] = sx(DC_FIELD(PersonalBoard, heldEquipSlot, call.ram, r[3].uw[0]));
         if (sd(r[3].ud[0]) < 0)
             goto L22f694;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(static_cast<uint8_t>(DC_MEMBER(PersonalBoard, heldEquipSlot, call.ram, r[4].uw[0]))));
         r[3].ud[0] = sx(w.pbWeapons);
         r[3].ud[0] = sx(r[17].uw[0] + r[3].uw[0]);
         byte(call, r[3].uw[0] + 0x4340) = static_cast<uint8_t>(r[4].uw[0]);
@@ -2071,7 +2071,7 @@ namespace dc::game
             return;
     L22f888:
         r[18] = r[2];
-        r[3].ud[0] = sx(word(call, r[23].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(PersonalBoard, page, call.ram, r[23].uw[0]));
         if (r[3].ud[0] == 0)
             goto L22f8ac;
         r[2].ud[0] = 2;

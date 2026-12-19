@@ -212,7 +212,7 @@ namespace dc::game
     }
     second:
         r[4].ud[0] = sx(w.escapeMes);
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x16bc));
+        r[5].ud[0] = sx(DC_FIELD(ClsMes, mesId, call.ram, r[4].uw[0]));
         r[6].ud[0] = sx(call.sp() + 0xd0);
         if (call.callGuest(8, 0x14fd60, 0x20f1e0)) // ClsMes::NeedMesWinWH
             return;
@@ -221,7 +221,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] - r[3].uw[0]);
         r[4].ud[0] = sx(r[16].uw[0] - 0x26);
         r[3].ud[0] = sx(w.escapeMes);
-        word(call, r[3].uw[0]) = r[4].uw[0];
+        DC_FIELD(ClsMes, x, call.ram, r[3].uw[0]) = r[4].uw[0];
         r[4].ud[0] = 0x140;
         word(call, r[3].uw[0] + 4) = 0x140;
         r[3].ud[0] = 1;

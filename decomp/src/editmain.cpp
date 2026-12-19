@@ -2588,7 +2588,7 @@ namespace dc::game
     height:
         r[2].ud[0] = sx(world().nowFocusParts);
         r[4].ud[0] = sx(world().mapNo);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0xf0));
+        r[5].ud[0] = sx(DC_FIELD(CMapParts, partsNo, call.ram, r[2].uw[0]));
         if (call.callGuest(8, 0x218cc0, 0x180a7c)) // GetAtraMsgNo
             return;
     msgNo:
@@ -4254,7 +4254,7 @@ namespace dc::game
             goto L17aac8;
         r[4].ud[0] = sx(world().talkCamera);
         r[5].ud[0] = 1;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
+        r[25].ud[0] = sx(DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x17a1c0))
             return;
@@ -4291,7 +4291,7 @@ namespace dc::game
             goto L17a23c;
         r[4].ud[0] = sx(world().talkCamera);
         r[5].ud[0] = 1;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
+        r[25].ud[0] = sx(DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x17a23c))
             return;
@@ -4344,7 +4344,7 @@ namespace dc::game
     L17a2d8:
         r[4].ud[0] = sx(world().talkCamera);
         r[5].ud[0] = 1;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
+        r[25].ud[0] = sx(DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x17a2f0))
             return;
@@ -4365,7 +4365,7 @@ namespace dc::game
     L17a320:
         r[4].ud[0] = sx(world().talkCamera);
         r[5].ud[0] = 1;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
+        r[25].ud[0] = sx(DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x17a338))
             return;
@@ -4393,7 +4393,7 @@ namespace dc::game
     L17a380:
         r[4].ud[0] = sx(world().talkCamera);
         r[5].ud[0] = 1;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
+        r[25].ud[0] = sx(DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x17a398))
             return;
@@ -4468,7 +4468,7 @@ namespace dc::game
         w.edFadeFrames = r[2].uw[0];
         r[4].ud[0] = sx(world().talkCamera);
         r[5].ud[0] = 1;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
+        r[25].ud[0] = sx(DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x17a49c))
             return;
@@ -4846,7 +4846,7 @@ namespace dc::game
         w.edLoadFrames = r[2].uw[0];
         r[4].ud[0] = sx(world().talkCamera);
         r[5].ud[0] = 1;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
+        r[25].ud[0] = sx(DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x17a98c))
             return;

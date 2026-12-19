@@ -6741,7 +6741,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L240cac;
         r[4].ud[0] = sx(r[4].uw[0] + 0x1250);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_MEMBER(CFish, secondModelVtable, call.ram, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xac));
         if (call.callGuest(8, r[25].uw[0], 0x240ca4))
             return;
@@ -7012,7 +7012,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[4].ud[0] = sx(r[4].uw[0] + 0x1250);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_MEMBER(CFish, secondModelVtable, call.ram, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x240fec))
             return;
@@ -7068,7 +7068,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[4].ud[0] = sx(r[4].uw[0] + 0x1250);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_MEMBER(CFish, secondModelVtable, call.ram, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
         if (call.callGuest(8, r[25].uw[0], 0x24107c))
             return;

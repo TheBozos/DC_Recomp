@@ -14,7 +14,8 @@ the check cannot see in a routine no scenario reaches.
   whose address (the instance's base, its element, the field's offset) the original never forms, as for a constant: a
   view's mistyped base or offset shows here.
 - member: a member reached through a pointer (`DC_FIELD(CFrame, parent, call.ram, r[16].uw[0])`, tools/memview.py)
-  at an offset no load or store of the original takes (0 aside): a member at the wrong offset shows here.
+  at an offset no load or store of the original takes (0 aside): a member at the wrong offset shows here; one named at
+  its own address (`DC_MEMBER`, tools/memflow.py) must be a member its type has, at an offset the original takes.
 
 One line a finding; none: no line.
 """
@@ -115,6 +116,7 @@ def main(src_dir, gen_dir):
     typed = views(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
     layout = members(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
     dc_field = re.compile(r'\bDC_FIELD\((\w+), (\w+), call\.ram, ')
+    dc_member = re.compile(r'\bDC_MEMBER\((\w+), (\w+), call\.ram, (?:r\[\d+\]\.uw\[0\]|call\.arg\(\d\))(?: \+ 0x([0-9a-f]+))?\)')
     view_ref = re.compile(r'\b(%s)\(call\.ram(?:, (\d+))?\)\.(\w+)' % '|'.join(sorted(typed, key=len, reverse=True)))
     # every code address the generated code knows (bodies and resume labels): a routine may pass another's
     labels = {int(x, 16) for body in bodies.values() for x in re.findall(r'case 0x([0-9a-f]+)u:', body)}
@@ -178,6 +180,12 @@ def main(src_dir, gen_dir):
                 o = layout.get(t, {}).get(f)
                 if o is None or o not in taken:
                     findings.append(f'member {where}: {t}::{f} ' + ('(no such member)' if o is None else f'{o:#x}'))
+            # DC_MEMBER: the address as the original forms it (its offset one the original takes), the member one the
+            # type has
+            for t, f, x in sorted(set(dc_member.findall(code))):
+                o = int(x, 16) if x else 0
+                if f not in layout.get(t, {}) or o not in taken:
+                    findings.append(f'member {where}: {t}::{f} at + {o:#x}')
             for x in sorted(values):
                 if (0x100000 <= x < 0x20000000 and x not in known and x not in labels
                         and not any(lo <= x < hi for lo, hi in HARDWARE)):

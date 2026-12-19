@@ -1410,7 +1410,7 @@ namespace dc::game
             return;
     runBoxes:
         r[4].ud[0] = sx(w.ebCharacter);
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0xc68));
+        r[5].ud[0] = sx(DC_FIELD(CCharacter, motionNo, call.ram, r[4].uw[0]));
         if (call.callGuest(8, kMotionInfo, 0x168f98))
             return;
     motionInfo:

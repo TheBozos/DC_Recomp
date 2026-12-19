@@ -4054,7 +4054,7 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x1d0);
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x16)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[19].uw[0])));
         r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f93ec;
@@ -11062,7 +11062,7 @@ namespace dc::game
             return;
     L20fa80:
         r[16] = r[2];
-        r[17].ud[0] = sx(word(call, r[17].uw[0] + 0xf0));
+        r[17].ud[0] = sx(DC_FIELD(WeaponHave, starTotal, call.ram, r[17].uw[0]));
         r[1].ud[0] = sd(r[17].ud[0]) < 50 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L20fa98;

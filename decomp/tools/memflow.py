@@ -1,0 +1,397 @@
+"""Name the members a routine reaches through registers that point into a typed object (decomp/README.md, "Members
+through registers"): memview.py's `this`, arguments and world pointers, followed through the routine.
+
+  python decomp/tools/memflow.py [--ptrs <json>] [--pointees <json>] [--write]
+  python decomp/tools/memflow.py --infer <pointees.json>
+
+In each routine a register's type is what the text makes certain, read from the top down:
+- on entry, a method's `this` (r4) and its pointer and reference arguments to classes with a type (memview.params);
+- a load of one of the world's pointer fields (memview's ptr: pairs, from `--ptrs <json>`: {field: Type});
+- the fixed address of a view's object (`r[2].ud[0] = 0x1d900d0;`, or a named constant `kShopMenu`): that object's
+  type, at the offset the address has inside it (in the overlays' shared range, where the dungeon's and the title's
+  objects lie at the same addresses, the object whose accessor the routine's module uses elsewhere, if only one is);
+- a copy of a typed register (`r[17] = r[16];`), and a typed register plus a constant (`sx(r[16].uw[0] + 0x40)`: the
+  same object, 0x40 further on, while that stays inside it);
+- an array object's address (a view with a count) plus an index the text shows to be a multiple of the element's size
+  (a value shifted left by at least the size's power of two): an element, at the same offset inside it.
+Anything else written to a register forgets its type; so does a label a jump reaches (another path joins there) and,
+for a register calls don't keep (all but s0-s8), a call (a resume label, which only the resume dispatch names, follows
+its call: the registers there are the call's). An assignment inside an `if` block (a branch-likely's delay slot, run on one
+path only) forgets the register's type too. `this` copied into a saved register before any branch or label, the
+register written nowhere else, stays `this` to the end (memview's rule).
+
+An access through a typed register at a member's offset gets the member's name: at the object's start,
+`DC_FIELD(Type, member, call.ram, r[16].uw[0])` (memview's form); inside it, `DC_MEMBER(Type, member, call.ram,
+r[16].uw[0] + 0x8)`: the address as the original forms it, named. The width rules are recview's. What the text
+doesn't make certain stays as it was.
+"""
+import glob
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import memview  # noqa: E402
+
+OVERLAY = (0x1DC4414, 0x1F06B00)  # the dungeon's and the title's overlays share these addresses
+ASSIGN = re.compile(r'^\s*r\[(\d+)\](?:\.ud\[0\])? = (.*?);\s*$')
+CONST = re.compile(r'^(?:sx\()?(0x[0-9a-f]+|k[A-Z]\w*)\)?(?:u)?$')
+
+
+def instances(text):
+    """[(base, count, size, Type, accessor)] of records.h's views (their constants, accessors and sizes)."""
+    consts = {k: int(v, 16) for k, v in re.findall(r'constexpr uint32_t (k\w+) = 0x([0-9a-fA-F]+);', text)}
+    sizes = {t: int(s, 16) for t, s in re.findall(r'static_assert\(sizeof\((\w+)\) == 0x([0-9A-Fa-f]+)\)', text)}
+    real = {t: int(s, 16) for t, s in re.findall(r'struct (\w+)\n.*?the object is 0x([0-9A-Fa-f]+) bytes', text, re.S)}
+    out = []
+    for m in re.finditer(r'inline (\w+?)(?:Fields)? &?(\w+)\(uint8_t \*ram(, uint32_t i)?\)', text):
+        t = m.group(1)
+        rest = text[m.end():m.end() + 300]
+        k = re.search(r'\b(k[A-Z]\w*)\b(?: \+ i \* 0x([0-9a-fA-F]+))?', rest)
+        if not k or k.group(1) not in consts or t not in sizes:
+            continue
+        count = re.search(r'constexpr uint32_t %s = 0x[0-9a-fA-F]+; // (\d+) of them' % k.group(1), text)
+        size = int(k.group(2), 16) if k.group(2) else real.get(t, sizes[t])
+        out.append((consts[k.group(1)], int(count.group(1)) if count else 1, size, t, m.group(2)))
+    return out, consts
+
+
+def conditional(body, k):
+    """Whether line k is inside an `if` / `else` block (run on one path only)."""
+    ind = len(body[k]) - len(body[k].lstrip())
+    for j in range(k - 1, -1, -1):
+        code = body[j].split('//')[0]
+        if not code.strip():
+            continue
+        i = len(code) - len(code.lstrip())
+        if i < ind and code.strip() != '{':
+            s = code.strip()
+            return s.startswith(('if ', 'if(', 'else', '} else'))
+        if i < ind and code.strip() == '{':
+            # the opener of a plain block: what comes before it says (an `if (...)` line followed by `{`)
+            for jj in range(j - 1, -1, -1):
+                prev = body[jj].split('//')[0]
+                if prev.strip():
+                    return prev.strip().startswith(('if ', 'if(', 'else', '} else')) and \
+                        len(prev) - len(prev.lstrip()) == i
+            return False
+    return False
+
+
+def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=None, acc=None, module=None, used=None):
+    """Rewrite one routine's lines (body) in place."""
+    typed = dict(typed0)  # register -> (Type, offset into it)
+    shifted = {}  # register -> k: it holds some value << k
+    arrays = {}  # register -> element size: typed from an array object's address (its elements one after the other)
+    # the labels some path jumps to: a label only the resume dispatch names (`case 0x...: goto L...;`) follows a call
+    # and is reached from it alone (falling through, or resuming), with the registers the call left
+    joins = set()
+    for line in body:
+        code = line.split('//')[0]
+        if not code.strip().startswith('case '):
+            joins.update(re.findall(r'goto (\w+);', code))
+    for k, line in enumerate(body):
+        code, sep, comment = line.partition('//')
+        if memview.LABEL.match(code):
+            if code.strip()[:-1] in joins:
+                typed = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
+                shifted, arrays = {}, {}
+            continue
+        if 'callGuest' in code or 'checkpoint' in code:
+            typed = {r: v for r, v in typed.items() if r in memview.CALLEE_SAVED}
+            shifted = {r: v for r, v in shifted.items() if r in memview.CALLEE_SAVED}
+            arrays = {r: v for r, v in arrays.items() if r in memview.CALLEE_SAVED}
+
+        def rep(m):
+            g = next(n for n in '123' if m.group('r' + n) or m.group('a' + n))
+            r = 4 + int(m.group('a' + g)) if m.group('a' + g) else int(m.group('r' + g))
+            if r not in typed:
+                return m.group(0)
+            T, off = typed[r]
+            size, fields = types[T]
+            o = int(m.group('o' + g) or '0', 16)
+            at = off + o
+            hit = fields.get(at)
+            if hit is None or (size and at >= size):
+                counts['raw'] += 1
+                return m.group(0)
+            if m.group('acc'):
+                w, signed = memview.W[m.group('acc')], False
+            elif m.group('bits'):
+                w, signed = int(m.group('bits')) // 8, m.group('u') != 'u'
+            else:
+                w, signed = {'sbyte': 1, 'shalf': 2}[m.group('sx')], 'widen'
+            reg = f'call.arg({m.group("a" + g)})' if m.group('a' + g) else f'r[{r}].uw[0]'
+            f, fw = hit
+            if off == 0:
+                ref = f'DC_FIELD({T}, {f}, call.ram, {reg})'
+            else:
+                ref = f'DC_MEMBER({T}, {f}, call.ram, {reg}{" + 0x%x" % o if o else ""})'
+            after = code[m.end():].lstrip()
+            write = (after.startswith('=') and not after.startswith('==')) or re.match(r'[-+*/&|^]=|\+\+|--', after)
+            plain = after.startswith('=') and not after.startswith('==')
+            if signed == 'widen':
+                if w > fw:
+                    counts['raw'] += 1
+                    return m.group(0)
+                counts['cast'] += 1
+                return f'static_cast<uint64_t>(static_cast<int64_t>(static_cast<int{8 * w}_t>({ref})))'
+            if w == fw and (not signed or plain):
+                counts['field'] += 1
+                return ref
+            if w == fw and not write:
+                counts['cast'] += 1
+                return f'static_cast<int{8 * w}_t>({ref})'
+            if w < fw and not write:
+                counts['cast'] += 1
+                return f'static_cast<{"" if signed else "u"}int{8 * w}_t>({ref})'
+            counts['raw'] += 1
+            return m.group(0)
+
+        code = memview.ACC.sub(rep, code)
+        body[k] = code + sep + comment
+        # what this line writes: a typed value, or the register forgets its type
+        a = ASSIGN.match(code)
+        new = None
+        newshift = newarray = None
+        if a:
+            dst, src = int(a.group(1)), a.group(2).strip()
+            sh = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] << (\d+)\)$', src)
+            ix = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] \+ r\[(\d+)\]\.uw\[0\]\)$', src)
+            if sh:
+                newshift = int(sh.group(2))
+            elif ix:
+                # an array object's element: its address plus an index some multiple of the element's size (a value
+                # shifted left by at least the size's power of two)
+                for base, other in ((int(ix.group(1)), int(ix.group(2))), (int(ix.group(2)), int(ix.group(1)))):
+                    if base in arrays and other in shifted and base in typed:
+                        size = arrays[base]
+                        if size & (size - 1) == 0 and (1 << shifted[other]) % size == 0:
+                            new, newarray = typed[base], size
+                            break
+            c = re.match(r'^r\[(\d+)\]$', src)
+            p = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] \+ 0x([0-9a-f]+)\)$', src)
+            w = re.match(r'^(?:sx\()?(?:world\(\)|w)\.(\w+)\)?$', src)
+            k2 = CONST.match(src)
+            if c and int(c.group(1)) in typed:
+                new = typed[int(c.group(1))]
+            elif p and int(p.group(1)) in typed:
+                T, off = typed[int(p.group(1))]
+                at = off + int(p.group(2), 16)
+                if types[T][0] and at < types[T][0]:
+                    new = (T, at)
+            elif w and w.group(1) in ptrs:
+                new = (ptrs[w.group(1)], 0)
+            elif pointees:
+                for rx, f in LOAD_KEY:
+                    lm = rx.match(src)
+                    if lm:
+                        c = pointees.get(f(lm, acc) or '')
+                        if c in types:
+                            new = (c, 0)
+                        break
+            elif k2:
+                x = int(k2.group(1), 16) if k2.group(1).startswith('0x') else consts.get(k2.group(1))
+                if x is not None and x >= 0x100000:
+                    hits = [(base, size, T, a) for base, count, size, T, a in objects if base <= x < base + count * size]
+                    if OVERLAY[0] <= x < OVERLAY[1]:
+                        # the dungeon's and the title's objects share these addresses: the one this routine's module
+                        # names elsewhere (its accessor used in the module's routines), when only one is
+                        hits = [h for h in hits if module in used.get(h[3], ())]
+                    if len(hits) == 1:
+                        base, size, T, _ = hits[0]
+                        new = (T, (x - base) % size)
+                        count = next(c for b, c, s_, t_, a_ in objects if b == base and t_ == T)
+                        newarray = size if count > 1 else None
+            if new is not None and conditional(body, k):
+                new = None
+        for wr in memview.WRITE.finditer(code):
+            r = int(wr.group(1))
+            typed.pop(r, None)
+            shifted.pop(r, None)
+            arrays.pop(r, None)
+            if r in pinned and k != pinned[r]:
+                del pinned[r]
+        if a and new is not None:
+            typed[int(a.group(1))] = new
+            if newarray:
+                arrays[int(a.group(1))] = newarray
+        if a and newshift is not None and not conditional(body, k):
+            shifted[int(a.group(1))] = newshift
+
+
+# A class's base, where the code shows one (its members first in the derived class's layout, the derived class's
+# objects passed to the base's methods).
+BASES = {'CFrameVu1': 'CFrame', 'CCamera': 'CFrame', 'CCameraFollow': 'CCamera', 'CMainChara': 'CCharacter',
+         'CNPCharacter': 'CCharacter', 'CCharacter': 'CObject', 'CObjectFrame': 'CObject', 'CVisualVu1': 'CVisual',
+         'CVisualMDTVu1': 'CVisualVu1', 'CVisualShadow': 'CVisualMDTVu1', 'CCollisionMDT': 'CCollision'}
+
+LOAD_KEY = [
+    (re.compile(r'^sx\(DC_(?:FIELD|MEMBER)\((\w+), (\w+), call\.ram, [^)]*\)\)$'), lambda m, acc: f'{m.group(1)}.{m.group(2)}'),
+    (re.compile(r'^sx\((\w+)\(call\.ram(?:, \d+)?\)\.(\w+)\)$'),
+     lambda m, acc: f'{acc[m.group(1)]}.{m.group(2)}' if m.group(1) in acc else None),
+    (re.compile(r'^(?:sx\()?(?:world\(\)|w)\.(\w+)\)?$'), lambda m, acc: f'world.{m.group(1)}'),
+]
+
+
+def infer(out):
+    """Which type a pointer member (or a world or view field) points to, from the calls the code passes its value to:
+    a routine's mangled name types its arguments (`r[4]` of a CFrame method is a CFrame; `P6CFrame` in r5 too). A
+    member every such call agrees on is written to <out> ({"CCharacter.rootFrame": "CFrame"}), with its evidence."""
+    text = open(memview.RECORDS, encoding='utf-8').read()
+    acc = {a: t for t, a in re.findall(r'inline (\w+?)(?:Fields)? &?(\w+)\(uint8_t \*ram', text)}
+    names = {}  # routine address -> mangled name
+    files = sorted(glob.glob(os.path.join(memview.SRC, '*.cpp')))
+    for fn in files:
+        for a, n in re.findall(r'DC_(?:OVERLAY_)?ROUTINE\(\s*(?:\w+,\s*)?0x([0-9a-f]+),\s*"([^"]+)"', open(fn, encoding='utf-8').read()):
+            names[int(a, 16)] = n
+    evidence = {}
+    for fn in files:
+        src = open(fn, encoding='utf-8').read()
+        kconst = {k: int(v, 16) for k, v in re.findall(r'\b(k[A-Z]\w*) = (0x[0-9a-fA-F]+)\b', src)}
+        lines = src.split('\n')
+        starts = memview.routines(lines)
+        for i, (k, m) in enumerate(starts):
+            end = starts[i + 1][0] if i + 1 < len(starts) else len(lines)
+            body = lines[k:end]
+            joins = set()
+            for line in body:
+                code = line.split('//')[0]
+                if not code.strip().startswith('case '):
+                    joins.update(re.findall(r'goto (\w+);', code))
+            keyed = {}
+            for line in body:
+                code = line.split('//')[0]
+                if memview.LABEL.match(code):
+                    if code.strip()[:-1] in joins:
+                        keyed = {}
+                    continue
+                g = re.search(r'callGuest\(\d+, (0x[0-9a-f]+|k[A-Z]\w*),', code)
+                if g:
+                    target = int(g.group(1), 16) if g.group(1).startswith('0x') else kconst.get(g.group(1))
+                    name = names.get(target)
+                    if name:
+                        typed = dict(memview.params(name) or [])
+                        mm = memview.METHOD.match(name)
+                        if mm:
+                            typed[4] = mm.group(3)[:int(mm.group(2))]
+                        for reg, key in keyed.items():
+                            if reg in typed and typed[reg].isidentifier():
+                                c = memview.ALIAS.get(typed[reg], typed[reg])
+                                evidence.setdefault(key, {}).setdefault(c, set()).add(name)
+                    keyed = {r: v for r, v in keyed.items() if r in memview.CALLEE_SAVED}
+                    continue
+                a = ASSIGN.match(code)
+                key = None
+                if a:
+                    src_ = a.group(2).strip()
+                    c = re.match(r'^r\[(\d+)\]$', src_)
+                    if c:
+                        key = keyed.get(int(c.group(1)))
+                    else:
+                        for rx, f in LOAD_KEY:
+                            lm = rx.match(src_)
+                            if lm:
+                                key = f(lm, acc)
+                                break
+                for wr in memview.WRITE.finditer(code):
+                    keyed.pop(int(wr.group(1)), None)
+                if a and key and not conditional(body, body.index(line)):
+                    keyed[int(a.group(1))] = key
+    types = memview.layouts()
+
+    def chain(c):
+        out = [c]
+        while out[-1] in BASES:
+            out.append(BASES[out[-1]])
+        return out
+    agreed = {}
+    for k, v in evidence.items():
+        # every call agrees, or they name one class and its bases (the object is the derived class: its base's
+        # members are certain, so the base is the type taken)
+        cs = list(v)
+        common = [c for c in chain(cs[0]) if all(c in chain(x) for x in cs)]
+        if len(cs) == 1:
+            agreed[k] = cs[0]
+        elif common and all(set(chain(x)) >= set(chain(common[0])) for x in cs) and common[0] in cs:
+            agreed[k] = common[0]
+    json.dump({'pointees': dict(sorted(agreed.items())),
+               'disagree': {k: {c: sorted(n)[:3] for c, n in v.items()} for k, v in sorted(evidence.items())
+                            if k not in agreed}},
+              open(out, 'w'), indent=1)
+    print(f'{len(agreed)} agreed ({sum(1 for c in agreed.values() if c in types)} to a type records.h has), '
+          f'{len(evidence) - len(agreed)} disagree')
+
+
+def main(args):
+    if args and args[0] == '--infer':
+        return infer(args[1])
+    text = open(memview.RECORDS, encoding='utf-8').read()
+    types = memview.layouts()
+    objects, consts = instances(text)
+    ptrs = json.load(open(args[args.index('--ptrs') + 1])) if '--ptrs' in args else {}
+    ptrs = {f: memview.ALIAS.get(t, t) for f, t in ptrs.items() if memview.ALIAS.get(t, t) in types}
+    pointees = json.load(open(args[args.index('--pointees') + 1]))['pointees'] if '--pointees' in args else {}
+    acc = {a: t for t, a in re.findall(r'inline (\w+?)(?:Fields)? &?(\w+)\(uint8_t \*ram', text)}
+    # the modules whose routines use each view accessor (main: DC_ROUTINE; else DC_OVERLAY_ROUTINE's first argument)
+    used = {}
+    for fn in glob.glob(os.path.join(memview.SRC, '*.cpp')):
+        module = None
+        for line in open(fn, encoding='utf-8'):
+            mod = re.match(r'\s*DC_(OVERLAY_)?ROUTINE\(\s*(\w+)?', line)
+            if mod:
+                module = 'main' if not mod.group(1) else mod.group(2)
+            for a in re.findall(r'\b(\w+)\(call\.ram[,)]', line.split('//')[0]):
+                if a in acc and module:
+                    used.setdefault(a, set()).add(module)
+    counts = {'field': 0, 'cast': 0, 'raw': 0}
+    changed = {}
+    for fn in sorted(glob.glob(os.path.join(memview.SRC, '*.cpp'))):
+        src = open(fn, encoding='utf-8').read()
+        lines = src.split('\n')
+        starts = memview.routines(lines)
+        for i, (k, m) in enumerate(starts):
+            end = starts[i + 1][0] if i + 1 < len(starts) else len(lines)
+            body = lines[k:end]
+            typed0, pinned = {}, {}
+            cls = m.group(3)[:int(m.group(2))] if m.group(2) else None
+            if cls and memview.ALIAS.get(cls, cls) in types:
+                typed0[4] = (memview.ALIAS.get(cls, cls), 0)
+            for reg, c in memview.params(m.group(0)) or []:
+                if memview.ALIAS.get(c, c) in types and reg not in typed0:
+                    typed0[reg] = (memview.ALIAS.get(c, c), 0)
+            # memview's pinned copies: an entry register copied into a saved register in the straight prefix,
+            # written nowhere else
+            writes = {}
+            for j, line in enumerate(body):
+                for w in memview.WRITE.finditer(line.split('//')[0]):
+                    writes.setdefault(int(w.group(1)), []).append(j)
+            for j, line in enumerate(body):
+                code = line.split('//')[0]
+                if 'goto ' in code or memview.LABEL.match(code) or ('return' in code and 'call.' not in code):
+                    if not code.strip().startswith(('case ', 'switch')) and 'call.from' not in code:
+                        break
+                c = re.match(r'\s*r\[(\d+)\] = r\[(\d+)\];', code)
+                if c and int(c.group(2)) in typed0 and int(c.group(1)) in memview.CALLEE_SAVED \
+                        and writes.get(int(c.group(1))) == [j] and all(x > j for x in writes.get(int(c.group(2)), [])):
+                    pinned[int(c.group(1))] = j  # the source still holds its entry value here
+            mod = re.match(r'\s*DC_(OVERLAY_)?ROUTINE\(\s*(\w+)?', lines[k])
+            module = 'main' if not mod.group(1) else mod.group(2)
+            flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees, acc, module, used)
+            lines[k:end] = body
+        new = '\n'.join(lines)
+        if new != src:
+            if '"dc/decomp/records.h"' not in new:
+                new, n = re.subn(r'(#include "dc/decomp/routine\.h"\n)', r'\1#include "dc/decomp/records.h"\n', new, count=1)
+                assert n == 1, fn
+            changed[fn] = new
+    for fn, new in changed.items():
+        if '--write' in args:
+            open(fn, 'w', encoding='utf-8', newline='\n').write(new)
+    print(f'{len(changed)} files; {counts["field"]} accesses name a member, {counts["cast"]} cast, '
+          f'{counts["raw"]} left as they were')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

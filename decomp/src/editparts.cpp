@@ -6981,7 +6981,7 @@ namespace dc::game
     L1a5b4c:
         r[16].ud[0] = sx(word(call, call.sp() + 0x50));
         r[17].ud[0] = sx(word(call, call.sp() + 0x58));
-        r[18].ud[0] = sx(word(call, r[18].uw[0] + 0x118));
+        r[18].ud[0] = sx(DC_FIELD(CMapParts, word118, call.ram, r[18].uw[0]));
         r[4] = r[19];
         if (call.callGuest(8, 0x1700f0, 0x1a5b64)) // CEditArea::GetMapNo
             return;

@@ -4092,7 +4092,7 @@ namespace dc::game
         r[4].ud[0] = sx(DC_FIELD(ObjectHandle, mapParts, call.ram, r[4].uw[0]));
         if (r[4].ud[0] == 0)
             goto L18a8b0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x18a8a8))
             return;
@@ -4297,7 +4297,7 @@ namespace dc::game
         f[12] = word(call, r[18].uw[0]);
         f[13] = word(call, r[18].uw[0] + 0x4);
         f[14] = word(call, r[18].uw[0] + 0x8);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
         if (call.callGuest(8, r[25].uw[0], 0x18aae8))
             return;
@@ -4371,7 +4371,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto L18abd0;
         r[4] = r[3];
-        r[25].ud[0] = sx(word(call, r[3].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[3].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
         if (call.callGuest(8, r[25].uw[0], 0x18abc8))
             return;
@@ -4444,13 +4444,13 @@ namespace dc::game
         edEventInfo(call.ram).windW = r[2].uw[0];
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).player);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
         if (call.callGuest(8, 0x1281a0, 0x197a98)) // C::DeleteReference
             return;
     L197a98:
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).player);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc0));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[2].uw[0]));
         if (r[4].ud[0] == 0)
             goto L197ab4;
         if (call.callGuest(8, 0x1281a0, 0x197ab4)) // C::DeleteReference

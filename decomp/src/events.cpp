@@ -5448,7 +5448,7 @@ namespace dc::game
     L12f61c:
         r[4] = r[16];
         r[5].ud[0] = 6;
-        r[6].ud[0] = dword(call, r[20].uw[0]);
+        r[6].ud[0] = DC_FIELD(GsTex0Reg, value, call.ram, r[20].uw[0]);
         if (call.callGuest(8, 0x121028, 0x12f630)) // sceVif1PkAddGsAD
             return;
     L12f630:

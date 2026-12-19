@@ -3624,7 +3624,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1b69f0, 0x24436c)) // GetWeaponElementAttr
             return;
     L24436c:
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x3d80));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[17].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
@@ -4219,7 +4219,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1b69f0, 0x2413e8)) // GetWeaponElementAttr
             return;
     L2413e8:
-        r[4].ud[0] = sx(word(call, r[18].uw[0] + 0x3d80));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[18].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);

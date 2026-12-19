@@ -1091,9 +1091,9 @@ namespace dc::game
         r[2].ud[0] = sx(DC_FIELD(CMotionModel, motionLast, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == r[2].ud[0])
             goto L1b6d0c;
-        r[2].ud[0] = sx(word(call, r[8].uw[0] + 0x90));
+        r[2].ud[0] = sx(DC_FIELD(CMotionModel, motionRequest, call.ram, r[8].uw[0]));
         r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(word(call, r[8].uw[0] + 0x74));
+        r[2].ud[0] = sx(DC_FIELD(CMotionModel, motionInfo, call.ram, r[8].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         word(call, r[8].uw[0] + 0x30) = r[2].uw[0];

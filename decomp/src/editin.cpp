@@ -3350,7 +3350,7 @@ namespace dc::game
     L19cdcc:
         r[4].ud[0] = sx(w.interiorCamera);
         r[5].ud[0] = 1;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
+        r[25].ud[0] = sx(DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x19cde4))
             return;

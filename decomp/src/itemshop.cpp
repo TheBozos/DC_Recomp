@@ -4276,7 +4276,7 @@ namespace dc::game
             return;
     L1ea284:
         r[2].ud[0] = sx(w.shopHaveWeapons);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[2].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ea2c4;

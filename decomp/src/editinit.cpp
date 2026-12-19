@@ -1857,7 +1857,7 @@ namespace dc::game
     L18169c:
         r[3].ud[0] = sx(world().edNowMap);
         r[2].ud[0] = sx(world().editGround);
-        word(call, r[2].uw[0]) = r[3].uw[0];
+        DC_FIELD(CEditGround, town, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = 0x269880;
         r[3].ud[0] = sx(call.sp() + 0x110);

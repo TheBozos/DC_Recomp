@@ -526,13 +526,13 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bb4dc:
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).mesWin1);
-        word(call, r[3].uw[0] + 0xa4) = f[0];
+        DC_FIELD(ClsMes, textSpeed, call.ram, r[3].uw[0]) = f[0];
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).mesWin2);
         word(call, r[3].uw[0] + 0xa4) = f[0];
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).mesWin1);
-        word(call, r[3].uw[0] + 0xa8) = f[0];
+        DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[3].uw[0]) = f[0];
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).mesWin2);
         word(call, r[3].uw[0] + 0xa8) = f[0];

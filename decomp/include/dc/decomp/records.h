@@ -31,6 +31,9 @@ namespace dc::decomp
     // the member (tools/memview.py).
 #define DC_FIELD(T, f, ram, addr) \
     (*::dc::decomp::Ptr<decltype(::dc::decomp::T::f)>{(ram), static_cast<uint32_t>((addr) + offsetof(::dc::decomp::T, f))})
+    // The same member reached at its own address as the original forms it (a register pointing inside the object plus an
+    // offset: tools/memflow.py): the address unchanged, the member named and typed.
+#define DC_MEMBER(T, f, ram, addr) (*::dc::decomp::Ptr<decltype(::dc::decomp::T::f)>{(ram), static_cast<uint32_t>(addr)})
 
     // <views>
     // <view MgRenderInfo>

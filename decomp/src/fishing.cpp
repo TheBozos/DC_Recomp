@@ -1091,7 +1091,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr uint32_t kTextures = 0x1c75870, kBlock = 0x1d90390, kGetTexture = 0x1312d0, kPackFile = 0x13f720,
+        constexpr uint32_t kTextures = 0x1c75870, kGetTexture = 0x1312d0, kPackFile = 0x13f720,
                            kWindow = 0x1da52d0, kMakeMesWin = 0x150550;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto shalf = [&](uint32_t a) -> uint64_t {
@@ -1144,7 +1144,7 @@ namespace dc::game
         call.open(0x50, saves);
         r[16] = {};
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = shalf(0x1d90394);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(world().fishMenu.loaded)));
         if (r[2].ud[0] != 0)
         {
             r[16].ud[0] = 1;
@@ -1179,7 +1179,7 @@ namespace dc::game
         f[2] = word(call, r[5].uw[0]);
         word(call, r[4].uw[0]) = f[2];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = shalf(kBlock);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(world().fishMenu.textureBlock)));
         local(0x24) = r[2].uw[0];
         local(0x30) = r[2].uw[0];
         if (packFile(0x29d428, 0x1f166c))
@@ -1187,7 +1187,7 @@ namespace dc::game
     file:
         local(0x2c) = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = shalf(kBlock);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(world().fishMenu.textureBlock)));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         if (call.callGuest(8, 0x133700, 0x1f1688)) // CTextureManager::DeleteTextureBlock
@@ -1274,7 +1274,7 @@ namespace dc::game
     stepped:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        *Ptr<uint16_t>{call.ram, 0x1d90394} = 1;
+        world().fishMenu.loaded = 1;
         at(0x1da523c) = 0;
         at(0x1da5240) = 1;
         at(0x1da3ba8) = 1;
@@ -1292,7 +1292,8 @@ namespace dc::game
             return;
     help:
         r[2].ud[0] = 0x7e;
-        at(0x1d9039c) = 0x7e;
+        r[1].ud[0] = 0x1d90000;
+        world().fishMenu.word0C = 0x7e;
         r[16].ud[0] = 1;
     out:
         r[2] = r[16];
@@ -3639,7 +3640,7 @@ namespace dc::game
         r[20] = r[5];
         r[19] = r[6];
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90390)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.textureBlock));
         if (call.callGuest(8, 0x22d0e0, 0x1f24c8)) // MenuTextureReload
             return;
     L1f24c8:
@@ -3686,7 +3687,7 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[1] = bozo::fdiv(call.ctx, f[0], f[20]);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         f[0] = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fmul(call.ctx, f[0], f[1]);
@@ -3774,7 +3775,7 @@ namespace dc::game
         goto L1f2804;
     L1f26c0:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
         if (call.callGuest(8, 0x1f1250, 0x1f26d4)) // GetExchangeItemList
             return;
@@ -3787,7 +3788,7 @@ namespace dc::game
         if (r[18].ud[0] != r[2].ud[0])
             goto L1f2714;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[2].ud[0] = sx(r[2].uw[0] + 0x4);
         if (r[2].ud[0] != r[16].ud[0])
             goto L1f2714;
@@ -3870,9 +3871,9 @@ namespace dc::game
             goto L1f26c0;
         }
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[6].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         r[3].ud[0] = sx(r[20].uw[0] + 0x14);
         r[2].ud[0] = sx(r[6].uw[0] << 4);
@@ -3881,18 +3882,18 @@ namespace dc::game
         r[16].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[17].ud[0] = sx(r[21].uw[0] - 0x1c);
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half16));
         r[2].ud[0] = 4;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1f2864;
         r[17].ud[0] = 0xf2;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a2)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half12));
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[16].ud[0] = sx(r[2].uw[0] + 0x102);
     L1f2864:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d9039c));
+        r[2].ud[0] = sx(world().fishMenu.word0C);
         r[2].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
         f[0] = r[2].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
@@ -3903,12 +3904,12 @@ namespace dc::game
             return;
     L1f2894:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(word(call, 0x1d9039c));
+        r[3].ud[0] = sx(world().fishMenu.word0C);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d9039c) = r[2].uw[0];
+        world().fishMenu.word0C = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d9039c));
+        r[2].ud[0] = sx(world().fishMenu.word0C);
         r[4].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
         if (call.callGuest(8, 0x1001c8, 0x1f28bc)) // abs
             return;
@@ -3917,10 +3918,10 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             goto L1f28d0;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d9039c) = r[16].uw[0];
+        world().fishMenu.word0C = r[16].uw[0];
     L1f28d0:
         r[1].ud[0] = 0x1d90000;
-        r[16].ud[0] = sx(word(call, 0x1d9039c));
+        r[16].ud[0] = sx(world().fishMenu.word0C);
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(word(call, 0x1da3a9c));
         if (call.callGuest(8, 0x22d0e0, 0x1f28e8)) // MenuTextureReload
@@ -3998,7 +3999,7 @@ namespace dc::game
             return;
     L1f29d8:
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d90398));
+        r[4].ud[0] = sx(world().fishMenu.word08);
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(word(call, 0x1da5238));
         if (r[2].ud[0] == r[4].ud[0])
@@ -4036,7 +4037,7 @@ namespace dc::game
             return;
     L1f2a60:
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half16));
         r[3].ud[0] = 4;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1f2a80;
@@ -4049,7 +4050,7 @@ namespace dc::game
             return;
     L1f2a8c:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half16));
         r[2].ud[0] = 4;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1f2b48;
@@ -4070,7 +4071,7 @@ namespace dc::game
         r[2].ud[0] = 0x20;
         word(call, call.sp() + 0xdc) = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90390)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.textureBlock));
         if (call.callGuest(8, 0x22d0e0, 0x1f2af0)) // MenuTextureReload
             return;
     L1f2af0:
@@ -4127,7 +4128,7 @@ namespace dc::game
             return;
     L1f2ba8:
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half16));
         r[3].ud[0] = 5;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1f2bd4;
@@ -4357,7 +4358,7 @@ namespace dc::game
         r[20] = r[5];
         r[19] = r[6];
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90390)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.textureBlock));
         if (call.callGuest(8, 0x22d0e0, 0x1f3638)) // MenuTextureReload
             return;
     L1f3638:

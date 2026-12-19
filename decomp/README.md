@@ -26,7 +26,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `src/shared.cpp`, `core/shared_sites.cpp` | The library functions BozoEngine's shared routines answer (`DC_SHARED`), and the generated code's sites their binding needs ("Shared library routines"). |
 | `tools/shared_sites.py`, `tools/drop_routines.py` | Write `core/shared_sites.cpp` from the generated code; take DC's own copies of the `DC_SHARED` functions out of `src/`. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 76 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 77 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the East King's event, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 | `tools/audit.py` | Static checks against the generated originals: address constants and gp offsets no original uses, addresses taken from sp before `call.open`. |
@@ -249,7 +249,11 @@ until frame 74,783, where the town's script waits as `menus`' does. It found the
 town number from 0x1D980DC, not 0x1DA80DC (on and none ended apart; `DC_DECOMP_SKIP` over the routines run in the 260
 frames where they parted named `AtoraTextureEnter`). `townmenus` asks for the town's menus of kinds 10, 8 and 6 (`menu
 <k>`: the fish record, the fish exchange, the naming) and presses keys in each (32 routines; its check 31,982 checks,
-none failed). `fishcatch` fishes with fish: the warp gives the rod (item 185) and three baits, then starts Matataki's
+none failed). `eastking` opens the georama's edit menu in Norune, its Atla parts page (Cross), turns to the fifth
+village (R1 five times), moves the cursor onto a part and sets the page's step to 3 (`poke`: the choice of a part whose
+tips are all found, which the save has none of there), so the East King's event runs: the music faded and stopped,
+`InitEastKingEvent`, its message window and Cross through its answers (`EastKingEventKey`, `EastKingMsgDraw`), to frame
+59,400. `fishcatch` fishes with fish: the warp gives the rod (item 185) and three baits, then starts Matataki's
 event 14, the fishing NPC's trigger, which opens its menu only on a frame Cross goes down while it runs (`GET_PADDOWN`):
 Cross one frame after the event starts. Its first entry runs the fishing set-up (an unlisted function of the town's
 event.stb: `_LOAD_MAIN_CHARA`, `_LOAD_FISHING_DATA` with the pond's rectangle); a seeded random walk then picks a bait
@@ -704,6 +708,8 @@ save state's section, the original code's copies and the masks follow; bytes not
 | `EditMenuStatus` (0x1D19BD0, 28 bytes) | the town's edit mode, the part in the cursor, the Atla chosen | `src/atoramenu.cpp`, `src/editdraw.cpp`, `src/editinit.cpp`, `src/editmain.cpp`, `src/editmenu.cpp`, `src/edmenu.cpp` |
 | `EdExchangeInfo` (0x1D19BB0, 28 bytes) | the town player's character and the event points' words | `src/edevent.cpp`, `src/editin.cpp`, `src/editmain.cpp`, `src/edmovechara.cpp`, `src/mapjump.cpp` |
 | `MenuChara` (0x1D90470, 12 bytes) | the battle menu's character ring: the character in focus, their count, the ring's state, its progress, the wait | `src/mainmenu.cpp` |
+| `EastKing` (0x1DAA840, 28 bytes), `EastKingMsg` (0x1DAA860, 12 bytes) | the East King's event: the word its argument points to, its number, ready, its file buffer, its state and frames; its message, shown, the fade | `src/eastking.cpp`, `src/saveusers.cpp`, `src/stockitem.cpp` |
+| `FishMenu` (0x1D90390, 40 bytes) | the fish exchange: its texture block, loaded, its file buffer, nine fields named by offset | `src/fishing.cpp`, `src/saveusers.cpp` |
 
 A record reached through a file's own helper (a constant for its address, a lambda taking an offset) moves once the
 helper names the field instead: `mapmove.cpp`'s `mv(w.menuMove.map)` and `mainmenu.cpp`'s `mv(w.menuCharaRing.state)` set r1

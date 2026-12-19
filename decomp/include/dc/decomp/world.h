@@ -183,6 +183,46 @@ namespace dc::decomp
         int32_t wait = 0;   // + 0x08: the frames waited before the change is taken
     };
 
+    // The town event's record (EastKing, 0x1DAA840..0x1DAA85C in .bss; src/eastking.cpp, src/saveusers.cpp,
+    // src/stockitem.cpp): a typed record. The halves at + 4..+ 0xA, which nothing reads, stay in guest RAM.
+    struct EastKing
+    {
+        int32_t argument = 0; // + 0x00: the word InitEastKingEvent's second argument points to
+        int16_t which = 0;    // + 0x0A: the event's number (InitEastKingEvent's first argument)
+        int16_t ready = 0;    // + 0x0C: set once its textures and music are in (cleared at the start)
+        uint32_t buffer = 0;  // + 0x10: the event's file buffer (MenuCalcBufAlignment's; LoadFileBG reads into it)
+        int16_t state = 0;    // + 0x14: the event's state (1, 2, 4)
+        int32_t frames = 0;   // + 0x18: the state's frame count
+    };
+
+    // The town event's message (EastKingMsg, 0x1DAA860..0x1DAA86C in .bss; the same routines): a typed record.
+    struct EastKingMsg
+    {
+        int16_t message = 0; // + 0x00: the message shown (100 + 20 * the event's number at the start, then the next one)
+        int16_t half02 = 0;  // + 0x02: cleared at the start
+        int16_t shown = 0;   // + 0x04: the message window is up
+        int16_t level = 0;   // + 0x0A: its fade level (0..128)
+    };
+
+    // The fish exchange menu's state (FishMenu, 0x1D90390..0x1D903B8 in .bss; src/fishing.cpp, src/saveusers.cpp): a
+    // typed record, its fields named by offset where their role is not yet known.
+    struct FishMenu
+    {
+        int16_t textureBlock = 0; // + 0x00: the menu's texture block (FishMenuTextureLoad's entries); used by ExitFishingExchange, FishExchangeItemDraw, FishMenuTextureLoad, FishRecordViewBoard, InitFishingExchange
+        int16_t half02 = 0;       // + 0x02: used by InitFishingExchange
+        int16_t loaded = 0;       // + 0x04: its textures are loaded (FishMenuTextureLoad answers 1 while set); used by FishMenuTextureLoad, FishingExchangeDraw, FishingExchangeKey, InitFishingExchange
+        int16_t half06 = 0;       // + 0x06: used by FishingExchangeKey
+        int32_t word08 = 0;       // + 0x08: used by ExitFishingExchange, FishExchangeItemDraw, FishingExchangeKey, InitFishingExchange
+        int32_t word0C = 0;       // + 0x0C: used by FishExchangeItemDraw, FishMenuTextureLoad, FishingExchangeKey
+        int16_t half10 = 0;       // + 0x10: used by InitFishingExchange
+        int16_t half12 = 0;       // + 0x12: used by FishExchangeItemDraw, FishingExchangeKey, InitFishingExchange
+        int16_t half14 = 0;       // + 0x14: used by FishExchangeItemDraw, FishingExchangeKey, InitFishingExchange
+        int16_t half16 = 0;       // + 0x16: used by FishExchangeItemDraw, FishingExchangeDraw, FishingExchangeKey, InitFishingExchange
+        int16_t half18 = 0;       // + 0x18: used by FishExchangeItemDraw, FishingExchangeKey, InitFishingExchange
+        int32_t word20 = 0;       // + 0x20: used by FishingExchangeDraw, FishingExchangeKey, InitFishingExchange
+        int32_t buffer = 0;       // + 0x24: the menu's file buffer (InitFishingExchange aligns it past the file); used by InitFishingExchange
+    };
+
     struct World
     {
         int16_t escapeDungeon = 0;     // was 0x2A2D54 (gp - 0x6A9C, .sbss): leaving the dungeon by an escape item
@@ -1879,6 +1919,9 @@ namespace dc::decomp
         EditMenuStatus editMenuStatus; // was 0x1D19BD0 (.bss, EditMenuStatus): the town's edit status
         EdExchangeInfo edExchangeInfo; // was 0x1D19BB0 (.bss, EdExchangeInfo): the town's player and event points
         MenuChara menuCharaRing; // was 0x1D90470 (.bss, MenuChara): the battle menu's character ring
+        EastKing eastKing; // was 0x1DAA840 (.bss, EastKing): the town event's record
+        EastKingMsg eastKingMsg; // was 0x1DAA860 (.bss, EastKingMsg): the town event's message
+        FishMenu fishMenu; // was 0x1D90390 (.bss, FishMenu): the fish exchange menu's state
     };
     World &world();
 

@@ -226,12 +226,12 @@ namespace dc::game
         word(call, 0x1da0be4) = r[2].uw[0];
         r[4].ud[0] = sx(world().saveDataPtr);
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = sx(word(call, 0x1d90398));
+        r[5].ud[0] = sx(world().fishMenu.word08);
         if (call.callGuest(8, 0x157d80, 0x1f2d58)) // CSaveData::SetFishingPoint
             return;
     L1f2d58:
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90390)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.textureBlock));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         if (call.callGuest(8, 0x133700, 0x1f2d70)) // CTextureManager::DeleteTextureBlock
@@ -3558,66 +3558,66 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, 0x1d1b3d0));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903b4) = r[2].uw[0];
+        world().fishMenu.buffer = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d903b4));
+        r[4].ud[0] = sx(world().fishMenu.buffer);
         if (call.callGuest(8, 0x22bc00, 0x1f1458)) // MenuCalcBufAlignment
             return;
     L1f1458:
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903b4) = r[2].uw[0];
+        world().fishMenu.buffer = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d90390) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.textureBlock = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d90392) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half02 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a0) = static_cast<uint16_t>(r[16].uw[0]);
+        world().fishMenu.half10 = static_cast<uint16_t>(r[16].uw[0]);
         if (call.callGuest(8, 0x13ecc0, 0x1f1488)) // StartReadBG
             return;
     L1f1488:
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29d400;
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = sx(word(call, 0x1d903b4));
+        r[5].ud[0] = sx(world().fishMenu.buffer);
         if (call.callGuest(8, 0x22bab0, 0x1f14a0)) // LoadFileBGMenuData
             return;
     L1f14a0:
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903b4));
+        r[2].ud[0] = sx(world().fishMenu.buffer);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] + 0x10);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903b4) = r[2].uw[0];
+        world().fishMenu.buffer = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d903b4));
+        r[4].ud[0] = sx(world().fishMenu.buffer);
         if (call.callGuest(8, 0x22bc00, 0x1f14d0)) // MenuCalcBufAlignment
             return;
     L1f14d0:
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903b4) = r[2].uw[0];
+        world().fishMenu.buffer = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d90394) = static_cast<uint16_t>(0);
+        world().fishMenu.loaded = static_cast<uint16_t>(0);
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a2) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half12 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(0);
+        world().fishMenu.half14 = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(0);
+        world().fishMenu.half18 = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a6) = static_cast<uint16_t>(0);
+        world().fishMenu.half16 = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903b0) = 0;
+        world().fishMenu.word20 = 0;
         r[4].ud[0] = sx(world().saveDataPtr);
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90398) = r[2].uw[0];
+        world().fishMenu.word08 = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d90398));
+        r[2].ud[0] = sx(world().fishMenu.word08);
         if (sd(r[2].ud[0]) >= 0)
             goto L1f1548;
         r[5] = {};
@@ -3627,16 +3627,16 @@ namespace dc::game
         r[2].ud[0] = sx(world().saveDataPtr);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1dc));
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90398) = r[2].uw[0];
+        world().fishMenu.word08 = r[2].uw[0];
     L1f1548:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d90398));
+        r[2].ud[0] = sx(world().fishMenu.word08);
         r[1].ud[0] = sd(r[2].ud[0]) < 10000 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1f1568;
         r[2].ud[0] = 0x270f;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90398) = r[2].uw[0];
+        world().fishMenu.word08 = r[2].uw[0];
     L1f1568:
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
@@ -4222,7 +4222,7 @@ namespace dc::game
         r[19].ud[0] = sx(r[19].uw[0] + 0x1);
     L1f18f8:
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half16));
         r[2].ud[0] = 5;
         if (r[4].ud[0] == r[2].ud[0])
             goto L1f2358;
@@ -4243,31 +4243,31 @@ namespace dc::game
             return;
     L1f1948:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903b0));
+        r[2].ud[0] = sx(world().fishMenu.word20);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903b0) = r[2].uw[0];
+        world().fishMenu.word20 = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90394)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.loaded));
         if (r[2].ud[0] == 0)
             goto L1f23b8;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903b0));
+        r[2].ud[0] = sx(world().fishMenu.word20);
         r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1f23b8;
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a6) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half16 = static_cast<uint16_t>(r[2].uw[0]);
         goto L1f23b8;
     L1f1994:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903b0));
+        r[2].ud[0] = sx(world().fishMenu.word20);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903b0) = r[2].uw[0];
+        world().fishMenu.word20 = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903b0));
+        r[2].ud[0] = sx(world().fishMenu.word20);
         r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1f23b8;
@@ -4275,9 +4275,9 @@ namespace dc::game
         goto L1f23b8;
     L1f19c8:
         r[1].ud[0] = 0x1d90000;
-        r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[1].ud[0] = 0x1d90000;
-        r[23].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[23].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
         r[5].ud[0] = 0x200a;
@@ -4287,15 +4287,15 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1f1a1c;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[2].ud[0] = sx(r[2].uw[0] + 0x5);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half18 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[2].ud[0] = sx(r[2].uw[0] + 0x5);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half14 = static_cast<uint16_t>(r[2].uw[0]);
     L1f1a1c:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -4306,28 +4306,28 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1f1a90;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[2].ud[0] = sx(r[2].uw[0] - 0x5);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half18 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[2].ud[0] = sx(r[2].uw[0] - 0x5);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half14 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         if (sd(r[2].ud[0]) < 0)
             goto L1f1a80;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         if (sd(r[2].ud[0]) >= 0)
             goto L1f1a90;
     L1f1a80:
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(0);
+        world().fishMenu.half14 = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(0);
+        world().fishMenu.half18 = static_cast<uint16_t>(0);
     L1f1a90:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -4338,36 +4338,36 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1f1b20;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half14 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         if (sd(r[2].ud[0]) >= 0)
             goto L1f1ad8;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(0);
+        world().fishMenu.half14 = static_cast<uint16_t>(0);
     L1f1ad8:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f1b00;
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half18 = static_cast<uint16_t>(r[2].uw[0]);
     L1f1b00:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         if (sd(r[2].ud[0]) >= 0)
             goto L1f1b20;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(0);
+        world().fishMenu.half18 = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(0);
+        world().fishMenu.half14 = static_cast<uint16_t>(0);
     L1f1b20:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -4378,57 +4378,57 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1f1bb8;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half14 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f1b6c;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(r[18].uw[0]);
+        world().fishMenu.half14 = static_cast<uint16_t>(r[18].uw[0]);
     L1f1b6c:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[2].ud[0] = sx(r[2].uw[0] - 0x4);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f1bb8;
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half18 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[1].ud[0] = sd(r[19].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f1bb8;
         r[2].ud[0] = sx(r[19].uw[0] - 0x1);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half18 = static_cast<uint16_t>(r[2].uw[0]);
     L1f1bb8:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f1bd4;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(r[18].uw[0]);
+        world().fishMenu.half14 = static_cast<uint16_t>(r[18].uw[0]);
     L1f1bd4:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[1].ud[0] = sd(r[19].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f1bf4;
         r[2].ud[0] = sx(r[19].uw[0] - 0x1);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half18 = static_cast<uint16_t>(r[2].uw[0]);
     L1f1bf4:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         if (r[20].ud[0] == r[2].ud[0])
             goto L1f1c10;
         r[4] = {};
@@ -4436,7 +4436,7 @@ namespace dc::game
             return;
     L1f1c10:
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         if (call.callGuest(8, 0x1f1250, 0x1f1c20)) // GetExchangeItemList
             return;
     L1f1c20:
@@ -4445,7 +4445,7 @@ namespace dc::game
         if (r[17].ud[0] != r[2].ud[0])
             goto L1f1c50;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         if (r[2].ud[0] != r[18].ud[0])
             goto L1f1c50;
         r[4].ud[0] = 0x20;
@@ -4613,16 +4613,16 @@ namespace dc::game
     L1f1e4c:
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d90398));
+        r[2].ud[0] = sx(world().fishMenu.word08);
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f1e90;
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a6) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half16 = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d90396) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half06 = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1f1e88)) // ComMenuSePlay
             return;
@@ -4632,10 +4632,10 @@ namespace dc::game
         if (r[21].ud[0] == 0)
             goto L1f1ec0;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d90396) = static_cast<uint16_t>(r[22].uw[0]);
+        world().fishMenu.half06 = static_cast<uint16_t>(r[22].uw[0]);
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a6) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half16 = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1f1eb8)) // ComMenuSePlay
             return;
@@ -4644,18 +4644,18 @@ namespace dc::game
     L1f1ec0:
         r[4].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a2) = static_cast<uint16_t>(r[4].uw[0]);
+        world().fishMenu.half12 = static_cast<uint16_t>(r[4].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a2)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half12));
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + 0x102);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d9039c) = r[2].uw[0];
+        world().fishMenu.word0C = r[2].uw[0];
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a6) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half16 = static_cast<uint16_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x22cef0, 0x1f1f00)) // ComMenuSePlay
             return;
     L1f1f00:
@@ -4671,15 +4671,15 @@ namespace dc::game
             goto L1f1f44;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a6) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half16 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903b0) = 0;
+        world().fishMenu.word20 = 0;
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1f1f44)) // ComMenuSePlay
             return;
     L1f1f44:
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         if (r[23].ud[0] == r[4].ud[0])
             goto L1f23b8;
         if (call.callGuest(8, 0x1f1250, 0x1f1f5c)) // GetExchangeItemList
@@ -4693,9 +4693,9 @@ namespace dc::game
         if (r[17].ud[0] != r[2].ud[0])
             goto L1f1fac;
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
         if (r[3].ud[0] != r[2].ud[0])
             goto L1f1fac;
@@ -4760,16 +4760,16 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1f208c;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a2)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half12));
         if (r[2].ud[0] == 0)
             goto L1f2074;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a2) = static_cast<uint16_t>(0);
+        world().fishMenu.half12 = static_cast<uint16_t>(0);
         goto L1f2080;
     L1f2074:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a2) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half12 = static_cast<uint16_t>(r[2].uw[0]);
     L1f2080:
         r[4] = {};
         if (call.callGuest(8, 0x22cef0, 0x1f208c)) // ComMenuSePlay
@@ -4785,7 +4785,7 @@ namespace dc::game
             goto L1f2248;
         r[5].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         if (call.callGuest(8, 0x1f1250, 0x1f20bc)) // GetExchangeItemList
             return;
     L1f20bc:
@@ -4794,7 +4794,7 @@ namespace dc::game
         if (r[17].ud[0] != r[2].ud[0])
             goto L1f20ec;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         if (r[2].ud[0] != r[18].ud[0])
             goto L1f20ec;
         r[4].ud[0] = 0x20;
@@ -4813,14 +4813,14 @@ namespace dc::game
     L1f2108:
         r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d90398));
+        r[2].ud[0] = sx(world().fishMenu.word08);
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f2124;
         r[5] = {};
     L1f2124:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a2)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half12));
         if (r[2].ud[0] != 0)
             goto L1f21fc;
         if (r[5].ud[0] == 0)
@@ -4840,10 +4840,10 @@ namespace dc::game
             return;
     L1f2168:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d90398));
+        r[2].ud[0] = sx(world().fishMenu.word08);
         r[2].ud[0] = sx(r[2].uw[0] - r[20].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90398) = r[2].uw[0];
+        world().fishMenu.word08 = r[2].uw[0];
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
         r[2].ud[0] = 0x116;
         if (r[3].ud[0] != r[2].ud[0])
@@ -4856,22 +4856,22 @@ namespace dc::game
             return;
     L1f21a0:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half18 = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a4) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half14 = static_cast<uint16_t>(r[2].uw[0]);
     L1f21c8:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d90398));
+        r[2].ud[0] = sx(world().fishMenu.word08);
         if (sd(r[2].ud[0]) >= 0)
             goto L1f2208;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90398) = 0;
+        world().fishMenu.word08 = 0;
         goto L1f2208;
     L1f21e8:
         r[4].ud[0] = 2;
@@ -4885,19 +4885,19 @@ namespace dc::game
             return;
     L1f2208:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half18));
         r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 4);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + 0x7e);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d9039c) = r[2].uw[0];
+        world().fishMenu.word0C = r[2].uw[0];
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a6) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half16 = static_cast<uint16_t>(r[2].uw[0]);
         goto L1f227c;
     L1f2248:
         r[2].ud[0] = 0x1cc0000;
@@ -4914,10 +4914,10 @@ namespace dc::game
     L1f2270:
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a6) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half16 = static_cast<uint16_t>(r[2].uw[0]);
     L1f227c:
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         if (call.callGuest(8, 0x1f1250, 0x1f228c)) // GetExchangeItemList
             return;
     L1f228c:
@@ -4926,7 +4926,7 @@ namespace dc::game
         if (r[17].ud[0] != r[2].ud[0])
             goto L1f22bc;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half14));
         if (r[2].ud[0] != r[18].ud[0])
             goto L1f22bc;
         r[4].ud[0] = 0x20;
@@ -4987,7 +4987,7 @@ namespace dc::game
             goto L1f238c;
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1d90000;
-        half(call, 0x1d903a6) = static_cast<uint16_t>(r[2].uw[0]);
+        world().fishMenu.half16 = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x1f238c)) // ComMenuSePlay
             return;
@@ -4995,7 +4995,7 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(word(call, 0x1da224c));
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90396)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half06));
         r[5].ud[0] = sx(r[2].uw[0] + 0xcb);
         if (r[3].ud[0] == r[5].ud[0])
             goto L1f23b8;
@@ -5546,7 +5546,7 @@ namespace dc::game
         r[4].ud[0] = 0x40;
         r[16].ud[0] = 0x80;
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d903a6)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.half16));
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1f2c70;
@@ -5555,14 +5555,14 @@ namespace dc::game
         goto L1f2c88;
     L1f2c54:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(word(call, 0x1d903b0));
+        r[3].ud[0] = sx(world().fishMenu.word20);
         r[2].ud[0] = sx(r[3].uw[0] << 1);
         r[4].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
         r[16].ud[0] = sx(r[3].uw[0] << 2);
         goto L1f2c88;
     L1f2c70:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(word(call, 0x1d903b0));
+        r[3].ud[0] = sx(world().fishMenu.word20);
         r[2].ud[0] = sx(r[3].uw[0] << 1);
         r[4].ud[0] = sx(r[2].uw[0] + 0x40);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
@@ -5592,7 +5592,7 @@ namespace dc::game
             return;
     L1f2cd0:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d90394)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().fishMenu.loaded));
         if (r[3].ud[0] == 0)
             goto L1f2d18;
         r[4].ud[0] = 0x50;
@@ -10488,11 +10488,11 @@ namespace dc::game
             return;
     L233354:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84c)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
         if (r[2].ud[0] == 0)
             goto L2333fc;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1daa840));
+        r[4].ud[0] = sx(world().eastKing.argument);
         if (call.callGuest(8, 0x22d0e0, 0x233374)) // MenuTextureReload
             return;
     L233374:
@@ -10501,17 +10501,17 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29f2a8;
         r[1].ud[0] = 0x1db0000;
-        r[6].ud[0] = sx(word(call, 0x1daa840));
+        r[6].ud[0] = sx(world().eastKing.argument);
         if (call.callGuest(8, 0x1312d0, 0x233394)) // CTextureManager::GetTexture
             return;
     L233394:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84a)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.which));
         r[3].ud[0] = 2;
         if (r[4].ud[0] != r[3].ud[0])
             goto L2333dc;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa860)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.message));
         r[3].ud[0] = 0x12f;
         if (r[4].ud[0] != r[3].ud[0])
             goto L2333dc;
@@ -10520,7 +10520,7 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29f2b0;
         r[1].ud[0] = 0x1db0000;
-        r[6].ud[0] = sx(word(call, 0x1daa840));
+        r[6].ud[0] = sx(world().eastKing.argument);
         if (call.callGuest(8, 0x1312d0, 0x2333dc)) // CTextureManager::GetTexture
             return;
     L2333dc:
@@ -10536,7 +10536,7 @@ namespace dc::game
     L2333fc:
         r[4] = {};
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa854)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.state));
         r[2].ud[0] = 4;
         if (r[3].ud[0] == r[2].ud[0])
             goto L2334ac;
@@ -10552,45 +10552,45 @@ namespace dc::game
     L23343c:
         r[3].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1daa858));
+        r[2].ud[0] = sx(world().eastKing.frames);
         r[2].ud[0] = sx(r[2].uw[0] << 1);
         r[4].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         goto L2334ec;
     L233458:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1daa858));
+        r[2].ud[0] = sx(world().eastKing.frames);
         r[4].ud[0] = sx(r[2].uw[0] << 1);
         goto L2334ec;
     L23346c:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84a)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.which));
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2334ec;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa860)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.message));
         r[2].ud[0] = 0x12e;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2334ec;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1daa858));
+        r[3].ud[0] = sx(world().eastKing.frames);
         r[2].ud[0] = sx(r[3].uw[0] << 1);
         r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         goto L2334ec;
     L2334ac:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84a)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.which));
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2334ec;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa860)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.message));
         r[2].ud[0] = 0x12f;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2334ec;
         r[4].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1daa858));
+        r[3].ud[0] = sx(world().eastKing.frames);
         r[2].ud[0] = sx(r[3].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);

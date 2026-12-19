@@ -1112,7 +1112,7 @@ namespace dc::game
         }
         call.open(0xb0, saves);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
         if (r[3].ud[0] != 0)
             goto L232c48;
         if (call.callGuest(8, 0x13ee30, 0x232858)) // ReadBGSync
@@ -1144,7 +1144,7 @@ namespace dc::game
         f[2] = word(call, r[5].uw[0]);
         word(call, r[4].uw[0]) = f[2];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1daa840));
+        r[2].ud[0] = sx(world().eastKing.argument);
         word(call, call.sp() + 0x34) = r[2].uw[0];
         word(call, call.sp() + 0x40) = r[2].uw[0];
         r[4] = {};
@@ -1169,7 +1169,7 @@ namespace dc::game
             goto L2328d4;
         }
         r[1].ud[0] = 0x1db0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84a)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.which));
         r[4].ud[0] = sx(call.sp() + 0x60);
         r[5] = r[4];
         if (call.callGuest(8, 0x105058, 0x232908)) // sprintf
@@ -1185,7 +1185,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1daa840));
+        r[5].ud[0] = sx(world().eastKing.argument);
         if (call.callGuest(8, 0x133700, 0x232938)) // CTextureManager::DeleteTextureBlock
             return;
     L232938:
@@ -1205,7 +1205,7 @@ namespace dc::game
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1daa850));
+        r[2].ud[0] = sx(world().eastKing.buffer);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[17].ud[0] = sx(r[2].uw[0] + 0x10);
         r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
@@ -1401,9 +1401,9 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1daa744) = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1daa84c) = static_cast<uint16_t>(r[2].uw[0]);
+        world().eastKing.ready = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1daa864) = static_cast<uint16_t>(r[2].uw[0]);
+        world().eastKingMsg.shown = static_cast<uint16_t>(r[2].uw[0]);
         r[4] = {};
         if (call.callGuest(8, 0x159b30, 0x232c48)) // SndBgmPlay
             return;

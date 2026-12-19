@@ -1,7 +1,7 @@
 // The East King's event (the town's key steps): GetPrevEastKingSndVol keeps the music's volume before it, and
 // EastKingEventKey steps the event: its textures, the music stopped, read and faded back in, the pad's answers to its
 // messages. The kept volume (a half) left guest RAM for the native world (world.h: eastKingBgmVol); the event's
-// state (0x1DAA84A..0x1DAA86A) stays in its guest record.
+// state (0x1DAA840..0x1DAA86C) is the typed records world().eastKing and eastKingMsg.
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -19,12 +19,9 @@ namespace dc::game
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        // The event's record: its state (a half), its frame count, the level (a half; fades 0..128), a flag (a half),
-        // the answers' count and two more halves.
-        constexpr uint32_t kState = 0x1daa854, kCount = 0x1daa858, kLevel = 0x1daa86a, kReady = 0x1daa84c,
-                           kShown = 0x1daa864, kAnswers = 0x1daa860, kWhich = 0x1daa84a, kPad = 0x1cbc540,
-                           kMes = 0x1da9080, kSndStep = 0x159350, kBuffer = 0x1daa850,
-                           kRecord = 0x1daa840, kAlign = 0x22bc00;
+        // The event's records (0x1DAA840.., 0x1DAA860..) are the typed records world().eastKing and eastKingMsg.
+        constexpr uint32_t kPad = 0x1cbc540,
+                           kMes = 0x1da9080, kSndStep = 0x159350, kAlign = 0x22bc00;
     }
 
     // void GetPrevEastKingSndVol(): the music's volume kept.
@@ -78,7 +75,7 @@ namespace dc::game
             return;
     read:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sh(half(call, kState));
+        r[4].ud[0] = sh(world().eastKing.state);
         r[3].ud[0] = 4;
         switch (static_cast<int64_t>(r[4].ud[0]))
         {
@@ -90,34 +87,34 @@ namespace dc::game
         default: r[2].ud[0] = 1; goto end;
         }
     state0:
-        word(call, kCount) += 1;
-        r[2].ud[0] = sx(word(call, kCount));
+        world().eastKing.frames += 1;
+        r[2].ud[0] = sx(world().eastKing.frames);
         if (call.callGuest(8, 0x232830, 0x23305c)) // EastKingTextureEnter
             return;
     textures:
-        r[2].ud[0] = sx(word(call, kCount));
+        r[2].ud[0] = sx(world().eastKing.frames);
         if (static_cast<int64_t>(r[2].ud[0]) < 65)
             goto end;
-        r[2].ud[0] = sh(half(call, kLevel));
+        r[2].ud[0] = sh(world().eastKingMsg.level);
         r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto end;
-        r[2].ud[0] = sh(half(call, kReady));
+        r[2].ud[0] = sh(world().eastKing.ready);
         if (r[2].ud[0] == 0)
             goto end;
-        half(call, kState) = 2;
-        word(call, kCount) = 0;
+        world().eastKing.state = 2;
+        world().eastKing.frames = 0;
         r[2].ud[0] = 1;
-        half(call, kShown) = 1;
+        world().eastKingMsg.shown = 1;
         goto end;
     state1:
-        r[3].ud[0] = sx(word(call, kCount));
+        r[3].ud[0] = sx(world().eastKing.frames);
         r[2].ud[0] = 0x32;
         if (r[3].ud[0] == 0x32)
             if (call.callGuest(8, 0x159ba0, 0x2330d8)) // SndBgmStop
                 return;
     stopped:
-        r[3].ud[0] = sx(word(call, kCount));
+        r[3].ud[0] = sx(world().eastKing.frames);
         r[2].ud[0] = 0x3a;
         if (r[3].ud[0] != 0x3a)
             goto loaded;
@@ -130,8 +127,8 @@ namespace dc::game
         if (call.callGuest(8, 0x1599f0, 0x233108)) // SndBgmLoadBG
             return;
     loaded:
-        word(call, kCount) += 1;
-        r[2].ud[0] = sx(word(call, kCount));
+        world().eastKing.frames += 1;
+        r[2].ud[0] = sx(world().eastKing.frames);
         r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 65 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto end;
@@ -166,9 +163,9 @@ namespace dc::game
         r[6].ud[0] = 3;
         if (r[2].ud[0] != 3)
             goto other;
-        r[2].ud[0] = sh(half(call, kAnswers));
+        r[2].ud[0] = sh(world().eastKingMsg.message);
         r[5].ud[0] = sx(r[2].uw[0] + 1);
-        r[3].ud[0] = sh(half(call, kWhich));
+        r[3].ud[0] = sh(world().eastKing.which);
         r[2].ud[0] = sx(0x295648 + r[3].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0]}));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
@@ -182,17 +179,17 @@ namespace dc::game
         if (r[1].ud[0] != 0)
         {
             r[2].ud[0] = 1;
-            half(call, kState) = 1;
-            word(call, kCount) = 0;
+            world().eastKing.state = 1;
+            world().eastKing.frames = 0;
             r[4].ud[0] = 0x5a;
             r[5] = {};
             if (call.callGuest(8, 0x159f10, 0x233214)) // SndBgmFadeOut
                 return;
             goto end;
         }
-        half(call, kState) = 3;
-        word(call, kCount) = 0;
-        half(call, kShown) = 0;
+        world().eastKing.state = 3;
+        world().eastKing.frames = 0;
+        world().eastKingMsg.shown = 0;
         goto end;
     other:
         r[4].ud[0] = sx(kPad);
@@ -202,32 +199,32 @@ namespace dc::game
     back:
         if (r[2].ud[0] == 0)
             goto end;
-        word(call, kCount) = 0;
+        world().eastKing.frames = 0;
         r[2].ud[0] = 1;
-        half(call, kState) = 1;
+        world().eastKing.state = 1;
         goto end;
     state3:
-        word(call, kCount) += 1;
-        r[2].ud[0] = sh(half(call, kLevel));
+        world().eastKing.frames += 1;
+        r[2].ud[0] = sh(world().eastKingMsg.level);
         if (static_cast<int64_t>(r[2].ud[0]) > 0)
             goto end;
-        half(call, kState) = 4;
-        half(call, kLevel) = 0;
-        half(call, kAnswers) += 1;
-        r[2].ud[0] = sh(half(call, kAnswers));
-        word(call, kCount) = 0;
+        world().eastKing.state = 4;
+        world().eastKingMsg.level = 0;
+        world().eastKingMsg.message += 1;
+        r[2].ud[0] = sh(world().eastKingMsg.message);
+        world().eastKing.frames = 0;
         r[2].ud[0] = 1;
-        half(call, kShown) = 1;
+        world().eastKingMsg.shown = 1;
         goto end;
     state4:
-        word(call, kCount) += 1;
-        r[2].ud[0] = sh(half(call, kLevel));
+        world().eastKing.frames += 1;
+        r[2].ud[0] = sh(world().eastKingMsg.level);
         r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto end;
         r[2].ud[0] = 2;
-        half(call, kState) = 2;
-        word(call, kCount) = 0;
+        world().eastKing.state = 2;
+        world().eastKing.frames = 0;
     end:
         if (call.callGuest(8, kSndStep, 0x23331c))
             return;
@@ -283,17 +280,17 @@ namespace dc::game
         if (call.callGuest(8, 0x105058, 0x232e84)) // sprintf over its own format
             return;
     named:
-        word(call, kBuffer) = r[18].uw[0];
-        r[4].ud[0] = sx(word(call, kBuffer));
+        world().eastKing.buffer = r[18].uw[0];
+        r[4].ud[0] = sx(world().eastKing.buffer);
         if (call.callGuest(8, kAlign, 0x232e9c)) // MenuCalcBufAlignment
             return;
     aligned:
-        word(call, kBuffer) = r[2].uw[0];
+        world().eastKing.buffer = r[2].uw[0];
         if (call.callGuest(8, 0x13ecc0, 0x232eac)) // StartReadBG
             return;
     started:
         r[4].ud[0] = sx(call.sp() + 0x40);
-        r[5].ud[0] = sx(word(call, kBuffer));
+        r[5].ud[0] = sx(world().eastKing.buffer);
         r[6].ud[0] = sx(call.sp() + 0x8c);
         if (call.callGuest(8, 0x13eab0, 0x232ec4)) // LoadFileBG
             return;
@@ -304,7 +301,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, call.sp() + 0x8c));
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(word(call, kBuffer));
+        r[2].ud[0] = sx(world().eastKing.buffer);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] + 0x100);
         w.eastKingBgmBuffer = r[2].uw[0];
@@ -323,22 +320,22 @@ namespace dc::game
         if (call.callGuest(8, 0x1599f0, 0x232f1c)) // SndBgmLoadBG
             return;
     bgmLoaded:
-        half(call, kReady) = 0;
+        world().eastKing.ready = 0;
         r[2].ud[0] = sx(word(call, r[16].uw[0]));
-        word(call, kRecord) = r[2].uw[0];
-        half(call, kWhich) = static_cast<uint16_t>(r[17].uw[0]);
-        half(call, kState) = 0;
-        word(call, kCount) = 0;
-        r[4].ud[0] = sh(half(call, kWhich));
+        world().eastKing.argument = r[2].uw[0];
+        world().eastKing.which = static_cast<uint16_t>(r[17].uw[0]);
+        world().eastKing.state = 0;
+        world().eastKing.frames = 0;
+        r[4].ud[0] = sh(world().eastKing.which);
         r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + 0x64);
-        half(call, kAnswers) = static_cast<uint16_t>(r[2].uw[0]);
-        half(call, kAnswers + 2) = 0;
-        half(call, kLevel) = 0;
-        half(call, kShown) = 0;
+        world().eastKingMsg.message = static_cast<uint16_t>(r[2].uw[0]);
+        world().eastKingMsg.half02 = 0;
+        world().eastKingMsg.level = 0;
+        world().eastKingMsg.shown = 0;
         r[1].ud[0] = 0x1db0000; // the record's page, as the original leaves it (at)
         r[5].ud[0] = sx(r[4].uw[0] + 0xe6);
         r[4].ud[0] = sx(world().saveDataPtr);
@@ -347,7 +344,7 @@ namespace dc::game
     flag:
         if (r[2].ud[0] != 0)
             goto out;
-        r[2].ud[0] = sh(half(call, kWhich));
+        r[2].ud[0] = sh(world().eastKing.which);
         r[5].ud[0] = sx(r[2].uw[0] + 0xe6);
         r[4].ud[0] = sx(world().saveDataPtr);
         r[6].ud[0] = 1;
@@ -376,17 +373,17 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84c)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
         if (r[2].ud[0] == 0)
             goto L232cb0;
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(word(call, 0x1daa73c));
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa860)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.message));
         if (r[2].ud[0] == r[5].ud[0])
             goto L232cb0;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa864)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.shown));
         if (r[2].ud[0] == 0)
             goto L232cb0;
         r[2].ud[0] = 0x1db0000;
@@ -400,7 +397,7 @@ namespace dc::game
             return;
     L232cc0:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa854)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.state));
         r[3].ud[0] = 3;
         if (r[4].ud[0] == r[3].ud[0])
             goto L232d34;
@@ -418,41 +415,41 @@ namespace dc::game
         goto L232d48;
     L232d08:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
         if (r[3].ud[0] == 0)
             goto L232d48;
     L232d18:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
         r[3].ud[0] = sx(r[3].uw[0] + 0x2);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1daa86a) = static_cast<uint16_t>(r[3].uw[0]);
+        world().eastKingMsg.level = static_cast<uint16_t>(r[3].uw[0]);
         goto L232d48;
     L232d34:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
         r[3].ud[0] = sx(r[3].uw[0] - 0x2);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1daa86a) = static_cast<uint16_t>(r[3].uw[0]);
+        world().eastKingMsg.level = static_cast<uint16_t>(r[3].uw[0]);
     L232d48:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
         if (sd(r[3].ud[0]) >= 0)
             goto L232d60;
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1daa86a) = static_cast<uint16_t>(0);
+        world().eastKingMsg.level = static_cast<uint16_t>(0);
     L232d60:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
         r[1].ud[0] = sd(r[3].ud[0]) < 129 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L232d80;
         r[3].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1daa86a) = static_cast<uint16_t>(r[3].uw[0]);
+        world().eastKingMsg.level = static_cast<uint16_t>(r[3].uw[0]);
     L232d80:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa84c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
         if (r[3].ud[0] == 0)
             goto L232df0;
         r[1].ud[0] = 0x1db0000;
@@ -469,7 +466,7 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da9084) = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa86a)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1daa754) = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;

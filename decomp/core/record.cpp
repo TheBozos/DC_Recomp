@@ -48,11 +48,12 @@ namespace dc::decomp
                 // dungeon map's build data, the scripts' arguments (argStrBuff, argValBuff), the map's animated objects
                 // (FrameObjAnim), the files' paths, the bees' table and the monsters' texture animations, the dungeon's
                 // weapon frames (DngWeaponFrm), the save files' table (SaveFileInfo) and the rest of the game's tables.
-                // Two places stay in guest RAM, where the engine's services reach them every frame: the pad's buffers
-                // (GamePad, 0x1CBC540..0x1CBC9B0: the pad library reads into them) and the sound driver's (msinCtx..
-                // transData, 0x1CE7570..0x1CECF00: ezTransToIOP sends them), but for its sequence and sound effect
-                // tables (sq_inf_tbl, se_inf_tbl: GetSeNo's) between them.
-                {"bss a", 0x1C74990u, 0x47BB0u, false, 4},   // to GamePad
+                // The pad's state (GamePad, 0x1CBC540..0x1CBC9B0) is the port's to fill (runtime/dc_pad.cpp, through
+                // `home`: no libpad port, no DMA buffer). One place stays in guest RAM, where the engine's services
+                // reach it every frame: the sound driver's buffers (msinCtx..transData, 0x1CE7570..0x1CECF00:
+                // ezTransToIOP sends them), but for its sequence and sound effect tables (sq_inf_tbl, se_inf_tbl:
+                // GetSeNo's) between them.
+                {"bss a", 0x1C74990u, 0x48020u, false, 4},   // to RunScript, GamePad last
                 {"bss b", 0x1CBC9B0u, 0x2ABC0u, false, 3},   // RunScript to msinCtx
                 {"sound tables", 0x1CE8640u, 0x4800u, false},
                 {"bss c", 0x1CECF00u, 0xBEE00u, false, 14}, // def_vrtx to the overlays
@@ -87,7 +88,9 @@ namespace dc::decomp
                 return n;
             }
             static_assert(chunkCount() <= kBlocks, "more blocks than the record's 64-bit masks");
-            constexpr uint32_t pooled(uint32_t size) { return (size + 63u) & ~63u; }
+            // A spec's pool holds its bytes and a host page more: one that ends where another begins takes the host
+            // page they share (below), past its own end.
+            constexpr uint32_t pooled(uint32_t size) { return (size + 0x1000u + 63u) & ~63u; }
             constexpr uint32_t poolSize()
             {
                 uint32_t n = 0;
@@ -212,10 +215,14 @@ namespace dc::decomp
                 if (std::strcmp(s.name, "arena") == 0 && !arenaOn)
                     continue;
                 // Guest RAM is not page-aligned on the host: the block's whole host pages only (its head page too
-                // where the spec says so).
+                // where the spec says so). A spec that ends where another one native begins takes the host page they
+                // share whole (the other's begins after it): no byte of either stays in guest RAM there.
                 const uintptr_t from = base + s.lo, to = base + s.lo + s.size;
+                bool abuts = false;
+                for (const Spec &o : kSpecs)
+                    abuts |= o.lo == s.lo + s.size && (arenaOn || std::strcmp(o.name, "arena") != 0);
                 const uintptr_t pageLo = s.head ? from & ~uintptr_t(0xfff) : (from + 0xfff) & ~uintptr_t(0xfff);
-                const uintptr_t pageHi = to & ~uintptr_t(0xfff);
+                const uintptr_t pageHi = abuts ? (to + 0xfff) & ~uintptr_t(0xfff) : to & ~uintptr_t(0xfff);
                 if (pageHi <= pageLo)
                     continue;
                 // Its chunks: blocks of equal whole pages (the last one shorter), each native in the spec's pool at its

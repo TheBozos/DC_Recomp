@@ -188,6 +188,7 @@ int main(int argc, char **argv)
     dc::camera::setHome(dc::decomp::home); // the dungeon camera's too (main's mode)
     dc::cheats::setHome(dc::decomp::home); // the cheats' too (the system message's entry)
     dc::language::setHome(dc::decomp::home); // LanguageCode, set before the first frame
+    dc::pad::setHome(dc::decomp::home); // CGamePad's PAD_STATUS and motors (its native block)
     // Save states: DC's own part (the engine saves its runtime, libraries and host).
     host.stateSections()->add({"dc", [&](bozo::state::Archive &a) { dc::state::serialize(a, d.runtime()); },
                                [] { return dc::state::unsaveable(); }});

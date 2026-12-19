@@ -107,13 +107,13 @@ namespace dc::game
             goto L1d5a70;
         r[5].ud[0] = sx(world().dunCollision);
         r[4].ud[0] = 0xa;
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x3d80));
+        r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         word(call, r[2].uw[0] + 0x70) = r[4].uw[0];
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x3d80));
+        r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 5);

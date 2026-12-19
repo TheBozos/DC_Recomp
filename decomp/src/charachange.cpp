@@ -120,7 +120,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.ccStatus);
         if (r[3].ud[0] == 0)
             goto L228b7c;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
         r[1].ud[0] = 0x1db0000;
         changeMenu(call.ram).cursor = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1db0000;
@@ -273,7 +273,7 @@ namespace dc::game
         changeMenu(call.ram).markY = f[0];
     L2289cc:
         r[2].ud[0] = sx(w.ccStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x5)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[2].uw[0])));
         r[1].ud[0] = 0x1db0000;
         changeMenu(call.ram).charCount = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
@@ -1183,7 +1183,7 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).cursor));
         r[3].ud[0] = sx(w.ccStatus);
-        byte(call, r[3].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(changeMenu(call.ram).itemFlag));
         r[2].ud[0] = 1;
@@ -1218,7 +1218,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L2295d8;
         r[3].ud[0] = sx(w.ccStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
         r[2].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x12)));
@@ -2024,7 +2024,7 @@ namespace dc::game
             return;
     L229fb8:
         r[2].ud[0] = sx(w.ccStatus);
-        r[4].ud[0] = half(call, r[2].uw[0] + 0x4346);
+        r[4].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[2].uw[0]);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x2942a0;
         r[8].ud[0] = sx(call.sp() + 0x80);

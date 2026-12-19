@@ -613,7 +613,7 @@ namespace dc::game
         // The tips' part (atoraTipInfo's + 0x10, a half).
         const auto tipPart = [&] {
             r[2].ud[0] = sx(world().atoraTipInfo);
-            r[2].ud[0] = sh(half(call, r[2].uw[0] + 0x10));
+            r[2].ud[0] = sh(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0]));
         };
         const auto waited = [&](int64_t n) {
             r[2].ud[0] = sx(frames());
@@ -1077,7 +1077,7 @@ namespace dc::game
             if (r[1].ud[0] != 0)
             {
                 r[2].ud[0] = sx(world().atoraTipInfo);
-                r[5].ud[0] = sh(half(call, r[2].uw[0] + 0x10));
+                r[5].ud[0] = sh(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0]));
                 r[1].ud[0] = sd(r[5].ud[0]) < 0 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                     goto tipChecked;
@@ -1665,7 +1665,7 @@ namespace dc::game
     L21b534:
         r[19] = r[2];
         r[2].ud[0] = sx(world().perBrdTexture);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x21b548))
             return;
     L21b548:
@@ -1699,7 +1699,7 @@ namespace dc::game
             return;
     L21b5b0:
         r[2].ud[0] = sx(world().perBrdTexture);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x21b5c0))
             return;
     L21b5c0:
@@ -1716,7 +1716,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().perBrdTexture);
         if (r[2].ud[0] == 0)
             goto L21b65c;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x21b5fc))
             return;
     L21b5fc:
@@ -1826,7 +1826,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().perBrdTexture);
         if (r[3].ud[0] == 0)
             goto L21b7a4;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[3].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x21b7a4))
             return;
     L21b7a4:
@@ -1962,7 +1962,7 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         menuAtoraSel(call.ram).vibeSpriteX = r[3].uw[0];
         r[3].ud[0] = sx(world().atoraTipInfo);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L21b9f0;
@@ -2062,7 +2062,7 @@ namespace dc::game
             return;
     L21bb4c:
         r[3].ud[0] = sx(world().atoraTipInfo);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0])));
         r[1].ud[0] = sd(r[4].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L21bd44;
@@ -2582,14 +2582,14 @@ namespace dc::game
         auto &r = call.ctx->r;
         World &w = world();
         r[3].ud[0] = sx(w.atoraTipInfo);
-        word(call, r[3].uw[0]) = 0;
+        DC_FIELD(HaveItem, word00, call.ram, r[3].uw[0]) = 0;
         r[4].ud[0] = sx(0xffffffff);
         r[3].ud[0] = sx(w.atoraTipInfo);
-        word(call, r[3].uw[0] + 0x8) = r[4].uw[0];
+        DC_FIELD(HaveItem, word08, call.ram, r[3].uw[0]) = r[4].uw[0];
         r[3].ud[0] = sx(w.atoraTipInfo);
-        word(call, r[3].uw[0] + 0xc) = r[4].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[3].uw[0]) = r[4].uw[0];
         r[3].ud[0] = sx(w.atoraTipInfo);
-        half(call, r[3].uw[0] + 0x10) = static_cast<uint16_t>(r[4].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
         return;
     }
 
@@ -3083,7 +3083,7 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto L21d1e0;
         r[3].ud[0] = sx(w.atoraTipInfo);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L21d138;
@@ -3153,7 +3153,7 @@ namespace dc::game
         r[19].ud[0] = sx(r[2].uw[0] - 0x1);
         r[2].ud[0] = sx(w.atoraTipInfo);
         r[7].ud[0] = sx(r[2].uw[0] + 0x10);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         if (sd(r[2].ud[0]) >= 0)
             goto L21d2ec;
         r[6].ud[0] = sx(r[19].uw[0] << 5);
@@ -3195,13 +3195,13 @@ namespace dc::game
         half(call, r[7].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         word(call, r[8].uw[0]) = 0;
         r[2].ud[0] = sx(w.atoraTipInfo);
-        word(call, r[2].uw[0] + 0xc) = r[19].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[2].uw[0]) = r[19].uw[0];
         r[2].ud[0] = sx(w.atoraTipInfo);
-        word(call, r[2].uw[0]) = 0;
+        DC_FIELD(HaveItem, word00, call.ram, r[2].uw[0]) = 0;
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[2].ud[0] = sx(w.atoraTipInfo);
-        word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
+        DC_FIELD(HaveItem, word08, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[21].ud[0] = 6;
         goto L21d460;
     L21d2e0:
@@ -3224,7 +3224,7 @@ namespace dc::game
         r[4].ud[0] = sx(r[2].uw[0] + 0x14);
         r[19].ud[0] = 1;
         r[2].ud[0] = sx(w.atoraTipInfo);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         r[2].ud[0] = sx(word(call, r[22].uw[0]));
         if (r[3].ud[0] == r[2].ud[0])
             goto L21d33c;
@@ -3300,7 +3300,7 @@ namespace dc::game
             goto L21d460;
         r[21].ud[0] = 2;
         r[2].ud[0] = sx(w.atoraTipInfo);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         if (sd(r[2].ud[0]) >= 0)
             goto L21d458;
         r[1].ud[0] = 0x1db0000;
@@ -3484,7 +3484,7 @@ namespace dc::game
         r[2].ud[0] = sx(menuAtoraSel(call.ram).tipList);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(w.atoraTipInfo);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
         if (r[3].ud[0] != r[2].ud[0])
             goto L21d6ac;
@@ -3500,20 +3500,20 @@ namespace dc::game
     L21d6b8:
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
         r[2].ud[0] = sx(w.atoraTipInfo);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = sx(w.atoraTipInfo);
-        half(call, r[2].uw[0] + 0x10) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = sx(w.atoraTipInfo);
-        word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 1;
         r[2].ud[0] = sx(w.atoraTipInfo);
-        word(call, r[2].uw[0]) = r[3].uw[0];
+        DC_FIELD(HaveItem, word00, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[3].ud[0] = sx(0xffffffff);
         r[2].ud[0] = sx(w.atoraTipInfo);
-        word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
+        DC_FIELD(HaveItem, word08, call.ram, r[2].uw[0]) = r[3].uw[0];
     L21d6f8:
         r[2] = {};
         goto L21d78c;
@@ -3531,7 +3531,7 @@ namespace dc::game
             return;
     L21d72c:
         r[2].ud[0] = sx(w.atoraTipInfo);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         if (sd(r[2].ud[0]) >= 0)
             goto L21d748;
         r[16].ud[0] = 0x64;
@@ -3577,7 +3577,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[5].ud[0] = sx(w.atoraTipInfo);
-        r[4].ud[0] = sx(word(call, r[5].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(HaveItem, word00, call.ram, r[5].uw[0]));
         if (r[4].ud[0] == 0)
             goto L21d81c;
         r[3].ud[0] = 1;
@@ -3594,7 +3594,7 @@ namespace dc::game
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x10)));
         half(call, r[6].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = sx(w.atoraTipInfo);
-        half(call, r[3].uw[0] + 0x10) = static_cast<uint16_t>(r[4].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
         goto L21d878;
     L21d81c:
         r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
@@ -3602,12 +3602,12 @@ namespace dc::game
             return;
     L21d828:
         r[6].ud[0] = sx(w.atoraTipInfo);
-        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0xc));
+        r[3].ud[0] = sx(DC_FIELD(HaveItem, fromSlot, call.ram, r[6].uw[0]));
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[5].ud[0] = sx(r[3].uw[0] + 0x24);
         r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[6].uw[0])));
         if (r[4].ud[0] != r[3].ud[0])
             goto L21d860;
         r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
@@ -3617,11 +3617,11 @@ namespace dc::game
         word(call, r[5].uw[0] + 0x8) = r[3].uw[0];
     L21d860:
         r[4].ud[0] = sx(w.atoraTipInfo);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(HaveItem, word08, call.ram, r[4].uw[0]))));
         r[1].ud[0] = 0x1db0000;
         menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = sx(0xffffffff);
-        half(call, r[4].uw[0] + 0x10) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
     L21d878:
         call.close(0x10, saves);
     }

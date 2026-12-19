@@ -681,7 +681,7 @@ namespace dc::game
         if (sd(r[2].ud[0]) >= 0)
             goto L178a88;
         r[2].ud[0] = sx(world().editMapList);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x48));
+        r[4].ud[0] = sx(DC_FIELD(EditMapInfo, bgmNo, call.ram, r[2].uw[0]));
         if (sd(r[4].ud[0]) < 0)
             goto L178a88;
         r[3].ud[0] = sx(world().mainModeRunning);
@@ -698,7 +698,7 @@ namespace dc::game
             return;
     L178a44:
         r[2].ud[0] = sx(world().editMapList);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
+        r[2].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, r[2].uw[0]));
         if (r[2].ud[0] != 0)
             goto L178a74;
         r[4].ud[0] = sx(world().saveDataPtr);
@@ -719,7 +719,7 @@ namespace dc::game
             return;
     L178a88:
         r[2].ud[0] = sx(world().editMapList);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4c));
+        r[4].ud[0] = sx(DC_FIELD(EditMapInfo, soundSet, call.ram, r[2].uw[0]));
         if (sd(r[4].ud[0]) >= 0)
             goto L178abc;
         if (call.callGuest(8, 0x15a440, 0x178aa0))
@@ -1235,14 +1235,14 @@ namespace dc::game
     L179184:
         r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x190);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x17919c))
             return;
     L17919c:
         r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x1a0);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
         if (call.callGuest(8, r[25].uw[0], 0x1791b4))
             return;
@@ -2005,7 +2005,7 @@ namespace dc::game
         w.edSky5Frame = 0;
         r[2].ud[0] = sx(world().editMapList);
         r[4].ud[0] = sx(r[2].uw[0] + 0x1fd0);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1fd0)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(EditMapInfo, sky5Name, call.ram, r[2].uw[0])));
         if (r[2].ud[0] == 0)
             goto L181904;
         if (call.callGuest(8, 0x177610, 0x1818ac)) // EdLoadFile
@@ -3419,7 +3419,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c74990;
         world().workBuffer = r[2].uw[0];
         r[2].ud[0] = sx(world().workBuffer);
-        word(call, r[2].uw[0] + 0x8) = 0;
+        DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
         goto L125de8;
         r[5].ud[0] = 0xc350;
         if (call.callGuest(8, 0x127a00, 0x125dc0)) // CDataAlloc_1_1690000_::Alloc64
@@ -4558,7 +4558,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c74990;
         world().workBuffer = r[2].uw[0];
         r[2].ud[0] = sx(world().workBuffer);
-        word(call, r[2].uw[0] + 0x8) = 0;
+        DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x298d88;
         r[1].ud[0] = 0x1c70000;

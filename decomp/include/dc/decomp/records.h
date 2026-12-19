@@ -3847,13 +3847,32 @@ namespace dc::decomp
     {
         uint8_t gap000[0xA0];
         uint32_t vtable; // + 0xA0: the vtable pointer: CCharacter's (0x2A12B0), then CMainChara's (0x2A11E0), set by the static constructor
-        uint8_t gap0A4[0x18];
+        uint8_t gap0A4[0x10];
+        uint32_t wordB4; // + 0xB4: a float (CCharacter's + 0xB4): EdDrawSysCursor and EventMode add it and 3.0 to a cursor's height; used by EditInLoop
+        uint8_t gap0B8[0x4];
         uint32_t rootFrame; // + 0xBC: the model's root CFrame pointer; EdLoadMainChara gives it attribute 4 (C::SetAttr)
-        uint8_t gap0C0[0x11E0];
+        uint8_t gap0C0[0xBA0];
+        uint32_t motionOverride; // + 0xC60: as CCharacter's + 0xC60: the motion override (float bits; set to -1.0 = none by GotoInterior, EditLoop, TalkMode)
+        uint32_t motionFlags; // + 0xC64: as CCharacter's + 0xC64: the motion flags (GotoInterior sets 6, EditLoop and TalkMode 0)
+        uint32_t motionNo; // + 0xC68: as CCharacter's + 0xC68: the motion number played (GotoInterior sets it, EditLoop and TalkMode 0)
+        uint8_t gapC6C[0x2C];
+        uint32_t clothWind; // + 0xC98: as CCharacter's + 0xC98: the wind its cloth is blown by (MainEditMode: the town's CWind after its step; EditInInit: 0)
+        uint8_t gapC9C[0x534];
+        uint32_t word11D0; // + 0x11D0: used by EditLoop, EditInLoop: when nonzero the event at + 0x1220 is run (EditLoop) or taken as the start event (EditInLoop)
+        uint8_t gap11D4[0x4C];
+        uint16_t eventNo; // + 0x1220: an event number (int16): run by EditLoop (RunEvent) when + 0x11D0 is set and above 0, then cleared; EditInLoop's start event
+        uint8_t gap1222[0x7E];
     };
     static_assert(sizeof(CMainChara) == 0x12A0);
     static_assert(offsetof(CMainChara, vtable) == 0xA0);
+    static_assert(offsetof(CMainChara, wordB4) == 0xB4);
     static_assert(offsetof(CMainChara, rootFrame) == 0xBC);
+    static_assert(offsetof(CMainChara, motionOverride) == 0xC60);
+    static_assert(offsetof(CMainChara, motionFlags) == 0xC64);
+    static_assert(offsetof(CMainChara, motionNo) == 0xC68);
+    static_assert(offsetof(CMainChara, clothWind) == 0xC98);
+    static_assert(offsetof(CMainChara, word11D0) == 0x11D0);
+    static_assert(offsetof(CMainChara, eventNo) == 0x1220);
     // the town's main character (MainChara; world().edChara points to it)
     constexpr uint32_t kTownMainChara = 0x1D331C0;
     inline CMainChara &townMainChara(uint8_t *ram) { return *Ptr<CMainChara>{ram, kTownMainChara}; }
@@ -6848,14 +6867,17 @@ namespace dc::decomp
         uint8_t gap42C6[0x56];
         uint32_t stockFull; // + 0x431C: GetItem sets 1 when the pack is full, counts it up with 41+ of the 43 attachments, sets 1 at 10 weapons; 0 at set-up
         uint32_t gotItemEE; // + 0x4320: 1 when GetItem gets item 0xEE (238)
-        uint8_t gap4324[0x18];
+        uint32_t specialSkill0; // + 0x4324: character 0's (Toan's) special skill flag: the first of the 6 words _SSKILL_GET sets to 1 (+ 4 x the character), cleared by CDngStatusData::Initialize; ToanKey_Play checks it
+        uint8_t gap4328[0xC];
+        uint32_t specialSkill4; // + 0x4334: character 4's (Ungaga's) special skill flag (the 6 words at + 0x4324); UngagaKey_On sets it to 1
+        uint8_t gap4338[0x4];
         uint32_t minimapMode; // + 0x433C: 1 at set-up; 3 shows no minimap
         uint8_t weaponSlot0; // + 0x4340: the first of 6 per-character equipped weapon slots (bytes; 0 for character 0, -1 for the others)
         uint8_t gap4341[0x5];
         uint16_t money; // + 0x4346: the money: pick-ups added (capped at 65535), a hit with flag 0x40000 takes a fifth, SetDead halves it; shown by the character change menu
         uint8_t gap4348[0x18];
         uint8_t packSize; // + 0x4360: the item pack's size (50); items at +0x436E (103 halves), counts at +0x443C
-        uint8_t gap4361[0x1];
+        uint8_t byte4361; // + 0x4361: the byte after the item pack's size; cleared by ShopMenuExit
         uint16_t slotItem0; // + 0x4362: the pack's slot 1 item (-1 empty; counts at +0x4368)
         uint16_t slotItem1; // + 0x4364: the pack's slot 2 item (-1 empty)
         uint16_t slotItem2; // + 0x4366: the pack's slot 3 item (-1 empty)
@@ -6870,10 +6892,13 @@ namespace dc::decomp
     static_assert(offsetof(CDngStatusData, deamonShaftFloor) == 0x42C5);
     static_assert(offsetof(CDngStatusData, stockFull) == 0x431C);
     static_assert(offsetof(CDngStatusData, gotItemEE) == 0x4320);
+    static_assert(offsetof(CDngStatusData, specialSkill0) == 0x4324);
+    static_assert(offsetof(CDngStatusData, specialSkill4) == 0x4334);
     static_assert(offsetof(CDngStatusData, minimapMode) == 0x433C);
     static_assert(offsetof(CDngStatusData, weaponSlot0) == 0x4340);
     static_assert(offsetof(CDngStatusData, money) == 0x4346);
     static_assert(offsetof(CDngStatusData, packSize) == 0x4360);
+    static_assert(offsetof(CDngStatusData, byte4361) == 0x4361);
     static_assert(offsetof(CDngStatusData, slotItem0) == 0x4362);
     static_assert(offsetof(CDngStatusData, slotItem1) == 0x4364);
     static_assert(offsetof(CDngStatusData, slotItem2) == 0x4366);
@@ -7696,7 +7721,7 @@ namespace dc::decomp
         uint32_t liveCount; // + 0x4C: the units on the floor (SetupViewMonstor adds one, CheckDmg takes one on a kill, 0 from CleanViewMonstor); SetKey needs at least 2
         uint8_t gap050[0x40];
         uint32_t currentUnit; // + 0x90: the unit Step, CheckDmg, the draws and the checks are working on (Step's loop index)
-        uint8_t gap094[0x4];
+        uint32_t pendingEvent; // + 0x94: the battle event to run next (-1 none): set by the monster scripts' STATUS_SET_EVENT and RUN_SCRIPT, -1 by GameInit and MoveChara
         uint32_t stepHeld; // + 0x98: set by Step(1), which then skips the monsters' frame; the next Step(0) first runs a pass over the 16 units and clears it; DrawMonstor draws the units while it is set
     };
     static_assert(sizeof(CMonstorUnit) == 0x9C);
@@ -7705,6 +7730,7 @@ namespace dc::decomp
     static_assert(offsetof(CMonstorUnit, baseModelCount) == 0x48);
     static_assert(offsetof(CMonstorUnit, liveCount) == 0x4C);
     static_assert(offsetof(CMonstorUnit, currentUnit) == 0x90);
+    static_assert(offsetof(CMonstorUnit, pendingEvent) == 0x94);
     static_assert(offsetof(CMonstorUnit, stepHeld) == 0x98);
     // </view CMonstorUnit>
 
@@ -7925,10 +7951,22 @@ namespace dc::decomp
     // The save data (CSaveData: the configuration, the time of day, play time, day count, fishing points and the menu cursor; src/csavedata.cpp): a typed view.
     struct CSaveData
     {
-        uint8_t gap000[0x3C];
+        uint8_t gap000[0x8];
+        uint32_t clockOption; // + 0x08: config entry 2: the town's clock (drawn when 0 or less; the option menu's row 5)
+        uint32_t daySpeed; // + 0x0C: config entry 3: the town's day speed (halved when 0; the option menu's row 6)
+        uint32_t messageSpeed; // + 0x10: config entry 4: the message speed (EdInitMesParam; the option menu's row 3)
+        uint32_t soundMode; // + 0x14: config entry 5: the sound mode (CSound::SetStereoMode's flag set when 0; the option menu's row 4)
+        uint32_t depthOfField; // + 0x18: config entry 6: the depth of field (the town's EdDrawDOF gets 1 when not 0, else 2; the option menu's row 12)
+        uint32_t vibration; // + 0x1C: config entry 7: the vibration (CGamePad::VibrationEnable given it being 0 or less; the option menu's row 2)
+        uint32_t monsterNames; // + 0x20: config entry 8: the monster names (MonsterNameDraw draws them when 0; the option menu's row 11)
+        uint32_t damageNumbersA; // + 0x24: config entry 9: one kind of damage number (CHitValue::Draw skips the hits whose + 0x48 is 2 when 1; the option menu's row 9)
+        uint32_t damageNumbersB; // + 0x28: config entry 10: the other kind of damage number (CHitValue::Draw skips it when 1; the option menu's row 8)
+        uint32_t targetLife; // + 0x2C: config entry 11: the target's life bar (DrawTargetLife draws it when 0; the option menu's row 10)
+        uint8_t gap030[0xC];
         uint32_t config15; // + 0x3C: config entry 15 (an array of 18 config ints at +0x00; ConvertConfig fills them from +0x9748, InvertConfig writes them back)
         uint32_t configCursorPos; // + 0x40: config entry 16: the menu cursor's position (the int16 at +0x650)
-        uint8_t gap044[0x188];
+        uint8_t gap044[0x184];
+        uint32_t mapNo; // + 0x1C8: the map in play saved (main copies mapNo into it; TitleLoop's continue jumps to it, MapJump)
         uint32_t word1CC; // + 0x1CC: used by Initialize (-1 there)
         uint32_t nowTime; // + 0x1D0: the time of day (float bits; wraps at 12; AddNowTime turns the day when it passes 8.5)
         uint32_t playTime; // + 0x1D4: the play time in frames
@@ -7938,8 +7976,19 @@ namespace dc::decomp
         uint16_t menuCursor; // + 0x650: the menu cursor's position (int16; the first member of a CMenuCursor embedded at +0x650)
     };
     static_assert(sizeof(CSaveData) == 0x654); // the object is 0x652 bytes: the rest is tail padding
+    static_assert(offsetof(CSaveData, clockOption) == 0x8);
+    static_assert(offsetof(CSaveData, daySpeed) == 0xC);
+    static_assert(offsetof(CSaveData, messageSpeed) == 0x10);
+    static_assert(offsetof(CSaveData, soundMode) == 0x14);
+    static_assert(offsetof(CSaveData, depthOfField) == 0x18);
+    static_assert(offsetof(CSaveData, vibration) == 0x1C);
+    static_assert(offsetof(CSaveData, monsterNames) == 0x20);
+    static_assert(offsetof(CSaveData, damageNumbersA) == 0x24);
+    static_assert(offsetof(CSaveData, damageNumbersB) == 0x28);
+    static_assert(offsetof(CSaveData, targetLife) == 0x2C);
     static_assert(offsetof(CSaveData, config15) == 0x3C);
     static_assert(offsetof(CSaveData, configCursorPos) == 0x40);
+    static_assert(offsetof(CSaveData, mapNo) == 0x1C8);
     static_assert(offsetof(CSaveData, word1CC) == 0x1CC);
     static_assert(offsetof(CSaveData, nowTime) == 0x1D0);
     static_assert(offsetof(CSaveData, playTime) == 0x1D4);
@@ -8679,6 +8728,192 @@ namespace dc::decomp
     static_assert(offsetof(ShopIconMove, y) == 0xC);
     static_assert(offsetof(ShopIconMove, item) == 0x10);
     // </view ShopIconMove>
+
+    // <view AttachList>
+    // an attachment record (ATTACH_LIST, 0x20 bytes: copied whole by MenuDataSwap and the shop); here the shop's personal board's held attachment (0x1D90214: the board's + 0x13C)
+    struct AttachList
+    {
+        uint16_t itemId; // + 0x00: the attachment's item number (int16; 0x5A: a broken weapon's record)
+        uint16_t weaponId; // + 0x02: with item 0x5A, the broken weapon's kind (int16; ChargeShopKey, ItemShopKey2, DrawMenuVibeItem)
+        uint8_t gap004[0x1C];
+    };
+    static_assert(sizeof(AttachList) == 0x20);
+    static_assert(offsetof(AttachList, itemId) == 0x0);
+    static_assert(offsetof(AttachList, weaponId) == 0x2);
+    // </view AttachList>
+
+    // <view EditMapInfo>
+    // the town map's info (EDIT_MAP_INFO, 0x2C260 bytes from the town's allocator): what LoadEditMapData fills from the map's scene file (its tags' values: the time, sound, lights, fog, sky, ground, parts, entrances)
+    struct EditMapInfo
+    {
+        uint8_t gap000[0x40];
+        uint32_t timeStop; // + 0x40: set by the map's TIME_STOP tag: EdDrawClock draws no clock and EditInit sets no time-based BGM volume while set; LoadEditMapData's default lights only when 0; EdDrawSky, MainEditMode, EditSave read it
+        uint32_t ambientOff; // + 0x44: set by the map's SE_AMBIENT_OFF tag (and by LoadEditMapData with no sound set): PlayAmbient plays the ambient sound (EdAmbientPlay) only when 0
+        uint32_t bgmNo; // + 0x48: the map's tune (the BGM_NO tag; EditInit loads it when 0 or more: SndBgmLoad)
+        uint32_t soundSet; // + 0x4C: the map's sound set (the SOUND_SET tag; below 0 LoadEditMapData sets + 0x44, and EditInit asks SndGetNowSetNo)
+        uint8_t gap050[0x1F80];
+        uint8_t sky5Name; // + 0x1FD0: sky 5's model file name's first character (a string; LoadGroundData loads it, EdLoadFile, when not empty)
+        uint8_t gap1FD1[0x2A28F];
+    };
+    static_assert(sizeof(EditMapInfo) == 0x2C260);
+    static_assert(offsetof(EditMapInfo, timeStop) == 0x40);
+    static_assert(offsetof(EditMapInfo, ambientOff) == 0x44);
+    static_assert(offsetof(EditMapInfo, bgmNo) == 0x48);
+    static_assert(offsetof(EditMapInfo, soundSet) == 0x4C);
+    static_assert(offsetof(EditMapInfo, sky5Name) == 0x1FD0);
+    // </view EditMapInfo>
+
+    // <view HaveItem>
+    // the entry held in a menu (IHAVEITEM, 0x14 bytes: InitHaveData clears it): the item, its count and where it came from; here the Atla menu's personal board's (0x1DA8114: the board at 0x1DA80E4's + 0x30)
+    struct HaveItem
+    {
+        uint32_t word00; // + 0x00: used by the Atla menu (AtoraBoardKey, AtoraTipKey: 0 taken from the board, 1 from the tips list; AtoraMenuTipCancel gives the entry back by it; AtoraTipInfoInit clears it), the shop (ChargeSelectKey, ChargeShopKey, InitAllHaveData, InitItemShop2, ItemShopKey2, ItemShopSelectKey2: cleared, or swapped with a shop flag), ItemMenuMainKey (cleared)
+        uint32_t kind; // + 0x04: the held entry's kind: 0 an item, 1 a weapon, 2 an attachment (the personal board's pushes; PersonalBoardItemCancel gives it back by it); the shop's bag tab; 9 in the weapon menu's attachments
+        uint32_t word08; // + 0x08: used by AtoraTipInfoInit (-1), AtoraBoardKey (the menu's part), AtoraMenuTipCancel (the menu's part set back from it)
+        uint32_t fromSlot; // + 0x0C: the slot the held entry was taken from (the board's, the bag's or the tips list's cursor; -1 from AtoraTipInfoInit)
+        uint16_t itemId; // + 0x10: the held item's number (int16; -1 none; in the Atla menu the held tip)
+        uint16_t count; // + 0x12: the held item's count (int16; swapped with the pack's counts at its + 0xDC)
+    };
+    static_assert(sizeof(HaveItem) == 0x14);
+    static_assert(offsetof(HaveItem, word00) == 0x0);
+    static_assert(offsetof(HaveItem, kind) == 0x4);
+    static_assert(offsetof(HaveItem, word08) == 0x8);
+    static_assert(offsetof(HaveItem, fromSlot) == 0xC);
+    static_assert(offsetof(HaveItem, itemId) == 0x10);
+    static_assert(offsetof(HaveItem, count) == 0x12);
+    // </view HaveItem>
+
+    // <view InteriorInfo>
+    // the inside view's info (EdInInfo: 0x44C0 bytes from the town's allocator, cleared by EditInInit): its projection, light, background colour and fog set by its map info's tags, its event points and models
+    struct InteriorInfo
+    {
+        uint8_t gap000[0x4C0];
+        uint32_t projection; // + 0x4C0: the projection's distance (float bits; 800.0 at set-up, the PROJECTION tag; MGSetRenderInfo's first argument in EditInInit and EditInLoop)
+        uint8_t gap4C4[0xC];
+        uint32_t ambientR; // + 0x4D0: the ambient light's r (float bits; the AMBIENT tag; the vector at + 0x4D0 goes to MGSetAmbient)
+        uint32_t ambientG; // + 0x4D4: the ambient light's g (float bits; the AMBIENT tag)
+        uint32_t ambientB; // + 0x4D8: the ambient light's b (float bits; the AMBIENT tag)
+        uint32_t ambientW; // + 0x4DC: the ambient vector's fourth word (128.0 from the AMBIENT tag)
+        uint8_t gap4E0[0x80];
+        uint32_t bgColorR; // + 0x560: the background colour's r (float bits; the BG_COL tag; the vector at + 0x560 goes to MGSetBGColor)
+        uint32_t bgColorG; // + 0x564: the background colour's g (float bits; the BG_COL tag)
+        uint32_t bgColorB; // + 0x568: the background colour's b (float bits; the BG_COL tag)
+        uint32_t bgColorW; // + 0x56C: the background colour vector's fourth word (128.0 from the BG_COL tag)
+        uint32_t fogNear; // + 0x570: the FOG tag's first value (float bits; as MGSetFogParm's first argument: EditInInit's default fog runs 10000 .. 50000)
+        uint32_t fogFar; // + 0x574: the FOG tag's second value (float bits; as MGSetFogParm's second)
+        uint8_t fogR; // + 0x578: the fog colour's r (the FOG tag's third value)
+        uint8_t fogG; // + 0x579: the fog colour's g (the FOG tag's fourth value)
+        uint8_t fogB; // + 0x57A: the fog colour's b (the FOG tag's fifth value)
+        uint8_t gap57B[0x1];
+        uint32_t fog5; // + 0x57C: the FOG tag's sixth value (float bits; as MGSetFogParm's sixth argument, 255.0 in EditInInit's default)
+        uint32_t fog6; // + 0x580: the FOG tag's seventh value (float bits; as MGSetFogParm's seventh argument, 255.0 in EditInInit's default)
+        uint8_t gap584[0x3F3C];
+    };
+    static_assert(sizeof(InteriorInfo) == 0x44C0);
+    static_assert(offsetof(InteriorInfo, projection) == 0x4C0);
+    static_assert(offsetof(InteriorInfo, ambientR) == 0x4D0);
+    static_assert(offsetof(InteriorInfo, ambientG) == 0x4D4);
+    static_assert(offsetof(InteriorInfo, ambientB) == 0x4D8);
+    static_assert(offsetof(InteriorInfo, ambientW) == 0x4DC);
+    static_assert(offsetof(InteriorInfo, bgColorR) == 0x560);
+    static_assert(offsetof(InteriorInfo, bgColorG) == 0x564);
+    static_assert(offsetof(InteriorInfo, bgColorB) == 0x568);
+    static_assert(offsetof(InteriorInfo, bgColorW) == 0x56C);
+    static_assert(offsetof(InteriorInfo, fogNear) == 0x570);
+    static_assert(offsetof(InteriorInfo, fogFar) == 0x574);
+    static_assert(offsetof(InteriorInfo, fogR) == 0x578);
+    static_assert(offsetof(InteriorInfo, fogG) == 0x579);
+    static_assert(offsetof(InteriorInfo, fogB) == 0x57A);
+    static_assert(offsetof(InteriorInfo, fog5) == 0x57C);
+    static_assert(offsetof(InteriorInfo, fog6) == 0x580);
+    // </view InteriorInfo>
+
+    // <view ItemPack>
+    // an item pack (ITEM_PACK, 0x1AC bytes, in the user status at + 0x4360: its size, then the items' numbers at + 0xE and their counts at + 0xDC); here InitEventItemSelect's argument
+    struct ItemPack
+    {
+        uint8_t size; // + 0x00: the pack's size (a signed byte; 50 at set-up): the item lists' length in EventItemSelect*, DrawEventAndFishMenuBoard, ItemMenuMainKey, ItemTrushKey, PersonalRetMax
+        uint8_t gap001[0x1AB];
+    };
+    static_assert(sizeof(ItemPack) == 0x1AC);
+    static_assert(offsetof(ItemPack, size) == 0x0);
+    // </view ItemPack>
+
+    // <view PersonalBoard>
+    // the personal board (PERSONAL_BOARD: the menus' board of items, weapons and attachments; InitPersonalBoardMode's second argument): its page, tab, cursor and scroll, the character's pack and entries, the held item (IHAVEITEM at + 0x30), weapon (WEAPON_HAVE at + 0x44) and attachment (ATTACH_LIST at + 0x13C)
+    struct PersonalBoard
+    {
+        uint32_t page; // + 0x00: the board's page (InitPersonalBoardMode's third argument: 0, 1 or 2; 2 the villages' tabs in PersonalBoardTagDraw; BoardModeChangeKey moves the tab only on page 0)
+        uint32_t tab; // + 0x04: the tab shown (InitPersonalBoardMode's fourth argument; BoardModeChangeKey wraps it in 0..2; PersonalRetMax's kind)
+        uint32_t keyMode; // + 0x08: the board's key mode (1 at set-up; PersonalBoardKeySub moves the cursor only while it is 1, not at 2)
+        uint32_t cursor; // + 0x0C: the cursor's entry (five to a row; PersonalBoardKeySub moves it, 5 a row up and down; PersonalBoardItemPush copies it into the held entry's + 0xC; cleared at set-up)
+        uint32_t scrollY; // + 0x10: the list's y (float bits): 127 - 40 x the top row (InitPersonalBoardMode, PersonalBoardLimmitCheck); DrawPersonalBoard eases it
+        uint32_t barY; // + 0x14: the scroll bar's y (float bits): 140 + 114 x the top row / the rows (InitPersonalBoardMode, PersonalBoardLimmitCheck)
+        uint32_t topRow; // + 0x18: the top row shown (five entries a row; PersonalBoardLimmitCheck keeps the cursor in view)
+        uint16_t half1C; // + 0x1C: used by CommonTrushDraw, InitPersonalBoardMode (cleared)
+        uint8_t gap01E[0x2];
+        uint32_t word20; // + 0x20: used by InitPersonalBoardMode (cleared)
+        uint32_t itemPack; // + 0x24: the character's item pack (the user status's + 0x4360: its size byte, the items at + 0xE, the counts at + 0xDC); PersonalRetMax reads its first byte
+        uint32_t entries; // + 0x28: the board's entries (the user status's + 0x84FC; 32 bytes each, CommonIconDraw kind 2)
+        uint32_t atoraParts; // + 0x2C: the atora parts (int16 each; CommonIconDraw kinds 3..8)
+        uint8_t gap030[0x4];
+        uint32_t haveKind; // + 0x34: the held entry's kind (the IHAVEITEM at + 0x30, InitHaveData's: its + 4; 0 an item, 1 a weapon, 2 an attachment: PersonalBoardItemCancel gives it back by it)
+        uint8_t gap038[0x4];
+        uint32_t haveFromSlot; // + 0x3C: the held entry's source slot (the IHAVEITEM at + 0x30: its + 0xC)
+        uint16_t haveItemId; // + 0x40: the held item's number (int16; the IHAVEITEM at + 0x30: its + 0x10)
+        uint8_t gap042[0xFC];
+        uint16_t haveAttachWeaponId; // + 0x13E: the held attachment's + 2 (the ATTACH_LIST at + 0x13C): with item 0x5A the broken weapon's kind (DrawMenuVibeItem)
+        uint8_t gap140[0x1C];
+        uint32_t heldEquipSlot; // + 0x15C: the equipped weapon's slot when that weapon was picked up (its equip byte at the user status's + 0x4340 set to -1 meanwhile); -1 none (InitPersonalBoardMode, PersonalBoardWeaponPush, PersonalBoardItemCancel, IsEnableTrushThrow)
+    };
+    static_assert(sizeof(PersonalBoard) == 0x160);
+    static_assert(offsetof(PersonalBoard, page) == 0x0);
+    static_assert(offsetof(PersonalBoard, tab) == 0x4);
+    static_assert(offsetof(PersonalBoard, keyMode) == 0x8);
+    static_assert(offsetof(PersonalBoard, cursor) == 0xC);
+    static_assert(offsetof(PersonalBoard, scrollY) == 0x10);
+    static_assert(offsetof(PersonalBoard, barY) == 0x14);
+    static_assert(offsetof(PersonalBoard, topRow) == 0x18);
+    static_assert(offsetof(PersonalBoard, half1C) == 0x1C);
+    static_assert(offsetof(PersonalBoard, word20) == 0x20);
+    static_assert(offsetof(PersonalBoard, itemPack) == 0x24);
+    static_assert(offsetof(PersonalBoard, entries) == 0x28);
+    static_assert(offsetof(PersonalBoard, atoraParts) == 0x2C);
+    static_assert(offsetof(PersonalBoard, haveKind) == 0x34);
+    static_assert(offsetof(PersonalBoard, haveFromSlot) == 0x3C);
+    static_assert(offsetof(PersonalBoard, haveItemId) == 0x40);
+    static_assert(offsetof(PersonalBoard, haveAttachWeaponId) == 0x13E);
+    static_assert(offsetof(PersonalBoard, heldEquipSlot) == 0x15C);
+    // </view PersonalBoard>
+
+    // <view WeaponHave>
+    // a weapon owned (WEAPON_HAVE, 0xF8 bytes: its kind, level, values and status bits); here the equipped one (0x1EA7590 in the dungeon overlay, SetWeaponAttachStatus's argument)
+    struct WeaponHave
+    {
+        uint16_t weaponId; // + 0x00: the weapon's kind (its item number; GetWeaponData's argument); CSHOT::draw picks the shot by it
+        uint8_t gap002[0x2];
+        uint16_t half04; // + 0x04: used by BattleActionPlay_Jinn, BattleActionShotRuby, GoroKey_Play, ToanKey_Play (the first value SetLevelUpValue raises, capped by the weapon data's + 0x44)
+        uint16_t half06; // + 0x06: used by BattleSubWeaponDmg (scales the damage: 1.5 - it x a constant; the second value SetLevelUpValue raises, capped at 99)
+        uint16_t half08; // + 0x08: used by motionDrive (the third value SetLevelUpValue raises, capped at 99)
+        uint16_t half0A; // + 0x0A: used by BattleActionPlay_Ozumond, BattleActionShotRuby (the fourth value SetLevelUpValue raises, capped by the weapon data's + 0x46)
+        uint8_t gap00C[0x4];
+        uint32_t word10; // + 0x10: used by BattleSubWeaponDmg (cleared after the weapon list's copy)
+        uint8_t gap014[0x2];
+        uint8_t element; // + 0x16: the weapon's element (a signed byte: GetWeaponElementAttr's argument; SetWeaponColor colours the weapon by it)
+        uint8_t gap017[0xD7];
+        uint16_t statusFlags; // + 0xEE: the weapon's status bits (copied into the hit records at dunCollision's + 0x64 and + 0x6C by the attacks; CUserStatus::Step reads it)
+        uint8_t gap0F0[0x8];
+    };
+    static_assert(sizeof(WeaponHave) == 0xF8);
+    static_assert(offsetof(WeaponHave, weaponId) == 0x0);
+    static_assert(offsetof(WeaponHave, half04) == 0x4);
+    static_assert(offsetof(WeaponHave, half06) == 0x6);
+    static_assert(offsetof(WeaponHave, half08) == 0x8);
+    static_assert(offsetof(WeaponHave, half0A) == 0xA);
+    static_assert(offsetof(WeaponHave, word10) == 0x10);
+    static_assert(offsetof(WeaponHave, element) == 0x16);
+    static_assert(offsetof(WeaponHave, statusFlags) == 0xEE);
+    // </view WeaponHave>
 
     // </views>
 }

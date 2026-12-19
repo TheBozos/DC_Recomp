@@ -424,9 +424,9 @@ namespace dc::game
         r[4].ud[0] = sx(world().edEventStack);
         r[5].ud[0] = sx(word(call, r[4].uw[0] + 8));
         r[3].ud[0] = sx(r[5].uw[0] << 4);
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[4].uw[0]));
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, size, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
         r[1].ud[0] = 0x1d20000;
         edVillagerBuffer(call.ram).base = r[3].uw[0];
@@ -466,9 +466,9 @@ namespace dc::game
         {
             r[5].ud[0] = sx(word(call, r[4].uw[0] + 8));
             r[3].ud[0] = sx(r[5].uw[0] << 4);
-            r[2].ud[0] = sx(word(call, r[4].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[4].uw[0]));
             r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+            r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, size, call.ram, r[4].uw[0]));
             r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
             r[1].ud[0] = 0x1d20000;
             edVillagerBuffer(call.ram).base = r[3].uw[0];
@@ -1530,7 +1530,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (r[4].ud[0] == 0)
             goto L191eb8;
         r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x191e9c))
             return;
@@ -1661,14 +1661,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (r[4].ud[0] == 0)
             goto L1921b4;
         r[5].ud[0] = sx(call.sp() + 0x20);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x192188))
             return;
     L192188:
         r[2].ud[0] = sx(w.edFollowChara);
         f[1] = gpWord(call, -0x7eb0);
-        f[0] = word(call, r[2].uw[0] + 0xb4);
+        f[0] = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[2].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
         f[0] = word(call, call.sp() + 0x24);
         f[13] = bozo::fadd(call.ctx, f[0], f[1]);

@@ -148,7 +148,7 @@ namespace dc::game
         r[6].ud[0] = sx(0x29b4b0);
         r[9] = r[7];
         r[10] = {};
-        r[25].ud[0] = sx(word(call, r[3].uw[0] + 0x12f0));
+        r[25].ud[0] = sx(DC_FIELD(CFish, secondModelVtable, call.ram, r[3].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xbc));
         if (call.callGuest(8, r[25].uw[0], 0x1a9770))
             return;
@@ -159,7 +159,7 @@ namespace dc::game
     angling:
         r[4].ud[0] = sx(w.fishingAngleFish);
         r[3].ud[0] = 1;
-        word(call, r[4].uw[0] + 0x5c) = 1;
+        DC_FIELD(CFish, useSecondModel, call.ram, r[4].uw[0]) = 1;
     out:
         call.close(0x10, saves);
     }
@@ -397,7 +397,7 @@ namespace dc::game
     fp:
         word(call, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = sx(w.fishingAngleFish);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CFish, kind, call.ram, r[2].uw[0]));
     out:
         call.close(0x30, saves);
     }

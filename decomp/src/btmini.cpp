@@ -782,7 +782,7 @@ namespace dc::game
         world().dunCamera = r[2].uw[0];
         r[4].ud[0] = sx(world().dunCamera);
         r[5].ud[0] = sx(0xffffffff);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x2b8));
+        r[25].ud[0] = sx(DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 8));
         if (call.callGuest(8, r[25].uw[0], 0x1d3904)) // the camera's virtual (+8)
             return;
@@ -3263,7 +3263,7 @@ namespace dc::game
         r[18] = r[4];
         r[16] = r[5];
         r[2].ud[0] = sx(world().dunStatus);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29c518;
         r[6] = r[18];
@@ -3272,7 +3272,7 @@ namespace dc::game
     L1d106c:
         r[3].ud[0] = sx(world().dunStatus);
         r[4].ud[0] = sx(r[3].uw[0] + 0x4);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
         if (r[18].ud[0] != r[3].ud[0])
             goto L1d1088;
         if (r[16].ud[0] == 0)
@@ -3404,7 +3404,7 @@ namespace dc::game
             return;
     L1d1244:
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
         r[4] = r[18];
         if (call.callGuest(8, 0x1dba060, 0x1d1258)) // Get_Main_EffectPtr
             return;
@@ -3448,7 +3448,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().dunPlayerChara);
         r[2].ud[0] = 0x1e60000;
         r[4].ud[0] = 0x1e58f40;
-        r[5].ud[0] = sx(word(call, r[3].uw[0] + 0xbc));
+        r[5].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[3].uw[0]));
         r[2].ud[0] = 0x2a0000;
         r[6].ud[0] = 0x29c590;
         r[2].ud[0] = 0x2a0000;
@@ -3460,7 +3460,7 @@ namespace dc::game
             return;
     L1d1300:
         r[2].ud[0] = sx(world().dunStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x15b3f0, 0x1d1310)) // SndVoiceLoad
             return;
     L1d1310:
@@ -3481,7 +3481,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         w.btItemIconLoaded = r[2].uw[0];
         r[4].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
         world().dunSelectChara = r[2].uw[0];
         if (call.callGuest(8, 0x1be890, 0x1d1358)) // CUserStatus::CheckLife
             return;
@@ -3489,7 +3489,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L1d1378;
         r[5].ud[0] = sx(world().dunStatus);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
         r[4].ud[0] = 1;
         r[3].ud[0] = sx(r[3].uw[0] << 1);
         r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
@@ -3671,7 +3671,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[8].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[8].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[8].uw[0])));
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[8].uw[0]);
         f[1] = word(call, r[3].uw[0] + 0x4304);

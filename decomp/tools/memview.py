@@ -1,7 +1,7 @@
 """Name the members a class's methods reach through `this` (decomp/README.md, "Typed views").
 
   python decomp/tools/memview.py <Class>=<Type> [...] [--write]
-  python decomp/tools/memview.py --draft <dir> [ptr:<field> ...]
+  python decomp/tools/memview.py --draft <dir> [ptr:<field> ...] [--args]
   python decomp/tools/memview.py ptr:<field>=<Type> [...] [--write]
 
 --draft writes <dir>/<Class>.json for every class with methods: the offsets its methods reach through `this`, each
@@ -12,7 +12,9 @@ struct of a spec without instances too).
 <Type> its view's struct in include/dc/decomp/records.h (`DngMap`). In each of the class's methods, `this` is r4 on
 entry, until r4 is written, a call or a label; a register the method copies it into (`r[16] = r[4];`, while r4 is
 still `this`, before any branch or label) is `this` after the copy when nothing else in the method writes that
-register: a saved register (s0-s8) to the method's end, any other until a call or a label. An access
+register: a saved register (s0-s8) to the method's end, any other until a call or a label. With --args, a pointer or
+reference argument to a class with a type (from the routine's mangled name: `SetParent__6CFrameFP6CFrame` takes a
+CFrame in r5) is followed the same way from its register. An access
 through it at a field's offset becomes `DC_FIELD(Type, field, call.ram, r[16].uw[0])`: the field's own bytes through
 Ptr, as the access was (the object may lie anywhere: the heap, a stack, across a native block's end). The rules for
 width are recview's: as wide as the field, the field; narrower and a read, cast; a narrower write, an access between
@@ -62,7 +64,7 @@ def routines(lines):
             assert m, line
             out.append((k, METHOD.match(m.group(1)) or re.match(r'(.+)()()', m.group(1))))
     return out
-BASE = r'(?:r\[(?P<r{0}>\d+)\]\.uw\[0\]|(?P<a{0}>call\.arg\(0\)))(?: \+ 0x(?P<o{0}>[0-9a-f]+))?'
+BASE = r'(?:r\[(?P<r{0}>\d+)\]\.uw\[0\]|call\.arg\((?P<a{0}>\d)\))(?: \+ 0x(?P<o{0}>[0-9a-f]+))?'
 ACC = re.compile(r'\b(?P<acc>byte|half|word|dword)\(call, ' + BASE.format(1) + r'\)'
                  r'|\*Ptr<(?P<u>u?)int(?P<bits>8|16|32|64)_t>\{call\.ram, ' + BASE.format(2) + r'\}'
                  r'|\b(?P<sx>sbyte|shalf)\(call, ' + BASE.format(3) + r'\)')  # a file's sign-extending reads
@@ -71,16 +73,17 @@ LABEL = re.compile(r'^\s*\w+:\s*$')
 CALLEE_SAVED = set(range(16, 24)) | {30}  # s0-s7, s8: kept across calls
 
 
-def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, ptr=None):
+def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, ptr=None, entry=4):
     """The method's lines [start, end): `this` tracked as the module's text says, its accesses named. With ptr (a
     native world's field holding a pointer), any routine's lines: a register loaded from that field points to a T from
-    the load until it is written, a label, or (a register calls don't keep) a call."""
+    the load until it is written, a label, or (a register calls don't keep) a call. entry: the argument register that
+    holds the object on entry (4: `this`; a pointer argument's, 5 and on)."""
     body = lines[start:end]
     load = re.compile(r'\s*r\[(\d+)\]\.ud\[0\] = (?:sx\()?(?:world\(\)|w)\.%s\)?;' % re.escape(ptr)) if ptr else None
     loaded = {}  # register -> the load's line
     copies = {}
     for k, line in enumerate(body):
-        c = re.match(r'\s*r\[(\d+)\] = r\[4\];', line.split('//')[0])
+        c = re.match(r'\s*r\[(\d+)\] = r\[%d\];' % entry, line.split('//')[0])
         if c:
             copies.setdefault(int(c.group(1)), []).append(k)
     writes = {}
@@ -117,8 +120,8 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
 
         def rep(m):
             g = next(n for n in '123' if m.group('r' + n) or m.group('a' + n))
-            r = 4 if m.group('a' + g) else int(m.group('r' + g))
-            if not ((r == 4 and this4) or (r in saved and k > saved[r]) or (r in loaded and k > loaded[r])):
+            r = 4 + int(m.group('a' + g)) if m.group('a' + g) else int(m.group('r' + g))
+            if not ((r == entry and this4) or (r in saved and k > saved[r]) or (r in loaded and k > loaded[r])):
                 return m.group(0)
             o = int(m.group('o' + g) or '0', 16)
             hit = fields.get(o)
@@ -128,7 +131,7 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
                 w, signed = int(m.group('bits')) // 8, m.group('u') != 'u'
             else:
                 w, signed = {'sbyte': 1, 'shalf': 2}[m.group('sx')], 'widen'
-            base = 'call.arg(0)' if m.group('a' + g) else f'r[{r}].uw[0]'
+            base = f'call.arg({m.group("a" + g)})' if m.group('a' + g) else f'r[{r}].uw[0]'
             if seen is not None:
                 seen.setdefault(o, [0, set()])
                 seen[o][0] = max(seen[o][0], w)
@@ -171,7 +174,7 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
                 loaded[r] = k
             elif ptr:
                 continue
-            elif r == 4:
+            elif r == entry:
                 this4 = False
             elif r in copies and k in copies[r] and this4 and writes.get(r) == [k] and k in straight:
                 saved[r] = k
@@ -180,7 +183,76 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
     lines[start:end] = body
 
 
-def draft(out, ptrs=()):
+# The original's name (in the mangled names) for a type records.h names otherwise.
+ALIAS = {'ATTACH_LIST': 'AttachList', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CDungeonMap': 'DngMap',
+         'CFrameAttr': 'FrameAttributes', 'CSCRIPT_COMMAND': 'ScriptCommand', 'CSHOT_EFFECT': 'CShotEffect',
+         'DATA_HEADER': 'DataFileHeader', 'DATA_HEADER_READ': 'DataFileRecord', 'EDITPARTS_INFO': 'EditPartRecord',
+         'EDIT_CHIP_ATTACH_DATA': 'EditChipAttachment', 'EDIT_EFFECT_INFO': 'EditEffectInfo',
+         'EDIT_MAP_INFO': 'EditMapInfo', 'ED_EVENT_INFO': 'EdEventInfo', 'ED_EVENT_PARAM': 'EdEventParam',
+         'ED_SPRITE': 'EdSprite', 'EPARTS_FUNC_DATA': 'EditPartFunction',
+         'EPARTS_INFO_HEADER': 'EditPartsInfoHeader', 'IHAVEITEM': 'HaveItem', 'INIT_PARTSINFO': 'InitPartsInfo',
+         'ITEM_PACK': 'ItemPack', 'MAP_PARTS_INFO': 'MapPartsNames', 'MAP_TRAP_CIRCLE': 'TrapCircle',
+         'MC_CARD_INFO': 'MemoryCardInfo', 'MDT_HEADER': 'MdtHeader', 'MOTION_FILE_INFO': 'MotionFileInfo',
+         'MOTION_INFO': 'MotionInfo', 'MOTION_STATE': 'MotionState', 'Mot_List': 'MotionKeyList',
+         'NAME_TREE': 'NameTree', 'OBJ_HANDLE': 'ObjectHandle', 'PAD_STATUS': 'PadStatus',
+         'PERSONAL_BOARD': 'PersonalBoard', 'RECT': 'ScreenRect', 'RS_PROG_HEADER': 'ScriptProgramHeader',
+         'RS_STACKDATA': 'ScriptStackData', 'RenderInfo': 'MgRenderInfo', 'SHOP_ITEMLIST': 'ShopListItem',
+         'SND_SE_SEQ': 'SeSequence', 'TM2_head': 'Tim2Header', 'VILLAGER_INFO': 'VillagerInfo',
+         'WEAPON_HAVE': 'WeaponHave', 'WEP_BUILDUP_INFO': 'WeaponBuildUpList', 'funcdata': 'ScriptFunction',
+         'input_str': 'InputText', 'sceGsAlpha': 'GsAlphaReg', 'sceGsTest': 'GsTestReg', 'sceGsTex0': 'GsTex0Reg',
+         'sceGsTexa': 'GsTexaReg', 'sceGsZbuf': 'GsZbufReg', 'sceVif1Packet': 'Vif1Packet', 'spRGBA': 'SpriteRgba',
+         'tagMOTION_TYPE': 'MotionType'}
+BUILTIN = {'v': 0, 'i': 1, 's': 1, 'c': 1, 'l': 1, 'x': 1, 'b': 1, 'w': 1, 'f': 'fp', 'd': None, 'r': None, 'e': None}
+
+
+def params(mangled):
+    """[(register, class)] of a routine's pointer and reference arguments to classes, from its mangled name (gcc 2's:
+    `SetParent__6CFrameFP6CFrame`); a method's `this` is r4, the arguments follow in r5.. (a float goes to an FP
+    register and takes none). None when the name holds what this doesn't read (a qualified name, a repeat, a function
+    pointer, a double or a struct by value: the registers after it unknown)."""
+    m = re.match(r'(\w+?)__(C?)(\d*)', mangled)
+    if not m:
+        return None
+    i = m.end() + int(m.group(3) or 0)  # past the class's name (a method), its length first
+    if mangled[i:i + 1] != 'F':
+        return None
+    s, out, reg = mangled[i + 1:], [], 5 if m.group(3) else 4
+    i = 0
+    while i < len(s):
+        ptr = False
+        while i < len(s) and s[i] in 'CUSV':
+            i += 1
+        while i < len(s) and s[i] in 'PR':
+            ptr = True
+            i += 1
+            while i < len(s) and s[i] in 'CUSV':
+                i += 1
+        if i >= len(s):
+            return None
+        if s[i].isdigit():
+            n = re.match(r'\d+', s[i:]).group(0)
+            name = s[i + len(n):i + len(n) + int(n)]
+            i += len(n) + int(n)
+            if not ptr:
+                return None  # a struct by value
+            if name.isidentifier():
+                out.append((reg, name))
+            reg += 1
+        elif s[i] in BUILTIN:
+            kind = BUILTIN[s[i]]
+            i += 1
+            if kind is None and not ptr:
+                return None
+            if ptr or kind == 1:
+                reg += 1
+            elif kind == 0 and (out or reg > 5 or i < len(s)):
+                return None
+        else:
+            return None
+    return out if reg <= 12 else [(r, c) for r, c in out if r < 12]
+
+
+def draft(out, ptrs=(), args=False):
     import json
     classes = {}
     for fn in sorted(glob.glob(os.path.join(SRC, '*.cpp'))):
@@ -191,6 +263,11 @@ def draft(out, ptrs=()):
             for p in ptrs:
                 rewrite(lines, k, end, p, {}, None, {'field': 0, 'cast': 0, 'raw': 0}, classes.setdefault(p, {}),
                         m.group(1), ptr=p)
+            if args:
+                for reg, cls in params(m.group(0)) or []:
+                    if reg != 4 or not m.group(2):
+                        rewrite(lines, k, end, cls, {}, None, {'field': 0, 'cast': 0, 'raw': 0},
+                                classes.setdefault(ALIAS.get(cls, cls), {}), m.group(1), entry=reg)
             if ptrs or not m.group(2) or not m.group(3)[:int(m.group(2))].isidentifier():
                 continue
             cls = m.group(3)[:int(m.group(2))]
@@ -214,7 +291,7 @@ def draft(out, ptrs=()):
 
 def main(args):
     if args[0] == '--draft':
-        return draft(args[1], [a[4:] for a in args[2:] if a.startswith('ptr:')])
+        return draft(args[1], [a[4:] for a in args[2:] if a.startswith('ptr:')], '--args' in args)
     pairs = dict(a.split('=') for a in args if '=' in a and not a.startswith('ptr:'))
     ptrs = dict(a[4:].split('=') for a in args if a.startswith('ptr:'))
     types = layouts()
@@ -230,6 +307,12 @@ def main(args):
             end = starts[i + 1][0] if i + 1 < len(starts) else len(lines)
             for p, T in ptrs.items():
                 rewrite(lines, k, end, T, types[T][1], types[T][0], counts, ptr=p)
+            if '--args' in args:
+                for reg, cls in params(m.group(0)) or []:
+                    T = ALIAS.get(cls, cls)
+                    if reg != 4 or not m.group(2):  # a method's this has its own pass
+                        if T in types:
+                            rewrite(lines, k, end, T, types[T][1], types[T][0], counts, entry=reg)
             if not m.group(2) or not m.group(3)[:int(m.group(2))].isidentifier():
                 continue
             cls = m.group(3)[:int(m.group(2))]

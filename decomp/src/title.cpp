@@ -1405,7 +1405,7 @@ namespace dc::game
         goto L1dd2bd8;
     L1dd2b00:
         r[2].ud[0] = sx(world().saveDataPtr);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x1c8));
+        r[4].ud[0] = sx(DC_FIELD(CSaveData, mapNo, call.ram, r[2].uw[0]));
         r[5].ud[0] = sx(0xffffffff);
         if (call.callGuest(8, 0x141d30, 0x1dd2b14)) // MapJump
             return;

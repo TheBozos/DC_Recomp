@@ -412,7 +412,7 @@ namespace dc::game
         r[2].ud[0] = lockOnReachTable(call.ram).reachScale45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         f[21] = word(call, r[2].uw[0] + 0x340);
@@ -884,7 +884,7 @@ namespace dc::game
         r[2].ud[0] = lockOnReachTable(call.ram).reachScale45;
         sq(call.ram, r[5].uw[0], &r[3]);
         dword(call, r[5].uw[0] + 0x10) = r[2].ud[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         f[20] = word(call, r[2].uw[0] + 0xa0);
@@ -1209,7 +1209,7 @@ namespace dc::game
             return;
     L1dc0c88:
         r[3].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[3].uw[0])));
         r[3].ud[0] = 0x12f;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1dc0ca8;
@@ -1470,9 +1470,9 @@ namespace dc::game
             goto L1dbfca8;
         r[20].ud[0] = sx(world().dunStatus);
         r[22].ud[0] = sx(r[20].uw[0] + 0x4346);
-        r[21].ud[0] = half(call, r[20].uw[0] + 0x4346);
+        r[21].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[20].uw[0]);
         r[2] = r[21];
-        r[8].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[20].uw[0] + 0x4)));
+        r[8].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[20].uw[0])));
         r[3].ud[0] = sx(r[20].uw[0] + 0x4340);
         r[3].ud[0] = sx(r[3].uw[0] + r[8].uw[0]);
         r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));

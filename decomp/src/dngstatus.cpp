@@ -2212,7 +2212,7 @@ namespace dc::game
         f[2] = bozo::fmul(call.ctx, f[0], f[2]);
     L1beb20:
         r[3].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xee)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[3].uw[0])));
         r[3].ud[0] = r[4].ud[0] & 0x8;
         if (r[3].ud[0] == 0)
             goto L1beb3c;
@@ -2753,7 +2753,7 @@ namespace dc::game
         r[3].ud[0] = 0xb;
         DC_FIELD(CDngMessageMan, messageId, call.ram, r[4].uw[0]) = r[3].uw[0];
         r[3].ud[0] = sx(world().dunStatus);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
         r[3].ud[0] = sx(r[3].uw[0] + 0x32);
         DC_FIELD(CDngMessageMan, itemName1, call.ram, r[4].uw[0]) = r[3].uw[0];
     L1b5bcc:

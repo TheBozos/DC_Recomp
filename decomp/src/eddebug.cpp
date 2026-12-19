@@ -161,7 +161,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
         {
             r[3].ud[0] = sx(w.edDebugFont);
-            word(call, r[3].uw[0] + 0x18) = 0;
+            DC_FIELD(CDebugFont, textLen, call.ram, r[3].uw[0]) = 0;
             goto out;
         }
         if (call.callGuest(8, 0x12e280, 0x1702ec))
@@ -190,7 +190,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             return;
         r[4].ud[0] = sx(r[3].uw[0] + 0x18);
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x18));
+        r[3].ud[0] = sx(DC_FIELD(CDebugFont, textLen, call.ram, r[3].uw[0]));
         r[1].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 501 ? 1 : 0;
         if (r[1].ud[0] != 0)
             return;
@@ -229,7 +229,7 @@ namespace dc::game
         r[2].ud[0] = sx(w.edDebugFont);
         r[4] = r[16];
         r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
-        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x18));
+        r[6].ud[0] = sx(DC_FIELD(CDebugFont, textLen, call.ram, r[2].uw[0]));
         if (call.callGuest(8, kWrite, 0x1703ac))
             return;
     written:
@@ -268,9 +268,9 @@ namespace dc::game
             return;
     copied:
         r[3].ud[0] = sx(world().edDebugFont);
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x18));
+        r[2].ud[0] = sx(DC_FIELD(CDebugFont, textLen, call.ram, r[3].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        word(call, r[3].uw[0] + 0x18) = r[2].uw[0];
+        DC_FIELD(CDebugFont, textLen, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[2] = r[16];
         call.close(0x40, saves);
     }

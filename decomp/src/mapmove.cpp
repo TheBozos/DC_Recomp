@@ -1060,14 +1060,14 @@ namespace dc::game
         goto L208b70;
     L208b38:
         r[6].ud[0] = sx(world().menuUserStatus);
-        r[4].ud[0] = half(call, r[6].uw[0] + 0x4346);
+        r[4].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[6].uw[0]);
         r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
         r[2].ud[0] = sx(r[4].uw[0] - r[5].uw[0]);
         r[3].ud[0] = 0xffff;
         r[2].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L208b64;
-        half(call, r[6].uw[0] + 0x4346) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_FIELD(CDngStatusData, money, call.ram, r[6].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         goto L208b70;
     L208b64:
         r[2].ud[0] = sx(0 - r[5].uw[0]);

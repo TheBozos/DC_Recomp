@@ -5,6 +5,7 @@
 // The slot set last (-1 when the frame was not found) left guest RAM for the native world (world.h: bodyColourSlot):
 // these two commands are its only reader and writer.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -92,7 +93,7 @@ namespace dc::game
             f[22] = f[0];
         }
         r[2].ud[0] = sx(world().nowMonstorUnit);
-        r[18].ud[0] = sx(word(call, r[2].uw[0] + 0x90));
+        r[18].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[2].uw[0]));
         r[17] = {};
         for (;;)
         {
@@ -251,7 +252,7 @@ namespace dc::game
             return;
     value:
         r[5].ud[0] = sx(world().nowMonstorUnit);
-        r[6].ud[0] = sx(word(call, r[5].uw[0] + 0x90));
+        r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[5].uw[0]));
         r[7].ud[0] = sx(static_cast<uint32_t>(w.bodyColourSlot));
         r[3].ud[0] = ~0ull;
         if (r[7].ud[0] == r[3].ud[0])

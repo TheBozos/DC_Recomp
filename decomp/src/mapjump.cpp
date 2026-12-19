@@ -175,7 +175,7 @@ namespace dc::game
         call.open(0x180, saves);
         r[19] = r[4];
         r[4].ud[0] = sx(world().dunStatus);
-        r[16].ud[0] = sbyte(call, r[4].uw[0]);
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[4].uw[0]))));
         r[3].ud[0] = sbyte(call, r[4].uw[0] + 2);
         r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
         if (r[2].ud[0] == 0)
@@ -198,7 +198,7 @@ namespace dc::game
         r[1].ud[0] = 0x1f00000;
         r[2].ud[0] = sx(btSteebMesBuffer(call.ram).base);
         r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[3].ud[0] = sbyte(call, r[4].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[4].uw[0]))));
         r[2].ud[0] = 6;
         if (r[3].ud[0] == r[2].ud[0])
         {

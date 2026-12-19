@@ -804,7 +804,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().dunPlayerChara);
         r[2].ud[0] = 0x1e60000;
         r[4].ud[0] = sx(0x1e58f40);
-        r[5].ud[0] = sx(word(call, r[3].uw[0] + 0xbc));
+        r[5].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[3].uw[0]));
         r[2].ud[0] = 0x2a0000;
         r[6].ud[0] = sx(0x29e168);
         r[7].ud[0] = sx(0x29e170);

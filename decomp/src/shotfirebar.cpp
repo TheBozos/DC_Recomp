@@ -116,7 +116,7 @@ namespace dc::game
         entry(5);
         word(call, r[2].uw[0] + 0x60) = 6;
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0xee}));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0]))));
         r[5].ud[0] = sx(world().dunCollision);
         entry(5);
         word(call, r[2].uw[0] + 0x6c) = r[4].uw[0];
@@ -126,7 +126,7 @@ namespace dc::game
         entry(5);
         word(call, r[2].uw[0] + 0x64) = r[4].uw[0];
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x16}));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0]))));
         r[17].ud[0] = sx(world().dunCollision);
         if (call.callGuest(8, 0x1b69f0, 0x1af12c)) // GetWeaponElementAttr
             return;
@@ -246,20 +246,20 @@ namespace dc::game
     L1abe0c:
         r[5].ud[0] = sx(w.dunCollision);
         r[4].ud[0] = 1;
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x3d80));
+        r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         word(call, r[2].uw[0] + 0x58) = r[4].uw[0];
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x3d80));
+        r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
         word(call, r[2].uw[0] + 0x60) = 0;
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
         r[19].ud[0] = sx(w.dunCollision);
         if (call.callGuest(8, 0x1b69f0, 0x1abe58)) // GetWeaponElementAttr
             return;
@@ -271,9 +271,9 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
         word(call, r[3].uw[0] + 0x50) = r[2].uw[0];
         r[3].ud[0] = sx(world().nowWeaponHave);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xee)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[3].uw[0])));
         r[6].ud[0] = sx(w.dunCollision);
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
@@ -282,7 +282,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = sx(r[3].uw[0] + 0x1c);
         r[6].ud[0] = sx(w.dunCollision);
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
@@ -567,13 +567,13 @@ namespace dc::game
         r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x5fb0)));
         r[6].ud[0] = sx(w.dunCollision);
-        r[8].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
+        r[8].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
         r[7].ud[0] = sx(r[8].uw[0] << 2);
         r[7].ud[0] = sx(r[7].uw[0] + r[8].uw[0]);
         r[7].ud[0] = sx(r[7].uw[0] << 5);
         r[7].ud[0] = sx(r[7].uw[0] + r[6].uw[0]);
         word(call, r[7].uw[0] + 0x58) = r[9].uw[0];
-        r[8].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
+        r[8].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
         r[7].ud[0] = sx(r[8].uw[0] << 2);
         r[7].ud[0] = sx(r[7].uw[0] + r[8].uw[0]);
         r[7].ud[0] = sx(r[7].uw[0] << 5);
@@ -583,7 +583,7 @@ namespace dc::game
         r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
         r[7].ud[0] = sx(word(call, r[1].uw[0] - 0x5fd0));
         r[8].ud[0] = sx(w.dunCollision);
-        r[6].ud[0] = sx(word(call, r[8].uw[0] + 0x3d80));
+        r[6].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[8].uw[0]));
         r[5].ud[0] = sx(r[6].uw[0] << 2);
         r[5].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
         r[5].ud[0] = sx(r[5].uw[0] << 5);
@@ -593,7 +593,7 @@ namespace dc::game
         r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
         r[7].ud[0] = sx(word(call, r[1].uw[0] - 0x5f70));
         r[8].ud[0] = sx(w.dunCollision);
-        r[6].ud[0] = sx(word(call, r[8].uw[0] + 0x3d80));
+        r[6].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[8].uw[0]));
         r[5].ud[0] = sx(r[6].uw[0] << 2);
         r[5].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
         r[5].ud[0] = sx(r[5].uw[0] << 5);
@@ -603,7 +603,7 @@ namespace dc::game
         r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x5fa0)));
         r[7].ud[0] = sx(w.dunCollision);
-        r[5].ud[0] = sx(word(call, r[7].uw[0] + 0x3d80));
+        r[5].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[7].uw[0]));
         r[3].ud[0] = sx(r[5].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
@@ -613,7 +613,7 @@ namespace dc::game
         r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
         r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x5ef0));
         r[6].ud[0] = sx(w.dunCollision);
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
@@ -1072,7 +1072,7 @@ namespace dc::game
             return;
     L1ae85c:
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x16)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
         r[19].ud[0] = sx(w.dunCollision);
         if (call.callGuest(8, 0x1b69f0, 0x1ae870)) // GetWeaponElementAttr
             return;
@@ -1086,16 +1086,16 @@ namespace dc::game
         r[3].ud[0] = sx(world().nowWeaponHave);
         r[5].ud[0] = sx(r[3].uw[0] + 0x1c);
         r[6].ud[0] = sx(w.dunCollision);
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
         word(call, r[3].uw[0] + 0x64) = r[5].uw[0];
         r[3].ud[0] = sx(world().nowWeaponHave);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xee)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[3].uw[0])));
         r[6].ud[0] = sx(w.dunCollision);
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
@@ -1103,14 +1103,14 @@ namespace dc::game
         word(call, r[3].uw[0] + 0x6c) = r[5].uw[0];
         r[6].ud[0] = sx(w.dunCollision);
         r[5].ud[0] = 5;
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
         word(call, r[3].uw[0] + 0x58) = r[5].uw[0];
         r[5].ud[0] = 6;
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x3d80));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
@@ -1177,7 +1177,7 @@ namespace dc::game
         r[18] = r[7];
         f[20] = f[12];
         r[2].ud[0] = sx(world().workBuffer);
-        word(call, r[2].uw[0] + 0x8) = 0;
+        DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
         r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x500;
         if (call.callGuest(8, 0x1278a0, 0x1ab79c)) // CDataAlloc2_1_::Alloc
@@ -1233,7 +1233,7 @@ namespace dc::game
         r[2].ud[0] = charaHitHeights(call.ram).heights45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         f[1] = word(call, r[2].uw[0] + 0xe0);
@@ -1440,7 +1440,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto L1abce4;
         r[2].ud[0] = sx(w.nowWeaponHave);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[2].uw[0])));
         r[3].ud[0] = sx(r[2].uw[0] - 0x12b);
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
         if (sd(r[3].ud[0]) > 0)

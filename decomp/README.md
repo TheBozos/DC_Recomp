@@ -782,6 +782,14 @@ the code doesn't show what a member holds it keeps a placeholder (`word84`: 103 
 known size, or one only another register reaches (a pointer the method loads, an object in an array), stays an
 offset for now.
 
+**Members through the world's pointers.** The native world keeps the original's pointer globals (`dunStatus`, the
+original's `UserStatus`; `nowMonstorUnit`, `pbBoard`'s `PerBoardPt`, `nowWeaponHave`...). `memview.py
+ptr:<field>=<Type>` follows a register loaded from one (`r[16].ud[0] = sx(world().dunStatus);`) from the load until
+it is written, a label, or (a register calls don't keep) a call, and names its accesses the same way: 30 pointers,
+883 accesses, typed by what writes them (`dunStatus`, `menuUserStatus`, `shopParty`, `ccStatus`: `CDngStatusData`;
+`nowDngMap`: `DngMap`; `edChara`, `interiorChara`: `CMainChara`), with 7 records of their own (`PersonalBoard`,
+`HaveItem`, `WeaponHave`, `AttachList`, `ItemPack`, `InteriorInfo`, `EditMapInfo`).
+
 | View | Fields | Readers and writers |
 |---|---|---|
 | `ShopMenu` (0x1D900D0, 424 bytes) | the item shops: the shop, the focus, the bag's tab, the cursor, both lists' scroll (rows and eased pixels), the cursor frame, the phase and its frames, the fade, the keeper's model, motion, talk and message, the idle frames | `src/itemshop.cpp`, `src/shopdraw.cpp`, `src/saveusers.cpp` |
@@ -907,5 +915,5 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
   regions; nothing takes a block out in a normal run.
 - Every object a routine reaches at a fixed address is named: a typed record of the native world, or a typed view
   (records.h: 409 objects, 7,019 uses), and no fixed-address access is left. The classes' methods name the members
-  they reach through `this` (87 classes, 4,433 accesses). records.h holds 278 types, 1,968 members; every use is
-  checked by `tools/audit.py` against its original.
+  they reach through `this` (87 classes, 4,433 accesses), and every routine those it reaches through the world's
+  pointers (30 pointers, 883 accesses). Every use is checked by `tools/audit.py` against its original.

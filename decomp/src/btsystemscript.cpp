@@ -773,7 +773,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[2].ud[0] = sx(world().dunStatus);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x2)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x1bb9c0, 0x1bba18)) // SetStack
             return;
     L1bba18:
@@ -819,7 +819,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[2].ud[0] = sx(world().dunStatus);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x3)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, lastFloor, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x1bb9c0, 0x1bba88)) // SetStack
             return;
     L1bba88:
@@ -944,14 +944,14 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bc810:
         r[16] = r[2];
         r[2].ud[0] = sx(world().dunStatus);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[2].uw[0])));
         r[4] = r[16];
         if (call.callGuest(8, 0x22aa40, 0x1bc828)) // GetAtraTipNowHave
             return;
     L1bc828:
         r[17] = r[2];
         r[2].ud[0] = sx(world().dunStatus);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[2].uw[0])));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29bd28;
         r[5] = r[16];
@@ -983,7 +983,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[17] = r[4];
         r[2].ud[0] = sx(world().dunStatus);
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29bd38;
         r[5] = r[16];
@@ -1112,7 +1112,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[2].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[2].uw[0])));
         r[5].ud[0] = sx(r[2].uw[0] + 0x1);
         if (call.callGuest(8, 0x1bb9c0, 0x1bd5bc)) // SetStack
             return;
@@ -1134,7 +1134,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[2].ud[0] = sx(world().dunStatus);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x1e16d0, 0x1e4888)) // SetStack
             return;
     L1e4888:
@@ -1167,7 +1167,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         word(call, call.sp()) = f[20];
         r[16] = r[4];
         r[2].ud[0] = sx(world().nowMonstorUnit);
-        r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x90));
+        r[17].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[2].uw[0]));
         r[4].ud[0] = sx(call.sp() + 0x40);
         r[2].ud[0] = 0x1ea0000;
         r[5].ud[0] = 0x1ea1d30;
@@ -1244,7 +1244,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1e6324:
         r[2].ud[0] = sx(world().dunStatus);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         r[4] = r[16];
         if (call.callGuest(8, 0x1e16d0, 0x1e6338)) // SetStack
             return;
@@ -1273,7 +1273,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1e6508:
         r[6].ud[0] = sx(world().dunStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x4)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
         r[5] = {};
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
@@ -1345,7 +1345,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
         r[19].ud[0] = sx(word(call, r[3].uw[0]));
         r[3].ud[0] = sx(w.dunStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x2)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[3].uw[0])));
         r[3].ud[0] = 0x280000;
         r[3].ud[0] = 0x279d70;
         r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
@@ -1924,7 +1924,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[2].ud[0] = sx(w.nowDngMap);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x464));
+        r[5].ud[0] = sx(DC_FIELD(DngMap, gateKeyNo, call.ram, r[2].uw[0]));
         if (call.callGuest(8, 0x1bb9c0, 0x1bcde8)) // SetStack
             return;
     L1bcde8:

@@ -4,6 +4,7 @@
 // its block, the answered flag and the fade and choice left guest RAM for the native world (world.h: escape...); the
 // first window is the monster name window's (src/monstername.cpp).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -67,7 +68,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().dunStatus);
         if (r[3].ud[0] == 0)
             goto out;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[3].uw[0]}));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[3].uw[0]))));
         r[16].ud[0] = sx(r[2].uw[0] + 1);
         if (call.callGuest(8, 0x22b9f0, 0x20efec)) // GetMenuTextureDir
             return;
@@ -181,7 +182,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[3].ud[0] = *Ptr<uint8_t>{call.ram, r[2].uw[0] + 0xf0};
         r[2].ud[0] = sx(w.monsterNameMes);
-        word(call, r[2].uw[0]) = r[3].uw[0];
+        DC_FIELD(ClsMes, x, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 0x8c;
         word(call, w.monsterNameMes + 4) = 0x8c;
         r[3].ud[0] = sx(0xffffffffu);
@@ -280,7 +281,7 @@ namespace dc::game
             return;
     pictured:
         r[2].ud[0] = sx(w.monsterNameMes);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x174c));
+        r[4].ud[0] = sx(DC_FIELD(ClsMes, fontTexture, call.ram, r[2].uw[0]));
         if (call.callGuest(8, kReload, 0x20f2a8))
             return;
     reloaded2:
@@ -290,7 +291,7 @@ namespace dc::game
     bilinear:
         r[3].ud[0] = 1;
         r[2].ud[0] = sx(w.monsterNameMes);
-        word(call, r[2].uw[0] + 0x98) = 1;
+        DC_FIELD(ClsMes, fitToText, call.ram, r[2].uw[0]) = 1;
         r[4].ud[0] = sx(w.monsterNameMes);
         if (call.callGuest(8, kStep, 0x20f2cc)) // ClsMes::Step
             return;
@@ -378,7 +379,7 @@ namespace dc::game
     sounded:
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(w.escapeChoice)) - 1));
         r[3].ud[0] = sx(w.monsterNameMes);
-        word(call, r[3].uw[0] + 0x1740) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = sx(kPad);
         r[5].ud[0] = 0x40;
@@ -428,7 +429,7 @@ namespace dc::game
     checked:
         r[3].ud[0] = sx(w.monsterNameMes);
         r[2].ud[0] = sx(0xffffffffu);
-        word(call, r[3].uw[0] + 0x1740) = 0xffffffff;
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = 0xffffffff;
     step:
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = sx(kItemStep);

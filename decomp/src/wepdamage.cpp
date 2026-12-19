@@ -701,7 +701,7 @@ namespace dc::game
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[4].ud[0] = sx(world().dunStatus);
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x4)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
         r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
         r[2].ud[0] = sx(r[3].uw[0] << 5);
@@ -759,7 +759,7 @@ namespace dc::game
         goto L1b62d4;
     L1b5ebc:
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half06, call.ram, r[2].uw[0])));
         f[0] = r[2].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = gpWord(call, -0x7bec);
@@ -868,7 +868,7 @@ namespace dc::game
             return;
     L1b605c:
         r[2].ud[0] = sx(world().nowWeaponHave);
-        word(call, r[2].uw[0] + 0x10) = 0;
+        DC_FIELD(WeaponHave, word10, call.ram, r[2].uw[0]) = 0;
         word(call, r[18].uw[0] + 0x10) = 0;
         r[2].ud[0] = 1;
         goto L1b62d4;

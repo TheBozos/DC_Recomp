@@ -366,7 +366,7 @@ namespace dc::game
             goto L1d42e8;
         }
         r[2].ud[0] = sx(world().workBuffer);
-        word(call, r[2].uw[0] + 0x8) = 0;
+        DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
         r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x7d0;
         if (call.callGuest(8, 0x1278a0, 0x1d43c8)) // CDataAlloc2_1_::Alloc

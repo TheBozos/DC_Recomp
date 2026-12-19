@@ -1134,7 +1134,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[2].ud[0] = sx(world().nowDngMap);
-        word(call, r[2].uw[0] + 0x3b0) = f[0];
+        DC_FIELD(DngMap, viewLevel, call.ram, r[2].uw[0]) = f[0];
     L1cf2b8:
         r[1].ud[0] = 0x280000;
         r[20].ud[0] = sx(dunTeigiBgModel(call.ram).tagId);
@@ -1175,16 +1175,16 @@ namespace dc::game
     L1cf33c:
         r[20] = r[2];
         r[3].ud[0] = sx(world().nowDngMap);
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x3b4));
+        r[2].ud[0] = sx(DC_FIELD(DngMap, bgModelCount, call.ram, r[3].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1cf36c;
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         word(call, r[2].uw[0] + 0x478) = r[20].uw[0];
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x3b4));
+        r[2].ud[0] = sx(DC_FIELD(DngMap, bgModelCount, call.ram, r[3].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        word(call, r[3].uw[0] + 0x3b4) = r[2].uw[0];
+        DC_FIELD(DngMap, bgModelCount, call.ram, r[3].uw[0]) = r[2].uw[0];
     L1cf36c:
         r[1].ud[0] = 0x280000;
         r[20].ud[0] = sx(dunTeigiDrawFlag(call.ram).tagId);
@@ -1289,16 +1289,16 @@ namespace dc::game
             return;
     L1cf4c8:
         r[3].ud[0] = sx(world().nowDngMap);
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x3b8));
+        r[2].ud[0] = sx(DC_FIELD(DngMap, dummyModelCount, call.ram, r[3].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1cf4f4;
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         word(call, r[2].uw[0] + 0x46c) = r[20].uw[0];
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x3b8));
+        r[2].ud[0] = sx(DC_FIELD(DngMap, dummyModelCount, call.ram, r[3].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        word(call, r[3].uw[0] + 0x3b8) = r[2].uw[0];
+        DC_FIELD(DngMap, dummyModelCount, call.ram, r[3].uw[0]) = r[2].uw[0];
     L1cf4f4:
         r[1].ud[0] = 0x280000;
         r[20].ud[0] = sx(dunTeigiDranParts(call.ram).tagId);

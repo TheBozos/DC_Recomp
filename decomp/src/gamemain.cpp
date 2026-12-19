@@ -591,7 +591,7 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[2].ud[0] = sx(world().mapNo);
         r[3].ud[0] = sx(world().saveDataPtr);
-        word(call, r[3].uw[0] + 0x1c8) = r[2].uw[0];
+        DC_FIELD(CSaveData, mapNo, call.ram, r[3].uw[0]) = r[2].uw[0];
     L141680:
         r[20].ud[0] = sx(w.saveMenuConfigRead);
         r[4].ud[0] = sx(world().saveDataPtr);

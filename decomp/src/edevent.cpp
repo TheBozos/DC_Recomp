@@ -670,7 +670,7 @@ namespace dc::game
             goto cursorDrawn;
         r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x90);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x17cf04)) // its position (virtual)
             return;
@@ -691,7 +691,7 @@ namespace dc::game
         f[1] = 0x3f000000; // 0.5f
         f[2] = bozo::fmul(call.ctx, f[1], f[0]);
         r[2].ud[0] = sx(world().edChara);
-        f[1] = word(call, r[2].uw[0] + 0xb4);
+        f[1] = DC_FIELD(CMainChara, wordB4, call.ram, r[2].uw[0]);
         r[2].ud[0] = 0x40400000;
         f[0] = 0x40400000; // 3.0f
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
@@ -1649,7 +1649,7 @@ namespace dc::game
         if (r[4].ud[0] == 0)
             goto L19867c;
         r[5].ud[0] = sp(0x120);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x198650)) // its position (virtual)
             return;

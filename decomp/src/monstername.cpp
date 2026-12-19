@@ -6,6 +6,7 @@
 // guest RAM for the native world (world.h: monsterName...); the escape question shares the window
 // (src/escapemsg.cpp).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -166,12 +167,12 @@ namespace dc::game
     preset:
         r[3].ud[0] = 0x1a;
         r[2].ud[0] = sx(w.monsterNameMes);
-        word(call, r[2].uw[0] + 0x174c) = 0x1a;
+        DC_FIELD(ClsMes, fontTexture, call.ram, r[2].uw[0]) = 0x1a;
         r[2].ud[0] = sx(w.monsterNameMes);
-        word(call, r[2].uw[0] + 0x17b0) = r[16].uw[0];
+        DC_FIELD(ClsMes, glyphBuf, call.ram, r[2].uw[0]) = r[16].uw[0];
         r[3].ud[0] = 1;
         r[2].ud[0] = sx(w.monsterNameMes);
-        word(call, r[2].uw[0] + 0x14) = 1;
+        DC_FIELD(ClsMes, maxRows, call.ram, r[2].uw[0]) = 1;
         r[4].ud[0] = sx(w.monsterNameMes);
         r[5] = r[17];
         if (call.callGuest(8, 0x14da00, 0x20ed28)) // ClsMes::SetBuff
@@ -218,7 +219,7 @@ namespace dc::game
         if (r[5].ud[0] == 0)
             goto out;
         r[16].ud[0] = sx(r[4].uw[0] + 0xbb8);
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x16bc));
+        r[3].ud[0] = sx(DC_FIELD(ClsMes, mesId, call.ram, r[5].uw[0]));
         if (r[3].ud[0] == r[16].ud[0])
             goto out;
         r[4] = r[5];
@@ -230,12 +231,12 @@ namespace dc::game
         if (r[16].ud[0] == 0xbb8)
         {
             r[3].ud[0] = sx(w.monsterNameMes);
-            word(call, r[3].uw[0] + 0x98) = 0;
+            DC_FIELD(ClsMes, fitToText, call.ram, r[3].uw[0]) = 0;
             goto out;
         }
         r[4].ud[0] = 1;
         r[3].ud[0] = sx(w.monsterNameMes);
-        word(call, r[3].uw[0] + 0x98) = 1;
+        DC_FIELD(ClsMes, fitToText, call.ram, r[3].uw[0]) = 1;
     out:
         call.close(0x20, saves);
     }
@@ -249,13 +250,13 @@ namespace dc::game
         r[6].ud[0] = sx(world().monsterNameMes);
         if (r[6].ud[0] == 0)
             return;
-        r[7].ud[0] = sx(word(call, r[6].uw[0] + 0x18));
+        r[7].ud[0] = sx(DC_FIELD(ClsMes, cols, call.ram, r[6].uw[0]));
         r[3].ud[0] = sx(r[7].uw[0] << 3);
         r[3].ud[0] = sx(r[3].uw[0] - r[7].uw[0]);
         r[3].ud[0] = r[3].ud[0] << 33;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(r[3].ud[0]) >> 33);
         r[3].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
-        word(call, r[6].uw[0]) = r[3].uw[0];
+        DC_FIELD(ClsMes, x, call.ram, r[6].uw[0]) = r[3].uw[0];
         r[3].ud[0] = r[5].ud[0] & 1;
         if (sd(r[5].ud[0]) < 0 && r[3].ud[0] != 0)
             r[3].ud[0] = sx(r[3].uw[0] - 2);
@@ -302,14 +303,14 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto out;
         r[4].ud[0] = sx(w.monsterNameMes);
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x16bc));
+        r[3].ud[0] = sx(DC_FIELD(ClsMes, mesId, call.ram, r[4].uw[0]));
         if (sd(r[3].ud[0]) < 0)
             goto out;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+        r[3].ud[0] = sx(DC_FIELD(ClsMes, cols, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 8));
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] + 0x20);
-        r[5].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(ClsMes, x, call.ram, r[4].uw[0]));
         // The range checks one by one, as the original leaves r1 and r2 at the first that fails.
         const auto test = [&](int reg, bool c) {
             r[reg].ud[0] = c ? 1 : 0;
@@ -334,7 +335,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffffu);
         word(call, r[4].uw[0] + 0x1740) = 0xffffffff;
         r[2].ud[0] = sx(w.monsterNameMes);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x174c));
+        r[4].ud[0] = sx(DC_FIELD(ClsMes, fontTexture, call.ram, r[2].uw[0]));
         if (call.callGuest(8, 0x22d0e0, 0x20ef50)) // MenuTextureReload
             return;
     reloaded:

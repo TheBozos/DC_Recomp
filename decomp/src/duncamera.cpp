@@ -185,7 +185,7 @@ namespace dc::game
         f[0] = bozo::fmul(call.ctx, f[0], f[1]);
         word(call, r[19].uw[0]) = f[0];
         r[2].ud[0] = sx(world().workBuffer);
-        word(call, r[2].uw[0] + 0x8) = 0;
+        DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
         r[4].ud[0] = sx(world().workBuffer);
         r[5].ud[0] = 0x280;
         if (call.callGuest(8, 0x1278a0, 0x1dbea90))
@@ -1520,7 +1520,7 @@ namespace dc::game
         r[2].ud[0] = dunCharaHitHeights(call.ram).heights45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         f[2] = word(call, r[2].uw[0] + 0xe0);

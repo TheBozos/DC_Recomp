@@ -1339,7 +1339,7 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         wepMenu(call.ram).step = static_cast<uint16_t>(r[3].uw[0]);
         r[2].ud[0] = sx(world().menuUserStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         r[2].ud[0] = sx(world().menuMode);
         if (r[2].ud[0] != 0)
             goto L1fe4a8;
@@ -1968,7 +1968,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L1fed1c;
         r[2].ud[0] = sx(world().menuUserStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         r[3].ud[0] = 3;
         if (r[2].ud[0] != r[3].ud[0])
             goto L1fed1c;
@@ -2522,7 +2522,7 @@ namespace dc::game
         if (r[18].ud[0] == r[2].ud[0])
             goto L1ff684;
         r[2].ud[0] = sx(world().menuUserStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         r[2].ud[0] = sx(world().menuMode);
         if (r[2].ud[0] != 0)
             goto L1ff4c8;
@@ -2860,7 +2860,7 @@ namespace dc::game
         r[6].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
     L200e20:
         r[2].ud[0] = sx(world().menuUserStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x5)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[2].uw[0])));
         r[1].ud[0] = sd(r[19].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L200e40;
@@ -3315,7 +3315,7 @@ namespace dc::game
         goto L201520;
     L20144c:
         r[2].ud[0] = sx(world().menuUserStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x5)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[2].uw[0])));
         r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L201520;
@@ -3348,7 +3348,7 @@ namespace dc::game
             return;
     L2014c0:
         r[2].ud[0] = sx(world().menuHaveData);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         r[2].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L201520;
@@ -3773,7 +3773,7 @@ namespace dc::game
         goto L201b8c;
     L201aec:
         r[4].ud[0] = sx(world().menuHaveData);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[4].uw[0])));
         r[4].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
         if (r[4].ud[0] != 0)
             goto L201b14;
@@ -4736,7 +4736,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[2].ud[0] = sx(world().menuUserStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         r[2].ud[0] = sx(w.menuMode);
         if (r[2].ud[0] != 0)
             goto L1fcb5c;
@@ -5928,7 +5928,7 @@ namespace dc::game
         goto L1fdacc;
     L1fda04:
         r[3].ud[0] = sx(w.menuHaveData);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0])));
         r[3].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L1fda60;
@@ -5940,7 +5940,7 @@ namespace dc::game
     L1fda2c:
         r[19] = r[2];
         r[3].ud[0] = sx(w.menuHaveData);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0])));
         r[3].ud[0] = 0x5a;
         if (r[4].ud[0] != r[3].ud[0])
             goto L1fdacc;
@@ -6355,11 +6355,11 @@ namespace dc::game
         }
         call.open(0x40, saves);
         r[5].ud[0] = sx(w.menuHaveData);
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x10)));
+        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[5].uw[0])));
         r[3].ud[0] = sd(r[17].ud[0]) < 81 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L1ff798;
-        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x4));
+        r[4].ud[0] = sx(DC_FIELD(HaveItem, kind, call.ram, r[5].uw[0]));
         r[3].ud[0] = 9;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1ff71c;
@@ -6398,11 +6398,11 @@ namespace dc::game
             return;
     L1ff768:
         r[3].ud[0] = sx(w.menuHaveData);
-        half(call, r[3].uw[0] + 0x10) = static_cast<uint16_t>(r[18].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
         half(call, r[16].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
     L1ff774:
         r[4].ud[0] = sx(w.menuHaveData);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[4].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1ff82c;
@@ -6439,7 +6439,7 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto L1ff82c;
         r[3].ud[0] = sx(world().menuUserStatus);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
         r[4].ud[0] = 3;
         if (r[3].ud[0] != r[4].ud[0])
             goto L1ff82c;
@@ -8125,7 +8125,7 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         r[16].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(w.menuHaveData);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         r[1].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L200318;
@@ -8146,7 +8146,7 @@ namespace dc::game
             return;
     L2002a0:
         r[2].ud[0] = sx(w.menuHaveData);
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
         r[3].ud[0] = sx(r[17].uw[0] + r[20].uw[0]);
         r[2].ud[0] = 0x1da0000;
@@ -8156,15 +8156,15 @@ namespace dc::game
             return;
     L2002c4:
         r[2].ud[0] = sx(w.menuHaveData);
-        half(call, r[2].uw[0] + 0x10) = static_cast<uint16_t>(r[18].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
         half(call, r[19].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(w.menuHaveData);
-        word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 9;
         r[2].ud[0] = sx(w.menuHaveData);
-        word(call, r[2].uw[0] + 0x4) = r[3].uw[0];
+        DC_FIELD(HaveItem, kind, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x60);
         r[6] = {};
@@ -8185,7 +8185,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0xb)));
         r[2].ud[0] = sx(w.menuHaveData);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         r[2].ud[0] = 0x5a;
         if (r[3].ud[0] != r[2].ud[0])
             goto L20035c;
@@ -8206,7 +8206,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[2].uw[0] + 0x28);
         r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x28)));
         r[2].ud[0] = sx(w.menuHaveData);
-        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         r[4] = r[16];
         r[2].ud[0] = 0x1da0000;
         r[5].ud[0] = 0x1d9ebc0;
@@ -8215,15 +8215,15 @@ namespace dc::game
     L200394:
         half(call, r[16].uw[0]) = static_cast<uint16_t>(r[19].uw[0]);
         r[2].ud[0] = sx(w.menuHaveData);
-        half(call, r[2].uw[0] + 0x10) = static_cast<uint16_t>(r[18].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[2].ud[0] = sx(w.menuHaveData);
-        word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[2].ud[0] = sx(w.menuHaveData);
-        word(call, r[2].uw[0] + 0x4) = r[3].uw[0];
+        DC_FIELD(HaveItem, kind, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x160);
         r[6] = {};
@@ -8427,7 +8427,7 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             goto L200670;
         r[2].ud[0] = sx(w.menuHaveData);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         r[2].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L20070c;
@@ -8437,7 +8437,7 @@ namespace dc::game
             return;
     L20067c:
         r[2].ud[0] = sx(w.menuHaveData);
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
+        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
         r[4] = r[16];
         r[2].ud[0] = 0x1da0000;
@@ -8446,17 +8446,17 @@ namespace dc::game
             return;
     L20069c:
         r[3].ud[0] = sx(w.menuHaveData);
-        half(call, r[3].uw[0] + 0x10) = static_cast<uint16_t>(r[18].uw[0]);
+        DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
         half(call, r[16].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(w.menuHaveData);
-        word(call, r[3].uw[0] + 0xc) = r[4].uw[0];
+        DC_FIELD(HaveItem, fromSlot, call.ram, r[3].uw[0]) = r[4].uw[0];
         r[4].ud[0] = 0xa;
         r[3].ud[0] = sx(w.menuHaveData);
-        word(call, r[3].uw[0] + 0x4) = r[4].uw[0];
+        DC_FIELD(HaveItem, kind, call.ram, r[3].uw[0]) = r[4].uw[0];
         r[4].ud[0] = sx(w.menuHaveData);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[4].uw[0])));
         r[3].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L2006ec;
@@ -10402,7 +10402,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().dunStatus);
         if (r[2].ud[0] == 0)
             goto L2101b4;
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea5230;
         r[5] = r[16];
@@ -10544,7 +10544,7 @@ namespace dc::game
         goto L22fab0;
     L22fa54:
         r[2].ud[0] = sx(w.perBrdTexture);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x22fa64)) // MenuTextureReload
             return;
     L22fa64:

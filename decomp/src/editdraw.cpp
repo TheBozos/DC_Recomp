@@ -595,13 +595,13 @@ namespace dc::game
         r[2].ud[0] = 1;
         world().charaStepHold = r[2].uw[0];
         r[4].ud[0] = sx(world().edChara);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x17bdf0))
             return;
     L17bdf0:
         r[4].ud[0] = sx(world().edChara);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x90));
         if (call.callGuest(8, r[25].uw[0], 0x17be04))
             return;
@@ -709,7 +709,7 @@ namespace dc::game
     L17bf40:
         r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x160);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x17bf58))
             return;
@@ -1811,7 +1811,7 @@ namespace dc::game
         r[30].ud[0] = sx(r[2].uw[0] + 0x1);
         r[3].ud[0] = sx(r[2].uw[0] - 0x1);
         r[2].ud[0] = sx(world().editMapList);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
+        r[2].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, r[2].uw[0]));
         if (r[2].ud[0] == 0)
             goto L18804c;
         f[23] = 0;
@@ -1999,7 +1999,7 @@ namespace dc::game
         r[19].ud[0] = sx(word(call, r[2].uw[0]));
         r[17].ud[0] = sx(word(call, r[20].uw[0] + 0x8));
         r[2].ud[0] = sx(world().editMapList);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
+        r[2].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, r[2].uw[0]));
         if (r[2].ud[0] == 0)
             goto L1882e0;
         r[23] = {};
@@ -2537,7 +2537,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto L17dcec;
         r[3].ud[0] = sx(world().editMapList);
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x40));
+        r[3].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, r[3].uw[0]));
         if (r[3].ud[0] != 0)
             goto L17dcec;
         r[2].ud[0] = 0x1c70000;

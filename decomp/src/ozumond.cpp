@@ -191,7 +191,7 @@ namespace dc::game
         r[4].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 4)));
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xa)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half0A, call.ram, r[4].uw[0])));
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
         r[16].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[4].ud[0] = 8;
@@ -260,7 +260,7 @@ namespace dc::game
         if (r[17].ud[0] != 0)
             goto aimed;
         r[2].ud[0] = sx(world().dunPlayerChara);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = sx(0x1dc2f98);
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -338,7 +338,7 @@ namespace dc::game
         if (r[17].ud[0] != 0)
             goto effect;
         r[2].ud[0] = sx(world().dunPlayerChara);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = sx(0x1dc2f98);
         if (call.callGuest(8, 0x128700, 0x1dbdf80)) // CFrame::SearchFrame
@@ -522,7 +522,7 @@ namespace dc::game
         call.open(0x70, saves);
         r[18] = r[4];
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[16].ud[0] = sbyte(call, r[2].uw[0] + 0x16);
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0]))));
         r[17].ud[0] = shalf(call, r[2].uw[0] + 4);
         r[4].ud[0] = 8;
         if (call.callGuest(8, 0x1b1930, 0x1dbe0f0)) // StatusErrCheck
@@ -567,7 +567,7 @@ namespace dc::game
         if (r[18].ud[0] != 0)
             goto aimed;
         r[2].ud[0] = sx(world().dunPlayerChara);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = sx(0x1dc2f98);
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -626,13 +626,13 @@ namespace dc::game
             return;
     vs:
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[5].ud[0] = shalf(call, r[2].uw[0] + 0xee);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0]))));
         r[4].ud[0] = sx(world().dunShotEffect);
         if (call.callGuest(8, 0x1ae380, 0x1dbe2e0)) // CSHOT_EFFECT::SetWepStatus
             return;
     status2:
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = sbyte(call, r[2].uw[0] + 0x16);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0]))));
         if (call.callGuest(8, 0x1b69f0, 0x1dbe2f0)) // GetWeaponElementAttr
             return;
     element:
@@ -685,7 +685,7 @@ namespace dc::game
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         auto framePos = [&](uint32_t at, uint32_t ret) {
             r[2].ud[0] = sx(world().dunPlayerChara);
-            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
+            r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x1dc0000;
             r[5].ud[0] = sx(0x1dc2f98);
             r[6].ud[0] = sx(call.sp() + at);
@@ -749,7 +749,7 @@ namespace dc::game
             w.ozumondFStarted = 1;
         }
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = sbyte(call, r[2].uw[0] + 0x16);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0]))));
         if (call.callGuest(8, 0x1b69f0, 0x1dbe3dc)) // GetWeaponElementAttr
             return;
     element:
@@ -876,7 +876,7 @@ namespace dc::game
         raise(0x54);
     runMuzzle:
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[8].ud[0] = sbyte(call, r[2].uw[0] + 0x16);
+        r[8].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0]))));
         r[2].ud[0] = 0x1f00000;
         r[4].ud[0] = sx(kFlame);
         r[5].ud[0] = sx(call.sp() + 0x50);

@@ -2121,7 +2121,7 @@ namespace dc::game
         r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29ba80;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x468));
+        r[6].ud[0] = sx(DC_FIELD(DngMap, randomSeed, call.ram, r[3].uw[0]));
         if (call.callGuest(8, 0x105058, 0x1b3e04)) // sprintf
             return;
     L1b3e04:

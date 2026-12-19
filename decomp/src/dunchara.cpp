@@ -727,7 +727,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[3].ud[0] = sx(w.nowWeaponHave);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x16)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[3].uw[0])));
         r[3].ud[0] = 5;
         if (r[6].ud[0] != r[3].ud[0])
             goto L1db9e94;

@@ -7,6 +7,7 @@
 // jump near a point (SearchMapJump), the jump a character arrives at (GetMapJumpPos) and a door (GetDoorPos).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -861,18 +862,18 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, r[4].uw[0]));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x4d0) = f[0];
+        DC_FIELD(InteriorInfo, ambientR, call.ram, r[3].uw[0]) = f[0];
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x4d4) = f[0];
+        DC_FIELD(InteriorInfo, ambientG, call.ram, r[3].uw[0]) = f[0];
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x4d8) = f[0];
+        DC_FIELD(InteriorInfo, ambientB, call.ram, r[3].uw[0]) = f[0];
         r[4].ud[0] = 0x43000000;
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x4dc) = r[4].uw[0];
+        DC_FIELD(InteriorInfo, ambientW, call.ram, r[3].uw[0]) = r[4].uw[0];
         return;
     }
 
@@ -964,31 +965,31 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, r[4].uw[0]));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x570) = f[0];
+        DC_FIELD(InteriorInfo, fogNear, call.ram, r[3].uw[0]) = f[0];
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x574) = f[0];
+        DC_FIELD(InteriorInfo, fogFar, call.ram, r[3].uw[0]) = f[0];
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
         r[5].ud[0] = byte(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        byte(call, r[3].uw[0] + 0x578) = static_cast<uint8_t>(r[5].uw[0]);
+        DC_FIELD(InteriorInfo, fogR, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[5].uw[0]);
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
         r[5].ud[0] = byte(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        byte(call, r[3].uw[0] + 0x579) = static_cast<uint8_t>(r[5].uw[0]);
+        DC_FIELD(InteriorInfo, fogG, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[5].uw[0]);
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
         r[5].ud[0] = byte(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        byte(call, r[3].uw[0] + 0x57a) = static_cast<uint8_t>(r[5].uw[0]);
+        DC_FIELD(InteriorInfo, fogB, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[5].uw[0]);
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x57c) = f[0];
+        DC_FIELD(InteriorInfo, fog5, call.ram, r[3].uw[0]) = f[0];
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x580) = f[0];
+        DC_FIELD(InteriorInfo, fog6, call.ram, r[3].uw[0]) = f[0];
         return;
     }
 
@@ -1001,18 +1002,18 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, r[4].uw[0]));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x560) = f[0];
+        DC_FIELD(InteriorInfo, bgColorR, call.ram, r[3].uw[0]) = f[0];
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x564) = f[0];
+        DC_FIELD(InteriorInfo, bgColorG, call.ram, r[3].uw[0]) = f[0];
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x568) = f[0];
+        DC_FIELD(InteriorInfo, bgColorB, call.ram, r[3].uw[0]) = f[0];
         r[4].ud[0] = 0x43000000;
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x56c) = r[4].uw[0];
+        DC_FIELD(InteriorInfo, bgColorW, call.ram, r[3].uw[0]) = r[4].uw[0];
         return;
     }
 
@@ -1025,7 +1026,7 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, r[4].uw[0]));
         f[0] = word(call, r[3].uw[0]);
         r[3].ud[0] = sx(w.interiorInfo);
-        word(call, r[3].uw[0] + 0x4c0) = f[0];
+        DC_FIELD(InteriorInfo, projection, call.ram, r[3].uw[0]) = f[0];
         return;
     }
 

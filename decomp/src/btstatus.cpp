@@ -113,7 +113,7 @@ namespace dc::game
         w.healWaterTime = 10;
     effect:
         r[1].ud[0] = 0x1ec0000;
-        r[3].ud[0] = sx(word(call, 0x1ec5050));
+        r[3].ud[0] = sx(healEffect(call.ram).busy);
         if (r[3].ud[0] != 0)
             goto busy;
         r[4].ud[0] = sx(world().dunStatus);
@@ -684,13 +684,13 @@ namespace dc::game
             return;
     L1af630:
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb0c88) = 0;
+        waterSplash(call.ram).motionNo = 0;
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb0c84) = r[2].uw[0];
+        waterSplash(call.ram).motionFlags = r[2].uw[0];
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb0c80) = r[2].uw[0];
+        waterSplash(call.ram).motionOverride = r[2].uw[0];
         r[4].ud[0] = 0x223;
         r[5].ud[0] = sx(0xffffffff);
         r[6] = {};

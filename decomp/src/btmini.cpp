@@ -424,16 +424,16 @@ namespace dc::game
             return;
     loaded:
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb3568) = 0;
+        escapeEffect(call.ram).motionNo = 0;
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb3564) = 6;
+        escapeEffect(call.ram).motionFlags = 6;
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb3560) = 0xbf800000; // -1
+        escapeEffect(call.ram).motionOverride = 0xbf800000; // -1
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb2bf0) = 0x41200000; // 10
+        escapeEffect(call.ram).motionFrame = 0x41200000; // 10
         r[2].ud[0] = 1;
         world().btEscapeShown = 1;
         r[4].ud[0] = sx(call.sp() + 0x20);
@@ -1217,11 +1217,11 @@ namespace dc::game
             return;
     turned:
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb5908) = 0;
+        shortAtraEffect(call.ram).motionNo = 0;
         r[2].ud[0] = 6;
-        word(call, 0x1eb5904) = 6;
+        shortAtraEffect(call.ram).motionFlags = 6;
         r[2].ud[0] = 0xffffffffbf800000ull;
-        word(call, 0x1eb5900) = 0xbf800000; // -1.0f
+        shortAtraEffect(call.ram).motionOverride = 0xbf800000; // -1.0f
         world().dunLampLevel = 0;
         r[4].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = sx(r[19].uw[0] << 4);
@@ -1759,7 +1759,7 @@ namespace dc::game
         word(call, kEvent) = 0x2a;
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb5e70) = 0x41200000; // 10.0f
+        itemOpenSmall(call.ram).motionFrame = 0x41200000; // 10.0f
         word(call, kFrame) = 0x41200000;
         r[2].ud[0] = 1;
         world().btSmallBoxShown = 1;
@@ -2280,7 +2280,7 @@ namespace dc::game
         f[12] = f[13];
         f[14] = f[13];
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb5e50));
+        r[4].ud[0] = sx(itemOpenSmall(call.ram).model);
         if (call.callGuest(8, 0x128dc0, 0x1d240c)) // CFrame::SetRotation
             return;
     turned:
@@ -2749,7 +2749,7 @@ namespace dc::game
         word(call, kEvent) = 0x2c;
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb6018) = 0x41200000; // 10.0f
+        itemOpenBig(call.ram).word88 = 0x41200000; // 10.0f
         word(call, kFrame) = 0x41200000;
         r[2].ud[0] = 1;
         world().btBigBoxShown = 1;
@@ -3201,7 +3201,7 @@ namespace dc::game
         f[12] = f[14];
         f[13] = f[14];
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb5f90));
+        r[4].ud[0] = sx(itemOpenBig(call.ram).model);
         if (call.callGuest(8, 0x128dc0, 0x1d17bc)) // CFrame::SetRotation
             return;
     turned:

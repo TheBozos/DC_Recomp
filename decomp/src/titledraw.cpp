@@ -974,7 +974,7 @@ namespace dc::game
         }
         call.open(0xf0, saves);
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = *Ptr<uint8_t>{call.ram, 0x1de1d6c};
+        r[3].ud[0] = opScript(call.ram).entry11On;
         if (r[3].ud[0] == 0)
             goto out;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.prizumStarted1)));

@@ -2320,11 +2320,11 @@ namespace dc::game
     L19dfec:
         r[4].ud[0] = sx(world().interiorChara);
         r[1].ud[0] = 0x1d50000;
-        f[12] = word(call, 0x1d4d5e0);
+        f[12] = editInFixCharaRot(call.ram).x;
         r[1].ud[0] = 0x1d50000;
-        f[13] = word(call, 0x1d4d5e4);
+        f[13] = editInFixCharaRot(call.ram).y;
         r[1].ud[0] = 0x1d50000;
-        f[14] = word(call, 0x1d4d5e8);
+        f[14] = editInFixCharaRot(call.ram).z;
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
         if (call.callGuest(8, r[25].uw[0], 0x19e018))
@@ -2865,11 +2865,11 @@ namespace dc::game
     L19c768:
         r[4].ud[0] = sx(world().interiorChara);
         r[1].ud[0] = 0x1d50000;
-        f[12] = word(call, 0x1d4d5e0);
+        f[12] = editInFixCharaRot(call.ram).x;
         r[1].ud[0] = 0x1d50000;
-        f[13] = word(call, 0x1d4d5e4);
+        f[13] = editInFixCharaRot(call.ram).y;
         r[1].ud[0] = 0x1d50000;
-        f[14] = word(call, 0x1d4d5e8);
+        f[14] = editInFixCharaRot(call.ram).z;
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
         if (call.callGuest(8, r[25].uw[0], 0x19c794))

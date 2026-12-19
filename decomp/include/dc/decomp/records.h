@@ -3227,7 +3227,8 @@ namespace dc::decomp
         uint32_t word04; // + 0x04: a step number compared with the step (the rush's MotionProcess moves its scene slot on while they differ); used by MotionProcess
         uint32_t fadeRequest; // + 0x08: the fade the script asks for (1 in, 2 out, 3 and 4 the same at once; cleared once started)
         uint32_t fadeTime; // + 0x0C: the requested fade's time (float bits)
-        uint8_t gap010[0x4];
+        uint8_t byte10; // + 0x10: used by OpA_DrawProcess and the title rush's draw (a byte tested before drawing)
+        uint8_t gap011[0x3];
         uint32_t cue; // + 0x14: a cue value the script sets (1: a flash or music ease, 2: the title's cloud rises, 3 and 5 other scene cues; the instructions' page number)
         uint32_t act; // + 0x18: the act's number (0..9; the opening's table of OpA..OpD, the title scenes' draw mode DrawProcA..I)
         uint32_t dataLoad; // + 0x1C: the act or mode whose background data is to be read next (-1 none)
@@ -3265,9 +3266,15 @@ namespace dc::decomp
         uint32_t entry9Motion; // + 0x208: entry 9's motion number (OpB_SoundProcess tests it)
         uint8_t gap20C[0x30];
         uint32_t entry10Motion; // + 0x23C: entry 10's motion number
-        uint8_t gap240[0x30];
+        uint8_t gap240[0x2C];
+        uint8_t entry11On; // + 0x26C: entry 11's on flag (the 52-byte entries from + 0x30)
+        uint8_t gap26D[0x3];
         uint32_t entry11Motion; // + 0x270: entry 11's motion number
-        uint8_t gap274[0x94];
+        uint8_t gap274[0x2C];
+        uint8_t entry12On; // + 0x2A0: entry 12's on flag
+        uint8_t gap2A1[0x33];
+        uint8_t entry13On; // + 0x2D4: entry 13's on flag
+        uint8_t gap2D5[0x33];
         uint8_t entry14On; // + 0x308: the 52-byte entry table's (at +0x30) entry 14: its on flag
         uint8_t gap309[0x33];
         uint8_t entry15On; // + 0x33C: the 52-byte entry table's (at +0x30) entry 15: its on flag
@@ -3281,7 +3288,9 @@ namespace dc::decomp
         uint8_t entry19On; // + 0x40C: the 52-byte entry table's (at +0x30) entry 19: its on flag
         uint8_t gap40D[0x33];
         uint8_t entry20On; // + 0x440: the 52-byte entry table's (at +0x30) entry 20: its on flag
-        uint8_t gap441[0x9B];
+        uint8_t gap441[0x33];
+        uint8_t entry21On; // + 0x474: entry 21's on flag
+        uint8_t gap475[0x67];
         uint32_t motionStart; // + 0x4DC: the scene motion read's first frame (kept at 0x1E0CDE0)
         uint32_t motionEnd; // + 0x4E0: the scene motion read's frame count (the last is one less)
         uint32_t motionSpeed; // + 0x4E4: the scene motion's speed (float bits)
@@ -3316,6 +3325,7 @@ namespace dc::decomp
     static_assert(offsetof(CScript, word04) == 0x4);
     static_assert(offsetof(CScript, fadeRequest) == 0x8);
     static_assert(offsetof(CScript, fadeTime) == 0xC);
+    static_assert(offsetof(CScript, byte10) == 0x10);
     static_assert(offsetof(CScript, cue) == 0x14);
     static_assert(offsetof(CScript, act) == 0x18);
     static_assert(offsetof(CScript, dataLoad) == 0x1C);
@@ -3339,7 +3349,10 @@ namespace dc::decomp
     static_assert(offsetof(CScript, entry7Flag10) == 0x1AC);
     static_assert(offsetof(CScript, entry9Motion) == 0x208);
     static_assert(offsetof(CScript, entry10Motion) == 0x23C);
+    static_assert(offsetof(CScript, entry11On) == 0x26C);
     static_assert(offsetof(CScript, entry11Motion) == 0x270);
+    static_assert(offsetof(CScript, entry12On) == 0x2A0);
+    static_assert(offsetof(CScript, entry13On) == 0x2D4);
     static_assert(offsetof(CScript, entry14On) == 0x308);
     static_assert(offsetof(CScript, entry15On) == 0x33C);
     static_assert(offsetof(CScript, entry16On) == 0x370);
@@ -3347,6 +3360,7 @@ namespace dc::decomp
     static_assert(offsetof(CScript, entry18On) == 0x3D8);
     static_assert(offsetof(CScript, entry19On) == 0x40C);
     static_assert(offsetof(CScript, entry20On) == 0x440);
+    static_assert(offsetof(CScript, entry21On) == 0x474);
     static_assert(offsetof(CScript, motionStart) == 0x4DC);
     static_assert(offsetof(CScript, motionEnd) == 0x4E0);
     static_assert(offsetof(CScript, motionSpeed) == 0x4E4);
@@ -3648,7 +3662,7 @@ namespace dc::decomp
     // </view CharaFirstWeapon>
 
     // <view CharaHitHeights>
-    // The heights added to the player's y by the active character (@345, six floats, 0x26AFE0 in .data; src/shotfirebar.cpp checkCollision): a typed view.
+    // The heights added to the player's y by the active character (@345, six floats, at 0x26AFE0, 0x27EB70 and 0x1DC1B40 in .data; src/shotfirebar.cpp checkCollision): a typed view.
     struct CharaHitHeights
     {
         uint8_t gap000[0x10];
@@ -3659,6 +3673,12 @@ namespace dc::decomp
     // the heights added to the player's y by character for the shot check
     constexpr uint32_t kCharaHitHeights = 0x26AFE0;
     inline CharaHitHeights &charaHitHeights(uint8_t *ram) { return *Ptr<CharaHitHeights>{ram, kCharaHitHeights}; }
+    // the same table, the dungeon's copy (@345: BtCheckDamageProc and the camera's)
+    constexpr uint32_t kDunCharaHitHeights = 0x1DC1B40;
+    inline CharaHitHeights &dunCharaHitHeights(uint8_t *ram) { return *Ptr<CharaHitHeights>{ram, kDunCharaHitHeights}; }
+    // the same table, the monster units' copy (@345 in monstorunit)
+    constexpr uint32_t kUnitCharaHitHeights = 0x27EB70;
+    inline CharaHitHeights &unitCharaHitHeights(uint8_t *ram) { return *Ptr<CharaHitHeights>{ram, kUnitCharaHitHeights}; }
     // </view CharaHitHeights>
 
     // <view CharaStatusInit4348>
@@ -3738,6 +3758,9 @@ namespace dc::decomp
     // the event scripts' current directory (_SET_CURRENT_DIR; put before file names by GetFileName)
     constexpr uint32_t kCurrentDir = 0x1D3EEA0;
     inline CurrentDir &currentDir(uint8_t *ram) { return *Ptr<CurrentDir>{ram, kCurrentDir}; }
+    // the town map loader's current directory (LoadEditMapData empties it)
+    constexpr uint32_t kEditMapDir = 0x1D19AF0;
+    inline CurrentDir &editMapDir(uint8_t *ram) { return *Ptr<CurrentDir>{ram, kEditMapDir}; }
     // </view CurrentDir>
 
     // <view DebugSetting44Names>
@@ -4189,6 +4212,9 @@ namespace dc::decomp
     // the event coordinates' turn (SetWorldCoord; only its y is used)
     constexpr uint32_t kWorldCoordTurn = 0x1D3EEF0;
     inline FVector &worldCoordTurn(uint8_t *ram) { return *Ptr<FVector>{ram, kWorldCoordTurn}; }
+    // the character's fixed rotation, the town walk's copy (fix_chara_rot in editin)
+    constexpr uint32_t kEditInFixCharaRot = 0x1D4D5E0;
+    inline FVector &editInFixCharaRot(uint8_t *ram) { return *Ptr<FVector>{ram, kEditInFixCharaRot}; }
     // </view FVector>
 
     // <view FadeColour>
@@ -5784,6 +5810,102 @@ namespace dc::decomp
     constexpr uint32_t kWorldMapPacks = 0x2937C0;
     inline WorldMapPacks &worldMapPacks(uint8_t *ram) { return *Ptr<WorldMapPacks>{ram, kWorldMapPacks}; }
     // </view WorldMapPacks>
+
+    // <view NameEnterDrawInit>
+    // The name entry's draw table initializer (@665, 14 bytes at 0x295AC8 in .data: four halves, a float, a half; NameEnterDraw copies it to its stack): a typed view.
+    struct NameEnterDrawInit
+    {
+        uint8_t gap000[0x8];
+        uint32_t scale; // + 0x08: the float the draw copies (float bits)
+        uint16_t last; // + 0x0C: the table's last half
+    };
+    static_assert(sizeof(NameEnterDrawInit) == 0x10); // the object is 0xE bytes: the rest is tail padding
+    static_assert(offsetof(NameEnterDrawInit, scale) == 0x8);
+    static_assert(offsetof(NameEnterDrawInit, last) == 0xC);
+    // NameEnterDraw's table (@665)
+    constexpr uint32_t kNameEnterDrawInit = 0x295AC8;
+    inline NameEnterDrawInit &nameEnterDrawInit(uint8_t *ram) { return *Ptr<NameEnterDrawInit>{ram, kNameEnterDrawInit}; }
+    // </view NameEnterDrawInit>
+
+    // <view NameEnterDrawInit2>
+    // The name entry's key table initializer (@691, 22 bytes at 0x295AE0 in .data: 16 bytes, a float, a half; NameEnterDraw copies it to its stack): a typed view.
+    struct NameEnterDrawInit2
+    {
+        uint8_t gap000[0x10];
+        uint32_t scale; // + 0x10: the float the draw copies (float bits)
+        uint16_t last; // + 0x14: the table's last half
+    };
+    static_assert(sizeof(NameEnterDrawInit2) == 0x18); // the object is 0x16 bytes: the rest is tail padding
+    static_assert(offsetof(NameEnterDrawInit2, scale) == 0x10);
+    static_assert(offsetof(NameEnterDrawInit2, last) == 0x14);
+    // NameEnterDraw's second table (@691)
+    constexpr uint32_t kNameEnterDrawInit2 = 0x295AE0;
+    inline NameEnterDrawInit2 &nameEnterDrawInit2(uint8_t *ram) { return *Ptr<NameEnterDrawInit2>{ram, kNameEnterDrawInit2}; }
+    // </view NameEnterDrawInit2>
+
+    // <view NameEnterSelInit>
+    // The name entry's selection table initializer (@998, 28 bytes at 0x295B30 in .data: 16 bytes, two words, a float; NameEnterKey copies it to its stack): a typed view.
+    struct NameEnterSelInit
+    {
+        uint8_t gap000[0x10];
+        uint64_t pair; // + 0x10: two words copied together
+        uint32_t scale; // + 0x18: the float the key routine copies (float bits)
+    };
+    static_assert(sizeof(NameEnterSelInit) == 0x20); // the object is 0x1C bytes: the rest is tail padding
+    static_assert(offsetof(NameEnterSelInit, pair) == 0x10);
+    static_assert(offsetof(NameEnterSelInit, scale) == 0x18);
+    // NameEnterKey's table (@998)
+    constexpr uint32_t kNameEnterSelInit = 0x295B30;
+    inline NameEnterSelInit &nameEnterSelInit(uint8_t *ram) { return *Ptr<NameEnterSelInit>{ram, kNameEnterSelInit}; }
+    // </view NameEnterSelInit>
+
+    // <view DataAllocCount>
+    // The data allocators' count (a .bss word at 0x1C74980 no symbol names; BufferAllClear clears it and steps the allocators at 0x2AB080 by it): a typed view.
+    struct DataAllocCount
+    {
+        uint32_t count; // + 0x00: the allocators set up so far (BufferAllClear's index)
+    };
+    static_assert(sizeof(DataAllocCount) == 0x4);
+    static_assert(offsetof(DataAllocCount, count) == 0x0);
+    // DataAllocCount by its fields, each looked up on its own: an object across a native region's end (above).
+    struct DataAllocCountFields
+    {
+        uint32_t &count;
+    };
+    // BufferAllClear's allocator count
+    constexpr uint32_t kDataAllocCount = 0x1C74980;
+    inline DataAllocCountFields dataAllocCount(uint8_t *ram)
+    {
+        const uint32_t o = kDataAllocCount;
+        if (uint8_t *p = viewWhole(ram, o, 0x4))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}};
+    }
+    // </view DataAllocCount>
+
+    // <view OverlayLoad>
+    // The overlays' load address (a word at 0x2A17B4 no symbol names; LoadOverlay passes it to mwLoadOverlay): a typed view.
+    struct OverlayLoad
+    {
+        uint32_t address; // + 0x00: where LoadOverlay loads an overlay (mwLoadOverlay's argument)
+    };
+    static_assert(sizeof(OverlayLoad) == 0x4);
+    static_assert(offsetof(OverlayLoad, address) == 0x0);
+    // OverlayLoad by its fields, each looked up on its own: an object across a native region's end (above).
+    struct OverlayLoadFields
+    {
+        uint32_t &address;
+    };
+    // LoadOverlay's load address
+    constexpr uint32_t kOverlayLoadAddress = 0x2A17B4;
+    inline OverlayLoadFields overlayLoadAddress(uint8_t *ram)
+    {
+        const uint32_t o = kOverlayLoadAddress;
+        if (uint8_t *p = viewWhole(ram, o, 0x4))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}};
+    }
+    // </view OverlayLoad>
 
     // </views>
 }

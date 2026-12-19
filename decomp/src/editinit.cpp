@@ -3288,9 +3288,9 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c74980) = 0;
+        dataAllocCount(call.ram).count = 0;
         r[1].ud[0] = 0x1c70000;
-        r[2].ud[0] = sx(word(call, 0x1c74980));
+        r[2].ud[0] = sx(dataAllocCount(call.ram).count);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = 0x2b0000;
         r[2].ud[0] = 0x2ab080;
@@ -3465,9 +3465,9 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c74980) = 0;
+        dataAllocCount(call.ram).count = 0;
         r[1].ud[0] = 0x1c70000;
-        r[2].ud[0] = sx(word(call, 0x1c74980));
+        r[2].ud[0] = sx(dataAllocCount(call.ram).count);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = 0x2b0000;
         r[2].ud[0] = 0x2ab080;
@@ -4562,7 +4562,7 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x298d88;
         r[1].ud[0] = 0x1c70000;
-        r[5].ud[0] = sx(word(call, 0x1c74980));
+        r[5].ud[0] = sx(dataAllocCount(call.ram).count);
         r[2].ud[0] = 0x190000;
         r[6].ud[0] = r[2].ud[0] | 0xc990;
         if (call.callGuest(8, 0x104698, 0x125ba0)) // printf

@@ -3,6 +3,7 @@
 // for the native world (dc/decomp/world.h, decomp/README.md "Native state").
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 #include "dc/decomp/world.h"
@@ -620,7 +621,7 @@ namespace dc::game
             return;
     L140afc:
         r[1].ud[0] = 0x2a0000;
-        r[16].ud[0] = sx(word(call, 0x2a17b4));
+        r[16].ud[0] = sx(overlayLoadAddress(call.ram).address);
         r[2].ud[0] = 0x250000;
         r[6].ud[0] = 0x251b00;
         r[5].ud[0] = sx(call.sp() + 0x30);

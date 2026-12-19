@@ -1392,7 +1392,7 @@ namespace dc::game
         goto ended;
     skip:
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = *Ptr<uint8_t>{call.ram, 0x1de1b10};
+        r[2].ud[0] = opScript(call.ram).byte10;
         if (r[2].ud[0] == 0)
             goto step;
         if (black(0x1dafa64))
@@ -2372,7 +2372,7 @@ namespace dc::game
         w.opDSoundStop = 1;
     dancerBlock:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = *Ptr<uint8_t>{call.ram, 0x1de1f74};
+        r[3].ud[0] = opScript(call.ram).entry21On;
         if (r[3].ud[0] == 0)
             goto out;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.opDStepRestStarted)));
@@ -4382,7 +4382,7 @@ namespace dc::game
         goto step;
     step2:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = *Ptr<uint8_t>{call.ram, 0x1de1dd4};
+        r[3].ud[0] = opScript(call.ram).entry13On;
         if (r[3].ud[0] == 0)
             goto step3;
         k = 2;
@@ -4394,7 +4394,7 @@ namespace dc::game
         if (r[4].ud[0] != r[3].ud[0])
             goto out;
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = *Ptr<uint8_t>{call.ram, 0x1de1da0};
+        r[3].ud[0] = opScript(call.ram).entry12On;
         if (r[3].ud[0] == 0)
             goto out;
         k = 3;

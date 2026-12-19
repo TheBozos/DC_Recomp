@@ -750,8 +750,11 @@ effect models, and the `@NNN` initializers, .data arrays a routine copies to its
 `FMatrix` shared by the plain vectors and matrices, the other instances of a class added to that class's view). recview
 also rewrites `*Ptr<intN_t>{call.ram, 0x...}` (a signed read cast back to its sign), and an object whose size is no
 multiple of its widest field's has the tail padding in its struct (its array elements still step by its own size).
-What stays an address: the dungeon maps' copy loops (`MainDungeonMap`, `UraDungeonMap`, a field each of 46 words), the
-accesses between two fields or narrower than a field's write, and the few addresses no symbol covers.
+What stays an address (60 of the 3,500-odd fixed-address accesses there were): the dungeon maps' copy loops
+(`MainDungeonMap`, `UraDungeonMap`: 46 words of a 68 KB map copied one by one), 9 sign-extending reads inside a field
+through a file's own helper (`sbyte`, `shalf`: the dungeon entry, the world map's table, three menus), and 5 words of
+the SDK's library no symbol names (libgraph's GIF tag templates in `sceGifPkRefLoadImage` and `sceVif1PkRefLoadImage`:
+a GS packet's header, still built and handed on as the original does; the kernel's thread table in `iSuspendThread`).
 
 | View | Fields | Readers and writers |
 |---|---|---|

@@ -733,19 +733,19 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8730) = f[0];
+        mainAmbientLight(call.ram).x = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b628;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8734) = f[0];
+        mainAmbientLight(call.ram).y = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b62c;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8738) = f[0];
+        mainAmbientLight(call.ram).z = f[0];
     L1ced10:
         r[1].ud[0] = 0x280000;
         r[20].ud[0] = sx(dunTeigiUraLightC(call.ram).tagId);
@@ -842,19 +842,19 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df87c0) = f[0];
+        subAmbientLight(call.ram).x = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b628;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df87c4) = f[0];
+        subAmbientLight(call.ram).y = f[0];
         r[2].ud[0] = 0x1d70000;
         r[2].ud[0] = 0x1d6b62c;
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[0] = word(call, r[2].uw[0]);
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df87c8) = f[0];
+        subAmbientLight(call.ram).z = f[0];
     L1ceeac:
         r[1].ud[0] = 0x280000;
         r[20].ud[0] = sx(dunTeigiFog(call.ram).tagId);

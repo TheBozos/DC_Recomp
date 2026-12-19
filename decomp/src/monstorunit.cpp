@@ -8455,7 +8455,7 @@ namespace dc::game
         r[3].ud[0] = 0x27eb70;
         r[5].ud[0] = sx(call.sp() + 0x130);
         lq(call.ram, r[3].uw[0], &r[4]);
-        r[3].ud[0] = dword(call, 0x27eb80);
+        r[3].ud[0] = unitCharaHitHeights(call.ram).heights45;
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x4)));

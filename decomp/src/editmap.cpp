@@ -553,7 +553,7 @@ namespace dc::game
         r[16].ud[0] = sx(call.sp() + 0x90);
         w.editMapLight = 0;
         r[1].ud[0] = 0x1d20000;
-        byte(call, 0x1d19af0) = 0;
+        editMapDir(call.ram).firstChar = 0;
         w.editMapCompiled = 0;
         if (call.callGuest(8, 0x1741e0, 0x174460)) // InitInfo
             return;

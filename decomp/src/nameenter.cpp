@@ -1797,8 +1797,8 @@ namespace dc::game
         r[2].ud[0] = 0x295ac8;
         r[4].ud[0] = sx(call.sp() + 0x180);
         r[3].ud[0] = dword(call, r[2].uw[0]);
-        f[0] = word(call, 0x295ad0);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x295ad4)));
+        f[0] = nameEnterDrawInit(call.ram).scale;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(nameEnterDrawInit(call.ram).last));
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[0];
         half(call, r[4].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
@@ -1985,8 +1985,8 @@ namespace dc::game
         r[2].ud[0] = 0x295ae0;
         r[8].ud[0] = sx(call.sp() + 0x90);
         lq(call.ram, r[2].uw[0], &r[7]);
-        f[6] = word(call, 0x295af0);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x295af4)));
+        f[6] = nameEnterDrawInit2(call.ram).scale;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(nameEnterDrawInit2(call.ram).last));
         sq(call.ram, r[8].uw[0], &r[7]);
         word(call, r[8].uw[0] + 0x10) = f[6];
         half(call, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
@@ -3461,8 +3461,8 @@ namespace dc::game
         r[2].ud[0] = 0x295b30;
         r[5].ud[0] = sx(call.sp() + 0x90);
         lq(call.ram, r[2].uw[0], &r[4]);
-        r[3].ud[0] = dword(call, 0x295b40);
-        f[2] = word(call, 0x295b48);
+        r[3].ud[0] = nameEnterSelInit(call.ram).pair;
+        f[2] = nameEnterSelInit(call.ram).scale;
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[5].uw[0] + 0x18) = f[2];

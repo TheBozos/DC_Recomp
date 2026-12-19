@@ -80,7 +80,7 @@ namespace dc::game
             return;
     L29ff14:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c74980) = 0;
+        dataAllocCount(call.ram).count = 0;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c74990;
         r[5].ud[0] = sx(0xffffffff);

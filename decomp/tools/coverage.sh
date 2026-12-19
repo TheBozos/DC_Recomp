@@ -36,7 +36,10 @@ for s in "${names[@]}"; do
         else
             pad=$here/coverage/$s.pad; [ -f "$pad" ] || pad=$here/coverage/wander.pad
             n_frames=$frames; [ -f "$here/coverage/$s.frames" ] && read -r n_frames < "$here/coverage/$s.frames"
-            (DC_DECOMP=$v DC_REF_PAD=$pad bash "$here/ref.sh" "$exe" "$tag-$v-$s" "$n_frames" \
+            # A <name>.stub: the kernel's calls with no service stubbed (runtime/dc_coverage_stubs.cpp), for routines
+            # the game never calls (libkern: ExecPS2, Exit, the cache's diagnostics).
+            (if [ -f "$here/coverage/$s.stub" ]; then export DC_DECOMP_STUB_SYSCALLS=1; fi
+             DC_DECOMP=$v DC_REF_PAD=$pad bash "$here/ref.sh" "$exe" "$tag-$v-$s" "$n_frames" \
                 --cheat-script "$here/coverage/$s.cheat" > "$O/$tag-$v-$s.line") &
         fi
         n=$((n + 1)); [ $((n % jobs)) -eq 0 ] && wait

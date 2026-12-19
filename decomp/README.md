@@ -24,7 +24,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 58 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 64 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 | `tools/audit.py` | Static checks against the generated originals: address constants and gp offsets no original uses, addresses taken from sp before `call.open`. |
@@ -316,18 +316,42 @@ one itself), `_sprintf_r` with 1e300 and 1e-300, `strtod` of a 55-digit decimal 
 put in its buffer) and `@hex` (the word at an address, through its native home) for them; and `CNPCharacter::SetSeq` on
 a scratch object. 7 routines, 38 checks, none failed. `libobj` calls methods on the game's own objects in a dungeon (`@`
 the pointer the game keeps): the item model manager's `DeleteModel` and `SetThrowModel`, the weapon level-up's
-`SetLevelUpWeaponData`, the shot effects' `EndEffect`; 4 routines, none failed. The warp's `poke <address> <value>`
+`SetLevelUpWeaponData`, the shot effects' `EndEffect`; 4 routines, none failed (`libdunobj`:
+`CWeaponLevelUp::CureEffect` too). What the engine has no service for, where the routines the game never calls go,
+`DC_DECOMP_STUB_SYSCALLS=1` answers in dc-headless (`runtime/dc_coverage_stubs.cpp`, a scenario with a `<name>.stub`
+file; never the game's runs): a syscall with no service returns at once (`Exit` ends the warp's call that reached it,
+unwound as a stop is), cop0's TagLo and TagHi read 0, INTC_STAT reads every interrupt raised and the serial port idle;
+the generated code and the routines reach them through the engine's entry points, which dc-headless links wrapped, so
+none and on meet them alike. `libkern` calls the kernel's wrappers the game never calls and the cache's diagnostics
+(`_sceSDC`, `_sceIDC`): 61 routines, none failed. `libexit` calls the 23 that end in `Exit` (`abort`, `exit`,
+`__assert`, the C++ runtime's `terminate` and `__throw`, the runtime errors): none returns, on either side, so there is
+no check, and none and on end equal. `libfake` gives library routines and methods records of their own in the zeroed RAM
+below the program (a 4 KB slot each from 0x80000, `poke`d: a frame state for `get_reg_addr` and `copy_reg`, an object
+list for `frame_init`, a serve and its queue for `sceSifRegisterRpc`, the RPC packets' pool for `sceSifExecRequest` and
+the `_request_*` handlers, a frame and its parent for `LookAt`) and the game's own objects (the town's collision models,
+the player, the editor's camera, the debug font): 31 routines; three checks fail on the SIF command id the engine hands
+out on each side (`sceSifExecRequest`, `_request_rdata`, `_request_bind`), as `isceSifSetDma`'s. `libcdbind` marks the
+disc's command clients bound (`poke`) so `ncmd_prechk` and `scmd_prechk` return; their checks fail on the semaphore
+`cmd_sem_init` creates on each side, as above. `libscript` calls six script commands from the town. These found two
+routines that reached hardware registers as memory (`kputchar`'s serial port, `sceVpu0Reset`'s VIF0): through the
+engine's map now, as the generated code does. The warp's `poke <address> <value>`
 writes a word of the game's state and `peek <address>` prints one (hex, through its native home if it moved); `request
 <n>` starts a town event as `EditLoop` does a trigger's. It prints the masked hashes side by side and the frame ends
-whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 58 end equal, in RAM and in
+whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 64 end equal, in RAM and in
 every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards
 in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the extra
 arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario reaches
-past where its check stops. The 58 scenarios and the references reach 3,646 of the 3,821 routines bound (110 more are
-the port's, `DC_REPLACED`). Of the other 175, 82 make a kernel call the port has no service for, because the game never
-makes it (`ExecPS2`, `SetVTLBRefillHandler`, the event flags, `exit`, `abort` and the C++ runtime's `terminate`); 23
-wait for the IOP's disc or module services the port answers natively (`sceCdStream`, `sceSifLoadElf`); the rest need an
-object of the game's (a method of `CStockItem`, `CWeaponLevelUp`, `CNPCharacter`) or a scene the scenarios do not go to.
+past where its check stops. The 64 scenarios and the references reach 3,769 of the 3,821 routines bound (110 more are
+the port's, `DC_REPLACED`). Of the other 52, 21 call the IOP's disc and module servers the port never binds (it answers
+the disc natively; the engine refuses a call on a client it never bound): `sceCdStream`, `sceCdStSeek`, `sceSifLoadElf`;
+5 are threads' bodies or wait (`_root`, `topThread`, `_Cdvd_cbLoop`, `sceSifRpcLoop`, `sceCdDelayThread`), which a call
+cannot; `sceVpu0Reset` writes VIF0's registers, which the port retired (the engine refuses them: graphics hardware, not
+stubbed); `__sjpopnthrow` and `__eh_rtime_match` need an exception in flight (the original faults too); the dungeon
+loader's `LoaderInit` and `LoaderLoop` break the dungeon running and the title's `CScFader` lives only on the title
+screen, where the warp cannot call; the rest need a scene the scenarios do not go to: the georama's walk
+(`MoveCharacter`, `DeleteMapParts`, `YellowRequest`, `EdSetVillagerNextPos`), fishing's exit, the debug start menu
+(`MenuInit`, `MenuLoop`, `InitSave`), the charge shop, the item trash, the language select, a dungeon map's load, three
+script commands' scenes and the battle's attachment screen (`BtAtraGetShort_Loop`).
 A run from a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the
 run that wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on
 the first frame that differs. The check is for the four references and short runs: on long coverage runs it can stop
@@ -678,7 +702,7 @@ times in r3).
 
 ## Next
 
-- More coverage. The 58 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
+- More coverage. The 64 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
   chapters, the georama, the world map, every screen of the town's menu, a save to the memory card, its load from the
   title and a new game's start; the dungeon's menu and map, five shops, fishing (a fish caught too), a house, the
   georama's edit menu, the opening, the town menu's random walks, the title's attract scenes, the treasure boxes, three

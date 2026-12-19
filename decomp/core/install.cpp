@@ -676,9 +676,11 @@ namespace dc::decomp
                 ++b->resumed;
             else
                 ++b->calls;
-            if (b->trace && b->calls <= 16) // DC_DECOMP_TRACE=a,b: the first calls' sp and ra (which thread, which caller)
-                std::fprintf(stderr, "[dc:decomp] trace %s call %" PRIu64 ": sp 0x%08x ra 0x%08x\n", b->routine->symbol,
-                             b->calls, ctx->r[29].uw[0], ctx->r[31].uw[0]);
+            // DC_DECOMP_TRACE=a,b: the first calls' sp and ra (which thread, which caller), a0 and a1 (the object).
+            if (b->trace && b->calls <= 16)
+                std::fprintf(stderr, "[dc:decomp] trace %s call %" PRIu64 ": sp 0x%08x ra 0x%08x a0 0x%08x a1 0x%08x\n",
+                             b->routine->symbol, b->calls, ctx->r[29].uw[0], ctx->r[31].uw[0], ctx->r[4].uw[0],
+                             ctx->r[5].uw[0]);
             if (b->routine->kind == Kind::probe)
             {
                 b->original(ram, ctx, rt);

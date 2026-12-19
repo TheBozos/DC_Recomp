@@ -131,6 +131,12 @@ add_executable(dc-headless runtime/dc_main.cpp runtime/dc_state.cpp runtime/dc_p
 target_link_libraries(dc-headless PRIVATE dc_game bozo_host dc_cheats dc_ingame_cheats dc_warp dc_camera dc_pad dc_language dc_text)
 target_sources(dc-headless PRIVATE $<TARGET_OBJECTS:dc_decomp>)
 target_include_directories(dc-headless PRIVATE ${CMAKE_SOURCE_DIR}/decomp/include)
+# DC_DECOMP_STUB_SYSCALLS (runtime/dc_coverage_stubs.cpp): what the engine has no service for, stubbed (coverage).
+target_sources(dc-headless PRIVATE runtime/dc_coverage_stubs.cpp)
+# bozo_syscall, bozo_cop0_read/write and bozo_io_read/write, by their mangled names (C++ linkage).
+target_link_options(dc-headless PRIVATE -Wl,--wrap=_Z12bozo_syscallPhP12R5900ContextP7Runtimej
+  -Wl,--wrap=_Z14bozo_cop0_readP12R5900ContextP7Runtimej -Wl,--wrap=_Z15bozo_cop0_writeP12R5900ContextP7Runtimejj
+  -Wl,--wrap=_Z12bozo_io_readP12R5900ContextP7Runtimejj -Wl,--wrap=_Z13bozo_io_writeP12R5900ContextP7Runtimejjy)
 if(MINGW)
   target_link_options(dc-headless PRIVATE -static)
 endif()

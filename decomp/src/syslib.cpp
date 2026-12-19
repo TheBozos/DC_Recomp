@@ -16,8 +16,8 @@ namespace dc::game
 
     namespace
     {
-        // A hardware register (INTC_STAT, 0x1000F000), as the original's lw / sw reach it: through the engine's memory
-        // map, as the generated code does (no view holds one).
+        // A hardware register (INTC_STAT, the serial port's, VIF0's), as the original's lw / sw reach it: through the
+        // engine's memory map, as the generated code does (no view holds one).
         uint32_t ioWord(const Call &call, uint32_t a) { return bozo::load<uint32_t>(call.ram, call.ctx, call.rt, a); }
         void setIoWord(const Call &call, uint32_t a, uint32_t v)
         {
@@ -1665,7 +1665,7 @@ namespace dc::game
         r[3].ud[0] = 0x10000000;
         r[3].ud[0] = r[3].ud[0] | 0xf130;
     L115ab0:
-        r[2].ud[0] = sx(word(call, r[3].uw[0]));
+        r[2].ud[0] = sx(ioWord(call, r[3].uw[0])); // SIO_ISR (0x1000F130): the transmitter busy
         r[2].ud[0] = r[2].ud[0] & 0x8000;
         if (r[2].ud[0] != 0)
         {
@@ -1676,7 +1676,7 @@ namespace dc::game
         r[3].ud[0] = 0x10000000;
         r[2].ud[0] = r[4].ud[0] + 0;
         r[3].ud[0] = r[3].ud[0] | 0xf180;
-        byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+        bozo::store<uint8_t>(call.ram, call.ctx, call.rt, r[3].uw[0], static_cast<uint8_t>(r[4].uw[0])); // SIO_TXFIFO
         return;
     }
     DC_RESUMES(0x115aa8, 0x115ab0);
@@ -11576,12 +11576,12 @@ namespace dc::game
         r[4].ud[0] = 0x10000000;
         r[2].ud[0] = r[2].ud[0] | 0x3830;
         r[4].ud[0] = r[4].ud[0] | 0x3820;
-        word(call, r[2].uw[0]) = 0;
+        setIoWord(call, r[2].uw[0], 0); // VIF0_ERR (0x10003830)
         r[3].ud[0] = 0x10000000;
-        word(call, r[4].uw[0]) = 0;
+        setIoWord(call, r[4].uw[0], 0); // VIF0_MARK (0x10003820)
         r[3].ud[0] = r[3].ud[0] | 0x3810;
         r[2].ud[0] = 1;
-        word(call, r[3].uw[0]) = r[2].uw[0];
+        setIoWord(call, r[3].uw[0], r[2].uw[0]); // VIF0_FBRST (0x10003810): reset
         r[8].ud[0] = sx(bozo::vu0::readControl(call.ctx, call.rt, 28));
         r[8].ud[0] = r[8].ud[0] | 0x2;
         bozo::vu0::writeControl(call.ctx, call.rt, 28, r[8].uw[0]);
@@ -11591,9 +11591,9 @@ namespace dc::game
         r[4].ud[0] = 0x250b00;
         r[5].ud[0] = r[5].ud[0] | 0x4000;
         lq(call.ram, r[4].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[2]); // VIF0's FIFO (0x10004000)
         lq(call.ram, (0x250b10), &r[3]);
-        sq(call.ram, r[5].uw[0], &r[3]);
+        bozo::store128(call.ram, call.ctx, call.rt, r[5].uw[0], &r[3]);
         return;
     }
 }

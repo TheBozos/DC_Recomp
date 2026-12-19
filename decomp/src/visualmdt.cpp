@@ -3,6 +3,7 @@
 // these build the same packet bytes the original writes in RAM.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -51,21 +52,21 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
-        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x24));
+        DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[4].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CVisualMDTVu1, allocEachDraw, call.ram, r[4].uw[0]));
         if (r[2].ud[0] == 0)
             goto L136188;
-        r[5].ud[0] = sx(word(call, r[22].uw[0] + 0x1c));
+        r[5].ud[0] = sx(DC_FIELD(CVisualMDTVu1, vuDataSize, call.ram, r[22].uw[0]));
         r[4].ud[0] = sx(gpWord(call, -0x7464));
         if (call.callGuest(8, 0x127900, 0x136160)) // CDataAlloc2_1_::Alloc64
             return;
     L136160:
-        word(call, r[22].uw[0] + 0x18) = r[2].uw[0];
+        DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[22].uw[0]) = r[2].uw[0];
         goto L136188;
         r[3].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
-        r[2].ud[0] = sx(word(call, r[22].uw[0] + 0x1c));
+        r[2].ud[0] = sx(DC_FIELD(CVisualMDTVu1, vuDataSize, call.ram, r[22].uw[0]));
         r[6].ud[0] = sx(r[2].uw[0] << 4);
-        r[4].ud[0] = sx(word(call, r[22].uw[0] + 0x18));
+        r[4].ud[0] = sx(DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[22].uw[0]));
         r[5].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
         if (call.callGuest(8, 0x1033b0, 0x136188)) // memcpy
             return;
@@ -86,7 +87,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
-        word(call, r[22].uw[0] + 0x18) = r[2].uw[0];
+        DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[22].uw[0]) = r[2].uw[0];
         r[2] = r[23];
         goto out;
     out:
@@ -110,7 +111,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
-        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+        DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[4].uw[0]) = r[2].uw[0];
         if (call.callGuest(8, 0x134bc0, 0x136224)) // CVisualVu1::DrawVu1
             return;
     L136224:
@@ -227,7 +228,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
+        r[6].ud[0] = sx(DC_FIELD(CVisualMDTVu1, mdtData, call.ram, r[4].uw[0]));
         if (r[6].ud[0] != 0)
             goto L136260;
         r[2] = {};
@@ -278,9 +279,9 @@ namespace dc::game
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1364e8;
-        r[20].ud[0] = sx(word(call, r[18].uw[0] + 0x28));
-        r[21].ud[0] = sx(word(call, r[18].uw[0] + 0x2c));
-        r[22].ud[0] = sx(word(call, r[18].uw[0] + 0x1c));
+        r[20].ud[0] = sx(DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]));
+        r[21].ud[0] = sx(DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]));
+        r[22].ud[0] = sx(DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[18].uw[0]));
         r[4].ud[0] = sx(gpWord(call, -0x7464));
         if (call.callGuest(8, 0x127980, 0x136458)) // CDataAlloc2_1_::Align64
             return;
@@ -291,7 +292,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[4].uw[0]));
         r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4] = r[18];
-        r[6].ud[0] = sx(word(call, r[18].uw[0] + 0x20));
+        r[6].ud[0] = sx(DC_FIELD(CVisualShadow, mdtData, call.ram, r[18].uw[0]));
         r[7] = r[16];
         r[8] = r[17];
         if (call.callGuest(8, 0x136890, 0x136484)) // CVisualShadow::CreateVUdataShadowCLIP
@@ -302,10 +303,10 @@ namespace dc::game
         if (call.callGuest(8, 0x1278a0, 0x136494)) // CDataAlloc2_1_::Alloc
             return;
     L136494:
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
-        word(call, r[18].uw[0] + 0x28) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
-        word(call, r[18].uw[0] + 0x2c) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CVisualShadow, vuData, call.ram, r[18].uw[0]));
+        DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CVisualShadow, vuData, call.ram, r[18].uw[0]));
+        DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]) = r[2].uw[0];
         r[4] = r[18];
         r[5] = r[23];
         r[6] = r[17];
@@ -318,9 +319,9 @@ namespace dc::game
             return;
     L1364cc:
         r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-        word(call, r[18].uw[0] + 0x28) = r[20].uw[0];
-        word(call, r[18].uw[0] + 0x2c) = r[21].uw[0];
-        word(call, r[18].uw[0] + 0x1c) = r[22].uw[0];
+        DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]) = r[20].uw[0];
+        DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]) = r[21].uw[0];
+        DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[18].uw[0]) = r[22].uw[0];
         r[2] = r[19];
         goto L1364f0;
     L1364e8:
@@ -344,7 +345,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
+        r[6].ud[0] = sx(DC_FIELD(CVisualShadow, mdtData, call.ram, r[4].uw[0]));
         if (r[6].ud[0] != 0)
             goto L136860;
         r[2] = {};
@@ -1219,7 +1220,7 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x130);
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
-        word(call, r[4].uw[0] + 0x18) = r[22].uw[0];
+        DC_FIELD(CVisualVu1, vuData, call.ram, r[4].uw[0]) = r[22].uw[0];
         r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x28));
         r[3].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x10));
@@ -1471,7 +1472,7 @@ namespace dc::game
         r[22] = r[5];
         r[17] = {};
         word(call, call.sp() + 0xa0) = 0;
-        word(call, r[4].uw[0] + 0x18) = r[22].uw[0];
+        DC_FIELD(CVisualVu1, vuData, call.ram, r[4].uw[0]) = r[22].uw[0];
         r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x28));
         r[3].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x10));
@@ -1630,8 +1631,8 @@ namespace dc::game
             goto L135ee8;
         }
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 2));
-        word(call, r[23].uw[0] + 0x1c) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[23].uw[0] + 0x1c));
+        DC_FIELD(CVisualVu1, vuDataSize, call.ram, r[23].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CVisualVu1, vuDataSize, call.ram, r[23].uw[0]));
         goto out;
     out:
         call.close(0xe0, saves);
@@ -1670,9 +1671,9 @@ namespace dc::game
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L136398;
-        r[20].ud[0] = sx(word(call, r[18].uw[0] + 0x28));
-        r[21].ud[0] = sx(word(call, r[18].uw[0] + 0x2c));
-        r[22].ud[0] = sx(word(call, r[18].uw[0] + 0x1c));
+        r[20].ud[0] = sx(DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]));
+        r[21].ud[0] = sx(DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]));
+        r[22].ud[0] = sx(DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[18].uw[0]));
         r[4].ud[0] = sx(gpWord(call, -0x7464));
         if (call.callGuest(8, 0x127980, 0x136308)) // CDataAlloc2_1_::Align64
             return;
@@ -1683,7 +1684,7 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[4].uw[0]));
         r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4] = r[18];
-        r[6].ud[0] = sx(word(call, r[18].uw[0] + 0x20));
+        r[6].ud[0] = sx(DC_FIELD(CVisualShadow, mdtData, call.ram, r[18].uw[0]));
         r[7] = r[16];
         r[8] = r[17];
         if (call.callGuest(8, 0x136890, 0x136334)) // CVisualShadow::CreateVUdataShadowCLIP
@@ -1694,10 +1695,10 @@ namespace dc::game
         if (call.callGuest(8, 0x1278a0, 0x136344)) // CDataAlloc2_1_::Alloc
             return;
     L136344:
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
-        word(call, r[18].uw[0] + 0x28) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
-        word(call, r[18].uw[0] + 0x2c) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CVisualShadow, vuData, call.ram, r[18].uw[0]));
+        DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CVisualShadow, vuData, call.ram, r[18].uw[0]));
+        DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]) = r[2].uw[0];
         r[4] = r[18];
         r[5] = r[23];
         r[6] = r[17];
@@ -1710,9 +1711,9 @@ namespace dc::game
             return;
     L13637c:
         r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-        word(call, r[18].uw[0] + 0x28) = r[20].uw[0];
-        word(call, r[18].uw[0] + 0x2c) = r[21].uw[0];
-        word(call, r[18].uw[0] + 0x1c) = r[22].uw[0];
+        DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]) = r[20].uw[0];
+        DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]) = r[21].uw[0];
+        DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[18].uw[0]) = r[22].uw[0];
         r[2] = r[19];
         goto L1363a8;
     L136398:
@@ -1749,7 +1750,7 @@ namespace dc::game
         r[8].ud[0] = sx(call.sp() + 0x30);
         lq(call.ram, r[3].uw[0], &r[3]);
         sq(call.ram, r[8].uw[0], &r[3]);
-        word(call, r[4].uw[0] + 0x18) = r[5].uw[0];
+        DC_FIELD(CVisualShadow, vuData, call.ram, r[4].uw[0]) = r[5].uw[0];
         r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x28));
         r[8].ud[0] = sx(r[6].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x10));

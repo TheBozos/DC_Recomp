@@ -1,6 +1,7 @@
 // CSHOT_EFFECT::Draw: a weapon shot's effect drawn in the dungeon (its sprites, set3DSprite, and the GS alpha and Z
 // registers set in the draw packet: GS packets the original writes in RAM).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -43,7 +44,7 @@ namespace dc::game
         call.open(0x80, saves);
         word(call, call.sp()) = f[20];
         r[19] = r[4];
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
             goto L1ac158;
         r[2].ud[0] = 0x1c70000;

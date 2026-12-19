@@ -1138,24 +1138,24 @@ namespace dc::game
     DC_ROUTINE(0x1b5d40, "SetSteevMes__14CDngMessageManFi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, framesLeft, call.ram, r[4].uw[0]));
         if (sd(r[3].ud[0]) > 0)
             goto L1b5d88;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
+        r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]));
         r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
-        word(call, r[4].uw[0] + 0x24) = r[3].uw[0];
+        DC_FIELD(CDngMessageMan, messageId, call.ram, r[4].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 0xf0;
-        word(call, r[4].uw[0] + 0x4) = r[3].uw[0];
+        DC_FIELD(CDngMessageMan, framesLeft, call.ram, r[4].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 1;
-        word(call, r[4].uw[0] + 0x1c) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
+        DC_FIELD(CDngMessageMan, altWindow, call.ram, r[4].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]));
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        word(call, r[4].uw[0] + 0x20) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
+        DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1b5d88;
-        word(call, r[4].uw[0] + 0x20) = 0;
+        DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]) = 0;
     L1b5d88:
         return;
     }

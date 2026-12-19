@@ -3,6 +3,7 @@
 // three are its only readers and writers. The sequences themselves stay in guest memory.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -582,8 +583,8 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[3].ud[0] = sx(0xffffffff);
-        word(call, r[4].uw[0] + 0x10) = r[3].uw[0];
-        word(call, r[4].uw[0] + 0x88) = 0;
+        DC_FIELD(OBJ_ANIME_SEQ, type, call.ram, r[4].uw[0]) = r[3].uw[0];
+        DC_FIELD(OBJ_ANIME_SEQ, word88, call.ram, r[4].uw[0]) = 0;
         return;
     }
 

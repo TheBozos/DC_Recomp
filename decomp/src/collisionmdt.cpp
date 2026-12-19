@@ -2,6 +2,7 @@
 // into a CCPoly list for the moves' and the camera's checks.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -44,7 +45,7 @@ namespace dc::game
         f[4] = bozo::fsub(call.ctx, f[0], f[12]);
         f[5] = bozo::fsub(call.ctx, f[5], f[12]);
         f[6] = bozo::fsub(call.ctx, f[6], f[12]);
-        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
         r[9].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x28));
@@ -159,7 +160,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         f[1] = word(call, r[6].uw[0] + 0x10);
-        f[0] = word(call, r[4].uw[0]);
+        f[0] = DC_FIELD(CCollisionMDT, bboxMaxX, call.ram, r[4].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
             call.leaveCondition(c);
@@ -313,7 +314,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[2] = {};
-        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
+        r[4].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
         r[9].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x28));
@@ -393,7 +394,7 @@ namespace dc::game
         r[21] = r[6];
         r[20] = r[7];
         r[17] = {};
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
+        r[3].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x10));
         r[18].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
@@ -672,7 +673,7 @@ namespace dc::game
     DC_ROUTINE(0x1254f0, "GetVertexAddress__13CCollisionMDTFPi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
+        r[2].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
         if (r[2].ud[0] != 0)
             goto L125508;
         r[2] = {};

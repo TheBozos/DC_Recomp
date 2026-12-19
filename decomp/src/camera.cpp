@@ -5,6 +5,7 @@
 
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -164,12 +165,12 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x270) = f[12];
-        word(call, r[4].uw[0] + 0x290) = f[12];
-        word(call, r[4].uw[0] + 0x274) = f[13];
-        word(call, r[4].uw[0] + 0x294) = f[13];
-        word(call, r[4].uw[0] + 0x278) = f[14];
-        word(call, r[4].uw[0] + 0x298) = f[14];
+        DC_FIELD(CCamera, refX, call.ram, r[4].uw[0]) = f[12];
+        DC_FIELD(CCamera, nextRefX, call.ram, r[4].uw[0]) = f[12];
+        DC_FIELD(CCamera, refY, call.ram, r[4].uw[0]) = f[13];
+        DC_FIELD(CCamera, nextRefY, call.ram, r[4].uw[0]) = f[13];
+        DC_FIELD(CCamera, refZ, call.ram, r[4].uw[0]) = f[14];
+        DC_FIELD(CCamera, nextRefZ, call.ram, r[4].uw[0]) = f[14];
         return;
     }
 
@@ -319,36 +320,36 @@ namespace dc::game
         f[2] = bozo::fmul(call.ctx, f[2], f[0]);
         word(call, r[16].uw[0] + 0x28) = f[2];
         word(call, r[16].uw[0] + 0x2c) = 0;
-        f[2] = word(call, r[17].uw[0] + 0x260);
+        f[2] = DC_FIELD(CCamera, positionX, call.ram, r[17].uw[0]);
         f[2] = f[2] ^ 0x80000000;
         call.ctx->facc = bozo::fmul(call.ctx, f[2], f[1]);
-        f[2] = word(call, r[17].uw[0] + 0x268);
+        f[2] = DC_FIELD(CCamera, positionZ, call.ram, r[17].uw[0]);
         f[2] = bozo::fmsub(call.ctx, call.ctx->facc, f[2], f[4]);
         word(call, r[16].uw[0] + 0x30) = f[2];
-        f[2] = word(call, r[17].uw[0] + 0x260);
+        f[2] = DC_FIELD(CCamera, positionX, call.ram, r[17].uw[0]);
         f[2] = bozo::fmul(call.ctx, f[2], f[4]);
         f[3] = bozo::fmul(call.ctx, f[5], f[2]);
-        f[2] = word(call, r[17].uw[0] + 0x264);
+        f[2] = DC_FIELD(CCamera, positionY, call.ram, r[17].uw[0]);
         f[2] = bozo::fmul(call.ctx, f[2], f[0]);
         call.ctx->facc = bozo::fadd(call.ctx, f[3], f[2]);
-        f[2] = word(call, r[17].uw[0] + 0x268);
+        f[2] = DC_FIELD(CCamera, positionZ, call.ram, r[17].uw[0]);
         f[2] = bozo::fmul(call.ctx, f[2], f[1]);
         f[2] = bozo::fmsub(call.ctx, call.ctx->facc, f[5], f[2]);
         word(call, r[16].uw[0] + 0x34) = f[2];
-        f[2] = word(call, r[17].uw[0] + 0x260);
+        f[2] = DC_FIELD(CCamera, positionX, call.ram, r[17].uw[0]);
         f[2] = f[2] ^ 0x80000000;
         f[2] = bozo::fmul(call.ctx, f[2], f[4]);
         f[3] = bozo::fmul(call.ctx, f[0], f[2]);
-        f[2] = word(call, r[17].uw[0] + 0x264);
+        f[2] = DC_FIELD(CCamera, positionY, call.ram, r[17].uw[0]);
         f[2] = bozo::fmul(call.ctx, f[2], f[5]);
         call.ctx->facc = bozo::fadd(call.ctx, f[3], f[2]);
-        f[2] = word(call, r[17].uw[0] + 0x268);
+        f[2] = DC_FIELD(CCamera, positionZ, call.ram, r[17].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[2], f[1]);
         f[0] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[1]);
         word(call, r[16].uw[0] + 0x38) = f[0];
         r[2].ud[0] = 0x3f800000;
         word(call, r[16].uw[0] + 0x3c) = r[2].uw[0];
-        f[1] = word(call, r[17].uw[0] + 0x2a0);
+        f[1] = DC_FIELD(CCamera, roll, call.ram, r[17].uw[0]);
         f[0] = gpWord(call, -0x7f50);
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -358,9 +359,9 @@ namespace dc::game
         }
         f[0] = gpWord(call, -0x7ebc);
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        word(call, r[17].uw[0] + 0x2a0) = f[0];
+        DC_FIELD(CCamera, roll, call.ram, r[17].uw[0]) = f[0];
     L1245b4:
-        f[1] = word(call, r[17].uw[0] + 0x2a0);
+        f[1] = DC_FIELD(CCamera, roll, call.ram, r[17].uw[0]);
         f[0] = gpWord(call, -0x7eac);
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -370,18 +371,18 @@ namespace dc::game
         }
         f[0] = gpWord(call, -0x7ea8);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[17].uw[0] + 0x2a0) = f[0];
+        DC_FIELD(CCamera, roll, call.ram, r[17].uw[0]) = f[0];
     L1245d8:
         r[4].ud[0] = sx(call.sp() + 0x70);
         if (call.callGuest(8, 0x1218a8, 0x1245e4)) // sceVu0UnitMatrix
             return;
     L1245e4:
-        f[12] = word(call, r[17].uw[0] + 0x2a0);
+        f[12] = DC_FIELD(CCamera, roll, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x11d8a0, 0x1245f0)) // sinf
             return;
     L1245f0:
         f[20] = f[0];
-        f[12] = word(call, r[17].uw[0] + 0x2a0);
+        f[12] = DC_FIELD(CCamera, roll, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x11d6b0, 0x124600)) // cosf
             return;
     L124600:
@@ -408,7 +409,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x2a0) = f[12];
+        DC_FIELD(CCamera, roll, call.ram, r[4].uw[0]) = f[12];
         return;
     }
 
@@ -417,7 +418,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        f[0] = word(call, r[4].uw[0] + 0x2a0);
+        f[0] = DC_FIELD(CCamera, roll, call.ram, r[4].uw[0]);
         return;
     }
 
@@ -438,7 +439,7 @@ namespace dc::game
         if (call.callGuest(8, 0x124210, 0x124a68)) // CCamera::Stay
             return;
     L124a68:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x2e0));
+        r[3].ud[0] = sx(DC_FIELD(CCameraFollow, following, call.ram, r[16].uw[0]));
         if (r[3].ud[0] == 0)
             goto L124a8c;
         r[4].ud[0] = sx(r[16].uw[0] + 0x2c0);
@@ -446,8 +447,8 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x124a84)) // sceVu0CopyVector
             return;
     L124a84:
-        f[0] = word(call, r[16].uw[0] + 0x2dc);
-        word(call, r[16].uw[0] + 0x2d8) = f[0];
+        f[0] = DC_FIELD(CCameraFollow, angle, call.ram, r[16].uw[0]);
+        DC_FIELD(CCameraFollow, angleTarget, call.ram, r[16].uw[0]) = f[0];
     L124a8c:
         goto out;
     out:
@@ -460,7 +461,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[3].ud[0] = 1;
-        word(call, r[4].uw[0] + 0x2e0) = r[3].uw[0];
+        DC_FIELD(CCameraFollow, following, call.ram, r[4].uw[0]) = r[3].uw[0];
         return;
     }
 
@@ -468,7 +469,7 @@ namespace dc::game
     DC_ROUTINE(0x124b10, "FollowOff__13CCameraFollowFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x2e0) = 0;
+        DC_FIELD(CCameraFollow, following, call.ram, r[4].uw[0]) = 0;
         return;
     }
 
@@ -477,7 +478,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x2d8) = f[12];
+        DC_FIELD(CCameraFollow, angleTarget, call.ram, r[4].uw[0]) = f[12];
         return;
     }
 
@@ -486,8 +487,8 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x2d8) = f[12];
-        word(call, r[4].uw[0] + 0x2dc) = f[12];
+        DC_FIELD(CCameraFollow, angleTarget, call.ram, r[4].uw[0]) = f[12];
+        DC_FIELD(CCameraFollow, angle, call.ram, r[4].uw[0]) = f[12];
         return;
     }
 
@@ -496,7 +497,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x2d0) = f[12];
+        DC_FIELD(CCameraFollow, distance, call.ram, r[4].uw[0]) = f[12];
         return;
     }
 
@@ -505,7 +506,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x2d4) = f[12];
+        DC_FIELD(CCameraFollow, height, call.ram, r[4].uw[0]) = f[12];
         return;
     }
 
@@ -558,7 +559,7 @@ namespace dc::game
         call.open(0x30, saves);
         r[16] = r[4];
         r[5].ud[0] = sx(call.sp() + 0x2c);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
+        r[25].ud[0] = sx(DC_FIELD(CCollision, vtable, call.ram, r[16].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x10));
         if (call.callGuest(8, r[25].uw[0], 0x124d74))
             return;
@@ -566,30 +567,30 @@ namespace dc::game
         r[5] = r[2];
         if (r[5].ud[0] != 0)
             goto L124da0;
-        word(call, r[16].uw[0] + 0x10) = 0;
-        word(call, r[16].uw[0]) = 0;
-        word(call, r[16].uw[0] + 0x14) = 0;
-        word(call, r[16].uw[0] + 0x4) = 0;
-        word(call, r[16].uw[0] + 0x18) = 0;
-        word(call, r[16].uw[0] + 0x8) = 0;
+        DC_FIELD(CCollision, minX, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CCollision, maxX, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CCollision, minY, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CCollision, maxY, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CCollision, minZ, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CCollision, maxZ, call.ram, r[16].uw[0]) = 0;
         goto L124e9c;
     L124da0:
         f[0] = word(call, r[5].uw[0]);
-        word(call, r[16].uw[0]) = f[0];
+        DC_FIELD(CCollision, maxX, call.ram, r[16].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0] + 0x4);
-        word(call, r[16].uw[0] + 0x4) = f[0];
+        DC_FIELD(CCollision, maxY, call.ram, r[16].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0] + 0x8);
-        word(call, r[16].uw[0] + 0x8) = f[0];
+        DC_FIELD(CCollision, maxZ, call.ram, r[16].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0]);
-        word(call, r[16].uw[0] + 0x10) = f[0];
+        DC_FIELD(CCollision, minX, call.ram, r[16].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0] + 0x4);
-        word(call, r[16].uw[0] + 0x14) = f[0];
+        DC_FIELD(CCollision, minY, call.ram, r[16].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0] + 0x8);
-        word(call, r[16].uw[0] + 0x18) = f[0];
+        DC_FIELD(CCollision, minZ, call.ram, r[16].uw[0]) = f[0];
         r[4] = {};
         goto L124e8c;
     L124ddc:
-        f[0] = word(call, r[16].uw[0]);
+        f[0] = DC_FIELD(CCollision, maxX, call.ram, r[16].uw[0]);
         f[1] = word(call, r[5].uw[0]);
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -597,9 +598,9 @@ namespace dc::game
             if (!c)
                 goto L124df8;
         }
-        word(call, r[16].uw[0]) = f[1];
+        DC_FIELD(CCollision, maxX, call.ram, r[16].uw[0]) = f[1];
     L124df8:
-        f[0] = word(call, r[16].uw[0] + 0x4);
+        f[0] = DC_FIELD(CCollision, maxY, call.ram, r[16].uw[0]);
         f[1] = word(call, r[5].uw[0] + 0x4);
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -607,9 +608,9 @@ namespace dc::game
             if (!c)
                 goto L124e14;
         }
-        word(call, r[16].uw[0] + 0x4) = f[1];
+        DC_FIELD(CCollision, maxY, call.ram, r[16].uw[0]) = f[1];
     L124e14:
-        f[0] = word(call, r[16].uw[0] + 0x8);
+        f[0] = DC_FIELD(CCollision, maxZ, call.ram, r[16].uw[0]);
         f[1] = word(call, r[5].uw[0] + 0x8);
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -617,9 +618,9 @@ namespace dc::game
             if (!c)
                 goto L124e30;
         }
-        word(call, r[16].uw[0] + 0x8) = f[1];
+        DC_FIELD(CCollision, maxZ, call.ram, r[16].uw[0]) = f[1];
     L124e30:
-        f[0] = word(call, r[16].uw[0] + 0x10);
+        f[0] = DC_FIELD(CCollision, minX, call.ram, r[16].uw[0]);
         f[1] = word(call, r[5].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -627,9 +628,9 @@ namespace dc::game
             if (c)
                 goto L124e4c;
         }
-        word(call, r[16].uw[0] + 0x10) = f[1];
+        DC_FIELD(CCollision, minX, call.ram, r[16].uw[0]) = f[1];
     L124e4c:
-        f[0] = word(call, r[16].uw[0] + 0x14);
+        f[0] = DC_FIELD(CCollision, minY, call.ram, r[16].uw[0]);
         f[1] = word(call, r[5].uw[0] + 0x4);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -637,9 +638,9 @@ namespace dc::game
             if (c)
                 goto L124e68;
         }
-        word(call, r[16].uw[0] + 0x14) = f[1];
+        DC_FIELD(CCollision, minY, call.ram, r[16].uw[0]) = f[1];
     L124e68:
-        f[0] = word(call, r[16].uw[0] + 0x18);
+        f[0] = DC_FIELD(CCollision, minZ, call.ram, r[16].uw[0]);
         f[1] = word(call, r[5].uw[0] + 0x8);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -647,7 +648,7 @@ namespace dc::game
             if (c)
                 goto L124e84;
         }
-        word(call, r[16].uw[0] + 0x18) = f[1];
+        DC_FIELD(CCollision, minZ, call.ram, r[16].uw[0]) = f[1];
     L124e84:
         r[5].ud[0] = sx(r[5].uw[0] + 0x10);
         r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -679,7 +680,7 @@ namespace dc::game
     DC_ROUTINE(0x124ec0, "GetPolygon__13CCollisionMDTFiPA4_fPA4_fPA4_f", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
+        r[3].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
         if (r[3].ud[0] != 0)
             goto L124ed8;
         r[2] = {};
@@ -718,7 +719,7 @@ namespace dc::game
         word(call, call.sp()) = f[20];
         r[21] = r[5];
         r[17] = {};
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
+        r[2].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
         if (r[2].ud[0] != 0)
             goto L124f54;
         r[2] = {};
@@ -886,28 +887,28 @@ namespace dc::game
             goto L124a2c;
         if (sd(r[16].ud[0]) >= 0)
             goto L1248a0;
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x2e0));
+        r[2].ud[0] = sx(DC_FIELD(CCameraFollow, following, call.ram, r[17].uw[0]));
         if (r[2].ud[0] == 0)
             goto L124888;
-        f[12] = word(call, r[17].uw[0] + 0x2d8);
-        word(call, r[17].uw[0] + 0x2dc) = f[12];
+        f[12] = DC_FIELD(CCameraFollow, angleTarget, call.ram, r[17].uw[0]);
+        DC_FIELD(CCameraFollow, angle, call.ram, r[17].uw[0]) = f[12];
         if (call.callGuest(8, 0x11d8a0, 0x124820)) // sinf
             return;
     L124820:
-        f[1] = word(call, r[17].uw[0] + 0x2d0);
+        f[1] = DC_FIELD(CCameraFollow, distance, call.ram, r[17].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = word(call, r[17].uw[0] + 0x2c0);
+        f[0] = DC_FIELD(CCameraFollow, followX, call.ram, r[17].uw[0]);
         f[20] = bozo::fadd(call.ctx, f[0], f[1]);
-        f[12] = word(call, r[17].uw[0] + 0x2dc);
+        f[12] = DC_FIELD(CCameraFollow, angle, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x11d6b0, 0x12483c)) // cosf
             return;
     L12483c:
-        f[1] = word(call, r[17].uw[0] + 0x2d0);
+        f[1] = DC_FIELD(CCameraFollow, distance, call.ram, r[17].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = word(call, r[17].uw[0] + 0x2c8);
+        f[0] = DC_FIELD(CCameraFollow, followZ, call.ram, r[17].uw[0]);
         f[14] = bozo::fadd(call.ctx, f[0], f[1]);
-        f[1] = word(call, r[17].uw[0] + 0x2c4);
-        f[0] = word(call, r[17].uw[0] + 0x2d4);
+        f[1] = DC_FIELD(CCameraFollow, followY, call.ram, r[17].uw[0]);
+        f[0] = DC_FIELD(CCameraFollow, height, call.ram, r[17].uw[0]);
         f[13] = bozo::fadd(call.ctx, f[1], f[0]);
         r[4] = r[17];
         r[5] = {};
@@ -917,9 +918,9 @@ namespace dc::game
     L12486c:
         r[4] = r[17];
         r[5] = {};
-        f[12] = word(call, r[17].uw[0] + 0x2c0);
-        f[13] = word(call, r[17].uw[0] + 0x2c4);
-        f[14] = word(call, r[17].uw[0] + 0x2c8);
+        f[12] = DC_FIELD(CCameraFollow, followX, call.ram, r[17].uw[0]);
+        f[13] = DC_FIELD(CCameraFollow, followY, call.ram, r[17].uw[0]);
+        f[14] = DC_FIELD(CCameraFollow, followZ, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x124380, 0x124888)) // CCamera::SetNextRef
             return;
     L124888:
@@ -930,7 +931,7 @@ namespace dc::game
     L124898:
         goto L124a2c;
     L1248a0:
-        f[12] = word(call, r[17].uw[0] + 0x2d8);
+        f[12] = DC_FIELD(CCameraFollow, angleTarget, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x111240, 0x1248ac)) // fptodp
             return;
     L1248ac:
@@ -941,12 +942,12 @@ namespace dc::game
     L1248bc:
         if (r[2].ud[0] == 0)
             goto L1248d4;
-        f[1] = word(call, r[17].uw[0] + 0x2d8);
+        f[1] = DC_FIELD(CCameraFollow, angleTarget, call.ram, r[17].uw[0]);
         f[0] = gpWord(call, -0x7f20);
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        word(call, r[17].uw[0] + 0x2d8) = f[0];
+        DC_FIELD(CCameraFollow, angleTarget, call.ram, r[17].uw[0]) = f[0];
     L1248d4:
-        f[1] = word(call, r[17].uw[0] + 0x2d8);
+        f[1] = DC_FIELD(CCameraFollow, angleTarget, call.ram, r[17].uw[0]);
         f[0] = 0;
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -956,17 +957,17 @@ namespace dc::game
         }
         f[0] = gpWord(call, -0x7f20);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[17].uw[0] + 0x2d8) = f[0];
+        DC_FIELD(CCameraFollow, angleTarget, call.ram, r[17].uw[0]) = f[0];
     L1248fc:
         r[18] = {};
         goto L124a04;
     L124908:
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x2e0));
+        r[2].ud[0] = sx(DC_FIELD(CCameraFollow, following, call.ram, r[17].uw[0]));
         if (r[2].ud[0] == 0)
             goto L1249f0;
         r[2].ud[0] = 0x40000000;
         f[1] = r[2].uw[0];
-        f[0] = word(call, r[17].uw[0] + 0x2a8);
+        f[0] = DC_FIELD(CCameraFollow, speed, call.ram, r[17].uw[0]);
         f[14] = bozo::fdiv(call.ctx, f[0], f[1]);
         r[2].ud[0] = 0x3f800000;
         f[0] = r[2].uw[0];
@@ -978,14 +979,14 @@ namespace dc::game
         }
         f[14] = f[0];
     L124944:
-        f[12] = word(call, r[17].uw[0] + 0x2dc);
-        f[13] = word(call, r[17].uw[0] + 0x2d8);
+        f[12] = DC_FIELD(CCameraFollow, angle, call.ram, r[17].uw[0]);
+        f[13] = DC_FIELD(CCameraFollow, angleTarget, call.ram, r[17].uw[0]);
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x1239d0, 0x124958)) // AngleInterpolate
             return;
     L124958:
-        word(call, r[17].uw[0] + 0x2dc) = f[0];
-        f[1] = word(call, r[17].uw[0] + 0x2a8);
+        DC_FIELD(CCameraFollow, angle, call.ram, r[17].uw[0]) = f[0];
+        f[1] = DC_FIELD(CCameraFollow, speed, call.ram, r[17].uw[0]);
         f[0] = gpWord(call, -0x7f0c);
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -993,27 +994,27 @@ namespace dc::game
             if (!c)
                 goto L12497c;
         }
-        f[0] = word(call, r[17].uw[0] + 0x2d8);
-        word(call, r[17].uw[0] + 0x2dc) = f[0];
+        f[0] = DC_FIELD(CCameraFollow, angleTarget, call.ram, r[17].uw[0]);
+        DC_FIELD(CCameraFollow, angle, call.ram, r[17].uw[0]) = f[0];
     L12497c:
-        f[12] = word(call, r[17].uw[0] + 0x2dc);
+        f[12] = DC_FIELD(CCameraFollow, angle, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x11d8a0, 0x124988)) // sinf
             return;
     L124988:
-        f[1] = word(call, r[17].uw[0] + 0x2d0);
+        f[1] = DC_FIELD(CCameraFollow, distance, call.ram, r[17].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = word(call, r[17].uw[0] + 0x2c0);
+        f[0] = DC_FIELD(CCameraFollow, followX, call.ram, r[17].uw[0]);
         f[20] = bozo::fadd(call.ctx, f[0], f[1]);
-        f[12] = word(call, r[17].uw[0] + 0x2dc);
+        f[12] = DC_FIELD(CCameraFollow, angle, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x11d6b0, 0x1249a4)) // cosf
             return;
     L1249a4:
-        f[1] = word(call, r[17].uw[0] + 0x2d0);
+        f[1] = DC_FIELD(CCameraFollow, distance, call.ram, r[17].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = word(call, r[17].uw[0] + 0x2c8);
+        f[0] = DC_FIELD(CCameraFollow, followZ, call.ram, r[17].uw[0]);
         f[14] = bozo::fadd(call.ctx, f[0], f[1]);
-        f[1] = word(call, r[17].uw[0] + 0x2c4);
-        f[0] = word(call, r[17].uw[0] + 0x2d4);
+        f[1] = DC_FIELD(CCameraFollow, followY, call.ram, r[17].uw[0]);
+        f[0] = DC_FIELD(CCameraFollow, height, call.ram, r[17].uw[0]);
         f[13] = bozo::fadd(call.ctx, f[1], f[0]);
         r[4] = r[17];
         r[5] = {};
@@ -1023,9 +1024,9 @@ namespace dc::game
     L1249d4:
         r[4] = r[17];
         r[5] = {};
-        f[12] = word(call, r[17].uw[0] + 0x2c0);
-        f[13] = word(call, r[17].uw[0] + 0x2c4);
-        f[14] = word(call, r[17].uw[0] + 0x2c8);
+        f[12] = DC_FIELD(CCameraFollow, followX, call.ram, r[17].uw[0]);
+        f[13] = DC_FIELD(CCameraFollow, followY, call.ram, r[17].uw[0]);
+        f[14] = DC_FIELD(CCameraFollow, followZ, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x124380, 0x1249f0)) // CCamera::SetNextRef
             return;
     L1249f0:
@@ -1043,13 +1044,13 @@ namespace dc::game
                 return;
             goto L124908;
         }
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x2e0));
+        r[3].ud[0] = sx(DC_FIELD(CCameraFollow, following, call.ram, r[17].uw[0]));
         if (r[3].ud[0] != 0)
             goto L124a2c;
-        f[0] = word(call, r[17].uw[0] + 0x2ac);
-        word(call, r[17].uw[0] + 0x2d8) = f[0];
-        f[0] = word(call, r[17].uw[0] + 0x2ac);
-        word(call, r[17].uw[0] + 0x2dc) = f[0];
+        f[0] = DC_FIELD(CCameraFollow, angleH, call.ram, r[17].uw[0]);
+        DC_FIELD(CCameraFollow, angleTarget, call.ram, r[17].uw[0]) = f[0];
+        f[0] = DC_FIELD(CCameraFollow, angleH, call.ram, r[17].uw[0]);
+        DC_FIELD(CCameraFollow, angle, call.ram, r[17].uw[0]) = f[0];
     L124a2c:
         f[20] = word(call, call.sp());
         goto out;
@@ -1064,9 +1065,9 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x2c0) = f[12];
-        word(call, r[4].uw[0] + 0x2c4) = f[13];
-        word(call, r[4].uw[0] + 0x2c8) = f[14];
+        DC_FIELD(CCameraFollow, followX, call.ram, r[4].uw[0]) = f[12];
+        DC_FIELD(CCameraFollow, followY, call.ram, r[4].uw[0]) = f[13];
+        DC_FIELD(CCameraFollow, followZ, call.ram, r[4].uw[0]) = f[14];
         return;
     }
 
@@ -1087,11 +1088,11 @@ namespace dc::game
         f[20] = f[12];
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a10b0;
-        word(call, r[4].uw[0] + 0x2b8) = r[2].uw[0];
+        DC_FIELD(CCamera, vtable, call.ram, r[4].uw[0]) = r[2].uw[0];
         if (call.callGuest(8, 0x12a1c0, 0x12471c)) // C::__ct
             return;
     L12471c:
-        word(call, r[16].uw[0] + 0x2a8) = f[20];
+        DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]) = f[20];
         f[1] = f[20];
         f[0] = 0;
         {
@@ -1101,12 +1102,12 @@ namespace dc::game
                 goto L124744;
         }
         r[2].ud[0] = 0x3f800000;
-        word(call, r[16].uw[0] + 0x2a8) = r[2].uw[0];
+        DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]) = r[2].uw[0];
     L124744:
-        word(call, r[16].uw[0] + 0x2a4) = 0;
-        word(call, r[16].uw[0] + 0x2a0) = 0;
+        DC_FIELD(CCamera, clampEyeStep, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CCamera, roll, call.ram, r[16].uw[0]) = 0;
         f[0] = gpWord(call, -0x7f34);
-        word(call, r[16].uw[0] + 0x2b4) = f[0];
+        DC_FIELD(CCamera, snapDistance, call.ram, r[16].uw[0]) = f[0];
         r[2] = r[16];
         f[20] = word(call, call.sp());
         goto out;
@@ -1131,7 +1132,7 @@ namespace dc::game
             goto L1247ac;
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a10b0;
-        word(call, r[16].uw[0] + 0x2b8) = r[2].uw[0];
+        DC_FIELD(CCamera, vtable, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = r[5].ud[0] << 48;
         r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0]) >> 48);
         if (sd(r[2].ud[0]) <= 0)
@@ -1152,17 +1153,17 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         f[0] = word(call, r[5].uw[0] + 0x2c0);
-        word(call, r[4].uw[0] + 0x2c0) = f[0];
+        DC_FIELD(CCameraFollow, followX, call.ram, r[4].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0] + 0x2c4);
-        word(call, r[4].uw[0] + 0x2c4) = f[0];
+        DC_FIELD(CCameraFollow, followY, call.ram, r[4].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0] + 0x2c8);
-        word(call, r[4].uw[0] + 0x2c8) = f[0];
+        DC_FIELD(CCameraFollow, followZ, call.ram, r[4].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0] + 0x2cc);
-        word(call, r[4].uw[0] + 0x2cc) = f[0];
+        DC_FIELD(CCameraFollow, followW, call.ram, r[4].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0] + 0x2d0);
-        word(call, r[4].uw[0] + 0x2d0) = f[0];
+        DC_FIELD(CCameraFollow, distance, call.ram, r[4].uw[0]) = f[0];
         f[0] = word(call, r[5].uw[0] + 0x2d4);
-        word(call, r[4].uw[0] + 0x2d4) = f[0];
+        DC_FIELD(CCameraFollow, height, call.ram, r[4].uw[0]) = f[0];
         r[2] = r[4];
         return;
     }
@@ -1192,16 +1193,16 @@ namespace dc::game
     L124c24:
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a1090;
-        word(call, r[16].uw[0] + 0x2b8) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x2c0) = 0;
-        word(call, r[16].uw[0] + 0x2c4) = 0;
-        word(call, r[16].uw[0] + 0x2c8) = 0;
-        word(call, r[16].uw[0] + 0x2d8) = f[20];
-        word(call, r[16].uw[0] + 0x2dc) = f[20];
-        word(call, r[16].uw[0] + 0x2d0) = f[22];
-        word(call, r[16].uw[0] + 0x2d4) = f[21];
+        DC_FIELD(CCameraFollow, vtable, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(CCameraFollow, followX, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CCameraFollow, followY, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CCameraFollow, followZ, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CCameraFollow, angleTarget, call.ram, r[16].uw[0]) = f[20];
+        DC_FIELD(CCameraFollow, angle, call.ram, r[16].uw[0]) = f[20];
+        DC_FIELD(CCameraFollow, distance, call.ram, r[16].uw[0]) = f[22];
+        DC_FIELD(CCameraFollow, height, call.ram, r[16].uw[0]) = f[21];
         r[2].ud[0] = 1;
-        word(call, r[16].uw[0] + 0x2e0) = r[2].uw[0];
+        DC_FIELD(CCameraFollow, following, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[2] = r[16];
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
@@ -1230,7 +1231,7 @@ namespace dc::game
             goto L124cd4;
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a1090;
-        word(call, r[17].uw[0] + 0x2b8) = r[2].uw[0];
+        DC_FIELD(CCameraFollow, vtable, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[5] = {};
         if (call.callGuest(8, 0x124770, 0x124cb8)) // CCamera::__dt
             return;

@@ -503,7 +503,7 @@ namespace dc::game
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
         f[2] = word(call, r[1].uw[0] - 0x63a8);
-        f[1] = word(call, r[21].uw[0] + 0x3b0);
+        f[1] = DC_FIELD(DngMap, viewLevel, call.ram, r[21].uw[0]);
         r[2].ud[0] = 0x40400000;
         f[0] = r[2].uw[0];
         f[1] = bozo::fadd(call.ctx, f[0], f[1]);
@@ -608,13 +608,13 @@ namespace dc::game
         f[1] = r[2].uw[0];
         f[0] = word(call, call.sp() + 0xd0);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
-        word(call, r[21].uw[0] + 0x70) = f[0];
+        DC_FIELD(DngMap, fireX, call.ram, r[21].uw[0]) = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[3]);
-        word(call, r[21].uw[0] + 0x74) = f[0];
+        DC_FIELD(DngMap, fireY, call.ram, r[21].uw[0]) = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[2]);
-        word(call, r[21].uw[0] + 0x78) = f[0];
+        DC_FIELD(DngMap, fireZ, call.ram, r[21].uw[0]) = f[0];
         r[2].ud[0] = 0x3f800000;
-        word(call, r[21].uw[0] + 0x7c) = r[2].uw[0];
+        DC_FIELD(DngMap, fireW, call.ram, r[21].uw[0]) = r[2].uw[0];
         f[12] = r[2].uw[0];
         r[2].ud[0] = 0x41700000;
         f[13] = r[2].uw[0];
@@ -909,13 +909,13 @@ namespace dc::game
         r[2].ud[0] = 0x41200000;
         f[1] = r[2].uw[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[20]);
-        word(call, r[16].uw[0] + 0x70) = f[0];
+        DC_FIELD(DngMap, fireX, call.ram, r[16].uw[0]) = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[21]);
-        word(call, r[16].uw[0] + 0x74) = f[0];
+        DC_FIELD(DngMap, fireY, call.ram, r[16].uw[0]) = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[22]);
-        word(call, r[16].uw[0] + 0x78) = f[0];
+        DC_FIELD(DngMap, fireZ, call.ram, r[16].uw[0]) = f[0];
         r[2].ud[0] = 0x3f800000;
-        word(call, r[16].uw[0] + 0x7c) = r[2].uw[0];
+        DC_FIELD(DngMap, fireW, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(r[16].uw[0] + 0x50);
         if (call.callGuest(8, 0x162310, 0x1c4894)) // CFireOmni::DrawRaster
             return;
@@ -1045,7 +1045,7 @@ namespace dc::game
     L1c4ea4:
         r[3].ud[0] = 0x43200000;
         f[2] = r[3].uw[0];
-        f[1] = word(call, r[20].uw[0] + 0x3b0);
+        f[1] = DC_FIELD(DngMap, viewLevel, call.ram, r[20].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[2], f[1]);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -1247,7 +1247,7 @@ namespace dc::game
     L1c5178:
         r[3].ud[0] = 0x43200000;
         f[2] = r[3].uw[0];
-        f[1] = word(call, r[19].uw[0] + 0x3b0);
+        f[1] = DC_FIELD(DngMap, viewLevel, call.ram, r[19].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[2], f[1]);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);

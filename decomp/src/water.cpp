@@ -1,6 +1,7 @@
 // CWater::DrawVu1: the water's height field drawn (its rows and columns, its VU1 packet: the port draws the water
 // natively from the same data, and the packet bytes are the ones the original writes in RAM).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -131,7 +132,7 @@ namespace dc::game
         r[9] = {};
         r[10] = {};
         r[11] = {};
-        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0x78));
+        r[25].ud[0] = sx(DC_FIELD(CWater, visualVtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x1c));
         if (call.callGuest(8, r[25].uw[0], 0x161070))
             return;
@@ -253,11 +254,11 @@ namespace dc::game
         case 0x161234: goto L161234;
         default: break;
         }
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-        r[10].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        r[3].ud[0] = sx(DC_FIELD(CWater, heights, call.ram, r[4].uw[0]));
+        r[10].ud[0] = sx(DC_FIELD(CWater, heightsA, call.ram, r[4].uw[0]));
         if (r[3].ud[0] != r[10].ud[0])
             goto L1611ec;
-        r[7].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+        r[7].ud[0] = sx(DC_FIELD(CWater, heightsB, call.ram, r[4].uw[0]));
         goto L1611f8;
     L1611ec:
         r[7] = r[10];
@@ -379,7 +380,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(CWater, rows, call.ram, r[4].uw[0]));
         bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
         if (r[3].ud[0] != 0)
             goto L161384;
@@ -462,29 +463,29 @@ namespace dc::game
         if (call.callGuest(8, 0x1278a0, 0x161468)) // CDataAlloc2_1_::Alloc
             return;
     L161468:
-        word(call, r[19].uw[0] + 0xc) = r[2].uw[0];
+        DC_FIELD(CWater, heightsA, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4] = r[16];
         r[5] = r[20];
         if (call.callGuest(8, 0x1278a0, 0x16147c)) // CDataAlloc2_1_::Alloc
             return;
     L16147c:
-        word(call, r[19].uw[0] + 0x10) = r[2].uw[0];
-        word(call, r[19].uw[0]) = r[18].uw[0];
-        word(call, r[19].uw[0] + 0x4) = r[17].uw[0];
+        DC_FIELD(CWater, heightsB, call.ram, r[19].uw[0]) = r[2].uw[0];
+        DC_FIELD(CWater, rows, call.ram, r[19].uw[0]) = r[18].uw[0];
+        DC_FIELD(CWater, columns, call.ram, r[19].uw[0]) = r[17].uw[0];
         r[4] = {};
         goto L1614b4;
     L161494:
         r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[2].ud[0] = sx(DC_FIELD(CWater, heightsB, call.ram, r[19].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         word(call, r[2].uw[0]) = 0;
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xc));
+        r[2].ud[0] = sx(DC_FIELD(CWater, heightsA, call.ram, r[19].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         word(call, r[2].uw[0]) = 0;
         r[4].ud[0] = sx(r[4].uw[0] + 0x1);
     L1614b4:
-        r[3].ud[0] = sx(word(call, r[19].uw[0]));
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x4));
+        r[3].ud[0] = sx(DC_FIELD(CWater, rows, call.ram, r[19].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CWater, columns, call.ram, r[19].uw[0]));
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
@@ -493,8 +494,8 @@ namespace dc::game
                 return;
             goto L161494;
         }
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xc));
-        word(call, r[19].uw[0] + 0x8) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CWater, heightsA, call.ram, r[19].uw[0]));
+        DC_FIELD(CWater, heights, call.ram, r[19].uw[0]) = r[2].uw[0];
         word(call, call.sp() + 0x374) = 0;
         word(call, call.sp() + 0x370) = 0;
         word(call, call.sp() + 0x378) = 0;
@@ -511,7 +512,7 @@ namespace dc::game
         byte(call, call.sp() + 0x399) = static_cast<uint8_t>(r[2].uw[0]);
         byte(call, call.sp() + 0x398) = static_cast<uint8_t>(r[2].uw[0]);
         word(call, call.sp() + 0x3a0) = 0;
-        word(call, r[19].uw[0] + 0xa4) = 0;
+        DC_FIELD(CWater, vuDataBuilt, call.ram, r[19].uw[0]) = 0;
         r[4] = r[16];
         if (call.callGuest(8, 0x127980, 0x161524)) // CDataAlloc2_1_::Align64
             return;
@@ -520,9 +521,9 @@ namespace dc::game
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = sx(word(call, r[16].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[19].uw[0] + 0x64) = r[2].uw[0];
+        DC_FIELD(CWater, vuDataA, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4] = r[19];
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x64));
+        r[5].ud[0] = sx(DC_FIELD(CWater, vuDataA, call.ram, r[19].uw[0]));
         r[6].ud[0] = sx(call.sp() + 0x60);
         if (call.callGuest(8, 0x1607e0, 0x16154c)) // CWater::CreateVUData
             return;
@@ -538,15 +539,15 @@ namespace dc::game
         if (call.callGuest(8, 0x127900, 0x161570)) // CDataAlloc2_1_::Alloc64
             return;
     L161570:
-        word(call, r[19].uw[0] + 0x68) = r[2].uw[0];
+        DC_FIELD(CWater, vuDataB, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4] = r[19];
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x68));
+        r[5].ud[0] = sx(DC_FIELD(CWater, vuDataB, call.ram, r[19].uw[0]));
         r[6].ud[0] = sx(call.sp() + 0x60);
         if (call.callGuest(8, 0x1607e0, 0x161588)) // CWater::CreateVUData
             return;
     L161588:
         r[3].ud[0] = 1;
-        word(call, r[19].uw[0] + 0xa4) = r[3].uw[0];
+        DC_FIELD(CWater, vuDataBuilt, call.ram, r[19].uw[0]) = r[3].uw[0];
         goto out;
     out:
         call.close(0x3b0, saves);

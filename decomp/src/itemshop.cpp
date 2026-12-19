@@ -1467,14 +1467,14 @@ namespace dc::game
         call.open(0x80, saves);
         r[21] = r[4];
         r[20] = r[6];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[4].uw[0])));
         r[1].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1e69e4;
         r[2].ud[0] = sx(0xffffffff);
         goto L1e6dd8;
     L1e69e4:
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x6)));
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, cell, call.ram, r[21].uw[0])));
         r[6].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[6].uw[0]);
         r[3].ud[0] = call.ctx->hi;
@@ -1499,13 +1499,13 @@ namespace dc::game
         r[16].ud[0] = sx(r[8].uw[0] + 0x16a);
         r[17].ud[0] = sx(r[3].uw[0] + 0x90);
     L1e6a48:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, toBag, call.ram, r[21].uw[0])));
         if (r[2].ud[0] == 0)
             goto L1e6a5c;
         r[16].ud[0] = sx(r[8].uw[0] + 0x3e);
         r[17].ud[0] = sx(r[3].uw[0] + 0x90);
     L1e6a5c:
-        f[12] = word(call, r[21].uw[0] + 0x8);
+        f[12] = DC_FIELD(ShopIconMove, x, call.ram, r[21].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1e6a68)) // fptosi
             return;
     L1e6a68:
@@ -1515,10 +1515,10 @@ namespace dc::game
         r[2].ud[0] = 0x40800000;
         f[0] = r[2].uw[0];
         f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = word(call, r[21].uw[0] + 0x8);
+        f[0] = DC_FIELD(ShopIconMove, x, call.ram, r[21].uw[0]);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[21].uw[0] + 0x8) = f[0];
-        f[12] = word(call, r[21].uw[0] + 0xc);
+        DC_FIELD(ShopIconMove, x, call.ram, r[21].uw[0]) = f[0];
+        f[12] = DC_FIELD(ShopIconMove, y, call.ram, r[21].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1e6aa0)) // fptosi
             return;
     L1e6aa0:
@@ -1528,13 +1528,13 @@ namespace dc::game
         r[2].ud[0] = 0x40800000;
         f[0] = r[2].uw[0];
         f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = word(call, r[21].uw[0] + 0xc);
+        f[0] = DC_FIELD(ShopIconMove, y, call.ram, r[21].uw[0]);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[21].uw[0] + 0xc) = f[0];
+        DC_FIELD(ShopIconMove, y, call.ram, r[21].uw[0]) = f[0];
         r[18] = {};
         if (r[20].ud[0] != 0)
             goto L1e6b28;
-        f[1] = word(call, r[21].uw[0] + 0x8);
+        f[1] = DC_FIELD(ShopIconMove, x, call.ram, r[21].uw[0]);
         f[0] = r[16].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
@@ -1558,12 +1558,12 @@ namespace dc::game
     L1e6b28:
         f[0] = r[16].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
-        word(call, r[21].uw[0] + 0x8) = f[0];
+        DC_FIELD(ShopIconMove, x, call.ram, r[21].uw[0]) = f[0];
         r[18].ud[0] = sx(r[18].uw[0] + 0x1);
     L1e6b3c:
         if (r[20].ud[0] != 0)
             goto L1e6b94;
-        f[1] = word(call, r[21].uw[0] + 0xc);
+        f[1] = DC_FIELD(ShopIconMove, y, call.ram, r[21].uw[0]);
         f[0] = r[17].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
@@ -1587,13 +1587,13 @@ namespace dc::game
     L1e6b94:
         f[0] = r[17].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
-        word(call, r[21].uw[0] + 0xc) = f[0];
+        DC_FIELD(ShopIconMove, y, call.ram, r[21].uw[0]) = f[0];
         r[18].ud[0] = sx(r[18].uw[0] + 0x1);
     L1e6ba8:
         r[2].ud[0] = sd(r[18].ud[0]) < 2 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1e6dd4;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
         if (call.callGuest(8, 0x231e20, 0x1e6bc0)) // WhatIsKindofItem
             return;
     L1e6bc0:
@@ -1607,14 +1607,14 @@ namespace dc::game
             goto L1e6be8;
         goto L1e6d90;
     L1e6be8:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, toBag, call.ram, r[21].uw[0])));
         if (r[2].ud[0] == 0)
             goto L1e6c24;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
         half(call, call.sp() + 0x7c) = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x14)));
         half(call, call.sp() + 0x7e) = static_cast<uint16_t>(r[2].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[4].ud[0] = sx(w.shopBag);
         r[6].ud[0] = sx(call.sp() + 0x7c);
         r[7].ud[0] = sx(call.sp() + 0x7e);
@@ -1625,26 +1625,26 @@ namespace dc::game
     L1e6c24:
         r[2].ud[0] = sx(w.shopParty);
         r[4].ud[0] = sx(r[2].uw[0] + 0x4360);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x10)));
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[2].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         half(call, r[2].uw[0] + 0xe) = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x14)));
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[2].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         half(call, r[2].uw[0] + 0xdc) = static_cast<uint16_t>(r[3].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(w.shopItemFlags);
         r[19].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         goto L1e6d90;
     L1e6c6c:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, toBag, call.ram, r[21].uw[0])));
         if (r[2].ud[0] == 0)
             goto L1e6c94;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[4].ud[0] = sx(w.shopBag);
         r[6].ud[0] = sx(r[21].uw[0] + 0x14);
         if (call.callGuest(8, 0x23f7d0, 0x1e6c8c)) // CStockItem::SetAttachToPos
@@ -1655,7 +1655,7 @@ namespace dc::game
         r[2].ud[0] = sx(w.shopParty);
         r[16].ud[0] = sx(r[2].uw[0] + 0x504);
         r[16].ud[0] = sx(r[16].uw[0] + 0x7ff8);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[4].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         r[5].ud[0] = sx(r[21].uw[0] + 0x14);
@@ -1663,21 +1663,21 @@ namespace dc::game
         if (call.callGuest(8, 0x1033b0, 0x1e6cbc)) // memcpy
             return;
     L1e6cbc:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x10)));
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         half(call, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(w.shopAttachFlags);
         r[19].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         goto L1e6d90;
     L1e6ce8:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, toBag, call.ram, r[21].uw[0])));
         if (r[2].ud[0] == 0)
             goto L1e6d10;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[4].ud[0] = sx(w.shopBag);
         r[6].ud[0] = sx(r[21].uw[0] + 0x14);
         if (call.callGuest(8, 0x23f710, 0x1e6d08)) // CStockItem::SetWepToPos
@@ -1685,7 +1685,7 @@ namespace dc::game
     L1e6d08:
         goto L1e6d90;
     L1e6d10:
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[2].ud[0] = 0xa;
         bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
         if (r[2].ud[0] != 0)
@@ -1711,9 +1711,9 @@ namespace dc::game
         if (call.callGuest(8, 0x1033b0, 0x1e6d78)) // memcpy
             return;
     L1e6d78:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x10)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
         half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(w.shopWeaponFlags);
         r[19].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -1726,11 +1726,11 @@ namespace dc::game
     L1e6da4:
         r[2].ud[0] = sx(0xffffffff);
         half(call, r[21].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
-        half(call, r[21].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-        half(call, r[21].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
-        half(call, r[21].uw[0] + 0x10) = static_cast<uint16_t>(r[2].uw[0]);
-        word(call, r[21].uw[0] + 0xc) = 0;
-        word(call, r[21].uw[0] + 0x8) = 0;
+        DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(ShopIconMove, cell, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(ShopIconMove, y, call.ram, r[21].uw[0]) = 0;
+        DC_FIELD(ShopIconMove, x, call.ram, r[21].uw[0]) = 0;
         r[4].ud[0] = sx(r[21].uw[0] + 0x14);
         r[5] = {};
         r[6].ud[0] = 0xf8;
@@ -8816,18 +8816,18 @@ namespace dc::game
         r[16] = r[4];
         f[21] = f[12];
         f[20] = f[13];
-        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[9].uw[0]);
-        half(call, r[4].uw[0] + 0x10) = static_cast<uint16_t>(r[7].uw[0]);
-        half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[5].uw[0]);
-        half(call, r[4].uw[0] + 0x6) = static_cast<uint16_t>(r[6].uw[0]);
+        DC_FIELD(ShopIconMove, toBag, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[9].uw[0]);
+        DC_FIELD(ShopIconMove, item, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[7].uw[0]);
+        DC_FIELD(ShopIconMove, slot, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
+        DC_FIELD(ShopIconMove, cell, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
         r[4].ud[0] = sx(r[16].uw[0] + 0x14);
         r[5] = r[8];
         r[6].ud[0] = 0xf8;
         if (call.callGuest(8, 0x1033b0, 0x1e6974)) // memcpy
             return;
     L1e6974:
-        word(call, r[16].uw[0] + 0x8) = f[21];
-        word(call, r[16].uw[0] + 0xc) = f[20];
+        DC_FIELD(ShopIconMove, x, call.ram, r[16].uw[0]) = f[21];
+        DC_FIELD(ShopIconMove, y, call.ram, r[16].uw[0]) = f[20];
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
         goto out;
@@ -8853,7 +8853,7 @@ namespace dc::game
         }
         call.open(0x50, saves);
         r[16] = r[4];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x10)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[4].uw[0])));
         r[3].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L1e6ec8;
@@ -8865,7 +8865,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L1e6ec8;
         r[18] = {};
-        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x10)));
+        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[16].uw[0])));
         r[2].ud[0] = 0x5a;
         if (r[19].ud[0] != r[2].ud[0])
             goto L1e6e60;
@@ -8881,12 +8881,12 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] - 0x9a)));
     L1e6e88:
-        f[12] = word(call, r[16].uw[0] + 0x8);
+        f[12] = DC_FIELD(ShopIconMove, x, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1e6e94)) // fptosi
             return;
     L1e6e94:
         r[17] = r[2];
-        f[12] = word(call, r[16].uw[0] + 0xc);
+        f[12] = DC_FIELD(ShopIconMove, y, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x1e6ea4)) // fptosi
             return;
     L1e6ea4:

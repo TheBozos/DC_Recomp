@@ -5,6 +5,7 @@
 // register and resumable at each of their calls. The anime (CTextureAnime) and the textures stay the original's.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -386,9 +387,9 @@ namespace dc::game
         call.open(0x20, saves);
         r[16] = r[4];
         r[2].ud[0] = sx(0xffffffff);
-        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        half(call, r[4].uw[0] + 0x2) = static_cast<uint16_t>(0);
-        half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(0);
+        DC_FIELD(CTexAnimeData, kind, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(CTexAnimeData, group, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(CTexAnimeData, duration, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
         r[4].ud[0] = sx(r[16].uw[0] + 0x8);
         r[5] = {};
         r[6].ud[0] = 0x18;
@@ -396,7 +397,7 @@ namespace dc::game
             return;
     L167104:
         r[2].ud[0] = sx(0xffffffff);
-        half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(CTexAnimeData, srcGroup, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = sx(r[16].uw[0] + 0x20);
         r[5] = {};
         r[6].ud[0] = 0x18;
@@ -404,19 +405,19 @@ namespace dc::game
             return;
     L167120:
         r[3].ud[0] = sx(0xffffffff);
-        half(call, r[16].uw[0] + 0x20) = static_cast<uint16_t>(r[3].uw[0]);
-        half(call, r[16].uw[0] + 0x3e) = static_cast<uint16_t>(0);
-        half(call, r[16].uw[0] + 0x3c) = static_cast<uint16_t>(0);
-        half(call, r[16].uw[0] + 0x3a) = static_cast<uint16_t>(0);
-        half(call, r[16].uw[0] + 0x38) = static_cast<uint16_t>(0);
-        half(call, r[16].uw[0] + 0x42) = static_cast<uint16_t>(0);
-        half(call, r[16].uw[0] + 0x40) = static_cast<uint16_t>(0);
-        word(call, r[16].uw[0] + 0x50) = 0;
-        word(call, r[16].uw[0] + 0x4c) = 0;
-        word(call, r[16].uw[0] + 0x48) = 0;
-        word(call, r[16].uw[0] + 0x44) = 0;
-        word(call, r[16].uw[0] + 0x54) = 0;
-        half(call, r[16].uw[0] + 0x6) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_FIELD(CTexAnimeData, dstGroup, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_FIELD(CTexAnimeData, srcH, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(CTexAnimeData, srcW, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(CTexAnimeData, srcY, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(CTexAnimeData, srcX, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(CTexAnimeData, dstY, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(CTexAnimeData, dstX, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CTexAnimeData, scrollV, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CTexAnimeData, scrollU, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CTexAnimeData, next, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CTexAnimeData, enableSlot, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         goto out;
     out:
         call.close(0x20, saves);
@@ -432,8 +433,8 @@ namespace dc::game
         case 0x167834: goto L167834;
         default: break;
         }
-        word(call, r[4].uw[0] + 0x1e0) = r[5].uw[0];
-        word(call, r[4].uw[0] + 0x1e4) = r[6].uw[0];
+        DC_FIELD(CTextureAnime, animeData, call.ram, r[4].uw[0]) = r[5].uw[0];
+        DC_FIELD(CTextureAnime, animeDataCount, call.ram, r[4].uw[0]) = r[6].uw[0];
         r[5] = {};
         goto L167854;
     L167834:
@@ -548,7 +549,7 @@ namespace dc::game
         case 0x1678c4: goto L1678c4;
         default: break;
         }
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1e0));
+        r[2].ud[0] = sx(DC_FIELD(CTextureAnime, animeData, call.ram, r[4].uw[0]));
         if (r[2].ud[0] != 0)
             goto L1678b8;
         r[2] = {};

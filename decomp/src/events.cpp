@@ -395,9 +395,9 @@ namespace dc::game
                 return;
             goto L1cc588;
         }
-        word(call, r[17].uw[0] + 0x3b4) = 0;
-        word(call, r[17].uw[0] + 0x3b8) = 0;
-        word(call, r[17].uw[0] + 0x460) = 0;
+        DC_FIELD(DngMap, bgModelCount, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(DngMap, dummyModelCount, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(DngMap, dummyDraw, call.ram, r[17].uw[0]) = 0;
         r[16] = {};
         goto L1cc5f8;
     L1cc5d0:
@@ -583,7 +583,7 @@ namespace dc::game
             goto L1cc7d0;
         }
         r[3].ud[0] = 0x40800000;
-        word(call, r[17].uw[0] + 0x3b0) = r[3].uw[0];
+        DC_FIELD(DngMap, viewLevel, call.ram, r[17].uw[0]) = r[3].uw[0];
         goto out;
     out:
         call.close(0x40, saves);
@@ -632,7 +632,7 @@ namespace dc::game
     DC_ROUTINE(0x1cc8d0, "Stop__17CDungeonEventDataFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x34) = 0;
+        DC_FIELD(CDungeonEventData, active, call.ram, r[4].uw[0]) = 0;
         return;
     }
 
@@ -641,7 +641,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[3].ud[0] = 1;
-        word(call, r[4].uw[0] + 0x34) = r[3].uw[0];
+        DC_FIELD(CDungeonEventData, active, call.ram, r[4].uw[0]) = r[3].uw[0];
         return;
     }
 
@@ -2220,9 +2220,9 @@ namespace dc::game
                 return;
             goto L1cc1ec;
         }
-        word(call, r[17].uw[0] + 0x3b4) = 0;
-        word(call, r[17].uw[0] + 0x3b8) = 0;
-        word(call, r[17].uw[0] + 0x460) = 0;
+        DC_FIELD(DngMap, bgModelCount, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(DngMap, dummyModelCount, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(DngMap, dummyDraw, call.ram, r[17].uw[0]) = 0;
         r[4].ud[0] = sx(r[17].uw[0] + 0x90);
         r[5].ud[0] = 0x20;
         r[6] = r[5];
@@ -3833,10 +3833,10 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        word(call, r[4].uw[0] + 0x2c) = 0;
-        word(call, r[4].uw[0] + 0x28) = 0;
-        word(call, r[4].uw[0] + 0x24) = 0;
-        word(call, r[4].uw[0] + 0x20) = 0;
+        DC_FIELD(C3DSprite, texRectH, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(C3DSprite, texRectW, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(C3DSprite, texRectY, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(C3DSprite, texRectX, call.ram, r[4].uw[0]) = 0;
         if (call.callGuest(8, 0x163e90, 0x183788)) // C3DSprite::Initialize
             return;
     L183788:

@@ -20,7 +20,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | Path | What |
 |---|---|
 | `include/dc/decomp/guest.h` | Guest memory and pointers (`at`, `Ptr<T>`, `Vec4`) and the calling convention (`Call`). |
-| `include/dc/decomp/records.h`, `tools/recview.py`, `tools/recmove.py` | The typed views over records reached through pointers too, and the tools that make them and move the others into the native world ("Typed records", "Typed views"). |
+| `include/dc/decomp/records.h`, `tools/recview.py`, `tools/memview.py`, `tools/recmove.py` | The typed views over records reached through pointers too, and the tools that make them and move the others into the native world ("Typed records", "Typed views"). |
 | `include/dc/decomp/routine.h` | `DC_ROUTINE(address, symbol, kind) { ... }`: a decompiled routine and its binding. |
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
@@ -30,7 +30,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 78 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the East King's event, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
-| `tools/audit.py` | Static checks against the generated originals: address constants, typed views' fields and gp offsets no original uses, addresses taken from sp before `call.open`. |
+| `tools/audit.py` | Static checks against the generated originals: address constants, typed views' fields, members named through a pointer and gp offsets no original uses, addresses taken from sp before `call.open`. |
 
 Every `.cpp` here is built into `dc-headless` and `dc` (an object library, CMakeLists.txt). The address in each
 `DC_ROUTINE` line is read by `tools/dc_bozo_externals.py`, which makes it an external of the generated code, so every
@@ -399,7 +399,10 @@ constant of the file (`kTown = 0x...`) the routine uses when the original forms 
 past it; so are a gp offset the original never takes and an address taken from sp before the routine's `call.open` (on a
 call, the caller's frame). It found the opening's two mistyped character tables (0x1DEFFEE0 in three routines), the
 title smokes' frame, the Atla menu's town number (`kTown`) and the edit buttons' keys (`kKeys` 0x1D28F70, inside
-`EdVillager`, for `eb_key` 0x1D18F70: no scenario runs the sequence), and nothing else: it prints no line.
+`EdVillager`, for `eb_key` 0x1D18F70: no scenario runs the sequence), and nothing else: it prints no line. A typed
+view's field is checked the same way (its instance's base, element and offset formed by the original), and a member
+named through a pointer (`DC_FIELD`) must sit at an offset one of the original's loads or stores takes: a member
+renamed to the wrong offset shows there (a planted one, in eight routines, did).
 A typed view's field is checked the same way: `shopMenu(call.ram).tab` (or an element, `opChara(call.ram, 4).vtable`)
 is its instance's base, element and offset, read from records.h, and the original must form that address (all 6,959
 uses do; a view's base moved by 0x100 gives 90 findings).
@@ -759,11 +762,25 @@ effect models, and the `@NNN` initializers, .data arrays a routine copies to its
 `FMatrix` shared by the plain vectors and matrices, the other instances of a class added to that class's view). recview
 also rewrites `*Ptr<intN_t>{call.ram, 0x...}` (a signed read cast back to its sign), and an object whose size is no
 multiple of its widest field's has the tail padding in its struct (its array elements still step by its own size).
-What stays an address (60 of the 3,500-odd fixed-address accesses there were): the dungeon maps' copy loops
-(`MainDungeonMap`, `UraDungeonMap`: 46 words of a 68 KB map copied one by one), 9 sign-extending reads inside a field
-through a file's own helper (`sbyte`, `shalf`: the dungeon entry, the world map's table, three menus), and 5 words of
-the SDK's library no symbol names (libgraph's GIF tag templates in `sceGifPkRefLoadImage` and `sceVif1PkRefLoadImage`:
-a GS packet's header, still built and handed on as the original does; the kernel's thread table in `iSuspendThread`).
+No access to a fixed address of the game's data is left: the dungeon maps' copy loops (`MainDungeonMap` to
+`UraDungeonMap`, a 68 KB map copied member by member) name the map's members (`DngMap`: the view level, the models'
+counts and frames, the gate key, the random seed, the rooms, the treasure boxes, the Atla balls), recview reads a
+file's sign-extending helpers (`sbyte`, `shalf`) as the field cast back to its signed width, and the SDK's library
+words no symbol names have views of their own (libgraph's load-image GIF tag templates, `LoadImageTags`: a GS
+packet's header, still built and handed on as the original does; the kernel's top-thread request, `TopThreadRequest`).
+
+**Members through `this`.** A class's methods reach its members through `this` (r4 on entry, or the saved register a
+method copies it into), wherever the object lives: the heap, a stack, another object. `tools/memview.py <Class>=<Type>
+... --write` names those accesses: `DC_FIELD(CFrame, parent, call.ram, r[16].uw[0])` is the member's own bytes at that
+address through `Ptr`, typed as the member, so nothing about the access changes but its name (`--draft <dir>` writes
+each class's offsets and the methods reaching them, the specs' starting point). `this` is followed only where the text
+makes it certain: r4 until it is written, a call or a label; a copy made before any branch or label, written nowhere
+else in the method, to the method's end for a saved register (s0-s8), else to the next call or label. 87 classes have
+their members named this way (74 of them types with no fixed-address object: `CFrame`, `CBound`, `CEffect`,
+`CRunScript`, `CTexture`...; the others the views above, `CCharacter`, `ClsMes`, `DngMap`...): 4,433 accesses. Where
+the code doesn't show what a member holds it keeps a placeholder (`word84`: 103 of 1,097). A member past a type's
+known size, or one only another register reaches (a pointer the method loads, an object in an array), stays an
+offset for now.
 
 | View | Fields | Readers and writers |
 |---|---|---|
@@ -889,5 +906,6 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
   there every frame), the stacks, the heap, the code, and the bytes on the partial host pages at the ends of the
   regions; nothing takes a block out in a normal run.
 - Every object a routine reaches at a fixed address is named: a typed record of the native world, or a typed view
-  (records.h: 406 objects, 3,109 fields, 6,959 uses, each checked by `tools/audit.py` against its original). 60
-  accesses stay addresses (the dungeon maps' copy loops, helper reads inside a field, 5 unnamed SDK library words).
+  (records.h: 409 objects, 7,019 uses), and no fixed-address access is left. The classes' methods name the members
+  they reach through `this` (87 classes, 4,433 accesses). records.h holds 278 types, 1,968 members; every use is
+  checked by `tools/audit.py` against its original.

@@ -1483,7 +1483,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[16] = r[4];
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x88));
+        r[2].ud[0] = sx(DC_FIELD(CFish, foodKind, call.ram, r[4].uw[0]));
         if (sd(r[2].ud[0]) >= 0)
             goto L2401a8;
         r[2] = {};
@@ -1493,7 +1493,7 @@ namespace dc::game
         if (call.callGuest(8, 0x240fd0, 0x2401b4)) // C::GetPosition
             return;
     L2401b4:
-        f[1] = word(call, r[16].uw[0] + 0x8c);
+        f[1] = DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]);
         f[0] = 0;
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1509,7 +1509,7 @@ namespace dc::game
         if (call.callGuest(8, 0x123590, 0x2401ec)) // DistVector
             return;
     L2401ec:
-        f[1] = word(call, r[16].uw[0] + 0x8c);
+        f[1] = DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
             call.leaveCondition(c);
@@ -1519,7 +1519,7 @@ namespace dc::game
         r[2] = {};
         goto L240238;
     L24020c:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x88));
+        r[2].ud[0] = sx(DC_FIELD(CFish, foodKind, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         f[1] = gpWord(call, -0x7d70);
@@ -1557,7 +1557,7 @@ namespace dc::game
         if (call.callGuest(8, 0x240fd0, 0x24026c)) // C::GetPosition
             return;
     L24026c:
-        f[1] = word(call, r[16].uw[0] + 0x8c);
+        f[1] = DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]);
         f[0] = 0;
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1584,7 +1584,7 @@ namespace dc::game
         r[2] = {};
         goto L2402fc;
     L2402cc:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x88));
+        r[2].ud[0] = sx(DC_FIELD(CFish, foodKind, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         r[2].ud[0] = 0x3f000000;
@@ -1623,7 +1623,7 @@ namespace dc::game
         if (call.callGuest(8, 0x240fd0, 0x24032c)) // C::GetPosition
             return;
     L24032c:
-        f[1] = word(call, r[16].uw[0] + 0x8c);
+        f[1] = DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]);
         f[0] = 0;
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1650,7 +1650,7 @@ namespace dc::game
         r[2] = {};
         goto L2403bc;
     L24038c:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x88));
+        r[2].ud[0] = sx(DC_FIELD(CFish, foodKind, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         r[2].ud[0] = 0x3f000000;
@@ -1682,7 +1682,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x88));
+        r[2].ud[0] = sx(DC_FIELD(CFish, foodKind, call.ram, r[4].uw[0]));
         if (sd(r[2].ud[0]) >= 0)
             goto L2403f0;
         r[2].ud[0] = 1;
@@ -1714,7 +1714,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x88));
+        r[2].ud[0] = sx(DC_FIELD(CFish, foodKind, call.ram, r[4].uw[0]));
         if (sd(r[2].ud[0]) >= 0)
             goto L240440;
         r[2].ud[0] = 1;
@@ -1738,8 +1738,8 @@ namespace dc::game
     DC_ROUTINE(0x240470, "SetCPoly__5CFishFP6CCPolyi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x2400) = r[5].uw[0];
-        word(call, r[4].uw[0] + 0x2404) = r[6].uw[0];
+        DC_FIELD(CFish, cpoly, call.ram, r[4].uw[0]) = r[5].uw[0];
+        DC_FIELD(CFish, cpolyCount, call.ram, r[4].uw[0]) = r[6].uw[0];
         return;
     }
 
@@ -1850,7 +1850,7 @@ namespace dc::game
         word(call, call.sp() + 0x4) = f[21];
         word(call, call.sp()) = f[20];
         r[16] = r[4];
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(CFish, kind, call.ram, r[4].uw[0]));
         if (sd(r[3].ud[0]) < 0)
             goto L240c44;
         f[20] = gpWord(call, -0x7d6c);
@@ -1859,10 +1859,10 @@ namespace dc::game
         if (call.callGuest(8, 0x240fd0, 0x2404c0)) // C::GetPosition
             return;
     L2404c0:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x58));
+        r[2].ud[0] = sx(DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]));
         if (sd(r[2].ud[0]) < 0)
             goto L2404dc;
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x50));
+        r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] != r[2].ud[0])
             goto L240600;
@@ -1870,8 +1870,8 @@ namespace dc::game
         if (call.callGuest(8, 0x240130, 0x2404e4)) // GetActCnt2
             return;
     L2404e4:
-        word(call, r[16].uw[0] + 0x58) = r[2].uw[0];
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x50));
+        DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
         r[3].ud[0] = 9;
         if (r[4].ud[0] == r[3].ud[0])
             goto L2405f8;
@@ -1896,7 +1896,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L240600;
         r[2].ud[0] = 6;
-        word(call, r[16].uw[0] + 0x50) = r[2].uw[0];
+        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L240600;
     L240554:
         r[4] = r[16];
@@ -1906,7 +1906,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L240570;
         r[2].ud[0] = 7;
-        word(call, r[16].uw[0] + 0x50) = r[2].uw[0];
+        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
     L240570:
         r[4] = r[16];
         if (call.callGuest(8, 0x2403d0, 0x24057c)) // C::LeaveFood
@@ -1915,10 +1915,10 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L240600;
         r[2].ud[0] = 9;
-        word(call, r[16].uw[0] + 0x50) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x58));
+        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-        word(call, r[16].uw[0] + 0x58) = r[2].uw[0];
+        DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L240600;
     L2405a0:
         r[4] = r[16];
@@ -1928,7 +1928,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L2405bc;
         r[2].ud[0] = 8;
-        word(call, r[16].uw[0] + 0x50) = r[2].uw[0];
+        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
     L2405bc:
         r[4] = r[16];
         if (call.callGuest(8, 0x240420, 0x2405c8)) // C::LeaveHook
@@ -1937,27 +1937,27 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L240600;
         r[2].ud[0] = 9;
-        word(call, r[16].uw[0] + 0x50) = r[2].uw[0];
+        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L240600;
     L2405e0:
-        word(call, r[16].uw[0] + 0x50) = r[3].uw[0];
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x58));
+        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[3].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] << 1);
-        word(call, r[16].uw[0] + 0x58) = r[2].uw[0];
+        DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L240600;
     L2405f8:
         r[2].ud[0] = sx(0xffffffff);
-        word(call, r[16].uw[0] + 0x50) = r[2].uw[0];
+        DC_FIELD(CFish, state, call.ram, r[16].uw[0]) = r[2].uw[0];
     L240600:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x54));
+        r[2].ud[0] = sx(DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]));
         if (sd(r[2].ud[0]) > 0)
             goto L2406f4;
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x4c));
+        r[3].ud[0] = sx(DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] != r[2].ud[0])
             goto L24062c;
         r[2].ud[0] = 1;
-        word(call, r[16].uw[0] + 0x4c) = r[2].uw[0];
+        DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]) = r[2].uw[0];
         goto L240650;
     L24062c:
         if (call.callGuest(8, 0x1046f8, 0x240634)) // rand
@@ -1970,14 +1970,14 @@ namespace dc::game
             goto L24064c;
         r[3].ud[0] = sx(r[3].uw[0] - 0x2);
     L24064c:
-        word(call, r[16].uw[0] + 0x4c) = r[3].uw[0];
+        DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]) = r[3].uw[0];
     L240650:
         if (call.callGuest(8, 0x2400e0, 0x240658)) // GetActCnt
             return;
     L240658:
-        word(call, r[16].uw[0] + 0x54) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x80) = 0;
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4c));
+        DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = 0;
+        r[2].ud[0] = sx(DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]));
         if (r[2].ud[0] == 0)
             goto L2406f4;
         if (call.callGuest(8, 0x1046f8, 0x240674)) // rand
@@ -1990,14 +1990,14 @@ namespace dc::game
         f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
         f[0] = gpWord(call, -0x7d68);
         f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        word(call, r[16].uw[0] + 0x74) = f[12];
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[12];
         if (call.callGuest(8, 0x123be0, 0x2406a4)) // AngleLimit
             return;
     L2406a4:
-        word(call, r[16].uw[0] + 0x74) = f[0];
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x54));
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
+        r[2].ud[0] = sx(DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + 0x1e);
-        word(call, r[16].uw[0] + 0x54) = r[2].uw[0];
+        DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
         if (call.callGuest(8, 0x1046f8, 0x2406bc)) // rand
             return;
     L2406bc:
@@ -2011,24 +2011,24 @@ namespace dc::game
         f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
         f[0] = gpWord(call, -0x7d64);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[16].uw[0] + 0x80) = f[0];
+        DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = f[0];
     L2406f4:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x50));
+        r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
         r[2].ud[0] = 6;
         if (r[3].ud[0] != r[2].ud[0])
             goto L240760;
-        f[1] = word(call, r[16].uw[0] + 0x90);
+        f[1] = DC_FIELD(CFish, foodPosX, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x40);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        f[1] = word(call, r[16].uw[0] + 0x98);
+        f[1] = DC_FIELD(CFish, foodPosZ, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x48);
         f[13] = bozo::fsub(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x11dd40, 0x240724)) // atan2f
             return;
     L240724:
-        word(call, r[16].uw[0] + 0x74) = f[0];
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
         f[0] = gpWord(call, -0x7f80);
-        word(call, r[16].uw[0] + 0x80) = f[0];
+        DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = f[0];
         r[4].ud[0] = sx(r[16].uw[0] + 0x90);
         r[5].ud[0] = sx(call.sp() + 0x40);
         if (call.callGuest(8, 0x123590, 0x240740)) // DistVector
@@ -2042,32 +2042,32 @@ namespace dc::game
             if (!c)
                 goto L240760;
         }
-        word(call, r[16].uw[0] + 0x80) = 0;
+        DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = 0;
     L240760:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x50));
+        r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
         r[2].ud[0] = 7;
         if (r[3].ud[0] != r[2].ud[0])
             goto L240798;
-        f[1] = word(call, r[16].uw[0] + 0x90);
+        f[1] = DC_FIELD(CFish, foodPosX, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x40);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        f[1] = word(call, r[16].uw[0] + 0x98);
+        f[1] = DC_FIELD(CFish, foodPosZ, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x48);
         f[13] = bozo::fsub(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x11dd40, 0x240790)) // atan2f
             return;
     L240790:
-        word(call, r[16].uw[0] + 0x74) = f[0];
-        word(call, r[16].uw[0] + 0x80) = 0;
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
+        DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = 0;
     L240798:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x50));
+        r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
         r[2].ud[0] = 8;
         if (r[3].ud[0] != r[2].ud[0])
             goto L240810;
-        f[1] = word(call, r[16].uw[0] + 0x90);
+        f[1] = DC_FIELD(CFish, foodPosX, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x40);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        f[1] = word(call, r[16].uw[0] + 0x98);
+        f[1] = DC_FIELD(CFish, foodPosZ, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x48);
         f[13] = bozo::fsub(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x11dd40, 0x2407c8)) // atan2f
@@ -2085,14 +2085,14 @@ namespace dc::game
         f[0] = gpWord(call, -0x7d64);
         f[0] = bozo::fmul(call.ctx, f[0], f[1]);
         f[12] = bozo::fadd(call.ctx, f[22], f[0]);
-        word(call, r[16].uw[0] + 0x74) = f[12];
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[12];
         if (call.callGuest(8, 0x123be0, 0x240808)) // AngleLimit
             return;
     L240808:
-        word(call, r[16].uw[0] + 0x74) = f[0];
-        word(call, r[16].uw[0] + 0x80) = 0;
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
+        DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = 0;
     L240810:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x50));
+        r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
         r[2].ud[0] = 0xb;
         if (r[3].ud[0] != r[2].ud[0])
             goto L240878;
@@ -2106,47 +2106,47 @@ namespace dc::game
         f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
         f[0] = gpWord(call, -0x7d68);
         f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        word(call, r[16].uw[0] + 0x74) = f[12];
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[12];
         if (call.callGuest(8, 0x123be0, 0x240858)) // AngleLimit
             return;
     L240858:
-        word(call, r[16].uw[0] + 0x74) = f[0];
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
         r[2].ud[0] = 0x3f000000;
-        word(call, r[16].uw[0] + 0x80) = r[2].uw[0];
+        DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = 0x40000000;
         f[0] = r[2].uw[0];
         f[20] = bozo::fmul(call.ctx, f[20], f[0]);
         f[21] = bozo::fmul(call.ctx, f[21], f[0]);
     L240878:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x50));
+        r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
         r[2].ud[0] = 9;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2408c8;
-        f[1] = word(call, r[16].uw[0] + 0x90);
+        f[1] = DC_FIELD(CFish, foodPosX, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x40);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        f[1] = word(call, r[16].uw[0] + 0x98);
+        f[1] = DC_FIELD(CFish, foodPosZ, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x48);
         f[13] = bozo::fsub(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x11dd40, 0x2408a8)) // atan2f
             return;
     L2408a8:
-        word(call, r[16].uw[0] + 0x74) = f[0];
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
         f[1] = gpWord(call, -0x7f50);
         f[12] = bozo::fsub(call.ctx, f[0], f[1]);
         if (call.callGuest(8, 0x123be0, 0x2408bc)) // AngleLimit
             return;
     L2408bc:
-        word(call, r[16].uw[0] + 0x74) = f[0];
+        DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]) = f[0];
         r[2].ud[0] = 0x3f000000;
-        word(call, r[16].uw[0] + 0x80) = r[2].uw[0];
+        DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]) = r[2].uw[0];
     L2408c8:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x54));
+        r[2].ud[0] = sx(DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-        word(call, r[16].uw[0] + 0x54) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x58));
+        DC_FIELD(CFish, moveTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-        word(call, r[16].uw[0] + 0x58) = r[2].uw[0];
+        DC_FIELD(CFish, stateTimer, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, 0x241060, 0x2408f0)) // C::GetRotation
@@ -2156,7 +2156,7 @@ namespace dc::game
         word(call, call.sp() + 0x50) = 0;
         r[17].ud[0] = sx(call.sp() + 0x54);
         f[12] = word(call, r[17].uw[0]);
-        f[13] = word(call, r[16].uw[0] + 0x74);
+        f[13] = DC_FIELD(CFish, targetRotY, call.ram, r[16].uw[0]);
         f[14] = f[20];
         r[4] = {};
         if (call.callGuest(8, 0x1239d0, 0x240914)) // AngleInterpolate
@@ -2168,8 +2168,8 @@ namespace dc::game
         if (call.callGuest(8, 0x241000, 0x240928)) // C::SetRotation
             return;
     L240928:
-        f[1] = word(call, r[16].uw[0] + 0x84);
-        f[0] = word(call, r[16].uw[0] + 0x80);
+        f[1] = DC_FIELD(CFish, speed, call.ram, r[16].uw[0]);
+        f[0] = DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]);
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
             call.leaveCondition(c);
@@ -2177,18 +2177,18 @@ namespace dc::game
                 goto L240960;
         }
         f[0] = bozo::fadd(call.ctx, f[1], f[21]);
-        word(call, r[16].uw[0] + 0x84) = f[0];
-        f[1] = word(call, r[16].uw[0] + 0x80);
+        DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = f[0];
+        f[1] = DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
             call.leaveCondition(c);
             if (c)
                 goto L240960;
         }
-        word(call, r[16].uw[0] + 0x84) = f[1];
+        DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = f[1];
     L240960:
-        f[1] = word(call, r[16].uw[0] + 0x84);
-        f[0] = word(call, r[16].uw[0] + 0x80);
+        f[1] = DC_FIELD(CFish, speed, call.ram, r[16].uw[0]);
+        f[0] = DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
             call.leaveCondition(c);
@@ -2196,21 +2196,21 @@ namespace dc::game
                 goto L240998;
         }
         f[0] = bozo::fsub(call.ctx, f[1], f[21]);
-        word(call, r[16].uw[0] + 0x84) = f[0];
-        f[1] = word(call, r[16].uw[0] + 0x80);
+        DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = f[0];
+        f[1] = DC_FIELD(CFish, targetSpeed, call.ram, r[16].uw[0]);
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
             call.leaveCondition(c);
             if (!c)
                 goto L240998;
         }
-        word(call, r[16].uw[0] + 0x84) = f[1];
+        DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = f[1];
     L240998:
         f[12] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x11d8a0, 0x2409a4)) // sinf
             return;
     L2409a4:
-        f[1] = word(call, r[16].uw[0] + 0x84);
+        f[1] = DC_FIELD(CFish, speed, call.ram, r[16].uw[0]);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0x60) = f[0];
         word(call, call.sp() + 0x64) = 0;
@@ -2218,11 +2218,11 @@ namespace dc::game
         if (call.callGuest(8, 0x11d6b0, 0x2409c0)) // cosf
             return;
     L2409c0:
-        f[1] = word(call, r[16].uw[0] + 0x84);
+        f[1] = DC_FIELD(CFish, speed, call.ram, r[16].uw[0]);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0x68) = f[0];
         word(call, call.sp() + 0x6c) = 0;
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x4c));
+        r[3].ud[0] = sx(DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L240a34;
@@ -2255,7 +2255,7 @@ namespace dc::game
         if (call.callGuest(8, 0x240f40, 0x240a48)) // C::SetMotion
             return;
     L240a48:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x50));
+        r[3].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[16].uw[0]));
         r[2].ud[0] = 8;
         if (r[3].ud[0] == r[2].ud[0])
             goto L240a64;
@@ -2269,29 +2269,29 @@ namespace dc::game
         if (call.callGuest(8, 0x240f40, 0x240a78)) // C::SetMotion
             return;
     L240a78:
-        f[12] = word(call, r[16].uw[0] + 0x64);
+        f[12] = DC_FIELD(CFish, secondModelScale, call.ram, r[16].uw[0]);
         r[4].ud[0] = sx(r[16].uw[0] + 0x1250);
         f[13] = f[12];
         f[14] = f[12];
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x12f0));
+        r[25].ud[0] = sx(DC_FIELD(CFish, secondModelVtable, call.ram, r[16].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x84));
         if (call.callGuest(8, r[25].uw[0], 0x240a98))
             return;
     L240a98:
-        f[12] = word(call, r[16].uw[0] + 0x68);
+        f[12] = DC_FIELD(CFish, firstModelScale, call.ram, r[16].uw[0]);
         r[4].ud[0] = sx(r[16].uw[0] + 0xa0);
         f[13] = f[12];
         f[14] = f[12];
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x140));
+        r[25].ud[0] = sx(DC_FIELD(CFish, firstModelVtable, call.ram, r[16].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x84));
         if (call.callGuest(8, r[25].uw[0], 0x240ab8))
             return;
     L240ab8:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x5c));
+        r[2].ud[0] = sx(DC_FIELD(CFish, useSecondModel, call.ram, r[16].uw[0]));
         if (r[2].ud[0] == 0)
             goto L240ae0;
         r[4].ud[0] = sx(r[16].uw[0] + 0x1250);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x12f0));
+        r[25].ud[0] = sx(DC_FIELD(CFish, secondModelVtable, call.ram, r[16].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x240ad8))
             return;
@@ -2299,7 +2299,7 @@ namespace dc::game
         goto L240af4;
     L240ae0:
         r[4].ud[0] = sx(r[16].uw[0] + 0xa0);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x140));
+        r[25].ud[0] = sx(DC_FIELD(CFish, firstModelVtable, call.ram, r[16].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x240af4))
             return;
@@ -2315,7 +2315,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1217a0, 0x240b18)) // sceVu0AddVector
             return;
     L240b18:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x2400));
+        r[3].ud[0] = sx(DC_FIELD(CFish, cpoly, call.ram, r[16].uw[0]));
         if (r[3].ud[0] == 0)
             goto L240c04;
         r[2].ud[0] = 0x41200000;
@@ -2335,8 +2335,8 @@ namespace dc::game
         word(call, call.sp() + 0x50a8) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x90);
         r[5].ud[0] = sx(call.sp() + 0x5090);
-        r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x2400));
-        r[7].ud[0] = sx(word(call, r[16].uw[0] + 0x2404));
+        r[6].ud[0] = sx(DC_FIELD(CFish, cpoly, call.ram, r[16].uw[0]));
+        r[7].ud[0] = sx(DC_FIELD(CFish, cpolyCount, call.ram, r[16].uw[0]));
         if (call.callGuest(8, 0x149c30, 0x240b78)) // PickUpNearPoly
             return;
     L240b78:
@@ -2365,7 +2365,7 @@ namespace dc::game
     L240bc8:
         r[2].ud[0] = 0x40000000;
         f[1] = r[2].uw[0];
-        f[0] = word(call, r[16].uw[0] + 0x64);
+        f[0] = DC_FIELD(CFish, secondModelScale, call.ram, r[16].uw[0]);
         f[12] = bozo::fmul(call.ctx, f[1], f[0]);
         r[4].ud[0] = sx(call.sp() + 0x90);
         r[5] = r[17];
@@ -2380,7 +2380,7 @@ namespace dc::game
         if (call.callGuest(8, 0x240f70, 0x240c04)) // C::SetPosition
             return;
     L240c04:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x4c));
+        r[4].ud[0] = sx(DC_FIELD(CFish, moveMode, call.ram, r[16].uw[0]));
         r[3].ud[0] = 0xa;
         if (r[4].ud[0] != r[3].ud[0])
             goto L240c44;

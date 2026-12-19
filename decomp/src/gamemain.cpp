@@ -1731,18 +1731,18 @@ namespace dc::game
     DC_ROUTINE(0x2451f0, "In__5FaderFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(Fader, level, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L24522c;
         r[2].ud[0] = sx(r[2].uw[0] + 0x4);
-        word(call, r[4].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        DC_FIELD(Fader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(Fader, level, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L245220;
         r[2].ud[0] = 0x80;
-        word(call, r[4].uw[0]) = r[2].uw[0];
+        DC_FIELD(Fader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
     L245220:
         r[2] = {};
         goto L245230;
@@ -1756,11 +1756,11 @@ namespace dc::game
     DC_ROUTINE(0x245240, "Out__5FaderFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(Fader, level, call.ram, r[4].uw[0]));
         if (sd(r[2].ud[0]) <= 0)
             goto L245260;
         r[2].ud[0] = sx(r[2].uw[0] - 0x4);
-        word(call, r[4].uw[0]) = r[2].uw[0];
+        DC_FIELD(Fader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
         r[2] = {};
         goto L245264;
     L245260:
@@ -1781,7 +1781,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        f[0] = word(call, r[4].uw[0]);
+        f[0] = DC_FIELD(Fader, level, call.ram, r[4].uw[0]);
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[2].ud[0] = 0x43000000;
         f[0] = r[2].uw[0];

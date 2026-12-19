@@ -2,6 +2,7 @@
 // its light. The effects' and the light's pointers (set by the dungeon's GameInit) left guest RAM for the native
 // world (world.h: dunBombEffects, dunBombLight).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -327,7 +328,7 @@ namespace dc::game
         r[2].ud[0] = 0x3f800000;
         word(call, call.sp() + 0xcc) = r[2].uw[0];
         f[1] = word(call, r[3].uw[0] + 0x78);
-        f[0] = word(call, r[21].uw[0] + 0xb4);
+        f[0] = DC_FIELD(CItemBombEffect, scale, call.ram, r[21].uw[0]);
         f[12] = bozo::fmul(call.ctx, f[1], f[0]);
         f[13] = bozo::fdiv(call.ctx, f[12], f[2]);
         r[4].ud[0] = sx(call.sp() + 0xd0);
@@ -594,11 +595,11 @@ namespace dc::game
                 return;
             goto L1d60d0;
         }
-        word(call, r[18].uw[0] + 0xb4) = f[20];
+        DC_FIELD(CItemBombEffect, scale, call.ram, r[18].uw[0]) = f[20];
         r[3].ud[0] = 2;
-        word(call, r[18].uw[0] + 0x50) = r[3].uw[0];
+        DC_FIELD(CItemBombEffect, puffPhase0, call.ram, r[18].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 1;
-        word(call, r[18].uw[0] + 0x54) = r[3].uw[0];
+        DC_FIELD(CItemBombEffect, puffPhase1, call.ram, r[18].uw[0]) = r[3].uw[0];
         f[20] = word(call, call.sp());
         goto out;
     out:
@@ -699,7 +700,7 @@ namespace dc::game
         }
         call.open(0xf0, saves);
         r[16] = r[4];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x28));
+        r[3].ud[0] = sx(DC_FIELD(CShockWave, active, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
             goto L1d64c0;
         r[4] = r[5];
@@ -708,12 +709,12 @@ namespace dc::game
             return;
     L1d6210:
         f[1] = word(call, call.sp() + 0xb0);
-        f[0] = word(call, r[16].uw[0]);
+        f[0] = DC_FIELD(CShockWave, posX, call.ram, r[16].uw[0]);
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
         word(call, call.sp() + 0xc0) = f[0];
         r[2].ud[0] = sx(call.sp() + 0xc4);
         word(call, r[2].uw[0]) = 0;
-        f[1] = word(call, r[16].uw[0] + 0x8);
+        f[1] = DC_FIELD(CShockWave, posZ, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0xb8);
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         r[17].ud[0] = sx(call.sp() + 0xc8);
@@ -736,11 +737,11 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1d627c)) // sceVu0CopyVector
             return;
     L1d627c:
-        f[1] = word(call, r[16].uw[0] + 0x18);
+        f[1] = DC_FIELD(CShockWave, size, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x30);
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         word(call, call.sp() + 0x30) = f[0];
-        f[1] = word(call, r[16].uw[0] + 0x18);
+        f[1] = DC_FIELD(CShockWave, size, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x38);
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         word(call, call.sp() + 0x38) = f[0];
@@ -749,11 +750,11 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1d62ac)) // sceVu0CopyVector
             return;
     L1d62ac:
-        f[1] = word(call, r[16].uw[0] + 0x18);
+        f[1] = DC_FIELD(CShockWave, size, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x40);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         word(call, call.sp() + 0x40) = f[0];
-        f[1] = word(call, r[16].uw[0] + 0x18);
+        f[1] = DC_FIELD(CShockWave, size, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x48);
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         word(call, call.sp() + 0x48) = f[0];
@@ -762,11 +763,11 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1d62dc)) // sceVu0CopyVector
             return;
     L1d62dc:
-        f[1] = word(call, r[16].uw[0] + 0x18);
+        f[1] = DC_FIELD(CShockWave, size, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x50);
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         word(call, call.sp() + 0x50) = f[0];
-        f[1] = word(call, r[16].uw[0] + 0x18);
+        f[1] = DC_FIELD(CShockWave, size, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x58);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         word(call, call.sp() + 0x58) = f[0];
@@ -775,11 +776,11 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1d630c)) // sceVu0CopyVector
             return;
     L1d630c:
-        f[1] = word(call, r[16].uw[0] + 0x18);
+        f[1] = DC_FIELD(CShockWave, size, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x60);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         word(call, call.sp() + 0x60) = f[0];
-        f[1] = word(call, r[16].uw[0] + 0x18);
+        f[1] = DC_FIELD(CShockWave, size, call.ram, r[16].uw[0]);
         f[0] = word(call, call.sp() + 0x68);
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         word(call, call.sp() + 0x68) = f[0];
@@ -872,7 +873,7 @@ namespace dc::game
             return;
     L1d6470:
         r[17] = r[2];
-        f[12] = word(call, r[16].uw[0] + 0x24);
+        f[12] = DC_FIELD(CShockWave, alpha, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x111140, 0x1d6480)) // fptoui
             return;
     L1d6480:

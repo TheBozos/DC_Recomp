@@ -739,8 +739,8 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x1cb6e4)) // fptosi
             return;
     L1cb6e4:
-        word(call, r[21].uw[0] + 0x468) = r[2].uw[0];
-        r[4].ud[0] = sx(word(call, r[21].uw[0] + 0x468));
+        DC_FIELD(DngMap, randomSeed, call.ram, r[21].uw[0]) = r[2].uw[0];
+        r[4].ud[0] = sx(DC_FIELD(DngMap, randomSeed, call.ram, r[21].uw[0]));
         if (call.callGuest(8, 0x1046e8, 0x1cb6f4)) // srand
             return;
     L1cb6f4:
@@ -1406,27 +1406,27 @@ namespace dc::game
         }
     L1cbfb8:
         r[2].ud[0] = 0xc3;
-        word(call, r[21].uw[0] + 0x464) = r[2].uw[0];
+        DC_FIELD(DngMap, gateKeyNo, call.ram, r[21].uw[0]) = r[2].uw[0];
         goto L1cc010;
     L1cbfc8:
         r[2].ud[0] = 0xc9;
-        word(call, r[21].uw[0] + 0x464) = r[2].uw[0];
+        DC_FIELD(DngMap, gateKeyNo, call.ram, r[21].uw[0]) = r[2].uw[0];
         goto L1cc010;
     L1cbfd8:
         r[2].ud[0] = 0xca;
-        word(call, r[21].uw[0] + 0x464) = r[2].uw[0];
+        DC_FIELD(DngMap, gateKeyNo, call.ram, r[21].uw[0]) = r[2].uw[0];
         goto L1cc010;
     L1cbfe8:
         r[2].ud[0] = 0xcb;
-        word(call, r[21].uw[0] + 0x464) = r[2].uw[0];
+        DC_FIELD(DngMap, gateKeyNo, call.ram, r[21].uw[0]) = r[2].uw[0];
         goto L1cc010;
     L1cbff8:
         r[2].ud[0] = 0xcc;
-        word(call, r[21].uw[0] + 0x464) = r[2].uw[0];
+        DC_FIELD(DngMap, gateKeyNo, call.ram, r[21].uw[0]) = r[2].uw[0];
         goto L1cc010;
     L1cc008:
         r[2].ud[0] = 0xce;
-        word(call, r[21].uw[0] + 0x464) = r[2].uw[0];
+        DC_FIELD(DngMap, gateKeyNo, call.ram, r[21].uw[0]) = r[2].uw[0];
     L1cc010:
         r[3].ud[0] = sx(world().dunNumber);
         r[2].ud[0] = 1;
@@ -1464,7 +1464,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
-        word(call, r[21].uw[0] + 0x464) = r[2].uw[0];
+        DC_FIELD(DngMap, gateKeyNo, call.ram, r[21].uw[0]) = r[2].uw[0];
     L1cc0a0:
         r[4] = r[21];
         if (call.callGuest(8, 0x1ca240, 0x1cc0ac)) // CDungeonMap::SetUnderLoad
@@ -1699,7 +1699,7 @@ namespace dc::game
     L1c2928:
         r[3].ud[0] = 0x43200000;
         f[1] = r[3].uw[0];
-        f[0] = word(call, r[21].uw[0] + 0x3b0);
+        f[0] = DC_FIELD(DngMap, viewLevel, call.ram, r[21].uw[0]);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         {
             const bool c = bozo::ps2f::lt(f[20], f[0]);
@@ -6634,7 +6634,7 @@ namespace dc::game
         }
         call.open(0x60, saves);
         r[19] = r[4];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x460));
+        r[3].ud[0] = sx(DC_FIELD(DngMap, dummyDraw, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
             goto L1c3160;
         r[4] = r[5];
@@ -6662,7 +6662,7 @@ namespace dc::game
         if (call.callGuest(8, 0x123590, 0x1c30e4)) // DistVector
             return;
     L1c30e4:
-        f[2] = word(call, r[19].uw[0] + 0x3b0);
+        f[2] = DC_FIELD(DngMap, viewLevel, call.ram, r[19].uw[0]);
         r[3].ud[0] = 0x3f800000;
         f[1] = r[3].uw[0];
         f[2] = bozo::fadd(call.ctx, f[1], f[2]);
@@ -6692,7 +6692,7 @@ namespace dc::game
     L1c314c:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1c3150:
-        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x460));
+        r[3].ud[0] = sx(DC_FIELD(DngMap, dummyDraw, call.ram, r[19].uw[0]));
         r[3].ud[0] = sd(r[16].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
@@ -7137,13 +7137,13 @@ namespace dc::game
         f[3] = word(call, r[22].uw[0]);
         f[0] = word(call, call.sp() + 0xa0);
         f[0] = bozo::fmul(call.ctx, f[2], f[0]);
-        word(call, r[21].uw[0] + 0x70) = f[0];
+        DC_FIELD(DngMap, fireX, call.ram, r[21].uw[0]) = f[0];
         f[0] = bozo::fmul(call.ctx, f[2], f[3]);
-        word(call, r[21].uw[0] + 0x74) = f[0];
+        DC_FIELD(DngMap, fireY, call.ram, r[21].uw[0]) = f[0];
         f[0] = bozo::fmul(call.ctx, f[2], f[1]);
-        word(call, r[21].uw[0] + 0x78) = f[0];
+        DC_FIELD(DngMap, fireZ, call.ram, r[21].uw[0]) = f[0];
         r[2].ud[0] = 0x3f800000;
-        word(call, r[21].uw[0] + 0x7c) = r[2].uw[0];
+        DC_FIELD(DngMap, fireW, call.ram, r[21].uw[0]) = r[2].uw[0];
         f[12] = r[2].uw[0];
         r[2].ud[0] = 0x41700000;
         f[13] = r[2].uw[0];
@@ -8672,7 +8672,7 @@ namespace dc::game
     L1c7c50:
         r[3].ud[0] = 0x43200000;
         f[2] = r[3].uw[0];
-        f[1] = word(call, r[20].uw[0] + 0x3b0);
+        f[1] = DC_FIELD(DngMap, viewLevel, call.ram, r[20].uw[0]);
         f[1] = bozo::fmul(call.ctx, f[2], f[1]);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -9645,7 +9645,7 @@ namespace dc::game
         r[21] = r[4];
         r[17] = {};
         r[18] = {};
-        word(call, r[4].uw[0] + 0x460) = 0;
+        DC_FIELD(DngMap, dummyDraw, call.ram, r[4].uw[0]) = 0;
         goto L1c959c;
     L1c9058:
         if (call.callGuest(8, 0x1046f8, 0x1c9060)) // rand
@@ -10003,7 +10003,7 @@ namespace dc::game
         r[3].ud[0] = sx(0xffffffff);
         if (r[16].ud[0] == r[3].ud[0])
             goto L1c958c;
-        r[3].ud[0] = sx(word(call, r[21].uw[0] + 0x460));
+        r[3].ud[0] = sx(DC_FIELD(DngMap, dummyDraw, call.ram, r[21].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1c9588;
@@ -10014,13 +10014,13 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1c956c)) // sceVu0CopyVector
             return;
     L1c956c:
-        r[3].ud[0] = sx(word(call, r[21].uw[0] + 0x460));
+        r[3].ud[0] = sx(DC_FIELD(DngMap, dummyDraw, call.ram, r[21].uw[0]));
         r[3].ud[0] = sx(r[3].uw[0] << 2);
         r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
         word(call, r[3].uw[0] + 0x440) = r[16].uw[0];
-        r[3].ud[0] = sx(word(call, r[21].uw[0] + 0x460));
+        r[3].ud[0] = sx(DC_FIELD(DngMap, dummyDraw, call.ram, r[21].uw[0]));
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        word(call, r[21].uw[0] + 0x460) = r[3].uw[0];
+        DC_FIELD(DngMap, dummyDraw, call.ram, r[21].uw[0]) = r[3].uw[0];
     L1c9588:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L1c958c:

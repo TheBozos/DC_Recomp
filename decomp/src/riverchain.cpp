@@ -3,6 +3,7 @@
 // RAM for the native world (world.h: riverPartExtra...); this routine is their only reader and writer. The grid's
 // visited marks (this + 0x1C28, a word a square) stay in guest memory.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include <cstdint>
@@ -276,52 +277,52 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[16] = r[4];
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x2054));
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-        word(call, r[4].uw[0] + 0x2054) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x2050));
+        DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[4].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, gridChanged, call.ram, r[4].uw[0]));
         if (r[2].ud[0] == 0)
             goto L16ff20;
         r[2].ud[0] = 2;
-        word(call, r[16].uw[0] + 0x2054) = r[2].uw[0];
+        DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[16].uw[0]) = r[2].uw[0];
     L16ff20:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x2054));
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[16].uw[0]));
         if (sd(r[2].ud[0]) <= 0)
             goto L16ff50;
         r[4] = r[16];
         if (call.callGuest(8, 0x16ecf0, 0x16ff38)) // CEditArea::RemakeGrid
             return;
     L16ff38:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x2028));
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
         if (r[2].ud[0] == 0)
             goto L16ff64;
         byte(call, r[2].uw[0] + 0xe0) = static_cast<uint8_t>(0);
         goto L16ff64;
     L16ff50:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x2028));
+        r[3].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
         if (r[3].ud[0] == 0)
             goto L16ff64;
         r[2].ud[0] = 1;
         byte(call, r[3].uw[0] + 0xe0) = static_cast<uint8_t>(r[2].uw[0]);
     L16ff64:
-        word(call, r[16].uw[0] + 0x2050) = 0;
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x2054));
+        DC_FIELD(CEditArea, gridChanged, call.ram, r[16].uw[0]) = 0;
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[16].uw[0]));
         if (sd(r[2].ud[0]) >= 0)
             goto L16ff78;
-        word(call, r[16].uw[0] + 0x2054) = 0;
+        DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[16].uw[0]) = 0;
     L16ff78:
-        f[0] = word(call, r[16].uw[0] + 0x10);
+        f[0] = DC_FIELD(CEditArea, offsetX, call.ram, r[16].uw[0]);
         word(call, call.sp() + 0x20) = f[0];
-        f[0] = word(call, r[16].uw[0] + 0x14);
+        f[0] = DC_FIELD(CEditArea, offsetY, call.ram, r[16].uw[0]);
         word(call, call.sp() + 0x24) = f[0];
-        f[0] = word(call, r[16].uw[0] + 0x18);
+        f[0] = DC_FIELD(CEditArea, offsetZ, call.ram, r[16].uw[0]);
         word(call, call.sp() + 0x28) = f[0];
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x2028));
+        r[4].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0x20);
         if (call.callGuest(8, 0x127ee0, 0x16ffa0)) // CFrame::SetPosition
             return;
     L16ffa0:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x2028));
+        r[4].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
         if (call.callGuest(8, 0x12ed80, 0x16ffac)) // MGDraw
             return;
     L16ffac:

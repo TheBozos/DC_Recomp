@@ -839,13 +839,13 @@ namespace dc::game
         if (call.callGuest(8, 0x16d860, 0x1700ac)) // CEditArea::SetSize
             return;
     L1700ac:
-        word(call, r[16].uw[0] + 0x2028) = 0;
+        DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]) = 0;
         r[4] = r[16];
         if (call.callGuest(8, 0x16ffc0, 0x1700bc)) // CEditArea::Clear
             return;
     L1700bc:
-        word(call, r[16].uw[0] + 0x4) = 0;
-        word(call, r[16].uw[0]) = 0;
+        DC_FIELD(CEditArea, mapNo, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CEditArea, areaId, call.ram, r[16].uw[0]) = 0;
         goto out;
     out:
         call.close(0x20, saves);
@@ -856,8 +856,8 @@ namespace dc::game
     DC_ROUTINE(0x1700e0, "SetMapInfo__9CEditAreaFii", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x4) = r[5].uw[0];
-        word(call, r[4].uw[0]) = r[6].uw[0];
+        DC_FIELD(CEditArea, mapNo, call.ram, r[4].uw[0]) = r[5].uw[0];
+        DC_FIELD(CEditArea, areaId, call.ram, r[4].uw[0]) = r[6].uw[0];
         return;
     }
 
@@ -865,7 +865,7 @@ namespace dc::game
     DC_ROUTINE(0x1700f0, "GetMapNo__9CEditAreaFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, mapNo, call.ram, r[4].uw[0]));
         return;
     }
 
@@ -873,7 +873,7 @@ namespace dc::game
     DC_ROUTINE(0x170100, "GetAreaID__9CEditAreaFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, areaId, call.ram, r[4].uw[0]));
         return;
     }
 
@@ -881,7 +881,7 @@ namespace dc::game
     DC_ROUTINE(0x170110, "SetGridFrame__9CEditAreaFP9CFrameVu1", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x2028) = r[5].uw[0];
+        DC_FIELD(CEditArea, gridFrame, call.ram, r[4].uw[0]) = r[5].uw[0];
         return;
     }
 
@@ -889,7 +889,7 @@ namespace dc::game
     DC_ROUTINE(0x170120, "GetGridFrame__9CEditAreaFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x2028));
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[4].uw[0]));
         return;
     }
 
@@ -898,9 +898,9 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x10) = f[12];
-        word(call, r[4].uw[0] + 0x14) = f[13];
-        word(call, r[4].uw[0] + 0x18) = f[14];
+        DC_FIELD(CEditArea, offsetX, call.ram, r[4].uw[0]) = f[12];
+        DC_FIELD(CEditArea, offsetY, call.ram, r[4].uw[0]) = f[13];
+        DC_FIELD(CEditArea, offsetZ, call.ram, r[4].uw[0]) = f[14];
         return;
     }
 
@@ -909,11 +909,11 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        f[0] = word(call, r[4].uw[0] + 0x10);
+        f[0] = DC_FIELD(CEditArea, offsetX, call.ram, r[4].uw[0]);
         word(call, r[5].uw[0]) = f[0];
-        f[0] = word(call, r[4].uw[0] + 0x14);
+        f[0] = DC_FIELD(CEditArea, offsetY, call.ram, r[4].uw[0]);
         word(call, r[5].uw[0] + 0x4) = f[0];
-        f[0] = word(call, r[4].uw[0] + 0x18);
+        f[0] = DC_FIELD(CEditArea, offsetZ, call.ram, r[4].uw[0]);
         word(call, r[5].uw[0] + 0x8) = f[0];
         return;
     }
@@ -922,7 +922,7 @@ namespace dc::game
     DC_ROUTINE(0x170170, "GetWidth__9CEditAreaFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]));
         return;
     }
 
@@ -930,7 +930,7 @@ namespace dc::game
     DC_ROUTINE(0x170180, "GetHeight__9CEditAreaFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+        r[2].ud[0] = sx(DC_FIELD(CEditArea, height, call.ram, r[4].uw[0]));
         return;
     }
 
@@ -972,7 +972,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        f[0] = word(call, r[4].uw[0] + 0x20);
+        f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[4].uw[0]);
         return;
     }
 
@@ -981,7 +981,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        f[0] = word(call, r[4].uw[0] + 0x24);
+        f[0] = DC_FIELD(CEditArea, unitAlt, call.ram, r[4].uw[0]);
         return;
     }
 

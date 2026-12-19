@@ -13,6 +13,8 @@ the check cannot see in a routine no scenario reaches.
 - view: a typed view's field (include/dc/decomp/records.h: `shopMenu(call.ram).tab`, `opChara(call.ram, 4).vtable`)
   whose address (the instance's base, its element, the field's offset) the original never forms, as for a constant: a
   view's mistyped base or offset shows here.
+- member: a member reached through a pointer (`DC_FIELD(CFrame, parent, call.ram, r[16].uw[0])`, tools/memview.py)
+  at an offset no load or store of the original takes (0 aside): a member at the wrong offset shows here.
 
 One line a finding; none: no line.
 """
@@ -63,6 +65,15 @@ def formed(body):
     return out
 
 
+def members(records_h):
+    """type -> {field: offset}: every view's fields (their offsetof asserts)."""
+    out = {}
+    for t, f, o in re.findall(r'static_assert\(offsetof\((\w+), (\w+)\) == 0x([0-9a-fA-F]+)\);',
+                              open(records_h, encoding='utf-8').read()):
+        out.setdefault(t, {})[f] = int(o, 16)
+    return out
+
+
 def views(records_h):
     """accessor -> (base, element size or None, {field: offset}) from records.h's views."""
     text = open(records_h, encoding='utf-8').read()
@@ -102,6 +113,8 @@ def routines(text):
 def main(src_dir, gen_dir):
     bodies = generated(gen_dir)
     typed = views(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
+    layout = members(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
+    dc_field = re.compile(r'\bDC_FIELD\((\w+), (\w+), call\.ram, ')
     view_ref = re.compile(r'\b(%s)\(call\.ram(?:, (\d+))?\)\.(\w+)' % '|'.join(sorted(typed, key=len, reverse=True)))
     # every code address the generated code knows (bodies and resume labels): a routine may pass another's
     labels = {int(x, 16) for body in bodies.values() for x in re.findall(r'case 0x([0-9a-f]+)u:', body)}
@@ -160,6 +173,11 @@ def main(src_dir, gen_dir):
                 x = base + (int(e) * size if e and size else 0) + offs[f]
                 if x not in known and not any(lo <= x < hi for lo, hi in HARDWARE):
                     findings.append(f'view {where}: {acc}{"[" + e + "]" if e else ""}.{f} {x:#x}')
+            taken = {int(x, 16) for x in re.findall(r'\+ 0x([0-9a-f]+)u\)', body)} | {0}
+            for t, f in sorted(set(dc_field.findall(code))):
+                o = layout.get(t, {}).get(f)
+                if o is None or o not in taken:
+                    findings.append(f'member {where}: {t}::{f} ' + ('(no such member)' if o is None else f'{o:#x}'))
             for x in sorted(values):
                 if (0x100000 <= x < 0x20000000 and x not in known and x not in labels
                         and not any(lo <= x < hi for lo, hi in HARDWARE)):

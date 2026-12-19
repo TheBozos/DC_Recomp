@@ -7,6 +7,7 @@
 // bytes each from +0x4CCC), the dungeon status (CDngStatusData, +0x540C), the stock (CStockItem, +0x7FF8).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -42,7 +43,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        half(call, r[4].uw[0] + 0x650) = static_cast<uint16_t>(0);
+        DC_FIELD(CSaveData, menuCursor, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
         r[4].ud[0] = sx(r[16].uw[0] + 0x650);
         if (call.callGuest(8, 0x158ae0, 0x158d50)) // CMenuCursor::InitPos
             return;
@@ -78,12 +79,12 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[17] = r[5];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x650)));
-        word(call, r[4].uw[0] + 0x40) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CSaveData, menuCursor, call.ram, r[4].uw[0])));
+        DC_FIELD(CSaveData, configCursorPos, call.ram, r[4].uw[0]) = r[2].uw[0];
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
         r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x68b8));
-        word(call, r[4].uw[0] + 0x3c) = r[2].uw[0];
+        DC_FIELD(CSaveData, config15, call.ram, r[4].uw[0]) = r[2].uw[0];
         r[16] = r[4];
         r[4] = r[17];
         r[5] = {};
@@ -185,16 +186,16 @@ namespace dc::game
                 return;
             goto L158a70;
         }
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x40));
-        half(call, r[16].uw[0] + 0x650) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x650)));
+        r[2].ud[0] = sx(DC_FIELD(CSaveData, configCursorPos, call.ram, r[16].uw[0]));
+        DC_FIELD(CSaveData, menuCursor, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CSaveData, menuCursor, call.ram, r[16].uw[0])));
         if (r[2].ud[0] == 0)
             goto L158ab4;
         r[4].ud[0] = sx(r[16].uw[0] + 0x650);
         if (call.callGuest(8, 0x158ae0, 0x158ab4)) // CMenuCursor::InitPos
             return;
     L158ab4:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x3c));
+        r[2].ud[0] = sx(DC_FIELD(CSaveData, config15, call.ram, r[16].uw[0]));
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
         word(call, r[1].uw[0] - 0x68b8) = r[2].uw[0];
@@ -237,7 +238,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        f[0] = word(call, r[4].uw[0] + 0x1d0);
+        f[0] = DC_FIELD(CSaveData, nowTime, call.ram, r[4].uw[0]);
         return;
     }
 
@@ -246,7 +247,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x1d0) = f[12];
+        DC_FIELD(CSaveData, nowTime, call.ram, r[4].uw[0]) = f[12];
         return;
     }
 
@@ -265,9 +266,9 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        f[1] = word(call, r[4].uw[0] + 0x1d0);
+        f[1] = DC_FIELD(CSaveData, nowTime, call.ram, r[4].uw[0]);
         f[0] = bozo::fadd(call.ctx, f[1], f[12]);
-        word(call, r[4].uw[0] + 0x1d0) = f[0];
+        DC_FIELD(CSaveData, nowTime, call.ram, r[4].uw[0]) = f[0];
         r[3].ud[0] = 0x41080000;
         f[0] = r[3].uw[0];
         {
@@ -276,7 +277,7 @@ namespace dc::game
             if (!c)
                 goto L157c50;
         }
-        f[12] = word(call, r[16].uw[0] + 0x1d0);
+        f[12] = DC_FIELD(CSaveData, nowTime, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x111240, 0x157c24)) // fptodp
             return;
     L157c24:
@@ -293,7 +294,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157d10, 0x157c50)) // CSaveData::AddDay
             return;
     L157c50:
-        f[1] = word(call, r[16].uw[0] + 0x1d0);
+        f[1] = DC_FIELD(CSaveData, nowTime, call.ram, r[16].uw[0]);
         r[3].ud[0] = 0x41400000;
         f[0] = r[3].uw[0];
         {
@@ -303,9 +304,9 @@ namespace dc::game
                 goto L157c78;
         }
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        word(call, r[16].uw[0] + 0x1d0) = f[0];
+        DC_FIELD(CSaveData, nowTime, call.ram, r[16].uw[0]) = f[0];
     L157c78:
-        f[1] = word(call, r[16].uw[0] + 0x1d0);
+        f[1] = DC_FIELD(CSaveData, nowTime, call.ram, r[16].uw[0]);
         f[0] = 0;
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -316,7 +317,7 @@ namespace dc::game
         r[3].ud[0] = 0x41400000;
         f[0] = r[3].uw[0];
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[16].uw[0] + 0x1d0) = f[0];
+        DC_FIELD(CSaveData, nowTime, call.ram, r[16].uw[0]) = f[0];
     L157ca8:
         call.close(0x20, saves);
     }
@@ -326,7 +327,7 @@ namespace dc::game
     DC_ROUTINE(0x157bb0, "GetPlayTime__9CSaveDataFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1d4));
+        r[2].ud[0] = sx(DC_FIELD(CSaveData, playTime, call.ram, r[4].uw[0]));
         return;
     }
 
@@ -334,7 +335,7 @@ namespace dc::game
     DC_ROUTINE(0x157d00, "GetDay__9CSaveDataFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        r[2].ud[0] = sx(DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]));
         return;
     }
 
@@ -342,13 +343,13 @@ namespace dc::game
     DC_ROUTINE(0x157cc0, "SetDay__9CSaveDataFi", leaf, none)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x1d8) = r[5].uw[0];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]) = r[5].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < 9999 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L157cdc;
         r[3].ud[0] = 0x270e;
-        word(call, r[4].uw[0] + 0x1d8) = r[3].uw[0];
+        DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]) = r[3].uw[0];
     L157cdc:
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
         if (sd(r[3].ud[0]) >= 0)
@@ -369,10 +370,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        r[2].ud[0] = sx(DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
-        word(call, r[4].uw[0] + 0x1d8) = r[2].uw[0];
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]) = r[2].uw[0];
+        r[5].ud[0] = sx(DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]));
         if (call.callGuest(8, 0x157cc0, 0x157d30)) // CSaveData::SetDay
             return;
     L157d30:
@@ -384,13 +385,13 @@ namespace dc::game
     DC_ROUTINE(0x157d80, "SetFishingPoint__9CSaveDataFi", leaf, none)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x1dc) = r[5].uw[0];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]) = r[5].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < 10000 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L157d9c;
         r[3].ud[0] = 0x270f;
-        word(call, r[4].uw[0] + 0x1dc) = r[3].uw[0];
+        DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]) = r[3].uw[0];
     L157d9c:
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
         if (sd(r[3].ud[0]) >= 0)
@@ -404,15 +405,15 @@ namespace dc::game
     DC_ROUTINE(0x157d40, "AddFishingPoint__9CSaveDataFi", leaf, none)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        r[3].ud[0] = sx(DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]));
         r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
-        word(call, r[4].uw[0] + 0x1dc) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < 10000 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L157d64;
         r[3].ud[0] = 0x270f;
-        word(call, r[4].uw[0] + 0x1dc) = r[3].uw[0];
+        DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]) = r[3].uw[0];
     L157d64:
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
         if (sd(r[3].ud[0]) >= 0)
@@ -1166,8 +1167,8 @@ namespace dc::game
             return;
     L158b8c:
         r[2].ud[0] = sx(0xffffffff);
-        word(call, r[18].uw[0] + 0x1cc) = r[2].uw[0];
-        word(call, r[18].uw[0] + 0x1d0) = 0;
+        DC_FIELD(CSaveData, word1CC, call.ram, r[18].uw[0]) = r[2].uw[0];
+        DC_FIELD(CSaveData, nowTime, call.ram, r[18].uw[0]) = 0;
         r[5] = {};
         goto L158bdc;
     L158ba4:
@@ -1902,7 +1903,7 @@ namespace dc::game
         lq(call.ram, r[6].uw[0], &r[3]);
         sq(call.ram, (r[4].uw[0] + 0x80), &r[3]);
         r[3].ud[0] = 1;
-        word(call, r[4].uw[0] + 0xc0) = r[3].uw[0];
+        DC_FIELD(CObjectFrame, changed, call.ram, r[4].uw[0]) = r[3].uw[0];
         goto out;
     out:
         call.close(0x20, saves);

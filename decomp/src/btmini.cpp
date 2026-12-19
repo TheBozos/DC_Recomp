@@ -4129,7 +4129,7 @@ namespace dc::game
     DC_ROUTINE(0x1d5430, "CheckStatusType__15CActiveItemPackFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CActiveItemPack, selectedSlot, call.ram, r[4].uw[0]));
         if (sd(r[2].ud[0]) > 0)
             goto L1d5448;
         r[2] = {};

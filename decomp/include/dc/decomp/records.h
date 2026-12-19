@@ -950,24 +950,43 @@ namespace dc::decomp
         uint32_t word2C; // + 0x2C: set to 16 by the constructor; read only by the reset sequence in EastKingTextureEnter
         uint32_t word30; // + 0x30: set to 16 by the constructor; read only by the reset sequence in EastKingTextureEnter
         uint32_t balloon; // + 0x34: flag: the window is a speech balloon (1) rather than a plain frame (0)
-        uint8_t gap038[0x1C];
+        uint32_t balloonShape; // + 0x38: the balloon outline's style (0 by MakeMesWin, which builds its random outline by it; a message's style code sets it; MakeFukidashi_sub draws by it)
+        uint32_t centerX; // + 0x3C: the balloon frame's centre x (frameX + frameWidth / 2; AutoSet)
+        uint32_t centerY; // + 0x40: the balloon frame's centre y (frameY + frameHeight / 2; AutoSet)
+        uint32_t frameX; // + 0x44: the balloon frame's left x (screen px; AbsFukidashiIn keeps it between 16 and 624 - width; the text's x at +0x00 is this plus 5 x cellW)
+        uint32_t frameY; // + 0x48: the balloon frame's top y (screen px; the text's y at +0x04 is this plus 1.5 x cellH)
+        uint32_t frameWidth; // + 0x4C: the balloon frame's width in px (cellW x maxCols by the constructor)
+        uint32_t frameHeight; // + 0x50: the balloon frame's height in px (cellH x maxRows by the constructor)
         uint32_t anchorMode; // + 0x54: the screen-anchor mode for GetPos_AbsPosSet (0 none, 1..9 positions the window on the screen)
         uint32_t tailOn; // + 0x58: flag: the balloon's tail follows its target (Step computes the tail's corners)
-        uint8_t gap05C[0x30];
+        uint32_t tailTargetX; // + 0x5C: x of the point the balloon's tail points at (screen px; AutoSet sets it when tailOn; 320 by the constructor)
+        uint32_t tailTargetY; // + 0x60: y of the point the tail points at (screen px; 200 by the constructor)
+        uint32_t tailBaseX; // + 0x64: the tail's base x on the frame (AutoSet keeps it between a quarter and three quarters of the width; 300 by the constructor)
+        uint32_t tailBaseY; // + 0x68: the tail's base y on the frame (200 by the constructor)
+        uint32_t tailHalfWidth; // + 0x6C: half the tail's base width in px (8 by the constructor; Step turns the base corners by the tail's angle)
+        uint32_t tailLength; // + 0x70: the tail's length in px toward its target (64 by the constructor; Step)
+        uint32_t tailCorner0X; // + 0x74: the tail's first base corner's x (Step; MakeFukidashi_sub draws the tail from three points at +0x74, +0x7C, +0x84)
+        uint32_t tailCorner0Y; // + 0x78: the tail's first base corner's y (Step)
+        uint32_t tailCorner1X; // + 0x7C: the tail's second base corner's x (Step)
+        uint32_t tailCorner1Y; // + 0x80: the tail's second base corner's y (Step)
+        uint32_t tailTipX; // + 0x84: the tail's tip x: the base plus tailLength toward the target (Step)
+        uint32_t tailTipY; // + 0x88: the tail's tip y (Step)
         uint32_t fadeStep; // + 0x8C: the fade's step per frame (float bits)
         uint32_t fade; // + 0x90: the window's fade level 0..1 (float bits; 1 fully shown)
         uint32_t fadeIn; // + 0x94: fade direction: 1 fading in, 0 fading out
         uint32_t fitToText; // + 0x98: flag: the window is sized from its text (minimum at +0x9C/+0xA0) and placed by the anchor mode
-        uint8_t gap09C[0x8];
+        uint32_t minWidth; // + 0x9C: the window's least width in px when sized from its text (fitToText; DrawMesWin; 0 by the constructor)
+        uint32_t minHeight; // + 0xA0: the window's least height in px when sized from its text (DrawMesWin; 0 by the constructor)
         uint32_t textSpeed; // + 0xA4: the text's current speed in characters per frame (float bits; 0 shows all at once)
         uint32_t textSpeedNormal; // + 0xA8: the text's normal speed in characters per frame (float bits; 0.5 by constructor)
         uint32_t pageEnd; // + 0xAC: flag: the page's end was reached and the window waits for a key
-        uint8_t gap0B0[0x4];
+        uint32_t autoPage; // + 0xB0: flag: the page turns by itself once pageFrames reaches pageAutoFrames (GoNextPage; Preset sets it for one kind)
         uint32_t shownChars; // + 0xB4: the characters shown so far (float bits; the typewriter's position)
         uint32_t entriesDone; // + 0xB8: the text-table entries processed so far (the typewriter's line index)
         uint32_t pageStart; // + 0xBC: the text-table entry the current page starts at
         uint32_t pageLast; // + 0xC0: the text-table entry the current page ended at
-        uint8_t gap0C4[0x15E4];
+        uint8_t gap0C4[0x15E0];
+        uint32_t winTblCount; // + 0x16A4: the window size table's entry count (8-byte entries at +0xC4; InitMesWinTbl clears it, SetMesWinTbl adds to it)
         uint32_t clutNow; // + 0x16A8: the text's current colour (Color2Clut value)
         uint32_t clutDefault; // + 0x16AC: the text's default colour (Color2Clut value)
         uint32_t waitFrames; // + 0x16B0: frames the text still waits (from a wait code)
@@ -978,13 +997,20 @@ namespace dc::decomp
         uint32_t endCursor; // + 0x16C4: flag: the page-end cursor is drawn (blinking by pageFrames)
         uint32_t bottomMark; // + 0x16C8: flag: a second mark is drawn at the window's bottom centre
         uint32_t centerText; // + 0x16CC: flag: the text is centred vertically in the window
-        uint8_t gap16D0[0x4];
+        uint32_t word16D0; // + 0x16D0: used by Preset, SetMesFukidashi, __ct (each sets 0 or 1; nothing in src/ reads it)
         uint32_t alpha; // + 0x16D4: the window's alpha (128 by constructor)
         uint32_t glyphWidthMode; // + 0x16D8: special-glyph width mode (1 or 2; others use the narrow rule when cellW < 11)
         uint32_t shiftPunct; // + 0x16DC: flag: two punctuation glyphs are drawn 3 px to the left
         uint32_t textVar0; // + 0x16E0: text variable 0, the value printed by code 0xFE (-1 none)
         uint32_t textVar1; // + 0x16E4: text variable 1, the value printed by code 0xFD (-1 none)
-        uint8_t gap16E8[0x20];
+        uint32_t textVar2; // + 0x16E8: text variable 2, the value printed by code 0xFC (-1 none; an array of 10 at +0x16E0)
+        uint32_t textVar3; // + 0x16EC: text variable 3, the value printed by code 0xFB (-1 none)
+        uint32_t textVar4; // + 0x16F0: text variable 4, the value printed by code 0xF2 (-1 none)
+        uint32_t textVar5; // + 0x16F4: text variable 5, the value printed by code 0xF1 (-1 none)
+        uint32_t textVar6; // + 0x16F8: text variable 6, the value printed by code 0xF0 (-1 none)
+        uint32_t textVar7; // + 0x16FC: text variable 7, the value printed by code 0xEF (-1 none)
+        uint32_t textVar8; // + 0x1700: text variable 8, the value printed by code 0xEE (-1 none)
+        uint32_t textVar9; // + 0x1704: text variable 9, the value printed by code 0xED (-1 none)
         uint32_t number0; // + 0x1708: number argument 0 of the message (printed by the number codes)
         uint32_t number1; // + 0x170C: number argument 1 of the message
         uint32_t number2; // + 0x1710: number argument 2 of the message
@@ -1009,11 +1035,11 @@ namespace dc::decomp
         uint32_t line3Y; // + 0x176C: line 3's y override (-1 none)
         uint8_t gap1770[0x30];
         uint32_t textBuf; // + 0x17A0: pointer to the message data (set by SetBuff)
-        uint8_t gap17A4[0x4];
+        uint32_t systemText; // + 0x17A4: the system text's buffer (int16 *; SetBuff_system sets it; 0 none: the _system functions return -1)
         uint32_t messageData; // + 0x17A8: the message data's address (its int16 at + 2 read too; LoadMessage sets it)
-        uint8_t gap17AC[0x4];
+        uint32_t systemTextData; // + 0x17AC: the system text's data: the buffer plus the int16 at its +2 (SetBuff_system)
         uint32_t glyphBuf; // + 0x17B0: pointer to the window's 256-byte glyph work buffer (cleared by MyTextureMake_InitAll)
-        uint8_t gap17B4[0x4];
+        uint32_t blinkClut; // + 0x17B4: a palette buffer DrawMesWin loads with SetClut, its colour at +0x190 switched every 28 frames of pageFrames (0 none)
     };
     static_assert(sizeof(ClsMes) == 0x17B8);
     static_assert(offsetof(ClsMes, x) == 0x0);
@@ -1030,19 +1056,42 @@ namespace dc::decomp
     static_assert(offsetof(ClsMes, word2C) == 0x2C);
     static_assert(offsetof(ClsMes, word30) == 0x30);
     static_assert(offsetof(ClsMes, balloon) == 0x34);
+    static_assert(offsetof(ClsMes, balloonShape) == 0x38);
+    static_assert(offsetof(ClsMes, centerX) == 0x3C);
+    static_assert(offsetof(ClsMes, centerY) == 0x40);
+    static_assert(offsetof(ClsMes, frameX) == 0x44);
+    static_assert(offsetof(ClsMes, frameY) == 0x48);
+    static_assert(offsetof(ClsMes, frameWidth) == 0x4C);
+    static_assert(offsetof(ClsMes, frameHeight) == 0x50);
     static_assert(offsetof(ClsMes, anchorMode) == 0x54);
     static_assert(offsetof(ClsMes, tailOn) == 0x58);
+    static_assert(offsetof(ClsMes, tailTargetX) == 0x5C);
+    static_assert(offsetof(ClsMes, tailTargetY) == 0x60);
+    static_assert(offsetof(ClsMes, tailBaseX) == 0x64);
+    static_assert(offsetof(ClsMes, tailBaseY) == 0x68);
+    static_assert(offsetof(ClsMes, tailHalfWidth) == 0x6C);
+    static_assert(offsetof(ClsMes, tailLength) == 0x70);
+    static_assert(offsetof(ClsMes, tailCorner0X) == 0x74);
+    static_assert(offsetof(ClsMes, tailCorner0Y) == 0x78);
+    static_assert(offsetof(ClsMes, tailCorner1X) == 0x7C);
+    static_assert(offsetof(ClsMes, tailCorner1Y) == 0x80);
+    static_assert(offsetof(ClsMes, tailTipX) == 0x84);
+    static_assert(offsetof(ClsMes, tailTipY) == 0x88);
     static_assert(offsetof(ClsMes, fadeStep) == 0x8C);
     static_assert(offsetof(ClsMes, fade) == 0x90);
     static_assert(offsetof(ClsMes, fadeIn) == 0x94);
     static_assert(offsetof(ClsMes, fitToText) == 0x98);
+    static_assert(offsetof(ClsMes, minWidth) == 0x9C);
+    static_assert(offsetof(ClsMes, minHeight) == 0xA0);
     static_assert(offsetof(ClsMes, textSpeed) == 0xA4);
     static_assert(offsetof(ClsMes, textSpeedNormal) == 0xA8);
     static_assert(offsetof(ClsMes, pageEnd) == 0xAC);
+    static_assert(offsetof(ClsMes, autoPage) == 0xB0);
     static_assert(offsetof(ClsMes, shownChars) == 0xB4);
     static_assert(offsetof(ClsMes, entriesDone) == 0xB8);
     static_assert(offsetof(ClsMes, pageStart) == 0xBC);
     static_assert(offsetof(ClsMes, pageLast) == 0xC0);
+    static_assert(offsetof(ClsMes, winTblCount) == 0x16A4);
     static_assert(offsetof(ClsMes, clutNow) == 0x16A8);
     static_assert(offsetof(ClsMes, clutDefault) == 0x16AC);
     static_assert(offsetof(ClsMes, waitFrames) == 0x16B0);
@@ -1053,11 +1102,20 @@ namespace dc::decomp
     static_assert(offsetof(ClsMes, endCursor) == 0x16C4);
     static_assert(offsetof(ClsMes, bottomMark) == 0x16C8);
     static_assert(offsetof(ClsMes, centerText) == 0x16CC);
+    static_assert(offsetof(ClsMes, word16D0) == 0x16D0);
     static_assert(offsetof(ClsMes, alpha) == 0x16D4);
     static_assert(offsetof(ClsMes, glyphWidthMode) == 0x16D8);
     static_assert(offsetof(ClsMes, shiftPunct) == 0x16DC);
     static_assert(offsetof(ClsMes, textVar0) == 0x16E0);
     static_assert(offsetof(ClsMes, textVar1) == 0x16E4);
+    static_assert(offsetof(ClsMes, textVar2) == 0x16E8);
+    static_assert(offsetof(ClsMes, textVar3) == 0x16EC);
+    static_assert(offsetof(ClsMes, textVar4) == 0x16F0);
+    static_assert(offsetof(ClsMes, textVar5) == 0x16F4);
+    static_assert(offsetof(ClsMes, textVar6) == 0x16F8);
+    static_assert(offsetof(ClsMes, textVar7) == 0x16FC);
+    static_assert(offsetof(ClsMes, textVar8) == 0x1700);
+    static_assert(offsetof(ClsMes, textVar9) == 0x1704);
     static_assert(offsetof(ClsMes, number0) == 0x1708);
     static_assert(offsetof(ClsMes, number1) == 0x170C);
     static_assert(offsetof(ClsMes, number2) == 0x1710);
@@ -1080,8 +1138,11 @@ namespace dc::decomp
     static_assert(offsetof(ClsMes, line3X) == 0x1768);
     static_assert(offsetof(ClsMes, line3Y) == 0x176C);
     static_assert(offsetof(ClsMes, textBuf) == 0x17A0);
+    static_assert(offsetof(ClsMes, systemText) == 0x17A4);
     static_assert(offsetof(ClsMes, messageData) == 0x17A8);
+    static_assert(offsetof(ClsMes, systemTextData) == 0x17AC);
     static_assert(offsetof(ClsMes, glyphBuf) == 0x17B0);
+    static_assert(offsetof(ClsMes, blinkClut) == 0x17B4);
     // the system message window (item-get and other notices)
     constexpr uint32_t kSystemMessage = 0x1CFB630;
     inline ClsMes &systemMessage(uint8_t *ram) { return *Ptr<ClsMes>{ram, kSystemMessage}; }
@@ -1894,14 +1955,37 @@ namespace dc::decomp
     // The characters and models (CCharacter, 4,528 bytes): the dungeon's main character and its hand, the menus' character model, the town's scene model, the title overlay's cast (23), logo, clouds and effect: a typed view.
     struct CCharacter
     {
-        uint8_t gap000[0xA0];
+        uint8_t gap000[0x10];
+        uint32_t posX; // + 0x10: the position's x (float bits; CObject's base member, set by SetPosition, given to the model's frame)
+        uint32_t posY; // + 0x14: the position's y (float bits; CObject's)
+        uint32_t posZ; // + 0x18: the position's z (float bits; CObject's)
+        uint32_t posW; // + 0x1C: the position's w (float bits; set to 1.0 by ClothStep before the frame's world position)
+        uint8_t gap020[0x40];
+        uint32_t rotX; // + 0x60: the rotation's x (float bits, radians; CObject's base member, given to the model's frame)
+        uint32_t rotY; // + 0x64: the rotation's y (float bits, radians; CObject's)
+        uint32_t rotZ; // + 0x68: the rotation's z (float bits, radians; CObject's)
+        uint8_t gap06C[0x24];
+        uint32_t scaleX; // + 0x90: the scale's x (float bits; CObject's base member, given to the model's and shadow's frames)
+        uint32_t scaleY; // + 0x94: the scale's y (float bits; CObject's)
+        uint32_t scaleZ; // + 0x98: the scale's z (float bits; CObject's)
+        uint8_t gap09C[0x4];
         uint32_t vtable; // + 0xA0: the derived class's vtable pointer (0x2A12B0), set by the static constructor
-        uint8_t gap0A4[0x10];
+        uint8_t gap0A4[0xC];
+        uint32_t bodyRadius; // + 0xB0: the body's radius (float bits; BODY_SIZE's second value, 7.0 at reset; PickUpPoly's reach, at least 2.0)
         uint32_t shopTalkScale; // + 0xB4: a float the shop talk message position is scaled by (SetShopTalkMsgPos)
-        uint8_t gap0B8[0x4];
+        uint32_t bodySizeC; // + 0xB8: the body size's third value (float bits; BODY_SIZE's third, 60.0 at reset)
         uint32_t rootFrame; // + 0xBC: the model's root CFrame pointer (parts are searched by name in it; the motion's target)
         uint32_t partFrame; // + 0xC0: a second CFrame pointer, searched by name in motionDrive
-        uint8_t gap0C4[0x22C];
+        uint32_t texName0; // + 0xC4: the first of the four texture names (pointers, +0xC4..+0xD0, from the info file's IMG_END); the one DeleteExtendTexture reloads into the block
+        uint32_t texName1; // + 0xC8: the second texture name (pointer; 0 none)
+        uint32_t texName2; // + 0xCC: the third texture name (pointer; 0 none)
+        uint32_t texName3; // + 0xD0: the fourth texture name (pointer; 0 none)
+        uint32_t infoCopy; // + 0xD4: a copy of the character's info file (pointer, from the model's allocator; 0 none); its texture animations are read again from it
+        uint32_t infoSize; // + 0xD8: the info file copy's size in bytes
+        uint8_t gap0DC[0x1F0];
+        uint32_t frameData; // + 0x2CC: the model's animation frame data (AnimeDataInit's, made at the first MOTION; each motion's +0x60)
+        uint32_t shadowFrameData; // + 0x2D0: the shadow model's animation frame data (made at the first SHADOW_MOTION)
+        uint8_t gap2D4[0x1C];
         uint32_t motionFrame; // + 0x2F0: the motion's current frame (float bits; the opening starts at 5.0, 10.0, 60.0, 75.0, 160.0; held back by the motion's last frame)
         uint8_t gap2F4[0x4];
         uint32_t motionSpeed; // + 0x2F8: the motion's step per frame (float bits; 1.0 or the script's speed, cleared while held)
@@ -1914,23 +1998,80 @@ namespace dc::decomp
         uint32_t heldFrame; // + 0x318: the main character's frame (CFrame pointer) found by name for frameHeld
         uint8_t gap31C[0x14];
         uint32_t heldMode; // + 0x330: set to 2 together with frameHeld; used by motionDrive
-        uint8_t gap334[0x10];
+        uint8_t gap334[0xC];
+        uint32_t motion0Data; // + 0x340: motion 0's block (at +0x2E0) word +0x60: its frame data (0 at reset)
         uint32_t keyData; // + 0x344: pointer to the key data record passed to keyCtrl (its fields are read as ints turned to float)
-        uint8_t gap348[0x918];
+        uint32_t word348; // + 0x348: motion 0's block (at +0x2E0) word +0x68, zeroed at reset; used by Initialize
+        uint32_t word34C; // + 0x34C: motion 0's block (at +0x2E0) word +0x6C, zeroed at reset; used by Initialize
+        uint32_t word350; // + 0x350: motion 0's block (at +0x2E0) word +0x70, zeroed at reset; used by Initialize
+        uint32_t word354; // + 0x354: motion 0's block (at +0x2E0) word +0x74, zeroed at reset; used by Initialize
+        uint32_t word358; // + 0x358: motion 0's block (at +0x2E0) word +0x78, zeroed at reset; used by Initialize
+        uint8_t gap35C[0x64];
+        uint32_t shadowMotion0Data; // + 0x3C0: motion 0's shadow block (at +0x360) word +0x60: its frame data (0 at reset)
+        uint8_t gap3C4[0x1C];
+        uint32_t motionKeyStart; // + 0x3E0: the motions' first key frames (8 words from here, one per motion slot; -1 none, motion 0's 0 at reset)
+        uint8_t gap3E4[0x1C];
+        uint32_t motionKeyEnd; // + 0x400: the motions' last key frames (8 words from here; -1 none, motion 0's 0x100 at reset); a frame below it falls in that motion
+        uint8_t gap404[0x81C];
+        uint32_t motionTypes; // + 0xC20: the motion slots' blocks (8 pointers from here; slot 0 the built-in block at +0x2E0, the others +0x420 + 0x80n)
+        uint8_t gapC24[0x1C];
+        uint32_t shadowMotionTypes; // + 0xC40: the shadow's motion blocks (8 pointers from here; slot 0 the block at +0x360, the others +0x820 + 0x80n)
+        uint8_t gapC44[0x1C];
         uint32_t motionOverride; // + 0xC60: a float written to the motion entry's +8 when above 0 (-1.0 = none)
         uint32_t motionFlags; // + 0xC64: motion flags checked by Step (bit 1: clear the entry's step values; 2: clear them past a limit; 4: restart, cleared after use)
         uint32_t motionNo; // + 0xC68: the motion number played (negative = none), set from the battle action (0x1DC448C)
-        uint8_t gapC6C[0x4];
+        uint32_t wordC6C; // + 0xC6C: used by Initialize, __as
         uint32_t motionState; // + 0xC70: the motion's state set by Step (0 none, 1 changed, 2 playing, 3 in its last stretch); MenuMoveKey tests 3
-        uint8_t gapC74[0x24];
+        uint32_t cloths; // + 0xC74: the cloths (pointer to 4 CCloth pointers, normally its own at +0xC78; drawn and stepped when not 0)
+        uint8_t gapC78[0x20];
         uint32_t clothWind; // + 0xC98: the wind (CWind pointer, 0x1E2AC90 in the title) the cloth is blown by; copied into each cloth entry's +0x50
-        uint8_t gapC9C[0x514];
+        uint32_t lightDim; // + 0xC9C: 1 while the light scale (+0xCF0) runs down to its floor (+0xCFC), 0 while it runs back to 1.0 (the edit map's light kind 2)
+        uint32_t tintTarget; // + 0xCA0: the colour the tint (+0xCD0) moves to: 0 or 1 picks the vector at +0xCB0 or +0xCC0 (10 a frame); else the tint fades to 0
+        uint8_t gapCA4[0x2C];
+        uint32_t tintR; // + 0xCD0: the tint added to the ambient light: r (float bits; a vector with +0xCD4, +0xCD8, +0xCDC)
+        uint32_t tintG; // + 0xCD4: the tint's g (float bits)
+        uint32_t tintB; // + 0xCD8: the tint's b (float bits)
+        uint32_t tintW; // + 0xCDC: the tint's fourth word (copied with it)
+        uint32_t ambientAddR; // + 0xCE0: an extra amount added to the ambient light's r (float bits; a vector with +0xCE4, +0xCE8; the debug menu sets all three)
+        uint32_t ambientAddG; // + 0xCE4: the extra ambient's g (float bits)
+        uint32_t ambientAddB; // + 0xCE8: the extra ambient's b (float bits)
+        uint32_t ambientAlpha; // + 0xCEC: the ambient light's alpha when 0 or more (float bits; -1.0 = keep the scene's; villagers fade it 0..128)
+        uint32_t lightScale; // + 0xCF0: the light scale (float bits; below 1.0 the ambient and point lights are scaled by it; 1.0 at reset)
+        uint32_t wordCF4; // + 0xCF4: used by Initialize, __as
+        uint32_t wordCF8; // + 0xCF8: used by Initialize, __as
+        uint32_t lightScaleMin; // + 0xCFC: the light scale's floor while dimmed (float bits; a constant at reset)
+        uint8_t gapD00[0xD8];
+        uint32_t footSoundId; // + 0xDD8: the foot sound's kind (SetFootSoundID; SndPlayFootSound's first argument; negative = none)
+        uint32_t footSoundOn; // + 0xDDC: 1 while foot sounds play (FootSoundEnable; 1 at reset)
+        uint32_t footSoundWait; // + 0xDE0: frames before the next foot sound (5 after one plays; counts down to 0)
+        uint32_t eventsOn; // + 0xDE4: 1 while the motion's events play (EventEnable; 1 at reset)
+        uint8_t gapDE8[0x3C8];
     };
     static_assert(sizeof(CCharacter) == 0x11B0);
+    static_assert(offsetof(CCharacter, posX) == 0x10);
+    static_assert(offsetof(CCharacter, posY) == 0x14);
+    static_assert(offsetof(CCharacter, posZ) == 0x18);
+    static_assert(offsetof(CCharacter, posW) == 0x1C);
+    static_assert(offsetof(CCharacter, rotX) == 0x60);
+    static_assert(offsetof(CCharacter, rotY) == 0x64);
+    static_assert(offsetof(CCharacter, rotZ) == 0x68);
+    static_assert(offsetof(CCharacter, scaleX) == 0x90);
+    static_assert(offsetof(CCharacter, scaleY) == 0x94);
+    static_assert(offsetof(CCharacter, scaleZ) == 0x98);
     static_assert(offsetof(CCharacter, vtable) == 0xA0);
+    static_assert(offsetof(CCharacter, bodyRadius) == 0xB0);
     static_assert(offsetof(CCharacter, shopTalkScale) == 0xB4);
+    static_assert(offsetof(CCharacter, bodySizeC) == 0xB8);
     static_assert(offsetof(CCharacter, rootFrame) == 0xBC);
     static_assert(offsetof(CCharacter, partFrame) == 0xC0);
+    static_assert(offsetof(CCharacter, texName0) == 0xC4);
+    static_assert(offsetof(CCharacter, texName1) == 0xC8);
+    static_assert(offsetof(CCharacter, texName2) == 0xCC);
+    static_assert(offsetof(CCharacter, texName3) == 0xD0);
+    static_assert(offsetof(CCharacter, infoCopy) == 0xD4);
+    static_assert(offsetof(CCharacter, infoSize) == 0xD8);
+    static_assert(offsetof(CCharacter, frameData) == 0x2CC);
+    static_assert(offsetof(CCharacter, shadowFrameData) == 0x2D0);
     static_assert(offsetof(CCharacter, motionFrame) == 0x2F0);
     static_assert(offsetof(CCharacter, motionSpeed) == 0x2F8);
     static_assert(offsetof(CCharacter, stepMotion) == 0x304);
@@ -1939,12 +2080,43 @@ namespace dc::decomp
     static_assert(offsetof(CCharacter, frameHeld) == 0x314);
     static_assert(offsetof(CCharacter, heldFrame) == 0x318);
     static_assert(offsetof(CCharacter, heldMode) == 0x330);
+    static_assert(offsetof(CCharacter, motion0Data) == 0x340);
     static_assert(offsetof(CCharacter, keyData) == 0x344);
+    static_assert(offsetof(CCharacter, word348) == 0x348);
+    static_assert(offsetof(CCharacter, word34C) == 0x34C);
+    static_assert(offsetof(CCharacter, word350) == 0x350);
+    static_assert(offsetof(CCharacter, word354) == 0x354);
+    static_assert(offsetof(CCharacter, word358) == 0x358);
+    static_assert(offsetof(CCharacter, shadowMotion0Data) == 0x3C0);
+    static_assert(offsetof(CCharacter, motionKeyStart) == 0x3E0);
+    static_assert(offsetof(CCharacter, motionKeyEnd) == 0x400);
+    static_assert(offsetof(CCharacter, motionTypes) == 0xC20);
+    static_assert(offsetof(CCharacter, shadowMotionTypes) == 0xC40);
     static_assert(offsetof(CCharacter, motionOverride) == 0xC60);
     static_assert(offsetof(CCharacter, motionFlags) == 0xC64);
     static_assert(offsetof(CCharacter, motionNo) == 0xC68);
+    static_assert(offsetof(CCharacter, wordC6C) == 0xC6C);
     static_assert(offsetof(CCharacter, motionState) == 0xC70);
+    static_assert(offsetof(CCharacter, cloths) == 0xC74);
     static_assert(offsetof(CCharacter, clothWind) == 0xC98);
+    static_assert(offsetof(CCharacter, lightDim) == 0xC9C);
+    static_assert(offsetof(CCharacter, tintTarget) == 0xCA0);
+    static_assert(offsetof(CCharacter, tintR) == 0xCD0);
+    static_assert(offsetof(CCharacter, tintG) == 0xCD4);
+    static_assert(offsetof(CCharacter, tintB) == 0xCD8);
+    static_assert(offsetof(CCharacter, tintW) == 0xCDC);
+    static_assert(offsetof(CCharacter, ambientAddR) == 0xCE0);
+    static_assert(offsetof(CCharacter, ambientAddG) == 0xCE4);
+    static_assert(offsetof(CCharacter, ambientAddB) == 0xCE8);
+    static_assert(offsetof(CCharacter, ambientAlpha) == 0xCEC);
+    static_assert(offsetof(CCharacter, lightScale) == 0xCF0);
+    static_assert(offsetof(CCharacter, wordCF4) == 0xCF4);
+    static_assert(offsetof(CCharacter, wordCF8) == 0xCF8);
+    static_assert(offsetof(CCharacter, lightScaleMin) == 0xCFC);
+    static_assert(offsetof(CCharacter, footSoundId) == 0xDD8);
+    static_assert(offsetof(CCharacter, footSoundOn) == 0xDDC);
+    static_assert(offsetof(CCharacter, footSoundWait) == 0xDE0);
+    static_assert(offsetof(CCharacter, eventsOn) == 0xDE4);
     // the dungeon's main character
     constexpr uint32_t kCharaMain = 0x1EA1D20;
     inline CCharacter &charaMain(uint8_t *ram) { return *Ptr<CCharacter>{ram, kCharaMain}; }
@@ -2604,7 +2776,12 @@ namespace dc::decomp
     {
         uint32_t word00; // + 0x00: copied by BtCleatRandomMap's assignment of the map; no routine reads it through the map's pointer
         uint32_t word04; // + 0x04: copied by the map's assignment, as word00
-        uint8_t gap008[0x3A8];
+        uint8_t gap008[0x68];
+        uint32_t fireX; // + 0x70: the fire's x (float bits; the position, 4 floats, of the CFireOmni at + 0x50 (its + 0x20): DrawFire, DrawFireFreeStyle and DrawRaster set it to 10 x the place they work out before CFireOmni::DrawFire / DrawRaster)
+        uint32_t fireY; // + 0x74: the fire's y (float bits; as fireX)
+        uint32_t fireZ; // + 0x78: the fire's z (float bits; as fireX)
+        uint32_t fireW; // + 0x7C: the fire position's fourth float (1.0, set with fireX)
+        uint8_t gap080[0x330];
         uint32_t viewLevel; // + 0x3B0: the view level (float bits; TEIGI_VIEW_LEVEL sets it, GameInit too)
         uint32_t bgModelCount; // + 0x3B4: the BG models loaded (TEIGI_BG_MODEL: up to 6, their frames from + 0x478)
         uint32_t dummyModelCount; // + 0x3B8: the dummy models loaded (TEIGI_DUMMY_MODEL: up to 3, their frames from + 0x46C)
@@ -2637,6 +2814,10 @@ namespace dc::decomp
     static_assert(sizeof(DngMap) == 0x10B10);
     static_assert(offsetof(DngMap, word00) == 0x0);
     static_assert(offsetof(DngMap, word04) == 0x4);
+    static_assert(offsetof(DngMap, fireX) == 0x70);
+    static_assert(offsetof(DngMap, fireY) == 0x74);
+    static_assert(offsetof(DngMap, fireZ) == 0x78);
+    static_assert(offsetof(DngMap, fireW) == 0x7C);
     static_assert(offsetof(DngMap, viewLevel) == 0x3B0);
     static_assert(offsetof(DngMap, bgModelCount) == 0x3B4);
     static_assert(offsetof(DngMap, dummyModelCount) == 0x3B8);
@@ -2664,6 +2845,10 @@ namespace dc::decomp
     {
         uint32_t &word00;
         uint32_t &word04;
+        uint32_t &fireX;
+        uint32_t &fireY;
+        uint32_t &fireZ;
+        uint32_t &fireW;
         uint32_t &viewLevel;
         uint32_t &bgModelCount;
         uint32_t &dummyModelCount;
@@ -2693,8 +2878,8 @@ namespace dc::decomp
     {
         const uint32_t o = kMainDungeonMap;
         if (uint8_t *p = viewWhole(ram, o, 0x10B10))
-            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x3B0), *reinterpret_cast<uint32_t *>(p + 0x3B4), *reinterpret_cast<uint32_t *>(p + 0x3B8), *reinterpret_cast<uint32_t *>(p + 0x460), *reinterpret_cast<uint32_t *>(p + 0x464), *reinterpret_cast<uint32_t *>(p + 0x468), *reinterpret_cast<uint32_t *>(p + 0x46C), *reinterpret_cast<uint32_t *>(p + 0x470), *reinterpret_cast<uint32_t *>(p + 0x474), *reinterpret_cast<uint32_t *>(p + 0xB650), *reinterpret_cast<uint32_t *>(p + 0xBC60), *reinterpret_cast<uint32_t *>(p + 0xBC64), *reinterpret_cast<uint32_t *>(p + 0xBC68), *reinterpret_cast<uint32_t *>(p + 0xBC6C), *reinterpret_cast<uint32_t *>(p + 0xBC70), *reinterpret_cast<uint32_t *>(p + 0xBC74), *reinterpret_cast<uint32_t *>(p + 0xBC78), *reinterpret_cast<uint32_t *>(p + 0xBC7C), *reinterpret_cast<uint32_t *>(p + 0xBD80), *reinterpret_cast<uint32_t *>(p + 0xBD84), *reinterpret_cast<uint32_t *>(p + 0xBD88), *reinterpret_cast<uint32_t *>(p + 0xBDEC)};
-        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x3B0}, *Ptr<uint32_t>{ram, o + 0x3B4}, *Ptr<uint32_t>{ram, o + 0x3B8}, *Ptr<uint32_t>{ram, o + 0x460}, *Ptr<uint32_t>{ram, o + 0x464}, *Ptr<uint32_t>{ram, o + 0x468}, *Ptr<uint32_t>{ram, o + 0x46C}, *Ptr<uint32_t>{ram, o + 0x470}, *Ptr<uint32_t>{ram, o + 0x474}, *Ptr<uint32_t>{ram, o + 0xB650}, *Ptr<uint32_t>{ram, o + 0xBC60}, *Ptr<uint32_t>{ram, o + 0xBC64}, *Ptr<uint32_t>{ram, o + 0xBC68}, *Ptr<uint32_t>{ram, o + 0xBC6C}, *Ptr<uint32_t>{ram, o + 0xBC70}, *Ptr<uint32_t>{ram, o + 0xBC74}, *Ptr<uint32_t>{ram, o + 0xBC78}, *Ptr<uint32_t>{ram, o + 0xBC7C}, *Ptr<uint32_t>{ram, o + 0xBD80}, *Ptr<uint32_t>{ram, o + 0xBD84}, *Ptr<uint32_t>{ram, o + 0xBD88}, *Ptr<uint32_t>{ram, o + 0xBDEC}};
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x70), *reinterpret_cast<uint32_t *>(p + 0x74), *reinterpret_cast<uint32_t *>(p + 0x78), *reinterpret_cast<uint32_t *>(p + 0x7C), *reinterpret_cast<uint32_t *>(p + 0x3B0), *reinterpret_cast<uint32_t *>(p + 0x3B4), *reinterpret_cast<uint32_t *>(p + 0x3B8), *reinterpret_cast<uint32_t *>(p + 0x460), *reinterpret_cast<uint32_t *>(p + 0x464), *reinterpret_cast<uint32_t *>(p + 0x468), *reinterpret_cast<uint32_t *>(p + 0x46C), *reinterpret_cast<uint32_t *>(p + 0x470), *reinterpret_cast<uint32_t *>(p + 0x474), *reinterpret_cast<uint32_t *>(p + 0xB650), *reinterpret_cast<uint32_t *>(p + 0xBC60), *reinterpret_cast<uint32_t *>(p + 0xBC64), *reinterpret_cast<uint32_t *>(p + 0xBC68), *reinterpret_cast<uint32_t *>(p + 0xBC6C), *reinterpret_cast<uint32_t *>(p + 0xBC70), *reinterpret_cast<uint32_t *>(p + 0xBC74), *reinterpret_cast<uint32_t *>(p + 0xBC78), *reinterpret_cast<uint32_t *>(p + 0xBC7C), *reinterpret_cast<uint32_t *>(p + 0xBD80), *reinterpret_cast<uint32_t *>(p + 0xBD84), *reinterpret_cast<uint32_t *>(p + 0xBD88), *reinterpret_cast<uint32_t *>(p + 0xBDEC)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x70}, *Ptr<uint32_t>{ram, o + 0x74}, *Ptr<uint32_t>{ram, o + 0x78}, *Ptr<uint32_t>{ram, o + 0x7C}, *Ptr<uint32_t>{ram, o + 0x3B0}, *Ptr<uint32_t>{ram, o + 0x3B4}, *Ptr<uint32_t>{ram, o + 0x3B8}, *Ptr<uint32_t>{ram, o + 0x460}, *Ptr<uint32_t>{ram, o + 0x464}, *Ptr<uint32_t>{ram, o + 0x468}, *Ptr<uint32_t>{ram, o + 0x46C}, *Ptr<uint32_t>{ram, o + 0x470}, *Ptr<uint32_t>{ram, o + 0x474}, *Ptr<uint32_t>{ram, o + 0xB650}, *Ptr<uint32_t>{ram, o + 0xBC60}, *Ptr<uint32_t>{ram, o + 0xBC64}, *Ptr<uint32_t>{ram, o + 0xBC68}, *Ptr<uint32_t>{ram, o + 0xBC6C}, *Ptr<uint32_t>{ram, o + 0xBC70}, *Ptr<uint32_t>{ram, o + 0xBC74}, *Ptr<uint32_t>{ram, o + 0xBC78}, *Ptr<uint32_t>{ram, o + 0xBC7C}, *Ptr<uint32_t>{ram, o + 0xBD80}, *Ptr<uint32_t>{ram, o + 0xBD84}, *Ptr<uint32_t>{ram, o + 0xBD88}, *Ptr<uint32_t>{ram, o + 0xBDEC}};
     }
     // the ura (back) dungeon's map: a field-by-field copy of the main map made by BtCleatRandomMap, then rebuilt with its own events
     constexpr uint32_t kUraDungeonMap = 0x1DD56F0;
@@ -2937,12 +3122,27 @@ namespace dc::decomp
     // The title menu's cursor (CCursol, 0x1E5DF40..0x1E5DF63 in .bss; src/title.cpp, CCursol::Init/Move/Set): a typed view.
     struct CCursol
     {
-        uint8_t gap000[0x1C];
+        uint32_t posY; // + 0x00: the cursor's place (float bits; 288.0 from Init; Move brings it a quarter of the way to targetY each frame, onto it within 1.0; GetPos returns it as an int)
+        uint32_t targetY; // + 0x04: the place the cursor moves to (float bits; 288.0 from Init; Set)
+        uint32_t rowLevel0; // + 0x08: the first row's level (5 ints in a row, one per row: Move raises the selected row's by 8 while under 127, lowers the others by 8 to 0)
+        uint32_t rowLevel1; // + 0x0C: the second row's level (as rowLevel0)
+        uint32_t rowLevel2; // + 0x10: the third row's level (as rowLevel0)
+        uint32_t rowLevel3; // + 0x14: the fourth row's level (as rowLevel0)
+        uint32_t rowLevel4; // + 0x18: the fifth row's level (as rowLevel0)
         uint32_t selected; // + 0x1C: the menu's selected row (0..2, wrapped by the pad's up/down)
-        uint8_t gap020[0x4];
+        uint8_t arrived; // + 0x20: a byte Move sets to 1 when the cursor reaches targetY, else 0
+        uint8_t gap021[0x3];
     };
     static_assert(sizeof(CCursol) == 0x24);
+    static_assert(offsetof(CCursol, posY) == 0x0);
+    static_assert(offsetof(CCursol, targetY) == 0x4);
+    static_assert(offsetof(CCursol, rowLevel0) == 0x8);
+    static_assert(offsetof(CCursol, rowLevel1) == 0xC);
+    static_assert(offsetof(CCursol, rowLevel2) == 0x10);
+    static_assert(offsetof(CCursol, rowLevel3) == 0x14);
+    static_assert(offsetof(CCursol, rowLevel4) == 0x18);
     static_assert(offsetof(CCursol, selected) == 0x1C);
+    static_assert(offsetof(CCursol, arrived) == 0x20);
     // the title menu's cursor
     constexpr uint32_t kTitleCursol = 0x1E5DF40;
     inline CCursol &titleCursol(uint8_t *ram) { return *Ptr<CCursol>{ram, kTitleCursol}; }
@@ -3304,17 +3504,19 @@ namespace dc::decomp
     struct CScript
     {
         uint32_t step; // + 0x00: the script's step (the scene's number the cues, sounds and draws switch on; the opening's and the title scenes')
-        uint32_t word04; // + 0x04: a step number compared with the step (the rush's MotionProcess moves its scene slot on while they differ); used by MotionProcess
+        uint32_t word04; // + 0x04: a step number compared with the step (the rush's MotionProcess moves its scene slot on while they differ); -1 at Load; used by Load, MotionProcess
         uint32_t fadeRequest; // + 0x08: the fade the script asks for (1 in, 2 out, 3 and 4 the same at once; cleared once started)
         uint32_t fadeTime; // + 0x0C: the requested fade's time (float bits)
-        uint8_t byte10; // + 0x10: used by OpA_DrawProcess and the title rush's draw (a byte tested before drawing)
+        uint8_t halted; // + 0x10: non-zero: Step runs nothing (a script command sets 1; Load clears it); also tested by OpA_DrawProcess and the title rush's draw
         uint8_t gap011[0x3];
         uint32_t cue; // + 0x14: a cue value the script sets (1: a flash or music ease, 2: the title's cloud rises, 3 and 5 other scene cues; the instructions' page number)
         uint32_t act; // + 0x18: the act's number (0..9; the opening's table of OpA..OpD, the title scenes' draw mode DrawProcA..I)
         uint32_t dataLoad; // + 0x1C: the act or mode whose background data is to be read next (-1 none)
         uint32_t initAct; // + 0x20: the act or mode whose set-up (InitProc) is to run next (-1 none)
         uint32_t waiting; // + 0x24: 1 while the script waits for a key (the subtitles' time runs at twice the speed; the title's WaitKeyProcess)
-        uint8_t gap028[0x8];
+        uint32_t waitTime; // + 0x28: the script's wait (float bits): Step runs commands only while it is below 1.0, else takes motionSpeed (+0x4E4) off; held at 1.0 + speed while +0x24 is set; a command sets it
+        uint8_t byte2C; // + 0x2C: cleared by Load; no other use seen
+        uint8_t gap02D[0x3];
         uint8_t entry0On; // + 0x30: the 52-byte entry table's (at +0x30) entry 0: its on flag
         uint8_t gap031[0x33];
         uint8_t entry1On; // + 0x64: the 52-byte entry table's (at +0x30) entry 1: its on flag (the opening scene C: the cloth character)
@@ -3380,17 +3582,17 @@ namespace dc::decomp
         uint32_t messageTime; // + 0x4F0: the message's time left (float bits; runs down by the speed)
         uint32_t messageX; // + 0x4F4: the message window's x
         uint32_t messageY; // + 0x4F8: the message window's y
-        uint8_t gap4FC[0x4];
+        uint32_t word4FC; // + 0x4FC: a message command's argument (CheckScript sets it from the argument, or -1)
         uint32_t pointerX; // + 0x500: the message window's pointer tail x (0 = none)
         uint32_t pointerY; // + 0x504: the message window's pointer tail y
-        uint32_t word508; // + 0x508: copied to the message window's word 0x1E0E4A8; used by DrawMess
+        uint32_t messageAutoFrames; // + 0x508: the message window's page auto-advance frames (40 at Load; a command sets it; DrawMess copies it to the window's pageAutoFrames, 0x1E0E4A8)
         uint8_t gap50C[0x4];
         uint32_t clearIndex; // + 0x510: the index of the table entry (at +0x550) OpC_DrawProcess clears
         uint8_t clearPending; // + 0x514: 1 when that entry is to be cleared (cleared once done)
         uint8_t gap515[0x4B];
         uint32_t beamPoint; // + 0x560: the demon beam's current body point (0..5)
         uint8_t beamOn; // + 0x564: 1 while the demon beam is on
-        uint8_t byte565; // + 0x565: used by MajinBeemProcess (tested before the beam's points are copied)
+        uint8_t byte565; // + 0x565: 1 when a command's argument is -1.0, else 0 (CheckScript); MajinBeemProcess tests it before the beam's points are copied
         uint8_t gap566[0x6A];
         uint32_t seKind; // + 0x5D0: the sound effect asked for (0: SE 14, 1: SE 12)
         uint32_t seArg; // + 0x5D4: the sound effect's argument (OpPlayVolSE's, SE_Stop's)
@@ -3398,19 +3600,22 @@ namespace dc::decomp
         uint32_t fadeArg; // + 0x5DC: the music fade's argument (CSound::Fade's last)
         uint32_t seStop; // + 0x5E0: 1 when the sound effect is to be stopped (cleared once done)
         uint32_t musicFadeOut; // + 0x5E4: the music's fade-out time (non-zero asks it; cleared once done; the title's fade request too)
-        uint8_t gap5E8[0xDD18];
+        uint32_t scriptSize; // + 0x5E8: the script's size in bytes (LoadFile's size output; CScript::SkipSpace stops at it)
+        uint8_t gap5EC[0xDD14];
     };
     static_assert(sizeof(CScript) == 0xE300);
     static_assert(offsetof(CScript, step) == 0x0);
     static_assert(offsetof(CScript, word04) == 0x4);
     static_assert(offsetof(CScript, fadeRequest) == 0x8);
     static_assert(offsetof(CScript, fadeTime) == 0xC);
-    static_assert(offsetof(CScript, byte10) == 0x10);
+    static_assert(offsetof(CScript, halted) == 0x10);
     static_assert(offsetof(CScript, cue) == 0x14);
     static_assert(offsetof(CScript, act) == 0x18);
     static_assert(offsetof(CScript, dataLoad) == 0x1C);
     static_assert(offsetof(CScript, initAct) == 0x20);
     static_assert(offsetof(CScript, waiting) == 0x24);
+    static_assert(offsetof(CScript, waitTime) == 0x28);
+    static_assert(offsetof(CScript, byte2C) == 0x2C);
     static_assert(offsetof(CScript, entry0On) == 0x30);
     static_assert(offsetof(CScript, entry1On) == 0x64);
     static_assert(offsetof(CScript, entry2On) == 0x98);
@@ -3449,9 +3654,10 @@ namespace dc::decomp
     static_assert(offsetof(CScript, messageTime) == 0x4F0);
     static_assert(offsetof(CScript, messageX) == 0x4F4);
     static_assert(offsetof(CScript, messageY) == 0x4F8);
+    static_assert(offsetof(CScript, word4FC) == 0x4FC);
     static_assert(offsetof(CScript, pointerX) == 0x500);
     static_assert(offsetof(CScript, pointerY) == 0x504);
-    static_assert(offsetof(CScript, word508) == 0x508);
+    static_assert(offsetof(CScript, messageAutoFrames) == 0x508);
     static_assert(offsetof(CScript, clearIndex) == 0x510);
     static_assert(offsetof(CScript, clearPending) == 0x514);
     static_assert(offsetof(CScript, beamPoint) == 0x560);
@@ -3463,6 +3669,7 @@ namespace dc::decomp
     static_assert(offsetof(CScript, fadeArg) == 0x5DC);
     static_assert(offsetof(CScript, seStop) == 0x5E0);
     static_assert(offsetof(CScript, musicFadeOut) == 0x5E4);
+    static_assert(offsetof(CScript, scriptSize) == 0x5E8);
     // the opening's script (its steps, acts, motions, subtitles and sound requests)
     constexpr uint32_t kOpScript = 0x1DE1B00;
     inline CScript &opScript(uint8_t *ram) { return *Ptr<CScript>{ram, kOpScript}; }
@@ -3548,12 +3755,38 @@ namespace dc::decomp
     // The town's follow camera (EditCamera, 0x1D34840 in .bss; a CCameraFollow, 752 bytes; src/editinit.cpp): a typed view.
     struct CCameraFollow
     {
-        uint8_t gap000[0x2B4];
+        uint8_t gap000[0x2A8];
+        uint32_t speed; // + 0x2A8: the camera's speed (float bits; CCamera's constructor argument, 1.0 when 0 or less): Step turns angle toward angleTarget by speed / 2 (at most all the way), and at once under gp - 0x7F0C
+        uint32_t angleH; // + 0x2AC: the horizontal angle CCamera::Step works out (float bits): when following is off, Step copies it into angleTarget and angle
+        uint8_t gap2B0[0x4];
         uint32_t word2B4; // + 0x2B4: a float the CCamera constructor sets (gp - 0x7F34); 1.0 from EditInit; used by EditInit
-        uint8_t gap2B8[0x38];
+        uint32_t vtable; // + 0x2B8: the vtable pointer (CCameraFollow's, 0x2A1090; CCamera's 0x2A10B0 before; set by __ct and __dt)
+        uint8_t gap2BC[0x4];
+        uint32_t followX; // + 0x2C0: the point followed's x (float bits; a 4-float vector from + 0x2C0: SetFollow; the eye is placed around it at distance and angle, and looked at)
+        uint32_t followY; // + 0x2C4: the point followed's y (float bits; the eye's y is it + height)
+        uint32_t followZ; // + 0x2C8: the point followed's z (float bits)
+        uint32_t followW; // + 0x2CC: the point followed's fourth float (copied by __as; Stay copies the camera's next look-at point (+ 0x290) into the 4 floats while following)
+        uint32_t distance; // + 0x2D0: the distance from the point followed (float bits; SetDistance, AddDistance, the constructor's first float)
+        uint32_t height; // + 0x2D4: the height above the point followed (float bits; SetHeight, AddHeight, the constructor's second float)
+        uint32_t angleTarget; // + 0x2D8: the angle around the point followed that Step turns to (float bits; SetAngle, AddAngle, the constructor's third float)
+        uint32_t angle; // + 0x2DC: the angle around the point followed it is at (float bits; SetAngleSoon sets both, GetAngle returns it)
+        uint32_t following; // + 0x2E0: whether it follows the point (1 from the constructor and FollowOn, 0 from FollowOff): Step and Stay place the camera only then
+        uint8_t gap2E4[0xC];
     };
     static_assert(sizeof(CCameraFollow) == 0x2F0);
+    static_assert(offsetof(CCameraFollow, speed) == 0x2A8);
+    static_assert(offsetof(CCameraFollow, angleH) == 0x2AC);
     static_assert(offsetof(CCameraFollow, word2B4) == 0x2B4);
+    static_assert(offsetof(CCameraFollow, vtable) == 0x2B8);
+    static_assert(offsetof(CCameraFollow, followX) == 0x2C0);
+    static_assert(offsetof(CCameraFollow, followY) == 0x2C4);
+    static_assert(offsetof(CCameraFollow, followZ) == 0x2C8);
+    static_assert(offsetof(CCameraFollow, followW) == 0x2CC);
+    static_assert(offsetof(CCameraFollow, distance) == 0x2D0);
+    static_assert(offsetof(CCameraFollow, height) == 0x2D4);
+    static_assert(offsetof(CCameraFollow, angleTarget) == 0x2D8);
+    static_assert(offsetof(CCameraFollow, angle) == 0x2DC);
+    static_assert(offsetof(CCameraFollow, following) == 0x2E0);
     // the town's follow camera (EditCamera)
     constexpr uint32_t kEditCamera = 0x1D34840;
     inline CCameraFollow &editCamera(uint8_t *ram) { return *Ptr<CCameraFollow>{ram, kEditCamera}; }
@@ -3565,10 +3798,25 @@ namespace dc::decomp
     {
         uint8_t gap000[0xA0];
         uint32_t vtable; // + 0xA0: the vtable pointer (CHitMark's, 0x2A1720), set by the static constructor
-        uint8_t gap0A4[0x5BC];
+        uint8_t gap0A4[0x51C];
+        uint32_t fadeStep; // + 0x5C0: taken off each spark's life (+0x4B0) every step; a spark ends at 0.1 or less (Set's 2nd float, float bits)
+        uint32_t spread; // + 0x5C4: the sparks' random velocity spread (Set's 1st float; Step takes gp-0x7F00 off it each step; float bits)
+        uint32_t fallAccel; // + 0x5C8: taken off each spark's y velocity (+0x2B4) every step (Set's 3rd float; float bits)
+        uint32_t speed; // + 0x5CC: scales the normalized direction the sparks fly in (Set's 4th float; float bits)
+        uint8_t gap5D0[0x84];
+        uint32_t sparkCount; // + 0x654: the sparks Step and Draw run through (Set sets 32; Step takes 1 off as each ends)
+        uint32_t kind; // + 0x658: the mark's kind (Set's int; Draw picks its sprite by 2, 3, 4 or other)
+        uint32_t floorY; // + 0x65C: the floor's y: a spark at or below it has its y velocity scaled by gp-0x7F04 (Set's 5th float; float bits)
     };
     static_assert(sizeof(CHitMark) == 0x660);
     static_assert(offsetof(CHitMark, vtable) == 0xA0);
+    static_assert(offsetof(CHitMark, fadeStep) == 0x5C0);
+    static_assert(offsetof(CHitMark, spread) == 0x5C4);
+    static_assert(offsetof(CHitMark, fallAccel) == 0x5C8);
+    static_assert(offsetof(CHitMark, speed) == 0x5CC);
+    static_assert(offsetof(CHitMark, sparkCount) == 0x654);
+    static_assert(offsetof(CHitMark, kind) == 0x658);
+    static_assert(offsetof(CHitMark, floorY) == 0x65C);
     // the dungeon's weapon crash effect (WeaponCrashEffect)
     constexpr uint32_t kWeaponCrashEffect = 0x1EBDAE0;
     inline CHitMark &weaponCrashEffect(uint8_t *ram) { return *Ptr<CHitMark>{ram, kWeaponCrashEffect}; }
@@ -3615,12 +3863,82 @@ namespace dc::decomp
     // The interior's map parts (InteriorParts, 10 CMapParts of 0x2A0 bytes at 0x1D4D5F0 in .bss/.data; src/editin.cpp EditInLoop, LoadData): a typed view.
     struct CMapParts
     {
-        uint8_t gap000[0xB0];
+        uint8_t gap000[0x10];
+        uint32_t positionX; // + 0x10: the position's x (CObject's; float bits; a vector at +0x10)
+        uint32_t positionY; // + 0x14: the position's y (CObject's; float bits)
+        uint32_t positionZ; // + 0x18: the position's z (CObject's; float bits)
+        uint8_t gap01C[0x44];
+        uint32_t rotationX; // + 0x60: the rotation's x (CObject's; float bits, radians; a vector at +0x60)
+        uint32_t rotationY; // + 0x64: the rotation's y (CObject's; float bits, radians; turns x pi/2; CheckBox uses it)
+        uint32_t rotationZ; // + 0x68: the rotation's z (CObject's; float bits, radians)
+        uint8_t gap06C[0x34];
+        uint32_t vtable; // + 0xA0: the vtable pointer (CObject's slot; its +0x14 is SetPosition, +0x30 SetRotation)
+        uint8_t gap0A4[0xC];
         uint32_t frame; // + 0xB0: the part's CFrame pointer (EditInLoop's SetCameraPos frame; LoadData copies each part's into its map record's +0x14)
-        uint8_t gap0B4[0x198C];
+        uint8_t gap0B4[0x10];
+        uint32_t shown; // + 0xC4: flag: the part is drawn (CObjectFrame's; Draw and DrawLOD skip it at 0)
+        uint8_t gap0C8[0x20];
+        uint32_t index; // + 0xE8: the object's number in its table (CMapObject's; -1 free)
+        uint8_t gap0EC[0x4];
+        uint32_t partsNo; // + 0xF0: its number in the town parts table edBuildParts (GetPartsInfo's index; -1 by Initialize)
+        uint32_t areaNo; // + 0xF4: the edit area it stands in (-1 by Initialize)
+        uint32_t turns; // + 0xF8: its direction in quarter turns (SetRotY sets it and the rotation's y; GetWidth and GetHeight swap on odd turns)
+        uint32_t lastLodFrame; // + 0xFC: the last non-null frame of the four at +0xB0
+        uint32_t word100; // + 0x100: used by Initialize (0 there)
+        uint32_t subFrame; // + 0x104: a further frame (CFrameVu1 *; FrameObjectOnOff switches it; CopyCMapParts copies it)
+        uint32_t partsInfo; // + 0x108: the part's info record (width at +0x1C, depth at +0x20, data at +0xE4; 0 none)
+        uint32_t word10C; // + 0x10C: used by LoadPTS (a count from the PTS file's +0x74, of the 0xC0-byte entries at +0x110)
+        uint32_t word110; // + 0x110: used by LoadPTS (a pointer from the PTS file's +0x70, to 0xC0-byte entries)
+        uint32_t word114; // + 0x114: used by SetMapParts (a map record's +0x240)
+        uint32_t word118; // + 0x118: used by SetMapParts (a map record's +0x244; checked for 1 and 5)
+        uint32_t liftY; // + 0x11C: the raise DrawLOD draws it by (float bits; a map record's +0x264: above 1 a fixed lift, else the view depth / 1000 times this)
+        uint32_t word120; // + 0x120: used by Initialize (-1.0 there)
+        uint8_t gap124[0xC];
+        uint32_t bboxMaxX; // + 0x130: the bounds' largest x (float bits; a vector at +0x130 from VectorMaxMin in LoadPTS)
+        uint8_t gap134[0x4];
+        uint32_t bboxMaxZ; // + 0x138: the bounds' largest z (float bits)
+        uint32_t bboxMaxW; // + 0x13C: the bounds' largest w (float bits, 1.0)
+        uint32_t bboxMinX; // + 0x140: the bounds' smallest x (float bits; a vector at +0x140)
+        uint8_t gap144[0x4];
+        uint32_t bboxMinZ; // + 0x148: the bounds' smallest z (float bits)
+        uint32_t bboxMinW; // + 0x14C: the bounds' smallest w (float bits, 1.0)
+        uint8_t gap150[0x80];
+        uint32_t unitSize; // + 0x1D0: its edit area's grid unit size (float bits)
+        uint32_t word1D4; // + 0x1D4: used by Initialize (0 there)
+        uint8_t gap1D8[0x1868];
     };
     static_assert(sizeof(CMapParts) == 0x1A40);
+    static_assert(offsetof(CMapParts, positionX) == 0x10);
+    static_assert(offsetof(CMapParts, positionY) == 0x14);
+    static_assert(offsetof(CMapParts, positionZ) == 0x18);
+    static_assert(offsetof(CMapParts, rotationX) == 0x60);
+    static_assert(offsetof(CMapParts, rotationY) == 0x64);
+    static_assert(offsetof(CMapParts, rotationZ) == 0x68);
+    static_assert(offsetof(CMapParts, vtable) == 0xA0);
     static_assert(offsetof(CMapParts, frame) == 0xB0);
+    static_assert(offsetof(CMapParts, shown) == 0xC4);
+    static_assert(offsetof(CMapParts, index) == 0xE8);
+    static_assert(offsetof(CMapParts, partsNo) == 0xF0);
+    static_assert(offsetof(CMapParts, areaNo) == 0xF4);
+    static_assert(offsetof(CMapParts, turns) == 0xF8);
+    static_assert(offsetof(CMapParts, lastLodFrame) == 0xFC);
+    static_assert(offsetof(CMapParts, word100) == 0x100);
+    static_assert(offsetof(CMapParts, subFrame) == 0x104);
+    static_assert(offsetof(CMapParts, partsInfo) == 0x108);
+    static_assert(offsetof(CMapParts, word10C) == 0x10C);
+    static_assert(offsetof(CMapParts, word110) == 0x110);
+    static_assert(offsetof(CMapParts, word114) == 0x114);
+    static_assert(offsetof(CMapParts, word118) == 0x118);
+    static_assert(offsetof(CMapParts, liftY) == 0x11C);
+    static_assert(offsetof(CMapParts, word120) == 0x120);
+    static_assert(offsetof(CMapParts, bboxMaxX) == 0x130);
+    static_assert(offsetof(CMapParts, bboxMaxZ) == 0x138);
+    static_assert(offsetof(CMapParts, bboxMaxW) == 0x13C);
+    static_assert(offsetof(CMapParts, bboxMinX) == 0x140);
+    static_assert(offsetof(CMapParts, bboxMinZ) == 0x148);
+    static_assert(offsetof(CMapParts, bboxMinW) == 0x14C);
+    static_assert(offsetof(CMapParts, unitSize) == 0x1D0);
+    static_assert(offsetof(CMapParts, word1D4) == 0x1D4);
     // the interior's map parts (an array of 10 CMapParts, 0x2A0 bytes each)
     constexpr uint32_t kInteriorMapParts = 0x1D4D5F0;
     inline CMapParts &interiorMapParts(uint8_t *ram) { return *Ptr<CMapParts>{ram, kInteriorMapParts}; }
@@ -3631,10 +3949,13 @@ namespace dc::decomp
     struct CRandomItem
     {
         uint32_t freeMapTexture; // + 0x00: the free map's texture (dunFreeMapTexture), set when a floor is built
-        uint8_t gap004[0x61C];
+        uint8_t gap004[0x48C];
+        uint32_t phase; // + 0x490: a phase (float bits): Step adds gp-0x7A64 and takes pi off past pi; CheckID zeroes it when no item slot is free
+        uint8_t gap494[0x18C];
     };
     static_assert(sizeof(CRandomItem) == 0x620);
     static_assert(offsetof(CRandomItem, freeMapTexture) == 0x0);
+    static_assert(offsetof(CRandomItem, phase) == 0x490);
     // the dungeon's main random items (CRandomItem; dunRandomItem)
     constexpr uint32_t kMainRandomItem = 0x1EA76C0;
     inline CRandomItem &mainRandomItem(uint8_t *ram) { return *Ptr<CRandomItem>{ram, kMainRandomItem}; }
@@ -3647,11 +3968,13 @@ namespace dc::decomp
     // The dungeon's main character's shot effect (CharaMainEffect, 0x1E8DA60 in the dungeon overlay's .bss; a CSHOT_EFFECT, 41,312 bytes: a CCharacter at +0x10 and eight more at +0x11C0; src/overlaystatics.cpp): a typed view.
     struct CShotEffect
     {
-        uint8_t gap000[0xB0];
+        uint32_t shotData; // + 0x00: the effect's BT_SHOT_EFFECT record (a pointer; Entry and Entry2 store their first argument, only when it is 0; 0 from Initialize = no effect: Draw draws nothing, Set prints an error; SetAttribute writes the record's + 0x40)
+        uint8_t gap004[0xAC];
         uint32_t charaVtable; // + 0xB0: the vtable pointer of the CCharacter at +0x10 (CCharacter's, 0x2A12B0), set by the static constructor
         uint8_t gap0B4[0xA0AC];
     };
     static_assert(sizeof(CShotEffect) == 0xA160);
+    static_assert(offsetof(CShotEffect, shotData) == 0x0);
     static_assert(offsetof(CShotEffect, charaVtable) == 0xB0);
     // the dungeon's main character's shot effect (CharaMainEffect)
     constexpr uint32_t kCharaMainEffect = 0x1E8DA60;
@@ -3667,11 +3990,15 @@ namespace dc::decomp
     {
         uint32_t entries; // + 0x00: pointer to the SPRITE_TABLE entries (0x38 bytes each; Initialize's argument; 0 from the static constructor)
         uint32_t count; // + 0x04: the entries (at most 16; 0 from the static constructor)
-        uint8_t gap008[0x8C];
+        uint8_t gap008[0x84];
+        uint32_t nextFree; // + 0x8C: the next free SPRITE_TABLE entry (GetNext hands it out and moves it on 0x38; ClearPointer sets it back to + 0)
+        uint32_t entriesEnd; // + 0x90: the entries' end (+ 0 + Initialize's second argument * 0x38): GetNext gives 0 from here
     };
     static_assert(sizeof(CSpriteTable) == 0x94);
     static_assert(offsetof(CSpriteTable, entries) == 0x0);
     static_assert(offsetof(CSpriteTable, count) == 0x4);
+    static_assert(offsetof(CSpriteTable, nextFree) == 0x8C);
+    static_assert(offsetof(CSpriteTable, entriesEnd) == 0x90);
     // the town's sprite table (SpriteTable)
     constexpr uint32_t kSpriteTable = 0x1D48E70;
     inline CSpriteTable &spriteTable(uint8_t *ram) { return *Ptr<CSpriteTable>{ram, kSpriteTable}; }
@@ -6039,6 +6366,2319 @@ namespace dc::decomp
     constexpr uint32_t kTopThreadRequest = 0x2A53A0;
     inline TopThreadRequest &topThreadRequest(uint8_t *ram) { return *Ptr<TopThreadRequest>{ram, kTopThreadRequest}; }
     // </view TopThreadRequest>
+
+    // <view C3DSprite>
+    // A 3D billboard sprite: a position, a size, a texture rectangle and colour, drawn with set3DSprite.
+    struct C3DSprite
+    {
+        uint8_t gap000[0xC];
+        uint32_t posW; // + 0x0C: the position's w (float bits; Draw writes 1.0; the position vector starts at +0)
+        uint32_t width; // + 0x10: the sprite's width (float bits; given to MGRotTransPers3DSprite)
+        uint32_t height; // + 0x14: the sprite's height (float bits; given to MGRotTransPers3DSprite)
+        uint32_t texture; // + 0x18: the CTexture drawn (none: nothing is drawn)
+        uint8_t gap01C[0x4];
+        uint32_t texRectX; // + 0x20: the texture rectangle's x (a CRect<int> given to set3DSprite)
+        uint32_t texRectY; // + 0x24: the texture rectangle's y
+        uint32_t texRectW; // + 0x28: the texture rectangle's width
+        uint32_t texRectH; // + 0x2C: the texture rectangle's height
+        uint8_t colorR; // + 0x30: the sprite's red (spRGBA; 0x80 by default)
+        uint8_t colorG; // + 0x31: the sprite's green (0x80 by default)
+        uint8_t colorB; // + 0x32: the sprite's blue (0x80 by default)
+        uint8_t colorA; // + 0x33: the sprite's alpha (0x80 by default)
+        uint32_t alphaBlend; // + 0x34: above 0: Draw sets the GS ALPHA register (alpha blending)
+        uint32_t zBuffer; // + 0x38: non-zero: Draw sets the GS ZBUF register
+    };
+    static_assert(sizeof(C3DSprite) == 0x3C);
+    static_assert(offsetof(C3DSprite, posW) == 0xC);
+    static_assert(offsetof(C3DSprite, width) == 0x10);
+    static_assert(offsetof(C3DSprite, height) == 0x14);
+    static_assert(offsetof(C3DSprite, texture) == 0x18);
+    static_assert(offsetof(C3DSprite, texRectX) == 0x20);
+    static_assert(offsetof(C3DSprite, texRectY) == 0x24);
+    static_assert(offsetof(C3DSprite, texRectW) == 0x28);
+    static_assert(offsetof(C3DSprite, texRectH) == 0x2C);
+    static_assert(offsetof(C3DSprite, colorR) == 0x30);
+    static_assert(offsetof(C3DSprite, colorG) == 0x31);
+    static_assert(offsetof(C3DSprite, colorB) == 0x32);
+    static_assert(offsetof(C3DSprite, colorA) == 0x33);
+    static_assert(offsetof(C3DSprite, alphaBlend) == 0x34);
+    static_assert(offsetof(C3DSprite, zBuffer) == 0x38);
+    // </view C3DSprite>
+
+    // <view CActionSeq>
+    // A character's action sequence (CActionSeq: queues of ACT_SEQ commands, 0x20 bytes each, for its moves and turns, motions and texture animations, played each frame on the synced character; src/nowloading.cpp, src/character.cpp): a typed view.
+    struct CActionSeq
+    {
+        uint32_t moveHead; // + 0x00: the move queue's first command (ACT_SEQ *; Play runs it: 1 SetPos, 2 MoveSeq, 4..8 and 0xB the turns, 0xA SetRot, 0xE MotionTrg, 0x12 AnimeTrg)
+        uint32_t moveTail; // + 0x04: the move queue's last command (NextMoveSeq links the new one after it by + 0xC)
+        uint8_t gap008[0x38];
+        uint32_t moveFrame; // + 0x40: the frames the current move has run (Play counts it to the command's frames, the place going from + 0x20 to the command's)
+        uint32_t animeFrame; // + 0x44: the frames the current texture animation command (AnimeSeq, kind 0xF) has run (Play; 0 when the next one starts)
+        uint32_t rotMode; // + 0x48: how Play turns the character: 0 not (ClearRotSeq), 1 toward the point at + 0x70 (RotRefSeq), 2 along the move (RotMoveSeq), 3 to the angle at + 0x74 (RotAngleSeq), 4 along the vector at + 0x70
+        uint32_t rotDone; // + 0x4C: 1 once the turn has reached its target (AngleCmp); WaitRotSeq's command waits for it
+        uint32_t rotDelay; // + 0x50: frames before the turn starts (SetDelayRot), counted down by Play
+        uint32_t motionTrigger; // + 0x54: set when a MotionTrg command arms the motion queue: its next motion starts once + 0x58 reaches 0
+        uint32_t motionTriggerWait; // + 0x58: MotionTrg's frames, counted down by Play
+        uint32_t animeTrigger; // + 0x5C: set when an AnimeTrg command arms the texture animation queue (cleared when it empties)
+        uint32_t animeTriggerWait; // + 0x60: AnimeTrg's frames, counted down by Play
+        uint8_t gap064[0x10];
+        uint32_t rotTargetY; // + 0x74: the turn's target's y (float bits; the vector at + 0x70 from the turn's command: RotRefSeq's point, RotAngleSeq's angle)
+        uint8_t gap078[0x4];
+        uint32_t rotSpeed; // + 0x7C: the turn's rate (float bits; the command's fourth value, AngleInterpolate's third argument)
+        uint32_t rotQueue; // + 0x80: a queue of commands (ACT_SEQ *) Play runs on the rotation at + 0x90: kind 0xA sets it, any other moves it from + 0xA0 to the command's over its frames (+ 0xB0 counts them)
+        uint32_t word84; // + 0x84: used by ClearSeq (cleared with + 0x80; no method here appends to that queue)
+        uint8_t gap088[0x8];
+        uint32_t rotX; // + 0x90: the character's rotation, x (float bits; + 0x90..0x98, handed to the character by Play; SetRot's)
+        uint32_t rotY; // + 0x94: the rotation's y (float bits; turned toward the target by AngleInterpolate)
+        uint32_t rotZ; // + 0x98: the rotation's z (float bits)
+        uint8_t gap09C[0x14];
+        uint32_t rotFrame; // + 0xB0: the frames the turn queue's command has run (Play)
+        uint32_t motionHead; // + 0xB4: the motion queue's first command (ACT_SEQ *, kind 0xC from MotionSeq; CheckEnd's end needs it empty or holding a motion of type 7)
+        uint32_t motionTail; // + 0xB8: the motion queue's last command
+        uint32_t animeHead; // + 0xBC: the texture animation queue's first command (ACT_SEQ *, kind 0xF from AnimeSeq)
+        uint32_t animeTail; // + 0xC0: the texture animation queue's last command
+        uint32_t seqCount; // + 0xC4: the ACT_SEQ commands at + 0xC8 (Initialize's second argument)
+        uint32_t seqPool; // + 0xC8: the ACT_SEQ commands (Initialize's first argument, 0x20 bytes each): GetNextSeq hands out the first free one (+ 0 zero)
+        uint32_t chara; // + 0xCC: the character the sequence plays on (CCharacter *; SyncChara; 0 from ClearSeq)
+    };
+    static_assert(sizeof(CActionSeq) == 0xD0);
+    static_assert(offsetof(CActionSeq, moveHead) == 0x0);
+    static_assert(offsetof(CActionSeq, moveTail) == 0x4);
+    static_assert(offsetof(CActionSeq, moveFrame) == 0x40);
+    static_assert(offsetof(CActionSeq, animeFrame) == 0x44);
+    static_assert(offsetof(CActionSeq, rotMode) == 0x48);
+    static_assert(offsetof(CActionSeq, rotDone) == 0x4C);
+    static_assert(offsetof(CActionSeq, rotDelay) == 0x50);
+    static_assert(offsetof(CActionSeq, motionTrigger) == 0x54);
+    static_assert(offsetof(CActionSeq, motionTriggerWait) == 0x58);
+    static_assert(offsetof(CActionSeq, animeTrigger) == 0x5C);
+    static_assert(offsetof(CActionSeq, animeTriggerWait) == 0x60);
+    static_assert(offsetof(CActionSeq, rotTargetY) == 0x74);
+    static_assert(offsetof(CActionSeq, rotSpeed) == 0x7C);
+    static_assert(offsetof(CActionSeq, rotQueue) == 0x80);
+    static_assert(offsetof(CActionSeq, word84) == 0x84);
+    static_assert(offsetof(CActionSeq, rotX) == 0x90);
+    static_assert(offsetof(CActionSeq, rotY) == 0x94);
+    static_assert(offsetof(CActionSeq, rotZ) == 0x98);
+    static_assert(offsetof(CActionSeq, rotFrame) == 0xB0);
+    static_assert(offsetof(CActionSeq, motionHead) == 0xB4);
+    static_assert(offsetof(CActionSeq, motionTail) == 0xB8);
+    static_assert(offsetof(CActionSeq, animeHead) == 0xBC);
+    static_assert(offsetof(CActionSeq, animeTail) == 0xC0);
+    static_assert(offsetof(CActionSeq, seqCount) == 0xC4);
+    static_assert(offsetof(CActionSeq, seqPool) == 0xC8);
+    static_assert(offsetof(CActionSeq, chara) == 0xCC);
+    // </view CActionSeq>
+
+    // <view CActiveItemPack>
+    // The dungeon's usable-item pack: the selected slot, then the item ids per slot (activeItem, 0x1EC7870).
+    struct CActiveItemPack
+    {
+        uint32_t selectedSlot; // + 0x00: the selected item slot (1..3); the slot's item id is read at this + slot*4 + 4
+    };
+    static_assert(sizeof(CActiveItemPack) == 0x4);
+    static_assert(offsetof(CActiveItemPack, selectedSlot) == 0x0);
+    // </view CActiveItemPack>
+
+    // <view CBound>
+    // A collision bound for the cloths (CBound, 0x130 bytes: a box between two ends set on one or two frames, its size, centre, direction and matrices; InCheck tests a point against it; src/misc.cpp): a typed view.
+    struct CBound
+    {
+        uint32_t word00; // + 0x00: used by InitParam (cleared)
+        uint32_t word04; // + 0x04: used by InitParam (cleared)
+        uint8_t gap008[0x8];
+        uint32_t sizeX; // + 0x10: the bound's size along its x (float bits; the constructor's and SetDir(CFrame *, ...)'s; InCheck)
+        uint32_t sizeY; // + 0x14: the bound's size along its y (float bits)
+        uint32_t sizeZ; // + 0x18: the bound's size along its z (float bits; kept by SetDir(CFrame *, ...))
+        uint8_t gap01C[0x4];
+        uint32_t invSizeX; // + 0x20: 1 / + 0x10 (float bits; left as it was when the size is 0 or less; InCheck)
+        uint32_t invSizeY; // + 0x24: 1 / + 0x14 (float bits)
+        uint32_t invSizeZ; // + 0x28: 1 / + 0x18 (float bits)
+        uint8_t gap02C[0x4];
+        uint32_t word30; // + 0x30: used by InitParam (set to 0.5)
+        uint8_t gap034[0x4C];
+        uint32_t m00; // + 0x80: the bound's rotation matrix (4 x 4 from + 0x80, built by SetDir(float *) from the direction; InCheck puts a point less the centre through it; its transpose at + 0x40): row 0, column 0 (float bits)
+        uint32_t m01; // + 0x84: the matrix's row 0, column 1 (float bits)
+        uint32_t m02; // + 0x88: the matrix's row 0, column 2 (float bits)
+        uint32_t m03; // + 0x8C: the matrix's row 0, column 3 (0)
+        uint32_t m10; // + 0x90: the matrix's row 1, column 0 (0)
+        uint32_t m11; // + 0x94: the matrix's row 1, column 1 (float bits)
+        uint32_t m12; // + 0x98: the matrix's row 1, column 2 (float bits)
+        uint32_t m13; // + 0x9C: the matrix's row 1, column 3 (0)
+        uint32_t m20; // + 0xA0: the matrix's row 2, column 0 (float bits)
+        uint32_t m21; // + 0xA4: the matrix's row 2, column 1 (float bits)
+        uint32_t m22; // + 0xA8: the matrix's row 2, column 2 (float bits)
+        uint32_t m23; // + 0xAC: the matrix's row 2, column 3 (0)
+        uint8_t gap0B0[0x10];
+        uint32_t centerX; // + 0xC0: the bound's centre, x (float bits; 0 from InitParam; UpDateDir and UpDateDirPos: the two ends' midpoint; InCheck)
+        uint32_t centerY; // + 0xC4: the centre's y (float bits)
+        uint32_t centerZ; // + 0xC8: the centre's z (float bits)
+        uint32_t centerW; // + 0xCC: the centre's fourth value (1.0 from InitParam)
+        uint32_t dirX; // + 0xD0: the bound's direction, x (float bits; SetDir(float *)'s argument normalized, the matrix at + 0x80 built from it)
+        uint32_t dirY; // + 0xD4: the direction's y (float bits)
+        uint32_t dirZ; // + 0xD8: the direction's z (float bits)
+        uint8_t gap0DC[0x4];
+        uint32_t attached; // + 0xE0: 1 once SetDir(CFrame *, ...) has set the bound on a frame
+        uint32_t frame; // + 0xE4: the frame the bound's ends follow (CFrame *; SetDir(CFrame *, ...)'s; 0 from InitParam; none: UpDateDir uses the ends as they are)
+        uint32_t frame2; // + 0xE8: the frame the second end follows in UpDateDirPos (CFrame *; 0 from InitParam and SetDir(CFrame *, ...))
+        uint8_t gap0EC[0x4];
+        uint32_t endAX; // + 0xF0: the first end, x (float bits; ChangeDir sets it, in the frame's space; InitParam copies the centre)
+        uint32_t endAY; // + 0xF4: the first end's y (float bits)
+        uint32_t endAZ; // + 0xF8: the first end's z (float bits)
+        uint32_t endAW; // + 0xFC: the first end's fourth value (1.0 from UpDateDirPos)
+        uint32_t endBX; // + 0x100: the second end, x (float bits; ChangeDir sets it)
+        uint32_t endBY; // + 0x104: the second end's y (float bits)
+        uint32_t endBZ; // + 0x108: the second end's z (float bits)
+        uint32_t endBW; // + 0x10C: the second end's fourth value (1.0 from UpDateDirPos)
+        uint8_t gap110[0xC];
+        uint32_t upW; // + 0x11C: the up point's fourth value (the up point from + 0x110, ChangeDir's third, handed to SetDir; UpDateDir clears this before putting it through the frame)
+        uint32_t stretchA; // + 0x120: the first end's stretch (float bits; 1.0 from InitParam): UpDateDirPos moves it out by (this - 1) / 2 of the bound's length
+        uint32_t stretchB; // + 0x124: the second end's stretch (float bits; 1.0 from InitParam), as + 0x120
+        uint32_t vtable; // + 0x128: the vtable pointer (CBound's, 0x2A1380), set by the constructor
+    };
+    static_assert(sizeof(CBound) == 0x12C);
+    static_assert(offsetof(CBound, word00) == 0x0);
+    static_assert(offsetof(CBound, word04) == 0x4);
+    static_assert(offsetof(CBound, sizeX) == 0x10);
+    static_assert(offsetof(CBound, sizeY) == 0x14);
+    static_assert(offsetof(CBound, sizeZ) == 0x18);
+    static_assert(offsetof(CBound, invSizeX) == 0x20);
+    static_assert(offsetof(CBound, invSizeY) == 0x24);
+    static_assert(offsetof(CBound, invSizeZ) == 0x28);
+    static_assert(offsetof(CBound, word30) == 0x30);
+    static_assert(offsetof(CBound, m00) == 0x80);
+    static_assert(offsetof(CBound, m01) == 0x84);
+    static_assert(offsetof(CBound, m02) == 0x88);
+    static_assert(offsetof(CBound, m03) == 0x8C);
+    static_assert(offsetof(CBound, m10) == 0x90);
+    static_assert(offsetof(CBound, m11) == 0x94);
+    static_assert(offsetof(CBound, m12) == 0x98);
+    static_assert(offsetof(CBound, m13) == 0x9C);
+    static_assert(offsetof(CBound, m20) == 0xA0);
+    static_assert(offsetof(CBound, m21) == 0xA4);
+    static_assert(offsetof(CBound, m22) == 0xA8);
+    static_assert(offsetof(CBound, m23) == 0xAC);
+    static_assert(offsetof(CBound, centerX) == 0xC0);
+    static_assert(offsetof(CBound, centerY) == 0xC4);
+    static_assert(offsetof(CBound, centerZ) == 0xC8);
+    static_assert(offsetof(CBound, centerW) == 0xCC);
+    static_assert(offsetof(CBound, dirX) == 0xD0);
+    static_assert(offsetof(CBound, dirY) == 0xD4);
+    static_assert(offsetof(CBound, dirZ) == 0xD8);
+    static_assert(offsetof(CBound, attached) == 0xE0);
+    static_assert(offsetof(CBound, frame) == 0xE4);
+    static_assert(offsetof(CBound, frame2) == 0xE8);
+    static_assert(offsetof(CBound, endAX) == 0xF0);
+    static_assert(offsetof(CBound, endAY) == 0xF4);
+    static_assert(offsetof(CBound, endAZ) == 0xF8);
+    static_assert(offsetof(CBound, endAW) == 0xFC);
+    static_assert(offsetof(CBound, endBX) == 0x100);
+    static_assert(offsetof(CBound, endBY) == 0x104);
+    static_assert(offsetof(CBound, endBZ) == 0x108);
+    static_assert(offsetof(CBound, endBW) == 0x10C);
+    static_assert(offsetof(CBound, upW) == 0x11C);
+    static_assert(offsetof(CBound, stretchA) == 0x120);
+    static_assert(offsetof(CBound, stretchB) == 0x124);
+    static_assert(offsetof(CBound, vtable) == 0x128);
+    // </view CBound>
+
+    // <view CCamera>
+    // The game's camera (CCamera: a CFrame, its base members at +0x00..+0x25F, whose eye and point looked at move toward their targets each Step; src/camera.cpp, Step in src/trig.cpp): a typed view.
+    struct CCamera
+    {
+        uint8_t gap000[0x260];
+        uint32_t positionX; // + 0x260: the eye's x (float bits; a vector at +0x260)
+        uint32_t positionY; // + 0x264: the eye's y (float bits)
+        uint32_t positionZ; // + 0x268: the eye's z (float bits)
+        uint8_t gap26C[0x4];
+        uint32_t refX; // + 0x270: the point looked at's x (float bits; a vector at +0x270; SetRef sets it and the target at +0x290)
+        uint32_t refY; // + 0x274: the point looked at's y (float bits)
+        uint32_t refZ; // + 0x278: the point looked at's z (float bits)
+        uint8_t gap27C[0x14];
+        uint32_t nextRefX; // + 0x290: x of where Step moves the point looked at to (float bits; a vector at +0x290)
+        uint32_t nextRefY; // + 0x294: y of where Step moves the point looked at to (float bits)
+        uint32_t nextRefZ; // + 0x298: z of where Step moves the point looked at to (float bits)
+        uint8_t gap29C[0x4];
+        uint32_t roll; // + 0x2A0: the roll angle (float bits, radians; GetCameraMatrix wraps it)
+        uint32_t clampEyeStep; // + 0x2A4: flag: 1 = Step limits the eye's move per step to 2 units an axis
+        uint32_t speed; // + 0x2A8: Step's divisor: the eye and the point looked at move 1/speed of the remaining way a step (float bits; 0 or less is set to 1, 1 snaps)
+        uint32_t angleH; // + 0x2AC: the view direction's horizontal angle, from atan2 (float bits, radians)
+        uint32_t angleV; // + 0x2B0: the view direction's vertical angle, -atan2(dy, horizontal length) (float bits, radians)
+        uint32_t snapDistance; // + 0x2B4: the distance under which a moving coordinate snaps to its target (float bits)
+        uint32_t vtable; // + 0x2B8: the vtable pointer (0x2A10B0), placed after the members
+    };
+    static_assert(sizeof(CCamera) == 0x2BC);
+    static_assert(offsetof(CCamera, positionX) == 0x260);
+    static_assert(offsetof(CCamera, positionY) == 0x264);
+    static_assert(offsetof(CCamera, positionZ) == 0x268);
+    static_assert(offsetof(CCamera, refX) == 0x270);
+    static_assert(offsetof(CCamera, refY) == 0x274);
+    static_assert(offsetof(CCamera, refZ) == 0x278);
+    static_assert(offsetof(CCamera, nextRefX) == 0x290);
+    static_assert(offsetof(CCamera, nextRefY) == 0x294);
+    static_assert(offsetof(CCamera, nextRefZ) == 0x298);
+    static_assert(offsetof(CCamera, roll) == 0x2A0);
+    static_assert(offsetof(CCamera, clampEyeStep) == 0x2A4);
+    static_assert(offsetof(CCamera, speed) == 0x2A8);
+    static_assert(offsetof(CCamera, angleH) == 0x2AC);
+    static_assert(offsetof(CCamera, angleV) == 0x2B0);
+    static_assert(offsetof(CCamera, snapDistance) == 0x2B4);
+    static_assert(offsetof(CCamera, vtable) == 0x2B8);
+    // </view CCamera>
+
+    // <view CCandleEffect>
+    // A candle flame effect (CCandleEffect: a textured 3D sprite at a position, its flame animated through 8 cells of the texture; src/runeffect.cpp): a typed view.
+    struct CCandleEffect
+    {
+        uint32_t active; // + 0x00: set by Initialize: Draw draws the flame only when set (and a texture is set)
+        uint32_t animFrame; // + 0x04: the flame's animation frame (float bits): Step adds gp - 0x7D70, back to 0 past 8.0; Draw picks the texture's 32x32 cell from it
+        uint32_t texture; // + 0x08: the flame's texture (CTexture *, SetTexture)
+        uint8_t gap00C[0x4];
+        uint32_t posX; // + 0x10: the position's x (float bits; SetPosition copies the vector here)
+        uint32_t posY; // + 0x14: the position's y (float bits)
+        uint32_t posZ; // + 0x18: the position's z (float bits)
+        uint8_t gap01C[0x4];
+        uint32_t scaleX; // + 0x20: the sprite's width scale (float bits; 1.0 from Initialize, SetScale)
+        uint32_t scaleY; // + 0x24: the sprite's height scale (float bits; 1.0 from Initialize, SetScale)
+    };
+    static_assert(sizeof(CCandleEffect) == 0x28);
+    static_assert(offsetof(CCandleEffect, active) == 0x0);
+    static_assert(offsetof(CCandleEffect, animFrame) == 0x4);
+    static_assert(offsetof(CCandleEffect, texture) == 0x8);
+    static_assert(offsetof(CCandleEffect, posX) == 0x10);
+    static_assert(offsetof(CCandleEffect, posY) == 0x14);
+    static_assert(offsetof(CCandleEffect, posZ) == 0x18);
+    static_assert(offsetof(CCandleEffect, scaleX) == 0x20);
+    static_assert(offsetof(CCandleEffect, scaleY) == 0x24);
+    // </view CCandleEffect>
+
+    // <view CCloth>
+    // A cloth simulated as a grid of points hung from an anchor frame and drawn on VU1 (a CVisualVu1).
+    struct CCloth
+    {
+        uint32_t word00; // + 0x00: zeroed by InitParam
+        uint8_t gap004[0x4];
+        uint32_t vtable; // + 0x08: the vtable pointer (CCloth's, 0x2A1390), set by the constructor
+        uint8_t gap00C[0xC];
+        uint32_t vuData; // + 0x18: the VU data drawn from (DrawVu1 stores CreateVUData's result here; a CVisualVu1 member)
+        uint8_t gap01C[0x4];
+        uint32_t word20; // + 0x20: zeroed by InitParam
+        uint32_t word24; // + 0x24: zeroed by InitParam
+        uint32_t word28; // + 0x28: zeroed by InitParam
+        uint32_t rows; // + 0x2C: the grid's rows (16 by default; the constructor's first int); point (i,j) at +0x110 + i*0x100 + j*0x10
+        uint32_t columns; // + 0x30: the grid's columns (the constructor's second int)
+        uint32_t word34; // + 0x34: the constructor's float (1.0 by default); used by InitParam, __ct
+        uint32_t followFull; // + 0x38: non-zero: the whole grid moves with the anchor unscaled (as when the anchor moves more than 10.0)
+        uint32_t anchorFrame; // + 0x3C: the CFrame the cloth hangs from (its LW matrix is taken in Clear and Step; 0 none)
+        uint32_t word40; // + 0x40: zeroed by InitParam
+        uint32_t bounds; // + 0x44: the head of a CBound list the points collide with (linked by +0; CBound::UpDate)
+        uint32_t floorOn; // + 0x48: 1 at init; non-zero keeps the points at or above floorY
+        uint32_t floorY; // + 0x4C: the floor's y (float bits)
+        uint32_t wind; // + 0x50: the CWind whose noise (GetWindNoise) pushes the points (0 none)
+        uint32_t windScale; // + 0x54: the wind noise's scale (float bits; 1.0)
+        uint32_t normalScale; // + 0x58: scales each point's summed cross-product normal before it is normalized into +0x5110 (float bits; 1.0)
+        uint8_t gap05C[0x38];
+        uint8_t byte94; // + 0x94: zeroed at the end of InitParam
+        uint8_t gap095[0x2B];
+        uint32_t forceX; // + 0xC0: x of a constant force added to every point's velocity (+0x4110) each step (float bits; 0)
+        uint32_t forceY; // + 0xC4: y of that force (float bits; gp-0x7F74 from InitParam)
+        uint32_t forceZ; // + 0xC8: z of that force (float bits; 0)
+        uint8_t gap0CC[0x4];
+        uint32_t followX; // + 0xD0: the x factor of the anchor's movement applied to the grid (float bits)
+        uint32_t followY; // + 0xD4: the y factor of the anchor's movement (float bits)
+        uint32_t followZ; // + 0xD8: the z factor of the anchor's movement (float bits)
+        uint8_t gap0DC[0x4];
+        uint32_t pinPullX; // + 0xE0: x factor (0.1, gp-0x7F80) on the gap between a pinned point and its place on the anchor (vf5 in Step)
+        uint32_t pinPullY; // + 0xE4: y factor of that pull (0.1)
+        uint32_t pinPullZ; // + 0xE8: z factor of that pull (0.1)
+        uint8_t gap0EC[0x4];
+        uint32_t anchorX; // + 0xF0: the anchor's last world x (the LW matrix applied to the local vector at +0x100; float bits)
+        uint32_t anchorY; // + 0xF4: the anchor's last world y (float bits)
+        uint32_t anchorZ; // + 0xF8: the anchor's last world z (float bits)
+    };
+    static_assert(sizeof(CCloth) == 0xFC);
+    static_assert(offsetof(CCloth, word00) == 0x0);
+    static_assert(offsetof(CCloth, vtable) == 0x8);
+    static_assert(offsetof(CCloth, vuData) == 0x18);
+    static_assert(offsetof(CCloth, word20) == 0x20);
+    static_assert(offsetof(CCloth, word24) == 0x24);
+    static_assert(offsetof(CCloth, word28) == 0x28);
+    static_assert(offsetof(CCloth, rows) == 0x2C);
+    static_assert(offsetof(CCloth, columns) == 0x30);
+    static_assert(offsetof(CCloth, word34) == 0x34);
+    static_assert(offsetof(CCloth, followFull) == 0x38);
+    static_assert(offsetof(CCloth, anchorFrame) == 0x3C);
+    static_assert(offsetof(CCloth, word40) == 0x40);
+    static_assert(offsetof(CCloth, bounds) == 0x44);
+    static_assert(offsetof(CCloth, floorOn) == 0x48);
+    static_assert(offsetof(CCloth, floorY) == 0x4C);
+    static_assert(offsetof(CCloth, wind) == 0x50);
+    static_assert(offsetof(CCloth, windScale) == 0x54);
+    static_assert(offsetof(CCloth, normalScale) == 0x58);
+    static_assert(offsetof(CCloth, byte94) == 0x94);
+    static_assert(offsetof(CCloth, forceX) == 0xC0);
+    static_assert(offsetof(CCloth, forceY) == 0xC4);
+    static_assert(offsetof(CCloth, forceZ) == 0xC8);
+    static_assert(offsetof(CCloth, followX) == 0xD0);
+    static_assert(offsetof(CCloth, followY) == 0xD4);
+    static_assert(offsetof(CCloth, followZ) == 0xD8);
+    static_assert(offsetof(CCloth, pinPullX) == 0xE0);
+    static_assert(offsetof(CCloth, pinPullY) == 0xE4);
+    static_assert(offsetof(CCloth, pinPullZ) == 0xE8);
+    static_assert(offsetof(CCloth, anchorX) == 0xF0);
+    static_assert(offsetof(CCloth, anchorY) == 0xF4);
+    static_assert(offsetof(CCloth, anchorZ) == 0xF8);
+    // </view CCloth>
+
+    // <view CCollision>
+    // The collision base class (CCollision: a model's bounding box, built by CreateBBox from the vertices its GetVertexAddress gives; src/camera.cpp, its empty Initialize in src/misc.cpp): a typed view.
+    struct CCollision
+    {
+        uint32_t maxX; // + 0x00: the bounding box's largest x (float bits; a vector at +0x00)
+        uint32_t maxY; // + 0x04: the bounding box's largest y (float bits)
+        uint32_t maxZ; // + 0x08: the bounding box's largest z (float bits)
+        uint8_t gap00C[0x4];
+        uint32_t minX; // + 0x10: the bounding box's smallest x (float bits; a vector at +0x10)
+        uint32_t minY; // + 0x14: the bounding box's smallest y (float bits)
+        uint32_t minZ; // + 0x18: the bounding box's smallest z (float bits)
+        uint8_t gap01C[0x4];
+        uint32_t vtable; // + 0x20: the vtable pointer, after the members (CreateBBox calls its +0x10 slot, GetVertexAddress)
+    };
+    static_assert(sizeof(CCollision) == 0x24);
+    static_assert(offsetof(CCollision, maxX) == 0x0);
+    static_assert(offsetof(CCollision, maxY) == 0x4);
+    static_assert(offsetof(CCollision, maxZ) == 0x8);
+    static_assert(offsetof(CCollision, minX) == 0x10);
+    static_assert(offsetof(CCollision, minY) == 0x14);
+    static_assert(offsetof(CCollision, minZ) == 0x18);
+    static_assert(offsetof(CCollision, vtable) == 0x20);
+    // </view CCollision>
+
+    // <view CCollisionData>
+    // The dungeon's attack collision table (CCollisionData: up to 96 entries of 0xA0 bytes each (a position, two floats and six ints from Set), their in-use flags from + 0x3C00; Set adds one, SetKickBack gives the last one its knock-back; src/dngstatus.cpp): a typed view.
+    struct CCollisionData
+    {
+        uint8_t gap000[0x3D80];
+        uint32_t lastSet; // + 0x3D80: the index of the entry Set filled last (0..95); SetKickBack writes the knock-back vector, its two floats and int into that entry
+    };
+    static_assert(sizeof(CCollisionData) == 0x3D84);
+    static_assert(offsetof(CCollisionData, lastSet) == 0x3D80);
+    // </view CCollisionData>
+
+    // <view CCollisionMDT>
+    // A model's collision from MDT data (CCollisionMDT: a CCollision, its bounding box from + 0, with the MDT data and its polygons; src/collisionmdt.cpp, src/camera.cpp): a typed view.
+    struct CCollisionMDT
+    {
+        uint32_t bboxMaxX; // + 0x00: the bounding box's max x (float bits; the base CCollision's box, made by CreateBBox: max x, y, z at + 0..8, min x, y, z at + 0x10..0x18; PickUpNearPoly tests a box against it)
+        uint8_t gap004[0x2C];
+        uint32_t mdtData; // + 0x30: the collision's MDT data (0: every method returns 0; its + 0xC the vertex count, + 0x10 the vertices' offset, + 0x28 the polygon block's offset, that block's + 0x14 the polygon count)
+        uint32_t polyList; // + 0x34: the polygons with their boxes (0x70 bytes each: a CCPoly's 0x50 bytes, then the box's two corners at + 0x50 and + 0x60), gathered by PickUpNearPoly(CCPoly *, const CBoxVu0 &)
+        uint32_t polyCount; // + 0x38: the polygons at + 0x34
+    };
+    static_assert(sizeof(CCollisionMDT) == 0x3C);
+    static_assert(offsetof(CCollisionMDT, bboxMaxX) == 0x0);
+    static_assert(offsetof(CCollisionMDT, mdtData) == 0x30);
+    static_assert(offsetof(CCollisionMDT, polyList) == 0x34);
+    static_assert(offsetof(CCollisionMDT, polyCount) == 0x38);
+    // </view CCollisionMDT>
+
+    // <view CDispCtrl>
+    // The screen fade (fade out or in by black 640x224 boxes drawn with MGFillBox).
+    struct CDispCtrl
+    {
+        uint32_t rate; // + 0x00: the fade's level (float bits, 0..128); GetRate returns it
+        uint32_t speed; // + 0x04: the level's step per frame (float bits; the Start functions' argument)
+        uint32_t mode; // + 0x08: 1 fading out, 2 fading in, -1 idle (FadeInit)
+    };
+    static_assert(sizeof(CDispCtrl) == 0xC);
+    static_assert(offsetof(CDispCtrl, rate) == 0x0);
+    static_assert(offsetof(CDispCtrl, speed) == 0x4);
+    static_assert(offsetof(CDispCtrl, mode) == 0x8);
+    // </view CDispCtrl>
+
+    // <view CDispFade>
+    // The title overlay's screen fade (black or white boxes; src/opening.cpp).
+    struct CDispFade
+    {
+        uint32_t rate; // + 0x00: the fade's level (float bits, 0..128)
+        uint32_t speed; // + 0x04: the level's step per frame (float bits; the Start functions' float argument)
+        uint32_t mode; // + 0x08: 1 fading out, 2 fading in, -1 idle
+        uint32_t white; // + 0x0C: non-zero fills white (255,255,255), else black; the Start functions' int argument
+    };
+    static_assert(sizeof(CDispFade) == 0x10);
+    static_assert(offsetof(CDispFade, rate) == 0x0);
+    static_assert(offsetof(CDispFade, speed) == 0x4);
+    static_assert(offsetof(CDispFade, mode) == 0x8);
+    static_assert(offsetof(CDispFade, white) == 0xC);
+    // </view CDispFade>
+
+    // <view CDngMessageMan>
+    // The dungeon's message manager (CDngMessageMan: the pickup, status and Steeve messages; one, dngMessMan; src/dngstatus.cpp, src/wepdamage.cpp): a typed view.
+    struct CDngMessageMan
+    {
+        uint8_t gap000[0x4];
+        uint32_t framesLeft; // + 0x04: frames the message stays up (0xF0 when LimmitZone, SetStatus_Dry or SetSteevMes sets one; SetSteevMes sets none while above 0)
+        uint8_t gap008[0x4];
+        uint32_t itemName1; // + 0x0C: the message's first value (LimmitZone: the status's + 4 byte + 0x32; dngMessMan's first item name message)
+        uint8_t gap010[0xC];
+        uint32_t altWindow; // + 0x1C: the other message window path's flag (cleared by LimmitZone and SetStatus_Dry, 1 from SetSteevMes)
+        uint32_t steevMesIndex; // + 0x20: the Steeve message's turn (0..9, added to SetSteevMes's base message id, then counted up)
+        uint32_t messageId; // + 0x24: the message's id (-1 none; LimmitZone 0xB, 0xD, 0xE; SetStatus_Dry 0xAA, 0xAB)
+    };
+    static_assert(sizeof(CDngMessageMan) == 0x28);
+    static_assert(offsetof(CDngMessageMan, framesLeft) == 0x4);
+    static_assert(offsetof(CDngMessageMan, itemName1) == 0xC);
+    static_assert(offsetof(CDngMessageMan, altWindow) == 0x1C);
+    static_assert(offsetof(CDngMessageMan, steevMesIndex) == 0x20);
+    static_assert(offsetof(CDngMessageMan, messageId) == 0x24);
+    // </view CDngMessageMan>
+
+    // <view CDngStatusData>
+    // The dungeon's status data inside the save data (+0x540C): dungeon, floor, party, per-dungeon kills and floors, the item pack and money.
+    struct CDngStatusData
+    {
+        uint8_t dungeon; // + 0x00: the dungeon now (-1 at set-up); indexes the kills (dungeon*200 + floor*2 at +0x3C98), the zones at +0x4210 and the deepest floors at +0x42BF
+        uint8_t byte01; // + 0x01: Initialize sets 0; used by Initialize
+        uint8_t floor; // + 0x02: the floor now (SetNowFloor; -1 at set-up)
+        uint8_t lastFloor; // + 0x03: the floor before
+        uint8_t chara; // + 0x04: the character in use (0..5)
+        uint8_t partySize; // + 0x05: 1 at set-up; read as changeMenu.charCount
+        uint8_t gap006[0x42BF];
+        uint8_t deamonShaftFloor; // + 0x42C5: entry 6 of the deepest-floor bytes at +0x42BF; -1 after ClearDeamonShaft
+        uint8_t gap42C6[0x56];
+        uint32_t stockFull; // + 0x431C: GetItem sets 1 when the pack is full, counts it up with 41+ of the 43 attachments, sets 1 at 10 weapons; 0 at set-up
+        uint32_t gotItemEE; // + 0x4320: 1 when GetItem gets item 0xEE (238)
+        uint8_t gap4324[0x18];
+        uint32_t minimapMode; // + 0x433C: 1 at set-up; 3 shows no minimap
+        uint8_t weaponSlot0; // + 0x4340: the first of 6 per-character equipped weapon slots (bytes; 0 for character 0, -1 for the others)
+        uint8_t gap4341[0x5];
+        uint16_t money; // + 0x4346: the money: pick-ups added (capped at 65535), a hit with flag 0x40000 takes a fifth, SetDead halves it; shown by the character change menu
+        uint8_t gap4348[0x18];
+        uint8_t packSize; // + 0x4360: the item pack's size (50); items at +0x436E (103 halves), counts at +0x443C
+        uint8_t gap4361[0x1];
+        uint16_t slotItem0; // + 0x4362: the pack's slot 1 item (-1 empty; counts at +0x4368)
+        uint16_t slotItem1; // + 0x4364: the pack's slot 2 item (-1 empty)
+        uint16_t slotItem2; // + 0x4366: the pack's slot 3 item (-1 empty)
+    };
+    static_assert(sizeof(CDngStatusData) == 0x4368);
+    static_assert(offsetof(CDngStatusData, dungeon) == 0x0);
+    static_assert(offsetof(CDngStatusData, byte01) == 0x1);
+    static_assert(offsetof(CDngStatusData, floor) == 0x2);
+    static_assert(offsetof(CDngStatusData, lastFloor) == 0x3);
+    static_assert(offsetof(CDngStatusData, chara) == 0x4);
+    static_assert(offsetof(CDngStatusData, partySize) == 0x5);
+    static_assert(offsetof(CDngStatusData, deamonShaftFloor) == 0x42C5);
+    static_assert(offsetof(CDngStatusData, stockFull) == 0x431C);
+    static_assert(offsetof(CDngStatusData, gotItemEE) == 0x4320);
+    static_assert(offsetof(CDngStatusData, minimapMode) == 0x433C);
+    static_assert(offsetof(CDngStatusData, weaponSlot0) == 0x4340);
+    static_assert(offsetof(CDngStatusData, money) == 0x4346);
+    static_assert(offsetof(CDngStatusData, packSize) == 0x4360);
+    static_assert(offsetof(CDngStatusData, slotItem0) == 0x4362);
+    static_assert(offsetof(CDngStatusData, slotItem1) == 0x4364);
+    static_assert(offsetof(CDngStatusData, slotItem2) == 0x4366);
+    // </view CDngStatusData>
+
+    // <view CDungeonEventData>
+    // A dungeon event (CDungeonEventData: an event switched on and off and its switch checked; src/events.cpp): a typed view.
+    struct CDungeonEventData
+    {
+        uint8_t gap000[0x34];
+        uint32_t active; // + 0x34: flag: the event is on (Start sets 1, Stop 0; Set copies it from the event given; CheckSwitch needs it)
+    };
+    static_assert(sizeof(CDungeonEventData) == 0x38);
+    static_assert(offsetof(CDungeonEventData, active) == 0x34);
+    // </view CDungeonEventData>
+
+    // <view CDungeonParts>
+    // A dungeon map part (CDungeonParts: a room or corridor piece's frames, direction, sub-parts and heal zone; 0x1D0 bytes each in the dungeon map; src/mapobject.cpp): a typed view.
+    struct CDungeonParts
+    {
+        uint8_t gap000[0x4];
+        uint32_t extraFrame; // + 0x04: a further frame GetSearchFrame searches, after the others (CFrame *)
+        uint8_t gap008[0x4];
+        uint32_t mainFrame; // + 0x0C: the part's main frame (CFrame *)
+        uint16_t mainTurns; // + 0x10: the main frame's quarter turns (int16)
+        uint8_t gap012[0xEE];
+        uint16_t turns; // + 0x100: the part's direction in quarter turns (int16)
+        uint8_t gap102[0xE];
+        uint32_t subOffset0X; // + 0x110: sub-part 0's x offset from the part's position (float bits; an array of 6 x,y,z,w vectors at +0x110)
+        uint32_t subOffset0Y; // + 0x114: sub-part 0's y offset (float bits)
+        uint32_t subOffset0Z; // + 0x118: sub-part 0's z offset (float bits)
+        uint8_t gap11C[0x54];
+        uint32_t subTurns0; // + 0x170: sub-part 0's extra quarter turns (float bits; an array of 6 floats at +0x170)
+        uint8_t gap174[0x2C];
+        uint32_t healZoneWidth; // + 0x1A0: the heal zone's size along x (float bits; centred on the point at +0x190)
+        uint32_t healZoneDepth; // + 0x1A4: the heal zone's size along z (float bits)
+        uint32_t hasHealZone; // + 0x1A8: flag: the part has a heal zone (SetHealZone sets 1; CheckHealZone reads it)
+    };
+    static_assert(sizeof(CDungeonParts) == 0x1AC);
+    static_assert(offsetof(CDungeonParts, extraFrame) == 0x4);
+    static_assert(offsetof(CDungeonParts, mainFrame) == 0xC);
+    static_assert(offsetof(CDungeonParts, mainTurns) == 0x10);
+    static_assert(offsetof(CDungeonParts, turns) == 0x100);
+    static_assert(offsetof(CDungeonParts, subOffset0X) == 0x110);
+    static_assert(offsetof(CDungeonParts, subOffset0Y) == 0x114);
+    static_assert(offsetof(CDungeonParts, subOffset0Z) == 0x118);
+    static_assert(offsetof(CDungeonParts, subTurns0) == 0x170);
+    static_assert(offsetof(CDungeonParts, healZoneWidth) == 0x1A0);
+    static_assert(offsetof(CDungeonParts, healZoneDepth) == 0x1A4);
+    static_assert(offsetof(CDungeonParts, hasHealZone) == 0x1A8);
+    // </view CDungeonParts>
+
+    // <view CEditArea>
+    // The town editor's area (CEditArea: a grid of cells, 0x1C bytes each in rows of 0x1C0 from + 0x28, holding each cell's parts number, ID, extra, code and altitudes, with the grid's size, offset, unit size and grid frame; src/eddebug.cpp, src/editparts.cpp, src/riverchain.cpp): a typed view.
+    struct CEditArea
+    {
+        uint32_t areaId; // + 0x00: the area's ID (SetMapInfo's second argument; GetAreaID)
+        uint32_t mapNo; // + 0x04: the map's number (SetMapInfo's first argument; GetMapNo)
+        uint32_t width; // + 0x08: the grid's cells across (SetSize; GetWidth; the rows of 0x1C0 bytes)
+        uint32_t height; // + 0x0C: the grid's cells down (SetSize; GetHeight; the cells of 0x1C bytes in a row)
+        uint32_t offsetX; // + 0x10: the grid's offset, x (float bits; SetOffset, GetOffset; DrawGrid places the grid frame there)
+        uint32_t offsetY; // + 0x14: the offset's y (float bits)
+        uint32_t offsetZ; // + 0x18: the offset's z (float bits)
+        uint8_t gap01C[0x4];
+        uint32_t unitSize; // + 0x20: a cell's size (float bits; SetSize; GetUnitSize)
+        uint32_t unitAlt; // + 0x24: one altitude step (float bits; SetSize; GetUnitAlt)
+        uint8_t gap028[0x2000];
+        uint32_t gridFrame; // + 0x2028: the grid's frame (CFrameVu1 *; SetGridFrame; DrawGrid places and draws it, RemakeGrid rebuilds it)
+        uint8_t gap202C[0x4];
+        uint32_t partsBoxMaxX; // + 0x2030: the box round the cells holding parts, its far corner's x (float bits; + 0x2030..0x203C, then the near corner at + 0x2040..0x204C; MakePartsBox, GetPartsBox copies the 0x20 bytes)
+        uint32_t partsBoxMaxY; // + 0x2034: the far corner's y (float bits)
+        uint32_t partsBoxMaxZ; // + 0x2038: the far corner's z (float bits)
+        uint32_t partsBoxMaxW; // + 0x203C: the far corner's w (1.0)
+        uint32_t partsBoxMinX; // + 0x2040: the near corner's x (float bits)
+        uint32_t partsBoxMinY; // + 0x2044: the near corner's y (float bits)
+        uint32_t partsBoxMinZ; // + 0x2048: the near corner's z (float bits)
+        uint32_t partsBoxMinW; // + 0x204C: the near corner's w (1.0)
+        uint32_t gridChanged; // + 0x2050: set when parts are set or deleted (SetMapParts, DeleteMapParts; 1 from Clear); DrawGrid then rebuilds the grid and clears it
+        uint32_t gridRemakeFrames; // + 0x2054: the frames DrawGrid still rebuilds the grid for (2 on a change, 4 from Clear, counted down; the grid frame is hidden while it runs)
+    };
+    static_assert(sizeof(CEditArea) == 0x2058);
+    static_assert(offsetof(CEditArea, areaId) == 0x0);
+    static_assert(offsetof(CEditArea, mapNo) == 0x4);
+    static_assert(offsetof(CEditArea, width) == 0x8);
+    static_assert(offsetof(CEditArea, height) == 0xC);
+    static_assert(offsetof(CEditArea, offsetX) == 0x10);
+    static_assert(offsetof(CEditArea, offsetY) == 0x14);
+    static_assert(offsetof(CEditArea, offsetZ) == 0x18);
+    static_assert(offsetof(CEditArea, unitSize) == 0x20);
+    static_assert(offsetof(CEditArea, unitAlt) == 0x24);
+    static_assert(offsetof(CEditArea, gridFrame) == 0x2028);
+    static_assert(offsetof(CEditArea, partsBoxMaxX) == 0x2030);
+    static_assert(offsetof(CEditArea, partsBoxMaxY) == 0x2034);
+    static_assert(offsetof(CEditArea, partsBoxMaxZ) == 0x2038);
+    static_assert(offsetof(CEditArea, partsBoxMaxW) == 0x203C);
+    static_assert(offsetof(CEditArea, partsBoxMinX) == 0x2040);
+    static_assert(offsetof(CEditArea, partsBoxMinY) == 0x2044);
+    static_assert(offsetof(CEditArea, partsBoxMinZ) == 0x2048);
+    static_assert(offsetof(CEditArea, partsBoxMinW) == 0x204C);
+    static_assert(offsetof(CEditArea, gridChanged) == 0x2050);
+    static_assert(offsetof(CEditArea, gridRemakeFrames) == 0x2054);
+    // </view CEditArea>
+
+    // <view CEditGround>
+    // The town editor's ground (CEditGround: the town being edited and its four edit areas; src/editparts.cpp): a typed view.
+    struct CEditGround
+    {
+        uint32_t town; // + 0x00: the town being edited (0 Norune, 1 Matataki, 2 Queens, 3 Muska Lacka, 4 Yellow Drops; picks its request check)
+        uint32_t area0; // + 0x04: edit area 0 (CEditArea *; an array of 4 at +0x04)
+        uint32_t area1; // + 0x08: edit area 1 (CEditArea *)
+        uint32_t area2; // + 0x0C: edit area 2 (CEditArea *)
+        uint8_t gap010[0x4];
+        uint32_t area0Shown; // + 0x14: flag: edit area 0 is drawn (EditAreaClip; an array of 4 flags at +0x14)
+        uint8_t gap018[0x4];
+        uint32_t area2Shown; // + 0x1C: flag: edit area 2 is drawn
+    };
+    static_assert(sizeof(CEditGround) == 0x20);
+    static_assert(offsetof(CEditGround, town) == 0x0);
+    static_assert(offsetof(CEditGround, area0) == 0x4);
+    static_assert(offsetof(CEditGround, area1) == 0x8);
+    static_assert(offsetof(CEditGround, area2) == 0xC);
+    static_assert(offsetof(CEditGround, area0Shown) == 0x14);
+    static_assert(offsetof(CEditGround, area2Shown) == 0x1C);
+    // </view CEditGround>
+
+    // <view CEffect>
+    // A sprite effect (CEffect: a textured quad or camera-facing sprite that moves, wobbles, scales and fades over its life; 0x100 bytes each in a CEffectGroup; src/effects.cpp, SetEffect in src/runeffect.cpp): a typed view.
+    struct CEffect
+    {
+        uint16_t active; // + 0x00: flag: the effect runs (int16; SetEffect sets 1, Step clears it when the frame passes its life, Draw skips it at 0)
+        uint16_t frame; // + 0x02: frames since it started (int16)
+        uint16_t life; // + 0x04: the frames it lasts (int16; the parameters' +0x00)
+        uint16_t flat; // + 0x06: flag: drawn as a flat quad on the x-z plane, else as a camera-facing sprite (int16; the parameters' +0x10)
+        uint32_t width; // + 0x08: the quad's width (float bits; times the scale at +0x80)
+        uint32_t height; // + 0x0C: the quad's height (float bits; times the scale at +0x84)
+        uint32_t posWaveFlags; // + 0x10: bit 0: the position wobbles by the sine wave at +0x50/+0x60 (the parameters' +0x04)
+        uint8_t gap014[0xC];
+        uint32_t posX; // + 0x20: the position's x (float bits; a vector at +0x20; the velocity at +0x30 is added each step, the acceleration at +0x40 to the velocity)
+        uint32_t posY; // + 0x24: the position's y (float bits)
+        uint32_t posZ; // + 0x28: the position's z (float bits)
+        uint32_t posW; // + 0x2C: the position's w (float bits, 1.0)
+        uint8_t gap030[0x20];
+        uint32_t waveAmpX; // + 0x50: the position wave's x amplitude (float bits; a vector at +0x50)
+        uint32_t waveAmpY; // + 0x54: the position wave's y amplitude (float bits)
+        uint32_t waveAmpZ; // + 0x58: the position wave's z amplitude (float bits)
+        uint8_t gap05C[0x4];
+        uint32_t waveFreqX; // + 0x60: the position wave's x frequency a frame (float bits; a vector at +0x60)
+        uint32_t waveFreqY; // + 0x64: the position wave's y frequency a frame (float bits)
+        uint32_t waveFreqZ; // + 0x68: the position wave's z frequency a frame (float bits)
+        uint8_t gap06C[0x4];
+        uint32_t scaleWaveFlags; // + 0x70: bit 0: the scale wobbles by the sine wave at +0xA0/+0xB0 (the parameters' +0x14)
+        uint8_t gap074[0xC];
+        uint32_t scaleX; // + 0x80: the width's scale (float bits; 1.0 to start; a pair at +0x80)
+        uint32_t scaleY; // + 0x84: the height's scale (float bits; 1.0 to start)
+        uint8_t gap088[0x8];
+        uint32_t scaleVelX; // + 0x90: added to the width's scale each step (float bits; a pair at +0x90)
+        uint32_t scaleVelY; // + 0x94: added to the height's scale each step (float bits)
+        uint8_t gap098[0x8];
+        uint32_t scaleWaveAmpX; // + 0xA0: the scale wave's width amplitude (float bits; a pair at +0xA0)
+        uint32_t scaleWaveAmpY; // + 0xA4: the scale wave's height amplitude (float bits)
+        uint8_t gap0A8[0x8];
+        uint32_t scaleWaveFreqX; // + 0xB0: the scale wave's width frequency a frame (float bits; a pair at +0xB0)
+        uint32_t scaleWaveFreqY; // + 0xB4: the scale wave's height frequency a frame (float bits)
+        uint8_t gap0B8[0x8];
+        uint32_t fadeMode; // + 0xC0: the fade: 0 constant, 1 fades in to 1 over its life, 2 fades out to 0
+        uint32_t alpha; // + 0xC4: the alpha, 0..1 (float bits; clamped; times 128 for the sprite)
+        uint32_t alphaStep; // + 0xC8: the alpha's change a step (float bits)
+        uint32_t blendFlags; // + 0xCC: the blending (the parameters' +0xB4): non-zero stops z-buffer writes, bit 0 additive, bit 1 subtractive
+        uint32_t texture; // + 0xD0: the texture (the parameters' +0xBC; Draw skips the effect at 0)
+        uint8_t gap0D4[0x1C];
+        uint32_t animList; // + 0xF0: the texture animation list (the parameters' +0xD0; entries: frame limit, texture at +4, uv rectangle at +0x10, next at +0x20)
+        uint32_t animPeriod; // + 0xF4: the animation's period in frames (the frame modulo this picks the list entry)
+    };
+    static_assert(sizeof(CEffect) == 0xF8);
+    static_assert(offsetof(CEffect, active) == 0x0);
+    static_assert(offsetof(CEffect, frame) == 0x2);
+    static_assert(offsetof(CEffect, life) == 0x4);
+    static_assert(offsetof(CEffect, flat) == 0x6);
+    static_assert(offsetof(CEffect, width) == 0x8);
+    static_assert(offsetof(CEffect, height) == 0xC);
+    static_assert(offsetof(CEffect, posWaveFlags) == 0x10);
+    static_assert(offsetof(CEffect, posX) == 0x20);
+    static_assert(offsetof(CEffect, posY) == 0x24);
+    static_assert(offsetof(CEffect, posZ) == 0x28);
+    static_assert(offsetof(CEffect, posW) == 0x2C);
+    static_assert(offsetof(CEffect, waveAmpX) == 0x50);
+    static_assert(offsetof(CEffect, waveAmpY) == 0x54);
+    static_assert(offsetof(CEffect, waveAmpZ) == 0x58);
+    static_assert(offsetof(CEffect, waveFreqX) == 0x60);
+    static_assert(offsetof(CEffect, waveFreqY) == 0x64);
+    static_assert(offsetof(CEffect, waveFreqZ) == 0x68);
+    static_assert(offsetof(CEffect, scaleWaveFlags) == 0x70);
+    static_assert(offsetof(CEffect, scaleX) == 0x80);
+    static_assert(offsetof(CEffect, scaleY) == 0x84);
+    static_assert(offsetof(CEffect, scaleVelX) == 0x90);
+    static_assert(offsetof(CEffect, scaleVelY) == 0x94);
+    static_assert(offsetof(CEffect, scaleWaveAmpX) == 0xA0);
+    static_assert(offsetof(CEffect, scaleWaveAmpY) == 0xA4);
+    static_assert(offsetof(CEffect, scaleWaveFreqX) == 0xB0);
+    static_assert(offsetof(CEffect, scaleWaveFreqY) == 0xB4);
+    static_assert(offsetof(CEffect, fadeMode) == 0xC0);
+    static_assert(offsetof(CEffect, alpha) == 0xC4);
+    static_assert(offsetof(CEffect, alphaStep) == 0xC8);
+    static_assert(offsetof(CEffect, blendFlags) == 0xCC);
+    static_assert(offsetof(CEffect, texture) == 0xD0);
+    static_assert(offsetof(CEffect, animList) == 0xF0);
+    static_assert(offsetof(CEffect, animPeriod) == 0xF4);
+    // </view CEffect>
+
+    // <view CEffectGroup>
+    // A group of sprite effects (CEffectGroup: its CEffect array and their count; src/effects.cpp): a typed view.
+    struct CEffectGroup
+    {
+        uint32_t effects; // + 0x00: the effects' array (CEffect *, 0x100 bytes each)
+        uint32_t count; // + 0x04: the number of effects in the array
+    };
+    static_assert(sizeof(CEffectGroup) == 0x8);
+    static_assert(offsetof(CEffectGroup, effects) == 0x0);
+    static_assert(offsetof(CEffectGroup, count) == 0x4);
+    // </view CEffectGroup>
+
+    // <view CEffectParam>
+    // A particle effect's parameters (Initialize; SetEffect copies them into a CEffect; e.g. EffectSmoke).
+    struct CEffectParam
+    {
+        uint32_t life; // + 0x00: the life in frames (its low half; to the effect's +4: ends the effect and divides the fade)
+        uint32_t swayFlags; // + 0x04: to the effect's +0x10; bit 0 sways the position by sine (amplitudes at +0x50, frequencies at +0x60)
+        uint32_t width; // + 0x08: the base width (float bits; times the size at +0x70)
+        uint32_t height; // + 0x0C: the base height (float bits; times the size at +0x74)
+        uint32_t flat; // + 0x10: its half goes to the effect's +6; non-zero draws a flat quad in x/z
+        uint32_t sizeSwayFlags; // + 0x14: to the effect's +0x70
+        uint8_t gap018[0x8];
+        uint32_t posX; // + 0x20: the position's x (float bits; velocity at +0x30, acceleration at +0x40)
+        uint32_t posY; // + 0x24: the position's y (float bits)
+        uint32_t posZ; // + 0x28: the position's z (float bits)
+        uint32_t posW; // + 0x2C: the position's w (float bits)
+        uint8_t gap030[0x40];
+        uint32_t sizeX; // + 0x70: the width's scale (float bits; 1.0 by default; to the effect's +0x80; growth at +0x80 to its +0x90)
+        uint32_t sizeY; // + 0x74: the height's scale (float bits; 1.0 by default)
+        uint8_t gap078[0x38];
+        uint32_t fadeMode; // + 0xB0: 0 constant, 1 fades up to 1.0, 2 fades down to 0, over the life
+        uint32_t blend; // + 0xB4: to the effect's +0xCC; non-zero sets the GS ZBUF and ALPHA registers
+        uint32_t alpha; // + 0xB8: the starting alpha (float bits; 1.0 by default)
+        uint32_t texture; // + 0xBC: the texture (its window u,v,w,h at +0xC0)
+        uint8_t gap0C0[0x10];
+        uint32_t texAnime; // + 0xD0: a texture frame list: entries {limit, texture, window at +0x10, next at +0x20}
+        uint32_t texAnimeLoop; // + 0xD4: the frame list's loop length (the age is taken mod it)
+    };
+    static_assert(sizeof(CEffectParam) == 0xD8);
+    static_assert(offsetof(CEffectParam, life) == 0x0);
+    static_assert(offsetof(CEffectParam, swayFlags) == 0x4);
+    static_assert(offsetof(CEffectParam, width) == 0x8);
+    static_assert(offsetof(CEffectParam, height) == 0xC);
+    static_assert(offsetof(CEffectParam, flat) == 0x10);
+    static_assert(offsetof(CEffectParam, sizeSwayFlags) == 0x14);
+    static_assert(offsetof(CEffectParam, posX) == 0x20);
+    static_assert(offsetof(CEffectParam, posY) == 0x24);
+    static_assert(offsetof(CEffectParam, posZ) == 0x28);
+    static_assert(offsetof(CEffectParam, posW) == 0x2C);
+    static_assert(offsetof(CEffectParam, sizeX) == 0x70);
+    static_assert(offsetof(CEffectParam, sizeY) == 0x74);
+    static_assert(offsetof(CEffectParam, fadeMode) == 0xB0);
+    static_assert(offsetof(CEffectParam, blend) == 0xB4);
+    static_assert(offsetof(CEffectParam, alpha) == 0xB8);
+    static_assert(offsetof(CEffectParam, texture) == 0xBC);
+    static_assert(offsetof(CEffectParam, texAnime) == 0xD0);
+    static_assert(offsetof(CEffectParam, texAnimeLoop) == 0xD4);
+    // </view CEffectParam>
+
+    // <view CFakePointLight>
+    // A character's fake point light (CFakePointLight, 0x30 bytes: two in each CCharacter from + 0xD00, its place, colour and reach; set by CCharacter::SetPointLight, src/character.cpp): a typed view.
+    struct CFakePointLight
+    {
+        uint8_t gap000[0x10];
+        uint32_t colorR; // + 0x10: the colour's red (float bits; 128.0 from the constructor), scaled by the falloff when drawn
+        uint32_t colorG; // + 0x14: the colour's green (float bits; 128.0), scaled by the falloff
+        uint32_t colorB; // + 0x18: the colour's blue (float bits; 128.0), scaled by the falloff
+        uint32_t colorA; // + 0x1C: the colour's fourth value (float bits; 128.0), not scaled
+        uint32_t nearDist; // + 0x20: the distance within which the light is full (float bits; 10.0 from the constructor)
+        uint32_t farDist; // + 0x24: the distance past which the light gives nothing (float bits; 70.0): between, 1 - (d - near) / (far - near)
+        uint32_t active; // + 0x28: the light's in-use flag (0 from the constructor and CCharacter::ClearPointLight, 1 from CCharacter::SetPointLight)
+    };
+    static_assert(sizeof(CFakePointLight) == 0x2C);
+    static_assert(offsetof(CFakePointLight, colorR) == 0x10);
+    static_assert(offsetof(CFakePointLight, colorG) == 0x14);
+    static_assert(offsetof(CFakePointLight, colorB) == 0x18);
+    static_assert(offsetof(CFakePointLight, colorA) == 0x1C);
+    static_assert(offsetof(CFakePointLight, nearDist) == 0x20);
+    static_assert(offsetof(CFakePointLight, farDist) == 0x24);
+    static_assert(offsetof(CFakePointLight, active) == 0x28);
+    // </view CFakePointLight>
+
+    // <view CFireOmni>
+    // A fire's flame sprite drawn from a blended, scrolled fire texture.
+    struct CFireOmni
+    {
+        uint8_t gap000[0x4];
+        uint32_t rasterPhase; // + 0x04: RasterStep adds a random 0..2 and wraps at 8.0 (float bits); given to blendTextuerTest
+        uint32_t scroll; // + 0x08: +1.0 per step, wraps at 128.0 (float bits); the y offset in FireCreate's blend
+        uint32_t flameFrame; // + 0x0C: the flame's cell (float bits; 15.0 at construction, counts down by gp-0x7E2C, back to gp-0x7E18 at 0); int & 3 picks the column, >> 2 the row of 64-pixel cells
+        uint32_t flickerW; // + 0x10: the width's flicker, 1.0 plus a random amount (float bits; renewed every 5 draws)
+        uint32_t flickerH; // + 0x14: the height's flicker, 1.0 plus a random amount (float bits; renewed every 5 draws)
+        uint16_t seed; // + 0x18: FireStep sets a random 0..60000; DrawFire calls srand with it
+        uint8_t gap01A[0x2];
+        uint32_t drawCount; // + 0x1C: counts draws; at 5 the flicker is renewed (random 0..3 at construction)
+        uint32_t posX; // + 0x20: the fire's x (float bits)
+        uint32_t posY; // + 0x24: the fire's y (float bits; raised when drawn)
+        uint32_t posZ; // + 0x28: the fire's z (float bits)
+        uint8_t gap02C[0x4];
+        uint32_t texSet; // + 0x30: 1 after SetTexture
+        uint32_t texture0; // + 0x34: the first texture (looked up by name in DrawFire when 0)
+        uint32_t texture1; // + 0x38: the second texture (looked up by name in DrawFire when 0)
+    };
+    static_assert(sizeof(CFireOmni) == 0x3C);
+    static_assert(offsetof(CFireOmni, rasterPhase) == 0x4);
+    static_assert(offsetof(CFireOmni, scroll) == 0x8);
+    static_assert(offsetof(CFireOmni, flameFrame) == 0xC);
+    static_assert(offsetof(CFireOmni, flickerW) == 0x10);
+    static_assert(offsetof(CFireOmni, flickerH) == 0x14);
+    static_assert(offsetof(CFireOmni, seed) == 0x18);
+    static_assert(offsetof(CFireOmni, drawCount) == 0x1C);
+    static_assert(offsetof(CFireOmni, posX) == 0x20);
+    static_assert(offsetof(CFireOmni, posY) == 0x24);
+    static_assert(offsetof(CFireOmni, posZ) == 0x28);
+    static_assert(offsetof(CFireOmni, texSet) == 0x30);
+    static_assert(offsetof(CFireOmni, texture0) == 0x34);
+    static_assert(offsetof(CFireOmni, texture1) == 0x38);
+    // </view CFireOmni>
+
+    // <view CFish>
+    // A fish of the fishing ponds (CFish: its kind's record, size, state toward the food and hook, and two CCharacter models at + 0xA0 and + 0x1250; six made by FishingLoadFish; src/fishing.cpp): a typed view.
+    struct CFish
+    {
+        uint32_t kind; // + 0x00: the fish's kind (0..17, LoadFish; -1 from Initialize = none: Step and Draw skip it)
+        uint32_t baseSize; // + 0x04: the kind record's first float (the 0x48 bytes from + 4 are copied from the kinds table at 0x296050): the size the second model's scale is divided by
+        uint32_t minSize; // + 0x08: the kind's smallest size (float bits; SetScale draws the size from it, GetFP)
+        uint32_t maxSize; // + 0x0C: the kind's largest size (float bits; SetScale clamps the size to it, GetFP)
+        uint32_t minFP; // + 0x10: the kind's FP at the smallest size (int; GetFP)
+        uint32_t maxFP; // + 0x14: the kind's FP at the largest size (int; GetFP scales between the two by the size)
+        uint8_t gap018[0x34];
+        uint32_t moveMode; // + 0x4C: the fish's movement (-1 at first; 0 still, 1 swimming, drawn by rand; 10 angled, 11 battle): picks the motion (0: motion 6, 1: 0, 2: 1)
+        uint32_t state; // + 0x50: the fish's state toward the food (-1 free; 6 going to the food, 7 at the food, 8 hooked, 9 leaving; 10 angled, 11 battle)
+        uint32_t moveTimer; // + 0x54: the frames until the next movement is drawn (GetActCnt, + 30 when swimming; Step counts it down)
+        uint32_t stateTimer; // + 0x58: the frames until the state is checked again (GetActCnt2; halved on leaving the food, doubled when hooked; Step counts it down)
+        uint32_t useSecondModel; // + 0x5C: set (FishingAngleFish, FishingBattleToAngleFish): Draw and Step use the second model (+ 0x1250), else the first (+ 0xA0)
+        uint32_t size; // + 0x60: the fish's size (float bits; 10.0 from Initialize, drawn by SetScale; FishingGetAngleFishSize gives it x 10)
+        uint32_t secondModelScale; // + 0x64: the second model's scale (float bits: the size / baseSize)
+        uint32_t firstModelScale; // + 0x68: the first model's scale (float bits: the size / 25.0)
+        uint8_t gap06C[0x4];
+        uint32_t targetRotX; // + 0x70: the target rotation's x (float bits; only cleared by Initialize)
+        uint32_t targetRotY; // + 0x74: the target rotation's y: the heading the fish turns to (float bits; random, or toward or away from the food)
+        uint32_t targetRotZ; // + 0x78: the target rotation's z (float bits; only cleared by Initialize)
+        uint8_t gap07C[0x4];
+        uint32_t targetSpeed; // + 0x80: the speed the fish speeds up or slows down to (float bits; 0 when still or at the food)
+        uint32_t speed; // + 0x84: the fish's speed (float bits): moved toward targetSpeed each Step, the position moved by it along the heading
+        uint32_t foodKind; // + 0x88: the food's kind (SetFoodPos; negative = none): picks the kind record's appetite float at + 0x18 + 4 x kind
+        uint32_t foodRange; // + 0x8C: the food's reach (float bits; SetFoodPos; -1.0 from Initialize = none): FindFood needs the fish within it
+        uint32_t foodPosX; // + 0x90: the food's position's x (float bits; SetFoodPos copies the vector here)
+        uint8_t gap094[0x4];
+        uint32_t foodPosZ; // + 0x98: the food's position's z (float bits)
+        uint8_t gap09C[0xA4];
+        uint32_t firstModelVtable; // + 0x140: the first model's (the CCharacter at + 0xA0) vtable pointer (CCharacter's, 0x2A12B0), set by the constructor
+        uint8_t gap144[0x18];
+        uint32_t firstModelFrame; // + 0x15C: the first model's root frame (its CCharacter + 0xBC; SetReference, DeleteReference)
+        uint8_t gap160[0xBA0];
+        uint32_t firstModelMotionOverride; // + 0xD00: the first model's motion override (its CCharacter + 0xC60; SetMotion sets -1.0)
+        uint32_t firstModelMotionFlags; // + 0xD04: the first model's motion flags (its CCharacter + 0xC64; SetMotion's second argument)
+        uint32_t firstModelMotionNo; // + 0xD08: the first model's motion number (its CCharacter + 0xC68; SetMotion's first argument)
+        uint8_t gapD0C[0x5E4];
+        uint32_t secondModelVtable; // + 0x12F0: the second model's (the CCharacter at + 0x1250) vtable pointer (CCharacter's, 0x2A12B0), set by the constructor
+        uint8_t gap12F4[0x18];
+        uint32_t secondModelFrame; // + 0x130C: the second model's root frame (its CCharacter + 0xBC; SetReference, DeleteReference)
+        uint8_t gap1310[0xBA0];
+        uint32_t secondModelMotionOverride; // + 0x1EB0: the second model's motion override (its CCharacter + 0xC60; SetMotion sets -1.0)
+        uint32_t secondModelMotionFlags; // + 0x1EB4: the second model's motion flags (its CCharacter + 0xC64; SetMotion's second argument)
+        uint32_t secondModelMotionNo; // + 0x1EB8: the second model's motion number (its CCharacter + 0xC68; SetMotion's first argument)
+        uint8_t gap1EBC[0x544];
+        uint32_t cpoly; // + 0x2400: the collision polygons (CCPoly *, SetCPoly; 0 = none): Step keeps the fish off them (PickUpNearPoly, CheckHit, CheckWidth)
+        uint32_t cpolyCount; // + 0x2404: the collision polygons' count (SetCPoly's int)
+    };
+    static_assert(sizeof(CFish) == 0x2408);
+    static_assert(offsetof(CFish, kind) == 0x0);
+    static_assert(offsetof(CFish, baseSize) == 0x4);
+    static_assert(offsetof(CFish, minSize) == 0x8);
+    static_assert(offsetof(CFish, maxSize) == 0xC);
+    static_assert(offsetof(CFish, minFP) == 0x10);
+    static_assert(offsetof(CFish, maxFP) == 0x14);
+    static_assert(offsetof(CFish, moveMode) == 0x4C);
+    static_assert(offsetof(CFish, state) == 0x50);
+    static_assert(offsetof(CFish, moveTimer) == 0x54);
+    static_assert(offsetof(CFish, stateTimer) == 0x58);
+    static_assert(offsetof(CFish, useSecondModel) == 0x5C);
+    static_assert(offsetof(CFish, size) == 0x60);
+    static_assert(offsetof(CFish, secondModelScale) == 0x64);
+    static_assert(offsetof(CFish, firstModelScale) == 0x68);
+    static_assert(offsetof(CFish, targetRotX) == 0x70);
+    static_assert(offsetof(CFish, targetRotY) == 0x74);
+    static_assert(offsetof(CFish, targetRotZ) == 0x78);
+    static_assert(offsetof(CFish, targetSpeed) == 0x80);
+    static_assert(offsetof(CFish, speed) == 0x84);
+    static_assert(offsetof(CFish, foodKind) == 0x88);
+    static_assert(offsetof(CFish, foodRange) == 0x8C);
+    static_assert(offsetof(CFish, foodPosX) == 0x90);
+    static_assert(offsetof(CFish, foodPosZ) == 0x98);
+    static_assert(offsetof(CFish, firstModelVtable) == 0x140);
+    static_assert(offsetof(CFish, firstModelFrame) == 0x15C);
+    static_assert(offsetof(CFish, firstModelMotionOverride) == 0xD00);
+    static_assert(offsetof(CFish, firstModelMotionFlags) == 0xD04);
+    static_assert(offsetof(CFish, firstModelMotionNo) == 0xD08);
+    static_assert(offsetof(CFish, secondModelVtable) == 0x12F0);
+    static_assert(offsetof(CFish, secondModelFrame) == 0x130C);
+    static_assert(offsetof(CFish, secondModelMotionOverride) == 0x1EB0);
+    static_assert(offsetof(CFish, secondModelMotionFlags) == 0x1EB4);
+    static_assert(offsetof(CFish, secondModelMotionNo) == 0x1EB8);
+    static_assert(offsetof(CFish, cpoly) == 0x2400);
+    static_assert(offsetof(CFish, cpolyCount) == 0x2404);
+    // </view CFish>
+
+    // <view CFrame>
+    // The game's 3D frames (CFrame: a model's node, its collision, bounding box, name, parent, children and brother, its world, inverse and local matrices, scale, position and rotation; src/frame.cpp): a typed view.
+    struct CFrame
+    {
+        uint32_t collisionFlags; // + 0x00: the frame's collision flags (1 from Initialize): PickUpNearPoly gathers its own polygons with bit 0 (and a collision at + 4), skips its children with bit 1 or 2, and does nothing when it is 4
+        uint32_t collision; // + 0x04: the frame's collision (CCollision *; SetCollision; 0 from Initialize; PickUpNearPoly gathers its polygons)
+        uint8_t gap008[0x8];
+        uint32_t boxAX; // + 0x10: the bounding box's first corner, x (float bits; x, y, z at + 0x10..0x18, the other corner at + 0x20..0x28; 0 from Initialize; GetBoundBox, ScaleBoundBox)
+        uint32_t boxAY; // + 0x14: the bounding box's first corner, y (float bits)
+        uint32_t boxAZ; // + 0x18: the bounding box's first corner, z (float bits)
+        uint8_t gap01C[0x4];
+        uint32_t boxBX; // + 0x20: the bounding box's other corner, x (float bits)
+        uint32_t boxBY; // + 0x24: the bounding box's other corner, y (float bits)
+        uint32_t boxBZ; // + 0x28: the bounding box's other corner, z (float bits)
+        uint8_t gap02C[0xE4];
+        uint32_t parent; // + 0x110: the parent frame (CFrame *; SetParent, which then makes this its child; SetReference points it at a frame with + 0x114 set; 0 from Initialize and __as)
+        uint32_t isReference; // + 0x114: 1 when + 0x110 is a reference (SetReference), not a parent: GetLWMatrix then rebuilds the matrix each time (0 from Initialize, DeleteReference)
+        uint8_t name; // + 0x118: the frame's name's first byte (a C string from + 0x118, which SearchFrame compares; Initialize empties it)
+        uint8_t gap119[0x1F];
+        uint32_t child; // + 0x138: the first child (CFrame *; SetChild; the others chained by their + 0x13C; 0 from Initialize and __as)
+        uint32_t brother; // + 0x13C: the next brother (CFrame *; SetBrother; 0 from Initialize and __as)
+        uint32_t word140; // + 0x140: used by Initialize (cleared)
+        uint8_t gap144[0xCC];
+        uint32_t scaleX; // + 0x210: the scale's x (float bits; 1.0 from Initialize; SetScale)
+        uint32_t scaleY; // + 0x214: the scale's y (float bits; 1.0 from Initialize)
+        uint32_t scaleZ; // + 0x218: the scale's z (float bits; 1.0 from Initialize)
+        uint32_t scaleW; // + 0x21C: the scale's fourth value (float bits; 1.0 from Initialize)
+        uint32_t posX; // + 0x220: the position's x (float bits; 0 from Initialize; SetPosition)
+        uint32_t posY; // + 0x224: the position's y (float bits)
+        uint32_t posZ; // + 0x228: the position's z (float bits)
+        uint32_t posW; // + 0x22C: the position's fourth value (0 from Initialize)
+        uint32_t rotX; // + 0x230: the rotation's x, an Euler angle (float bits, radians as sceVu0RotMatrixX takes it; SetRotation; 0 from Initialize)
+        uint32_t rotY; // + 0x234: the rotation's y (float bits; GetLWMatrix's sceVu0RotMatrixY)
+        uint32_t rotZ; // + 0x238: the rotation's z (float bits; GetLWMatrix's sceVu0RotMatrixZ)
+        uint32_t word23C; // + 0x23C: used by Initialize (cleared; SetRotation clears it too)
+        uint32_t matrixValid; // + 0x240: set while the world matrix (+ 0x150) is up to date; cleared when the transform changes (the setters, SetTransMatrix), for a frame's children by GetLWMatrix, and by Initialize and __as
+        uint32_t noRotation; // + 0x244: while set GetRotation gives zeros (1 from Initialize; cleared by SetRotation and __as)
+        uint32_t rotType; // + 0x248: SetRotType's type (0 from Initialize): bit 0 GetLWMatrix turns by the rotation (+ 0x230; also set when the rotation changes), bit 1 the translation set apart and the position added after the turn
+        uint32_t touched; // + 0x24C: set by SetPosition and SetRotation (0 from Initialize): GetLWMatrix rebuilds the local matrix from the scale, rotation and position while it is set
+        uint32_t vtable; // + 0x250: the vtable pointer (CFrame's, 0x2A1130), set by the constructor
+    };
+    static_assert(sizeof(CFrame) == 0x254);
+    static_assert(offsetof(CFrame, collisionFlags) == 0x0);
+    static_assert(offsetof(CFrame, collision) == 0x4);
+    static_assert(offsetof(CFrame, boxAX) == 0x10);
+    static_assert(offsetof(CFrame, boxAY) == 0x14);
+    static_assert(offsetof(CFrame, boxAZ) == 0x18);
+    static_assert(offsetof(CFrame, boxBX) == 0x20);
+    static_assert(offsetof(CFrame, boxBY) == 0x24);
+    static_assert(offsetof(CFrame, boxBZ) == 0x28);
+    static_assert(offsetof(CFrame, parent) == 0x110);
+    static_assert(offsetof(CFrame, isReference) == 0x114);
+    static_assert(offsetof(CFrame, name) == 0x118);
+    static_assert(offsetof(CFrame, child) == 0x138);
+    static_assert(offsetof(CFrame, brother) == 0x13C);
+    static_assert(offsetof(CFrame, word140) == 0x140);
+    static_assert(offsetof(CFrame, scaleX) == 0x210);
+    static_assert(offsetof(CFrame, scaleY) == 0x214);
+    static_assert(offsetof(CFrame, scaleZ) == 0x218);
+    static_assert(offsetof(CFrame, scaleW) == 0x21C);
+    static_assert(offsetof(CFrame, posX) == 0x220);
+    static_assert(offsetof(CFrame, posY) == 0x224);
+    static_assert(offsetof(CFrame, posZ) == 0x228);
+    static_assert(offsetof(CFrame, posW) == 0x22C);
+    static_assert(offsetof(CFrame, rotX) == 0x230);
+    static_assert(offsetof(CFrame, rotY) == 0x234);
+    static_assert(offsetof(CFrame, rotZ) == 0x238);
+    static_assert(offsetof(CFrame, word23C) == 0x23C);
+    static_assert(offsetof(CFrame, matrixValid) == 0x240);
+    static_assert(offsetof(CFrame, noRotation) == 0x244);
+    static_assert(offsetof(CFrame, rotType) == 0x248);
+    static_assert(offsetof(CFrame, touched) == 0x24C);
+    static_assert(offsetof(CFrame, vtable) == 0x250);
+    // </view CFrame>
+
+    // <view CFrameVu1>
+    // A frame drawn through VU1 (CFrameVu1: a CFrame, 0x254 bytes, with its CVisualVu1 visual at + 0x260; src/frame.cpp): a typed view.
+    struct CFrameVu1
+    {
+        uint8_t gap000[0x108];
+        uint16_t billboard; // + 0x108: the CFrame's billboard flags (half; nonzero: DrawVu1 turns the frame's matrix toward the camera, keeping its scale; bits 1 and 2 pick how)
+        uint8_t gap10A[0x146];
+        uint32_t vtable; // + 0x250: the vtable pointer (CFrameVu1's, 0x2A1150; CFrame's slot), set by the constructor; DrawVu1 calls its + 8 entry
+        uint8_t gap254[0xC];
+        uint32_t visual; // + 0x260: the frame's visual (CVisualVu1 *; GetVisual, SetVisual; copied by __as; DrawVu1 draws through it)
+    };
+    static_assert(sizeof(CFrameVu1) == 0x264);
+    static_assert(offsetof(CFrameVu1, billboard) == 0x108);
+    static_assert(offsetof(CFrameVu1, vtable) == 0x250);
+    static_assert(offsetof(CFrameVu1, visual) == 0x260);
+    // </view CFrameVu1>
+
+    // <view CGamePad>
+    // The game pad (CGamePad: the two pads' buttons and sticks as read each frame (0x4C bytes each from + 4 and + 0x50), the buttons the frame before, the auto-repeat, the key locks and the vibration; src/gamepad.cpp): a typed view.
+    struct CGamePad
+    {
+        uint8_t gap000[0x4];
+        uint32_t held; // + 0x04: the first pad's buttons down (1 bit each; UpDate's read_pad, with 0x1000..0x8000 added for the left stick's directions; AllOn ors it with + 0x50)
+        uint8_t gap008[0x48];
+        uint32_t held2; // + 0x50: the second pad's buttons down (On2, Down2; UpDate reads it, then clears it: the second pad is kept off)
+        uint32_t ly2; // + 0x54: the second pad's left stick y (raw 0..255; GetLY2; set to 0x80, centred, by UpDate each frame)
+        uint32_t lx2; // + 0x58: the second pad's left stick x (raw 0..255; GetLX2; 0x80 from UpDate)
+        uint32_t ry2; // + 0x5C: the second pad's right stick y (raw 0..255; GetRY2; 0x80 from UpDate)
+        uint32_t rx2; // + 0x60: the second pad's right stick x (raw 0..255; GetRX2; 0x80 from UpDate)
+        uint8_t gap064[0xD0];
+        uint32_t word134; // + 0x134: used by Init (cleared, with + 0x138..0x140)
+        uint32_t word138; // + 0x138: used by Init (cleared)
+        uint32_t word13C; // + 0x13C: used by Init (cleared)
+        uint32_t word140; // + 0x140: used by Init (cleared)
+        uint8_t gap144[0x310];
+        uint32_t menuMode; // + 0x454: MenuModeOn's argument (0 from MenuModeOff)
+        uint8_t gap458[0x4];
+        uint32_t keyLock; // + 0x45C: while set, no button reads as down (KeyLock's argument; 0 from Init; GetPadOn, GetPadDown, GetPadUp give 0)
+        uint32_t keyLock2; // + 0x460: KeyLock2's argument (0 from Init); UpDate sets it to 1 each frame and, with it set, clears the second pad's buttons and centres its sticks
+        uint32_t vibration; // + 0x464: the vibration allowed (1 from Init; VibrationEnable's argument): 0 and SetVibration does nothing, Step stops both motors
+    };
+    static_assert(sizeof(CGamePad) == 0x468);
+    static_assert(offsetof(CGamePad, held) == 0x4);
+    static_assert(offsetof(CGamePad, held2) == 0x50);
+    static_assert(offsetof(CGamePad, ly2) == 0x54);
+    static_assert(offsetof(CGamePad, lx2) == 0x58);
+    static_assert(offsetof(CGamePad, ry2) == 0x5C);
+    static_assert(offsetof(CGamePad, rx2) == 0x60);
+    static_assert(offsetof(CGamePad, word134) == 0x134);
+    static_assert(offsetof(CGamePad, word138) == 0x138);
+    static_assert(offsetof(CGamePad, word13C) == 0x13C);
+    static_assert(offsetof(CGamePad, word140) == 0x140);
+    static_assert(offsetof(CGamePad, menuMode) == 0x454);
+    static_assert(offsetof(CGamePad, keyLock) == 0x45C);
+    static_assert(offsetof(CGamePad, keyLock2) == 0x460);
+    static_assert(offsetof(CGamePad, vibration) == 0x464);
+    // </view CGamePad>
+
+    // <view CHealEffect>
+    // The dungeon's heal effect (CHealEffect: 32 sparkles rising and turning around a position, their offsets from + 0x10, 16 bytes each, and their floats in arrays of 32 from + 0x210; src/hitmark.cpp): a typed view.
+    struct CHealEffect
+    {
+        uint32_t posX; // + 0x00: the effect's position's x (float bits; Set copies the vector here; each sparkle is drawn at it plus its offset)
+        uint32_t posY; // + 0x04: the effect's position's y (float bits)
+        uint32_t posZ; // + 0x08: the effect's position's z (float bits)
+        uint8_t gap00C[0x504];
+        uint32_t active; // + 0x510: set by Set; Step and Draw skip the effect while clear; Step clears it once all 32 sparkles are done
+    };
+    static_assert(sizeof(CHealEffect) == 0x514);
+    static_assert(offsetof(CHealEffect, posX) == 0x0);
+    static_assert(offsetof(CHealEffect, posY) == 0x4);
+    static_assert(offsetof(CHealEffect, posZ) == 0x8);
+    static_assert(offsetof(CHealEffect, active) == 0x510);
+    // </view CHealEffect>
+
+    // <view CHitValue>
+    // A damage number of the dungeon (CHitValue: up to 5 digits that rise in turn and fade, at a position or following a frame; src/hitmark.cpp, src/saveusers.cpp): a typed view.
+    struct CHitValue
+    {
+        uint32_t posX; // + 0x00: the number's position's x (float bits; EntryValue copies the vector here; an offset from the frame when one is followed)
+        uint32_t posY; // + 0x04: the number's position's y (float bits)
+        uint32_t posZ; // + 0x08: the number's position's z (float bits)
+        uint8_t gap00C[0x4];
+        uint32_t frame; // + 0x10: the frame followed (CFrame *, EntryValue; 0 = none): drawn at its + 0x220 plus the position
+        uint32_t digitRise0; // + 0x14: the first of 5 digits' rise phases (float bits, 5 in a row): Step advances each to its limit, Draw lifts the digit by 48 x its sine
+        uint8_t gap018[0x10];
+        uint32_t digit0; // + 0x28: the first of 5 digits (5 ints in a row, the highest first; -1 = not shown; -2 here = a miss, drawn as one sprite)
+        uint8_t gap02C[0x10];
+        uint32_t alpha; // + 0x3C: the number's alpha (float bits, 0..128; Step moves it by alphaStep; cleared, the number ends)
+        uint32_t alphaStep; // + 0x40: the alpha's step per frame (float bits; 3.0 from EntryValue, multiplied by gp - 0x7A4C once the leading digit has risen; negative, it fades the number out)
+        uint8_t gap044[0x4];
+        uint32_t kind; // + 0x48: the number's kind (EntryValue's int: 0, 1, 2 pick the digits' row of the texture; -1 a miss; the config can hide kinds 2 and 0/-1)
+        uint32_t digitU; // + 0x4C: the digits' texture u (0)
+        uint32_t digitV; // + 0x50: the digits' texture v (0x9E, 0x8C or 0x7C by the kind)
+        uint32_t digitWidth; // + 0x54: a digit's width (12; the digits are spaced by it)
+        uint32_t digitHeight; // + 0x58: a digit's height (18)
+        uint32_t active; // + 0x5C: set by EntryValue; Step and Draw skip the number while clear; Step clears it when the fade ends
+    };
+    static_assert(sizeof(CHitValue) == 0x60);
+    static_assert(offsetof(CHitValue, posX) == 0x0);
+    static_assert(offsetof(CHitValue, posY) == 0x4);
+    static_assert(offsetof(CHitValue, posZ) == 0x8);
+    static_assert(offsetof(CHitValue, frame) == 0x10);
+    static_assert(offsetof(CHitValue, digitRise0) == 0x14);
+    static_assert(offsetof(CHitValue, digit0) == 0x28);
+    static_assert(offsetof(CHitValue, alpha) == 0x3C);
+    static_assert(offsetof(CHitValue, alphaStep) == 0x40);
+    static_assert(offsetof(CHitValue, kind) == 0x48);
+    static_assert(offsetof(CHitValue, digitU) == 0x4C);
+    static_assert(offsetof(CHitValue, digitV) == 0x50);
+    static_assert(offsetof(CHitValue, digitWidth) == 0x54);
+    static_assert(offsetof(CHitValue, digitHeight) == 0x58);
+    static_assert(offsetof(CHitValue, active) == 0x5C);
+    // </view CHitValue>
+
+    // <view CItemBombEffect>
+    // The bomb item's explosion (CItemBombEffect: five smoke puffs, each with a position, phase, frame count, size, alpha and active flag; src/bombeffect.cpp): a typed view.
+    struct CItemBombEffect
+    {
+        uint8_t gap000[0x50];
+        uint32_t puffPhase0; // + 0x50: puff 0's phase, 0..3 (an array of 5 ints at +0x50; SetBomb starts it at 2)
+        uint32_t puffPhase1; // + 0x54: puff 1's phase, 0..3 (SetBomb starts it at 1)
+        uint8_t gap058[0x5C];
+        uint32_t scale; // + 0xB4: the bomb's scale (float bits; SetBomb's argument; Draw sizes the puffs by it)
+    };
+    static_assert(sizeof(CItemBombEffect) == 0xB8);
+    static_assert(offsetof(CItemBombEffect, puffPhase0) == 0x50);
+    static_assert(offsetof(CItemBombEffect, puffPhase1) == 0x54);
+    static_assert(offsetof(CItemBombEffect, scale) == 0xB4);
+    // </view CItemBombEffect>
+
+    // <view CLogo>
+    // The title's logo (CLogo: its nine letters' alphas from + 0, fading in one after another, sparkling; the title overlay, src/title.cpp): a typed view.
+    struct CLogo
+    {
+        uint8_t gap000[0x48];
+        uint32_t fadeFrame; // + 0x48: the fade-in's frame count (0 from the constructor and Init, up to 2000): letter i's alpha (+ i * 4) rises by 4 to 128 once it passes i * 10
+    };
+    static_assert(sizeof(CLogo) == 0x4C);
+    static_assert(offsetof(CLogo, fadeFrame) == 0x48);
+    // </view CLogo>
+
+    // <view CMajinBeem>
+    // The opening's demon beam (CMajinBeem, the title overlay: a trail of 59 points, 16 bytes each from + 0, their ages from + 0x3D4, sizes from + 0x4C4 and alphas from + 0x5B4, shot from a body point toward a target, and a glow drawn by Draw2; MajinBeemProcess; src/opening.cpp): a typed view.
+    struct CMajinBeem
+    {
+        uint32_t headX; // + 0x00: the beam's head (the trail's first point) position's x (float bits; Step moves it by sin of the second angle x the speed / 3, three times a frame)
+        uint32_t headY; // + 0x04: the head position's y (float bits; moved by cos of the first angle x the speed / 3)
+        uint32_t headZ; // + 0x08: the head position's z (float bits; moved by cos of the second angle x the speed / 3)
+        uint8_t gap00C[0x3A4];
+        uint32_t glowX; // + 0x3B0: the glow's position's x (float bits; Draw2 copies its first point here)
+        uint32_t glowY; // + 0x3B4: the glow's position's y (float bits)
+        uint32_t glowZ; // + 0x3B8: the glow's position's z (float bits)
+        uint8_t gap3BC[0x4];
+        uint32_t targetX; // + 0x3C0: the target's position's x (float bits; MajinBeemProcess copies it here)
+        uint32_t targetY; // + 0x3C4: the target's position's y (float bits)
+        uint32_t targetZ; // + 0x3C8: the target's position's z (float bits)
+        uint8_t gap3CC[0x4];
+        uint32_t phase; // + 0x3D0: the beam's phase (0: Step aims the angles at the target and moves to 1; 1: Step moves the head and the trail)
+        uint8_t gap3D4[0xE8];
+        uint32_t lastAge; // + 0x4BC: the trail's last point's age (the 59th of the ages from + 0x3D4; negative = not drawn): at 200 Step ends the beam (active cleared)
+        uint8_t gap4C0[0xF0];
+        uint32_t glowSize; // + 0x5B0: the glow's size (float bits; Draw2 shrinks it by 0.25 a frame while glowAlpha is above 0)
+        uint8_t gap5B4[0xEC];
+        uint32_t glowAlpha; // + 0x6A0: the glow's alpha (float bits; cleared by Initialize; Draw2 draws the glow while above 0, less 1.0 a frame)
+        uint32_t active; // + 0x6A4: 1 while the beam is on: Draw draws the trail; cleared by Initialize and by Step at the trail's end
+        uint32_t angleY; // + 0x6A8: the first angle (float bits: atan2 of the target's x and y offsets from the head, set in phase 0)
+        uint32_t angleXZ; // + 0x6AC: the second angle (float bits: atan2 of the target's x and z offsets from the head, set in phase 0)
+        uint32_t speed; // + 0x6B0: the head's speed per frame (float bits; set by MajinBeemProcess; Step moves a third of it three times)
+    };
+    static_assert(sizeof(CMajinBeem) == 0x6B4);
+    static_assert(offsetof(CMajinBeem, headX) == 0x0);
+    static_assert(offsetof(CMajinBeem, headY) == 0x4);
+    static_assert(offsetof(CMajinBeem, headZ) == 0x8);
+    static_assert(offsetof(CMajinBeem, glowX) == 0x3B0);
+    static_assert(offsetof(CMajinBeem, glowY) == 0x3B4);
+    static_assert(offsetof(CMajinBeem, glowZ) == 0x3B8);
+    static_assert(offsetof(CMajinBeem, targetX) == 0x3C0);
+    static_assert(offsetof(CMajinBeem, targetY) == 0x3C4);
+    static_assert(offsetof(CMajinBeem, targetZ) == 0x3C8);
+    static_assert(offsetof(CMajinBeem, phase) == 0x3D0);
+    static_assert(offsetof(CMajinBeem, lastAge) == 0x4BC);
+    static_assert(offsetof(CMajinBeem, glowSize) == 0x5B0);
+    static_assert(offsetof(CMajinBeem, glowAlpha) == 0x6A0);
+    static_assert(offsetof(CMajinBeem, active) == 0x6A4);
+    static_assert(offsetof(CMajinBeem, angleY) == 0x6A8);
+    static_assert(offsetof(CMajinBeem, angleXZ) == 0x6AC);
+    static_assert(offsetof(CMajinBeem, speed) == 0x6B0);
+    // </view CMajinBeem>
+
+    // <view CMap>
+    // A map's draw list: 16 entries of 24 bytes and 10 CMapObjects (0xF0 bytes each, from +0x180).
+    struct CMap
+    {
+        uint8_t gap000[0xAE0];
+        uint32_t drawFlag; // + 0xAE0: 1 after Initialize; while non-zero, Draw uses an object's other draw (vtable +0x98, given the entry's +0x10/+0x14) when the entry's float is above 0, else vtable +0x94
+    };
+    static_assert(sizeof(CMap) == 0xAE4);
+    static_assert(offsetof(CMap, drawFlag) == 0xAE0);
+    // </view CMap>
+
+    // <view CMapObject>
+    // A map object (CMapObject: a CObjectFrame, CObject's members at +0x00..+0xAF and its frames at +0xB0, with collision, shadow and shade frames, a draw category and its number in its table; src/misc.cpp, src/mapobject.cpp): a typed view.
+    struct CMapObject
+    {
+        uint8_t gap000[0xA0];
+        uint32_t vtable; // + 0xA0: the vtable pointer (CObject's slot; the constructor sets 0x2A1530 then 0x2A1490)
+        uint8_t gap0A4[0x20];
+        uint32_t shown; // + 0xC4: flag: the object is drawn (CObjectFrame's; Draw, DrawLOD, DrawShade and DrawShadow skip it at 0)
+        uint8_t gap0C8[0x8];
+        uint32_t collisionFrame; // + 0xD0: the collision model's frame (LoadCollisionFile; GetCollisionFrame returns it)
+        uint32_t shadowFrame; // + 0xD4: the shadow model's frame (DrawShadow draws it with MGDrawShadow)
+        uint32_t shadeFrame; // + 0xD8: the shade model's frame (DrawShade draws it with MGDrawShade)
+        uint32_t collisionFrame2; // + 0xDC: a second collision model's frame (LoadPTS; FrameObjectOnOff)
+        uint32_t shadowY; // + 0xE0: the shadow's y offset (float bits; -8.0 to start)
+        uint32_t category; // + 0xE4: its draw category: an index into CMap's 16 CategoryAttr (-1 by Initialize: CMap::Draw skips it; 15 for interior parts, a town map record's +0x248)
+        uint32_t index; // + 0xE8: the object's number in its table (-1 free: Draw and DrawLOD skip it)
+    };
+    static_assert(sizeof(CMapObject) == 0xEC);
+    static_assert(offsetof(CMapObject, vtable) == 0xA0);
+    static_assert(offsetof(CMapObject, shown) == 0xC4);
+    static_assert(offsetof(CMapObject, collisionFrame) == 0xD0);
+    static_assert(offsetof(CMapObject, shadowFrame) == 0xD4);
+    static_assert(offsetof(CMapObject, shadeFrame) == 0xD8);
+    static_assert(offsetof(CMapObject, collisionFrame2) == 0xDC);
+    static_assert(offsetof(CMapObject, shadowY) == 0xE0);
+    static_assert(offsetof(CMapObject, category) == 0xE4);
+    static_assert(offsetof(CMapObject, index) == 0xE8);
+    // </view CMapObject>
+
+    // <view CMemoryCardAccess>
+    // The memory card access: a step machine (Step's jump table at 0x29E600) that saves, loads, lists and deletes the game's files.
+    struct CMemoryCardAccess
+    {
+        uint32_t port; // + 0x00: the card port (indexes the 36-byte card infos at +0x4D4)
+        uint32_t fileNo; // + 0x04: the save file for Save, Load and Delete
+        uint32_t errorKind; // + 0x08: the error record's kind (McError sets 4, 6 or 7; funcNo +0xC, fileNo +0x10, step +0x14); when set, Step deletes the file at +0x10
+        uint8_t gap00C[0x4];
+        uint32_t errorFileNo; // + 0x10: the error record's file number
+        uint8_t gap014[0x4];
+        uint32_t waitCount; // + 0x18: syncs without progress; the read gives up past 100, the delete past 120
+        uint8_t gap01C[0xA0];
+        uint32_t funcNo; // + 0xBC: the operation (0..15, Step's jump table); 1 at set-up and after each operation
+        uint8_t gap0C0[0x4];
+        uint32_t step; // + 0xC4: the operation's step
+        uint32_t fd; // + 0xC8: the open file's descriptor (-1 at set-up)
+        uint32_t wordCC; // + 0xCC: Initialize sets 0x1D9EF80; used by Initialize
+        uint32_t saveImage; // + 0xD0: SetBuff's 64-aligned buffer with the save data (0x131C0 bytes) and the version
+        uint32_t checksums; // + 0xD4: the per-64-byte block sums after the version (+0x20)
+        uint32_t readBuffer; // + 0xD8: the buffer LoadFromMc and Convert read into
+        uint32_t infoBuffer; // + 0xDC: GetSaveFileInfoFromMc's buffer (SetBuff sets it to the same place as +0xD8)
+        uint32_t wordE0; // + 0xE0: 61 at set-up and on SetFuncNo(1)
+        uint32_t doneBytes; // + 0xE4: the bytes done
+        uint32_t totalBytes; // + 0xE8: the bytes to do (0x136A7 for the info read)
+        uint8_t gap0EC[0x6];
+        uint16_t iconOffsLF; // + 0xF2: icon.sys's OffsLF (20); icon.sys is a sceMcIconSys at +0xEC
+        uint8_t gap0F4[0x4];
+        uint32_t iconTransRate; // + 0xF8: icon.sys's TransRate (0x60)
+        uint8_t gap0FC[0x3B4];
+        uint32_t fileName0; // + 0x4B0: the 1st listed file's name pointer (12-byte entries: name, data, size; SetIconData)
+        uint8_t gap4B4[0x8];
+        uint32_t fileName1; // + 0x4BC: the 2nd listed file's name pointer
+        uint8_t gap4C0[0x8];
+        uint32_t fileName2; // + 0x4C8: the 3rd listed file's name pointer
+        uint8_t gap4CC[0x8];
+        uint32_t cardInfo0; // + 0x4D4: port 0's card info's first word (36-byte entries; 1 at set-up)
+        uint8_t gap4D8[0x20];
+        uint32_t cardInfo1; // + 0x4F8: port 1's card info's first word (1 at set-up)
+    };
+    static_assert(sizeof(CMemoryCardAccess) == 0x4FC);
+    static_assert(offsetof(CMemoryCardAccess, port) == 0x0);
+    static_assert(offsetof(CMemoryCardAccess, fileNo) == 0x4);
+    static_assert(offsetof(CMemoryCardAccess, errorKind) == 0x8);
+    static_assert(offsetof(CMemoryCardAccess, errorFileNo) == 0x10);
+    static_assert(offsetof(CMemoryCardAccess, waitCount) == 0x18);
+    static_assert(offsetof(CMemoryCardAccess, funcNo) == 0xBC);
+    static_assert(offsetof(CMemoryCardAccess, step) == 0xC4);
+    static_assert(offsetof(CMemoryCardAccess, fd) == 0xC8);
+    static_assert(offsetof(CMemoryCardAccess, wordCC) == 0xCC);
+    static_assert(offsetof(CMemoryCardAccess, saveImage) == 0xD0);
+    static_assert(offsetof(CMemoryCardAccess, checksums) == 0xD4);
+    static_assert(offsetof(CMemoryCardAccess, readBuffer) == 0xD8);
+    static_assert(offsetof(CMemoryCardAccess, infoBuffer) == 0xDC);
+    static_assert(offsetof(CMemoryCardAccess, wordE0) == 0xE0);
+    static_assert(offsetof(CMemoryCardAccess, doneBytes) == 0xE4);
+    static_assert(offsetof(CMemoryCardAccess, totalBytes) == 0xE8);
+    static_assert(offsetof(CMemoryCardAccess, iconOffsLF) == 0xF2);
+    static_assert(offsetof(CMemoryCardAccess, iconTransRate) == 0xF8);
+    static_assert(offsetof(CMemoryCardAccess, fileName0) == 0x4B0);
+    static_assert(offsetof(CMemoryCardAccess, fileName1) == 0x4BC);
+    static_assert(offsetof(CMemoryCardAccess, fileName2) == 0x4C8);
+    static_assert(offsetof(CMemoryCardAccess, cardInfo0) == 0x4D4);
+    static_assert(offsetof(CMemoryCardAccess, cardInfo1) == 0x4F8);
+    // </view CMemoryCardAccess>
+
+    // <view CMenuItemStep>
+    // The item menu's timed step: counts frames and uses up the volumes of the pack's lasting items (0xF5..0xF7, 0xE2).
+    struct CMenuItemStep
+    {
+        uint32_t frames; // + 0x00: LoopStep counts it up to its limit (60 by default); cleared by CheckItemVolume
+        uint32_t word04; // + 0x04: -1 at set-up; used by Initialize
+        uint16_t half08; // + 0x08: -1 at set-up; used by Initialize
+        uint16_t half0A; // + 0x0A: CheckItemVolume sets 1 when the half at +0x10 (indexed by +0xE) is 132 or more
+        uint16_t stepOn; // + 0x0C: 1 at set-up; LoopStep counts only while it is non-zero
+        uint16_t half0E; // + 0x0E: CheckItemVolume zeroes it; an index into the halves at +0x10
+        uint8_t gap010[0x18];
+        uint32_t pendingSteps; // + 0x28: LoopStep adds 1 at each wrap; CheckItemVolume takes it off the items' volumes (+0xDC) and clears it
+    };
+    static_assert(sizeof(CMenuItemStep) == 0x2C);
+    static_assert(offsetof(CMenuItemStep, frames) == 0x0);
+    static_assert(offsetof(CMenuItemStep, word04) == 0x4);
+    static_assert(offsetof(CMenuItemStep, half08) == 0x8);
+    static_assert(offsetof(CMenuItemStep, half0A) == 0xA);
+    static_assert(offsetof(CMenuItemStep, stepOn) == 0xC);
+    static_assert(offsetof(CMenuItemStep, half0E) == 0xE);
+    static_assert(offsetof(CMenuItemStep, pendingSteps) == 0x28);
+    // </view CMenuItemStep>
+
+    // <view CMonstorUnit>
+    // The dungeon's monsters (CMonstorUnit: their base models and the 16 units on the floor, set up, moved, hit and drawn; one, MainMonstorUnit, reached through nowMonstorUnit; src/monstorunit.cpp): a typed view.
+    struct CMonstorUnit
+    {
+        uint8_t gap000[0x40];
+        uint32_t frame; // + 0x40: a frame (CFrame *) Step places at a unit's position to pick the polygons near it (CFrame::PickUpNearPoly)
+        uint32_t uraDungeon; // + 0x44: the floor is the back dungeon's (CleanViewMonstor's argument, btUraDungeon): Step and SetKey change the units' values with it
+        uint32_t baseModelCount; // + 0x48: the base models set up (SetupBaseModel adds one); ArrangementPos picks a random one below it
+        uint32_t liveCount; // + 0x4C: the units on the floor (SetupViewMonstor adds one, CheckDmg takes one on a kill, 0 from CleanViewMonstor); SetKey needs at least 2
+        uint8_t gap050[0x40];
+        uint32_t currentUnit; // + 0x90: the unit Step, CheckDmg, the draws and the checks are working on (Step's loop index)
+        uint8_t gap094[0x4];
+        uint32_t stepHeld; // + 0x98: set by Step(1), which then skips the monsters' frame; the next Step(0) first runs a pass over the 16 units and clears it; DrawMonstor draws the units while it is set
+    };
+    static_assert(sizeof(CMonstorUnit) == 0x9C);
+    static_assert(offsetof(CMonstorUnit, frame) == 0x40);
+    static_assert(offsetof(CMonstorUnit, uraDungeon) == 0x44);
+    static_assert(offsetof(CMonstorUnit, baseModelCount) == 0x48);
+    static_assert(offsetof(CMonstorUnit, liveCount) == 0x4C);
+    static_assert(offsetof(CMonstorUnit, currentUnit) == 0x90);
+    static_assert(offsetof(CMonstorUnit, stepHeld) == 0x98);
+    // </view CMonstorUnit>
+
+    // <view CMotionModel>
+    // A model with motions (CMotionModel: its frame and its current, last and requested motion; src/hitmark.cpp): a typed view.
+    struct CMotionModel
+    {
+        uint32_t frame; // + 0x00: the model's frame (CFrame *; Draw skips at 0; SetMotionEX's frame)
+        uint8_t gap004[0x30];
+        uint32_t motionNow; // + 0x34: the motion playing (written to the MOTION_STATE at +0x20's +0x14; Step copies +0x90 into it)
+        uint32_t motionLast; // + 0x38: the motion before (the MOTION_STATE's +0x18; SetMotionEX copies +0x34 into it; when they differ Step takes the new motion's start frame into +0x30)
+        uint8_t gap03C[0x54];
+        uint32_t motionRequest; // + 0x90: the motion asked for: an index into the MOTION_INFO table at +0x74, 16 bytes each (LoadPack sets 0)
+    };
+    static_assert(sizeof(CMotionModel) == 0x94);
+    static_assert(offsetof(CMotionModel, frame) == 0x0);
+    static_assert(offsetof(CMotionModel, motionNow) == 0x34);
+    static_assert(offsetof(CMotionModel, motionLast) == 0x38);
+    static_assert(offsetof(CMotionModel, motionRequest) == 0x90);
+    // </view CMotionModel>
+
+    // <view CNPCharacter>
+    // A town villager (CNPCharacter: a CCharacter, 0x11B0 bytes, with a ring of 8 action sequences of 0x50 bytes from + 0x11C0 (walk to a place or wait), its name, flags and fade; src/character.cpp, src/misc.cpp): a typed view.
+    struct CNPCharacter
+    {
+        uint8_t gap000[0x64];
+        uint32_t rotY; // + 0x64: the CCharacter's rotation's y (float bits): PlaySeq turns it toward the walk's target (AngleInterpolate) and sets the rotation
+        uint8_t gap068[0x38];
+        uint32_t vtable; // + 0xA0: the vtable pointer (CCharacter's 0x2A12B0, then CNPCharacter's 0x2A13C0, set by the constructor); PlaySeq calls its entries
+        uint8_t gap0A4[0xC];
+        uint32_t wordB0; // + 0xB0: used by Initialize (it sets 7.0, a float)
+        uint8_t gap0B4[0x8];
+        uint32_t rootFrame; // + 0xBC: the CCharacter's root frame (its model; 0 = none: Step, Draw and DrawShadow skip the villager)
+        uint8_t gap0C0[0xBA0];
+        uint32_t motionOverride; // + 0xC60: the CCharacter's motion override (float bits; PlaySeq sets -1.0)
+        uint32_t motionFlags; // + 0xC64: the CCharacter's motion flags (PlaySeq clears them)
+        uint32_t motionNo; // + 0xC68: the CCharacter's motion number (PlaySeq: 1 while walking, 0 when the walk or the wait ends)
+        uint8_t gapC6C[0x74];
+        uint32_t ambientR; // + 0xCE0: the light added to the ambient's red while the villager is drawn (float bits; cleared by Initialize)
+        uint32_t ambientG; // + 0xCE4: the light added to the ambient's green (float bits)
+        uint32_t ambientB; // + 0xCE8: the light added to the ambient's blue (float bits)
+        uint32_t fade; // + 0xCEC: the villager's fade (float bits, 0..128; the ambient's alpha in Draw; Step raises it while shown, lowers it while not; drawn only above 0)
+        uint8_t gapCF0[0x4C0];
+        uint32_t seqOn; // + 0x11B0: set by ClearSeq: PlaySeq plays the sequences only while set (the town clears it for a moment around a step)
+        uint32_t seqNow; // + 0x11B4: the sequence playing (0..7 in the ring from + 0x11C0; NextSeq moves it on while it differs from seqNext)
+        uint32_t seqNext; // + 0x11B8: the ring's next free sequence (0..7; GetNextSeq hands it out and moves it on)
+        uint8_t gap11BC[0x284];
+        uint32_t word1440; // + 0x1440: used by Initialize (cleared); the town sets it from its character entry's + 0x48 (editinit)
+        uint8_t gap1444[0x4];
+        uint8_t name; // + 0x1448: the villager's name (a string, EdLoadVillager copies it; its first byte cleared by Initialize)
+        uint8_t gap1449[0x1F];
+        uint32_t word1468; // + 0x1468: used by Initialize (cleared)
+        uint32_t on; // + 0x146C: set while the villager is in use: Step, Draw, DrawShadow, PickUpPoly and the town skip it while clear
+        uint32_t word1470; // + 0x1470: used by Initialize (cleared); the town draws and steps a villager only with it and on above 0
+        uint32_t shown; // + 0x1474: set: Step fades the villager in (else out), steps its motion and its shadow is drawn
+        uint32_t stepHidden; // + 0x1478: set: Step steps the motion even while the villager is not shown
+        uint32_t talkVariants; // + 0x147C: set: talking to the villager picks one of 3 variants of its talk by rand (edevent)
+        uint32_t word1480; // + 0x1480: used by Initialize (cleared)
+        uint32_t fadeStep; // + 0x1484: the fade's step per frame (int; cleared by Initialize)
+        uint32_t fadeStepOnce; // + 0x1488: a one-frame fade step (int; above 0 it is used instead of fadeStep, then Step sets it back to -1)
+        uint32_t textureGroup; // + 0x148C: the villager's texture group (CTextureManager::ReloadTexture's; kept by EdLoadVillager; cleared by Initialize)
+        uint32_t word1490; // + 0x1490: used by Initialize (set to -1)
+    };
+    static_assert(sizeof(CNPCharacter) == 0x1494);
+    static_assert(offsetof(CNPCharacter, rotY) == 0x64);
+    static_assert(offsetof(CNPCharacter, vtable) == 0xA0);
+    static_assert(offsetof(CNPCharacter, wordB0) == 0xB0);
+    static_assert(offsetof(CNPCharacter, rootFrame) == 0xBC);
+    static_assert(offsetof(CNPCharacter, motionOverride) == 0xC60);
+    static_assert(offsetof(CNPCharacter, motionFlags) == 0xC64);
+    static_assert(offsetof(CNPCharacter, motionNo) == 0xC68);
+    static_assert(offsetof(CNPCharacter, ambientR) == 0xCE0);
+    static_assert(offsetof(CNPCharacter, ambientG) == 0xCE4);
+    static_assert(offsetof(CNPCharacter, ambientB) == 0xCE8);
+    static_assert(offsetof(CNPCharacter, fade) == 0xCEC);
+    static_assert(offsetof(CNPCharacter, seqOn) == 0x11B0);
+    static_assert(offsetof(CNPCharacter, seqNow) == 0x11B4);
+    static_assert(offsetof(CNPCharacter, seqNext) == 0x11B8);
+    static_assert(offsetof(CNPCharacter, word1440) == 0x1440);
+    static_assert(offsetof(CNPCharacter, name) == 0x1448);
+    static_assert(offsetof(CNPCharacter, word1468) == 0x1468);
+    static_assert(offsetof(CNPCharacter, on) == 0x146C);
+    static_assert(offsetof(CNPCharacter, word1470) == 0x1470);
+    static_assert(offsetof(CNPCharacter, shown) == 0x1474);
+    static_assert(offsetof(CNPCharacter, stepHidden) == 0x1478);
+    static_assert(offsetof(CNPCharacter, talkVariants) == 0x147C);
+    static_assert(offsetof(CNPCharacter, word1480) == 0x1480);
+    static_assert(offsetof(CNPCharacter, fadeStep) == 0x1484);
+    static_assert(offsetof(CNPCharacter, fadeStepOnce) == 0x1488);
+    static_assert(offsetof(CNPCharacter, textureGroup) == 0x148C);
+    static_assert(offsetof(CNPCharacter, word1490) == 0x1490);
+    // </view CNPCharacter>
+
+    // <view CObject>
+    // A moving object (CObject: its mass, position, velocity, acceleration, gravity, moment, rotation with its velocity and acceleration, and scale, the vtable after them; the base of CCharacter; src/object.cpp): a typed view.
+    struct CObject
+    {
+        uint8_t gap000[0xA0];
+        uint32_t vtable; // + 0xA0: the vtable pointer (CObject's, 0x2A15D0), set by the constructor; a derived class's constructor replaces it (CCharacter's 0x2A12B0)
+    };
+    static_assert(sizeof(CObject) == 0xA4);
+    static_assert(offsetof(CObject, vtable) == 0xA0);
+    // </view CObject>
+
+    // <view CObjectFrame>
+    // An object drawn with a frame (CObjectFrame: a CObject, its place, rotation and scale given to up to four frames, one per level of detail; the map's objects; src/object.cpp, src/mapobject.cpp): a typed view.
+    struct CObjectFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t rotX; // + 0x60: the rotation's x (float bits; the base CObject's; SetRotation; Draw and DrawLOD hand it to CFrame::SetRotation)
+        uint32_t rotY; // + 0x64: the rotation's y (float bits; the base CObject's)
+        uint32_t rotZ; // + 0x68: the rotation's z (float bits; the base CObject's)
+        uint8_t gap06C[0x24];
+        uint32_t scaleX; // + 0x90: the scale's x (float bits; the base CObject's; 1.0 from Initialize; Draw's CFrame::SetScale)
+        uint32_t scaleY; // + 0x94: the scale's y (float bits; 1.0 from Initialize)
+        uint32_t scaleZ; // + 0x98: the scale's z (float bits; 1.0 from Initialize)
+        uint8_t gap09C[0x14];
+        uint32_t frame; // + 0xB0: the frame drawn (CFrameVu1 *; Initialize's argument): the first of four, one per level of detail (+ 0xB0 + 4 i, SetFrame, FrameObjectOnOff), DrawLOD picking among them; 0: nothing drawn
+        uint8_t gap0B4[0xC];
+        uint32_t changed; // + 0xC0: set to 1 by SetRotation, SetMoment, SetRotVelocity and SetRotAcceleration (0 from Initialize)
+        uint32_t visible; // + 0xC4: 1 from Initialize; 0: Draw and DrawLOD draw nothing
+    };
+    static_assert(sizeof(CObjectFrame) == 0xC8);
+    static_assert(offsetof(CObjectFrame, rotX) == 0x60);
+    static_assert(offsetof(CObjectFrame, rotY) == 0x64);
+    static_assert(offsetof(CObjectFrame, rotZ) == 0x68);
+    static_assert(offsetof(CObjectFrame, scaleX) == 0x90);
+    static_assert(offsetof(CObjectFrame, scaleY) == 0x94);
+    static_assert(offsetof(CObjectFrame, scaleZ) == 0x98);
+    static_assert(offsetof(CObjectFrame, frame) == 0xB0);
+    static_assert(offsetof(CObjectFrame, changed) == 0xC0);
+    static_assert(offsetof(CObjectFrame, visible) == 0xC4);
+    // </view CObjectFrame>
+
+    // <view CPartsCursor>
+    // The town editor's part cursor (CPartsCursor: its frame and the grid unit it is laid out by; src/editparts.cpp): a typed view.
+    struct CPartsCursor
+    {
+        uint8_t gap000[0x4];
+        uint32_t unitSize; // + 0x04: the grid unit's size (float bits; Draw lays the cursor out in tiles half a unit apart and scales the model by unit/100)
+    };
+    static_assert(sizeof(CPartsCursor) == 0x8);
+    static_assert(offsetof(CPartsCursor, unitSize) == 0x4);
+    // </view CPartsCursor>
+
+    // <view CRunEffect>
+    // The run's dust (CRunEffect: the puffs kicked up by a running character, eight from + 0x90 and + 0xB0; src/runeffect.cpp): a typed view.
+    struct CRunEffect
+    {
+        uint32_t lit; // + 0x00: nonzero: Draw colours the dust by MGCalcColor's light (+ 80, 60, 40, clamped to 255) instead of grey 128 (Lighting's argument; 0 from the constructor)
+    };
+    static_assert(sizeof(CRunEffect) == 0x4);
+    static_assert(offsetof(CRunEffect, lit) == 0x0);
+    // </view CRunEffect>
+
+    // <view CRunScript>
+    // The script interpreter (CRunScript: its extension table, value and call stacks, program counter and loaded program; src/runscript.cpp): a typed view.
+    struct CRunScript
+    {
+        uint32_t extCount; // + 0x00: the number of extension functions (ext_func sets it)
+        uint32_t extTable; // + 0x04: the extension functions' table (ext_func sets it; an extension call runs table[n])
+        uint32_t stackSize; // + 0x08: the value stack's size in slots
+        uint32_t stackBase; // + 0x0C: the value stack's first slot (RS_STACKDATA *, 8 bytes each)
+        uint32_t stackTop; // + 0x10: the value stack's top
+        uint32_t stackLimit; // + 0x14: the value stack's end (base + size * 8)
+        uint32_t callStackSize; // + 0x18: the call stack's size in entries
+        uint32_t callStackBase; // + 0x1C: the call stack's first entry (RS_CALLDATA *, 12 bytes each)
+        uint32_t callStackTop; // + 0x20: the call stack's top
+        uint32_t callStackLimit; // + 0x24: the call stack's end
+        uint32_t frameBase; // + 0x28: the current function's first stack slot
+        uint32_t curFunc; // + 0x2C: the current function (funcdata *)
+        uint32_t pc; // + 0x30: the next instruction (vmcode_t *, 12 bytes each; 0 stopped; resume runs exe when it is set)
+        uint32_t finished; // + 0x34: flag: the script ended (exit, or a return from the top function); run returns 1 while it is 0
+        uint32_t skipping; // + 0x38: flag set by skip(): exe passes over jumps, calls and extension calls until an instruction clears it
+        uint32_t program; // + 0x3C: the loaded program (RS_PROG_HEADER *; 0 none: run returns -1)
+        uint32_t code; // + 0x40: the program's code: the header plus the offset at its +8
+        uint32_t result; // + 0x44: the value the top function returned
+    };
+    static_assert(sizeof(CRunScript) == 0x48);
+    static_assert(offsetof(CRunScript, extCount) == 0x0);
+    static_assert(offsetof(CRunScript, extTable) == 0x4);
+    static_assert(offsetof(CRunScript, stackSize) == 0x8);
+    static_assert(offsetof(CRunScript, stackBase) == 0xC);
+    static_assert(offsetof(CRunScript, stackTop) == 0x10);
+    static_assert(offsetof(CRunScript, stackLimit) == 0x14);
+    static_assert(offsetof(CRunScript, callStackSize) == 0x18);
+    static_assert(offsetof(CRunScript, callStackBase) == 0x1C);
+    static_assert(offsetof(CRunScript, callStackTop) == 0x20);
+    static_assert(offsetof(CRunScript, callStackLimit) == 0x24);
+    static_assert(offsetof(CRunScript, frameBase) == 0x28);
+    static_assert(offsetof(CRunScript, curFunc) == 0x2C);
+    static_assert(offsetof(CRunScript, pc) == 0x30);
+    static_assert(offsetof(CRunScript, finished) == 0x34);
+    static_assert(offsetof(CRunScript, skipping) == 0x38);
+    static_assert(offsetof(CRunScript, program) == 0x3C);
+    static_assert(offsetof(CRunScript, code) == 0x40);
+    static_assert(offsetof(CRunScript, result) == 0x44);
+    // </view CRunScript>
+
+    // <view CSHOT_FIREBAR>
+    // The fire bar's shot (CSHOT_FIREBAR: 24 flames, each a position at + 16 i, a velocity at + 0x400 + 16 i, a turn at + 0x800 + 4 i, a size at + 0x900 + 4 i, a hit size at + 0xA00 + 4 i, a kind at + 0xB00 + 4 i and a state at + 0xC00 + 4 i; src/shotfirebar.cpp, src/btstatus.cpp): a typed view.
+    struct CSHOT_FIREBAR
+    {
+        uint8_t gap000[0x9FC];
+        uint32_t word9FC; // + 0x9FC: used by Init: its first int argument, stored once after its loop in the slot just before the flames' hit sizes (+ 0xA00 + 4 i, which Set fills per flame)
+        uint8_t gapA00[0xFC];
+        uint32_t wordAFC; // + 0xAFC: used by Init: its second int argument, stored once after its loop in the slot just before the flames' kinds (+ 0xB00 + 4 i, which Set fills per flame; Draw picks the look by 2, 3, 4)
+        uint8_t gapB00[0x200];
+        uint32_t firstFlame; // + 0xD00: the index Init and Set start at: flame i's position, velocity, turn and size are at this + i (only read here)
+    };
+    static_assert(sizeof(CSHOT_FIREBAR) == 0xD04);
+    static_assert(offsetof(CSHOT_FIREBAR, word9FC) == 0x9FC);
+    static_assert(offsetof(CSHOT_FIREBAR, wordAFC) == 0xAFC);
+    static_assert(offsetof(CSHOT_FIREBAR, firstFlame) == 0xD00);
+    // </view CSHOT_FIREBAR>
+
+    // <view CSaveData>
+    // The save data (CSaveData: the configuration, the time of day, play time, day count, fishing points and the menu cursor; src/csavedata.cpp): a typed view.
+    struct CSaveData
+    {
+        uint8_t gap000[0x3C];
+        uint32_t config15; // + 0x3C: config entry 15 (an array of 18 config ints at +0x00; ConvertConfig fills them from +0x9748, InvertConfig writes them back)
+        uint32_t configCursorPos; // + 0x40: config entry 16: the menu cursor's position (the int16 at +0x650)
+        uint8_t gap044[0x188];
+        uint32_t word1CC; // + 0x1CC: used by Initialize (-1 there)
+        uint32_t nowTime; // + 0x1D0: the time of day (float bits; wraps at 12; AddNowTime turns the day when it passes 8.5)
+        uint32_t playTime; // + 0x1D4: the play time in frames
+        uint32_t day; // + 0x1D8: the day count (0..9998)
+        uint32_t fishingPoints; // + 0x1DC: the fishing points (0..9999)
+        uint8_t gap1E0[0x470];
+        uint16_t menuCursor; // + 0x650: the menu cursor's position (int16; the first member of a CMenuCursor embedded at +0x650)
+    };
+    static_assert(sizeof(CSaveData) == 0x654); // the object is 0x652 bytes: the rest is tail padding
+    static_assert(offsetof(CSaveData, config15) == 0x3C);
+    static_assert(offsetof(CSaveData, configCursorPos) == 0x40);
+    static_assert(offsetof(CSaveData, word1CC) == 0x1CC);
+    static_assert(offsetof(CSaveData, nowTime) == 0x1D0);
+    static_assert(offsetof(CSaveData, playTime) == 0x1D4);
+    static_assert(offsetof(CSaveData, day) == 0x1D8);
+    static_assert(offsetof(CSaveData, fishingPoints) == 0x1DC);
+    static_assert(offsetof(CSaveData, menuCursor) == 0x650);
+    // </view CSaveData>
+
+    // <view CScFader>
+    // The title's sprite fader: one level that fades in and out (src/title.cpp).
+    struct CScFader
+    {
+        uint32_t level; // + 0x00: the fade level (int): In adds 2 and In2 adds 8 up to 128, Out takes 2 down to -4, Get(n) clamps it to 0..n, Skip sets 128
+    };
+    static_assert(sizeof(CScFader) == 0x4);
+    static_assert(offsetof(CScFader, level) == 0x0);
+    // </view CScFader>
+
+    // <view CScriptInterpreter>
+    // A script reader (CScriptInterpreter: walks a text script command by command, matching each command against a TAG_PARAM table (100 bytes each) and calls against an SPI_FUNC_PARAM table (104 bytes each), its argument strings kept in a 1024-byte buffer from + 0x18; src/misc.cpp): a typed view.
+    struct CScriptInterpreter
+    {
+        uint32_t script; // + 0x00: the script's text (char *, SetScript)
+        uint32_t scriptSize; // + 0x04: the script's length in bytes (SetScript; reading stops past it)
+        uint32_t readPos; // + 0x08: the read position: the offset of the next character in the script (0 from SetScript)
+        uint32_t command; // + 0x0C: the command just read: its index in the TAG_PARAM table (-1 = none or not a command; GetNextTAG returns it)
+        uint32_t bufferUsed; // + 0x10: the bytes used in the argument string buffer from + 0x18 (0 from SetScript)
+        uint32_t tagCount; // + 0x14: the TAG_PARAM table's entries (SetTAG)
+        uint8_t gap018[0x400];
+        uint32_t tags; // + 0x418: the TAG_PARAM table (SetTAG; 0 = none: GetNextTAG returns -1): each entry's first word the command's name, from + 4 its argument kinds
+        uint32_t functions; // + 0x41C: the SPI_FUNC_PARAM table (SetFunction; 0 = none): each entry's first word the function's name
+        uint32_t functionCount; // + 0x420: the SPI_FUNC_PARAM table's entries (SetFunction)
+    };
+    static_assert(sizeof(CScriptInterpreter) == 0x424);
+    static_assert(offsetof(CScriptInterpreter, script) == 0x0);
+    static_assert(offsetof(CScriptInterpreter, scriptSize) == 0x4);
+    static_assert(offsetof(CScriptInterpreter, readPos) == 0x8);
+    static_assert(offsetof(CScriptInterpreter, command) == 0xC);
+    static_assert(offsetof(CScriptInterpreter, bufferUsed) == 0x10);
+    static_assert(offsetof(CScriptInterpreter, tagCount) == 0x14);
+    static_assert(offsetof(CScriptInterpreter, tags) == 0x418);
+    static_assert(offsetof(CScriptInterpreter, functions) == 0x41C);
+    static_assert(offsetof(CScriptInterpreter, functionCount) == 0x420);
+    // </view CScriptInterpreter>
+
+    // <view CSeireiKing>
+    // The title's spirit-king light trail (CSeireiKing: a trail of 19 points with their ages, and a light; src/opening.cpp): a typed view.
+    struct CSeireiKing
+    {
+        uint32_t trail0X; // + 0x00: the trail's newest point's x (float bits; Draw puts it at its argument plus a random jitter; an array of 19 x,y,z,w points that Step shifts along)
+        uint32_t trail0Y; // + 0x04: the trail's newest point's y (float bits)
+        uint32_t trail0Z; // + 0x08: the trail's newest point's z (float bits)
+        uint8_t gap00C[0x124];
+        uint32_t lightX; // + 0x130: the light's x (float bits; Draw2 copies its third argument; a vector at +0x130)
+        uint32_t lightY; // + 0x134: the light's y (float bits)
+        uint32_t lightZ; // + 0x138: the light's z (float bits)
+        uint8_t gap13C[0xA0];
+        uint32_t lightLevel; // + 0x1DC: the light's level (float bits; set3DSprite's byte value; Draw2 lowers it by 1 a call while above 0)
+    };
+    static_assert(sizeof(CSeireiKing) == 0x1E0);
+    static_assert(offsetof(CSeireiKing, trail0X) == 0x0);
+    static_assert(offsetof(CSeireiKing, trail0Y) == 0x4);
+    static_assert(offsetof(CSeireiKing, trail0Z) == 0x8);
+    static_assert(offsetof(CSeireiKing, lightX) == 0x130);
+    static_assert(offsetof(CSeireiKing, lightY) == 0x134);
+    static_assert(offsetof(CSeireiKing, lightZ) == 0x138);
+    static_assert(offsetof(CSeireiKing, lightLevel) == 0x1DC);
+    // </view CSeireiKing>
+
+    // <view CShockWave>
+    // A ground shock wave ring that grows and fades (drawn with the texture at 0x29CEB8 by set3DSprite).
+    struct CShockWave
+    {
+        uint32_t posX; // + 0x00: the centre's x (float bits)
+        uint8_t gap004[0x4];
+        uint32_t posZ; // + 0x08: the centre's z (float bits)
+        uint8_t gap00C[0x4];
+        uint32_t sizeGrowth; // + 0x10: the size added at the full phase (float bits)
+        uint32_t baseSize; // + 0x14: the starting size (float bits)
+        uint32_t size; // + 0x18: the size now: baseSize + sizeGrowth*sin(phase) (float bits)
+        uint32_t duration; // + 0x1C: the phase grows by pi/2 divided by this each step (float bits)
+        uint32_t phase; // + 0x20: the phase, 0..pi/2 (float bits)
+        uint32_t alpha; // + 0x24: 160*sin(phase), then minus 5 per step down to 0 (float bits)
+        uint32_t active; // + 0x28: non-zero while the wave runs; cleared once it has faded
+    };
+    static_assert(sizeof(CShockWave) == 0x2C);
+    static_assert(offsetof(CShockWave, posX) == 0x0);
+    static_assert(offsetof(CShockWave, posZ) == 0x8);
+    static_assert(offsetof(CShockWave, sizeGrowth) == 0x10);
+    static_assert(offsetof(CShockWave, baseSize) == 0x14);
+    static_assert(offsetof(CShockWave, size) == 0x18);
+    static_assert(offsetof(CShockWave, duration) == 0x1C);
+    static_assert(offsetof(CShockWave, phase) == 0x20);
+    static_assert(offsetof(CShockWave, alpha) == 0x24);
+    static_assert(offsetof(CShockWave, active) == 0x28);
+    // </view CShockWave>
+
+    // <view CSprite>
+    // A title-screen sprite (CSprite: a 12-point trail that moves along waypoints; src/title.cpp): a typed view.
+    struct CSprite
+    {
+        uint32_t trailX0; // + 0x00: the trail's first x (float bits; an array of 12 at +0x00 that Move shifts along)
+        uint8_t gap004[0x2C];
+        uint32_t trailY0; // + 0x30: the trail's first y (float bits; an array of 12 at +0x30; the constructor sets 150)
+        uint8_t gap034[0x2C];
+        uint32_t heading; // + 0x60: the heading (float bits, radians; Move turns it toward the next waypoint and moves 7.5 a step)
+        uint32_t started; // + 0x64: flag: the first Move has run (0 by the constructor and Init; Se returns it)
+    };
+    static_assert(sizeof(CSprite) == 0x68);
+    static_assert(offsetof(CSprite, trailX0) == 0x0);
+    static_assert(offsetof(CSprite, trailY0) == 0x30);
+    static_assert(offsetof(CSprite, heading) == 0x60);
+    static_assert(offsetof(CSprite, started) == 0x64);
+    // </view CSprite>
+
+    // <view CStealItem>
+    // The items a monster's hit gives (CStealItem: up to eight, each a place from + 0x10 and a state; set by CMonstorUnit::CheckDmg, moved by Step, drawn spinning with one model; one at 0x1EA8300 in the dungeon overlay; src/monstorunit.cpp): a typed view.
+    struct CStealItem
+    {
+        uint32_t model; // + 0x00: the items' model (CFrameVu1 *; Initialize's argument, the dungeon's dunKaraModel), set at each item's place and drawn
+        uint8_t gap004[0x10C];
+        uint32_t spinAngle; // + 0x110: the items' turn (float bits; Draw's CFrame::SetRotation; Step adds gp - 0x7A40 a frame, wrapping at gp - 0x7A80; 0 from Set)
+    };
+    static_assert(sizeof(CStealItem) == 0x114);
+    static_assert(offsetof(CStealItem, model) == 0x0);
+    static_assert(offsetof(CStealItem, spinAngle) == 0x110);
+    // </view CStealItem>
+
+    // <view CTexAnimeData>
+    // A texture animation's entry (CTexAnimeData: a texture copied into another or scrolled, its source rectangle and destination, how long it lasts and the next entry; src/texanime.cpp): a typed view.
+    struct CTexAnimeData
+    {
+        uint16_t kind; // + 0x00: the kind: 0 a texture copied over another (TEX_ANIME_DATA/DATA2), 1 a scroll (TEX_SCROLL_DATA); -1 by Initialize (int16)
+        uint16_t group; // + 0x02: the animation group it belongs to (int16; the CFG's group when it was read)
+        uint16_t duration; // + 0x04: frames it is shown before the slot moves to the next entry (int16; from the tag; -1 for a looping one: it stays)
+        uint16_t enableSlot; // + 0x06: a slot TexAnime switches on (Enable) while this is current (int16; TEX_ANIME_DATA2's last argument, called its wait; -1 none)
+        uint16_t srcGroup; // + 0x08: the source texture's group (int16; the first member of a 0x18-byte texture copy at +0x08, -1 none; TexAnime runs the entry only for its argument's group)
+        uint8_t gap00A[0x16];
+        uint16_t dstGroup; // + 0x20: the destination texture's group (int16; the first member of a 0x18-byte texture copy at +0x20, -1 none)
+        uint8_t gap022[0x16];
+        uint16_t srcX; // + 0x38: the source rectangle's x (int16; k0; MGMoveImage's rectangle, plus the scroll's offset)
+        uint16_t srcY; // + 0x3A: the source rectangle's y (int16; k1)
+        uint16_t srcW; // + 0x3C: the source rectangle's width (int16; k2; the scroll's u wraps by it)
+        uint16_t srcH; // + 0x3E: the source rectangle's height (int16; k3; the scroll's v wraps by it)
+        uint16_t dstX; // + 0x40: the destination's x in the second texture (int16)
+        uint16_t dstY; // + 0x42: the destination's y in the second texture (int16)
+        uint32_t scrollU; // + 0x44: the scroll's u step a frame (float bits)
+        uint32_t scrollV; // + 0x48: the scroll's v step a frame (float bits)
+        uint32_t scrollOffU; // + 0x4C: the scroll's u offset so far (float bits; wraps by the width)
+        uint32_t scrollOffV; // + 0x50: the scroll's v offset so far (float bits; wraps by the height)
+        uint32_t next; // + 0x54: the next entry in the chain (CTexAnimeData *; 0 last: the slot goes back to its first entry)
+    };
+    static_assert(sizeof(CTexAnimeData) == 0x58);
+    static_assert(offsetof(CTexAnimeData, kind) == 0x0);
+    static_assert(offsetof(CTexAnimeData, group) == 0x2);
+    static_assert(offsetof(CTexAnimeData, duration) == 0x4);
+    static_assert(offsetof(CTexAnimeData, enableSlot) == 0x6);
+    static_assert(offsetof(CTexAnimeData, srcGroup) == 0x8);
+    static_assert(offsetof(CTexAnimeData, dstGroup) == 0x20);
+    static_assert(offsetof(CTexAnimeData, srcX) == 0x38);
+    static_assert(offsetof(CTexAnimeData, srcY) == 0x3A);
+    static_assert(offsetof(CTexAnimeData, srcW) == 0x3C);
+    static_assert(offsetof(CTexAnimeData, srcH) == 0x3E);
+    static_assert(offsetof(CTexAnimeData, dstX) == 0x40);
+    static_assert(offsetof(CTexAnimeData, dstY) == 0x42);
+    static_assert(offsetof(CTexAnimeData, scrollU) == 0x44);
+    static_assert(offsetof(CTexAnimeData, scrollV) == 0x48);
+    static_assert(offsetof(CTexAnimeData, scrollOffU) == 0x4C);
+    static_assert(offsetof(CTexAnimeData, scrollOffV) == 0x50);
+    static_assert(offsetof(CTexAnimeData, next) == 0x54);
+    // </view CTexAnimeData>
+
+    // <view CTexture>
+    // A texture record (CTexture: its group, size, kind, name, GS TEX0 and TEX1 settings, pixels by mip level and palette; 0x50 bytes each in the CTextureManager from +0x10F8; src/texmanager.cpp): a typed view.
+    struct CTexture
+    {
+        uint16_t group; // + 0x00: the texture group (block) it was entered in (int16)
+        uint16_t width; // + 0x02: the width in texels (int16)
+        uint16_t height; // + 0x04: the height in texels (int16)
+        uint16_t kind; // + 0x06: the pixel kind (int16): 1 8-bit with a palette, 3 24-bit, 4 32-bit
+        uint8_t name; // + 0x08: the name's first character (a 32-character string at +0x08; Initialize clears it)
+        uint8_t gap009[0x1F];
+        uint64_t tex0; // + 0x28: the GS TEX0 setting (its place, size and pixel format)
+        uint64_t tex1; // + 0x30: the GS TEX1 setting (filtering and mipmap LOD; EnterTextureEX sets it when the texture has mip levels)
+        uint32_t pixels; // + 0x38: level 0's pixels (an array of 4 level pointers at +0x38)
+        uint32_t pixels1; // + 0x3C: mip level 1's pixels
+        uint32_t pixels2; // + 0x40: mip level 2's pixels
+        uint32_t pixels3; // + 0x44: mip level 3's pixels
+        uint32_t palette; // + 0x48: the palette (8-bit textures; 0 none)
+        uint32_t preSwizzled; // + 0x4C: flag: its 8-bit texels are stored pre-swizzled (EnterTextureEX's last argument)
+    };
+    static_assert(sizeof(CTexture) == 0x50);
+    static_assert(offsetof(CTexture, group) == 0x0);
+    static_assert(offsetof(CTexture, width) == 0x2);
+    static_assert(offsetof(CTexture, height) == 0x4);
+    static_assert(offsetof(CTexture, kind) == 0x6);
+    static_assert(offsetof(CTexture, name) == 0x8);
+    static_assert(offsetof(CTexture, tex0) == 0x28);
+    static_assert(offsetof(CTexture, tex1) == 0x30);
+    static_assert(offsetof(CTexture, pixels) == 0x38);
+    static_assert(offsetof(CTexture, pixels1) == 0x3C);
+    static_assert(offsetof(CTexture, pixels2) == 0x40);
+    static_assert(offsetof(CTexture, pixels3) == 0x44);
+    static_assert(offsetof(CTexture, palette) == 0x48);
+    static_assert(offsetof(CTexture, preSwizzled) == 0x4C);
+    // </view CTexture>
+
+    // <view CTextureAnime>
+    // A texture animation set: five 24-word tables, then the pool of CTexAnimeData entries it plays.
+    struct CTextureAnime
+    {
+        uint8_t gap000[0x1E0];
+        uint32_t animeData; // + 0x1E0: the CTexAnimeData pool (0x58-byte entries; half 0 is -1 when free); set by Initialize(data, n)
+        uint32_t animeDataCount; // + 0x1E4: the pool's entry count; set by Initialize
+    };
+    static_assert(sizeof(CTextureAnime) == 0x1E8);
+    static_assert(offsetof(CTextureAnime, animeData) == 0x1E0);
+    static_assert(offsetof(CTextureAnime, animeDataCount) == 0x1E4);
+    // </view CTextureAnime>
+
+    // <view CTextureBlock>
+    // A texture block (CTextureBlock, 0x3C bytes: 72 in the texture manager from + 0x18, the textures loaded and sent to the GS together: their GS area and their pixels' range in the buffer; src/texmanager.cpp): a typed view.
+    struct CTextureBlock
+    {
+        uint8_t byte00; // + 0x00: used by Initialize (cleared; the bytes up to + 0x20 are not reached otherwise)
+        uint8_t gap001[0x1F];
+        uint32_t vramStart; // + 0x20: the block's GS area's start (a GS block address; 0x1A40 when BeginEnterTextureBlock finds it 0)
+        uint32_t vramEnd; // + 0x24: the block's GS area's end, where its next texture goes (0x1A40 when BeginEnterTextureBlock finds it 0; checked against the manager's limits)
+        uint32_t loaded; // + 0x28: 1 once ReloadTexture has sent the block's textures to the GS (cleared by BeginEnterTextureBlock)
+        uint32_t exEntered; // + 0x2C: 1 once EnterTextureEX enters a texture in the block
+        uint32_t overwrittenTo; // + 0x30: how far another block's reload overwrote this block's GS area (ReloadTexture raises it to that block's end; 0 after this block's reload)
+        uint32_t pixelStart; // + 0x34: the block's pixels' start in the manager's buffer (BeginEnterTextureBlock; 0 when the block got none)
+        uint32_t pixelEnd; // + 0x38: the block's pixels' end in the manager's buffer (EndEnterTextureBlock; 0 when the block got none)
+    };
+    static_assert(sizeof(CTextureBlock) == 0x3C);
+    static_assert(offsetof(CTextureBlock, byte00) == 0x0);
+    static_assert(offsetof(CTextureBlock, vramStart) == 0x20);
+    static_assert(offsetof(CTextureBlock, vramEnd) == 0x24);
+    static_assert(offsetof(CTextureBlock, loaded) == 0x28);
+    static_assert(offsetof(CTextureBlock, exEntered) == 0x2C);
+    static_assert(offsetof(CTextureBlock, overwrittenTo) == 0x30);
+    static_assert(offsetof(CTextureBlock, pixelStart) == 0x34);
+    static_assert(offsetof(CTextureBlock, pixelEnd) == 0x38);
+    // </view CTextureBlock>
+
+    // <view CTextureManager>
+    // The texture manager (CTextureManager: 72 texture blocks from + 0x18, 196 texture records from + 0x10F8, the pixel buffer from + 0x4E38; one, texManager; src/texmanager.cpp, src/texture.cpp): a typed view.
+    struct CTextureManager
+    {
+        uint32_t lastRecord; // + 0x00: the highest texture record SearchTextureName looks through (1 from Initialize; 195, the last, once EnterTexture, EnterTextureEX or EnterFixTexture enters one)
+        uint32_t word04; // + 0x04: used by Initialize (set to 0x2300; nothing else here reads it)
+        uint32_t vramTop; // + 0x08: the GS memory's top for textures (Initialize's argument; copied to + 0x10 and + 0x14)
+        uint32_t reloadedBlock; // + 0x0C: the texture block ReloadTexture last sent to the GS (-1 none: Initialize, or a block out of 0..71)
+        uint32_t vramLimit; // + 0x10: the GS block address the blocks' textures may not pass (from + 0x8; EnterTexture and EnterTextureEX print and stop past it)
+        uint32_t fixVramTop; // + 0x14: the fixed textures' GS address, counting down (Initialize's argument; EnterFixTexture takes each one's size off it; EndEnterTextureBlock stops when a block's end passes it)
+        uint8_t gap018[0x10E0];
+        uint16_t defaultTexId; // + 0x10F8: texture record 0's id (-1): the records (CTexture, 0x50 bytes each, 196) start here; record 0, named by Initialize, is the default texture
+        uint8_t gap10FA[0x26];
+        uint64_t defaultTexTex0; // + 0x1120: texture record 0's GS TEX0 (CTexture + 0x28; set by Initialize)
+        uint8_t gap1128[0x3D10];
+        uint32_t bufBase; // + 0x4E38: the pixel buffer's start (SetBuffer, aligned up to 128)
+        uint32_t bufUsed; // + 0x4E3C: the pixel buffer's used 16-byte blocks (cleared by SetBuffer; the next free place is + 0x4E38 + this * 16)
+        uint32_t bufSize; // + 0x4E40: the pixel buffer's size in 16-byte blocks (SetBuffer, less the alignment; EnterTexture stops when the used count reaches it)
+        uint32_t defaultLoadList; // + 0x4E44: the default texture file list (LOADTEXTURE_INFO *; EnterTextureFile sets it, LoadTextureBlock(int, unsigned int *) loads it)
+    };
+    static_assert(sizeof(CTextureManager) == 0x4E48);
+    static_assert(offsetof(CTextureManager, lastRecord) == 0x0);
+    static_assert(offsetof(CTextureManager, word04) == 0x4);
+    static_assert(offsetof(CTextureManager, vramTop) == 0x8);
+    static_assert(offsetof(CTextureManager, reloadedBlock) == 0xC);
+    static_assert(offsetof(CTextureManager, vramLimit) == 0x10);
+    static_assert(offsetof(CTextureManager, fixVramTop) == 0x14);
+    static_assert(offsetof(CTextureManager, defaultTexId) == 0x10F8);
+    static_assert(offsetof(CTextureManager, defaultTexTex0) == 0x1120);
+    static_assert(offsetof(CTextureManager, bufBase) == 0x4E38);
+    static_assert(offsetof(CTextureManager, bufUsed) == 0x4E3C);
+    static_assert(offsetof(CTextureManager, bufSize) == 0x4E40);
+    static_assert(offsetof(CTextureManager, defaultLoadList) == 0x4E44);
+    // </view CTextureManager>
+
+    // <view CTextureTexAnime>
+    // A texture animation frame's texture: a copy of a CTexture's id, size, kind and GS registers (Copy).
+    struct CTextureTexAnime
+    {
+        uint16_t textureId; // + 0x00: the texture's id (CTexture +0)
+        uint16_t width; // + 0x02: the texture's width
+        uint16_t height; // + 0x04: the texture's height
+        uint16_t kind; // + 0x06: the pixel kind (4 PSMCT32, 3 PSMCT24, 1 PSMT8; EnterTexture)
+        uint64_t tex0; // + 0x08: the GS TEX0 register value (CTexture +0x28)
+        uint64_t mipTbp1; // + 0x10: the GS MIPTBP1 register value (CTexture +0x30)
+    };
+    static_assert(sizeof(CTextureTexAnime) == 0x18);
+    static_assert(offsetof(CTextureTexAnime, textureId) == 0x0);
+    static_assert(offsetof(CTextureTexAnime, width) == 0x2);
+    static_assert(offsetof(CTextureTexAnime, height) == 0x4);
+    static_assert(offsetof(CTextureTexAnime, kind) == 0x6);
+    static_assert(offsetof(CTextureTexAnime, tex0) == 0x8);
+    static_assert(offsetof(CTextureTexAnime, mipTbp1) == 0x10);
+    // </view CTextureTexAnime>
+
+    // <view CUserStatus>
+    // The party's status in the dungeon (CUserStatus: the characters' life, water, ailments and event flags, the current character's index at + 4; src/dngstatus.cpp): a typed view.
+    struct CUserStatus
+    {
+        uint8_t byte00; // + 0x00: used by Step (a signed byte: the water's drain per frame is scaled by 1 + it x gp - 0x7D64)
+        uint8_t gap001[0x3];
+        uint8_t nowChara; // + 0x04: the current character's index (a signed byte): picks its water (+ 0x4304 + 4 x it) and life entries in Step, CheckLife, StatusErrCheck
+    };
+    static_assert(sizeof(CUserStatus) == 0x5);
+    static_assert(offsetof(CUserStatus, byte00) == 0x0);
+    static_assert(offsetof(CUserStatus, nowChara) == 0x4);
+    // </view CUserStatus>
+
+    // <view CVisual>
+    // A frame's visual, the base of the drawn models (CVisual: two words and the vtable after them; CVisualVu1 and its kinds derive from it; src/frame.cpp): a typed view.
+    struct CVisual
+    {
+        uint32_t word00; // + 0x00: used by Initialize, __as (cleared, copied)
+        uint32_t word04; // + 0x04: used by Initialize, __as (cleared, copied)
+        uint32_t vtable; // + 0x08: the vtable pointer (CVisual's, 0x2A1168), set by the constructor, which calls its + 8 entry
+    };
+    static_assert(sizeof(CVisual) == 0xC);
+    static_assert(offsetof(CVisual, word00) == 0x0);
+    static_assert(offsetof(CVisual, word04) == 0x4);
+    static_assert(offsetof(CVisual, vtable) == 0x8);
+    // </view CVisual>
+
+    // <view CVisualMDTVu1>
+    // A model's visual drawn through VU1 from MDT data (CVisualMDTVu1: a CVisualVu1 with the MDT data's address and two VU data buffers; src/visualmdt.cpp, src/frame.cpp): a typed view.
+    struct CVisualMDTVu1
+    {
+        uint8_t gap000[0x8];
+        uint32_t vtable; // + 0x08: the vtable pointer (CVisualMDTVu1's, 0x2A11A0), set by the constructor
+        uint8_t gap00C[0xC];
+        uint32_t vuData; // + 0x18: the VU data drawn (the base CVisualVu1's): DrawVu1 sets it to + 0x28 or + 0x2C by the frame's buffer index (gp - 0x7440), or to a fresh allocation
+        uint32_t vuDataSize; // + 0x1C: the VU data's size in quadwords (the base CVisualVu1's)
+        uint32_t mdtData; // + 0x20: the model's MDT data (SetMDTDataAddress, GetMDTDataAddress; RemakeData does nothing without it)
+        uint32_t allocEachDraw; // + 0x24: nonzero: DrawVu1 draws from a fresh 64-aligned allocation of + 0x1C quadwords
+        uint32_t vuData0; // + 0x28: the VU data for buffer index 0 (one of two, + 0x28 and + 0x2C, picked by gp - 0x7440)
+        uint32_t vuData1; // + 0x2C: the VU data for buffer index 1
+    };
+    static_assert(sizeof(CVisualMDTVu1) == 0x30);
+    static_assert(offsetof(CVisualMDTVu1, vtable) == 0x8);
+    static_assert(offsetof(CVisualMDTVu1, vuData) == 0x18);
+    static_assert(offsetof(CVisualMDTVu1, vuDataSize) == 0x1C);
+    static_assert(offsetof(CVisualMDTVu1, mdtData) == 0x20);
+    static_assert(offsetof(CVisualMDTVu1, allocEachDraw) == 0x24);
+    static_assert(offsetof(CVisualMDTVu1, vuData0) == 0x28);
+    static_assert(offsetof(CVisualMDTVu1, vuData1) == 0x2C);
+    // </view CVisualMDTVu1>
+
+    // <view CVisualShadow>
+    // A model's shadow drawn on VU1 (a CVisualMDTVu1; these members are the base class's).
+    struct CVisualShadow
+    {
+        uint8_t gap000[0x18];
+        uint32_t vuData; // + 0x18: the VU data drawn from (set from +0x28/+0x2C, or to CreateVUdataShadow's buffer)
+        uint32_t vuDataSize; // + 0x1C: the VU data's size in quadwords
+        uint32_t mdtData; // + 0x20: the model's MDT data
+        uint8_t gap024[0x4];
+        uint32_t vuBuffer0; // + 0x28: VU data buffer 0 (picked by the frame's double-buffer index at gp-0x7440)
+        uint32_t vuBuffer1; // + 0x2C: VU data buffer 1; DrawVu1 swaps the buffers around the clipped shadow draw when RenderInfo +0x320 is 2
+    };
+    static_assert(sizeof(CVisualShadow) == 0x30);
+    static_assert(offsetof(CVisualShadow, vuData) == 0x18);
+    static_assert(offsetof(CVisualShadow, vuDataSize) == 0x1C);
+    static_assert(offsetof(CVisualShadow, mdtData) == 0x20);
+    static_assert(offsetof(CVisualShadow, vuBuffer0) == 0x28);
+    static_assert(offsetof(CVisualShadow, vuBuffer1) == 0x2C);
+    // </view CVisualShadow>
+
+    // <view CVisualVu1>
+    // A visual drawn through VU1 (CVisualVu1: a CVisual with its VU data made from the model's MDT data, sent by a DMA reference; the base of CVisualMDTVu1 and CVisualShadow; src/frame.cpp, src/visualmdt.cpp): a typed view.
+    struct CVisualVu1
+    {
+        uint8_t gap000[0x8];
+        uint32_t vtable; // + 0x08: the vtable pointer (CVisual's 0x2A1168, then CVisualVu1's 0x2A11C0, set by the constructor, which calls its + 8 entry)
+        uint8_t gap00C[0x4];
+        uint32_t word10; // + 0x10: used by Initialize, __as (cleared, copied)
+        uint32_t word14; // + 0x14: used by Initialize, __as (cleared, copied)
+        uint32_t vuData; // + 0x18: the VU data's address (CreateVUdataFromMDT and CreateVUdataFromMDTRemake set it to their buffer; 0 = none: DrawVu1 draws nothing)
+        uint32_t vuDataSize; // + 0x1C: the VU data's size in quadwords (set by CreateVUdataFromMDT and CreateVUdataFromMDTRemake; DrawVu1 puts it in a DMA ref tag, 0x30000000 | it, with vuData)
+    };
+    static_assert(sizeof(CVisualVu1) == 0x20);
+    static_assert(offsetof(CVisualVu1, vtable) == 0x8);
+    static_assert(offsetof(CVisualVu1, word10) == 0x10);
+    static_assert(offsetof(CVisualVu1, word14) == 0x14);
+    static_assert(offsetof(CVisualVu1, vuData) == 0x18);
+    static_assert(offsetof(CVisualVu1, vuDataSize) == 0x1C);
+    // </view CVisualVu1>
+
+    // <view CWater>
+    // A rippling water surface (CWater: a grid of heights in two buffers that Hamon steps as ripples and Shake disturbs, built into double-buffered VU data and drawn through its visual at + 0x70 and its frame (a CFrameVu1) at + 0xB0; src/water.cpp): a typed view.
+    struct CWater
+    {
+        uint32_t rows; // + 0x00: the grid's rows (SetSize's first int; Shake wraps its first index by it)
+        uint32_t columns; // + 0x04: the grid's points per row (SetSize's second int; the heights are indexed row x columns + column)
+        uint32_t heights; // + 0x08: the current heights buffer (one of the two below, floats, one per point; Hamon swaps them each step)
+        uint32_t heightsA; // + 0x0C: the first heights buffer (SetSize allocates it, rows x columns floats)
+        uint32_t heightsB; // + 0x10: the second heights buffer (SetSize allocates it)
+        uint8_t gap014[0xC];
+        uint32_t cornerX; // + 0x20: the first corner's (SetVertex's first vector, 4 corners from + 0x20, 16 bytes each) x: the grid's origin (float bits)
+        uint32_t cornerY; // + 0x24: the first corner's y (float bits; the heights are added to it)
+        uint32_t cornerZ; // + 0x28: the first corner's z (float bits)
+        uint8_t gap02C[0x34];
+        uint32_t word60; // + 0x60: used by __as, __ct (cleared, copied)
+        uint32_t vuDataA; // + 0x64: the first VU data buffer (SetSize builds it; DrawVu1 picks one of the two by the frame's parity)
+        uint32_t vuDataB; // + 0x68: the second VU data buffer (SetSize builds it)
+        uint8_t gap06C[0xC];
+        uint32_t visualVtable; // + 0x78: the vtable pointer of the visual at + 0x70 (a CVisualVu1 kind, 0x2A1660), set by the constructor; DrawVu1 draws through its + 0x1C entry
+        uint8_t gap07C[0xC];
+        uint32_t visualVuData; // + 0x88: the visual's VU data address (its + 0x18; CreateVUData sets it to the buffer it builds)
+        uint32_t visualVuDataSize; // + 0x8C: the visual's VU data size in quadwords (its + 0x1C; CreateVUData sets it)
+        uint32_t color; // + 0x90: the water's color (4 bytes: r, g, b, a; 0x80 each from the constructor; SetColor)
+        uint32_t ripple; // + 0x94: the ripples' spread (float bits; SetParam's first; Hamon weights the four neighbours by its square)
+        uint32_t damping; // + 0x98: the ripples' damping (float bits; SetParam's second; Hamon takes it x each point's change off)
+        uint32_t heightScale; // + 0x9C: the heights' scale (float bits; SetParam's third; CreateVUData puts each vertex at the corner's y + height x it)
+        uint32_t slopeScale; // + 0xA0: the slopes' scale (float bits; SetParam's fourth; CreateVUData shifts each vertex's texture coordinates by its height differences x it)
+        uint32_t vuDataBuilt; // + 0xA4: set once SetSize has built the VU data: CreateVUData then only rewrites the vertices
+    };
+    static_assert(sizeof(CWater) == 0xA8);
+    static_assert(offsetof(CWater, rows) == 0x0);
+    static_assert(offsetof(CWater, columns) == 0x4);
+    static_assert(offsetof(CWater, heights) == 0x8);
+    static_assert(offsetof(CWater, heightsA) == 0xC);
+    static_assert(offsetof(CWater, heightsB) == 0x10);
+    static_assert(offsetof(CWater, cornerX) == 0x20);
+    static_assert(offsetof(CWater, cornerY) == 0x24);
+    static_assert(offsetof(CWater, cornerZ) == 0x28);
+    static_assert(offsetof(CWater, word60) == 0x60);
+    static_assert(offsetof(CWater, vuDataA) == 0x64);
+    static_assert(offsetof(CWater, vuDataB) == 0x68);
+    static_assert(offsetof(CWater, visualVtable) == 0x78);
+    static_assert(offsetof(CWater, visualVuData) == 0x88);
+    static_assert(offsetof(CWater, visualVuDataSize) == 0x8C);
+    static_assert(offsetof(CWater, color) == 0x90);
+    static_assert(offsetof(CWater, ripple) == 0x94);
+    static_assert(offsetof(CWater, damping) == 0x98);
+    static_assert(offsetof(CWater, heightScale) == 0x9C);
+    static_assert(offsetof(CWater, slopeScale) == 0xA0);
+    static_assert(offsetof(CWater, vuDataBuilt) == 0xA4);
+    // </view CWater>
+
+    // <view CWeaponEffect>
+    // A weapon's trail (CWeaponEffect: a ring of 32 point pairs taken from two frames of the weapon's model, the pair i at + 0x10 + 32 i, its fade at + 0x410 + 4 i and its flag at + 0x490 + 4 i, drawn as fading quads; src/monstorunit.cpp): a typed view.
+    struct CWeaponEffect
+    {
+        uint32_t frameA; // + 0x00: the first frame the trail's points come from (CFrame *, found by name in InitSet's model; 0: nothing is set, stepped or drawn)
+        uint32_t frameB; // + 0x04: the second frame (CFrame *, InitSet's second name); its point is the pair's second (+ 0x20 + 32 i)
+        uint8_t gap008[0x50B];
+        uint8_t color0Alpha; // + 0x513: the quad's first vertex colour's alpha (the previous pair's fade; four colours of 4 bytes from + 0x510, set3DColSprite's)
+        uint8_t gap514[0x3];
+        uint8_t color1Alpha; // + 0x517: the second vertex colour's alpha (the previous pair's fade)
+        uint8_t gap518[0x3];
+        uint8_t color2Alpha; // + 0x51B: the third vertex colour's alpha (the current pair's fade)
+        uint8_t gap51C[0x3];
+        uint8_t color3Alpha; // + 0x51F: the fourth vertex colour's alpha (the current pair's fade)
+        uint32_t head; // + 0x520: the newest pair's index (0..31, a ring)
+        uint32_t holdCount; // + 0x524: frames since Set (0 from Set; counted up to + 0x528, then + 0x52C falls)
+        uint32_t holdFrames; // + 0x528: the frames the trail keeps its full fade (Set's int)
+        uint32_t fade; // + 0x52C: the new pairs' fade (float bits; 255.0 from Set, down by + 0x530 a frame after the hold; at 0 no pair is added)
+        uint32_t fadeFall; // + 0x530: what + 0x52C loses a frame after the hold (float bits; Set's second float)
+        uint32_t pairFade; // + 0x534: what each pair's fade (+ 0x410 + 4 i) loses a frame (float bits; Set's first float)
+    };
+    static_assert(sizeof(CWeaponEffect) == 0x538);
+    static_assert(offsetof(CWeaponEffect, frameA) == 0x0);
+    static_assert(offsetof(CWeaponEffect, frameB) == 0x4);
+    static_assert(offsetof(CWeaponEffect, color0Alpha) == 0x513);
+    static_assert(offsetof(CWeaponEffect, color1Alpha) == 0x517);
+    static_assert(offsetof(CWeaponEffect, color2Alpha) == 0x51B);
+    static_assert(offsetof(CWeaponEffect, color3Alpha) == 0x51F);
+    static_assert(offsetof(CWeaponEffect, head) == 0x520);
+    static_assert(offsetof(CWeaponEffect, holdCount) == 0x524);
+    static_assert(offsetof(CWeaponEffect, holdFrames) == 0x528);
+    static_assert(offsetof(CWeaponEffect, fade) == 0x52C);
+    static_assert(offsetof(CWeaponEffect, fadeFall) == 0x530);
+    static_assert(offsetof(CWeaponEffect, pairFade) == 0x534);
+    // </view CWeaponEffect>
+
+    // <view CWeaponElement>
+    // A weapon's element effect in the dungeon (CWeaponElement: fire, cold, thunder, wind or holy particles around a followed position, up to 32, their offsets from + 0x20 (16 bytes each) and sizes, alphas and speeds in arrays of 32 from + 0x420; Set picks the kind, Step and Draw run its routines; src/bgm.cpp, src/btsystemscript.cpp): a typed view.
+    struct CWeaponElement
+    {
+        uint32_t anchor; // + 0x00: the position followed (float *, Set's first argument): Draw_Cold, Draw_Holy, Draw_Thunder and Draw_Wind draw the particles at it plus their offsets
+        uint8_t gap004[0x59C];
+        uint32_t spread; // + 0x5A0: the particles' spread (float bits; Set's second float, scaled up by the power in each Init_): their offsets are drawn within it
+        uint16_t kind; // + 0x5A4: the element (half; Set's int: 0 fire, 1 cold, 2 thunder, 3 wind, 4 holy; any other runs as cold)
+        uint8_t gap5A6[0x2];
+        uint32_t power; // + 0x5A8: the effect's power (float bits: (1 + Set's first float) x gp - 0x7BEC): each Init_ scales the counts, times, spread and size by it
+        uint16_t active; // + 0x5AC: 1 from Set (half; cleared by Initialize): Step and Draw run while set; each Step_ clears it once all particles are gone
+        uint16_t count; // + 0x5AE: the particles (half; the Init_ routines set it from the power, e.g. 12 x power + 2 for fire); thunder's points
+        uint32_t sizeScale; // + 0x5B0: the sprites' size scale (float bits: 0.5 + a constant x the power): each particle is drawn at its size x alpha x it
+        uint8_t gap5B4[0x100];
+        uint16_t emitInterval; // + 0x6B4: the most frames between two emissions (half; e.g. 6 - 3 x power for fire): the next wait is drawn up to it
+        uint16_t emitWait; // + 0x6B6: the frames until the next emission (half; 0 from Init_, counted down by Step_)
+        uint16_t emitTime; // + 0x6B8: the frames left to emit particles (half; e.g. 20 x power + 10 for fire; counted down by Step_)
+        uint8_t gap6BA[0x80];
+        uint16_t cellTimer; // + 0x73A: a 4-frame counter (half; 4 from Init_): at 4 the particles pick a new texture cell (the halves from + 0x6FA)
+        uint8_t gap73C[0x80];
+        uint16_t boltCount; // + 0x7BC: thunder's bolts (half; 7 x power + 1, Init_Thunder): each joins two of the points (their indexes in the halves from + 0x73C)
+    };
+    static_assert(sizeof(CWeaponElement) == 0x7C0); // the object is 0x7BE bytes: the rest is tail padding
+    static_assert(offsetof(CWeaponElement, anchor) == 0x0);
+    static_assert(offsetof(CWeaponElement, spread) == 0x5A0);
+    static_assert(offsetof(CWeaponElement, kind) == 0x5A4);
+    static_assert(offsetof(CWeaponElement, power) == 0x5A8);
+    static_assert(offsetof(CWeaponElement, active) == 0x5AC);
+    static_assert(offsetof(CWeaponElement, count) == 0x5AE);
+    static_assert(offsetof(CWeaponElement, sizeScale) == 0x5B0);
+    static_assert(offsetof(CWeaponElement, emitInterval) == 0x6B4);
+    static_assert(offsetof(CWeaponElement, emitWait) == 0x6B6);
+    static_assert(offsetof(CWeaponElement, emitTime) == 0x6B8);
+    static_assert(offsetof(CWeaponElement, cellTimer) == 0x73A);
+    static_assert(offsetof(CWeaponElement, boltCount) == 0x7BC);
+    // </view CWeaponElement>
+
+    // <view CWeaponLevelUp>
+    // The weapon menu's level-up effect (CWeaponLevelUp: a working copy of the weapon (its WEAPON_HAVE, 0xF8 bytes) at + 0, a status break's 0x20-byte attachment record at + 0xF8, the effect's model (a CCharacter) at + 0x120, then the kind, scene, timer and BGM fade; level-up, status break, build-up, recover and cure effects; src/weaponlevelup.cpp): a typed view.
+    struct CWeaponLevelUp
+    {
+        uint16_t weaponId; // + 0x00: the copied weapon's kind (half; the WEAPON_HAVE's first half: GetWeaponData's argument; DrawMes shows its item info)
+        uint16_t level; // + 0x02: the copied weapon's level (half; DrawMes shows it + 1)
+        uint16_t half04; // + 0x04: used by SetLevelUpValue (the copy's + 4: the attachments' first value added, capped by the weapon data's + 0x44)
+        uint16_t half06; // + 0x06: used by SetLevelUpValue (the copy's + 6: the attachments' second value added, capped at 99)
+        uint16_t half08; // + 0x08: used by SetLevelUpValue (the copy's + 8: the attachments' third value added, capped at 99)
+        uint16_t half0A; // + 0x0A: used by SetLevelUpValue (the copy's + 0xA: the attachments' fourth value added, capped by the weapon data's + 0x46)
+        uint16_t half0C; // + 0x0C: used by SetLevelUpValue (the copy's + 0xC, capped at 99)
+        uint8_t gap00E[0xE0];
+        uint16_t statusFlags; // + 0xEE: the copied weapon's status bits (half; SetLevelUpValue ORs in its attachments' bits through CheckWeaponOptionStatus)
+        uint8_t gap0F0[0x8];
+        uint16_t breakItem; // + 0xF8: the status break's record's item (half; SetStatusBreak sets 0x5A); the 0x20 bytes from here go to the board (GetBoardSpace)
+        uint16_t breakWeaponId; // + 0xFA: the broken weapon's kind (half; the WEAPON_HAVE's first half; Draw draws its icon, DrawMes its item info)
+        uint8_t gap0FC[0x2];
+        uint8_t breakLevel; // + 0xFE: the broken weapon's level (a byte from the WEAPON_HAVE's + 2; DrawMes shows it)
+        uint8_t gap0FF[0xC1];
+        uint32_t modelVtable; // + 0x1C0: the effect model's (the CCharacter at + 0x120) vtable pointer: Draw calls its + 8 and + 0xAC entries
+        uint8_t gap1C4[0x18];
+        uint32_t modelFrame; // + 0x1DC: the effect model's root frame (its CCharacter + 0xBC; 0 = no model: Draw skips it; cleared by Initialize)
+        uint8_t gap1E0[0x10F0];
+        uint32_t word12D0; // + 0x12D0: used by Initialize (cleared)
+        uint32_t weaponHave; // + 0x12D4: the weapon worked on (WEAPON_HAVE *): copied in (0xF8 bytes) and back out by SetLevelUpValue; its values raised by SetLevelUpWeaponData
+        uint32_t word12D8; // + 0x12D8: used by SetBuildUp, SetLevelUpValue, SetStatusBreak, WepRecover (their third argument kept)
+        uint16_t motionNo; // + 0x12DC: the effect model's motion (half; 0 for the level-up, status break, build-up and recover; CureEffect: from the kind)
+        uint16_t weaponIndex; // + 0x12DE: the weapon's index (half; -1 from Initialize; IsLastWeapon's and SetWeaponBuildValue's argument)
+        uint8_t byte12E0; // + 0x12E0: used by Initialize (cleared)
+        uint8_t byte12E1; // + 0x12E1: used by Initialize (cleared)
+        uint16_t half12E2; // + 0x12E2: used by DrawMes, Initialize (cleared; DrawMes shows it + 50, or uses it as the message for scene 0x17)
+        uint32_t word12E4; // + 0x12E4: used by DrawMes, Initialize (cleared; a number DrawMes shows in messages 0x194 and 0x197)
+        uint16_t brokenAttachCount; // + 0x12E8: the copied weapon's attachments of item 0x5A (a broken weapon's record) counted by SetLevelUpValue
+        uint16_t half12EA; // + 0x12EA: used by Initialize (cleared)
+        uint8_t gap12EC[0x14];
+        uint16_t busy; // + 0x1300: nonzero while the effect plays (half; cleared by Initialize and by Step at the motion's end): DrawMes waits for 0
+        uint16_t kind; // + 0x1302: the effect's kind (half; -1 = none: 0 level-up, 1 status break, 2 build-up, 3 recover, 4..13 cures (CureEffect's last argument)); picks the effect files and sounds
+        uint16_t textureGroup; // + 0x1304: the effect's texture group (half; the setters' last argument, -1 from Initialize): Draw reloads it before the model
+        uint8_t gap1306[0x2];
+        uint32_t cureX; // + 0x1308: the cure effect's x on the screen (float bits; CureEffect's first int): the model's place for kinds 4 and 9
+        uint32_t cureY; // + 0x130C: the cure effect's y on the screen (float bits; CureEffect's second int)
+        uint32_t timer; // + 0x1310: the effect's timer (float bits; -1.0 from Initialize = off: Draw draws while it is 0 or more)
+        uint16_t scene; // + 0x1314: the scene shown (half; 0 = none; 1 level-up, 4 status break, 7 build-up, 10 recover, 12 + 2 x (kind - 4) for cures): Draw and DrawMes pick by it
+        uint16_t bgmVolume; // + 0x1316: the BGM's volume now (half; SetSnd starts it at its first argument; StepSnd moves it by bgmStep and sets it)
+        uint16_t bgmRestore; // + 0x1318: the BGM volume SetSnd started from (half; -1 from InitSnd = none): while it is above 0 or a fade runs, CheckSnd sets the volume to SndGetBgmVol's, then InitSnd
+        uint16_t bgmTarget; // + 0x131A: the BGM volume to reach (half; SetSnd's second argument)
+        uint16_t bgmStep; // + 0x131C: the BGM volume's step per frame (half; SetSnd's third, negative when fading down; StepSnd clears it on the target)
+        uint8_t gap131E[0xA];
+        uint32_t loadBuffer; // + 0x1328: the effect files' load address (CMenuEffectDataLoad's argument, aligned, moved past each file it loads)
+    };
+    static_assert(sizeof(CWeaponLevelUp) == 0x132C);
+    static_assert(offsetof(CWeaponLevelUp, weaponId) == 0x0);
+    static_assert(offsetof(CWeaponLevelUp, level) == 0x2);
+    static_assert(offsetof(CWeaponLevelUp, half04) == 0x4);
+    static_assert(offsetof(CWeaponLevelUp, half06) == 0x6);
+    static_assert(offsetof(CWeaponLevelUp, half08) == 0x8);
+    static_assert(offsetof(CWeaponLevelUp, half0A) == 0xA);
+    static_assert(offsetof(CWeaponLevelUp, half0C) == 0xC);
+    static_assert(offsetof(CWeaponLevelUp, statusFlags) == 0xEE);
+    static_assert(offsetof(CWeaponLevelUp, breakItem) == 0xF8);
+    static_assert(offsetof(CWeaponLevelUp, breakWeaponId) == 0xFA);
+    static_assert(offsetof(CWeaponLevelUp, breakLevel) == 0xFE);
+    static_assert(offsetof(CWeaponLevelUp, modelVtable) == 0x1C0);
+    static_assert(offsetof(CWeaponLevelUp, modelFrame) == 0x1DC);
+    static_assert(offsetof(CWeaponLevelUp, word12D0) == 0x12D0);
+    static_assert(offsetof(CWeaponLevelUp, weaponHave) == 0x12D4);
+    static_assert(offsetof(CWeaponLevelUp, word12D8) == 0x12D8);
+    static_assert(offsetof(CWeaponLevelUp, motionNo) == 0x12DC);
+    static_assert(offsetof(CWeaponLevelUp, weaponIndex) == 0x12DE);
+    static_assert(offsetof(CWeaponLevelUp, byte12E0) == 0x12E0);
+    static_assert(offsetof(CWeaponLevelUp, byte12E1) == 0x12E1);
+    static_assert(offsetof(CWeaponLevelUp, half12E2) == 0x12E2);
+    static_assert(offsetof(CWeaponLevelUp, word12E4) == 0x12E4);
+    static_assert(offsetof(CWeaponLevelUp, brokenAttachCount) == 0x12E8);
+    static_assert(offsetof(CWeaponLevelUp, half12EA) == 0x12EA);
+    static_assert(offsetof(CWeaponLevelUp, busy) == 0x1300);
+    static_assert(offsetof(CWeaponLevelUp, kind) == 0x1302);
+    static_assert(offsetof(CWeaponLevelUp, textureGroup) == 0x1304);
+    static_assert(offsetof(CWeaponLevelUp, cureX) == 0x1308);
+    static_assert(offsetof(CWeaponLevelUp, cureY) == 0x130C);
+    static_assert(offsetof(CWeaponLevelUp, timer) == 0x1310);
+    static_assert(offsetof(CWeaponLevelUp, scene) == 0x1314);
+    static_assert(offsetof(CWeaponLevelUp, bgmVolume) == 0x1316);
+    static_assert(offsetof(CWeaponLevelUp, bgmRestore) == 0x1318);
+    static_assert(offsetof(CWeaponLevelUp, bgmTarget) == 0x131A);
+    static_assert(offsetof(CWeaponLevelUp, bgmStep) == 0x131C);
+    static_assert(offsetof(CWeaponLevelUp, loadBuffer) == 0x1328);
+    // </view CWeaponLevelUp>
+
+    // <view CWind>
+    // The wind (CWind: a gust factor that wanders at random, a direction and a speed; src/misc.cpp): a typed view.
+    struct CWind
+    {
+        uint32_t gust; // + 0x00: the gust factor, 0..1 (float bits; the constructor starts it at random, Step moves it at random and clamps it; GetWindNoise scales by it)
+        uint8_t gap004[0x1C];
+        uint32_t velocity; // + 0x20: the wind's speed (float bits; SetVelocity sets it, the constructor 0; GetWind scales the direction at +0x10 by it)
+    };
+    static_assert(sizeof(CWind) == 0x24);
+    static_assert(offsetof(CWind, gust) == 0x0);
+    static_assert(offsetof(CWind, velocity) == 0x20);
+    // </view CWind>
+
+    // <view CategoryAttr>
+    // A map category's draw settings (CategoryAttr: its LOD distances and level range; CMap holds 16, its objects pick one by number; src/character.cpp, CMap::Draw in src/misc.cpp): a typed view.
+    struct CategoryAttr
+    {
+        uint32_t lodDistance0; // + 0x00: the first LOD distance (float bits; the start of the distance list CMap::Draw hands DrawLOD; -1 by Initialize: 0 or less draws without LOD)
+        uint8_t gap004[0xC];
+        uint32_t lodFirst; // + 0x10: the first LOD level DrawLOD may use (0 by Initialize)
+        uint32_t lodLast; // + 0x14: the last LOD level DrawLOD may use (3 by Initialize)
+    };
+    static_assert(sizeof(CategoryAttr) == 0x18);
+    static_assert(offsetof(CategoryAttr, lodDistance0) == 0x0);
+    static_assert(offsetof(CategoryAttr, lodFirst) == 0x10);
+    static_assert(offsetof(CategoryAttr, lodLast) == 0x14);
+    // </view CategoryAttr>
+
+    // <view Fader>
+    // A fade level (Fader: In raises it by 4 to 128, Out lowers it by 4 to 0, Get scales a value by it / 128; the language select's fades; src/gamemain.cpp): a typed view.
+    struct Fader
+    {
+        uint32_t level; // + 0x00: the fade level (0..128; In adds 4 and returns 1 once at 128, Out takes 4 and returns 1 once at 0; Get returns its argument x level / 128)
+    };
+    static_assert(sizeof(Fader) == 0x4);
+    static_assert(offsetof(Fader, level) == 0x0);
+    // </view Fader>
+
+    // <view MAP_NPC_MODEL>
+    // An NPC model on the dungeon map (MAP_NPC_MODEL: a CCharacter, its 0x11B0 bytes, with more members from + 0x11B0; the dungeon map holds four, copied whole by __as; src/character.cpp, src/memcheck.cpp): a typed view.
+    struct MAP_NPC_MODEL
+    {
+        uint8_t gap000[0x11B0];
+        uint32_t word11B0; // + 0x11B0: used by __as (copied as one 4-float vector with + 0x11B0..0x11BC)
+        uint32_t word11B4; // + 0x11B4: used by __as (copied as one 4-float vector with + 0x11B0..0x11BC)
+        uint32_t word11B8; // + 0x11B8: used by __as (copied as one 4-float vector with + 0x11B0..0x11BC)
+        uint32_t word11BC; // + 0x11BC: used by __as (copied as one 4-float vector with + 0x11B0..0x11BC)
+        uint32_t word11C0; // + 0x11C0: used by __as (copied as one 4-float vector with + 0x11C0..0x11CC)
+        uint32_t word11C4; // + 0x11C4: used by __as (copied as one 4-float vector with + 0x11C0..0x11CC)
+        uint32_t word11C8; // + 0x11C8: used by __as (copied as one 4-float vector with + 0x11C0..0x11CC)
+        uint32_t word11CC; // + 0x11CC: used by __as (copied as one 4-float vector with + 0x11C0..0x11CC)
+        uint32_t word11D0; // + 0x11D0: used by __as (copied as a word)
+        uint32_t word11D4; // + 0x11D4: used by __as (copied as a word)
+        uint32_t word11D8; // + 0x11D8: used by __as (copied as a word)
+        uint32_t word11DC; // + 0x11DC: used by __as (copied as a word)
+        uint8_t gap11E0[0x140];
+        uint32_t word1320; // + 0x1320: used by __as (copied as a word)
+    };
+    static_assert(sizeof(MAP_NPC_MODEL) == 0x1324);
+    static_assert(offsetof(MAP_NPC_MODEL, word11B0) == 0x11B0);
+    static_assert(offsetof(MAP_NPC_MODEL, word11B4) == 0x11B4);
+    static_assert(offsetof(MAP_NPC_MODEL, word11B8) == 0x11B8);
+    static_assert(offsetof(MAP_NPC_MODEL, word11BC) == 0x11BC);
+    static_assert(offsetof(MAP_NPC_MODEL, word11C0) == 0x11C0);
+    static_assert(offsetof(MAP_NPC_MODEL, word11C4) == 0x11C4);
+    static_assert(offsetof(MAP_NPC_MODEL, word11C8) == 0x11C8);
+    static_assert(offsetof(MAP_NPC_MODEL, word11CC) == 0x11CC);
+    static_assert(offsetof(MAP_NPC_MODEL, word11D0) == 0x11D0);
+    static_assert(offsetof(MAP_NPC_MODEL, word11D4) == 0x11D4);
+    static_assert(offsetof(MAP_NPC_MODEL, word11D8) == 0x11D8);
+    static_assert(offsetof(MAP_NPC_MODEL, word11DC) == 0x11DC);
+    static_assert(offsetof(MAP_NPC_MODEL, word1320) == 0x1320);
+    // </view MAP_NPC_MODEL>
+
+    // <view MenuClsMes>
+    // The menu's weapon status message lines, shown in the ClsMes window 0x1DA9080.
+    struct MenuClsMes
+    {
+        uint8_t mode; // + 0x00: 0 none; 1 or 2 makes Step show the selected weapon's status
+        uint8_t gap001[0x3];
+        uint16_t statusCount; // + 0x04: the status lines written into the ClsMes' +0x16E0 table
+        uint16_t half06; // + 0x06: 0 at InitData; used by InitData
+        uint32_t word08; // + 0x08: InitData sets 366 (0x16E); used by InitData
+        uint32_t word0C; // + 0x0C: InitData sets 166 (0xA6); used by InitData
+        uint32_t statusFlags; // + 0x10: the weapon's +0xEE ORed with its 6 attachments' kinds, filtered by CheckWeaponOptionStatus; bits 1..13 give messages 0x45+bit
+        uint32_t weapon; // + 0x14: the WEAPON_HAVE* shown (0: Draw1 draws nothing)
+        uint8_t gap018[0x4];
+        uint32_t clsMes; // + 0x1C: the ClsMes message window (0x1DA9080; InitMes)
+    };
+    static_assert(sizeof(MenuClsMes) == 0x20);
+    static_assert(offsetof(MenuClsMes, mode) == 0x0);
+    static_assert(offsetof(MenuClsMes, statusCount) == 0x4);
+    static_assert(offsetof(MenuClsMes, half06) == 0x6);
+    static_assert(offsetof(MenuClsMes, word08) == 0x8);
+    static_assert(offsetof(MenuClsMes, word0C) == 0xC);
+    static_assert(offsetof(MenuClsMes, statusFlags) == 0x10);
+    static_assert(offsetof(MenuClsMes, weapon) == 0x14);
+    static_assert(offsetof(MenuClsMes, clsMes) == 0x1C);
+    // </view MenuClsMes>
+
+    // <view OBJ_ANIME_SEQ>
+    // An animated object's sequence (OBJ_ANIME_SEQ, 144 bytes: a value moved each frame and applied to a frame as its rotation, position, scale or matrix vector; the opening's windmill, door and torches; src/objanime.cpp): a typed view.
+    struct OBJ_ANIME_SEQ
+    {
+        uint8_t gap000[0x10];
+        uint32_t type; // + 0x10: the sequence's type: 0 a rotation, 1 the position, 2 the scale, 3 the matrix vector (-1 from Initialize: off)
+        uint8_t gap014[0x74];
+        uint32_t word88; // + 0x88: used by Initialize (cleared); InitObjAnime with a parts function's data (EPARTS_FUNC_DATA) copies that data's + 0x24 here; ObjAnimePlay does not read it
+    };
+    static_assert(sizeof(OBJ_ANIME_SEQ) == 0x8C);
+    static_assert(offsetof(OBJ_ANIME_SEQ, type) == 0x10);
+    static_assert(offsetof(OBJ_ANIME_SEQ, word88) == 0x88);
+    // </view OBJ_ANIME_SEQ>
+
+    // <view ShopIconMove>
+    // A shop item icon flying to its place (ShopIconMove: the item, its target slot and cell, its screen place, and a copy of its MENU_ITEMDATA (0xF8 bytes) from + 0x14; IconAutoMove moves it a quarter of the way each frame and stores the item on arrival; src/itemshop.cpp): a typed view.
+    struct ShopIconMove
+    {
+        uint16_t toBag; // + 0x00: set: the icon goes into the shop's bag (CStockItem::SetItemToPos, SetAttachToPos, SetWepToPos), else into the party's items (half; IconMoveTarSet's last int)
+        uint8_t gap002[0x2];
+        uint16_t slot; // + 0x04: the slot the item is stored in on arrival (half; IconMoveTarSet's first int; -1 after)
+        uint16_t cell; // + 0x06: the target cell on the grid, 5 a row and 40 pixels apart (half; IconMoveTarSet's second int; -1 after)
+        uint32_t x; // + 0x08: the icon's x on the screen (float bits; IconMoveTarSet's first float; moved a quarter of the way to the cell each frame)
+        uint32_t y; // + 0x0C: the icon's y on the screen (float bits; IconMoveTarSet's second float)
+        uint16_t item; // + 0x10: the item moved (half; IconMoveTarSet's third int; under 81 = none: IconAutoMove returns -1 and the draw skips it; -1 after)
+    };
+    static_assert(sizeof(ShopIconMove) == 0x14); // the object is 0x12 bytes: the rest is tail padding
+    static_assert(offsetof(ShopIconMove, toBag) == 0x0);
+    static_assert(offsetof(ShopIconMove, slot) == 0x4);
+    static_assert(offsetof(ShopIconMove, cell) == 0x6);
+    static_assert(offsetof(ShopIconMove, x) == 0x8);
+    static_assert(offsetof(ShopIconMove, y) == 0xC);
+    static_assert(offsetof(ShopIconMove, item) == 0x10);
+    // </view ShopIconMove>
 
     // </views>
 }

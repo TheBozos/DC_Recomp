@@ -47,7 +47,7 @@ namespace dc::game
     // void CSaveData::AddPlayTime(int frames): + 0x1D4, the play time in frames.
     DC_ROUTINE(0x157b90, "AddPlayTime__9CSaveDataFi", leaf, none)
     {
-        uint32_t &playTime = *Ptr<uint32_t>{call.ram, call.arg(0) + 0x1d4};
+        uint32_t &playTime = DC_FIELD(CSaveData, playTime, call.ram, call.arg(0));
         playTime += call.arg(1);
         call.leave(3, playTime);
     }

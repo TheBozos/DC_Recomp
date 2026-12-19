@@ -1464,7 +1464,7 @@ namespace dc::game
             return;
     L1b2920:
         r[3].ud[0] = 1;
-        word(call, r[18].uw[0] + 0x510) = r[3].uw[0];
+        DC_FIELD(CHealEffect, active, call.ram, r[18].uw[0]) = r[3].uw[0];
         r[16] = {};
         goto L1b2ad0;
     L1b2934:

@@ -3,6 +3,7 @@
 // (world.h: sinSize, sinSteps); their only reader and writer are here.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 #include "dc/decomp/world.h"
@@ -541,7 +542,7 @@ namespace dc::game
         r[3].ud[0] = sx(gpWord(call, -0x7470));
         if (r[3].ud[0] != 0)
             goto L1241ec;
-        f[1] = word(call, r[16].uw[0] + 0x2a8);
+        f[1] = DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]);
         f[0] = 0;
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -550,7 +551,7 @@ namespace dc::game
                 goto L123f78;
         }
         r[2].ud[0] = 0x3f800000;
-        word(call, r[16].uw[0] + 0x2a8) = r[2].uw[0];
+        DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]) = r[2].uw[0];
     L123f78:
         if (sd(r[5].ud[0]) >= 0)
             goto L123fbc;
@@ -580,7 +581,7 @@ namespace dc::game
         r[6] = {};
         goto L124144;
     L123fd4:
-        f[4] = word(call, r[16].uw[0] + 0x2a8);
+        f[4] = DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]);
         r[2].ud[0] = 0x3f800000;
         f[2] = r[2].uw[0];
         {
@@ -620,7 +621,7 @@ namespace dc::game
         f[0] = word(call, r[2].uw[0] + 0x270);
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
         f[1] = bozo::fdiv(call.ctx, f[0], f[4]);
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x2a4));
+        r[3].ud[0] = sx(DC_FIELD(CCamera, clampEyeStep, call.ram, r[16].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1240b4;
@@ -656,7 +657,7 @@ namespace dc::game
         f[1] = word(call, r[8].uw[0]);
         f[0] = word(call, r[10].uw[0]);
         f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        f[0] = word(call, r[16].uw[0] + 0x2b4);
+        f[0] = DC_FIELD(CCamera, snapDistance, call.ram, r[16].uw[0]);
         {
             const bool c = bozo::ps2f::lt(f[2], f[0]);
             call.leaveCondition(c);
@@ -672,7 +673,7 @@ namespace dc::game
         }
         word(call, r[7].uw[0]) = f[3];
     L124110:
-        f[0] = word(call, r[16].uw[0] + 0x2b4);
+        f[0] = DC_FIELD(CCamera, snapDistance, call.ram, r[16].uw[0]);
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
             call.leaveCondition(c);
@@ -733,7 +734,7 @@ namespace dc::game
         if (call.callGuest(8, 0x11dd40, 0x1241b8)) // atan2f
             return;
     L1241b8:
-        word(call, r[16].uw[0] + 0x2ac) = f[0];
+        DC_FIELD(CCamera, angleH, call.ram, r[16].uw[0]) = f[0];
         f[0] = word(call, call.sp() + 0x40);
         call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
         f[0] = word(call, r[18].uw[0]);
@@ -747,7 +748,7 @@ namespace dc::game
             return;
     L1241e4:
         f[0] = f[0] ^ 0x80000000;
-        word(call, r[16].uw[0] + 0x2b0) = f[0];
+        DC_FIELD(CCamera, angleV, call.ram, r[16].uw[0]) = f[0];
     L1241ec:
         goto out;
     out:

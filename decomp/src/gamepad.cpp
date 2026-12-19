@@ -414,7 +414,7 @@ namespace dc::game
         r[5].ud[0] = r[6].ud[0] & r[3].ud[0];
         if (r[5].ud[0] == 0)
             goto L12b024;
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x4));
+        r[5].ud[0] = sx(DC_FIELD(CGamePad, held, call.ram, r[19].uw[0]));
         r[5].ud[0] = r[5].ud[0] & r[6].ud[0];
         r[5].ud[0] = r[3].ud[0] & r[5].ud[0];
         if (r[5].ud[0] == 0)
@@ -456,9 +456,9 @@ namespace dc::game
         if (r[5].ud[0] == 0)
             goto L12b024;
         r[6].ud[0] = ~(r[3].ud[0] | 0);
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0x4));
+        r[5].ud[0] = sx(DC_FIELD(CGamePad, held, call.ram, r[19].uw[0]));
         r[5].ud[0] = r[5].ud[0] & r[6].ud[0];
-        word(call, r[19].uw[0] + 0x4) = r[5].uw[0];
+        DC_FIELD(CGamePad, held, call.ram, r[19].uw[0]) = r[5].uw[0];
         word(call, r[7].uw[0]) = 0;
     L12b024:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -515,21 +515,21 @@ namespace dc::game
             goto L12b044;
         }
         r[3].ud[0] = 1;
-        word(call, r[19].uw[0] + 0x460) = r[3].uw[0];
-        word(call, r[19].uw[0] + 0x50) = 0;
+        DC_FIELD(CGamePad, keyLock2, call.ram, r[19].uw[0]) = r[3].uw[0];
+        DC_FIELD(CGamePad, held2, call.ram, r[19].uw[0]) = 0;
         r[4].ud[0] = 0x80;
-        word(call, r[19].uw[0] + 0x60) = r[4].uw[0];
-        word(call, r[19].uw[0] + 0x5c) = r[4].uw[0];
-        word(call, r[19].uw[0] + 0x58) = r[4].uw[0];
-        word(call, r[19].uw[0] + 0x54) = r[4].uw[0];
-        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x460));
+        DC_FIELD(CGamePad, rx2, call.ram, r[19].uw[0]) = r[4].uw[0];
+        DC_FIELD(CGamePad, ry2, call.ram, r[19].uw[0]) = r[4].uw[0];
+        DC_FIELD(CGamePad, lx2, call.ram, r[19].uw[0]) = r[4].uw[0];
+        DC_FIELD(CGamePad, ly2, call.ram, r[19].uw[0]) = r[4].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(CGamePad, keyLock2, call.ram, r[19].uw[0]));
         if (r[3].ud[0] == 0)
             goto L12b108;
-        word(call, r[19].uw[0] + 0x50) = 0;
-        word(call, r[19].uw[0] + 0x60) = r[4].uw[0];
-        word(call, r[19].uw[0] + 0x5c) = r[4].uw[0];
-        word(call, r[19].uw[0] + 0x58) = r[4].uw[0];
-        word(call, r[19].uw[0] + 0x54) = r[4].uw[0];
+        DC_FIELD(CGamePad, held2, call.ram, r[19].uw[0]) = 0;
+        DC_FIELD(CGamePad, rx2, call.ram, r[19].uw[0]) = r[4].uw[0];
+        DC_FIELD(CGamePad, ry2, call.ram, r[19].uw[0]) = r[4].uw[0];
+        DC_FIELD(CGamePad, lx2, call.ram, r[19].uw[0]) = r[4].uw[0];
+        DC_FIELD(CGamePad, ly2, call.ram, r[19].uw[0]) = r[4].uw[0];
     L12b108:
         r[3].ud[0] = sx(world().padRepeatCount);
         r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
@@ -569,10 +569,10 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        word(call, r[4].uw[0] + 0x45c) = 0;
-        word(call, r[4].uw[0] + 0x460) = 0;
+        DC_FIELD(CGamePad, keyLock, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(CGamePad, keyLock2, call.ram, r[4].uw[0]) = 0;
         r[2].ud[0] = 1;
-        word(call, r[4].uw[0] + 0x464) = r[2].uw[0];
+        DC_FIELD(CGamePad, vibration, call.ram, r[4].uw[0]) = r[2].uw[0];
     L12a630:
         r[4] = {};
         if (call.callGuest(8, 0x112f00, 0x12a63c)) // sceGsSyncV
@@ -585,10 +585,10 @@ namespace dc::game
             goto L12a630;
         }
         r[4] = {};
-        word(call, r[16].uw[0] + 0x134) = 0;
-        word(call, r[16].uw[0] + 0x138) = 0;
-        word(call, r[16].uw[0] + 0x13c) = 0;
-        word(call, r[16].uw[0] + 0x140) = 0;
+        DC_FIELD(CGamePad, word134, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CGamePad, word138, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CGamePad, word13C, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CGamePad, word140, call.ram, r[16].uw[0]) = 0;
         r[4] = {};
         goto L12a734;
     L12a66c:
@@ -740,7 +740,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x60));
+        r[4].ud[0] = sx(DC_FIELD(CGamePad, rx2, call.ram, r[4].uw[0]));
         if (call.callGuest(8, 0x12b230, 0x12b384)) // AxisCalibration
             return;
     L12b384:
@@ -761,7 +761,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x5c));
+        r[4].ud[0] = sx(DC_FIELD(CGamePad, ry2, call.ram, r[4].uw[0]));
         if (call.callGuest(8, 0x12b230, 0x12b3b4)) // AxisCalibration
             return;
     L12b3b4:
@@ -782,7 +782,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x58));
+        r[4].ud[0] = sx(DC_FIELD(CGamePad, lx2, call.ram, r[4].uw[0]));
         if (call.callGuest(8, 0x12b230, 0x12b3e4)) // AxisCalibration
             return;
     L12b3e4:
@@ -803,7 +803,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x54));
+        r[4].ud[0] = sx(DC_FIELD(CGamePad, ly2, call.ram, r[4].uw[0]));
         if (call.callGuest(8, 0x12b230, 0x12b414)) // AxisCalibration
             return;
     L12b414:
@@ -833,8 +833,8 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[16] = r[4];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x50));
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[3].ud[0] = sx(DC_FIELD(CGamePad, held2, call.ram, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CGamePad, held, call.ram, r[4].uw[0]));
         r[17].ud[0] = r[3].ud[0] | r[2].ud[0];
         if (call.callGuest(8, 0x12b2b0, 0x12b458)) // CGamePad::GetRX
             return;
@@ -976,7 +976,7 @@ namespace dc::game
     DC_ROUTINE(0x12b5e0, "KeyLock__8CGamePadFi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x45c) = r[5].uw[0];
+        DC_FIELD(CGamePad, keyLock, call.ram, r[4].uw[0]) = r[5].uw[0];
         return;
     }
 
@@ -984,7 +984,7 @@ namespace dc::game
     DC_ROUTINE(0x12b5f0, "KeyLock2__8CGamePadFi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x460) = r[5].uw[0];
+        DC_FIELD(CGamePad, keyLock2, call.ram, r[4].uw[0]) = r[5].uw[0];
         return;
     }
 
@@ -992,7 +992,7 @@ namespace dc::game
     DC_ROUTINE(0x12b600, "GetPadOn__8CGamePadFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x45c));
+        r[2].ud[0] = sx(DC_FIELD(CGamePad, keyLock, call.ram, r[4].uw[0]));
         if (r[2].ud[0] == 0)
             goto L12b618;
         r[2] = {};
@@ -1007,7 +1007,7 @@ namespace dc::game
     DC_ROUTINE(0x12b630, "GetPadDown__8CGamePadFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x45c));
+        r[2].ud[0] = sx(DC_FIELD(CGamePad, keyLock, call.ram, r[4].uw[0]));
         if (r[2].ud[0] == 0)
             goto L12b648;
         r[2] = {};
@@ -1025,7 +1025,7 @@ namespace dc::game
     DC_ROUTINE(0x12b660, "GetPadUp__8CGamePadFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x45c));
+        r[2].ud[0] = sx(DC_FIELD(CGamePad, keyLock, call.ram, r[4].uw[0]));
         if (r[2].ud[0] == 0)
             goto L12b678;
         r[2] = {};
@@ -1116,7 +1116,7 @@ namespace dc::game
     DC_ROUTINE(0x12b920, "MenuModeOn__8CGamePadFi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x454) = r[5].uw[0];
+        DC_FIELD(CGamePad, menuMode, call.ram, r[4].uw[0]) = r[5].uw[0];
         return;
     }
 
@@ -1124,7 +1124,7 @@ namespace dc::game
     DC_ROUTINE(0x12b930, "MenuModeOff__8CGamePadFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x454) = 0;
+        DC_FIELD(CGamePad, menuMode, call.ram, r[4].uw[0]) = 0;
         return;
     }
 
@@ -1132,7 +1132,7 @@ namespace dc::game
     DC_ROUTINE(0x12b940, "SetVibration__8CGamePadFiii", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x464));
+        r[3].ud[0] = sx(DC_FIELD(CGamePad, vibration, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
             goto L12b99c;
         if (sd(r[5].ud[0]) < 0)
@@ -1352,13 +1352,13 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        word(call, r[4].uw[0] + 0x4) = r[7].uw[0];
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        DC_FIELD(CSpriteTable, count, call.ram, r[4].uw[0]) = r[7].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(CSpriteTable, count, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 17 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L12c084;
         r[2].ud[0] = 0x10;
-        word(call, r[4].uw[0] + 0x4) = r[2].uw[0];
+        DC_FIELD(CSpriteTable, count, call.ram, r[4].uw[0]) = r[2].uw[0];
     L12c084:
         word(call, r[4].uw[0]) = r[5].uw[0];
         word(call, r[4].uw[0] + 0x8) = r[6].uw[0];
@@ -1381,14 +1381,14 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[2] = {};
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x8c));
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x90));
+        r[5].ud[0] = sx(DC_FIELD(CSpriteTable, nextFree, call.ram, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(CSpriteTable, entriesEnd, call.ram, r[4].uw[0]));
         r[1].ud[0] = r[5].ud[0] < r[3].ud[0] ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L12c0e4;
         r[2] = r[5];
         r[3].ud[0] = sx(r[5].uw[0] + 0x38);
-        word(call, r[4].uw[0] + 0x8c) = r[3].uw[0];
+        DC_FIELD(CSpriteTable, nextFree, call.ram, r[4].uw[0]) = r[3].uw[0];
     L12c0e4:
         return;
     }
@@ -1406,8 +1406,8 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[16] = r[4];
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
-        word(call, r[4].uw[0] + 0x8c) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(CSpriteTable, entries, call.ram, r[4].uw[0]));
+        DC_FIELD(CSpriteTable, nextFree, call.ram, r[4].uw[0]) = r[3].uw[0];
         r[17] = {};
         goto L12c144;
     L12c118:
@@ -1424,7 +1424,7 @@ namespace dc::game
         word(call, r[4].uw[0] + 0x4c) = r[3].uw[0];
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L12c144:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+        r[3].ud[0] = sx(DC_FIELD(CSpriteTable, count, call.ram, r[16].uw[0]));
         r[3].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
@@ -2415,7 +2415,7 @@ namespace dc::game
             return;
     L12bbb0:
         r[22] = {};
-        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(CSpriteTable, count, call.ram, r[21].uw[0]));
         r[18].ud[0] = sx(r[2].uw[0] - 0x1);
         goto L12bddc;
     L12bbc4:

@@ -6,6 +6,7 @@
 
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -90,14 +91,14 @@ namespace dc::game
         r[18] = r[6];
         r[8] = r[19];
         r[16] = {};
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(CFrame, collisionFlags, call.ram, r[4].uw[0]));
         r[2].ud[0] = 4;
         if (r[3].ud[0] != r[2].ud[0])
             goto L12a3dc;
         r[2] = {};
         goto L12a5e0;
     L12a3dc:
-        r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_FIELD(CFrame, collision, call.ram, r[20].uw[0]));
         if (r[2].ud[0] == 0)
             goto L12a578;
         r[2].ud[0] = r[3].ud[0] & 0x1;
@@ -185,7 +186,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1230c0, 0x12a510)) // VectorMaxMin
             return;
     L12a510:
-        r[4].ud[0] = sx(word(call, r[20].uw[0] + 0x4));
+        r[4].ud[0] = sx(DC_FIELD(CFrame, collision, call.ram, r[20].uw[0]));
         r[5] = r[19];
         r[6].ud[0] = sx(call.sp() + 0x200);
         r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
@@ -220,14 +221,14 @@ namespace dc::game
             goto L12a54c;
         }
     L12a578:
-        r[2].ud[0] = sx(word(call, r[20].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CFrame, collisionFlags, call.ram, r[20].uw[0]));
         r[2].ud[0] = r[2].ud[0] & 0x2;
         if (r[2].ud[0] != 0)
             goto L12a5dc;
-        r[17].ud[0] = sx(word(call, r[20].uw[0] + 0x138));
+        r[17].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[20].uw[0]));
         goto L12a5d4;
     L12a594:
-        r[2].ud[0] = sx(word(call, r[20].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(CFrame, collisionFlags, call.ram, r[20].uw[0]));
         r[2].ud[0] = r[2].ud[0] & 0x4;
         if (r[2].ud[0] != 0)
             goto L12a5cc;

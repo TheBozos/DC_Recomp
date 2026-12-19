@@ -5493,9 +5493,9 @@ namespace dc::game
     DC_ROUTINE(0x125970, "Initialize__13CCollisionMDTFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        word(call, r[4].uw[0] + 0x30) = 0;
-        word(call, r[4].uw[0] + 0x34) = 0;
-        word(call, r[4].uw[0] + 0x38) = 0;
+        DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(CCollisionMDT, polyList, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(CCollisionMDT, polyCount, call.ram, r[4].uw[0]) = 0;
         return;
     }
 

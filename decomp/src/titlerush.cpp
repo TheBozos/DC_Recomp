@@ -369,7 +369,7 @@ namespace dc::game
         }
     scriptEnd:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = titleScript(call.ram).byte10;
+        r[2].ud[0] = titleScript(call.ram).halted;
         if (r[2].ud[0] == 0)
         {
             if (call.callGuest(8, kSndStep, 0x1dc9080))

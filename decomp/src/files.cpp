@@ -7,6 +7,7 @@
 // its calls. The tree and the slots stay in guest memory, the original's.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -894,10 +895,10 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x4) = f[12];
-        word(call, r[4].uw[0]) = 0;
+        DC_FIELD(CDispCtrl, speed, call.ram, r[4].uw[0]) = f[12];
+        DC_FIELD(CDispCtrl, rate, call.ram, r[4].uw[0]) = 0;
         r[3].ud[0] = 1;
-        word(call, r[4].uw[0] + 0x8) = r[3].uw[0];
+        DC_FIELD(CDispCtrl, mode, call.ram, r[4].uw[0]) = r[3].uw[0];
         return;
     }
 
@@ -906,11 +907,11 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0] + 0x4) = f[12];
+        DC_FIELD(CDispCtrl, speed, call.ram, r[4].uw[0]) = f[12];
         r[3].ud[0] = 0x43000000;
-        word(call, r[4].uw[0]) = r[3].uw[0];
+        DC_FIELD(CDispCtrl, rate, call.ram, r[4].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 2;
-        word(call, r[4].uw[0] + 0x8) = r[3].uw[0];
+        DC_FIELD(CDispCtrl, mode, call.ram, r[4].uw[0]) = r[3].uw[0];
         return;
     }
 
@@ -919,9 +920,9 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0]) = f[12];
+        DC_FIELD(CDispCtrl, rate, call.ram, r[4].uw[0]) = f[12];
         r[3].ud[0] = sx(0xffffffff);
-        word(call, r[4].uw[0] + 0x8) = r[3].uw[0];
+        DC_FIELD(CDispCtrl, mode, call.ram, r[4].uw[0]) = r[3].uw[0];
         return;
     }
 
@@ -930,7 +931,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        f[0] = word(call, r[4].uw[0]);
+        f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[4].uw[0]);
         return;
     }
 
@@ -950,14 +951,14 @@ namespace dc::game
         }
         call.open(0x50, saves);
         r[18] = r[4];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[3].ud[0] = sx(DC_FIELD(CDispCtrl, mode, call.ram, r[4].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
             goto L13e6b4;
-        f[0] = word(call, r[18].uw[0]);
+        f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         goto L13e7cc;
     L13e6b4:
-        f[0] = word(call, r[18].uw[0]);
+        f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         f[2] = 0;
         {
             const bool c = bozo::ps2f::eq(f[2], f[0]);
@@ -965,7 +966,7 @@ namespace dc::game
             if (!c)
                 goto L13e6ec;
         }
-        f[1] = word(call, r[18].uw[0] + 0x4);
+        f[1] = DC_FIELD(CDispCtrl, speed, call.ram, r[18].uw[0]);
         {
             const bool c = bozo::ps2f::eq(f[2], f[1]);
             call.leaveCondition(c);
@@ -974,10 +975,10 @@ namespace dc::game
         }
         goto L13e7cc;
     L13e6ec:
-        f[1] = word(call, r[18].uw[0] + 0x4);
-        f[0] = word(call, r[18].uw[0]);
+        f[1] = DC_FIELD(CDispCtrl, speed, call.ram, r[18].uw[0]);
+        f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         f[1] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[18].uw[0]) = f[1];
+        DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]) = f[1];
         r[2].ud[0] = 0x43000000;
         f[0] = r[2].uw[0];
         {
@@ -986,7 +987,7 @@ namespace dc::game
             if (c)
                 goto L13e71c;
         }
-        word(call, r[18].uw[0]) = r[2].uw[0];
+        DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]) = r[2].uw[0];
     L13e71c:
         r[16] = {};
         goto L13e790;
@@ -1002,7 +1003,7 @@ namespace dc::game
         word(call, call.sp() + 0x48) = r[2].uw[0];
         r[2].ud[0] = 0x200;
         word(call, call.sp() + 0x4c) = r[2].uw[0];
-        f[12] = word(call, r[18].uw[0]);
+        f[12] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         if (call.callGuest(8, 0x111140, 0x13e760)) // fptoui
             return;
     L13e760:
@@ -1032,7 +1033,7 @@ namespace dc::game
                 return;
             goto L13e728;
         }
-        f[1] = word(call, r[18].uw[0]);
+        f[1] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         r[2].ud[0] = 0x43000000;
         f[0] = r[2].uw[0];
         {
@@ -1041,10 +1042,10 @@ namespace dc::game
             if (c)
                 goto L13e7c4;
         }
-        word(call, r[18].uw[0]) = r[2].uw[0];
-        word(call, r[18].uw[0] + 0x4) = 0;
+        DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]) = r[2].uw[0];
+        DC_FIELD(CDispCtrl, speed, call.ram, r[18].uw[0]) = 0;
     L13e7c4:
-        f[0] = word(call, r[18].uw[0]);
+        f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
     L13e7cc:
         goto out;
     out:
@@ -1068,14 +1069,14 @@ namespace dc::game
         }
         call.open(0x50, saves);
         r[18] = r[4];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[3].ud[0] = sx(DC_FIELD(CDispCtrl, mode, call.ram, r[4].uw[0]));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L13e824;
-        f[0] = word(call, r[18].uw[0]);
+        f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         goto L13e934;
     L13e824:
-        f[0] = word(call, r[18].uw[0]);
+        f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         f[2] = 0;
         {
             const bool c = bozo::ps2f::eq(f[2], f[0]);
@@ -1083,7 +1084,7 @@ namespace dc::game
             if (!c)
                 goto L13e85c;
         }
-        f[1] = word(call, r[18].uw[0] + 0x4);
+        f[1] = DC_FIELD(CDispCtrl, speed, call.ram, r[18].uw[0]);
         {
             const bool c = bozo::ps2f::eq(f[2], f[1]);
             call.leaveCondition(c);
@@ -1092,10 +1093,10 @@ namespace dc::game
         }
         goto L13e934;
     L13e85c:
-        f[1] = word(call, r[18].uw[0] + 0x4);
-        f[0] = word(call, r[18].uw[0]);
+        f[1] = DC_FIELD(CDispCtrl, speed, call.ram, r[18].uw[0]);
+        f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         f[1] = bozo::fsub(call.ctx, f[0], f[1]);
-        word(call, r[18].uw[0]) = f[1];
+        DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]) = f[1];
         f[0] = 0;
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1103,7 +1104,7 @@ namespace dc::game
             if (!c)
                 goto L13e888;
         }
-        word(call, r[18].uw[0]) = 0;
+        DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]) = 0;
     L13e888:
         r[16] = {};
         goto L13e8fc;
@@ -1119,7 +1120,7 @@ namespace dc::game
         word(call, call.sp() + 0x48) = r[2].uw[0];
         r[2].ud[0] = 0x200;
         word(call, call.sp() + 0x4c) = r[2].uw[0];
-        f[12] = word(call, r[18].uw[0]);
+        f[12] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         if (call.callGuest(8, 0x111140, 0x13e8cc)) // fptoui
             return;
     L13e8cc:
@@ -1149,7 +1150,7 @@ namespace dc::game
                 return;
             goto L13e894;
         }
-        f[1] = word(call, r[18].uw[0]);
+        f[1] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         f[0] = 0;
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1157,10 +1158,10 @@ namespace dc::game
             if (!c)
                 goto L13e92c;
         }
-        word(call, r[18].uw[0]) = 0;
-        word(call, r[18].uw[0] + 0x4) = 0;
+        DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]) = 0;
+        DC_FIELD(CDispCtrl, speed, call.ram, r[18].uw[0]) = 0;
     L13e92c:
-        f[0] = word(call, r[18].uw[0]);
+        f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
     L13e934:
         goto out;
     out:

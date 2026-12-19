@@ -884,7 +884,10 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
 - Every routine is decompiled (3,943: each of the main ELF's functions whose code runs, and 239 of the overlays');
   what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
   addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.
-- The game's state is native: 1,227 words in the native world, every other byte of its .data and .bss in the native
+- The game's state is native: 1,344 fields (4,621 bytes) in the native world, every other byte of its .data and .bss in the native
   blocks. What stays in guest RAM is the sound driver's buffers (which the engine's services read and write
   there every frame), the stacks, the heap, the code, and the bytes on the partial host pages at the ends of the
   regions; nothing takes a block out in a normal run.
+- Every object a routine reaches at a fixed address is named: a typed record of the native world, or a typed view
+  (records.h: 406 objects, 3,109 fields, 6,959 uses, each checked by `tools/audit.py` against its original). 60
+  accesses stay addresses (the dungeon maps' copy loops, helper reads inside a field, 5 unnamed SDK library words).

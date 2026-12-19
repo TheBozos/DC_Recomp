@@ -111,7 +111,7 @@ namespace dc::game
         w.btDamageSoundWait = r[2].uw[0];
     L1dbb030:
         r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(word(call, 0x1d564b0));
+        r[3].ud[0] = sx(world().debugStatus.setting50);
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dbb068;
@@ -1097,7 +1097,7 @@ namespace dc::game
             return;
     L1dbbe7c:
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d564b0));
+        r[2].ud[0] = sx(world().debugStatus.setting50);
         if (sd(r[2].ud[0]) <= 0)
             goto L1dbbea4;
         r[3].ud[0] = sx(world().dunStatus);

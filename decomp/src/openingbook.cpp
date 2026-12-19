@@ -1,7 +1,7 @@
 // The opening's book (OpeningBookKey, a frame of it): its file read, the text window made, the pages faded in and
 // out, then the hero's name entered. The menu buffer's place in the book's file left guest RAM for the native world
 // (world.h: openingBookBuffer); this routine is its only reader and writer. The book's own state (0x1DABC70..7C,
-// halfwords) and the message object (ClsMes at 0x1DA2350) stay in guest memory.
+// halfwords) is the typed record world().openBook; the message object (ClsMes at 0x1DA2350) stays in guest memory.
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -510,21 +510,21 @@ namespace dc::game
     L23ceb4:
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1dabc72) = static_cast<uint16_t>(r[3].uw[0]);
+        world().openBook.textureBlock = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1dabc74) = static_cast<uint16_t>(r[3].uw[0]);
+        world().openBook.half04 = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1dabc70) = static_cast<uint16_t>(0);
+        world().openBook.shown = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1dabc78) = static_cast<uint16_t>(0);
+        world().openBook.step = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1dabc76) = static_cast<uint16_t>(0);
+        world().openBook.half06 = static_cast<uint16_t>(0);
         r[3].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1dabc7a) = static_cast<uint16_t>(r[3].uw[0]);
+        world().openBook.fade = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1dabc7c) = static_cast<uint16_t>(0);
+        world().openBook.windowWord = static_cast<uint16_t>(0);
         goto out;
     out:
         call.close(0x30, saves);

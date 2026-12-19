@@ -1838,7 +1838,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {21, 0x70}, {20, 0x60}, {19, 0x50},
                                                                     {18, 0x40}, {17, 0x30}, {16, 0x20}};
-        constexpr uint32_t kCamera = 0x1d34840, kMode = 0x1d19bd0, kMes = 0x1d21450, kCopy = 0x121830,
+        constexpr uint32_t kCamera = 0x1d34840, kMes = 0x1d21450, kCopy = 0x121830,
                            kAreaCode = 0x1a16b0, kPadDown = 0x169990, kUnitSize = 0x170200, kGetAlt = 0x1a1760,
                            kMesWin = 0x150550, kDelete = 0x1a1290, kWidth = 0x19aa20, kHeight = 0x19aa80,
                            kPosition = 0x19a7b0;
@@ -1849,9 +1849,9 @@ namespace dc::game
             r[2].ud[0] = 0x1d30000;
             r[4].ud[0] = sx(kCamera);
         };
-        const auto mode = [&]() -> uint32_t & {
+        const auto mode = [&]() -> int32_t & {
             r[1].ud[0] = 0x1d20000;
-            return word(call, kMode);
+            return world().editMenuStatus.mode;
         };
         // The cursor (sp + 0x90, s2, s1) in f12..f14.
         const auto cursor = [&] {
@@ -2491,7 +2491,7 @@ namespace dc::game
         world().edAngleNow = f[0];
         world().edAngleWas = r[3].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bd4) = r[4].uw[0];
+        world().editMenuStatus.part = r[4].uw[0];
     modeSet:
         mode() = r[16].uw[0];
         r[2].ud[0] = 0x1cc0000;
@@ -3581,20 +3581,20 @@ namespace dc::game
     L17990c:
         r[2].ud[0] = sx(world().edChara);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bb0) = r[2].uw[0];
+        world().edExchangeInfo.chara = r[2].uw[0];
         r[2].ud[0] = sx(world().editGround);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bbc) = r[2].uw[0];
+        world().edExchangeInfo.word0C = r[2].uw[0];
         r[2].ud[0] = sx(world().talkCamera);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bc8) = r[2].uw[0];
+        world().edExchangeInfo.word18 = r[2].uw[0];
         r[2].ud[0] = sx(w.edIbox0Model);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bc0) = r[2].uw[0];
+        world().edExchangeInfo.word10 = r[2].uw[0];
         r[2].ud[0] = 0x1d30000;
         r[2].ud[0] = 0x1d35750;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bc4) = r[2].uw[0];
+        world().edExchangeInfo.word14 = r[2].uw[0];
         goto L179964;
         r[4].ud[0] = sx(gpWord(call, -0x742c));
         r[6] = {};
@@ -3708,7 +3708,7 @@ namespace dc::game
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d329d0;
         r[1].ud[0] = 0x1d20000;
-        r[5].ud[0] = sx(word(call, 0x1d19bbc));
+        r[5].ud[0] = sx(world().edExchangeInfo.word0C);
         r[6] = {};
         if (call.callGuest(8, 0x185f40, 0x179ae4)) // EdInitVilager
             return;
@@ -4649,7 +4649,7 @@ namespace dc::game
         r[4].ud[0] = sx(0xffffffff);
         w.edCursorPart = r[4].uw[0];
         r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(word(call, 0x1d19bd0));
+        r[3].ud[0] = sx(world().editMenuStatus.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L17a728;
@@ -4661,7 +4661,7 @@ namespace dc::game
         goto L17a740;
     L17a708:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19bd4));
+        r[2].ud[0] = sx(world().editMenuStatus.part);
         w.edCursorPart = r[2].uw[0];
         goto L17a740;
     L17a71c:
@@ -4669,7 +4669,7 @@ namespace dc::game
         goto L17a740;
     L17a728:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19be0));
+        r[2].ud[0] = sx(world().editMenuStatus.atla);
         r[4].ud[0] = sx(r[2].uw[0] + 0xc8);
         r[5] = {};
         if (call.callGuest(8, 0x177b70, 0x17a740)) // FadeOutToEvent
@@ -5199,9 +5199,9 @@ namespace dc::game
         r[2].ud[0] = 0x1e;
         world().drawPartsNameCount = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bd0) = r[3].uw[0];
+        world().editMenuStatus.mode = r[3].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bd4) = r[3].uw[0];
+        world().editMenuStatus.part = r[3].uw[0];
         w.edCursorPart = r[3].uw[0];
         goto L17afd8;
     L17ae0c:

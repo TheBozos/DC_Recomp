@@ -178,7 +178,7 @@ namespace dc::game
         }
     edit:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19bd0));
+        r[2].ud[0] = sx(world().editMenuStatus.mode);
         r[5].ud[0] = r[2].ud[0] ^ r[0].ud[0];
         r[5].ud[0] = r[5].ud[0] < 1 ? 1 : 0;
         r[4].ud[0] = sx(call.sp() + 0x10);

@@ -134,7 +134,7 @@ namespace dc::game
         w.camTrialUnusedSet = static_cast<uint8_t>(r[3].uw[0]);
     L1dbe9bc:
         r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(word(call, 0x1d56474));
+        r[3].ud[0] = sx(world().debugStatus.setting14);
         if (r[3].ud[0] == 0)
             goto L1dbf988;
         r[4].ud[0] = sx(world().dunCamera);

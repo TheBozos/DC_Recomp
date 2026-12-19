@@ -878,11 +878,11 @@ namespace dc::game
             goto L1b19a4;
         r[2].ud[0] = 0x42ff0000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564b8) = r[2].uw[0];
+        world().statusColor.r = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564bc) = r[2].uw[0];
+        world().statusColor.g = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564c0) = r[2].uw[0];
+        world().statusColor.b = r[2].uw[0];
         r[2].ud[0] = 1;
     L1b19a4:
         r[3].ud[0] = r[4].ud[0] & 0x40;
@@ -890,13 +890,13 @@ namespace dc::game
             goto L1b19d8;
         r[2].ud[0] = 0x42480000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564b8) = r[2].uw[0];
+        world().statusColor.r = r[2].uw[0];
         r[2].ud[0] = 0x42960000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564bc) = r[2].uw[0];
+        world().statusColor.g = r[2].uw[0];
         r[2].ud[0] = 0x42ff0000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564c0) = r[2].uw[0];
+        world().statusColor.b = r[2].uw[0];
         r[2].ud[0] = 1;
     L1b19d8:
         r[3].ud[0] = r[4].ud[0] & 0x10;
@@ -904,13 +904,13 @@ namespace dc::game
             goto L1b1a0c;
         r[2].ud[0] = 0x423c0000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564b8) = r[2].uw[0];
+        world().statusColor.r = r[2].uw[0];
         r[2].ud[0] = 0x3f000000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564bc) = r[2].uw[0];
+        world().statusColor.g = r[2].uw[0];
         r[2].ud[0] = 0x427f0000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564c0) = r[2].uw[0];
+        world().statusColor.b = r[2].uw[0];
         r[2].ud[0] = 1;
     L1b1a0c:
         r[3].ud[0] = r[4].ud[0] & 0x8;
@@ -918,13 +918,13 @@ namespace dc::game
             goto L1b1a40;
         r[2].ud[0] = 0x42ff0000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564b8) = r[2].uw[0];
+        world().statusColor.r = r[2].uw[0];
         r[2].ud[0] = 0x42a00000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564bc) = r[2].uw[0];
+        world().statusColor.g = r[2].uw[0];
         r[2].ud[0] = 0x41700000;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d564c0) = r[2].uw[0];
+        world().statusColor.b = r[2].uw[0];
         r[2].ud[0] = 1;
     L1b1a40:
         return;

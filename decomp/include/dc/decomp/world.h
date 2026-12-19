@@ -80,6 +80,99 @@ namespace dc::decomp
         int32_t on = 0;        // + 0x30: the menu is on: SaveMenuTextureEnter's answer, its textures loaded
     };
 
+    // The dungeon's debug information (DebugStatus, 0x1D56460..0x1D564B4 in .bss; src/debugmenu.cpp's
+    // DebugInfomationInit, IF and Draw, and its readers in the dungeon): a typed record. Its page and settings, which
+    // the debug information's keys change.
+    struct DebugStatus
+    {
+        int32_t page = 0;      // + 0x00: the debug information's page (DebugInfomationInit sets 0); MoveChara reads it
+        int32_t setting04 = 0; // + 0x04: a debug setting (DebugInfomationInit sets 0)
+        int32_t setting08 = 0; // + 0x08: a debug setting (DebugInfomationInit sets 0)
+        int32_t setting0C = 0; // + 0x0C: a debug setting (DebugInfomationInit sets 0); DrawMapSymbol, DrawMiniMap read it
+        int32_t setting10 = 0; // + 0x10: a debug setting (DebugInfomationInit sets 0); MainDraw reads it
+        int32_t setting14 = 0; // + 0x14: a debug setting (DebugInfomationInit sets 1); MoveChara, autoCamTrial read it
+        int32_t setting18 = 0; // + 0x18: a debug setting (DebugInfomationInit sets 0); DrawMap reads it
+        int32_t setting1C = 0; // + 0x1C: a debug setting (DebugInfomationInit sets 0)
+        int32_t setting20 = 0; // + 0x20: a debug setting (DebugInfomationInit sets 150)
+        int32_t setting24 = 0; // + 0x24: a debug setting (DebugInfomationInit sets -1)
+        int32_t setting28 = 0; // + 0x28: a debug setting (DebugInfomationInit sets 0); MainDraw reads it
+        int32_t setting2C = 0; // + 0x2C: a debug setting (DebugInfomationInit sets 100); MoveChara reads it
+        int32_t setting30 = 0; // + 0x30: a debug setting (DebugInfomationInit sets 0); MoveChara reads it
+        int32_t setting34 = 0; // + 0x34: a debug setting (DebugInfomationInit sets 16); MoveChara reads it
+        int32_t setting38 = 0; // + 0x38: a debug setting (DebugInfomationInit sets 0); MoveChara reads it
+        int32_t setting3C = 0; // + 0x3C: a debug setting (DebugInfomationInit sets 16); MoveChara reads it
+        int32_t setting40 = 0; // + 0x40: a debug setting (DebugInfomationInit sets 0); MoveChara reads it
+        int32_t setting44 = 0; // + 0x44: a debug setting (DebugInfomationInit sets 0); MoveChara reads it
+        int32_t setting48 = 0; // + 0x48: a debug setting (DebugInfomationInit sets 400)
+        int32_t setting4C = 0; // + 0x4C: a debug setting (DebugInfomationInit sets 1)
+        int32_t setting50 = 0; // + 0x50: a debug setting (DebugInfomationInit sets 0); BtCheckDamageProc reads it
+    };
+
+    // The battle status window's colour (StatusColor, 0x1D564B8..0x1D564C4 in .bss; src/btstatus.cpp, src/dunmain.cpp):
+    // a typed record.
+    struct StatusColor
+    {
+        uint32_t r = 0; // + 0x00: the status window's colour by the character's ailment (BtStatusErrColorSet): red (float bits)
+        uint32_t g = 0; // + 0x04: green (float bits)
+        uint32_t b = 0; // + 0x08: blue (float bits)
+    };
+
+    // The opening book's state (OpenBook, 0x1DABC70..0x1DABC7E in .bss, halfwords; src/openingbook.cpp,
+    // src/runscript.cpp): a typed record.
+    struct OpenBook
+    {
+        int16_t shown = 0;        // + 0x00: the book is drawn while it is set (OpeningBookDraw); cleared at the start
+        int16_t textureBlock = 0; // + 0x02: the book's texture block (the start's argument's first half; MenuTextureReload's)
+        int16_t half04 = 0;       // + 0x04: the argument's half at + 4
+        int16_t half06 = 0;       // + 0x06: cleared at the start
+        int16_t step = 0;         // + 0x08: the book's step (its frame switches on it)
+        int16_t fade = 0;         // + 0x0A: the menu's fade (0x80 at the start; AllFadeForMenu's)
+        int16_t windowWord = 0;   // + 0x0C: copied into the message window (ClsMes at 0x1DA2350, its word at + 0x16D4); cleared at the start
+    };
+
+    // The move screen's work (MenuMove, 0x1D9EDB0..0x1D9EDD0 in .bss; src/mapmove.cpp): a typed record. The word at +
+    // 0x10 and the half at + 0x1A, which nothing reads, stay in guest RAM.
+    struct MenuMove
+    {
+        int32_t mode = 0;      // + 0x00: the screen's mode: InitMenuMove's first argument (0 or 2 the town, 1 the world map, 5 opened from it, 10 the end)
+        int32_t map = 0;       // + 0x04: the map chosen (MapNoTransFunc's; the cursor's row); its low half is read too
+        int16_t loadedMap = 0; // + 0x08: the map to load (IsLoadMapNo's; StartLoadWorldMap's)
+        int16_t speed = 0;     // + 0x0A: its speed (0xF at the start)
+        int16_t mapHalf = 0;   // + 0x0C: the map's low half, kept at the start
+        int16_t message = 0;   // + 0x0E: the message shown (the keys act while it is set)
+        int32_t argument = 0;  // + 0x14: InitMenuMove's second argument
+        int16_t step = 0;      // + 0x18: the screen's step (a jump table of 8; 1 at the start)
+        int32_t frames = 0;    // + 0x1C: the frames since the start (the keys wait for 21)
+    };
+
+    // The town menu's cursor (EdCur, 0x1D9EF50..0x1D9EF5C in .bss; src/editmenu.cpp): a typed record.
+    struct EdCur
+    {
+        uint32_t x = 0; // + 0x00: the town menu's cursor's x (float bits; 48.0 at EditMenuInit)
+        uint32_t y = 0; // + 0x04: its y (float bits; 76.0 at EditMenuInit)
+        int8_t row = 0; // + 0x08: the row it is on (EditMenuSelect's keys)
+    };
+
+    // The town's edit status (EditMenuStatus, 0x1D19BD0..0x1D19BEC in .bss; the town's edit, menu and Atla routines): a
+    // typed record. The words nothing reads stay in guest RAM.
+    struct EditMenuStatus
+    {
+        int32_t mode = 0; // + 0x00: the town's edit mode (EditLoop switches on it; 5 the Atla's move, 0 none)
+        int32_t part = 0; // + 0x04: the part in the cursor (the cursor's part takes it)
+        int32_t atla = 0; // + 0x10: the Atla chosen (its half at + 0xDE; EditLoop adds 0xC8)
+    };
+
+    // The town's player and event points (EdExchangeInfo, 0x1D19BB0..0x1D19BCC in .bss; the town's routines): a typed
+    // record.
+    struct EdExchangeInfo
+    {
+        int32_t chara = 0;  // + 0x00: the character the town's player is (the interior's character takes it; EdMoveVillager's)
+        int32_t word0C = 0; // + 0x0C: read by the event points (EdGetEvent, EdSearchEvent, EdEventPointDraw) and EdMoveVillager
+        int32_t word10 = 0; // + 0x10: EdEventPointDraw's and EditLoop's
+        int32_t word14 = 0; // + 0x14: EdEventPointDraw's and EditLoop's
+        int32_t word18 = 0; // + 0x18: EdMoveVillager's and EditLoop's
+    };
+
     struct World
     {
         int16_t escapeDungeon = 0;     // was 0x2A2D54 (gp - 0x6A9C, .sbss): leaving the dungeon by an escape item
@@ -1768,6 +1861,13 @@ namespace dc::decomp
         SysCur sysCur; // was 0x1D90460 (.bss, SysCur): the menus' cursor
         FishRecordMenu fishRecord; // was 0x1D903C0 (.bss, FishRecordMenu): the fish record board's state
         SaveMenu saveMenu; // was 0x1DA8AD0 (.bss, SaveMenu): the save screen's state
+        DebugStatus debugStatus; // was 0x1D56460 (.bss, DebugStatus): the dungeon's debug information
+        StatusColor statusColor; // was 0x1D564B8 (.bss, StatusColor): the status window's colour
+        OpenBook openBook; // was 0x1DABC70 (.bss, OpenBook): the opening book's state
+        MenuMove menuMove; // was 0x1D9EDB0 (.bss, MenuMove): the move screen's work
+        EdCur edCur; // was 0x1D9EF50 (.bss, EdCur): the town menu's cursor
+        EditMenuStatus editMenuStatus; // was 0x1D19BD0 (.bss, EditMenuStatus): the town's edit status
+        EdExchangeInfo edExchangeInfo; // was 0x1D19BB0 (.bss, EdExchangeInfo): the town's player and event points
     };
     World &world();
 

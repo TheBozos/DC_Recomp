@@ -4400,11 +4400,11 @@ namespace dc::game
         word(call, call.sp()) = f[20];
         r[22] = r[4];
         r[1].ud[0] = 0x1d20000;
-        r[16].ud[0] = sx(word(call, 0x1d19bbc));
+        r[16].ud[0] = sx(world().edExchangeInfo.word0C);
         r[1].ud[0] = 0x1d20000;
-        r[18].ud[0] = sx(word(call, 0x1d19bb0));
+        r[18].ud[0] = sx(world().edExchangeInfo.chara);
         r[1].ud[0] = 0x1d20000;
-        r[23].ud[0] = sx(word(call, 0x1d19bc8));
+        r[23].ud[0] = sx(world().edExchangeInfo.word18);
         r[17] = {};
         goto L187174;
     L186f44:
@@ -5751,9 +5751,9 @@ namespace dc::game
         call.open(0xf0, saves);
         r[22] = r[4];
         r[1].ud[0] = 0x1d20000;
-        r[23].ud[0] = sx(word(call, 0x1d19bb0));
+        r[23].ud[0] = sx(world().edExchangeInfo.chara);
         r[1].ud[0] = 0x1d20000;
-        r[16].ud[0] = sx(word(call, 0x1d19bc8));
+        r[16].ud[0] = sx(world().edExchangeInfo.word18);
         r[17] = {};
         goto L187594;
     L1874f8:

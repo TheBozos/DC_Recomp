@@ -1,6 +1,7 @@
 // CRunScript: the script VM's value stack (methods at 0x23d980.. in SCUS_971.11) and the stack slots' helpers.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
 
@@ -415,11 +416,11 @@ namespace dc::game
             return;
     L23d5a0:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dabc70)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.shown));
         if (r[3].ud[0] == 0)
             goto L23d6a4;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dabc72)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.textureBlock));
         if (call.callGuest(8, 0x22d0e0, 0x23d5c0)) // MenuTextureReload
             return;
     L23d5c0:
@@ -439,7 +440,7 @@ namespace dc::game
             return;
     L23d5f4:
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dabc78)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.step));
         r[1].ud[0] = r[5].ud[0] < 0x7 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L23d6a4;
@@ -470,7 +471,7 @@ namespace dc::game
             return;
     L23d634:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dabc7c)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.windowWord));
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da3a24) = r[2].uw[0];
         r[3].ud[0] = 0x14c;
@@ -493,7 +494,7 @@ namespace dc::game
             return;
     L23d684:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dabc7a)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.fade));
         if (call.callGuest(8, 0x22d280, 0x23d694)) // AllFadeForMenu
             return;
     L23d694:

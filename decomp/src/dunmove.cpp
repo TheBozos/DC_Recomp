@@ -3150,7 +3150,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L1db2bf0;
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d56474));
+        r[2].ud[0] = sx(world().debugStatus.setting14);
         if (r[2].ud[0] != 0)
             goto L1db2b10;
         r[2].ud[0] = 1;
@@ -3987,7 +3987,7 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         half(call, 0x1dc4512) = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d56474));
+        r[2].ud[0] = sx(world().debugStatus.setting14);
         if (r[2].ud[0] == 0)
             goto L1db3fa8;
         r[2].ud[0] = sx(world().nowDngMap);
@@ -5906,7 +5906,7 @@ namespace dc::game
         world().dunHudFlag3 = r[2].uw[0];
         world().dunHudFlag4 = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56460) = r[2].uw[0];
+        world().debugStatus.page = r[2].uw[0];
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
         r[5].ud[0] = 0xf00f;
@@ -6006,7 +6006,7 @@ namespace dc::game
         world().dunHudFlag3 = 0;
         world().dunHudFlag4 = 0;
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d564a0));
+        r[2].ud[0] = sx(world().debugStatus.setting40);
         w.dunMapCalc = r[2].uw[0];
         w.dunMode = 0;
         goto L1db7268;
@@ -6080,7 +6080,7 @@ namespace dc::game
             return;
     L1db5390:
         r[1].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(word(call, 0x1d564a4));
+        r[4].ud[0] = sx(world().debugStatus.setting44);
         r[1].ud[0] = r[4].ud[0] < 0x6 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1db544c;
@@ -6156,11 +6156,11 @@ namespace dc::game
         goto L1db7268;
     L1db5464:
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d5648c));
+        r[2].ud[0] = sx(world().debugStatus.setting2C);
         r[1].ud[0] = 0x1d50000;
         word(call, 0x1d5676c) = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d56490));
+        r[2].ud[0] = sx(world().debugStatus.setting30);
         r[1].ud[0] = 0x1d50000;
         word(call, 0x1d56774) = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
@@ -6216,7 +6216,7 @@ namespace dc::game
         r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = 0x1d50000;
-        r[6].ud[0] = sx(word(call, 0x1d56494));
+        r[6].ud[0] = sx(world().debugStatus.setting34);
         r[7].ud[0] = sx(0xffffffff);
         r[8] = {};
         if (call.callGuest(8, 0x1d7fc0, 0x1db5544)) // CMonstorUnit::ArrangementPos
@@ -6268,9 +6268,9 @@ namespace dc::game
         r[4].ud[0] = sx(world().nowMonstorUnit);
         r[5].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = 0x1d50000;
-        r[6].ud[0] = sx(word(call, 0x1d5649c));
+        r[6].ud[0] = sx(world().debugStatus.setting3C);
         r[1].ud[0] = 0x1d50000;
-        r[7].ud[0] = sx(word(call, 0x1d56498));
+        r[7].ud[0] = sx(world().debugStatus.setting38);
         r[8] = {};
         if (call.callGuest(8, 0x1d7fc0, 0x1db55f0)) // CMonstorUnit::ArrangementPos
             return;

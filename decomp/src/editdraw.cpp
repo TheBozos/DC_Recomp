@@ -1361,7 +1361,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L17c91c;
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19bd0));
+        r[2].ud[0] = sx(world().editMenuStatus.mode);
         r[1].ud[0] = r[2].ud[0] < 0x2 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L17c91c;

@@ -1904,7 +1904,7 @@ namespace dc::game
             return;
     L1c2c0c:
         r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(word(call, 0x1d56478));
+        r[3].ud[0] = sx(world().debugStatus.setting18);
         if (r[3].ud[0] == 0)
             goto L1c2edc;
         r[30] = {};
@@ -5161,7 +5161,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().equipMasuisyou);
         word(call, call.sp() + 0xd0) = r[2].uw[0];
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d5646c));
+        r[2].ud[0] = sx(world().debugStatus.setting0C);
         if (r[2].ud[0] == 0)
             goto L1c3250;
         r[2].ud[0] = 1;

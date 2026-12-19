@@ -36,7 +36,7 @@ namespace dc::game
         // The interior's gp words (0x2A97F0 + off).
         constexpr int16_t kDoor = -0x6fc8;
         constexpr uint32_t kAllocator = 0x1d1b350; // CDataAlloc2<1>: base +0, used blocks +8, size +0xC, ...
-        constexpr uint32_t kVillagers = 0x1d25b90, kVillagerSize = 0x14a0, kPlayerSource = 0x1d19bb0,
+        constexpr uint32_t kVillagers = 0x1d25b90, kVillagerSize = 0x14a0,
                            kFollow = 0x1d53ab0, kWorkUsed = 0x1d1b3c8;
         // A virtual call on the player: r25 its slot at vtable (+0xA0) + slot, the call made through it.
         bool virtualCall(const Call &call, uint32_t slot, uint32_t ret)
@@ -252,7 +252,7 @@ namespace dc::game
             return;
     colour:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, kPlayerSource));
+        r[2].ud[0] = sx(world().edExchangeInfo.chara);
         world().interiorChara = r[2].uw[0];
         r[2].ud[0] = 1;
         w.interiorCameraDistance = 1;

@@ -298,11 +298,11 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1d50000;
-            f[0] = word(call, 0x1d564b8);
+            f[0] = world().statusColor.r;
             word(call, sp + 0x1c0) = f[0];
-            f[0] = word(call, 0x1d564bc);
+            f[0] = world().statusColor.g;
             word(call, sp + 0x1c4) = f[0];
-            f[0] = word(call, 0x1d564c0);
+            f[0] = world().statusColor.b;
             word(call, sp + 0x1c8) = f[0];
         }
         r[4] = {};
@@ -3638,7 +3638,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L1db043c;
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d56488));
+        r[2].ud[0] = sx(world().debugStatus.setting28);
         if (r[2].ud[0] != 0)
             goto L1db043c;
         r[4] = {};
@@ -5255,7 +5255,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1db07c0;
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d56470));
+        r[2].ud[0] = sx(world().debugStatus.setting10);
         if (r[2].ud[0] == 0)
             goto L1db07e0;
         r[2].ud[0] = 0x1c70000;

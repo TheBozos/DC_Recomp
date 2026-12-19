@@ -35,10 +35,8 @@ namespace dc::game
             return static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, a}));
         }
 
-        // The move screen's work (0x1D9EDB0..0x1D9EDCC): + 0 its mode, + 4 the map, + 8 the loaded map (a half),
-        // + 0xA its speed, + 0xC the map (a half), + 0xE the message shown, + 0x14 the second argument, + 0x18 /
-        // + 0x1C its fade.
-        constexpr uint32_t kMove = 0x1d9edb0, kMes = 0x1da3b10, kPad = 0x1cbc540, kTextures = 0x1c75870;
+        // The move screen's work (0x1D9EDB0..0x1D9EDCC) is the typed record world().menuMove (world.h: MenuMove).
+        constexpr uint32_t kMes = 0x1da3b10, kPad = 0x1cbc540, kTextures = 0x1c75870;
         constexpr uint32_t kPrintf = 0x104698, kVisitMap = 0x158800, kQuestDungeon = 0x158870;
     }
 
@@ -49,14 +47,10 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        // The move work's words and halves (r1 its upper half, as the original addresses them).
-        const auto mw = [&](uint32_t off) -> uint32_t & {
+        // A field of the move screen's work (world().menuMove), with r1 the upper half the original's access leaves.
+        const auto mv = [&](auto &field) -> auto & {
             r[1].ud[0] = 0x1da0000;
-            return word(call, kMove + off);
-        };
-        const auto mh = [&](uint32_t off) -> uint16_t & {
-            r[1].ud[0] = 0x1da0000;
-            return half(call, kMove + off);
+            return field;
         };
         const auto saveData = [&] { r[4].ud[0] = sx(world().saveDataPtr); };
         const auto print = [&](uint32_t text, uint32_t ret) {
@@ -71,7 +65,7 @@ namespace dc::game
         };
         // The cursor's y by the map: 26 a row from 174.
         const auto cursorY = [&] {
-            r[4].ud[0] = sx(mw(4));
+            r[4].ud[0] = sx(mv(w.menuMove.map));
             r[3].ud[0] = sx(r[4].uw[0] << 1);
             r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
             r[3].ud[0] = sx(r[3].uw[0] << 2);
@@ -119,7 +113,7 @@ namespace dc::game
         r[16] = r[6];
         r[3].ud[0] = sx(world().saveDataPtr);
         w.menuSaveData = r[3].uw[0];
-        mw(0) = r[18].uw[0];
+        mv(w.menuMove.mode) = r[18].uw[0];
         r[3].ud[0] = 0xa;
         if (r[18].ud[0] == 0xa)
             goto end;
@@ -135,8 +129,8 @@ namespace dc::game
         // From the town: the first map, the cursor on it.
         world().mapEscape = 0;
         r[5].ud[0] = 1;
-        mw(4) = 1;
-        mh(0xe) = 1;
+        mv(w.menuMove.map) = 1;
+        mv(w.menuMove.message) = 1;
         if (preset(0x207f88))
             return;
     townPreset:
@@ -256,43 +250,43 @@ namespace dc::game
         if (call.callGuest(8, 0x20ad80, 0x208160)) // MapNoTransFunc
             return;
     transformed:
-        mw(4) = r[2].uw[0];
+        mv(w.menuMove.map) = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = shalf(call, kMove + 4);
-        mh(0xc) = static_cast<uint16_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.menuMove.map)));
+        mv(w.menuMove.mapHalf) = static_cast<uint16_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x20ac70, 0x208180)) // IsLoadMapNo
             return;
     loadMap:
-        mh(8) = static_cast<uint16_t>(r[2].uw[0]);
+        mv(w.menuMove.loadedMap) = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29dbf0); // "Now select map = %d\n"
-        r[5].ud[0] = sx(mw(4));
+        r[5].ud[0] = sx(mv(w.menuMove.map));
         if (call.callGuest(8, kPrintf, 0x2081a0))
             return;
     selectPrinted:
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = shalf(call, kMove + 8);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.menuMove.loadedMap)));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29dc10); // "Now Load MapNo = %d\n"
         if (call.callGuest(8, kPrintf, 0x2081b8))
             return;
     loadPrinted:
-        r[2].ud[0] = sx(mw(4));
+        r[2].ud[0] = sx(mv(w.menuMove.map));
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(0x2935c0);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         world().worldMapEntry = r[2].uw[0];
-        mw(0x14) = r[17].uw[0];
+        mv(w.menuMove.argument) = r[17].uw[0];
         r[4] = r[16];
         if (call.callGuest(8, 0x22bc00, 0x2081e8)) // MenuCalcBufAlignment
             return;
     aligned:
         r[16] = r[2];
         r[2].ud[0] = 0xf;
-        mh(0xa) = 0xf;
+        mv(w.menuMove.speed) = 0xf;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = shalf(call, kMove + 8);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.menuMove.loadedMap)));
         r[5] = r[16];
         if (call.callGuest(8, 0x209f80, 0x20820c)) // StartLoadWorldMap
             return;
@@ -311,7 +305,7 @@ namespace dc::game
             goto sync;
         }
     loaded:
-        mh(0xe) = 0;
+        mv(w.menuMove.message) = 0;
         r[5].ud[0] = 4;
         if (preset(0x208244))
             return;
@@ -324,7 +318,7 @@ namespace dc::game
     end:
         // The end (mode 10): the first map, the cursor on it.
         r[5].ud[0] = 1;
-        mw(4) = 1;
+        mv(w.menuMove.map) = 1;
         r[2].ud[0] = sx(0xffffffff);
         world().mapEscape = 0xffffffff;
         if (preset(0x208280))
@@ -336,8 +330,8 @@ namespace dc::game
         cursorY();
     out:
         r[3].ud[0] = 1;
-        mh(0x18) = 1;
-        mw(0x1c) = 1;
+        mv(w.menuMove.step) = 1;
+        mv(w.menuMove.frames) = 1;
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da3a0c) = 0xffffffff;
@@ -589,7 +583,7 @@ namespace dc::game
         r[18].ud[0] = sx(word(call, 0x1da51cc));
         r[19] = {};
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[1].ud[0] = r[4].ud[0] < 0x8 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L208eac;
@@ -627,7 +621,7 @@ namespace dc::game
         r[17] = r[2];
         r[20].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L20855c;
@@ -645,20 +639,20 @@ namespace dc::game
     L208548:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edbe) = static_cast<uint16_t>(r[2].uw[0]);
+        world().menuMove.message = static_cast<uint16_t>(r[2].uw[0]);
         goto L2085e0;
     L20855c:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edbe)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.message));
         if (r[2].ud[0] != 0)
             goto L2085a4;
         if (call.callGuest(8, 0x20a040, 0x208574)) // LoadWorldMap
             return;
     L208574:
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edbe) = static_cast<uint16_t>(r[2].uw[0]);
+        world().menuMove.message = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edbe)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.message));
         if (r[2].ud[0] == 0)
             goto L208598;
         r[4].ud[0] = 0x9b;
@@ -687,18 +681,18 @@ namespace dc::game
         if (r[17].ud[0] == 0)
             goto L208eac;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edcc));
+        r[2].ud[0] = sx(world().menuMove.frames);
         r[1].ud[0] = sd(r[2].ud[0]) < 21 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L208eac;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edbe)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.message));
         if (r[2].ud[0] == 0)
             goto L208eac;
         if (r[20].ud[0] == 0)
             goto L208eac;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208634;
@@ -707,9 +701,9 @@ namespace dc::game
         world().battleMenuFlag = r[2].uw[0];
     L208634:
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edc8) = static_cast<uint16_t>(0);
+        world().menuMove.step = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208684;
@@ -740,7 +734,7 @@ namespace dc::game
     L2086b0:
         r[17] = r[2];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2086cc;
@@ -749,17 +743,17 @@ namespace dc::game
         if (r[17].ud[0] == 0)
             goto L208eac;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edcc));
+        r[2].ud[0] = sx(world().menuMove.frames);
         r[1].ud[0] = sd(r[2].ud[0]) < 21 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L208eac;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edbe) = static_cast<uint16_t>(0);
+        world().menuMove.message = static_cast<uint16_t>(0);
         if (call.callGuest(8, 0x1f7200, 0x2086f8)) // ForBackMenu
             return;
     L2086f8:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208714;
@@ -778,7 +772,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = sx(word(call, 0x1d9edc4));
+        r[5].ud[0] = sx(world().menuMove.argument);
         if (call.callGuest(8, 0x133700, 0x20874c)) // CTextureManager::DeleteTextureBlock
             return;
     L20874c:
@@ -828,13 +822,13 @@ namespace dc::game
         r[1].ud[0] = 0x290000;
         word(call, 0x2936c8) = f[0];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edcc));
+        r[2].ud[0] = sx(world().menuMove.frames);
         r[1].ud[0] = sd(r[2].ud[0]) < 16 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L208eac;
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edc8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().menuMove.step = static_cast<uint16_t>(r[2].uw[0]);
         goto L208eac;
     L208810:
         r[1].ud[0] = 0x290000;
@@ -859,7 +853,7 @@ namespace dc::game
         r[1].ud[0] = 0x290000;
         word(call, 0x2936c8) = f[0];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edcc));
+        r[2].ud[0] = sx(world().menuMove.frames);
         r[1].ud[0] = sd(r[2].ud[0]) < 16 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L208eac;
@@ -870,11 +864,11 @@ namespace dc::game
         r[1].ud[0] = 0x290000;
         word(call, 0x2936c8) = 0;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edc8) = static_cast<uint16_t>(0);
+        world().menuMove.step = static_cast<uint16_t>(0);
         goto L208eac;
     L2088a0:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         r[4].ud[0] = sx(r[2].uw[0] - 0x3);
         r[1].ud[0] = r[4].ud[0] < 0xb ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -914,7 +908,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L208984;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         r[3].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x2935a0;
@@ -933,7 +927,7 @@ namespace dc::game
         goto L208eac;
     L208948:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto L20896c;
@@ -958,9 +952,9 @@ namespace dc::game
             goto L208eac;
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edc8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().menuMove.step = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9edcc) = 0;
+        world().menuMove.frames = 0;
         r[1].ud[0] = 0x290000;
         f[0] = word(call, 0x2936d0);
         f[0] = f[0] ^ 0x80000000;
@@ -979,9 +973,9 @@ namespace dc::game
         goto L208eac;
     L2089f8:
         r[1].ud[0] = 0x1da0000;
-        r[20].ud[0] = sx(word(call, 0x1d9edb4));
+        r[20].ud[0] = sx(world().menuMove.map);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208c60;
@@ -1006,16 +1000,16 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L208a8c;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         if (r[2].ud[0] == 0)
             goto L208a80;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9edb4) = 0;
+        world().menuMove.map = 0;
         goto L208a8c;
     L208a80:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9edb4) = r[2].uw[0];
+        world().menuMove.map = r[2].uw[0];
     L208a8c:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1027,12 +1021,12 @@ namespace dc::game
             goto L208be8;
         r[17].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         if (r[2].ud[0] != 0)
             goto L208bcc;
         r[16] = {};
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208b90;
@@ -1094,9 +1088,9 @@ namespace dc::game
         world().battleEffectCount = 0;
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edc8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().menuMove.step = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9edcc) = 0;
+        world().menuMove.frames = 0;
         r[16] = r[17];
     L208bb8:
         r[4].ud[0] = 1;
@@ -1107,14 +1101,14 @@ namespace dc::game
     L208bcc:
         r[4].ud[0] = 2;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edc8) = static_cast<uint16_t>(r[4].uw[0]);
+        world().menuMove.step = static_cast<uint16_t>(r[4].uw[0]);
         r[2].ud[0] = 0x15;
         world().battleMenuFlag = r[2].uw[0];
         if (call.callGuest(8, 0x22cef0, 0x208be8)) // ComMenuSePlay
             return;
     L208be8:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208c54;
@@ -1148,12 +1142,12 @@ namespace dc::game
             return;
     L208c68:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         if (sd(r[2].ud[0]) >= 0)
             goto L208c84;
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9edb4) = r[2].uw[0];
+        world().menuMove.map = r[2].uw[0];
     L208c84:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -1165,7 +1159,7 @@ namespace dc::game
             goto L208d7c;
         r[17].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         r[3].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x2935a0;
@@ -1173,7 +1167,7 @@ namespace dc::game
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
         world().mapEscape = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208d00;
@@ -1194,7 +1188,7 @@ namespace dc::game
     L208d0c:
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edc8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().menuMove.step = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x293700;
         r[6].ud[0] = sx(call.sp() + 0x70);
@@ -1224,7 +1218,7 @@ namespace dc::game
         r[18].ud[0] = 0x138;
     L208d80:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         if (r[20].ud[0] == r[2].ud[0])
             goto L208d9c;
         r[4] = {};
@@ -1242,7 +1236,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L208eac;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L208e24;
@@ -1271,15 +1265,15 @@ namespace dc::game
             return;
     L208e30:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb0));
+        r[2].ud[0] = sx(world().menuMove.mode);
         r[3].ud[0] = 5;
         if (r[2].ud[0] == r[3].ud[0])
             goto L208e68;
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1da0000;
-        half(call, 0x1d9edc8) = static_cast<uint16_t>(r[2].uw[0]);
+        world().menuMove.step = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb0));
+        r[2].ud[0] = sx(world().menuMove.mode);
         if (r[2].ud[0] == r[3].ud[0])
             goto L208e68;
         r[2].ud[0] = 0x15;
@@ -1323,7 +1317,7 @@ namespace dc::game
             goto L208ebc;
         }
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         r[2].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
@@ -1465,7 +1459,7 @@ namespace dc::game
         word(call, call.sp() + 0x4) = f[21];
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto L209050;
@@ -1484,7 +1478,7 @@ namespace dc::game
     L209058:
         r[21].ud[0] = 0x80;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L2090a0;
@@ -1494,14 +1488,14 @@ namespace dc::game
         goto L2090b0;
     L209084:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edcc));
+        r[3].ud[0] = sx(world().menuMove.frames);
         r[2].ud[0] = sx(r[3].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[21].ud[0] = sx(r[2].uw[0] << 1);
         goto L2090b0;
     L2090a0:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edcc));
+        r[2].ud[0] = sx(world().menuMove.frames);
         r[2].ud[0] = sx(r[2].uw[0] << 3);
         r[21].ud[0] = sx(r[21].uw[0] - r[2].uw[0]);
     L2090b0:
@@ -1517,7 +1511,7 @@ namespace dc::game
         r[2].ud[0] = 0x40800000;
         f[20] = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 0xa;
         if (r[3].ud[0] == r[2].ud[0])
             goto L20910c;
@@ -1578,7 +1572,7 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da3ba8) = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2091dc;
@@ -1599,7 +1593,7 @@ namespace dc::game
     L209204:
         r[20].ud[0] = 0xf6;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb4));
+        r[3].ud[0] = sx(world().menuMove.map);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 2);
@@ -1627,7 +1621,7 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da3b10) = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 0xa;
         if (r[3].ud[0] != r[2].ud[0])
             goto L209320;
@@ -1669,7 +1663,7 @@ namespace dc::game
             return;
     L209320:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2093d0;
@@ -1727,7 +1721,7 @@ namespace dc::game
     L209400:
         r[20].ud[0] = 0xf6;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb4));
+        r[3].ud[0] = sx(world().menuMove.map);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 2);
@@ -1782,7 +1776,7 @@ namespace dc::game
         f[20] = r[2].uw[0];
         r[6].ud[0] = 0x80;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L2094e8;
@@ -1791,7 +1785,7 @@ namespace dc::game
         r[6] = r[21];
     L2094ec:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edbe)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.message));
         if (r[2].ud[0] == 0)
             goto L209518;
         r[1].ud[0] = 0x1d90000;
@@ -1822,7 +1816,7 @@ namespace dc::game
         world().sysCur.y = f[0];
         r[17].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L209590;
@@ -1877,7 +1871,7 @@ namespace dc::game
         r[17] = {};
     L20963c:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[2].ud[0] = 4;
         if (r[3].ud[0] != r[2].ud[0])
             goto L20965c;
@@ -1893,7 +1887,7 @@ namespace dc::game
         r[2].ud[0] = 0x3f800000;
         f[22] = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L2096ec;
@@ -1911,7 +1905,7 @@ namespace dc::game
         goto L209778;
     L2096bc:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         if (r[2].ud[0] == 0)
             goto L2096dc;
         r[2].ud[0] = 0x42c40000;
@@ -1977,7 +1971,7 @@ namespace dc::game
     L20979c:
         r[16] = r[2];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[2].ud[0] = 4;
         if (r[3].ud[0] == r[2].ud[0])
             goto L20994c;
@@ -1992,7 +1986,7 @@ namespace dc::game
         goto L209990;
     L2097dc:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             goto L209884;
@@ -2035,7 +2029,7 @@ namespace dc::game
         goto L209990;
     L209884:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9edc4));
+        r[4].ud[0] = sx(world().menuMove.argument);
         if (call.callGuest(8, 0x22d0e0, 0x209894)) // MenuTextureReload
             return;
     L209894:
@@ -2113,7 +2107,7 @@ namespace dc::game
         if (r[17].ud[0] == 0)
             goto L209a64;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[3].ud[0] = 4;
         if (r[4].ud[0] != r[3].ud[0])
             goto L2099c8;
@@ -2131,7 +2125,7 @@ namespace dc::game
     L2099e8:
         r[4].ud[0] = 0x80;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edcc));
+        r[3].ud[0] = sx(world().menuMove.frames);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 1);
@@ -2139,7 +2133,7 @@ namespace dc::game
         goto L209a20;
     L209a0c:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edcc));
+        r[3].ud[0] = sx(world().menuMove.frames);
         r[2].ud[0] = sx(r[3].uw[0] << 1);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[21].ud[0] = sx(r[2].uw[0] << 1);
@@ -2166,7 +2160,7 @@ namespace dc::game
             return;
     L209a64:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[3].ud[0] = 4;
         if (r[4].ud[0] != r[3].ud[0])
             goto L209b70;
@@ -2243,12 +2237,12 @@ namespace dc::game
             return;
     L209b70:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9edb0));
+        r[4].ud[0] = sx(world().menuMove.mode);
         r[3].ud[0] = 5;
         if (r[4].ud[0] != r[3].ud[0])
             goto L209bec;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9edc4));
+        r[4].ud[0] = sx(world().menuMove.argument);
         if (call.callGuest(8, 0x22d0e0, 0x209b94)) // MenuTextureReload
             return;
     L209b94:
@@ -2278,7 +2272,7 @@ namespace dc::game
             return;
     L209bec:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[3].ud[0] = 7;
         if (r[4].ud[0] != r[3].ud[0])
             goto L209c3c;
@@ -2288,7 +2282,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L209c3c;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edcc));
+        r[3].ud[0] = sx(world().menuMove.frames);
         r[2].ud[0] = sx(r[3].uw[0] << 1);
         r[21].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = sd(r[21].ud[0]) < 129 ? 1 : 0;
@@ -2301,7 +2295,7 @@ namespace dc::game
             return;
     L209c3c:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edc8)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[3].ud[0] = 4;
         if (r[4].ud[0] == r[3].ud[0])
             goto L209c60;
@@ -2310,14 +2304,14 @@ namespace dc::game
         goto L209c70;
     L209c60:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9edcc) = 0;
+        world().menuMove.frames = 0;
         goto L209c84;
     L209c70:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edcc));
+        r[3].ud[0] = sx(world().menuMove.frames);
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9edcc) = r[3].uw[0];
+        world().menuMove.frames = r[3].uw[0];
     L209c84:
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
@@ -2388,14 +2382,14 @@ namespace dc::game
         sq(call.ram, r[4].uw[0], &r[3]);
         sq(call.ram, (r[4].uw[0] + 0x10), &r[2]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edb8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.loadedMap));
         r[6].ud[0] = sx(r[2].uw[0] + 0x1);
         r[4].ud[0] = sx(call.sp() + 0x70);
         if (call.callGuest(8, 0x105058, 0x20a0c0)) // sprintf
             return;
     L20a0c0:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edb8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.loadedMap));
         r[6].ud[0] = sx(r[2].uw[0] + 0x1);
         r[4].ud[0] = sx(call.sp() + 0x90);
         r[5].ud[0] = sx(call.sp() + 0x50);
@@ -2423,7 +2417,7 @@ namespace dc::game
         dword(call, r[4].uw[0]) = r[3].ud[0];
         word(call, r[4].uw[0] + 0x8) = f[2];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edc4));
+        r[2].ud[0] = sx(world().menuMove.argument);
         word(call, call.sp() + 0xb4) = r[2].uw[0];
         word(call, call.sp() + 0xc0) = r[2].uw[0];
         word(call, call.sp() + 0xcc) = r[2].uw[0];
@@ -2454,7 +2448,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = sx(word(call, 0x1d9edc4));
+        r[5].ud[0] = sx(world().menuMove.argument);
         if (call.callGuest(8, 0x133700, 0x20a198)) // CTextureManager::DeleteTextureBlock
             return;
     L20a198:
@@ -2462,7 +2456,7 @@ namespace dc::game
         r[2].ud[0] = dword(call, call.gpRelative(-0x7730));
         dword(call, r[4].uw[0]) = r[2].ud[0];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edc4));
+        r[2].ud[0] = sx(world().menuMove.argument);
         word(call, call.sp() + 0xf8) = r[2].uw[0];
         if (call.callGuest(8, 0x22d130, 0x20a1b8)) // MenuTextureDelete
             return;
@@ -2492,7 +2486,7 @@ namespace dc::game
     L20a204:
         w.worldMapTexture = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1d9edb0));
+        r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto L20a244;
@@ -2565,7 +2559,7 @@ namespace dc::game
         r[1].ud[0] = 0x1d90000;
         word(call, 0x1d910e0) = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x2935c0;
@@ -2679,9 +2673,9 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         w.worldMapEntry = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1d9edb4) = r[16].uw[0];
+        world().menuMove.map = r[16].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x2935c0;
@@ -2779,7 +2773,7 @@ namespace dc::game
         word(call, r[17].uw[0]) = r[2].uw[0];
         word(call, call.sp() + 0x80) = 0;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1d9edbc)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.mapHalf));
         if (r[2].ud[0] != r[16].ud[0])
             goto L20aac0;
         r[2].ud[0] = sx(word(call, call.sp() + 0x80));
@@ -2880,7 +2874,7 @@ namespace dc::game
             goto L208468;
         r[4] = r[16];
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = sx(word(call, 0x1d9edb0));
+        r[5].ud[0] = sx(world().menuMove.mode);
         if (call.callGuest(8, 0x20ab00, 0x2083e8)) // GetVisitInfo
             return;
     L2083e8:
@@ -3061,7 +3055,7 @@ namespace dc::game
         call.open(0x20, saves);
         r[16] = r[4];
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1d9edc4));
+        r[4].ud[0] = sx(world().menuMove.argument);
         if (call.callGuest(8, 0x22d0e0, 0x20a400)) // MenuTextureReload
             return;
     L20a400:
@@ -3147,7 +3141,7 @@ namespace dc::game
         goto L20a828;
     L20a4e0:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x2935c0;
@@ -3230,7 +3224,7 @@ namespace dc::game
         if (sd(r[2].ud[0]) <= 0)
             goto L20a624;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1d9edb4));
+        r[2].ud[0] = sx(world().menuMove.map);
         if (r[21].ud[0] != r[2].ud[0])
             goto L20a630;
     L20a624:

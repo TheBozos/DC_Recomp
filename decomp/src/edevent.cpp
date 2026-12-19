@@ -72,7 +72,7 @@ namespace dc::game
         r[19] = r[4], r[18] = r[5], r[17] = r[6], r[16] = r[7];
         fu[20] = fu[12];
         r[1].ud[0] = 0x1d20000;
-        r[20].ud[0] = sx(word(call, 0x1d19bbc)); // the map's parts
+        r[20].ud[0] = sx(world().edExchangeInfo.word0C); // the map's parts
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(world().edEventPolyMade)));
         if (r[2].ud[0] != 0)
             goto ready;
@@ -257,9 +257,9 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto out;
         r[1].ud[0] = 0x1d20000;
-        r[16].ud[0] = sx(word(call, 0x1d19bbc));
-        r[17].ud[0] = sx(word(call, 0x1d19bc0));
-        r[18].ud[0] = sx(word(call, 0x1d19bc4));
+        r[16].ud[0] = sx(world().edExchangeInfo.word0C);
+        r[17].ud[0] = sx(world().edExchangeInfo.word10);
+        r[18].ud[0] = sx(world().edExchangeInfo.word14);
         r[19] = r[4];
         if (static_cast<int8_t>(w.edEventSpinStarted) == 0)
         {
@@ -3308,7 +3308,7 @@ namespace dc::game
         r[16] = r[8];
         f[21] = f[12];
         r[1].ud[0] = 0x1d20000;
-        r[23].ud[0] = sx(word(call, 0x1d19bbc));
+        r[23].ud[0] = sx(world().edExchangeInfo.word0C);
         r[20] = r[4];
         r[2].ud[0] = 0xffffffffbf800000ull;
         f[20] = r[2].uw[0];

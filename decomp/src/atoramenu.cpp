@@ -760,10 +760,10 @@ namespace dc::game
         step() = 0;
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bd0) = 5;
+        world().editMenuStatus.mode = 5;
         r[2].ud[0] = sh(atoraHalf(call, 0xde));
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19be0) = r[2].uw[0];
+        world().editMenuStatus.atla = r[2].uw[0];
         atoraHalf(call, 0x24e) = static_cast<uint16_t>(r[2].uw[0]);
         if (call.callGuest(8, kExit, 0x21c42c))
             return;
@@ -974,10 +974,10 @@ namespace dc::game
             return;
     build:
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bd0) = 0;
+        world().editMenuStatus.mode = 0;
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bd4) = r[2].uw[0];
+        world().editMenuStatus.part = r[2].uw[0];
         r[2].ud[0] = sh(atoraHalf(call, 0xde));
         atoraHalf(call, 0x24e) = static_cast<uint16_t>(r[2].uw[0]);
         if (call.callGuest(8, kExit, 0x21c80c))

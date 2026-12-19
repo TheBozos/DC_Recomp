@@ -907,9 +907,9 @@ namespace dc::game
         world().talkCamera = r[2].uw[0];
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bd0) = r[2].uw[0];
+        world().editMenuStatus.mode = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19bd4) = r[2].uw[0];
+        world().editMenuStatus.part = r[2].uw[0];
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x29a9d0;
         r[1].ud[0] = 0x1d30000;

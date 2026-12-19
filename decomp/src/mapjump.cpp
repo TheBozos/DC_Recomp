@@ -722,7 +722,7 @@ namespace dc::game
         r[19] = r[6];
         f[20] = f[12];
         r[1].ud[0] = 0x1d20000;
-        r[17].ud[0] = sx(word(call, 0x1d19bbc));
+        r[17].ud[0] = sx(world().edExchangeInfo.word0C);
         r[2].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = r[1].ud[0] | 0x3260;

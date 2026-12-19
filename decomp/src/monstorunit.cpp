@@ -9285,7 +9285,7 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto L1d7b4c;
         r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(word(call, 0x1d5646c));
+        r[3].ud[0] = sx(world().debugStatus.setting0C);
         if (r[3].ud[0] == 0)
             goto L1d7b58;
     L1d7b4c:

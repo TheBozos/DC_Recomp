@@ -81,7 +81,7 @@ namespace dc::game
             f[0] = r[3].uw[0];
             f[0] = bozo::ps2f::fromInt(f[0]);
             r[1].ud[0] = 0x1d90000;
-            word(call, 0x1d90464) = f[0];
+            world().sysCur.y = f[0];
         };
         switch (call.from)
         {
@@ -677,10 +677,10 @@ namespace dc::game
         r[20].ud[0] = 1;
         r[2].ud[0] = 0x43a40000;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90460) = r[2].uw[0];
+        world().sysCur.x = r[2].uw[0];
         r[2].ud[0] = 0x43240000;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90464) = r[2].uw[0];
+        world().sysCur.y = r[2].uw[0];
         if (call.callGuest(8, 0x208310, 0x2085e0)) // GetTownOrDngPos
             return;
     L2085e0:
@@ -728,10 +728,10 @@ namespace dc::game
     L208684:
         r[2].ud[0] = 0x43a40000;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90460) = r[2].uw[0];
+        world().sysCur.x = r[2].uw[0];
         r[2].ud[0] = 0x43240000;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90464) = r[2].uw[0];
+        world().sysCur.y = r[2].uw[0];
         goto L208eac;
     L2086a4:
         r[4] = r[16];
@@ -1772,11 +1772,11 @@ namespace dc::game
         f[0] = r[20].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90460) = f[0];
+        world().sysCur.x = f[0];
         f[0] = r[16].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90464) = f[0];
+        world().sysCur.y = f[0];
     L2094c0:
         r[2].ud[0] = 0x40400000;
         f[20] = r[2].uw[0];
@@ -1805,21 +1805,21 @@ namespace dc::game
         f[0] = r[20].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1d90000;
-        f[1] = word(call, 0x1d90460);
+        f[1] = world().sysCur.x;
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         f[0] = bozo::fdiv(call.ctx, f[0], f[20]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90460) = f[0];
+        world().sysCur.x = f[0];
         f[0] = r[16].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1d90000;
-        f[1] = word(call, 0x1d90464);
+        f[1] = world().sysCur.y;
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         f[0] = bozo::fdiv(call.ctx, f[0], f[20]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90464) = f[0];
+        world().sysCur.y = f[0];
         r[17].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(word(call, 0x1d9edb0));
@@ -1831,7 +1831,7 @@ namespace dc::game
         goto L209664;
     L209590:
         r[1].ud[0] = 0x1d90000;
-        f[1] = word(call, 0x1d90460);
+        f[1] = world().sysCur.x;
         f[0] = r[20].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
@@ -1853,7 +1853,7 @@ namespace dc::game
                 goto L20963c;
         }
         r[1].ud[0] = 0x1d90000;
-        f[1] = word(call, 0x1d90464);
+        f[1] = world().sysCur.y;
         f[0] = r[16].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
@@ -1965,13 +1965,13 @@ namespace dc::game
         word(call, 0x1da3b14) = r[2].uw[0];
     L209778:
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90460);
+        f[12] = world().sysCur.x;
         if (call.callGuest(8, 0x1110b0, 0x209788)) // fptosi
             return;
     L209788:
         r[20] = r[2];
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90464);
+        f[12] = world().sysCur.y;
         if (call.callGuest(8, 0x1110b0, 0x20979c)) // fptosi
             return;
     L20979c:
@@ -2608,13 +2608,13 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90460);
+        f[12] = world().sysCur.x;
         if (call.callGuest(8, 0x1110b0, 0x20a87c)) // fptosi
             return;
     L20a87c:
         word(call, call.sp() + 0x28) = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90464);
+        f[12] = world().sysCur.y;
         if (call.callGuest(8, 0x1110b0, 0x20a890)) // fptosi
             return;
     L20a890:

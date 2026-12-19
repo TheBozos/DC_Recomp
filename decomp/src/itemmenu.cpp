@@ -5063,23 +5063,23 @@ namespace dc::game
         f[0] = r[16].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1d90000;
-        f[1] = word(call, 0x1d90460);
+        f[1] = world().sysCur.x;
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         r[3].ud[0] = 0x40800000;
         f[2] = r[3].uw[0];
         f[0] = bozo::fdiv(call.ctx, f[0], f[2]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90460) = f[0];
+        world().sysCur.x = f[0];
         f[0] = r[17].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1d90000;
-        f[1] = word(call, 0x1d90464);
+        f[1] = world().sysCur.y;
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         f[0] = bozo::fdiv(call.ctx, f[0], f[2]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90464) = f[0];
+        world().sysCur.y = f[0];
         r[16].ud[0] = 1;
         r[3].ud[0] = sd(r[21].ud[0]) < 128 ? 1 : 0;
         if (r[3].ud[0] != 0)
@@ -5116,13 +5116,13 @@ namespace dc::game
             return;
     L205f78:
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90460);
+        f[12] = world().sysCur.x;
         if (call.callGuest(8, 0x1110b0, 0x205f88)) // fptosi
             return;
     L205f88:
         r[17] = r[2];
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90464);
+        f[12] = world().sysCur.y;
         if (call.callGuest(8, 0x1110b0, 0x205f9c)) // fptosi
             return;
     L205f9c:
@@ -5402,13 +5402,13 @@ namespace dc::game
             return;
     L206374:
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90460);
+        f[12] = world().sysCur.x;
         if (call.callGuest(8, 0x1110b0, 0x206384)) // fptosi
             return;
     L206384:
         r[17] = r[2];
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90464);
+        f[12] = world().sysCur.y;
         if (call.callGuest(8, 0x1110b0, 0x206398)) // fptosi
             return;
     L206398:

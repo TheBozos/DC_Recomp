@@ -683,6 +683,27 @@ Candidates come from listing each gp word's accessors in the generated code (`BZ
   whose frame is already past.
 - Lockstep netplay (not on this branch) would name `dc-world` in `hashSections`, as VP2S does for its world.
 
+### Typed records
+
+A .bss record whose every access is at a fixed address moves the same way, as a typed struct of the native world:
+its fields named and typed, `world().record.field` in the routines instead of `word(call, 0x...)`. The struct keeps
+the original's layout (its offsets, float bits as `uint32_t`), each field a home of its own in `kHomes`, so the save
+state's section, the original code's copies and the masks follow; bytes nothing reads stay in guest RAM.
+
+| Record | Fields | Readers and writers |
+|---|---|---|
+| `NameSelect` (0x1DABC40, 44 bytes) | the name entry: the character, the focus, the name's length, the table, the cursor, the step and its frames, the frame's place, the blink, the language, the texture block, drawn | `src/nameenter.cpp`, `src/saveusers.cpp` |
+| `SaveMenu` (0x1DA8AD0, 52 bytes) | the save screen: its mode, step and saved step, the slot and the slots' scroll, the result, the new file board, the message, the timer, the texture, on | `src/savemenu.cpp`, `src/saveusers.cpp` |
+| `SysCur` (0x1D90460, 12 bytes) | the menus' cursor's eased x and y | `src/itemmenu.cpp`, `src/mainmenu.cpp`, `src/mapmove.cpp`, `src/weaponmenu.cpp` |
+| `FishRecordMenu` (0x1D903C0, 36 bytes) | the fish record board: the cursor's column and row, its state and frames, the alpha, the textures, the texture block | `src/fishing.cpp`, `src/saveusers.cpp`, `src/weaponmenu.cpp` |
+
+A record moves only when nothing else can reach it: `tools/recmove.py <spec.json> --game <dir>` (the record's address,
+size and fields) rewrites the accesses and refuses a record any of whose addresses is mentioned another way in
+`decomp/src` or `runtime/` (a pointer to it passed on, an access inside a field, a width that does not fit, a lui base's
+low half that lands in it: `savemenu.cpp` reached its record as `0x1DB0000 + (short)0x8AD4`, now `nB`, which leaves the
+upper half in at as the original does), or a word of the ELF's or the overlays' data pointing into it. Each is checked on a scenario that reaches it (none and
+on equal, the fields equal to the none run's guest words by `tools/world.py`).
+
 ### The native blocks
 
 Some state is reached through pointers, so its bytes cannot move word by word. All of the game's .bss and .data move as

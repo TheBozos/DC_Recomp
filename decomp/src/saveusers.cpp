@@ -1478,7 +1478,7 @@ namespace dc::game
             return;
     L2218dc:
         r[1].ud[0] = 0x1db0000;
-        r[16].ud[0] = sx(word(call, 0x1da8adc));
+        r[16].ud[0] = sx(world().saveMenu.slot);
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8284) = r[16].uw[0];
         r[4].ud[0] = sx(world().saveDataPtr);
@@ -1488,7 +1488,7 @@ namespace dc::game
         word(call, r[2].uw[0] + 0x44) = r[16].uw[0];
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x221914)) // ComMenuSePlay
             return;
@@ -1506,13 +1506,13 @@ namespace dc::game
             goto L221968;
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x221954)) // ComMenuSePlay
             return;
     L221954:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af8) = 0;
+        world().saveMenu.timer = 0;
         r[2].ud[0] = 1;
         goto L22196c;
     L221968:
@@ -1599,7 +1599,7 @@ namespace dc::game
         }
     L23c83c:
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1dabc44) = static_cast<uint16_t>(r[5].uw[0]);
+        world().nameSelect.length = static_cast<uint16_t>(r[5].uw[0]);
         goto L23c85c;
     L23c84c:
         r[3].ud[0] = sx(r[5].uw[0] << 1);
@@ -3454,7 +3454,7 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da23a4) = r[3].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da8ad0));
+        r[4].ud[0] = sx(world().saveMenu.mode);
         r[3].ud[0] = 2;
         if (r[4].ud[0] == r[3].ud[0])
             goto L21fe8c;
@@ -3489,7 +3489,7 @@ namespace dc::game
             return;
     L21fe2c:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8ae8));
+        r[3].ud[0] = sx(world().saveMenu.newFile);
         if (r[3].ud[0] == 0)
             goto L21feac;
         r[4].ud[0] = sx(world().saveDataPtr);
@@ -3696,7 +3696,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4].ud[0] = sx(r[2].uw[0] + 0x4d4);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = 0;
+        world().saveMenu.message = 0;
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4d4));
         if (r[2].ud[0] != 0)
             goto L2212f4;
@@ -3707,14 +3707,14 @@ namespace dc::game
     L2212c0:
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(word(call, 0x1da8280));
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = r[2].uw[0];
+        world().saveMenu.slot = r[2].uw[0];
         r[2] = {};
         goto L221498;
     L2212f4:
@@ -3729,24 +3729,24 @@ namespace dc::game
     L221314:
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(word(call, 0x1da8280));
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = r[2].uw[0];
+        world().saveMenu.slot = r[2].uw[0];
         r[2] = {};
         goto L221498;
     L221348:
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1da8aec));
+        r[5].ud[0] = sx(world().saveMenu.word1C);
         r[2].ud[0] = 1;
         if (r[5].ud[0] == r[2].ud[0])
             goto L22136c;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8ad0));
+        r[2].ud[0] = sx(world().saveMenu.mode);
         if (r[2].ud[0] != r[3].ud[0])
             goto L2213a8;
     L22136c:
@@ -3759,10 +3759,10 @@ namespace dc::game
     L221384:
         r[2].ud[0] = 0xc;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
         goto L221498;
     L2213a8:
@@ -3781,21 +3781,21 @@ namespace dc::game
             goto L221400;
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
         goto L221498;
     L221400:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8ad0));
+        r[3].ud[0] = sx(world().saveMenu.mode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L221428;
         r[2].ud[0] = 0x17;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         goto L221494;
     L221428:
         r[2].ud[0] = 1;
@@ -3803,7 +3803,7 @@ namespace dc::game
             goto L22145c;
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         r[5].ud[0] = 0xd;
@@ -3820,14 +3820,14 @@ namespace dc::game
     L221470:
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x221488)) // CSaveData::GetConfigData
             return;
     L221488:
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x44));
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = r[2].uw[0];
+        world().saveMenu.slot = r[2].uw[0];
     L221494:
         r[2].ud[0] = 1;
     L221498:
@@ -5712,12 +5712,12 @@ namespace dc::game
         r[16] = r[2];
         r[2].ud[0] = sx(word(call, r[18].uw[0]));
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903dc) = r[2].uw[0];
+        world().fishRecord.textureBlock = r[2].uw[0];
         r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903e0) = r[2].uw[0];
+        world().fishRecord.word20 = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c8) = r[17].uw[0];
+        world().fishRecord.argument = r[17].uw[0];
         if (call.callGuest(8, 0x13ecc0, 0x1f2ef8)) // StartReadBG
             return;
     L1f2ef8:
@@ -5728,15 +5728,15 @@ namespace dc::game
             return;
     L1f2f0c:
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d8) = 0;
+        world().fishRecord.texturesEntered = 0;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = 0;
+        world().fishRecord.column = 0;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c4) = 0;
+        world().fishRecord.row = 0;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d0) = 0;
+        world().fishRecord.frames = 0;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903cc) = 0;
+        world().fishRecord.state = 0;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[2].ud[0] = 0x2a0000;
@@ -7576,14 +7576,14 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8b00));
+        r[2].ud[0] = sx(world().saveMenu.on);
         if (r[2].ud[0] != 0)
             goto L21ff00;
         if (call.callGuest(8, 0x222640, 0x21fef8)) // SaveMenuTextureEnter
             return;
     L21fef8:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8b00) = r[2].uw[0];
+        world().saveMenu.on = r[2].uw[0];
     L21ff00:
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
@@ -7630,10 +7630,10 @@ namespace dc::game
             goto L22028c;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         r[5].ud[0] = 1;
@@ -7646,10 +7646,10 @@ namespace dc::game
             goto L22028c;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 8;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         r[5].ud[0] = 1;
@@ -7662,10 +7662,10 @@ namespace dc::game
             goto L22028c;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         r[5].ud[0] = 1;
@@ -7680,10 +7680,10 @@ namespace dc::game
             goto L22008c;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         r[5].ud[0] = 1;
@@ -7710,12 +7710,12 @@ namespace dc::game
         goto L22028c;
     L2200d0:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8ad4));
+        r[2].ud[0] = sx(world().saveMenu.step);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad8) = r[2].uw[0];
+        world().saveMenu.savedStep = r[2].uw[0];
         r[2].ud[0] = 0x13;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         if (call.callGuest(8, 0x213b90, 0x2200fc)) // CMemoryCardAccess::SetFuncNo
@@ -7725,10 +7725,10 @@ namespace dc::game
     L220104:
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         goto L22028c;
     L220124:
         r[2].ud[0] = 5;
@@ -7746,7 +7746,7 @@ namespace dc::game
         goto L22028c;
     L22015c:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8ad0));
+        r[3].ud[0] = sx(world().saveMenu.mode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L22028c;
@@ -7758,9 +7758,9 @@ namespace dc::game
         goto L22028c;
     L22018c:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ae8) = r[2].uw[0];
+        world().saveMenu.newFile = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         if (call.callGuest(8, 0x216bf0, 0x2201ac)) // CMemoryCardAccess::DmySync
@@ -7793,11 +7793,11 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8344) = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8ad8));
+        r[2].ud[0] = sx(world().saveMenu.savedStep);
         if (sd(r[2].ud[0]) < 0)
             goto L220224;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
     L220224:
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(word(call, 0x1da8344));
@@ -7840,7 +7840,7 @@ namespace dc::game
         goto L2202d4;
     L2202b0:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8ad4));
+        r[2].ud[0] = sx(world().saveMenu.step);
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x293f60;
@@ -7858,7 +7858,7 @@ namespace dc::game
         if (r[2].ud[0] == r[16].ud[0])
             goto L2203a8;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         r[4].ud[0] = sx(r[2].uw[0] + 0x1);
         r[3].ud[0] = sx(r[16].uw[0] - 0xfa);
         r[2].ud[0] = 0x1e;
@@ -7908,7 +7908,7 @@ namespace dc::game
             return;
     L2203a8:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8ae4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().saveMenu.result));
         goto out;
     out:
         call.close(0x30, saves);
@@ -7922,15 +7922,15 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8af8));
+        r[2].ud[0] = sx(world().saveMenu.timer);
         r[1].ud[0] = sd(r[2].ud[0]) < 15 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L220db8;
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af8) = 0;
+        world().saveMenu.timer = 0;
     L220db8:
         r[2].ud[0] = 1;
         return;
@@ -7948,7 +7948,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8af8));
+        r[2].ud[0] = sx(world().saveMenu.timer);
         r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L220e24;
@@ -7956,17 +7956,17 @@ namespace dc::game
             return;
     L220df4:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8ae8));
+        r[2].ud[0] = sx(world().saveMenu.newFile);
         if (r[2].ud[0] == 0)
             goto L220e18;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8ae4) = static_cast<uint8_t>(r[2].uw[0]);
+        world().saveMenu.result = static_cast<uint8_t>(r[2].uw[0]);
         goto L220e24;
     L220e18:
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8ae4) = static_cast<uint8_t>(r[2].uw[0]);
+        world().saveMenu.result = static_cast<uint8_t>(r[2].uw[0]);
     L220e24:
         r[2].ud[0] = 1;
         goto out;
@@ -8000,16 +8000,16 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L220e90;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         if (r[2].ud[0] == 0)
             goto L220e84;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = 0;
+        world().saveMenu.slot = 0;
         goto L220e90;
     L220e84:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = r[2].uw[0];
+        world().saveMenu.slot = r[2].uw[0];
     L220e90:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -8020,23 +8020,23 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L220f08;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         if (r[2].ud[0] == 0)
             goto L220ed0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8aec) = r[2].uw[0];
+        world().saveMenu.word1C = r[2].uw[0];
         goto L220edc;
     L220ed0:
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8aec) = r[2].uw[0];
+        world().saveMenu.word1C = r[2].uw[0];
     L220edc:
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = 0;
+        world().saveMenu.slot = 0;
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x220efc)) // ComMenuSePlay
             return;
@@ -8054,12 +8054,12 @@ namespace dc::game
             goto L220f58;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         if (call.callGuest(8, 0x21fd80, 0x220f38)) // ExitSaveSelect
             return;
     L220f38:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af8) = 0;
+        world().saveMenu.timer = 0;
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x220f4c)) // ComMenuSePlay
             return;
@@ -8100,7 +8100,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[1].ud[0] = 0x1db0000;
-        r[16].ud[0] = sx(word(call, 0x1da8adc));
+        r[16].ud[0] = sx(world().saveMenu.slot);
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
         r[5].ud[0] = 0x5000;
@@ -8110,19 +8110,19 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L220fcc;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         if (r[2].ud[0] == 0)
             goto L220fc0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = 0;
+        world().saveMenu.slot = 0;
         goto L220fcc;
     L220fc0:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = r[2].uw[0];
+        world().saveMenu.slot = r[2].uw[0];
     L220fcc:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         if (r[16].ud[0] == r[2].ud[0])
             goto L220fe8;
         r[4] = {};
@@ -8138,7 +8138,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L221098;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8ad0));
+        r[3].ud[0] = sx(world().saveMenu.mode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L221064;
@@ -8150,26 +8150,26 @@ namespace dc::game
         goto L221078;
     L221034:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         if (call.callGuest(8, 0x21fd80, 0x221044)) // ExitSaveSelect
             return;
     L221044:
         goto L221078;
     L22104c:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
         word(call, 0x1da23e8) = 0;
         goto L221078;
     L221064:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         if (call.callGuest(8, 0x21fd80, 0x221078)) // ExitSaveSelect
             return;
     L221078:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af8) = 0;
+        world().saveMenu.timer = 0;
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x22108c)) // ComMenuSePlay
             return;
@@ -8186,14 +8186,14 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L22110c;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8b00));
+        r[2].ud[0] = sx(world().saveMenu.on);
         if (r[2].ud[0] == 0)
             goto L22110c;
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8280) = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
@@ -8227,7 +8227,7 @@ namespace dc::game
             goto L221180;
         r[2].ud[0] = 0x12;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         r[5].ud[0] = 0xa;
@@ -8235,7 +8235,7 @@ namespace dc::game
             return;
     L221164:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8280) = r[2].uw[0];
         r[4].ud[0] = 1;
@@ -8287,23 +8287,23 @@ namespace dc::game
     L221200:
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         goto L22124c;
     L221214:
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         goto L22124c;
     L221234:
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
     L22124c:
         r[2].ud[0] = 1;
         goto out;
@@ -8343,10 +8343,10 @@ namespace dc::game
             goto L221794;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         goto L221884;
     L221794:
         r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
@@ -8358,10 +8358,10 @@ namespace dc::game
     L2217ac:
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 1;
         goto L221884;
     L2217d0:
@@ -8370,7 +8370,7 @@ namespace dc::game
             goto L221808;
         r[2].ud[0] = 0x11;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         r[5] = {};
@@ -8385,14 +8385,14 @@ namespace dc::game
             goto L22182c;
         r[2].ud[0] = 0x10;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
         goto L221884;
     L22182c:
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1da8adc));
+        r[5].ud[0] = sx(world().saveMenu.slot);
         if (call.callGuest(8, 0x215b10, 0x221844)) // CMemoryCardAccess::CheckFileNo
             return;
     L221844:
@@ -8400,7 +8400,7 @@ namespace dc::game
             goto L221860;
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         goto L221880;
     L221860:
         r[2].ud[0] = 0x1db0000;
@@ -8411,7 +8411,7 @@ namespace dc::game
     L221874:
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
     L221880:
         r[2].ud[0] = 1;
     L221884:
@@ -8451,10 +8451,10 @@ namespace dc::game
             goto L2219e4;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         goto L221a9c;
     L2219e4:
         r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
@@ -8462,10 +8462,10 @@ namespace dc::game
             goto L221a14;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 1;
         goto L221a9c;
     L221a14:
@@ -8476,7 +8476,7 @@ namespace dc::game
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1da8adc));
+        r[5].ud[0] = sx(world().saveMenu.slot);
         if (call.callGuest(8, 0x215b10, 0x221a3c)) // CMemoryCardAccess::CheckFileNo
             return;
     L221a3c:
@@ -8484,10 +8484,10 @@ namespace dc::game
             goto L221a68;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 1;
         goto L221a9c;
     L221a68:
@@ -8498,12 +8498,12 @@ namespace dc::game
             return;
     L221a7c:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8284) = r[2].uw[0];
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
     L221a9c:
         goto out;
@@ -8550,7 +8550,7 @@ namespace dc::game
     L221b04:
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
     L221b10:
         r[2].ud[0] = 1;
         goto out;
@@ -8584,7 +8584,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L221bdc;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8adc));
+        r[3].ud[0] = sx(world().saveMenu.slot);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 3);
@@ -8601,12 +8601,12 @@ namespace dc::game
             return;
     L221b94:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8284) = r[2].uw[0];
         r[2].ud[0] = 0xd;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x221bbc)) // ComMenuSePlay
             return;
@@ -8630,7 +8630,7 @@ namespace dc::game
             goto L221c1c;
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x221c10)) // ComMenuSePlay
             return;
@@ -8675,10 +8675,10 @@ namespace dc::game
             goto L221c94;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         goto L221cf8;
     L221c94:
         r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
@@ -8686,10 +8686,10 @@ namespace dc::game
             goto L221cc4;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 1;
         goto L221cf8;
     L221cc4:
@@ -8700,12 +8700,12 @@ namespace dc::game
             return;
     L221cd8:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8adc));
+        r[2].ud[0] = sx(world().saveMenu.slot);
         r[1].ud[0] = 0x1db0000;
         word(call, 0x1da8284) = r[2].uw[0];
         r[2].ud[0] = 7;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
     L221cf8:
         goto out;
@@ -8731,7 +8731,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8af0));
+        r[3].ud[0] = sx(world().saveMenu.message);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L221d94;
@@ -8752,11 +8752,11 @@ namespace dc::game
             goto L221e24;
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(word(call, 0x1da8280));
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = r[2].uw[0];
+        world().saveMenu.slot = r[2].uw[0];
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x221d8c)) // ComMenuSePlay
             return;
@@ -8773,11 +8773,11 @@ namespace dc::game
             goto L221e24;
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(word(call, 0x1da8280));
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = r[2].uw[0];
+        world().saveMenu.slot = r[2].uw[0];
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x221dd8)) // ComMenuSePlay
             return;
@@ -8794,11 +8794,11 @@ namespace dc::game
             goto L221e24;
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(word(call, 0x1da8280));
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = r[2].uw[0];
+        world().saveMenu.slot = r[2].uw[0];
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x221e24)) // ComMenuSePlay
             return;
@@ -8841,7 +8841,7 @@ namespace dc::game
     L221e78:
         r[2].ud[0] = 0xf;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x22cef0, 0x221e90)) // ComMenuSePlay
             return;
@@ -8859,13 +8859,13 @@ namespace dc::game
             goto L221ef4;
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(word(call, 0x1da8280));
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8adc) = r[2].uw[0];
+        world().saveMenu.slot = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af8) = 0;
+        world().saveMenu.timer = 0;
         r[4].ud[0] = 2;
         if (call.callGuest(8, 0x22cef0, 0x221ee8)) // ComMenuSePlay
             return;
@@ -8910,10 +8910,10 @@ namespace dc::game
             goto L221f74;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         goto L222004;
     L221f74:
         r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
@@ -8925,10 +8925,10 @@ namespace dc::game
     L221f8c:
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 6;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 1;
         goto L222004;
     L221fb0:
@@ -8938,10 +8938,10 @@ namespace dc::game
             goto L221fe4;
         r[2].ud[0] = 0xe;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[2].uw[0];
+        world().saveMenu.step = r[2].uw[0];
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8af0) = r[2].uw[0];
+        world().saveMenu.message = r[2].uw[0];
         r[2].ud[0] = 1;
         goto L222004;
     L221fe4:
@@ -8953,7 +8953,7 @@ namespace dc::game
     L221ff8:
         r[3].ud[0] = 0xa;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8ad4) = r[3].uw[0];
+        world().saveMenu.step = r[3].uw[0];
     L222004:
         goto out;
     out:

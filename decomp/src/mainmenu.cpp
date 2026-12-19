@@ -1349,10 +1349,10 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, call.sp() + 0x18) - 40);
         f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90460) = f[0];
+        world().sysCur.x = f[0];
         r[3].ud[0] = sx(word(call, call.sp() + 0x1c) + 0x14);
         f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-        word(call, 0x1d90464) = f[0];
+        world().sysCur.y = f[0];
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1f7200, 0x1f7244, 0x1f7298);
@@ -1508,9 +1508,9 @@ namespace dc::game
         world().battleMenuCursor = 0;
         r[3].ud[0] = 0x42800000;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90460) = 0x42800000; // 64.0f
+        world().sysCur.x = 0x42800000; // 64.0f
         r[3].ud[0] = 0x42580000;
-        word(call, 0x1d90464) = 0x42580000; // 54.0f
+        world().sysCur.y = 0x42580000; // 54.0f
     out:
         call.close(0x40, saves);
     }
@@ -1840,19 +1840,19 @@ namespace dc::game
         f[0] = word(call, call.sp() + 0x54);
         f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        f[3] = word(call, 0x1d90460);
+        f[3] = world().sysCur.x;
         f[1] = bozo::fsub(call.ctx, f[1], f[3]);
         r[2].ud[0] = 0x40800000;
         f[2] = 0x40800000; // 4.0f
         f[1] = bozo::fdiv(call.ctx, f[1], f[2]);
         f[1] = bozo::fadd(call.ctx, f[3], f[1]);
-        word(call, 0x1d90460) = f[1];
+        world().sysCur.x = f[1];
         f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = word(call, 0x1d90464);
+        f[1] = world().sysCur.y;
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         f[0] = bozo::fdiv(call.ctx, f[0], f[2]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, 0x1d90464) = f[0];
+        world().sysCur.y = f[0];
         if (call.callGuest(8, 0x1f40a0, 0x1f45e8)) // GetMenuModeMax
             return;
     counted:
@@ -1982,13 +1982,13 @@ namespace dc::game
             return;
     drawn:
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90460);
+        f[12] = world().sysCur.x;
         if (call.callGuest(8, 0x1110b0, 0x1f482c)) // fptosi
             return;
     cursorX:
         r[16] = r[2];
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90464);
+        f[12] = world().sysCur.y;
         if (call.callGuest(8, 0x1110b0, 0x1f4840))
             return;
     cursorY:
@@ -3233,10 +3233,10 @@ namespace dc::game
         w.menuTurnStep = 0;
         r[2].ud[0] = 0x42700000;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90460) = r[2].uw[0];
+        world().sysCur.x = r[2].uw[0];
         r[2].ud[0] = 0x43200000;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90464) = r[2].uw[0];
+        world().sysCur.y = r[2].uw[0];
         r[6].ud[0] = sx(world().menuUserStatus);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x4)));
         r[1].ud[0] = 0x1d90000;
@@ -4377,14 +4377,14 @@ namespace dc::game
         f[0] = r[17].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1d90000;
-        f[2] = word(call, 0x1d90460);
+        f[2] = world().sysCur.x;
         f[1] = bozo::fsub(call.ctx, f[0], f[2]);
         r[2].ud[0] = 0x40800000;
         f[0] = r[2].uw[0];
         f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
         f[12] = bozo::fadd(call.ctx, f[2], f[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90460) = f[12];
+        world().sysCur.x = f[12];
         if (call.callGuest(8, 0x1110b0, 0x1f8c84)) // fptosi
             return;
     L1f8c84:
@@ -4400,7 +4400,7 @@ namespace dc::game
             return;
     L1f8cac:
         r[1].ud[0] = 0x1d90000;
-        f[12] = word(call, 0x1d90464);
+        f[12] = world().sysCur.y;
         if (call.callGuest(8, 0x1110b0, 0x1f8cbc)) // fptosi
             return;
     L1f8cbc:

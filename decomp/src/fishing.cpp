@@ -4202,7 +4202,7 @@ namespace dc::game
         f[2] = word(call, r[5].uw[0]);
         word(call, r[4].uw[0]) = f[2];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903dc));
+        r[2].ud[0] = sx(world().fishRecord.textureBlock);
         word(call, call.sp() + 0x24) = r[2].uw[0];
         word(call, call.sp() + 0x30) = r[2].uw[0];
         r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
@@ -4216,7 +4216,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = sx(word(call, 0x1d903dc));
+        r[5].ud[0] = sx(world().fishRecord.textureBlock);
         if (call.callGuest(8, 0x133700, 0x1f30a4)) // CTextureManager::DeleteTextureBlock
             return;
     L1f30a4:
@@ -4262,7 +4262,7 @@ namespace dc::game
         goto L1f3190;
     L1f3134:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         r[4].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
         if (call.callGuest(8, 0x1f2e50, 0x1f3148)) // GetFishingRankData
             return;
@@ -4303,10 +4303,10 @@ namespace dc::game
     L1f31b0:
         r[3].ud[0] = 0x7e;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d4) = r[3].uw[0];
+        world().fishRecord.alpha = r[3].uw[0];
         r[3].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d8) = r[3].uw[0];
+        world().fishRecord.texturesEntered = r[3].uw[0];
     L1f31c8:
         call.close(0x50, saves);
     }
@@ -4443,7 +4443,7 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[2] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1d90000;
-        f[0] = word(call, 0x1d903c4);
+        f[0] = world().fishRecord.row;
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = gpWord(call, -0x7ce8);
         f[0] = bozo::fmul(call.ctx, f[0], f[1]);
@@ -4524,7 +4524,7 @@ namespace dc::game
         goto L1f3aa8;
     L1f3894:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         r[22].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
         r[4] = r[22];
         if (call.callGuest(8, 0x1f2e50, 0x1f38ac)) // GetFishingRankData
@@ -4537,7 +4537,7 @@ namespace dc::game
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d903c0));
+        r[4].ud[0] = sx(world().fishRecord.column);
         if (r[22].ud[0] != r[4].ud[0])
             goto L1f38e4;
         r[3].ud[0] = sx(word(call, call.sp() + 0xc4));
@@ -4701,9 +4701,9 @@ namespace dc::game
             return;
     L1f3b10:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(word(call, 0x1d903c0));
+        r[3].ud[0] = sx(world().fishRecord.column);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         r[6].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         r[3].ud[0] = sx(r[20].uw[0] + 0x14);
         r[2].ud[0] = sx(r[6].uw[0] << 4);
@@ -4713,7 +4713,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[21].uw[0] + 0x16);
         r[16].ud[0] = sx(r[16].uw[0] - 0x1c);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903d4));
+        r[2].ud[0] = sx(world().fishRecord.alpha);
         r[2].ud[0] = sx(r[17].uw[0] - r[2].uw[0]);
         f[0] = r[2].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
@@ -4724,12 +4724,12 @@ namespace dc::game
             return;
     L1f3b70:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(word(call, 0x1d903d4));
+        r[3].ud[0] = sx(world().fishRecord.alpha);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d4) = r[2].uw[0];
+        world().fishRecord.alpha = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903d4));
+        r[2].ud[0] = sx(world().fishRecord.alpha);
         r[4].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
         if (call.callGuest(8, 0x1001c8, 0x1f3b98)) // abs
             return;
@@ -4738,10 +4738,10 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             goto L1f3bac;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d4) = r[17].uw[0];
+        world().fishRecord.alpha = r[17].uw[0];
     L1f3bac:
         r[1].ud[0] = 0x1d90000;
-        r[17].ud[0] = sx(word(call, 0x1d903d4));
+        r[17].ud[0] = sx(world().fishRecord.alpha);
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(word(call, 0x1da3a9c));
         if (call.callGuest(8, 0x22d0e0, 0x1f3bc4)) // MenuTextureReload
@@ -4868,7 +4868,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = sx(word(call, 0x1d903dc));
+        r[5].ud[0] = sx(world().fishRecord.textureBlock);
         if (call.callGuest(8, 0x133700, 0x1f2fc0)) // CTextureManager::DeleteTextureBlock
             return;
     L1f2fc0:
@@ -4922,7 +4922,7 @@ namespace dc::game
     L1f31f8:
         r[16] = {};
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d903cc));
+        r[4].ud[0] = sx(world().fishRecord.state);
         r[3].ud[0] = 2;
         if (r[4].ud[0] == r[3].ud[0])
             goto L1f32c8;
@@ -4934,12 +4934,12 @@ namespace dc::game
         goto L1f35d4;
     L1f322c:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903d0));
+        r[2].ud[0] = sx(world().fishRecord.frames);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d0) = r[2].uw[0];
+        world().fishRecord.frames = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903d8));
+        r[2].ud[0] = sx(world().fishRecord.texturesEntered);
         if (r[2].ud[0] != 0)
             goto L1f3260;
         if (call.callGuest(8, 0x1f3000, 0x1f3258)) // FishRecordTextureEnter
@@ -4948,23 +4948,23 @@ namespace dc::game
         goto L1f35d4;
     L1f3260:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903d0));
+        r[2].ud[0] = sx(world().fishRecord.frames);
         r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1f35d4;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903cc) = r[3].uw[0];
+        world().fishRecord.state = r[3].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d0) = 0;
+        world().fishRecord.frames = 0;
         goto L1f35d4;
     L1f328c:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903d0));
+        r[2].ud[0] = sx(world().fishRecord.frames);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d0) = r[2].uw[0];
+        world().fishRecord.frames = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903d0));
+        r[2].ud[0] = sx(world().fishRecord.frames);
         r[1].ud[0] = sd(r[2].ud[0]) < 33 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1f35d4;
@@ -4975,7 +4975,7 @@ namespace dc::game
         goto L1f35d4;
     L1f32c8:
         r[1].ud[0] = 0x1d90000;
-        r[17].ud[0] = sx(word(call, 0x1d903c0));
+        r[17].ud[0] = sx(world().fishRecord.column);
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
         r[5].ud[0] = 0x200a;
@@ -4985,32 +4985,32 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1f3354;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         r[2].ud[0] = sx(r[2].uw[0] + 0x5);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c4) = r[2].uw[0];
+        world().fishRecord.row = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         r[2].ud[0] = sx(r[2].uw[0] + 0x5);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = r[2].uw[0];
+        world().fishRecord.column = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         r[1].ud[0] = sd(r[2].ud[0]) < 17 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1f3334;
         r[2].ud[0] = 0xf;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c4) = r[2].uw[0];
+        world().fishRecord.row = r[2].uw[0];
     L1f3334:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         r[2].ud[0] = sd(r[2].ud[0]) < 19 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1f3354;
         r[2].ud[0] = 0x13;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = r[2].uw[0];
+        world().fishRecord.column = r[2].uw[0];
     L1f3354:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -5021,28 +5021,28 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1f33c8;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         r[2].ud[0] = sx(r[2].uw[0] - 0x5);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c4) = r[2].uw[0];
+        world().fishRecord.row = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         r[2].ud[0] = sx(r[2].uw[0] - 0x5);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = r[2].uw[0];
+        world().fishRecord.column = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         if (sd(r[2].ud[0]) < 0)
             goto L1f33b8;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         if (sd(r[2].ud[0]) >= 0)
             goto L1f33c8;
     L1f33b8:
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = 0;
+        world().fishRecord.column = 0;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c4) = 0;
+        world().fishRecord.row = 0;
     L1f33c8:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -5053,36 +5053,36 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1f3458;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = r[2].uw[0];
+        world().fishRecord.column = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         if (sd(r[2].ud[0]) >= 0)
             goto L1f3410;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = 0;
+        world().fishRecord.column = 0;
     L1f3410:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(word(call, 0x1d903c0));
+        r[3].ud[0] = sx(world().fishRecord.column);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f3438;
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c4) = r[2].uw[0];
+        world().fishRecord.row = r[2].uw[0];
     L1f3438:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         if (sd(r[2].ud[0]) >= 0)
             goto L1f3458;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c4) = 0;
+        world().fishRecord.row = 0;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = 0;
+        world().fishRecord.column = 0;
     L1f3458:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -5093,38 +5093,38 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L1f34f4;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = r[2].uw[0];
+        world().fishRecord.column = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         r[2].ud[0] = sd(r[2].ud[0]) < 19 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1f34a8;
         r[2].ud[0] = 0x13;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c0) = r[2].uw[0];
+        world().fishRecord.column = r[2].uw[0];
     L1f34a8:
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(word(call, 0x1d903c4));
+        r[3].ud[0] = sx(world().fishRecord.row);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         r[2].ud[0] = sx(r[2].uw[0] - 0x4);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1f34f4;
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c4) = r[2].uw[0];
+        world().fishRecord.row = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         r[1].ud[0] = sd(r[2].ud[0]) < 17 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L1f34f4;
         r[2].ud[0] = 0x10;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903c4) = r[2].uw[0];
+        world().fishRecord.row = r[2].uw[0];
     L1f34f4:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -5136,12 +5136,12 @@ namespace dc::game
             goto L1f3524;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903cc) = r[2].uw[0];
+        world().fishRecord.state = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d903d0) = 0;
+        world().fishRecord.frames = 0;
     L1f3524:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c0));
+        r[2].ud[0] = sx(world().fishRecord.column);
         if (r[17].ud[0] == r[2].ud[0])
             goto L1f35d4;
         r[4] = {};
@@ -5152,7 +5152,7 @@ namespace dc::game
         goto L1f35a8;
     L1f354c:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d903c4));
+        r[2].ud[0] = sx(world().fishRecord.row);
         r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
         if (call.callGuest(8, 0x1f2e50, 0x1f3560)) // GetFishingRankData
             return;

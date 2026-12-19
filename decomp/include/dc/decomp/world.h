@@ -17,6 +17,69 @@ namespace bozo::state
 
 namespace dc::decomp
 {
+    // The name entry's state (NameSelect, 0x1DABC40..0x1DABC6C in .bss; src/nameenter.cpp): a typed record. Its
+    // offsets and float bits are the original's; the two halves at + 0x12 and + 0x2A, which nothing reads, stay in
+    // guest RAM.
+    struct NameSelect
+    {
+        int16_t chara = 0;        // + 0x00: the character named (InitNameRegist's first argument)
+        int16_t focus = 0;        // + 0x02: what the cursor is on: 4 the letters' table, 5..8 the buttons
+        int16_t length = 0;       // + 0x04: the letters entered (at most 10)
+        int16_t row = 0;          // + 0x06: the cursor's row on tables 2 and 3 (0..6; 0 on the others)
+        int16_t lastCursor = 0;   // + 0x08: the cursor's cell before the last move
+        int16_t table = 0;        // + 0x0A: the letters' table shown (0 or 2 by the language at the start)
+        int32_t cursor = 0;       // + 0x0C: the cursor's cell in the table
+        int16_t state = 0;        // + 0x10: the entry's step: 1 at the start, 2 and 6 timed, 3 done
+        int32_t frames = 0;       // + 0x14: frames in the step
+        uint32_t x = 0;           // + 0x18: the frame's x (float bits, 100.0)
+        uint32_t y = 0;           // + 0x1C: the frame's y (float bits, 242.0)
+        int32_t blink = 0;        // + 0x20: the cursor's blink counter
+        int16_t lang = 0;         // + 0x24: GetMenuLangFlag's answer
+        int16_t textureBlock = 0; // + 0x26: the menu's texture block (InitNameRegist's second argument)
+        int16_t drawn = 0;        // + 0x28: set once the entry has been drawn: the keys wait for it
+    };
+
+    // The menus' cursor (SysCur, 0x1D90460..0x1D9046C in .bss; src/itemmenu.cpp, src/mainmenu.cpp, src/mapmove.cpp,
+    // src/weaponmenu.cpp): a typed record. Its third word, which nothing reads, stays in guest RAM.
+    struct SysCur
+    {
+        uint32_t x = 0; // + 0x00: the menus' cursor's x, eased toward its target (float bits)
+        uint32_t y = 0; // + 0x04: its y (float bits)
+    };
+
+    // The fish record board's state (FishRecordMenu, 0x1D903C0..0x1D903E4 in .bss; src/fishing.cpp, src/saveusers.cpp,
+    // src/weaponmenu.cpp): a typed record.
+    struct FishRecordMenu
+    {
+        int32_t column = 0;          // + 0x00: the cursor's column on the board
+        int32_t row = 0;             // + 0x04: the cursor's row
+        int32_t argument = 0;        // + 0x08: the set-up's third argument (kept, never read)
+        int32_t state = 0;           // + 0x0C: 0 opening, 1 closing, 2 shown
+        int32_t frames = 0;          // + 0x10: frames in the state (33 to open or close)
+        int32_t alpha = 0;           // + 0x14: the board's alpha (0x7E once its textures are in)
+        int32_t texturesEntered = 0; // + 0x18: the board's textures are sent (FishRecordTextureEnter)
+        int32_t textureBlock = 0;    // + 0x1C: the first word of the set-up's second argument: the board's texture block
+        int32_t word20 = 0;          // + 0x20: its second word
+    };
+
+    // The save screen's state (SaveMenu, 0x1DA8AD0..0x1DA8B04 in .bss; src/savemenu.cpp, src/saveusers.cpp): a typed
+    // record. The word at + 0x24 and the bytes after + 0x14, which nothing reads, stay in guest RAM.
+    struct SaveMenu
+    {
+        int32_t mode = 0;      // + 0x00: the screen's mode: InitMenuSave's first argument (2 from the editor: drawn over a black fill)
+        int32_t step = 0;      // + 0x04: the screen's step
+        int32_t savedStep = 0; // + 0x08: the step to return to once step 19 ends (< 0: none)
+        int32_t slot = 0;      // + 0x0C: the chosen slot (a config load sets it from the save's + 0x44)
+        int32_t scrolled = 0;  // + 0x10: the slots' scroll, eased toward 150 - 150 * the slot
+        int8_t result = 0;     // + 0x14: what the screen returns at its end
+        int32_t newFile = 0;   // + 0x18: the new file board is shown (mode 0, step 1)
+        int32_t word1C = 0;    // + 0x1C: set by the mode at the start; the keys read it
+        int32_t message = 0;   // + 0x20: the message window's message (0xC, 0xE...)
+        int32_t timer = 0;     // + 0x28: the step's frame count (cleared at the start and by the file keys)
+        int32_t textureId = 0; // + 0x2C: InitMenuSave's second argument: the menu's texture
+        int32_t on = 0;        // + 0x30: the menu is on: SaveMenuTextureEnter's answer, its textures loaded
+    };
+
     struct World
     {
         int16_t escapeDungeon = 0;     // was 0x2A2D54 (gp - 0x6A9C, .sbss): leaving the dungeon by an escape item
@@ -1701,6 +1764,10 @@ namespace dc::decomp
         uint32_t editMenuRect[3] = {};    // was 0x2A2E38..0x2A2E40 (gp - 0x69B8..- 0x69B0, .sbss): its words 1..3
         uint32_t editMenuHelpShown = 0;   // was 0x2A2E2C (gp - 0x69C4, .sbss): the help shown (textures loaded)
         int16_t editMenuFrameAlpha = 0;   // was 0x2A2E48 (gp - 0x69A8, .sbss, a half): the frame image's alpha
+        NameSelect nameSelect; // was 0x1DABC40 (.bss, NameSelect): the name entry's state
+        SysCur sysCur; // was 0x1D90460 (.bss, SysCur): the menus' cursor
+        FishRecordMenu fishRecord; // was 0x1D903C0 (.bss, FishRecordMenu): the fish record board's state
+        SaveMenu saveMenu; // was 0x1DA8AD0 (.bss, SaveMenu): the save screen's state
     };
     World &world();
 

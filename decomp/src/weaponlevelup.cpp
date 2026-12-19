@@ -357,10 +357,10 @@ namespace dc::game
             return;
     modelReset:
         r[1].ud[0] = 0x1db0000;
-        word(call, kBuffer) = r[18].uw[0];
+        menuEffectCashBuffer(call.ram).base = r[18].uw[0];
         r[2].ud[0] = 0x9100;
-        word(call, kBuffer + 0xc) = r[2].uw[0];
-        word(call, kBuffer + 8) = 0;
+        menuEffectCashBuffer(call.ram).size = r[2].uw[0];
+        menuEffectCashBuffer(call.ram).used = 0;
         r[4].ud[0] = sx(r[17].uw[0] + 0x120);
         r[5] = r[16];
         r[6].ud[0] = sx(call.sp() + 0xe0);
@@ -371,9 +371,9 @@ namespace dc::game
             return;
     modelBuilt:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, kBuffer + 8));
+        r[2].ud[0] = sx(menuEffectCashBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(word(call, kBuffer));
+        r[2].ud[0] = sx(menuEffectCashBuffer(call.ram).base);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         field(0x1328) = r[2].uw[0];
         advance(2);

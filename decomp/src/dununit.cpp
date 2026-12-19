@@ -356,7 +356,7 @@ namespace dc::game
         w.dunCursorTarget = r[3].uw[0];
         w.dunCursorStep = 0;
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f30) = 0;
+        enemyLifeGage(call.ram).targetSet = 0;
         return;
     }
 
@@ -796,13 +796,13 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] - 0x6c00);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f28) = r[2].uw[0];
+        enemyLifeGage(call.ram).gaugeX = r[2].uw[0];
         r[2].ud[0] = sx(word(call, r[18].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] - 0x7900);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[2].ud[0] = sx(r[2].uw[0] + 0x2a);
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f2c) = r[2].uw[0];
+        enemyLifeGage(call.ram).gaugeY = r[2].uw[0];
         goto L1dc070c;
     L1dc06f8:
         r[4] = {};
@@ -810,7 +810,7 @@ namespace dc::game
             return;
     L1dc0704:
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f30) = 0;
+        enemyLifeGage(call.ram).targetSet = 0;
     L1dc070c:
         r[2].ud[0] = sx(w.dunLockOnIndex);
         if (r[2].ud[0] == r[16].ud[0])
@@ -1122,20 +1122,20 @@ namespace dc::game
         r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
         r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x1c10));
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f20) = r[2].uw[0];
+        enemyLifeGage(call.ram).lifeMax = r[2].uw[0];
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
         r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x1c0c));
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f24) = r[2].uw[0];
+        enemyLifeGage(call.ram).lifeNow = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f30) = r[2].uw[0];
+        enemyLifeGage(call.ram).targetSet = r[2].uw[0];
         r[2].ud[0] = 0x280;
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f28) = r[2].uw[0];
+        enemyLifeGage(call.ram).gaugeX = r[2].uw[0];
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f2c) = 0;
+        enemyLifeGage(call.ram).gaugeY = 0;
     L1dc0b84:
         f[1] = word(call, r[17].uw[0]);
         r[2].ud[0] = 0x41200000;
@@ -1180,13 +1180,13 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] - 0x6c00);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f28) = r[2].uw[0];
+        enemyLifeGage(call.ram).gaugeX = r[2].uw[0];
         r[2].ud[0] = sx(word(call, r[17].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] - 0x7900);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[2].ud[0] = sx(r[2].uw[0] + 0x2a);
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f2c) = r[2].uw[0];
+        enemyLifeGage(call.ram).gaugeY = r[2].uw[0];
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x20eb60, 0x1dc0c50)) // SetMonsterNameDrawFlag
             return;
@@ -1198,7 +1198,7 @@ namespace dc::game
             return;
     L1dc0c64:
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f30) = 0;
+        enemyLifeGage(call.ram).targetSet = 0;
     L1dc0c6c:
         r[2].ud[0] = 0x1dc0000;
         r[4].ud[0] = 0x1dc4500;
@@ -1316,7 +1316,7 @@ namespace dc::game
         r[3].ud[0] = sx(0xffffffff);
         w.dunLockOnIndex = r[3].uw[0];
         r[1].ud[0] = 0x1e60000;
-        word(call, 0x1e58f30) = 0;
+        enemyLifeGage(call.ram).targetSet = 0;
         goto L1dc0e58;
     L1dc0e3c:
         goto L1dc0e58;
@@ -1421,7 +1421,7 @@ namespace dc::game
         if (r[5].ud[0] == r[6].ud[0])
             goto L1dbfa54;
         r[1].ud[0] = 0x1ec0000;
-        r[4].ud[0] = sx(word(call, 0x1ec78a8));
+        r[4].ud[0] = sx(activeItem(call.ram).modelMan);
         if (call.callGuest(8, 0x1d4770, 0x1dbfa38)) // CMainItemModel::DeleteModel
             return;
     L1dbfa38:

@@ -2,6 +2,7 @@
 // analog sticks' calibration; pad_button_read, its last buttons native (world.h: padLastButtons).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 #include "dc/decomp/world.h"
@@ -1501,29 +1502,29 @@ namespace dc::game
         r[2].ud[0] = 0x1c752c0;
         sq(call.ram, r[2].uw[0], &r[0]); // the zero register
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = byte(call, 0x1c752c1);
+        r[4].ud[0] = giftagAD(call.ram).eopByte;
         r[3].ud[0] = 0 + 0x80;
         r[2].ud[0] = sx(0xffffff7f);
         r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c752c1) = static_cast<uint8_t>(r[2].uw[0]);
+        giftagAD(call.ram).eopByte = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = byte(call, 0x1c752c7);
+        r[4].ud[0] = giftagAD(call.ram).nregByte;
         r[3].ud[0] = 0 + 0x10;
         r[2].ud[0] = sx(0xffffff0f);
         r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c752c7) = static_cast<uint8_t>(r[2].uw[0]);
+        giftagAD(call.ram).nregByte = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = byte(call, 0x1c752c8);
+        r[4].ud[0] = giftagAD(call.ram).regsByte;
         r[3].ud[0] = 0 + 0xe;
         r[2].ud[0] = sx(0xfffffff0);
         r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c752c8) = static_cast<uint8_t>(r[2].uw[0]);
+        giftagAD(call.ram).regsByte = static_cast<uint8_t>(r[2].uw[0]);
         r[4] = {};
         r[5].ud[0] = 1;
         r[6].ud[0] = 2;
@@ -1540,82 +1541,82 @@ namespace dc::game
         r[9].ud[0] = 0x31;
         r[10] = {};
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75510) = 0;
+        mgWindowRect(call.ram).x = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75514) = 0;
+        mgWindowRect(call.ram).y = 0;
         r[2].ud[0] = 0x280;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75518) = r[2].uw[0];
+        mgWindowRect(call.ram).width = r[2].uw[0];
         r[2].ud[0] = 0xe0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7551c) = r[2].uw[0];
+        mgWindowRect(call.ram).height = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75500) = 0;
+        mgBackColor(call.ram).red = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75504) = 0;
+        mgBackColor(call.ram).green = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75508) = 0;
+        mgBackColor(call.ram).blue = 0;
         r[2].ud[0] = 0x43000000;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7550c) = r[2].uw[0];
+        mgBackColor(call.ram).alpha = r[2].uw[0];
         r[2].ud[0] = 1;
         world().mgClearBackFlag = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
-        f[20] = word(call, 0x1c75500);
+        f[20] = mgBackColor(call.ram).red;
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x12c3ac)) // fptosi
             return;
     L12c3ac:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c753d0) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearR0 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[21] = word(call, 0x1c75504);
+        f[21] = mgBackColor(call.ram).green;
         f[12] = f[21];
         if (call.callGuest(8, 0x1110b0, 0x12c3c8)) // fptosi
             return;
     L12c3c8:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c753d1) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearG0 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[22] = word(call, 0x1c75508);
+        f[22] = mgBackColor(call.ram).blue;
         f[12] = f[22];
         if (call.callGuest(8, 0x1110b0, 0x12c3e4)) // fptosi
             return;
     L12c3e4:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c753d2) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearB0 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[23] = word(call, 0x1c7550c);
+        f[23] = mgBackColor(call.ram).alpha;
         f[12] = f[23];
         if (call.callGuest(8, 0x1110b0, 0x12c400)) // fptosi
             return;
     L12c400:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c753d3) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearA0 = static_cast<uint8_t>(r[2].uw[0]);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x12c414)) // fptosi
             return;
     L12c414:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c754c0) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearR1 = static_cast<uint8_t>(r[2].uw[0]);
         f[12] = f[21];
         if (call.callGuest(8, 0x1110b0, 0x12c428)) // fptosi
             return;
     L12c428:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c754c1) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearG1 = static_cast<uint8_t>(r[2].uw[0]);
         f[12] = f[22];
         if (call.callGuest(8, 0x1110b0, 0x12c43c)) // fptosi
             return;
     L12c43c:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c754c2) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearB1 = static_cast<uint8_t>(r[2].uw[0]);
         f[12] = f[23];
         if (call.callGuest(8, 0x1110b0, 0x12c450)) // fptosi
             return;
     L12c450:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c754c3) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearA1 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = byte(call, call.gpRelative(-0x7420));
         r[5].ud[0] = 0 + 0x1;
         r[4].ud[0] = sx(0xfffffffe);
@@ -3191,61 +3192,61 @@ namespace dc::game
         r[2].ud[0] = 0;
         world().hCount = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
-        f[20] = word(call, 0x1c75500);
+        f[20] = mgBackColor(call.ram).red;
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x12cdc8)) // fptosi
             return;
     L12cdc8:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c753d0) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearR0 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[21] = word(call, 0x1c75504);
+        f[21] = mgBackColor(call.ram).green;
         f[12] = f[21];
         if (call.callGuest(8, 0x1110b0, 0x12cde4)) // fptosi
             return;
     L12cde4:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c753d1) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearG0 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[22] = word(call, 0x1c75508);
+        f[22] = mgBackColor(call.ram).blue;
         f[12] = f[22];
         if (call.callGuest(8, 0x1110b0, 0x12ce00)) // fptosi
             return;
     L12ce00:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c753d2) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearB0 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        f[23] = word(call, 0x1c7550c);
+        f[23] = mgBackColor(call.ram).alpha;
         f[12] = f[23];
         if (call.callGuest(8, 0x1110b0, 0x12ce1c)) // fptosi
             return;
     L12ce1c:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c753d3) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearA0 = static_cast<uint8_t>(r[2].uw[0]);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x12ce30)) // fptosi
             return;
     L12ce30:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c754c0) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearR1 = static_cast<uint8_t>(r[2].uw[0]);
         f[12] = f[21];
         if (call.callGuest(8, 0x1110b0, 0x12ce44)) // fptosi
             return;
     L12ce44:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c754c1) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearG1 = static_cast<uint8_t>(r[2].uw[0]);
         f[12] = f[22];
         if (call.callGuest(8, 0x1110b0, 0x12ce58)) // fptosi
             return;
     L12ce58:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c754c2) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearB1 = static_cast<uint8_t>(r[2].uw[0]);
         f[12] = f[23];
         if (call.callGuest(8, 0x1110b0, 0x12ce6c)) // fptosi
             return;
     L12ce6c:
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c754c3) = static_cast<uint8_t>(r[2].uw[0]);
+        mgDBuff(call.ram).clearA1 = static_cast<uint8_t>(r[2].uw[0]);
         goto L12ce98;
         r[2].ud[0] = 0x1c80000;
         r[2].ud[0] = 0x1c7a780;
@@ -3273,29 +3274,29 @@ namespace dc::game
         r[2].ud[0] = 0x1c752c0;
         sq(call.ram, r[2].uw[0], &r[0]); // the zero register
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = byte(call, 0x1c752c1);
+        r[4].ud[0] = giftagAD(call.ram).eopByte;
         r[3].ud[0] = 0 + 0x80;
         r[2].ud[0] = sx(0xffffff7f);
         r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c752c1) = static_cast<uint8_t>(r[2].uw[0]);
+        giftagAD(call.ram).eopByte = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = byte(call, 0x1c752c7);
+        r[4].ud[0] = giftagAD(call.ram).nregByte;
         r[3].ud[0] = 0 + 0x10;
         r[2].ud[0] = sx(0xffffff0f);
         r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c752c7) = static_cast<uint8_t>(r[2].uw[0]);
+        giftagAD(call.ram).nregByte = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = byte(call, 0x1c752c8);
+        r[4].ud[0] = giftagAD(call.ram).regsByte;
         r[3].ud[0] = 0 + 0xe;
         r[2].ud[0] = sx(0xfffffff0);
         r[2].ud[0] = r[4].ud[0] & r[2].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[1].ud[0] = 0x1c70000;
-        byte(call, 0x1c752c8) = static_cast<uint8_t>(r[2].uw[0]);
+        giftagAD(call.ram).regsByte = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c80000;
         word(call, 0x1c7a6c0) = 0;
         r[1].ud[0] = 0x1c80000;
@@ -3354,13 +3355,13 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L12d044;
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = byte(call, 0x1c753d0);
+        r[4].ud[0] = mgDBuff(call.ram).clearR0;
         r[1].ud[0] = 0x1c70000;
-        r[5].ud[0] = byte(call, 0x1c753d1);
+        r[5].ud[0] = mgDBuff(call.ram).clearG0;
         r[1].ud[0] = 0x1c70000;
-        r[6].ud[0] = byte(call, 0x1c753d2);
+        r[6].ud[0] = mgDBuff(call.ram).clearB0;
         r[1].ud[0] = 0x1c70000;
-        r[7].ud[0] = byte(call, 0x1c753d3);
+        r[7].ud[0] = mgDBuff(call.ram).clearA0;
         if (call.callGuest(8, 0x130000, 0x12d03c)) // MGClearScreen
             return;
     L12d03c:

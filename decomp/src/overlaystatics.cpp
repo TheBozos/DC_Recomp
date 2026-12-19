@@ -1254,7 +1254,7 @@ namespace dc::game
             return;
     L1dc3a00:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1ea2f70) = r[2].uw[0];
+        charaHand(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea2fac;
         r[5] = {};

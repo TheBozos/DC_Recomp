@@ -4,6 +4,7 @@
 // colour before the first flash, 0x1D199C0: the colour now).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1280,7 +1281,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19970) = r[4].uw[0];
+        dof(call.ram).level = r[4].uw[0];
         if (r[4].ud[0] != 0)
             goto L17228c;
         f[12] = 0;
@@ -1288,28 +1289,28 @@ namespace dc::game
             return;
     L172234:
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19960) = f[0];
+        dof(call.ram).word00 = f[0];
         r[2].ud[0] = 0x41c00000;
         f[12] = r[2].uw[0];
         if (call.callGuest(8, 0x1740f0, 0x17224c)) // ConvertTime
             return;
     L17224c:
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19964) = f[0];
+        dof(call.ram).word04 = f[0];
         r[3].ud[0] = 0x43c80000;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19968) = r[3].uw[0];
+        dof(call.ram).rangeNear = r[3].uw[0];
         r[3].ud[0] = 0x447a0000;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1996c) = r[3].uw[0];
+        dof(call.ram).rangeFar = r[3].uw[0];
         r[3].ud[0] = 2;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19970) = r[3].uw[0];
+        dof(call.ram).level = r[3].uw[0];
         r[3].ud[0] = 0x40;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19974) = r[3].uw[0];
+        dof(call.ram).alpha = r[3].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19978) = 0;
+        dof(call.ram).word18 = 0;
     L17228c:
         goto out;
     out:
@@ -1367,7 +1368,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d20000;
-        r[5].ud[0] = sx(word(call, 0x1d19970));
+        r[5].ud[0] = sx(dof(call.ram).level);
         if (sd(r[5].ud[0]) < 0)
             goto L172338;
         r[1].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
@@ -1378,9 +1379,9 @@ namespace dc::game
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d19968;
         r[1].ud[0] = 0x1d20000;
-        r[6].ud[0] = sx(word(call, 0x1d19974));
+        r[6].ud[0] = sx(dof(call.ram).alpha);
         r[1].ud[0] = 0x1d20000;
-        r[7].ud[0] = sx(word(call, 0x1d19978));
+        r[7].ud[0] = sx(dof(call.ram).word18);
         if (call.callGuest(8, 0x1652c0, 0x172338)) // DepthOfField
             return;
     L172338:

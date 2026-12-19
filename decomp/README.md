@@ -735,8 +735,13 @@ fields and a pointer passed on stay as they were, reaching the same bytes) and p
 renames a view's fields once they are known. One type can have several instances (a class's objects: the 19 message
 windows of `ClsMes` share one struct, each its own accessor). The dungeon overlay's .bss (0x1DC4414..0x1F06B00) is the
 title overlay's too, loaded at the same addresses, so a view there rewrites only the main program's and the dungeon's
-routines (the spec's modules), never the title's. Nothing moves, so a view changes no RAM: none and on still give the
-baseline's masked RAM.
+routines (the spec's modules), never the title's. Only a native region's whole host pages move, so an object near a
+region's start or end can lie part in its block and part in guest RAM: one lookup of the whole object finds neither
+there and lands on the guest pages, whose fault takes the block out (`MenuWepLevelUp` across .bss's end did that at
+boot: 59 blocks native, not 60). The view of an object within a host page of a region's end returns its fields'
+references instead (`...Fields`, the same syntax): from one lookup when its bytes are all in one place (`viewWhole`),
+else each field its own. Nothing moves, so a view changes no RAM: none and on still give the baseline's masked RAM,
+and the blocks native the whole run are as many as before.
 
 | View | Fields | Readers and writers |
 |---|---|---|
@@ -756,9 +761,17 @@ baseline's masked RAM.
 | `ShopDataMove` (0x1D90280, 268 bytes) | the shop's moving icon: its item, place and motion, the item's copy | `src/itemshop.cpp` |
 | `EdMoveCharaInfo` (0x1D19670, 176 bytes) | the town's move: the clock or scale, the character, the cameras, the ground, the tables, the event hit, the events to run | `src/edmovechara.cpp`, `src/editmain.cpp`, `src/editin.cpp` |
 | `DngMessMan` (0x1EA7690, 40 bytes) | the dungeon's message: pending, its frames and hold, the items' names and values, the message | `src/dunmove.cpp`, `src/dunbattle.cpp`, `src/wepdamage.cpp` and 2 others |
-| `CharaMain` (0x1EA1D20, 4,528 bytes) | the dungeon's main character (a CCharacter): its vtable, frames, the held frame, the key data, the motion's override, flags and number | `src/charakeys.cpp`, `src/dunbattle.cpp`, `src/dunmove.cpp` and 8 others |
-| `DbgMsg` (0x1EB60D0, 540 bytes) | the dungeon's debug font (a CDebugFont): its place and box, its texture, the text's length | `src/debugmenu.cpp`, `src/dunmain.cpp` |
+| `CCharacter` (4,528 bytes; `charaMain`, `charaHand`, `menuCharaFrame`) | the characters: the vtable, the frames, the held frame, the key data, the motion's override, flags and number | `src/charakeys.cpp`, `src/dunbattle.cpp`, `src/dunmove.cpp`, `src/mapmove.cpp` and 12 others |
+| `CDebugFont` (540 bytes; `dbgMsg`, the dungeon's, `debugFont`, the town's) | the debug fonts: their place and box, the texture, the text's length | `src/debugmenu.cpp`, `src/dunmain.cpp`, `src/editinit.cpp`, `src/editmain.cpp` |
 | `midi_state` (0x1CE8240, 1,024 bytes) | the sound library's eight banks (the IOP data, the offset, the count) and nine channels' fades | `src/csound.cpp`, `src/motion.cpp` |
+| `CDataAlloc2` (16 bytes; 40 instances: the town's, the menus', the shops', the dungeon's and the battle's buffers) | the data allocators: the area, the blocks handed out, the size | 24 files |
+| `MenuWepLevelUp` (0x1DAA8E0, 4,912 bytes) | the weapon level-up screen, the CWeaponLevelUp object embedded | `src/weaponlevelup.cpp`, `src/itemmenu.cpp`, `src/statics.cpp` |
+| `McAccess` (0x1DA8280, 1,984 bytes) | the memory card's access: the slots, the result | `src/savemenu.cpp`, `src/saveusers.cpp` |
+| `MenuMes` (0x1D903F0, 32 bytes), `dof` (0x1D19960, 28 bytes), `sync_camera_ref_offset` (0x1D3EF80, 16 bytes) | a menu message's place, alpha and window; the depth of field's distances; the camera's offset | `src/mainmenu.cpp`, `src/editdraw.cpp`, `src/editmain.cpp` .. |
+| `gBank` (0x1CE8200, 64 bytes) | the sound library's banks | `src/csound.cpp`, `src/motion.cpp` |
+| `mgDBuff` (0x1C752D0, 560 bytes), `mgWindowRect`, `mgBackColor`, `GiftagAD` (16 bytes each) | the renderer's two draw environments' clear colour (the GS's RGBAQ bytes in their packets), the window, the back colour, an A+D GIF tag: GS state the original code builds, named, not used anew | `src/events.cpp`, `src/texmanager.cpp` .. |
+| `CWeaponFx` (0x1E58F40, 1,344 bytes), `EnemyLifeGage` (0x1E58F20, 24 bytes), `BombInfo` (0x1EB62F0, 32 bytes), `activeItem` (0x1EC7870, 60 bytes), `velo` (0x1DC2550, 16 bytes), `rogoAlphaA`, `ruby_effect_vec`, `DngMap` (`mainDungeonMap`, `uraDungeonMap`: the map's number) | the dungeon: the weapon effect's colours, the enemy's life gauge, the bomb's aim, the item in hand, the player's velocity, the floor title's alpha, a shot's destination, the map | `src/dunbattle.cpp`, `src/dunmove.cpp`, `src/dunmain.cpp` .. |
+| `ukip` (0x1D56350, 64 bytes) | the fishing line's four points | `src/fishing.cpp` |
 
 ### The native blocks
 

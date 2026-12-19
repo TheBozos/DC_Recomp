@@ -665,7 +665,7 @@ namespace dc::game
     L2085a4:
         r[20] = {};
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(word(call, 0x1d910f0));
+        r[3].ud[0] = sx(menuCharaFrame(call.ram).wordC70);
         r[2].ud[0] = 3;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2085e0;
@@ -1790,7 +1790,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L209518;
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d9053c));
+        r[2].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
         if (r[2].ud[0] == 0)
             goto L209518;
         r[4] = r[6];
@@ -2517,12 +2517,12 @@ namespace dc::game
             return;
     L20a274:
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90410) = r[17].uw[0];
+        menuExCashBuffer(call.ram).base = r[17].uw[0];
         r[2].ud[0] = 0xcf80;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d9041c) = r[2].uw[0];
+        menuExCashBuffer(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90418) = 0;
+        menuExCashBuffer(call.ram).used = 0;
         r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = 0x1d90480;
@@ -2552,13 +2552,13 @@ namespace dc::game
             return;
     L20a2f8:
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e8) = 0;
+        menuCharaFrame(call.ram).motionNo = 0;
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e4) = r[2].uw[0];
+        menuCharaFrame(call.ram).motionFlags = r[2].uw[0];
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e0) = r[2].uw[0];
+        menuCharaFrame(call.ram).motionOverride = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(world().menuMove.map);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
@@ -2566,7 +2566,7 @@ namespace dc::game
         r[2].ud[0] = 0x2935c0;
         r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d9053c));
+        r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
         if (call.callGuest(8, 0x128700, 0x20a340)) // CFrame::SearchFrame
             return;
     L20a340:
@@ -2682,7 +2682,7 @@ namespace dc::game
         r[2].ud[0] = 0x2935c0;
         r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d9053c));
+        r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
         if (call.callGuest(8, 0x128700, 0x20a98c)) // CFrame::SearchFrame
             return;
     L20a98c:
@@ -2751,7 +2751,7 @@ namespace dc::game
         if (sd(r[3].ud[0]) <= 0)
             goto L20aad8;
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d9053c));
+        r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
         if (call.callGuest(8, 0x128700, 0x20aa60)) // CFrame::SearchFrame
             return;
     L20aa60:
@@ -2889,7 +2889,7 @@ namespace dc::game
         half(call, r[17].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
     L208408:
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d9053c));
+        r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
         r[5] = r[17];
         if (call.callGuest(8, 0x128700, 0x20841c)) // CFrame::SearchFrame
             return;

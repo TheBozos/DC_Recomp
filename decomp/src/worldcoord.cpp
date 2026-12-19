@@ -263,9 +263,9 @@ namespace dc::game
             r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
         }
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b370) = r[3].uw[0];
-        word(call, 0x1d1b37c) = r[2].uw[0];
-        word(call, 0x1d1b378) = 0;
+        edEventBuffer(call.ram).base = r[3].uw[0];
+        edEventBuffer(call.ram).size = r[2].uw[0];
+        edEventBuffer(call.ram).used = 0;
         r[1].ud[0] = kHi;
         for (const uint32_t a : {kTurn + 0xc, kTurn + 8, kTurn + 4, kTurn})
             word(call, a) = 0;

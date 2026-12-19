@@ -2374,7 +2374,7 @@ namespace dc::game
                 goto L1aaed4;
         }
         r[1].ud[0] = 0x1d50000;
-        f[0] = word(call, 0x1d56354);
+        f[0] = ukip(call.ram).point0Y;
         {
             const bool c = bozo::ps2f::lt(f[0], f[20]);
             call.leaveCondition(c);
@@ -2396,7 +2396,7 @@ namespace dc::game
         word(call, r[2].uw[0]) = f[0];
     L1aaed4:
         r[1].ud[0] = 0x1d50000;
-        f[3] = word(call, 0x1d56354);
+        f[3] = ukip(call.ram).point0Y;
         {
             const bool c = bozo::ps2f::lt(f[3], f[20]);
             call.leaveCondition(c);
@@ -3333,34 +3333,34 @@ namespace dc::game
             goto L1a9e98;
         }
         r[1].ud[0] = 0x1d50000;
-        f[1] = word(call, 0x1d56368);
+        f[1] = ukip(call.ram).point1Z;
         f[0] = gpWord(call, -0x7ee0);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56368) = f[0];
+        ukip(call.ram).point1Z = f[0];
         r[1].ud[0] = 0x1d50000;
-        f[0] = word(call, 0x1d56370);
+        f[0] = ukip(call.ram).point2X;
         f[2] = gpWord(call, -0x7ee4);
         f[0] = bozo::fadd(call.ctx, f[0], f[2]);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56370) = f[0];
+        ukip(call.ram).point2X = f[0];
         r[1].ud[0] = 0x1d50000;
-        f[0] = word(call, 0x1d56378);
+        f[0] = ukip(call.ram).point2Z;
         r[3].ud[0] = 0x3f000000;
         f[1] = r[3].uw[0];
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56378) = f[0];
+        ukip(call.ram).point2Z = f[0];
         r[1].ud[0] = 0x1d50000;
-        f[0] = word(call, 0x1d56380);
+        f[0] = ukip(call.ram).point3X;
         f[0] = bozo::fsub(call.ctx, f[0], f[2]);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56380) = f[0];
+        ukip(call.ram).point3X = f[0];
         r[1].ud[0] = 0x1d50000;
-        f[0] = word(call, 0x1d56388);
+        f[0] = ukip(call.ram).point3Z;
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d56388) = f[0];
+        ukip(call.ram).point3Z = f[0];
         r[16] = {};
         goto L1a9f8c;
     L1a9f4c:

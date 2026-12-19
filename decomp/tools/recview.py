@@ -12,7 +12,11 @@ dc/decomp/records.h where needed) and puts the struct in include/dc/decomp/recor
 instances, the message windows). "modules": the routines rewritten, by their module (main: DC_ROUTINE, else
 DC_OVERLAY_ROUTINE's first argument): an overlay's .bss holds another overlay's objects at the same addresses (the
 dungeon's and the title's, 0x1DC4414..0x1F06B00), so there a view names only its own overlay's and the main
-program's accesses; elsewhere every module's."""
+program's accesses; elsewhere every module's.
+An instance within a host page of a native region's start or end (core/record.cpp's regions: only a region's whole host
+pages move, wherever guest RAM's host alignment puts them) may lie partly in its native block and partly in guest RAM,
+where one lookup for the whole object would find neither: its accessor returns the fields' references (a ...Fields
+struct, the same syntax), from one lookup when the object's bytes are all in one place (viewWhole), else each its own.""" 
 import glob, json, os, re, sys
 
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '')
@@ -106,12 +110,34 @@ lines.append('    };')
 lines.append(f'    static_assert(sizeof({T}) == 0x{size:X});')
 for f in fields:
     lines.append(f'    static_assert(offsetof({T}, {f[1]}) == 0x{f[0]:X});')
+regions = [(int(lo, 16), int(lo, 16) + int(n, 16)) for lo, n in
+           re.findall(r'\{"[^"]+", 0x([0-9A-Fa-f]+)u, 0x([0-9A-Fa-f]+)u', open(P + 'decomp/core/record.cpp', encoding='utf-8').read())]
+near = lambda b, e: any(max(b, x - 0x1000) < min(e, x + 0x1000) for r in regions for x in r)
+split = [i for i in insts if near(i[1], i[1] + size)]
+if split:
+    lines.append(f'    // {T} by its fields, each looked up on its own: an object across a native region\'s end (above).')
+    lines.append(f'    struct {T}Fields')
+    lines.append('    {')
+    for f in fields:
+        lines.append(f'        uint{8 * f[2]}_t &{f[1]};')
+    lines.append('    };')
 for a, b, c in insts:
     k = 'k' + a[0].upper() + a[1:]
     if c:
         lines.append(f'    // {c}')
     lines.append(f'    constexpr uint32_t {k} = 0x{b:X};')
-    lines.append(f'    inline {T} &{a}(uint8_t *ram) {{ return *Ptr<{T}>{{ram, {k}}}; }}')
+    if (a, b, c) in split:
+        whole = ', '.join(f'*reinterpret_cast<uint{8 * f[2]}_t *>(p + 0x{f[0]:X})' for f in fields)
+        refs = ', '.join(f'*Ptr<uint{8 * f[2]}_t>{{ram, {k} + 0x{f[0]:X}}}' for f in fields)
+        lines.append(f'    inline {T}Fields {a}(uint8_t *ram)')
+        lines.append('    {')
+        lines.append(f'        if (uint8_t *p = viewWhole(ram, {k}, sizeof({T})))')
+        lines.append(f'            return {{{whole}}};')
+        lines.append(f'        return {{{refs}}};')
+        lines.append('    }')
+    else:
+        lines.append(f'    inline {T} &{a}(uint8_t *ram) {{ return *Ptr<{T}>{{ram, {k}}}; }}')
+print('by field:', ', '.join(a for a, _, _ in split) or 'none', file=sys.stderr)
 block = '\n'.join(lines)
 begin, end = f'    // <view {T}>', f'    // </view {T}>'
 print(block)

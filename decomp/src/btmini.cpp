@@ -506,9 +506,9 @@ namespace dc::game
         // The allocator's next block (gp word at), its file read into it (LoadFileBG), then that much allocated.
         const auto read = [&](uint32_t &at, uint32_t path, uint32_t ret) {
             r[1].ud[0] = 0x1f00000;
-            r[2].ud[0] = sx(word(call, 0x1f06858));
+            r[2].ud[0] = sx(btCashBuffer(call.ram).used);
             r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = sx(word(call, kAllocator));
+            r[2].ud[0] = sx(btCashBuffer(call.ram).base);
             r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
             at = r[5].uw[0];
             r[4].ud[0] = sx(call.sp() + path);
@@ -546,10 +546,10 @@ namespace dc::game
     named:
         r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x1f00000;
-        word(call, kAllocator) = r[2].uw[0];
+        btCashBuffer(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x445c0;
-        word(call, 0x1f0685c) = 0x445c0;
-        word(call, 0x1f06858) = 0;
+        btCashBuffer(call.ram).size = 0x445c0;
+        btCashBuffer(call.ram).used = 0;
         if (call.callGuest(8, 0x13ecc0, 0x1d35ac)) // StartReadBG
             return;
     reading:
@@ -2009,9 +2009,9 @@ namespace dc::game
         // The allocator's free place (r5): its base + used blocks * 16.
         const auto freePlace = [&] {
             r[1].ud[0] = 0x1f00000;
-            r[2].ud[0] = sx(word(call, kAllocator + 8));
+            r[2].ud[0] = sx(btCashBuffer(call.ram).used);
             r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = sx(word(call, kAllocator));
+            r[2].ud[0] = sx(btCashBuffer(call.ram).base);
             r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         };
         // CDataAlloc2::Alloc of the size read (sp + 0xEC) rounded up to 64 bytes, in 16-byte blocks.
@@ -2231,11 +2231,11 @@ namespace dc::game
     printed3:
         r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x1f00000;
-        word(call, kAllocator) = r[2].uw[0];
+        btCashBuffer(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x40000;
         r[2].ud[0] |= 0x45c0;
-        word(call, kAllocator + 0xc) = 0x445c0;
-        word(call, kAllocator + 8) = 0;
+        btCashBuffer(call.ram).size = 0x445c0;
+        btCashBuffer(call.ram).used = 0;
         if (call.callGuest(8, 0x13ecc0, 0x1d22a0)) // StartReadBG
             return;
     reading:
@@ -2308,9 +2308,9 @@ namespace dc::game
         // The allocator's free place (r5): its base + used blocks * 16.
         const auto freePlace = [&] {
             r[1].ud[0] = 0x1f00000;
-            r[2].ud[0] = sx(word(call, kAllocator + 8));
+            r[2].ud[0] = sx(btCashBuffer(call.ram).used);
             r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = sx(word(call, kAllocator));
+            r[2].ud[0] = sx(btCashBuffer(call.ram).base);
             r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         };
         // CDataAlloc2::Alloc of the size read (sp + 0x1C) rounded up to 64 bytes, in 16-byte blocks.
@@ -2347,10 +2347,10 @@ namespace dc::game
         world().btAtraShortStarted = 1;
         r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x1f00000;
-        word(call, kAllocator) = r[2].uw[0];
+        btCashBuffer(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x445c0;
-        word(call, kAllocator + 0xc) = 0x445c0;
-        word(call, kAllocator + 8) = 0;
+        btCashBuffer(call.ram).size = 0x445c0;
+        btCashBuffer(call.ram).used = 0;
         if (call.callGuest(8, 0x13ecc0, 0x1d2b2c)) // StartReadBG
             return;
     reading:
@@ -2984,9 +2984,9 @@ namespace dc::game
         };
         const auto freePlace = [&] {
             r[1].ud[0] = 0x1f00000;
-            r[2].ud[0] = sx(word(call, kAllocator + 8));
+            r[2].ud[0] = sx(btCashBuffer(call.ram).used);
             r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = sx(word(call, kAllocator));
+            r[2].ud[0] = sx(btCashBuffer(call.ram).base);
             r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         };
         const auto alloc = [&](uint32_t ret) {
@@ -3155,10 +3155,10 @@ namespace dc::game
     named:
         r[2].ud[0] = sx(world().readBuffer);
         r[1].ud[0] = 0x1f00000;
-        word(call, kAllocator) = r[2].uw[0];
+        btCashBuffer(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x445c0;
-        word(call, kAllocator + 0xc) = 0x445c0;
-        word(call, kAllocator + 8) = 0;
+        btCashBuffer(call.ram).size = 0x445c0;
+        btCashBuffer(call.ram).used = 0;
         if (call.callGuest(8, 0x13ecc0, 0x1d1650)) // StartReadBG
             return;
     reading:
@@ -3612,7 +3612,7 @@ namespace dc::game
         if (r[5].ud[0] == r[2].ud[0])
             goto L1d3fcc;
         r[1].ud[0] = 0x1ec0000;
-        r[4].ud[0] = sx(word(call, 0x1ec78a8));
+        r[4].ud[0] = sx(activeItem(call.ram).modelMan);
         if (call.callGuest(8, 0x1d4770, 0x1d3fc4)) // CMainItemModel::DeleteModel
             return;
     L1d3fc4:
@@ -3628,12 +3628,12 @@ namespace dc::game
         if (r[5].ud[0] == r[2].ud[0])
             goto L1d3ffc;
         r[1].ud[0] = 0x1ec0000;
-        r[4].ud[0] = sx(word(call, 0x1ec78a8));
+        r[4].ud[0] = sx(activeItem(call.ram).modelMan);
         if (call.callGuest(8, 0x1d4770, 0x1d3ffc)) // CMainItemModel::DeleteModel
             return;
     L1d3ffc:
         r[1].ud[0] = 0x1ec0000;
-        r[4].ud[0] = sx(word(call, 0x1ec78a8));
+        r[4].ud[0] = sx(activeItem(call.ram).modelMan);
         r[5] = r[20];
         r[6] = r[16];
         r[7] = r[23];

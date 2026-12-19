@@ -6,6 +6,7 @@
 // model's read (StartReadWepMDS, its buffer), and the weapon effect's (DngWepEffectReadStart, MenuWeaponEffectSet,
 // its pointer and buffer).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -216,10 +217,10 @@ namespace dc::game
     initialized:
         // The character's allocator (0x1D90410): from the data's end, 0xDC00 bytes, nothing used.
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90410) = r[18].uw[0];
+        menuExCashBuffer(call.ram).base = r[18].uw[0];
         r[2].ud[0] = 0xdc00;
-        word(call, 0x1d9041c) = 0xdc00;
-        word(call, 0x1d90418) = 0;
+        menuExCashBuffer(call.ram).size = 0xdc00;
+        menuExCashBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = sx(kChara);
         r[5] = r[16];
@@ -241,7 +242,7 @@ namespace dc::game
         *Ptr<uint8_t>{call.ram, call.sp() + 0x98} = 0;
         *Ptr<uint8_t>{call.ram, call.sp() + 0x9b} = 0;
         r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = sx(word(call, 0x1d9053c)); // the character's frame
+        r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame); // the character's frame
         if (r[4].ud[0] != 0)
         {
             r[5].ud[0] = sx(call.sp() + 0x90);

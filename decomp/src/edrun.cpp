@@ -429,9 +429,9 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
         r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b360) = r[3].uw[0];
-        word(call, 0x1d1b36c) = r[2].uw[0];
-        word(call, 0x1d1b368) = 0;
+        edVillagerBuffer(call.ram).base = r[3].uw[0];
+        edVillagerBuffer(call.ram).size = r[2].uw[0];
+        edVillagerBuffer(call.ram).used = 0;
         r[2].ud[0] = 1;
     }
 
@@ -471,9 +471,9 @@ namespace dc::game
             r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
             r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
             r[1].ud[0] = 0x1d20000;
-            word(call, 0x1d1b360) = r[3].uw[0];
-            word(call, 0x1d1b36c) = r[2].uw[0];
-            word(call, 0x1d1b368) = 0;
+            edVillagerBuffer(call.ram).base = r[3].uw[0];
+            edVillagerBuffer(call.ram).size = r[2].uw[0];
+            edVillagerBuffer(call.ram).used = 0;
         }
         r[16] = {};
         goto animeTest;
@@ -661,9 +661,9 @@ namespace dc::game
         w.edCamRefChara = 0;
         w.edCamRefObject = 0;
         w.edCamPosObject = 0;
-        word(call, 0x1d3ef80) = 0;
-        word(call, 0x1d3ef84) = 0;
-        word(call, 0x1d3ef88) = 0;
+        syncCameraRefOffset(call.ram).x = 0;
+        syncCameraRefOffset(call.ram).y = 0;
+        syncCameraRefOffset(call.ram).z = 0;
         edEventInfo(call.ram).npcCollision = 0;
         r[2].ud[0] = 1;
         edEventInfo(call.ram).npcDraw = 1;
@@ -989,28 +989,28 @@ namespace dc::game
             return;
     L1929cc:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef80) = f[0];
+        syncCameraRefOffset(call.ram).x = f[0];
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
         if (call.callGuest(8, 0x18a3a0, 0x1929e4)) // GetStackFloat
             return;
     L1929e4:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef84) = f[0];
+        syncCameraRefOffset(call.ram).y = f[0];
         r[4] = r[17];
         if (call.callGuest(8, 0x18a3a0, 0x1929f8)) // GetStackFloat
             return;
     L1929f8:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef88) = f[0];
+        syncCameraRefOffset(call.ram).z = f[0];
         goto L192a20;
     L192a08:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef80) = 0;
+        syncCameraRefOffset(call.ram).x = 0;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef84) = 0;
+        syncCameraRefOffset(call.ram).y = 0;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef88) = 0;
+        syncCameraRefOffset(call.ram).z = 0;
     L192a20:
         r[2].ud[0] = 1;
         call.close(0x30, saves);
@@ -1064,28 +1064,28 @@ namespace dc::game
             return;
     L192a9c:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef80) = f[0];
+        syncCameraRefOffset(call.ram).x = f[0];
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
         if (call.callGuest(8, 0x18a3a0, 0x192ab4)) // GetStackFloat
             return;
     L192ab4:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef84) = f[0];
+        syncCameraRefOffset(call.ram).y = f[0];
         r[4] = r[17];
         if (call.callGuest(8, 0x18a3a0, 0x192ac8)) // GetStackFloat
             return;
     L192ac8:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef88) = f[0];
+        syncCameraRefOffset(call.ram).z = f[0];
         goto L192af0;
     L192ad8:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef80) = 0;
+        syncCameraRefOffset(call.ram).x = 0;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef84) = 0;
+        syncCameraRefOffset(call.ram).y = 0;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3ef88) = 0;
+        syncCameraRefOffset(call.ram).z = 0;
     L192af0:
         r[2].ud[0] = 1;
         call.close(0x30, saves);
@@ -2607,7 +2607,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b368) = 0;
+        edVillagerBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d329d0;
         r[1].ud[0] = 0x1d40000;
@@ -2937,20 +2937,20 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(word(call, 0x1d1b368));
+        r[4].ud[0] = sx(edVillagerBuffer(call.ram).used);
         r[3].ud[0] = sx(r[4].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b360));
+        r[2].ud[0] = sx(edVillagerBuffer(call.ram).base);
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b36c));
+        r[2].ud[0] = sx(edVillagerBuffer(call.ram).size);
         r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b370) = r[3].uw[0];
+        edEventBuffer(call.ram).base = r[3].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b37c) = r[2].uw[0];
+        edEventBuffer(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b378) = 0;
+        edEventBuffer(call.ram).used = 0;
         r[2].ud[0] = 1;
         return;
     }
@@ -2960,20 +2960,20 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(word(call, 0x1d1b378));
+        r[4].ud[0] = sx(edEventBuffer(call.ram).used);
         r[3].ud[0] = sx(r[4].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b370));
+        r[2].ud[0] = sx(edEventBuffer(call.ram).base);
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b37c));
+        r[2].ud[0] = sx(edEventBuffer(call.ram).size);
         r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b380) = r[3].uw[0];
+        edEventExBuffer(call.ram).base = r[3].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b38c) = r[2].uw[0];
+        edEventExBuffer(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b388) = 0;
+        edEventExBuffer(call.ram).used = 0;
         r[2].ud[0] = 1;
         return;
     }

@@ -1989,14 +1989,14 @@ namespace dc::game
     L1e7990:
         r[19] = r[2];
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b3dc));
+        r[2].ud[0] = sx(edMenuBuffer(call.ram).size);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d900b0) = r[19].uw[0];
+        shopCashBuffer(call.ram).base = r[19].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d900bc) = r[2].uw[0];
+        shopCashBuffer(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d900b8) = 0;
+        shopCashBuffer(call.ram).used = 0;
         r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x1e79c4)) // CSaveData::GetDngStatus
             return;
@@ -9447,10 +9447,10 @@ namespace dc::game
             return;
     L1e7fb8:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d900b8));
+        r[2].ud[0] = sx(shopCashBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d900b0));
+        r[2].ud[0] = sx(shopCashBuffer(call.ram).base);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4] = r[16];
         if (call.callGuest(8, 0x22bc00, 0x1e7fdc)) // MenuCalcBufAlignment
@@ -9586,18 +9586,18 @@ namespace dc::game
             return;
     L1e8150:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d900bc));
+        r[2].ud[0] = sx(shopCashBuffer(call.ram).size);
         r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(word(call, 0x1d1b3dc));
+        r[3].ud[0] = sx(edMenuBuffer(call.ram).size);
         r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         word(call, call.sp() + 0xdc) = r[2].uw[0];
         r[2].ud[0] = sx(word(call, call.sp() + 0xdc));
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d900c0) = r[17].uw[0];
+        shopCashBuffer2(call.ram).base = r[17].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d900cc) = r[2].uw[0];
+        shopCashBuffer2(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d900c8) = 0;
+        shopCashBuffer2(call.ram).used = 0;
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = 0x1d90480;
         if (call.callGuest(8, 0x1399d0, 0x1e8194)) // CCharacter::Initialize
@@ -9632,7 +9632,7 @@ namespace dc::game
             return;
     L1e81f8:
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(word(call, 0x1d9053c));
+        r[2].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
         if (r[2].ud[0] != 0)
             goto L1e8224;
         r[2].ud[0] = 0x2a0000;
@@ -9649,12 +9649,12 @@ namespace dc::game
         r[1].ud[0] = 0x1d90000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperMotion));
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e8) = r[2].uw[0];
+        menuCharaFrame(call.ram).motionNo = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e4) = 0;
+        menuCharaFrame(call.ram).motionFlags = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e0) = r[2].uw[0];
+        menuCharaFrame(call.ram).motionOverride = r[2].uw[0];
         r[5].ud[0] = 1;
         if (call.callGuest(8, 0x1e71d0, 0x1e8260)) // SetItemShopTalkMode
             return;
@@ -10573,12 +10573,12 @@ namespace dc::game
         r[1].ud[0] = 0x1d90000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperMotion));
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e8) = r[3].uw[0];
+        menuCharaFrame(call.ram).motionNo = r[3].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e4) = 0;
+        menuCharaFrame(call.ram).motionFlags = 0;
         r[3].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e0) = r[3].uw[0];
+        menuCharaFrame(call.ram).motionOverride = r[3].uw[0];
     L1ed9a0:
         goto out;
     out:
@@ -10622,7 +10622,7 @@ namespace dc::game
         f[2] = word(call, call.sp() + 0x14);
         f[1] = gpWord(call, -0x7e90);
         r[1].ud[0] = 0x1d90000;
-        f[0] = word(call, 0x1d90534);
+        f[0] = menuCharaFrame(call.ram).wordB4;
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         f[0] = bozo::fadd(call.ctx, f[2], f[0]);
         word(call, call.sp() + 0x14) = f[0];

@@ -3474,13 +3474,13 @@ namespace dc::game
             goto L16cbe4;
         r[16].ud[0] = sx(word(call, r[20].uw[0] + 0x8c));
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b36c));
+        r[2].ud[0] = sx(edVillagerBuffer(call.ram).size);
         r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(word(call, 0x1d1b368));
+        r[3].ud[0] = sx(edVillagerBuffer(call.ram).used);
         r[4].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[3].ud[0] = sx(r[3].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b360));
+        r[2].ud[0] = sx(edVillagerBuffer(call.ram).base);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         word(call, call.sp() + 0x710) = r[2].uw[0];
         word(call, call.sp() + 0x71c) = r[4].uw[0];

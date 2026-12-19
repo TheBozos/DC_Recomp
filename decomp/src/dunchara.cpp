@@ -113,7 +113,7 @@ namespace dc::game
             return;
     cleanedList:
         r[1].ud[0] = 0x1f00000;
-        word(call, 0x1f06688) = 0;
+        wEffectModelBuffer(call.ram).used = 0;
     enter:
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = sx(kShotA);
@@ -190,10 +190,10 @@ namespace dc::game
         // The allocator's next free address (its base + 16 x its use).
         const auto next = [&] {
             r[1].ud[0] = 0x1f00000;
-            r[3].ud[0] = sx(word(call, kEffects + 8));
+            r[3].ud[0] = sx(charaModelBuffer(call.ram).used);
             r[4].ud[0] = sx(r[3].uw[0] << 4);
             r[1].ud[0] = 0x1f00000;
-            r[3].ud[0] = sx(word(call, kEffects));
+            r[3].ud[0] = sx(charaModelBuffer(call.ram).base);
         };
         // The file's size at sp + at rounded up to 64 bytes, in 16-byte units, allocated.
         const auto alloc = [&](uint32_t at, uint32_t ret) {
@@ -234,7 +234,7 @@ namespace dc::game
         };
         const auto secondAttr = [&](uint32_t at, uint32_t ret) {
             r[1].ud[0] = 0x1ea0000;
-            r[4].ud[0] = sx(word(call, 0x1ea2f8c));
+            r[4].ud[0] = sx(charaHand(call.ram).rootFrame);
             r[5].ud[0] = sx(call.sp() + at);
             r[6].ud[0] = 1;
             r[7] = {};
@@ -333,7 +333,7 @@ namespace dc::game
             return;
     cleanedList:
         r[1].ud[0] = 0x1f00000;
-        word(call, kEffects + 8) = 0;
+        charaModelBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = sx(kChara);
         if (call.callGuest(8, kCharaInit, 0x1dba4b8)) // CCharacter::Initialize
@@ -522,16 +522,16 @@ namespace dc::game
             return;
     rubyDone:
         r[1].ud[0] = 0x1f00000;
-        r[4].ud[0] = sx(word(call, kEffects + 8));
+        r[4].ud[0] = sx(charaModelBuffer(call.ram).used);
         r[3].ud[0] = sx(r[4].uw[0] << 4);
         r[1].ud[0] = 0x1f00000;
-        r[2].ud[0] = sx(word(call, kEffects));
+        r[2].ud[0] = sx(charaModelBuffer(call.ram).base);
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(0x33450 - r[4].uw[0]);
         r[1].ud[0] = 0x1f00000;
-        word(call, kEffects + 0x10) = r[3].uw[0];
-        word(call, kEffects + 0x1c) = r[2].uw[0];
-        word(call, kEffects + 0x18) = 0;
+        weaponModelBuffer(call.ram).base = r[3].uw[0];
+        weaponModelBuffer(call.ram).size = r[2].uw[0];
+        weaponModelBuffer(call.ram).used = 0;
         r[4] = r[18];
         r[5] = r[17];
         r[6] = r[22];
@@ -733,30 +733,30 @@ namespace dc::game
             goto L1db9e94;
         r[3].ud[0] = 0x40;
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59458) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).colorR2 = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59450) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).colorR = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59459) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).colorG2 = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59451) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).colorG = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e5945a) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).colorB2 = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59452) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).colorB = static_cast<uint8_t>(r[3].uw[0]);
         r[3].ud[0] = 6;
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e5945c) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).glowR2 = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59454) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).glowR = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e5945d) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).glowG2 = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59455) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).glowG = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e5945e) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).glowB2 = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59456) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).glowB = static_cast<uint8_t>(r[3].uw[0]);
         goto L1dba048;
     L1db9e94:
         if (sd(r[6].ud[0]) < 0)
@@ -785,17 +785,17 @@ namespace dc::game
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
         r[2].ud[0] = r[3].ud[0] & 0xff;
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59458) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).colorR2 = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59450) = static_cast<uint8_t>(r[3].uw[0]);
+        weaponFx(call.ram).colorR = static_cast<uint8_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59459) = static_cast<uint8_t>(r[6].uw[0]);
+        weaponFx(call.ram).colorG2 = static_cast<uint8_t>(r[6].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59451) = static_cast<uint8_t>(r[6].uw[0]);
+        weaponFx(call.ram).colorG = static_cast<uint8_t>(r[6].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e5945a) = static_cast<uint8_t>(r[7].uw[0]);
+        weaponFx(call.ram).colorB2 = static_cast<uint8_t>(r[7].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59452) = static_cast<uint8_t>(r[7].uw[0]);
+        weaponFx(call.ram).colorB = static_cast<uint8_t>(r[7].uw[0]);
         if (sd(r[2].ud[0]) < 0)
             goto L1db9f44;
         f[0] = r[2].uw[0];
@@ -816,9 +816,9 @@ namespace dc::game
             return;
     L1db9f78:
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e5945c) = static_cast<uint8_t>(r[2].uw[0]);
+        weaponFx(call.ram).glowR2 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59454) = static_cast<uint8_t>(r[2].uw[0]);
+        weaponFx(call.ram).glowR = static_cast<uint8_t>(r[2].uw[0]);
         if (sd(r[16].ud[0]) < 0)
             goto L1db9fa4;
         f[0] = r[16].uw[0];
@@ -839,9 +839,9 @@ namespace dc::game
             return;
     L1db9fd8:
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e5945d) = static_cast<uint8_t>(r[2].uw[0]);
+        weaponFx(call.ram).glowG2 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59455) = static_cast<uint8_t>(r[2].uw[0]);
+        weaponFx(call.ram).glowG = static_cast<uint8_t>(r[2].uw[0]);
         if (sd(r[17].ud[0]) < 0)
             goto L1dba004;
         f[0] = r[17].uw[0];
@@ -862,9 +862,9 @@ namespace dc::game
             return;
     L1dba038:
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e5945e) = static_cast<uint8_t>(r[2].uw[0]);
+        weaponFx(call.ram).glowB2 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e60000;
-        byte(call, 0x1e59456) = static_cast<uint8_t>(r[2].uw[0]);
+        weaponFx(call.ram).glowB = static_cast<uint8_t>(r[2].uw[0]);
     L1dba048:
         goto out;
     out:

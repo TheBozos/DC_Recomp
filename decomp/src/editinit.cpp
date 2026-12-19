@@ -376,22 +376,22 @@ namespace dc::game
             return;
     L1785d4:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3a058));
+        r[2].ud[0] = sx(dataBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3a050));
+        r[2].ud[0] = sx(dataBuffer(call.ram).base);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0xcf0000;
         r[1].ud[0] = r[1].ud[0] | 0x8500;
         r[2].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b350) = r[2].uw[0];
+        edNPCBuffer(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x40000;
         r[2].ud[0] = r[2].ud[0] | 0xf970;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b35c) = r[2].uw[0];
+        edNPCBuffer(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b358) = 0;
+        edNPCBuffer(call.ram).used = 0;
         r[4].ud[0] = 0x7530;
         r[2].ud[0] = 0x20000;
         r[5].ud[0] = r[2].ud[0] | 0x22e0;
@@ -914,21 +914,21 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x29a9d0;
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d32f80) = r[2].uw[0];
+        debugFont(call.ram).texName = r[2].uw[0];
         r[2].ud[0] = 0x10;
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d32f70) = r[2].uw[0];
+        debugFont(call.ram).x = r[2].uw[0];
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d32f74) = r[2].uw[0];
+        debugFont(call.ram).y = r[2].uw[0];
         r[2].ud[0] = 0x118;
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d32f78) = r[2].uw[0];
+        debugFont(call.ram).boxW = r[2].uw[0];
         r[2].ud[0] = 0xe0;
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d32f7c) = r[2].uw[0];
+        debugFont(call.ram).boxH = r[2].uw[0];
         r[2].ud[0] = 0x40;
         r[1].ud[0] = 0x1d30000;
-        word(call, 0x1d32f84) = r[2].uw[0];
+        debugFont(call.ram).texAlpha = r[2].uw[0];
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d32f70;
         if (call.callGuest(8, 0x170260, 0x178d94))
@@ -1098,13 +1098,13 @@ namespace dc::game
         r[2].ud[0] = 1;
         w.edReady = r[2].uw[0];
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(word(call, 0x1d3a058));
+        r[4].ud[0] = sx(dataBuffer(call.ram).used);
         r[3].ud[0] = sx(r[4].uw[0] << 4);
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3a050));
+        r[2].ud[0] = sx(dataBuffer(call.ram).base);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, 0x1d3a05c));
+        r[2].ud[0] = sx(dataBuffer(call.ram).size);
         r[17].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
         r[1].ud[0] = 0x40000;
         r[1].ud[0] = r[1].ud[0] | 0xf970;
@@ -1132,23 +1132,23 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
     L17900c:
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b350) = r[16].uw[0];
+        edNPCBuffer(call.ram).base = r[16].uw[0];
         r[2].ud[0] = sx(r[17].uw[0] - 0x4);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b35c) = r[2].uw[0];
+        edNPCBuffer(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b358) = 0;
+        edNPCBuffer(call.ram).used = 0;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b360) = r[16].uw[0];
+        edVillagerBuffer(call.ram).base = r[16].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b36c) = r[2].uw[0];
+        edVillagerBuffer(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b368) = 0;
+        edVillagerBuffer(call.ram).used = 0;
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b358));
+        r[2].ud[0] = sx(edNPCBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b350));
+        r[2].ud[0] = sx(edNPCBuffer(call.ram).base);
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 1));
         r[2].ud[0] = sx(r[2].uw[0] << 4);
@@ -1315,10 +1315,10 @@ namespace dc::game
         r[1].ud[0] = 0x1d20000;
         editEventMes1(call.ram).glyphBuf = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b398));
+        r[2].ud[0] = sx(edMesBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b390));
+        r[2].ud[0] = sx(edMesBuffer(call.ram).base);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x200);
         if (call.callGuest(8, 0x1777d0, 0x1792bc)) // GetEditDataDir__FPc
@@ -1406,10 +1406,10 @@ namespace dc::game
             return;
     L1793cc:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b398));
+        r[2].ud[0] = sx(edMesBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b390));
+        r[2].ud[0] = sx(edMesBuffer(call.ram).base);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29aa70;
@@ -1482,10 +1482,10 @@ namespace dc::game
             return;
     L1794dc:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b398));
+        r[2].ud[0] = sx(edMesBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b390));
+        r[2].ud[0] = sx(edMesBuffer(call.ram).base);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = 0x270000;
         r[5].ud[0] = 0x2693c0;
@@ -2314,10 +2314,10 @@ namespace dc::game
             goto L181bbc;
         }
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b358));
+        r[2].ud[0] = sx(edNPCBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b350));
+        r[2].ud[0] = sx(edNPCBuffer(call.ram).base);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         w.edPtsBuffer = r[2].uw[0];
         r[4].ud[0] = sx(call.sp() + 0x280);
@@ -3557,7 +3557,7 @@ namespace dc::game
         r[2].ud[0] = 0x1d40000;
         r[17].ud[0] = 0x1d3a060;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3a068) = 0;
+        charaBuffer(call.ram).used = 0;
     L1814b4:
         r[5].ud[0] = sx(world().readBuffer);
         r[6] = {};

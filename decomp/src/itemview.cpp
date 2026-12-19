@@ -219,10 +219,10 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] + 0x10);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8d90) = r[2].uw[0];
+        menuItemCashBuffer(call.ram).base = r[2].uw[0];
         r[2].ud[0] = 0x6080;
-        word(call, 0x1da8d9c) = 0x6080;
-        word(call, 0x1da8d98) = 0;
+        menuItemCashBuffer(call.ram).size = 0x6080;
+        menuItemCashBuffer(call.ram).used = 0;
         r[2].ud[0] = 1;
         world().itemViewLoaded = 1;
         r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));

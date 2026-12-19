@@ -107,13 +107,13 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7551c) = 0;
+        mgWindowRect(call.ram).height = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75518) = 0;
+        mgWindowRect(call.ram).width = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75514) = 0;
+        mgWindowRect(call.ram).y = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75510) = 0;
+        mgWindowRect(call.ram).x = 0;
         r[1].ud[0] = 0x1c70000;
         mgRenderInfo(call.ram).word314 = 0;
         r[1].ud[0] = 0x1c70000;
@@ -1355,7 +1355,7 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d90520) = r[2].uw[0];
+        menuCharaFrame(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = 0x1d9055c;
         r[5] = {};
@@ -1395,7 +1395,7 @@ namespace dc::game
     L2a0da8:
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = 0x1d90480;
-        r[25].ud[0] = sx(word(call, 0x1d90520));
+        r[25].ud[0] = sx(menuCharaFrame(call.ram).vtable);
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0dc0))
             return;
@@ -1564,7 +1564,7 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daaaa0) = r[2].uw[0];
+        menuWepLevelUp(call.ram).objectTable = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1daaadc;
         r[5] = {};
@@ -1604,7 +1604,7 @@ namespace dc::game
     L2a0fe8:
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1daaa00;
-        r[25].ud[0] = sx(word(call, 0x1daaaa0));
+        r[25].ud[0] = sx(menuWepLevelUp(call.ram).objectTable);
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a1000))
             return;

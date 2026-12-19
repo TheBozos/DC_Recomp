@@ -6008,7 +6008,7 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[2] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = sx(word(call, 0x1d910e8));
+        r[5].ud[0] = sx(menuCharaFrame(call.ram).motionNo);
         r[2].ud[0] = 0x290000;
         r[4].ud[0] = 0x293a98;
         r[3].ud[0] = sx(call.sp() + 0x30);
@@ -6045,12 +6045,12 @@ namespace dc::game
         if (r[3].ud[0] == r[5].ud[0])
             goto L20dfd4;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e8) = r[3].uw[0];
+        menuCharaFrame(call.ram).motionNo = r[3].uw[0];
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e4) = 0;
+        menuCharaFrame(call.ram).motionFlags = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1d90000;
-        word(call, 0x1d910e0) = r[2].uw[0];
+        menuCharaFrame(call.ram).motionOverride = r[2].uw[0];
         r[5] = r[3];
     L20dfd4:
         r[2].ud[0] = 0x1d90000;
@@ -7663,10 +7663,10 @@ namespace dc::game
         goto L22bbf0;
     L22bbd8:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b3d8));
+        r[2].ud[0] = sx(edMenuBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b3d0));
+        r[2].ud[0] = sx(edMenuBuffer(call.ram).base);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
     L22bbf0:
         return;

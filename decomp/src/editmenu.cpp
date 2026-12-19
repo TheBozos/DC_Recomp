@@ -525,9 +525,9 @@ namespace dc::game
             return;
     reading:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b3d8));
+        r[2].ud[0] = sx(edMenuBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(word(call, 0x1d1b3d0));
+        r[2].ud[0] = sx(edMenuBuffer(call.ram).base);
         r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29e2f8); // "emenu.pak"

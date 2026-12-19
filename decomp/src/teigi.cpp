@@ -7,6 +7,7 @@
 // counts and colours are native too (world.h: teigi..., dun...Colour).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -117,9 +118,9 @@ namespace dc::game
             return;
     aligned:
         r[1].ud[0] = 0x1f00000;
-        r[2].ud[0] = sx(word(call, kAllocator + 8));
+        r[2].ud[0] = sx(mapModelBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(word(call, kAllocator));
+        r[2].ud[0] = sx(mapModelBuffer(call.ram).base);
         r[20].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4] = r[16];
         r[5] = r[20];

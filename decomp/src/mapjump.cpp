@@ -8,6 +8,7 @@
 // band whose messages are loaded left guest RAM for the native world (world.h: mapJumpLoaded, mapJumpMessages).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -190,12 +191,12 @@ namespace dc::game
         if (r[16].ud[0] == r[2].ud[0])
             goto textures;
         r[1].ud[0] = 0x1f00000;
-        word(call, kMesAlloc + 8) = 0;
+        btSteebMesBuffer(call.ram).used = 0;
         r[1].ud[0] = 0x1f00000;
-        r[2].ud[0] = sx(word(call, kMesAlloc + 8));
+        r[2].ud[0] = sx(btSteebMesBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1f00000;
-        r[2].ud[0] = sx(word(call, kMesAlloc));
+        r[2].ud[0] = sx(btSteebMesBuffer(call.ram).base);
         r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sbyte(call, r[4].uw[0]);
         r[2].ud[0] = 6;
@@ -284,7 +285,7 @@ namespace dc::game
             return;
     named:
         r[1].ud[0] = 0x1f00000;
-        word(call, kMapAlloc + 8) = 0;
+        mapModelBuffer(call.ram).used = 0;
         r[16].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = sx(w.dunDataBuffer);
         world().readBuffer = r[2].uw[0];
@@ -485,20 +486,20 @@ namespace dc::game
             return;
     motionBig:
         r[1].ud[0] = 0x1f00000;
-        r[4].ud[0] = sx(word(call, kMapAlloc + 8));
+        r[4].ud[0] = sx(mapModelBuffer(call.ram).used);
         r[3].ud[0] = sx(r[4].uw[0] << 4);
         r[1].ud[0] = 0x1f00000;
-        r[2].ud[0] = sx(word(call, kMapAlloc));
+        r[2].ud[0] = sx(mapModelBuffer(call.ram).base);
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = 0xa0000;
         r[5].ud[0] = 0xa7f80;
         r[2].ud[0] = sx(r[5].uw[0] - r[4].uw[0]);
         r[1].ud[0] = 0x1f00000;
-        word(call, 0x1f066d0) = r[3].uw[0];
+        monstorModelBuffer(call.ram).base = r[3].uw[0];
         r[1].ud[0] = 0x1f00000;
-        word(call, 0x1f066dc) = r[2].uw[0];
+        monstorModelBuffer(call.ram).size = r[2].uw[0];
         r[1].ud[0] = 0x1f00000;
-        word(call, 0x1f066d8) = 0;
+        monstorModelBuffer(call.ram).used = 0;
         world().readBuffer = r[16].uw[0];
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29b6a0);
@@ -630,10 +631,10 @@ namespace dc::game
             return;
     L184fd8:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b358));
+        r[2].ud[0] = sx(edNPCBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d1b350));
+        r[2].ud[0] = sx(edNPCBuffer(call.ram).base);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x50);
         r[2].ud[0] = 0x2a0000;

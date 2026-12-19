@@ -1802,7 +1802,7 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8280));
+        r[2].ud[0] = sx(mcAccess(call.ram).slot);
         r[1].ud[0] = 0x1db0000;
         world().saveMenu.slot = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
@@ -1895,7 +1895,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8280));
+        r[3].ud[0] = sx(mcAccess(call.ram).slot);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 2);
@@ -1965,7 +1965,7 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         world().saveMenu.step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8280));
+        r[2].ud[0] = sx(mcAccess(call.ram).slot);
         r[1].ud[0] = 0x1db0000;
         world().saveMenu.slot = r[2].uw[0];
         r[4].ud[0] = 2;
@@ -1995,7 +1995,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da8280));
+        r[4].ud[0] = sx(mcAccess(call.ram).slot);
         r[2].ud[0] = sx(r[4].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 2);
@@ -2053,9 +2053,9 @@ namespace dc::game
             return;
     L222228:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8284));
+        r[2].ud[0] = sx(mcAccess(call.ram).savedSlot);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8284) = r[2].uw[0];
+        mcAccess(call.ram).savedSlot = r[2].uw[0];
     L222238:
         r[2].ud[0] = 1;
         goto out;

@@ -13,6 +13,19 @@
 
 namespace dc::decomp
 {
+    // An object's bytes in one place: all in a native block's home (or the blocks after it, one after the other), or
+    // all in guest RAM; null when it lies across a native region's end, part native and part guest (its fields are then
+    // looked up one by one). Only the region's whole host pages move, so where its ends fall depends on guest RAM's host
+    // alignment: the views of objects near one take this path (tools/recview.py).
+    inline uint8_t *viewWhole(uint8_t *ram, uint32_t address, uint32_t size)
+    {
+        if (uint8_t *p = nativeAt(address, size))
+            return p;
+        if (!nativeAt(address, 1) && !nativeAt(address + size - 1, 1))
+            return at(ram, address, size);
+        return nullptr;
+    }
+
     // <views>
     // <view MgRenderInfo>
     // The renderer's state (mgRenderInfo, 0x1C75520..0x1C75870 in .bss; the MG* routines): a typed view.
@@ -139,8 +152,68 @@ namespace dc::decomp
     static_assert(offsetof(MgRenderInfo, fogG) == 0x339);
     static_assert(offsetof(MgRenderInfo, fogB) == 0x33A);
     static_assert(offsetof(MgRenderInfo, skyFlag) == 0x340);
+    // MgRenderInfo by its fields, each looked up on its own: an object across a native region's end (above).
+    struct MgRenderInfoFields
+    {
+        uint32_t &projection;
+        uint32_t &viewMat02;
+        uint32_t &viewMat12;
+        uint32_t &viewMat22;
+        uint32_t &projScaleX;
+        uint32_t &projScaleY;
+        uint32_t &depthScale;
+        uint32_t &screenCenterX;
+        uint32_t &screenCenterY;
+        uint32_t &depthOffset;
+        uint32_t &nearVecX;
+        uint32_t &nearVecY;
+        uint32_t &nearDist;
+        uint32_t &farVecX;
+        uint32_t &farVecY;
+        uint32_t &farDist;
+        uint32_t &eyeX;
+        uint32_t &eyeY;
+        uint32_t &eyeZ;
+        uint32_t &eyeW;
+        uint32_t &cameraPitch;
+        uint32_t &cameraYaw;
+        uint32_t &farVec2X;
+        uint32_t &farVec2Y;
+        uint32_t &farVec2Z;
+        uint32_t &farVec2W;
+        uint32_t &nearVec2X;
+        uint32_t &nearVec2Y;
+        uint32_t &nearVec2Z;
+        uint32_t &nearVec2W;
+        uint32_t &screen00;
+        uint32_t &screen11;
+        uint32_t &screen22;
+        uint32_t &screen30;
+        uint32_t &screen31;
+        uint32_t &screen32;
+        uint32_t &screen33;
+        uint32_t &word310;
+        uint32_t &word314;
+        uint32_t &scissorForce;
+        uint32_t &word31C;
+        uint32_t &drawMode;
+        uint32_t &word324;
+        uint32_t &fogOffset;
+        uint32_t &fogScale;
+        uint32_t &fogMin;
+        uint32_t &fogMax;
+        uint8_t &fogR;
+        uint8_t &fogG;
+        uint8_t &fogB;
+        uint32_t &skyFlag;
+    };
     constexpr uint32_t kMgRenderInfo = 0x1C75520;
-    inline MgRenderInfo &mgRenderInfo(uint8_t *ram) { return *Ptr<MgRenderInfo>{ram, kMgRenderInfo}; }
+    inline MgRenderInfoFields mgRenderInfo(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMgRenderInfo, sizeof(MgRenderInfo)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x98), *reinterpret_cast<uint32_t *>(p + 0xA8), *reinterpret_cast<uint32_t *>(p + 0xB8), *reinterpret_cast<uint32_t *>(p + 0x1A0), *reinterpret_cast<uint32_t *>(p + 0x1A4), *reinterpret_cast<uint32_t *>(p + 0x1A8), *reinterpret_cast<uint32_t *>(p + 0x1B0), *reinterpret_cast<uint32_t *>(p + 0x1B4), *reinterpret_cast<uint32_t *>(p + 0x1B8), *reinterpret_cast<uint32_t *>(p + 0x1C0), *reinterpret_cast<uint32_t *>(p + 0x1C4), *reinterpret_cast<uint32_t *>(p + 0x1C8), *reinterpret_cast<uint32_t *>(p + 0x1D0), *reinterpret_cast<uint32_t *>(p + 0x1D4), *reinterpret_cast<uint32_t *>(p + 0x1D8), *reinterpret_cast<uint32_t *>(p + 0x1E0), *reinterpret_cast<uint32_t *>(p + 0x1E4), *reinterpret_cast<uint32_t *>(p + 0x1E8), *reinterpret_cast<uint32_t *>(p + 0x1EC), *reinterpret_cast<uint32_t *>(p + 0x200), *reinterpret_cast<uint32_t *>(p + 0x204), *reinterpret_cast<uint32_t *>(p + 0x210), *reinterpret_cast<uint32_t *>(p + 0x214), *reinterpret_cast<uint32_t *>(p + 0x218), *reinterpret_cast<uint32_t *>(p + 0x21C), *reinterpret_cast<uint32_t *>(p + 0x220), *reinterpret_cast<uint32_t *>(p + 0x224), *reinterpret_cast<uint32_t *>(p + 0x228), *reinterpret_cast<uint32_t *>(p + 0x22C), *reinterpret_cast<uint32_t *>(p + 0x270), *reinterpret_cast<uint32_t *>(p + 0x284), *reinterpret_cast<uint32_t *>(p + 0x298), *reinterpret_cast<uint32_t *>(p + 0x2A0), *reinterpret_cast<uint32_t *>(p + 0x2A4), *reinterpret_cast<uint32_t *>(p + 0x2A8), *reinterpret_cast<uint32_t *>(p + 0x2AC), *reinterpret_cast<uint32_t *>(p + 0x310), *reinterpret_cast<uint32_t *>(p + 0x314), *reinterpret_cast<uint32_t *>(p + 0x318), *reinterpret_cast<uint32_t *>(p + 0x31C), *reinterpret_cast<uint32_t *>(p + 0x320), *reinterpret_cast<uint32_t *>(p + 0x324), *reinterpret_cast<uint32_t *>(p + 0x328), *reinterpret_cast<uint32_t *>(p + 0x32C), *reinterpret_cast<uint32_t *>(p + 0x330), *reinterpret_cast<uint32_t *>(p + 0x334), *reinterpret_cast<uint8_t *>(p + 0x338), *reinterpret_cast<uint8_t *>(p + 0x339), *reinterpret_cast<uint8_t *>(p + 0x33A), *reinterpret_cast<uint32_t *>(p + 0x340)};
+        return {*Ptr<uint32_t>{ram, kMgRenderInfo + 0x0}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x98}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0xA8}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0xB8}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1A0}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1A4}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1A8}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1B0}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1B4}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1B8}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1C0}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1C4}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1C8}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1D0}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1D4}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1D8}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1E0}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1E4}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1E8}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x1EC}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x200}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x204}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x210}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x214}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x218}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x21C}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x220}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x224}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x228}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x22C}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x270}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x284}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x298}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x2A0}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x2A4}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x2A8}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x2AC}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x310}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x314}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x318}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x31C}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x320}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x324}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x328}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x32C}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x330}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x334}, *Ptr<uint8_t>{ram, kMgRenderInfo + 0x338}, *Ptr<uint8_t>{ram, kMgRenderInfo + 0x339}, *Ptr<uint8_t>{ram, kMgRenderInfo + 0x33A}, *Ptr<uint32_t>{ram, kMgRenderInfo + 0x340}};
+    }
     // </view MgRenderInfo>
 
     // <view ShopMenu>
@@ -630,73 +703,6 @@ namespace dc::decomp
     inline DngMessMan &dngMessMan(uint8_t *ram) { return *Ptr<DngMessMan>{ram, kDngMessMan}; }
     // </view DngMessMan>
 
-    // <view CharaMain>
-    // The dungeon's main character object (a CCharacter on a CObject, 0x1EA1D20..0x1EA2ED0 in .bss; src/btmini.cpp, btstatus.cpp, btsystemscript.cpp, charakeys.cpp, dunbattle.cpp, duncamera.cpp and others): a typed view.
-    struct CharaMain
-    {
-        uint8_t gap000[0xA0];
-        uint32_t vtable; // + 0xA0: the derived class's vtable pointer (0x2A12B0), set by the static constructor
-        uint8_t gap0A4[0x18];
-        uint32_t rootFrame; // + 0xBC: the model's root CFrame pointer (parts are searched by name in it; the motion's target)
-        uint32_t partFrame; // + 0xC0: a second CFrame pointer, searched by name in motionDrive
-        uint8_t gap0C4[0x22C];
-        uint32_t word2F0; // + 0x2F0: used by BattleActionDrink, BattleActionThlow, BtCheckDamageProc, BtGetGateKey_Loop, GoroKey_On, GoroKey_Play, MoveChara, ToanKey_On, ToanKey_Play, UngagaKey_On, UngagaKey_Play (a float: 136.0 or a value from the key data)
-        uint8_t gap2F4[0x20];
-        uint32_t frameHeld; // + 0x314: 1 while motionDrive holds the main character's named frame (target set, no weapon flag), else 0
-        uint32_t heldFrame; // + 0x318: the main character's frame (CFrame pointer) found by name for frameHeld
-        uint8_t gap31C[0x14];
-        uint32_t word330; // + 0x330: set to 2 together with frameHeld; used by motionDrive
-        uint8_t gap334[0x10];
-        uint32_t keyData; // + 0x344: pointer to the key data record passed to keyCtrl (its fields are read as ints turned to float)
-        uint8_t gap348[0x918];
-        uint32_t motionOverride; // + 0xC60: a float written to the motion entry's +8 when above 0 (-1.0 = none)
-        uint32_t motionFlags; // + 0xC64: motion flags checked by Step (bit 1: clear the entry's step values; 2: clear them past a limit; 4: restart, cleared after use)
-        uint32_t motionNo; // + 0xC68: the motion number played (negative = none), set from the battle action (0x1DC448C)
-        uint8_t gapC6C[0x544];
-    };
-    static_assert(sizeof(CharaMain) == 0x11B0);
-    static_assert(offsetof(CharaMain, vtable) == 0xA0);
-    static_assert(offsetof(CharaMain, rootFrame) == 0xBC);
-    static_assert(offsetof(CharaMain, partFrame) == 0xC0);
-    static_assert(offsetof(CharaMain, word2F0) == 0x2F0);
-    static_assert(offsetof(CharaMain, frameHeld) == 0x314);
-    static_assert(offsetof(CharaMain, heldFrame) == 0x318);
-    static_assert(offsetof(CharaMain, word330) == 0x330);
-    static_assert(offsetof(CharaMain, keyData) == 0x344);
-    static_assert(offsetof(CharaMain, motionOverride) == 0xC60);
-    static_assert(offsetof(CharaMain, motionFlags) == 0xC64);
-    static_assert(offsetof(CharaMain, motionNo) == 0xC68);
-    // the player's character object in the dungeon
-    constexpr uint32_t kCharaMain = 0x1EA1D20;
-    inline CharaMain &charaMain(uint8_t *ram) { return *Ptr<CharaMain>{ram, kCharaMain}; }
-    // </view CharaMain>
-
-    // <view DbgMsg>
-    // The dungeon's debug text font (a CDebugFont, 0x1EB60D0..0x1EB62EC in .bss; src/debugmenu.cpp, dunmain.cpp): a typed view.
-    struct DbgMsg
-    {
-        uint32_t x; // + 0x00: the font's x origin (32 from GameInit)
-        uint32_t y; // + 0x04: the font's y origin (80 from GameInit)
-        uint32_t boxW; // + 0x08: the drawn area's width (256 from GameInit)
-        uint32_t boxH; // + 0x0C: the drawn area's height (224 from GameInit)
-        uint32_t texName; // + 0x10: pointer to the font texture's name (0x1DC2E68), given to GetTexture
-        uint32_t texAlpha; // + 0x14: the font texture's alpha byte (96 from GameInit), written to the GS TEXA register
-        uint32_t textLen; // + 0x18: the length of the text in the buffer at +0x1C (AddStr appends there)
-        uint8_t gap01C[0x200];
-    };
-    static_assert(sizeof(DbgMsg) == 0x21C);
-    static_assert(offsetof(DbgMsg, x) == 0x0);
-    static_assert(offsetof(DbgMsg, y) == 0x4);
-    static_assert(offsetof(DbgMsg, boxW) == 0x8);
-    static_assert(offsetof(DbgMsg, boxH) == 0xC);
-    static_assert(offsetof(DbgMsg, texName) == 0x10);
-    static_assert(offsetof(DbgMsg, texAlpha) == 0x14);
-    static_assert(offsetof(DbgMsg, textLen) == 0x18);
-    // the debug information's text font
-    constexpr uint32_t kDbgMsg = 0x1EB60D0;
-    inline DbgMsg &dbgMsg(uint8_t *ram) { return *Ptr<DbgMsg>{ram, kDbgMsg}; }
-    // </view DbgMsg>
-
     // <view MidiState>
     // The sound library's MIDI state (midi_state, 0x1CE8240..0x1CE8640 in .bss; src/csound.cpp, motion.cpp): eight sound banks of 0x80 bytes and the channels' fades: a typed view.
     struct MidiState
@@ -844,9 +850,78 @@ namespace dc::decomp
     static_assert(offsetof(MidiState, fadeChBTarget) == 0x3F0);
     static_assert(offsetof(MidiState, fadeChBVolume) == 0x3F4);
     static_assert(offsetof(MidiState, fadeChBStep) == 0x3F8);
+    // MidiState by its fields, each looked up on its own: an object across a native region's end (above).
+    struct MidiStateFields
+    {
+        uint32_t &bankAData;
+        uint32_t &bankAOffset;
+        uint32_t &bankACount;
+        uint32_t &fadeCh0On;
+        uint32_t &fadeCh0Target;
+        uint32_t &fadeCh0Volume;
+        uint32_t &fadeCh0Step;
+        uint32_t &bankCData;
+        uint32_t &bankCOffset;
+        uint32_t &bankCCount;
+        uint32_t &fadeChFOn;
+        uint32_t &fadeChFTarget;
+        uint32_t &fadeChFVolume;
+        uint32_t &fadeChFStep;
+        uint32_t &bankEData;
+        uint32_t &bankEOffset;
+        uint32_t &bankECount;
+        uint32_t &fadeCh1On;
+        uint32_t &fadeCh1Target;
+        uint32_t &fadeCh1Volume;
+        uint32_t &fadeCh1Step;
+        uint32_t &bankGData;
+        uint32_t &bankGOffset;
+        uint32_t &bankGCount;
+        uint32_t &fadeChAOn;
+        uint32_t &fadeChATarget;
+        uint32_t &fadeChAVolume;
+        uint32_t &fadeChAStep;
+        uint32_t &bankIData;
+        uint32_t &bankIOffset;
+        uint32_t &bankICount;
+        uint32_t &fadeCh2On;
+        uint32_t &fadeCh2Target;
+        uint32_t &fadeCh2Volume;
+        uint32_t &fadeCh2Step;
+        uint32_t &fadeChEOn;
+        uint32_t &fadeChETarget;
+        uint32_t &fadeChEVolume;
+        uint32_t &fadeChEStep;
+        uint32_t &bankMData;
+        uint32_t &bankMOffset;
+        uint32_t &bankMCount;
+        uint32_t &fadeChDOn;
+        uint32_t &fadeChDTarget;
+        uint32_t &fadeChDVolume;
+        uint32_t &fadeChDStep;
+        uint32_t &bankQData;
+        uint32_t &bankQOffset;
+        uint32_t &bankQCount;
+        uint32_t &fadeChCOn;
+        uint32_t &fadeChCTarget;
+        uint32_t &fadeChCVolume;
+        uint32_t &fadeChCStep;
+        uint32_t &bankSData;
+        uint32_t &bankSOffset;
+        uint32_t &bankSCount;
+        uint32_t &fadeChBOn;
+        uint32_t &fadeChBTarget;
+        uint32_t &fadeChBVolume;
+        uint32_t &fadeChBStep;
+    };
     // the sound driver's eight MIDI banks and nine channel fades
     constexpr uint32_t kMidiState = 0x1CE8240;
-    inline MidiState &midiState(uint8_t *ram) { return *Ptr<MidiState>{ram, kMidiState}; }
+    inline MidiStateFields midiState(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMidiState, sizeof(MidiState)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x58), *reinterpret_cast<uint32_t *>(p + 0x5C), *reinterpret_cast<uint32_t *>(p + 0x60), *reinterpret_cast<uint32_t *>(p + 0x64), *reinterpret_cast<uint32_t *>(p + 0x68), *reinterpret_cast<uint32_t *>(p + 0x80), *reinterpret_cast<uint32_t *>(p + 0x84), *reinterpret_cast<uint32_t *>(p + 0xD8), *reinterpret_cast<uint32_t *>(p + 0xEC), *reinterpret_cast<uint32_t *>(p + 0xF0), *reinterpret_cast<uint32_t *>(p + 0xF4), *reinterpret_cast<uint32_t *>(p + 0xF8), *reinterpret_cast<uint32_t *>(p + 0x100), *reinterpret_cast<uint32_t *>(p + 0x104), *reinterpret_cast<uint32_t *>(p + 0x158), *reinterpret_cast<uint32_t *>(p + 0x15C), *reinterpret_cast<uint32_t *>(p + 0x160), *reinterpret_cast<uint32_t *>(p + 0x164), *reinterpret_cast<uint32_t *>(p + 0x168), *reinterpret_cast<uint32_t *>(p + 0x180), *reinterpret_cast<uint32_t *>(p + 0x184), *reinterpret_cast<uint32_t *>(p + 0x1D8), *reinterpret_cast<uint32_t *>(p + 0x1EC), *reinterpret_cast<uint32_t *>(p + 0x1F0), *reinterpret_cast<uint32_t *>(p + 0x1F4), *reinterpret_cast<uint32_t *>(p + 0x1F8), *reinterpret_cast<uint32_t *>(p + 0x200), *reinterpret_cast<uint32_t *>(p + 0x204), *reinterpret_cast<uint32_t *>(p + 0x258), *reinterpret_cast<uint32_t *>(p + 0x25C), *reinterpret_cast<uint32_t *>(p + 0x260), *reinterpret_cast<uint32_t *>(p + 0x264), *reinterpret_cast<uint32_t *>(p + 0x268), *reinterpret_cast<uint32_t *>(p + 0x26C), *reinterpret_cast<uint32_t *>(p + 0x270), *reinterpret_cast<uint32_t *>(p + 0x274), *reinterpret_cast<uint32_t *>(p + 0x278), *reinterpret_cast<uint32_t *>(p + 0x280), *reinterpret_cast<uint32_t *>(p + 0x284), *reinterpret_cast<uint32_t *>(p + 0x2D8), *reinterpret_cast<uint32_t *>(p + 0x2EC), *reinterpret_cast<uint32_t *>(p + 0x2F0), *reinterpret_cast<uint32_t *>(p + 0x2F4), *reinterpret_cast<uint32_t *>(p + 0x2F8), *reinterpret_cast<uint32_t *>(p + 0x300), *reinterpret_cast<uint32_t *>(p + 0x304), *reinterpret_cast<uint32_t *>(p + 0x358), *reinterpret_cast<uint32_t *>(p + 0x36C), *reinterpret_cast<uint32_t *>(p + 0x370), *reinterpret_cast<uint32_t *>(p + 0x374), *reinterpret_cast<uint32_t *>(p + 0x378), *reinterpret_cast<uint32_t *>(p + 0x380), *reinterpret_cast<uint32_t *>(p + 0x384), *reinterpret_cast<uint32_t *>(p + 0x3D8), *reinterpret_cast<uint32_t *>(p + 0x3EC), *reinterpret_cast<uint32_t *>(p + 0x3F0), *reinterpret_cast<uint32_t *>(p + 0x3F4), *reinterpret_cast<uint32_t *>(p + 0x3F8)};
+        return {*Ptr<uint32_t>{ram, kMidiState + 0x0}, *Ptr<uint32_t>{ram, kMidiState + 0x4}, *Ptr<uint32_t>{ram, kMidiState + 0x58}, *Ptr<uint32_t>{ram, kMidiState + 0x5C}, *Ptr<uint32_t>{ram, kMidiState + 0x60}, *Ptr<uint32_t>{ram, kMidiState + 0x64}, *Ptr<uint32_t>{ram, kMidiState + 0x68}, *Ptr<uint32_t>{ram, kMidiState + 0x80}, *Ptr<uint32_t>{ram, kMidiState + 0x84}, *Ptr<uint32_t>{ram, kMidiState + 0xD8}, *Ptr<uint32_t>{ram, kMidiState + 0xEC}, *Ptr<uint32_t>{ram, kMidiState + 0xF0}, *Ptr<uint32_t>{ram, kMidiState + 0xF4}, *Ptr<uint32_t>{ram, kMidiState + 0xF8}, *Ptr<uint32_t>{ram, kMidiState + 0x100}, *Ptr<uint32_t>{ram, kMidiState + 0x104}, *Ptr<uint32_t>{ram, kMidiState + 0x158}, *Ptr<uint32_t>{ram, kMidiState + 0x15C}, *Ptr<uint32_t>{ram, kMidiState + 0x160}, *Ptr<uint32_t>{ram, kMidiState + 0x164}, *Ptr<uint32_t>{ram, kMidiState + 0x168}, *Ptr<uint32_t>{ram, kMidiState + 0x180}, *Ptr<uint32_t>{ram, kMidiState + 0x184}, *Ptr<uint32_t>{ram, kMidiState + 0x1D8}, *Ptr<uint32_t>{ram, kMidiState + 0x1EC}, *Ptr<uint32_t>{ram, kMidiState + 0x1F0}, *Ptr<uint32_t>{ram, kMidiState + 0x1F4}, *Ptr<uint32_t>{ram, kMidiState + 0x1F8}, *Ptr<uint32_t>{ram, kMidiState + 0x200}, *Ptr<uint32_t>{ram, kMidiState + 0x204}, *Ptr<uint32_t>{ram, kMidiState + 0x258}, *Ptr<uint32_t>{ram, kMidiState + 0x25C}, *Ptr<uint32_t>{ram, kMidiState + 0x260}, *Ptr<uint32_t>{ram, kMidiState + 0x264}, *Ptr<uint32_t>{ram, kMidiState + 0x268}, *Ptr<uint32_t>{ram, kMidiState + 0x26C}, *Ptr<uint32_t>{ram, kMidiState + 0x270}, *Ptr<uint32_t>{ram, kMidiState + 0x274}, *Ptr<uint32_t>{ram, kMidiState + 0x278}, *Ptr<uint32_t>{ram, kMidiState + 0x280}, *Ptr<uint32_t>{ram, kMidiState + 0x284}, *Ptr<uint32_t>{ram, kMidiState + 0x2D8}, *Ptr<uint32_t>{ram, kMidiState + 0x2EC}, *Ptr<uint32_t>{ram, kMidiState + 0x2F0}, *Ptr<uint32_t>{ram, kMidiState + 0x2F4}, *Ptr<uint32_t>{ram, kMidiState + 0x2F8}, *Ptr<uint32_t>{ram, kMidiState + 0x300}, *Ptr<uint32_t>{ram, kMidiState + 0x304}, *Ptr<uint32_t>{ram, kMidiState + 0x358}, *Ptr<uint32_t>{ram, kMidiState + 0x36C}, *Ptr<uint32_t>{ram, kMidiState + 0x370}, *Ptr<uint32_t>{ram, kMidiState + 0x374}, *Ptr<uint32_t>{ram, kMidiState + 0x378}, *Ptr<uint32_t>{ram, kMidiState + 0x380}, *Ptr<uint32_t>{ram, kMidiState + 0x384}, *Ptr<uint32_t>{ram, kMidiState + 0x3D8}, *Ptr<uint32_t>{ram, kMidiState + 0x3EC}, *Ptr<uint32_t>{ram, kMidiState + 0x3F0}, *Ptr<uint32_t>{ram, kMidiState + 0x3F4}, *Ptr<uint32_t>{ram, kMidiState + 0x3F8}};
+    }
     // </view MidiState>
 
     // <view ClsMes>
@@ -1213,9 +1288,88 @@ namespace dc::decomp
     static_assert(offsetof(BtActStatus, bombWait) == 0x148);
     static_assert(offsetof(BtActStatus, gaugeGainBlock) == 0x14A);
     static_assert(offsetof(BtActStatus, attackCooldown) == 0x14C);
+    // BtActStatus by its fields, each looked up on its own: an object across a native region's end (above).
+    struct BtActStatusFields
+    {
+        uint32_t &charaOn;
+        uint32_t &lastMotion;
+        uint32_t &lastMotion2;
+        uint32_t &motion;
+        uint32_t &attackRunning;
+        uint32_t &attackKind;
+        uint32_t &buttonReleased;
+        uint32_t &attackScale;
+        uint32_t &hitRecover;
+        uint32_t &attackGuard;
+        uint32_t &effectState;
+        uint32_t &jumpVelX;
+        uint32_t &jumpVelY;
+        uint32_t &jumpVelZ;
+        uint32_t &jumping;
+        uint32_t &groundGap;
+        uint32_t &gauge;
+        uint32_t &gaugeFullBlink;
+        uint32_t &shadowOn;
+        uint32_t &weaponDrawn;
+        uint32_t &effectStarted;
+        uint32_t &word60;
+        uint16_t &padOn;
+        uint16_t &half66;
+        uint32_t &pushed;
+        uint32_t &word6C;
+        uint32_t &attackProtect;
+        uint32_t &tipX;
+        uint32_t &tipY;
+        uint32_t &tipZ;
+        uint16_t &floorAttrB;
+        uint16_t &floorAttrA;
+        uint16_t &inHealZone;
+        uint32_t &frozen;
+        uint32_t &keepAnimated;
+        uint32_t &weaponEffectKind;
+        uint32_t &ozumondPending;
+        uint32_t &wordA8;
+        uint32_t &moveX;
+        uint32_t &moveZ;
+        uint32_t &moveDist;
+        uint32_t &dirX;
+        uint32_t &dirY;
+        uint32_t &dirZ;
+        uint32_t &dirW;
+        uint32_t &scriptVecX;
+        uint32_t &scriptVecY;
+        uint32_t &scriptVecZ;
+        uint32_t &sinceAttack;
+        uint32_t &charaChanged;
+        uint32_t &comboWindow;
+        uint32_t &comboQueued;
+        uint32_t &attackFacing;
+        uint32_t &comboTimer;
+        uint32_t &lungeX;
+        uint32_t &lungeY;
+        uint32_t &lungeZ;
+        uint32_t &lungeW;
+        uint32_t &lungeSpeed;
+        uint32_t &lungeDecay;
+        uint32_t &shakeAmount;
+        uint32_t &shakeDecay;
+        uint32_t &shakeOffset;
+        uint32_t &shakeFrames;
+        uint32_t &camFastFrames;
+        uint16_t &hurtFrames;
+        uint16_t &hurtShake;
+        uint16_t &bombWait;
+        uint16_t &gaugeGainBlock;
+        uint16_t &attackCooldown;
+    };
     // the dungeon's single battle and action state: the attacks, their gauge and combo, the motions asked, the move
     constexpr uint32_t kBtActStatus = 0x1DC4480;
-    inline BtActStatus &btActStatus(uint8_t *ram) { return *Ptr<BtActStatus>{ram, kBtActStatus}; }
+    inline BtActStatusFields btActStatus(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kBtActStatus, sizeof(BtActStatus)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC), *reinterpret_cast<uint32_t *>(p + 0x10), *reinterpret_cast<uint32_t *>(p + 0x14), *reinterpret_cast<uint32_t *>(p + 0x18), *reinterpret_cast<uint32_t *>(p + 0x1C), *reinterpret_cast<uint32_t *>(p + 0x20), *reinterpret_cast<uint32_t *>(p + 0x24), *reinterpret_cast<uint32_t *>(p + 0x28), *reinterpret_cast<uint32_t *>(p + 0x30), *reinterpret_cast<uint32_t *>(p + 0x34), *reinterpret_cast<uint32_t *>(p + 0x38), *reinterpret_cast<uint32_t *>(p + 0x40), *reinterpret_cast<uint32_t *>(p + 0x44), *reinterpret_cast<uint32_t *>(p + 0x48), *reinterpret_cast<uint32_t *>(p + 0x4C), *reinterpret_cast<uint32_t *>(p + 0x54), *reinterpret_cast<uint32_t *>(p + 0x58), *reinterpret_cast<uint32_t *>(p + 0x5C), *reinterpret_cast<uint32_t *>(p + 0x60), *reinterpret_cast<uint16_t *>(p + 0x64), *reinterpret_cast<uint16_t *>(p + 0x66), *reinterpret_cast<uint32_t *>(p + 0x68), *reinterpret_cast<uint32_t *>(p + 0x6C), *reinterpret_cast<uint32_t *>(p + 0x70), *reinterpret_cast<uint32_t *>(p + 0x80), *reinterpret_cast<uint32_t *>(p + 0x84), *reinterpret_cast<uint32_t *>(p + 0x88), *reinterpret_cast<uint16_t *>(p + 0x90), *reinterpret_cast<uint16_t *>(p + 0x92), *reinterpret_cast<uint16_t *>(p + 0x94), *reinterpret_cast<uint32_t *>(p + 0x98), *reinterpret_cast<uint32_t *>(p + 0x9C), *reinterpret_cast<uint32_t *>(p + 0xA0), *reinterpret_cast<uint32_t *>(p + 0xA4), *reinterpret_cast<uint32_t *>(p + 0xA8), *reinterpret_cast<uint32_t *>(p + 0xB4), *reinterpret_cast<uint32_t *>(p + 0xB8), *reinterpret_cast<uint32_t *>(p + 0xBC), *reinterpret_cast<uint32_t *>(p + 0xC0), *reinterpret_cast<uint32_t *>(p + 0xC4), *reinterpret_cast<uint32_t *>(p + 0xC8), *reinterpret_cast<uint32_t *>(p + 0xCC), *reinterpret_cast<uint32_t *>(p + 0xD0), *reinterpret_cast<uint32_t *>(p + 0xD4), *reinterpret_cast<uint32_t *>(p + 0xD8), *reinterpret_cast<uint32_t *>(p + 0xE0), *reinterpret_cast<uint32_t *>(p + 0xE4), *reinterpret_cast<uint32_t *>(p + 0xE8), *reinterpret_cast<uint32_t *>(p + 0xF0), *reinterpret_cast<uint32_t *>(p + 0xF4), *reinterpret_cast<uint32_t *>(p + 0xF8), *reinterpret_cast<uint32_t *>(p + 0x100), *reinterpret_cast<uint32_t *>(p + 0x104), *reinterpret_cast<uint32_t *>(p + 0x108), *reinterpret_cast<uint32_t *>(p + 0x10C), *reinterpret_cast<uint32_t *>(p + 0x110), *reinterpret_cast<uint32_t *>(p + 0x114), *reinterpret_cast<uint32_t *>(p + 0x118), *reinterpret_cast<uint32_t *>(p + 0x11C), *reinterpret_cast<uint32_t *>(p + 0x120), *reinterpret_cast<uint32_t *>(p + 0x124), *reinterpret_cast<uint32_t *>(p + 0x128), *reinterpret_cast<uint16_t *>(p + 0x144), *reinterpret_cast<uint16_t *>(p + 0x146), *reinterpret_cast<uint16_t *>(p + 0x148), *reinterpret_cast<uint16_t *>(p + 0x14A), *reinterpret_cast<uint16_t *>(p + 0x14C)};
+        return {*Ptr<uint32_t>{ram, kBtActStatus + 0x0}, *Ptr<uint32_t>{ram, kBtActStatus + 0x4}, *Ptr<uint32_t>{ram, kBtActStatus + 0x8}, *Ptr<uint32_t>{ram, kBtActStatus + 0xC}, *Ptr<uint32_t>{ram, kBtActStatus + 0x10}, *Ptr<uint32_t>{ram, kBtActStatus + 0x14}, *Ptr<uint32_t>{ram, kBtActStatus + 0x18}, *Ptr<uint32_t>{ram, kBtActStatus + 0x1C}, *Ptr<uint32_t>{ram, kBtActStatus + 0x20}, *Ptr<uint32_t>{ram, kBtActStatus + 0x24}, *Ptr<uint32_t>{ram, kBtActStatus + 0x28}, *Ptr<uint32_t>{ram, kBtActStatus + 0x30}, *Ptr<uint32_t>{ram, kBtActStatus + 0x34}, *Ptr<uint32_t>{ram, kBtActStatus + 0x38}, *Ptr<uint32_t>{ram, kBtActStatus + 0x40}, *Ptr<uint32_t>{ram, kBtActStatus + 0x44}, *Ptr<uint32_t>{ram, kBtActStatus + 0x48}, *Ptr<uint32_t>{ram, kBtActStatus + 0x4C}, *Ptr<uint32_t>{ram, kBtActStatus + 0x54}, *Ptr<uint32_t>{ram, kBtActStatus + 0x58}, *Ptr<uint32_t>{ram, kBtActStatus + 0x5C}, *Ptr<uint32_t>{ram, kBtActStatus + 0x60}, *Ptr<uint16_t>{ram, kBtActStatus + 0x64}, *Ptr<uint16_t>{ram, kBtActStatus + 0x66}, *Ptr<uint32_t>{ram, kBtActStatus + 0x68}, *Ptr<uint32_t>{ram, kBtActStatus + 0x6C}, *Ptr<uint32_t>{ram, kBtActStatus + 0x70}, *Ptr<uint32_t>{ram, kBtActStatus + 0x80}, *Ptr<uint32_t>{ram, kBtActStatus + 0x84}, *Ptr<uint32_t>{ram, kBtActStatus + 0x88}, *Ptr<uint16_t>{ram, kBtActStatus + 0x90}, *Ptr<uint16_t>{ram, kBtActStatus + 0x92}, *Ptr<uint16_t>{ram, kBtActStatus + 0x94}, *Ptr<uint32_t>{ram, kBtActStatus + 0x98}, *Ptr<uint32_t>{ram, kBtActStatus + 0x9C}, *Ptr<uint32_t>{ram, kBtActStatus + 0xA0}, *Ptr<uint32_t>{ram, kBtActStatus + 0xA4}, *Ptr<uint32_t>{ram, kBtActStatus + 0xA8}, *Ptr<uint32_t>{ram, kBtActStatus + 0xB4}, *Ptr<uint32_t>{ram, kBtActStatus + 0xB8}, *Ptr<uint32_t>{ram, kBtActStatus + 0xBC}, *Ptr<uint32_t>{ram, kBtActStatus + 0xC0}, *Ptr<uint32_t>{ram, kBtActStatus + 0xC4}, *Ptr<uint32_t>{ram, kBtActStatus + 0xC8}, *Ptr<uint32_t>{ram, kBtActStatus + 0xCC}, *Ptr<uint32_t>{ram, kBtActStatus + 0xD0}, *Ptr<uint32_t>{ram, kBtActStatus + 0xD4}, *Ptr<uint32_t>{ram, kBtActStatus + 0xD8}, *Ptr<uint32_t>{ram, kBtActStatus + 0xE0}, *Ptr<uint32_t>{ram, kBtActStatus + 0xE4}, *Ptr<uint32_t>{ram, kBtActStatus + 0xE8}, *Ptr<uint32_t>{ram, kBtActStatus + 0xF0}, *Ptr<uint32_t>{ram, kBtActStatus + 0xF4}, *Ptr<uint32_t>{ram, kBtActStatus + 0xF8}, *Ptr<uint32_t>{ram, kBtActStatus + 0x100}, *Ptr<uint32_t>{ram, kBtActStatus + 0x104}, *Ptr<uint32_t>{ram, kBtActStatus + 0x108}, *Ptr<uint32_t>{ram, kBtActStatus + 0x10C}, *Ptr<uint32_t>{ram, kBtActStatus + 0x110}, *Ptr<uint32_t>{ram, kBtActStatus + 0x114}, *Ptr<uint32_t>{ram, kBtActStatus + 0x118}, *Ptr<uint32_t>{ram, kBtActStatus + 0x11C}, *Ptr<uint32_t>{ram, kBtActStatus + 0x120}, *Ptr<uint32_t>{ram, kBtActStatus + 0x124}, *Ptr<uint32_t>{ram, kBtActStatus + 0x128}, *Ptr<uint16_t>{ram, kBtActStatus + 0x144}, *Ptr<uint16_t>{ram, kBtActStatus + 0x146}, *Ptr<uint16_t>{ram, kBtActStatus + 0x148}, *Ptr<uint16_t>{ram, kBtActStatus + 0x14A}, *Ptr<uint16_t>{ram, kBtActStatus + 0x14C}};
+    }
     // </view BtActStatus>
 
     // <view MenuAtoraSel>
@@ -1491,6 +1645,819 @@ namespace dc::decomp
     constexpr uint32_t kEdMoveCharaInfo = 0x1D19670;
     inline EdMoveCharaInfo &edMoveCharaInfo(uint8_t *ram) { return *Ptr<EdMoveCharaInfo>{ram, kEdMoveCharaInfo}; }
     // </view EdMoveCharaInfo>
+
+    // <view CDataAlloc2>
+    // The data allocators CDataAlloc2<1> (16 bytes each; 40 instances in .bss: the town's, the menus', the shops', the dungeon's and the battle's model, script, message and work buffers; SetDataBuffer gives each its area, CDataAlloc2<1>::Alloc hands out 16-byte blocks from it): a typed view.
+    struct CDataAlloc2
+    {
+        uint32_t base; // + 0x00: the area's start (SetDataBuffer)
+        uint8_t gap004[0x4];
+        uint32_t used; // + 0x08: the 16-byte blocks handed out so far (0 when emptied)
+        uint32_t size; // + 0x0C: the area's size (SetDataBuffer)
+    };
+    static_assert(sizeof(CDataAlloc2) == 0x10);
+    static_assert(offsetof(CDataAlloc2, base) == 0x0);
+    static_assert(offsetof(CDataAlloc2, used) == 0x8);
+    static_assert(offsetof(CDataAlloc2, size) == 0xC);
+    // CDataAlloc2 by its fields, each looked up on its own: an object across a native region's end (above).
+    struct CDataAlloc2Fields
+    {
+        uint32_t &base;
+        uint32_t &used;
+        uint32_t &size;
+    };
+    constexpr uint32_t kEtcDataBuffer = 0x1D3A080;
+    inline CDataAlloc2 &etcDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEtcDataBuffer}; }
+    constexpr uint32_t kCharaBuffer = 0x1D3A060;
+    inline CDataAlloc2 &charaBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kCharaBuffer}; }
+    constexpr uint32_t kDataBuffer = 0x1D3A050;
+    inline CDataAlloc2 &dataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kDataBuffer}; }
+    constexpr uint32_t kInteriorBuffer = 0x1D3A070;
+    inline CDataAlloc2 &interiorBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kInteriorBuffer}; }
+    constexpr uint32_t kShopCashBuffer2 = 0x1D900C0;
+    inline CDataAlloc2 &shopCashBuffer2(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kShopCashBuffer2}; }
+    constexpr uint32_t kShopCashBuffer = 0x1D900B0;
+    inline CDataAlloc2 &shopCashBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kShopCashBuffer}; }
+    constexpr uint32_t kMenuItemCashBuffer = 0x1DA8D90;
+    inline CDataAlloc2 &menuItemCashBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMenuItemCashBuffer}; }
+    constexpr uint32_t kMenuEffectCashBuffer = 0x1DAA8D0;
+    inline CDataAlloc2 &menuEffectCashBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMenuEffectCashBuffer}; }
+    constexpr uint32_t kDummyDataBuffer = 0x1E50AE0;
+    inline CDataAlloc2 &dummyDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kDummyDataBuffer}; }
+    constexpr uint32_t kPathDataBuffer = 0x1E50AC0;
+    inline CDataAlloc2 &pathDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kPathDataBuffer}; }
+    constexpr uint32_t kCharaDataBuffer = 0x1E3D020;
+    inline CDataAlloc2 &charaDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kCharaDataBuffer}; }
+    constexpr uint32_t kWaterBuffer = 0x1E50AD0;
+    inline CDataAlloc2 &waterBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kWaterBuffer}; }
+    constexpr uint32_t kEdMenuBuffer = 0x1D1B3D0;
+    inline CDataAlloc2 &edMenuBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdMenuBuffer}; }
+    constexpr uint32_t kEdWorkBuffer = 0x1D1B3C0;
+    inline CDataAlloc2 &edWorkBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdWorkBuffer}; }
+    constexpr uint32_t kEdVillagerBuffer = 0x1D1B360;
+    inline CDataAlloc2 &edVillagerBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdVillagerBuffer}; }
+    constexpr uint32_t kEdScriptBuffer = 0x1D1B3A0;
+    inline CDataAlloc2 &edScriptBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdScriptBuffer}; }
+    constexpr uint32_t kEdNPCBuffer = 0x1D1B350;
+    inline CDataAlloc2 &edNPCBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdNPCBuffer}; }
+    constexpr uint32_t kEdEventBuffer = 0x1D1B370;
+    inline CDataAlloc2 &edEventBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdEventBuffer}; }
+    constexpr uint32_t kEdEventExBuffer = 0x1D1B380;
+    inline CDataAlloc2 &edEventExBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdEventExBuffer}; }
+    constexpr uint32_t kEdExtMessBuffer = 0x1D1B3B0;
+    inline CDataAlloc2 &edExtMessBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdExtMessBuffer}; }
+    constexpr uint32_t kEdMesBuffer = 0x1D1B390;
+    inline CDataAlloc2 &edMesBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdMesBuffer}; }
+    constexpr uint32_t kEdInteriorBuffer = 0x1D1B340;
+    inline CDataAlloc2 &edInteriorBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdInteriorBuffer}; }
+    constexpr uint32_t kDummyBuffer = 0x1DEFE70;
+    inline CDataAlloc2 &dummyBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kDummyBuffer}; }
+    constexpr uint32_t kBtCashBuffer = 0x1F06850;
+    inline CDataAlloc2Fields btCashBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kBtCashBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kBtCashBuffer + 0x0}, *Ptr<uint32_t>{ram, kBtCashBuffer + 0x8}, *Ptr<uint32_t>{ram, kBtCashBuffer + 0xC}};
+    }
+    constexpr uint32_t kBtSteebMesBuffer = 0x1F066B0;
+    inline CDataAlloc2Fields btSteebMesBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kBtSteebMesBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kBtSteebMesBuffer + 0x0}, *Ptr<uint32_t>{ram, kBtSteebMesBuffer + 0x8}, *Ptr<uint32_t>{ram, kBtSteebMesBuffer + 0xC}};
+    }
+    constexpr uint32_t kBtSystemScriptFileBuffer = 0x1F06870;
+    inline CDataAlloc2Fields btSystemScriptFileBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kBtSystemScriptFileBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kBtSystemScriptFileBuffer + 0x0}, *Ptr<uint32_t>{ram, kBtSystemScriptFileBuffer + 0x8}, *Ptr<uint32_t>{ram, kBtSystemScriptFileBuffer + 0xC}};
+    }
+    constexpr uint32_t kBtScriptBuffer = 0x1F06860;
+    inline CDataAlloc2Fields btScriptBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kBtScriptBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kBtScriptBuffer + 0x0}, *Ptr<uint32_t>{ram, kBtScriptBuffer + 0x8}, *Ptr<uint32_t>{ram, kBtScriptBuffer + 0xC}};
+    }
+    constexpr uint32_t kBtScriptWorkBuffer = 0x1F06840;
+    inline CDataAlloc2Fields btScriptWorkBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kBtScriptWorkBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kBtScriptWorkBuffer + 0x0}, *Ptr<uint32_t>{ram, kBtScriptWorkBuffer + 0x8}, *Ptr<uint32_t>{ram, kBtScriptWorkBuffer + 0xC}};
+    }
+    constexpr uint32_t kBtStartLogoBuffer = 0x1F066C0;
+    inline CDataAlloc2Fields btStartLogoBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kBtStartLogoBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kBtStartLogoBuffer + 0x0}, *Ptr<uint32_t>{ram, kBtStartLogoBuffer + 0x8}, *Ptr<uint32_t>{ram, kBtStartLogoBuffer + 0xC}};
+    }
+    constexpr uint32_t kBtMesBuffer = 0x1F066A0;
+    inline CDataAlloc2Fields btMesBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kBtMesBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kBtMesBuffer + 0x0}, *Ptr<uint32_t>{ram, kBtMesBuffer + 0x8}, *Ptr<uint32_t>{ram, kBtMesBuffer + 0xC}};
+    }
+    constexpr uint32_t kCharaModelBuffer = 0x1F06660;
+    inline CDataAlloc2Fields charaModelBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kCharaModelBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kCharaModelBuffer + 0x0}, *Ptr<uint32_t>{ram, kCharaModelBuffer + 0x8}, *Ptr<uint32_t>{ram, kCharaModelBuffer + 0xC}};
+    }
+    constexpr uint32_t kMapDataBuffer = 0x1DEFEB0;
+    inline CDataAlloc2 &mapDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMapDataBuffer}; }
+    constexpr uint32_t kMapModelBuffer = 0x1F06650;
+    inline CDataAlloc2Fields mapModelBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMapModelBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kMapModelBuffer + 0x0}, *Ptr<uint32_t>{ram, kMapModelBuffer + 0x8}, *Ptr<uint32_t>{ram, kMapModelBuffer + 0xC}};
+    }
+    constexpr uint32_t kMasekiModelBuffer = 0x1F06690;
+    inline CDataAlloc2Fields masekiModelBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMasekiModelBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kMasekiModelBuffer + 0x0}, *Ptr<uint32_t>{ram, kMasekiModelBuffer + 0x8}, *Ptr<uint32_t>{ram, kMasekiModelBuffer + 0xC}};
+    }
+    constexpr uint32_t kMainModelBuffer = 0x1F06640;
+    inline CDataAlloc2Fields mainModelBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMainModelBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kMainModelBuffer + 0x0}, *Ptr<uint32_t>{ram, kMainModelBuffer + 0x8}, *Ptr<uint32_t>{ram, kMainModelBuffer + 0xC}};
+    }
+    constexpr uint32_t kMenuExCashBuffer = 0x1D90410;
+    inline CDataAlloc2 &menuExCashBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMenuExCashBuffer}; }
+    constexpr uint32_t kMonstorModelBuffer = 0x1F066D0;
+    inline CDataAlloc2Fields monstorModelBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMonstorModelBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kMonstorModelBuffer + 0x0}, *Ptr<uint32_t>{ram, kMonstorModelBuffer + 0x8}, *Ptr<uint32_t>{ram, kMonstorModelBuffer + 0xC}};
+    }
+    constexpr uint32_t kWaterBuffer2 = 0x1DEFEC0;
+    inline CDataAlloc2 &waterBuffer2(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kWaterBuffer2}; }
+    constexpr uint32_t kWeaponModelBuffer = 0x1F06670;
+    inline CDataAlloc2Fields weaponModelBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kWeaponModelBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kWeaponModelBuffer + 0x0}, *Ptr<uint32_t>{ram, kWeaponModelBuffer + 0x8}, *Ptr<uint32_t>{ram, kWeaponModelBuffer + 0xC}};
+    }
+    constexpr uint32_t kWEffectModelBuffer = 0x1F06680;
+    inline CDataAlloc2Fields wEffectModelBuffer(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kWEffectModelBuffer, sizeof(CDataAlloc2)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kWEffectModelBuffer + 0x0}, *Ptr<uint32_t>{ram, kWEffectModelBuffer + 0x8}, *Ptr<uint32_t>{ram, kWEffectModelBuffer + 0xC}};
+    }
+    constexpr uint32_t kTestBuffer = 0x1DEFED0;
+    inline CDataAlloc2 &testBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kTestBuffer}; }
+    // </view CDataAlloc2>
+
+    // <view CCharacter>
+    // The characters (CCharacter, 4,528 bytes; CharaMain, the dungeon's main character, CharaHand, its hand's, and MenuCharaFrame, the menus' character model): a typed view.
+    struct CCharacter
+    {
+        uint8_t gap000[0xA0];
+        uint32_t vtable; // + 0xA0: the derived class's vtable pointer (0x2A12B0), set by the static constructor
+        uint8_t gap0A4[0x10];
+        uint32_t wordB4; // + 0xB4: a float the shop talk message position is scaled by (SetShopTalkMsgPos)
+        uint8_t gap0B8[0x4];
+        uint32_t rootFrame; // + 0xBC: the model's root CFrame pointer (parts are searched by name in it; the motion's target)
+        uint32_t partFrame; // + 0xC0: a second CFrame pointer, searched by name in motionDrive
+        uint8_t gap0C4[0x22C];
+        uint32_t word2F0; // + 0x2F0: used by BattleActionDrink, BattleActionThlow, BtCheckDamageProc, BtGetGateKey_Loop, GoroKey_On, GoroKey_Play, MoveChara, ToanKey_On, ToanKey_Play, UngagaKey_On, UngagaKey_Play (a float: 136.0 or a value from the key data)
+        uint8_t gap2F4[0x20];
+        uint32_t frameHeld; // + 0x314: 1 while motionDrive holds the main character's named frame (target set, no weapon flag), else 0
+        uint32_t heldFrame; // + 0x318: the main character's frame (CFrame pointer) found by name for frameHeld
+        uint8_t gap31C[0x14];
+        uint32_t word330; // + 0x330: set to 2 together with frameHeld; used by motionDrive
+        uint8_t gap334[0x10];
+        uint32_t keyData; // + 0x344: pointer to the key data record passed to keyCtrl (its fields are read as ints turned to float)
+        uint8_t gap348[0x918];
+        uint32_t motionOverride; // + 0xC60: a float written to the motion entry's +8 when above 0 (-1.0 = none)
+        uint32_t motionFlags; // + 0xC64: motion flags checked by Step (bit 1: clear the entry's step values; 2: clear them past a limit; 4: restart, cleared after use)
+        uint32_t motionNo; // + 0xC68: the motion number played (negative = none), set from the battle action (0x1DC448C)
+        uint8_t gapC6C[0x4];
+        uint32_t wordC70; // + 0xC70: compared with 3 by MenuMoveKey
+        uint8_t gapC74[0x53C];
+    };
+    static_assert(sizeof(CCharacter) == 0x11B0);
+    static_assert(offsetof(CCharacter, vtable) == 0xA0);
+    static_assert(offsetof(CCharacter, wordB4) == 0xB4);
+    static_assert(offsetof(CCharacter, rootFrame) == 0xBC);
+    static_assert(offsetof(CCharacter, partFrame) == 0xC0);
+    static_assert(offsetof(CCharacter, word2F0) == 0x2F0);
+    static_assert(offsetof(CCharacter, frameHeld) == 0x314);
+    static_assert(offsetof(CCharacter, heldFrame) == 0x318);
+    static_assert(offsetof(CCharacter, word330) == 0x330);
+    static_assert(offsetof(CCharacter, keyData) == 0x344);
+    static_assert(offsetof(CCharacter, motionOverride) == 0xC60);
+    static_assert(offsetof(CCharacter, motionFlags) == 0xC64);
+    static_assert(offsetof(CCharacter, motionNo) == 0xC68);
+    static_assert(offsetof(CCharacter, wordC70) == 0xC70);
+    // the dungeon's main character
+    constexpr uint32_t kCharaMain = 0x1EA1D20;
+    inline CCharacter &charaMain(uint8_t *ram) { return *Ptr<CCharacter>{ram, kCharaMain}; }
+    // the dungeon's main character's hand
+    constexpr uint32_t kCharaHand = 0x1EA2ED0;
+    inline CCharacter &charaHand(uint8_t *ram) { return *Ptr<CCharacter>{ram, kCharaHand}; }
+    // the menus' character model
+    constexpr uint32_t kMenuCharaFrame = 0x1D90480;
+    inline CCharacter &menuCharaFrame(uint8_t *ram) { return *Ptr<CCharacter>{ram, kMenuCharaFrame}; }
+    // </view CCharacter>
+
+    // <view CDebugFont>
+    // The debug text fonts (CDebugFont, 540 bytes; DbgMsg, the dungeon's, and DebugFont, the town's): a typed view.
+    struct CDebugFont
+    {
+        uint32_t x; // + 0x00: the font's x origin (32 from GameInit)
+        uint32_t y; // + 0x04: the font's y origin (80 from GameInit)
+        uint32_t boxW; // + 0x08: the drawn area's width (256 from GameInit)
+        uint32_t boxH; // + 0x0C: the drawn area's height (224 from GameInit)
+        uint32_t texName; // + 0x10: pointer to the font texture's name (0x1DC2E68), given to GetTexture
+        uint32_t texAlpha; // + 0x14: the font texture's alpha byte (96 from GameInit), written to the GS TEXA register
+        uint32_t textLen; // + 0x18: the length of the text in the buffer at +0x1C (AddStr appends there)
+        uint8_t gap01C[0x200];
+    };
+    static_assert(sizeof(CDebugFont) == 0x21C);
+    static_assert(offsetof(CDebugFont, x) == 0x0);
+    static_assert(offsetof(CDebugFont, y) == 0x4);
+    static_assert(offsetof(CDebugFont, boxW) == 0x8);
+    static_assert(offsetof(CDebugFont, boxH) == 0xC);
+    static_assert(offsetof(CDebugFont, texName) == 0x10);
+    static_assert(offsetof(CDebugFont, texAlpha) == 0x14);
+    static_assert(offsetof(CDebugFont, textLen) == 0x18);
+    // the dungeon's debug font
+    constexpr uint32_t kDbgMsg = 0x1EB60D0;
+    inline CDebugFont &dbgMsg(uint8_t *ram) { return *Ptr<CDebugFont>{ram, kDbgMsg}; }
+    // the town's debug font
+    constexpr uint32_t kDebugFont = 0x1D32F70;
+    inline CDebugFont &debugFont(uint8_t *ram) { return *Ptr<CDebugFont>{ram, kDebugFont}; }
+    // </view CDebugFont>
+
+    // <view MenuWepLevelUp>
+    // The weapon level-up screen's state (MenuWepLevelUp, 0x1DAA8E0..0x1DABC10 in .bss; src/weaponmenu.cpp, src/itemmenu.cpp, src/statics.cpp): a typed view.
+    struct MenuWepLevelUp
+    {
+        uint8_t gap000[0x1C0];
+        uint32_t objectTable; // + 0x1C0: pointer stored at +0xa0 of the CObject at 0x1DAAA00, set to 0x2A12B0 by the constructor and used for a virtual call at +0xc4
+        uint8_t gap1C4[0xBCC];
+        uint32_t state; // + 0xD90: the item menu's state; ItemMenuMainKey acts on the confirm key only when it is 3
+        uint8_t gapD94[0x540];
+        uint32_t weaponPtr; // + 0x12D4: pointer to the weapon record being levelled up (its +2 level raised, its +0xf0 total added to)
+        uint8_t gap12D8[0x6];
+        uint16_t boardEntry; // + 0x12DE: the weapon board entry chosen (the first half of the entry whose flag is 1)
+        uint8_t buildModelFlag; // + 0x12E0: flag: 1 = the weapon model is to be built (cleared once built)
+        uint8_t hideMessage; // + 0x12E1: flag: when nonzero the weapon message's alpha is 0; cleared after the default weapon is equipped
+        uint16_t useTarget; // + 0x12E2: the item use's character number (or a message id 0x1a3..0x1a5, or -1)
+        uint32_t useVolume; // + 0x12E4: the item's use volume (GetMenuItemUseVolume result, 0 otherwise)
+        uint16_t expGain; // + 0x12E8: the amount added to the weapon's +0xf0 total at a level up
+        uint8_t gap12EA[0x16];
+        uint16_t lockFlag; // + 0x1300: nonzero = the weapon select ignores the confirm key
+        uint16_t mode; // + 0x1302: the screen's mode: -1 = none, 3..13 are other modes; the weapon draw and keys branch on it
+        uint8_t gap1304[0xC];
+        uint32_t fade; // + 0x1310: the message fade (float bits); times 4 subtracted from 128.0 gives the message alpha
+        uint16_t menuKind; // + 0x1314: which menu/item kind is open (3, 6, 9, 0xb weapon select; 0xd..0x1f item menu)
+        uint16_t soundA; // + 0x1316: first sound argument given to CWeaponLevelUp::SetSnd
+        uint16_t soundB; // + 0x1318: second sound argument given to CWeaponLevelUp::SetSnd
+        uint8_t gap131A[0x16];
+    };
+    static_assert(sizeof(MenuWepLevelUp) == 0x1330);
+    static_assert(offsetof(MenuWepLevelUp, objectTable) == 0x1C0);
+    static_assert(offsetof(MenuWepLevelUp, state) == 0xD90);
+    static_assert(offsetof(MenuWepLevelUp, weaponPtr) == 0x12D4);
+    static_assert(offsetof(MenuWepLevelUp, boardEntry) == 0x12DE);
+    static_assert(offsetof(MenuWepLevelUp, buildModelFlag) == 0x12E0);
+    static_assert(offsetof(MenuWepLevelUp, hideMessage) == 0x12E1);
+    static_assert(offsetof(MenuWepLevelUp, useTarget) == 0x12E2);
+    static_assert(offsetof(MenuWepLevelUp, useVolume) == 0x12E4);
+    static_assert(offsetof(MenuWepLevelUp, expGain) == 0x12E8);
+    static_assert(offsetof(MenuWepLevelUp, lockFlag) == 0x1300);
+    static_assert(offsetof(MenuWepLevelUp, mode) == 0x1302);
+    static_assert(offsetof(MenuWepLevelUp, fade) == 0x1310);
+    static_assert(offsetof(MenuWepLevelUp, menuKind) == 0x1314);
+    static_assert(offsetof(MenuWepLevelUp, soundA) == 0x1316);
+    static_assert(offsetof(MenuWepLevelUp, soundB) == 0x1318);
+    // MenuWepLevelUp by its fields, each looked up on its own: an object across a native region's end (above).
+    struct MenuWepLevelUpFields
+    {
+        uint32_t &objectTable;
+        uint32_t &state;
+        uint32_t &weaponPtr;
+        uint16_t &boardEntry;
+        uint8_t &buildModelFlag;
+        uint8_t &hideMessage;
+        uint16_t &useTarget;
+        uint32_t &useVolume;
+        uint16_t &expGain;
+        uint16_t &lockFlag;
+        uint16_t &mode;
+        uint32_t &fade;
+        uint16_t &menuKind;
+        uint16_t &soundA;
+        uint16_t &soundB;
+    };
+    constexpr uint32_t kMenuWepLevelUp = 0x1DAA8E0;
+    inline MenuWepLevelUpFields menuWepLevelUp(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMenuWepLevelUp, sizeof(MenuWepLevelUp)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x1C0), *reinterpret_cast<uint32_t *>(p + 0xD90), *reinterpret_cast<uint32_t *>(p + 0x12D4), *reinterpret_cast<uint16_t *>(p + 0x12DE), *reinterpret_cast<uint8_t *>(p + 0x12E0), *reinterpret_cast<uint8_t *>(p + 0x12E1), *reinterpret_cast<uint16_t *>(p + 0x12E2), *reinterpret_cast<uint32_t *>(p + 0x12E4), *reinterpret_cast<uint16_t *>(p + 0x12E8), *reinterpret_cast<uint16_t *>(p + 0x1300), *reinterpret_cast<uint16_t *>(p + 0x1302), *reinterpret_cast<uint32_t *>(p + 0x1310), *reinterpret_cast<uint16_t *>(p + 0x1314), *reinterpret_cast<uint16_t *>(p + 0x1316), *reinterpret_cast<uint16_t *>(p + 0x1318)};
+        return {*Ptr<uint32_t>{ram, kMenuWepLevelUp + 0x1C0}, *Ptr<uint32_t>{ram, kMenuWepLevelUp + 0xD90}, *Ptr<uint32_t>{ram, kMenuWepLevelUp + 0x12D4}, *Ptr<uint16_t>{ram, kMenuWepLevelUp + 0x12DE}, *Ptr<uint8_t>{ram, kMenuWepLevelUp + 0x12E0}, *Ptr<uint8_t>{ram, kMenuWepLevelUp + 0x12E1}, *Ptr<uint16_t>{ram, kMenuWepLevelUp + 0x12E2}, *Ptr<uint32_t>{ram, kMenuWepLevelUp + 0x12E4}, *Ptr<uint16_t>{ram, kMenuWepLevelUp + 0x12E8}, *Ptr<uint16_t>{ram, kMenuWepLevelUp + 0x1300}, *Ptr<uint16_t>{ram, kMenuWepLevelUp + 0x1302}, *Ptr<uint32_t>{ram, kMenuWepLevelUp + 0x1310}, *Ptr<uint16_t>{ram, kMenuWepLevelUp + 0x1314}, *Ptr<uint16_t>{ram, kMenuWepLevelUp + 0x1316}, *Ptr<uint16_t>{ram, kMenuWepLevelUp + 0x1318}};
+    }
+    // </view MenuWepLevelUp>
+
+    // <view McAccess>
+    // The memory card access state (McAccess, CMemoryCardAccess, 0x1DA8280..0x1DA8A40 in .bss; src/saveusers.cpp, src/savemenu.cpp): a typed view.
+    struct McAccess
+    {
+        uint32_t slot; // + 0x00: the memory card slot being accessed (0/1; indexes the 36-byte card records at +0x4d4, shown as slot+1)
+        uint32_t savedSlot; // + 0x04: the card slot chosen for the save/load (also stored in the config data's +0x44)
+        uint8_t gap008[0x8];
+        uint32_t messageNumber; // + 0x10: the number shown in common message 0x12b
+        uint8_t gap014[0xB0];
+        uint32_t wordC4; // + 0xC4: copy of the access result's +0xc value, reset to 0 when 50 or more; used by MenuSaveKey
+        uint8_t gap0C8[0x6F8];
+    };
+    static_assert(sizeof(McAccess) == 0x7C0);
+    static_assert(offsetof(McAccess, slot) == 0x0);
+    static_assert(offsetof(McAccess, savedSlot) == 0x4);
+    static_assert(offsetof(McAccess, messageNumber) == 0x10);
+    static_assert(offsetof(McAccess, wordC4) == 0xC4);
+    constexpr uint32_t kMcAccess = 0x1DA8280;
+    inline McAccess &mcAccess(uint8_t *ram) { return *Ptr<McAccess>{ram, kMcAccess}; }
+    // </view McAccess>
+
+    // <view GBank>
+    // The sound library's current bank (gBank, 0x1CE8200..0x1CE8240 in .bss; src/csound.cpp, src/motion.cpp): a typed view.
+    struct GBank
+    {
+        uint32_t bodyAddr; // + 0x00: IOP address of the bank's body data (BD), given to ezMidi
+        uint32_t headAddr; // + 0x04: IOP address of the bank's header data (HD) while it is transferred
+        uint32_t headSize; // + 0x08: size in bytes of the header data
+        uint32_t fileOffset; // + 0x0C: the bank's offset in the sound data file (the bank's Offset from the MIDI state)
+        uint8_t gap010[0x30];
+    };
+    static_assert(sizeof(GBank) == 0x40);
+    static_assert(offsetof(GBank, bodyAddr) == 0x0);
+    static_assert(offsetof(GBank, headAddr) == 0x4);
+    static_assert(offsetof(GBank, headSize) == 0x8);
+    static_assert(offsetof(GBank, fileOffset) == 0xC);
+    // GBank by its fields, each looked up on its own: an object across a native region's end (above).
+    struct GBankFields
+    {
+        uint32_t &bodyAddr;
+        uint32_t &headAddr;
+        uint32_t &headSize;
+        uint32_t &fileOffset;
+    };
+    constexpr uint32_t kGBank = 0x1CE8200;
+    inline GBankFields gBank(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kGBank, sizeof(GBank)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kGBank + 0x0}, *Ptr<uint32_t>{ram, kGBank + 0x4}, *Ptr<uint32_t>{ram, kGBank + 0x8}, *Ptr<uint32_t>{ram, kGBank + 0xC}};
+    }
+    // </view GBank>
+
+    // <view MgDBuff>
+    // The renderer's double buffer (sceGsDBuff draw environments, MgDBuff, 0x1C752D0..0x1C75500 in .bss; src/gamepad.cpp, src/events.cpp): a typed view.
+    struct MgDBuff
+    {
+        uint8_t gap000[0x100];
+        uint8_t clearR0; // + 0x100: red byte of the RGBAQ value (a GS register value) in the first draw environment's clear, from the back colour
+        uint8_t clearG0; // + 0x101: green byte of that RGBAQ value in the first draw environment
+        uint8_t clearB0; // + 0x102: blue byte of that RGBAQ value in the first draw environment
+        uint8_t clearA0; // + 0x103: alpha byte of that RGBAQ value in the first draw environment
+        uint8_t gap104[0xEC];
+        uint8_t clearR1; // + 0x1F0: red byte of the RGBAQ value (a GS register value) in the second draw environment's clear, from the back colour
+        uint8_t clearG1; // + 0x1F1: green byte of that RGBAQ value in the second draw environment
+        uint8_t clearB1; // + 0x1F2: blue byte of that RGBAQ value in the second draw environment
+        uint8_t clearA1; // + 0x1F3: alpha byte of that RGBAQ value in the second draw environment
+        uint8_t gap1F4[0x3C];
+    };
+    static_assert(sizeof(MgDBuff) == 0x230);
+    static_assert(offsetof(MgDBuff, clearR0) == 0x100);
+    static_assert(offsetof(MgDBuff, clearG0) == 0x101);
+    static_assert(offsetof(MgDBuff, clearB0) == 0x102);
+    static_assert(offsetof(MgDBuff, clearA0) == 0x103);
+    static_assert(offsetof(MgDBuff, clearR1) == 0x1F0);
+    static_assert(offsetof(MgDBuff, clearG1) == 0x1F1);
+    static_assert(offsetof(MgDBuff, clearB1) == 0x1F2);
+    static_assert(offsetof(MgDBuff, clearA1) == 0x1F3);
+    // MgDBuff by its fields, each looked up on its own: an object across a native region's end (above).
+    struct MgDBuffFields
+    {
+        uint8_t &clearR0;
+        uint8_t &clearG0;
+        uint8_t &clearB0;
+        uint8_t &clearA0;
+        uint8_t &clearR1;
+        uint8_t &clearG1;
+        uint8_t &clearB1;
+        uint8_t &clearA1;
+    };
+    constexpr uint32_t kMgDBuff = 0x1C752D0;
+    inline MgDBuffFields mgDBuff(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMgDBuff, sizeof(MgDBuff)))
+            return {*reinterpret_cast<uint8_t *>(p + 0x100), *reinterpret_cast<uint8_t *>(p + 0x101), *reinterpret_cast<uint8_t *>(p + 0x102), *reinterpret_cast<uint8_t *>(p + 0x103), *reinterpret_cast<uint8_t *>(p + 0x1F0), *reinterpret_cast<uint8_t *>(p + 0x1F1), *reinterpret_cast<uint8_t *>(p + 0x1F2), *reinterpret_cast<uint8_t *>(p + 0x1F3)};
+        return {*Ptr<uint8_t>{ram, kMgDBuff + 0x100}, *Ptr<uint8_t>{ram, kMgDBuff + 0x101}, *Ptr<uint8_t>{ram, kMgDBuff + 0x102}, *Ptr<uint8_t>{ram, kMgDBuff + 0x103}, *Ptr<uint8_t>{ram, kMgDBuff + 0x1F0}, *Ptr<uint8_t>{ram, kMgDBuff + 0x1F1}, *Ptr<uint8_t>{ram, kMgDBuff + 0x1F2}, *Ptr<uint8_t>{ram, kMgDBuff + 0x1F3}};
+    }
+    // </view MgDBuff>
+
+    // <view MgWindowRect>
+    // The renderer's window rectangle (MgWindowRect, 0x1C75510..0x1C75520 in .bss; src/events.cpp, src/gamepad.cpp): a typed view.
+    struct MgWindowRect
+    {
+        uint32_t x; // + 0x00: the window's left x (0 by default)
+        uint32_t y; // + 0x04: the window's top y (0 by default)
+        uint32_t width; // + 0x08: the window's width (640 by default)
+        uint32_t height; // + 0x0C: the window's height (224 by default)
+    };
+    static_assert(sizeof(MgWindowRect) == 0x10);
+    static_assert(offsetof(MgWindowRect, x) == 0x0);
+    static_assert(offsetof(MgWindowRect, y) == 0x4);
+    static_assert(offsetof(MgWindowRect, width) == 0x8);
+    static_assert(offsetof(MgWindowRect, height) == 0xC);
+    // MgWindowRect by its fields, each looked up on its own: an object across a native region's end (above).
+    struct MgWindowRectFields
+    {
+        uint32_t &x;
+        uint32_t &y;
+        uint32_t &width;
+        uint32_t &height;
+    };
+    constexpr uint32_t kMgWindowRect = 0x1C75510;
+    inline MgWindowRectFields mgWindowRect(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMgWindowRect, sizeof(MgWindowRect)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kMgWindowRect + 0x0}, *Ptr<uint32_t>{ram, kMgWindowRect + 0x4}, *Ptr<uint32_t>{ram, kMgWindowRect + 0x8}, *Ptr<uint32_t>{ram, kMgWindowRect + 0xC}};
+    }
+    // </view MgWindowRect>
+
+    // <view MgBackColor>
+    // The renderer's background colour (MgBackColor, 0x1C75500..0x1C75510 in .bss; src/events.cpp, src/gamepad.cpp): a typed view.
+    struct MgBackColor
+    {
+        uint32_t red; // + 0x00: the red component (float bits, 0..255)
+        uint32_t green; // + 0x04: the green component (float bits, 0..255)
+        uint32_t blue; // + 0x08: the blue component (float bits, 0..255)
+        uint32_t alpha; // + 0x0C: the alpha component (float bits; 128.0 by default)
+    };
+    static_assert(sizeof(MgBackColor) == 0x10);
+    static_assert(offsetof(MgBackColor, red) == 0x0);
+    static_assert(offsetof(MgBackColor, green) == 0x4);
+    static_assert(offsetof(MgBackColor, blue) == 0x8);
+    static_assert(offsetof(MgBackColor, alpha) == 0xC);
+    // MgBackColor by its fields, each looked up on its own: an object across a native region's end (above).
+    struct MgBackColorFields
+    {
+        uint32_t &red;
+        uint32_t &green;
+        uint32_t &blue;
+        uint32_t &alpha;
+    };
+    constexpr uint32_t kMgBackColor = 0x1C75500;
+    inline MgBackColorFields mgBackColor(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMgBackColor, sizeof(MgBackColor)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC)};
+        return {*Ptr<uint32_t>{ram, kMgBackColor + 0x0}, *Ptr<uint32_t>{ram, kMgBackColor + 0x4}, *Ptr<uint32_t>{ram, kMgBackColor + 0x8}, *Ptr<uint32_t>{ram, kMgBackColor + 0xC}};
+    }
+    // </view MgBackColor>
+
+    // <view GiftagAD>
+    // The GIF tag header (GiftagAD, 16 bytes at 0x1C752C0 in .bss, cleared and set by MGInit): a typed view.
+    struct GiftagAD
+    {
+        uint8_t gap000[0x1];
+        uint8_t eopByte; // + 0x01: GIF tag byte 1: bit 7 (EOP, end of packet) set to 1; the low bits are NLOOP's high bits
+        uint8_t gap002[0x5];
+        uint8_t nregByte; // + 0x07: GIF tag byte 7: high nibble (NREG, the register count) set to 1
+        uint8_t regsByte; // + 0x08: GIF tag byte 8: low nibble (REGS[0], the register descriptor) set to 0xE, the A+D register
+        uint8_t gap009[0x7];
+    };
+    static_assert(sizeof(GiftagAD) == 0x10);
+    static_assert(offsetof(GiftagAD, eopByte) == 0x1);
+    static_assert(offsetof(GiftagAD, nregByte) == 0x7);
+    static_assert(offsetof(GiftagAD, regsByte) == 0x8);
+    // GiftagAD by its fields, each looked up on its own: an object across a native region's end (above).
+    struct GiftagADFields
+    {
+        uint8_t &eopByte;
+        uint8_t &nregByte;
+        uint8_t &regsByte;
+    };
+    constexpr uint32_t kGiftagAD = 0x1C752C0;
+    inline GiftagADFields giftagAD(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kGiftagAD, sizeof(GiftagAD)))
+            return {*reinterpret_cast<uint8_t *>(p + 0x1), *reinterpret_cast<uint8_t *>(p + 0x7), *reinterpret_cast<uint8_t *>(p + 0x8)};
+        return {*Ptr<uint8_t>{ram, kGiftagAD + 0x1}, *Ptr<uint8_t>{ram, kGiftagAD + 0x7}, *Ptr<uint8_t>{ram, kGiftagAD + 0x8}};
+    }
+    // </view GiftagAD>
+
+    // <view MenuMes>
+    // The menu's message window (MenuMes, MenuClsMes, 0x1D903F0..0x1D90410 in .bss; src/weaponmenu.cpp): a typed view.
+    struct MenuMes
+    {
+        uint8_t drawFlag; // + 0x00: flag the weapon draw clears to 0, then sets to 1 on one branch
+        uint8_t gap001[0x1];
+        uint16_t alpha; // + 0x02: the message's alpha (0..128; 0 while hidden)
+        uint8_t gap004[0x4];
+        uint32_t x; // + 0x08: the message's x (640, off screen, when not shown)
+        uint32_t y; // + 0x0C: the message's y
+        uint8_t gap010[0xC];
+        uint32_t windowPtr; // + 0x1C: pointer to the message's window object (its +0x2c and +0x30 set to 16 by InitWeaponSelect)
+    };
+    static_assert(sizeof(MenuMes) == 0x20);
+    static_assert(offsetof(MenuMes, drawFlag) == 0x0);
+    static_assert(offsetof(MenuMes, alpha) == 0x2);
+    static_assert(offsetof(MenuMes, x) == 0x8);
+    static_assert(offsetof(MenuMes, y) == 0xC);
+    static_assert(offsetof(MenuMes, windowPtr) == 0x1C);
+    // the weapon select's message window
+    constexpr uint32_t kMenuMes = 0x1D903F0;
+    inline MenuMes &menuMes(uint8_t *ram) { return *Ptr<MenuMes>{ram, kMenuMes}; }
+    // </view MenuMes>
+
+    // <view SyncCameraRefOffset>
+    // The camera reference's offset from its character or object (sync_camera_ref_offset, 0x1D3EF80..0x1D3EF8C in .bss; src/edrun.cpp, src/edevent.cpp): a typed view.
+    struct SyncCameraRefOffset
+    {
+        uint32_t x; // + 0x00: the offset's x (float bits), 0 when none
+        uint32_t y; // + 0x04: the offset's y (float bits), 0 when none
+        uint32_t z; // + 0x08: the offset's z (float bits), 0 when none
+        uint8_t gap00C[0x4];
+    };
+    static_assert(sizeof(SyncCameraRefOffset) == 0x10);
+    static_assert(offsetof(SyncCameraRefOffset, x) == 0x0);
+    static_assert(offsetof(SyncCameraRefOffset, y) == 0x4);
+    static_assert(offsetof(SyncCameraRefOffset, z) == 0x8);
+    constexpr uint32_t kSyncCameraRefOffset = 0x1D3EF80;
+    inline SyncCameraRefOffset &syncCameraRefOffset(uint8_t *ram) { return *Ptr<SyncCameraRefOffset>{ram, kSyncCameraRefOffset}; }
+    // </view SyncCameraRefOffset>
+
+    // <view Dof>
+    // The depth of field (dof, DEPTH_OF_FIELD_INFO copy, 0x1D19960..0x1D1997C in .bss; src/thunder.cpp): a typed view.
+    struct Dof
+    {
+        uint32_t word00; // + 0x00: set from the info's first word (ConvertTime of 0 when switched off); used by EdSetDOFLevel
+        uint32_t word04; // + 0x04: set from the info's second word (ConvertTime of 24.0 when switched off); used by EdSetDOFLevel
+        uint32_t rangeNear; // + 0x08: first float of DepthOfField's range pair (400.0 when switched off)
+        uint32_t rangeFar; // + 0x0C: second float of DepthOfField's range pair (1000.0 when switched off)
+        uint32_t level; // + 0x10: the depth-of-field level (negative = off); EdDrawDOF clamps it to its argument
+        uint32_t alpha; // + 0x14: the alpha of the blur layers (0x40 by default), given to DepthOfField
+        uint32_t word18; // + 0x18: DepthOfField's last argument (0 by default); used by EdDrawDOF, EdSetDOFLevel
+    };
+    static_assert(sizeof(Dof) == 0x1C);
+    static_assert(offsetof(Dof, word00) == 0x0);
+    static_assert(offsetof(Dof, word04) == 0x4);
+    static_assert(offsetof(Dof, rangeNear) == 0x8);
+    static_assert(offsetof(Dof, rangeFar) == 0xC);
+    static_assert(offsetof(Dof, level) == 0x10);
+    static_assert(offsetof(Dof, alpha) == 0x14);
+    static_assert(offsetof(Dof, word18) == 0x18);
+    constexpr uint32_t kDof = 0x1D19960;
+    inline Dof &dof(uint8_t *ram) { return *Ptr<Dof>{ram, kDof}; }
+    // </view Dof>
+
+    // <view CWeaponFx>
+    // The equipped weapon's effect (CWeaponFx, 0x1E58F40..0x1E59480 in .bss; src/dunchara.cpp SetWeaponColor, src/dunbattle.cpp EquipWeaponFrame): a typed view.
+    struct CWeaponFx
+    {
+        uint8_t gap000[0x510];
+        uint8_t colorR; // + 0x510: the weapon colour's component 0 (R), the attribute colour table's byte >> 2 (0x40 by default)
+        uint8_t colorG; // + 0x511: the weapon colour's component 1 (G), the attribute colour table's byte >> 2 (0x40 by default)
+        uint8_t colorB; // + 0x512: the weapon colour's component 2 (B), the attribute colour table's byte >> 2 (0x40 by default)
+        uint8_t gap513[0x1];
+        uint8_t glowR; // + 0x514: the weapon glow colour's component 0 (R): the same value / 10 (6 by default)
+        uint8_t glowG; // + 0x515: the weapon glow colour's component 1 (G): the same value / 10 (6 by default)
+        uint8_t glowB; // + 0x516: the weapon glow colour's component 2 (B): the same value / 10 (6 by default)
+        uint8_t gap517[0x1];
+        uint8_t colorR2; // + 0x518: a second copy of the weapon colour's component 0 (R)
+        uint8_t colorG2; // + 0x519: a second copy of the weapon colour's component 1 (G)
+        uint8_t colorB2; // + 0x51A: a second copy of the weapon colour's component 2 (B)
+        uint8_t gap51B[0x1];
+        uint8_t glowR2; // + 0x51C: a second copy of the glow colour's component 0 (R)
+        uint8_t glowG2; // + 0x51D: a second copy of the glow colour's component 1 (G)
+        uint8_t glowB2; // + 0x51E: a second copy of the glow colour's component 2 (B)
+        uint8_t gap51F[0x1];
+        uint32_t word520; // + 0x520: used by EquipWeaponFrame, GameInit: cleared at the start, otherwise unread
+        uint32_t word524; // + 0x524: used by EquipWeaponFrame, GameInit: cleared at the start, otherwise unread
+        uint8_t gap528[0x18];
+    };
+    static_assert(sizeof(CWeaponFx) == 0x540);
+    static_assert(offsetof(CWeaponFx, colorR) == 0x510);
+    static_assert(offsetof(CWeaponFx, colorG) == 0x511);
+    static_assert(offsetof(CWeaponFx, colorB) == 0x512);
+    static_assert(offsetof(CWeaponFx, glowR) == 0x514);
+    static_assert(offsetof(CWeaponFx, glowG) == 0x515);
+    static_assert(offsetof(CWeaponFx, glowB) == 0x516);
+    static_assert(offsetof(CWeaponFx, colorR2) == 0x518);
+    static_assert(offsetof(CWeaponFx, colorG2) == 0x519);
+    static_assert(offsetof(CWeaponFx, colorB2) == 0x51A);
+    static_assert(offsetof(CWeaponFx, glowR2) == 0x51C);
+    static_assert(offsetof(CWeaponFx, glowG2) == 0x51D);
+    static_assert(offsetof(CWeaponFx, glowB2) == 0x51E);
+    static_assert(offsetof(CWeaponFx, word520) == 0x520);
+    static_assert(offsetof(CWeaponFx, word524) == 0x524);
+    // the weapon effect of the dungeon's player character, its colours set by SetWeaponColor
+    constexpr uint32_t kWeaponFx = 0x1E58F40;
+    inline CWeaponFx &weaponFx(uint8_t *ram) { return *Ptr<CWeaponFx>{ram, kWeaponFx}; }
+    // </view CWeaponFx>
+
+    // <view EnemyLifeGage>
+    // The lock-on target's life bar state (EnemyLifeGage, 0x1E58F20..0x1E58F38 in .bss; src/dununit.cpp DrawTargetLife, SetNearLockOnTarget, setTargetCursor): a typed view.
+    struct EnemyLifeGage
+    {
+        uint32_t lifeMax; // + 0x00: the locked-on monster's maximum life
+        uint32_t lifeNow; // + 0x04: the locked-on monster's current life (bar width = 64 * now / max)
+        uint32_t gaugeX; // + 0x08: the life bar's screen x (the monster's name position)
+        uint32_t gaugeY; // + 0x0C: the life bar's screen y (name position + 42, kept even)
+        uint32_t targetSet; // + 0x10: 1 while a lock-on target's life bar is shown, 0 when locked off
+        uint32_t barEnabled; // + 0x14: 1 when the life bar may be drawn, 0 during events and messages
+    };
+    static_assert(sizeof(EnemyLifeGage) == 0x18);
+    static_assert(offsetof(EnemyLifeGage, lifeMax) == 0x0);
+    static_assert(offsetof(EnemyLifeGage, lifeNow) == 0x4);
+    static_assert(offsetof(EnemyLifeGage, gaugeX) == 0x8);
+    static_assert(offsetof(EnemyLifeGage, gaugeY) == 0xC);
+    static_assert(offsetof(EnemyLifeGage, targetSet) == 0x10);
+    static_assert(offsetof(EnemyLifeGage, barEnabled) == 0x14);
+    // the dungeon's lock-on target life bar
+    constexpr uint32_t kEnemyLifeGage = 0x1E58F20;
+    inline EnemyLifeGage &enemyLifeGage(uint8_t *ram) { return *Ptr<EnemyLifeGage>{ram, kEnemyLifeGage}; }
+    // </view EnemyLifeGage>
+
+    // <view ActiveItem>
+    // The dungeon's usable-item state (activeItem, 0x1EC7870..0x1EC78AC in .bss; src/dunbattle.cpp BattleActionDrink, BattleActionThlow, src/dunmove.cpp MoveChara): a typed view.
+    struct ActiveItem
+    {
+        uint32_t selectedSlot; // + 0x00: the selected item slot (1..3); indexes the per-slot arrays at +4 (item ids) and +0x14 (throw model ids)
+        uint8_t gap004[0x30];
+        uint32_t modelHandle; // + 0x34: the item model's handle (-1 none), freed by CMainItemModel::DeleteModel
+        uint32_t modelMan; // + 0x38: the item model manager (CMainItemModel at 0x1EC5060) the handle belongs to
+    };
+    static_assert(sizeof(ActiveItem) == 0x3C);
+    static_assert(offsetof(ActiveItem, selectedSlot) == 0x0);
+    static_assert(offsetof(ActiveItem, modelHandle) == 0x34);
+    static_assert(offsetof(ActiveItem, modelMan) == 0x38);
+    // the item slots' selection and the thrown or drunk item's model
+    constexpr uint32_t kActiveItem = 0x1EC7870;
+    inline ActiveItem &activeItem(uint8_t *ram) { return *Ptr<ActiveItem>{ram, kActiveItem}; }
+    // </view ActiveItem>
+
+    // <view Velo>
+    // The player's movement velocity this frame (velo, 0x1DC2550..0x1DC2560 in .bss; src/dunmove.cpp MoveChara, src/dunbattle.cpp BtCheckDamageProc): a typed view.
+    struct Velo
+    {
+        uint32_t velX; // + 0x00: the velocity's x (float bits)
+        uint32_t velY; // + 0x04: the velocity's vertical part (float bits): jump and fall
+        uint32_t velZ; // + 0x08: the velocity's z (float bits)
+        uint8_t gap00C[0x4];
+    };
+    static_assert(sizeof(Velo) == 0x10);
+    static_assert(offsetof(Velo, velX) == 0x0);
+    static_assert(offsetof(Velo, velY) == 0x4);
+    static_assert(offsetof(Velo, velZ) == 0x8);
+    // the player character's velocity vector
+    constexpr uint32_t kVelo = 0x1DC2550;
+    inline Velo &velo(uint8_t *ram) { return *Ptr<Velo>{ram, kVelo}; }
+    // </view Velo>
+
+    // <view RogoAlphaA>
+    // The floor title logo's fade (rogoAlphaA, 0x1EB3AB0..0x1EB3ABC in .bss; src/dunmain.cpp MainDraw, FloorTitleOn, src/dunmove.cpp MoveChara): a typed view.
+    struct RogoAlphaA
+    {
+        uint8_t gap000[0x8];
+        uint32_t alpha; // + 0x08: the floor title logo's alpha (0..128): up 4 a frame while fading in, down 4 while fading out, 0 at FloorTitleOn
+    };
+    static_assert(sizeof(RogoAlphaA) == 0xC);
+    static_assert(offsetof(RogoAlphaA, alpha) == 0x8);
+    // the dungeon floor's title logo alpha
+    constexpr uint32_t kRogoAlphaA = 0x1EB3AB0;
+    inline RogoAlphaA &rogoAlphaA(uint8_t *ram) { return *Ptr<RogoAlphaA>{ram, kRogoAlphaA}; }
+    // </view RogoAlphaA>
+
+    // <view BombInfo>
+    // The bomb throw's aim and phase (BombInfo, 0x1EB62F0..0x1EB6310 in .bss; src/dunbattle.cpp BattleActionThlow, MoveChara): a typed view.
+    struct BombInfo
+    {
+        uint32_t targetX; // + 0x00: the throw's landing point x (float bits)
+        uint32_t targetY; // + 0x04: the throw's landing point y (float bits)
+        uint32_t targetZ; // + 0x08: the throw's landing point z (float bits)
+        uint8_t gap00C[0x8];
+        uint32_t aiming; // + 0x14: 1 while the throw is being aimed (the aim marker is drawn), 0 otherwise
+        uint32_t throwStep; // + 0x18: the throw's phase: -1 none, 1 when it starts, then counted up as it goes on
+        uint8_t gap01C[0x4];
+    };
+    static_assert(sizeof(BombInfo) == 0x20);
+    static_assert(offsetof(BombInfo, targetX) == 0x0);
+    static_assert(offsetof(BombInfo, targetY) == 0x4);
+    static_assert(offsetof(BombInfo, targetZ) == 0x8);
+    static_assert(offsetof(BombInfo, aiming) == 0x14);
+    static_assert(offsetof(BombInfo, throwStep) == 0x18);
+    // the player's bomb throw
+    constexpr uint32_t kBombInfo = 0x1EB62F0;
+    inline BombInfo &bombInfo(uint8_t *ram) { return *Ptr<BombInfo>{ram, kBombInfo}; }
+    // </view BombInfo>
+
+    // <view RubyEffectVec>
+    // The ruby shot's destination (ruby_effect_vec, 0x1F068C0..0x1F068D0 in .bss; src/dunbattle.cpp BattleActionShotRuby): a typed view.
+    struct RubyEffectVec
+    {
+        uint32_t destX; // + 0x00: the shot's destination x (float bits): the target's position plus the offset
+        uint32_t destY; // + 0x04: the shot's destination y (float bits)
+        uint32_t destZ; // + 0x08: the shot's destination z (float bits)
+        uint8_t gap00C[0x4];
+    };
+    static_assert(sizeof(RubyEffectVec) == 0x10);
+    static_assert(offsetof(RubyEffectVec, destX) == 0x0);
+    static_assert(offsetof(RubyEffectVec, destY) == 0x4);
+    static_assert(offsetof(RubyEffectVec, destZ) == 0x8);
+    // RubyEffectVec by its fields, each looked up on its own: an object across a native region's end (above).
+    struct RubyEffectVecFields
+    {
+        uint32_t &destX;
+        uint32_t &destY;
+        uint32_t &destZ;
+    };
+    // the point Ruby's magic shot flies to
+    constexpr uint32_t kRubyEffectVec = 0x1F068C0;
+    inline RubyEffectVecFields rubyEffectVec(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kRubyEffectVec, sizeof(RubyEffectVec)))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8)};
+        return {*Ptr<uint32_t>{ram, kRubyEffectVec + 0x0}, *Ptr<uint32_t>{ram, kRubyEffectVec + 0x4}, *Ptr<uint32_t>{ram, kRubyEffectVec + 0x8}};
+    }
+    // </view RubyEffectVec>
+
+    // <view Ukip>
+    // The fishing line's four points (ukip, 4 vectors of 16 bytes at 0x1D56350..0x1D56390 in .bss; src/fishing.cpp FishLineInit, FishLineStep): a typed view.
+    struct Ukip
+    {
+        uint8_t gap000[0x4];
+        uint32_t point0Y; // + 0x04: the first point's height (float bits), compared with the water level in FishLineStep
+        uint8_t gap008[0x10];
+        uint32_t point1Z; // + 0x18: the second point's z (float bits), offset from the rod's tip in FishLineInit
+        uint8_t gap01C[0x4];
+        uint32_t point2X; // + 0x20: the third point's x (float bits), offset in FishLineInit
+        uint8_t gap024[0x4];
+        uint32_t point2Z; // + 0x28: the third point's z (float bits), offset in FishLineInit
+        uint8_t gap02C[0x4];
+        uint32_t point3X; // + 0x30: the fourth point's x (float bits), offset in FishLineInit
+        uint8_t gap034[0x4];
+        uint32_t point3Z; // + 0x38: the fourth point's z (float bits), offset in FishLineInit
+        uint8_t gap03C[0x4];
+    };
+    static_assert(sizeof(Ukip) == 0x40);
+    static_assert(offsetof(Ukip, point0Y) == 0x4);
+    static_assert(offsetof(Ukip, point1Z) == 0x18);
+    static_assert(offsetof(Ukip, point2X) == 0x20);
+    static_assert(offsetof(Ukip, point2Z) == 0x28);
+    static_assert(offsetof(Ukip, point3X) == 0x30);
+    static_assert(offsetof(Ukip, point3Z) == 0x38);
+    // the fishing line's points, set from the rod's tip, hook and float
+    constexpr uint32_t kUkip = 0x1D56350;
+    inline Ukip &ukip(uint8_t *ram) { return *Ptr<Ukip>{ram, kUkip}; }
+    // </view Ukip>
+
+    // <view DngMap>
+    // The dungeon map record (DngMap, 68368 bytes: MainDungeonMap at 0x1DC4BE0 and UraDungeonMap at 0x1DD56F0 in .bss; src/dunmain.cpp BtCleatRandomMap, BtCleatFreeMap): a typed view.
+    struct DngMap
+    {
+        uint8_t gap000[0xBDEC];
+        uint32_t mapNumber; // + 0xBDEC: the dungeon's map number (set from the script; passed to buildEventData, DrawMapCalc and SetupEvent)
+        uint8_t gapBDF0[0x4D20];
+    };
+    static_assert(sizeof(DngMap) == 0x10B10);
+    static_assert(offsetof(DngMap, mapNumber) == 0xBDEC);
+    // DngMap by its fields, each looked up on its own: an object across a native region's end (above).
+    struct DngMapFields
+    {
+        uint32_t &mapNumber;
+    };
+    // the current floor's map, built by BtCleatRandomMap and BtCleatFreeMap and used as the current map (nowDngMap) while playing
+    constexpr uint32_t kMainDungeonMap = 0x1DC4BE0;
+    inline DngMapFields mainDungeonMap(uint8_t *ram)
+    {
+        if (uint8_t *p = viewWhole(ram, kMainDungeonMap, sizeof(DngMap)))
+            return {*reinterpret_cast<uint32_t *>(p + 0xBDEC)};
+        return {*Ptr<uint32_t>{ram, kMainDungeonMap + 0xBDEC}};
+    }
+    // the ura (back) dungeon's map: a field-by-field copy of the main map made by BtCleatRandomMap, then rebuilt with its own events
+    constexpr uint32_t kUraDungeonMap = 0x1DD56F0;
+    inline DngMap &uraDungeonMap(uint8_t *ram) { return *Ptr<DngMap>{ram, kUraDungeonMap}; }
+    // </view DngMap>
 
     // </views>
 }

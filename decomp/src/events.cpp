@@ -3001,13 +3001,13 @@ namespace dc::game
         f[15] = f[0];
     L12e1dc:
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75500) = f[12];
+        mgBackColor(call.ram).red = f[12];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75504) = f[13];
+        mgBackColor(call.ram).green = f[13];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75508) = f[14];
+        mgBackColor(call.ram).blue = f[14];
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7550c) = f[15];
+        mgBackColor(call.ram).alpha = f[15];
         return;
     }
 
@@ -4338,17 +4338,17 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75510) = 0;
+        mgWindowRect(call.ram).x = 0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75514) = 0;
+        mgWindowRect(call.ram).y = 0;
         r[2].ud[0] = 0x280;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c75518) = r[2].uw[0];
+        mgWindowRect(call.ram).width = r[2].uw[0];
         r[2].ud[0] = 0xe0;
         r[1].ud[0] = 0x1c70000;
-        word(call, 0x1c7551c) = r[2].uw[0];
+        mgWindowRect(call.ram).height = r[2].uw[0];
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(word(call, 0x1c75510));
+        r[4].ud[0] = sx(mgWindowRect(call.ram).x);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
         r[2].ud[0] = half(call, call.sp() + 0x28);
         r[3].ud[0] = r[3].ud[0] & 0x7ff;
@@ -4357,7 +4357,7 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         half(call, call.sp() + 0x28) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[2].ud[0] = sx(word(call, 0x1c75518));
+        r[2].ud[0] = sx(mgWindowRect(call.ram).width);
         r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         r[2].ud[0] = half(call, call.sp() + 0x2a);
         r[3].ud[0] = r[3].ud[0] & 0x7ff;
@@ -4365,14 +4365,14 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         half(call, call.sp() + 0x2a) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(word(call, 0x1c75514));
+        r[4].ud[0] = sx(mgWindowRect(call.ram).y);
         r[2].ud[0] = half(call, call.sp() + 0x2c);
         r[3].ud[0] = r[4].ud[0] & 0x7ff;
         r[2].ud[0] = r[2].ud[0] & r[5].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         half(call, call.sp() + 0x2c) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[2].ud[0] = sx(word(call, 0x1c7551c));
+        r[2].ud[0] = sx(mgWindowRect(call.ram).height);
         r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         r[2].ud[0] = half(call, call.sp() + 0x2e);
         r[3].ud[0] = r[3].ud[0] & 0x7ff;
@@ -4451,7 +4451,7 @@ namespace dc::game
         lq(call.ram, r[5].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(word(call, 0x1c75510));
+        r[4].ud[0] = sx(mgWindowRect(call.ram).x);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
         r[2].ud[0] = half(call, call.sp() + 0x48);
         r[3].ud[0] = r[3].ud[0] & 0x7ff;
@@ -4460,7 +4460,7 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         half(call, call.sp() + 0x48) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[2].ud[0] = sx(word(call, 0x1c75518));
+        r[2].ud[0] = sx(mgWindowRect(call.ram).width);
         r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         r[2].ud[0] = half(call, call.sp() + 0x4a);
         r[3].ud[0] = r[3].ud[0] & 0x7ff;
@@ -4468,14 +4468,14 @@ namespace dc::game
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         half(call, call.sp() + 0x4a) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(word(call, 0x1c75514));
+        r[4].ud[0] = sx(mgWindowRect(call.ram).y);
         r[2].ud[0] = half(call, call.sp() + 0x4c);
         r[3].ud[0] = r[4].ud[0] & 0x7ff;
         r[2].ud[0] = r[2].ud[0] & r[5].ud[0];
         r[2].ud[0] = r[2].ud[0] | r[3].ud[0];
         half(call, call.sp() + 0x4c) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        r[2].ud[0] = sx(word(call, 0x1c7551c));
+        r[2].ud[0] = sx(mgWindowRect(call.ram).height);
         r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
         r[2].ud[0] = half(call, call.sp() + 0x4e);
         r[3].ud[0] = r[3].ud[0] & 0x7ff;

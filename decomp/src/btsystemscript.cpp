@@ -59,10 +59,10 @@ namespace dc::game
             return;
     named:
         r[1].ud[0] = 0x1f00000;
-        word(call, kAllocator + 8) = 0;
-        r[2].ud[0] = sx(word(call, kAllocator + 8));
+        btSystemScriptFileBuffer(call.ram).used = 0;
+        r[2].ud[0] = sx(btSystemScriptFileBuffer(call.ram).used);
         r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(word(call, kAllocator));
+        r[2].ud[0] = sx(btSystemScriptFileBuffer(call.ram).base);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         w.btSystemScript = r[2].uw[0];
         r[5].ud[0] = sx(w.btSystemScript);

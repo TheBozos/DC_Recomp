@@ -1914,9 +1914,9 @@ namespace dc::game
             return;
     L143f24:
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce8208) = 0;
+        gBank(call.ram).headSize = 0;
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce8200) = 0;
+        gBank(call.ram).bodyAddr = 0;
         r[2].ud[0] = sx(0xffffffff);
         goto L1440a8;
     L143f40:
@@ -1928,9 +1928,9 @@ namespace dc::game
             return;
     L143f58:
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce8208) = 0;
+        gBank(call.ram).headSize = 0;
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce8200) = 0;
+        gBank(call.ram).bodyAddr = 0;
         r[2].ud[0] = sx(0xffffffff);
         goto L1440a8;
     L143f74:
@@ -1966,9 +1966,9 @@ namespace dc::game
             return;
     L143fdc:
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce8204) = r[18].uw[0];
+        gBank(call.ram).headAddr = r[18].uw[0];
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce8208) = r[19].uw[0];
+        gBank(call.ram).headSize = r[19].uw[0];
         r[4] = {};
         if (call.callGuest(8, 0x1145a0, 0x143ff8)) // FlushCache
             return;
@@ -2024,7 +2024,7 @@ namespace dc::game
             return;
     L14409c:
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce8200) = r[18].uw[0];
+        gBank(call.ram).bodyAddr = r[18].uw[0];
         r[2] = {};
     L1440a8:
         goto out;
@@ -3088,7 +3088,7 @@ namespace dc::game
         r[1].ud[0] = 0x1cf0000;
         r[2].ud[0] = sx(midiState(call.ram).bankAOffset);
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce820c) = r[2].uw[0];
+        gBank(call.ram).fileOffset = r[2].uw[0];
         r[4] = r[20];
         r[5] = r[19];
         r[6] = r[18];
@@ -3097,7 +3097,7 @@ namespace dc::game
             return;
     L146acc:
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce8200));
+        r[2].ud[0] = sx(gBank(call.ram).bodyAddr);
         r[1].ud[0] = 0x1cf0000;
         midiState(call.ram).bankAData = r[2].uw[0];
         r[2].ud[0] = 0x1cf0000;
@@ -3259,7 +3259,7 @@ namespace dc::game
         r[1].ud[0] = 0x1cf0000;
         r[2].ud[0] = sx(midiState(call.ram).bankCOffset);
         r[1].ud[0] = 0x1cf0000;
-        word(call, 0x1ce820c) = r[2].uw[0];
+        gBank(call.ram).fileOffset = r[2].uw[0];
         r[4] = r[20];
         r[5] = r[19];
         r[6] = r[18];
@@ -3268,13 +3268,13 @@ namespace dc::game
             return;
     L146cd8:
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce8200));
+        r[2].ud[0] = sx(gBank(call.ram).bodyAddr);
         r[1].ud[0] = 0x1cf0000;
         midiState(call.ram).bankCData = r[2].uw[0];
         r[1].ud[0] = 0x1cf0000;
         r[3].ud[0] = sx(midiState(call.ram).bankCOffset);
         r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(word(call, 0x1ce8208));
+        r[2].ud[0] = sx(gBank(call.ram).headSize);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] + 0x10);
         r[1].ud[0] = 0x1cf0000;

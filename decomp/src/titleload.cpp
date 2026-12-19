@@ -456,7 +456,7 @@ namespace dc::game
             case 0x1dcb42c: goto L1dcb42c;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L1dcb30c:
@@ -598,7 +598,7 @@ namespace dc::game
             case 0x1dcb538: goto L1dcb538;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L1dcb4a8:

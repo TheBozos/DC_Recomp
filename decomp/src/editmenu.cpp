@@ -261,7 +261,7 @@ namespace dc::game
         case 0x211cd4: goto manual;
         default: break;
         }
-        call.callGuest(8, target, 0); // never: the table holds only these
+        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     atla:
         r[3].ud[0] = sx(call.sp() + 0x48);
@@ -785,7 +785,7 @@ namespace dc::game
                     return;
                 goto drawn;
             }
-        call.callGuest(8, target, 0); // never: the table holds only these
+        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     drawn:
         r[2].ud[0] = sx(world().cursorVibeCnt + 1);
@@ -3139,7 +3139,7 @@ namespace dc::game
                     r[16] = r[2];
                 goto draw;
             }
-        call.callGuest(8, target, 0); // never: the table holds only these
+        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     draw:
         if (call.callGuest(8, 0x210fb0, 0x210f98)) // EditMenuDraw

@@ -841,7 +841,7 @@ namespace dc::game
         case 0x1f6ea0: goto manual;
         default: break;
         }
-        call.callGuest(8, target, 0); // never: the table holds only these
+        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     chara:
         if (r[4].ud[0] == 0)
@@ -2352,7 +2352,7 @@ namespace dc::game
         case 0x1f7a74: goto wait;
         default: break;
         }
-        call.callGuest(8, target, 0); // never: the table holds only these
+        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     change:
         r[2].ud[0] = sx(mw(kWait));
@@ -4635,7 +4635,7 @@ namespace dc::game
             case 0x1f67ac: goto L1f67ac;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L1f679c:
@@ -5054,7 +5054,7 @@ namespace dc::game
             case 0x1f4544: goto L1f4544;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L1f452c:
@@ -7337,7 +7337,7 @@ namespace dc::game
             case 0x22ce48: goto L22ce48;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L22cb60:
@@ -8675,7 +8675,7 @@ namespace dc::game
             case 0x1f64b4: goto L1f64b4;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L1f642c:

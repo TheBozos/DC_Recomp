@@ -430,7 +430,7 @@ namespace dc::game
             case 0x141458: goto L141458;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L141448:
@@ -651,7 +651,7 @@ namespace dc::game
             case 0x141710: goto L141710;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L141710:

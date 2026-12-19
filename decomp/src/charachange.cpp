@@ -753,7 +753,7 @@ namespace dc::game
             case 0x2296f0: goto L2296f0;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L228edc:

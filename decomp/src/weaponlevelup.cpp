@@ -205,7 +205,7 @@ namespace dc::game
         case 0x2378b8: goto state9End;
         default: break;
         }
-        call.callGuest(8, target, 0); // never: the table holds only these
+        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     load:
         if (call.callGuest(8, 0x13ece0, 0x237090)) // ReadBG
@@ -405,7 +405,7 @@ namespace dc::game
         case 0x2373a8: goto placeSet;
         default: break;
         }
-        call.callGuest(8, target, 0); // never: the table holds only these
+        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     place:
         f[0] = field(0x1308);
@@ -862,7 +862,7 @@ namespace dc::game
             case 0x237c54: goto L237c54;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L237a78:
@@ -2332,7 +2332,7 @@ namespace dc::game
             case 0x237d04: goto L237d04;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L237cfc:

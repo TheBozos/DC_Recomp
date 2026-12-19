@@ -6699,7 +6699,7 @@ namespace dc::game
             case 0x2161c8: goto L2161c8;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L215c10:

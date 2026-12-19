@@ -1122,7 +1122,7 @@ namespace dc::game
         case 0x1d31b4: goto step5;
         default: break;
         }
-        call.callGuest(8, target, 0); // never: the table holds only these
+        call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     step0:
         if (call.callGuest(8, 0x15b800, 0x1d2cc8)) // SndSPSeSyncBG

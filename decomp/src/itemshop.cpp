@@ -6933,7 +6933,7 @@ namespace dc::game
             case 0x1ef760: goto L1ef760;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L1eee14:

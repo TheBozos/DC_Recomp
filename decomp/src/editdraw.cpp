@@ -1118,7 +1118,7 @@ namespace dc::game
             case 0x17c5a0: goto L17c5a0;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L17c4c4:

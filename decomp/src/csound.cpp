@@ -2242,7 +2242,7 @@ namespace dc::game
             case 0x14565c: goto L14565c;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L14565c:
@@ -2427,7 +2427,7 @@ namespace dc::game
             case 0x1458d0: goto L1458d0;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L1458d0:
@@ -2525,7 +2525,7 @@ namespace dc::game
             case 0x1459e0: goto L1459e0;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L1459e0:
@@ -2654,7 +2654,7 @@ namespace dc::game
             case 0x145b38: goto L145b38;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L145b38:

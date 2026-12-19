@@ -588,7 +588,7 @@ namespace dc::game
             case 0x1dba0fc: goto L1dba0fc;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L1dba088:

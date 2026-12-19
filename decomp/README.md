@@ -24,7 +24,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 64 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 73 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 | `tools/audit.py` | Static checks against the generated originals: address constants and gp offsets no original uses, addresses taken from sp before `call.open`. |
@@ -78,7 +78,8 @@ call to it, direct or indirect, reaches the decompiled routine.
   check found both in `sceVu0RotMatrix` and `sceVu0LightColorMatrix`; 21 tail calls, 10 of them popping a frame). Where
   the generated code makes it with `bozo_tail_call` (`sceResetttyinit`), the routine calls that too. A jump table's
   target that is none of its cases is dispatched as the generated code does (`bozo_call_indirect`: no checkpoint, ra
-  kept), which is `call.tailCall(target)` too (8 routines; TMB's review of the shared library copies found it).
+  kept), which is `call.tailCall(target)` too (8 routines; TMB's review of the shared library copies found it; and
+  the 86 computed jumps of 32 game files whose fallback after their cases called the target as a call).
 - Every register is compared at a routine's return, the dead ones too: `at` (r1) left as the original leaves it (the
   page of the last global it wrote, `InitEastKingEvent`), and the temporaries.
 - Guest code is called on the thread's context (`call.callGuest(8, callee, site)`), so its own stops are taken as the
@@ -337,21 +338,32 @@ routines that reached hardware registers as memory (`kputchar`'s serial port, `s
 engine's map now, as the generated code does. The warp's `poke <address> <value>`
 writes a word of the game's state and `peek <address>` prints one (hex, through its native home if it moved); `request
 <n>` starts a town event as `EditLoop` does a trigger's. It prints the masked hashes side by side and the frame ends
-whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 64 end equal, in RAM and in
+whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by default). All 73 end equal, in RAM and in
 every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards
 in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the extra
 arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario reaches
-past where its check stops. The 64 scenarios and the references reach 3,769 of the 3,821 routines bound (110 more are
-the port's, `DC_REPLACED`). Of the other 52, 21 call the IOP's disc and module servers the port never binds (it answers
-the disc natively; the engine refuses a call on a client it never bound): `sceCdStream`, `sceCdStSeek`, `sceSifLoadElf`;
-5 are threads' bodies or wait (`_root`, `topThread`, `_Cdvd_cbLoop`, `sceSifRpcLoop`, `sceCdDelayThread`), which a call
-cannot; `sceVpu0Reset` writes VIF0's registers, which the port retired (the engine refuses them: graphics hardware, not
-stubbed); `__sjpopnthrow` and `__eh_rtime_match` need an exception in flight (the original faults too); the dungeon
-loader's `LoaderInit` and `LoaderLoop` break the dungeon running and the title's `CScFader` lives only on the title
-screen, where the warp cannot call; the rest need a scene the scenarios do not go to: the georama's walk
-(`MoveCharacter`, `DeleteMapParts`, `YellowRequest`, `EdSetVillagerNextPos`), fishing's exit, the debug start menu
-(`MenuInit`, `MenuLoop`, `InitSave`), the charge shop, the item trash, the language select, a dungeon map's load, three
-script commands' scenes and the battle's attachment screen (`BtAtraGetShort_Loop`).
+past where its check stops. The 73 scenarios and the references reach 3,785 of the 3,821 routines bound (110 more are
+the port's, `DC_REPLACED`). The scenes the others need, reached: `menuinit`, `initsave` and `langset` call the debug
+start menu's set-up, its save's and the language select's from the town, the frame after (what follows tears the town
+down, so the run ends there); `intwalk` puts the interior's event in free walk for three frames with its fourth event
+word set, where `EditInLoop` moves the characters (`MoveCharacter`); `dtrash` puts an item past the full bag's 50 (the
+overflow the battle menu asks to throw, `CheckItemThrow`) and opens the dungeon's menu (`InitItemTrushStart`,
+`ItemTrushKey`); `chargeshop` opens shop 100 (`shop <n>`, decimal: 100..105 the charge shop); `editsun` opens the
+georama's edit menu in Yellow Drops (`YellowRequest`); `titleskip` (START every 10 frames from power-on) skips the
+title's fade (`CScFader::Skip`) and `titleopt` opens the title's options and leaves them (`CScFader::In2`); `libfake`
+also gives `_INIT_BEE` a fake character frame, `FishingExit` six constructed fish (`CFish::CFish`, the array the town
+never loads), `CEditArea::DeleteMapParts` a zeroed area, `EdSetVillagerNextPos` the town's first villager and
+`_LOAD_BG_SPRITE_TEXTURE` no names. Of the other 36, 21 call the IOP's disc and module servers the port never binds (it
+answers the disc natively; the engine refuses a call on a client it never bound): `sceCdStream`, `sceCdStSeek`,
+`sceSifLoadElf`; 5 are threads' bodies or wait (`_root`, `topThread`, `_Cdvd_cbLoop`, `sceSifRpcLoop`,
+`sceCdDelayThread`), which a call cannot; `sceVpu0Reset` writes VIF0's registers, which the port retired (the engine
+refuses them: graphics hardware, not stubbed); `__sjpopnthrow` and `__eh_rtime_match` need an exception in flight (the
+original faults too); the dungeon loader's `LoaderInit` and `LoaderLoop` break the dungeon running; `MenuLoop` draws
+into the picture `MenuInit` makes, and `main()` reaches it (mode 7, a town left with no next map) only through the soft
+reset's path, which from a save state waits for ever; `CDranMapField`'s `LoadModel` and `LoadCollision` load with Divine
+Beast Cave's boss (`TEIGIMdsLoad`, a story state the warp does not make: its `event 500` faults there, the original
+too); the monster script's `_GET_OBJ_POS` searches a live monster's frames by name; and `BtAtraGetShort_Loop` is the
+battle's attachment screen.
 A run from a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the
 run that wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on
 the first frame that differs. The check is for the four references and short runs: on long coverage runs it can stop
@@ -702,7 +714,7 @@ times in r3).
 
 ## Next
 
-- More coverage. The 64 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
+- More coverage. The 73 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
   chapters, the georama, the world map, every screen of the town's menu, a save to the memory card, its load from the
   title and a new game's start; the dungeon's menu and map, five shops, fishing (a fish caught too), a house, the
   georama's edit menu, the opening, the town menu's random walks, the title's attract scenes, the treasure boxes, three

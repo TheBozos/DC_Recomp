@@ -2345,7 +2345,7 @@ namespace dc::game
             case 0x2225ec: goto L2225ec;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L2224d8:
@@ -2394,7 +2394,7 @@ namespace dc::game
             case 0x222598: goto L222598;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L222544:

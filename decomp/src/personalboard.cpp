@@ -401,7 +401,7 @@ namespace dc::game
         case 0x22ff08: goto parts;
         default: break;
         }
-        call.callGuest(8, target, 0);
+        call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
         return;
 
     board:
@@ -1990,7 +1990,7 @@ namespace dc::game
             case 0x22f7b8: goto L22f7b8;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L22f78c:
@@ -2304,7 +2304,7 @@ namespace dc::game
             case 0x230b40: goto L230b40;
             default: break;
             }
-            call.callGuest(8, target, 0);
+            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
             return;
         }
     L230ae4:

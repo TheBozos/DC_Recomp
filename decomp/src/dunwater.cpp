@@ -7,6 +7,7 @@
 // asked), else off. Its 30-frame counter (a function static with its started byte) left guest RAM for the native
 // world (world.h: dunWaterTimer).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1344,7 +1345,7 @@ namespace dc::game
         sq(call.ram, r[4].uw[0], &r[3]);
         sq(call.ram, (r[4].uw[0] + 0x10), &r[2]);
         r[1].ud[0] = 0x1ea0000;
-        r[2].ud[0] = sx(word(call, 0x1ea1ddc));
+        r[2].ud[0] = sx(charaMain(call.ram).rootFrame);
         r[4].ud[0] = sx(call.sp() + 0x90);
         r[5].ud[0] = sx(r[2].uw[0] + 0x220);
         if (call.callGuest(8, 0x121830, 0x1c52c8)) // sceVu0CopyVector

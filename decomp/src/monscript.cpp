@@ -5,6 +5,7 @@
 // bodycol.cpp.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -6190,10 +6191,10 @@ namespace dc::game
             return;
     L1e5fec:
         r[1].ud[0] = 0x1dc0000;
-        half(call, 0x1dc44e4) = static_cast<uint16_t>(0);
+        btActStatus(call.ram).padOn = static_cast<uint16_t>(0);
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4518) = r[2].uw[0];
+        btActStatus(call.ram).frozen = r[2].uw[0];
         goto out;
     out:
         call.close(0x10, saves);
@@ -6244,20 +6245,20 @@ namespace dc::game
         call.open(0x10, saves);
         r[2].ud[0] = sx(r[4].uw[0] + 0x8);
         r[1].ud[0] = 0x1dc0000;
-        f[12] = word(call, 0x1dc4550);
+        f[12] = btActStatus(call.ram).scriptVecX;
         if (call.callGuest(8, 0x1e16f0, 0x1e637c)) // SetStack
             return;
     L1e637c:
         r[4] = r[2];
         r[2].ud[0] = sx(r[4].uw[0] + 0x8);
         r[1].ud[0] = 0x1dc0000;
-        f[12] = word(call, 0x1dc4554);
+        f[12] = btActStatus(call.ram).scriptVecY;
         if (call.callGuest(8, 0x1e16f0, 0x1e6394)) // SetStack
             return;
     L1e6394:
         r[4] = r[2];
         r[1].ud[0] = 0x1dc0000;
-        f[12] = word(call, 0x1dc4558);
+        f[12] = btActStatus(call.ram).scriptVecZ;
         if (call.callGuest(8, 0x1e16f0, 0x1e63a8)) // SetStack
             return;
     L1e63a8:

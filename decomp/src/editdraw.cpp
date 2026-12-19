@@ -1283,7 +1283,7 @@ namespace dc::game
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0;
         r[1].ud[0] = 0x1d20000;
-        r[6].ud[0] = sx(word(call, 0x1d1cc9c));
+        r[6].ud[0] = sx(editMes1(call.ram).fontTexture);
         if (call.callGuest(8, 0x133070, 0x17c6ec))
             return;
     L17c6ec:
@@ -1315,7 +1315,7 @@ namespace dc::game
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0;
         r[1].ud[0] = 0x1d20000;
-        r[6].ud[0] = sx(word(call, 0x1d1cc9c));
+        r[6].ud[0] = sx(editMes1(call.ram).fontTexture);
         if (call.callGuest(8, 0x133070, 0x17c75c))
             return;
     L17c75c:

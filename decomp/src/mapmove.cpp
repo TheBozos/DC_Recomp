@@ -6,6 +6,7 @@
 // The save data they read (the menu's copy of saveDataPtr) left guest RAM for the native world (world.h:
 // menuSaveData).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -136,10 +137,10 @@ namespace dc::game
     townPreset:
         r[3].ud[0] = 3;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b24) = 3;
+        commonMenuMes3(call.ram).maxRows = 3;
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b64) = 0xffffffff;
+        commonMenuMes3(call.ram).anchorMode = 0xffffffff;
         cursorY();
         world().worldMapFrame = 0;
         world().worldMapTexture = 0;
@@ -312,7 +313,7 @@ namespace dc::game
     worldPreset:
         r[3].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b24) = 1;
+        commonMenuMes3(call.ram).maxRows = 1;
         world().worldMapFrame = 0;
         goto out;
     end:
@@ -326,7 +327,7 @@ namespace dc::game
     endPreset:
         r[3].ud[0] = 3;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b24) = 3;
+        commonMenuMes3(call.ram).maxRows = 3;
         cursorY();
     out:
         r[3].ud[0] = 1;
@@ -334,9 +335,9 @@ namespace dc::game
         mv(w.menuMove.frames) = 1;
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a0c) = 0xffffffff;
+        commonMenuMes2(call.ram).mesId = 0xffffffff;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da51cc) = 0xffffffff;
+        commonMenuMes3(call.ram).mesId = 0xffffffff;
         call.close(0x40, saves);
     }
     DC_RESUMES(0x207ef0, 0x207f88, 0x207ff0, 0x208010, 0x208028, 0x208044, 0x208050, 0x208074, 0x20808c, 0x2080ac,
@@ -580,7 +581,7 @@ namespace dc::game
         r[16].ud[0] = 1;
         r[17] = {};
         r[1].ud[0] = 0x1da0000;
-        r[18].ud[0] = sx(word(call, 0x1da51cc));
+        r[18].ud[0] = sx(commonMenuMes3(call.ram).mesId);
         r[19] = {};
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
@@ -1326,25 +1327,25 @@ namespace dc::game
         if (r[18].ud[0] != r[2].ud[0])
             goto L208f20;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da51f0));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).textVar0);
         if (r[2].ud[0] == r[17].ud[0])
             goto L208f20;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da51f0) = r[17].uw[0];
+        commonMenuMes3(call.ram).textVar0 = r[17].uw[0];
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da51cc) = r[2].uw[0];
+        commonMenuMes3(call.ram).mesId = r[2].uw[0];
     L208f20:
         r[2].ud[0] = sx(r[19].uw[0] - 0x139);
         r[1].ud[0] = r[2].ud[0] < 0x2 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L208f74;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3a30));
+        r[2].ud[0] = sx(commonMenuMes2(call.ram).textVar0);
         if (r[2].ud[0] == r[17].ud[0])
             goto L208f74;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a30) = r[17].uw[0];
+        commonMenuMes2(call.ram).textVar0 = r[17].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da2350;
         r[5] = r[17];
@@ -1353,13 +1354,13 @@ namespace dc::game
     L208f5c:
         r[19].ud[0] = 0x13a;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a30) = r[17].uw[0];
+        commonMenuMes2(call.ram).textVar0 = r[17].uw[0];
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a0c) = r[2].uw[0];
+        commonMenuMes2(call.ram).mesId = r[2].uw[0];
     L208f74:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da51cc));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).mesId);
         if (r[2].ud[0] == r[18].ud[0])
             goto L208f98;
         r[2].ud[0] = 0x1da0000;
@@ -1369,7 +1370,7 @@ namespace dc::game
             return;
     L208f98:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3a0c));
+        r[2].ud[0] = sx(commonMenuMes2(call.ram).mesId);
         if (r[2].ud[0] == r[19].ud[0])
             goto L208fbc;
         r[2].ud[0] = 0x1da0000;
@@ -1547,14 +1548,14 @@ namespace dc::game
             return;
     L209160:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b18));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).cellW);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
         r[2].ud[0] = 0x140;
         r[16].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da3b10;
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = sx(word(call, 0x1da51cc));
+        r[5].ud[0] = sx(commonMenuMes3(call.ram).mesId);
         r[6].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x14fd60, 0x209190)) // ClsMes::NeedMesWinWH
             return;
@@ -1564,23 +1565,23 @@ namespace dc::game
         r[2].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] + 0xa);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b10) = r[2].uw[0];
+        commonMenuMes3(call.ram).x = r[2].uw[0];
         r[2].ud[0] = 0x7e;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b14) = r[2].uw[0];
+        commonMenuMes3(call.ram).y = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3ba8) = r[2].uw[0];
+        commonMenuMes3(call.ram).fitToText = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.step));
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2091dc;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3ba8) = 0;
+        commonMenuMes3(call.ram).fitToText = 0;
     L2091dc:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da51e4) = r[21].uw[0];
+        commonMenuMes3(call.ram).alpha = r[21].uw[0];
         r[4].ud[0] = sx(world().battleMenuReadBlock);
         if (call.callGuest(8, 0x22d0e0, 0x2091f0)) // MenuTextureReload
             return;
@@ -1601,14 +1602,14 @@ namespace dc::game
         goto L209518;
     L209228:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b18));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).cellW);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
         r[2].ud[0] = 0x140;
         r[16].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da3b10;
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = sx(word(call, 0x1da51cc));
+        r[5].ud[0] = sx(commonMenuMes3(call.ram).mesId);
         r[6].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x14fd60, 0x209258)) // ClsMes::NeedMesWinWH
             return;
@@ -1619,14 +1620,14 @@ namespace dc::game
         r[2].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] + 0xa);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b10) = r[2].uw[0];
+        commonMenuMes3(call.ram).x = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(world().menuMove.mode);
         r[2].ud[0] = 0xa;
         if (r[3].ud[0] != r[2].ud[0])
             goto L209320;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da51cc));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).mesId);
         if (sd(r[2].ud[0]) <= 0)
             goto L209320;
         r[2].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
@@ -1638,7 +1639,7 @@ namespace dc::game
             goto L209320;
         r[2].ud[0] = 0x94;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b14) = r[2].uw[0];
+        commonMenuMes3(call.ram).y = r[2].uw[0];
         r[2].ud[0] = 0x41000000;
         f[1] = r[2].uw[0];
         f[0] = r[4].uw[0];
@@ -1650,10 +1651,10 @@ namespace dc::game
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[13] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b10));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).x);
         r[4].ud[0] = sx(r[2].uw[0] - 0x1a);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b14));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).y);
         r[5].ud[0] = sx(r[2].uw[0] - 0x4);
         r[6] = r[21];
         r[7] = {};
@@ -1668,7 +1669,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L2093d0;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da51cc));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).mesId);
         if (sd(r[2].ud[0]) <= 0)
             goto L2093d0;
         r[4].ud[0] = sx(word(call, r[17].uw[0]));
@@ -1681,7 +1682,7 @@ namespace dc::game
             goto L2093d0;
         r[2].ud[0] = 0x92;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b14) = r[2].uw[0];
+        commonMenuMes3(call.ram).y = r[2].uw[0];
         r[2].ud[0] = 0x41000000;
         f[1] = r[2].uw[0];
         f[0] = r[4].uw[0];
@@ -1693,10 +1694,10 @@ namespace dc::game
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[13] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b10));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).x);
         r[4].ud[0] = sx(r[2].uw[0] - 0x1a);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b14));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).y);
         r[5].ud[0] = sx(r[2].uw[0] - 0x4);
         r[6] = r[21];
         r[7] = {};
@@ -1706,9 +1707,9 @@ namespace dc::game
             return;
     L2093d0:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3ba8) = 0;
+        commonMenuMes3(call.ram).fitToText = 0;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da51e4) = r[21].uw[0];
+        commonMenuMes3(call.ram).alpha = r[21].uw[0];
         r[4].ud[0] = sx(world().battleMenuReadBlock);
         if (call.callGuest(8, 0x22d0e0, 0x2093ec)) // MenuTextureReload
             return;
@@ -1880,7 +1881,7 @@ namespace dc::game
             goto L209664;
     L20965c:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3ba8) = 0;
+        commonMenuMes3(call.ram).fitToText = 0;
     L209664:
         r[18].ud[0] = sx(r[20].uw[0] + 0x1a);
         r[19].ud[0] = sx(r[16].uw[0] - 0x2);
@@ -1922,7 +1923,7 @@ namespace dc::game
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da3b10;
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = sx(word(call, 0x1da51f0));
+        r[5].ud[0] = sx(commonMenuMes3(call.ram).textVar0);
         if (call.callGuest(8, 0x14f320, 0x20970c)) // ClsMes::GetMesWidth_system
             return;
     L20970c:
@@ -1953,10 +1954,10 @@ namespace dc::game
             return;
     L209764:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b10) = r[2].uw[0];
+        commonMenuMes3(call.ram).x = r[2].uw[0];
         r[2].ud[0] = sx(r[16].uw[0] - 0x22);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b14) = r[2].uw[0];
+        commonMenuMes3(call.ram).y = r[2].uw[0];
     L209778:
         r[1].ud[0] = 0x1d90000;
         f[12] = world().sysCur.x;
@@ -2062,15 +2063,15 @@ namespace dc::game
             return;
     L2098f8:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3ba8) = 0;
+        commonMenuMes3(call.ram).fitToText = 0;
         r[2].ud[0] = 0x3f800000;
         f[0] = r[2].uw[0];
         f[12] = bozo::fadd(call.ctx, f[0], f[22]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b10));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).x);
         r[4].ud[0] = sx(r[2].uw[0] - 0x18);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b14));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).y);
         r[5].ud[0] = sx(r[2].uw[0] - 0xe);
         f[13] = 0;
         r[6].ud[0] = 0x80;
@@ -2086,10 +2087,10 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[12] = bozo::fadd(call.ctx, f[0], f[22]);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b10));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).x);
         r[4].ud[0] = sx(r[2].uw[0] - 0x18);
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3b14));
+        r[2].ud[0] = sx(commonMenuMes3(call.ram).y);
         r[5].ud[0] = sx(r[2].uw[0] - 0xe);
         f[13] = 0;
         r[6].ud[0] = 0x80;
@@ -2100,7 +2101,7 @@ namespace dc::game
             return;
     L209990:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1da525c));
+        r[4].ud[0] = sx(commonMenuMes3(call.ram).fontTexture);
         if (call.callGuest(8, 0x22d0e0, 0x2099a0)) // MenuTextureReload
             return;
     L2099a0:
@@ -2148,7 +2149,7 @@ namespace dc::game
         r[21].ud[0] = 0x80;
     L209a3c:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da51e4) = r[21].uw[0];
+        commonMenuMes3(call.ram).alpha = r[21].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da3b10;
         if (call.callGuest(8, 0x14dd90, 0x209a54)) // ClsMes::Step
@@ -2216,7 +2217,7 @@ namespace dc::game
             return;
     L209b28:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da2350) = r[2].uw[0];
+        commonMenuMes2(call.ram).x = r[2].uw[0];
         f[1] = word(call, call.sp() + 0x10c);
         f[0] = word(call, call.sp() + 0x11c);
         f[0] = bozo::ps2f::fromInt(f[0]);
@@ -2225,7 +2226,7 @@ namespace dc::game
             return;
     L209b48:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da2354) = r[2].uw[0];
+        commonMenuMes2(call.ram).y = r[2].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da2350;
         if (call.callGuest(8, 0x14dd90, 0x209b60)) // ClsMes::Step

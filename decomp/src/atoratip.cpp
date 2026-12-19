@@ -4,6 +4,7 @@
 // cycle's frame count and its first-call byte left guest RAM for the native world (world.h: atoraTip...), and
 // DrawAtora's frame count (world.h: atoraFrame).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1104,7 +1105,7 @@ namespace dc::game
         call.open(0x70, saves);
         r[21] = r[4];
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         r[5].ud[0] = sx(word(call, r[21].uw[0]));
         if (call.callGuest(8, 0x158e00, 0x218648)) // GetEditAtraPartsData
             return;
@@ -1151,7 +1152,7 @@ namespace dc::game
         if (sd(r[2].ud[0]) < 0)
             goto L218700;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         if (call.callGuest(8, 0x2185a0, 0x2186f4)) // AlreadyPeopleTalk
             return;
     L2186f4:

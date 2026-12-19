@@ -5,6 +5,7 @@
 // 0x1C0, the weapon at + 0x12D4, the timer at + 0x1310).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -2462,29 +2463,29 @@ namespace dc::game
         word(call, call.sp() + 0x30) = r[2].uw[0];
     L237edc:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da224c));
+        r[2].ud[0] = sx(commonMenuMes1(call.ram).mesId);
         if (r[2].ud[0] != r[16].ud[0])
             goto L237f14;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1da2270));
+        r[3].ud[0] = sx(commonMenuMes1(call.ram).textVar0);
         r[2].ud[0] = sx(word(call, call.sp() + 0x30));
         if (r[3].ud[0] != r[2].ud[0])
             goto L237f14;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1da2298));
+        r[3].ud[0] = sx(commonMenuMes1(call.ram).number0);
         r[2].ud[0] = sx(word(call, call.sp() + 0x38));
         if (r[3].ud[0] == r[2].ud[0])
             goto L237fd0;
     L237f14:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da22bc) = r[2].uw[0];
+        commonMenuMes1(call.ram).numberSigned = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da22c0) = 0;
+        commonMenuMes1(call.ram).numberZero = 0;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da22c4) = 0;
+        commonMenuMes1(call.ram).numberNarrow = 0;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da0be4) = 0;
+        commonMenuMes1(call.ram).anchorMode = 0;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x1314)));
         r[2].ud[0] = 0x1d;
         if (r[3].ud[0] == r[2].ud[0])
@@ -2503,23 +2504,23 @@ namespace dc::game
             goto L237f98;
     L237f78:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da22bc) = 0;
+        commonMenuMes1(call.ram).numberSigned = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da22c0) = r[2].uw[0];
+        commonMenuMes1(call.ram).numberZero = r[2].uw[0];
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da0be4) = r[2].uw[0];
+        commonMenuMes1(call.ram).anchorMode = r[2].uw[0];
     L237f98:
         r[2].ud[0] = sx(word(call, call.sp() + 0x30));
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da2270) = r[2].uw[0];
+        commonMenuMes1(call.ram).textVar0 = r[2].uw[0];
         r[2].ud[0] = sx(word(call, call.sp() + 0x38));
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da2298) = r[2].uw[0];
+        commonMenuMes1(call.ram).number0 = r[2].uw[0];
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da224c) = r[2].uw[0];
+        commonMenuMes1(call.ram).mesId = r[2].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da0b90;
         r[5] = r[16];
@@ -2528,9 +2529,9 @@ namespace dc::game
     L237fd0:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da0c28) = r[2].uw[0];
+        commonMenuMes1(call.ram).fitToText = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1da22dc));
+        r[4].ud[0] = sx(commonMenuMes1(call.ram).fontTexture);
         if (call.callGuest(8, 0x22d0e0, 0x237fec)) // MenuTextureReload
             return;
     L237fec:
@@ -2562,16 +2563,16 @@ namespace dc::game
             goto L23807c;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da22bc) = r[2].uw[0];
+        commonMenuMes1(call.ram).numberSigned = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da22c0) = 0;
+        commonMenuMes1(call.ram).numberZero = 0;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da22c4) = 0;
+        commonMenuMes1(call.ram).numberNarrow = 0;
         r[5].ud[0] = 0x100;
         r[6].ud[0] = 0x96;
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da0be4) = r[2].uw[0];
+        commonMenuMes1(call.ram).anchorMode = r[2].uw[0];
     L23807c:
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da0b90;

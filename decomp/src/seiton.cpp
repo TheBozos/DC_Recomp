@@ -5,6 +5,7 @@
 // then bubble-sorts the list by comparing pairs, swapping the ones out of order (and the shop's price table with
 // them); it answers whether anything moved. The board tries the orders in turn until one moves something.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include <cstdint>
@@ -130,7 +131,7 @@ namespace dc::game
             if (tip)
             {
                 r[1].ud[0] = 0x1db0000;
-                r[16].ud[0] = sx(word(call, 0x1da8110));
+                r[16].ud[0] = sx(menuAtoraSel(call.ram).tipList);
             }
             r[s.outer] = r[0];
             for (;;)

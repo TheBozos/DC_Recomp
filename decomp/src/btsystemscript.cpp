@@ -185,19 +185,19 @@ namespace dc::game
             return;
     status:
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea2988) = 0;
-        word(call, 0x1ea2984) = 0;
+        charaMain(call.ram).motionNo = 0;
+        charaMain(call.ram).motionFlags = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
-        word(call, 0x1ea2980) = 0xbf800000; // -1.0f
+        charaMain(call.ram).motionOverride = 0xbf800000; // -1.0f
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc448c) = 0;
+        btActStatus(call.ram).motion = 0;
         r[2].ud[0] = ~0ull;
-        word(call, 0x1dc4484) = 0xffffffff;
-        word(call, 0x1dc4488) = 0xffffffff;
+        btActStatus(call.ram).lastMotion = 0xffffffff;
+        btActStatus(call.ram).lastMotion2 = 0xffffffff;
         r[2].ud[0] = 1;
-        word(call, 0x1dc4480) = 1;
-        word(call, 0x1dc44d8) = 1;
-        word(call, 0x1dc44d4) = 1;
+        btActStatus(call.ram).charaOn = 1;
+        btActStatus(call.ram).weaponDrawn = 1;
+        btActStatus(call.ram).shadowOn = 1;
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).npcDrawShadow = 1;
         edEventInfo(call.ram).npcDraw = 1;
@@ -576,18 +576,18 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d50000;
         btEventInfo(call.ram).noResetCharaNo = 0;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc448c) = 0;
+        btActStatus(call.ram).motion = 0;
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4484) = r[3].uw[0];
+        btActStatus(call.ram).lastMotion = r[3].uw[0];
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4488) = r[3].uw[0];
+        btActStatus(call.ram).lastMotion2 = r[3].uw[0];
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4494) = 0;
+        btActStatus(call.ram).attackKind = 0;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4490) = 0;
+        btActStatus(call.ram).attackRunning = 0;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc44a8) = 0;
+        btActStatus(call.ram).effectState = 0;
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1bb310, 0x1bb334, 0x1bb344, 0x1bb354, 0x1bb368, 0x1bb37c, 0x1bb390, 0x1bb3a8, 0x1bb3f0, 0x1bb46c,
@@ -663,7 +663,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bd348:
         r[2].ud[0] = 0x1e;
         r[1].ud[0] = 0x1dc0000;
-        half(call, 0x1dc45c8) = static_cast<uint16_t>(r[2].uw[0]);
+        btActStatus(call.ram).bombWait = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 1;
         call.close(0x60, saves);
     }
@@ -1228,12 +1228,12 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             goto L1e62f8;
         r[2].ud[0] = 0xe10;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4560) = r[2].uw[0];
+        btActStatus(call.ram).sinceAttack = r[2].uw[0];
     L1e62f8:
         r[4] = r[16];
         r[16].ud[0] = sx(r[4].uw[0] + 0x8);
         r[1].ud[0] = 0x1dc0000;
-        r[5].ud[0] = sx(word(call, 0x1dc4560));
+        r[5].ud[0] = sx(btActStatus(call.ram).sinceAttack);
         if (call.callGuest(8, 0x1e16d0, 0x1e6310)) // SetStack
             return;
     L1e6310:
@@ -4657,7 +4657,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1bce24:
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc44d8) = r[2].uw[0];
+        btActStatus(call.ram).weaponDrawn = r[2].uw[0];
         r[2].ud[0] = 1;
     L1bce30:
         goto out;

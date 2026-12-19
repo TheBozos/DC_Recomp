@@ -5,6 +5,7 @@
 // (0x1E8DA60, and 0x1E97BC0 with that effect file). The effect file's address left guest RAM for the native world
 // (world.h: dunCharaShotData).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -636,13 +637,13 @@ namespace dc::game
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
         r[4] = {};
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4520) = 0;
+        btActStatus(call.ram).weaponEffectKind = 0;
         r[2].ud[0] = 0x16d;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dba14c;
         r[4].ud[0] = 3;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4520) = 0;
+        btActStatus(call.ram).weaponEffectKind = 0;
     L1dba14c:
         r[2].ud[0] = 0x170;
         if (r[3].ud[0] != r[2].ud[0])
@@ -650,7 +651,7 @@ namespace dc::game
         r[4] = {};
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4520) = r[2].uw[0];
+        btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
     L1dba168:
         r[2].ud[0] = 0x171;
         if (r[3].ud[0] != r[2].ud[0])
@@ -658,28 +659,28 @@ namespace dc::game
         r[4] = {};
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4520) = r[2].uw[0];
+        btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
     L1dba184:
         r[2].ud[0] = 0x172;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dba19c;
         r[4].ud[0] = 4;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4520) = 0;
+        btActStatus(call.ram).weaponEffectKind = 0;
     L1dba19c:
         r[2].ud[0] = 0x173;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dba1b4;
         r[4].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4520) = r[4].uw[0];
+        btActStatus(call.ram).weaponEffectKind = r[4].uw[0];
     L1dba1b4:
         r[2].ud[0] = 0x174;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dba1cc;
         r[4].ud[0] = 5;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4520) = 0;
+        btActStatus(call.ram).weaponEffectKind = 0;
     L1dba1cc:
         r[2].ud[0] = 0x175;
         if (r[3].ud[0] != r[2].ud[0])
@@ -687,7 +688,7 @@ namespace dc::game
         r[4].ud[0] = 2;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4520) = r[2].uw[0];
+        btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
     L1dba1e8:
         r[2].ud[0] = 0x176;
         if (r[3].ud[0] != r[2].ud[0])
@@ -695,7 +696,7 @@ namespace dc::game
         r[4].ud[0] = 2;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4520) = r[2].uw[0];
+        btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
     L1dba204:
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[2].ud[0] = 0x1dc0000;

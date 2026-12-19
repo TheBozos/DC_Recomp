@@ -380,24 +380,24 @@ namespace dc::game
         word(call, call.sp() + 0x10) = f[20];
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19708) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).event = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1970c) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).systemEvent = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        f[20] = word(call, 0x1d19670);
+        f[20] = edMoveCharaInfo(call.ram).scale;
         r[1].ud[0] = 0x1d20000;
-        r[17].ud[0] = sx(word(call, 0x1d19678));
+        r[17].ud[0] = sx(edMoveCharaInfo(call.ram).camera);
         r[1].ud[0] = 0x1d20000;
-        r[22].ud[0] = sx(word(call, 0x1d1967c));
+        r[22].ud[0] = sx(edMoveCharaInfo(call.ram).viewCamera);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19680));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).eventLock);
         word(call, call.sp() + 0xd0) = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        r[18].ud[0] = sx(word(call, 0x1d19674));
+        r[18].ud[0] = sx(edMoveCharaInfo(call.ram).chara);
         r[1].ud[0] = 0x1d20000;
-        r[19].ud[0] = sx(word(call, 0x1d19688));
+        r[19].ud[0] = sx(edMoveCharaInfo(call.ram).inside);
         r[1].ud[0] = 0x1d20000;
-        r[23].ud[0] = sx(word(call, 0x1d1968c));
+        r[23].ud[0] = sx(edMoveCharaInfo(call.ram).ground);
         r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
         if (r[2].ud[0] == 0)
             goto L16a218;
@@ -571,7 +571,7 @@ namespace dc::game
                 goto L16a46c;
         }
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19714));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).modeFlag);
         if (r[2].ud[0] != 0)
             goto L16a46c;
         r[16].ud[0] = 1;
@@ -838,7 +838,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] << 5);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19690));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).parts);
         r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         if (call.callGuest(8, 0x1574f0, 0x16a810))
             return;
@@ -859,7 +859,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L16a840:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19694));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).partsNum);
         r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
@@ -874,16 +874,16 @@ namespace dc::game
         r[7].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x140);
         r[1].ud[0] = 0x1d20000;
-        r[5].ud[0] = sx(word(call, 0x1d19700));
+        r[5].ud[0] = sx(edMoveCharaInfo(call.ram).eventPoints);
         r[1].ud[0] = 0x1d20000;
-        r[6].ud[0] = sx(word(call, 0x1d19704));
+        r[6].ud[0] = sx(edMoveCharaInfo(call.ram).eventPointsNum);
         f[12] = f[20];
         if (call.callGuest(8, 0x184a50, 0x16a884))
             return;
     L16a884:
         r[21].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19714));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).modeFlag);
         if (r[2].ud[0] == 0)
             goto L16a8b4;
         r[2].ud[0] = sx(r[21].uw[0] << 2);
@@ -1220,7 +1220,7 @@ namespace dc::game
             return;
     L16ad40:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19714));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).modeFlag);
         if (r[2].ud[0] != 0)
             goto L16ade8;
         r[4].ud[0] = 2;
@@ -1357,7 +1357,7 @@ namespace dc::game
         f[0] = bozo::fsub(call.ctx, f[2], f[1]);
         word(call, call.sp() + 0x3a4) = f[0];
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19714));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).modeFlag);
         if (r[2].ud[0] == 0)
             goto L16af60;
         r[4] = r[23];
@@ -2526,7 +2526,7 @@ namespace dc::game
         word(call, r[2].uw[0]) = r[4].uw[0];
     L16bed0:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19714));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).modeFlag);
         if (r[2].ud[0] != 0)
             goto L16c274;
         r[20] = {};
@@ -2547,11 +2547,11 @@ namespace dc::game
         r[22].ud[0] = sx(0xffffffff);
         r[30] = r[22];
         r[1].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(word(call, 0x1d19700));
+        r[4].ud[0] = sx(edMoveCharaInfo(call.ram).eventPoints);
         r[1].ud[0] = 0x1d20000;
-        r[5].ud[0] = sx(word(call, 0x1d19704));
+        r[5].ud[0] = sx(edMoveCharaInfo(call.ram).eventPointsNum);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19698) = 0;
+        edMoveCharaInfo(call.ram).eventHit = 0;
         r[2].ud[0] = 0x1d20000;
         r[21].ud[0] = 0x1d196a0;
         r[6] = r[21];
@@ -2689,7 +2689,7 @@ namespace dc::game
     L16c108:
         r[20].ud[0] = 1;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19698) = r[20].uw[0];
+        edMoveCharaInfo(call.ram).eventHit = r[20].uw[0];
     L16c114:
         r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
         if (r[2].ud[0] != 0)
@@ -2782,11 +2782,11 @@ namespace dc::game
         r[20].ud[0] = 1;
     L16c25c:
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19708) = r[22].uw[0];
+        edMoveCharaInfo(call.ram).event = r[22].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1970c) = r[30].uw[0];
+        edMoveCharaInfo(call.ram).systemEvent = r[30].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19710) = r[20].uw[0];
+        edMoveCharaInfo(call.ram).started = r[20].uw[0];
     L16c274:
         r[2].ud[0] = 0xffffffffbf800000ull;
         f[20] = r[2].uw[0];
@@ -2807,7 +2807,7 @@ namespace dc::game
         w.edMoveUnusedSet = static_cast<uint8_t>(r[2].uw[0]);
     L16c2b8:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19714));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).modeFlag);
         if (r[2].ud[0] == 0)
             goto L16d114;
         if (call.callGuest(8, 0x169d80, 0x16c2d0)) // EdViewModeOff
@@ -2943,13 +2943,13 @@ namespace dc::game
             goto L16c464;
         r[2].ud[0] = 0x85;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19708) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).event = r[2].uw[0];
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1970c) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).systemEvent = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19710) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).started = r[2].uw[0];
         word(call, r[18].uw[0] + 0xc68) = 0;
         word(call, r[18].uw[0] + 0xc64) = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
@@ -2964,13 +2964,13 @@ namespace dc::game
             goto L16c4b0;
         r[2].ud[0] = 0x86;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19708) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).event = r[2].uw[0];
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1970c) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).systemEvent = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19710) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).started = r[2].uw[0];
         word(call, r[18].uw[0] + 0xc68) = 0;
         word(call, r[18].uw[0] + 0xc64) = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
@@ -3691,22 +3691,22 @@ namespace dc::game
             return;
     L16cec4:
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1cc30) = r[2].uw[0];
+        editMes1(call.ram).textVar0 = r[2].uw[0];
         r[2].ud[0] = sx(word(call, call.sp() + 0x7d8));
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1cc58) = r[2].uw[0];
+        editMes1(call.ram).number0 = r[2].uw[0];
         r[2].ud[0] = sx(word(call, call.sp() + 0x7dc));
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1cc5c) = r[2].uw[0];
+        editMes1(call.ram).number1 = r[2].uw[0];
         r[2].ud[0] = sx(world().saveDataPtr);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1dc));
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1cc60) = r[2].uw[0];
+        editMes1(call.ram).number2 = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b5a8) = 0;
+        editMes1(call.ram).tailOn = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b5a4) = r[2].uw[0];
+        editMes1(call.ram).anchorMode = r[2].uw[0];
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d1b550;
         r[5].ud[0] = 0x7d0;
@@ -3715,7 +3715,7 @@ namespace dc::game
     L16cf1c:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b5a4) = r[2].uw[0];
+        editMes1(call.ram).anchorMode = r[2].uw[0];
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d1b550;
         r[5].ud[0] = sx(call.sp() + 0x720);
@@ -3733,7 +3733,7 @@ namespace dc::game
             goto L16cfc0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1b5a4) = r[2].uw[0];
+        editMes1(call.ram).anchorMode = r[2].uw[0];
         r[2].ud[0] = sx(w.edFishMsgCount);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         w.edFishMsgCount = r[2].uw[0];
@@ -3893,7 +3893,7 @@ namespace dc::game
         word(call, r[18].uw[0] + 0xc60) = r[2].uw[0];
     L16d18c:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(word(call, 0x1d19714));
+        r[2].ud[0] = sx(edMoveCharaInfo(call.ram).modeFlag);
         if (r[2].ud[0] == 0)
             goto L16d4e8;
         r[4] = r[18];
@@ -4285,9 +4285,9 @@ namespace dc::game
         word(call, r[18].uw[0] + 0xca0) = r[3].uw[0];
     L16d6b4:
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1971c) = f[21];
+        edMoveCharaInfo(call.ram).motionTimeA = f[21];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19718) = f[20];
+        edMoveCharaInfo(call.ram).motionTimeB = f[20];
         f[26] = word(call, call.sp() + 0x28);
         f[25] = word(call, call.sp() + 0x24);
         f[24] = word(call, call.sp() + 0x20);

@@ -4,6 +4,7 @@
 // left guest RAM for the native world (world.h: atoraHoleGray..., atoraVilTag, atoraVilName, atoraCompleteTexture);
 // the parts plate's (gp - 0x694C) stays, other routines read it.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -538,7 +539,7 @@ namespace dc::game
         r[17] = r[5];
         r[16] = r[6];
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         r[5] = r[18];
         if (call.callGuest(8, 0x158e80, 0x219034)) // GetEditAtraChipData
             return;

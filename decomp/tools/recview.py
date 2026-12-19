@@ -7,12 +7,20 @@ becomes accessor(call.ram).name; a narrower read there is cast. Anything else st
 access inside a field or between fields, a pointer passed on): it reaches the same bytes. Each field has the type the
 accessor gave (uint8_t .. uint64_t), so no expression changes its arithmetic. --write rewrites the sources (adding
 dc/decomp/records.h where needed) and puts the struct in include/dc/decomp/records.h (replacing the record's own).
---from: the record's view as an earlier spec named it; its fields' uses are renamed to this spec's names (by offset)."""
+--from: the record's view as an earlier spec named it; its fields' uses are renamed to this spec's names (by offset).
+"instances": [[accessor, base, comment], ...] in place of accessor and base: one type, several objects (a class's
+instances, the message windows). "modules": the routines rewritten, by their module (main: DC_ROUTINE, else
+DC_OVERLAY_ROUTINE's first argument): an overlay's .bss holds another overlay's objects at the same addresses (the
+dungeon's and the title's, 0x1DC4414..0x1F06B00), so there a view names only its own overlay's and the main
+program's accesses; elsewhere every module's."""
 import glob, json, os, re, sys
 
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '')
 spec = json.load(open(sys.argv[1])); write = '--write' in sys.argv
-base = int(spec['base'], 16); size = spec['size']; acc_name = spec['accessor']; T = spec['type']
+size = spec['size']; T = spec['type']
+insts = [(i[0], int(i[1], 16), i[2] if len(i) > 2 else '') for i in spec.get('instances', [[spec.get('accessor'), spec.get('base', '0')]])]
+modules = spec.get('modules')
+OVERLAY = (0x1DC4414, 0x1F06B00)  # the dungeon overlay's .bss, the title overlay's .data and .bss (core/record.cpp)
 W = {'byte': 1, 'half': 2, 'word': 4, 'dword': 8}
 fields = sorted(spec['fields'])
 prev_end = 0
@@ -21,36 +29,45 @@ for f in fields:
     assert f[2] in (1, 2, 4, 8) and f[0] % f[2] == 0, f'{f[1]}: size {f[2]} at +0x{f[0]:x}'
     prev_end = f[0] + f[2]
 assert prev_end <= size
-at = {base + f[0]: f for f in fields}
+at = {b + f[0]: (a, f) for a, b, _ in insts for f in fields}
+inside = lambda x: any(b <= x < b + size for _, b, _ in insts)
+routine = re.compile(r'\bDC_(?:(ROUTINE)|OVERLAY_ROUTINE)\(\s*(\w+)?')
 acc = re.compile(r'\b(byte|half|word|dword)\(call, 0x([0-9a-f]+)\)')
 changed = {}; counts = {'field': 0, 'cast': 0, 'raw': 0}
 # --from OLD.json: the view as an earlier spec named it (the same record): its fields renamed by offset.
 renames = {}
 if '--from' in sys.argv:
     old = json.load(open(sys.argv[sys.argv.index('--from') + 1]))
-    assert old['accessor'] == acc_name and int(old['base'], 16) == base
+    assert old['type'] == T
     oldBy = {f[0]: f for f in old['fields']}
     for f in fields:
         o = oldBy.get(f[0])
         assert o is None or o[2] == f[2], f'{f[1]}: its size changed'
         if o and o[1] != f[1]:
             renames[o[1]] = f[1]
-view_ref = re.compile(r'\b%s\(call\.ram\)\.(\w+)\b' % re.escape(acc_name))
+view_ref = re.compile(r'\b(%s)\(call\.ram\)\.(\w+)\b' % '|'.join(re.escape(a) for a, _, _ in insts))
 for fn in sorted(glob.glob(P + 'decomp/src/*.cpp')):
     text = open(fn, encoding='utf-8').read(); out = []; n = 0
     if renames:
-        text = view_ref.sub(lambda m: f'{acc_name}(call.ram).{renames.get(m.group(1), m.group(1))}', text)
+        text = view_ref.sub(lambda m: f'{m.group(1)}(call.ram).{renames.get(m.group(2), m.group(2))}', text)
         if text != open(fn, encoding='utf-8').read():
             n += 1
+    module = None
     for line in text.split('\n'):
         code, sep, comment = line.partition('//')
+        r = routine.search(code)
+        if r:
+            module = 'main' if r.group(1) else r.group(2)
         def rep(m):
             a = int(m.group(2), 16)
-            if not (base <= a < base + size):
+            if not inside(a):
                 return m.group(0)
-            f = at.get(a); w = W[m.group(1)]
-            if f is None:
+            if modules is not None and OVERLAY[0] <= a < OVERLAY[1] and module not in modules:
+                counts['other module'] = counts.get('other module', 0) + 1; return m.group(0)
+            hit = at.get(a); w = W[m.group(1)]
+            if hit is None:
                 counts['raw'] += 1; return m.group(0)
+            acc_name, f = hit
             ref = f'{acc_name}(call.ram).{f[1]}'
             if w == f[2]:
                 counts['field'] += 1; return ref
@@ -69,7 +86,8 @@ for fn in sorted(glob.glob(P + 'decomp/src/*.cpp')):
         changed[fn] = (t, n)
 for fn, (t, n) in changed.items():
     print(f'{fn.replace(chr(92), "/").split("/")[-1]}: {n} lines')
-print(f'{counts["field"]} accesses name a field, {counts["cast"]} cast, {counts["raw"]} left as they were')
+print(f'{counts["field"]} accesses name a field, {counts["cast"]} cast, {counts["raw"]} left as they were'
+      + (f', {counts["other module"]} in other modules\' routines' if 'other module' in counts else ''))
 
 # The struct: the fields at their offsets, the bytes between them kept as padding.
 lines = []
@@ -88,8 +106,12 @@ lines.append('    };')
 lines.append(f'    static_assert(sizeof({T}) == 0x{size:X});')
 for f in fields:
     lines.append(f'    static_assert(offsetof({T}, {f[1]}) == 0x{f[0]:X});')
-lines.append(f'    constexpr uint32_t k{T} = 0x{base:X};')
-lines.append(f'    inline {T} &{acc_name}(uint8_t *ram) {{ return *Ptr<{T}>{{ram, k{T}}}; }}')
+for a, b, c in insts:
+    k = 'k' + a[0].upper() + a[1:]
+    if c:
+        lines.append(f'    // {c}')
+    lines.append(f'    constexpr uint32_t {k} = 0x{b:X};')
+    lines.append(f'    inline {T} &{a}(uint8_t *ram) {{ return *Ptr<{T}>{{ram, {k}}}; }}')
 block = '\n'.join(lines)
 begin, end = f'    // <view {T}>', f'    // </view {T}>'
 print(block)

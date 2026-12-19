@@ -3,6 +3,7 @@
 // messages. The kept volume (a half) left guest RAM for the native world (world.h: eastKingBgmVol); the event's
 // state (0x1DAA840..0x1DAA86C) is the typed records world().eastKing and eastKingMsg.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include <cstdint>
@@ -377,7 +378,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L232cb0;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1daa73c));
+        r[2].ud[0] = sx(eastKingMsgCls(call.ram).mesId);
         r[1].ud[0] = 0x1db0000;
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.message));
         if (r[2].ud[0] == r[5].ud[0])
@@ -392,7 +393,7 @@ namespace dc::game
             return;
     L232cb0:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1daa7cc));
+        r[4].ud[0] = sx(eastKingMsgCls(call.ram).fontTexture);
         if (call.callGuest(8, 0x22d0e0, 0x232cc0)) // MenuTextureReload
             return;
     L232cc0:
@@ -453,7 +454,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto L232df0;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da9088));
+        r[2].ud[0] = sx(eastKingMsgCls(call.ram).cellW);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
         r[2].ud[0] = 0x14c;
         r[5].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
@@ -464,11 +465,11 @@ namespace dc::game
     L232db4:
         r[2].ud[0] = 0x132;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9084) = r[2].uw[0];
+        eastKingMsgCls(call.ram).y = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa754) = r[2].uw[0];
+        eastKingMsgCls(call.ram).alpha = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da9080;
         if (call.callGuest(8, 0x14dd90, 0x232de0)) // ClsMes::Step

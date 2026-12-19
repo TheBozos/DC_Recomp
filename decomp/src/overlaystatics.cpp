@@ -4,6 +4,7 @@
 // Their objects stay in guest RAM: their addresses are passed to the constructors.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 
@@ -1200,7 +1201,7 @@ namespace dc::game
             return;
     L1dc393c:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1ea1dc0) = r[2].uw[0];
+        charaMain(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea1dfc;
         r[5] = {};

@@ -801,12 +801,12 @@ namespace dc::game
         word(call, r[18].uw[0] + 0x10) = f[0];
         r[2].ud[0] = 0xbc;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76b4) = r[2].uw[0];
+        dngMessMan(call.ram).messageId = r[2].uw[0];
         r[2].ud[0] = 0xf0;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea7694) = r[2].uw[0];
+        dngMessMan(call.ram).framesLeft = r[2].uw[0];
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76ac) = 0;
+        dngMessMan(call.ram).altWindow = 0;
         r[4].ud[0] = 0x18;
         r[5].ud[0] = sx(0xffffffff);
         r[6] = {};
@@ -846,18 +846,18 @@ namespace dc::game
             return;
     L1b600c:
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea769c) = r[2].uw[0];
+        dngMessMan(call.ram).itemName1 = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a4) = r[2].uw[0];
+        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
         r[2].ud[0] = 0xa1;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76b4) = r[2].uw[0];
+        dngMessMan(call.ram).messageId = r[2].uw[0];
         r[2].ud[0] = 0x1e0;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea7694) = r[2].uw[0];
+        dngMessMan(call.ram).framesLeft = r[2].uw[0];
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76ac) = 0;
+        dngMessMan(call.ram).altWindow = 0;
         r[4] = r[17];
         r[5] = r[18];
         if (call.callGuest(8, 0x232490, 0x1b6050)) // WepDataListToHaveCopy
@@ -894,27 +894,27 @@ namespace dc::game
             return;
     L1b60bc:
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea769c) = r[2].uw[0];
+        dngMessMan(call.ram).itemName1 = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a4) = r[2].uw[0];
+        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
         if (call.callGuest(8, 0x1d1000, 0x1b60dc)) // GetCommonItemDataSystemMsg
             return;
     L1b60dc:
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a0) = r[2].uw[0];
+        dngMessMan(call.ram).itemName2 = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a8) = r[2].uw[0];
+        dngMessMan(call.ram).itemValue2 = r[2].uw[0];
         r[2].ud[0] = 0xa0;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76b4) = r[2].uw[0];
+        dngMessMan(call.ram).messageId = r[2].uw[0];
         r[2].ud[0] = 0x1e0;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea7694) = r[2].uw[0];
+        dngMessMan(call.ram).framesLeft = r[2].uw[0];
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76ac) = 0;
+        dngMessMan(call.ram).altWindow = 0;
         r[2].ud[0] = sx(0xffffffff);
         half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 1;
@@ -933,27 +933,27 @@ namespace dc::game
             return;
     L1b614c:
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea769c) = r[2].uw[0];
+        dngMessMan(call.ram).itemName1 = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a4) = r[2].uw[0];
+        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
         if (call.callGuest(8, 0x1d1000, 0x1b616c)) // GetCommonItemDataSystemMsg
             return;
     L1b616c:
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a0) = r[2].uw[0];
+        dngMessMan(call.ram).itemName2 = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a8) = r[2].uw[0];
+        dngMessMan(call.ram).itemValue2 = r[2].uw[0];
         r[2].ud[0] = 0xa0;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76b4) = r[2].uw[0];
+        dngMessMan(call.ram).messageId = r[2].uw[0];
         r[2].ud[0] = 0x1e0;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea7694) = r[2].uw[0];
+        dngMessMan(call.ram).framesLeft = r[2].uw[0];
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76ac) = 0;
+        dngMessMan(call.ram).altWindow = 0;
         r[2].ud[0] = 3;
         if (r[16].ud[0] != r[2].ud[0])
             goto L1b61b0;
@@ -998,18 +998,18 @@ namespace dc::game
             return;
     L1b6220:
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea769c) = r[2].uw[0];
+        dngMessMan(call.ram).itemName1 = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a4) = r[2].uw[0];
+        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
         r[2].ud[0] = 0x97;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76b4) = r[2].uw[0];
+        dngMessMan(call.ram).messageId = r[2].uw[0];
         r[2].ud[0] = 0xf0;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea7694) = r[2].uw[0];
+        dngMessMan(call.ram).framesLeft = r[2].uw[0];
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76ac) = 0;
+        dngMessMan(call.ram).altWindow = 0;
     L1b6254:
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
         f[0] = r[2].uw[0];
@@ -1034,18 +1034,18 @@ namespace dc::game
             return;
     L1b629c:
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea769c) = r[2].uw[0];
+        dngMessMan(call.ram).itemName1 = r[2].uw[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a4) = r[2].uw[0];
+        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
         r[2].ud[0] = 0x98;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76b4) = r[2].uw[0];
+        dngMessMan(call.ram).messageId = r[2].uw[0];
         r[2].ud[0] = 0xf0;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea7694) = r[2].uw[0];
+        dngMessMan(call.ram).framesLeft = r[2].uw[0];
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76ac) = 0;
+        dngMessMan(call.ram).altWindow = 0;
     L1b62d0:
         r[2] = {};
     L1b62d4:

@@ -4,6 +4,7 @@
 // which it touches it.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 
 #include "bozo/recomp.h"
 #include "dc/decomp/world.h"
@@ -414,37 +415,37 @@ namespace dc::game
             return;
     L160010:
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfb664) = 0;
+        systemMessage(call.ram).balloon = 0;
         r[4].ud[0] = 1;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfb6c8) = r[4].uw[0];
+        systemMessage(call.ram).fitToText = r[4].uw[0];
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfb6d4) = 0;
+        systemMessage(call.ram).textSpeed = 0;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfb6d8) = 0;
+        systemMessage(call.ram).textSpeedNormal = 0;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfccf0) = 0;
+        systemMessage(call.ram).frameStyle = 0;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfccf4) = 0;
+        systemMessage(call.ram).endCursor = 0;
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfb6bc) = r[2].uw[0];
+        systemMessage(call.ram).fadeStep = r[2].uw[0];
         r[3].ud[0] = 0x1a;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfb640) = r[3].uw[0];
+        systemMessage(call.ram).maxCols = r[3].uw[0];
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfb644) = r[4].uw[0];
+        systemMessage(call.ram).maxRows = r[4].uw[0];
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfccfc) = 0;
+        systemMessage(call.ram).centerText = 0;
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfccf0) = r[2].uw[0];
+        systemMessage(call.ram).frameStyle = r[2].uw[0];
         r[2].ud[0] = 0x1d10000;
         r[2].ud[0] = 0x1d08980;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfcde0) = r[2].uw[0];
+        systemMessage(call.ram).glyphBuf = r[2].uw[0];
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfcd7c) = r[3].uw[0];
+        systemMessage(call.ram).fontTexture = r[3].uw[0];
         r[2].ud[0] = 0x1d00000;
         r[4].ud[0] = 0x1cfb630;
         r[5] = r[16];
@@ -505,15 +506,15 @@ namespace dc::game
         sq(call.ram, r[16].uw[0], &r[2]);
         word(call, call.sp() + 0x70) = r[5].uw[0];
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfcd60) = 0;
+        systemMessage(call.ram).numberZero = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfcd5c) = r[2].uw[0];
+        systemMessage(call.ram).numberSigned = r[2].uw[0];
         if (sd(r[5].ud[0]) >= 0)
             goto L16030c;
         word(call, call.sp() + 0x70) = 0;
         r[1].ud[0] = 0x1d00000;
-        word(call, 0x1cfcd5c) = 0;
+        systemMessage(call.ram).numberSigned = 0;
     L16030c:
         r[2].ud[0] = sx(r[20].uw[0] + 0x64);
         word(call, call.sp() + 0x60) = r[2].uw[0];

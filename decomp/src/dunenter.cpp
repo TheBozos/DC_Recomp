@@ -10,6 +10,7 @@
 // dunEnterFloorTexture, dunEnterTexture); the menu (0x1DA8B80..0x1DA8D28) stays in guest RAM. GS use, reported plainly:
 // MGFillBox draws its box through the GS packet path (the port's 2D sprites run it natively).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -276,14 +277,14 @@ namespace dc::game
             return;
     help:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1da3a9c));
+        r[4].ud[0] = sx(commonMenuMes2(call.ram).fontTexture);
         if (call.callGuest(8, kTextureReload, 0x2270c8))
             return;
     helpReloaded:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da23e8) = 1;
-        word(call, 0x1da3a24) = r[16].uw[0];
+        commonMenuMes2(call.ram).fitToText = 1;
+        commonMenuMes2(call.ram).alpha = r[16].uw[0];
         r[2].ud[0] = 0x158;
         word(call, kMes + 4) = 0x158;
         r[2].ud[0] = sx(word(call, kMes + 8));
@@ -527,7 +528,7 @@ namespace dc::game
     mesSet:
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a0c) = r[2].uw[0];
+        commonMenuMes2(call.ram).mesId = r[2].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(0x1da2350);
         r[5].ud[0] = 0xa;
@@ -746,7 +747,7 @@ namespace dc::game
             f[0] = r[2].uw[0];
             f[0] = bozo::fsub(call.ctx, f[0], f[1]);
             r[1].ud[0] = 0x1db0000;
-            word(call, 0x1da8b84) = f[0];
+            dEnterMenu(call.ram).listY = f[0];
             r[2].ud[0] = 0x42d80000; // 108.0
             f[1] = r[2].uw[0];
             r[2].ud[0] = get(kTop);
@@ -761,7 +762,7 @@ namespace dc::game
             f[0] = r[2].uw[0];
             f[0] = bozo::fadd(call.ctx, f[0], f[1]);
             r[1].ud[0] = 0x1db0000;
-            word(call, 0x1da8b88) = f[0];
+            dEnterMenu(call.ram).thumbY = f[0];
         }
         r[2].ud[0] = get(kCursor);
         if (r[17].ud[0] == r[2].ud[0])
@@ -1106,7 +1107,7 @@ namespace dc::game
             return;
     L2273ac:
         r[1].ud[0] = 0x1db0000;
-        r[21].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[21].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).floors));
         r[1].ud[0] = sd(r[21].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L2273c4;
@@ -1116,7 +1117,7 @@ namespace dc::game
         r[2].ud[0] = 0x42d80000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).top));
         f[0] = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
@@ -1135,14 +1136,14 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1db0000;
-        f[2] = word(call, 0x1da8b88);
+        f[2] = dEnterMenu(call.ram).thumbY;
         f[1] = bozo::fsub(call.ctx, f[0], f[2]);
         r[2].ud[0] = 0x40800000;
         f[0] = r[2].uw[0];
         f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
         f[12] = bozo::fadd(call.ctx, f[2], f[0]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8b88) = f[12];
+        dEnterMenu(call.ram).thumbY = f[12];
         if (call.callGuest(8, 0x1110b0, 0x227458)) // fptosi
             return;
     L227458:
@@ -1232,7 +1233,7 @@ namespace dc::game
         r[19].ud[0] = sx(r[18].uw[0] + 0x28);
         r[20].ud[0] = sx(r[17].uw[0] - 0x14);
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b80)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).dungeon));
         r[3] = r[5];
         r[1].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
         if (r[1].ud[0] != 0)
@@ -1374,14 +1375,14 @@ namespace dc::game
         r[22].ud[0] = sx(r[30].uw[0] + 0x19);
         r[17].ud[0] = sx(r[30].uw[0] + 0xef);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).floors));
         r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L227764;
     L227764:
         r[6].ud[0] = sx(r[30].uw[0] + 0x1c);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).top));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 3);
@@ -1389,7 +1390,7 @@ namespace dc::game
         f[0] = r[16].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da8b84);
+        f[0] = dEnterMenu(call.ram).listY;
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x2277a0)) // fptosi
             return;
@@ -1398,10 +1399,10 @@ namespace dc::game
         f[0] = r[3].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da8b84);
+        f[0] = dEnterMenu(call.ram).listY;
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8b84) = f[0];
+        dEnterMenu(call.ram).listY = f[0];
         r[4] = r[2];
         if (call.callGuest(8, 0x1001c8, 0x2277d0)) // abs
             return;
@@ -1412,10 +1413,10 @@ namespace dc::game
         f[0] = r[16].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8b84) = f[0];
+        dEnterMenu(call.ram).listY = f[0];
     L2277f0:
         r[1].ud[0] = 0x1db0000;
-        f[12] = word(call, 0x1da8b84);
+        f[12] = dEnterMenu(call.ram).listY;
         if (call.callGuest(8, 0x1110b0, 0x227800)) // fptosi
             return;
     L227800:
@@ -1439,7 +1440,7 @@ namespace dc::game
     L227848:
         r[19] = r[2];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).top));
         if (r[2].ud[0] != 0)
             goto L22791c;
         r[2].ud[0] = sx(r[19].uw[0] - 0xa);
@@ -1499,7 +1500,7 @@ namespace dc::game
             return;
     L22791c:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b80)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).dungeon));
         r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L227930;
@@ -1629,7 +1630,7 @@ namespace dc::game
             return;
     L227afc:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).floors));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -1649,7 +1650,7 @@ namespace dc::game
             return;
     L227b48:
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b80)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).dungeon));
         r[3].ud[0] = sx(r[5].uw[0] << 2);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x294150;
@@ -1834,7 +1835,7 @@ namespace dc::game
             return;
     L227dcc:
         r[1].ud[0] = 0x1db0000;
-        f[12] = word(call, 0x1da8b84);
+        f[12] = dEnterMenu(call.ram).listY;
         if (call.callGuest(8, 0x1110b0, 0x227ddc)) // fptosi
             return;
     L227ddc:
@@ -1844,7 +1845,7 @@ namespace dc::game
         goto L227e68;
     L227df0:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b80)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).dungeon));
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x294150;
@@ -1854,7 +1855,7 @@ namespace dc::game
         if (r[18].ud[0] == r[2].ud[0])
             goto L227e74;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).floors));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[2].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
@@ -2260,7 +2261,7 @@ namespace dc::game
     L226168:
         r[16] = r[2];
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b80) = static_cast<uint8_t>(r[20].uw[0]);
+        dEnterMenu(call.ram).dungeon = static_cast<uint8_t>(r[20].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x60);
         if (call.callGuest(8, 0x22ba50, 0x226180)) // GetPathReadDifferntLang
             return;
@@ -2272,7 +2273,7 @@ namespace dc::game
             return;
     L226194:
         r[1].ud[0] = 0x1db0000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b80)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).dungeon));
         r[4].ud[0] = sx(call.sp() + 0x60);
         r[5] = r[4];
         if (call.callGuest(8, 0x105058, 0x2261ac)) // sprintf
@@ -2289,23 +2290,23 @@ namespace dc::game
     L2261c8:
         w.dunEnterLoadFrame = 0;
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b8d) = static_cast<uint8_t>(r[18].uw[0]);
+        dEnterMenu(call.ram).textureBlock = static_cast<uint8_t>(r[18].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b8c) = static_cast<uint8_t>(0);
+        dEnterMenu(call.ram).loaded = static_cast<uint8_t>(0);
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b8e) = static_cast<uint8_t>(r[2].uw[0]);
+        dEnterMenu(call.ram).shown = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8d28) = 0;
+        dEnterMenu(call.ram).frame = 0;
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da8d24) = static_cast<uint16_t>(r[2].uw[0]);
+        dEnterMenu(call.ram).mode = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b83) = static_cast<uint8_t>(r[17].uw[0]);
+        dEnterMenu(call.ram).lastFloor = static_cast<uint8_t>(r[17].uw[0]);
         if (sd(r[17].ud[0]) < 0)
             goto L22621c;
         r[3].ud[0] = 3;
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da8d24) = static_cast<uint16_t>(r[3].uw[0]);
+        dEnterMenu(call.ram).mode = static_cast<uint16_t>(r[3].uw[0]);
         goto L2264f4;
     L22621c:
         r[16].ud[0] = sx(0xffffffff);
@@ -2335,12 +2336,12 @@ namespace dc::game
             goto L22628c;
         r[2].ud[0] = sx(r[17].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b8f) = static_cast<uint8_t>(r[2].uw[0]);
+        dEnterMenu(call.ram).floors = static_cast<uint8_t>(r[2].uw[0]);
         goto L226298;
     L22628c:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b8f) = static_cast<uint8_t>(r[2].uw[0]);
+        dEnterMenu(call.ram).floors = static_cast<uint8_t>(r[2].uw[0]);
     L226298:
         r[17] = {};
         goto L226350;
@@ -2407,50 +2408,50 @@ namespace dc::game
             goto L2262a4;
         }
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).floors));
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b82) = static_cast<uint8_t>(r[2].uw[0]);
+        dEnterMenu(call.ram).cursor = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b82)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).cursor));
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b81) = static_cast<uint8_t>(r[2].uw[0]);
+        dEnterMenu(call.ram).top = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = sd(r[16].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L2263b8;
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b82) = static_cast<uint8_t>(r[16].uw[0]);
+        dEnterMenu(call.ram).cursor = static_cast<uint8_t>(r[16].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b82)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).cursor));
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b81) = static_cast<uint8_t>(r[2].uw[0]);
+        dEnterMenu(call.ram).top = static_cast<uint8_t>(r[2].uw[0]);
     L2263b8:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).top));
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).floors));
         r[2].ud[0] = sx(r[2].uw[0] - 0x5);
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L2263f8;
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b81) = static_cast<uint8_t>(r[2].uw[0]);
+        dEnterMenu(call.ram).top = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).top));
         if (sd(r[2].ud[0]) >= 0)
             goto L2263f8;
         r[1].ud[0] = 0x1db0000;
-        byte(call, 0x1da8b81) = static_cast<uint8_t>(0);
+        dEnterMenu(call.ram).top = static_cast<uint8_t>(0);
     L2263f8:
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b82)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).cursor));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29eeb0;
         if (call.callGuest(8, 0x104698, 0x226410)) // printf
             return;
     L226410:
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).top));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29eed0;
         if (call.callGuest(8, 0x104698, 0x226428)) // printf
@@ -2459,7 +2460,7 @@ namespace dc::game
         r[2].ud[0] = 0x42200000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).top));
         f[0] = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
@@ -2467,9 +2468,9 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[0] = bozo::fsub(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8b84) = f[0];
+        dEnterMenu(call.ram).listY = f[0];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8f)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).floors));
         r[1].ud[0] = sd(r[3].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L226478;
@@ -2478,7 +2479,7 @@ namespace dc::game
         r[2].ud[0] = 0x42d80000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b81)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).top));
         f[0] = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
@@ -2489,7 +2490,7 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8b88) = f[0];
+        dEnterMenu(call.ram).thumbY = f[0];
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
         r[5].ud[0] = 0xf00f;
@@ -2568,7 +2569,7 @@ namespace dc::game
             return;
     L226548:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8d)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).textureBlock));
         if (call.callGuest(8, 0x22d0e0, 0x226558)) // MenuTextureReload
             return;
     L226558:
@@ -2579,7 +2580,7 @@ namespace dc::game
             return;
     L226568:
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b8d)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).textureBlock));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         if (call.callGuest(8, 0x133700, 0x226580)) // CTextureManager::DeleteTextureBlock
@@ -2640,7 +2641,7 @@ namespace dc::game
             return;
     L2265f8:
         r[1].ud[0] = 0x1db0000;
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1da8b90)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).picked));
     L226604:
         r[2] = r[16];
         goto out;

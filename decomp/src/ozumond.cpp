@@ -6,6 +6,7 @@
 // normal attack's frames, BattleActionPlay_Ozumond_H the machine gun's and _F the flame's (their frame counters,
 // function statics, native too: world.h: ozumondHTimer, ozumondF...; BattleActionOn_Ozumond_F clears the flame's).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -19,8 +20,7 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kRunning = 0x1dc4490, kKind = 0x1dc4494, kFrame = 0x1dc4498, kScale = 0x1dc449c,
-                           kHits = 0x1dc44c8, kOther = 0x1dc44dc, kPending = 0x1dc4524, kSound = 0x15a6b0;
+        constexpr uint32_t kSound = 0x15a6b0;
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
@@ -52,20 +52,20 @@ namespace dc::game
             goto sounded;
         call.open(0x10, saves);
         r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(word(call, kRunning));
+        r[3].ud[0] = sx(btActStatus(call.ram).attackRunning);
         if (r[3].ud[0] != 0)
             goto out;
-        r[3].ud[0] = sx(word(call, kPending));
+        r[3].ud[0] = sx(btActStatus(call.ram).ozumondPending);
         if (r[3].ud[0] != 0)
             goto out;
         r[2].ud[0] = 0xb;
-        word(call, kKind) = 0xb;
+        btActStatus(call.ram).attackKind = 0xb;
         r[3].ud[0] = 1;
-        word(call, kRunning) = 1;
-        word(call, kFrame) = 0;
-        word(call, kOther) = 0;
+        btActStatus(call.ram).attackRunning = 1;
+        btActStatus(call.ram).buttonReleased = 0;
+        btActStatus(call.ram).effectStarted = 0;
         r[2].ud[0] = 0x3f800000;
-        word(call, kScale) = 0x3f800000;
+        btActStatus(call.ram).attackScale = 0x3f800000;
         world().dunBattleTold = 1;
         if (sound(call, 0x1dbdbb4))
             return;
@@ -90,10 +90,10 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(word(call, kRunning));
+        r[3].ud[0] = sx(btActStatus(call.ram).attackRunning);
         if (r[3].ud[0] != 0)
             goto out;
-        f[12] = word(call, kHits);
+        f[12] = btActStatus(call.ram).gauge;
         if (call.callGuest(8, 0x1110b0, 0x1dbdbf8)) // fptosi
             return;
     counted:
@@ -102,14 +102,14 @@ namespace dc::game
             goto out;
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kKind) = 0xb;
+        btActStatus(call.ram).attackKind = 0xb;
         r[3].ud[0] = 1;
-        word(call, kRunning) = 1;
-        word(call, kFrame) = 0;
-        word(call, kOther) = 0;
-        word(call, kHits) = 0;
+        btActStatus(call.ram).attackRunning = 1;
+        btActStatus(call.ram).buttonReleased = 0;
+        btActStatus(call.ram).effectStarted = 0;
+        btActStatus(call.ram).gauge = 0;
         r[2].ud[0] = 0x41f00000;
-        word(call, kScale) = 0x41f00000; // 30.0f
+        btActStatus(call.ram).attackScale = 0x41f00000; // 30.0f
         world().dunBattleTold = 1;
         if (sound(call, 0x1dbdc58))
             return;
@@ -129,17 +129,17 @@ namespace dc::game
             goto sounded;
         call.open(0x10, saves);
         r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(word(call, kRunning));
+        r[3].ud[0] = sx(btActStatus(call.ram).attackRunning);
         if (r[3].ud[0] != 0)
             goto out;
-        r[3].ud[0] = sx(word(call, kPending));
+        r[3].ud[0] = sx(btActStatus(call.ram).ozumondPending);
         if (r[3].ud[0] != 0)
             goto out;
-        word(call, kKind) = 0;
+        btActStatus(call.ram).attackKind = 0;
         r[2].ud[0] = 1;
-        word(call, kRunning) = 1;
-        word(call, kFrame) = 0;
-        word(call, kOther) = 0;
+        btActStatus(call.ram).attackRunning = 1;
+        btActStatus(call.ram).buttonReleased = 0;
+        btActStatus(call.ram).effectStarted = 0;
         world().dunBattleTold = 1;
         world().ozumondFTimer = 0; // the flame's frame counter (BattleActionPlay_Ozumond_F)
         if (sound(call, 0x1dbdcd8))
@@ -210,7 +210,7 @@ namespace dc::game
         f[0] = 0x3fc00000; // 1.5f
         f[20] = bozo::fsub(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(word(call, kKind));
+        r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0xb;
         if (r[4].ud[0] != 0xb)
             goto out;
@@ -223,7 +223,7 @@ namespace dc::game
         {
             r[2].ud[0] = 1;
             r[1].ud[0] = 0x1dc0000;
-            word(call, kFrame) = 1;
+            btActStatus(call.ram).buttonReleased = 1;
         }
         r[4].ud[0] = 0x190;
         r[5].ud[0] = 5;
@@ -233,30 +233,30 @@ namespace dc::game
     stopped:
     {
         r[1].ud[0] = 0x1dc0000;
-        f[0] = word(call, kHits);
+        f[0] = btActStatus(call.ram).gauge;
         f[1] = bozo::fsub(call.ctx, f[0], f[20]);
-        word(call, kHits) = f[1];
+        btActStatus(call.ram).gauge = f[1];
         f[0] = 0;
         const bool le = bozo::ps2f::le(f[1], f[0]);
         call.leaveCondition(le);
         if (le)
         {
-            word(call, 0x1dc44a8) = 0;
-            word(call, 0x1dc448c) = 0;
-            word(call, kRunning) = 0;
+            btActStatus(call.ram).effectState = 0;
+            btActStatus(call.ram).motion = 0;
+            btActStatus(call.ram).attackRunning = 0;
             r[2].ud[0] = 1;
-            word(call, kPending) = 1;
+            btActStatus(call.ram).ozumondPending = 1;
             r[2].ud[0] = sx(world().dunTarget);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x12;
-                word(call, 0x1dc448c) = 0x12;
+                btActStatus(call.ram).motion = 0x12;
             }
         }
     }
         r[2].ud[0] = 0xb;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc448c) = 0xb;
+        btActStatus(call.ram).motion = 0xb;
         if (r[17].ud[0] != 0)
             goto aimed;
         r[2].ud[0] = sx(world().dunPlayerChara);
@@ -315,11 +315,11 @@ namespace dc::game
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1dc0000;
-            f[0] = bozo::fsub(call.ctx, word(call, 0x1dc4500), f[1]);
+            f[0] = bozo::fsub(call.ctx, btActStatus(call.ram).tipX, f[1]);
             local(0x60) = f[0];
-            f[0] = bozo::fsub(call.ctx, word(call, 0x1dc4504), f[2]);
+            f[0] = bozo::fsub(call.ctx, btActStatus(call.ram).tipY, f[2]);
             local(0x64) = f[0];
-            f[0] = bozo::fsub(call.ctx, word(call, 0x1dc4508), f[3]);
+            f[0] = bozo::fsub(call.ctx, btActStatus(call.ram).tipZ, f[3]);
             local(0x68) = f[0];
         }
         r[3].ud[0] = sx(w.ozumondEffectStarted);
@@ -390,7 +390,7 @@ namespace dc::game
             return;
     shot:
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4560) = 0;
+        btActStatus(call.ram).sinceAttack = 0;
         r[2].ud[0] = 0x3f000000;
         f[12] = 0x3f000000; // 0.5f
         r[4] = {};
@@ -398,18 +398,18 @@ namespace dc::game
             return;
     checked:
         r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(word(call, kFrame));
+        r[4].ud[0] = sx(btActStatus(call.ram).buttonReleased);
         r[3].ud[0] = 1;
         if (r[4].ud[0] != 1)
             goto out;
-        word(call, 0x1dc44a8) = 0;
-        word(call, 0x1dc448c) = 0;
-        word(call, kRunning) = 0;
+        btActStatus(call.ram).effectState = 0;
+        btActStatus(call.ram).motion = 0;
+        btActStatus(call.ram).attackRunning = 0;
         r[2].ud[0] = sx(world().dunTarget);
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = 0x12;
-            word(call, 0x1dc448c) = 0x12;
+            btActStatus(call.ram).motion = 0x12;
         }
         r[4].ud[0] = sx(world().dunShotEffect);
         r[5].ud[0] = sx(0xffffffffu);
@@ -425,7 +425,7 @@ namespace dc::game
     // The machine gun's and flame's shared pieces.
     namespace
     {
-        constexpr uint32_t kAction = 0x1dc448c, kEffect = 0x1dc44a8, kDamage = 0x1dc4560, kPad = 0x1cbc540,
+        constexpr uint32_t kPad = 0x1cbc540,
                            kCopyVector = 0x121830, kDmgCheck = 0x1db9b30, kFlame = 0x1efb2f0;
 
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
@@ -442,14 +442,14 @@ namespace dc::game
         {
             auto &r = call.ctx->r;
             r[1].ud[0] = 0x1dc0000;
-            word(call, kEffect) = 0;
-            word(call, kAction) = 0;
-            word(call, kRunning) = 0;
+            btActStatus(call.ram).effectState = 0;
+            btActStatus(call.ram).motion = 0;
+            btActStatus(call.ram).attackRunning = 0;
             r[reg].ud[0] = sx(world().dunTarget);
             if (r[reg].ud[0] != 0)
             {
                 r[reg].ud[0] = 0x12;
-                word(call, kAction) = 0x12;
+                btActStatus(call.ram).motion = 0x12;
             }
         }
         // Whether the attack button is up: CGamePad::On on the button.
@@ -531,7 +531,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             r[17].ud[0] = sx(r[17].uw[0] << 1);
         r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(word(call, kKind));
+        r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0xb;
         if (r[4].ud[0] != r[3].ud[0])
             goto out;
@@ -545,13 +545,13 @@ namespace dc::game
         {
             r[3].ud[0] = 1;
             r[1].ud[0] = 0x1dc0000;
-            word(call, kFrame) = 1;
+            btActStatus(call.ram).buttonReleased = 1;
             r[3].ud[0] = 0xa;
             w.ozumondHTimer = 0xa;
         }
         r[3].ud[0] = 0xb;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kAction) = 0xb;
+        btActStatus(call.ram).motion = 0xb;
         r[3].ud[0] = sx(static_cast<uint32_t>(w.ozumondHTimer) + 1);
         w.ozumondHTimer = static_cast<int32_t>(r[3].uw[0]);
         r[3].ud[0] = sd(sx(static_cast<uint32_t>(w.ozumondHTimer))) < 10 ? 1 : 0;
@@ -648,8 +648,8 @@ namespace dc::game
     shotDone:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kFrame) = 1;
-        word(call, kDamage) = 0;
+        btActStatus(call.ram).buttonReleased = 1;
+        btActStatus(call.ram).sinceAttack = 0;
         r[2].ud[0] = 0x40000000;
         f[12] = 0x40000000; // 2.0f
         r[4] = {};
@@ -657,7 +657,7 @@ namespace dc::game
             return;
     checked:
         r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(word(call, kFrame));
+        r[4].ud[0] = sx(btActStatus(call.ram).buttonReleased);
         r[3].ud[0] = 1;
         if (r[4].ud[0] != r[3].ud[0])
             goto out;
@@ -762,11 +762,11 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             r[16].ud[0] = sx(r[16].uw[0] << 1);
         r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(word(call, kKind));
+        r[3].ud[0] = sx(btActStatus(call.ram).attackKind);
         if (r[3].ud[0] != 0)
             goto running;
         r[2].ud[0] = 0xb;
-        word(call, kAction) = 0xb;
+        btActStatus(call.ram).motion = 0xb;
         r[2].ud[0] = sx(static_cast<uint32_t>(w.ozumondFTimer) + 1);
         w.ozumondFTimer = static_cast<int32_t>(r[2].uw[0]);
         r[2].ud[0] = sd(sx(static_cast<uint32_t>(w.ozumondFTimer))) < 8 ? 1 : 0;
@@ -781,8 +781,8 @@ namespace dc::game
     lit:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kKind) = 1;
-        word(call, kDamage) = 0;
+        btActStatus(call.ram).attackKind = 1;
+        btActStatus(call.ram).sinceAttack = 0;
         if (r[17].ud[0] != 0)
         {
             if (shotVector(0x3f800000, 0x40, 0x1dbe4b8))
@@ -820,12 +820,12 @@ namespace dc::game
         w.ozumondFStatic = 0xa;
     running:
         r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(word(call, kKind));
+        r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 1;
         if (r[4].ud[0] != r[3].ud[0])
             goto out;
         r[2].ud[0] = 0xb;
-        word(call, kAction) = 0xb;
+        btActStatus(call.ram).motion = 0xb;
         r[4].ud[0] = 0x194;
         r[5].ud[0] = 5;
         r[6] = {};
@@ -834,26 +834,26 @@ namespace dc::game
     sounded:
         {
             r[1].ud[0] = 0x1dc0000;
-            f[1] = word(call, kHits);
+            f[1] = btActStatus(call.ram).gauge;
             r[2].ud[0] = 0x3f000000;
             f[0] = 0x3f000000; // 0.5f
             f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-            word(call, kHits) = f[1];
+            btActStatus(call.ram).gauge = f[1];
             f[0] = 0;
             const bool spent = bozo::ps2f::le(f[1], f[0]);
             call.leaveCondition(spent);
             if (spent)
             {
-                word(call, kEffect) = 0;
-                word(call, kAction) = 0;
-                word(call, kRunning) = 0;
+                btActStatus(call.ram).effectState = 0;
+                btActStatus(call.ram).motion = 0;
+                btActStatus(call.ram).attackRunning = 0;
                 r[2].ud[0] = 1;
-                word(call, kPending) = 1;
+                btActStatus(call.ram).ozumondPending = 1;
                 r[2].ud[0] = sx(world().dunTarget);
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x12;
-                    word(call, kAction) = 0x12;
+                    btActStatus(call.ram).motion = 0x12;
                 }
             }
         }
@@ -897,7 +897,7 @@ namespace dc::game
             return;
     damaged:
         r[1].ud[0] = 0x1dc0000;
-        word(call, kDamage) = 0;
+        btActStatus(call.ram).sinceAttack = 0;
     damaged2:
         if (buttonOn(call, 0x1dbe6f4))
             return;

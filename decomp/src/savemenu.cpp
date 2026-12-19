@@ -5,6 +5,7 @@
 // the native world (world.h: SaveMenu, was 0x1DA8AD0); the slots (the memory card access object, 0x1DA8280) stay in
 // guest memory.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 #include "bozo/recomp.h"
 
@@ -1640,12 +1641,12 @@ namespace dc::game
         world().saveMenu.savedStep = r[2].uw[0];
         r[5].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da23e8) = r[5].uw[0];
+        commonMenuMes2(call.ram).fitToText = r[5].uw[0];
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a80) = r[5].uw[0];
+        commonMenuMes2(call.ram).numberZero = r[5].uw[0];
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da23a4) = r[2].uw[0];
+        commonMenuMes2(call.ram).anchorMode = r[2].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da8280;
         if (call.callGuest(8, 0x213b90, 0x21fd50)) // CMemoryCardAccess::SetFuncNo
@@ -1653,7 +1654,7 @@ namespace dc::game
     L21fd50:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a98) = r[2].uw[0];
+        commonMenuMes2(call.ram).cursorOnly = r[2].uw[0];
     L21fd5c:
         call.close(0x40, saves);
     }
@@ -1712,7 +1713,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2] = {};
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da8a50));
+        r[4].ud[0] = sx(optionMenu(call.ram).mode);
         r[3].ud[0] = 2;
         if (r[4].ud[0] != r[3].ud[0])
             goto L21fafc;

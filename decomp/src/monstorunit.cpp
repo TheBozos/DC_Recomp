@@ -1,5 +1,6 @@
 // The monsters' units (CMonstorUnit): the lock-on cursor drawn over the monster locked on (world.h: dunLockOnFrame).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -925,7 +926,7 @@ namespace dc::game
     L1dd820:
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4528) = r[3].uw[0];
+        btActStatus(call.ram).wordA8 = r[3].uw[0];
         r[16] = {};
         goto L1df9a8;
     L1dd838:
@@ -2728,18 +2729,18 @@ namespace dc::game
             return;
     L1df2d0:
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea769c) = r[2].uw[0];
+        dngMessMan(call.ram).itemName1 = r[2].uw[0];
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76a4) = r[3].uw[0];
+        dngMessMan(call.ram).itemValue1 = r[3].uw[0];
         r[3].ud[0] = 0x96;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76b4) = r[3].uw[0];
+        dngMessMan(call.ram).messageId = r[3].uw[0];
         r[3].ud[0] = 0x1e0;
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea7694) = r[3].uw[0];
+        dngMessMan(call.ram).framesLeft = r[3].uw[0];
         r[1].ud[0] = 0x1ea0000;
-        word(call, 0x1ea76ac) = 0;
+        dngMessMan(call.ram).altWindow = 0;
         half(call, r[19].uw[0] + 0x14) = static_cast<uint16_t>(r[18].uw[0]);
         goto L1df314;
     L1df310:
@@ -5754,7 +5755,7 @@ namespace dc::game
             return;
     L1dc3c4:
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc4528) = r[19].uw[0];
+        btActStatus(call.ram).wordA8 = r[19].uw[0];
         r[3].ud[0] = sx(word(call, r[21].uw[0] + 0x90));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -9532,7 +9533,7 @@ namespace dc::game
         call.open(0x80, saves);
         r[19] = r[4];
         r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(word(call, 0x1ea1ddc));
+        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29ce80;
         if (call.callGuest(8, 0x128700, 0x1d4b08)) // CFrame::SearchFrame

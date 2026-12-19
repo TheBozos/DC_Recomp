@@ -4,6 +4,7 @@
 // option...); these are its only readers and writers. The options' own state (0x1DA8A40.., below kB) stays in guest
 // memory.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 #include "bozo/recomp.h"
 
@@ -1411,12 +1412,12 @@ namespace dc::game
         }
         call.open(0x70, saves);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1da6a1c));
+        r[4].ud[0] = sx(atoraNameMes(call.ram).fontTexture);
         if (call.callGuest(8, 0x22d0e0, 0x21dc8c)) // MenuTextureReload
             return;
     L21dc8c:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[16].ud[0] = sx(r[2].uw[0] - 0x1);
         r[6] = {};
         goto L21dcc4;
@@ -1438,7 +1439,7 @@ namespace dc::game
             goto L21dca4;
         }
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80e0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).listY);
         r[2].ud[0] = sx(r[2].uw[0] + 0x5c);
         f[0] = r[2].uw[0];
         f[2] = bozo::ps2f::fromInt(f[0]);
@@ -1472,7 +1473,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L21dd74;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x218cc0, 0x21dd68)) // GetAtraMsgNo
             return;
@@ -1588,7 +1589,7 @@ namespace dc::game
             goto L21df1c;
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da698c) = r[2].uw[0];
+        atoraNameMes(call.ram).mesId = r[2].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da52d0;
         r[5].ud[0] = 0xd2;
@@ -1608,9 +1609,9 @@ namespace dc::game
         }
     L21df2c:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da8264)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).plateAlpha));
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da825c));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).step);
         r[2].ud[0] = 8;
         if (r[3].ud[0] == r[2].ud[0])
             goto L21dfb4;
@@ -1624,7 +1625,7 @@ namespace dc::game
     L21df68:
         r[3].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8260));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[2].ud[0] = sx(r[2].uw[0] << 1);
         r[4].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         if (sd(r[4].ud[0]) >= 0)
@@ -1633,7 +1634,7 @@ namespace dc::game
         goto L21dfb8;
     L21df90:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8260));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[4].ud[0] = sx(r[2].uw[0] << 1);
         r[1].ud[0] = sd(r[4].ud[0]) < 129 ? 1 : 0;
         if (r[1].ud[0] != 0)
@@ -1644,7 +1645,7 @@ namespace dc::game
         r[4] = {};
     L21dfb8:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da69a4) = r[4].uw[0];
+        atoraNameMes(call.ram).alpha = r[4].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da52d0;
         if (call.callGuest(8, 0x14dd90, 0x21dfd0)) // ClsMes::Step
@@ -1698,7 +1699,7 @@ namespace dc::game
         }
         r[3].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8a7c) = r[3].uw[0];
+        optionMenu(call.ram).minimapMode = r[3].uw[0];
         return;
     }
     DC_RESUMES(0x21e910, 0x21e91c);

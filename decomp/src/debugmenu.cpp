@@ -7,6 +7,7 @@
 // 0x7968) and main's map word (mapNo) stay in guest RAM; its dungeon word is native (mainDungeon).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1706,7 +1707,7 @@ namespace dc::game
             return;
     L1b380c:
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         r[4].ud[0] = sx(call.sp() + 0xb0);
         r[2].ud[0] = 0x1ea0000;
         r[5].ud[0] = 0x1ea1d30;
@@ -1816,7 +1817,7 @@ namespace dc::game
             return;
     L1b39b4:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -1830,10 +1831,10 @@ namespace dc::game
             return;
     L1b39e8:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         f[12] = f[21];
         if (call.callGuest(8, 0x111240, 0x1b3a08)) // fptodp
             return;
@@ -1849,7 +1850,7 @@ namespace dc::game
             return;
     L1b3a28:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -1863,10 +1864,10 @@ namespace dc::game
             return;
     L1b3a5c:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         f[12] = word(call, call.sp() + 0xc0);
         if (call.callGuest(8, 0x111240, 0x1b3a7c)) // fptodp
             return;
@@ -1882,7 +1883,7 @@ namespace dc::game
             return;
     L1b3a9c:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -1896,12 +1897,12 @@ namespace dc::game
             return;
     L1b3ad0:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -1912,10 +1913,10 @@ namespace dc::game
             return;
     L1b3b0c:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         f[12] = word(call, call.sp() + 0xd0);
         if (call.callGuest(8, 0x111240, 0x1b3b2c)) // fptodp
             return;
@@ -1931,7 +1932,7 @@ namespace dc::game
             return;
     L1b3b4c:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -1945,10 +1946,10 @@ namespace dc::game
             return;
     L1b3b80:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         f[12] = word(call, call.sp() + 0xe0);
         if (call.callGuest(8, 0x111240, 0x1b3ba0)) // fptodp
             return;
@@ -1964,7 +1965,7 @@ namespace dc::game
             return;
     L1b3bc0:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -1978,10 +1979,10 @@ namespace dc::game
             return;
     L1b3bf4:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         f[12] = f[23];
         if (call.callGuest(8, 0x111240, 0x1b3c14)) // fptodp
             return;
@@ -1997,7 +1998,7 @@ namespace dc::game
             return;
     L1b3c34:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -2011,10 +2012,10 @@ namespace dc::game
             return;
     L1b3c68:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         f[12] = f[26];
         if (call.callGuest(8, 0x111240, 0x1b3c88)) // fptodp
             return;
@@ -2030,7 +2031,7 @@ namespace dc::game
             return;
     L1b3ca8:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -2044,16 +2045,16 @@ namespace dc::game
             return;
     L1b3cdc:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         f[12] = word(call, call.sp() + 0xa8);
         if (call.callGuest(8, 0x111240, 0x1b3cfc)) // fptodp
             return;
     L1b3cfc:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -2065,16 +2066,16 @@ namespace dc::game
             return;
     L1b3d28:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         f[12] = word(call, call.sp() + 0xac);
         if (call.callGuest(8, 0x111240, 0x1b3d48)) // fptodp
             return;
     L1b3d48:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -2086,16 +2087,16 @@ namespace dc::game
             return;
     L1b3d74:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         f[12] = f[20];
         if (call.callGuest(8, 0x111240, 0x1b3d94)) // fptodp
             return;
     L1b3d94:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, 0x1eb60e8));
+        r[4].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[3].ud[0] = 0x1eb0000;
         r[3].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
@@ -2107,12 +2108,12 @@ namespace dc::game
             return;
     L1b3dc0:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2125,12 +2126,12 @@ namespace dc::game
             return;
     L1b3e04:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2142,10 +2143,10 @@ namespace dc::game
             return;
     L1b3e44:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         r[4].ud[0] = sx(w.dunEventMan);
         r[5].ud[0] = sx(call.sp() + 0xb0);
         if (call.callGuest(8, 0x1cccd0, 0x1b3e68)) // CDungeonEventMan::SearchDataSlotPos
@@ -2160,7 +2161,7 @@ namespace dc::game
     L1b3e7c:
         r[6] = r[2];
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2171,10 +2172,10 @@ namespace dc::game
             return;
     L1b3ea8:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         r[2].ud[0] = 0x200;
         word(call, call.sp() + 0x130) = r[2].uw[0];
         r[2].ud[0] = 0x280;
@@ -2206,7 +2207,7 @@ namespace dc::game
             return;
     L1b3f28:
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         r[3].ud[0] = sx(call.sp() + 0x150);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7848));
         dword(call, r[3].uw[0]) = r[2].ud[0];
@@ -2234,7 +2235,7 @@ namespace dc::game
         if (r[2].ud[0] != r[16].ud[0])
             goto L1b3fdc;
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2245,14 +2246,14 @@ namespace dc::game
             return;
     L1b3fc0:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b4018;
     L1b3fdc:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2263,10 +2264,10 @@ namespace dc::game
             return;
     L1b4004:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
     L1b4018:
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = 0x26b0e0;
@@ -2322,7 +2323,7 @@ namespace dc::game
         goto L1b462c;
     L1b40ec:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2332,14 +2333,14 @@ namespace dc::game
             return;
     L1b4110:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b412c:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2351,10 +2352,10 @@ namespace dc::game
             return;
     L1b4158:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b4174:
         r[1].ud[0] = 0x1d50000;
@@ -2363,7 +2364,7 @@ namespace dc::game
         if (r[3].ud[0] != r[2].ud[0])
             goto L1b41d0;
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2375,10 +2376,10 @@ namespace dc::game
             return;
     L1b41b4:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b41d0:
         r[6].ud[0] = sx(r[3].uw[0] + 0x1);
@@ -2389,7 +2390,7 @@ namespace dc::game
             return;
     L1b41e8:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2400,14 +2401,14 @@ namespace dc::game
             return;
     L1b4210:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b422c:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2422,14 +2423,14 @@ namespace dc::game
             return;
     L1b4264:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b4280:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2444,14 +2445,14 @@ namespace dc::game
             return;
     L1b42b8:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b42d4:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2466,14 +2467,14 @@ namespace dc::game
             return;
     L1b430c:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b4328:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2488,14 +2489,14 @@ namespace dc::game
             return;
     L1b4360:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b437c:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2510,14 +2511,14 @@ namespace dc::game
             return;
     L1b43b4:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b43d0:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2532,14 +2533,14 @@ namespace dc::game
             return;
     L1b4408:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b4424:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2553,14 +2554,14 @@ namespace dc::game
             return;
     L1b4458:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b4474:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2570,14 +2571,14 @@ namespace dc::game
             return;
     L1b4498:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b44b4:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2592,14 +2593,14 @@ namespace dc::game
             return;
     L1b44ec:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b4508:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2611,14 +2612,14 @@ namespace dc::game
             return;
     L1b4534:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b4550:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2633,14 +2634,14 @@ namespace dc::game
             return;
     L1b4588:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b45a4:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2652,14 +2653,14 @@ namespace dc::game
             return;
     L1b45d0:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
         goto L1b462c;
     L1b45ec:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = 0x1eb60d0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2671,10 +2672,10 @@ namespace dc::game
             return;
     L1b4618:
         r[1].ud[0] = 0x1eb0000;
-        r[3].ud[0] = sx(word(call, 0x1eb60e8));
+        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1eb0000;
-        word(call, 0x1eb60e8) = r[2].uw[0];
+        dbgMsg(call.ram).textLen = r[2].uw[0];
     L1b462c:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1b4630:

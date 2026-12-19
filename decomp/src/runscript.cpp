@@ -1,6 +1,7 @@
 // CRunScript: the script VM's value stack (methods at 0x23d980.. in SCUS_971.11) and the stack slots' helpers.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -466,17 +467,17 @@ namespace dc::game
         }
     L23d624:
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1da3a9c));
+        r[4].ud[0] = sx(commonMenuMes2(call.ram).fontTexture);
         if (call.callGuest(8, 0x22d0e0, 0x23d634)) // MenuTextureReload
             return;
     L23d634:
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.windowWord));
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a24) = r[2].uw[0];
+        commonMenuMes2(call.ram).alpha = r[2].uw[0];
         r[3].ud[0] = 0x14c;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da2358));
+        r[2].ud[0] = sx(commonMenuMes2(call.ram).cellW);
         r[5].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da2350;

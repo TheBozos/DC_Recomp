@@ -1303,17 +1303,17 @@ namespace dc::game
     L179264:
         r[2].ud[0] = 0x1a;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1cc9c) = r[2].uw[0];
+        editMes1(call.ram).fontTexture = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1fc1c) = r[2].uw[0];
+        editEventMes1(call.ram).fontTexture = r[2].uw[0];
         r[2].ud[0] = 0x1d00000;
         r[2].ud[0] = 0x1cf8b40;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1cd00) = r[2].uw[0];
+        editMes1(call.ram).glyphBuf = r[2].uw[0];
         r[2].ud[0] = 0x1d00000;
         r[2].ud[0] = 0x1cf8c40;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1fc80) = r[2].uw[0];
+        editEventMes1(call.ram).glyphBuf = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
         r[2].ud[0] = sx(word(call, 0x1d1b398));
         r[3].ud[0] = sx(r[2].uw[0] << 4);
@@ -1429,10 +1429,10 @@ namespace dc::game
         r[2].ud[0] = 0x1d00000;
         r[2].ud[0] = 0x1cf8b40;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d243c0) = r[2].uw[0];
+        editSystemMes(call.ram).glyphBuf = r[2].uw[0];
         r[2].ud[0] = 0x1a;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d2435c) = r[2].uw[0];
+        editSystemMes(call.ram).fontTexture = r[2].uw[0];
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d22c10;
         r[5] = r[16];
@@ -1451,10 +1451,10 @@ namespace dc::game
         w.edMessageBuilt = static_cast<uint8_t>(r[2].uw[0]);
     L17946c:
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3a0c4) = 0;
+        nameMes(call.ram).balloon = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d40000;
-        word(call, 0x1d3a128) = r[2].uw[0];
+        nameMes(call.ram).fitToText = r[2].uw[0];
         r[2].ud[0] = 0x1d40000;
         r[4].ud[0] = 0x1d3a090;
         r[5] = r[16];
@@ -1465,11 +1465,11 @@ namespace dc::game
     L17949c:
         r[2].ud[0] = 0x1a;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d22b9c) = r[2].uw[0];
+        editNameMes(call.ram).fontTexture = r[2].uw[0];
         r[2].ud[0] = 0x1d00000;
         r[2].ud[0] = 0x1cf8d40;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d22c00) = r[2].uw[0];
+        editNameMes(call.ram).glyphBuf = r[2].uw[0];
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d21450;
         r[5] = r[16];

@@ -219,12 +219,12 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             w.trushFrame = 0;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1da6a1c));
+        r[4].ud[0] = sx(atoraNameMes(call.ram).fontTexture);
         if (call.callGuest(8, kMenuTextureReload, 0x20239c))
             return;
     reloaded2:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da698c));
+        r[2].ud[0] = sx(atoraNameMes(call.ram).mesId);
         r[5].ud[0] = 0xbb;
         if (r[2].ud[0] != r[5].ud[0])
         {
@@ -236,9 +236,9 @@ namespace dc::game
     made:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da5368) = 1;
+        atoraNameMes(call.ram).fitToText = 1;
         r[2].ud[0] = 0x80;
-        word(call, 0x1da69a4) = 0x80;
+        atoraNameMes(call.ram).alpha = 0x80;
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(kMes);
         r[5].ud[0] = 0x34;
@@ -552,7 +552,7 @@ namespace dc::game
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(word(call, 0x1ea1ddc));
+        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0x40);
         if (call.callGuest(8, 0x128e30, 0x1d41e0)) // CFrame::GetRotation
             return;

@@ -5,6 +5,7 @@
 // words below kB) and the second message object (0x1DA3B10) stay in guest memory.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 #include "bozo/recomp.h"
 
@@ -1298,7 +1299,7 @@ namespace dc::game
         if (r[18].ud[0] != 0)
             goto L233b38;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa896)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
         if (r[3].ud[0] == 0)
             goto L233b98;
     L233b38:
@@ -1306,7 +1307,7 @@ namespace dc::game
         if (r[18].ud[0] != r[3].ud[0])
             goto L233b58;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa896)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
         r[3].ud[0] = sx(r[17].uw[0] - 0x1);
         if (r[4].ud[0] == r[3].ud[0])
             goto L233bb4;
@@ -1352,7 +1353,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa87c)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).step));
         return;
     }
 
@@ -1389,7 +1390,7 @@ namespace dc::game
         call.open(0x90, saves);
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa87c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).step));
         r[3].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L234f84;
@@ -1397,11 +1398,11 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             goto L234f84;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa878)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).imagesEntered));
         if (r[3].ud[0] == 0)
             goto L234f84;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa872)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).textureBlock1));
         if (call.callGuest(8, 0x22d0e0, 0x234d2c)) // MenuTextureReload
             return;
     L234d2c:
@@ -1410,13 +1411,13 @@ namespace dc::game
     L234d34:
         r[16] = r[2];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa896)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 7);
         r[17].ud[0] = sx(0 - r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1daa88c));
+        r[2].ud[0] = sx(manualMenu(call.ram).imageX);
         r[2].ud[0] = sx(r[17].uw[0] - r[2].uw[0]);
         f[0] = r[2].uw[0];
         f[20] = bozo::ps2f::fromInt(f[0]);
@@ -1427,10 +1428,10 @@ namespace dc::game
             return;
     L234d80:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1daa88c));
+        r[3].ud[0] = sx(manualMenu(call.ram).imageX);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa88c) = r[2].uw[0];
+        manualMenu(call.ram).imageX = r[2].uw[0];
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x234da0)) // fptosi
             return;
@@ -1452,10 +1453,10 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L234ddc;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa88c) = r[17].uw[0];
+        manualMenu(call.ram).imageX = r[17].uw[0];
     L234ddc:
         r[1].ud[0] = 0x1db0000;
-        r[17].ud[0] = sx(word(call, 0x1daa88c));
+        r[17].ud[0] = sx(manualMenu(call.ram).imageX);
         r[18] = {};
         goto L234f60;
     L234df0:
@@ -1463,7 +1464,7 @@ namespace dc::game
         if (r[18].ud[0] != r[2].ud[0])
             goto L234e0c;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa874)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).textureBlock2));
         if (call.callGuest(8, 0x22d0e0, 0x234e0c)) // MenuTextureReload
             return;
     L234e0c:
@@ -1575,7 +1576,7 @@ namespace dc::game
         }
     L234f6c:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa870)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).textureBlock0));
         if (call.callGuest(8, 0x22d0e0, 0x234f7c)) // MenuTextureReload
             return;
     L234f7c:
@@ -1583,11 +1584,11 @@ namespace dc::game
             return;
     L234f84:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa876)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).loaded));
         if (r[3].ud[0] == 0)
             goto L234fb0;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1daa87c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).step));
         r[3].ud[0] = 1;
         if (r[4].ud[0] == r[3].ud[0])
             goto L234fb0;

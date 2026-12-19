@@ -8,6 +8,7 @@
 // is native too (btAlarmAlpha); its colour table (gp - 0x6C58..) stays in guest RAM (the status draw reads it).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -333,7 +334,7 @@ namespace dc::game
         r[6] = r[16];
         r[7].ud[0] = 2;
         r[1].ud[0] = 0x1ea0000;
-        r[8].ud[0] = sx(word(call, 0x1ea1ddc));
+        r[8].ud[0] = sx(charaMain(call.ram).rootFrame);
         if (call.callGuest(8, 0x1b6300, 0x1b1b6c)) // HitValueEntry
             return;
     tail:
@@ -654,7 +655,7 @@ namespace dc::game
     L1af5c0:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        half(call, 0x1dc4514) = static_cast<uint16_t>(r[2].uw[0]);
+        btActStatus(call.ram).inHealZone = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = sx(w.btWaterSplashed);
         if (r[2].ud[0] != 0)
             goto L1af66c;
@@ -1263,7 +1264,7 @@ namespace dc::game
         word(call, call.sp() + 0xbc) = r[6].uw[0];
         r[21].ud[0] = sx(r[21].uw[0] - 0xa);
         r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dc45c6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(btActStatus(call.ram).hurtShake));
         r[21].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
@@ -2528,7 +2529,7 @@ namespace dc::game
             return;
     L1b177c:
         r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1dc45c6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(btActStatus(call.ram).hurtShake));
         r[21].ud[0] = sx(r[21].uw[0] - r[2].uw[0]);
         r[16].ud[0] = sx(r[21].uw[0] + 0x6a);
         r[2].ud[0] = 0x78;
@@ -2665,7 +2666,7 @@ namespace dc::game
             return;
     L1af70c:
         r[1].ud[0] = 0x1dc0000;
-        half(call, 0x1dc4514) = static_cast<uint16_t>(0);
+        btActStatus(call.ram).inHealZone = static_cast<uint16_t>(0);
         r[2].ud[0] = 0x42a00000;
         f[1] = r[2].uw[0];
         f[0] = word(call, call.sp() + 0x50);
@@ -2812,7 +2813,7 @@ namespace dc::game
         }
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        half(call, 0x1dc4514) = static_cast<uint16_t>(r[2].uw[0]);
+        btActStatus(call.ram).inHealZone = static_cast<uint16_t>(r[2].uw[0]);
         goto L1af95c;
     L1af93c:
         if (r[18].ud[0] != 0)

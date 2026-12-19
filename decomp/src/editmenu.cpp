@@ -11,6 +11,7 @@
 // the analysis step and the analysis panels' texture left guest RAM for the native world (world.h: analyzeBackFrame,
 // editMenu...); the menu's other words stay (other routines read them).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -234,7 +235,7 @@ namespace dc::game
         world().editMenuSub = 0;
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a0c) = 0xffffffff;
+        commonMenuMes2(call.ram).mesId = 0xffffffff;
         r[16].ud[0] = sx(w.editMenuBuffer);
         r[2].ud[0] = sx(world().editMenuMode);
         r[4].ud[0] = sx(r[2].uw[0] - 9);
@@ -576,8 +577,8 @@ namespace dc::game
     repeat:
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a0c) = 0xffffffff;
-        word(call, 0x1da51cc) = 0xffffffff;
+        commonMenuMes2(call.ram).mesId = 0xffffffff;
+        commonMenuMes3(call.ram).mesId = 0xffffffff;
         r[2].ud[0] = 1;
         world().editMenuReturned = 1;
         w.editMenuMesRemake = 1;
@@ -625,13 +626,13 @@ namespace dc::game
         world().editMenuMode = 3;
         r[3].ud[0] = 0x80;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a24) = 0x80;
-        word(call, 0x1da51e4) = 0x80;
+        commonMenuMes2(call.ram).alpha = 0x80;
+        commonMenuMes3(call.ram).alpha = 0x80;
         goto out;
     menu:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a24) = 0;
-        word(call, 0x1da51e4) = 0;
+        commonMenuMes2(call.ram).alpha = 0;
+        commonMenuMes3(call.ram).alpha = 0;
         world().edCur.row = 0;
         r[2].ud[0] = 1;
         world().editMenuMode = 1;
@@ -796,7 +797,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             world().cursorVibeCnt = 0;
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(word(call, 0x1da3a9c));
+        r[4].ud[0] = sx(commonMenuMes2(call.ram).fontTexture);
         if (call.callGuest(8, kTextureReload, 0x2110f0))
             return;
     helpReloaded:
@@ -842,7 +843,7 @@ namespace dc::game
                 w.editMenuHelpSlide = 0;
             r[2].ud[0] = slide();
             r[1].ud[0] = 0x1da0000;
-            word(call, 0x1da3a24) = r[2].uw[0];
+            commonMenuMes2(call.ram).alpha = r[2].uw[0];
         }
         else
         {
@@ -856,15 +857,15 @@ namespace dc::game
                 w.editMenuHelpSlide = 0x80;
             }
             r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(word(call, 0x1da3a24) + 8);
-            word(call, 0x1da3a24) = r[2].uw[0];
-            r[2].ud[0] = sx(word(call, 0x1da3a24));
+            r[2].ud[0] = sx(commonMenuMes2(call.ram).alpha + 8);
+            commonMenuMes2(call.ram).alpha = r[2].uw[0];
+            r[2].ud[0] = sx(commonMenuMes2(call.ram).alpha);
             r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
                 r[2].ud[0] = 0x80;
                 r[1].ud[0] = 0x1da0000;
-                word(call, 0x1da3a24) = 0x80;
+                commonMenuMes2(call.ram).alpha = 0x80;
             }
         }
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(world().editMenuReturned));
@@ -3568,9 +3569,9 @@ namespace dc::game
             return;
     L211960:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da23e8) = 0;
+        commonMenuMes2(call.ram).fitToText = 0;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1da3a0c));
+        r[3].ud[0] = sx(commonMenuMes2(call.ram).mesId);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x24)));
         if (r[3].ud[0] == r[5].ud[0])
             goto L21198c;

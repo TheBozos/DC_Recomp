@@ -1,6 +1,7 @@
 // CStockItem, the save data's stock (save_data + 0x7FF8): items, weapons and attachments kept in town.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1218,56 +1219,56 @@ namespace dc::game
         r[16] = r[2];
         r[2].ud[0] = 0x46;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9098) = r[2].uw[0];
+        eastKingMsgCls(call.ram).cols = r[2].uw[0];
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da909c) = r[2].uw[0];
+        eastKingMsgCls(call.ram).rows = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da90a0) = 0;
+        eastKingMsgCls(call.ram).lineCount = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da90a4) = 0;
+        eastKingMsgCls(call.ram).textWidthPx = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da90a8) = 0;
+        eastKingMsgCls(call.ram).textHeightPx = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9110) = 0;
+        eastKingMsgCls(call.ram).fade = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9114) = r[2].uw[0];
+        eastKingMsgCls(call.ram).fadeIn = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da9128);
+        f[0] = eastKingMsgCls(call.ram).textSpeedNormal;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9124) = f[0];
+        eastKingMsgCls(call.ram).textSpeed = f[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da912c) = 0;
+        eastKingMsgCls(call.ram).pageEnd = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9134) = 0;
+        eastKingMsgCls(call.ram).shownChars = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9138) = 0;
+        eastKingMsgCls(call.ram).entriesDone = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da913c) = 0;
+        eastKingMsgCls(call.ram).pageStart = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9140) = 0;
+        eastKingMsgCls(call.ram).pageLast = 0;
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da9080;
         if (call.callGuest(8, 0x14f590, 0x232a24)) // ClsMes::InitMesWinTbl
             return;
     L232a24:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1daa728));
+        r[2].ud[0] = sx(eastKingMsgCls(call.ram).clutNow);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa72c) = r[2].uw[0];
+        eastKingMsgCls(call.ram).clutDefault = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa730) = 0;
+        eastKingMsgCls(call.ram).waitFrames = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa734) = 0;
+        eastKingMsgCls(call.ram).pageFrames = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa738) = 0;
+        eastKingMsgCls(call.ram).pageAutoFrames = 0;
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa73c) = r[2].uw[0];
+        eastKingMsgCls(call.ram).mesId = r[2].uw[0];
         r[2].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa754) = r[2].uw[0];
+        eastKingMsgCls(call.ram).alpha = r[2].uw[0];
         r[5] = {};
         goto L232a8c;
     L232a70:
@@ -1304,25 +1305,25 @@ namespace dc::game
             goto L232aa4;
         }
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7a8) = 0;
+        eastKingMsgCls(call.ram).number = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7ac) = 0;
+        eastKingMsgCls(call.ram).numberSigned = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7b0) = r[2].uw[0];
+        eastKingMsgCls(call.ram).numberZero = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7b4) = 0;
+        eastKingMsgCls(call.ram).numberNarrow = 0;
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7b8) = r[2].uw[0];
+        eastKingMsgCls(call.ram).extraW = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7bc) = r[2].uw[0];
+        eastKingMsgCls(call.ram).extraH = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7c0) = r[2].uw[0];
+        eastKingMsgCls(call.ram).cursorLine = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7c4) = 0;
+        eastKingMsgCls(call.ram).cursorY = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7c8) = 0;
+        eastKingMsgCls(call.ram).cursorOnly = 0;
         r[4] = {};
         goto L232b50;
     L232b24:
@@ -1364,25 +1365,25 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0xa8)));
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9088) = r[2].uw[0];
+        eastKingMsgCls(call.ram).cellW = r[2].uw[0];
         r[2].ud[0] = 0x16;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da908c) = r[2].uw[0];
+        eastKingMsgCls(call.ram).cellH = r[2].uw[0];
         r[2].ud[0] = 0x1e;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9090) = r[2].uw[0];
+        eastKingMsgCls(call.ram).maxCols = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9124) = 0;
+        eastKingMsgCls(call.ram).textSpeed = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da9128) = 0;
+        eastKingMsgCls(call.ram).textSpeedNormal = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa74c) = r[2].uw[0];
+        eastKingMsgCls(call.ram).centerText = r[2].uw[0];
         r[2].ud[0] = 0x1a;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa7cc) = r[2].uw[0];
+        eastKingMsgCls(call.ram).fontTexture = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa830) = r[17].uw[0];
+        eastKingMsgCls(call.ram).glyphBuf = r[17].uw[0];
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1da9080;
         r[5] = r[16];
@@ -1391,15 +1392,15 @@ namespace dc::game
     L232c00:
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa73c) = r[2].uw[0];
+        eastKingMsgCls(call.ram).mesId = r[2].uw[0];
         r[2].ud[0] = 0x10;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da90ac) = r[2].uw[0];
+        eastKingMsgCls(call.ram).word2C = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da90b0) = r[2].uw[0];
+        eastKingMsgCls(call.ram).word30 = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1daa744) = r[2].uw[0];
+        eastKingMsgCls(call.ram).endCursor = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         world().eastKing.ready = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;

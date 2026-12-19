@@ -5,6 +5,7 @@
 // and switch) left guest RAM for the native world (world.h: targetCursor..., damage..., ambient...); these are its
 // only readers and writers. Bound as overlay routines: while the title overlay is resident there, its own code runs.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -816,7 +817,7 @@ namespace dc::game
             goto L1dc0754;
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1ec0000;
-        word(call, 0x1eb929c) = r[2].uw[0];
+        dngMes2(call.ram).mesId = r[2].uw[0];
         r[4].ud[0] = sx(world().nowMonstorUnit);
         r[2].ud[0] = sx(r[16].uw[0] << 2);
         r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);

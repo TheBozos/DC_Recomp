@@ -4,6 +4,7 @@
 // save check, then its two screens (a button goes back or on). Its four words left guest RAM for the native world
 // (world.h: memCheck...).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -359,7 +360,7 @@ namespace dc::game
         r[2].ud[0] = 0x1d00000;
         r[2].ud[0] = sx(0x1cf8b40);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d243c0) = r[2].uw[0];
+        editSystemMes(call.ram).glyphBuf = r[2].uw[0];
         r[6].ud[0] = sx(world().readBuffer);
         r[4].ud[0] = sx(world().saveMenuMode);
         r[5].ud[0] = 1;

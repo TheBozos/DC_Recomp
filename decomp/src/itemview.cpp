@@ -9,6 +9,7 @@
 // flag and on flag left guest RAM for the native world (world.h: itemViewFrame, itemViewLoaded, itemViewOn). The debug
 // item list (DebugItemGetKey, DrawItemDataView) is the view's other user.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -674,7 +675,7 @@ namespace dc::game
             goto weapons;
         r[16].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a0c) = 0xffffffff;
+        commonMenuMes2(call.ram).mesId = 0xffffffff;
         if (se(2, 0x22b50c))
             return;
     weapons:
@@ -1017,7 +1018,7 @@ namespace dc::game
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 6}));
         r[5].ud[0] = sx(r[3].uw[0] + 0x1f4);
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, 0x1da3a0c));
+        r[3].ud[0] = sx(commonMenuMes2(call.ram).mesId);
         if (r[3].ud[0] == r[5].ud[0])
             goto out;
         r[2].ud[0] = 0x1da0000;

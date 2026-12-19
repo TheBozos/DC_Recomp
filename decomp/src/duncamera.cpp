@@ -1,6 +1,7 @@
 // The dungeon's automatic camera (autoCamTrial): its statics and the blocked distance left guest RAM for the
 // native world (world.h: camTrial...).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -1038,7 +1039,7 @@ namespace dc::game
             return;
     L1dbf604:
         r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(word(call, 0x1dc44e8));
+        r[3].ud[0] = sx(btActStatus(call.ram).pushed);
         if (r[3].ud[0] != 0)
             goto L1dbf750;
         r[4].ud[0] = sx(world().dunCamera);
@@ -1175,7 +1176,7 @@ namespace dc::game
                 goto L1dbf988;
         }
         r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(word(call, 0x1ea1ddc));
+        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0x440);
         if (call.callGuest(8, 0x1281b0, 0x1dbf7e8))
             return;

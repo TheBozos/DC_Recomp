@@ -1309,7 +1309,7 @@ namespace dc::game
         r[4].ud[0] = sx(kTextures);
         r[5].ud[0] = 0;
         r[1].ud[0] = 0x1d20000;
-        r[6].ud[0] = sx(word(call, 0x1d1cc9c));
+        r[6].ud[0] = sx(editMes1(call.ram).fontTexture);
         if (call.callGuest(8, kReload, 0x19d7a0))
             return;
     reloaded5:
@@ -2113,39 +2113,39 @@ namespace dc::game
         call.open(0x70, saves);
         f[0] = world().interiorScale;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19670) = f[0];
+        edMoveCharaInfo(call.ram).scale = f[0];
         r[2].ud[0] = 0x1d50000;
         r[2].ud[0] = 0x1d53ab0;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19678) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).camera = r[2].uw[0];
         r[2].ud[0] = 0x1d50000;
         r[2].ud[0] = 0x1d543b0;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d1967c) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).viewCamera = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19680) = 0;
+        edMoveCharaInfo(call.ram).eventLock = 0;
         r[2].ud[0] = sx(world().interiorChara);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19674) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).chara = r[2].uw[0];
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19688) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).inside = r[2].uw[0];
         r[2].ud[0] = 0x1d50000;
         r[2].ud[0] = 0x1d4d5f0;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19690) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).parts = r[2].uw[0];
         r[2].ud[0] = sx(world().interiorPartsNum);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19694) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).partsNum = r[2].uw[0];
         r[2].ud[0] = sx(world().interiorInfo);
         r[2].ud[0] = sx(r[2].uw[0] + 0x2b30);
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19700) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).eventPoints = r[2].uw[0];
         r[2].ud[0] = 0x20;
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19704) = r[2].uw[0];
+        edMoveCharaInfo(call.ram).eventPointsNum = r[2].uw[0];
         r[1].ud[0] = 0x1d20000;
-        word(call, 0x1d19710) = 0;
+        edMoveCharaInfo(call.ram).started = 0;
         if (call.callGuest(8, 0x16a160, 0x19dd90)) // EdMoveChara
             return;
     L19dd90:
@@ -2211,7 +2211,7 @@ namespace dc::game
             return;
     L19de68:
         r[1].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(word(call, 0x1d1970c));
+        r[4].ud[0] = sx(edMoveCharaInfo(call.ram).systemEvent);
         if (sd(r[4].ud[0]) <= 0)
             goto L19de90;
         r[2].ud[0] = 0x1d50000;
@@ -2222,7 +2222,7 @@ namespace dc::game
         goto L19e068;
     L19de90:
         r[1].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(word(call, 0x1d19708));
+        r[4].ud[0] = sx(edMoveCharaInfo(call.ram).event);
         if (sd(r[4].ud[0]) <= 0)
             goto L19deb8;
         r[2].ud[0] = 0x1d50000;
@@ -2233,7 +2233,7 @@ namespace dc::game
         goto L19e068;
     L19deb8:
         r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(word(call, 0x1d19710));
+        r[3].ud[0] = sx(edMoveCharaInfo(call.ram).started);
         if (r[3].ud[0] != 0)
             goto L19e068;
         r[4].ud[0] = 0x40;

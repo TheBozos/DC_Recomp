@@ -5,6 +5,7 @@
 // opens Atla's message window once the menu has faded in. The parts page (InitMenuAtoraSelect, MenuAtoraSelectKey): its
 // village's pack read into the buffer InitMenuAtora1 aligned, which left guest RAM (world.h: atoraSelectBuffer).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -58,7 +59,7 @@ namespace dc::game
         r[18] = r[6];
         r[17] = r[7];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80d4) = r[4].uw[0];
+        menuAtoraSel(call.ram).mode = r[4].uw[0];
         r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x1581e0, 0x21a164)) // CSaveData::GetDngStatus
             return;
@@ -72,8 +73,8 @@ namespace dc::game
             return;
     board:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da3af0));
-        word(call, 0x1da8274) = r[2].uw[0];
+        r[2].ud[0] = sx(commonMenuMes2(call.ram).textBuf);
+        menuAtoraSel(call.ram).savedMesBuff = r[2].uw[0];
         r[2].ud[0] = sx(word(call, r[18].uw[0]));
         w.atoraVillageBlock = r[2].uw[0];
         r[2].ud[0] = sx(word(call, r[18].uw[0] + 4));
@@ -85,7 +86,7 @@ namespace dc::game
     aligned:
         w.atoraSelectBuffer = r[2].uw[0];
         w.atoraSelectLoaded = 0;
-        word(call, 0x1da80d8) = r[16].uw[0];
+        menuAtoraSel(call.ram).town = r[16].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(0x1da3b10);
         r[5].ud[0] = 4;
@@ -93,11 +94,11 @@ namespace dc::game
             return;
     preset1:
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da51d0) = 0;
-        word(call, 0x1da51d8) = 0;
+        commonMenuMes3(call.ram).frameStyle = 0;
+        commonMenuMes3(call.ram).bottomMark = 0;
         r[2].ud[0] = sx(0xffffffffu);
-        word(call, 0x1da3b64) = 0xffffffff;
-        word(call, 0x1da51cc) = 0xffffffff;
+        commonMenuMes3(call.ram).anchorMode = 0xffffffff;
+        commonMenuMes3(call.ram).mesId = 0xffffffff;
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(0x1da52d0);
         r[5].ud[0] = 4;
@@ -106,8 +107,8 @@ namespace dc::game
     preset2:
         r[2].ud[0] = sx(0x1cf8e40);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da6a80) = r[2].uw[0];
-        r[4].ud[0] = sx(word(call, 0x1da6a80));
+        atoraNameMes(call.ram).glyphBuf = r[2].uw[0];
+        r[4].ud[0] = sx(atoraNameMes(call.ram).glyphBuf);
         r[5] = {};
         r[6].ud[0] = 0x100;
         if (call.callGuest(8, 0x103568, 0x21a234)) // memset
@@ -115,7 +116,7 @@ namespace dc::game
     cleared:
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da52e4) = 4;
+        atoraNameMes(call.ram).maxRows = 4;
         r[4].ud[0] = sx(call.sp() + 0x48);
         call.ctx->fu[0] = gpWord(call, -0x76b0);
         r[3].ud[0] = sh(half(call, call.gpRelative(-0x76ac)));
@@ -129,9 +130,9 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x48}));
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da52d8) = r[2].uw[0];
+        atoraNameMes(call.ram).cellW = r[2].uw[0];
         r[2].ud[0] = 2;
-        word(call, 0x1da69a8) = 2;
+        atoraNameMes(call.ram).glyphWidthMode = 2;
         r[4] = {};
         goto slotTest;
     slot:
@@ -153,16 +154,16 @@ namespace dc::game
         }
         r[2].ud[0] = sx(0xffffffffu);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da698c) = 0xffffffff;
+        atoraNameMes(call.ram).mesId = 0xffffffff;
         r[3].ud[0] = 1;
-        word(call, 0x1da69ac) = 1;
+        atoraNameMes(call.ram).shiftPunct = 1;
         r[2].ud[0] = sx(0x1da8114);
         world().atoraTipInfo = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da824e) = 0;
-        word(call, 0x1da80f0) = 0;
-        word(call, 0x1da825c) = 1;
-        word(call, 0x1da8260) = 0;
+        menuAtoraSel(call.ram).choicePart = 0;
+        menuAtoraSel(call.ram).row = 0;
+        menuAtoraSel(call.ram).step = 1;
+        menuAtoraSel(call.ram).frames = 0;
         r[4] = {};
         if (call.callGuest(8, 0x21a0a0, 0x21a318)) // SetMenuAtraEventFlag
             return;
@@ -174,34 +175,34 @@ namespace dc::game
         r[3].ud[0] = sh(half(call, r[2].uw[0]));
         if (r[3].ud[0] != 0)
         {
-            word(call, 0x1da80d0) = 0;
-            half(call, 0x1da80de) = 0;
-            word(call, 0x1da80f0) = 0;
+            menuAtoraSel(call.ram).page = 0;
+            menuAtoraSel(call.ram).part = 0;
+            menuAtoraSel(call.ram).row = 0;
             goto flag;
         }
         r[3].ud[0] = sh(half(call, r[2].uw[0] + 0x1c));
-        word(call, 0x1da80d0) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, 0x1da80d0));
+        menuAtoraSel(call.ram).page = r[3].uw[0];
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).page);
         if (static_cast<int64_t>(r[3].ud[0]) < 0 || static_cast<int64_t>(r[3].ud[0]) >= 2)
-            word(call, 0x1da80d0) = 0;
+            menuAtoraSel(call.ram).page = 0;
         r[4].ud[0] = sh(half(call, r[2].uw[0] + 8));
-        r[3].ud[0] = sx(word(call, 0x1da80d0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).page);
         r[2].ud[0] = 1;
         if (r[3].ud[0] == 1)
         {
-            word(call, 0x1da80f0) = r[4].uw[0];
-            r[3].ud[0] = sx(word(call, 0x1da80f0));
+            menuAtoraSel(call.ram).row = r[4].uw[0];
+            r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
             r[2].ud[0] = 5;
             bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[2].ud[0] = call.ctx->lo;
             r[2].ud[0] = sx(r[2].uw[0] - 2);
-            word(call, 0x1da80fc) = r[2].uw[0];
-            r[2].ud[0] = sx(word(call, 0x1da80fc));
+            menuAtoraSel(call.ram).boardScroll = r[2].uw[0];
+            r[2].ud[0] = sx(menuAtoraSel(call.ram).boardScroll);
             if (static_cast<int64_t>(r[2].ud[0]) < 0)
-                word(call, 0x1da80fc) = 0;
+                menuAtoraSel(call.ram).boardScroll = 0;
         }
         else if (r[3].ud[0] == 0)
-            half(call, 0x1da80de) = static_cast<uint16_t>(r[4].uw[0]);
+            menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[4].uw[0]);
     flag:
         r[1].ud[0] = 0x1db0000;
         if (call.callGuest(8, 0x21a090, 0x21a40c)) // GetMenuAtraEventFlag
@@ -210,8 +211,8 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = sh(half(call, 0x1da8268));
-            half(call, 0x1da80de) = static_cast<uint16_t>(r[3].uw[0]);
+            r[3].ud[0] = sh(menuAtoraSel(call.ram).eventPart);
+            menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[3].uw[0]);
         }
         call.close(0x50, saves);
     }
@@ -242,9 +243,9 @@ namespace dc::game
     set:
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da3a0c) = 0xffffffff;
-        r[4].ud[0] = sh(half(call, 0x1da80dc));
-        r[5].ud[0] = sh(half(call, 0x1da80de));
+        commonMenuMes2(call.ram).mesId = 0xffffffff;
+        r[4].ud[0] = sh(menuAtoraSel(call.ram).village);
+        r[5].ud[0] = sh(menuAtoraSel(call.ram).part);
         r[6] = {};
         if (call.callGuest(8, 0x218da0, 0x21a0f4)) // AtoraMsgNoGet
             return;
@@ -539,9 +540,9 @@ namespace dc::game
         slot() = r[6].uw[0];
         r[2].ud[0] = 0x86;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da6a20) = 0x86;
+        atoraNameMes(call.ram).line0X = 0x86;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da6a24) = r[17].uw[0];
+        atoraNameMes(call.ram).line0Y = r[17].uw[0];
         f[0] = r[17].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[2].ud[0] = 0x43020000;
@@ -564,7 +565,7 @@ namespace dc::game
         }
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da698c) = r[2].uw[0];
+        atoraNameMes(call.ram).mesId = r[2].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(0x1da52d0);
         r[5].ud[0] = 0xd2;
@@ -1102,7 +1103,7 @@ namespace dc::game
         r[6] = {};
     mesWin:
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3a0c));
+        r[2].ud[0] = sx(commonMenuMes2(call.ram).mesId);
         if (r[2].ud[0] != r[6].ud[0])
         {
             r[2].ud[0] = 0x1da0000;
@@ -1220,7 +1221,7 @@ namespace dc::game
     L21aec8:
         r[16].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da825c));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).step);
         r[2].ud[0] = 6;
         if (r[3].ud[0] == r[2].ud[0])
             goto L21af0c;
@@ -1236,7 +1237,7 @@ namespace dc::game
         goto L21af1c;
     L21af0c:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8260));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
     L21af1c:
@@ -1246,12 +1247,12 @@ namespace dc::game
         r[16].ud[0] = 0x80;
     L21af2c:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80d4));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).mode);
         word(call, call.sp() + 0xb0) = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da8264) = static_cast<uint16_t>(r[16].uw[0]);
+        menuAtoraSel(call.ram).plateAlpha = static_cast<uint16_t>(r[16].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         if (call.callGuest(8, 0x218470, 0x21af50)) // SearchAtoraInfo__Fi
             return;
     L21af50:
@@ -1278,7 +1279,7 @@ namespace dc::game
         r[2].ud[0] = 0x43020000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         f[0] = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
@@ -1286,7 +1287,7 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[20] = bozo::fsub(call.ctx, f[0], f[1]);
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da80e0);
+        f[0] = menuAtoraSel(call.ram).listY;
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fsub(call.ctx, f[20], f[0]);
         r[2].ud[0] = 0x40000000;
@@ -1310,17 +1311,17 @@ namespace dc::game
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[23] = bozo::fadd(call.ctx, f[23], f[0]);
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da80e0);
+        f[0] = menuAtoraSel(call.ram).listY;
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[12] = bozo::fadd(call.ctx, f[0], f[23]);
         if (call.callGuest(8, 0x1110b0, 0x21b03c)) // fptosi
             return;
     L21b03c:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80e0) = r[2].uw[0];
+        menuAtoraSel(call.ram).listY = r[2].uw[0];
         r[18].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da80e0);
+        f[0] = menuAtoraSel(call.ram).listY;
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[12] = bozo::fsub(call.ctx, f[0], f[20]);
         if (call.callGuest(8, 0x1110b0, 0x21b060)) // fptosi
@@ -1345,7 +1346,7 @@ namespace dc::game
         r[22] = {};
     L21b0a0:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80d0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).page);
         if (r[2].ud[0] != 0)
             goto L21b0c0;
         r[3].ud[0] = 2;
@@ -1357,7 +1358,7 @@ namespace dc::game
     L21b0c4:
         r[2].ud[0] = sx(world().edNowMap);
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         if (r[2].ud[0] == r[4].ud[0])
             goto L21b0dc;
         r[18] = {};
@@ -1384,7 +1385,7 @@ namespace dc::game
     L21b120:
         r[20] = r[2];
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da80e0);
+        f[0] = menuAtoraSel(call.ram).listY;
         f[20] = bozo::ps2f::fromInt(f[0]);
         r[2].ud[0] = sx(w.atoraSelectLoaded);
         if (r[2].ud[0] == 0)
@@ -1457,7 +1458,7 @@ namespace dc::game
         if (r[18].ud[0] != 0)
             goto L21b22c;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto L21b388;
@@ -1494,7 +1495,7 @@ namespace dc::game
         r[20].ud[0] = sx(call.sp() + 0xdc);
         word(call, r[20].uw[0]) = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto L21b2dc;
@@ -1551,7 +1552,7 @@ namespace dc::game
             return;
     L21b388:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da825c));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).step);
         r[2].ud[0] = 4;
         if (r[3].ud[0] != r[2].ud[0])
             goto L21b4bc;
@@ -1588,7 +1589,7 @@ namespace dc::game
         r[2].ud[0] = 0x40400000;
         f[1] = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da8260);
+        f[0] = menuAtoraSel(call.ram).frames;
         f[0] = bozo::ps2f::fromInt(f[0]);
         f[1] = bozo::fmul(call.ctx, f[1], f[0]);
         r[2].ud[0] = 0x43000000;
@@ -1602,7 +1603,7 @@ namespace dc::game
             goto L21b458;
         r[2] = {};
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da825c) = 0;
+        menuAtoraSel(call.ram).step = 0;
     L21b458:
         r[3].ud[0] = 0x8c;
         word(call, call.sp() + 0x120) = r[3].uw[0];
@@ -1635,14 +1636,14 @@ namespace dc::game
             return;
     L21b4c4:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da80e8));
+        r[4].ud[0] = sx(menuAtoraSel(call.ram).boardKind);
         if (call.callGuest(8, 0x22f760, 0x21b4d4)) // PersonalRetMax__Fi
             return;
     L21b4d4:
         r[18] = r[2];
         r[6].ud[0] = 0x7f;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80fc));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).boardScroll);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] << 3);
@@ -1650,14 +1651,14 @@ namespace dc::game
         f[0] = r[19].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1db0000;
-        f[2] = word(call, 0x1da80f4);
+        f[2] = menuAtoraSel(call.ram).boardListY;
         f[1] = bozo::fsub(call.ctx, f[0], f[2]);
         r[2].ud[0] = 0x40800000;
         f[0] = r[2].uw[0];
         f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
         f[0] = bozo::fadd(call.ctx, f[2], f[0]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f4) = f[0];
+        menuAtoraSel(call.ram).boardListY = f[0];
         f[12] = f[0];
         if (call.callGuest(8, 0x1110b0, 0x21b534)) // fptosi
             return;
@@ -1688,7 +1689,7 @@ namespace dc::game
     L21b588:
         r[7].ud[0] = sx(r[19].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da80e8));
+        r[4].ud[0] = sx(menuAtoraSel(call.ram).boardKind);
         r[5] = r[18];
         r[6].ud[0] = 0x168;
         r[8].ud[0] = 0x81;
@@ -1703,7 +1704,7 @@ namespace dc::game
             return;
     L21b5c0:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da80e8));
+        r[4].ud[0] = sx(menuAtoraSel(call.ram).boardKind);
         r[5].ud[0] = 0x154;
         r[6].ud[0] = 0x78;
         r[7].ud[0] = sx(world().perBrdTexture);
@@ -1727,7 +1728,7 @@ namespace dc::game
             return;
     L21b614:
         r[1].ud[0] = 0x1db0000;
-        r[8].ud[0] = byte(call, 0x1da80fc);
+        r[8].ud[0] = static_cast<uint8_t>(menuAtoraSel(call.ram).boardScroll);
         r[4] = r[18];
         r[5].ud[0] = 0x154;
         r[6].ud[0] = 0x78;
@@ -1830,7 +1831,7 @@ namespace dc::game
             return;
     L21b7a4:
         r[1].ud[0] = 0x1db0000;
-        r[6].ud[0] = sx(word(call, 0x1da80d0));
+        r[6].ud[0] = sx(menuAtoraSel(call.ram).page);
         r[3].ud[0] = 1;
         if (r[6].ud[0] == r[3].ud[0])
             goto L21b8e8;
@@ -1847,7 +1848,7 @@ namespace dc::game
         goto L21b99c;
     L21b7e8:
         r[1].ud[0] = 0x1db0000;
-        r[6].ud[0] = sx(word(call, 0x1da80f0));
+        r[6].ud[0] = sx(menuAtoraSel(call.ram).row);
         if (r[6].ud[0] != 0)
             goto L21b83c;
         r[2].ud[0] = 0x42600000;
@@ -1911,7 +1912,7 @@ namespace dc::game
         goto L21b99c;
     L21b8e8:
         r[1].ud[0] = 0x1db0000;
-        r[7].ud[0] = sx(word(call, 0x1da80f0));
+        r[7].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[6].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[6].uw[0]);
         r[3].ud[0] = call.ctx->hi;
@@ -1928,7 +1929,7 @@ namespace dc::game
     L21b930:
         r[3].ud[0] = call.ctx->lo;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80fc));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).boardScroll);
         r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         if (sd(r[3].ud[0]) >= 0)
             goto L21b94c;
@@ -1959,7 +1960,7 @@ namespace dc::game
     L21b99c:
         r[3].ud[0] = 0x40;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8258) = r[3].uw[0];
+        menuAtoraSel(call.ram).vibeSpriteX = r[3].uw[0];
         r[3].ud[0] = sx(world().atoraTipInfo);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x10)));
         r[1].ud[0] = sd(r[3].ud[0]) < 0 ? 1 : 0;
@@ -1967,7 +1968,7 @@ namespace dc::game
             goto L21b9f0;
         r[3].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8258) = r[3].uw[0];
+        menuAtoraSel(call.ram).vibeSpriteX = r[3].uw[0];
         r[3].ud[0] = 0x41c80000;
         f[0] = r[3].uw[0];
         f[21] = bozo::fadd(call.ctx, f[21], f[0]);
@@ -1977,7 +1978,7 @@ namespace dc::game
         goto L21baec;
     L21b9f0:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da80d0));
+        r[4].ud[0] = sx(menuAtoraSel(call.ram).page);
         r[3].ud[0] = 1;
         if (r[4].ud[0] == r[3].ud[0])
             goto L21ba8c;
@@ -1988,7 +1989,7 @@ namespace dc::game
         if (r[17].ud[0] == 0)
             goto L21baec;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L21ba78;
@@ -2005,22 +2006,22 @@ namespace dc::game
         f[22] = bozo::fadd(call.ctx, f[22], f[0]);
         r[3].ud[0] = 0x60;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8258) = r[3].uw[0];
+        menuAtoraSel(call.ram).vibeSpriteX = r[3].uw[0];
         goto L21baec;
     L21ba78:
         r[3].ud[0] = 0x40;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8258) = r[3].uw[0];
+        menuAtoraSel(call.ram).vibeSpriteX = r[3].uw[0];
         goto L21baec;
     L21ba8c:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[1].ud[0] = sd(r[3].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto L21baec;
         r[4].ud[0] = sx(r[3].uw[0] << 1);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8110));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).tipList);
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
         r[1].ud[0] = sd(r[3].ud[0]) < 0 ? 1 : 0;
@@ -2034,26 +2035,26 @@ namespace dc::game
         f[22] = bozo::fadd(call.ctx, f[22], f[0]);
         r[3].ud[0] = 0x60;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8258) = r[3].uw[0];
+        menuAtoraSel(call.ram).vibeSpriteX = r[3].uw[0];
     L21baec:
         r[1].ud[0] = 0x1db0000;
-        f[1] = word(call, 0x1da8250);
+        f[1] = menuAtoraSel(call.ram).vibeX;
         f[0] = bozo::fsub(call.ctx, f[21], f[1]);
         r[3].ud[0] = 0x40800000;
         f[2] = r[3].uw[0];
         f[0] = bozo::fdiv(call.ctx, f[0], f[2]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8250) = f[0];
+        menuAtoraSel(call.ram).vibeX = f[0];
         r[1].ud[0] = 0x1db0000;
-        f[1] = word(call, 0x1da8254);
+        f[1] = menuAtoraSel(call.ram).vibeY;
         f[0] = bozo::fsub(call.ctx, f[22], f[1]);
         f[0] = bozo::fdiv(call.ctx, f[0], f[2]);
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8254) = f[0];
+        menuAtoraSel(call.ram).vibeY = f[0];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da825c));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).step);
         if (r[3].ud[0] != 0)
             goto L21be28;
         r[4].ud[0] = sx(w.atoraPartsBlock);
@@ -2094,7 +2095,7 @@ namespace dc::game
         f[1] = r[2].uw[0];
         f[21] = bozo::fmul(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da8250);
+        f[0] = menuAtoraSel(call.ram).vibeX;
         f[1] = bozo::fadd(call.ctx, f[0], f[20]);
         r[2].ud[0] = 0x40000000;
         f[0] = r[2].uw[0];
@@ -2104,7 +2105,7 @@ namespace dc::game
     L21bbf0:
         r[19] = r[2];
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da8254);
+        f[0] = menuAtoraSel(call.ram).vibeY;
         f[1] = bozo::fadd(call.ctx, f[0], f[21]);
         r[2].ud[0] = 0x41600000;
         f[0] = r[2].uw[0];
@@ -2137,14 +2138,14 @@ namespace dc::game
             return;
     L21bc74:
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da8250);
+        f[0] = menuAtoraSel(call.ram).vibeX;
         f[20] = bozo::fadd(call.ctx, f[0], f[20]);
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x21bc8c)) // fptosi
             return;
     L21bc8c:
         r[1].ud[0] = 0x1db0000;
-        f[0] = word(call, 0x1da8254);
+        f[0] = menuAtoraSel(call.ram).vibeY;
         f[21] = bozo::fadd(call.ctx, f[0], f[21]);
         f[12] = f[21];
         if (call.callGuest(8, 0x1110b0, 0x21bca4)) // fptosi
@@ -2196,7 +2197,7 @@ namespace dc::game
     L21bd44:
         r[5].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        r[6].ud[0] = sx(word(call, 0x1da80d0));
+        r[6].ud[0] = sx(menuAtoraSel(call.ram).page);
         if (r[6].ud[0] == 0)
             goto L21bd60;
         goto L21bda0;
@@ -2210,7 +2211,7 @@ namespace dc::game
         if (r[3].ud[0] != r[4].ud[0])
             goto L21bda0;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L21bda0;
@@ -2220,18 +2221,18 @@ namespace dc::game
         r[5] = {};
     L21bda0:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da825c));
+        r[4].ud[0] = sx(menuAtoraSel(call.ram).step);
         r[3].ud[0] = 3;
         if (r[4].ud[0] == r[3].ud[0])
             goto L21bde0;
         if (r[6].ud[0] != 0)
             goto L21bde4;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         if (r[3].ud[0] != 0)
             goto L21bde4;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         r[3].ud[0] = 5;
         if (r[4].ud[0] != r[3].ud[0])
             goto L21bde4;
@@ -2298,7 +2299,7 @@ namespace dc::game
         call.open(0x90, saves);
         r[4].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(word(call, 0x1da825c));
+        r[5].ud[0] = sx(menuAtoraSel(call.ram).step);
         r[3].ud[0] = 2;
         if (r[5].ud[0] == r[3].ud[0])
             goto L21aacc;
@@ -2308,12 +2309,12 @@ namespace dc::game
         goto L21aadc;
     L21aab8:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8260));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[4].ud[0] = sx(r[3].uw[0] << 3);
         goto L21aadc;
     L21aacc:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8260));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[3].ud[0] = sx(r[3].uw[0] << 3);
         r[4].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
     L21aadc:
@@ -2333,17 +2334,17 @@ namespace dc::game
             return;
     L21ab0c:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da825c));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).step);
         if (r[2].ud[0] != 0)
             goto L21ab5c;
         r[1].ud[0] = 0x1db0000;
-        f[12] = word(call, 0x1da8250);
+        f[12] = menuAtoraSel(call.ram).vibeX;
         if (call.callGuest(8, 0x1110b0, 0x21ab2c)) // fptosi
             return;
     L21ab2c:
         r[16] = r[2];
         r[1].ud[0] = 0x1db0000;
-        f[12] = word(call, 0x1da8254);
+        f[12] = menuAtoraSel(call.ram).vibeY;
         if (call.callGuest(8, 0x1110b0, 0x21ab40)) // fptosi
             return;
     L21ab40:
@@ -2351,26 +2352,26 @@ namespace dc::game
         r[5] = r[2];
         r[6].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        r[7].ud[0] = sx(word(call, 0x1da8258));
+        r[7].ud[0] = sx(menuAtoraSel(call.ram).vibeSpriteX);
         if (call.callGuest(8, 0x216f40, 0x21ab5c)) // DrawMenuObjectVibe
             return;
     L21ab5c:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da825c));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).step);
         if (r[2].ud[0] == 0)
             goto L21ab94;
         r[2].ud[0] = sx(w.atoraSelectLoaded);
         if (r[2].ud[0] == 0)
             goto L21ab94;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8260));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8260) = r[2].uw[0];
+        menuAtoraSel(call.ram).frames = r[2].uw[0];
         goto L21ab9c;
     L21ab94:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8260) = 0;
+        menuAtoraSel(call.ram).frames = 0;
     L21ab9c:
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
@@ -2447,7 +2448,7 @@ namespace dc::game
         r[10] = {};
         r[16] = {};
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da825c));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).step);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             goto L21ad38;
@@ -2464,26 +2465,26 @@ namespace dc::game
     L21ace8:
         r[4].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8260));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[2].ud[0] = sx(r[3].uw[0] << 3);
         r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
         r[10].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);
         goto L21ad4c;
     L21ad08:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8260));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[16].ud[0] = sx(r[2].uw[0] << 1);
         goto L21ad4c;
     L21ad1c:
         r[3].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8260));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[2].ud[0] = sx(r[2].uw[0] << 1);
         r[16].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         goto L21ad4c;
     L21ad38:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8260));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).frames);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[10].ud[0] = sx(r[2].uw[0] + 0x40);
@@ -2526,7 +2527,7 @@ namespace dc::game
             return;
     L21adc8:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da825c));
+        r[4].ud[0] = sx(menuAtoraSel(call.ram).step);
         r[3].ud[0] = 7;
         if (r[4].ud[0] == r[3].ud[0])
             goto L21ade8;
@@ -2539,16 +2540,16 @@ namespace dc::game
             return;
     L21adf4:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da825c));
+        r[4].ud[0] = sx(menuAtoraSel(call.ram).step);
         r[3].ud[0] = 0xa;
         if (r[4].ud[0] != r[3].ud[0])
             goto L21ae40;
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3b64) = r[2].uw[0];
+        commonMenuMes3(call.ram).anchorMode = r[2].uw[0];
         r[2].ud[0] = 0x80;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da51e4) = r[2].uw[0];
+        commonMenuMes3(call.ram).alpha = r[2].uw[0];
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da3b10;
         r[5].ud[0] = 0xb8;
@@ -2560,10 +2561,10 @@ namespace dc::game
     L21ae40:
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da51cc) = r[3].uw[0];
+        commonMenuMes3(call.ram).mesId = r[3].uw[0];
     L21ae4c:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da825c));
+        r[4].ud[0] = sx(menuAtoraSel(call.ram).step);
         r[3].ud[0] = 8;
         if (r[4].ud[0] != r[3].ud[0])
             goto L21ae68;
@@ -2640,17 +2641,17 @@ namespace dc::game
         }
         call.open(0xa0, saves);
         r[1].ud[0] = 0x1db0000;
-        r[22].ud[0] = sx(word(call, 0x1da80d4));
+        r[22].ud[0] = sx(menuAtoraSel(call.ram).mode);
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         if (call.callGuest(8, 0x218780, 0x21cacc)) // AtraBoardMaxNum
             return;
     L21cacc:
         r[16] = r[2];
         r[1].ud[0] = 0x1db0000;
-        r[17].ud[0] = sx(word(call, 0x1da80f0));
+        r[17].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[1].ud[0] = 0x1db0000;
-        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[19] = {};
         r[20] = {};
         r[21].ud[0] = sx(0xffffffff);
@@ -2664,20 +2665,20 @@ namespace dc::game
             goto L21cc70;
         r[19].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         if (r[3].ud[0] != 0)
             goto L21cb4c;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L21cb3c;
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+        menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[2].uw[0]);
     L21cb3c:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = 0;
+        menuAtoraSel(call.ram).row = 0;
         goto L21d020;
     L21cb4c:
         r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
@@ -2688,30 +2689,30 @@ namespace dc::game
             goto L21cb78;
         r[2].ud[0] = sx(r[3].uw[0] - 0x3);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         goto L21d020;
     L21cb78:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L21d020;
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+        menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[5].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x218b60, 0x21cbac)) // AtoraBoardEnableMovePos
             return;
     L21cbac:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = sx(r[2].uw[0] + 0x3);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[5].ud[0] = sx(r[2].uw[0] - 0x1);
         r[4].ud[0] = sx(call.sp() + 0x80);
         r[6].ud[0] = 3;
@@ -2726,16 +2727,16 @@ namespace dc::game
             goto L21cc08;
         r[2].ud[0] = sx(r[5].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         goto L21d020;
     L21cc08:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = sx(r[2].uw[0] - 0x3);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[5].ud[0] = sx(r[2].uw[0] - 0x1);
         r[6] = {};
         if (call.callGuest(8, 0x218c70, 0x21cc34)) // AtoraBoardGoToPos
@@ -2749,11 +2750,11 @@ namespace dc::game
             goto L21cc60;
         r[2].ud[0] = sx(r[5].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         goto L21d020;
     L21cc60:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = 0;
+        menuAtoraSel(call.ram).row = 0;
         goto L21d020;
     L21cc70:
         r[2].ud[0] = 0x1cc0000;
@@ -2766,18 +2767,18 @@ namespace dc::game
             goto L21ce9c;
         r[19].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         if (r[3].ud[0] != 0)
             goto L21cccc;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[2].ud[0] = sx(r[16].uw[0] - 0x1);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L21d020;
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+        menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[2].uw[0]);
         goto L21d020;
     L21cccc:
         r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
@@ -2787,27 +2788,27 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             goto L21cd88;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[2].ud[0] = sx(r[16].uw[0] - 0x1);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L21d020;
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+        menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = sx(r[2].uw[0] - 0x3);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[5].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x218b60, 0x21cd30)) // AtoraBoardEnableMovePos
             return;
     L21cd30:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[5].ud[0] = sx(r[2].uw[0] - 0x1);
         r[4].ud[0] = sx(call.sp() + 0x80);
         r[6] = {};
@@ -2822,26 +2823,26 @@ namespace dc::game
             goto L21cd78;
         r[2].ud[0] = sx(r[5].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         goto L21d020;
     L21cd78:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = 0;
+        menuAtoraSel(call.ram).row = 0;
         goto L21d020;
     L21cd88:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[5].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x218b60, 0x21cd9c)) // AtoraBoardEnableMovePos
             return;
     L21cd9c:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = sx(r[2].uw[0] + 0x3);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[5].ud[0] = sx(r[2].uw[0] - 0x1);
         r[4].ud[0] = sx(call.sp() + 0x80);
         r[6].ud[0] = 3;
@@ -2856,31 +2857,31 @@ namespace dc::game
             goto L21cdf8;
         r[2].ud[0] = sx(r[5].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         goto L21d020;
     L21cdf8:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[2].ud[0] = sx(r[16].uw[0] - 0x1);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L21d020;
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da80de) = static_cast<uint16_t>(r[2].uw[0]);
+        menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = sx(r[2].uw[0] - 0x3);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[5].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x218b60, 0x21ce44)) // AtoraBoardEnableMovePos
             return;
     L21ce44:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[5].ud[0] = sx(r[2].uw[0] - 0x1);
         r[4].ud[0] = sx(call.sp() + 0x80);
         r[6] = {};
@@ -2895,11 +2896,11 @@ namespace dc::game
             goto L21ce8c;
         r[2].ud[0] = sx(r[5].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         goto L21d020;
     L21ce8c:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = 0;
+        menuAtoraSel(call.ram).row = 0;
         goto L21d020;
     L21ce9c:
         r[2].ud[0] = 0x1cc0000;
@@ -2912,12 +2913,12 @@ namespace dc::game
             goto L21cefc;
         r[19].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         if (sd(r[3].ud[0]) <= 0)
             goto L21ceec;
         r[2].ud[0] = 3;
@@ -2925,7 +2926,7 @@ namespace dc::game
             goto L21d020;
     L21ceec:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = 0;
+        menuAtoraSel(call.ram).row = 0;
         goto L21d020;
     L21cefc:
         r[2].ud[0] = 0x1cc0000;
@@ -2938,13 +2939,13 @@ namespace dc::game
             goto L21d020;
         r[19].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         if (call.callGuest(8, 0x218470, 0x21cf2c)) // SearchAtoraInfo
             return;
     L21cf2c:
         r[16] = r[2];
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[5].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x218b60, 0x21cf44)) // AtoraBoardEnableMovePos
             return;
@@ -2966,7 +2967,7 @@ namespace dc::game
         goto L21cfd4;
     L21cf7c:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
@@ -2974,9 +2975,9 @@ namespace dc::game
             goto L21cfd0;
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = 4;
         if (r[3].ud[0] == r[2].ud[0])
             goto L21cfc4;
@@ -2993,29 +2994,29 @@ namespace dc::game
             goto L21d004;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80d0) = r[2].uw[0];
+        menuAtoraSel(call.ram).page = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80fc));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).boardScroll);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] + 0x5);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
     L21d004:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80d0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).page);
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L21d020;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80ec) = r[2].uw[0];
+        menuAtoraSel(call.ram).boardPage = r[2].uw[0];
     L21d020:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80d0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).page);
         if (r[2].ud[0] != 0)
             goto L21d06c;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         if (call.callGuest(8, 0x218470, 0x21d040)) // SearchAtoraInfo
             return;
     L21d040:
@@ -3031,7 +3032,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto L21d06c;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = 0;
+        menuAtoraSel(call.ram).row = 0;
     L21d06c:
         if (r[19].ud[0] != 0)
             goto L21d460;
@@ -3044,7 +3045,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L21d40c;
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         if (call.callGuest(8, 0x218470, 0x21d0a0)) // SearchAtoraInfo
             return;
     L21d0a0:
@@ -3067,18 +3068,18 @@ namespace dc::game
             return;
     L21d0dc:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80d4));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).mode);
         r[4].ud[0] = 1;
         if (r[3].ud[0] != r[4].ud[0])
             goto L21d108;
         r[2].ud[0] = 0xa;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da825c) = r[2].uw[0];
+        menuAtoraSel(call.ram).step = r[2].uw[0];
         r[21].ud[0] = 2;
         goto L21d460;
     L21d108:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         if (r[3].ud[0] != 0)
             goto L21d1e0;
         r[3].ud[0] = sx(w.atoraTipInfo);
@@ -3098,13 +3099,13 @@ namespace dc::game
             goto L21d18c;
         r[5].ud[0] = sx(world().edNowMap);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         if (r[5].ud[0] != r[3].ud[0])
             goto L21d18c;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da824e) = static_cast<uint16_t>(r[2].uw[0]);
+        menuAtoraSel(call.ram).choicePart = static_cast<uint16_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x22cef0, 0x21d180)) // ComMenuSePlay
             return;
     L21d180:
@@ -3114,19 +3115,19 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L21d1d4;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto L21d1d4;
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da825c) = r[2].uw[0];
+        menuAtoraSel(call.ram).step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8260) = 0;
+        menuAtoraSel(call.ram).frames = 0;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da824e) = static_cast<uint16_t>(r[2].uw[0]);
+        menuAtoraSel(call.ram).choicePart = static_cast<uint16_t>(r[2].uw[0]);
         goto L21d460;
     L21d1d4:
         r[21].ud[0] = 2;
@@ -3142,13 +3143,13 @@ namespace dc::game
         goto L21d494;
     L21d200:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[5].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x218b60, 0x21d214)) // AtoraBoardEnableMovePos
             return;
     L21d214:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[19].ud[0] = sx(r[2].uw[0] - 0x1);
         r[2].ud[0] = sx(w.atoraTipInfo);
         r[7].ud[0] = sx(r[2].uw[0] + 0x10);
@@ -3198,7 +3199,7 @@ namespace dc::game
         r[2].ud[0] = sx(w.atoraTipInfo);
         word(call, r[2].uw[0]) = 0;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[2].ud[0] = sx(w.atoraTipInfo);
         word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
         r[21].ud[0] = 6;
@@ -3211,7 +3212,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         r[22].ud[0] = sx(r[2].uw[0] + 0x24);
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80dc)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
         r[5].ud[0] = sx(word(call, r[16].uw[0]));
         if (call.callGuest(8, 0x158e00, 0x21d30c)) // GetEditAtraPartsData
             return;
@@ -3272,11 +3273,11 @@ namespace dc::game
     L21d3c8:
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da825c) = r[2].uw[0];
+        menuAtoraSel(call.ram).step = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = 0;
+        menuAtoraSel(call.ram).row = 0;
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da8260) = 0;
+        menuAtoraSel(call.ram).frames = 0;
         goto L21d3f0;
     L21d3ec:
         r[21].ud[0] = 5;
@@ -3303,9 +3304,9 @@ namespace dc::game
         if (sd(r[2].ud[0]) >= 0)
             goto L21d458;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da824e) = static_cast<uint16_t>(r[2].uw[0]);
+        menuAtoraSel(call.ram).choicePart = static_cast<uint16_t>(r[2].uw[0]);
         r[20].ud[0] = 0x64;
         goto L21d460;
     L21d458:
@@ -3313,11 +3314,11 @@ namespace dc::game
             return;
     L21d460:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         if (r[17].ud[0] != r[2].ud[0])
             goto L21d480;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         if (r[18].ud[0] == r[2].ud[0])
             goto L21d484;
     L21d480:
@@ -3366,11 +3367,11 @@ namespace dc::game
         call.open(0x90, saves);
         r[16] = {};
         r[1].ud[0] = 0x1db0000;
-        r[17].ud[0] = sx(word(call, 0x1da80f0));
+        r[17].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[1].ud[0] = 0x1db0000;
-        r[18].ud[0] = sx(word(call, 0x1da80d0));
+        r[18].ud[0] = sx(menuAtoraSel(call.ram).page);
         r[1].ud[0] = 0x1db0000;
-        r[19].ud[0] = sx(word(call, 0x1da80e8));
+        r[19].ud[0] = sx(menuAtoraSel(call.ram).boardKind);
         if (call.callGuest(8, 0x22ef60, 0x21d504)) // PersonalBoardKey
             return;
     L21d504:
@@ -3380,7 +3381,7 @@ namespace dc::game
         goto L21d608;
     L21d518:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         if (call.callGuest(8, 0x218470, 0x21d528)) // SearchAtoraInfo
             return;
     L21d528:
@@ -3395,26 +3396,26 @@ namespace dc::game
         r[21] = r[2];
     L21d548:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da80de)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
         r[5].ud[0] = sx(call.sp() + 0x70);
         if (call.callGuest(8, 0x218b60, 0x21d55c)) // AtoraBoardEnableMovePos
             return;
     L21d55c:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80d0) = 0;
+        menuAtoraSel(call.ram).page = 0;
         if (r[20].ud[0] == 0)
             goto L21d574;
         if (r[21].ud[0] == 0)
             goto L21d584;
     L21d574:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = 0;
+        menuAtoraSel(call.ram).row = 0;
         goto L21d5fc;
     L21d584:
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, 0x1da80f0));
+        r[4].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80fc));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).boardScroll);
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(r[2].uw[0] + 0xa);
@@ -3438,29 +3439,29 @@ namespace dc::game
             goto L21d5f4;
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = r[2].uw[0];
+        menuAtoraSel(call.ram).row = r[2].uw[0];
         goto L21d5fc;
     L21d5f4:
         r[1].ud[0] = 0x1db0000;
-        word(call, 0x1da80f0) = 0;
+        menuAtoraSel(call.ram).row = 0;
     L21d5fc:
         r[4] = {};
         if (call.callGuest(8, 0x22cef0, 0x21d608)) // ComMenuSePlay
             return;
     L21d608:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80d0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).page);
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L21d788;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         if (r[17].ud[0] != r[2].ud[0])
             goto L21d644;
         if (r[18].ud[0] != r[3].ud[0])
             goto L21d644;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80e8));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).boardKind);
         if (r[19].ud[0] == r[2].ud[0])
             goto L21d650;
     L21d644:
@@ -3477,10 +3478,10 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto L21d704;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da80f0));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[3].ud[0] = sx(r[2].uw[0] << 1);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, 0x1da8110));
+        r[2].ud[0] = sx(menuAtoraSel(call.ram).tipList);
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = sx(w.atoraTipInfo);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x10)));
@@ -3504,7 +3505,7 @@ namespace dc::game
         r[2].ud[0] = sx(w.atoraTipInfo);
         half(call, r[2].uw[0] + 0x10) = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da80f0));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
         r[2].ud[0] = sx(w.atoraTipInfo);
         word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
         r[3].ud[0] = 1;
@@ -3587,7 +3588,7 @@ namespace dc::game
         r[3].ud[0] = sx(word(call, r[5].uw[0] + 0xc));
         r[4].ud[0] = sx(r[3].uw[0] << 1);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, 0x1da8110));
+        r[3].ud[0] = sx(menuAtoraSel(call.ram).tipList);
         r[6].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x10)));
@@ -3618,7 +3619,7 @@ namespace dc::game
         r[4].ud[0] = sx(w.atoraTipInfo);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x8)));
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da80de) = static_cast<uint16_t>(r[3].uw[0]);
+        menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = sx(0xffffffff);
         half(call, r[4].uw[0] + 0x10) = static_cast<uint16_t>(r[3].uw[0]);
     L21d878:
@@ -3686,7 +3687,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, 0x1da826a)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).eventFlag));
         return;
     }
 
@@ -3695,7 +3696,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1db0000;
-        half(call, 0x1da826a) = static_cast<uint16_t>(r[4].uw[0]);
+        menuAtoraSel(call.ram).eventFlag = static_cast<uint16_t>(r[4].uw[0]);
         return;
     }
 

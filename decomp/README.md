@@ -732,7 +732,10 @@ pointer access meet the same bytes. Each field keeps the type the routines' acce
 float bits included), so no expression's arithmetic changes. `tools/recview.py <spec.json> [--from <old.json>] --write`
 rewrites the accesses at a field's start and as wide as it (a narrower read is cast; a narrower write, an access between
 fields and a pointer passed on stay as they were, reaching the same bytes) and puts the struct in records.h; `--from`
-renames a view's fields once they are known. Nothing moves, so a view changes no RAM: none and on still give the
+renames a view's fields once they are known. One type can have several instances (a class's objects: the 19 message
+windows of `ClsMes` share one struct, each its own accessor). The dungeon overlay's .bss (0x1DC4414..0x1F06B00) is the
+title overlay's too, loaded at the same addresses, so a view there rewrites only the main program's and the dungeon's
+routines (the spec's modules), never the title's. Nothing moves, so a view changes no RAM: none and on still give the
 baseline's masked RAM.
 
 | View | Fields | Readers and writers |
@@ -744,6 +747,18 @@ baseline's masked RAM.
 | `EdEventInfo` (0x1D3D1D0, 1104 bytes) | the town's event: its number, the map jump's music, the camera, the player, the villagers and the NPCs' switches, the message windows, the time, the wind, the ground and the parts, the talk, the interior and outside, the background, the filter, the lights, the arguments, the next event, the result | `src/edrun.cpp`, `src/edevent.cpp`, `src/worldcoord.cpp`, `src/btsystemscript.cpp` and 12 others |
 | `BtEventInfo` (0x1D56740, 192 bytes) | the dungeon's event: its place and turn, how it started, the next, running and reloaded events, the script's requests and their results' places, the floor's clear event, the main character, the box or trap, the bee | `src/dunmove.cpp`, `src/btsystemscript.cpp`, `src/dunmain.cpp`, `src/dungeonmap.cpp`, `src/btmini.cpp`, `src/savescript.cpp` |
 | `mgRenderInfo` (0x1C75520, 848 bytes) | the renderer: the projection, the view matrix's column, the screen's scale, centre and depth, the clip distances, the eye, the camera's pitch and yaw, the screen matrix, the draw mode, the fog (its matrices whole stay reached by address) | `src/events.cpp`, `src/editdraw.cpp`, `src/opening.cpp`, `src/statics.cpp`, `src/texmanager.cpp` |
+| `ClsMes` (6,072 bytes; 19 instances: `systemMessage`, the town's `editMes1`.., the menus' `commonMenuMes1`.., the dungeon's `dngMes1`.., `btEventMes0`/`1`, `eastKingMsgCls`, `atoraNameMes`) | the message window: its place, cell and size, the text's measure, the balloon and its tail, the fade, the typewriter (speed, characters shown, the page), the colour, the waits, the message, the frame, the cursor, the text variables and numbers, the lines' places, the buffers | 34 files: `src/mainmenu.cpp`, `src/edevent.cpp`, `src/dunmain.cpp`, `src/weaponmenu.cpp` .. |
+| `BtActStatus` (0x1DC4480, 336 bytes) | the dungeon's action state: the motions, the action's kind, running, frame and scale, the hit recovery and guard, the jump, the gauge, the weapon drawn and its tip, the floor, the move and lunge vectors, the camera's shake | `src/charakeys.cpp`, `src/dunmove.cpp`, `src/dunbattle.cpp`, `src/dunmain.cpp`, `src/ozumond.cpp` and 11 others |
+| `MenuAtoraSel` (0x1DA80D0, 428 bytes) | the Atla menu: its mode, the village and the part, the personal board embedded at + 0x14, the tips, the step and its frames, the saved message buffer | `src/atoramenu.cpp`, `src/saveusers.cpp`, `src/optionmenu.cpp` and 3 others |
+| `DEnterMenu` (0x1DA8B80, 428 bytes) | the dungeon's entry: the dungeon, the list's top, scroll and thumb, the floors, the cursor and the pick, the texture, its mode and frames | `src/dunenter.cpp` |
+| `OptionMenu` (0x1DA8A40, 136 bytes) | the options screen: the cursor, mode and timer, the twelve options' values (vibration, the message speed, the sound, the clock, the map...) | `src/saveusers.cpp`, `src/optionmenu.cpp`, `src/savemenu.cpp` |
+| `ManualMenu` (0x1DAA870, 52 bytes) | the manual: its page, step and frames, the images | `src/menumanual.cpp`, `src/saveusers.cpp` |
+| `ShopDataMove` (0x1D90280, 268 bytes) | the shop's moving icon: its item, place and motion, the item's copy | `src/itemshop.cpp` |
+| `EdMoveCharaInfo` (0x1D19670, 176 bytes) | the town's move: the clock or scale, the character, the cameras, the ground, the tables, the event hit, the events to run | `src/edmovechara.cpp`, `src/editmain.cpp`, `src/editin.cpp` |
+| `DngMessMan` (0x1EA7690, 40 bytes) | the dungeon's message: pending, its frames and hold, the items' names and values, the message | `src/dunmove.cpp`, `src/dunbattle.cpp`, `src/wepdamage.cpp` and 2 others |
+| `CharaMain` (0x1EA1D20, 4,528 bytes) | the dungeon's main character (a CCharacter): its vtable, frames, the held frame, the key data, the motion's override, flags and number | `src/charakeys.cpp`, `src/dunbattle.cpp`, `src/dunmove.cpp` and 8 others |
+| `DbgMsg` (0x1EB60D0, 540 bytes) | the dungeon's debug font (a CDebugFont): its place and box, its texture, the text's length | `src/debugmenu.cpp`, `src/dunmain.cpp` |
+| `midi_state` (0x1CE8240, 1,024 bytes) | the sound library's eight banks (the IOP data, the offset, the count) and nine channels' fades | `src/csound.cpp`, `src/motion.cpp` |
 
 ### The native blocks
 

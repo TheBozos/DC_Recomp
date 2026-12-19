@@ -599,5 +599,898 @@ namespace dc::decomp
     inline EdEventInfo &edEventInfo(uint8_t *ram) { return *Ptr<EdEventInfo>{ram, kEdEventInfo}; }
     // </view EdEventInfo>
 
+    // <view DngMessMan>
+    // The dungeon's message manager (CDngMessageMan, 0x1EA7690..0x1EA76B8 in .bss; src/dunbattle.cpp, dunmain.cpp, dunmove.cpp, monstorunit.cpp, wepdamage.cpp): a typed view.
+    struct DngMessMan
+    {
+        uint32_t pending; // + 0x00: message pending flag: set to 1 when the message window is to be remade; the frame's message code runs while it is set and the hold (+8) is not above 0
+        uint32_t framesLeft; // + 0x04: frames the message stays up (e.g. 480); counts down, at 0 the message is cleared (id -1)
+        uint32_t holdFrames; // + 0x08: a countdown (10 or 150) that keeps the message code from running while above 0
+        uint32_t itemName1; // + 0x0C: the first item's name message (GetCommonItemDataSystemMsg's result)
+        uint32_t itemName2; // + 0x10: the second item's name message (set for exchanges)
+        uint32_t itemValue1; // + 0x14: the first item's second halfword (the entry's +2)
+        uint32_t itemValue2; // + 0x18: the second item's second halfword (the entry's +2)
+        uint32_t altWindow; // + 0x1C: nonzero picks the other message window path; cleared whenever a message is set
+        uint32_t word20; // + 0x20: zeroed when a message starts; used by BattleActionDrink, MoveChara
+        uint32_t messageId; // + 0x24: the message's id (-1 none; e.g. 0x96, 0xA0, 0xA1, 0xB5), compared with the locked target
+    };
+    static_assert(sizeof(DngMessMan) == 0x28);
+    static_assert(offsetof(DngMessMan, pending) == 0x0);
+    static_assert(offsetof(DngMessMan, framesLeft) == 0x4);
+    static_assert(offsetof(DngMessMan, holdFrames) == 0x8);
+    static_assert(offsetof(DngMessMan, itemName1) == 0xC);
+    static_assert(offsetof(DngMessMan, itemName2) == 0x10);
+    static_assert(offsetof(DngMessMan, itemValue1) == 0x14);
+    static_assert(offsetof(DngMessMan, itemValue2) == 0x18);
+    static_assert(offsetof(DngMessMan, altWindow) == 0x1C);
+    static_assert(offsetof(DngMessMan, word20) == 0x20);
+    static_assert(offsetof(DngMessMan, messageId) == 0x24);
+    // the dungeon's one message manager (item pickup/exchange messages and the like)
+    constexpr uint32_t kDngMessMan = 0x1EA7690;
+    inline DngMessMan &dngMessMan(uint8_t *ram) { return *Ptr<DngMessMan>{ram, kDngMessMan}; }
+    // </view DngMessMan>
+
+    // <view CharaMain>
+    // The dungeon's main character object (a CCharacter on a CObject, 0x1EA1D20..0x1EA2ED0 in .bss; src/btmini.cpp, btstatus.cpp, btsystemscript.cpp, charakeys.cpp, dunbattle.cpp, duncamera.cpp and others): a typed view.
+    struct CharaMain
+    {
+        uint8_t gap000[0xA0];
+        uint32_t vtable; // + 0xA0: the derived class's vtable pointer (0x2A12B0), set by the static constructor
+        uint8_t gap0A4[0x18];
+        uint32_t rootFrame; // + 0xBC: the model's root CFrame pointer (parts are searched by name in it; the motion's target)
+        uint32_t partFrame; // + 0xC0: a second CFrame pointer, searched by name in motionDrive
+        uint8_t gap0C4[0x22C];
+        uint32_t word2F0; // + 0x2F0: used by BattleActionDrink, BattleActionThlow, BtCheckDamageProc, BtGetGateKey_Loop, GoroKey_On, GoroKey_Play, MoveChara, ToanKey_On, ToanKey_Play, UngagaKey_On, UngagaKey_Play (a float: 136.0 or a value from the key data)
+        uint8_t gap2F4[0x20];
+        uint32_t frameHeld; // + 0x314: 1 while motionDrive holds the main character's named frame (target set, no weapon flag), else 0
+        uint32_t heldFrame; // + 0x318: the main character's frame (CFrame pointer) found by name for frameHeld
+        uint8_t gap31C[0x14];
+        uint32_t word330; // + 0x330: set to 2 together with frameHeld; used by motionDrive
+        uint8_t gap334[0x10];
+        uint32_t keyData; // + 0x344: pointer to the key data record passed to keyCtrl (its fields are read as ints turned to float)
+        uint8_t gap348[0x918];
+        uint32_t motionOverride; // + 0xC60: a float written to the motion entry's +8 when above 0 (-1.0 = none)
+        uint32_t motionFlags; // + 0xC64: motion flags checked by Step (bit 1: clear the entry's step values; 2: clear them past a limit; 4: restart, cleared after use)
+        uint32_t motionNo; // + 0xC68: the motion number played (negative = none), set from the battle action (0x1DC448C)
+        uint8_t gapC6C[0x544];
+    };
+    static_assert(sizeof(CharaMain) == 0x11B0);
+    static_assert(offsetof(CharaMain, vtable) == 0xA0);
+    static_assert(offsetof(CharaMain, rootFrame) == 0xBC);
+    static_assert(offsetof(CharaMain, partFrame) == 0xC0);
+    static_assert(offsetof(CharaMain, word2F0) == 0x2F0);
+    static_assert(offsetof(CharaMain, frameHeld) == 0x314);
+    static_assert(offsetof(CharaMain, heldFrame) == 0x318);
+    static_assert(offsetof(CharaMain, word330) == 0x330);
+    static_assert(offsetof(CharaMain, keyData) == 0x344);
+    static_assert(offsetof(CharaMain, motionOverride) == 0xC60);
+    static_assert(offsetof(CharaMain, motionFlags) == 0xC64);
+    static_assert(offsetof(CharaMain, motionNo) == 0xC68);
+    // the player's character object in the dungeon
+    constexpr uint32_t kCharaMain = 0x1EA1D20;
+    inline CharaMain &charaMain(uint8_t *ram) { return *Ptr<CharaMain>{ram, kCharaMain}; }
+    // </view CharaMain>
+
+    // <view DbgMsg>
+    // The dungeon's debug text font (a CDebugFont, 0x1EB60D0..0x1EB62EC in .bss; src/debugmenu.cpp, dunmain.cpp): a typed view.
+    struct DbgMsg
+    {
+        uint32_t x; // + 0x00: the font's x origin (32 from GameInit)
+        uint32_t y; // + 0x04: the font's y origin (80 from GameInit)
+        uint32_t boxW; // + 0x08: the drawn area's width (256 from GameInit)
+        uint32_t boxH; // + 0x0C: the drawn area's height (224 from GameInit)
+        uint32_t texName; // + 0x10: pointer to the font texture's name (0x1DC2E68), given to GetTexture
+        uint32_t texAlpha; // + 0x14: the font texture's alpha byte (96 from GameInit), written to the GS TEXA register
+        uint32_t textLen; // + 0x18: the length of the text in the buffer at +0x1C (AddStr appends there)
+        uint8_t gap01C[0x200];
+    };
+    static_assert(sizeof(DbgMsg) == 0x21C);
+    static_assert(offsetof(DbgMsg, x) == 0x0);
+    static_assert(offsetof(DbgMsg, y) == 0x4);
+    static_assert(offsetof(DbgMsg, boxW) == 0x8);
+    static_assert(offsetof(DbgMsg, boxH) == 0xC);
+    static_assert(offsetof(DbgMsg, texName) == 0x10);
+    static_assert(offsetof(DbgMsg, texAlpha) == 0x14);
+    static_assert(offsetof(DbgMsg, textLen) == 0x18);
+    // the debug information's text font
+    constexpr uint32_t kDbgMsg = 0x1EB60D0;
+    inline DbgMsg &dbgMsg(uint8_t *ram) { return *Ptr<DbgMsg>{ram, kDbgMsg}; }
+    // </view DbgMsg>
+
+    // <view MidiState>
+    // The sound library's MIDI state (midi_state, 0x1CE8240..0x1CE8640 in .bss; src/csound.cpp, motion.cpp): eight sound banks of 0x80 bytes and the channels' fades: a typed view.
+    struct MidiState
+    {
+        uint32_t bankAData; // + 0x00: IOP heap address of bank A's loaded data (freed when it is reloaded)
+        uint32_t bankAOffset; // + 0x04: bank A's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
+        uint8_t gap008[0x50];
+        uint32_t bankACount; // + 0x58: number of entries loaded in bank A (its lists at +8 and +0x30; bounds SQ_Play's index)
+        uint32_t fadeCh0On; // + 0x5C: channel 0x0's fade flag (set by Fade, cleared when the target is reached)
+        uint32_t fadeCh0Target; // + 0x60: channel 0x0's fade target volume (int)
+        uint32_t fadeCh0Volume; // + 0x64: channel 0x0's current fade volume (float, from ezMidi at the start)
+        uint32_t fadeCh0Step; // + 0x68: channel 0x0's volume step per frame (float)
+        uint8_t gap06C[0x14];
+        uint32_t bankCData; // + 0x80: IOP heap address of bank C's loaded data (freed when it is reloaded)
+        uint32_t bankCOffset; // + 0x84: bank C's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
+        uint8_t gap088[0x50];
+        uint32_t bankCCount; // + 0xD8: number of entries loaded in bank C (its lists at +8 and +0x30; bounds SQ_Play's index)
+        uint8_t gap0DC[0x10];
+        uint32_t fadeChFOn; // + 0xEC: channel 0xF's fade flag (set by Fade, cleared when the target is reached)
+        uint32_t fadeChFTarget; // + 0xF0: channel 0xF's fade target volume (int)
+        uint32_t fadeChFVolume; // + 0xF4: channel 0xF's current fade volume (float, from ezMidi at the start)
+        uint32_t fadeChFStep; // + 0xF8: channel 0xF's volume step per frame (float)
+        uint8_t gap0FC[0x4];
+        uint32_t bankEData; // + 0x100: IOP heap address of bank E's loaded data (freed when it is reloaded)
+        uint32_t bankEOffset; // + 0x104: bank E's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
+        uint8_t gap108[0x50];
+        uint32_t bankECount; // + 0x158: number of entries loaded in bank E (its lists at +8 and +0x30; bounds SQ_Play's index)
+        uint32_t fadeCh1On; // + 0x15C: channel 0x1's fade flag (set by Fade, cleared when the target is reached)
+        uint32_t fadeCh1Target; // + 0x160: channel 0x1's fade target volume (int)
+        uint32_t fadeCh1Volume; // + 0x164: channel 0x1's current fade volume (float, from ezMidi at the start)
+        uint32_t fadeCh1Step; // + 0x168: channel 0x1's volume step per frame (float)
+        uint8_t gap16C[0x14];
+        uint32_t bankGData; // + 0x180: IOP heap address of bank G's loaded data (freed when it is reloaded)
+        uint32_t bankGOffset; // + 0x184: bank G's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
+        uint8_t gap188[0x50];
+        uint32_t bankGCount; // + 0x1D8: number of entries loaded in bank G (its lists at +8 and +0x30; bounds SQ_Play's index)
+        uint8_t gap1DC[0x10];
+        uint32_t fadeChAOn; // + 0x1EC: channel 0xA's fade flag (set by Fade, cleared when the target is reached)
+        uint32_t fadeChATarget; // + 0x1F0: channel 0xA's fade target volume (int)
+        uint32_t fadeChAVolume; // + 0x1F4: channel 0xA's current fade volume (float, from ezMidi at the start)
+        uint32_t fadeChAStep; // + 0x1F8: channel 0xA's volume step per frame (float)
+        uint8_t gap1FC[0x4];
+        uint32_t bankIData; // + 0x200: IOP heap address of bank I's loaded data (freed when it is reloaded)
+        uint32_t bankIOffset; // + 0x204: bank I's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
+        uint8_t gap208[0x50];
+        uint32_t bankICount; // + 0x258: number of entries loaded in bank I (its lists at +8 and +0x30; bounds SQ_Play's index)
+        uint32_t fadeCh2On; // + 0x25C: channel 0x2's fade flag (set by Fade, cleared when the target is reached)
+        uint32_t fadeCh2Target; // + 0x260: channel 0x2's fade target volume (int)
+        uint32_t fadeCh2Volume; // + 0x264: channel 0x2's current fade volume (float, from ezMidi at the start)
+        uint32_t fadeCh2Step; // + 0x268: channel 0x2's volume step per frame (float)
+        uint32_t fadeChEOn; // + 0x26C: channel 0xE's fade flag (set by Fade, cleared when the target is reached)
+        uint32_t fadeChETarget; // + 0x270: channel 0xE's fade target volume (int)
+        uint32_t fadeChEVolume; // + 0x274: channel 0xE's current fade volume (float, from ezMidi at the start)
+        uint32_t fadeChEStep; // + 0x278: channel 0xE's volume step per frame (float)
+        uint8_t gap27C[0x4];
+        uint32_t bankMData; // + 0x280: IOP heap address of bank M's loaded data (freed when it is reloaded)
+        uint32_t bankMOffset; // + 0x284: bank M's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
+        uint8_t gap288[0x50];
+        uint32_t bankMCount; // + 0x2D8: number of entries loaded in bank M (its lists at +8 and +0x30; bounds SQ_Play's index)
+        uint8_t gap2DC[0x10];
+        uint32_t fadeChDOn; // + 0x2EC: channel 0xD's fade flag (set by Fade, cleared when the target is reached)
+        uint32_t fadeChDTarget; // + 0x2F0: channel 0xD's fade target volume (int)
+        uint32_t fadeChDVolume; // + 0x2F4: channel 0xD's current fade volume (float, from ezMidi at the start)
+        uint32_t fadeChDStep; // + 0x2F8: channel 0xD's volume step per frame (float)
+        uint8_t gap2FC[0x4];
+        uint32_t bankQData; // + 0x300: IOP heap address of bank Q's loaded data (freed when it is reloaded)
+        uint32_t bankQOffset; // + 0x304: bank Q's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
+        uint8_t gap308[0x50];
+        uint32_t bankQCount; // + 0x358: number of entries loaded in bank Q (its lists at +8 and +0x30; bounds SQ_Play's index)
+        uint8_t gap35C[0x10];
+        uint32_t fadeChCOn; // + 0x36C: channel 0xC's fade flag (set by Fade, cleared when the target is reached)
+        uint32_t fadeChCTarget; // + 0x370: channel 0xC's fade target volume (int)
+        uint32_t fadeChCVolume; // + 0x374: channel 0xC's current fade volume (float, from ezMidi at the start)
+        uint32_t fadeChCStep; // + 0x378: channel 0xC's volume step per frame (float)
+        uint8_t gap37C[0x4];
+        uint32_t bankSData; // + 0x380: IOP heap address of bank S's loaded data (freed when it is reloaded)
+        uint32_t bankSOffset; // + 0x384: bank S's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
+        uint8_t gap388[0x50];
+        uint32_t bankSCount; // + 0x3D8: number of entries loaded in bank S (its lists at +8 and +0x30; bounds SQ_Play's index)
+        uint8_t gap3DC[0x10];
+        uint32_t fadeChBOn; // + 0x3EC: channel 0xB's fade flag (set by Fade, cleared when the target is reached)
+        uint32_t fadeChBTarget; // + 0x3F0: channel 0xB's fade target volume (int)
+        uint32_t fadeChBVolume; // + 0x3F4: channel 0xB's current fade volume (float, from ezMidi at the start)
+        uint32_t fadeChBStep; // + 0x3F8: channel 0xB's volume step per frame (float)
+        uint8_t gap3FC[0x4];
+    };
+    static_assert(sizeof(MidiState) == 0x400);
+    static_assert(offsetof(MidiState, bankAData) == 0x0);
+    static_assert(offsetof(MidiState, bankAOffset) == 0x4);
+    static_assert(offsetof(MidiState, bankACount) == 0x58);
+    static_assert(offsetof(MidiState, fadeCh0On) == 0x5C);
+    static_assert(offsetof(MidiState, fadeCh0Target) == 0x60);
+    static_assert(offsetof(MidiState, fadeCh0Volume) == 0x64);
+    static_assert(offsetof(MidiState, fadeCh0Step) == 0x68);
+    static_assert(offsetof(MidiState, bankCData) == 0x80);
+    static_assert(offsetof(MidiState, bankCOffset) == 0x84);
+    static_assert(offsetof(MidiState, bankCCount) == 0xD8);
+    static_assert(offsetof(MidiState, fadeChFOn) == 0xEC);
+    static_assert(offsetof(MidiState, fadeChFTarget) == 0xF0);
+    static_assert(offsetof(MidiState, fadeChFVolume) == 0xF4);
+    static_assert(offsetof(MidiState, fadeChFStep) == 0xF8);
+    static_assert(offsetof(MidiState, bankEData) == 0x100);
+    static_assert(offsetof(MidiState, bankEOffset) == 0x104);
+    static_assert(offsetof(MidiState, bankECount) == 0x158);
+    static_assert(offsetof(MidiState, fadeCh1On) == 0x15C);
+    static_assert(offsetof(MidiState, fadeCh1Target) == 0x160);
+    static_assert(offsetof(MidiState, fadeCh1Volume) == 0x164);
+    static_assert(offsetof(MidiState, fadeCh1Step) == 0x168);
+    static_assert(offsetof(MidiState, bankGData) == 0x180);
+    static_assert(offsetof(MidiState, bankGOffset) == 0x184);
+    static_assert(offsetof(MidiState, bankGCount) == 0x1D8);
+    static_assert(offsetof(MidiState, fadeChAOn) == 0x1EC);
+    static_assert(offsetof(MidiState, fadeChATarget) == 0x1F0);
+    static_assert(offsetof(MidiState, fadeChAVolume) == 0x1F4);
+    static_assert(offsetof(MidiState, fadeChAStep) == 0x1F8);
+    static_assert(offsetof(MidiState, bankIData) == 0x200);
+    static_assert(offsetof(MidiState, bankIOffset) == 0x204);
+    static_assert(offsetof(MidiState, bankICount) == 0x258);
+    static_assert(offsetof(MidiState, fadeCh2On) == 0x25C);
+    static_assert(offsetof(MidiState, fadeCh2Target) == 0x260);
+    static_assert(offsetof(MidiState, fadeCh2Volume) == 0x264);
+    static_assert(offsetof(MidiState, fadeCh2Step) == 0x268);
+    static_assert(offsetof(MidiState, fadeChEOn) == 0x26C);
+    static_assert(offsetof(MidiState, fadeChETarget) == 0x270);
+    static_assert(offsetof(MidiState, fadeChEVolume) == 0x274);
+    static_assert(offsetof(MidiState, fadeChEStep) == 0x278);
+    static_assert(offsetof(MidiState, bankMData) == 0x280);
+    static_assert(offsetof(MidiState, bankMOffset) == 0x284);
+    static_assert(offsetof(MidiState, bankMCount) == 0x2D8);
+    static_assert(offsetof(MidiState, fadeChDOn) == 0x2EC);
+    static_assert(offsetof(MidiState, fadeChDTarget) == 0x2F0);
+    static_assert(offsetof(MidiState, fadeChDVolume) == 0x2F4);
+    static_assert(offsetof(MidiState, fadeChDStep) == 0x2F8);
+    static_assert(offsetof(MidiState, bankQData) == 0x300);
+    static_assert(offsetof(MidiState, bankQOffset) == 0x304);
+    static_assert(offsetof(MidiState, bankQCount) == 0x358);
+    static_assert(offsetof(MidiState, fadeChCOn) == 0x36C);
+    static_assert(offsetof(MidiState, fadeChCTarget) == 0x370);
+    static_assert(offsetof(MidiState, fadeChCVolume) == 0x374);
+    static_assert(offsetof(MidiState, fadeChCStep) == 0x378);
+    static_assert(offsetof(MidiState, bankSData) == 0x380);
+    static_assert(offsetof(MidiState, bankSOffset) == 0x384);
+    static_assert(offsetof(MidiState, bankSCount) == 0x3D8);
+    static_assert(offsetof(MidiState, fadeChBOn) == 0x3EC);
+    static_assert(offsetof(MidiState, fadeChBTarget) == 0x3F0);
+    static_assert(offsetof(MidiState, fadeChBVolume) == 0x3F4);
+    static_assert(offsetof(MidiState, fadeChBStep) == 0x3F8);
+    // the sound driver's eight MIDI banks and nine channel fades
+    constexpr uint32_t kMidiState = 0x1CE8240;
+    inline MidiState &midiState(uint8_t *ram) { return *Ptr<MidiState>{ram, kMidiState}; }
+    // </view MidiState>
+
+    // <view ClsMes>
+    // The message window class ClsMes (6072 bytes an object; 19 instances in the .bss: the system message, the town editor's, the menus', the dungeon's and the battle events'; src/clsmes.cpp): a typed view.
+    struct ClsMes
+    {
+        uint32_t x; // + 0x00: the window's x (screen px)
+        uint32_t y; // + 0x04: the window's y (screen px)
+        uint32_t cellW; // + 0x08: a text column's width in px (11 by default)
+        uint32_t cellH; // + 0x0C: a text line's height in px (20 by default)
+        uint32_t maxCols; // + 0x10: the most columns the window holds (70 by constructor); with cellW gives the maximum pixel width at +0x4C
+        uint32_t maxRows; // + 0x14: the most lines the window holds (10 by constructor); with cellH gives the maximum pixel height at +0x50
+        uint32_t cols; // + 0x18: the message's widest line in columns (from NeedMesWinWH; the window is cellW*cols+0x20 px wide)
+        uint32_t rows; // + 0x1C: the message's number of lines (NeedMesWinWH, plus one)
+        uint32_t lineCount; // + 0x20: the number of text-table entries (lines) the message has (set from the window table's count)
+        uint32_t textWidthPx; // + 0x24: the widest line's width in px measured by NeedMesWinWH
+        uint32_t textHeightPx; // + 0x28: the text's height in px measured by NeedMesWinWH (one line extra)
+        uint32_t word2C; // + 0x2C: set to 16 by the constructor; read only by the reset sequence in EastKingTextureEnter
+        uint32_t word30; // + 0x30: set to 16 by the constructor; read only by the reset sequence in EastKingTextureEnter
+        uint32_t balloon; // + 0x34: flag: the window is a speech balloon (1) rather than a plain frame (0)
+        uint8_t gap038[0x1C];
+        uint32_t anchorMode; // + 0x54: the screen-anchor mode for GetPos_AbsPosSet (0 none, 1..9 positions the window on the screen)
+        uint32_t tailOn; // + 0x58: flag: the balloon's tail follows its target (Step computes the tail's corners)
+        uint8_t gap05C[0x30];
+        uint32_t fadeStep; // + 0x8C: the fade's step per frame (float bits)
+        uint32_t fade; // + 0x90: the window's fade level 0..1 (float bits; 1 fully shown)
+        uint32_t fadeIn; // + 0x94: fade direction: 1 fading in, 0 fading out
+        uint32_t fitToText; // + 0x98: flag: the window is sized from its text (minimum at +0x9C/+0xA0) and placed by the anchor mode
+        uint8_t gap09C[0x8];
+        uint32_t textSpeed; // + 0xA4: the text's current speed in characters per frame (float bits; 0 shows all at once)
+        uint32_t textSpeedNormal; // + 0xA8: the text's normal speed in characters per frame (float bits; 0.5 by constructor)
+        uint32_t pageEnd; // + 0xAC: flag: the page's end was reached and the window waits for a key
+        uint8_t gap0B0[0x4];
+        uint32_t shownChars; // + 0xB4: the characters shown so far (float bits; the typewriter's position)
+        uint32_t entriesDone; // + 0xB8: the text-table entries processed so far (the typewriter's line index)
+        uint32_t pageStart; // + 0xBC: the text-table entry the current page starts at
+        uint32_t pageLast; // + 0xC0: the text-table entry the current page ended at
+        uint8_t gap0C4[0x15E4];
+        uint32_t clutNow; // + 0x16A8: the text's current colour (Color2Clut value)
+        uint32_t clutDefault; // + 0x16AC: the text's default colour (Color2Clut value)
+        uint32_t waitFrames; // + 0x16B0: frames the text still waits (from a wait code)
+        uint32_t pageFrames; // + 0x16B4: frames since the page ended (also the cursor's blink counter)
+        uint32_t pageAutoFrames; // + 0x16B8: frames the page waits before turning by itself (auto page advance)
+        uint32_t mesId; // + 0x16BC: the id of the message being shown (-1 none)
+        uint32_t frameStyle; // + 0x16C0: the window frame's style (0..4; 3 and 4 are the battle menu's)
+        uint32_t endCursor; // + 0x16C4: flag: the page-end cursor is drawn (blinking by pageFrames)
+        uint32_t bottomMark; // + 0x16C8: flag: a second mark is drawn at the window's bottom centre
+        uint32_t centerText; // + 0x16CC: flag: the text is centred vertically in the window
+        uint8_t gap16D0[0x4];
+        uint32_t alpha; // + 0x16D4: the window's alpha (128 by constructor)
+        uint32_t glyphWidthMode; // + 0x16D8: special-glyph width mode (1 or 2; others use the narrow rule when cellW < 11)
+        uint32_t shiftPunct; // + 0x16DC: flag: two punctuation glyphs are drawn 3 px to the left
+        uint32_t textVar0; // + 0x16E0: text variable 0, the value printed by code 0xFE (-1 none)
+        uint32_t textVar1; // + 0x16E4: text variable 1, the value printed by code 0xFD (-1 none)
+        uint8_t gap16E8[0x20];
+        uint32_t number0; // + 0x1708: number argument 0 of the message (printed by the number codes)
+        uint32_t number1; // + 0x170C: number argument 1 of the message
+        uint32_t number2; // + 0x1710: number argument 2 of the message
+        uint8_t gap1714[0x14];
+        uint32_t number; // + 0x1728: the number printed by the number code (0xFBFF)
+        uint32_t numberSigned; // + 0x172C: flag: the number is printed with its sign (+ for positive)
+        uint32_t numberZero; // + 0x1730: flag: the number is printed even when it is zero (1 by constructor)
+        uint32_t numberNarrow; // + 0x1734: flag: the number's digits are drawn narrow (3/4 of a column)
+        uint32_t extraW; // + 0x1738: extra width added for the next table entry (-1 none)
+        uint32_t extraH; // + 0x173C: extra height added for the next table entry (-1 none)
+        uint32_t cursorLine; // + 0x1740: the line the selection cursor is on (-1 none)
+        uint32_t cursorY; // + 0x1744: the selection cursor's eased y offset in px (moves toward cursorLine * cellH)
+        uint32_t cursorOnly; // + 0x1748: flag: the special glyphs are drawn only on the cursor's line
+        uint32_t fontTexture; // + 0x174C: the font texture's id (reloaded by DrawMesWin)
+        uint32_t line0X; // + 0x1750: line 0's x override (-1 none; the table of 10 x,y pairs starts here)
+        uint32_t line0Y; // + 0x1754: line 0's y override (-1 none)
+        uint32_t line1X; // + 0x1758: line 1's x override (-1 none)
+        uint32_t line1Y; // + 0x175C: line 1's y override (-1 none)
+        uint32_t line2X; // + 0x1760: line 2's x override (-1 none)
+        uint32_t line2Y; // + 0x1764: line 2's y override (-1 none)
+        uint32_t line3X; // + 0x1768: line 3's x override (-1 none)
+        uint32_t line3Y; // + 0x176C: line 3's y override (-1 none)
+        uint8_t gap1770[0x30];
+        uint32_t textBuf; // + 0x17A0: pointer to the message data (set by SetBuff)
+        uint8_t gap17A4[0xC];
+        uint32_t glyphBuf; // + 0x17B0: pointer to the window's 256-byte glyph work buffer (cleared by MyTextureMake_InitAll)
+        uint8_t gap17B4[0x4];
+    };
+    static_assert(sizeof(ClsMes) == 0x17B8);
+    static_assert(offsetof(ClsMes, x) == 0x0);
+    static_assert(offsetof(ClsMes, y) == 0x4);
+    static_assert(offsetof(ClsMes, cellW) == 0x8);
+    static_assert(offsetof(ClsMes, cellH) == 0xC);
+    static_assert(offsetof(ClsMes, maxCols) == 0x10);
+    static_assert(offsetof(ClsMes, maxRows) == 0x14);
+    static_assert(offsetof(ClsMes, cols) == 0x18);
+    static_assert(offsetof(ClsMes, rows) == 0x1C);
+    static_assert(offsetof(ClsMes, lineCount) == 0x20);
+    static_assert(offsetof(ClsMes, textWidthPx) == 0x24);
+    static_assert(offsetof(ClsMes, textHeightPx) == 0x28);
+    static_assert(offsetof(ClsMes, word2C) == 0x2C);
+    static_assert(offsetof(ClsMes, word30) == 0x30);
+    static_assert(offsetof(ClsMes, balloon) == 0x34);
+    static_assert(offsetof(ClsMes, anchorMode) == 0x54);
+    static_assert(offsetof(ClsMes, tailOn) == 0x58);
+    static_assert(offsetof(ClsMes, fadeStep) == 0x8C);
+    static_assert(offsetof(ClsMes, fade) == 0x90);
+    static_assert(offsetof(ClsMes, fadeIn) == 0x94);
+    static_assert(offsetof(ClsMes, fitToText) == 0x98);
+    static_assert(offsetof(ClsMes, textSpeed) == 0xA4);
+    static_assert(offsetof(ClsMes, textSpeedNormal) == 0xA8);
+    static_assert(offsetof(ClsMes, pageEnd) == 0xAC);
+    static_assert(offsetof(ClsMes, shownChars) == 0xB4);
+    static_assert(offsetof(ClsMes, entriesDone) == 0xB8);
+    static_assert(offsetof(ClsMes, pageStart) == 0xBC);
+    static_assert(offsetof(ClsMes, pageLast) == 0xC0);
+    static_assert(offsetof(ClsMes, clutNow) == 0x16A8);
+    static_assert(offsetof(ClsMes, clutDefault) == 0x16AC);
+    static_assert(offsetof(ClsMes, waitFrames) == 0x16B0);
+    static_assert(offsetof(ClsMes, pageFrames) == 0x16B4);
+    static_assert(offsetof(ClsMes, pageAutoFrames) == 0x16B8);
+    static_assert(offsetof(ClsMes, mesId) == 0x16BC);
+    static_assert(offsetof(ClsMes, frameStyle) == 0x16C0);
+    static_assert(offsetof(ClsMes, endCursor) == 0x16C4);
+    static_assert(offsetof(ClsMes, bottomMark) == 0x16C8);
+    static_assert(offsetof(ClsMes, centerText) == 0x16CC);
+    static_assert(offsetof(ClsMes, alpha) == 0x16D4);
+    static_assert(offsetof(ClsMes, glyphWidthMode) == 0x16D8);
+    static_assert(offsetof(ClsMes, shiftPunct) == 0x16DC);
+    static_assert(offsetof(ClsMes, textVar0) == 0x16E0);
+    static_assert(offsetof(ClsMes, textVar1) == 0x16E4);
+    static_assert(offsetof(ClsMes, number0) == 0x1708);
+    static_assert(offsetof(ClsMes, number1) == 0x170C);
+    static_assert(offsetof(ClsMes, number2) == 0x1710);
+    static_assert(offsetof(ClsMes, number) == 0x1728);
+    static_assert(offsetof(ClsMes, numberSigned) == 0x172C);
+    static_assert(offsetof(ClsMes, numberZero) == 0x1730);
+    static_assert(offsetof(ClsMes, numberNarrow) == 0x1734);
+    static_assert(offsetof(ClsMes, extraW) == 0x1738);
+    static_assert(offsetof(ClsMes, extraH) == 0x173C);
+    static_assert(offsetof(ClsMes, cursorLine) == 0x1740);
+    static_assert(offsetof(ClsMes, cursorY) == 0x1744);
+    static_assert(offsetof(ClsMes, cursorOnly) == 0x1748);
+    static_assert(offsetof(ClsMes, fontTexture) == 0x174C);
+    static_assert(offsetof(ClsMes, line0X) == 0x1750);
+    static_assert(offsetof(ClsMes, line0Y) == 0x1754);
+    static_assert(offsetof(ClsMes, line1X) == 0x1758);
+    static_assert(offsetof(ClsMes, line1Y) == 0x175C);
+    static_assert(offsetof(ClsMes, line2X) == 0x1760);
+    static_assert(offsetof(ClsMes, line2Y) == 0x1764);
+    static_assert(offsetof(ClsMes, line3X) == 0x1768);
+    static_assert(offsetof(ClsMes, line3Y) == 0x176C);
+    static_assert(offsetof(ClsMes, textBuf) == 0x17A0);
+    static_assert(offsetof(ClsMes, glyphBuf) == 0x17B0);
+    // the system message window (item-get and other notices)
+    constexpr uint32_t kSystemMessage = 0x1CFB630;
+    inline ClsMes &systemMessage(uint8_t *ram) { return *Ptr<ClsMes>{ram, kSystemMessage}; }
+    // a message window the town's EditInit builds (the name-entry window)
+    constexpr uint32_t kNameMes = 0x1D3A090;
+    inline ClsMes &nameMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kNameMes}; }
+    // the dungeon's standby message window
+    constexpr uint32_t kDngMesStb = 0x1EB93A0;
+    inline ClsMes &dngMesStb(uint8_t *ram) { return *Ptr<ClsMes>{ram, kDngMesStb}; }
+    // the dungeon's second message window
+    constexpr uint32_t kDngMes2 = 0x1EB7BE0;
+    inline ClsMes &dngMes2(uint8_t *ram) { return *Ptr<ClsMes>{ram, kDngMes2}; }
+    // the dungeon's first message window
+    constexpr uint32_t kDngMes1 = 0x1EB6420;
+    inline ClsMes &dngMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kDngMes1}; }
+    // the East King's message window
+    constexpr uint32_t kEastKingMsgCls = 0x1DA9080;
+    inline ClsMes &eastKingMsgCls(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEastKingMsgCls}; }
+    // the town editor's system message window
+    constexpr uint32_t kEditSystemMes = 0x1D22C10;
+    inline ClsMes &editSystemMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditSystemMes}; }
+    // the town's first event message window
+    constexpr uint32_t kEditEventMes1 = 0x1D1E4D0;
+    inline ClsMes &editEventMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditEventMes1}; }
+    // the town's first talk message window
+    constexpr uint32_t kEditMes1 = 0x1D1B550;
+    inline ClsMes &editMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditMes1}; }
+    // the town editor's help message window
+    constexpr uint32_t kEditHelpMes = 0x1D243D0;
+    inline ClsMes &editHelpMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditHelpMes}; }
+    // the town editor's name message window
+    constexpr uint32_t kEditNameMes = 0x1D21450;
+    inline ClsMes &editNameMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditNameMes}; }
+    // the town's second event message window
+    constexpr uint32_t kEditEventMes2 = 0x1D1FC90;
+    inline ClsMes &editEventMes2(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditEventMes2}; }
+    // the town's second talk message window
+    constexpr uint32_t kEditMes2 = 0x1D1CD10;
+    inline ClsMes &editMes2(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditMes2}; }
+    // the battle event script's second message window
+    constexpr uint32_t kBtEventMes1 = 0x1EBC320;
+    inline ClsMes &btEventMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kBtEventMes1}; }
+    // the battle event script's first message window
+    constexpr uint32_t kBtEventMes0 = 0x1EBAB60;
+    inline ClsMes &btEventMes0(uint8_t *ram) { return *Ptr<ClsMes>{ram, kBtEventMes0}; }
+    // the menus' first message window
+    constexpr uint32_t kCommonMenuMes1 = 0x1DA0B90;
+    inline ClsMes &commonMenuMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kCommonMenuMes1}; }
+    // the menus' third message window
+    constexpr uint32_t kCommonMenuMes3 = 0x1DA3B10;
+    inline ClsMes &commonMenuMes3(uint8_t *ram) { return *Ptr<ClsMes>{ram, kCommonMenuMes3}; }
+    // the menus' second message window
+    constexpr uint32_t kCommonMenuMes2 = 0x1DA2350;
+    inline ClsMes &commonMenuMes2(uint8_t *ram) { return *Ptr<ClsMes>{ram, kCommonMenuMes2}; }
+    // the Atla menus' name message window
+    constexpr uint32_t kAtoraNameMes = 0x1DA52D0;
+    inline ClsMes &atoraNameMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kAtoraNameMes}; }
+    // </view ClsMes>
+
+    // <view BtActStatus>
+    // The dungeon's battle and action state (BtActStatus, 0x1DC4480..0x1DC45D0 in the dungeon overlay's .bss; src/btmini.cpp, btstatus.cpp, btsystemscript.cpp, charachange.cpp, charakeys.cpp, dunbattle.cpp, dunmain.cpp, dunmove.cpp and others): a typed view.
+    struct BtActStatus
+    {
+        uint32_t charaOn; // + 0x00: 1 when the main character is shown and its motions run (motionDrive, the draws)
+        uint32_t lastMotion; // + 0x04: the motion last given to the main character's model (-1 none)
+        uint32_t lastMotion2; // + 0x08: the motion last given to the second motion model at 0x1EA3B30 (-1 none)
+        uint32_t motion; // + 0x0C: the motion wanted for the main character (0 idle; 0x24..0x26 Toan's and Ungaga's attacks, 0xd Goro's, 0xb Jinn's and Ruby's)
+        uint32_t attackRunning; // + 0x10: 1 while an attack runs
+        uint32_t attackKind; // + 0x14: the running attack's kind (its motion number)
+        uint32_t buttonReleased; // + 0x18: 1 once the attack button is no longer held during the attack
+        uint32_t attackScale; // + 0x1C: the attack's scale (float bits; 1.0 at start, grows while charging)
+        uint32_t hitRecover; // + 0x20: frames left of the recovery after a hit (160 on a hit, counted down in MoveChara)
+        uint32_t attackGuard; // + 0x24: frames left of the attack's protection from damage (counted down; BtCheckDamageProc skips damage while above 0)
+        uint32_t effectState; // + 0x28: the attack's effect state (only ever cleared at an attack's end)
+        uint8_t gap02C[0x4];
+        uint32_t jumpVelX; // + 0x30: Toan's jump velocity x (float bits; added to the position)
+        uint32_t jumpVelY; // + 0x34: Toan's jump velocity y (float bits; lowered by gravity each frame)
+        uint32_t jumpVelZ; // + 0x38: Toan's jump velocity z (float bits)
+        uint8_t gap03C[0x4];
+        uint32_t jumping; // + 0x40: 1 while Toan's jump moves the character
+        uint32_t groundGap; // + 0x44: the character's height above the ground when landing (float bits)
+        uint32_t gauge; // + 0x48: the attack gauge (float bits; 100.0 full, spent by attacks, refilled by motionDrive; Ozumond's hits counter)
+        uint32_t gaugeFullBlink; // + 0x4C: frames the full gauge blinks (10 when it fills, counted down)
+        uint8_t gap050[0x4];
+        uint32_t shadowOn; // + 0x54: 1 when the main character's shadow is drawn
+        uint32_t weaponDrawn; // + 0x58: 1 when the player's weapon model is drawn (set by _USER_WEAPON_DRAW)
+        uint32_t effectStarted; // + 0x5C: 1 once the attack's charge effect has started (cleared at an attack's start)
+        uint32_t word60; // + 0x60: used by GameInit, MoveChara, ResetStatusInfo (5 in MoveChara's action kind 9, 0 each move frame)
+        uint16_t padOn; // + 0x64: 1 when the pad controls the character, 0 while an attack or event holds it
+        uint16_t half66; // + 0x66: used by GameInit, ResetStatusInfo (set to 1 by both)
+        uint32_t pushed; // + 0x68: 1 while MoveChara's push moves the character, which holds the automatic camera off
+        uint32_t word6C; // + 0x6C: used by GameInit, MoveChara, ResetStatusInfo, motionDrive (1 beside the save's word +0x8B0C at one MoveChara step, 0 at its end; motionDrive calls the camera's virtual while it is 0)
+        uint32_t attackProtect; // + 0x70: 1 while the attack's protection (word24) is held
+        uint8_t gap074[0xC];
+        uint32_t tipX; // + 0x80: the weapon tip's x (float bits)
+        uint32_t tipY; // + 0x84: the weapon tip's y (float bits)
+        uint32_t tipZ; // + 0x88: the weapon tip's z (float bits)
+        uint8_t gap08C[0x4];
+        uint16_t floorAttrB; // + 0x90: a half taken from the floor's collision result at +0x362
+        uint16_t floorAttrA; // + 0x92: a half taken from the floor's collision result at +0x360 (10 blocks the quick character change for one character)
+        uint16_t inHealZone; // + 0x94: 1 while the player stands in a heal zone or healing water
+        uint8_t gap096[0x2];
+        uint32_t frozen; // + 0x98: 1 while the status error 4 holds the character still
+        uint32_t keepAnimated; // + 0x9C: 1 in the escape: the character keeps animating
+        uint32_t weaponEffectKind; // + 0xA0: the weapon's effect variant (0..2), chosen by its weapon number
+        uint32_t ozumondPending; // + 0xA4: 1 while Ozumond's attack is pending (halves the gauge's refill)
+        uint32_t wordA8; // + 0xA8: used by CheckDmg, Step (-1 at the start of the monsters' frame, set in CheckDmg from a hit value)
+        uint8_t gap0AC[0x8];
+        uint32_t moveX; // + 0xB4: the character's move x this frame (float bits, the stick turned by the camera)
+        uint32_t moveZ; // + 0xB8: the character's move z this frame (float bits)
+        uint32_t moveDist; // + 0xBC: the distance moved this frame (float bits)
+        uint32_t dirX; // + 0xC0: the move direction's x (float bits; a vector x, 0, z, 1)
+        uint32_t dirY; // + 0xC4: the move direction's y (0)
+        uint32_t dirZ; // + 0xC8: the move direction's z (float bits)
+        uint32_t dirW; // + 0xCC: the move direction's w (1.0f)
+        uint32_t scriptVecX; // + 0xD0: x of the vector _GET_MOVE_VEC gives the script (float bits; never written in the decompiled code)
+        uint32_t scriptVecY; // + 0xD4: y of the vector _GET_MOVE_VEC gives the script (float bits)
+        uint32_t scriptVecZ; // + 0xD8: z of the vector _GET_MOVE_VEC gives the script (float bits)
+        uint8_t gap0DC[0x4];
+        uint32_t sinceAttack; // + 0xE0: frames since the last attack ended (0..3600; 3600 when _GUARD_SEARCH finds the player facing its point)
+        uint32_t charaChanged; // + 0xE4: 1 after a character change until MoveChara ends it (it gives 160 frames of protection and a flash)
+        uint32_t comboWindow; // + 0xE8: 1 while the attack's motion is in its last frame, when the next combo hit is taken
+        uint8_t gap0EC[0x4];
+        uint32_t comboQueued; // + 0xF0: 1 when the next combo hit is queued
+        uint32_t attackFacing; // + 0xF4: the attack's facing angle (float bits)
+        uint32_t comboTimer; // + 0xF8: frames since the last hit's input (counted up to 10 in motionDrive)
+        uint8_t gap0FC[0x4];
+        uint32_t lungeX; // + 0x100: the attack's lunge direction x (float bits)
+        uint32_t lungeY; // + 0x104: the attack's lunge direction y (float bits)
+        uint32_t lungeZ; // + 0x108: the attack's lunge direction z (float bits)
+        uint32_t lungeW; // + 0x10C: the attack's lunge direction w (float bits)
+        uint32_t lungeSpeed; // + 0x110: the attack's lunge speed (float bits)
+        uint32_t lungeDecay; // + 0x114: the lunge speed taken off each frame (float bits)
+        uint32_t shakeAmount; // + 0x118: Goro's hit shake amplitude (float bits; 8.0 or 2.0, lessened each frame)
+        uint32_t shakeDecay; // + 0x11C: the shake amplitude's loss per frame (float bits)
+        uint32_t shakeOffset; // + 0x120: the shake offset added to the camera (float bits)
+        uint32_t shakeFrames; // + 0x124: frames of the shake left (30 or 20)
+        uint32_t camFastFrames; // + 0x128: frames left of the camera's fast speed (32.0 while above 0; counted down in motionDrive)
+        uint8_t gap12C[0x18];
+        uint16_t hurtFrames; // + 0x144: frames of the hurt shake left (15 on a hit, counted down)
+        uint16_t hurtShake; // + 0x146: the hurt shake's offset of the status display (a random value)
+        uint16_t bombWait; // + 0x148: frames of wait after the bomb set (30; counted down)
+        uint16_t gaugeGainBlock; // + 0x14A: 1 when an attack blocks the gauge's next refill
+        uint16_t attackCooldown; // + 0x14C: frames before the next attack may start (20 after one; counted down)
+        uint8_t gap14E[0x2];
+    };
+    static_assert(sizeof(BtActStatus) == 0x150);
+    static_assert(offsetof(BtActStatus, charaOn) == 0x0);
+    static_assert(offsetof(BtActStatus, lastMotion) == 0x4);
+    static_assert(offsetof(BtActStatus, lastMotion2) == 0x8);
+    static_assert(offsetof(BtActStatus, motion) == 0xC);
+    static_assert(offsetof(BtActStatus, attackRunning) == 0x10);
+    static_assert(offsetof(BtActStatus, attackKind) == 0x14);
+    static_assert(offsetof(BtActStatus, buttonReleased) == 0x18);
+    static_assert(offsetof(BtActStatus, attackScale) == 0x1C);
+    static_assert(offsetof(BtActStatus, hitRecover) == 0x20);
+    static_assert(offsetof(BtActStatus, attackGuard) == 0x24);
+    static_assert(offsetof(BtActStatus, effectState) == 0x28);
+    static_assert(offsetof(BtActStatus, jumpVelX) == 0x30);
+    static_assert(offsetof(BtActStatus, jumpVelY) == 0x34);
+    static_assert(offsetof(BtActStatus, jumpVelZ) == 0x38);
+    static_assert(offsetof(BtActStatus, jumping) == 0x40);
+    static_assert(offsetof(BtActStatus, groundGap) == 0x44);
+    static_assert(offsetof(BtActStatus, gauge) == 0x48);
+    static_assert(offsetof(BtActStatus, gaugeFullBlink) == 0x4C);
+    static_assert(offsetof(BtActStatus, shadowOn) == 0x54);
+    static_assert(offsetof(BtActStatus, weaponDrawn) == 0x58);
+    static_assert(offsetof(BtActStatus, effectStarted) == 0x5C);
+    static_assert(offsetof(BtActStatus, word60) == 0x60);
+    static_assert(offsetof(BtActStatus, padOn) == 0x64);
+    static_assert(offsetof(BtActStatus, half66) == 0x66);
+    static_assert(offsetof(BtActStatus, pushed) == 0x68);
+    static_assert(offsetof(BtActStatus, word6C) == 0x6C);
+    static_assert(offsetof(BtActStatus, attackProtect) == 0x70);
+    static_assert(offsetof(BtActStatus, tipX) == 0x80);
+    static_assert(offsetof(BtActStatus, tipY) == 0x84);
+    static_assert(offsetof(BtActStatus, tipZ) == 0x88);
+    static_assert(offsetof(BtActStatus, floorAttrB) == 0x90);
+    static_assert(offsetof(BtActStatus, floorAttrA) == 0x92);
+    static_assert(offsetof(BtActStatus, inHealZone) == 0x94);
+    static_assert(offsetof(BtActStatus, frozen) == 0x98);
+    static_assert(offsetof(BtActStatus, keepAnimated) == 0x9C);
+    static_assert(offsetof(BtActStatus, weaponEffectKind) == 0xA0);
+    static_assert(offsetof(BtActStatus, ozumondPending) == 0xA4);
+    static_assert(offsetof(BtActStatus, wordA8) == 0xA8);
+    static_assert(offsetof(BtActStatus, moveX) == 0xB4);
+    static_assert(offsetof(BtActStatus, moveZ) == 0xB8);
+    static_assert(offsetof(BtActStatus, moveDist) == 0xBC);
+    static_assert(offsetof(BtActStatus, dirX) == 0xC0);
+    static_assert(offsetof(BtActStatus, dirY) == 0xC4);
+    static_assert(offsetof(BtActStatus, dirZ) == 0xC8);
+    static_assert(offsetof(BtActStatus, dirW) == 0xCC);
+    static_assert(offsetof(BtActStatus, scriptVecX) == 0xD0);
+    static_assert(offsetof(BtActStatus, scriptVecY) == 0xD4);
+    static_assert(offsetof(BtActStatus, scriptVecZ) == 0xD8);
+    static_assert(offsetof(BtActStatus, sinceAttack) == 0xE0);
+    static_assert(offsetof(BtActStatus, charaChanged) == 0xE4);
+    static_assert(offsetof(BtActStatus, comboWindow) == 0xE8);
+    static_assert(offsetof(BtActStatus, comboQueued) == 0xF0);
+    static_assert(offsetof(BtActStatus, attackFacing) == 0xF4);
+    static_assert(offsetof(BtActStatus, comboTimer) == 0xF8);
+    static_assert(offsetof(BtActStatus, lungeX) == 0x100);
+    static_assert(offsetof(BtActStatus, lungeY) == 0x104);
+    static_assert(offsetof(BtActStatus, lungeZ) == 0x108);
+    static_assert(offsetof(BtActStatus, lungeW) == 0x10C);
+    static_assert(offsetof(BtActStatus, lungeSpeed) == 0x110);
+    static_assert(offsetof(BtActStatus, lungeDecay) == 0x114);
+    static_assert(offsetof(BtActStatus, shakeAmount) == 0x118);
+    static_assert(offsetof(BtActStatus, shakeDecay) == 0x11C);
+    static_assert(offsetof(BtActStatus, shakeOffset) == 0x120);
+    static_assert(offsetof(BtActStatus, shakeFrames) == 0x124);
+    static_assert(offsetof(BtActStatus, camFastFrames) == 0x128);
+    static_assert(offsetof(BtActStatus, hurtFrames) == 0x144);
+    static_assert(offsetof(BtActStatus, hurtShake) == 0x146);
+    static_assert(offsetof(BtActStatus, bombWait) == 0x148);
+    static_assert(offsetof(BtActStatus, gaugeGainBlock) == 0x14A);
+    static_assert(offsetof(BtActStatus, attackCooldown) == 0x14C);
+    // the dungeon's single battle and action state: the attacks, their gauge and combo, the motions asked, the move
+    constexpr uint32_t kBtActStatus = 0x1DC4480;
+    inline BtActStatus &btActStatus(uint8_t *ram) { return *Ptr<BtActStatus>{ram, kBtActStatus}; }
+    // </view BtActStatus>
+
+    // <view MenuAtoraSel>
+    // The Atla (georama parts) menu's state (MenuAtoraSel, 0x1DA80D0..0x1DA827C in .bss; src/atoramenu.cpp, atoratex.cpp, atoratip.cpp, optionmenu.cpp, saveusers.cpp, seiton.cpp), with the personal board embedded at 0x1DA80E4: a typed view.
+    struct MenuAtoraSel
+    {
+        uint32_t page; // + 0x00: the page (0 the parts board, 1 the tips)
+        uint32_t mode; // + 0x04: the menu's mode (InitMenuAtora1's first argument; 1 changes the choice's step)
+        uint32_t town; // + 0x08: the town (InitMenuAtora1's second argument)
+        uint16_t village; // + 0x0C: the village (half)
+        uint16_t part; // + 0x0E: the cursor's part within the village (half)
+        uint32_t listY; // + 0x10: the parts list's y (eased toward 146 - 130 x the part)
+        uint8_t gap014[0x4];
+        uint32_t boardKind; // + 0x18: the personal board's kind (board + 4; passed to PersonalRetMax)
+        uint32_t boardPage; // + 0x1C: the personal board's page (1 when the tips page opens)
+        uint32_t row; // + 0x20: the tips page's cursor (the personal board's cursor, 5 to a row)
+        uint32_t boardListY; // + 0x24: the personal board's list y (float bits, eased toward 127 - 40 x the scroll row)
+        uint8_t gap028[0x4];
+        uint32_t boardScroll; // + 0x2C: the personal board's first visible row
+        uint8_t gap030[0x10];
+        uint32_t tipList; // + 0x40: the tips' list (a pointer to halves, one tip number per row, -1 none; the sort's list)
+        uint8_t gap044[0x13A];
+        uint16_t choicePart; // + 0x17E: the part last chosen on the board (half; written, never read)
+        uint32_t vibeX; // + 0x180: the board's object's x (float bits, eased)
+        uint32_t vibeY; // + 0x184: the board's object's y (float bits, eased)
+        uint32_t vibeSpriteX; // + 0x188: the board's object's picture x in its texture (0x40, 0x60 or 0x80)
+        uint32_t step; // + 0x18C: the menu's step
+        uint32_t frames; // + 0x190: frames since the step began (counted in DrawMenuAtoraSelect)
+        uint16_t plateAlpha; // + 0x194: the parts' alpha (0..0x80, by the step; half)
+        uint8_t gap196[0x2];
+        uint16_t eventPart; // + 0x198: the part to open on with the event flag (half; read by InitMenuAtora1)
+        uint16_t eventFlag; // + 0x19A: the Atla event flag (half; Get/SetMenuAtraEventFlag)
+        uint8_t gap19C[0x8];
+        uint32_t savedMesBuff; // + 0x1A4: the message window's buffer before the menu (restored by ExitAtoraSelect)
+        uint8_t gap1A8[0x4];
+    };
+    static_assert(sizeof(MenuAtoraSel) == 0x1AC);
+    static_assert(offsetof(MenuAtoraSel, page) == 0x0);
+    static_assert(offsetof(MenuAtoraSel, mode) == 0x4);
+    static_assert(offsetof(MenuAtoraSel, town) == 0x8);
+    static_assert(offsetof(MenuAtoraSel, village) == 0xC);
+    static_assert(offsetof(MenuAtoraSel, part) == 0xE);
+    static_assert(offsetof(MenuAtoraSel, listY) == 0x10);
+    static_assert(offsetof(MenuAtoraSel, boardKind) == 0x18);
+    static_assert(offsetof(MenuAtoraSel, boardPage) == 0x1C);
+    static_assert(offsetof(MenuAtoraSel, row) == 0x20);
+    static_assert(offsetof(MenuAtoraSel, boardListY) == 0x24);
+    static_assert(offsetof(MenuAtoraSel, boardScroll) == 0x2C);
+    static_assert(offsetof(MenuAtoraSel, tipList) == 0x40);
+    static_assert(offsetof(MenuAtoraSel, choicePart) == 0x17E);
+    static_assert(offsetof(MenuAtoraSel, vibeX) == 0x180);
+    static_assert(offsetof(MenuAtoraSel, vibeY) == 0x184);
+    static_assert(offsetof(MenuAtoraSel, vibeSpriteX) == 0x188);
+    static_assert(offsetof(MenuAtoraSel, step) == 0x18C);
+    static_assert(offsetof(MenuAtoraSel, frames) == 0x190);
+    static_assert(offsetof(MenuAtoraSel, plateAlpha) == 0x194);
+    static_assert(offsetof(MenuAtoraSel, eventPart) == 0x198);
+    static_assert(offsetof(MenuAtoraSel, eventFlag) == 0x19A);
+    static_assert(offsetof(MenuAtoraSel, savedMesBuff) == 0x1A4);
+    // the Atla menu (the town's parts menu opened from the town's and the main menu)
+    constexpr uint32_t kMenuAtoraSel = 0x1DA80D0;
+    inline MenuAtoraSel &menuAtoraSel(uint8_t *ram) { return *Ptr<MenuAtoraSel>{ram, kMenuAtoraSel}; }
+    // </view MenuAtoraSel>
+
+    // <view DEnterMenu>
+    // The dungeon entry menu's state (DEnterMenu, 0x1DA8B80..0x1DA8D2C in .bss; src/dunenter.cpp): a typed view.
+    struct DEnterMenu
+    {
+        uint8_t dungeon; // + 0x00: the dungeon (InitDunEnterMenu's second argument; selects the name strip)
+        uint8_t top; // + 0x01: the floor list's first visible row
+        uint8_t cursor; // + 0x02: the cursor's floor
+        uint8_t lastFloor; // + 0x03: the last floor reached (InitDunEnterMenu's third argument; negative none)
+        uint32_t listY; // + 0x04: the floor list's y (float bits, eased toward 118 - 40 x the top row)
+        uint32_t thumbY; // + 0x08: the scroll bar thumb's y (float bits, eased toward 122 + 108 x top / floors)
+        uint8_t loaded; // + 0x0C: 0 until the menu's textures are loaded (the draw shows a black box until then)
+        uint8_t textureBlock; // + 0x0D: the menu's texture block number (InitDunEnterMenu's first argument)
+        uint8_t shown; // + 0x0E: set to 1 by InitDunEnterMenu (never read)
+        uint8_t floors; // + 0x0F: the number of floors on the list (the last floor reached + 1, within the dungeon's floors; 1 when none)
+        uint8_t picked; // + 0x10: the floor picked (the menu's result; DunEnterMenuLoop returns it)
+        uint8_t gap011[0x193];
+        uint16_t mode; // + 0x1A4: the menu's mode (0 idle, 1 opening, 2 closing, 3 opening on the last floor; half)
+        uint8_t gap1A6[0x2];
+        uint32_t frame; // + 0x1A8: frames in the opening or closing mode
+    };
+    static_assert(sizeof(DEnterMenu) == 0x1AC);
+    static_assert(offsetof(DEnterMenu, dungeon) == 0x0);
+    static_assert(offsetof(DEnterMenu, top) == 0x1);
+    static_assert(offsetof(DEnterMenu, cursor) == 0x2);
+    static_assert(offsetof(DEnterMenu, lastFloor) == 0x3);
+    static_assert(offsetof(DEnterMenu, listY) == 0x4);
+    static_assert(offsetof(DEnterMenu, thumbY) == 0x8);
+    static_assert(offsetof(DEnterMenu, loaded) == 0xC);
+    static_assert(offsetof(DEnterMenu, textureBlock) == 0xD);
+    static_assert(offsetof(DEnterMenu, shown) == 0xE);
+    static_assert(offsetof(DEnterMenu, floors) == 0xF);
+    static_assert(offsetof(DEnterMenu, picked) == 0x10);
+    static_assert(offsetof(DEnterMenu, mode) == 0x1A4);
+    static_assert(offsetof(DEnterMenu, frame) == 0x1A8);
+    // the dungeon entry menu (the floor list shown on entering a dungeon)
+    constexpr uint32_t kDEnterMenu = 0x1DA8B80;
+    inline DEnterMenu &dEnterMenu(uint8_t *ram) { return *Ptr<DEnterMenu>{ram, kDEnterMenu}; }
+    // </view DEnterMenu>
+
+    // <view OptionMenu>
+    // The options screen's state (OptionMenu, 0x1DA8A40..0x1DA8AC8 in .bss; src/optionmenu.cpp, savemenu.cpp, saveusers.cpp), its twelve rows' values at + 0x24 (the backup copy at + 0x54 is reached by index only): a typed view.
+    struct OptionMenu
+    {
+        uint32_t helpOff; // + 0x00: the help window off (InitMenuOption's first argument; 0 also sets the pad's repeat and menu mode)
+        uint8_t gap004[0x8];
+        uint32_t cursor; // + 0x0C: the cursor (tens the row 1..12, units the choice)
+        uint32_t mode; // + 0x10: the screen's mode (0 keys, 1 opening, 2 leaving)
+        uint32_t timer; // + 0x14: frames in the opening or leaving mode
+        uint32_t cursorX; // + 0x18: the cursor box's x (float bits, eased)
+        uint32_t cursorY; // + 0x1C: the cursor box's y (float bits, eased)
+        uint32_t tableX; // + 0x20: the options table's x (float bits, eased toward 136 or -424 by the cursor's column)
+        uint32_t menuCursorFlag; // + 0x24: row 1's value: the save's menu cursor flag (0 keeps the menus' cursors, else they are reset)
+        uint32_t vibration; // + 0x28: row 2's value: the config's + 0x1C (CGamePad::VibrationEnable is given it being 0 or less)
+        uint32_t messageSpeed; // + 0x2C: row 3's value: the config's + 0x10 (picks the message speed, EdInitMesParam)
+        uint32_t soundMode; // + 0x30: row 4's value: the config's + 0x14 (CSound::SetStereoMode's flag is set when it is 0)
+        uint32_t clockOption; // + 0x34: row 5's value: the config's + 0x8 (the town's clock is drawn when it is 0 or less)
+        uint32_t daySpeed; // + 0x38: row 6's value: the config's + 0xC (the town's day speed is halved when it is 0)
+        uint32_t minimapMode; // + 0x3C: row 7's value: the dungeon status's + 0x433C (3 no minimap; InitOptionFlag sets 1)
+        uint32_t damageNumbersB; // + 0x40: row 8's value: the config's + 0x28 (CHitValue::Draw skips one kind of damage number when it is 1)
+        uint32_t damageNumbersA; // + 0x44: row 9's value: the config's + 0x24 (CHitValue::Draw skips the hits whose + 0x48 is 2 when it is 1)
+        uint32_t targetLife; // + 0x48: row 10's value: the config's + 0x2C (DrawTargetLife draws the life bar when it is 0)
+        uint32_t monsterNames; // + 0x4C: row 11's value: the config's + 0x20 (MonsterNameDraw draws the names when it is 0)
+        uint32_t depthOfField; // + 0x50: row 12's value: the config's + 0x18 (the town's EdDrawDOF gets 1 when it is not 0, else 2)
+        uint8_t gap054[0x30];
+        uint16_t loaded; // + 0x84: 1 once the screen's textures are loaded (half)
+        uint16_t textureBlock; // + 0x86: the screen's texture block number (InitMenuOption's second argument; half)
+    };
+    static_assert(sizeof(OptionMenu) == 0x88);
+    static_assert(offsetof(OptionMenu, helpOff) == 0x0);
+    static_assert(offsetof(OptionMenu, cursor) == 0xC);
+    static_assert(offsetof(OptionMenu, mode) == 0x10);
+    static_assert(offsetof(OptionMenu, timer) == 0x14);
+    static_assert(offsetof(OptionMenu, cursorX) == 0x18);
+    static_assert(offsetof(OptionMenu, cursorY) == 0x1C);
+    static_assert(offsetof(OptionMenu, tableX) == 0x20);
+    static_assert(offsetof(OptionMenu, menuCursorFlag) == 0x24);
+    static_assert(offsetof(OptionMenu, vibration) == 0x28);
+    static_assert(offsetof(OptionMenu, messageSpeed) == 0x2C);
+    static_assert(offsetof(OptionMenu, soundMode) == 0x30);
+    static_assert(offsetof(OptionMenu, clockOption) == 0x34);
+    static_assert(offsetof(OptionMenu, daySpeed) == 0x38);
+    static_assert(offsetof(OptionMenu, minimapMode) == 0x3C);
+    static_assert(offsetof(OptionMenu, damageNumbersB) == 0x40);
+    static_assert(offsetof(OptionMenu, damageNumbersA) == 0x44);
+    static_assert(offsetof(OptionMenu, targetLife) == 0x48);
+    static_assert(offsetof(OptionMenu, monsterNames) == 0x4C);
+    static_assert(offsetof(OptionMenu, depthOfField) == 0x50);
+    static_assert(offsetof(OptionMenu, loaded) == 0x84);
+    static_assert(offsetof(OptionMenu, textureBlock) == 0x86);
+    // the options screen (the main menu's options)
+    constexpr uint32_t kOptionMenu = 0x1DA8A40;
+    inline OptionMenu &optionMenu(uint8_t *ram) { return *Ptr<OptionMenu>{ram, kOptionMenu}; }
+    // </view OptionMenu>
+
+    // <view ManualMenu>
+    // The in-game manual's state (ManualMenu, 0x1DAA870..0x1DAA8A4 in .bss; src/menumanual.cpp, saveusers.cpp): a typed view.
+    struct ManualMenu
+    {
+        uint16_t textureBlock0; // + 0x00: the manual's first texture block (half; the frame, loaded by SetManualMsgBuffer)
+        uint16_t textureBlock1; // + 0x02: the manual's second texture block (half; ManualImgEnter enters the page's images in it)
+        uint16_t textureBlock2; // + 0x04: the manual's third texture block (half; ManualImgEnter enters the page's images in it)
+        uint16_t loaded; // + 0x06: 1 once the manual's file and texture are loaded (half; set by SetManualMsgBuffer)
+        uint16_t imagesEntered; // + 0x08: 1 once the page's images are entered, 0 while they load (half; ManualImgLoad clears it)
+        uint8_t gap00A[0x2];
+        uint16_t step; // + 0x0C: the manual's step (half; 0 buffer, 1 exit, 2 contents, 3 images entering, 4 page, 5 wait)
+        uint8_t gap00E[0x2];
+        uint32_t part; // + 0x10: the manual's part
+        uint32_t page; // + 0x14: the manual's page within the part
+        uint8_t gap018[0x4];
+        uint32_t imageX; // + 0x1C: the page images' x (eased toward -640 x the picture's index)
+        uint32_t word20; // + 0x20: cleared by ManualImgLoad (used by ManualImgLoad, never read)
+        uint16_t image; // + 0x24: the image number within the page (half; adds to the page's message number)
+        uint16_t pictureIndex; // + 0x26: the shown picture's index among the part's pictures (half)
+        uint8_t gap028[0x8];
+        uint32_t readBuffer; // + 0x30: the buffer the page's images are read into (placed after the manual's file)
+    };
+    static_assert(sizeof(ManualMenu) == 0x34);
+    static_assert(offsetof(ManualMenu, textureBlock0) == 0x0);
+    static_assert(offsetof(ManualMenu, textureBlock1) == 0x2);
+    static_assert(offsetof(ManualMenu, textureBlock2) == 0x4);
+    static_assert(offsetof(ManualMenu, loaded) == 0x6);
+    static_assert(offsetof(ManualMenu, imagesEntered) == 0x8);
+    static_assert(offsetof(ManualMenu, step) == 0xC);
+    static_assert(offsetof(ManualMenu, part) == 0x10);
+    static_assert(offsetof(ManualMenu, page) == 0x14);
+    static_assert(offsetof(ManualMenu, imageX) == 0x1C);
+    static_assert(offsetof(ManualMenu, word20) == 0x20);
+    static_assert(offsetof(ManualMenu, image) == 0x24);
+    static_assert(offsetof(ManualMenu, pictureIndex) == 0x26);
+    static_assert(offsetof(ManualMenu, readBuffer) == 0x30);
+    // the in-game manual (the main menu's manual screen)
+    constexpr uint32_t kManualMenu = 0x1DAA870;
+    inline ManualMenu &manualMenu(uint8_t *ram) { return *Ptr<ManualMenu>{ram, kManualMenu}; }
+    // </view ManualMenu>
+
+    // <view ShopDataMove>
+    // The shop's moving icon (ShopDataMove, a ShopIconMove at 0x1D90280..0x1D9038C in .bss; src/itemshop.cpp), with a copy of the item's data (248 bytes, MENU_ITEMDATA) at + 0x14: a typed view.
+    struct ShopDataMove
+    {
+        uint8_t gap000[0x2];
+        uint16_t half02; // + 0x02: only set to -1 (ShopMenuInit, ChargeShopKey, ItemShopKey2); never read
+        uint16_t destSlot; // + 0x04: the slot the icon goes to (half; the bag's or the party's by the half at + 0: nonzero the bag's, 0 the party's; -1 none)
+        uint16_t boardSlot; // + 0x06: the board slot the icon sets out for (half; 5 to a row, its place from it; -1 none)
+        uint32_t x; // + 0x08: the icon's x (float bits, eased a quarter of the way a frame)
+        uint32_t y; // + 0x0C: the icon's y (float bits, eased a quarter of the way a frame)
+        uint16_t item; // + 0x10: the moving item's number (half; -1 none; below 81 it is not moved)
+        uint8_t gap012[0xFA];
+    };
+    static_assert(sizeof(ShopDataMove) == 0x10C);
+    static_assert(offsetof(ShopDataMove, half02) == 0x2);
+    static_assert(offsetof(ShopDataMove, destSlot) == 0x4);
+    static_assert(offsetof(ShopDataMove, boardSlot) == 0x6);
+    static_assert(offsetof(ShopDataMove, x) == 0x8);
+    static_assert(offsetof(ShopDataMove, y) == 0xC);
+    static_assert(offsetof(ShopDataMove, item) == 0x10);
+    // the shop's moving icon (an item flying between the shop's bag and the party)
+    constexpr uint32_t kShopDataMove = 0x1D90280;
+    inline ShopDataMove &shopDataMove(uint8_t *ram) { return *Ptr<ShopDataMove>{ram, kShopDataMove}; }
+    // </view ShopDataMove>
+
+    // <view EdMoveCharaInfo>
+    // The town's player move info (EdMoveCharaInfo, 0x1D19670..0x1D19720 in .bss; src/editin.cpp, editmain.cpp, edmovechara.cpp), filled by MoveChara (the town) or MoveCharacter (an interior) for EdMoveChara, with the event's parameter block at + 0x30..0x84: a typed view.
+    struct EdMoveCharaInfo
+    {
+        uint32_t scale; // + 0x00: a float (bits): the town's clock (editNowTime) or the interior's scale; passed as the float to EdGetEvent and EdEventPointCpPoly
+        uint32_t chara; // + 0x04: the player's character (edChara in the town, interiorChara inside)
+        uint32_t camera; // + 0x08: the camera EdMoveChara follows and turns with (CCameraFollow: SetFollow, SetAngle, SetHeight, SetDistance)
+        uint32_t viewCamera; // + 0x0C: the second camera that takes the first one's eye and reference (CCamera::SetPos, SetRef)
+        uint32_t eventLock; // + 0x10: the event lock (the town's edEventLock; 0 inside): EdMoveChara sets the key lock's bit 0 when it is not 0
+        uint8_t gap014[0x4];
+        uint32_t inside; // + 0x18: 1 in an interior (MoveCharacter), 0 in the town (MoveChara)
+        uint32_t ground; // + 0x1C: the town's ground (CEditGround; editGround; set by MoveChara only)
+        uint32_t parts; // + 0x20: the interior's parts table (96 bytes a part; set by MoveCharacter only)
+        uint32_t partsNum; // + 0x24: the number of parts in the table (interiorPartsNum; set by MoveCharacter only)
+        uint32_t eventHit; // + 0x28: 1 when EdGetEvent found an event point this frame (cleared each frame by EdMoveChara)
+        uint8_t gap02C[0x54];
+        uint32_t eventPoint; // + 0x80: the found event's point (the parameter block's pointer; MoveChara compares its name)
+        uint8_t gap084[0xC];
+        uint32_t eventPoints; // + 0x90: the event points' table (the town's map list + 0x23260, the interior's info + 0x2B30)
+        uint32_t eventPointsNum; // + 0x94: the number of event points in the table (the interior's is 32)
+        uint32_t event; // + 0x98: the event to run (RunEvent; -1 none; left by EdMoveChara)
+        uint32_t systemEvent; // + 0x9C: the system event to run (RunSystemEvent; -1 none; left by EdMoveChara)
+        uint32_t started; // + 0xA0: nonzero when EdMoveChara started a talk or an event this frame (read when neither event is set)
+        uint32_t modeFlag; // + 0xA4: 1 when the game mode is 0x10 (set by MoveChara; EdMoveChara branches on it)
+        uint32_t motionTimeB; // + 0xA8: a motion time (float bits) EdMoveChara leaves for MoveChara's CheckMotionTime (its second argument)
+        uint32_t motionTimeA; // + 0xAC: a motion time (float bits) EdMoveChara leaves for MoveChara's CheckMotionTime (its first argument)
+    };
+    static_assert(sizeof(EdMoveCharaInfo) == 0xB0);
+    static_assert(offsetof(EdMoveCharaInfo, scale) == 0x0);
+    static_assert(offsetof(EdMoveCharaInfo, chara) == 0x4);
+    static_assert(offsetof(EdMoveCharaInfo, camera) == 0x8);
+    static_assert(offsetof(EdMoveCharaInfo, viewCamera) == 0xC);
+    static_assert(offsetof(EdMoveCharaInfo, eventLock) == 0x10);
+    static_assert(offsetof(EdMoveCharaInfo, inside) == 0x18);
+    static_assert(offsetof(EdMoveCharaInfo, ground) == 0x1C);
+    static_assert(offsetof(EdMoveCharaInfo, parts) == 0x20);
+    static_assert(offsetof(EdMoveCharaInfo, partsNum) == 0x24);
+    static_assert(offsetof(EdMoveCharaInfo, eventHit) == 0x28);
+    static_assert(offsetof(EdMoveCharaInfo, eventPoint) == 0x80);
+    static_assert(offsetof(EdMoveCharaInfo, eventPoints) == 0x90);
+    static_assert(offsetof(EdMoveCharaInfo, eventPointsNum) == 0x94);
+    static_assert(offsetof(EdMoveCharaInfo, event) == 0x98);
+    static_assert(offsetof(EdMoveCharaInfo, systemEvent) == 0x9C);
+    static_assert(offsetof(EdMoveCharaInfo, started) == 0xA0);
+    static_assert(offsetof(EdMoveCharaInfo, modeFlag) == 0xA4);
+    static_assert(offsetof(EdMoveCharaInfo, motionTimeB) == 0xA8);
+    static_assert(offsetof(EdMoveCharaInfo, motionTimeA) == 0xAC);
+    // the player move's in and out record (MoveChara fills it in the town, MoveCharacter in an interior; EdMoveChara reads it and leaves the events in it)
+    constexpr uint32_t kEdMoveCharaInfo = 0x1D19670;
+    inline EdMoveCharaInfo &edMoveCharaInfo(uint8_t *ram) { return *Ptr<EdMoveCharaInfo>{ram, kEdMoveCharaInfo}; }
+    // </view EdMoveCharaInfo>
+
     // </views>
 }

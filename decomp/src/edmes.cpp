@@ -86,7 +86,7 @@ namespace dc::game
         if (sd(r[9].ud[0]) >= 0)
         {
             r[1].ud[0] = 0x1d20000;
-            word(call, 0x1d24338) = r[9].uw[0];
+            editSystemMes(call.ram).number = r[9].uw[0];
         }
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = kWindow;
@@ -309,7 +309,7 @@ namespace dc::game
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870, r[5].ud[0] = 0;
         r[1].ud[0] = 0x1d20000;
-        r[6].ud[0] = sx(word(call, 0x1d2435c));
+        r[6].ud[0] = sx(editSystemMes(call.ram).fontTexture);
         if (call.callGuest(8, 0x133070, 0x173794))
             return;
     font:

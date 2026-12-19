@@ -347,10 +347,10 @@ namespace dc::game
             return;
     targeted:
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc448c) = 0;
+        btActStatus(call.ram).motion = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc451c) = 1;
+        btActStatus(call.ram).keepAnimated = 1;
         w.btEscapeStep = 0;
         if (call.callGuest(8, 0x1dbe970, 0x1d3d2c))
             return;
@@ -673,7 +673,7 @@ namespace dc::game
     loaded:
         world().btItemModel = r[2].uw[0];
         r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(word(call, 0x1ea1ddc));
+        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = sx(0x29c728);
         if (call.callGuest(8, 0x128700, 0x1d3744)) // CFrame::SearchFrame
@@ -805,10 +805,10 @@ namespace dc::game
         goto out;
     step2:
         r[1].ud[0] = 0x1ea0000;
-        r[2].ud[0] = sx(word(call, 0x1ea2064));
+        r[2].ud[0] = sx(charaMain(call.ram).keyData);
         f[0] = word(call, r[2].uw[0] + 0x224);
         f[1] = bozo::ps2f::fromInt(f[0]);
-        f[2] = word(call, 0x1ea2010);
+        f[2] = charaMain(call.ram).word2F0;
         r[2].ud[0] = 0x3f000000;
         f[0] = 0x3f000000; // 0.5f
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
@@ -1148,7 +1148,7 @@ namespace dc::game
             return;
     playerLoaded:
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc44d4) = 0;
+        btActStatus(call.ram).shadowOn = 0;
         r[5].ud[0] = sx(w.btAtraShortEffect);
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = sx(kAtlaModel);
@@ -1434,7 +1434,7 @@ namespace dc::game
     step5:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc44d4) = 1;
+        btActStatus(call.ram).shadowOn = 1;
         if (call.callGuest(8, 0x1600d0, 0x1d31c8)) // ClearSystemMes
             return;
     cleared:
@@ -1663,7 +1663,7 @@ namespace dc::game
             return;
     playerLoaded:
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc44d4) = 0;
+        btActStatus(call.ram).shadowOn = 0;
         nextStep();
     trial0:
         if (call.callGuest(8, kAutoCam, 0x1d254c))
@@ -1861,7 +1861,7 @@ namespace dc::game
             goto out;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc44d4) = 1;
+        btActStatus(call.ram).shadowOn = 1;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         r[5].ud[0] = 0x1c;
@@ -2590,7 +2590,7 @@ namespace dc::game
             return;
     playerLoaded:
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc44d4) = 0;
+        btActStatus(call.ram).shadowOn = 0;
         nextStep();
     trial0:
         if (call.callGuest(8, kAutoCam, 0x1d1904))
@@ -2849,7 +2849,7 @@ namespace dc::game
             goto out;
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, 0x1dc44d4) = 1;
+        btActStatus(call.ram).shadowOn = 1;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         r[5].ud[0] = 0x1c;

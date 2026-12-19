@@ -10,6 +10,7 @@
 // eventItemPack, eventItemBlock, eventItemLoaded).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -859,7 +860,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             world().cursorVibeCnt = 0;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da3a24) = r[16].uw[0];
+        commonMenuMes2(call.ram).alpha = r[16].uw[0];
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(0x294140); // the message's offsets by the language, (x, y) bytes
         r[6].ud[0] = sx(call.sp() + 0x190);
@@ -906,7 +907,7 @@ namespace dc::game
         if (r[2].ud[0] != r[5].ud[0])
             goto helpDrawn;
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da224c));
+        r[2].ud[0] = sx(commonMenuMes1(call.ram).mesId);
         if (r[2].ud[0] == r[5].ud[0])
             goto made;
         r[2].ud[0] = 0x1da0000;
@@ -920,7 +921,7 @@ namespace dc::game
     faded:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1da0000;
-        word(call, 0x1da0c28) = 1;
+        commonMenuMes1(call.ram).fitToText = 1;
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(0x1da0b90);
         r[5].ud[0] = 0xdc;
@@ -1579,7 +1580,7 @@ namespace dc::game
                 r[5] = {};
         }
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(word(call, 0x1da3a0c));
+        r[2].ud[0] = sx(commonMenuMes2(call.ram).mesId);
         if (r[2].ud[0] != r[5].ud[0])
         {
             r[2].ud[0] = 0x1da0000;

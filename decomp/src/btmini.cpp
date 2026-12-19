@@ -808,7 +808,7 @@ namespace dc::game
         r[2].ud[0] = sx(charaMain(call.ram).keyData);
         f[0] = word(call, r[2].uw[0] + 0x224);
         f[1] = bozo::ps2f::fromInt(f[0]);
-        f[2] = charaMain(call.ram).word2F0;
+        f[2] = charaMain(call.ram).motionFrame;
         r[2].ud[0] = 0x3f000000;
         f[0] = 0x3f000000; // 0.5f
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);

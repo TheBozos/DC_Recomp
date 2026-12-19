@@ -901,7 +901,7 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1d50000;
-        word(call, 0x1d49050) = r[2].uw[0];
+        sceneData(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d4908c;
         r[5] = {};
@@ -941,7 +941,7 @@ namespace dc::game
     L2a08b4:
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d48fb0;
-        r[25].ud[0] = sx(word(call, 0x1d49050));
+        r[25].ud[0] = sx(sceneData(call.ram).vtable);
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a08cc))
             return;

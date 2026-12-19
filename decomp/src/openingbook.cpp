@@ -1,7 +1,7 @@
 // The opening's book (OpeningBookKey, a frame of it): its file read, the text window made, the pages faded in and
 // out, then the hero's name entered. The menu buffer's place in the book's file left guest RAM for the native world
 // (world.h: openingBookBuffer); this routine is its only reader and writer. The book's own state (0x1DABC70..7C,
-// halfwords) is the typed record world().openBook; the message object (ClsMes at 0x1DA2350) stays in guest memory.
+// halfwords) is the typed record world().openBook (half1 reaches it as the original does); the message object (ClsMes at 0x1DA2350) stays in guest memory.
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -38,10 +38,21 @@ namespace dc::game
             call.ctx->r[1].ud[0] = base;
             return word(call, base + static_cast<uint32_t>(off));
         }
+        // The book's halfwords (world().openBook) as the original reaches them: at (r1) with r1 = kBook.
         int16_t &half1(const Call &call, int32_t off)
         {
             call.ctx->r[1].ud[0] = kBook;
-            return *Ptr<int16_t>{call.ram, kBook + static_cast<uint32_t>(off)};
+            OpenBook &b = world().openBook;
+            switch (off)
+            {
+            case kMade: return b.shown;
+            case kFile: return b.textureBlock;
+            case kName: return b.nameKind;
+            case kPage: return b.page;
+            case kStep: return b.step;
+            case kTimer: return b.fade;
+            default: return b.windowWord; // kAlpha
+            }
         }
     }
 
@@ -513,13 +524,13 @@ namespace dc::game
         world().openBook.textureBlock = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
         r[1].ud[0] = 0x1db0000;
-        world().openBook.half04 = static_cast<uint16_t>(r[3].uw[0]);
+        world().openBook.nameKind = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1db0000;
         world().openBook.shown = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1db0000;
         world().openBook.step = static_cast<uint16_t>(0);
         r[1].ud[0] = 0x1db0000;
-        world().openBook.half06 = static_cast<uint16_t>(0);
+        world().openBook.page = static_cast<uint16_t>(0);
         r[3].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
         world().openBook.fade = static_cast<uint16_t>(r[3].uw[0]);

@@ -92,7 +92,7 @@ namespace dc::game
         call.open(0xf0, saves);
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1ea0000;
-        f[20] = charaMain(call.ram).word2F0;
+        f[20] = charaMain(call.ram).motionFrame;
         r[2].ud[0] = sx(world().dunPlayerChara);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
         r[2].ud[0] = 0x2a0000;
@@ -1135,7 +1135,7 @@ namespace dc::game
         w.dunBattleTold = r[3].uw[0];
         r[2].ud[0] = 0x43080000;
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = r[2].uw[0];
+        charaMain(call.ram).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1dc0000;
         btActStatus(call.ram).comboWindow = 0;
         r[1].ud[0] = 0x1dc0000;
@@ -1361,7 +1361,7 @@ namespace dc::game
         word(call, call.sp() + 0x4) = f[21];
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1ea0000;
-        f[20] = charaMain(call.ram).word2F0;
+        f[20] = charaMain(call.ram).motionFrame;
         r[2].ud[0] = sx(world().nowWeaponHave);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
         r[4].ud[0] = 8;
@@ -3067,7 +3067,7 @@ namespace dc::game
         f[0] = word(call, r[4].uw[0] + 0x100);
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = f[0];
+        charaMain(call.ram).motionFrame = f[0];
     L242e84:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
@@ -3105,7 +3105,7 @@ namespace dc::game
         f[0] = word(call, r[2].uw[0] + 0x30);
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = f[0];
+        charaMain(call.ram).motionFrame = f[0];
         r[4].ud[0] = 0x1a6;
         r[5].ud[0] = sx(0xffffffff);
         r[6] = {};
@@ -3146,7 +3146,7 @@ namespace dc::game
         f[0] = word(call, r[4].uw[0] + 0x190);
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = f[0];
+        charaMain(call.ram).motionFrame = f[0];
     L242fa0:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
@@ -3177,7 +3177,7 @@ namespace dc::game
         f[0] = word(call, r[3].uw[0] + 0x110);
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = f[0];
+        charaMain(call.ram).motionFrame = f[0];
     L243014:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
@@ -3281,7 +3281,7 @@ namespace dc::game
         w.dunBattleTold = r[5].uw[0];
         r[2].ud[0] = 0x43080000;
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = r[2].uw[0];
+        charaMain(call.ram).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1dc0000;
         btActStatus(call.ram).comboWindow = 0;
         r[1].ud[0] = 0x1dc0000;
@@ -3397,7 +3397,7 @@ namespace dc::game
         w.dunBattleTold = r[3].uw[0];
         r[2].ud[0] = 0x43080000;
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = r[2].uw[0];
+        charaMain(call.ram).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1dc0000;
         btActStatus(call.ram).comboWindow = 0;
         r[1].ud[0] = 0x1dc0000;
@@ -3469,7 +3469,7 @@ namespace dc::game
         call.open(0xe0, saves);
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1ea0000;
-        f[20] = charaMain(call.ram).word2F0;
+        f[20] = charaMain(call.ram).motionFrame;
         r[2].ud[0] = sx(world().nowWeaponHave);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
         r[4].ud[0] = 8;

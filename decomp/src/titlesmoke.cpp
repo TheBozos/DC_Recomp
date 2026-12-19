@@ -8,6 +8,7 @@
 // are passed.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -219,7 +220,7 @@ namespace dc::game
         r[6].ud[0] = sx(call.sp() + 0x110);
         copy128(call, 2, 0x1dd6680, call.sp() + 0x110);
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, 0x1de1b00));
+        r[3].ud[0] = sx(opScript(call.ram).step);
         r[2].ud[0] = 0x13;
         r[4].ud[0] = sx(p + 0x20);
         if (r[3].ud[0] == r[2].ud[0])
@@ -916,7 +917,7 @@ namespace dc::game
         goto L1dc35a0;
     L1dc3528:
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = sx(word(call, 0x1de1b18));
+        r[2].ud[0] = sx(opScript(call.ram).act);
         r[1].ud[0] = sd(r[2].ud[0]) < 7 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1dc3554;
@@ -1094,7 +1095,7 @@ namespace dc::game
             return;
     L1dc3788:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, 0x1de1b18));
+        r[3].ud[0] = sx(opScript(call.ram).act);
         r[2].ud[0] = 7;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1dc3814;

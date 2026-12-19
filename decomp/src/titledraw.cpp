@@ -6,6 +6,7 @@
 // titleMenuShown, titleBlink..., titleSpin, titleStartAlpha, titleStartWait, atraLightPhase); RushInit sets most of
 // them.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -61,14 +62,14 @@ namespace dc::game
         call.open(0xc0, saves);
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1df0000;
-        f[1] = word(call, 0x1df2530);
+        f[1] = opChara(call.ram, 2).motionFrame;
         r[3].ud[0] = 0x42200000;
         f[0] = 0x42200000; // 40
         call.leaveCondition(bozo::ps2f::lt(f[1], f[0]));
         if (bozo::ps2f::lt(f[1], f[0]))
             goto out;
         r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, 0x1df22fc));
+        r[4].ud[0] = sx(opChara(call.ram, 2).rootFrame);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1de0498);
         if (call.callGuest(8, 0x128700, 0x1dcd220)) // CFrame::SearchFrame
@@ -94,7 +95,7 @@ namespace dc::game
             return;
     positioned:
         r[1].ud[0] = 0x1df0000;
-        r[2].ud[0] = sx(word(call, 0x1deff9c));
+        r[2].ud[0] = sx(opChara(call.ram, 0).rootFrame);
         world().titleCamera = r[2].uw[0];
         r[2].ud[0] = sx(world().titleCamera);
         r[4].ud[0] = sx(call.sp() + 0x50);
@@ -697,7 +698,7 @@ namespace dc::game
         else
         {
             r[1].ud[0] = 0x1e00000;
-            r[4].ud[0] = sx(word(call, 0x1dfc22c));
+            r[4].ud[0] = sx(opChara(call.ram, 11).rootFrame);
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = sx(0x1ddfe10);
             if (call.callGuest(8, 0x128700, 0x1dc6980))
@@ -1068,7 +1069,7 @@ namespace dc::game
             return;
     reloaded:
         r[1].ud[0] = 0x1e00000;
-        r[4].ud[0] = sx(word(call, 0x1dfc22c));
+        r[4].ud[0] = sx(opChara(call.ram, 11).rootFrame);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1ddfe10);
         if (call.callGuest(8, 0x128700, 0x1dc66d4)) // CFrame::SearchFrame
@@ -1083,7 +1084,7 @@ namespace dc::game
             return;
     matrix1:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, 0x1de1b00));
+        r[3].ud[0] = sx(opScript(call.ram).step);
         r[2].ud[0] = 0x70;
         if (r[3].ud[0] != 0x70)
             goto king;
@@ -1121,10 +1122,10 @@ namespace dc::game
             return;
     a6:
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2df48) = 0;
-        word(call, 0x1e2df44) = 0;
+        titleEffect(call.ram).motionNo = 0;
+        titleEffect(call.ram).motionFlags = 0;
         r[2].ud[0] = 0xffffffffbf800000ull;
-        word(call, 0x1e2df40) = r[2].uw[0];
+        titleEffect(call.ram).motionOverride = r[2].uw[0];
         r[2].ud[0] = sx(world().opPause);
         if (r[2].ud[0] == 0)
         {

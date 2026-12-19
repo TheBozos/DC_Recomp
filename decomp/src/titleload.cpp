@@ -4,6 +4,7 @@
 // titleEffectBuffer, titleShadowModel); the group itself (gp - 0x6728) stays, its address is taken.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -141,7 +142,7 @@ namespace dc::game
         }
         r[2].ud[0] = 0x42e60000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1380) = 0x42e60000; // 115
+        opChara(call.ram, 1).motionFrame = 0x42e60000; // 115
     setWait:
         if (call.callGuest(8, kWaitLoading, set == 0 ? 0x1db5528 : 0x1db55ac))
             return;
@@ -189,7 +190,7 @@ namespace dc::game
         }
         copy16(call, 0x1dd6400, call.sp() + 0x160);
         r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, 0x1df7b6c));
+        r[4].ud[0] = sx(opChara(call.ram, 7).rootFrame);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1dddd28);
         if (call.callGuest(8, 0x128700, 0x1db5654)) // CFrame::SearchFrame
@@ -220,7 +221,7 @@ namespace dc::game
             return;
     modelLoaded:
         r[1].ud[0] = 0x1e20000;
-        word(call, 0x1e1e57c) = r[2].uw[0];
+        titleCloudSky(call.ram).rootFrame = r[2].uw[0];
         f[12] = 0;
         r[2].ud[0] = 0x42480000;
         f[13] = 0x42480000; // 50
@@ -411,7 +412,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(word(call, 0x1e2e9dc));
+        r[4].ud[0] = sx(titleScript(call.ram).dataLoad);
         r[3].ud[0] = sx(0xffffffff);
         if (r[4].ud[0] == r[3].ud[0])
             goto L1dcb2dc;
@@ -427,7 +428,7 @@ namespace dc::game
         }
     L1dcb2dc:
         r[1].ud[0] = 0x1e30000;
-        r[5].ud[0] = sx(word(call, 0x1e2e9dc));
+        r[5].ud[0] = sx(titleScript(call.ram).dataLoad);
         r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1dcb444;
@@ -550,9 +551,9 @@ namespace dc::game
     L1dcb444:
         r[4].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9dc) = r[4].uw[0];
+        titleScript(call.ram).dataLoad = r[4].uw[0];
         r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(word(call, 0x1e2e9e0));
+        r[3].ud[0] = sx(titleScript(call.ram).initAct);
         if (r[3].ud[0] == r[4].ud[0])
             goto L1dcb478;
     L1dcb460:
@@ -569,7 +570,7 @@ namespace dc::game
             return;
     L1dcb478:
         r[1].ud[0] = 0x1e30000;
-        r[5].ud[0] = sx(word(call, 0x1e2e9e0));
+        r[5].ud[0] = sx(titleScript(call.ram).initAct);
         r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L1dcb540;
@@ -652,7 +653,7 @@ namespace dc::game
     L1dcb540:
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9e0) = r[3].uw[0];
+        titleScript(call.ram).initAct = r[3].uw[0];
         goto out;
     out:
         call.close(0x10, saves);
@@ -754,7 +755,7 @@ namespace dc::game
             return;
     L1db79dc:
         r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, 0x1df22fc));
+        r[4].ud[0] = sx(opChara(call.ram, 2).rootFrame);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddf40;
         if (call.callGuest(8, 0x128700, 0x1db79f4)) // CFrame::SearchFrame
@@ -775,7 +776,7 @@ namespace dc::game
             return;
     L1db7a24:
         r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, 0x1df22fc));
+        r[4].ud[0] = sx(opChara(call.ram, 2).rootFrame);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddf48;
         if (call.callGuest(8, 0x128700, 0x1db7a3c)) // CFrame::SearchFrame
@@ -856,7 +857,7 @@ namespace dc::game
             return;
     L1dd1500:
         r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(word(call, 0x1e2e9c0));
+        r[3].ud[0] = sx(titleScript(call.ram).step);
         r[2].ud[0] = 0x12;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dd1524;
@@ -866,11 +867,11 @@ namespace dc::game
             return;
     L1dd1524:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = byte(call, 0x1e2ea24);
+        r[2].ud[0] = titleScript(call.ram).entry1On;
         if (r[2].ud[0] == 0)
             goto L1dd1570;
         r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1e3d011)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot1));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0;
@@ -888,11 +889,11 @@ namespace dc::game
             return;
     L1dd1570:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = byte(call, 0x1e2ea58);
+        r[2].ud[0] = titleScript(call.ram).entry2On;
         if (r[2].ud[0] == 0)
             goto L1dd15bc;
         r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1e3d012)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot2));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0;
@@ -910,7 +911,7 @@ namespace dc::game
             return;
     L1dd15bc:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = byte(call, 0x1e2e9f0);
+        r[2].ud[0] = titleScript(call.ram).entry0On;
         if (r[2].ud[0] == 0)
             goto L1dd1714;
         r[4].ud[0] = sx(call.sp() + 0x20);
@@ -988,7 +989,7 @@ namespace dc::game
             return;
     L1dd16c4:
         r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1e3d010)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot0));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0;

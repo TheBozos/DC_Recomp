@@ -7,6 +7,7 @@
 // and positions left guest RAM for the native world (world.h: titleTexAnime..., titleTexAnim..., cloudScroll...).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -600,7 +601,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
         f[0] = word(call, r[3].uw[0]);
         r[1].ud[0] = 0x1de0000;
-        f[1] = word(call, 0x1de1fe4);
+        f[1] = opScript(call.ram).motionSpeed;
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
             call.leaveCondition(c);

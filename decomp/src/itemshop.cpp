@@ -10622,7 +10622,7 @@ namespace dc::game
         f[2] = word(call, call.sp() + 0x14);
         f[1] = gpWord(call, -0x7e90);
         r[1].ud[0] = 0x1d90000;
-        f[0] = menuCharaFrame(call.ram).wordB4;
+        f[0] = menuCharaFrame(call.ram).shopTalkScale;
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         f[0] = bozo::fadd(call.ctx, f[2], f[0]);
         word(call, call.sp() + 0x14) = f[0];

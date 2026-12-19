@@ -123,8 +123,8 @@ namespace dc::decomp
     {
         int16_t shown = 0;        // + 0x00: the book is drawn while it is set (OpeningBookDraw); cleared at the start
         int16_t textureBlock = 0; // + 0x02: the book's texture block (the start's argument's first half; MenuTextureReload's)
-        int16_t half04 = 0;       // + 0x04: the argument's half at + 4
-        int16_t half06 = 0;       // + 0x06: cleared at the start
+        int16_t nameKind = 0;     // + 0x04: the argument's half at + 4: the name entry's argument (InitNameRegist's)
+        int16_t page = 0;         // + 0x06: the book's page (cleared at the start, stepped as the pages turn)
         int16_t step = 0;         // + 0x08: the book's step (its frame switches on it)
         int16_t fade = 0;         // + 0x0A: the menu's fade (0x80 at the start; AllFadeForMenu's)
         int16_t windowWord = 0;   // + 0x0C: copied into the message window (ClsMes at 0x1DA2350, its word at + 0x16D4); cleared at the start

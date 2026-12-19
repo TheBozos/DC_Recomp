@@ -804,7 +804,7 @@ namespace dc::game
         f[0] = word(call, r[2].uw[0] + 0x60);
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = f[0];
+        charaMain(call.ram).motionFrame = f[0];
         goto L1dbba74;
     L1dbba48:
         r[2].ud[0] = 4;
@@ -817,7 +817,7 @@ namespace dc::game
         f[0] = word(call, r[2].uw[0] + 0x40);
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = f[0];
+        charaMain(call.ram).motionFrame = f[0];
     L1dbba74:
         r[2].ud[0] = 1;
         world().dunBattleTold = r[2].uw[0];
@@ -1057,7 +1057,7 @@ namespace dc::game
         f[0] = word(call, r[2].uw[0] + 0x40);
         f[0] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word2F0 = f[0];
+        charaMain(call.ram).motionFrame = f[0];
     L1dbbde4:
         r[2].ud[0] = 1;
         world().dunBattleTold = r[2].uw[0];
@@ -1457,7 +1457,7 @@ namespace dc::game
         charaMain(call.ram).frameHeld = r[2].uw[0];
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).word330 = r[2].uw[0];
+        charaMain(call.ram).heldMode = r[2].uw[0];
         goto L1db77b0;
     L1db77a8:
         r[1].ud[0] = 0x1ea0000;
@@ -3123,7 +3123,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] + call.sp());
         f[20] = word(call, r[3].uw[0] + 0x20);
         r[1].ud[0] = 0x1ea0000;
-        f[21] = charaMain(call.ram).word2F0;
+        f[21] = charaMain(call.ram).motionFrame;
         {
             const bool c = bozo::ps2f::lt(f[21], f[20]);
             call.leaveCondition(c);
@@ -3184,7 +3184,7 @@ namespace dc::game
         f[0] = word(call, r[3].uw[0] + 0x1c4);
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1ea0000;
-        f[2] = charaMain(call.ram).word2F0;
+        f[2] = charaMain(call.ram).motionFrame;
         r[3].ud[0] = 0x3f800000;
         f[0] = r[3].uw[0];
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
@@ -3858,7 +3858,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] + call.sp());
         f[1] = word(call, r[3].uw[0] + 0x60);
         r[1].ud[0] = 0x1ea0000;
-        f[2] = charaMain(call.ram).word2F0;
+        f[2] = charaMain(call.ram).motionFrame;
         {
             const bool c = bozo::ps2f::lt(f[2], f[1]);
             call.leaveCondition(c);
@@ -4092,7 +4092,7 @@ namespace dc::game
         f[0] = word(call, r[3].uw[0] + 0x1b4);
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[1].ud[0] = 0x1ea0000;
-        f[2] = charaMain(call.ram).word2F0;
+        f[2] = charaMain(call.ram).motionFrame;
         r[3].ud[0] = 0x40000000;
         f[0] = r[3].uw[0];
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);

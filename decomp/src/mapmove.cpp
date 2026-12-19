@@ -665,7 +665,7 @@ namespace dc::game
     L2085a4:
         r[20] = {};
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(menuCharaFrame(call.ram).wordC70);
+        r[3].ud[0] = sx(menuCharaFrame(call.ram).motionState);
         r[2].ud[0] = 3;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2085e0;

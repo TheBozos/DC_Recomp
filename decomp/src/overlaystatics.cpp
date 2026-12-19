@@ -269,7 +269,7 @@ namespace dc::game
             return;
     L1de122c:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1e1e560) = r[2].uw[0];
+        titleCloudSky(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1e59c;
         r[5] = {};
@@ -387,7 +387,7 @@ namespace dc::game
             return;
     L1de1378:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1e29060) = r[2].uw[0];
+        opKomono(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e2909c;
         r[5] = {};
@@ -606,7 +606,7 @@ namespace dc::game
             return;
     L1de15f0:
         r[2].ud[0] = 0x2a12b0;
-        word(call, 0x1e2d380) = r[2].uw[0];
+        titleEffect(call.ram).vtable = r[2].uw[0];
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e2d3bc;
         r[5] = {};
@@ -679,7 +679,7 @@ namespace dc::game
             goto L1de16a8;
         }
         r[3].ud[0] = 0x43000000;
-        word(call, 0x1e2e66c) = r[3].uw[0];
+        seireiKing(call.ram).ripple128 = r[3].uw[0];
         goto out;
     out:
         call.close(0x10, saves);

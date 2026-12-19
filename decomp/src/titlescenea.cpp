@@ -10,6 +10,7 @@
 // GetVif1Packet's) and the alpha through setAlphaFlag's sceGsAlpha, GS-era calls the port runs natively.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -716,27 +717,27 @@ namespace dc::game
     L1dcb6d8:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d010) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d011) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d012) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d013) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot3 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d014) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot4 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d015) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot5 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d016) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot6 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d017) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot7 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d018) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x153f70, 0x1dcb73c)) // wait_now_loading_vsync
             return;
     L1dcb73c:
@@ -748,7 +749,7 @@ namespace dc::game
         sq(call.ram, r[4].uw[0], &r[3]);
         word(call, r[4].uw[0] + 0x10) = f[2];
         r[1].ud[0] = 0x1e40000;
-        word(call, 0x1e3d028) = 0;
+        charaDataBuffer(call.ram).used = 0;
         r[16] = {};
         goto L1dcb824;
     L1dcb76c:
@@ -811,13 +812,13 @@ namespace dc::game
         }
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2530) = r[2].uw[0];
+        opChara(call.ram, 2).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df36e0) = r[2].uw[0];
+        opChara(call.ram, 3).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df0b78) = r[2].uw[0];
+        opChara(call.ram, 0).clothWind = r[2].uw[0];
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1df1090;
         r[5] = {};
@@ -888,21 +889,21 @@ namespace dc::game
         }
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df4890) = r[2].uw[0];
+        opChara(call.ram, 4).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x40800000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df5a40) = r[2].uw[0];
+        opChara(call.ram, 5).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x41000000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df6bf0) = r[2].uw[0];
+        opChara(call.ram, 6).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x41400000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df7da0) = r[2].uw[0];
+        opChara(call.ram, 7).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x41800000;
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8f50) = r[2].uw[0];
+        opChara(call.ram, 8).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1df0000;
-        r[2].ud[0] = sx(word(call, 0x1deff9c));
+        r[2].ud[0] = sx(opChara(call.ram, 0).rootFrame);
         w.titleCamera = r[2].uw[0];
         if (call.callGuest(8, 0x153f70, 0x1dcb990)) // wait_now_loading_vsync
             return;
@@ -910,7 +911,7 @@ namespace dc::game
         world().opObjCount = 0;
         world().opObjAnimeCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defeb8) = 0;
+        mapDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1ba30;
         if (call.callGuest(8, 0x143aa0, 0x1dcb9b0)) // CMap::Initialize
@@ -1116,7 +1117,7 @@ namespace dc::game
             return;
     L1dcbc74:
         r[1].ud[0] = 0x1e50000;
-        word(call, 0x1e50ac8) = 0;
+        pathDataBuffer(call.ram).used = 0;
         r[2].ud[0] = sx(0xffffffff);
         world().titleSceneSlot = r[2].uw[0];
         r[2].ud[0] = 0x1de0000;
@@ -1354,7 +1355,7 @@ namespace dc::game
         if (r[16].ud[0] != 0)
             goto L1dcceb8;
         r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(word(call, 0x1e2e9c0));
+        r[3].ud[0] = sx(titleScript(call.ram).step);
         r[2].ud[0] = 6;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dcceb8;
@@ -1433,12 +1434,12 @@ namespace dc::game
             return;
     L1dccf98:
         r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(word(call, 0x1e2e9c0));
+        r[3].ud[0] = sx(titleScript(call.ram).step);
         r[2].ud[0] = 4;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dcd04c;
         r[1].ud[0] = 0x1df0000;
-        r[2].ud[0] = sx(word(call, 0x1deff9c));
+        r[2].ud[0] = sx(opChara(call.ram, 0).rootFrame);
         r[4].ud[0] = sx(call.sp() + 0xd0);
         r[5].ud[0] = sx(r[2].uw[0] + 0x220);
         if (call.callGuest(8, 0x121830, 0x1dccfc4)) // sceVu0CopyVector
@@ -1451,7 +1452,7 @@ namespace dc::game
             return;
     L1dccfd8:
         r[1].ud[0] = 0x1df0000;
-        f[12] = word(call, 0x1df01d0);
+        f[12] = opChara(call.ram, 0).motionFrame;
         if (call.callGuest(8, 0x1110b0, 0x1dccfe8)) // fptosi
             return;
     L1dccfe8:
@@ -1532,16 +1533,16 @@ namespace dc::game
         f[0] = bozo::fdiv(call.ctx, f[0], f[1]);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9a0) = f[0];
+        titleFire(call.ram).posX = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[2]);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9a4) = f[0];
+        titleFire(call.ram).posY = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[3]);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9a8) = f[0];
+        titleFire(call.ram).posZ = f[0];
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9ac) = r[2].uw[0];
+        titleFire(call.ram).posW = r[2].uw[0];
         r[3].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = 0x1e20000;
         r[2].ud[0] = 0x1e1dd20;
@@ -1831,16 +1832,16 @@ namespace dc::game
         f[0] = bozo::fdiv(call.ctx, f[0], f[1]);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9a0) = f[0];
+        titleFire(call.ram).posX = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[2]);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9a4) = f[0];
+        titleFire(call.ram).posY = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[3]);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9a8) = f[0];
+        titleFire(call.ram).posZ = f[0];
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9ac) = r[2].uw[0];
+        titleFire(call.ram).posW = r[2].uw[0];
         r[3].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = 0x1e20000;
         r[2].ud[0] = 0x1e1dd20;
@@ -1950,11 +1951,11 @@ namespace dc::game
             return;
     L1dd0928:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = byte(call, 0x1e2ea8c);
+        r[2].ud[0] = titleScript(call.ram).entry3On;
         if (r[2].ud[0] == 0)
             goto L1dd0988;
         r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1e3d013)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot3));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0;
@@ -2147,16 +2148,16 @@ namespace dc::game
         f[0] = bozo::fdiv(call.ctx, f[0], f[1]);
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9a0) = f[0];
+        titleFire(call.ram).posX = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[2]);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9a4) = f[0];
+        titleFire(call.ram).posY = f[0];
         f[0] = bozo::fmul(call.ctx, f[1], f[3]);
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9a8) = f[0];
+        titleFire(call.ram).posZ = f[0];
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1e30000;
-        word(call, 0x1e2e9ac) = r[2].uw[0];
+        titleFire(call.ram).posW = r[2].uw[0];
         r[2].ud[0] = 0x41700000;
         f[13] = r[2].uw[0];
         r[3].ud[0] = sx(r[16].uw[0] << 2);
@@ -2475,29 +2476,29 @@ namespace dc::game
     L1dcc6e4:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d010) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d011) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d012) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d013) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot3 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 8;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d017) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot7 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d018) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1de0000;
         r[2].ud[0] = 0x1ddb360;
         r[3].ud[0] = sx(call.sp() + 0xe0);
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         r[1].ud[0] = 0x1e40000;
-        word(call, 0x1e3d028) = 0;
+        charaDataBuffer(call.ram).used = 0;
         r[16] = {};
         goto L1dcc780;
     L1dcc754:
@@ -2619,14 +2620,14 @@ namespace dc::game
         }
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1380) = r[2].uw[0];
+        opChara(call.ram, 1).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x41f00000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2530) = r[2].uw[0];
+        opChara(call.ram, 2).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df0b78) = r[2].uw[0];
+        opChara(call.ram, 0).clothWind = r[2].uw[0];
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1df7ab0;
         r[5].ud[0] = sx(world().readBuffer);
@@ -2652,7 +2653,7 @@ namespace dc::game
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defeb8) = 0;
+        mapDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1ba30;
         if (call.callGuest(8, 0x143aa0, 0x1dcc974)) // CMap::Initialize
@@ -2785,7 +2786,7 @@ namespace dc::game
             return;
     L1dccb2c:
         r[1].ud[0] = 0x1e50000;
-        word(call, 0x1e50ac8) = 0;
+        pathDataBuffer(call.ram).used = 0;
         r[2].ud[0] = sx(0xffffffff);
         w.titleSceneSlot = r[2].uw[0];
         r[2].ud[0] = 0x1de0000;
@@ -3081,12 +3082,12 @@ namespace dc::game
     L1dcd5bc:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d010) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d018) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        word(call, 0x1e3d028) = 0;
+        charaDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1defee0;
         r[5].ud[0] = sx(world().readBuffer);
@@ -3105,7 +3106,7 @@ namespace dc::game
         r[16].ud[0] = sx(call.sp() + 0xf8);
         byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, 0x1deff9c));
+        r[4].ud[0] = sx(opChara(call.ram, 0).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xf0);
         r[6].ud[0] = 1;
         r[7].ud[0] = 4;
@@ -3114,14 +3115,14 @@ namespace dc::game
     L1dcd634:
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01d0) = r[2].uw[0];
+        opChara(call.ram, 0).motionFrame = r[2].uw[0];
         f[0] = gpWord(call, -0x7f00);
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01d8) = f[0];
+        opChara(call.ram, 0).motionSpeed = f[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01e4) = 0;
+        opChara(call.ram, 0).stepMotion = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01e8) = 0;
+        opChara(call.ram, 0).lastMotion = 0;
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1defee0;
         r[5] = {};
@@ -3131,7 +3132,7 @@ namespace dc::game
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df0b78) = r[2].uw[0];
+        opChara(call.ram, 0).clothWind = r[2].uw[0];
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1df8c60;
         r[5].ud[0] = sx(world().readBuffer);
@@ -3145,7 +3146,7 @@ namespace dc::game
     L1dcd6a8:
         byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1e00000;
-        r[4].ud[0] = sx(word(call, 0x1df8d1c));
+        r[4].ud[0] = sx(opChara(call.ram, 8).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xf0);
         r[6].ud[0] = 1;
         r[7].ud[0] = 4;
@@ -3154,14 +3155,14 @@ namespace dc::game
     L1dcd6c8:
         r[2].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8f50) = r[2].uw[0];
+        opChara(call.ram, 8).motionFrame = r[2].uw[0];
         f[0] = gpWord(call, -0x7f00);
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8f58) = f[0];
+        opChara(call.ram, 8).motionSpeed = f[0];
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8f64) = 0;
+        opChara(call.ram, 8).stepMotion = 0;
         r[1].ud[0] = 0x1e00000;
-        word(call, 0x1df8f68) = 0;
+        opChara(call.ram, 8).lastMotion = 0;
         r[2].ud[0] = 0x1de0000;
         r[6].ud[0] = 0x1ddb450;
         r[5].ud[0] = sx(call.sp() + 0x150);
@@ -3185,7 +3186,7 @@ namespace dc::game
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defeb8) = 0;
+        mapDataBuffer(call.ram).used = 0;
         r[4].ud[0] = sx(call.sp() + 0x360);
         if (call.callGuest(8, 0x127d40, 0x1dcd748)) // CFrameAttr::CFrameAttr
             return;
@@ -3313,7 +3314,7 @@ namespace dc::game
             goto L1dcd754;
         }
         r[1].ud[0] = 0x1e50000;
-        word(call, 0x1e50ac8) = 0;
+        pathDataBuffer(call.ram).used = 0;
         r[2].ud[0] = sx(0xffffffff);
         w.titleSceneSlot = r[2].uw[0];
         r[2].ud[0] = 0x1de0000;
@@ -3585,15 +3586,15 @@ namespace dc::game
     L1dcdf78:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d010) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d011) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d012) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d018) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = 0x1ddb728;
         r[3].ud[0] = sx(call.sp() + 0x1b0);
@@ -3602,7 +3603,7 @@ namespace dc::game
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[1].ud[0] = 0x1e40000;
-        word(call, 0x1e3d028) = 0;
+        charaDataBuffer(call.ram).used = 0;
         r[16] = {};
         goto L1dce000;
     L1dcdfd4:
@@ -3707,11 +3708,11 @@ namespace dc::game
         }
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01d0) = r[2].uw[0];
+        opChara(call.ram, 0).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1380) = r[2].uw[0];
+        opChara(call.ram, 1).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2530) = r[2].uw[0];
+        opChara(call.ram, 2).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1df8c60;
         r[5].ud[0] = sx(world().readBuffer);
@@ -3732,11 +3733,11 @@ namespace dc::game
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df0b78) = r[2].uw[0];
+        opChara(call.ram, 0).clothWind = r[2].uw[0];
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defeb8) = 0;
+        mapDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1ba30;
         if (call.callGuest(8, 0x143aa0, 0x1dce1a8)) // CMap::Initialize
@@ -3874,7 +3875,7 @@ namespace dc::game
             return;
     L1dce370:
         r[1].ud[0] = 0x1e50000;
-        word(call, 0x1e50ac8) = 0;
+        pathDataBuffer(call.ram).used = 0;
         r[2].ud[0] = sx(0xffffffff);
         w.titleSceneSlot = r[2].uw[0];
         r[2].ud[0] = sx(call.sp() + 0x1bc);
@@ -4079,15 +4080,15 @@ namespace dc::game
     L1dce7b8:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d010) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d011) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
         r[3].ud[0] = sx(call.sp() + 0x1a8);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7550));
         dword(call, r[3].uw[0]) = r[2].ud[0];
         r[1].ud[0] = 0x1e40000;
-        word(call, 0x1e3d028) = 0;
+        charaDataBuffer(call.ram).used = 0;
         r[16] = {};
         goto L1dce81c;
     L1dce7f0:
@@ -4213,11 +4214,11 @@ namespace dc::game
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df0b78) = r[2].uw[0];
+        opChara(call.ram, 0).clothWind = r[2].uw[0];
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defeb8) = 0;
+        mapDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1ba30;
         if (call.callGuest(8, 0x143aa0, 0x1dce9b0)) // CMap::Initialize
@@ -4306,7 +4307,7 @@ namespace dc::game
             return;
     L1dceacc:
         r[1].ud[0] = 0x1e50000;
-        word(call, 0x1e50ac8) = 0;
+        pathDataBuffer(call.ram).used = 0;
         r[2].ud[0] = sx(0xffffffff);
         w.titleSceneSlot = r[2].uw[0];
         r[2].ud[0] = 0x1de0000;
@@ -4529,22 +4530,22 @@ namespace dc::game
     L1dcef4c:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d010) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d011) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d012) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d013) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot3 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d014) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot4 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d015) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot5 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d018) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1de0000;
         r[2].ud[0] = 0x1ddb860;
         r[4].ud[0] = sx(call.sp() + 0xc0);
@@ -4553,7 +4554,7 @@ namespace dc::game
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[1].ud[0] = 0x1e40000;
-        word(call, 0x1e3d028) = 0;
+        charaDataBuffer(call.ram).used = 0;
         r[16] = {};
         goto L1dceff0;
     L1dcefc4:
@@ -4665,7 +4666,7 @@ namespace dc::game
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df0b78) = r[2].uw[0];
+        opChara(call.ram, 0).clothWind = r[2].uw[0];
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1df8c60;
         r[5].ud[0] = sx(world().readBuffer);
@@ -4679,20 +4680,20 @@ namespace dc::game
     L1dcf15c:
         r[2].ud[0] = 0x43160000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01d0) = r[2].uw[0];
+        opChara(call.ram, 0).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x43070000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1380) = r[2].uw[0];
+        opChara(call.ram, 1).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2530) = r[2].uw[0];
+        opChara(call.ram, 2).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df36e0) = r[2].uw[0];
+        opChara(call.ram, 3).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df4890) = r[2].uw[0];
+        opChara(call.ram, 4).motionFrame = r[2].uw[0];
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defeb8) = 0;
+        mapDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1ba30;
         if (call.callGuest(8, 0x143aa0, 0x1dcf1ac)) // CMap::Initialize
@@ -4839,7 +4840,7 @@ namespace dc::game
             return;
     L1dcf394:
         r[1].ud[0] = 0x1e50000;
-        word(call, 0x1e50ac8) = 0;
+        pathDataBuffer(call.ram).used = 0;
         r[2].ud[0] = sx(0xffffffff);
         w.titleSceneSlot = r[2].uw[0];
         r[2].ud[0] = 0x1de0000;
@@ -5062,12 +5063,12 @@ namespace dc::game
     L1dcf868:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d010) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d011) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d012) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = 0x1ddb920;
         r[3].ud[0] = sx(call.sp() + 0x1c0);
@@ -5076,7 +5077,7 @@ namespace dc::game
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[1].ud[0] = 0x1e40000;
-        word(call, 0x1e3d028) = 0;
+        charaDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1defee0;
         r[5].ud[0] = sx(world().readBuffer);
@@ -5150,28 +5151,28 @@ namespace dc::game
         }
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01d0) = r[2].uw[0];
+        opChara(call.ram, 0).motionFrame = r[2].uw[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1380) = r[2].uw[0];
+        opChara(call.ram, 1).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x42a40000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2530) = r[2].uw[0];
+        opChara(call.ram, 2).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df0b78) = r[2].uw[0];
+        opChara(call.ram, 0).clothWind = r[2].uw[0];
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1d28) = r[2].uw[0];
+        opChara(call.ram, 1).clothWind = r[2].uw[0];
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2ed8) = r[2].uw[0];
+        opChara(call.ram, 2).clothWind = r[2].uw[0];
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defeb8) = 0;
+        mapDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1ba30;
         if (call.callGuest(8, 0x143aa0, 0x1dcfa14)) // CMap::Initialize
@@ -5309,7 +5310,7 @@ namespace dc::game
             return;
     L1dcfbdc:
         r[1].ud[0] = 0x1e50000;
-        word(call, 0x1e50ac8) = 0;
+        pathDataBuffer(call.ram).used = 0;
         r[2].ud[0] = sx(0xffffffff);
         w.titleSceneSlot = r[2].uw[0];
         r[2].ud[0] = 0x1de0000;
@@ -5567,19 +5568,19 @@ namespace dc::game
     L1dd0038:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d010) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d011) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d012) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d013) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot3 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 9;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d018) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1defee0;
         r[5].ud[0] = sx(world().readBuffer);
@@ -5598,7 +5599,7 @@ namespace dc::game
         r[16].ud[0] = sx(call.sp() + 0xc8);
         byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, 0x1deff9c));
+        r[4].ud[0] = sx(opChara(call.ram, 0).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xc0);
         r[6].ud[0] = 1;
         r[7].ud[0] = 4;
@@ -5607,14 +5608,14 @@ namespace dc::game
     L1dd00cc:
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01d0) = r[2].uw[0];
+        opChara(call.ram, 0).motionFrame = r[2].uw[0];
         f[0] = gpWord(call, -0x7f00);
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01d8) = f[0];
+        opChara(call.ram, 0).motionSpeed = f[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01e4) = 0;
+        opChara(call.ram, 0).stepMotion = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df01e8) = 0;
+        opChara(call.ram, 0).lastMotion = 0;
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1defee0;
         r[5] = {};
@@ -5634,7 +5635,7 @@ namespace dc::game
     L1dd0130:
         byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, 0x1df114c));
+        r[4].ud[0] = sx(opChara(call.ram, 1).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xc0);
         r[6].ud[0] = 1;
         r[7].ud[0] = 4;
@@ -5643,14 +5644,14 @@ namespace dc::game
     L1dd0150:
         r[2].ud[0] = 0x428c0000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1380) = r[2].uw[0];
+        opChara(call.ram, 1).motionFrame = r[2].uw[0];
         f[0] = gpWord(call, -0x7f00);
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1388) = f[0];
+        opChara(call.ram, 1).motionSpeed = f[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1394) = 0;
+        opChara(call.ram, 1).stepMotion = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1398) = 0;
+        opChara(call.ram, 1).lastMotion = 0;
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1df2240;
         r[5].ud[0] = sx(world().readBuffer);
@@ -5664,7 +5665,7 @@ namespace dc::game
     L1dd01a0:
         byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, 0x1df22fc));
+        r[4].ud[0] = sx(opChara(call.ram, 2).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xc0);
         r[6].ud[0] = 1;
         r[7].ud[0] = 4;
@@ -5673,14 +5674,14 @@ namespace dc::game
     L1dd01c0:
         r[2].ud[0] = 0x41a00000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2530) = r[2].uw[0];
+        opChara(call.ram, 2).motionFrame = r[2].uw[0];
         f[0] = gpWord(call, -0x7f00);
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2538) = f[0];
+        opChara(call.ram, 2).motionSpeed = f[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2544) = 0;
+        opChara(call.ram, 2).stepMotion = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df2548) = 0;
+        opChara(call.ram, 2).lastMotion = 0;
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1df33f0;
         r[5].ud[0] = sx(world().readBuffer);
@@ -5694,7 +5695,7 @@ namespace dc::game
     L1dd0210:
         byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(word(call, 0x1df34ac));
+        r[4].ud[0] = sx(opChara(call.ram, 3).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xc0);
         r[6].ud[0] = 1;
         r[7].ud[0] = 4;
@@ -5703,14 +5704,14 @@ namespace dc::game
     L1dd0230:
         r[2].ud[0] = 0x40000000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df36e0) = r[2].uw[0];
+        opChara(call.ram, 3).motionFrame = r[2].uw[0];
         f[0] = gpWord(call, -0x7f00);
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df36e8) = f[0];
+        opChara(call.ram, 3).motionSpeed = f[0];
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df36f4) = 0;
+        opChara(call.ram, 3).stepMotion = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df36f8) = 0;
+        opChara(call.ram, 3).lastMotion = 0;
         r[2].ud[0] = 0x1e00000;
         r[4].ud[0] = 0x1df8c60;
         r[5].ud[0] = sx(world().readBuffer);
@@ -5725,11 +5726,11 @@ namespace dc::game
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1d28) = r[2].uw[0];
+        opChara(call.ram, 1).clothWind = r[2].uw[0];
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defeb8) = 0;
+        mapDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1ba30;
         if (call.callGuest(8, 0x143aa0, 0x1dd02b0)) // CMap::Initialize
@@ -6110,7 +6111,7 @@ namespace dc::game
             return;
     L1dd07d4:
         r[1].ud[0] = 0x1e50000;
-        word(call, 0x1e50ac8) = 0;
+        pathDataBuffer(call.ram).used = 0;
         r[2].ud[0] = sx(0xffffffff);
         w.titleSceneSlot = r[2].uw[0];
         r[3].ud[0] = sx(call.sp() + 0x248);
@@ -6341,13 +6342,13 @@ namespace dc::game
     L1dd0db8:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d010) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d011) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1e40000;
-        byte(call, 0x1e3d012) = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = 0x1ddba48;
         r[3].ud[0] = sx(call.sp() + 0x220);
@@ -6356,7 +6357,7 @@ namespace dc::game
         dword(call, r[3].uw[0]) = r[2].ud[0];
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[1].ud[0] = 0x1e40000;
-        word(call, 0x1e3d028) = 0;
+        charaDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1defee0;
         r[5].ud[0] = sx(world().readBuffer);
@@ -6430,11 +6431,11 @@ namespace dc::game
         }
         r[2].ud[0] = 0x41b80000;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df1380) = r[2].uw[0];
+        opChara(call.ram, 1).motionFrame = r[2].uw[0];
         r[2].ud[0] = 0x1e40000;
         r[2].ud[0] = 0x1e3ccc0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1df0b78) = r[2].uw[0];
+        opChara(call.ram, 0).clothWind = r[2].uw[0];
         r[2].ud[0] = 0x41a00000;
         f[12] = r[2].uw[0];
         f[13] = f[12];
@@ -6447,7 +6448,7 @@ namespace dc::game
         w.opObjCount = 0;
         w.opObjAnimeCount = 0;
         r[1].ud[0] = 0x1df0000;
-        word(call, 0x1defeb8) = 0;
+        mapDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1ba30;
         if (call.callGuest(8, 0x143aa0, 0x1dd0f58)) // CMap::Initialize
@@ -6768,7 +6769,7 @@ namespace dc::game
             return;
     L1dd13a8:
         r[1].ud[0] = 0x1e50000;
-        word(call, 0x1e50ac8) = 0;
+        pathDataBuffer(call.ram).used = 0;
         r[2].ud[0] = sx(0xffffffff);
         w.titleSceneSlot = r[2].uw[0];
         r[2].ud[0] = 0x1de0000;
@@ -6888,7 +6889,7 @@ namespace dc::game
             return;
     L1dcec1c:
         r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(word(call, 0x1e2e9c0));
+        r[3].ud[0] = sx(titleScript(call.ram).step);
         r[2].ud[0] = 0xa;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dcec7c;
@@ -7112,7 +7113,7 @@ namespace dc::game
             return;
     L1dcb0c0:
         r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(word(call, 0x1e2e9d8));
+        r[3].ud[0] = sx(titleScript(call.ram).act);
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1dcb190;
@@ -7487,11 +7488,11 @@ namespace dc::game
             return;
     L1dcf4ec:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = byte(call, 0x1e2eaf4);
+        r[2].ud[0] = titleScript(call.ram).entry5On;
         if (r[2].ud[0] == 0)
             goto L1dcf538;
         r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, 0x1e3d015)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot5));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0;

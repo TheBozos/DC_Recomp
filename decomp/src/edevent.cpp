@@ -1458,20 +1458,20 @@ namespace dc::game
             goto L1982fc;
         }
         r[1].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(word(call, 0x1d4906c));
+        r[2].ud[0] = sx(sceneData(call.ram).rootFrame);
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1d50000;
-            f[0] = word(call, 0x1d49c10);
+            f[0] = sceneData(call.ram).motionOverride;
             r[1].ud[0] = 0x1d50000;
-            word(call, 0x1d49c18) = 0;
+            sceneData(call.ram).motionNo = 0;
             r[1].ud[0] = 0x1d50000;
-            word(call, 0x1d49c14) = 0;
+            sceneData(call.ram).motionFlags = 0;
             r[2].ud[0] = sx(0xbf800000);
             r[1].ud[0] = 0x1d50000;
-            word(call, 0x1d49c10) = r[2].uw[0];
+            sceneData(call.ram).motionOverride = r[2].uw[0];
             r[1].ud[0] = 0x1d50000;
-            word(call, 0x1d49c10) = f[0];
+            sceneData(call.ram).motionOverride = f[0];
             r[2].ud[0] = 0x1d50000;
             r[4].ud[0] = sx(0x1d48fb0);
             if (call.callGuest(8, 0x138530, 0x19837c)) // CCharacter::Step: the partner

@@ -3,6 +3,7 @@
 // rising by 1 a frame to 80; reset to nothing before. Its size and first-call byte left guest RAM for the native
 // world (world.h: titleCloud...).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -59,7 +60,7 @@ namespace dc::game
             w.titleCloudStarted = 1;
         }
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, 0x1de1b14));
+        r[4].ud[0] = sx(opScript(call.ram).cue);
         r[3].ud[0] = 2;
         if (r[4].ud[0] == r[3].ud[0])
         {
@@ -88,14 +89,14 @@ namespace dc::game
     scrolled:
         f[12] = w.titleCloudSize;
         r[1].ud[0] = 0x1e20000;
-        r[4].ud[0] = sx(word(call, 0x1e1e57c));
+        r[4].ud[0] = sx(titleCloudSky(call.ram).rootFrame);
         f[13] = f[12];
         f[14] = f[12];
         if (call.callGuest(8, 0x127f50, 0x1db67a8))
             return;
     scaled:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, 0x1de1b00));
+        r[3].ud[0] = sx(opScript(call.ram).step);
         r[2].ud[0] = 0x2c;
         if (r[3].ud[0] != r[2].ud[0])
         {

@@ -706,11 +706,17 @@ addresses) in 10; and the main program's .data (`__data_start`..the first word t
 0x24FAC0..0x2A1E80: its tables, strings and other initialised state) in 8; and the small data after it, to the arena
 (0x2A1E80..0x2AA010: the game's .sdata and .sbss, the objects whose address is passed, `statusRGBColor_*`, `Fade`,
 `CFade`, `WindowPos`, `use_item`..., and the libraries' .bss, which the engine's own services never read) in 2, where
-the words the native world holds keep old copies nothing reads (`home` finds the world first). An engine service that
-reaches a region (a file read into it, `sceCdRead`; a sound bank sent from it, `ezTransToIOP`; `sprintf` on a name
-there, or with a format there; an overlay's load; `sceSdRemote`'s request to the IOP) takes one block out until the next
-frame, not the region: in r3 and r2 only the save state's load does; in the town walk, 493 in 4,200 frames (the arena's
-and the .bss's at a load, the .data's under the sound's debug `printf` and `sceSdRemote`); at boot, 138. An object
+the words the native world holds keep old copies nothing reads (`home` finds the world first). The engine's own
+services (a file read into a region, `sceCdRead`; a sound bank sent from it, `ezTransToIOP`; `sprintf` on a name there,
+or with a format there; `sceSdRemote`'s request to the IOP), its save states and its RAM hashes reach a block where it
+lives: `dc_main.cpp` gives the engine's memory a resolver (BozoEngine's `GuestMemory::setResolver`) that answers with
+`nativeAt`, which the libraries' guest accessors ask first. The port's sound driver writes its IOP replies through it
+(`runtime/dc_sound.cpp`), and the native world's copies to and from its old guest home go through `at()`. What still
+reaches a block's guest pages takes one block out until the next frame, not the region: in r3, r2 and the town walk,
+nothing (every block native the whole run; before the resolver, 493 evictions in the town walk's 4,200 frames); at boot,
+13 (a file read across two regions or across a region's start, which the engine writes in guest RAM since no one
+native run holds it all; the libgraph's `sceGsSyncVCallback`, which the port runs as recompiled code; the title
+overlay's static initializers). An object
 across a chunk's end is reached natively while both chunks are home (`nativeAt`). DC_ARENA=0 leaves the arena in guest
 RAM. A census (below) listed the guest code touching each; a table of their host pages maps an address to its block.
 Each moves whole (`include/dc/decomp/record.h`) into a native array, which `at()` and `home()` reach instead of guest
@@ -748,7 +754,8 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
   The game's own string routines that the engine's library does not take (`memcmp`, `memmove`, `strcasecmp`,
   `strcat`, `strncmp`, `strncpy`) are BozoEngine's shared routines ("Shared library routines"), which read through
   `g_nativeAt` too.
-- **Save states** keep the blocks in the RAM section: saving or loading touches the pages, which brings them out first.
+- **Save states** keep the blocks in the RAM section: the engine writes and reads RAM through the resolver
+  (`GuestMemory::visit`, a host page at a time), so saving or loading takes no block out.
 - DC_RECORD=0 keeps them in guest RAM.
 
 ## Next
@@ -764,6 +771,6 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
   what is left out is the library functions the engine answers itself (by name, at the recompiler's external table's
   addresses: `FreeHost::setUp`) and 8 alternate entries. 110 of them are `DC_REPLACED`.
 - The game's state is native: 1,227 words in the native world, every other byte of its .data and .bss in the native
-  blocks. What stays in guest RAM is what the engine's own services read and write there every frame (the sound
-  driver's buffers), the stacks, the heap, the code, and the bytes on the partial host pages at the ends
-  of the regions.
+  blocks. What stays in guest RAM is the sound driver's buffers (which the engine's services read and write
+  there every frame), the stacks, the heap, the code, and the bytes on the partial host pages at the ends of the
+  regions; nothing takes a block out in a normal run.

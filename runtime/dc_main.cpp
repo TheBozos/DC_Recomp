@@ -431,10 +431,20 @@ int main(int argc, char **argv)
                                           const auto *frame = d.currentFrame();
                                           return frame ? uint64_t(frame->ctx.r[31].uw[0]) << 32 | frame->ctx.pc : 0ull;
                                       });
+        // The engine's services (its libraries' reads, writes and strings: sprintf, the sound and disc libraries...; its
+        // save states and RAM hashes) reach the native blocks where they live, rather than taking them out of their
+        // homes (an eviction) by touching the guest pages.
+        if (dc::decomp::running())
+            d.runtime().memory.setResolver(
+                [](void *, uint32_t flat, uint32_t size) -> uint8_t * {
+                    return flat < bozo::kRamSize ? dc::decomp::nativeAt(flat, size) : nullptr;
+                },
+                nullptr);
         try
         {
             frames = host.run();
             dc::decomp::watch::stop();
+            d.runtime().memory.setResolver(nullptr, nullptr);
             dc::decomp::record::stop();
         }
         catch (const std::exception &e)

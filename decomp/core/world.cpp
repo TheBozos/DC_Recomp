@@ -1,5 +1,6 @@
 // The native world (dc/decomp/world.h).
 #include "dc/decomp/world.h"
+#include "dc/decomp/guest.h" // at(): the world's guest home, wherever its native block has it
 
 #include "bozo/state.h"
 
@@ -1252,13 +1253,13 @@ namespace dc::decomp
     {
         const auto *w = reinterpret_cast<const uint8_t *>(&world());
         for (const Home &h : kHomes)
-            std::memcpy(ram + h.guest, w + h.field, h.size);
+            std::memcpy(at(ram, h.guest, h.size), w + h.field, h.size);
     }
     void fromGuest(uint8_t *ram)
     {
         auto *w = reinterpret_cast<uint8_t *>(&world());
         for (const Home &h : kHomes)
-            std::memcpy(w + h.field, ram + h.guest, h.size);
+            std::memcpy(w + h.field, at(ram, h.guest, h.size), h.size);
     }
 
     void serializeWorld(bozo::state::Archive &a, uint8_t *ram)
@@ -1335,8 +1336,8 @@ namespace dc::decomp
         for (size_t i = 0; i < kHomeCount; ++i)
             if (!loaded[i]) // a field added since the state was written: still in its guest home there
             {
-                std::memcpy(w + kHomes[i].field, ram + kHomes[i].guest, kHomes[i].size);
-                std::memset(ram + kHomes[i].guest, 0, kHomes[i].size);
+                std::memcpy(w + kHomes[i].field, at(ram, kHomes[i].guest, kHomes[i].size), kHomes[i].size);
+                std::memset(at(ram, kHomes[i].guest, kHomes[i].size), 0, kHomes[i].size);
             }
         worldArrived(ram);
     }
@@ -1345,7 +1346,7 @@ namespace dc::decomp
     {
         fromGuest(ram);
         for (const Home &h : kHomes)
-            std::memset(ram + h.guest, 0, h.size);
+            std::memset(at(ram, h.guest, h.size), 0, h.size);
         worldArrived(ram);
     }
 }

@@ -24,24 +24,30 @@
 namespace dc::sound {
 namespace {
 uint32_t reg(const R5900Context *c,int r){return c->r[r].uw[0];}
-void wr32(uint8_t *ram,uint32_t at,uint32_t v){std::memcpy(ram+(at&0x1ffffffu),&v,4);}
+// A word of the game's (an RPC client's header, the DMA record's flag) wherever it lives: the engine's memory map asks
+// the port's resolver first (a decompilation's native block), else guest RAM.
+void wr32(uint8_t *ram,Runtime *rt,uint32_t at,uint32_t v)
+{
+    uint8_t *p=rt?rt->memory.hostPointer(at&0x1ffffffu,4):nullptr;
+    std::memcpy(p?p:ram+(at&0x1ffffffu),&v,4);
+}
 void setV0(R5900Context *c,int32_t v){c->r[2].ud[0]=static_cast<uint64_t>(static_cast<int64_t>(v));}
 // What the call's checkpoint charged (bozo::checkpoint's accounting; the next checkpoint takes any event due).
 void chargeCall(R5900Context *c){c->cycles+=8;++c->checkpoints;}
 
 // sceSifBindRpc(client, service, mode): the client header as the engine's binding leaves it; the server handle only
 // once the module's server exists (the game's loop then stops retrying).
-void bind(uint8_t *ram,R5900Context *c,bozo::libs::Libraries &l)
+void bind(uint8_t *ram,R5900Context *c,Runtime *rt,bozo::libs::Libraries &l)
 {
     const uint32_t client=reg(c,4),service=reg(c,5);
-    wr32(ram,client+4,++l.sif.rpcId);wr32(ram,client+8,0xffffffffu);
-    if(l.sif.servers.count(service)){wr32(ram,client+0x24,service|0x80000000u);l.sif.bound[client]=service;}
+    wr32(ram,rt,client+4,++l.sif.rpcId);wr32(ram,rt,client+8,0xffffffffu);
+    if(l.sif.servers.count(service)){wr32(ram,rt,client+0x24,service|0x80000000u);l.sif.bound[client]=service;}
 }
 // sceSifCallRpc(client, fno, mode, send, ssize, receive, rsize, end): the module's handler answers within the call.
 void call(uint8_t *ram,R5900Context *c,Runtime *rt,bozo::libs::Libraries &l)
 {
     const uint32_t client=reg(c,4),command=reg(c,5);
-    wr32(ram,client+0x0c,reg(c,6));wr32(ram,client+0x10,command);
+    wr32(ram,rt,client+0x0c,reg(c,6));wr32(ram,rt,client+0x10,command);
     const auto bound=l.sif.bound.find(client);
     if(bound==l.sif.bound.end())return;
     if(const auto server=l.sif.servers.find(bound->second);server!=l.sif.servers.end()){
@@ -70,8 +76,8 @@ bool libsdrSite(uint8_t *ram,R5900Context *c,Runtime *rt,uint32_t pc)
     auto &l=rt->port->libraries();
     auto set=[c](int r,uint64_t v){c->r[r].ud[0]=v;};
     if(pc==kSdInitRpcSite){set(17,0x2a0000u);setV0(c,0);}                         // lui s1,0x2a; sceSifInitRpc
-    else if(pc==kSdBindRpcSite){set(6,0);bind(ram,c,l);setV0(c,0);}                // daddu a2,zero,zero; sceSifBindRpc
-    else if(pc==kSdSetDmaSite){wr32(ram,reg(c,2)+12,0);transfer(c,rt,l);setV0(c,1);} // sw zero,12(v0); sceSifSetDma
+    else if(pc==kSdBindRpcSite){set(6,0);bind(ram,c,rt,l);setV0(c,0);}              // daddu a2,zero,zero; sceSifBindRpc
+    else if(pc==kSdSetDmaSite){wr32(ram,rt,reg(c,2)+12,0);transfer(c,rt,l);setV0(c,1);} // sw zero,12(v0); sceSifSetDma
     else if(pc==kSdDmaStatSite){set(4,c->r[17].ud[0]);setV0(c,-1);}               // daddu a0,s1,zero; sceSifDmaStat
     else{if(pc==kSdCallRpcSite)set(10,64);call(ram,c,rt,l);setV0(c,0);}             // addiu t2,zero,64 / nop; sceSifCallRpc
     return true;
@@ -85,7 +91,7 @@ bool nativeSite(uint8_t *ram,R5900Context *c,Runtime *rt,uint32_t pc)
     chargeCall(c);
     auto &l=rt->port->libraries();
     if(pc==kInitRpcSite)setV0(c,0);                     // sceSifInitRpc: nothing to set up
-    else if(pc==kBindRpcSite){bind(ram,c,l);setV0(c,0);}
+    else if(pc==kBindRpcSite){bind(ram,c,rt,l);setV0(c,0);}
     else if(pc==kCallRpcSite || pc==kCallRpcSite2){call(ram,c,rt,l);setV0(c,0);}
     else if(pc==kSetDmaSite){transfer(c,rt,l);setV0(c,1);} // a transfer id: done at once
     else if(pc==kDmaStatSite)setV0(c,-1);               // finished

@@ -183,7 +183,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto notClear;
         r[1].ud[0] = 0x290000;
-        r[5].ud[0] = shalf(call, 0x2935ba);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).mapNo13)));
         saveData();
         r[6] = {};
         if (call.callGuest(8, kVisitMap, 0x208074))
@@ -195,7 +195,7 @@ namespace dc::game
             return;
     clearPrinted:
         r[1].ud[0] = 0x290000;
-        r[2].ud[0] = shalf(call, 0x2935be);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).shaftMapNo)));
         r[5].ud[0] = 0 < sd(r[2].ud[0]) ? 1 : 0;
         r[5].ud[0] = r[5].ud[0] ^ 1;
         saveData();
@@ -206,7 +206,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto mapNo;
         r[1].ud[0] = 0x290000;
-        r[5].ud[0] = shalf(call, 0x2935be);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).shaftMapNo)));
         saveData();
         r[6].ud[0] = 1;
         if (call.callGuest(8, kVisitMap, 0x2080cc))

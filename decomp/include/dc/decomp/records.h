@@ -26,6 +26,12 @@ namespace dc::decomp
         return nullptr;
     }
 
+    // A member of an object of a view's type (T: its name in dc::decomp) at any guest address (a method's this, a
+    // pointer the code holds): the member's own bytes, through Ptr as a byte/half/word/dword access there is, typed as
+    // the member (tools/memview.py).
+#define DC_FIELD(T, f, ram, addr) \
+    (*::dc::decomp::Ptr<decltype(::dc::decomp::T::f)>{(ram), static_cast<uint32_t>((addr) + offsetof(::dc::decomp::T, f))})
+
     // <views>
     // <view MgRenderInfo>
     // The renderer's state (mgRenderInfo, 0x1C75520..0x1C75870 in .bss; the MG* routines): a typed view.
@@ -2122,7 +2128,7 @@ namespace dc::decomp
     inline MenuWepLevelUpFields menuWepLevelUp(uint8_t *ram)
     {
         const uint32_t o = kMenuWepLevelUp;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(MenuWepLevelUp)))
+        if (uint8_t *p = viewWhole(ram, o, 0x1330))
             return {*reinterpret_cast<uint32_t *>(p + 0x1C0), *reinterpret_cast<uint32_t *>(p + 0xD90), *reinterpret_cast<uint32_t *>(p + 0x12D4), *reinterpret_cast<uint16_t *>(p + 0x12DE), *reinterpret_cast<uint8_t *>(p + 0x12E0), *reinterpret_cast<uint8_t *>(p + 0x12E1), *reinterpret_cast<uint16_t *>(p + 0x12E2), *reinterpret_cast<uint32_t *>(p + 0x12E4), *reinterpret_cast<uint16_t *>(p + 0x12E8), *reinterpret_cast<uint16_t *>(p + 0x1300), *reinterpret_cast<uint16_t *>(p + 0x1302), *reinterpret_cast<uint32_t *>(p + 0x1310), *reinterpret_cast<uint16_t *>(p + 0x1314), *reinterpret_cast<uint16_t *>(p + 0x1316), *reinterpret_cast<uint16_t *>(p + 0x1318)};
         return {*Ptr<uint32_t>{ram, o + 0x1C0}, *Ptr<uint32_t>{ram, o + 0xD90}, *Ptr<uint32_t>{ram, o + 0x12D4}, *Ptr<uint16_t>{ram, o + 0x12DE}, *Ptr<uint8_t>{ram, o + 0x12E0}, *Ptr<uint8_t>{ram, o + 0x12E1}, *Ptr<uint16_t>{ram, o + 0x12E2}, *Ptr<uint32_t>{ram, o + 0x12E4}, *Ptr<uint16_t>{ram, o + 0x12E8}, *Ptr<uint16_t>{ram, o + 0x1300}, *Ptr<uint16_t>{ram, o + 0x1302}, *Ptr<uint32_t>{ram, o + 0x1310}, *Ptr<uint16_t>{ram, o + 0x1314}, *Ptr<uint16_t>{ram, o + 0x1316}, *Ptr<uint16_t>{ram, o + 0x1318}};
     }
@@ -2596,15 +2602,89 @@ namespace dc::decomp
     // The dungeon map record (DngMap, 68368 bytes: MainDungeonMap at 0x1DC4BE0 and UraDungeonMap at 0x1DD56F0 in .bss; src/dunmain.cpp BtCleatRandomMap, BtCleatFreeMap): a typed view.
     struct DngMap
     {
-        uint8_t gap000[0xBDEC];
+        uint32_t word00; // + 0x00: copied by BtCleatRandomMap's assignment of the map; no routine reads it through the map's pointer
+        uint32_t word04; // + 0x04: copied by the map's assignment, as word00
+        uint8_t gap008[0x3A8];
+        uint32_t viewLevel; // + 0x3B0: the view level (float bits; TEIGI_VIEW_LEVEL sets it, GameInit too)
+        uint32_t bgModelCount; // + 0x3B4: the BG models loaded (TEIGI_BG_MODEL: up to 6, their frames from + 0x478)
+        uint32_t dummyModelCount; // + 0x3B8: the dummy models loaded (TEIGI_DUMMY_MODEL: up to 3, their frames from + 0x46C)
+        uint8_t gap3BC[0xA4];
+        uint32_t dummyDraw; // + 0x460: set: DrawDummyModel draws the dummy models (cleared when the map is set up)
+        uint32_t gateKeyNo; // + 0x464: the floor's gate key's number (_GET_GATEKEY_NO)
+        uint32_t randomSeed; // + 0x468: the random floor's seed (srand's argument; the debug page prints it)
+        uint32_t dummyModel0; // + 0x46C: the first dummy model's frame
+        uint32_t dummyModel1; // + 0x470: the second dummy model's frame
+        uint32_t dummyModel2; // + 0x474: the third dummy model's frame
+        uint8_t gap478[0xB1D8];
+        uint32_t roomCount; // + 0xB650: the random floor's rooms (buildRandomMap: randomMapCount; their x, y, width, height from + 0xB550, 16 bytes each, up to 16)
+        uint8_t gapB654[0x60C];
+        uint32_t treasureBoxCount; // + 0xBC60: the treasure boxes set (SetTreasureBox adds one; up to 24 from + 0xB660, 0x40 bytes each)
+        uint32_t treasureBoxTop0; // + 0xBC64: ibox_t.mds's frame: a type-0 box's top, drawn at the box + (0, 8, -5) turned by the box's angle (DrawItemBox)
+        uint32_t treasureBoxModel0; // + 0xBC68: ibox_0.mds's frame: a type-0 box, drawn at the box's place (BtMapJumpLoad loads it, DrawItemBox)
+        uint32_t treasureBoxCollision; // + 0xBC6C: ibox_a.mds's collision frame: set at each box for its polygons (setCollisionData, MoveChara), for both box types
+        uint32_t treasureBoxTop1; // + 0xBC70: iboxs_t.mds's frame: a type-1 box's top, drawn at the box + (0, 3, -3) turned by the box's angle
+        uint32_t treasureBoxModel1; // + 0xBC74: iboxs_0.mds's frame: a type-1 box, drawn at the box's place
+        uint32_t treasureBoxCollision1; // + 0xBC78: iboxs_a.mds's collision frame (BtMapJumpLoad); nothing reads it: both box types collide with + 0xBC6C
+        uint32_t nearWaterModel; // + 0xBC7C: a frame DrawWater draws at the nearest water cell (160 x column, 0, 160 x row) when its water + 0x5C is set; only ever cleared (initalize, initSubmap)
+        uint8_t gapBC80[0x100];
+        uint32_t atlaBallCount; // + 0xBD80: the Atla balls set (SetAtraBoll adds one; their place, flag and turn from + 0xBC80, 32 bytes each)
+        uint32_t atlaBallModel; // + 0xBD84: dun/etc/atr.mds's frame (LoadData): every Atla ball drawn with it, bobbing by a sine (DrawAtraBoll)
+        uint32_t atlaBallCollision; // + 0xBD88: dun/etc/atrcol.mds's collision frame (LoadData): set at each Atla ball within 400 for its polygons (CreateCollision)
+        uint8_t gapBD8C[0x60];
         uint32_t mapNumber; // + 0xBDEC: the dungeon's map number (set from the script; passed to buildEventData, DrawMapCalc and SetupEvent)
         uint8_t gapBDF0[0x4D20];
     };
     static_assert(sizeof(DngMap) == 0x10B10);
+    static_assert(offsetof(DngMap, word00) == 0x0);
+    static_assert(offsetof(DngMap, word04) == 0x4);
+    static_assert(offsetof(DngMap, viewLevel) == 0x3B0);
+    static_assert(offsetof(DngMap, bgModelCount) == 0x3B4);
+    static_assert(offsetof(DngMap, dummyModelCount) == 0x3B8);
+    static_assert(offsetof(DngMap, dummyDraw) == 0x460);
+    static_assert(offsetof(DngMap, gateKeyNo) == 0x464);
+    static_assert(offsetof(DngMap, randomSeed) == 0x468);
+    static_assert(offsetof(DngMap, dummyModel0) == 0x46C);
+    static_assert(offsetof(DngMap, dummyModel1) == 0x470);
+    static_assert(offsetof(DngMap, dummyModel2) == 0x474);
+    static_assert(offsetof(DngMap, roomCount) == 0xB650);
+    static_assert(offsetof(DngMap, treasureBoxCount) == 0xBC60);
+    static_assert(offsetof(DngMap, treasureBoxTop0) == 0xBC64);
+    static_assert(offsetof(DngMap, treasureBoxModel0) == 0xBC68);
+    static_assert(offsetof(DngMap, treasureBoxCollision) == 0xBC6C);
+    static_assert(offsetof(DngMap, treasureBoxTop1) == 0xBC70);
+    static_assert(offsetof(DngMap, treasureBoxModel1) == 0xBC74);
+    static_assert(offsetof(DngMap, treasureBoxCollision1) == 0xBC78);
+    static_assert(offsetof(DngMap, nearWaterModel) == 0xBC7C);
+    static_assert(offsetof(DngMap, atlaBallCount) == 0xBD80);
+    static_assert(offsetof(DngMap, atlaBallModel) == 0xBD84);
+    static_assert(offsetof(DngMap, atlaBallCollision) == 0xBD88);
     static_assert(offsetof(DngMap, mapNumber) == 0xBDEC);
     // DngMap by its fields, each looked up on its own: an object across a native region's end (above).
     struct DngMapFields
     {
+        uint32_t &word00;
+        uint32_t &word04;
+        uint32_t &viewLevel;
+        uint32_t &bgModelCount;
+        uint32_t &dummyModelCount;
+        uint32_t &dummyDraw;
+        uint32_t &gateKeyNo;
+        uint32_t &randomSeed;
+        uint32_t &dummyModel0;
+        uint32_t &dummyModel1;
+        uint32_t &dummyModel2;
+        uint32_t &roomCount;
+        uint32_t &treasureBoxCount;
+        uint32_t &treasureBoxTop0;
+        uint32_t &treasureBoxModel0;
+        uint32_t &treasureBoxCollision;
+        uint32_t &treasureBoxTop1;
+        uint32_t &treasureBoxModel1;
+        uint32_t &treasureBoxCollision1;
+        uint32_t &nearWaterModel;
+        uint32_t &atlaBallCount;
+        uint32_t &atlaBallModel;
+        uint32_t &atlaBallCollision;
         uint32_t &mapNumber;
     };
     // the current floor's map, built by BtCleatRandomMap and BtCleatFreeMap and used as the current map (nowDngMap) while playing
@@ -2612,9 +2692,9 @@ namespace dc::decomp
     inline DngMapFields mainDungeonMap(uint8_t *ram)
     {
         const uint32_t o = kMainDungeonMap;
-        if (uint8_t *p = viewWhole(ram, o, sizeof(DngMap)))
-            return {*reinterpret_cast<uint32_t *>(p + 0xBDEC)};
-        return {*Ptr<uint32_t>{ram, o + 0xBDEC}};
+        if (uint8_t *p = viewWhole(ram, o, 0x10B10))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x3B0), *reinterpret_cast<uint32_t *>(p + 0x3B4), *reinterpret_cast<uint32_t *>(p + 0x3B8), *reinterpret_cast<uint32_t *>(p + 0x460), *reinterpret_cast<uint32_t *>(p + 0x464), *reinterpret_cast<uint32_t *>(p + 0x468), *reinterpret_cast<uint32_t *>(p + 0x46C), *reinterpret_cast<uint32_t *>(p + 0x470), *reinterpret_cast<uint32_t *>(p + 0x474), *reinterpret_cast<uint32_t *>(p + 0xB650), *reinterpret_cast<uint32_t *>(p + 0xBC60), *reinterpret_cast<uint32_t *>(p + 0xBC64), *reinterpret_cast<uint32_t *>(p + 0xBC68), *reinterpret_cast<uint32_t *>(p + 0xBC6C), *reinterpret_cast<uint32_t *>(p + 0xBC70), *reinterpret_cast<uint32_t *>(p + 0xBC74), *reinterpret_cast<uint32_t *>(p + 0xBC78), *reinterpret_cast<uint32_t *>(p + 0xBC7C), *reinterpret_cast<uint32_t *>(p + 0xBD80), *reinterpret_cast<uint32_t *>(p + 0xBD84), *reinterpret_cast<uint32_t *>(p + 0xBD88), *reinterpret_cast<uint32_t *>(p + 0xBDEC)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x3B0}, *Ptr<uint32_t>{ram, o + 0x3B4}, *Ptr<uint32_t>{ram, o + 0x3B8}, *Ptr<uint32_t>{ram, o + 0x460}, *Ptr<uint32_t>{ram, o + 0x464}, *Ptr<uint32_t>{ram, o + 0x468}, *Ptr<uint32_t>{ram, o + 0x46C}, *Ptr<uint32_t>{ram, o + 0x470}, *Ptr<uint32_t>{ram, o + 0x474}, *Ptr<uint32_t>{ram, o + 0xB650}, *Ptr<uint32_t>{ram, o + 0xBC60}, *Ptr<uint32_t>{ram, o + 0xBC64}, *Ptr<uint32_t>{ram, o + 0xBC68}, *Ptr<uint32_t>{ram, o + 0xBC6C}, *Ptr<uint32_t>{ram, o + 0xBC70}, *Ptr<uint32_t>{ram, o + 0xBC74}, *Ptr<uint32_t>{ram, o + 0xBC78}, *Ptr<uint32_t>{ram, o + 0xBC7C}, *Ptr<uint32_t>{ram, o + 0xBD80}, *Ptr<uint32_t>{ram, o + 0xBD84}, *Ptr<uint32_t>{ram, o + 0xBD88}, *Ptr<uint32_t>{ram, o + 0xBDEC}};
     }
     // the ura (back) dungeon's map: a field-by-field copy of the main map made by BtCleatRandomMap, then rebuilt with its own events
     constexpr uint32_t kUraDungeonMap = 0x1DD56F0;
@@ -5906,6 +5986,59 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}};
     }
     // </view OverlayLoad>
+
+    // <view MenuGrobalMapNoTbl>
+    // The world map's places' map numbers (MenuGrobalMapNoTbl, 16 halves at 0x2935A0 in .data; src/mapmove.cpp InitMenuMove, which passes the table on too): a typed view.
+    struct MenuGrobalMapNoTbl
+    {
+        uint8_t gap000[0x1A];
+        uint16_t mapNo13; // + 0x1A: place 13's map number (InitMenuMove asks VisitMap whether it was visited once the game is cleared)
+        uint8_t gap01C[0x2];
+        uint16_t shaftMapNo; // + 0x1E: the demon shaft's map number (place 15: opened once the game is cleared and the place before it visited)
+    };
+    static_assert(sizeof(MenuGrobalMapNoTbl) == 0x20);
+    static_assert(offsetof(MenuGrobalMapNoTbl, mapNo13) == 0x1A);
+    static_assert(offsetof(MenuGrobalMapNoTbl, shaftMapNo) == 0x1E);
+    // the world map's places' map numbers
+    constexpr uint32_t kMenuGrobalMapNoTbl = 0x2935A0;
+    inline MenuGrobalMapNoTbl &menuGrobalMapNoTbl(uint8_t *ram) { return *Ptr<MenuGrobalMapNoTbl>{ram, kMenuGrobalMapNoTbl}; }
+    // </view MenuGrobalMapNoTbl>
+
+    // <view LoadImageTags>
+    // libgraph's load-image GIF tag templates (two 16-byte tags at 0x298C88 in .data, no symbol naming them; sceGifPkRefLoadImage and sceVif1PkRefLoadImage copy them into the packet they build: a GS image transfer's header, the original's own): a typed view.
+    struct LoadImageTags
+    {
+        uint64_t gifTagLo; // + 0x00: the GIF path's tag, low dword (sceGifPkRefLoadImage)
+        uint64_t gifTagHi; // + 0x08: its high dword
+        uint64_t vifTagLo; // + 0x10: the VIF1 path's tag, low dword (sceVif1PkRefLoadImage)
+        uint64_t vifTagHi; // + 0x18: its high dword
+    };
+    static_assert(sizeof(LoadImageTags) == 0x20);
+    static_assert(offsetof(LoadImageTags, gifTagLo) == 0x0);
+    static_assert(offsetof(LoadImageTags, gifTagHi) == 0x8);
+    static_assert(offsetof(LoadImageTags, vifTagLo) == 0x10);
+    static_assert(offsetof(LoadImageTags, vifTagHi) == 0x18);
+    // libgraph's load-image tag templates
+    constexpr uint32_t kLoadImageTags = 0x298C88;
+    inline LoadImageTags &loadImageTags(uint8_t *ram) { return *Ptr<LoadImageTags>{ram, kLoadImageTags}; }
+    // </view LoadImageTags>
+
+    // <view TopThreadRequest>
+    // The top thread's request (a .bss record at 0x2A53A0 no symbol names; iSuspendThread fills it for the top thread, topThread reads it): a typed view.
+    struct TopThreadRequest
+    {
+        uint32_t kind; // + 0x00: the request (2: suspend)
+        uint32_t threadId; // + 0x04: the thread it is for
+        uint32_t sema; // + 0x08: the semaphore iSuspendThread signals to wake the top thread
+    };
+    static_assert(sizeof(TopThreadRequest) == 0xC);
+    static_assert(offsetof(TopThreadRequest, kind) == 0x0);
+    static_assert(offsetof(TopThreadRequest, threadId) == 0x4);
+    static_assert(offsetof(TopThreadRequest, sema) == 0x8);
+    // the top thread's request
+    constexpr uint32_t kTopThreadRequest = 0x2A53A0;
+    inline TopThreadRequest &topThreadRequest(uint8_t *ram) { return *Ptr<TopThreadRequest>{ram, kTopThreadRequest}; }
+    // </view TopThreadRequest>
 
     // </views>
 }

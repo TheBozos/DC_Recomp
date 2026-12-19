@@ -478,7 +478,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = shalf(call, 0x1dabbe2);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuWepLevelUp(call.ram).mode)));
         r[3].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
         if (r[3].ud[0] == 0)
         {

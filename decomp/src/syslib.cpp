@@ -217,7 +217,7 @@ namespace dc::game
         goto L115394;
     L115374:
         r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(word(call, 0x2a53a8));
+        r[4].ud[0] = sx(topThreadRequest(call.ram).sema);
         r[3].ud[0] = sx(r[5].uw[0] + 0x53a0);
         r[2].ud[0] = 2;
         word(call, r[3].uw[0] + 0x4) = r[16].uw[0];
@@ -350,9 +350,9 @@ namespace dc::game
         r[17].ud[0] = r[7].ud[0] & 0xffff;
         dword(call, call.sp() + 0xb0) = r[31].ud[0];
         r[16].ud[0] = r[5].ud[0] & 0xffff;
-        r[4].ud[0] = dword(call, 0x298c98);
+        r[4].ud[0] = loadImageTags(call.ram).vifTagLo;
         r[5].ud[0] = 0 + 0;
-        r[12].ud[0] = dword(call, 0x298ca0);
+        r[12].ud[0] = loadImageTags(call.ram).vifTagHi;
         dword(call, call.sp()) = r[4].ud[0];
         r[18].ud[0] = sx(word(call, call.sp() + 0xc0));
         r[4].ud[0] = r[23].ud[0] + 0;
@@ -895,9 +895,9 @@ namespace dc::game
         r[6].ud[0] = 0 + 0;
         dword(call, call.sp() + 0xb0) = r[31].ud[0];
         r[16].ud[0] = r[5].ud[0] & 0xffff;
-        r[4].ud[0] = dword(call, 0x298c88);
+        r[4].ud[0] = loadImageTags(call.ram).gifTagLo;
         r[5].ud[0] = 0 + 0;
-        r[12].ud[0] = dword(call, 0x298c90);
+        r[12].ud[0] = loadImageTags(call.ram).gifTagHi;
         r[7].ud[0] = 0 + 0;
         dword(call, call.sp()) = r[4].ud[0];
         r[17].ud[0] = sx(word(call, call.sp() + 0xc0));

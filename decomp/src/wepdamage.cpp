@@ -470,7 +470,7 @@ namespace dc::game
         word(call, r[20].uw[0]) = r[2].uw[0];
         r[4] = r[16];
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = shalf(call, 0x1d9ea72);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(wepMenu(call.ram).screen)));
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
             r[4].ud[0] = sx(r[16].uw[0] + 0x28);

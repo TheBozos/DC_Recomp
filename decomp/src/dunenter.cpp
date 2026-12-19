@@ -140,7 +140,7 @@ namespace dc::game
         r[2].ud[0] = 3;
         if (r[4].ud[0] == r[2].ud[0])
             goto fillBlack;
-        r[4].ud[0] = sbyte(call, 0x1da8b8d);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(dEnterMenu(call.ram).textureBlock)));
         if (call.callGuest(8, kTextureReload, 0x226e04)) // MenuTextureReload
             return;
     reloaded:
@@ -164,8 +164,8 @@ namespace dc::game
         r[2].ud[0] = shalf(call, kMode);
         if (r[2].ud[0] != 0)
             goto help;
-        r[3].ud[0] = sbyte(call, 0x1da8b82);
-        r[2].ud[0] = sbyte(call, 0x1da8b81);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(dEnterMenu(call.ram).cursor)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(dEnterMenu(call.ram).top)));
         r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
         r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 3);
         r[17].ud[0] = sx(r[2].uw[0] + 0x74);

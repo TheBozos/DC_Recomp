@@ -238,7 +238,7 @@ namespace dc::game
         r[7] = r[6];
         r[6].ud[0] = 0x130;
         r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = shalf(call, 0x1d90250);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(shopMenu(call.ram).phase)));
         r[2].ud[0] = 0x1a;
         if (r[3].ud[0] == r[2].ud[0])
         {

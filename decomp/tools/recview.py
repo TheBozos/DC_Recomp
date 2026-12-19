@@ -40,7 +40,8 @@ at = {b + e * size + f[0]: (i, f, e) for i in insts for b in [i[1]] for e in ran
 inside = lambda x: next((i for i in insts if i[1] <= x < i[1] + size * i[4]), None)
 routine = re.compile(r'\bDC_(?:(ROUTINE)|OVERLAY_ROUTINE)\(\s*(\w+)?')
 acc = re.compile(r'\b(byte|half|word|dword)\(call, 0x([0-9a-f]+)\)'
-                 r'|\*Ptr<(u?)int(8|16|32|64)_t>\{call\.ram, 0x([0-9a-f]+)\}')
+                 r'|\*Ptr<(u?)int(8|16|32|64)_t>\{call\.ram, 0x([0-9a-f]+)\}'
+                 r'|\b(sbyte|shalf)\(call, 0x([0-9a-f]+)\)')  # a file's sign-extending reads (to uint64_t)
 changed = {}; counts = {'field': 0, 'cast': 0, 'raw': 0}
 # --from OLD.json: the view as an earlier spec named it (the same record): its fields renamed by offset.
 renames = {}
@@ -67,7 +68,9 @@ for fn in sorted(glob.glob(P + 'decomp/src/*.cpp')):
         if r:
             module = 'main' if r.group(1) else r.group(2)
         def rep(m):
-            if m.group(1):
+            if m.group(6):
+                a, w, signed = int(m.group(7), 16), {'sbyte': 1, 'shalf': 2}[m.group(6)], 'widen'
+            elif m.group(1):
                 a, w, signed = int(m.group(2), 16), W[m.group(1)], False
             else:
                 a, w, signed = int(m.group(5), 16), int(m.group(4)) // 8, m.group(3) != 'u'
@@ -82,6 +85,11 @@ for fn in sorted(glob.glob(P + 'decomp/src/*.cpp')):
             i, f, e = hit
             ref = f'{i[0]}(call.ram{", %d" % e if i[4] > 1 else ""}).{f[1]}'
             after = code[m.end():].lstrip()
+            if signed == 'widen':  # a read only: the field's low bytes, sign-extended to 64 bits as the helper does
+                if w > f[2]:
+                    counts['raw'] += 1; return m.group(0)
+                counts['cast'] += 1
+                return f'static_cast<uint64_t>(static_cast<int64_t>(static_cast<int{8 * w}_t>({ref})))'
             write = (after.startswith('=') and not after.startswith('==')) or re.match(r'[-+*/&|^]=|\+\+|--', after)
             if w == f[2] and not signed:
                 counts['field'] += 1; return ref

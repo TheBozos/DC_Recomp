@@ -8,10 +8,11 @@ if sys.argv[1]=='--overrides':
     # The decompiled routines (decomp/README.md): only the addresses their DC_ROUTINE and DC_PROBE lines bind.
     for path in (root/'decomp').rglob('*.cpp'):
         text=path.read_text()
-        addresses.update(int(x,16) for x in re.findall(r'DC_(?:ROUTINE|PROBE)\(\s*0x([0-9a-fA-F]+)',text))
-        # Their resume labels (DC_RESUMES): an override there changes no generated code (a branch to it stays a goto),
-        # it only binds the label for the dispatcher's resume.
-        for args in re.findall(r'DC_RESUMES\(([^)]*)\)',text):
+        # And the library functions BozoEngine's shared routines answer (DC_SHARED, decomp/src/shared.cpp).
+        addresses.update(int(x,16) for x in re.findall(r'DC_(?:ROUTINE|PROBE|SHARED)\(\s*0x([0-9a-fA-F]+)',text))
+        # Their resume labels (DC_RESUMES, DC_SHARED_RESUMES): an override there changes no generated code (a branch to
+        # it stays a goto), it only binds the label for the dispatcher's resume.
+        for args in re.findall(r'DC_(?:SHARED_)?RESUMES\(([^)]*)\)',text):
             addresses.update(int(x,16) for x in re.findall(r'0x([0-9a-fA-F]+)',args))
         # An overlay's routines and labels (DC_OVERLAY_ROUTINE, DC_OVERLAY_RESUMES): overrides of the overlays' code
         # (every overlay's, which share their addresses: another module's function there is run as unbound).

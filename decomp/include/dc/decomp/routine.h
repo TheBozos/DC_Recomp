@@ -18,11 +18,16 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <string>
 
 struct Runtime;
 namespace bozo::port
 {
     class Registry;
+}
+namespace bozo::decomp
+{
+    struct Binding;
 }
 
 namespace dc::decomp
@@ -62,7 +67,49 @@ namespace dc::decomp
         // answers it by name (its kernel calls, its libm and libc): never bound, the original's code written out all
         // the same.
         bool replaced = false;
+        // One of BozoEngine's shared library routines bound here (DC_SHARED, install.cpp): it runs in place of `body`.
+        const bozo::decomp::Binding *shared = nullptr;
     };
+
+    // A library function BozoEngine's shared routine binds (decomp/src/shared.cpp: DC's own copy left the tree; its
+    // docs/specs/shared-decomp.md): install.cpp binds the engine's routine there (bindShared on the ELF's original
+    // image), which must find exactly these.
+    struct SharedExpect
+    {
+        uint32_t address;
+        const char *symbol;
+        const char *routine; // the shared routine's name (SHARED_ROUTINE)
+        SharedExpect *next = nullptr;
+        // Its labels (DC_SHARED_RESUMES: the entry plus the shared routine's SHARED_RESUMES offsets), externals of the
+        // generated code as DC_RESUMES are (tools/dc_bozo_externals.py); install.cpp checks them against the binding.
+        const uint32_t *resumes = nullptr;
+        uint32_t resumeCount = 0;
+    };
+    struct AddSharedExpect
+    {
+        explicit AddSharedExpect(SharedExpect &expect);
+    };
+    struct AddSharedResumes
+    {
+        template <size_t N>
+        AddSharedResumes(SharedExpect &expect, const uint32_t (&labels)[N])
+        {
+            expect.resumes = labels;
+            expect.resumeCount = static_cast<uint32_t>(N);
+        }
+    };
+    // The generated code's sites the binder needs (decomp/core/shared_sites.cpp, decomp/tools/shared_sites.py): its
+    // tail calls through the dispatcher (bozo_tail_call: the function's entry, the target) and its patched
+    // instructions (bozo_native_instruction).
+    struct SharedSite
+    {
+        uint32_t at;
+        uint32_t target;
+    };
+    extern const SharedSite kSharedTailCalls[];
+    extern const size_t kSharedTailCallCount;
+    extern const uint32_t kSharedPatched[];
+    extern const size_t kSharedPatchedCount;
 
     // Every DC_ROUTINE adds itself here before main().
     struct Add
@@ -100,7 +147,10 @@ namespace dc::decomp
         const BozoResumeEntry *resume;
         size_t resumeCount;
     };
-    void install(Runtime &rt, bozo::port::Registry &registry, std::initializer_list<Module> modules = {});
+    // `elf`: the game's executable, whose original bytes BozoEngine's shared routines are bound from (none bound when
+    // it cannot be read: the generated code runs there).
+    void install(Runtime &rt, bozo::port::Registry &registry, std::initializer_list<Module> modules = {},
+                 const std::string &elf = {});
     // DC_DECOMP=on or check: the decompiled routines run (and the world lives natively).
     bool running();
 
@@ -171,3 +221,13 @@ namespace dc::decomp
     static ::dc::decomp::Routine DC_DECOMP_CAT(dc_routine_entry_, address){                                            \
         address, symbol, ::dc::decomp::Kind::probe, ::dc::decomp::Result::none, nullptr, nullptr};                     \
     static ::dc::decomp::Add DC_DECOMP_CAT(dc_routine_add_, address){DC_DECOMP_CAT(dc_routine_entry_, address)}
+
+// A library function BozoEngine's shared routine `routine` binds (decomp/src/shared.cpp): its entry, its symbol. Its
+// entry and its labels (DC_SHARED_RESUMES, after it) are externals of the generated code, so that every call reaches it.
+#define DC_SHARED(address, symbol, routine)                                                                            \
+    static ::dc::decomp::SharedExpect DC_DECOMP_CAT(dc_shared_, address){address, symbol, routine};                    \
+    static ::dc::decomp::AddSharedExpect DC_DECOMP_CAT(dc_shared_add_, address){DC_DECOMP_CAT(dc_shared_, address)}
+#define DC_SHARED_RESUMES(address, ...)                                                                                \
+    static const uint32_t DC_DECOMP_CAT(dc_shared_resumes_, address)[] = {__VA_ARGS__};                                \
+    static ::dc::decomp::AddSharedResumes DC_DECOMP_CAT(dc_shared_resumes_add_, address){                             \
+        DC_DECOMP_CAT(dc_shared_, address), DC_DECOMP_CAT(dc_shared_resumes_, address)}

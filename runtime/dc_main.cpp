@@ -183,7 +183,8 @@ int main(int argc, char **argv)
     // overlays' tables (registered as modules below) for the routines of theirs that are bound.
     dc::decomp::install(d.runtime(), registry,
                         {{"title", title_function_table, title_function_count, title_resume_table, title_resume_count},
-                         {"dun", dun_function_table, dun_function_count, dun_resume_table, dun_resume_count}});
+                         {"dun", dun_function_table, dun_function_count, dun_resume_table, dun_resume_count}},
+                        options.elf); // BozoEngine's shared library routines bind on the ELF's original image
     dc::warp::setHome(dc::decomp::home); // the warp's reads of the game's state: the words that moved, natively
     dc::camera::setHome(dc::decomp::home); // the dungeon camera's too (main's mode)
     dc::cheats::setHome(dc::decomp::home); // the cheats' too (the system message's entry)

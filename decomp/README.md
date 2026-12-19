@@ -23,6 +23,8 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `include/dc/decomp/routine.h` | `DC_ROUTINE(address, symbol, kind) { ... }`: a decompiled routine and its binding. |
 | `core/install.cpp` | Binds every routine at start-up; the `DC_DECOMP` modes and the differential check. |
 | `src/*.h`, `src/*.cpp` | The game's classes (views) and routines, one file per class or subsystem. |
+| `src/shared.cpp`, `core/shared_sites.cpp` | The library functions BozoEngine's shared routines answer (`DC_SHARED`), and the generated code's sites their binding needs ("Shared library routines"). |
+| `tools/shared_sites.py`, `tools/drop_routines.py` | Write `core/shared_sites.cpp` from the generated code; take DC's own copies of the `DC_SHARED` functions out of `src/`. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
 | `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 76 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
@@ -342,8 +344,8 @@ whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by d
 every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards
 in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the extra
 arguments). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario reaches
-past where its check stops. The 76 scenarios and the references reach 3,793 of the 3,821 routines bound (110 more are
-the port's, `DC_REPLACED`). The scenes the others need, reached: `menuinit`, `initsave` and `langset` call the debug
+past where its check stops. The 76 scenarios and the references reach 3,793 of the 3,821 routines bound (502 of them
+BozoEngine's shared routines; 110 more are the port's, `DC_REPLACED`). The scenes the others need, reached: `menuinit`, `initsave` and `langset` call the debug
 start menu's set-up, its save's and the language select's from the town, the frame after (what follows tears the town
 down, so the run ends there); `intwalk` puts the interior's event in free walk for three frames with its fourth event
 word set, where `EditInLoop` moves the characters (`MoveCharacter`); `dtrash` puts an item past the full bag's 50 (the
@@ -423,9 +425,10 @@ and 868 by the town walk; the ranking is in `build/tmp/decomp/probe-rank.txt` (l
 
 ## Done
 
-Every function of the game whose code runs is decompiled: 3,932 routines (2,876 that call others, 1,056 leaves, 13 of
-them calling themselves), 3,700 in the main program and 232 in the overlays (171 in `title`, 61 in `dun`), in 142
-files. 110 of them are `DC_REPLACED`: written and checked, never bound, the port's or the engine's own code answering
+Every function of the game whose code runs is decompiled: 3,936 routines. 3,434 are DC's own, in 141 files (2,621 that
+call others, 813 leaves; 3,202 in the main program and 232 in the overlays, 171 in `title` and 61 in `dun`); 502 of
+the main program's, its library code, are BozoEngine's shared routines ("Shared library routines"), DC's copies of them
+gone from the tree. 110 of DC's own are `DC_REPLACED`: written and checked, never bound, the port's or the engine's own code answering
 there. Left out are the library functions the engine answers by name and 8 alternate entries ("Next"). The four
 references and the 23 coverage scenarios give the baseline's `masked` RAM in on mode (the scenarios its EE clock at
 every frame's end too), and the check gives 0 failed on r3, r2 and t. The boot (`b`) gives the baseline's `masked` RAM
@@ -439,7 +442,7 @@ the same layout, one file per class or subsystem.
 
 | File | Routines | Reached |
 |---|---|---|
-| `src/vector.cpp` (+ `vector.h`, the math as C++) | libvu0: `sceVu0CopyVector`, `CopyVectorXYZ`, `AddVector`, `SubVector`, `ScaleVector`, `ScaleVectorXYZ`, `InterVectorXYZ`, `InnerProduct`, `OuterProduct`, `Normalize`, `ApplyMatrix`, `CopyMatrix`, `UnitMatrix`, `TransposeMatrix`, `InversMatrix`, `TransMatrix`, `CameraMatrix`, `RotMatrixY`; `MulMatrix`, `ApplyMatrixN`, `DistVector` (both), `vuabs`, `StretchBind2`, `pre_trance_normal`, `trance_normal`, `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all (about 20 million calls per run) |
+| `src/vector.cpp` (+ `vector.h`, the math as C++; now BozoEngine's shared routines but `PickUpNearPoly`) | libvu0: `sceVu0CopyVector`, `CopyVectorXYZ`, `AddVector`, `SubVector`, `ScaleVector`, `ScaleVectorXYZ`, `InterVectorXYZ`, `InnerProduct`, `OuterProduct`, `Normalize`, `ApplyMatrix`, `CopyMatrix`, `UnitMatrix`, `TransposeMatrix`, `InversMatrix`, `TransMatrix`, `CameraMatrix`, `RotMatrixY`; `MulMatrix`, `ApplyMatrixN`, `DistVector` (both), `vuabs`, `StretchBind2`, `pre_trance_normal`, `trance_normal`, `VectorMax`, `VectorMin`, the three `VectorMaxMin` | all (about 20 million calls per run) |
 | `src/camera.cpp` | `CCamera`: `SetPos` (both), `SetNextPos`, `SetNextRef`, `GetDir`, `SetSpeed`, `GetAngleH`, `GetPos`, `GetRef`; `CCameraFollow`: `Get`/`Add` `Angle`, `Distance`, `Height` | all |
 | `src/gamepad.cpp` | `AxisCalibration`; `CGamePad`: `GetLX`/`LY`/`RX`/`RY` and their float forms, `On`, `On2`, `Down`, `Down2`, `VibrationEnable`; the pad's read (`pad_button_read`, native state) | all |
 | `src/frame.cpp` | `QuatToMat`; `CFrame`: `SetTransMatrix`, `SetPosition` (both), `SetRotation(fff)`, `GetRotation(f*)`, `SetRotType`, `SetScale` (both), `GetInverseMatrix`, `GetWorldPosition`, `SearchFrame` (recursive); `CFrameAttr::Initialize`; `CFrameVu1`: `Initialize`, `GetVisual`, `SetVisual`; `CVisualMDTVu1::GetMDTDataAddress` | all |
@@ -482,6 +485,36 @@ the same layout, one file per class or subsystem.
 | `src/debugmenu.cpp` | the debug start menu (`MenuLoop`: its rows, keys, text through the debug font, and the pick) (native state) | not reached by the checks (main's debug mode) |
 | `src/gamemain.cpp`, `src/editinit.cpp`, `src/editdraw.cpp`, `src/edmovechara.cpp`, `src/duncamera.cpp`, `src/dunbattle.cpp`, `src/dunmain.cpp` (the last three overlay `dun`) | the game's `main` (its mode loop: the debug menu, the title, the town editor, the dungeon, the save screen; the VIF1 channel, the old map); the town editor's set-up (`EditInit`: its effect buffer, the item box's model, the event flag, the system message) and frame (`MainDraw` at 0x17B7D0: the map flags, a black frame), the character's walk in town (`EdMoveChara`: its range, the music, the fishing's states, the key lock) and its reset (`EdMoveCharaInit`); the eye camera's yaw (`EdAGetViewAngleH`); the script's `_WORLD_MAP`, `_GET_OLD_MAPNO`, `_DRAW_THUNDER`, `_ALL_DRAW_FLAG` and the fade to an event (`FadeOutToEvent`); the Atla select's draw (`DrawAtoraSelect`); the dungeon's set-up (`GameInit`: the lamp, the mini map, the stay-frame and shadow textures), frame (`MainDraw` at 0x1DAE2A0: the minigames' shown flags and item model, four spinning parts, the lamp, the "wepready" texture; it calls MG's GS register setters `MGSetGsZBUF` and `MGSetGsALPHA` as guest code, as the original does), the follow camera's trial (`autoCamTrial`), a damage's sound and effect (`BtCheckDamageProc`) and the motion's drive (`motionDrive`); the opening's model load (`OPMdsLoad`), scene A's draw (`OpA_DrawProcess`), scene B's set-up (`OpB_InitProcess`), scene C's draw (`OpC_DrawProcess`: the fog colour, a flash), the rush's motion and sounds (`MotionProcess` at 0x1DC90A0, `SoundProcess`) (native state) | `main` and the dungeon's frame every run; the town; the opening at boot |
 | `src/object.cpp` | `CObject`: 33 accessors, `Initialize`, `operator=`, `Step`, `GetDistance`, `GetDir`; `CObjectFrame`'s frame, switch and draws; `CWater`'s `operator=` | 15 of its 42 reached by the references and the coverage suite; the other 27 read by `tools/audit.py` only |
+
+## Shared library routines
+
+The game's library code (newlib, libm, libgcc, the CodeWarrior C++ and exception runtime, the Sony SDK libraries,
+libvu0 and the game's own vector helpers) is the same code TMB and VP2S link. BozoEngine 0.7.89 took DC's hand-written
+copies of it into its own library of shared routines (its `docs/specs/shared-decomp.md`, `runtime/decomp/lib/`), which
+every port binds by masked signature. DC's copies left this tree: `src/shared.cpp` lists the 502 functions whose
+shared routine runs in their place (`DC_SHARED(address, symbol, routine)`: 464 routines, some functions written twice
+in the ELF), and what is left of `src/clib.cpp`, `src/syslib.cpp` and `src/vector.cpp` is what the engine or the port
+answers anyway (`DC_REPLACED`: the float kernels, the thread and cache calls, the GIF and VIF packet builders) and
+`CFrame::PickUpNearPoly`.
+
+At start-up `core/install.cpp` checks the engine's registry, reads the ELF's loaded segments and gp (the original
+image, `--elf`), and runs the binder over every generated function of the main program, all but the listed ones
+skipped; it stops unless the binder binds exactly the list, each with the routine named there. Each binding is then a
+routine like DC's own: bound on, its labels, checked in check mode, left to the original in off mode. Its body runs
+through `bozo::decomp::Call`, whose port hooks (`DcPort`) are DC's own `Call`: the same checkpoints, guest calls, jumps
+and tail calls (through the dispatcher where the generated code makes them `bozo_tail_call`: `core/shared_sites.cpp`),
+the patched instructions through `bozo_native_instruction`. Every guest view of theirs asks `bozo::decomp::g_nativeAt`
+first, set to the native blocks' `nativeAt`: a shared routine reads and writes the game's state where it lives.
+
+- Each `DC_SHARED` function and its labels (`DC_SHARED_RESUMES`) are externals of the generated code, as a
+  `DC_ROUTINE`'s are (`tools/dc_bozo_externals.py`): without them a direct call in the generated code runs the
+  recompiled original, which reaches the native blocks' guest pages and takes the blocks out (an eviction where the
+  shared routine would have read them natively). install.cpp checks each binding's labels against them.
+- `DC_DECOMP_SHARED=0`: none bound (the generated code runs there).
+- `DC_DECOMP_SHARED_LIST=1`: prints the `DC_SHARED` line of every routine of DC's own that a shared routine matches,
+  then stops (`src/shared.cpp` keeps the library files' ones: 27 game functions, empty ones and a setter, share a
+  library routine's signature and stay DC's own).
+- After a change to the recompiler's settings or `dc_native.patches`, `tools/shared_sites.py` writes the sites again.
 
 ## Native state
 
@@ -713,7 +746,8 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
   reached, else the zero word of the game's text at 0x100000), its arguments put back and v0 set to its result (the
   engine charges no time by length). "[dc:record] natively" counts them. Guest code's calls still take the block out.
   The game's own string routines that the engine's library does not take (`memcmp`, `memmove`, `strcasecmp`,
-  `strcat`, `strncmp`, `strncpy`: `src/clib.cpp`) are decompiled, so they read through `at()` too.
+  `strcat`, `strncmp`, `strncpy`) are BozoEngine's shared routines ("Shared library routines"), which read through
+  `g_nativeAt` too.
 - **Save states** keep the blocks in the RAM section: saving or loading touches the pages, which brings them out first.
 - DC_RECORD=0 keeps them in guest RAM.
 

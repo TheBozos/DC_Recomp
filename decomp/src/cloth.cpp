@@ -224,7 +224,7 @@ namespace dc::game
         if (r[4].ud[0] == 0)
             goto done;
         r[2].ud[0] = 2;
-        *Ptr<uint16_t>{call.ram, r[4].uw[0] + 0xb0} = 2;
+        DC_FIELD(CFrameVu1, drawFlags, call.ram, r[4].uw[0]) = 2;
         if (call.callGuest(8, 0x12a220, 0x13fc1c)) // CFrameVu1::GetVisual
             return;
     visual:

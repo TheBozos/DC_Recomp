@@ -1697,7 +1697,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
                 r[19].ud[0] = sx(r[3].uw[0] + 0x450c);
                 r[5].ud[0] = sx(((r[18].uw[0] << 5) - r[18].uw[0]) << 3);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + r[5].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[19].uw[0] + r[5].uw[0])));
                 r[1].ud[0] = sd(r[2].ud[0]) < 257 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
@@ -1713,7 +1713,7 @@ namespace dc::game
                     for (;;)
                     {
                     L1be3c8:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + (((r[4].uw[0] << 5) - r[4].uw[0]) << 3))));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[19].uw[0] + (((r[4].uw[0] << 5) - r[4].uw[0]) << 3))));
                         r[2].ud[0] = sd(r[2].ud[0]) < 257 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {
@@ -3748,16 +3748,16 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[7].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));
-        word(call, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 5) + r[4].uw[0]) + 0x80) = word(call, r[5].uw[0]);
+        DC_MEMBER(CollisionEntry, kickBackX, call.ram, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 5) + r[4].uw[0]) + 0x80) = word(call, r[5].uw[0]);
         r[7].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));
-        word(call, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 5) + r[4].uw[0]) + 0x84) = word(call, r[5].uw[0] + 0x4);
+        DC_MEMBER(CollisionEntry, kickBackY, call.ram, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 5) + r[4].uw[0]) + 0x84) = word(call, r[5].uw[0] + 0x4);
         f[0] = word(call, r[5].uw[0] + 0x8);
         r[5].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));
-        word(call, ((((r[5].uw[0] << 2) + r[5].uw[0]) << 5) + r[4].uw[0]) + 0x88) = f[0];
+        DC_MEMBER(CollisionEntry, kickBackZ, call.ram, ((((r[5].uw[0] << 2) + r[5].uw[0]) << 5) + r[4].uw[0]) + 0x88) = f[0];
         r[5].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));
-        word(call, ((((r[5].uw[0] << 2) + r[5].uw[0]) << 5) + r[4].uw[0]) + 0x90) = f[12];
+        DC_MEMBER(CollisionEntry, word90, call.ram, ((((r[5].uw[0] << 2) + r[5].uw[0]) << 5) + r[4].uw[0]) + 0x90) = f[12];
         r[5].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));
-        word(call, ((((r[5].uw[0] << 2) + r[5].uw[0]) << 5) + r[4].uw[0]) + 0x94) = f[13];
+        DC_MEMBER(CollisionEntry, word94, call.ram, ((((r[5].uw[0] << 2) + r[5].uw[0]) << 5) + r[4].uw[0]) + 0x94) = f[13];
         r[5].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));
         r[3].ud[0] = sx((((r[5].uw[0] << 2) + r[5].uw[0]) << 5) + r[4].uw[0]);
         DC_MEMBER(CollisionEntry, kickBackKind, call.ram, r[3].uw[0] + 0x98) = r[6].uw[0];
@@ -4417,7 +4417,7 @@ namespace dc::game
         {
         L1b5974:
             r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = sx(word(call, (r[3].uw[0] + r[19].uw[0]) + 0x3c00));
+            r[2].ud[0] = sx(DC_ELEMENT(CCollisionData, used, call.ram, (r[3].uw[0] + r[19].uw[0]) + 0x3c00));
             if (r[2].ud[0] != 0)
             {
                 r[17].ud[0] = sx((r[3].uw[0] + r[16].uw[0]) << 5);

@@ -281,7 +281,7 @@ namespace dc::game
         animesTest:
             r[3].ud[0] = sx(world().editMapList);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x5dc0))) ? 1 : 0;
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(EditMapInfo, objAnimeCount, call.ram, r[1].uw[0] - 0x5dc0))) ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x17e0ac))
@@ -2808,7 +2808,7 @@ namespace dc::game
         r[1].ud[0] = 0x1d20000;
         edMoveCharaInfo(call.ram).eventPoints = r[2].uw[0];
         r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x5db0));
+        r[2].ud[0] = sx(DC_MEMBER(EditMapInfo, eventPointCount, call.ram, r[1].uw[0] - 0x5db0));
         r[1].ud[0] = 0x1d20000;
         edMoveCharaInfo(call.ram).eventPointsNum = r[2].uw[0];
         r[2].ud[0] = (sx(world().gameMode) ^ 0x10) < 0x1 ? 1 : 0;

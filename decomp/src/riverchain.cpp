@@ -289,7 +289,7 @@ namespace dc::game
             r[2].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
             if (r[2].ud[0] == 0)
                 goto L16ff64;
-            byte(call, r[2].uw[0] + 0xe0) = static_cast<uint8_t>(0);
+            DC_FIELD(CFrame, boxTest, call.ram, r[2].uw[0]) = static_cast<uint8_t>(0);
         }
         else
         {
@@ -297,7 +297,7 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[2].ud[0] = 1;
-                byte(call, r[3].uw[0] + 0xe0) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_FIELD(CFrame, boxTest, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             }
         }
     L16ff64:

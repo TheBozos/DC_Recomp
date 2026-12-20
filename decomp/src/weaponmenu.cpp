@@ -1282,7 +1282,7 @@ namespace dc::game
                             r[5].ud[0] = sx(world().menuUserStatus);
                             r[1].ud[0] = 0x1da0000;
                             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).character));
-                            r[2].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + r[5].uw[0]) + 0x42c8)) & 0x20;
+                            r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[3].uw[0] << 2) + r[5].uw[0]) + 0x42c8)) & 0x20;
                             if (r[2].ud[0] != 0)
                             {
                                 r[4].ud[0] = 2;
@@ -9608,7 +9608,7 @@ namespace dc::game
                 L20b43c:
                     r[3].ud[0] = 0xe0;
                     r[17] = {};
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[16].uw[0] << 5) + r[19].uw[0]) + 0x28)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, ((r[16].uw[0] << 5) + r[19].uw[0]) + 0x28)));
                     if (sd(r[2].ud[0]) > 0)
                     {
                         r[3].ud[0] = 0x10a;
@@ -12618,7 +12618,7 @@ namespace dc::game
             {
             L22a8e0:
                 r[18].ud[0] = sx(r[17].uw[0] << 5);
-                r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[18].uw[0] + r[20].uw[0]) + 0x28)));
+                r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, (r[18].uw[0] + r[20].uw[0]) + 0x28)));
                 r[2].ud[0] = sd(r[16].ud[0]) < 81 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
@@ -12664,7 +12664,7 @@ namespace dc::game
                     r[3].ud[0] = 0x5a;
                     if (r[16].ud[0] == r[3].ud[0])
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[18].uw[0] + r[20].uw[0]) + 0x2a)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, weaponId, call.ram, (r[18].uw[0] + r[20].uw[0]) + 0x2a)));
                     }
                     r[4] = r[22];
                     r[5] = r[21];
@@ -12800,7 +12800,7 @@ namespace dc::game
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[4].uw[0] + r[2].uw[0]) + 0xb)));
                     if (sd(r[3].ud[0]) > 0)
                     {
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 5) + r[16].uw[0]) + 0x28)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, ((r[4].uw[0] << 5) + r[16].uw[0]) + 0x28)));
                         r[3].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
                         if (r[3].ud[0] == 0)
                         {

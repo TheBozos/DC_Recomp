@@ -2947,10 +2947,12 @@ namespace dc::decomp
         uint16_t half000; // + 0x00: DrawMiniMap adds it to the cell's + 0x04 for the minimap's index
         uint8_t gap002[0x2];
         uint32_t extraFrame; // + 0x04: a further frame GetSearchFrame searches, after the others (CFrame *)
-        uint8_t gap008[0x4];
+        uint16_t half008; // + 0x8: set by TEIGIMdsLoad with extraFrame: a float of its table (fptosi) made a half
+        uint8_t gap00A[0x2];
         uint32_t mainFrame; // + 0x0C: the part's main frame (CFrame *)
         uint16_t mainTurns; // + 0x10: the main frame's quarter turns (int16)
-        uint8_t gap012[0x7E];
+        uint16_t pointCount; // + 0x12: the points set (int16, up to 6): TEIGIMdsLoad adds one (its place a vector at + 0x20 + 16 i, a byte 2 at + 0x80 + i); DrawFire, DrawFireFreeStyle and DrawRaster loop over them
+        uint8_t gap014[0x7C];
         uint32_t waterSet; // + 0x90: 1 once TEIGIMdsLoad has set the part's water box (+ 0xA0 on); CheckHealingWater takes the part while it is set
         uint8_t gap094[0xC];
         FVector waterCorners[4]; // + 0xA0: the water box's four corners (TEIGIMdsLoad copies them in; CheckHealingWater tests the place against the first's x, y, z and the fourth's x, z)
@@ -2976,6 +2978,8 @@ namespace dc::decomp
         uint8_t gap1AC[0x24];
     };
     static_assert(sizeof(CDungeonParts) == 0x1D0);
+    static_assert(offsetof(CDungeonParts, pointCount) == 0x12);
+    static_assert(offsetof(CDungeonParts, half008) == 0x8);
     static_assert(offsetof(CDungeonParts, extraFrame) == 0x4);
     static_assert(offsetof(CDungeonParts, mainFrame) == 0xC);
     static_assert(offsetof(CDungeonParts, mainTurns) == 0x10);
@@ -3007,16 +3011,19 @@ namespace dc::decomp
         uint32_t cellX; // + 0x00: the place's x made an int (fptosi; SetTreasureBox)
         uint32_t cellZ; // + 0x04: the place's z made an int (fptosi; SetTreasureBox)
         uint32_t kind; // + 0x08: -1 = free (initalize, BtCleatRandomMap: the setters take the first such; GetActiveIvent skips it), 2 a treasure box, 3 an Atla ball
-        uint8_t gap00C[0x4];
+        uint32_t word0C; // + 0xC: cleared by the setters (SetTreasureBox, SetAtraBoll, SetMimicEvent, buildEventData)
         uint32_t posX; // + 0x10: the place's x (float bits; a vector at + 0x10: GetActiveIvent's DistVector)
         uint32_t posY; // + 0x14: the place's y (float bits)
         uint32_t posZ; // + 0x18: the place's z (float bits)
         uint8_t gap01C[0x8];
         uint32_t radius; // + 0x24: the reach (float bits; 8 for a box, 13 for an Atla ball): GetActiveIvent takes the event within it
         uint32_t index; // + 0x28: the treasure box's or Atla ball's index (the count when it was set; MoveChara opens that box, BtAtraGetShort_Loop takes that ball)
-        uint8_t gap02C[0x24];
+        uint32_t word2C; // + 0x2C: cleared by initalize, initSubmap and buildRandomMap
+        uint8_t gap030[0x20];
     };
     static_assert(sizeof(DngEvent) == 0x50);
+    static_assert(offsetof(DngEvent, word2C) == 0x2C);
+    static_assert(offsetof(DngEvent, word0C) == 0xC);
     static_assert(offsetof(DngEvent, cellX) == 0x0);
     static_assert(offsetof(DngEvent, cellZ) == 0x4);
     static_assert(offsetof(DngEvent, kind) == 0x8);
@@ -3029,9 +3036,14 @@ namespace dc::decomp
     struct DngCell
     {
         uint32_t part; // + 0x00: the map part on the cell (its index in the parts from + 0x490, 0x1D0 bytes each; -1 = none: initalize; DrawMiniMap draws the part's shape)
-        uint8_t gap004[0xC];
+        uint32_t word04; // + 0x4: set by buildRandomMap; DrawMiniMap adds it to the part's half000 and keeps the low 3 bits for the shape it draws
+        uint32_t word08; // + 0x8: set by initalize and initSubmap
+        uint32_t word0C; // + 0xC: cleared by initalize and initSubmap
     };
     static_assert(sizeof(DngCell) == 0x10);
+    static_assert(offsetof(DngCell, word0C) == 0xC);
+    static_assert(offsetof(DngCell, word08) == 0x8);
+    static_assert(offsetof(DngCell, word04) == 0x4);
     static_assert(offsetof(DngCell, part) == 0x0);
     // A random floor's room (0x10 bytes; DngMap's 16 from + 0xB550, roomCount of them): a typed view.
     struct DngRoom
@@ -3078,12 +3090,14 @@ namespace dc::decomp
         uint32_t posX; // + 0x00: the ball's x (float bits; a vector at + 0x00: DrawAtraBoll draws the ball there when it is near)
         uint32_t posY; // + 0x04: the ball's y (float bits; DrawAtraBoll adds the sine of the bob to it)
         uint32_t posZ; // + 0x08: the ball's z (float bits)
-        uint8_t gap00C[0x8];
+        uint8_t gap00C[0x4];
+        uint32_t atlaNo; // + 0x10: the ball's Atla number (SetAtraBoll's int, buildEventData's; -1 none): MoveChara looks it up in the dungeon's Atla table (the dungeon status' 12-byte entries from + 0x2078) for getAtraToSaveData
         uint32_t active; // + 0x14: 1 from buildEventData (cleared by initalize): CheckAtra, CreateCollision, DrawAtraBoll and DrawMiniMap take the ball while it is set
         uint32_t bob; // + 0x18: the bob's angle (float bits; 0 from buildEventData): DrawAtraBoll adds its sine to the height and moves it on, back to 0 past 360
         uint8_t gap01C[0x4];
     };
     static_assert(sizeof(DngAtlaBall) == 0x20);
+    static_assert(offsetof(DngAtlaBall, atlaNo) == 0x10);
     static_assert(offsetof(DngAtlaBall, posX) == 0x0);
     static_assert(offsetof(DngAtlaBall, posY) == 0x4);
     static_assert(offsetof(DngAtlaBall, posZ) == 0x8);
@@ -3093,13 +3107,19 @@ namespace dc::decomp
     struct DngNpc
     {
         CCharacter chara; // + 0x00: the NPC's character (initalize calls its vtable's + 0xC4 entry; NPCSetMotion sets its motion; the script's SET_NPC_ON_OFF its root frame)
-        uint8_t gap11B0[0x24];
+        uint8_t gap11B0[0x20];
+        uint32_t word11D0; // + 0x11D0: DrawMap and DrawMapFreeStyle compare it with a word they hold and go on with the NPC when the two agree
         uint32_t setUp; // + 0x11D4: set once SetNPC has set the NPC up (SetNPC does nothing while it is set; cleared by initalize): StepNPC and ReservNPC_Draw take the NPC while it is set
-        uint8_t gap11D8[0x148];
+        uint32_t on; // + 0x11D8: the script's switch (SET_NPC_ON_OFF's second int, while the NPC has a root frame): StepNPC and ReservNPC_Draw take the NPC only while it is set
+        uint32_t word11DC; // + 0x11DC: StepNPC steps the character (its vtable's + 8 entry) only while it is not -1
+        uint8_t gap11E0[0x140];
         uint32_t drawCount; // + 0x1320: the draws reserved this frame (ReservNPC_Draw adds one, its place in the vectors from + 0x11E0; ClearNPC_Cash clears it; DrawNPCDraw draws them)
         uint8_t gap1324[0xC];
     };
     static_assert(sizeof(DngNpc) == 0x1330);
+    static_assert(offsetof(DngNpc, word11DC) == 0x11DC);
+    static_assert(offsetof(DngNpc, on) == 0x11D8);
+    static_assert(offsetof(DngNpc, word11D0) == 0x11D0);
     static_assert(offsetof(DngNpc, chara) == 0x0);
     static_assert(offsetof(DngNpc, setUp) == 0x11D4);
     static_assert(offsetof(DngNpc, drawCount) == 0x1320);
@@ -3112,14 +3132,33 @@ namespace dc::decomp
         uint8_t gap00C[0x4];
         uint32_t active; // + 0x10: 1 once SetupTrapCircle sets the circle up (it takes the first at 0; cleared by initTrapCircle): checked, drawn and marked while set
         uint32_t kind; // + 0x14: a random 0..9 (SetupTrapCircle)
-        uint8_t gap018[0x8];
+        uint32_t angle; // + 0x18: an angle (float bits; cleared by SetupTrapCircle): DrawTrapCircle draws the circle by its sin
+        uint8_t gap01C[0x4];
     };
     static_assert(sizeof(DngTrapCircle) == 0x20);
+    static_assert(offsetof(DngTrapCircle, angle) == 0x18);
     static_assert(offsetof(DngTrapCircle, posX) == 0x0);
     static_assert(offsetof(DngTrapCircle, posY) == 0x4);
     static_assert(offsetof(DngTrapCircle, posZ) == 0x8);
     static_assert(offsetof(DngTrapCircle, active) == 0x10);
     static_assert(offsetof(DngTrapCircle, kind) == 0x14);
+    // A random floor's room link (0x18 bytes; DngMap's 4 from + 0xBD8C: GetRoomLinkInfo picks a cell and sets a treasure box there): a typed view.
+    struct DngRoomLink
+    {
+        uint32_t cellX; // + 0x00: the picked cell's column (GetRoomLinkInfo; the cell grids index it with cellZ, 16 or 20 a row)
+        uint32_t cellZ; // + 0x04: the picked cell's row (GetRoomLinkInfo): GetRoomLinkInfo sets that DngMap cell's part once the treasure box is set
+        uint32_t boxCellX; // + 0x08: the treasure box's x in cells (float bits: (x + 80) / 160; GetRoomLinkInfo after SetTreasureBox)
+        uint32_t boxCellZ; // + 0x0C: the treasure box's z in cells (float bits: (z + 80) / 160)
+        uint32_t boxSet; // + 0x10: cleared for all 4 when GetRoomLinkInfo starts, 1 once it has set the treasure box
+        uint32_t word14; // + 0x14: cleared by GetRoomLinkInfo
+    };
+    static_assert(sizeof(DngRoomLink) == 0x18);
+    static_assert(offsetof(DngRoomLink, cellX) == 0x0);
+    static_assert(offsetof(DngRoomLink, cellZ) == 0x4);
+    static_assert(offsetof(DngRoomLink, boxCellX) == 0x8);
+    static_assert(offsetof(DngRoomLink, boxCellZ) == 0xC);
+    static_assert(offsetof(DngRoomLink, boxSet) == 0x10);
+    static_assert(offsetof(DngRoomLink, word14) == 0x14);
     // <view DngMap>
     // The dungeon map record (DngMap, 68368 bytes: MainDungeonMap at 0x1DC4BE0 and UraDungeonMap at 0x1DD56F0 in .bss; src/dunmain.cpp BtCleatRandomMap, BtCleatFreeMap): a typed view.
     struct DngMap
@@ -3163,7 +3202,7 @@ namespace dc::decomp
         uint32_t atlaBallCount; // + 0xBD80: the Atla balls set (SetAtraBoll adds one; their place, flag and turn from + 0xBC80, 32 bytes each)
         uint32_t atlaBallModel; // + 0xBD84: dun/etc/atr.mds's frame (LoadData): every Atla ball drawn with it, bobbing by a sine (DrawAtraBoll)
         uint32_t atlaBallCollision; // + 0xBD88: dun/etc/atrcol.mds's collision frame (LoadData): set at each Atla ball within 400 for its polygons (CreateCollision)
-        uint8_t gapBD8C[0x60];
+        DngRoomLink roomLinks[4]; // + 0xBD8C: the random floor's room links (GetRoomLinkInfo; buildRandomMap, BtCleatRandomMap and DebugInfomationIF clear their boxSet too)
         uint32_t mapNumber; // + 0xBDEC: the dungeon's map number (set from the script; passed to buildEventData, DrawMapCalc and SetupEvent)
         DngNpc npcs[4]; // + 0xBDF0: the floor's NPCs (SetNPC, StepNPC, NPCSetMotion take one by its index)
         DngTrapCircle trapCircles[3]; // + 0x10AB0: the trap circles
@@ -3206,6 +3245,7 @@ namespace dc::decomp
     static_assert(offsetof(DngMap, atlaBallCount) == 0xBD80);
     static_assert(offsetof(DngMap, atlaBallModel) == 0xBD84);
     static_assert(offsetof(DngMap, atlaBallCollision) == 0xBD88);
+    static_assert(offsetof(DngMap, roomLinks) == 0xBD8C);
     static_assert(offsetof(DngMap, mapNumber) == 0xBDEC);
     // DngMap by its fields, each looked up on its own: an object across a native region's end (above).
     struct DngMapFields
@@ -3975,7 +4015,10 @@ namespace dc::decomp
         uint32_t arg1; // + 0xE0CC: the command's second argument (float bits)
         uint32_t arg2; // + 0xE0D0: the command's third argument (float bits)
         uint32_t arg3; // + 0xE0D4: the command's fourth argument (float bits)
-        uint8_t gapE0D8[0x228]; // the rest of the 128 arguments
+        uint32_t arg4; // + 0xE0D8: the command's fifth argument (float bits): CheckScript makes it an int for messageY or pointerX, or copies it to a beam point's + 0x5A4
+        uint32_t arg5; // + 0xE0DC: the command's sixth argument (float bits): CheckScript makes it an int for pointerX or pointerY, or copies it to a beam point's + 0x5A8
+        uint32_t arg6; // + 0xE0E0: the command's seventh argument (float bits): CheckScript makes it an int for pointerY
+        uint8_t gapE0E4[0x21C]; // the rest of the 128 arguments
     };
     static_assert(sizeof(CScript) == 0xE300);
     static_assert(offsetof(CScript, step) == 0x0);
@@ -4050,6 +4093,9 @@ namespace dc::decomp
     static_assert(offsetof(CScript, arg1) == 0xE0CC);
     static_assert(offsetof(CScript, arg2) == 0xE0D0);
     static_assert(offsetof(CScript, arg3) == 0xE0D4);
+    static_assert(offsetof(CScript, arg4) == 0xE0D8);
+    static_assert(offsetof(CScript, arg5) == 0xE0DC);
+    static_assert(offsetof(CScript, arg6) == 0xE0E0);
     // the opening's script (its steps, acts, motions, subtitles and sound requests)
     constexpr uint32_t kOpScript = 0x1DE1B00;
     inline CScript &opScript(uint8_t *ram) { return *Ptr<CScript>{ram, kOpScript}; }
@@ -4299,14 +4345,18 @@ namespace dc::decomp
         uint32_t vtable; // + 0xA0: the vtable pointer (CObject's slot; its +0x14 is SetPosition, +0x30 SetRotation)
         uint8_t gap0A4[0xC];
         uint32_t frame; // + 0xB0: the part's CFrame pointer (EditInLoop's SetCameraPos frame; LoadData copies each part's into its map record's +0x14)
-        uint8_t gap0B4[0x10];
+        uint32_t lodFrame1; // + 0xB4: the second level of detail's frame (CFrameVu1 *; CObjectFrame::SetFrame's index 1; DrawLOD picks among the four from + 0xB0): SetObjHandle copies it into the OBJ_HANDLE's + 0xC
+        uint32_t lodFrame2; // + 0xB8: the third level of detail's frame (CFrameVu1 *; SetFrame's index 2): SetObjHandle copies it into the OBJ_HANDLE's + 0x10
+        uint32_t lodFrame3; // + 0xBC: the fourth level of detail's frame (CFrameVu1 *; SetFrame's index 3): SetObjHandle copies it into the OBJ_HANDLE's + 0x14
+        uint8_t gap0C0[0x4];
         uint32_t shown; // + 0xC4: flag: the part is drawn (CObjectFrame's; Draw and DrawLOD skip it at 0)
         uint8_t gap0C8[0x8];
         uint32_t collisionFrame; // + 0xD0: the part's collision frame (CFrame *; LoadCollisionFile in LoadPTS and LoadMapObject, 0 without one; CopyCMapParts copies it with CopyFrame; CMapObject::GetCollisionFrame returns it placed at the part)
         uint32_t extraModelA; // + 0xD4: a further model frame (CFrameVu1 *; LoadMDSFile of the object's file list + 0x10 in LoadMapObject; CopyCMapParts copies it with CopyFrameVu1)
         uint32_t extraModelB; // + 0xD8: a further model frame (CFrameVu1 *; LoadMDSFile of the object's file list + 0x18 in LoadMapObject; CopyCMapParts copies it with CopyFrameVu1)
         uint32_t collisionFrame2; // + 0xDC: a second collision frame (CFrame *; LoadCollisionFile in LoadPTS and LoadMapObject's file list + 0x20, else 0; CopyCMapParts copies it and sets the part's position and rotation on it)
-        uint8_t gap0E0[0x8];
+        uint8_t gap0E0[0x4];
+        uint32_t category; // + 0xE4: its draw category (CMapObject's; -1 by Initialize; a town map record's + 0x248): CEditGround::Draw, DrawWater and DrawRipple take only the parts whose category is their int argument, DrawPartsCursor draws the part's model only when it is its last int
         uint32_t index; // + 0xE8: the object's number in its table (CMapObject's; -1 free)
         uint8_t gap0EC[0x4];
         uint32_t partsNo; // + 0xF0: its number in the town parts table edBuildParts (GetPartsInfo's index; -1 by Initialize)
@@ -4337,6 +4387,10 @@ namespace dc::decomp
         uint8_t gap1D8[0xC8];
     };
     static_assert(sizeof(CMapParts) == 0x2A0);
+    static_assert(offsetof(CMapParts, category) == 0xE4);
+    static_assert(offsetof(CMapParts, lodFrame3) == 0xBC);
+    static_assert(offsetof(CMapParts, lodFrame2) == 0xB8);
+    static_assert(offsetof(CMapParts, lodFrame1) == 0xB4);
     static_assert(offsetof(CMapParts, positionX) == 0x10);
     static_assert(offsetof(CMapParts, positionY) == 0x14);
     static_assert(offsetof(CMapParts, positionZ) == 0x18);
@@ -4433,12 +4487,16 @@ namespace dc::decomp
         uint32_t enemyAttrs[8]; // + 0xA110: the parts' enemy attribute (1 from Set; SetEnemyAttr; Step reads it)
         uint8_t noSound[8]; // + 0xA130: the parts' no-sound flags (0 from Set; SetNoSound; Step reads them)
         uint8_t waits[8]; // + 0xA138: the parts' wait (0 from Set; SetWait; Step reads it)
-        uint8_t gapA140[0xC];
+        uint8_t gapA140[0x8];
+        uint32_t wordA148; // + 0xA148: cleared by Set (no reader found)
         uint32_t partCount; // + 0xA14C: the parts (4 from Initialize; Entry and Entry2 store it; ReEntry goes up to it)
         uint32_t lastPart; // + 0xA150: the part Set filled last (-1 from Initialize): SetLoop, SetDmg, SetLifeTime and the other setters write that part's entry
-        uint8_t gapA154[0xC];
+        uint32_t textureGroup; // + 0xA154: the effect's texture group (Entry's and Entry2's int argument): Entry hands it to the model's load (its vtable's + 0xC0 entry), Draw to CTextureManager::ReloadTexture
+        uint8_t gapA158[0x8];
     };
     static_assert(sizeof(CShotEffect) == 0xA160);
+    static_assert(offsetof(CShotEffect, textureGroup) == 0xA154);
+    static_assert(offsetof(CShotEffect, wordA148) == 0xA148);
     static_assert(offsetof(CShotEffect, shotData) == 0x0);
     static_assert(offsetof(CShotEffect, chara) == 0x10);
     static_assert(offsetof(CShotEffect, charas) == 0x11C0);
@@ -4470,11 +4528,13 @@ namespace dc::decomp
     {
         uint32_t entries; // + 0x00: pointer to the SPRITE_TABLE entries (0x38 bytes each; Initialize's argument; 0 from the static constructor)
         uint32_t count; // + 0x04: the entries (at most 16; 0 from the static constructor)
-        uint8_t gap008[0x84];
+        uint32_t entryCount; // + 0x8: the SPRITE_TABLE entries there are (Initialize's first int; entriesEnd is entries + it x 0x38)
+        uint8_t gap00C[0x80];
         uint32_t nextFree; // + 0x8C: the next free SPRITE_TABLE entry (GetNext hands it out and moves it on 0x38; ClearPointer sets it back to + 0)
         uint32_t entriesEnd; // + 0x90: the entries' end (+ 0 + Initialize's second argument * 0x38): GetNext gives 0 from here
     };
     static_assert(sizeof(CSpriteTable) == 0x94);
+    static_assert(offsetof(CSpriteTable, entryCount) == 0x8);
     static_assert(offsetof(CSpriteTable, entries) == 0x0);
     static_assert(offsetof(CSpriteTable, count) == 0x4);
     static_assert(offsetof(CSpriteTable, nextFree) == 0x8C);
@@ -7291,11 +7351,12 @@ namespace dc::decomp
     {
         uint16_t itemId; // + 0x00: the attachment's item number (int16; 0x5A: a broken weapon's record)
         uint16_t weaponId; // + 0x02: with item 0x5A, the broken weapon's kind (int16; ChargeShopKey, ItemShopKey2, DrawMenuVibeItem)
-        uint8_t gap004[0x2];
+        uint16_t statusFlags; // + 0x4: status bits (int16): with item 0x5A, WeaponLevelUpValueCalc ORs them (when not 0 or 1) into the weapon's statusFlags
         uint8_t weaponLevel; // + 0x06: with item 0x5A, the broken weapon's level (a byte from its WEAPON_HAVE's + 2: SetStatusBreak; CWeaponLevelUp::DrawMes shows it)
         uint8_t gap007[0x19];
     };
     static_assert(sizeof(AttachList) == 0x20);
+    static_assert(offsetof(AttachList, statusFlags) == 0x4);
     static_assert(offsetof(AttachList, weaponLevel) == 0x6);
     static_assert(offsetof(AttachList, itemId) == 0x0);
     static_assert(offsetof(AttachList, weaponId) == 0x2);
@@ -7420,10 +7481,14 @@ namespace dc::decomp
     // A dungeon event (CDungeonEventData: an event switched on and off and its switch checked; src/events.cpp): a typed view.
     struct CDungeonEventData
     {
-        uint8_t gap000[0x34];
+        uint32_t event; // + 0x0: the event it holds (CDungeonEvent *; Set's argument; SearchDataSlotPos reads the event's + 0x2C)
+        uint8_t gap004[0x2C];
+        uint32_t word30; // + 0x30: copied from the event's + 0x28 by Set
         uint32_t active; // + 0x34: flag: the event is on (Start sets 1, Stop 0; Set copies it from the event given; CheckSwitch needs it)
     };
     static_assert(sizeof(CDungeonEventData) == 0x38);
+    static_assert(offsetof(CDungeonEventData, word30) == 0x30);
+    static_assert(offsetof(CDungeonEventData, event) == 0x0);
     static_assert(offsetof(CDungeonEventData, active) == 0x34);
     // </view CDungeonEventData>
 
@@ -7865,7 +7930,13 @@ namespace dc::decomp
         uint8_t gap02C[0x88];
         uint32_t attrFloat; // + 0xB4: the frame attribute's float (float bits; 150.0 from SetFrameAttr, CFrameAttr's + 0x04 by SetAttr): CFrameVu1::DrawVu1 copies it to the RenderInfo's + 0x31C
         uint8_t scissor; // + 0xB8: the frame attribute's scissor flag (a signed byte; 1 from SetFrameAttr, 0 for a name with the N letter; CFrameAttr's + 0x08 by SetAttr): positive, DrawVu1 sets the RenderInfo's + 0x314 when its bounds test asks for it
-        uint8_t gap0B9[0x57];
+        uint8_t gap0B9[0x1];
+        uint8_t visualDirty; // + 0xBA: the frame attributes' byte at + 0x0A (SetAttr): set to 1 to have CFrameVu1::DrawVu1 refresh the visual (its vtable's + 0x14 entry) and clear it; RemakeGrid sets it on the edit area's grid frame
+        uint8_t gap0BB[0x25];
+        uint8_t boxTest; // + 0xE0: the frame attributes' byte at + 0x30 (CFrameVu1::DrawVu1 checks the frame's projected box against the screen while it is set): DrawGrid clears it on the grid frame in the frames the grid is remade and sets 1 otherwise
+        uint8_t gap0E1[0x27];
+        uint16_t billboard; // + 0x108: the billboard flags (half; FrameAttributes.billboard by SetAttr; nonzero: CFrameVu1::DrawVu1 turns the frame toward the camera, bits 1 and 2 picking how): EdDrawSysCursor sets 2 on the point cursor's model
+        uint8_t gap10A[0x6];
         uint32_t parent; // + 0x110: the parent frame (CFrame *; SetParent, which then makes this its child; SetReference points it at a frame with + 0x114 set; 0 from Initialize and __as)
         uint32_t isReference; // + 0x114: 1 when + 0x110 is a reference (SetReference), not a parent: GetLWMatrix then rebuilds the matrix each time (0 from Initialize, DeleteReference)
         uint8_t name; // + 0x118: the frame's name's first byte (a C string from + 0x118, which SearchFrame compares; Initialize empties it)
@@ -7893,6 +7964,9 @@ namespace dc::decomp
         uint32_t vtable; // + 0x250: the vtable pointer (CFrame's, 0x2A1130), set by the constructor
     };
     static_assert(sizeof(CFrame) == 0x254);
+    static_assert(offsetof(CFrame, billboard) == 0x108);
+    static_assert(offsetof(CFrame, boxTest) == 0xE0);
+    static_assert(offsetof(CFrame, visualDirty) == 0xBA);
     static_assert(offsetof(CFrame, collisionFlags) == 0x0);
     static_assert(offsetof(CFrame, collision) == 0x4);
     static_assert(offsetof(CFrame, boxAX) == 0x10);
@@ -7932,17 +8006,29 @@ namespace dc::decomp
     // A frame drawn through VU1 (CFrameVu1, 0x270 bytes (InitBee and DrawBee step through an array of them 0x270 apart): a CFrame, 0x254 bytes, with its CVisualVu1 visual at + 0x260; src/frame.cpp): a typed view.
     struct CFrameVu1
     {
-        uint8_t gap000[0xBA];
+        uint8_t gap000[0xB0];
+        uint16_t drawFlags; // + 0xB0: the frame attributes' first half (FrameAttributes.half00, copied by SetAttr; 1 from Initialize): DrawVu1 draws nothing (returns 0) when bit 0 is clear and bit 1 set (CommandFRAME sets 2 on the cloth's frame), and tests the box (+ 0xE0) only while it is nonzero
+        uint8_t gap0B2[0x8];
         uint8_t visualDirty; // + 0xBA: set to 1 after the visual's vertex colours are rewritten (SkyColor, EdSetLightParam; CFrameAttr's + 0x0A by SetAttr): DrawVu1 then calls the visual's vtable + 0x14 entry and clears it
-        uint8_t gap0BB[0x4D];
+        uint8_t gap0BB[0x25];
+        uint8_t boxTest; // + 0xE0: a byte of the frame attributes (their + 0x30, copied with the whole block by SetAttr): while it and drawFlags are set, DrawVu1 projects the 8 corners of the frame's box (+ 0x30) and checks them against the screen, which decides the frame's scissoring and whether it is drawn
+        uint8_t gap0E1[0x27];
         uint16_t billboard; // + 0x108: the CFrame's billboard flags (half; nonzero: DrawVu1 turns the frame's matrix toward the camera, keeping its scale; bits 1 and 2 pick how)
-        uint8_t gap10A[0x146];
+        uint8_t gap10A[0x2E];
+        uint32_t child; // + 0x138: the first child (CFrame *; CFrame's child): DrawVu1 clears its and its brothers' matrixValid after turning a billboard; CopyFrameVu1 copies it and its brothers (recursing)
+        uint8_t gap13C[0x104];
+        uint32_t matrixValid; // + 0x240: CFrame's matrixValid: DrawVu1 clears it before rebuilding a billboard's world matrix and sets it after
+        uint8_t gap244[0xC];
         uint32_t vtable; // + 0x250: the vtable pointer (CFrameVu1's, 0x2A1150; CFrame's slot), set by the constructor; DrawVu1 calls its + 8 entry
         uint8_t gap254[0xC];
         uint32_t visual; // + 0x260: the frame's visual (CVisualVu1 *; GetVisual, SetVisual; copied by __as; DrawVu1 draws through it)
         uint8_t gap264[0xC];
     };
     static_assert(sizeof(CFrameVu1) == 0x270);
+    static_assert(offsetof(CFrameVu1, matrixValid) == 0x240);
+    static_assert(offsetof(CFrameVu1, child) == 0x138);
+    static_assert(offsetof(CFrameVu1, boxTest) == 0xE0);
+    static_assert(offsetof(CFrameVu1, drawFlags) == 0xB0);
     static_assert(offsetof(CFrameVu1, visualDirty) == 0xBA);
     static_assert(offsetof(CFrameVu1, billboard) == 0x108);
     static_assert(offsetof(CFrameVu1, vtable) == 0x250);
@@ -8205,9 +8291,9 @@ namespace dc::decomp
         uint32_t port; // + 0x00: the card port (indexes the 36-byte card infos at +0x4D4)
         uint32_t fileNo; // + 0x04: the save file for Save, Load and Delete
         uint32_t errorKind; // + 0x08: the error record's kind (McError sets 4, 6 or 7; funcNo +0xC, fileNo +0x10, step +0x14); when set, Step deletes the file at +0x10
-        uint8_t gap00C[0x4];
+        uint32_t errorFuncNo; // + 0xC: the error record's operation (McError sets it from GetFuncNo and prints it)
         uint32_t errorFileNo; // + 0x10: the error record's file number
-        uint8_t gap014[0x4];
+        uint32_t errorStep; // + 0x14: the error record's step (McError and GetSaveFileInfoFromMc copy the operation's step there; McError prints it)
         uint32_t waitCount; // + 0x18: syncs without progress; the read gives up past 100, the delete past 120
         uint8_t gap01C[0xA0];
         uint32_t funcNo; // + 0xBC: the operation (0..15, Step's jump table); 1 at set-up and after each operation
@@ -8238,6 +8324,8 @@ namespace dc::decomp
         uint32_t cardInfo1; // + 0x4F8: port 1's card info's first word (1 at set-up)
     };
     static_assert(sizeof(CMemoryCardAccess) == 0x4FC);
+    static_assert(offsetof(CMemoryCardAccess, errorStep) == 0x14);
+    static_assert(offsetof(CMemoryCardAccess, errorFuncNo) == 0xC);
     static_assert(offsetof(CMemoryCardAccess, port) == 0x0);
     static_assert(offsetof(CMemoryCardAccess, fileNo) == 0x4);
     static_assert(offsetof(CMemoryCardAccess, errorKind) == 0x8);
@@ -8692,16 +8780,20 @@ namespace dc::decomp
         uint32_t motionTime; // + 0x20: the embedded MOTION_STATE's time (float bits): LoadPack starts it at the MOTION_INFO table's first entry's start frame
         uint8_t gap024[0x4];
         uint32_t blendStep; // + 0x28: the embedded MOTION_STATE's + 0x08, the blend's step a call (float bits; 1.0 from LoadPack; SetMotionEX adds it to the blend at + 0x24)
-        uint8_t gap02C[0x8];
+        uint8_t gap02C[0x4];
+        uint32_t nextKey; // + 0x30: the embedded MOTION_STATE's + 0x10 (nextKey): Step sets it to the requested motion's startFrame when the motion changes
         uint32_t motionNow; // + 0x34: the motion playing (written to the MOTION_STATE at +0x20's +0x14; Step copies +0x90 into it)
         uint32_t motionLast; // + 0x38: the motion before (the MOTION_STATE's +0x18; SetMotionEX copies +0x34 into it; when they differ Step takes the new motion's start frame into +0x30)
         uint32_t blending; // + 0x3C: the embedded MOTION_STATE's + 0x1C, set while blending into a new motion (SetMotionEX; 0 from LoadPack)
-        uint8_t gap040[0x34];
+        uint8_t gap040[0x30];
+        uint32_t frameInfo; // + 0x70: the frame info (tagFRAME_INF *) Step hands SetMotionEX as its last argument (which passes it on to MotionProc2)
         uint32_t motionInfo; // + 0x74: the motion table (MOTION_INFO *, 16 bytes an entry: start and end frames first; LoadPack's MOTION_INFO argument)
         uint8_t gap078[0x18];
         uint32_t motionRequest; // + 0x90: the motion asked for: an index into the MOTION_INFO table at +0x74, 16 bytes each (LoadPack sets 0)
     };
     static_assert(sizeof(CMotionModel) == 0x94);
+    static_assert(offsetof(CMotionModel, frameInfo) == 0x70);
+    static_assert(offsetof(CMotionModel, nextKey) == 0x30);
     static_assert(offsetof(CMotionModel, frame) == 0x0);
     static_assert(offsetof(CMotionModel, motionTime) == 0x20);
     static_assert(offsetof(CMotionModel, blendStep) == 0x28);
@@ -8983,7 +9075,7 @@ namespace dc::decomp
         uint32_t posX; // + 0x00: the centre's x (float bits)
         uint8_t gap004[0x4];
         uint32_t posZ; // + 0x08: the centre's z (float bits)
-        uint8_t gap00C[0x4];
+        uint32_t posW; // + 0xC: the centre vector's w (float bits; SetBombEffect copies the centre in with sceVu0CopyVector, then sets 1.0)
         uint32_t sizeGrowth; // + 0x10: the size added at the full phase (float bits)
         uint32_t baseSize; // + 0x14: the starting size (float bits)
         uint32_t size; // + 0x18: the size now: baseSize + sizeGrowth*sin(phase) (float bits)
@@ -8993,6 +9085,7 @@ namespace dc::decomp
         uint32_t active; // + 0x28: non-zero while the wave runs; cleared once it has faded
     };
     static_assert(sizeof(CShockWave) == 0x2C);
+    static_assert(offsetof(CShockWave, posW) == 0xC);
     static_assert(offsetof(CShockWave, posX) == 0x0);
     static_assert(offsetof(CShockWave, posZ) == 0x8);
     static_assert(offsetof(CShockWave, sizeGrowth) == 0x10);
@@ -9662,6 +9755,15 @@ namespace dc::decomp
     // </view ShopIconMove>
 
     // <view EditMapInfo>
+    // An edit area box (0x20 bytes; EditMapInfo's 8 from + 0x182D0: CommandEDITAREA_RECT, LimitEditCursorPos): a typed view.
+    struct EditAreaRect
+    {
+        FVector max; // + 0x00: the box's largest corner (VectorMaxMin's first output): LimitEditCursorPos takes the cursor as inside while its x and z are not above this x and z
+        FVector min; // + 0x10: the box's smallest corner (VectorMaxMin's second output): LimitEditCursorPos takes the cursor as inside while its x and z are not below this x and z
+    };
+    static_assert(sizeof(EditAreaRect) == 0x20);
+    static_assert(offsetof(EditAreaRect, max) == 0x0);
+    static_assert(offsetof(EditAreaRect, min) == 0x10);
     // the town map's info (EDIT_MAP_INFO, 0x2C260 bytes from the town's allocator): what LoadEditMapData fills from the map's scene file (its tags' values: the time, sound, lights, fog, sky, ground, parts, entrances)
     struct EditMapInfo
     {
@@ -9672,9 +9774,29 @@ namespace dc::decomp
         uint32_t soundSet; // + 0x4C: the map's sound set (the SOUND_SET tag; below 0 LoadEditMapData sets + 0x44, and EditInit asks SndGetNowSetNo)
         uint8_t gap050[0x1F80];
         uint8_t sky5Name; // + 0x1FD0: sky 5's model file name's first character (a string; LoadGroundData loads it, EdLoadFile, when not empty)
-        uint8_t gap1FD1[0x2A28F];
+        uint8_t gap1FD1[0x162FF];
+        EditAreaRect areaRects[8]; // + 0x182D0: the edit area's boxes (CommandEDITAREA_RECT fills the next one with VectorMaxMin of its two corners): LimitEditCursorPos counts them up to the first whose max x or max z equals its min x, and keeps the cursor in them; GetMaxHeightCursor reads them too
+        uint8_t gap183D0[0x1C];
+        uint32_t shadowNear; // + 0x183EC: the near shadow pass's far distance (float bits; 320.0 by default, CommandSHADOW_LEVEL's first float): MainDraw draws the ground's shadows (CEditGround::DrawShadow) up to it, then from it to shadowFar
+        uint32_t shadowFar; // + 0x183F0: the far shadow pass's far distance (float bits; 740.0 by default, CommandSHADOW_LEVEL's second float): MainDraw's second CEditGround::DrawShadow pass ends there
+        uint32_t shadowLevel; // + 0x183F4: the shadow passes MainDraw draws (2 by default, CommandSHADOW_LEVEL's int): the near pass when above 0, the far one too from 2
+        uint32_t shadowAlphaNear; // + 0x183F8: a word (0x34 by default, CommandSHADOW_LEVEL's second int): MainDraw gives its low byte to MGEndDrawShadow after the near pass, which puts it in the GS TEXA register's TA0 (the shadow's alpha)
+        uint32_t shadowAlphaFar; // + 0x183FC: a word (0x20 by default, CommandSHADOW_LEVEL's third int): MainDraw gives its low byte to MGEndDrawShadow after the far pass (the GS TEXA register's TA0)
+        uint8_t gap18400[0x1E40];
+        uint32_t objAnimeCount; // + 0x1A240: the object animations set up (OBJ_ANIME_SEQ, 144 bytes each: LoadEditMapData keeps CommandOBJ_ANIME's count, LoadPTS adds one per InitObjAnime, up to 128): MainEditMode plays that many (ObjAnimePlay)
+        uint8_t gap1A244[0xC];
+        uint32_t eventPointCount; // + 0x1A250: the event points (ED_EVENT_POINT, from + 0x23260): LoadEditMapData keeps CommandENTRANCE's count, LoadPTS adds EdInitEventPoint's; MoveChara hands it to EdMoveChara as eventPointsNum
+        uint8_t gap1A254[0x1200C];
     };
     static_assert(sizeof(EditMapInfo) == 0x2C260);
+    static_assert(offsetof(EditMapInfo, areaRects) == 0x182D0);
+    static_assert(offsetof(EditMapInfo, eventPointCount) == 0x1A250);
+    static_assert(offsetof(EditMapInfo, objAnimeCount) == 0x1A240);
+    static_assert(offsetof(EditMapInfo, shadowAlphaFar) == 0x183FC);
+    static_assert(offsetof(EditMapInfo, shadowAlphaNear) == 0x183F8);
+    static_assert(offsetof(EditMapInfo, shadowLevel) == 0x183F4);
+    static_assert(offsetof(EditMapInfo, shadowFar) == 0x183F0);
+    static_assert(offsetof(EditMapInfo, shadowNear) == 0x183EC);
     static_assert(offsetof(EditMapInfo, timeStop) == 0x40);
     static_assert(offsetof(EditMapInfo, ambientOff) == 0x44);
     static_assert(offsetof(EditMapInfo, bgmNo) == 0x48);
@@ -9974,17 +10096,23 @@ namespace dc::decomp
         uint8_t gap014[0x4];
         uint32_t hourFrom; // + 0x18: the hour it starts (float bits; ConvertTime makes the effect's or event point's)
         uint32_t hourTo; // + 0x1C: the hour it ends (float bits; ConvertTime)
-        uint8_t gap020[0x4];
+        uint32_t word20; // + 0x20: an id EdInitEventPoint matches between functions: a kind 0x13 or 0x14 function whose + 0x20 equals the event point's function's gives the point its second vector (+ 0x40) and its + 0x74
         uint32_t mapFlag; // + 0x24: a map flag, copied to the effect's + 0x14, the animation's + 0x88 and the event point
-        uint8_t gap028[0x8];
+        uint8_t byte28; // + 0x28: a signed byte: the first time the map's init flag for mapFlag is not set, LoadData and LoadPTS set it and set mapFlag to 1 when this is 0 (or not above 0, LoadPTS), else to 0
+        uint8_t gap029[0x7];
         uint8_t frameName; // + 0x30: the name of the frame it is on (a C string from + 0x30; empty: the part's own frame's name)
         uint8_t gap031[0xF];
         uint32_t vecAX; // + 0x40: the first vector's x (float bits): the effect's position x; InitObjAnime makes it an int (the sequence's + 0x10)
         uint32_t vecAY; // + 0x44: the first vector's y (float bits): the effect's position y; InitObjAnime makes it an int (the sequence's + 0x14)
         uint32_t vecAZ; // + 0x48: the first vector's z (float bits): the effect's position z; InitObjAnime makes it an int, its step count
-        uint8_t gap04C[0x74];
+        uint8_t gap04C[0x28];
+        uint32_t word74; // + 0x74: a float (float bits) EdInitEventPoint makes an int for the event point's + 0x1C or + 0x20 (its own, or a matched kind 0x13 / 0x14 function's)
+        uint8_t gap078[0x48];
     };
     static_assert(sizeof(EditPartFunction) == 0xC0);
+    static_assert(offsetof(EditPartFunction, word74) == 0x74);
+    static_assert(offsetof(EditPartFunction, byte28) == 0x28);
+    static_assert(offsetof(EditPartFunction, word20) == 0x20);
     static_assert(offsetof(EditPartFunction, kind) == 0x10);
     static_assert(offsetof(EditPartFunction, hourFrom) == 0x18);
     static_assert(offsetof(EditPartFunction, hourTo) == 0x1C);
@@ -10005,9 +10133,12 @@ namespace dc::decomp
         uint32_t placedCount; // + 0x0C: the pieces placed: the Atla plate's bar is placedCount * 83 / totalCount, DrawAtraBuildNum shows totalCount - placedCount
         uint8_t gap010[0x8];
         uint32_t totalCount; // + 0x18: the pieces in all (CheckPartsInfo needs it above 0; complete when placedCount reaches it)
-        uint8_t gap01C[0xCC];
+        uint8_t gap01C[0x8];
+        uint32_t word24; // + 0x24: DrawAtora draws the Atla plate from the texture's lower half (v 0x78) when + 0x08 is set and this is negative (as when all the part's tips are got)
+        uint8_t gap028[0xC0];
     };
     static_assert(sizeof(EditPartRecord) == 0xE8);
+    static_assert(offsetof(EditPartRecord, word24) == 0x24);
     static_assert(offsetof(EditPartRecord, partNo) == 0x0);
     static_assert(offsetof(EditPartRecord, flags) == 0x4);
     static_assert(offsetof(EditPartRecord, placedCount) == 0xC);
@@ -10242,9 +10373,13 @@ namespace dc::decomp
     struct MotionInfo
     {
         uint32_t startFrame; // + 0x00: the motion's first frame (an int; LoadPack sets the model's + 0x20 to the first motion's, as a float)
-        uint8_t gap004[0xC];
+        uint32_t endFrame; // + 0x4: the motion's last frame (an int; NextMotionTime_GET_EX scales the time between startFrame and it; motionDrive ends a change's motion near it; SetDanceMotion sets a dance motion's length there)
+        uint32_t step; // + 0x8: the time added a frame (float bits; SetMotionEX adds it to the MOTION_STATE's time); the dungeon's MoveChara writes it in the main character's motion entries (one path caps it at 1.0)
+        uint8_t gap00C[0x4];
     };
     static_assert(sizeof(MotionInfo) == 0x10);
+    static_assert(offsetof(MotionInfo, step) == 0x8);
+    static_assert(offsetof(MotionInfo, endFrame) == 0x4);
     static_assert(offsetof(MotionInfo, startFrame) == 0x0);
     // </view MotionInfo>
 
@@ -10254,9 +10389,11 @@ namespace dc::decomp
     {
         uint8_t gap000[0xC];
         uint32_t keyCount; // + 0x0C: the keys' count (32 bytes each, from the list at + 0x10; MotionProc's binary search over their frames)
-        uint8_t gap010[0x8];
+        uint32_t keys; // + 0x10: the keys (32 bytes each, keyCount of them, a frame number first): MotionProc's binary search reads their frames from it
+        uint8_t gap014[0x4];
     };
     static_assert(sizeof(MotionKeyList) == 0x18);
+    static_assert(offsetof(MotionKeyList, keys) == 0x10);
     static_assert(offsetof(MotionKeyList, keyCount) == 0xC);
     // </view MotionKeyList>
 
@@ -10367,11 +10504,14 @@ namespace dc::decomp
     // An entry of the title script's command table (0x1DD5380, 0x2C bytes each): its name, the name's length, the argument count, then each argument's type from + 0xC.
     struct ScriptCommand
     {
-        uint8_t gap000[0x8];
+        uint32_t name; // + 0x0: the command's name (char *): Step memcmp's the text at the read position against it, nameLength bytes
+        uint32_t nameLength; // + 0x4: the name's length: Step compares that many bytes and moves the read position past them when they match
         uint32_t argCount; // + 0x08: the number of arguments: CheckScript calls CheckArg only when non-zero, and CheckArg reads that many (types at + 0xC + 4 i)
         uint8_t gap00C[0x20];
     };
     static_assert(sizeof(ScriptCommand) == 0x2C);
+    static_assert(offsetof(ScriptCommand, nameLength) == 0x4);
+    static_assert(offsetof(ScriptCommand, name) == 0x0);
     static_assert(offsetof(ScriptCommand, argCount) == 0x8);
     // </view ScriptCommand>
 
@@ -10494,17 +10634,41 @@ namespace dc::decomp
     // </view Vif1Packet>
 
     // <view VillagerInfo>
-    // A town villager's entry (an array of them, 0x90 bytes each: GetRandomVillager indexes them so); EdCheckVillager(In) check the building it belongs to.
+    // A town villager's entry (VILLAGER_INFO, 0x90 bytes: the 16 people of the map file at EditMapInfo + 0x18400, filled by CommandPEOPLE / CommandPEOPLE2 and LoadEditMapData; the town's 10 copied from them by EdSelectVillager; GetRandomVillager indexes them so); EdCheckVillager(In) check the building it belongs to.
     struct VillagerInfo
     {
-        uint8_t gap000[0x48];
+        uint8_t name[0x40]; // + 0x00: the villager's name (a string: the map file's first argument, strcpy'd by CommandPEOPLE / CommandPEOPLE2 and LoadEditMapData; EdInitVilager strcpy's it into the CNPCharacter's name and sprintf's it into the model's path; EdSelectVillager clears its first byte for an empty slot; GetRandomVillager and GetRandomMoveVillager skip an empty one)
+        uint32_t placed; // + 0x40: 1 once EdInitVilagerPosition has placed the villager (GetPeoplePos found its spot, or GetRandomVillager / GetRandomMoveVillager picked it); cleared by EdInitVilager: EdMoveVillager and EdInitVillagerOnOff take only placed villagers, GetRandomVillager and GetRandomMoveVillager only the others
+        uint32_t number; // + 0x44: the villager's number (its index in the map file's people: CommandPEOPLE / CommandPEOPLE2, LoadEditMapData); copied to CNPCharacter.talkInfo (EdInitVilagerPosition, _LOAD_IN_VILLAGER; _LOAD_OUT_VILLAGER sets -1), the spot CEditGround::GetPeoplePos looks for, and EdSearchNearNPC / EdTalkMode index the table by it
         uint32_t partsNo; // + 0x48: the edit part (building) the villager belongs to: given to CEditPartsInfo::GetPartsInfo and CEditGround::GetPartsObject (negative: none, the villager always counts)
         uint32_t partsEntry; // + 0x4C: an index into that part's 0x20-byte entries, whose + 0x2C must be non-zero for the villager to count (negative: never)
-        uint8_t gap050[0x40];
+        uint32_t word50; // + 0x50: CommandPEOPLE's third int (CommandPEOPLE2's first); no reader found
+        uint32_t walks; // + 0x54: set: the villager walks (EdMoveVillager steps it with EdSetVillagerNextPos; else it stands at pos / rot); CommandPEOPLE's fourth int, EdSelectVillager sets it from the appear table, EdInitVilagerPosition sets 1 for GetRandomMoveVillager's pick (which takes only walkers) and 0 for GetRandomVillager's
+        uint32_t walkSpeed; // + 0x58: the walk's step (float bits; CommandPEOPLE's float): EdSetVillagerNextPos hands it to CNPCharacter::SetSeq, whose sequence PlaySeq moves that far each frame
+        uint32_t waitCompEvent; // + 0x5C: set by LoadEditMapData (a half of its entrance table): while set, EdInitVillagerOnOff and EdInitVilagerPosition keep the villager out of the town (homeReady 0) when its part is complete but the part's completion event is not done
+        uint32_t talkEvent; // + 0x60: the event run on talking to the villager (CommandTALK_EVENT's first int; CommandPEOPLE2 sets -1): MoveChara runs it after EdTalkModeInit when it is above 0 and + 0x64 is set
+        uint32_t talkEventOn; // + 0x64: CommandTALK_EVENT's second int (CommandPEOPLE2 clears it): MoveChara runs talkEvent only while it is set
+        uint32_t talkRot; // + 0x68: CommandTALK_ROT's int: in an interior EdTalkMode turns the villager to the player only while it is 0
+        uint32_t talkDir; // + 0x6C: CommandTALK_DIR's int: while it is 0 (and the NPC's talkVariants too), EdSearchNearNPC skips a villager the AngleCmp facing test fails on
+        FVector pos; // + 0x70: the villager's place (CommandPEOPLE's three floats, w 1.0; EdInitVilagerPosition sets it from GetPeoplePos or GetRandomPlanePos): EdMoveVillager sets the character there while it does not walk, EdMoveVillagerSubMap each frame
+        FVector rot; // + 0x80: the villager's rotation (y: CommandPEOPLE's last float, or GetPeoplePos' angle in EdInitVilagerPosition; x, z 0): EdMoveVillager gives it to CCharacter::SetRotation while it does not walk, EdMoveVillagerSubMap each frame
     };
     static_assert(sizeof(VillagerInfo) == 0x90);
+    static_assert(offsetof(VillagerInfo, name) == 0x0);
+    static_assert(offsetof(VillagerInfo, placed) == 0x40);
+    static_assert(offsetof(VillagerInfo, number) == 0x44);
     static_assert(offsetof(VillagerInfo, partsNo) == 0x48);
     static_assert(offsetof(VillagerInfo, partsEntry) == 0x4C);
+    static_assert(offsetof(VillagerInfo, word50) == 0x50);
+    static_assert(offsetof(VillagerInfo, walks) == 0x54);
+    static_assert(offsetof(VillagerInfo, walkSpeed) == 0x58);
+    static_assert(offsetof(VillagerInfo, waitCompEvent) == 0x5C);
+    static_assert(offsetof(VillagerInfo, talkEvent) == 0x60);
+    static_assert(offsetof(VillagerInfo, talkEventOn) == 0x64);
+    static_assert(offsetof(VillagerInfo, talkRot) == 0x68);
+    static_assert(offsetof(VillagerInfo, talkDir) == 0x6C);
+    static_assert(offsetof(VillagerInfo, pos) == 0x70);
+    static_assert(offsetof(VillagerInfo, rot) == 0x80);
     // </view VillagerInfo>
 
     // <view WeaponBuildUpList>

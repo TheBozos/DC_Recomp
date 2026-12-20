@@ -961,7 +961,7 @@ namespace dc::game
             f[1] = bozo::fsub(call.ctx, bozo::ps2f::fromInt(r[5].uw[0]), bozo::ps2f::fromInt(word(call, r[4].uw[0])));
             f[0] = bozo::fsub(call.ctx, DC_FIELD(MotionState, time, call.ram, r[17].uw[0]), f[1]);
             DC_FIELD(MotionState, time, call.ram, r[17].uw[0]) = f[0];
-            r[3].ud[0] = sx(word(call, r[18].uw[0] + (DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]) << 4)));
+            r[3].ud[0] = sx(DC_MEMBER(MotionInfo, startFrame, call.ram, r[18].uw[0] + (DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]) << 4)));
             DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) = r[3].uw[0];
             DC_FIELD(MotionState, nextKey, call.ram, r[17].uw[0]) = DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) + 0x1;
             r[3].ud[0] = sx(DC_FIELD(MotionState, key, call.ram, r[17].uw[0]));

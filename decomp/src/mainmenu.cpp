@@ -3888,8 +3888,8 @@ namespace dc::game
                 }
                 r[17].ud[0] = 0x80;
                 r[10].ud[0] = sx(world().menuUserStatus);
-                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[20].uw[0] << 1) + r[10].uw[0]) + 0x12)));
-                r[8].ud[0] = sx(word(call, ((r[20].uw[0] << 2) + r[10].uw[0]) + 0x42c8));
+                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, ((r[20].uw[0] << 1) + r[10].uw[0]) + 0x12)));
+                r[8].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[20].uw[0] << 2) + r[10].uw[0]) + 0x42c8));
                 if (sd(r[9].ud[0]) <= 0)
                     goto L1f8878;
                 r[8].ud[0] = r[8].ud[0] & 0x2;
@@ -5647,7 +5647,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + r[3].uw[0]) + 0x42c8));
+            r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[4].uw[0] << 2) + r[3].uw[0]) + 0x42c8));
         }
         return;
     }

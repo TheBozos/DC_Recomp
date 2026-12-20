@@ -2112,7 +2112,7 @@ namespace dc::game
                             {
                                 r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x1);
                                 DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
-                                word(call, r[18].uw[0] + 0xc) = DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]);
+                                DC_MEMBER(CMemoryCardAccess, errorStep, call.ram, r[18].uw[0] + 0xc) = DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]);
                                 DC_MEMBER(CMemoryCardAccess, errorFileNo, call.ram, r[18].uw[0] + 0x8) = r[19].uw[0];
                                 r[2].ud[0] = 1;
                                 DC_MEMBER(CMemoryCardAccess, errorKind, call.ram, r[18].uw[0]) = r[2].uw[0];

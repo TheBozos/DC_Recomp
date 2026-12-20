@@ -4278,7 +4278,7 @@ namespace dc::game
             r[20].ud[0] = sx(0x1d27004u + r[19].uw[0]);
             word(call, r[20].uw[0]) = 0;
             r[21].ud[0] = sx(r[22].uw[0] + (((r[17].uw[0] << 3) + r[17].uw[0]) << 4));
-            r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x40));
+            r[2].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[21].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(call.sp() + 0xa0);
@@ -4302,7 +4302,7 @@ namespace dc::game
                 }
                 if (sd(r[5].ud[0]) >= 0)
                 {
-                    r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x54));
+                    r[2].ud[0] = sx(DC_FIELD(VillagerInfo, walks, call.ram, r[21].uw[0]));
                     if (r[2].ud[0] == 0)
                     {
                         r[2].ud[0] = 0x1d20000;

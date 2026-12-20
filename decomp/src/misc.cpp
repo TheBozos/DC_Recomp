@@ -458,7 +458,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, r[4].uw[0] + 0xc4});
+        r[2].ud[0] = sx(DC_FIELD(CMapObject, shown, call.ram, r[4].uw[0]));
         if (r[2].ud[0] == 0)
         {
             r[2] = {};
@@ -482,7 +482,7 @@ namespace dc::game
         if (call.callGuest(8, 0x127f50, 0x15756c))
             return;
     rotation:
-        r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, r[16].uw[0] + 0xd0});
+        r[2].ud[0] = sx(DC_FIELD(CMapObject, collisionFrame, call.ram, r[16].uw[0]));
     done:
         call.close(0x20, saves);
     }
@@ -6245,7 +6245,7 @@ namespace dc::game
             if (call.callGuest(8, 0x12a2b0, 0x1276a0)) // C::__as
                 return;
         L1276a0:
-            r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x138));
+            r[17].ud[0] = sx(DC_FIELD(CFrameVu1, child, call.ram, r[17].uw[0]));
             goto L1276d4;
             for (;;)
             {

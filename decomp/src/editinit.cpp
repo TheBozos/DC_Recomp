@@ -4366,7 +4366,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[17].uw[0] + (((r[18].uw[0] << 3) + r[18].uw[0]) << 4));
             r[21].ud[0] = sx(((r[18].uw[0] << 2) + call.sp()) + 0x80);
             word(call, r[21].uw[0]) = r[3].uw[0];
-            word(call, r[3].uw[0] + 0x40) = 0;
+            DC_FIELD(VillagerInfo, placed, call.ram, r[3].uw[0]) = 0;
             r[3].ud[0] = sx((r[18].uw[0] << 5) + r[18].uw[0]);
             r[20].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
             r[2].ud[0] = 0x1d20000;
@@ -5102,7 +5102,7 @@ namespace dc::game
         {
         L186398:
             r[17].ud[0] = sx(r[20].uw[0] + (((r[16].uw[0] << 3) + r[16].uw[0]) << 4));
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x40));
+            r[3].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[17].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 r[18] = {};
@@ -5154,7 +5154,7 @@ namespace dc::game
                     L186470:
                         if (r[2].ud[0] == 0)
                         {
-                            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x5c));
+                            r[3].ud[0] = sx(DC_FIELD(VillagerInfo, waitCompEvent, call.ram, r[17].uw[0]));
                             if (r[3].ud[0] != 0)
                             {
                                 r[18] = {};

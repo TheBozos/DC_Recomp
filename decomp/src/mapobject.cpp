@@ -1168,7 +1168,7 @@ namespace dc::game
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x3038));
+            r[3].ud[0] = sx(DC_MEMBER(DngNpc, on, call.ram, r[1].uw[0] - 0x3038));
             if (r[3].ud[0] != 0)
             {
                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);

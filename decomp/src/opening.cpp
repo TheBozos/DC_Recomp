@@ -21514,7 +21514,7 @@ namespace dc::game
         r[4].ud[0] = sx(opDancerMotion(call.ram, 0).length);
         r[1].ud[0] = 0x1df0000;
         r[3].ud[0] = sx(opChara(call.ram, 7).keyData);
-        word(call, r[3].uw[0] + 0x4) = r[4].uw[0];
+        DC_FIELD(MotionInfo, endFrame, call.ram, r[3].uw[0]) = r[4].uw[0];
     out:
         call.close(0x10, saves);
     }
@@ -23836,7 +23836,7 @@ namespace dc::game
                 r[2].ud[0] = 0x1dd5384;
                 r[21].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
                 r[6].ud[0] = sx(word(call, r[21].uw[0]));
-                r[5].ud[0] = sx(word(call, r[19].uw[0]));
+                r[5].ud[0] = sx(DC_FIELD(ScriptCommand, name, call.ram, r[19].uw[0]));
                 if (call.callGuest(8, 0x103318, 0x1dabff0)) // memcmp
                     return;
             L1dabff0:
@@ -24179,7 +24179,7 @@ namespace dc::game
         L1dac3c0:
             DC_FIELD(CScript, messageX, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = word(call, r[1].uw[0] - 0x1f28);
+            f[12] = DC_MEMBER(CScript, arg4, call.ram, r[1].uw[0] - 0x1f28);
             if (call.callGuest(8, 0x1110b0, 0x1dac3d8)) // fptosi
                 return;
         L1dac3d8:
@@ -24191,13 +24191,13 @@ namespace dc::game
         L1dac3f0:
             DC_FIELD(CScript, word4FC, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = word(call, r[1].uw[0] - 0x1f24);
+            f[12] = DC_MEMBER(CScript, arg5, call.ram, r[1].uw[0] - 0x1f24);
             if (call.callGuest(8, 0x1110b0, 0x1dac408)) // fptosi
                 return;
         L1dac408:
             DC_FIELD(CScript, pointerX, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = word(call, r[1].uw[0] - 0x1f20);
+            f[12] = DC_MEMBER(CScript, arg6, call.ram, r[1].uw[0] - 0x1f20);
             if (call.callGuest(8, 0x1110b0, 0x1dac420)) // fptosi
                 return;
         L1dac420:
@@ -24460,13 +24460,13 @@ namespace dc::game
             r[2].ud[0] = sx(0xffffffff);
             DC_FIELD(CScript, word4FC, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = word(call, r[1].uw[0] - 0x1f28);
+            f[12] = DC_MEMBER(CScript, arg4, call.ram, r[1].uw[0] - 0x1f28);
             if (call.callGuest(8, 0x1110b0, 0x1dac8c8)) // fptosi
                 return;
         L1dac8c8:
             DC_FIELD(CScript, pointerX, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = word(call, r[1].uw[0] - 0x1f24);
+            f[12] = DC_MEMBER(CScript, arg5, call.ram, r[1].uw[0] - 0x1f24);
             if (call.callGuest(8, 0x1110b0, 0x1dac8e0)) // fptosi
                 return;
         L1dac8e0:
@@ -24576,9 +24576,9 @@ namespace dc::game
             word(call, r[2].uw[0] + 0x5a0) = DC_MEMBER(CScript, arg3, call.ram, r[1].uw[0] - 0x1f2c);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_FIELD(CScript, beamPoint, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x5a4) = word(call, r[1].uw[0] - 0x1f28);
+            word(call, r[2].uw[0] + 0x5a4) = DC_MEMBER(CScript, arg4, call.ram, r[1].uw[0] - 0x1f28);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[0] = word(call, r[1].uw[0] - 0x1f24);
+            f[0] = DC_MEMBER(CScript, arg5, call.ram, r[1].uw[0] - 0x1f24);
             r[2].ud[0] = sx((DC_FIELD(CScript, beamPoint, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
             word(call, r[2].uw[0] + 0x5a8) = f[0];
         L1dacb64:

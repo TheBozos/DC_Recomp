@@ -413,7 +413,7 @@ namespace dc::game
                             {
                                 r[4].ud[0] = sx(world().dunStatus);
                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-                                r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x42c8)) & 0x10;
+                                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x42c8)) & 0x10;
                                 if (r[2].ud[0] == 0)
                                 {
                                     r[5].ud[0] = 0x87;
@@ -472,7 +472,7 @@ namespace dc::game
                             {
                                 r[4].ud[0] = sx(world().dunStatus);
                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-                                r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x42c8)) & 0x20;
+                                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x42c8)) & 0x20;
                                 if (r[2].ud[0] == 0)
                                 {
                                     r[5].ud[0] = 0x85;
@@ -531,7 +531,7 @@ namespace dc::game
                             {
                                 r[4].ud[0] = sx(world().dunStatus);
                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-                                r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x42c8)) & 0x40;
+                                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x42c8)) & 0x40;
                                 if (r[2].ud[0] == 0)
                                 {
                                     r[5].ud[0] = 0x86;
@@ -589,7 +589,7 @@ namespace dc::game
                         {
                             r[3].ud[0] = sx(world().dunStatus);
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[2].uw[0] << 1) + r[3].uw[0]) + 0x6)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, ((r[2].uw[0] << 1) + r[3].uw[0]) + 0x6)));
                             r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
                         }
                         r[5].ud[0] = sx(r[21].uw[0] + world().dunCollision);
@@ -728,7 +728,7 @@ namespace dc::game
                             }
                             r[3].ud[0] = sx(world().dunStatus);
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[2].uw[0] << 1) + r[3].uw[0]) + 0x12)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, ((r[2].uw[0] << 1) + r[3].uw[0]) + 0x12)));
                             r[1].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                             if (r[1].ud[0] != 0)
                             {
@@ -2090,7 +2090,7 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, chara, call.ram, r[3].uw[0])));
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[3].uw[0] << 1) + r[4].uw[0]) + 0x12)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, ((r[3].uw[0] << 1) + r[4].uw[0]) + 0x12)));
                         if (sd(r[2].ud[0]) > 0)
                         {
                             r[2].ud[0] = 0x437f0000;
@@ -2111,7 +2111,7 @@ namespace dc::game
             L1db829c:
                 r[3].ud[0] = sx(world().dunStatus);
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
-                f[14] = word(call, ((r[2].uw[0] << 2) + r[3].uw[0]) + 0x4304);
+                f[14] = DC_ELEMENT(CDngStatusData, water, call.ram, ((r[2].uw[0] << 2) + r[3].uw[0]) + 0x4304);
                 r[2].ud[0] = 0x1ea0000;
                 r[4].ud[0] = 0x1ea7690;
                 f[12] = f[20];
@@ -2250,7 +2250,7 @@ namespace dc::game
                 L1db8460:
                     r[1].ud[0] = 0x1eb0000;
                     r[3].ud[0] = sx(newChangeFx(call.ram).keyData);
-                    f[1] = bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x4));
+                    f[1] = bozo::ps2f::fromInt(DC_FIELD(MotionInfo, endFrame, call.ram, r[3].uw[0]));
                     r[1].ud[0] = 0x1eb0000;
                     f[2] = newChangeFx(call.ram).motionFrame;
                     f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7d70));

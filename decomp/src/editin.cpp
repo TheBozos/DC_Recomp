@@ -645,7 +645,7 @@ namespace dc::game
         world().edDoorObjects = 0;
         if (r[18].ud[0] != 0)
         {
-            r[2].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0x50) + 4));
+            r[2].ud[0] = sx(word(call, DC_FIELD(EdEventParam, point, call.ram, r[18].uw[0]) + 4));
             world().edDoorObjects = r[2].uw[0];
         }
         world().doorOpen = r[19].uw[0];
@@ -659,9 +659,9 @@ namespace dc::game
         {
             r[2].ud[0] = 1;
             w.interiorThroughDoor = 1;
-            gpWord(call, -0x6fc8) = word(call, word(call, r[18].uw[0] + 0x50) + 0x20);
+            gpWord(call, -0x6fc8) = word(call, DC_FIELD(EdEventParam, point, call.ram, r[18].uw[0]) + 0x20);
             r[5].ud[0] = 0 < static_cast<int64_t>(r[19].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x50));
+            r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[18].uw[0]));
             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
             if (call.callGuest(8, 0x1721c0, 0x17ef1c)) // EdGetDoorMotion
                 return;
@@ -1777,7 +1777,7 @@ namespace dc::game
                 initSet:
                     r[2].ud[0] = sx(w.mapRecords);
                     r[3].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[3].uw[0] + 0x28}));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(EditPartFunction, byte28, call.ram, r[3].uw[0]))));
                     r[2].ud[0] = r[2].ud[0] != 0 ? 1 : 0;
                     r[2].ud[0] ^= 1;
                     r[7].ud[0] = r[2].ud[0] & 0xff;

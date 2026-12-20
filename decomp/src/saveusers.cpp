@@ -9099,7 +9099,7 @@ namespace dc::game
             {
             L2259c8:
                 r[7].ud[0] = sx(r[5].uw[0] << 5);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[7].uw[0] + r[17].uw[0]) + 0x28)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, (r[7].uw[0] + r[17].uw[0]) + 0x28)));
                 r[3].ud[0] = sx(r[3].uw[0] - 0x51);
                 if (sd(r[3].ud[0]) >= 0)
                 {
@@ -11564,7 +11564,7 @@ namespace dc::game
                             if (r[3].ud[0] == r[2].ud[0])
                             {
                                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x4)));
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, statusFlags, call.ram, r[20].uw[0] + 0x4)));
                                 if (r[3].ud[0] != 0)
                                 {
                                     r[2].ud[0] = 1;

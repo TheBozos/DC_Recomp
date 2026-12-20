@@ -5134,7 +5134,7 @@ namespace dc::game
             for (;;)
             {
             L2060bc:
-                r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 5) + r[16].uw[0]) + 0x28)))) < 81 ? 1 : 0;
+                r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, ((r[4].uw[0] << 5) + r[16].uw[0]) + 0x28)))) < 81 ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
@@ -7381,7 +7381,7 @@ namespace dc::game
             for (;;)
             {
             L22a5f4:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[16].uw[0] << 1) + r[17].uw[0]) + 0x2)));
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotItems, call.ram, ((r[16].uw[0] << 1) + r[17].uw[0]) + 0x2)));
                 r[2].ud[0] = sd(r[4].ud[0]) < 132 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {

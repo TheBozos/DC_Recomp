@@ -128,6 +128,35 @@ def routines(text):
         yield d.start(), d.group(1), args, text[j + 1:k - 1]
 
 
+def macro_uses(code, macro):
+    """Every DC_MEMBER / DC_ELEMENT in code as (Type, member, sign, offset hex or ''): the offset the address's last
+    top-level immediate (`r[16].uw[0] + 0x8`, `((i << 3) + r[4].uw[0]) + 0xc4`), whatever forms the rest."""
+    out = []
+    for m in re.finditer(r'\b%s\((\w+), ([\w.\[\]]+), call\.ram, ' % macro, code):
+        depth, j = 0, m.end()
+        while j < len(code):
+            if code[j] in '({[':
+                depth += 1
+            elif code[j] in ')}]':
+                if depth == 0:
+                    break
+                depth -= 1
+            j += 1
+        arg = code[m.end():j]
+        t = re.search(r' ([-+]) 0x([0-9a-f]+)$', arg)
+        if t:
+            # the immediate is the address's own only when what precedes it is whole (not inside a bracket)
+            head, d = arg[:t.start()], 0
+            for ch in head:
+                d += ch in '({[' and 1 or ch in ')}]' and -1 or 0
+                if d < 0:
+                    break
+            if d != 0:
+                t = None
+        out.append((m.group(1), m.group(2), t.group(1) if t else '', t.group(2) if t else ''))
+    return out
+
+
 def main(src_dir, gen_dir):
     bodies = generated(gen_dir)
     typed = views(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
@@ -136,9 +165,6 @@ def main(src_dir, gen_dir):
                                   open(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'),
                                        encoding='utf-8').read(), re.S))
     dc_field = re.compile(r'\bDC_FIELD\((\w+), ([\w.\[\]]+), call\.ram, ')
-    dc_element = re.compile(r'\bDC_ELEMENT\((\w+), (\w+), call\.ram, (?:r\[\d+\]\.uw\[0\]|call\.arg\(\d\))'
-                            r'(?: ([-+]) 0x([0-9a-f]+))?\)')
-    dc_member = re.compile(r'\bDC_MEMBER\((\w+), ([\w.\[\]]+), call\.ram, (?:r\[\d+\]\.uw\[0\]|call\.arg\(\d\))(?: ([-+]) 0x([0-9a-f]+))?\)')
     view_ref = re.compile(r'\b(%s)\(call\.ram(?:, (\d+))?\)\.(\w+)' % '|'.join(sorted(typed, key=len, reverse=True)))
     # every code address the generated code knows (bodies and resume labels): a routine may pass another's
     labels = {int(x, 16) for body in bodies.values() for x in re.findall(r'case 0x([0-9a-f]+)u:', body)}
@@ -211,13 +237,13 @@ def main(src_dir, gen_dir):
                 return o in taken or any(((o - lo) & 0xffff) == 0 and (lo < 0x8000 or lo >= 0xffff8000) for lo in taken)
 
             # DC_ELEMENT: an array member's element (the member an array of the type's), at an offset the original takes
-            for t, f, sign, x in sorted(set(dc_element.findall(code))):
+            for t, f, sign, x in sorted(set(macro_uses(code, 'DC_ELEMENT'))):
                 o = (int(x, 16) if x else 0) * (-1 if sign == '-' else 1)
                 if not re.search(r'\b\w+ %s\[\d+\]; // \+ 0x' % re.escape(f), struct_text.get(t, '')) or \
                         not split_ok(o):
                     findings.append(f'element {where}: {t}::{f} at {o:+#x}')
             # (a negative offset is the original's 32-bit immediate: - 0x4214 is + 0xffffbdec)
-            for t, f, sign, x in sorted(set(dc_member.findall(code))):
+            for t, f, sign, x in sorted(set(macro_uses(code, 'DC_MEMBER'))):
                 o = (int(x, 16) if x else 0) * (-1 if sign == '-' else 1)
                 if f not in layout.get(t, {}) or not split_ok(o):
                     findings.append(f'member {where}: {t}::{f} at {o:+#x}')

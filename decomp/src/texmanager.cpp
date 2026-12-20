@@ -5059,7 +5059,7 @@ namespace dc::game
         r[3].ud[0] = sx(DC_FIELD(CTextureManager, reloadedBlock, call.ram, r[22].uw[0]));
         if (r[3].ud[0] == r[20].ud[0])
         {
-            r[3].ud[0] = sx(word(call, ((((r[20].uw[0] << 4) - r[20].uw[0]) << 2) + r[22].uw[0]) + 0x40));
+            r[3].ud[0] = sx(DC_MEMBER(CTextureBlock, loaded, call.ram, ((((r[20].uw[0] << 4) - r[20].uw[0]) << 2) + r[22].uw[0]) + 0x40));
             if (r[3].ud[0] != 0)
                 goto L13354c;
         }
@@ -5111,7 +5111,7 @@ namespace dc::game
                 r[2].ud[0] = sx((((r[17].uw[0] << 4) - r[17].uw[0]) << 2) + r[22].uw[0]);
                 r[4].ud[0] = sx(r[2].uw[0] + 0x48);
                 r[3].ud[0] = sx(DC_MEMBER(CTextureBlock, overwrittenTo, call.ram, r[2].uw[0] + 0x48));
-                r[2].ud[0] = sx(word(call, ((((r[20].uw[0] << 4) - r[20].uw[0]) << 2) + r[22].uw[0]) + 0x3c));
+                r[2].ud[0] = sx(DC_MEMBER(CTextureBlock, vramEnd, call.ram, ((((r[20].uw[0] << 4) - r[20].uw[0]) << 2) + r[22].uw[0]) + 0x3c));
                 r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {

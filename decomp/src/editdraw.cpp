@@ -935,9 +935,9 @@ namespace dc::game
                     sq(call.ram, r[3].uw[0], &r[2]);
                     r[3].ud[0] = sx(world().editMapList);
                     r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    word(call, call.sp() + 0x374) = word(call, r[1].uw[0] - 0x7c14);
+                    word(call, call.sp() + 0x374) = DC_MEMBER(EditMapInfo, shadowNear, call.ram, r[1].uw[0] - 0x7c14);
                     r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    f[0] = word(call, r[1].uw[0] - 0x7c10);
+                    f[0] = DC_MEMBER(EditMapInfo, shadowFar, call.ram, r[1].uw[0] - 0x7c10);
                     word(call, call.sp() + 0x378) = f[0];
                     r[2].ud[0] = sx(world().edDrawSwitches[0]);
                     if (r[2].ud[0] != 0)
@@ -996,7 +996,7 @@ namespace dc::game
                         L17c34c:
                             r[2].ud[0] = sx(world().editMapList);
                             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            r[4].ud[0] = byte(call, r[1].uw[0] - 0x7c08);
+                            r[4].ud[0] = static_cast<uint8_t>(DC_MEMBER(EditMapInfo, shadowAlphaNear, call.ram, r[1].uw[0] - 0x7c08));
                             if (call.callGuest(8, 0x130b30, 0x17c364))
                                 return;
                         }
@@ -1026,7 +1026,7 @@ namespace dc::game
                         L17c3c0:
                             r[2].ud[0] = sx(world().editMapList);
                             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            r[4].ud[0] = byte(call, r[1].uw[0] - 0x7c04);
+                            r[4].ud[0] = static_cast<uint8_t>(DC_MEMBER(EditMapInfo, shadowAlphaFar, call.ram, r[1].uw[0] - 0x7c04));
                             if (call.callGuest(8, 0x130b30, 0x17c3d8))
                                 return;
                         }

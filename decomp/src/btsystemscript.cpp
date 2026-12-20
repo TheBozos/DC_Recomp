@@ -1230,7 +1230,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[6].ud[0] = sx(world().dunStatus);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
         r[5] = {};
-        r[3].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + r[6].uw[0]) + 0x42c8));
+        r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[4].uw[0] << 2) + r[6].uw[0]) + 0x42c8));
         if (r[3].ud[0] != 0)
         {
             if (r[2].ud[0] != 0)
@@ -1789,7 +1789,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         else
         {
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x3038) = r[2].uw[0];
+            DC_MEMBER(DngNpc, on, call.ram, r[1].uw[0] - 0x3038) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
     out:
@@ -2200,7 +2200,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         for (;;)
         {
         L1b98f4:
-            r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[17].uw[0] << 1) + r[21].uw[0]) + 0x6fa)));
+            r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, cells, call.ram, ((r[17].uw[0] << 1) + r[21].uw[0]) + 0x6fa)));
             r[19].ud[0] = sx(r[17].uw[0] << 2);
             r[3].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
             r[20].ud[0] = sx(r[3].uw[0] + 0x520);
@@ -2418,7 +2418,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
             f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42400000u, f[1]), 0x4f000000u);
             f[0] = bozo::fadd(call.ctx, 0x3f800000u, f[1]);
-            word(call, (r[17].uw[0] + r[19].uw[0]) + 0x520) = f[0];
+            DC_ELEMENT(CWeaponElement, alphas, call.ram, (r[17].uw[0] + r[19].uw[0]) + 0x520) = f[0];
             r[18].ud[0] = sx(r[16].uw[0] << 1);
             r[2].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
             DC_ELEMENT(CWeaponElement, fading, call.ram, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
@@ -2789,7 +2789,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         for (;;)
         {
         L1ba370:
-            r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[17].uw[0] << 1) + r[21].uw[0]) + 0x6fa)));
+            r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, cells, call.ram, ((r[17].uw[0] << 1) + r[21].uw[0]) + 0x6fa)));
             r[3].ud[0] = sx((r[17].uw[0] << 2) + r[21].uw[0]);
             r[20].ud[0] = sx(r[3].uw[0] + 0x520);
             f[1] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520);
@@ -3477,7 +3477,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x12e290, 0x1baf20)) // MGRotTransPers
                 return;
         L1baf20:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[19].uw[0] + r[21].uw[0]) + 0x75c)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, boltTo, call.ram, (r[19].uw[0] + r[21].uw[0]) + 0x75c)));
             r[2].ud[0] = sx(r[21].uw[0] + (r[2].uw[0] << 4));
             r[4].ud[0] = sx(call.sp() + 0x100);
             r[5].ud[0] = sx(r[2].uw[0] + 0x20);
@@ -3506,7 +3506,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x12e290, 0x1bafa0)) // MGRotTransPers
                 return;
         L1bafa0:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[19].uw[0] + r[21].uw[0]) + 0x79c)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, boltFrames, call.ram, (r[19].uw[0] + r[21].uw[0]) + 0x79c)));
             r[2].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
             r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xe0));
             r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xe4));

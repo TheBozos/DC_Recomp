@@ -232,21 +232,21 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[6].ud[0] == r[2].ud[0])
         {
-            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0] + 0x1000);
+            DC_MEMBER(MesWinEntry, code, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0] + 0x1000);
             half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
             half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
             r[3].ud[0] = static_cast<uint8_t>(DC_FIELD(ClsMes, clutDefault, call.ram, r[4].uw[0]));
-            byte(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(MesWinEntry, colour, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
             r[2].ud[0] = sx(DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) + 0x1);
             DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) = r[2].uw[0];
         }
         else
         {
-            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0]);
+            DC_MEMBER(MesWinEntry, code, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0]);
             half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
             half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
             r[3].ud[0] = static_cast<uint8_t>(DC_FIELD(ClsMes, clutDefault, call.ram, r[4].uw[0]));
-            byte(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(MesWinEntry, colour, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
             r[2].ud[0] = sx(DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) + 0x1);
             DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) = r[2].uw[0];
         }
@@ -959,7 +959,7 @@ namespace dc::game
         r[3].ud[0] = sx(DC_FIELD(ClsMes, numberZero, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
         {
-            r[3].ud[0] = sx(word(call, ((r[5].uw[0] << 2) + r[20].uw[0]) + 0x1708));
+            r[3].ud[0] = sx(DC_ELEMENT(ClsMes, numbers, call.ram, ((r[5].uw[0] << 2) + r[20].uw[0]) + 0x1708));
             if (r[3].ud[0] == 0)
                 goto L14eb48;
         }
@@ -1607,7 +1607,7 @@ namespace dc::game
                         if (r[3].ud[0] == 0)
                         {
                             r[3].ud[0] = sx(0xfffffbfau - r[5].uw[0]);
-                            r[3].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + r[22].uw[0]) + 0x1708));
+                            r[3].ud[0] = sx(DC_ELEMENT(ClsMes, numbers, call.ram, ((r[3].uw[0] << 2) + r[22].uw[0]) + 0x1708));
                             if (r[3].ud[0] == 0)
                             {
                                 if (call.checkpoint(32, 0x14fde4))
@@ -2407,7 +2407,7 @@ namespace dc::game
         r[16].ud[0] = sx(DC_FIELD(ClsMes, entriesDone, call.ram, r[4].uw[0]));
         DC_FIELD(ClsMes, entriesDone, call.ram, r[4].uw[0]) = r[16].uw[0] + 0x1;
         r[5].ud[0] = sx(r[16].uw[0] << 3);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[5].uw[0] + r[4].uw[0]) + 0xc4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MesWinEntry, code, call.ram, (r[5].uw[0] + r[4].uw[0]) + 0xc4)));
         r[2].ud[0] = sd(r[3].ud[0]) < 4096 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L14e1f8;
@@ -3159,7 +3159,7 @@ namespace dc::game
                 goto L1532e0;
             }
         }
-        r[3].ud[0] = byte(call, (r[5].uw[0] + r[21].uw[0]) + 0xca);
+        r[3].ud[0] = DC_MEMBER(MesWinEntry, colour, call.ram, (r[5].uw[0] + r[21].uw[0]) + 0xca);
         r[2].ud[0] = 0x250000;
         r[2].ud[0] = sx(0x253d90u + (r[3].uw[0] << 2));
         r[2].ud[0] = sx(word(call, r[2].uw[0]));

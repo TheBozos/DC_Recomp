@@ -93,6 +93,157 @@ def braceless(body, k):
     return False
 
 
+LAMBDA = re.compile(r'\bauto (\w+) = \[&\]')
+
+
+def lambdas(body):
+    """The routine's lambdas (`const auto entry = [&](int list) { ... };`, a hand-written routine's): {name: (first
+    line, last line, the registers its body writes, whether it calls out, whether it stores to the stack)}."""
+    out = {}
+    for i, line in enumerate(body):
+        m = LAMBDA.search(line.split('//')[0])
+        if not m:
+            continue
+        depth, opened, j = 0, False, i
+        for j in range(i, len(body)):
+            c = body[j].split('//')[0]
+            depth += c.count('{') - c.count('}')
+            opened = opened or '{' in c
+            if opened and depth <= 0:
+                break
+        inside = [b.split('//')[0] for b in body[i:j + 1]]
+        out[m.group(1)] = (i, j, {int(w.group(1)) for b in inside for w in memview.WRITE.finditer(b)},
+                           any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in inside),
+                           any(re.search(r'\(call, call\.sp\(\)', b) for b in inside))
+    return out
+
+
+def lambda_calls(code, lams, k):
+    """The lambdas line k calls (not the line that defines one)."""
+    return [v for n, v in lams.items() if not v[0] <= k <= v[1] and re.search(r'\b%s\(' % n, code)]
+
+
+RAWACC = re.compile(r'\b(?:byte|half|word|dword|sbyte|shalf)\(call, |\*Ptr<u?int(?:8|16|32|64)_t>\{call\.ram, ')
+
+
+def closing(code, i):
+    """The index of the bracket that closes the argument starting at code[i]."""
+    depth = 0
+    for j in range(i, len(code)):
+        if code[j] in '({[':
+            depth += 1
+        elif code[j] in ')}]':
+            if depth == 0:
+                return j
+            depth -= 1
+    return None
+
+
+def terms(src):
+    """An address the text forms inside an access, as ({register or ('load', text): coefficient}, constant): like
+    linear, but a load, a named member or any other call in it (`word(call, r[4].uw[0] + 0x16a4)`) is one opaque
+    term. None for what this can't read (the stack's addresses among them)."""
+    toks, i, s = [], 0, src.strip()
+    while i < len(s):
+        c = s[i]
+        if c == ' ':
+            i += 1
+            continue
+        m = re.match(r'r\[(\d+)\]\.uw\[0\]', s[i:])
+        if m:
+            toks.append(('r', int(m.group(1))))
+            i += m.end()
+            continue
+        m = re.match(r'(0x[0-9a-f]+|\d+)u?\b', s[i:])
+        if m:
+            toks.append(('k', int(m.group(1), 0)))
+            i += m.end()
+            continue
+        if s.startswith('<<', i):
+            toks.append(('<<', None))
+            i += 2
+            continue
+        if c in '+-()':
+            toks.append((c, None))
+            i += 1
+            continue
+        if s.startswith('sx(', i):
+            toks.append(('(', None))  # (a sign extension: the same 32-bit address)
+            j = closing(s, i + 3)
+            if j is None:
+                return None
+            s = s[:j] + ')' + s[j + 1:]
+            i += 3
+            continue
+        m = re.match(r'[A-Za-z_*][\w:.]*(?:<[\w:<> ]*>)?', s[i:])
+        if not m:
+            return None
+        j = i + m.end()
+        while j < len(s) and s[j] in '({':
+            e = closing(s, j + 1)
+            if e is None:
+                return None
+            j = e + 1
+            m2 = re.match(r'\.\w+', s[j:])
+            if m2:
+                j += m2.end()
+        text = s[i:j]
+        if 'call.sp()' in text or text in ('sx', 'call'):
+            return None
+        toks.append(('load', text))
+        i = j
+    pos = [0]
+
+    def peek():
+        return toks[pos[0]][0] if pos[0] < len(toks) else None
+
+    def atom():
+        t, v = toks[pos[0]] if pos[0] < len(toks) else (None, None)
+        pos[0] += 1
+        if t == '(':
+            x = expr()
+            if peek() != ')':
+                raise ValueError
+            pos[0] += 1
+            return x
+        if t == 'r':
+            return ({v: 1}, 0)
+        if t == 'load':
+            return ({('load', v): 1}, 0)
+        if t == 'k':
+            return ({}, v)
+        raise ValueError
+
+    def shift():
+        v = atom()
+        while peek() == '<<':
+            pos[0] += 1
+            c = atom()
+            if c[0]:
+                raise ValueError
+            v = ({r: k << c[1] for r, k in v[0].items()}, v[1] << c[1])
+        return v
+
+    def expr():
+        v = shift()
+        while peek() in ('+', '-'):
+            op = peek()
+            pos[0] += 1
+            w = shift()
+            sg = 1 if op == '+' else -1
+            regs = dict(v[0])
+            for r, k in w[0].items():
+                regs[r] = regs.get(r, 0) + sg * k
+            v = ({r: k for r, k in regs.items() if k}, v[1] + sg * w[1])
+        return v
+
+    try:
+        v = expr()
+    except (ValueError, IndexError):
+        return None
+    return v if pos[0] == len(toks) else None
+
+
 def linear(src):
     """An expression of registers, constants, +, - and << (`sx(((r[2].uw[0] << 2) + r[2].uw[0]) << 4) + r[17].uw[0])`)
     as ({register: coefficient}, constant), or None for anything else."""
@@ -197,6 +348,11 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
     # the loops (`for (;;)` and its block, structure.py's): their head is reached from before the loop and from the
     # body's end, so a register the body writes (or, when the body calls out, one calls don't keep) has no type there;
     # what follows the loop is reached from its `break`s, with no more than the head's types
+    # a lambda's body runs where it's called, not where it's defined: walked from nothing known, the state after its
+    # definition the state before it; a call to it writes what its body writes
+    lams = lambdas(body)
+    lam_start = {v[0]: v[1] for v in lams.values()}
+    lam_restore = {}
     loops = {}  # the for line -> (its block's closing line, the registers the body writes, whether it calls, stores)
     for k, line in enumerate(body):
         if line.split('//')[0].strip() == 'for (;;)' and k + 1 < len(body) and body[k + 1].strip() == '{':
@@ -210,9 +366,12 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             if e is None:
                 continue
             inside = [b.split('//')[0] for b in body[k + 1:e]]
-            loops[k] = (e, {int(w.group(1)) for b in inside for w in memview.WRITE.finditer(b)},
-                        any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in inside),
-                        any(re.search(r'\(call, call\.sp\(\)', b) for b in inside))
+            hits = [v for i_, b in enumerate(inside) for v in lambda_calls(b, lams, k + 1 + i_)]
+            loops[k] = (e, {int(w.group(1)) for b in inside for w in memview.WRITE.finditer(b)} |
+                        {r for v in hits for r in v[2]},
+                        any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in inside) or
+                        any(v[3] for v in hits),
+                        any(re.search(r'\(call, call\.sp\(\)', b) for b in inside) or any(v[4] for v in hits))
     # an `if` / `else` block: the code after it is reached through it and around it, so a register keeps a type there
     # only when both paths give it the same one (the block's end and its start agree)
     blocks = {}  # a block's opening line -> its closing line
@@ -232,6 +391,11 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
     after = {}  # a loop's closing line -> the state at its head
     for k, line in enumerate(body):
         code, sep, comment = line.partition('//')
+        if k in lam_restore:
+            typed, shifted, arrays, stride, mults, kvals, slots = lam_restore.pop(k)
+        if k in lam_start:
+            lam_restore[lam_start[k] + 1] = (typed, shifted, arrays, stride, mults, kvals, slots)
+            typed, shifted, arrays, stride, mults, kvals, slots = {}, {}, {}, {}, {}, {}, {}
         if k in loops:
             # (a loop entered by a jump to its test, `goto` just before it: its head is reached from its body's end,
             # with what was known before it but the body's writes)
@@ -363,6 +527,66 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             return m.group(0)
 
         code = memview.ACC.sub(rep, code)
+        # an address the access forms itself (`half(call, ((DC_FIELD(ClsMes, winTblCount, ...) << 3) + r[4].uw[0])
+        # + 0xc4)`): a typed register plus an index times k and a constant, named as rep names a register's, the
+        # address kept as the text forms it
+        for _ in range(4):
+            done = False
+            for mo in RAWACC.finditer(code):
+                i0, e0 = mo.end(), closing(code, mo.end())
+                if e0 is None or re.fullmatch(memview.BASE.format(9), code[i0:e0]):
+                    continue
+                arg = code[i0:e0]
+                tv = terms(arg)
+                if not tv:
+                    continue
+                regs, c0 = dict(tv[0]), tv[1]
+                for x in [x for x in regs if isinstance(x, int) and x in kvals and x not in typed]:
+                    c0 += regs.pop(x) * kvals[x]
+                t_ = [x for x in regs if isinstance(x, int) and x in typed]
+                idx = [x for x in regs if x not in t_]
+                if len(t_) != 1 or regs[t_[0]] != 1 or not idx:
+                    continue
+                parts = [scaled(x) if isinstance(x, int) else (1, x) for x in idx]
+                kk = sum(regs[x] * pk for x, (pk, _) in zip(idx, parts))
+                if len({po for _, po in parts}) != 1 or kk <= 1:
+                    continue
+                T, off = typed[t_[0]]
+                st = stride.get(t_[0], ())
+                if st:
+                    strides = st + (kk,) if fits(T, st + (kk,)) else None
+                elif any(es == kk for _, es, _, _, _ in inner.get(T, ())):
+                    strides = (kk,)
+                elif kk == types[T][0]:
+                    strides = ()
+                else:
+                    strides = None
+                if strides is None:
+                    continue
+                ph = 'r[99].uw[0]' + ((' + 0x%x' % c0 if c0 > 0 else ' - 0x%x' % -c0) if c0 else '')
+                trial = code[:i0] + ph + code[e0:]
+                m9 = memview.ACC.match(trial, mo.start())
+                if not m9:
+                    continue
+                typed[99] = (T, off)
+                if strides:
+                    stride[99] = strides
+                saved, code = code, trial
+                out = rep(m9)
+                typed.pop(99, None)
+                stride.pop(99, None)
+                if out == m9.group(0) or 'r[99].uw[0]' not in out:
+                    code = saved
+                    continue
+                out = re.sub(r'DC_FIELD\((\w+), ([\w.\[\]]+), call\.ram, r\[99\]\.uw\[0\]\)',
+                             r'DC_MEMBER(\1, \2, call.ram, r[99].uw[0])', out)
+                out = out.replace(ph, arg) if ph in out else out.replace('r[99].uw[0]', arg)
+                code = trial[:m9.start()] + out + trial[m9.end():]
+                counts['inline'] = counts.get('inline', 0) + 1
+                done = True
+                break
+            if not done:
+                break
         body[k] = code + sep + comment
         # what this line writes: a typed value, or the register forgets its type
         a = ASSIGN.match(code)
@@ -496,6 +720,16 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             v = re.match(r'^r\[(\d+)\]\.uw\[0\]$', st.group(3))
             if w == 4 and v and int(v.group(1)) in typed and not braceless(body, k):
                 slots[o] = typed[int(v.group(1))]
+        for v in lambda_calls(code, lams, k):
+            gone = set(v[2]) | ({r for r in range(32) if r not in memview.CALLEE_SAVED} if v[3] else set())
+            for d in (typed, shifted, arrays, stride, mults, kvals):
+                for r in gone:
+                    d.pop(r, None)
+            for r in gone:
+                wver[r] = k
+                pinned.pop(r, None)
+            if v[3] or v[4]:
+                slots = {}
         for wr in memview.WRITE.finditer(code):
             r = int(wr.group(1))
             typed.pop(r, None)
@@ -596,9 +830,10 @@ def usetypes(body, names, kconst, types):
         if not code.strip().startswith('case '):
             joins.update(re.findall(r'goto (\w+);', code))
     out = {}
+    lams = lambdas(body)
     for j, line in enumerate(body):
         a = ASSIGN.match(line.split('//')[0])
-        if not a or conditional(body, j):
+        if not a or conditional(body, j) or any(v[0] <= j <= v[1] for v in lams.values()):
             continue
         holders = {int(a.group(1))}
         seen = set()
@@ -625,6 +860,12 @@ def usetypes(body, names, kconst, types):
                     break  # the path ends: what follows isn't reached from here
                 skip = depth  # only this block's: on after its end
                 continue
+            if any(v[0] <= k <= v[1] for v in lams.values()):
+                continue  # a lambda's definition: not run here
+            for v in lambda_calls(code, lams, k):
+                holders -= v[2]
+                if v[3]:
+                    holders = {r for r in holders if r in memview.CALLEE_SAVED}
             c = re.match(r'^\s*r\[(\d+)\] = r\[(\d+)\];', code)
             for wr in memview.WRITE.finditer(code):
                 holders.discard(int(wr.group(1)))

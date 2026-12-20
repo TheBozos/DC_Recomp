@@ -1283,7 +1283,7 @@ namespace dc::game
                             DC_MEMBER(MonsterSlot, muteki, call.ram, r[4].uw[0]) = r[3].uw[0];
                             goto L1df9a4;
                         }
-                        r[2].ud[0] = sx(word(call, (r[4].uw[0] + r[21].uw[0]) + 0x50));
+                        r[2].ud[0] = sx(DC_ELEMENT(CMonstorUnit, word50, call.ram, (r[4].uw[0] + r[21].uw[0]) + 0x50));
                         if (r[2].ud[0] == 0)
                         {
                             r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
@@ -1333,7 +1333,7 @@ namespace dc::game
                             r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
                             r[1].ud[0] = 0x50000;
                             r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-                            r[2].ud[0] = sx(word(call, ((r[21].uw[0] + (((r[3].uw[0] << 3) + r[3].uw[0]) << 3)) + r[1].uw[0]) + 0x34));
+                            r[2].ud[0] = sx(DC_MEMBER(CRunScript, finished, call.ram, ((r[21].uw[0] + (((r[3].uw[0] << 3) + r[3].uw[0]) << 3)) + r[1].uw[0]) + 0x34));
                             if (r[2].ud[0] != 0)
                             {
                                 r[2].ud[0] = sx((r[3].uw[0] << 2) + r[21].uw[0]);
@@ -2683,9 +2683,9 @@ namespace dc::game
                     r[6].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) + 0xc8);
                     r[7].ud[0] = sx(world().dunCollision);
                     r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[7].uw[0]));
-                    word(call, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[7].uw[0]) + 0x58) = r[6].uw[0];
+                    DC_MEMBER(CollisionEntry, word58, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[7].uw[0]) + 0x58) = r[6].uw[0];
                     r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[7].uw[0]));
-                    word(call, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[7].uw[0]) + 0x60) = r[17].uw[0];
+                    DC_MEMBER(CollisionEntry, word60, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[7].uw[0]) + 0x60) = r[17].uw[0];
                     r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
                     r[2].ud[0] = 0x350;
                     r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[2].uw[0]);
@@ -3141,7 +3141,7 @@ namespace dc::game
             {
             L1daa5c:
                 r[3].ud[0] = sx(r[18].uw[0] << 2);
-                r[2].ud[0] = sx(word(call, (r[3].uw[0] + r[17].uw[0]) + 0x3c00));
+                r[2].ud[0] = sx(DC_ELEMENT(CCollisionData, used, call.ram, (r[3].uw[0] + r[17].uw[0]) + 0x3c00));
                 if (r[2].ud[0] != 0)
                 {
                     r[19].ud[0] = sx((r[3].uw[0] + r[18].uw[0]) << 5);
@@ -6626,7 +6626,7 @@ namespace dc::game
                     return;
             }
         L1e15e8:
-            word(call, ((DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]) << 2) + r[22].uw[0]) + 0x50) = 0;
+            DC_ELEMENT(CMonstorUnit, word50, call.ram, ((DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]) << 2) + r[22].uw[0]) + 0x50) = 0;
             DC_FIELD(CMonstorUnit, liveCount, call.ram, r[22].uw[0]) = DC_FIELD(CMonstorUnit, liveCount, call.ram, r[22].uw[0]) + 0x1;
             r[2].ud[0] = 1;
         }
@@ -8550,7 +8550,7 @@ namespace dc::game
                 {
                     r[19].ud[0] = sx(r[17].uw[0] << 4);
                     r[2].ud[0] = 0x42a00000;
-                    f[1] = bozo::fsub(call.ctx, word(call, (r[19].uw[0] + r[20].uw[0]) + 0x10), r[2].uw[0]);
+                    f[1] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, (r[19].uw[0] + r[20].uw[0]) + 0x10), r[2].uw[0]);
                     f[0] = gpWord(call, -0x7f80);
                     f[12] = bozo::fmul(call.ctx, f[0], f[1]);
                     if (call.callGuest(8, 0x1110b0, 0x1d6e3c)) // fptosi
@@ -8558,7 +8558,7 @@ namespace dc::game
                 L1d6e3c:
                     r[18] = r[2];
                     r[2].ud[0] = 0x42a00000;
-                    f[1] = bozo::fsub(call.ctx, word(call, (r[19].uw[0] + r[20].uw[0]) + 0x18), r[2].uw[0]);
+                    f[1] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, (r[19].uw[0] + r[20].uw[0]) + 0x18), r[2].uw[0]);
                     f[0] = gpWord(call, -0x7f80);
                     f[12] = bozo::fmul(call.ctx, f[0], f[1]);
                     if (call.callGuest(8, 0x1110b0, 0x1d6e68)) // fptosi

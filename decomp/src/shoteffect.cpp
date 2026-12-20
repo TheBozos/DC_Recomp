@@ -51,7 +51,7 @@ namespace dc::game
             r[4].ud[0] = 0x1c75870;
             r[5].ud[0] = 0;
             r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-            r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x5eac));
+            r[6].ud[0] = sx(DC_MEMBER(CShotEffect, textureGroup, call.ram, r[1].uw[0] - 0x5eac));
             if (call.callGuest(8, 0x133070, 0x1abf6c)) // CTextureManager::ReloadTexture
                 return;
         L1abf6c:

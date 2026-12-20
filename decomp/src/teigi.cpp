@@ -1097,7 +1097,7 @@ namespace dc::game
                 r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    word(call, ((r[2].uw[0] << 2) + r[3].uw[0]) + 0x478) = r[20].uw[0];
+                    DC_ELEMENT(DngMap, bgModels, call.ram, ((r[2].uw[0] << 2) + r[3].uw[0]) + 0x478) = r[20].uw[0];
                     r[2].ud[0] = sx(DC_FIELD(DngMap, bgModelCount, call.ram, r[3].uw[0]) + 0x1);
                     DC_FIELD(DngMap, bgModelCount, call.ram, r[3].uw[0]) = r[2].uw[0];
                 }
@@ -1879,7 +1879,7 @@ namespace dc::game
                 r[7].ud[0] = sx(world().nowDngMap);
                 r[3].ud[0] = sx((((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[6].uw[0]) << 4) + r[7].uw[0]);
                 DC_MEMBER(CDungeonParts, extraFrame, call.ram, r[3].uw[0] + 0x494) = r[20].uw[0];
-                half(call, r[3].uw[0] + 0x498) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_MEMBER(CDungeonParts, half008, call.ram, r[3].uw[0] + 0x498) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[1].ud[0] = 0x280000;
             r[20].ud[0] = sx(dunTeigiPtDrawFlag(call.ram).tagId);

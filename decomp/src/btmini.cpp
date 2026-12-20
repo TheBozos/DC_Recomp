@@ -3439,7 +3439,7 @@ namespace dc::game
         for (;;)
         {
         L1d3f10:
-            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[17].uw[0] << 1) + r[19].uw[0]) + 0x2)));
+            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotItems, call.ram, ((r[17].uw[0] << 1) + r[19].uw[0]) + 0x2)));
             r[3].ud[0] = sx(0xffffffff);
             if (r[20].ud[0] != r[3].ud[0])
             {
@@ -3543,7 +3543,7 @@ namespace dc::game
         r[5].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8));
         r[2].ud[0] = 1;
         r[8].ud[0] = sx(r[8].uw[0] + 0x4360);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 1) + r[8].uw[0]) + 0x2)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotItems, call.ram, ((r[4].uw[0] << 1) + r[8].uw[0]) + 0x2)));
         r[3].ud[0] = sx(0xffffffff);
         if (r[4].ud[0] == r[3].ud[0])
         {

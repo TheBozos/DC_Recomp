@@ -106,7 +106,7 @@ namespace dc::game
                 r[5].ud[0] = sx(world().dunCollision);
                 r[4].ud[0] = 0xa;
                 r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
-                word(call, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]) + 0x70) = r[4].uw[0];
+                DC_MEMBER(CollisionEntry, word70, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]) + 0x70) = r[4].uw[0];
                 r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
                 r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]);
                 DC_MEMBER(CollisionEntry, word74, call.ram, r[2].uw[0] + 0x74) = r[4].uw[0];
@@ -125,7 +125,7 @@ namespace dc::game
             if (call.callGuest(8, 0x121830, 0x1d5aa0)) // sceVu0CopyVector
                 return;
         L1d5aa0:
-            word(call, r[17].uw[0] + 0xc) = 0x3f800000;
+            DC_FIELD(CShockWave, posW, call.ram, r[17].uw[0]) = 0x3f800000;
             f[0] = bozo::fmul(call.ctx, 0x41f00000u, f[20]);
             DC_FIELD(CShockWave, sizeGrowth, call.ram, r[17].uw[0]) = f[0];
             DC_FIELD(CShockWave, baseSize, call.ram, r[17].uw[0]) = f[0];

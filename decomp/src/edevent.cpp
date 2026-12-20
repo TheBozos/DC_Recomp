@@ -688,7 +688,7 @@ namespace dc::game
             cursorPlaced:
                 r[3].ud[0] = sx(w.edPointCursorModel);
                 r[2].ud[0] = 2;
-                *Ptr<uint16_t>{call.ram, r[3].uw[0] + 0x108} = 2;
+                DC_FIELD(CFrame, billboard, call.ram, r[3].uw[0]) = 2;
                 r[4].ud[0] = sx(w.edPointCursorModel);
                 if (call.callGuest(8, 0x12ed80, 0x17cfbc))
                     return;
@@ -3724,9 +3724,9 @@ namespace dc::game
         L18a4ec:
             r[17] = {};
             word(call, r[16].uw[0] + 0x8) = DC_FIELD(CMapParts, frame, call.ram, r[19].uw[0]);
-            word(call, r[16].uw[0] + 0xc) = word(call, r[19].uw[0] + 0xb4);
-            word(call, r[16].uw[0] + 0x10) = word(call, r[19].uw[0] + 0xb8);
-            r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xbc));
+            word(call, r[16].uw[0] + 0xc) = DC_FIELD(CMapParts, lodFrame1, call.ram, r[19].uw[0]);
+            word(call, r[16].uw[0] + 0x10) = DC_FIELD(CMapParts, lodFrame2, call.ram, r[19].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(CMapParts, lodFrame3, call.ram, r[19].uw[0]));
             word(call, r[16].uw[0] + 0x14) = r[2].uw[0];
             r[4] = r[19];
             if (call.callGuest(8, 0x1574f0, 0x18a51c)) // CMapObject::GetCollisionFrame

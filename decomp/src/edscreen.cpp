@@ -1519,7 +1519,7 @@ namespace dc::game
             r[1].ud[0] = r[1].ud[0] | 0x82d0;
             r[18].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
             f[5] = word(call, r[19].uw[0]);
-            f[1] = bozo::fsub(call.ctx, f[5], word(call, r[18].uw[0]));
+            f[1] = bozo::fsub(call.ctx, f[5], DC_MEMBER(EditMapInfo, areaRects[0].max.x, call.ram, r[18].uw[0]));
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);

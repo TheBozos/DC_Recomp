@@ -1289,7 +1289,7 @@ namespace dc::game
             DC_FIELD(CSpriteTable, count, call.ram, r[4].uw[0]) = r[2].uw[0];
         }
         DC_FIELD(CSpriteTable, entries, call.ram, r[4].uw[0]) = r[5].uw[0];
-        word(call, r[4].uw[0] + 0x8) = r[6].uw[0];
+        DC_FIELD(CSpriteTable, entryCount, call.ram, r[4].uw[0]) = r[6].uw[0];
         r[2].ud[0] = sx(r[5].uw[0] + (((r[6].uw[0] << 3) - r[6].uw[0]) << 3));
         DC_FIELD(CSpriteTable, entriesEnd, call.ram, r[4].uw[0]) = r[2].uw[0];
         if (call.callGuest(8, 0x12c0f0, 0x12c0a8)) // CSpriteTable::ClearPointer

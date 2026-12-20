@@ -635,7 +635,7 @@ namespace dc::game
             goto L163e7c;
         r[4].ud[0] = sx(call.sp() + 0x40);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[2].ud[0] = sx(DC_FIELD(C3DSprite, alphaBlend, call.ram, r[16].uw[0]));
         if (sd(r[2].ud[0]) <= 0)
             goto L163dec;
@@ -671,7 +671,7 @@ namespace dc::game
             goto L163e24;
         r[4].ud[0] = sx(call.sp() + 0x48);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x4c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);
@@ -968,7 +968,7 @@ namespace dc::game
         byte(call, call.sp() + 0x88) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x90);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x94);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);

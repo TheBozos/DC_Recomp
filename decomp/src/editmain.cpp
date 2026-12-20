@@ -264,7 +264,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[1].ud[0] = 0x1a260;
         r[17].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x88));
+        r[4].ud[0] = sx(DC_FIELD(OBJ_ANIME_SEQ, word88, call.ram, r[17].uw[0]));
         if (sd(r[4].ud[0]) > 0)
         {
             if (call.callGuest(8, 0x178050, 0x17e0dc)) // EdGetMapFlag
@@ -3059,7 +3059,7 @@ namespace dc::game
     L17f788:
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x40);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[16].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
         if (call.callGuest(8, r[25].uw[0], 0x17f7a0))
             return;
@@ -6919,7 +6919,7 @@ namespace dc::game
             goto L17fcdc;
         r[4] = r[18];
         r[5].ud[0] = sx(call.sp() + 0x90);
-        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CNPCharacter, vtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x17fa40))
             return;

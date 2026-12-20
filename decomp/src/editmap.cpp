@@ -1552,7 +1552,7 @@ namespace dc::game
         r[3].ud[0] = sbyte(call, r[7].uw[0]);
         if (r[3].ud[0] == 0)
         {
-            byte(call, r[17].uw[0]) = 0;
+            DC_FIELD(MapPartsNames, names, call.ram, r[17].uw[0]) = 0;
             goto props;
         }
         pathArgs(call, call.sp() + 0x40);

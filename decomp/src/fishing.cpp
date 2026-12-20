@@ -103,7 +103,7 @@ namespace dc::game
         r[4].ud[0] = sx(r[3].uw[0] << 4);
         r[3].ud[0] = sx(world().fishingFish);
         r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x50));
+        r[5].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[4].uw[0]));
         r[3].ud[0] = 8;
         if (r[5].ud[0] != 8)
             goto out;
@@ -343,7 +343,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[3].uw[0] << 4);
         r[3].ud[0] = sx(world().fishingFish);
         r[4].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x50));
+        r[5].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[4].uw[0]));
         r[3].ud[0] = 8;
         if (r[5].ud[0] != 8)
             goto out;

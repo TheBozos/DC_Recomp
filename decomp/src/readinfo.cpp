@@ -491,7 +491,7 @@ namespace dc::game
         call.open(0xc0, saves);
         r[18] = r[4];
         r[4].ud[0] = get(w.infoChara);
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xbc));
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
             goto out;
         r[2].ud[0] = sx(word(call, r[18].uw[0]));

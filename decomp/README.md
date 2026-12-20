@@ -799,15 +799,18 @@ register values the original builds its packets from (`GsAlphaReg`, `GsTestReg`,
 `GsZbufReg`, `Vif1Packet`, `SpriteRgba`, `Tim2Header`'s pixel format): named, as the original has them, nothing
 new built on them.
 
-**Members through registers.** `tools/memflow.py --ptrs tools/ptrs.json --pointees tools/pointees.json --write`
+**Members through registers.** `tools/memflow.py --ptrs tools/ptrs.json --pointees tools/pointees.json --uses --write`
 carries a register's type through each routine from the top down: `this`, the typed arguments, the world's pointers,
 a view object's fixed address (in the overlays' shared range, the object of the routine's own module), copies, a
 typed register plus a constant (the same object further on: `DC_MEMBER(T, member, call.ram, r[16].uw[0] + 0x8)`,
 the address as the original forms it, named), an array view's element (an index shifted by at least the element's
-size), and a pointer member's load. A label a jump reaches forgets every type (a resume label, named only by the
+size), a pointer member's load, a stack word a typed register was stored to (while nothing overwrites it, and across
+a call only where the routine passes no stack address on), and, with `--uses`, a value a later call takes as a typed
+argument (followed from its assignment through copies to every call that takes it, all agreeing, with no label a jump
+reaches between). A label a jump reaches forgets every type (a resume label, named only by the
 resume dispatch, follows its call and keeps the saved registers'), a call the registers it doesn't keep, an
 assignment inside an `if` block its register's. `--infer tools/pointees.json` finds what a pointer member points to
-from the calls the code passes its value to (a routine's mangled name types its arguments): 154 members, the base
+from the calls the code passes its value to (a routine's mangled name types its arguments): 156 members, the base
 class taken where the calls name a class and its base (`CCharacter.rootFrame`: `CFrame`, the object a `CFrameVu1`).
 What the text doesn't show stays an offset: the arrays inside records (an index the text doesn't show to step by an
 element), the bases loaded from untyped memory, the stack's locals.

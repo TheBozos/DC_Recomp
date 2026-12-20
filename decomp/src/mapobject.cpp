@@ -1800,7 +1800,7 @@ namespace dc::game
         r[19].ud[0] = sx(word(call, r[2].uw[0] + 0x238));
         if (r[19].ud[0] == 0)
             goto L19b4b0;
-        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[3].ud[0] = sx(DC_FIELD(EditEffectInfo, kind, call.ram, r[19].uw[0]));
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto L19b4b0;
@@ -1811,7 +1811,7 @@ namespace dc::game
     L19b368:
         if (r[2].ud[0] == 0)
             goto L19b4b0;
-        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x20));
+        r[2].ud[0] = sx(DC_FIELD(EditEffectInfo, frame, call.ram, r[19].uw[0]));
         if (r[2].ud[0] == 0)
             goto L19b4b0;
         if (r[16].ud[0] != 0)
@@ -2295,7 +2295,7 @@ namespace dc::game
         r[7].ud[0] = sx(word(call, call.sp() + 0x130));
         r[9] = r[7];
         r[10] = {};
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xbc));
         if (call.callGuest(8, r[25].uw[0], 0x1c1d64))
             return;

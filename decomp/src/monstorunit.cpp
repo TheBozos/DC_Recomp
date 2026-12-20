@@ -408,7 +408,7 @@ namespace dc::game
         r[9] = r[17];
         r[10].ud[0] = 1;
         r[11] = {};
-        r[25].ud[0] = sx(word(call, r[21].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[21].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc0));
         if (call.callGuest(8, r[25].uw[0], 0x1dff90))
             return;
@@ -10142,7 +10142,7 @@ namespace dc::game
     L1d6980:
         r[4].ud[0] = sx(call.sp() + 0xb0);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0xb0);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);
@@ -10172,7 +10172,7 @@ namespace dc::game
     L1d69f4:
         r[4].ud[0] = sx(call.sp() + 0xb8);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0xbc);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);
@@ -12601,7 +12601,7 @@ namespace dc::game
         r[23] = r[2];
         r[4].ud[0] = sx(call.sp() + 0x120);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x124);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);
@@ -12613,7 +12613,7 @@ namespace dc::game
     L1d95f8:
         r[5].ud[0] = sx(call.sp() + 0x128);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[5].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[5].uw[0]) = r[2].ud[0];
         r[4].ud[0] = byte(call, call.sp() + 0x128);
         r[3].ud[0] = 0 + 0x2;
         r[2].ud[0] = sx(0xfffffffc);
@@ -12658,7 +12658,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1281b0, 0x1d96ac)) // C::GetLWMatrix
             return;
     L1d96ac:
-        r[4].ud[0] = sx(word(call, r[18].uw[0] + 0x110));
+        r[4].ud[0] = sx(DC_FIELD(CFrame, parent, call.ram, r[18].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0xd0);
         if (call.callGuest(8, 0x1281b0, 0x1d96bc)) // C::GetLWMatrix
             return;

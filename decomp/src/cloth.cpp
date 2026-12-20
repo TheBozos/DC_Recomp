@@ -410,9 +410,9 @@ namespace dc::game
         fu[4] = word(call, call.sp() + 0x98);
         fu[3] = word(call, r[19].uw[0]);
         fu[2] = word(call, r[20].uw[0]);
-        word(call, r[17].uw[0] + 0x10) = fu[2];
-        word(call, r[17].uw[0] + 0x14) = fu[3];
-        word(call, r[17].uw[0] + 0x18) = fu[4];
+        DC_FIELD(CBound, sizeX, call.ram, r[17].uw[0]) = fu[2];
+        DC_FIELD(CBound, sizeY, call.ram, r[17].uw[0]) = fu[3];
+        DC_FIELD(CBound, sizeZ, call.ram, r[17].uw[0]) = fu[4];
         inverse(0x10, 2, 0x20);
         inverse(0x14, 3, 0x24);
         inverse(0x18, 4, 0x28);
@@ -420,7 +420,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(word(call, r[3].uw[0]));
         fu[0] = word(call, r[3].uw[0]);
-        word(call, r[17].uw[0] + 0x30) = fu[0];
+        DC_FIELD(CBound, word30, call.ram, r[17].uw[0]) = fu[0];
         r[3].ud[0] = get(w.clothBoundTail);
         if (r[3].ud[0] != 0)
             word(call, r[3].uw[0]) = r[17].uw[0];

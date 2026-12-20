@@ -923,7 +923,7 @@ namespace dc::game
         r[4].ud[0] = sx(word(call, r[16].uw[0]));
         if (r[4].ud[0] == 0)
             goto L1720a8;
-        r[20].ud[0] = sx(word(call, r[4].uw[0] + 0xb0));
+        r[20].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[4].uw[0]));
         if (r[20].ud[0] == 0)
             goto L1720a8;
         r[5].ud[0] = sx(call.sp() + 0xa0);

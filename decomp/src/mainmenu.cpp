@@ -3108,7 +3108,7 @@ namespace dc::game
         r[22].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
         if (r[22].ud[0] == 0)
             goto message;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[22].uw[0]}));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[22].uw[0]))));
         r[5].ud[0] = sx(call.sp() + 0x1f8);
         r[6].ud[0] = sx(call.sp() + 0x1fc);
         if (call.callGuest(8, 0x22dd90, 0x1f56c4)) // RetCTex
@@ -3461,7 +3461,7 @@ namespace dc::game
     L1f7f8c:
         r[4].ud[0] = sx(call.sp() + 0x108);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0x108);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);
@@ -7893,7 +7893,7 @@ namespace dc::game
         byte(call, r[5].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x160);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7400));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsTexaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x161);
         r[3].ud[0] = 0 + 0x80;
         r[2].ud[0] = sx(0xffffff7f);
@@ -10763,7 +10763,7 @@ namespace dc::game
     L151bfc:
         r[4].ud[0] = sx(call.sp() + 0xa0);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = sx(call.sp() + 0xa8);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7418));
         dword(call, r[3].uw[0]) = r[2].ud[0];

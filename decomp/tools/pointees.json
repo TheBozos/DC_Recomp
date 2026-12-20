@@ -24,6 +24,7 @@
   "CFish.firstModelFrame": "CFrame",
   "CFish.secondModelFrame": "CFrame",
   "CFrame.brother": "CFrame",
+  "CFrame.parent": "CFrame",
   "CMainChara.rootFrame": "CFrame",
   "CMapObject.collisionFrame": "CFrame",
   "CMapObject.collisionFrame2": "CFrame",
@@ -153,48 +154,51 @@
   "world.weaponEffectReadBuf": "i",
   "world.wepEffectBuffer": "P",
   "world.wepEffectPointer": "BT_SHOT_EFFECT",
+  "world.workBuffer": "CDataAlloc2<1>",
   "world.worldMapFrame": "CFrame"
  },
  "disagree": {
   "world.dunStatus": {
    "CDngStatusData": [
-    "AddKills__14CDngStatusDataFv",
-    "CheckActItemSlot__14CDngStatusDataFi",
-    "CheckDefaultWeapon__14CDngStatusDataFi"
+    "if (call.callGuest(8, 0x1bd900, 0x1bba50))",
+    "if (call.callGuest(8, 0x1bd900, 0x1dad88c))",
+    "if (call.callGuest(8, 0x1bd900, 0x1dada84))"
    ],
    "CUserStatus": [
-    "AddDrink__11CUserStatusFisf",
-    "AddNowLife__11CUserStatusFisf",
-    "CheckLife__11CUserStatusFv"
+    "if (call.callGuest(8, 0x1bdac0, 0x1bbbe8))",
+    "if (call.callGuest(8, 0x1bdb20, 0x1db9198))",
+    "if (call.callGuest(8, 0x1bdb20, 0x1db92ac))"
    ]
   },
   "world.menuModelBuffer": {
    "R": [
-    "StartBGReadItemMenuWepIcon__FP1Ri"
+    "if (call.callGuest(8, 0x2024b0, 0x202a20))"
    ],
    "i": [
-    "StartReadWepMDS__FP1i"
+    "if (call.callGuest(8, 0x20d1d0, 0x1fc804))",
+    "if (call.callGuest(8, 0x20d1d0, 0x1ff4f4))"
    ]
   },
   "world.menuUserStatus": {
    "CUserStatus": [
-    "InitPersonalBoardMode__FP11CUserStatusP14PERSONAL_BOARDii",
-    "ItemUseFunc__FP11CUserStatusiiiP11WEAPON_HAVE",
-    "Step__11CUserStatusFi"
+    "if (call.callGuest(8, 0x1bea50, 0x1f6744))",
+    "if (call.callGuest(8, 0x20c3e0, 0x1fe8d8))",
+    "if (call.callGuest(8, 0x20c3e0, 0x203444))"
    ],
    "CDngStatusData": [
-    "GetItem__14CDngStatusDataFii",
-    "LostItem__14CDngStatusDataFi",
-    "SearchItemIndexNo__14CDngStatusDataFi"
+    "if (call.callGuest(8, 0x1bd940, 0x1f3f60))",
+    "if (call.callGuest(8, 0x1bdb60, 0x208b30))",
+    "if (call.callGuest(8, kGetItem, 0x22b4d8))"
    ]
   },
   "world.readBuffer": {
    "i": [
-    "StartQuickChange__FP1iPii"
+    "if (call.callGuest(8, 0x228680, 0x1d3388))"
    ],
    "P": [
-    "InitOpeningBook__FP1Pi",
-    "LoadFileBG__FPcP1Pi"
+    "if (call.callGuest(8, 0x13eab0, 0x16cad8))",
+    "if (call.callGuest(8, 0x13eab0, 0x184f40))",
+    "if (call.callGuest(8, 0x13eab0, 0x184f88))"
    ]
   }
  }

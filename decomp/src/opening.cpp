@@ -23657,7 +23657,7 @@ namespace dc::game
         r[16] = r[6];
         r[4].ud[0] = sx(call.sp() + 0x160);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0x160);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);
@@ -23687,7 +23687,7 @@ namespace dc::game
     L1dae644:
         r[4].ud[0] = sx(call.sp() + 0x168);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x16c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);
@@ -24252,7 +24252,7 @@ namespace dc::game
         word(call, r[17].uw[0]) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x130);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0x130);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);
@@ -24282,7 +24282,7 @@ namespace dc::game
     L1daeee0:
         r[4].ud[0] = sx(call.sp() + 0x138);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x13c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);
@@ -24494,7 +24494,7 @@ namespace dc::game
         word(call, r[17].uw[0]) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x130);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0x130);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);
@@ -24524,7 +24524,7 @@ namespace dc::game
     L1dae0d0:
         r[4].ud[0] = sx(call.sp() + 0x138);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x13c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);
@@ -26701,7 +26701,7 @@ namespace dc::game
     L1dad654:
         r[4].ud[0] = sx(call.sp() + 0x130);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0x130);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);
@@ -26731,7 +26731,7 @@ namespace dc::game
     L1dad6c8:
         r[4].ud[0] = sx(call.sp() + 0x138);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x13c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);
@@ -26957,7 +26957,7 @@ namespace dc::game
     L1dadd7c:
         r[4].ud[0] = sx(call.sp() + 0xc0);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0xc0);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);
@@ -26987,7 +26987,7 @@ namespace dc::game
     L1daddf0:
         r[4].ud[0] = sx(call.sp() + 0xc8);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0xcc);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);

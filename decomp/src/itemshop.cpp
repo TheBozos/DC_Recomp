@@ -255,7 +255,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + 1);
         r[2].ud[0] = sx(r[17].uw[0] << 5);
         r[18].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-        r[3].ud[0] = shalf(call, r[18].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[18].uw[0]))));
         r[2].ud[0] = sx(r[16].uw[0] * 63);
         r[4].ud[0] = entry(r[16].ud[0]);
         r[2].ud[0] = sx(w.itemShopHeld + r[4].uw[0]);
@@ -3886,7 +3886,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] + 0x7ff8);
         r[2].ud[0] = sx(r[21].uw[0] << 5);
         r[21].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0])));
+        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[21].uw[0])));
         r[2].ud[0] = sd(r[18].ud[0]) < 81 ? 1 : 0;
         if (r[2].ud[0] != 0)
             goto L1e9de4;
@@ -3899,7 +3899,7 @@ namespace dc::game
         r[2].ud[0] = 0x5a;
         if (r[18].ud[0] != r[2].ud[0])
             goto L1e9de4;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x2)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, weaponId, call.ram, r[21].uw[0])));
         r[20].ud[0] = sx(r[2].uw[0] + 0x64);
     L1e9de4:
         r[1].ud[0] = 0x1d90000;
@@ -8666,7 +8666,7 @@ namespace dc::game
         r[20].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         if (r[20].ud[0] == 0)
             goto L1f0704;
-        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
+        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[20].uw[0])));
         if (sd(r[19].ud[0]) <= 0)
             goto L1f0704;
         r[4] = r[20];
@@ -8674,11 +8674,11 @@ namespace dc::game
             return;
     L1f06e0:
         r[17] = r[2];
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[20].uw[0])));
         r[2].ud[0] = 0x5a;
         if (r[3].ud[0] != r[2].ud[0])
             goto L1f0704;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x2)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, weaponId, call.ram, r[20].uw[0])));
         if (call.callGuest(8, 0x22a840, 0x1f0700)) // GetWeaponMsgNo2
             return;
     L1f0700:

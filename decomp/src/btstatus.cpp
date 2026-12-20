@@ -1725,7 +1725,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12fa70, 0x1b0bc0)) // MGFillBox
             return;
     L1b0bc0:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x14)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, abs, call.ram, r[22].uw[0])));
         if (sd(r[3].ud[0]) <= 0)
             goto L1b0c40;
         f[0] = r[23].uw[0];
@@ -3106,7 +3106,7 @@ namespace dc::game
         r[16] = r[2];
         r[4].ud[0] = sx(call.sp() + 0xf0);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0xf0);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);
@@ -3136,7 +3136,7 @@ namespace dc::game
     L1afb90:
         r[4].ud[0] = sx(call.sp() + 0xf8);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0xfc);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);

@@ -230,7 +230,7 @@ namespace dc::game
             return;
     searched:
         r[23] = r[2];
-        r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x118));
+        r[3].ud[0] = sx(DC_FIELD(CMapParts, word118, call.ram, r[20].uw[0]));
         r[2].ud[0] = 5;
         if (r[3].ud[0] != r[2].ud[0])
             goto info;
@@ -1704,7 +1704,7 @@ namespace dc::game
     L1a3b70:
         r[4] = r[20];
         r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(word(call, r[20].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[20].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
         if (call.callGuest(8, r[25].uw[0], 0x1a3b88))
             return;
@@ -1934,10 +1934,10 @@ namespace dc::game
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x5f40;
         r[17].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xe4));
+        r[3].ud[0] = sx(DC_FIELD(CMapObject, category, call.ram, r[17].uw[0]));
         if (sd(r[3].ud[0]) < 0)
             goto L1a3ef0;
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xe8));
+        r[3].ud[0] = sx(DC_FIELD(CMapObject, index, call.ram, r[17].uw[0]));
         if (sd(r[3].ud[0]) < 0)
             goto L1a3ef0;
         r[4].ud[0] = sx(call.sp() + 0x70);
@@ -1972,7 +1972,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157870, 0x1a3eb0)) // CMapObject::DrawShade
             return;
     L1a3eb0:
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xd4));
+        r[3].ud[0] = sx(DC_FIELD(CMapObject, shadowFrame, call.ram, r[17].uw[0]));
         if (r[3].ud[0] == 0)
             goto L1a3ef0;
         r[5].ud[0] = 0 < r[18].ud[0] ? 1 : 0;

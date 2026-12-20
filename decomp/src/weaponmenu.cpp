@@ -5956,7 +5956,7 @@ namespace dc::game
         r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
         r[3].ud[0] = sx(r[3].uw[0] << 5);
         r[4].ud[0] = sx(r[21].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
         r[3].ud[0] = sd(r[5].ud[0]) < 81 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto L1fdacc;
@@ -6803,7 +6803,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12e280, 0x1f9b2c)) // GetVif1Packet
             return;
     L1f9b2c:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[16].uw[0])));
         r[3].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5] = r[2];
@@ -6819,7 +6819,7 @@ namespace dc::game
         byte(call, r[16].uw[0] + 0x2c) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0xd8);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7400));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsTexaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0xd9);
         r[3].ud[0] = 0 + 0x80;
         r[2].ud[0] = sx(0xffffff7f);
@@ -8213,7 +8213,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22e5d0, 0x200394)) // MenuDataSwap
             return;
     L200394:
-        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[19].uw[0]);
+        DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[19].uw[0]);
         r[2].ud[0] = sx(w.menuHaveData);
         DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
         r[1].ud[0] = 0x1da0000;
@@ -10665,7 +10665,7 @@ namespace dc::game
         if (call.callGuest(8, 0x225810, 0x225c60)) // PlusAttachmentVolume
             return;
     L225c60:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[19].uw[0])));
         r[2].ud[0] = 0x5a;
         if (r[3].ud[0] != r[2].ud[0])
             goto L225c90;

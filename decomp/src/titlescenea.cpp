@@ -400,7 +400,7 @@ namespace dc::game
     ambient:
         r[5].ud[0] = sx(call.sp() + 0x128);
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7408)};
-        *Ptr<uint64_t>{call.ram, r[5].uw[0]} = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[5].uw[0]) = r[2].ud[0];
         r[6] = {};
         // The sceGsAlpha's first byte: A 0, B 2, C 0, D 1.
         for (const auto [mask, bits] : {std::pair<uint64_t, uint64_t>{0xfffffffffffffffcull, 0},
@@ -7091,7 +7091,7 @@ namespace dc::game
     L1dcb06c:
         r[6].ud[0] = sx(call.sp() + 0x60);
         r[2].ud[0] = dword(call, r[2].uw[0] + 0x28);
-        dword(call, r[6].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsTex0Reg, value, call.ram, r[6].uw[0]) = r[2].ud[0];
         r[4].ud[0] = sx(call.sp() + 0x58);
         r[5].ud[0] = sx(call.sp() + 0x20);
         r[7] = {};
@@ -7102,7 +7102,7 @@ namespace dc::game
     L1dcb094:
         r[4].ud[0] = sx(call.sp() + 0x68);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x6c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);

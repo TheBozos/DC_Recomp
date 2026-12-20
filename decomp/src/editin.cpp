@@ -1065,7 +1065,7 @@ namespace dc::game
     waterBuff:
         r[6].ud[0] = sx(call.sp() + 0x108);
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x28};
-        *Ptr<uint64_t>{call.ram, r[6].uw[0]} = r[2].ud[0];
+        DC_FIELD(GsTex0Reg, value, call.ram, r[6].uw[0]) = r[2].ud[0];
         r[4].ud[0] = sx(call.sp() + 0x100);
         r[5].ud[0] = sx(call.sp() + 0x70);
         r[7] = {};
@@ -1082,7 +1082,7 @@ namespace dc::game
     ref:
         r[4].ud[0] = sx(call.sp() + 0x110);
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7410)};
-        *Ptr<uint64_t>{call.ram, r[4].uw[0]} = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x114};
         r[3].ud[0] = 1;
         r[2].ud[0] = sx(0xfffffffe);
@@ -1589,7 +1589,7 @@ namespace dc::game
         if (call.callGuest(8, 0x19f6f0, 0x19efd0)) // LoadPTS
             return;
     ptsLoaded:
-        word(call, r[19].uw[0] + 0xe8) = r[17].uw[0];
+        DC_FIELD(CMapParts, index, call.ram, r[19].uw[0]) = r[17].uw[0];
         r[2].ud[0] = 0xf;
         word(call, r[19].uw[0] + 0xe4) = 0xf;
         r[20].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
@@ -3974,7 +3974,7 @@ namespace dc::game
             goto L19ec70;
         r[4] = r[18];
         r[5].ud[0] = sx(call.sp() + 0x90);
-        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CNPCharacter, vtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x19ea80))
             return;

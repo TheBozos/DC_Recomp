@@ -75,15 +75,15 @@ namespace dc::game
         r[17].ud[0] = sx(word(call, r[2].uw[0]));
         if (r[17].ud[0] == 0)
             goto nextWindow;
-        word(call, r[17].uw[0] + 0x18) = 0x46;
-        word(call, r[17].uw[0] + 0x1c) = 0xa;
-        word(call, r[17].uw[0] + 0x20) = 0;
-        word(call, r[17].uw[0] + 0x24) = 0;
-        word(call, r[17].uw[0] + 0x28) = 0;
-        word(call, r[17].uw[0] + 0x90) = 0;
-        word(call, r[17].uw[0] + 0x94) = 1;
-        f[0] = word(call, r[17].uw[0] + 0xa8);
-        word(call, r[17].uw[0] + 0xa4) = f[0];
+        DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]) = 0x46;
+        DC_FIELD(ClsMes, rows, call.ram, r[17].uw[0]) = 0xa;
+        DC_FIELD(ClsMes, lineCount, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, textWidthPx, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, textHeightPx, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, fade, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, fadeIn, call.ram, r[17].uw[0]) = 1;
+        f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[17].uw[0]);
+        DC_FIELD(ClsMes, textSpeed, call.ram, r[17].uw[0]) = f[0];
         for (const uint32_t at : {0xacu, 0xb4u, 0xb8u, 0xbcu, 0xc0u})
             word(call, r[17].uw[0] + at) = 0;
         r[2].ud[0] = 1;
@@ -91,14 +91,14 @@ namespace dc::game
         if (call.callGuest(8, 0x14f590, 0x197468)) // ClsMes::InitMesWinTbl
             return;
     table:
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x16a8));
-        word(call, r[17].uw[0] + 0x16ac) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x16b0) = 0;
-        word(call, r[17].uw[0] + 0x16b4) = 0;
-        word(call, r[17].uw[0] + 0x16b8) = 0;
-        word(call, r[17].uw[0] + 0x16bc) = 0xffffffffu;
+        r[2].ud[0] = sx(DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]));
+        DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, pageFrames, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, mesId, call.ram, r[17].uw[0]) = 0xffffffffu;
         r[2].ud[0] = 0x80;
-        word(call, r[17].uw[0] + 0x16d4) = 0x80;
+        DC_FIELD(ClsMes, alpha, call.ram, r[17].uw[0]) = 0x80;
         r[4] = {};
         goto lineTest;
     line:

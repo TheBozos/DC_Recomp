@@ -2786,7 +2786,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[18].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
         f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[4].uw[0]);
-        word(call, r[18].uw[0] + 0x1d0) = f[0];
+        DC_FIELD(CMapParts, unitSize, call.ram, r[18].uw[0]) = f[0];
         r[4] = r[18];
         if (call.callGuest(8, 0x19aa20, 0x16e088)) // CMapParts::GetWidth
             return;
@@ -3023,7 +3023,7 @@ namespace dc::game
         word(call, call.sp() + 0xc4) = f[0];
         r[4] = r[20];
         r[5].ud[0] = sx(call.sp() + 0xc0);
-        r[25].ud[0] = sx(word(call, r[20].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[20].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x16e3a0))
             return;
@@ -5200,7 +5200,7 @@ namespace dc::game
         word(call, r[17].uw[0]) = f[0];
         r[4] = r[18];
         r[5].ud[0] = sx(call.sp() + 0x40);
-        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x1a1aac))
             return;

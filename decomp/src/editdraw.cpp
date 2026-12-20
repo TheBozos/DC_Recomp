@@ -480,7 +480,7 @@ namespace dc::game
     L17bc40:
         r[6].ud[0] = sx(call.sp() + 0x418);
         r[2].ud[0] = dword(call, r[2].uw[0] + 0x28);
-        dword(call, r[6].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsTex0Reg, value, call.ram, r[6].uw[0]) = r[2].ud[0];
         r[4].ud[0] = sx(call.sp() + 0x410);
         r[5].ud[0] = sx(call.sp() + 0x110);
         r[7] = {};
@@ -497,7 +497,7 @@ namespace dc::game
     L17bc7c:
         r[4].ud[0] = sx(call.sp() + 0x420);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x424);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);
@@ -760,7 +760,7 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[21].ud[0] = sx(r[2].uw[0] + 0x190);
         r[4].ud[0] = sx(word(call, r[21].uw[0]));
-        r[19].ud[0] = sx(word(call, r[4].uw[0] + 0xb0));
+        r[19].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[4].uw[0]));
         if (r[19].ud[0] == 0)
             goto L17c1a4;
         r[5].ud[0] = sx(call.sp() + 0x290);

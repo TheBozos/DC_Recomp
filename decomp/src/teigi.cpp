@@ -4220,7 +4220,7 @@ namespace dc::game
             goto L1cd8c8;
         r[18].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
         r[4] = r[18];
-        r[25].ud[0] = sx(word(call, r[18].uw[0] + 0xa0));
+        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]));
         r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x1cd894))
             return;

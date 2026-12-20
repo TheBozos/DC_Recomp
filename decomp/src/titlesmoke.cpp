@@ -768,7 +768,7 @@ namespace dc::game
     L1dc32fc:
         r[6].ud[0] = sx(call.sp() + 0x50);
         r[2].ud[0] = dword(call, r[2].uw[0] + 0x28);
-        dword(call, r[6].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsTex0Reg, value, call.ram, r[6].uw[0]) = r[2].ud[0];
         r[4].ud[0] = sx(call.sp() + 0x48);
         r[5].ud[0] = sx(call.sp() + 0x20);
         r[7] = {};
@@ -793,7 +793,7 @@ namespace dc::game
     L1dc3354:
         r[4].ud[0] = sx(call.sp() + 0x58);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x5c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = sx(0xfffffffe);

@@ -197,7 +197,7 @@ namespace dc::game
         {
             call.open(0x20, {{31, 0x10}, {16, 0}});
             r[16] = r[4];
-            const uint32_t kind = *Ptr<uint32_t>{call.ram, r[4].uw[0] + 0xe0};
+            const uint32_t kind = DC_FIELD(CBound, attached, call.ram, r[4].uw[0]);
             r[5].ud[0] = sx(kind);
             r[3].ud[0] = 2;
             if (kind == 2)
@@ -213,7 +213,7 @@ namespace dc::game
             }
         }
     next:
-        r[4].ud[0] = sx(*Ptr<uint32_t>{call.ram, r[16].uw[0]});
+        r[4].ud[0] = sx(DC_FIELD(CBound, word00, call.ram, r[16].uw[0]));
         if (r[4].ud[0] != 0)
         {
             recursed = true;
@@ -924,7 +924,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12e280, 0x22d2fc)) // GetVif1Packet
             return;
     L22d2fc:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[16].uw[0])));
         r[3].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5] = r[2];
@@ -940,7 +940,7 @@ namespace dc::game
         byte(call, r[16].uw[0] + 0x2c) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x48);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7400));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsTexaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x49);
         r[3].ud[0] = 0 + 0x80;
         r[2].ud[0] = sx(0xffffff7f);

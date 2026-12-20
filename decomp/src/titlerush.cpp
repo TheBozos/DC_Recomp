@@ -2767,7 +2767,7 @@ namespace dc::game
     L1dc885c:
         r[5].ud[0] = sx(call.sp() + 0x68);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[5].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[5].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0x68);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);

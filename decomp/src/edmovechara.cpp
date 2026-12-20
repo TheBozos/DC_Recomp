@@ -2563,7 +2563,7 @@ namespace dc::game
     L16bf54:
         if (r[2].ud[0] == 0)
             goto L16c114;
-        r[3].ud[0] = sx(word(call, r[21].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(EdEventParam, kind, call.ram, r[21].uw[0]));
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
             goto L16c080;
@@ -5139,11 +5139,11 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto L172a6c;
         r[4] = r[18];
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x146c));
+        r[3].ud[0] = sx(DC_FIELD(CNPCharacter, on, call.ram, r[4].uw[0]));
         r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
         if (r[3].ud[0] == 0)
             goto L172a1c;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1470));
+        r[3].ud[0] = sx(DC_FIELD(CNPCharacter, word1470, call.ram, r[4].uw[0]));
         r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
     L172a1c:
         r[3].ud[0] = r[3].ud[0] & 0xff;

@@ -2959,7 +2959,7 @@ namespace dc::game
             goto L130884;
         r[4].ud[0] = sx(call.sp() + 0x28);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7410));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = sx(call.sp() + 0x30);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7418));
         dword(call, r[3].uw[0]) = r[2].ud[0];
@@ -2990,7 +2990,7 @@ namespace dc::game
     L1307ec:
         r[4].ud[0] = sx(call.sp() + 0x38);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x38);
         r[3].ud[0] = 0 + 0x2;
         r[2].ud[0] = sx(0xfffffffc);

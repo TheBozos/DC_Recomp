@@ -1266,7 +1266,7 @@ namespace dc::game
             return;
     L21af70:
         word(call, call.sp() + 0xcc) = r[2].uw[0];
-        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[17].uw[0]));
         if (call.callGuest(8, 0x218500, 0x21af80)) // AtoraAllTipGet__Fi
             return;
     L21af80:
@@ -1558,7 +1558,7 @@ namespace dc::game
             goto L21b4bc;
         r[4].ud[0] = sx(call.sp() + 0x1b0);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7408));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[3].ud[0] = byte(call, call.sp() + 0x1b0);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = sx(0xfffffffc);
@@ -2433,7 +2433,7 @@ namespace dc::game
         byte(call, r[5].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x88);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7400));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsTexaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x89);
         r[3].ud[0] = 0 + 0x80;
         r[2].ud[0] = sx(0xffffff7f);
@@ -3784,7 +3784,7 @@ namespace dc::game
         byte(call, r[5].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x150);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7400));
-        dword(call, r[4].uw[0]) = r[2].ud[0];
+        DC_FIELD(GsTexaReg, value, call.ram, r[4].uw[0]) = r[2].ud[0];
         r[5].ud[0] = byte(call, call.sp() + 0x151);
         r[3].ud[0] = 0 + 0x80;
         r[2].ud[0] = sx(0xffffff7f);

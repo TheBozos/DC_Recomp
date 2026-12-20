@@ -170,7 +170,7 @@ namespace dc::game
         call.open(0x150, saves);
         local(0) = f[20];
         r[17] = r[4];
-        r[6].ud[0] = shalf(call, r[4].uw[0] + 0x1302);
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, kind, call.ram, r[4].uw[0]))));
         r[3].ud[0] = sx(0xffffffff);
         if (r[6].ud[0] == r[3].ud[0])
             goto out;

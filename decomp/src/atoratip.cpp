@@ -267,7 +267,7 @@ namespace dc::game
         if (r[16].ud[0] == 0)
             goto out;
         town();
-        r[5].ud[0] = sx(word(call, r[16].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[16].uw[0]));
         if (call.callGuest(8, 0x158e00, 0x2194f4)) // GetEditAtraPartsData
             return;
     atra:
@@ -461,7 +461,7 @@ namespace dc::game
         r[3].ud[0] = sx(local(0xd0));
         if (r[3].ud[0] == r[4].ud[0])
             goto hole;
-        r[4].ud[0] = sx(word(call, r[18].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(EditChipAttachment, chipNo, call.ram, r[18].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0x1c4);
         r[6].ud[0] = sx(call.sp() + 0x1c8);
         if (call.callGuest(8, 0x219000, 0x219890)) // AtoraTipGetTexPos

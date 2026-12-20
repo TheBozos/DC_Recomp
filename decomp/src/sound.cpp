@@ -2171,7 +2171,7 @@ namespace dc::game
         r[3].ud[0] = 0x1d00000;
         r[3].ud[0] = 0x1cfb530;
         r[16].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, seNo, call.ram, r[16].uw[0])));
         if (sd(r[4].ud[0]) < 0)
             goto L15b0bc;
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));

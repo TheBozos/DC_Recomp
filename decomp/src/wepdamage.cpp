@@ -113,7 +113,7 @@ namespace dc::game
             return;
     maxExp:
         r[17] = r[2];
-        r[18].ud[0] = shalf(call, r[21].uw[0] + 0x14);
+        r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, abs, call.ram, r[21].uw[0]))));
         r[1].ud[0] = sd(r[17].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
             r[18] = r[17];
@@ -150,12 +150,12 @@ namespace dc::game
         }
         r[2].ud[0] = sx(static_cast<uint32_t>(w.wepDamageFrame) + 1);
         w.wepDamageFrame = static_cast<int32_t>(r[2].uw[0]);
-        r[2].ud[0] = shalf(call, r[21].uw[0] + 0xc);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[21].uw[0]))));
         f[0] = r[2].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = gpWord(call, kTenth);
         f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        f[0] = word(call, r[21].uw[0] + 0x10);
+        f[0] = DC_FIELD(WeaponHave, word10, call.ram, r[21].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
             call.leaveCondition(c);
@@ -485,8 +485,8 @@ namespace dc::game
         r[18].ud[0] = 0x80;
         if (sd(r[22].ud[0]) > 0)
         {
-            f[1] = word(call, r[19].uw[0] + 0x10);
-            r[2].ud[0] = shalf(call, r[19].uw[0] + 0xc);
+            f[1] = DC_FIELD(WeaponHave, word10, call.ram, r[19].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[19].uw[0]))));
             f[0] = r[2].uw[0];
             f[0] = bozo::ps2f::fromInt(f[0]);
             const bool eq = bozo::ps2f::eq(f[1], f[0]);

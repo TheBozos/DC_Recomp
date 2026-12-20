@@ -1,7 +1,7 @@
 """Name the members a routine reaches through registers that point into a typed object (decomp/README.md, "Members
 through registers"): memview.py's `this`, arguments and world pointers, followed through the routine.
 
-  python decomp/tools/memflow.py [--ptrs <json>] [--pointees <json>] [--write]
+  python decomp/tools/memflow.py [--ptrs <json>] [--pointees <json>] [--uses] [--write]
   python decomp/tools/memflow.py --infer <pointees.json>
 
 In each routine a register's type is what the text makes certain, read from the top down:
@@ -79,8 +79,15 @@ def conditional(body, k):
     return False
 
 
-def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=None, acc=None, module=None, used=None):
+def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=None, acc=None, module=None, used=None,
+         byuse=None):
     """Rewrite one routine's lines (body) in place."""
+    byuse = byuse or {}
+    # the stack's words that hold a typed register's value (a spill, a local): offset -> (Type, offset). A routine
+    # that passes a stack address on (`sx(call.sp() + 0x40)`) may have a callee write there: its words forget at calls
+    slots = {}
+    taken = any(re.search(r'(?<!word\(call, )(?<!half\(call, )(?<!byte\(call, )(?<!dword\(call, )call\.sp\(\)', line.split('//')[0])
+                and not re.search(r'callGuest|checkpoint', line) for line in body)
     typed = dict(typed0)  # register -> (Type, offset into it)
     shifted = {}  # register -> k: it holds some value << k
     arrays = {}  # register -> element size: typed from an array object's address (its elements one after the other)
@@ -96,12 +103,14 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
         if memview.LABEL.match(code):
             if code.strip()[:-1] in joins:
                 typed = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
-                shifted, arrays = {}, {}
+                shifted, arrays, slots = {}, {}, {}
             continue
         if 'callGuest' in code or 'checkpoint' in code:
             typed = {r: v for r, v in typed.items() if r in memview.CALLEE_SAVED}
             shifted = {r: v for r, v in shifted.items() if r in memview.CALLEE_SAVED}
             arrays = {r: v for r, v in arrays.items() if r in memview.CALLEE_SAVED}
+            if taken:
+                slots = {}
 
         def rep(m):
             g = next(n for n in '123' if m.group('r' + n) or m.group('a' + n))
@@ -183,6 +192,8 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                     new = (T, at)
             elif w and w.group(1) in ptrs:
                 new = (ptrs[w.group(1)], 0)
+            elif re.match(r'^sx\(word\(call, call\.sp\(\)(?: \+ 0x[0-9a-f]+)?\)\)$', src):
+                new = slots.get(int((re.search(r'0x([0-9a-f]+)', src) or [0, '0'])[1], 16))
             elif pointees:
                 for rx, f in LOAD_KEY:
                     lm = rx.match(src)
@@ -204,8 +215,20 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         new = (T, (x - base) % size)
                         count = next(c for b, c, s_, t_, a_ in objects if b == base and t_ == T)
                         newarray = size if count > 1 else None
+            if new is None and k in byuse:
+                new = (byuse[k], 0)
             if new is not None and conditional(body, k):
                 new = None
+        # a store to the stack: a typed register's word keeps its type there; any other store forgets what it overwrites
+        st = re.match(r'^\s*(byte|half|word|dword)\(call, call\.sp\(\)(?: \+ 0x([0-9a-f]+))?\) = (.*);\s*$', code)
+        if st:
+            o = int(st.group(2) or '0', 16)
+            w = {'byte': 1, 'half': 2, 'word': 4, 'dword': 8}[st.group(1)]
+            for x in [x for x in slots if x < o + w and o < x + 4]:
+                del slots[x]
+            v = re.match(r'^r\[(\d+)\]\.uw\[0\]$', st.group(3))
+            if w == 4 and v and int(v.group(1)) in typed and not conditional(body, k):
+                slots[o] = typed[int(v.group(1))]
         for wr in memview.WRITE.finditer(code):
             r = int(wr.group(1))
             typed.pop(r, None)
@@ -235,17 +258,103 @@ LOAD_KEY = [
 ]
 
 
+def chain(c):
+    """A class and its bases, the class first."""
+    out = [c]
+    while out[-1] in BASES:
+        out.append(BASES[out[-1]])
+    return out
+
+
+def agree(cs):
+    """The type a value has when calls name these classes for it: the one class, or the base when they name one class
+    and its bases (the object is the derived one: its base's members are certain); None when they disagree."""
+    cs = list(cs)
+    if len(cs) == 1:
+        return cs[0]
+    common = [c for c in chain(cs[0]) if all(c in chain(x) for x in cs)]
+    if common and common[0] in cs:
+        return common[0]
+    return None
+
+
+def routine_names():
+    """Each decompiled routine's address -> its mangled name."""
+    names = {}
+    for fn in glob.glob(os.path.join(memview.SRC, '*.cpp')):
+        for a, n in re.findall(r'DC_(?:OVERLAY_)?ROUTINE\(\s*(?:\w+,\s*)?0x([0-9a-f]+),\s*"([^"]+)"',
+                               open(fn, encoding='utf-8').read()):
+            names[int(a, 16)] = n
+    return names
+
+
+def call_args(code, names, kconst):
+    """The classes a call on this line takes in its registers ({4: 'CFrame', 5: 'CTexture'}), from its target's
+    mangled name; None for no call, or one to an address the text doesn't give."""
+    g = re.search(r'callGuest\(\d+, (0x[0-9a-f]+|k[A-Z]\w*),', code)
+    if not g:
+        return None
+    target = int(g.group(1), 16) if g.group(1).startswith('0x') else kconst.get(g.group(1))
+    name = names.get(target)
+    if not name:
+        return {}
+    typed = {r: c for r, c in (memview.params(name) or []) if c.isidentifier()}
+    mm = memview.METHOD.match(name)
+    if mm:
+        typed[4] = mm.group(3)[:int(mm.group(2))]
+    return {r: memview.ALIAS.get(c, c) for r, c in typed.items()}
+
+
+def usetypes(body, names, kconst, types):
+    """The assignments whose value a later call takes as a typed argument: {line: Type}. From each unconditional
+    assignment, the value is followed forward through copies (one not in an `if` block) to the calls that take it, until
+    a label a jump reaches (where another path's value may come in), its last holder's write, or a call that doesn't
+    keep it. Every call that takes it must agree."""
+    joins = set()
+    for line in body:
+        code = line.split('//')[0]
+        if not code.strip().startswith('case '):
+            joins.update(re.findall(r'goto (\w+);', code))
+    out = {}
+    for j, line in enumerate(body):
+        a = ASSIGN.match(line.split('//')[0])
+        if not a or conditional(body, j):
+            continue
+        holders = {int(a.group(1))}
+        seen = set()
+        for k in range(j + 1, len(body)):
+            code = body[k].split('//')[0]
+            if memview.LABEL.match(code):
+                if code.strip()[:-1] in joins:
+                    break
+                continue
+            args = call_args(code, names, kconst)
+            if args is not None:
+                for r in holders:
+                    if r in args:
+                        seen.add(args[r])
+                holders = {r for r in holders if r in memview.CALLEE_SAVED}
+            c = re.match(r'^\s*r\[(\d+)\] = r\[(\d+)\];', code)
+            for wr in memview.WRITE.finditer(code):
+                holders.discard(int(wr.group(1)))
+            if c and int(c.group(2)) in holders and not conditional(body, k):
+                holders.add(int(c.group(1)))
+            if not holders:
+                break
+        t = agree(seen) if seen else None
+        if t in types:
+            out[j] = t
+    return out
+
+
 def infer(out):
     """Which type a pointer member (or a world or view field) points to, from the calls the code passes its value to:
     a routine's mangled name types its arguments (`r[4]` of a CFrame method is a CFrame; `P6CFrame` in r5 too). A
     member every such call agrees on is written to <out> ({"CCharacter.rootFrame": "CFrame"}), with its evidence."""
     text = open(memview.RECORDS, encoding='utf-8').read()
     acc = {a: t for t, a in re.findall(r'inline (\w+?)(?:Fields)? &?(\w+)\(uint8_t \*ram', text)}
-    names = {}  # routine address -> mangled name
+    names = routine_names()
     files = sorted(glob.glob(os.path.join(memview.SRC, '*.cpp')))
-    for fn in files:
-        for a, n in re.findall(r'DC_(?:OVERLAY_)?ROUTINE\(\s*(?:\w+,\s*)?0x([0-9a-f]+),\s*"([^"]+)"', open(fn, encoding='utf-8').read()):
-            names[int(a, 16)] = n
     evidence = {}
     for fn in files:
         src = open(fn, encoding='utf-8').read()
@@ -261,25 +370,17 @@ def infer(out):
                 if not code.strip().startswith('case '):
                     joins.update(re.findall(r'goto (\w+);', code))
             keyed = {}
-            for line in body:
+            for j, line in enumerate(body):
                 code = line.split('//')[0]
                 if memview.LABEL.match(code):
                     if code.strip()[:-1] in joins:
                         keyed = {}
                     continue
-                g = re.search(r'callGuest\(\d+, (0x[0-9a-f]+|k[A-Z]\w*),', code)
-                if g:
-                    target = int(g.group(1), 16) if g.group(1).startswith('0x') else kconst.get(g.group(1))
-                    name = names.get(target)
-                    if name:
-                        typed = dict(memview.params(name) or [])
-                        mm = memview.METHOD.match(name)
-                        if mm:
-                            typed[4] = mm.group(3)[:int(mm.group(2))]
-                        for reg, key in keyed.items():
-                            if reg in typed and typed[reg].isidentifier():
-                                c = memview.ALIAS.get(typed[reg], typed[reg])
-                                evidence.setdefault(key, {}).setdefault(c, set()).add(name)
+                typed = call_args(code, names, kconst)
+                if typed is not None:
+                    for reg, key in keyed.items():
+                        if reg in typed:
+                            evidence.setdefault(key, {}).setdefault(typed[reg], set()).add(code.strip())
                     keyed = {r: v for r, v in keyed.items() if r in memview.CALLEE_SAVED}
                     continue
                 a = ASSIGN.match(code)
@@ -297,25 +398,10 @@ def infer(out):
                                 break
                 for wr in memview.WRITE.finditer(code):
                     keyed.pop(int(wr.group(1)), None)
-                if a and key and not conditional(body, body.index(line)):
+                if a and key and not conditional(body, j):
                     keyed[int(a.group(1))] = key
     types = memview.layouts()
-
-    def chain(c):
-        out = [c]
-        while out[-1] in BASES:
-            out.append(BASES[out[-1]])
-        return out
-    agreed = {}
-    for k, v in evidence.items():
-        # every call agrees, or they name one class and its bases (the object is the derived class: its base's
-        # members are certain, so the base is the type taken)
-        cs = list(v)
-        common = [c for c in chain(cs[0]) if all(c in chain(x) for x in cs)]
-        if len(cs) == 1:
-            agreed[k] = cs[0]
-        elif common and all(set(chain(x)) >= set(chain(common[0])) for x in cs) and common[0] in cs:
-            agreed[k] = common[0]
+    agreed = {k: agree(v) for k, v in evidence.items() if agree(v)}
     json.dump({'pointees': dict(sorted(agreed.items())),
                'disagree': {k: {c: sorted(n)[:3] for c, n in v.items()} for k, v in sorted(evidence.items())
                             if k not in agreed}},
@@ -346,9 +432,11 @@ def main(args):
                 if a in acc and module:
                     used.setdefault(a, set()).add(module)
     counts = {'field': 0, 'cast': 0, 'raw': 0}
+    names = routine_names()
     changed = {}
     for fn in sorted(glob.glob(os.path.join(memview.SRC, '*.cpp'))):
         src = open(fn, encoding='utf-8').read()
+        kconst = {k: int(v, 16) for k, v in re.findall(r'\b(k[A-Z]\w*) = (0x[0-9a-fA-F]+)\b', src)}
         lines = src.split('\n')
         starts = memview.routines(lines)
         for i, (k, m) in enumerate(starts):
@@ -378,7 +466,8 @@ def main(args):
                     pinned[int(c.group(1))] = j  # the source still holds its entry value here
             mod = re.match(r'\s*DC_(OVERLAY_)?ROUTINE\(\s*(\w+)?', lines[k])
             module = 'main' if not mod.group(1) else mod.group(2)
-            flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees, acc, module, used)
+            byuse = usetypes(body, names, kconst, types) if '--uses' in args else {}
+            flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees, acc, module, used, byuse)
             lines[k:end] = body
         new = '\n'.join(lines)
         if new != src:

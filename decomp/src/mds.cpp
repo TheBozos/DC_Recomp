@@ -4,6 +4,7 @@
 // allocator stay in guest memory.
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 #include "bozo/recomp.h"
 
@@ -181,7 +182,7 @@ namespace dc::game
             frames(call, 16);
             r[19].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
             r[4] = r[19];
-            r[25].ud[0] = sx(word(call, r[19].uw[0] + 0x250));
+            r[25].ud[0] = sx(DC_FIELD(CFrame, vtable, call.ram, r[19].uw[0]));
             r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x10));
             if (call.callGuest(8, r[25].uw[0], 0x12644c))
                 return;

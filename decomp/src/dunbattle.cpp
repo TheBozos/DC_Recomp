@@ -5053,11 +5053,11 @@ namespace dc::game
             return;
     L1db9bc4:
         r[16] = r[2];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[17].uw[0])));
         r[3].ud[0] = 0x110;
         if (r[4].ud[0] != r[3].ud[0])
             goto L1db9c4c;
-        f[0] = word(call, r[17].uw[0] + 0x10);
+        f[0] = DC_FIELD(WeaponHave, word10, call.ram, r[17].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[0], f[21]);
             call.leaveCondition(c);

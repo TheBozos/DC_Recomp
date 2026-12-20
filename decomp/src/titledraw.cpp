@@ -1038,7 +1038,7 @@ namespace dc::game
     {
         r[5].ud[0] = sx(call.sp() + 0xe8);
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7408)};
-        *Ptr<uint64_t>{call.ram, r[5].uw[0]} = r[2].ud[0];
+        DC_FIELD(GsAlphaReg, value, call.ram, r[5].uw[0]) = r[2].ud[0];
         uint8_t &b = *Ptr<uint8_t>{call.ram, call.sp() + 0xe8};
         r[3].ud[0] = b;
         r[6].ud[0] = 3;

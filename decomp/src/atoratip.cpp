@@ -295,7 +295,7 @@ namespace dc::game
             r[2].ud[0] = sx(word(call, r[16].uw[0] + 8));
             if (r[2].ud[0] == 0)
                 goto plate;
-            r[2].ud[0] = sx(DC_FIELD(EditPartRecord, word24, call.ram, r[16].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(EditPartRecord, pieces[0].tipId, call.ram, r[16].uw[0]));
             if (sd(r[2].ud[0]) >= 0)
                 goto plate;
         }
@@ -485,12 +485,12 @@ namespace dc::game
                         }
                     hole:
                         r[6].ud[0] = sx((r[17].uw[0] << 5) + r[16].uw[0]);
-                        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x2c));
+                        r[3].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, r[6].uw[0] + 0x2c));
                         if (r[3].ud[0] != 0)
                         {
                             r[4] = r[30];
                             r[5] = r[23];
-                            r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x24));
+                            r[6].ud[0] = sx(DC_MEMBER(EditPartPiece, tipId, call.ram, r[6].uw[0] + 0x24));
                             r[7].ud[0] = sx(local(0xbc));
                             r[8] = r[19];
                             if (call.callGuest(8, 0x2190e0, 0x219924)) // AtoraTipObjectOrPerson
@@ -558,7 +558,7 @@ namespace dc::game
             r[3] = {};
             goto foundTest;
         found:
-            r[2].ud[0] = sx(word(call, ((r[3].uw[0] << 5) + r[16].uw[0]) + 0x24));
+            r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, tipId, call.ram, ((r[3].uw[0] << 5) + r[16].uw[0]) + 0x24));
             if (sd(r[2].ud[0]) >= 0)
             {
                 r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
@@ -1099,11 +1099,11 @@ namespace dc::game
                 L2186bc:
                     r[2].ud[0] = sx(r[21].uw[0] + (r[20].uw[0] << 5));
                     r[3].ud[0] = sx(r[2].uw[0] + 0x24);
-                    r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
+                    r[5].ud[0] = sx(DC_MEMBER(EditPartPiece, tipId, call.ram, r[2].uw[0] + 0x24));
                     r[2].ud[0] = sd(r[5].ud[0]) < 40 ? 1 : 0;
                     if (r[2].ud[0] == 0)
                     {
-                        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x1c));
+                        r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, person, call.ram, r[3].uw[0] + 0x1c));
                         if (sd(r[2].ud[0]) >= 0)
                         {
                             r[1].ud[0] = 0x1db0000;

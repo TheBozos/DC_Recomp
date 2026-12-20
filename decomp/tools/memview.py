@@ -221,7 +221,7 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
 
 
 # The original's name (in the mangled names) for a type records.h names otherwise.
-ALIAS = {'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CUserStatus': 'CDngStatusData', 'CDungeonMap': 'DngMap',
+ALIAS = {'CRect<i>': 'IntRect', 'CDataAlloc2<1>': 'CDataAlloc2', 'CVector3<f>': 'FVector3', 'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CEditPartsInfo': 'EditPartsInfo', 'EDITPARTS_INFO': 'EditPartRecord', 'CUserStatus': 'CDngStatusData', 'CDungeonMap': 'DngMap',
          'CFrameAttr': 'FrameAttributes', 'CSCRIPT_COMMAND': 'ScriptCommand', 'CSHOT_EFFECT': 'CShotEffect',
          'DATA_HEADER': 'DataFileHeader', 'DATA_HEADER_READ': 'DataFileRecord', 'EDITPARTS_INFO': 'EditPartRecord',
          'EDIT_CHIP_ATTACH_DATA': 'EditChipAttachment', 'EDIT_EFFECT_INFO': 'EditEffectInfo',
@@ -272,7 +272,7 @@ def params(mangled):
             i += len(n) + int(n)
             if not ptr:
                 return None  # a struct by value
-            if name.isidentifier():
+            if name.isidentifier() or name in ALIAS:  # (a template's instance by its alias: `CRect<i>`)
                 out.append((reg, name))
             reg += 1
         elif s[i] in BUILTIN:

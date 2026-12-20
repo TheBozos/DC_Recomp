@@ -1649,8 +1649,8 @@ namespace dc::game
             if (call.checkpoint(32, 0x136584))
                 return;
         }
-        word(call, r[4].uw[0] + 0x1c) = static_cast<uint32_t>(static_cast<int32_t>(r[7].uw[0]) >> 2);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1c));
+        DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[4].uw[0]) = static_cast<uint32_t>(static_cast<int32_t>(r[7].uw[0]) >> 2);
+        r[2].ud[0] = sx(DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[4].uw[0]));
         call.close(0x50, saves);
     }
     DC_RESUMES(0x136530, 0x136668, 0x1365b0, 0x136584);

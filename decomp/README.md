@@ -814,7 +814,7 @@ offset for now.
 **Members through the world's pointers.** The native world keeps the original's pointer globals (`dunStatus`, the
 original's `UserStatus`; `nowMonstorUnit`, `pbBoard`'s `PerBoardPt`, `nowWeaponHave`...). `memview.py
 ptr:<field>=<Type>` follows a register loaded from one (`r[16].ud[0] = sx(world().dunStatus);`) from the load until
-it is written, a label, or (a register calls don't keep) a call, and names its accesses the same way: 30 pointers,
+it is written, a label, or (a register calls don't keep) a call (a checkpoint keeps them all: the thread leaves with its context), and names its accesses the same way: 30 pointers,
 883 accesses, typed by what writes them (`dunStatus`, `menuUserStatus`, `shopParty`, `ccStatus`: `CDngStatusData`;
 `nowDngMap`: `DngMap`; `edChara`, `interiorChara`: `CMainChara`), with 7 records of their own (`PersonalBoard`,
 `HaveItem`, `WeaponHave`, `AttachList`, `ItemPack`, `InteriorInfo`, `EditMapInfo`).

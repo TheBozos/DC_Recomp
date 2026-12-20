@@ -338,7 +338,7 @@ namespace dc::game
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             r[2].ud[0] = sx(r[2].uw[0] + 0x20);
         L154c50:
-            r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc4))) ? 1 : 0;
+            r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CActionSeq, seqCount, call.ram, r[4].uw[0]))) ? 1 : 0;
             if (r[3].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x154c30))

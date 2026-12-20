@@ -861,8 +861,8 @@ namespace dc::game
         L1b780c:
             r[5].ud[0] = 0x3f800000;
             r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            word(call, r[3].uw[0] + 0x420) = r[5].uw[0];
-            word(call, r[3].uw[0] + 0x520) = r[5].uw[0];
+            DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420) = r[5].uw[0];
+            DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520) = r[5].uw[0];
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
         L1b7824:
             r[3].ud[0] = sd(r[6].ud[0]) < 32 ? 1 : 0;
@@ -871,7 +871,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x1b780c))
                 return;
         }
-        half(call, r[4].uw[0] + 0x5ac) = static_cast<uint16_t>(0);
+        DC_FIELD(CWeaponElement, active, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
         return;
     }
     DC_RESUMES(0x1b7800, 0x1b780c);

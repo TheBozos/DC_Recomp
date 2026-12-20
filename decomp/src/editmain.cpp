@@ -5214,7 +5214,7 @@ namespace dc::game
                                                 r[3].ud[0] = sx(r[4].uw[0] << 2);
                                                 r[2].ud[0] = 0x1d20000;
                                                 r[2].ud[0] = sx(0x1d19bf4u + r[3].uw[0]);
-                                                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                                                r[2].ud[0] = sx(DC_ELEMENT(EditPartsInfo, requests, call.ram, r[2].uw[0]));
                                                 if (r[2].ud[0] != 0)
                                                 {
                                                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -5251,7 +5251,7 @@ namespace dc::game
                                         if (r[2].ud[0] == 0)
                                         {
                                             r[1].ud[0] = 0x1d20000;
-                                            r[2].ud[0] = sx(editPartsInfo(call.ram).flag16);
+                                            r[2].ud[0] = sx(editPartsInfo(call.ram).requests[16]);
                                             if (r[2].ud[0] != 0)
                                             {
                                                 r[4].ud[0] = 0xb;

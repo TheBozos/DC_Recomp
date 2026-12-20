@@ -1775,7 +1775,7 @@ namespace dc::game
                             for (;;)
                             {
                             L1fea98:
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + (r[4].uw[0] << 5))));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[5].uw[0] + (r[4].uw[0] << 5))));
                                 r[2].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
                                 if (r[2].ud[0] == 0)
                                 {
@@ -10492,7 +10492,7 @@ namespace dc::game
         {
         L20f83c:
             r[2].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 5));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2c)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, statusFlags, call.ram, r[2].uw[0] + 0x2c)));
             if (r[3].ud[0] != 0)
             {
                 r[2].ud[0] = 1;
@@ -12371,7 +12371,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x20f6a0))
                 return;
         }
-        byte(call, r[4].uw[0] + 0x16) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_FIELD(WeaponHave, element, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         return;
     }
     DC_RESUMES(0x20f680, 0x20f6a0);

@@ -3141,7 +3141,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x1dd3e0c))
                 return;
         }
-        word(call, r[4].uw[0] + 0x48) = 0;
+        DC_FIELD(CLogo, fadeFrame, call.ram, r[4].uw[0]) = 0;
         word(call, r[4].uw[0] + 0x4c) = 0;
         r[2] = r[4];
         return;
@@ -3180,7 +3180,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x1dd3e58))
                 return;
         }
-        word(call, r[5].uw[0] + 0x48) = 0;
+        DC_FIELD(CLogo, fadeFrame, call.ram, r[5].uw[0]) = 0;
         word(call, r[5].uw[0] + 0x4c) = 0;
         word(call, r[5].uw[0] + 0x50) = 0;
         word(call, r[5].uw[0] + 0x54) = gpWord(call, -0x7ef0);
@@ -3238,7 +3238,7 @@ namespace dc::game
             for (;;)
             {
             L1dd3f24:
-                r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x48));
+                r[6].ud[0] = sx(DC_FIELD(CLogo, fadeFrame, call.ram, r[4].uw[0]));
                 r[5].ud[0] = sx(r[7].uw[0] << 2);
                 r[3].ud[0] = sx((r[5].uw[0] + r[7].uw[0]) << 1);
                 r[1].ud[0] = sd(r[3].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
@@ -3639,8 +3639,8 @@ namespace dc::game
                 return;
         }
         f[0] = gpWord(call, -0x7efc);
-        word(call, r[4].uw[0] + 0x60) = f[0];
-        word(call, r[4].uw[0] + 0x64) = 0;
+        DC_FIELD(CSprite, heading, call.ram, r[4].uw[0]) = f[0];
+        DC_FIELD(CSprite, started, call.ram, r[4].uw[0]) = 0;
         r[2] = r[4];
         return;
     }
@@ -3674,8 +3674,8 @@ namespace dc::game
                 return;
         }
         f[0] = gpWord(call, -0x7efc);
-        word(call, r[4].uw[0] + 0x60) = f[0];
-        word(call, r[4].uw[0] + 0x64) = 0;
+        DC_FIELD(CSprite, heading, call.ram, r[4].uw[0]) = f[0];
+        DC_FIELD(CSprite, started, call.ram, r[4].uw[0]) = 0;
         return;
     }
     DC_OVERLAY_RESUMES(title, 0x1dd4470, 0x1dd447c);

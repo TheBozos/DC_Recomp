@@ -1881,6 +1881,9 @@ namespace dc::decomp
         uint32_t &used;
         uint32_t &size;
     };
+    // the dungeon's monster units' data allocators (CMonstorUnit's allocs; the dungeon's init gives each 0x753 blocks)
+    constexpr uint32_t kMonstorAllocs = 0x1F066E0; // 16 of them, in the dun overlay
+    inline CDataAlloc2 &monstorAllocs(uint8_t *ram, uint32_t i) { return *Ptr<CDataAlloc2>{ram, kMonstorAllocs + i * 0x10}; }
     constexpr uint32_t kEtcDataBuffer = 0x1D3A080;
     inline CDataAlloc2 &etcDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEtcDataBuffer}; }
     constexpr uint32_t kCharaBuffer = 0x1D3A060;
@@ -3321,7 +3324,8 @@ namespace dc::decomp
     {
         uint32_t word00; // + 0x00: copied by BtCleatRandomMap's assignment of the map; no routine reads it through the map's pointer
         uint32_t word04; // + 0x04: copied by the map's assignment, as word00
-        uint8_t gap008[0x68];
+        uint32_t roomsSeen[16]; // + 0x8: the rooms marked on the minimap (checkMask sets one the first time the player stands in it and marks its cells in cellMarks; FlushCheckMask clears them)
+        uint8_t gap048[0x28];
         uint32_t fireX; // + 0x70: the fire's x (float bits; the position, 4 floats, of the CFireOmni at + 0x50 (its + 0x20): DrawFire, DrawFireFreeStyle and DrawRaster set it to 10 x the place they work out before CFireOmni::DrawFire / DrawRaster)
         uint32_t fireY; // + 0x74: the fire's y (float bits; as fireX)
         uint32_t fireZ; // + 0x78: the fire's z (float bits; as fireX)
@@ -3364,6 +3368,7 @@ namespace dc::decomp
         DngTrapCircle trapCircles[3]; // + 0x10AB0: the trap circles
     };
     static_assert(sizeof(DngMap) == 0x10B10);
+    static_assert(offsetof(DngMap, roomsSeen) == 0x8);
     static_assert(offsetof(DngMap, word00) == 0x0);
     static_assert(offsetof(DngMap, word04) == 0x4);
     static_assert(offsetof(DngMap, fireX) == 0x70);
@@ -5024,21 +5029,76 @@ namespace dc::decomp
     inline EditInTexData &editInTexData(uint8_t *ram) { return *Ptr<EditInTexData>{ram, kEditInTexData}; }
     // </view EditInTexData>
 
+    // <view EditPartPiece>
+    // A piece of a Georama part (EditPartRecord's 6 from + 0x24, 0x20 bytes: CEditPartsInfo::Initialize copies them from the
+    // part's Atla data, GetEditAtraPartsData's).
+    struct EditPartPiece
+    {
+        uint32_t tipId; // + 0x00: the Atla tip it needs (negative: none; 40 or more a person; CheckComplete, AtoraAllTipGet)
+        uint32_t word04; // + 0x04: the data piece's + 4 (-1 in the default data)
+        uint32_t got; // + 0x08: the tip is got (0 at set-up; saved as a half; CheckComplete reads it)
+        uint32_t names[4]; // + 0x0C: its names (char *: the data piece's, those not empty)
+        uint32_t person; // + 0x1C: the person it stands for (0 or more: AlreadyPeopleTalk)
+    };
+    static_assert(sizeof(EditPartPiece) == 0x20);
+    static_assert(offsetof(EditPartPiece, tipId) == 0x0);
+    static_assert(offsetof(EditPartPiece, word04) == 0x4);
+    static_assert(offsetof(EditPartPiece, got) == 0x8);
+    static_assert(offsetof(EditPartPiece, names) == 0xC);
+    static_assert(offsetof(EditPartPiece, person) == 0x1C);
+    // </view EditPartPiece>
+
+    // <view EditPartRecord>
+    // One Georama part's state in CEditPartsInfo (EDITPARTS_INFO: 24 of them, 0xE8 bytes each, at + 0x64; GetPartsInfo).
+    struct EditPartRecord
+    {
+        uint32_t partNo; // + 0x00: the part's number (both Initialize routines; GetEditAtraPartsData's and CheckComplete's)
+        uint32_t flags; // + 0x04: flags: bit 0 the completion event (GetCompEvent / SetCompEvent; AtoraCompOrEvent answers no; saved)
+        uint32_t inUse; // + 0x08: the part is available (CheckPartsInfo needs it; saved as a half)
+        uint32_t placedCount; // + 0x0C: the pieces placed (Clear zeroes it, DeleteMapParts takes one off): the Atla plate's bar is placedCount * 83 / totalCount, DrawAtraBuildNum shows totalCount - placedCount
+        uint32_t icon; // + 0x10: the Atla data's + 8 (its icon, probably)
+        uint32_t atla14; // + 0x14: the Atla data's + 0x10 (AtoraCompOrEvent takes 0 as no)
+        uint32_t totalCount; // + 0x18: the pieces in all (the Atla data's count; Load takes the save's when above 0; CheckPartsInfo needs it above 0; complete when placedCount reaches it)
+        uint32_t width; // + 0x1C: the part's width in cells (its header's)
+        uint32_t depth; // + 0x20: its depth in cells (its header's)
+        EditPartPiece pieces[6]; // + 0x24: its pieces (DrawAtora draws the Atla plate from the texture's lower half (v 0x78) when inUse and the first's tipId is negative)
+        uint32_t header; // + 0xE4: its EPARTS_INFO_HEADER (Initialize(int, header))
+    };
+    static_assert(sizeof(EditPartRecord) == 0xE8);
+    static_assert(offsetof(EditPartRecord, partNo) == 0x0);
+    static_assert(offsetof(EditPartRecord, flags) == 0x4);
+    static_assert(offsetof(EditPartRecord, inUse) == 0x8);
+    static_assert(offsetof(EditPartRecord, placedCount) == 0xC);
+    static_assert(offsetof(EditPartRecord, icon) == 0x10);
+    static_assert(offsetof(EditPartRecord, atla14) == 0x14);
+    static_assert(offsetof(EditPartRecord, totalCount) == 0x18);
+    static_assert(offsetof(EditPartRecord, width) == 0x1C);
+    static_assert(offsetof(EditPartRecord, depth) == 0x20);
+    static_assert(offsetof(EditPartRecord, pieces) == 0x24);
+    static_assert(offsetof(EditPartRecord, header) == 0xE4);
+    // </view EditPartRecord>
+
     // <view EditPartsInfo>
-    // The town editor's parts info (EditPartsInfo, a CEditPartsInfo, 0x1D19BF0 in .bss: a count, then 24 flag words from + 4; src/editmain.cpp): a typed view.
+    // A town's Georama parts info (CEditPartsInfo, 0x1628 bytes: the editor's at 0x1D19BF0 in .bss, the Atla menu's for
+    // another town at 0x1DA6AA0; a request count, 24 request flags, the 24 parts' records; src/editparts.cpp, editmain.cpp).
     struct EditPartsInfo
     {
-        uint32_t goalCount; // + 0x00: the count of set flags among the 24 words from + 4 that ends the editing (EditLoop: FadeOutToEvent(0x83, 9))
-        uint8_t gap004[0x40];
-        uint32_t flag16; // + 0x44: the 17th of the 24 flag words from + 4 (EditLoop: set on map 1 before game flag 0x14, FadeOutToEvent(0xB, 0xA))
-        uint8_t gap048[0x15E0];
+        uint32_t goalCount; // + 0x00: the requests to meet (the request routines set it, 10 for Matatagi's; EditLoop ends the editing, FadeOutToEvent(0x83, 9), when as many flags are set; saved)
+        uint32_t requests[24]; // + 0x04: the requests' flags (1 when met: MatatagiRequest, QueensRequest, the fishing's; GetRequest; requests[16] set on map 1 before game flag 0x14 makes EditLoop FadeOutToEvent(0xB, 0xA); saved)
+        EditPartRecord records[24]; // + 0x64: the parts (GetPartsInfo: 0 outside 0..23)
+        uint32_t word1624; // + 0x1624: Initialize(int) sets 0
     };
     static_assert(sizeof(EditPartsInfo) == 0x1628);
     static_assert(offsetof(EditPartsInfo, goalCount) == 0x0);
-    static_assert(offsetof(EditPartsInfo, flag16) == 0x44);
+    static_assert(offsetof(EditPartsInfo, requests) == 0x4);
+    static_assert(offsetof(EditPartsInfo, records) == 0x64);
+    static_assert(offsetof(EditPartsInfo, word1624) == 0x1624);
     // the town editor's parts info (CEditPartsInfo)
     constexpr uint32_t kEditPartsInfo = 0x1D19BF0;
     inline EditPartsInfo &editPartsInfo(uint8_t *ram) { return *Ptr<EditPartsInfo>{ram, kEditPartsInfo}; }
+    // the Atla menu's parts info for another town (Load fills it)
+    constexpr uint32_t kAtoraPartsInfo = 0x1DA6AA0;
+    inline EditPartsInfo &atoraPartsInfo(uint8_t *ram) { return *Ptr<EditPartsInfo>{ram, kAtoraPartsInfo}; }
     // </view EditPartsInfo>
 
     // <view EscapeHelpMes>
@@ -8310,12 +8370,17 @@ namespace dc::decomp
         uint32_t padId; // + 0x1C: scePadInfoMode's answer (the pad's kind, which read_pad compares to its known ids)
         uint32_t readMode; // + 0x20: pad_button_read's answer this frame (the pad's mode, 0 when nothing was read; 4, digital: read_pad centres the sticks)
         uint32_t lastReadMode; // + 0x24: the last nonzero readMode: when a new one differs, read_pad clears it and phase (the pad set up again)
-        uint8_t gap028[0x6];
+        uint8_t motors[2]; // + 0x28: the motors' levels (scePadSetActDirect's data from here, 6 bytes: the small motor 0 or 1, the big one 0..255; SetVibration sets them, Step zeroes one when its time is up or vibration is off)
+        uint8_t gap02A[0x4];
         uint8_t actAlign0; // + 0x2E: the first byte of the motors' alignment given to scePadSetActAlign (0; the bytes after the second are 0xFF)
         uint8_t actAlign1; // + 0x2F: the second byte of the motors' alignment given to scePadSetActAlign (1)
-        uint8_t gap030[0x1C];
+        uint8_t gap030[0x4];
+        uint32_t motorTimers[2]; // + 0x34: the motors' frames left (int; SetVibration's third argument, up to 1200; Step counts them down)
+        uint8_t gap03C[0x10];
     };
     static_assert(sizeof(PadStatus) == 0x4C);
+    static_assert(offsetof(PadStatus, motorTimers) == 0x34);
+    static_assert(offsetof(PadStatus, motors) == 0x28);
     static_assert(offsetof(PadStatus, lastReadMode) == 0x24);
     static_assert(offsetof(PadStatus, readMode) == 0x20);
     static_assert(offsetof(PadStatus, buttons) == 0x0);
@@ -8330,6 +8395,26 @@ namespace dc::decomp
     static_assert(offsetof(PadStatus, padId) == 0x1C);
     // </view PadStatus>
 
+    // <view AutoRepeat>
+    // A pad's auto-repeat (0x188 bytes: CGamePad's two from + 0x144; SetAutoRepeat / CancelAutoRepeat set them up,
+    // UpDate runs the first pad's: a held button's frames counted, it repeats from its delay, and at each interval its
+    // held bit is cleared for a frame, so the next reads as a new press).
+    struct AutoRepeat
+    {
+        uint32_t mask; // + 0x00: the buttons that repeat (1 bit each; SetAutoRepeat adds, CancelAutoRepeat takes off)
+        uint32_t repeating; // + 0x04: the buttons held past their delay (UpDate; cleared when let go)
+        uint32_t counts[32]; // + 0x08: each button's frames held (int; 0 when let go and at each repeat)
+        uint32_t delays[32]; // + 0x88: each button's frames before it repeats (SetAutoRepeat's second argument)
+        uint32_t intervals[32]; // + 0x108: each button's frames between repeats (SetAutoRepeat's third argument)
+    };
+    static_assert(sizeof(AutoRepeat) == 0x188);
+    static_assert(offsetof(AutoRepeat, mask) == 0x0);
+    static_assert(offsetof(AutoRepeat, repeating) == 0x4);
+    static_assert(offsetof(AutoRepeat, counts) == 0x8);
+    static_assert(offsetof(AutoRepeat, delays) == 0x88);
+    static_assert(offsetof(AutoRepeat, intervals) == 0x108);
+    // </view AutoRepeat>
+
     // <view CGamePad>
     // The game pad (CGamePad: the two pads' buttons and sticks as read each frame (0x4C bytes each from + 4 and + 0x50), the buttons the frame before, the auto-repeat, the key locks and the vibration; src/gamepad.cpp): a typed view.
     struct CGamePad
@@ -8341,9 +8426,9 @@ namespace dc::decomp
         uint32_t word138; // + 0x138: used by Init (cleared)
         uint32_t word13C; // + 0x13C: used by Init (cleared)
         uint32_t word140; // + 0x140: used by Init (cleared)
-        uint8_t gap144[0x310];
+        AutoRepeat repeats[2]; // + 0x144: the pads' auto-repeat (Init clears both; UpDate runs the first's)
         uint32_t menuMode; // + 0x454: MenuModeOn's argument (0 from MenuModeOff)
-        uint8_t gap458[0x4];
+        uint32_t menuMode2; // + 0x458: the second pad's menu mode (Init clears it with menuMode)
         uint32_t keyLock; // + 0x45C: while set, no button reads as down (KeyLock's argument; 0 from Init; GetPadOn, GetPadDown, GetPadUp give 0)
         uint32_t keyLock2; // + 0x460: KeyLock2's argument (0 from Init); UpDate sets it to 1 each frame and, with it set, clears the second pad's buttons and centres its sticks
         uint32_t vibration; // + 0x464: the vibration allowed (1 from Init; VibrationEnable's argument): 0 and SetVibration does nothing, Step stops both motors
@@ -8359,6 +8444,8 @@ namespace dc::decomp
     static_assert(offsetof(CGamePad, keyLock) == 0x45C);
     static_assert(offsetof(CGamePad, keyLock2) == 0x460);
     static_assert(offsetof(CGamePad, vibration) == 0x464);
+    static_assert(offsetof(CGamePad, repeats) == 0x144);
+    static_assert(offsetof(CGamePad, menuMode2) == 0x458);
     // </view CGamePad>
 
     // <view CHealEffect>
@@ -8433,6 +8520,31 @@ namespace dc::decomp
     static_assert(offsetof(CHitValue, digitHeight) == 0x58);
     static_assert(offsetof(CHitValue, active) == 0x5C);
     // </view CHitValue>
+
+    // <view CBombEffect>
+    // The opening's bomb puffs (CBombEffect, 0x120 bytes: eight puffs, CItemBombEffect's kin with 8 for 5; three in the
+    // title overlay's .bss, OpC_DrawProcess sets one off at the cleared target and steps and draws all three; Step and
+    // Draw in the title overlay, the constructor and Initialize in the main program).
+    struct CBombEffect
+    {
+        FVector pos[8]; // + 0x00: the puffs' positions (copied from the opening script's table; w unread)
+        uint32_t phase[8]; // + 0x80: the puffs' phases, 0..3 (Step moves on when a phase's time is up; Draw also pulls the puff toward the camera by 7 i + phase)
+        uint32_t timer[8]; // + 0xA0: the frames in the phase (int; set off at -3 i, so they start in turn; Draw skips a puff while negative)
+        uint32_t size[8]; // + 0xC0: the puffs' sizes (float bits; Step grows then shrinks them; Draw's sprite is half of it)
+        uint32_t alpha[8]; // + 0xE0: the puffs' alphas (float bits; 128, 32 for puffs 5 to 7, at the start)
+        uint32_t active[8]; // + 0x100: the puff is live (1; Initialize clears them, Step clears one when phase 3's time reaches 80)
+    };
+    static_assert(sizeof(CBombEffect) == 0x120);
+    static_assert(offsetof(CBombEffect, pos) == 0x0);
+    static_assert(offsetof(CBombEffect, phase) == 0x80);
+    static_assert(offsetof(CBombEffect, timer) == 0xA0);
+    static_assert(offsetof(CBombEffect, size) == 0xC0);
+    static_assert(offsetof(CBombEffect, alpha) == 0xE0);
+    static_assert(offsetof(CBombEffect, active) == 0x100);
+    // the opening's bomb effects (OpC_DrawProcess)
+    constexpr uint32_t kOpBombEffects = 0x1E2BA90; // 3 of them, in the title overlay
+    inline CBombEffect &opBombEffects(uint8_t *ram, uint32_t i) { return *Ptr<CBombEffect>{ram, kOpBombEffects + i * 0x120}; }
+    // </view CBombEffect>
 
     // <view CItemBombEffect>
     // The bomb item's explosion (CItemBombEffect: five smoke puffs, each with a position, phase, frame count, size, alpha and active flag; src/bombeffect.cpp): a typed view.
@@ -9081,7 +9193,7 @@ namespace dc::decomp
     // The dungeon's monsters (CMonstorUnit, 0x60750 bytes: 16 model allocator pointers at + 0, their base models and the 16 units on the floor, set up, moved, hit and drawn; one, MainMonstorUnit, reached through nowMonstorUnit; src/monstorunit.cpp, dunmain.cpp, dunmove.cpp): a typed view.
     struct CMonstorUnit
     {
-        uint8_t gap000[0x40];
+        uint32_t allocs[16]; // + 0x0: the units' data allocators (CDataAlloc2 *: the dungeon's 16 at 0x1F066E0, each given 0x753 blocks; BtLoadMonstor and the floor's set-up point them)
         uint32_t frame; // + 0x40: a frame (CFrame *) Step places at a unit's position to pick the polygons near it (CFrame::PickUpNearPoly)
         uint32_t uraDungeon; // + 0x44: the floor is the back dungeon's (CleanViewMonstor's argument, btUraDungeon): Step and SetKey change the units' values with it
         uint32_t baseModelCount; // + 0x48: the base models set up (SetupBaseModel adds one); ArrangementPos picks a random one below it
@@ -9106,6 +9218,7 @@ namespace dc::decomp
         MonsterGuard guards[16]; // + 0x60550: the units' guard windows (_SET_GUARD_FRAME)
     };
     static_assert(sizeof(CMonstorUnit) == 0x60750);
+    static_assert(offsetof(CMonstorUnit, allocs) == 0x0);
     static_assert(offsetof(CMonstorUnit, baseModels) == 0xA0);
     static_assert(offsetof(CMonstorUnit, slots) == 0x1E3D0);
     static_assert(offsetof(CMonstorUnit, units) == 0x1FCD0);
@@ -9501,11 +9614,15 @@ namespace dc::decomp
         uint16_t duration; // + 0x04: frames it is shown before the slot moves to the next entry (int16; from the tag; -1 for a looping one: it stays)
         uint16_t enableSlot; // + 0x06: a slot TexAnime switches on (Enable) while this is current (int16; TEX_ANIME_DATA2's last argument, called its wait; -1 none)
         uint16_t srcGroup; // + 0x08: the source texture's group (int16; the first member of a 0x18-byte texture copy at +0x08, -1 none; TexAnime runs the entry only for its argument's group)
-        uint8_t gap00A[0x6];
+        uint16_t srcWidth; // + 0xA: the source texture's width (its CTextureTexAnime copy's; TexAnime compares it with srcW)
+        uint16_t srcHeight; // + 0xC: the source texture's height (TexAnime compares it with srcH; EnterTexAnime flips y by it)
+        uint16_t srcKind; // + 0xE: the source's pixel kind (1: 8 bits: a whole copy moves the palette too)
         uint64_t srcTex0; // + 0x10: the source texture's GS TEX0 register value (the CTextureTexAnime copy at + 0x08's + 0x08; EnterTexAnime copies it)
         uint64_t srcMipTbp1; // + 0x18: the source texture's GS MIPTBP1 register value (the CTextureTexAnime copy at + 0x08's + 0x10)
         uint16_t dstGroup; // + 0x20: the destination texture's group (int16; the first member of a 0x18-byte texture copy at +0x20, -1 none)
-        uint8_t gap022[0x6];
+        uint8_t gap022[0x2];
+        uint16_t dstHeight; // + 0x24: the destination texture's height (EnterTexAnime flips y by it)
+        uint8_t gap026[0x2];
         uint64_t dstTex0; // + 0x28: the destination texture's GS TEX0 register value (the CTextureTexAnime copy at + 0x20's + 0x08)
         uint64_t dstMipTbp1; // + 0x30: the destination texture's GS MIPTBP1 register value (the CTextureTexAnime copy at + 0x20's + 0x10)
         uint16_t srcX; // + 0x38: the source rectangle's x (int16; k0; MGMoveImage's rectangle, plus the scroll's offset)
@@ -9521,6 +9638,10 @@ namespace dc::decomp
         uint32_t next; // + 0x54: the next entry in the chain (CTexAnimeData *; 0 last: the slot goes back to its first entry)
     };
     static_assert(sizeof(CTexAnimeData) == 0x58);
+    static_assert(offsetof(CTexAnimeData, dstHeight) == 0x24);
+    static_assert(offsetof(CTexAnimeData, srcKind) == 0xE);
+    static_assert(offsetof(CTexAnimeData, srcHeight) == 0xC);
+    static_assert(offsetof(CTexAnimeData, srcWidth) == 0xA);
     static_assert(offsetof(CTexAnimeData, kind) == 0x0);
     static_assert(offsetof(CTexAnimeData, group) == 0x2);
     static_assert(offsetof(CTexAnimeData, duration) == 0x4);
@@ -9583,11 +9704,20 @@ namespace dc::decomp
     // A texture animation set: five 24-word tables, then the pool of CTexAnimeData entries it plays.
     struct CTextureAnime
     {
-        uint8_t gap000[0x1E0];
+        uint32_t enabled[24]; // + 0x0: the slots' on flags (Enable sets 1, Disable 0; TexAnime skips a slot at 0; Initialize clears them)
+        uint32_t first[24]; // + 0x60: the slots' first entries (CTexAnimeData *: NewTexAnimeGroupData sets it when 0; TexAnime goes back to it after the last)
+        uint32_t last[24]; // + 0xC0: the slots' last entries (CTexAnimeData *: NewTexAnimeGroupData appends after it)
+        uint32_t current[24]; // + 0x120: the slots' entries playing (CTexAnimeData *: TexAnime plays it and moves on through next; Disable resets it to first)
+        uint32_t frames[24]; // + 0x180: the frames the slots' entries have been shown (TexAnime counts them unless texAnimeStopped; past the entry's duration it moves on and sets 0)
         uint32_t animeData; // + 0x1E0: the CTexAnimeData pool (0x58-byte entries; half 0 is -1 when free); set by Initialize(data, n)
         uint32_t animeDataCount; // + 0x1E4: the pool's entry count; set by Initialize
     };
     static_assert(sizeof(CTextureAnime) == 0x1E8);
+    static_assert(offsetof(CTextureAnime, frames) == 0x180);
+    static_assert(offsetof(CTextureAnime, current) == 0x120);
+    static_assert(offsetof(CTextureAnime, last) == 0xC0);
+    static_assert(offsetof(CTextureAnime, first) == 0x60);
+    static_assert(offsetof(CTextureAnime, enabled) == 0x0);
     static_assert(offsetof(CTextureAnime, animeData) == 0x1E0);
     static_assert(offsetof(CTextureAnime, animeDataCount) == 0x1E4);
     // </view CTextureAnime>
@@ -10170,6 +10300,38 @@ namespace dc::decomp
     static_assert(offsetof(InteriorInfo, fog6) == 0x580);
     // </view InteriorInfo>
 
+    // <view FVector3>
+    // Three floats (CVector3<float>, 12 bytes: the arguments of CObject's, CEditArea's and CCharacter's methods that take
+    // a position or a direction).
+    struct FVector3
+    {
+        uint32_t x; // + 0x00: x (float bits)
+        uint32_t y; // + 0x04: y (float bits)
+        uint32_t z; // + 0x08: z (float bits)
+    };
+    static_assert(sizeof(FVector3) == 0xC);
+    static_assert(offsetof(FVector3, x) == 0x0);
+    static_assert(offsetof(FVector3, y) == 0x4);
+    static_assert(offsetof(FVector3, z) == 0x8);
+    // </view FVector3>
+
+    // <view IntRect>
+    // A rectangle of ints (CRect<int>, 16 bytes: the sprite routines' and MGMoveImage's `const CRect<int> &` arguments,
+    // a texture's rectangle and the screen's).
+    struct IntRect
+    {
+        uint32_t x; // + 0x00: its left (int)
+        uint32_t y; // + 0x04: its top (int)
+        uint32_t w; // + 0x08: its width (int)
+        uint32_t h; // + 0x0C: its height (int)
+    };
+    static_assert(sizeof(IntRect) == 0x10);
+    static_assert(offsetof(IntRect, x) == 0x0);
+    static_assert(offsetof(IntRect, y) == 0x4);
+    static_assert(offsetof(IntRect, w) == 0x8);
+    static_assert(offsetof(IntRect, h) == 0xC);
+    // </view IntRect>
+
     // <view ItemPack>
     // an item pack (ITEM_PACK, 0x1AC bytes, in the user status at + 0x4360: its size, then the items' numbers at + 0xE and their counts at + 0xDC); here InitEventItemSelect's argument
     struct ItemPack
@@ -10426,28 +10588,6 @@ namespace dc::decomp
     static_assert(offsetof(EditPartFunction, params) == 0x70);
     static_assert(offsetof(EditPartFunction, matrix) == 0x80);
     // </view EditPartFunction>
-
-    // <view EditPartRecord>
-    // One Georama part's state in CEditPartsInfo (24 of them, 0xE8 bytes each, at + 0x64; GetPartsInfo).
-    struct EditPartRecord
-    {
-        uint32_t partNo; // + 0x00: the part's number (GetEditAtraPartsData's and CEditPartsInfo::CheckComplete's)
-        uint32_t flags; // + 0x04: flags: bit 0 makes AtoraCompOrEvent answer no (the part tied to an event)
-        uint8_t gap008[0x4];
-        uint32_t placedCount; // + 0x0C: the pieces placed: the Atla plate's bar is placedCount * 83 / totalCount, DrawAtraBuildNum shows totalCount - placedCount
-        uint8_t gap010[0x8];
-        uint32_t totalCount; // + 0x18: the pieces in all (CheckPartsInfo needs it above 0; complete when placedCount reaches it)
-        uint8_t gap01C[0x8];
-        uint32_t word24; // + 0x24: DrawAtora draws the Atla plate from the texture's lower half (v 0x78) when + 0x08 is set and this is negative (as when all the part's tips are got)
-        uint8_t gap028[0xC0];
-    };
-    static_assert(sizeof(EditPartRecord) == 0xE8);
-    static_assert(offsetof(EditPartRecord, word24) == 0x24);
-    static_assert(offsetof(EditPartRecord, partNo) == 0x0);
-    static_assert(offsetof(EditPartRecord, flags) == 0x4);
-    static_assert(offsetof(EditPartRecord, placedCount) == 0xC);
-    static_assert(offsetof(EditPartRecord, totalCount) == 0x18);
-    // </view EditPartRecord>
 
     // <view EditPartsInfoHeader>
     // A Georama part's info as EdInitToEPInfo builds it from its INIT_PARTSINFO: this 0x78-byte header, then the cell map and the six piece names.

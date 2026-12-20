@@ -274,7 +274,7 @@ namespace dc::game
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             r[7].ud[0] = sx(r[7].uw[0] + 0x70);
         L125888:
-            r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0x38))) ? 1 : 0;
+            r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(DC_FIELD(CCollisionMDT, polyCount, call.ram, r[4].uw[0]))) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x1257ec))

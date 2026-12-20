@@ -345,12 +345,12 @@ namespace dc::game
         r[20] = r[6];
         r[19] = r[7];
         r[18] = {};
-        r[16].ud[0] = sx(word(call, r[5].uw[0]));
+        r[16].ud[0] = sx(DC_FIELD(IntRect, x, call.ram, r[5].uw[0]));
         goto L16fc58;
         for (;;)
         {
         L16fb94:
-            r[17].ud[0] = sx(word(call, r[21].uw[0] + 0x4));
+            r[17].ud[0] = sx(DC_FIELD(IntRect, y, call.ram, r[21].uw[0]));
             goto L16fc3c;
         L16fba0:
             r[1].ud[0] = sd(r[18].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
@@ -400,8 +400,8 @@ namespace dc::game
             L16fc38:
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             L16fc3c:
-                r[3].ud[0] = sx(word(call, r[21].uw[0] + 0x4));
-                r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[3].uw[0] + word(call, r[21].uw[0] + 0xc))) ? 1 : 0;
+                r[3].ud[0] = sx(DC_FIELD(IntRect, y, call.ram, r[21].uw[0]));
+                r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[3].uw[0] + DC_FIELD(IntRect, h, call.ram, r[21].uw[0]))) ? 1 : 0;
                 if (r[2].ud[0] != 0)
                 {
                     if (call.checkpoint(32, 0x16fba0))
@@ -411,8 +411,8 @@ namespace dc::game
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L16fc58:
-            r[3].ud[0] = sx(word(call, r[21].uw[0]));
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[3].uw[0] + word(call, r[21].uw[0] + 0x8))) ? 1 : 0;
+            r[3].ud[0] = sx(DC_FIELD(IntRect, x, call.ram, r[21].uw[0]));
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[3].uw[0] + DC_FIELD(IntRect, w, call.ram, r[21].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x16fb94))

@@ -5290,7 +5290,7 @@ namespace dc::game
             r[2].ud[0] = 0x1f00000;
             r[3].ud[0] = sx(0x1f066e0u + (r[6].uw[0] << 4));
             r[2].ud[0] = sx(r[4].uw[0] + (r[6].uw[0] << 2));
-            word(call, r[2].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(CMonstorUnit, allocs, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
         L1db938c:
             r[2].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
@@ -5300,7 +5300,7 @@ namespace dc::game
                 return;
         }
         r[2].ud[0] = sx(0xffffffff);
-        word(call, r[4].uw[0] + 0x94) = r[2].uw[0];
+        DC_FIELD(CMonstorUnit, pendingEvent, call.ram, r[4].uw[0]) = r[2].uw[0];
         if (call.callGuest(8, 0x1df9f0, 0x1db93a8)) // CMonstorUnit::CleanViewMonstor
             return;
     L1db93a8:

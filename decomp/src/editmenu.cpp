@@ -3093,7 +3093,7 @@ namespace dc::game
         default: break;
         }
         r[4].ud[0] = sx(w.edPartsInfo);
-        f[2] = bozo::ps2f::fromInt(word(call, r[4].uw[0]));
+        f[2] = bozo::ps2f::fromInt(DC_FIELD(EditPartsInfo, goalCount, call.ram, r[4].uw[0]));
         r[2].ud[0] = 0x3f800000;
         f[0] = r[2].uw[0];
         {
@@ -3112,7 +3112,7 @@ namespace dc::game
         for (;;)
         {
         L2122b8:
-            r[2].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + r[4].uw[0]) + 0x4));
+            r[2].ud[0] = sx(DC_ELEMENT(EditPartsInfo, requests, call.ram, ((r[3].uw[0] << 2) + r[4].uw[0]) + 0x4));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x3f800000;

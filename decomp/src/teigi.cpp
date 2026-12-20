@@ -3436,8 +3436,8 @@ namespace dc::game
                 if (call.callGuest(8, 0x105568, 0x1ce648)) // strcpy
                     return;
             L1ce648:
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x8) << 4);
-                r[2].ud[0] = sx(word(call, r[20].uw[0]));
+                r[3].ud[0] = sx(DC_FIELD(CDataAlloc2, used, call.ram, r[20].uw[0]) << 4);
+                r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[20].uw[0]));
                 r[23].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                 r[4] = r[21];
                 r[5] = r[18];

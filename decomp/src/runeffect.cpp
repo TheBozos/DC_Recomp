@@ -942,7 +942,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x1639fc))
                 return;
         }
-        word(call, r[4].uw[0]) = 0;
+        DC_FIELD(CRunEffect, lit, call.ram, r[4].uw[0]) = 0;
         r[2] = r[4];
         return;
     }
@@ -1152,14 +1152,14 @@ namespace dc::game
                 return;
         L162fcc:
             r[22].ud[0] = sx(r[22].uw[0] + 0x2);
-            r[4].ud[0] = sx(word(call, r[20].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(IntRect, x, call.ram, r[20].uw[0]));
             r[3].ud[0] = sx(r[4].uw[0] << 4);
             r[30].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
             if (sd(r[30].ud[0]) < 0)
             {
                 r[30] = {};
             }
-            r[3].ud[0] = sx((r[4].uw[0] + word(call, r[20].uw[0] + 0x8)) << 4);
+            r[3].ud[0] = sx((r[4].uw[0] + DC_FIELD(IntRect, w, call.ram, r[20].uw[0])) << 4);
             r[23].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
             r[1].ud[0] = sd(r[23].ud[0]) < 10225 ? 1 : 0;
             if (r[1].ud[0] == 0)
@@ -1189,7 +1189,7 @@ namespace dc::game
             if (call.callGuest(8, 0x121028, 0x163060)) // sceVif1PkAddGsAD
                 return;
         L163060:
-            r[3].ud[0] = sx((word(call, r[20].uw[0] + 0x4) + word(call, call.sp() + 0xb0)) << 4) << 16;
+            r[3].ud[0] = sx((DC_FIELD(IntRect, y, call.ram, r[20].uw[0]) + word(call, call.sp() + 0xb0)) << 4) << 16;
             r[2].ud[0] = static_cast<uint64_t>(sd(r[30].ud[0] << 32) >> 32);
             r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
             r[4] = r[21];
@@ -1204,7 +1204,7 @@ namespace dc::game
             if (call.callGuest(8, 0x121028, 0x1630b8)) // sceVif1PkAddGsAD
                 return;
         L1630b8:
-            r[3].ud[0] = sx((word(call, r[20].uw[0] + 0x4) + r[22].uw[0]) << 4) << 16;
+            r[3].ud[0] = sx((DC_FIELD(IntRect, y, call.ram, r[20].uw[0]) + r[22].uw[0]) << 4) << 16;
             r[2].ud[0] = static_cast<uint64_t>(sd(r[23].ud[0] << 32) >> 32);
             r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
             r[4] = r[21];
@@ -1212,7 +1212,7 @@ namespace dc::game
             if (call.callGuest(8, 0x121028, 0x1630e4)) // sceVif1PkAddGsAD
                 return;
         L1630e4:
-            r[3].ud[0] = static_cast<uint64_t>(sd(sx((word(call, r[20].uw[0] + 0x8) << 4) + 0x6c00) << 32) >> 32);
+            r[3].ud[0] = static_cast<uint64_t>(sd(sx((DC_FIELD(IntRect, w, call.ram, r[20].uw[0]) << 4) + 0x6c00) << 32) >> 32);
             r[2].ud[0] = static_cast<uint64_t>(sd(sx(((r[16].uw[0] + 0x2) << 4) + 0x7900) << 32) >> 32) << 16;
             r[6].ud[0] = r[3].ud[0] | r[2].ud[0];
             r[4] = r[21];
@@ -1240,7 +1240,7 @@ namespace dc::game
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x2);
         L163178:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, r[20].uw[0] + 0xc))) ? 1 : 0;
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_FIELD(IntRect, h, call.ram, r[20].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x162f78))
@@ -1299,34 +1299,34 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x163274)) // sceVif1PkAddGsAD
             return;
     L163274:
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x4) << 4) << 16;
-        r[2].ud[0] = sx(word(call, r[18].uw[0]) << 4);
+        r[3].ud[0] = sx(DC_FIELD(IntRect, y, call.ram, r[18].uw[0]) << 4) << 16;
+        r[2].ud[0] = sx(DC_FIELD(IntRect, x, call.ram, r[18].uw[0]) << 4);
         r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[4] = r[21];
         r[5].ud[0] = 3;
         if (call.callGuest(8, 0x121028, 0x16329c)) // sceVif1PkAddGsAD
             return;
     L16329c:
-        r[3].ud[0] = static_cast<uint64_t>(sd(sx((word(call, r[19].uw[0] + 0x4) << 4) + 0x7900) << 32) >> 32) << 16;
-        r[2].ud[0] = static_cast<uint64_t>(sd(sx((word(call, r[19].uw[0]) << 4) + 0x6c00) << 32) >> 32);
+        r[3].ud[0] = static_cast<uint64_t>(sd(sx((DC_FIELD(IntRect, y, call.ram, r[19].uw[0]) << 4) + 0x7900) << 32) >> 32) << 16;
+        r[2].ud[0] = static_cast<uint64_t>(sd(sx((DC_FIELD(IntRect, x, call.ram, r[19].uw[0]) << 4) + 0x6c00) << 32) >> 32);
         r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[4] = r[21];
         r[5].ud[0] = 4;
         if (call.callGuest(8, 0x121028, 0x1632dc)) // sceVif1PkAddGsAD
             return;
     L1632dc:
-        r[3].ud[0] = sx(word(call, r[18].uw[0]));
-        r[2].ud[0] = sx((r[3].uw[0] + word(call, r[18].uw[0] + 0x8)) << 4);
-        r[6].ud[0] = r[2].ud[0] | (sx((word(call, r[18].uw[0] + 0x4) + word(call, r[18].uw[0] + 0xc)) << 4) << 16);
+        r[3].ud[0] = sx(DC_FIELD(IntRect, x, call.ram, r[18].uw[0]));
+        r[2].ud[0] = sx((r[3].uw[0] + DC_FIELD(IntRect, w, call.ram, r[18].uw[0])) << 4);
+        r[6].ud[0] = r[2].ud[0] | (sx((DC_FIELD(IntRect, y, call.ram, r[18].uw[0]) + DC_FIELD(IntRect, h, call.ram, r[18].uw[0])) << 4) << 16);
         r[4] = r[21];
         r[5].ud[0] = 3;
         if (call.callGuest(8, 0x121028, 0x163314)) // sceVif1PkAddGsAD
             return;
     L163314:
-        r[2].ud[0] = sx(((word(call, r[19].uw[0] + 0x4) + word(call, r[19].uw[0] + 0xc)) << 4) + 0x7900) << 32;
+        r[2].ud[0] = sx(((DC_FIELD(IntRect, y, call.ram, r[19].uw[0]) + DC_FIELD(IntRect, h, call.ram, r[19].uw[0])) << 4) + 0x7900) << 32;
         r[4].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0]) >> 32) << 16;
-        r[3].ud[0] = sx(word(call, r[19].uw[0]));
-        r[2].ud[0] = static_cast<uint64_t>(sd(sx(((r[3].uw[0] + word(call, r[19].uw[0] + 0x8)) << 4) + 0x6c00) << 32) >> 32);
+        r[3].ud[0] = sx(DC_FIELD(IntRect, x, call.ram, r[19].uw[0]));
+        r[2].ud[0] = static_cast<uint64_t>(sd(sx(((r[3].uw[0] + DC_FIELD(IntRect, w, call.ram, r[19].uw[0])) << 4) + 0x6c00) << 32) >> 32);
         r[6].ud[0] = r[2].ud[0] | r[4].ud[0];
         r[4] = r[21];
         r[5].ud[0] = 4;

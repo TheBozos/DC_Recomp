@@ -13,6 +13,7 @@
  "edFollowChara": "CCharacter",
  "edParts1": "CMapParts",
  "edParts23": "CMapParts",
+ "edPartsInfo": "EditPartsInfo",
  "edTalkChara": "CNPCharacter",
  "editGround": "CEditGround",
  "editMapList": "EditMapInfo",

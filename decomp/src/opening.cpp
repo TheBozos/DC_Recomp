@@ -1460,11 +1460,11 @@ namespace dc::game
         {
             r[5].ud[0] = 0x11b0;
             r[7].ud[0] = mult(r[2].uw[0], 0x11b0);
-            r[6].ud[0] = sx(word(call, 0x1df0224 + r[7].uw[0]));
+            r[6].ud[0] = sx(DC_MEMBER(CCharacter, keyData, call.ram, 0x1df0224 + r[7].uw[0]));
             r[9].ud[0] = sx(0x1de1b34 + r[3].uw[0]);
-            f[1] = bozo::ps2f::fromInt(word(call, ((DC_MEMBER(CScriptActor, motion, call.ram, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
+            f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, endFrame, call.ram, ((DC_MEMBER(CScriptActor, motion, call.ram, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
             r[5].ud[0] = sx(0x1df01d0 + r[7].uw[0]);
-            f[0] = word(call, r[5].uw[0]);
+            f[0] = DC_MEMBER(CCharacter, motionFrame, call.ram, r[5].uw[0]);
             const bool c = bozo::ps2f::le(f[0], f[1]);
             call.leaveCondition(c);
             if (c)
@@ -1481,12 +1481,12 @@ namespace dc::game
         f[0] = DC_MEMBER(CScriptActor, motionSpeed, call.ram, 0x1de1b60 + r[3].uw[0]);
         r[4].ud[0] = 0x11b0;
         r[5].ud[0] = mult(r[2].uw[0], 0x11b0);
-        word(call, 0x1df01d8 + r[5].uw[0]) = f[0];
-        word(call, 0x1df0b48 + r[5].uw[0]) = DC_MEMBER(CScriptActor, motion, call.ram, 0x1de1b34 + r[3].uw[0]);
-        word(call, 0x1df0b44 + r[5].uw[0]) = 0;
+        DC_MEMBER(CCharacter, motionSpeed, call.ram, 0x1df01d8 + r[5].uw[0]) = f[0];
+        DC_MEMBER(CCharacter, motionNo, call.ram, 0x1df0b48 + r[5].uw[0]) = DC_MEMBER(CScriptActor, motion, call.ram, 0x1de1b34 + r[3].uw[0]);
+        DC_MEMBER(CCharacter, motionFlags, call.ram, 0x1df0b44 + r[5].uw[0]) = 0;
         r[4].ud[0] = 0xffffffffbf800000ull;
         r[3].ud[0] = sx(0x1df0b40 + r[5].uw[0]);
-        word(call, r[3].uw[0]) = 0xbf800000; // -1.0f
+        DC_MEMBER(CCharacter, motionOverride, call.ram, r[3].uw[0]) = 0xbf800000; // -1.0f
     nextMotion:
         r[2].ud[0] = sx(r[2].uw[0] + 1);
     motions:
@@ -1509,7 +1509,7 @@ namespace dc::game
         r[3].ud[0] = mult(r[3].uw[0], 0x11b0);
         r[3].ud[0] = sx(0x1e0998cu + r[3].uw[0]);
         r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-        r[4].ud[0] = sx(word(call, r[3].uw[0]));
+        r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[3].uw[0]));
         r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
         if (call.callGuest(8, 0x128700, 0x1dbaa70)) // CFrame::SearchFrame
             return;
@@ -2467,11 +2467,11 @@ namespace dc::game
         {
             r[5].ud[0] = 0x11b0;
             r[7].ud[0] = mult(r[2].uw[0], 0x11b0);
-            r[6].ud[0] = sx(word(call, 0x1df0224 + r[7].uw[0]));
+            r[6].ud[0] = sx(DC_MEMBER(CCharacter, keyData, call.ram, 0x1df0224 + r[7].uw[0]));
             r[9].ud[0] = sx(0x1de1b34 + r[3].uw[0]);
-            f[1] = bozo::ps2f::fromInt(word(call, ((DC_MEMBER(CScriptActor, motion, call.ram, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
+            f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, endFrame, call.ram, ((DC_MEMBER(CScriptActor, motion, call.ram, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
             r[5].ud[0] = sx(0x1df01d0 + r[7].uw[0]);
-            f[0] = word(call, r[5].uw[0]);
+            f[0] = DC_MEMBER(CCharacter, motionFrame, call.ram, r[5].uw[0]);
             const bool c = bozo::ps2f::le(f[0], f[1]);
             call.leaveCondition(c);
             if (c)
@@ -2488,7 +2488,7 @@ namespace dc::game
         f[1] = DC_MEMBER(CScriptActor, motionSpeed, call.ram, 0x1de1b60 + r[3].uw[0]);
         r[4].ud[0] = 0x11b0;
         r[4].ud[0] = mult(r[2].uw[0], 0x11b0);
-        word(call, 0x1df01d8 + r[4].uw[0]) = f[1];
+        DC_MEMBER(CCharacter, motionSpeed, call.ram, 0x1df01d8 + r[4].uw[0]) = f[1];
         r[5].ud[0] = 0x3f800000;
         f[0] = 0x3f800000;
         {
@@ -2497,23 +2497,23 @@ namespace dc::game
             if (eq)
             {
                 r[6].ud[0] = sx(DC_MEMBER(CScriptActor, motion, call.ram, 0x1de1b34 + r[3].uw[0]));
-                r[5].ud[0] = sx(word(call, 0x1df0b48 + r[4].uw[0]));
+                r[5].ud[0] = sx(DC_MEMBER(CCharacter, motionNo, call.ram, 0x1df0b48 + r[4].uw[0]));
                 if (r[6].ud[0] != r[5].ud[0])
                 {
                     r[6].ud[0] = sx(r[6].uw[0] << 4);
-                    f[0] = bozo::ps2f::fromInt(word(call, word(call, 0x1df0224 + r[4].uw[0]) + r[6].uw[0]));
+                    f[0] = bozo::ps2f::fromInt(word(call, DC_MEMBER(CCharacter, keyData, call.ram, 0x1df0224 + r[4].uw[0]) + r[6].uw[0]));
                     r[5].ud[0] = sx(0x1df01d0 + r[4].uw[0]);
-                    word(call, r[5].uw[0]) = f[0];
+                    DC_MEMBER(CCharacter, motionFrame, call.ram, r[5].uw[0]) = f[0];
                 }
             }
         }
         r[5].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(DC_MEMBER(CScriptActor, motion, call.ram, 0x1de1b34 + r[3].uw[0]));
-        word(call, 0x1df0b48 + r[4].uw[0]) = r[5].uw[0];
-        word(call, 0x1df0b44 + r[4].uw[0]) = 0;
+        DC_MEMBER(CCharacter, motionNo, call.ram, 0x1df0b48 + r[4].uw[0]) = r[5].uw[0];
+        DC_MEMBER(CCharacter, motionFlags, call.ram, 0x1df0b44 + r[4].uw[0]) = 0;
         r[5].ud[0] = 0xffffffffbf800000ull;
         r[3].ud[0] = sx(0x1df0b40 + r[4].uw[0]);
-        word(call, r[3].uw[0]) = 0xbf800000; // -1.0f
+        DC_MEMBER(CCharacter, motionOverride, call.ram, r[3].uw[0]) = 0xbf800000; // -1.0f
     nextMotion:
         r[2].ud[0] = sx(r[2].uw[0] + 1);
     motions:
@@ -2556,7 +2556,7 @@ namespace dc::game
         r[3].ud[0] = mult(r[3].uw[0], 0x11b0);
         r[3].ud[0] = sx(0x1e0998cu + r[3].uw[0]);
         r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-        r[4].ud[0] = sx(word(call, r[3].uw[0]));
+        r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[3].uw[0]));
         r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
         if (call.callGuest(8, 0x128700, 0x1dc5348)) // CFrame::SearchFrame
             return;
@@ -2647,7 +2647,7 @@ namespace dc::game
         r[3].ud[0] = r[1].ud[0] != 0 ? 8 : 0xb;
         r[2].ud[0] = 0x11b0;
         r[16].ud[0] = mult(r[3].uw[0], 0x11b0);
-        word(call, 0x1df0b78 + r[16].uw[0]) = r[4].uw[0];
+        DC_MEMBER(CCharacter, clothWind, call.ram, 0x1df0b78 + r[16].uw[0]) = r[4].uw[0];
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = sx(kWind);
         if (call.callGuest(8, 0x13b530, 0x1dc54b0)) // CWind::Step
@@ -12340,21 +12340,21 @@ namespace dc::game
                     r[2].ud[0] = 0x1e30000;
                     r[3].ud[0] = sx(0x1e2bb10u + r[18].uw[0]);
                     r[2].ud[0] = sx(r[17].uw[0] << 2);
-                    word(call, r[2].uw[0] + r[3].uw[0]) = 0;
+                    DC_ELEMENT(CBombEffect, phase, call.ram, r[2].uw[0] + r[3].uw[0]) = 0;
                     r[3].ud[0] = 0x1e30000;
                     r[3].ud[0] = sx(0x1e2bb30u + r[18].uw[0]);
-                    word(call, r[2].uw[0] + r[3].uw[0]) = 0 - ((r[17].uw[0] << 1) + r[17].uw[0]);
+                    DC_ELEMENT(CBombEffect, timer, call.ram, r[2].uw[0] + r[3].uw[0]) = 0 - ((r[17].uw[0] << 1) + r[17].uw[0]);
                     r[3].ud[0] = 0x1e30000;
                     r[3].ud[0] = sx(0x1e2bb70u + r[18].uw[0]);
-                    word(call, r[2].uw[0] + r[3].uw[0]) = 0x43000000;
+                    DC_ELEMENT(CBombEffect, alpha, call.ram, r[2].uw[0] + r[3].uw[0]) = 0x43000000;
                     r[3].ud[0] = 0x1e30000;
                     r[3].ud[0] = sx(0x1e2bb50u + r[18].uw[0]);
-                    word(call, r[2].uw[0] + r[3].uw[0]) = f[20];
+                    DC_ELEMENT(CBombEffect, size, call.ram, r[2].uw[0] + r[3].uw[0]) = f[20];
                     r[4].ud[0] = 1;
                     r[3].ud[0] = 0x1e30000;
                     r[3].ud[0] = sx(0x1e2bb90u + r[18].uw[0]);
                     r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = r[4].uw[0];
+                    DC_ELEMENT(CBombEffect, active, call.ram, r[2].uw[0]) = r[4].uw[0];
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L1dc1864:
                     r[2].ud[0] = sd(r[17].ud[0]) < 8 ? 1 : 0;
@@ -12366,20 +12366,20 @@ namespace dc::game
                 r[4].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 5);
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2bb10u + r[4].uw[0]);
-                word(call, r[2].uw[0]) = 2;
+                DC_MEMBER(CBombEffect, phase[0], call.ram, r[2].uw[0]) = 2;
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2bb14u + r[4].uw[0]);
-                word(call, r[2].uw[0]) = 1;
+                DC_MEMBER(CBombEffect, phase[1], call.ram, r[2].uw[0]) = 1;
                 r[3].ud[0] = 0x42000000;
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2bb84u + r[4].uw[0]);
-                word(call, r[2].uw[0]) = r[3].uw[0];
+                DC_MEMBER(CBombEffect, alpha[5], call.ram, r[2].uw[0]) = r[3].uw[0];
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2bb88u + r[4].uw[0]);
-                word(call, r[2].uw[0]) = r[3].uw[0];
+                DC_MEMBER(CBombEffect, alpha[6], call.ram, r[2].uw[0]) = r[3].uw[0];
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2bb8cu + r[4].uw[0]);
-                word(call, r[2].uw[0]) = r[3].uw[0];
+                DC_MEMBER(CBombEffect, alpha[7], call.ram, r[2].uw[0]) = r[3].uw[0];
                 r[1].ud[0] = 0x1de0000;
                 opScript(call.ram).clearPending = static_cast<uint8_t>(0);
             }
@@ -14536,7 +14536,7 @@ namespace dc::game
                 r[3].ud[0] = 0x1e30000;
                 r[4].ud[0] = sx(0x1e2bb90u + (((r[5].uw[0] << 3) + r[5].uw[0]) << 5));
                 r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-                word(call, r[3].uw[0]) = 0;
+                DC_ELEMENT(CBombEffect, active, call.ram, r[3].uw[0]) = 0;
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L1dbcd28:
                 r[3].ud[0] = sd(r[6].ud[0]) < 8 ? 1 : 0;
@@ -20560,12 +20560,12 @@ namespace dc::game
         L1dad9cc:
             r[9].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
             r[10].ud[0] = sx(r[9].uw[0] + 0x100);
-            r[5].ud[0] = sx(word(call, r[9].uw[0] + 0x100));
+            r[5].ud[0] = sx(DC_ELEMENT(CBombEffect, active, call.ram, r[9].uw[0] + 0x100));
             r[8].ud[0] = 1;
             if (r[5].ud[0] == r[8].ud[0])
             {
                 r[5].ud[0] = sx(r[9].uw[0] + 0x80);
-                r[7].ud[0] = sx(word(call, r[9].uw[0] + 0x80));
+                r[7].ud[0] = sx(DC_ELEMENT(CBombEffect, phase, call.ram, r[9].uw[0] + 0x80));
                 r[6].ud[0] = 3;
                 if (r[7].ud[0] == r[6].ud[0])
                     goto L1dadb50;
@@ -20579,56 +20579,56 @@ namespace dc::game
                         goto L1dadb98;
                     }
                     r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
-                    word(call, r[9].uw[0] + 0xa0) = word(call, r[9].uw[0] + 0xa0) + 0x1;
-                    word(call, r[9].uw[0] + 0xc0) = bozo::fadd(call.ctx, word(call, r[9].uw[0] + 0xc0), 0x41000000u);
-                    f[1] = word(call, r[9].uw[0] + 0xe0);
+                    DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) = DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) + 0x1;
+                    DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0) = bozo::fadd(call.ctx, DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0), 0x41000000u);
+                    f[1] = DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0);
                     f[0] = bozo::fadd(call.ctx, f[1], 0x40800000u);
-                    word(call, r[9].uw[0] + 0xe0) = f[0];
-                    r[6].ud[0] = sd(sx(word(call, r[9].uw[0] + 0xa0))) < 3 ? 1 : 0;
+                    DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0) = f[0];
+                    r[6].ud[0] = sd(sx(DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0))) < 3 ? 1 : 0;
                     if (r[6].ud[0] != 0)
                         goto L1dadb98;
-                    word(call, r[7].uw[0]) = 0;
-                    r[6].ud[0] = sx(word(call, r[5].uw[0]) + 0x1);
-                    word(call, r[5].uw[0]) = r[6].uw[0];
+                    DC_ELEMENT(CBombEffect, timer, call.ram, r[7].uw[0]) = 0;
+                    r[6].ud[0] = sx(DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) + 0x1);
+                    DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) = r[6].uw[0];
                     goto L1dadb98;
                 }
                 r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
-                word(call, r[9].uw[0] + 0xa0) = word(call, r[9].uw[0] + 0xa0) + 0x1;
-                word(call, r[9].uw[0] + 0xc0) = bozo::fadd(call.ctx, word(call, r[9].uw[0] + 0xc0), 0x3f800000u);
-                f[1] = word(call, r[9].uw[0] + 0xe0);
+                DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) = DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) + 0x1;
+                DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0) = bozo::fadd(call.ctx, DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0), 0x3f800000u);
+                f[1] = DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0);
                 f[0] = bozo::fadd(call.ctx, f[1], 0x41000000u);
-                word(call, r[9].uw[0] + 0xe0) = f[0];
-                r[6].ud[0] = sd(sx(word(call, r[9].uw[0] + 0xa0))) < 4 ? 1 : 0;
+                DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0) = f[0];
+                r[6].ud[0] = sd(sx(DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0))) < 4 ? 1 : 0;
                 if (r[6].ud[0] == 0)
                 {
-                    word(call, r[7].uw[0]) = 0;
-                    r[6].ud[0] = sx(word(call, r[5].uw[0]) + 0x1);
-                    word(call, r[5].uw[0]) = r[6].uw[0];
+                    DC_ELEMENT(CBombEffect, timer, call.ram, r[7].uw[0]) = 0;
+                    r[6].ud[0] = sx(DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) + 0x1);
+                    DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) = r[6].uw[0];
                     goto L1dadb98;
                 L1dadaf0:
                     r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
-                    word(call, r[9].uw[0] + 0xa0) = word(call, r[9].uw[0] + 0xa0) + 0x1;
-                    word(call, r[9].uw[0] + 0xc0) = bozo::fadd(call.ctx, word(call, r[9].uw[0] + 0xc0), gpWord(call, -0x7d70));
-                    f[1] = word(call, r[9].uw[0] + 0xe0);
+                    DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) = DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) + 0x1;
+                    DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0) = bozo::fadd(call.ctx, DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0), gpWord(call, -0x7d70));
+                    f[1] = DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0);
                     f[0] = bozo::fsub(call.ctx, f[1], 0x40400000u);
-                    word(call, r[9].uw[0] + 0xe0) = f[0];
-                    r[6].ud[0] = sd(sx(word(call, r[9].uw[0] + 0xa0))) < 20 ? 1 : 0;
+                    DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0) = f[0];
+                    r[6].ud[0] = sd(sx(DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0))) < 20 ? 1 : 0;
                     if (r[6].ud[0] == 0)
                     {
-                        word(call, r[7].uw[0]) = 0;
-                        r[6].ud[0] = sx(word(call, r[5].uw[0]) + 0x1);
-                        word(call, r[5].uw[0]) = r[6].uw[0];
+                        DC_ELEMENT(CBombEffect, timer, call.ram, r[7].uw[0]) = 0;
+                        r[6].ud[0] = sx(DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) + 0x1);
+                        DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) = r[6].uw[0];
                         goto L1dadb98;
                     L1dadb50:
-                        word(call, r[9].uw[0] + 0xa0) = word(call, r[9].uw[0] + 0xa0) + 0x1;
-                        word(call, r[9].uw[0] + 0xc0) = bozo::fsub(call.ctx, word(call, r[9].uw[0] + 0xc0), gpWord(call, -0x7f80));
-                        f[1] = word(call, r[9].uw[0] + 0xe0);
+                        DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) = DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) + 0x1;
+                        DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0) = bozo::fsub(call.ctx, DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0), gpWord(call, -0x7f80));
+                        f[1] = DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0);
                         f[0] = bozo::fsub(call.ctx, f[1], 0x40000000u);
-                        word(call, r[9].uw[0] + 0xe0) = f[0];
-                        r[5].ud[0] = sd(sx(word(call, r[9].uw[0] + 0xa0))) < 80 ? 1 : 0;
+                        DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0) = f[0];
+                        r[5].ud[0] = sd(sx(DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0))) < 80 ? 1 : 0;
                         if (r[5].ud[0] == 0)
                         {
-                            word(call, r[10].uw[0]) = 0;
+                            DC_ELEMENT(CBombEffect, active, call.ram, r[10].uw[0]) = 0;
                         }
                     }
                 }
@@ -20649,12 +20649,12 @@ namespace dc::game
         L1dadbb4:
             r[9].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
             r[10].ud[0] = sx(r[9].uw[0] + 0x100);
-            r[5].ud[0] = sx(word(call, r[9].uw[0] + 0x100));
+            r[5].ud[0] = sx(DC_ELEMENT(CBombEffect, active, call.ram, r[9].uw[0] + 0x100));
             r[8].ud[0] = 1;
             if (r[5].ud[0] == r[8].ud[0])
             {
                 r[5].ud[0] = sx(r[9].uw[0] + 0x80);
-                r[7].ud[0] = sx(word(call, r[9].uw[0] + 0x80));
+                r[7].ud[0] = sx(DC_ELEMENT(CBombEffect, phase, call.ram, r[9].uw[0] + 0x80));
                 r[6].ud[0] = 3;
                 if (r[7].ud[0] == r[6].ud[0])
                     goto L1dadcf0;
@@ -20668,53 +20668,53 @@ namespace dc::game
                             goto L1dadd38;
                         }
                         r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
-                        word(call, r[9].uw[0] + 0xa0) = word(call, r[9].uw[0] + 0xa0) + 0x1;
-                        f[1] = word(call, r[9].uw[0] + 0xc0);
+                        DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) = DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) + 0x1;
+                        f[1] = DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0);
                         f[0] = bozo::fadd(call.ctx, f[1], 0x41800000u);
-                        word(call, r[9].uw[0] + 0xc0) = f[0];
-                        r[6].ud[0] = sd(sx(word(call, r[9].uw[0] + 0xa0))) < 3 ? 1 : 0;
+                        DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0) = f[0];
+                        r[6].ud[0] = sd(sx(DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0))) < 3 ? 1 : 0;
                         if (r[6].ud[0] != 0)
                             goto L1dadd38;
-                        word(call, r[7].uw[0]) = 0;
-                        r[6].ud[0] = sx(word(call, r[5].uw[0]) + 0x1);
-                        word(call, r[5].uw[0]) = r[6].uw[0];
+                        DC_ELEMENT(CBombEffect, timer, call.ram, r[7].uw[0]) = 0;
+                        r[6].ud[0] = sx(DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) + 0x1);
+                        DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) = r[6].uw[0];
                         goto L1dadd38;
                     }
                     r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
-                    word(call, r[9].uw[0] + 0xa0) = word(call, r[9].uw[0] + 0xa0) + 0x1;
-                    f[1] = word(call, r[9].uw[0] + 0xc0);
+                    DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) = DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) + 0x1;
+                    f[1] = DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0);
                     f[0] = bozo::fadd(call.ctx, f[1], 0x41000000u);
-                    word(call, r[9].uw[0] + 0xc0) = f[0];
-                    r[6].ud[0] = sd(sx(word(call, r[9].uw[0] + 0xa0))) < 4 ? 1 : 0;
+                    DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0) = f[0];
+                    r[6].ud[0] = sd(sx(DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0))) < 4 ? 1 : 0;
                     if (r[6].ud[0] != 0)
                         goto L1dadd38;
-                    word(call, r[7].uw[0]) = 0;
-                    r[6].ud[0] = sx(word(call, r[5].uw[0]) + 0x1);
-                    word(call, r[5].uw[0]) = r[6].uw[0];
+                    DC_ELEMENT(CBombEffect, timer, call.ram, r[7].uw[0]) = 0;
+                    r[6].ud[0] = sx(DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) + 0x1);
+                    DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) = r[6].uw[0];
                     goto L1dadd38;
                 }
                 r[7].ud[0] = sx(r[9].uw[0] + 0xa0);
-                word(call, r[9].uw[0] + 0xa0) = word(call, r[9].uw[0] + 0xa0) + 0x1;
-                f[1] = word(call, r[9].uw[0] + 0xc0);
+                DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) = DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) + 0x1;
+                f[1] = DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0);
                 f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7d70));
-                word(call, r[9].uw[0] + 0xc0) = f[0];
-                r[6].ud[0] = sd(sx(word(call, r[9].uw[0] + 0xa0))) < 20 ? 1 : 0;
+                DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0) = f[0];
+                r[6].ud[0] = sd(sx(DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0))) < 20 ? 1 : 0;
                 if (r[6].ud[0] == 0)
                 {
-                    word(call, r[7].uw[0]) = 0;
-                    r[6].ud[0] = sx(word(call, r[5].uw[0]) + 0x1);
-                    word(call, r[5].uw[0]) = r[6].uw[0];
+                    DC_ELEMENT(CBombEffect, timer, call.ram, r[7].uw[0]) = 0;
+                    r[6].ud[0] = sx(DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) + 0x1);
+                    DC_ELEMENT(CBombEffect, phase, call.ram, r[5].uw[0]) = r[6].uw[0];
                     goto L1dadd38;
                 L1dadcf0:
-                    word(call, r[9].uw[0] + 0xa0) = word(call, r[9].uw[0] + 0xa0) + 0x1;
-                    word(call, r[9].uw[0] + 0xc0) = bozo::fsub(call.ctx, word(call, r[9].uw[0] + 0xc0), gpWord(call, -0x7f80));
-                    f[1] = word(call, r[9].uw[0] + 0xe0);
+                    DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) = DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0) + 0x1;
+                    DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0) = bozo::fsub(call.ctx, DC_ELEMENT(CBombEffect, size, call.ram, r[9].uw[0] + 0xc0), gpWord(call, -0x7f80));
+                    f[1] = DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0);
                     f[0] = bozo::fsub(call.ctx, f[1], 0x40000000u);
-                    word(call, r[9].uw[0] + 0xe0) = f[0];
-                    r[5].ud[0] = sd(sx(word(call, r[9].uw[0] + 0xa0))) < 80 ? 1 : 0;
+                    DC_ELEMENT(CBombEffect, alpha, call.ram, r[9].uw[0] + 0xe0) = f[0];
+                    r[5].ud[0] = sd(sx(DC_ELEMENT(CBombEffect, timer, call.ram, r[9].uw[0] + 0xa0))) < 80 ? 1 : 0;
                     if (r[5].ud[0] == 0)
                     {
-                        word(call, r[10].uw[0]) = 0;
+                        DC_ELEMENT(CBombEffect, active, call.ram, r[10].uw[0]) = 0;
                     }
                 }
             }
@@ -25500,20 +25500,20 @@ namespace dc::game
         L1dad700:
             r[17].ud[0] = sx(r[16].uw[0] << 2);
             r[4].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x100));
+            r[3].ud[0] = sx(DC_ELEMENT(CBombEffect, active, call.ram, r[4].uw[0] + 0x100));
             r[2].ud[0] = 1;
             if (r[3].ud[0] == r[2].ud[0])
             {
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
+                r[2].ud[0] = sx(DC_ELEMENT(CBombEffect, timer, call.ram, r[4].uw[0] + 0xa0));
                 if (sd(r[2].ud[0]) >= 0)
                 {
                     r[18].ud[0] = sx(r[16].uw[0] << 4);
                     r[20].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
-                    word(call, call.sp() + 0xb0) = bozo::fsub(call.ctx, word(call, call.sp() + 0xa0), word(call, r[20].uw[0]));
+                    word(call, call.sp() + 0xb0) = bozo::fsub(call.ctx, word(call, call.sp() + 0xa0), DC_MEMBER(FVector, x, call.ram, r[20].uw[0]));
                     r[30].ud[0] = sx(call.sp() + 0xb4);
                     word(call, r[30].uw[0]) = 0;
                     r[23].ud[0] = sx(r[20].uw[0] + 0x8);
-                    f[1] = word(call, r[20].uw[0] + 0x8);
+                    f[1] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0] + 0x8);
                     f[0] = bozo::fsub(call.ctx, word(call, call.sp() + 0xa8), f[1]);
                     r[19].ud[0] = sx(call.sp() + 0xb8);
                     word(call, r[19].uw[0]) = f[0];
@@ -25523,19 +25523,19 @@ namespace dc::game
                         return;
                 L1dad76c:
                     r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-                    f[2] = bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x80));
+                    f[2] = bozo::ps2f::fromInt(DC_ELEMENT(CBombEffect, phase, call.ram, r[3].uw[0] + 0x80));
                     f[3] = bozo::fmul(call.ctx, 0x40e00000u, bozo::ps2f::fromInt(r[16].uw[0]));
                     word(call, call.sp() + 0xb0) = bozo::fmul(call.ctx, word(call, call.sp() + 0xb0), bozo::fadd(call.ctx, f[3], f[2]));
                     f[0] = word(call, r[19].uw[0]);
-                    f[0] = bozo::fmul(call.ctx, f[0], bozo::fadd(call.ctx, f[3], bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x80))));
+                    f[0] = bozo::fmul(call.ctx, f[0], bozo::fadd(call.ctx, f[3], bozo::ps2f::fromInt(DC_ELEMENT(CBombEffect, phase, call.ram, r[3].uw[0] + 0x80))));
                     word(call, r[19].uw[0]) = f[0];
-                    word(call, call.sp() + 0xc0) = bozo::fadd(call.ctx, word(call, call.sp() + 0xb0), word(call, r[20].uw[0]));
+                    word(call, call.sp() + 0xc0) = bozo::fadd(call.ctx, word(call, call.sp() + 0xb0), DC_MEMBER(FVector, x, call.ram, r[20].uw[0]));
                     r[2] = r[20];
-                    word(call, call.sp() + 0xc4) = bozo::fadd(call.ctx, word(call, r[30].uw[0]), word(call, r[2].uw[0] + 0x4));
+                    word(call, call.sp() + 0xc4) = bozo::fadd(call.ctx, word(call, r[30].uw[0]), DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x4));
                     f[1] = word(call, r[19].uw[0]);
-                    word(call, call.sp() + 0xc8) = bozo::fadd(call.ctx, f[1], word(call, r[23].uw[0]));
+                    word(call, call.sp() + 0xc8) = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[23].uw[0]));
                     word(call, call.sp() + 0xcc) = 0x3f800000;
-                    f[12] = word(call, r[3].uw[0] + 0xc0);
+                    f[12] = DC_ELEMENT(CBombEffect, size, call.ram, r[3].uw[0] + 0xc0);
                     r[2].ud[0] = 0x40000000;
                     f[0] = r[2].uw[0];
                     f[13] = bozo::fdiv(call.ctx, f[12], f[0]);
@@ -25578,7 +25578,7 @@ namespace dc::game
                         L1dad8b0:
                             r[18] = r[2];
                             r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-                            f[12] = word(call, r[2].uw[0] + 0xe0);
+                            f[12] = DC_ELEMENT(CBombEffect, alpha, call.ram, r[2].uw[0] + 0xe0);
                             if (call.callGuest(8, 0x111140, 0x1dad8c4)) // fptoui
                                 return;
                         L1dad8c4:
@@ -25610,7 +25610,7 @@ namespace dc::game
                     L1dad924:
                         r[18] = r[2];
                         r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-                        f[12] = word(call, r[2].uw[0] + 0xe0);
+                        f[12] = DC_ELEMENT(CBombEffect, alpha, call.ram, r[2].uw[0] + 0xe0);
                         if (call.callGuest(8, 0x111140, 0x1dad938)) // fptoui
                             return;
                     L1dad938:

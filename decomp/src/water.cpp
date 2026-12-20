@@ -288,7 +288,7 @@ namespace dc::game
                 word(call, r[9].uw[0]) = f[0];
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L1612a4:
-                r[11].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+                r[11].ud[0] = sx(DC_FIELD(CWater, columns, call.ram, r[4].uw[0]));
                 r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(r[11].uw[0] - 0x1)) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
@@ -297,7 +297,7 @@ namespace dc::game
             }
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1612bc:
-            r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(word(call, r[4].uw[0]) - 0x1)) ? 1 : 0;
+            r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CWater, rows, call.ram, r[4].uw[0]) - 0x1)) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x161234))

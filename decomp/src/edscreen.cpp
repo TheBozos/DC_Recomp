@@ -1590,7 +1590,7 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0x82d0;
                 r[18].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                f[1] = bozo::fsub(call.ctx, f[5], word(call, r[18].uw[0]));
+                f[1] = bozo::fsub(call.ctx, f[5], DC_MEMBER(EditAreaRect, max.x, call.ram, r[18].uw[0]));
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1600,7 +1600,7 @@ namespace dc::game
                 }
                 f[1] = f[1] ^ 0x80000000;
             L189fac:
-                f[2] = bozo::fsub(call.ctx, f[5], word(call, r[18].uw[0] + 0x10));
+                f[2] = bozo::fsub(call.ctx, f[5], DC_MEMBER(EditAreaRect, min.x, call.ram, r[18].uw[0] + 0x10));
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::lt(f[2], f[0]);
@@ -1610,7 +1610,7 @@ namespace dc::game
                 }
                 f[2] = f[2] ^ 0x80000000;
             L189fd8:
-                f[4] = bozo::fsub(call.ctx, f[6], word(call, r[18].uw[0] + 0x8));
+                f[4] = bozo::fsub(call.ctx, f[6], DC_MEMBER(EditAreaRect, max.z, call.ram, r[18].uw[0] + 0x8));
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::lt(f[4], f[0]);
@@ -1620,7 +1620,7 @@ namespace dc::game
                 }
                 f[4] = f[4] ^ 0x80000000;
             L18a004:
-                f[3] = bozo::fsub(call.ctx, f[6], word(call, r[18].uw[0] + 0x18));
+                f[3] = bozo::fsub(call.ctx, f[6], DC_MEMBER(EditAreaRect, min.z, call.ram, r[18].uw[0] + 0x18));
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::lt(f[3], f[0]);

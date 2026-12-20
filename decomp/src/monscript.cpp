@@ -2643,7 +2643,7 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[3].ud[0] = sx(((w.nowMonstorUnit + r[2].uw[0]) + r[7].uw[0]) + r[1].uw[0]);
-                word(call, r[3].uw[0] + 0xc60) = f[0];
+                DC_MEMBER(CCharacter, motionOverride, call.ram, r[3].uw[0] + 0xc60) = f[0];
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L1e5010:
                 r[6].ud[0] = sx(w.nowMonstorUnit);
@@ -2705,7 +2705,7 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(((w.nowMonstorUnit + r[3].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
-                word(call, r[4].uw[0] + 0xc60) = f[20];
+                DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0xc60) = f[20];
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L1e5138:
                 r[7].ud[0] = sx(w.nowMonstorUnit);
@@ -2981,7 +2981,7 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(((w.nowMonstorUnit + r[2].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
-                word(call, r[4].uw[0] + 0xc60) = f[1];
+                DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0xc60) = f[1];
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L1e18cc:
                 r[7].ud[0] = sx(w.nowMonstorUnit);
@@ -3044,7 +3044,7 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(((w.nowMonstorUnit + r[2].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
-                word(call, r[4].uw[0] + 0xc60) = f[0];
+                DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0xc60) = f[0];
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L1e19fc:
                 r[7].ud[0] = sx(w.nowMonstorUnit);
@@ -3112,7 +3112,7 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(((w.nowMonstorUnit + r[3].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
-                word(call, r[4].uw[0] + 0xc60) = f[20];
+                DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0xc60) = f[20];
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L1e1b3c:
                 r[7].ud[0] = sx(w.nowMonstorUnit);
@@ -4036,12 +4036,12 @@ namespace dc::game
     L1e454c:
         r[5].ud[0] = sx((r[7].uw[0] << 2) + ((((r[8].uw[0] << 4) + r[8].uw[0]) << 4) + r[9].uw[0]));
         r[1].ud[0] = sx(r[5].uw[0] + 0x60000u);
-        r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x1130));
+        r[4].ud[0] = sx(DC_ELEMENT(MonsterSounds, frameSe, call.ram, r[1].uw[0] - 0x1130));
         r[2].ud[0] = sx(0xffffffff);
         if (r[4].ud[0] == r[2].ud[0])
         {
             r[1].ud[0] = sx(r[5].uw[0] + 0x60000u);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x10f0));
+            r[2].ud[0] = sx(DC_ELEMENT(MonsterSounds, frameWait, call.ram, r[1].uw[0] - 0x10f0));
             if (r[2].ud[0] != 0)
                 goto L1e45ac;
             r[6] = r[7];

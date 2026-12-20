@@ -774,7 +774,7 @@ namespace dc::game
                 word(call, r[3].uw[0] + 0x40) = r[6].uw[0];
                 r[8].ud[0] = sx(r[8].uw[0] + 0x1);
             L17001c:
-                r[3].ud[0] = sd(r[8].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
+                r[3].ud[0] = sd(r[8].ud[0]) < sd(sx(DC_FIELD(CEditArea, height, call.ram, r[4].uw[0]))) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x16ffd8))
@@ -782,15 +782,15 @@ namespace dc::game
             }
             r[7].ud[0] = sx(r[7].uw[0] + 0x1);
         L170030:
-            r[3].ud[0] = sd(r[7].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0x8))) ? 1 : 0;
+            r[3].ud[0] = sd(r[7].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]))) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x16ffcc))
                 return;
         }
-        word(call, r[4].uw[0] + 0x2050) = 1;
+        DC_FIELD(CEditArea, gridChanged, call.ram, r[4].uw[0]) = 1;
         r[3].ud[0] = 4;
-        word(call, r[4].uw[0] + 0x2054) = r[3].uw[0];
+        DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[4].uw[0]) = r[3].uw[0];
         return;
     }
     DC_RESUMES(0x16ffc0, 0x16ffd8, 0x16ffcc);

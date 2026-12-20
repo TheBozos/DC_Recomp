@@ -7174,16 +7174,16 @@ namespace dc::game
         else
         {
             r[3].ud[0] = sx((r[5].uw[0] << 5) + r[4].uw[0]);
-            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
+            r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, tipId, call.ram, r[3].uw[0] + 0x24));
             if (sd(r[2].ud[0]) < 0)
             {
                 r[2].ud[0] = sx(0xffffffff);
                 goto L2188d0;
             }
-            r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
+            r[6].ud[0] = sx(DC_MEMBER(EditPartPiece, word04, call.ram, r[3].uw[0] + 0x28));
             if (sd(r[6].ud[0]) >= 0)
             {
-                r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x2c));
+                r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, r[3].uw[0] + 0x2c));
                 if (r[2].ud[0] == 0)
                     goto L218868;
             }
@@ -7203,15 +7203,15 @@ namespace dc::game
             r[2].ud[0] = 1;
         L218890:
             r[5].ud[0] = sx(r[6].uw[0] << 5);
-            r[3].ud[0] = sx(word(call, (r[5].uw[0] + r[4].uw[0]) + 0x2c));
+            r[3].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, (r[5].uw[0] + r[4].uw[0]) + 0x2c));
             if (r[3].ud[0] == 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] + 0xa);
             }
-            r[3].ud[0] = sx(word(call, (r[5].uw[0] + r[4].uw[0]) + 0x28));
+            r[3].ud[0] = sx(DC_MEMBER(EditPartPiece, word04, call.ram, (r[5].uw[0] + r[4].uw[0]) + 0x28));
             if (sd(r[3].ud[0]) >= 0)
             {
-                r[3].ud[0] = sx(word(call, ((r[3].uw[0] << 5) + r[4].uw[0]) + 0x2c));
+                r[3].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, ((r[3].uw[0] << 5) + r[4].uw[0]) + 0x2c));
                 if (r[3].ud[0] == 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] + 0xa);

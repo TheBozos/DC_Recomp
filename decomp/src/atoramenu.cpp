@@ -3027,7 +3027,7 @@ namespace dc::game
                     r[6].ud[0] = sx(r[19].uw[0] << 5);
                     r[2].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
                     r[8].ud[0] = sx(r[2].uw[0] + 0x2c);
-                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x2c));
+                    r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, r[2].uw[0] + 0x2c));
                     if (r[2].ud[0] == 0)
                     {
                         r[21].ud[0] = 2;
@@ -3040,10 +3040,10 @@ namespace dc::game
                     {
                     L21d268:
                         r[3].ud[0] = sx((r[5].uw[0] << 5) + r[16].uw[0]);
-                        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
+                        r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, word04, call.ram, r[3].uw[0] + 0x28));
                         if (r[19].ud[0] == r[2].ud[0])
                         {
-                            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x2c));
+                            r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, r[3].uw[0] + 0x2c));
                             if (r[2].ud[0] != 0)
                             {
                                 r[4] = {};
@@ -3059,9 +3059,9 @@ namespace dc::game
                     }
                     if (r[4].ud[0] != 0)
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[6].uw[0] + r[16].uw[0]) + 0x24)));
-                        half(call, r[7].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                        word(call, r[8].uw[0]) = 0;
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(EditPartPiece, tipId, call.ram, (r[6].uw[0] + r[16].uw[0]) + 0x24))));
+                        DC_MEMBER(HaveItem, itemId, call.ram, r[7].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                        DC_MEMBER(EditPartPiece, got, call.ram, r[8].uw[0]) = 0;
                         DC_FIELD(HaveItem, fromSlot, call.ram, w.atoraTipInfo) = r[19].uw[0];
                         DC_FIELD(HaveItem, source, call.ram, w.atoraTipInfo) = 0;
                         r[1].ud[0] = 0x1db0000;
@@ -3085,20 +3085,20 @@ namespace dc::game
                 r[4].ud[0] = sx((r[2].uw[0] + (((r[19].uw[0] << 3) - r[19].uw[0]) << 2)) + 0x14);
                 r[19].ud[0] = 1;
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, w.atoraTipInfo)));
-                r[2].ud[0] = sx(word(call, r[22].uw[0]));
+                r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, tipId, call.ram, r[22].uw[0]));
                 if (r[3].ud[0] != r[2].ud[0])
                 {
                     r[19] = {};
                 }
-                r[2].ud[0] = sx(word(call, r[22].uw[0] + 0x8));
+                r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, r[22].uw[0] + 0x8));
                 if (r[2].ud[0] != 0)
                 {
                     r[19] = {};
                 }
-                r[2].ud[0] = sx(word(call, r[22].uw[0] + 0x4));
+                r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, word04, call.ram, r[22].uw[0] + 0x4));
                 if (sd(r[2].ud[0]) >= 0)
                 {
-                    r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 5) + r[16].uw[0]) + 0x2c));
+                    r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, ((r[2].uw[0] << 5) + r[16].uw[0]) + 0x2c));
                     if (r[2].ud[0] == 0)
                     {
                         r[19] = {};
@@ -3114,7 +3114,7 @@ namespace dc::game
                 if (r[19].ud[0] != 0)
                 {
                     r[2].ud[0] = 1;
-                    word(call, r[22].uw[0] + 0x8) = r[2].uw[0];
+                    DC_MEMBER(EditPartPiece, got, call.ram, r[22].uw[0] + 0x8) = r[2].uw[0];
                     if (r[16].ud[0] == 0)
                     {
                         r[2] = {};

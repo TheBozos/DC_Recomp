@@ -839,7 +839,7 @@ namespace dc::game
                     }
                     r[17].ud[0] = sx(r[6].uw[0] << 4);
                     f[20] = word(call, (r[17].uw[0] + r[3].uw[0]) + 0x8);
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc64)) & 0x1;
+                    r[3].ud[0] = sx(DC_FIELD(CCharacter, motionFlags, call.ram, r[4].uw[0])) & 0x1;
                     if (r[3].ud[0] == 0)
                     {
                         r[3].ud[0] = sx(w.charaStepHold);
@@ -849,7 +849,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[17].uw[0] + r[5].uw[0]);
                     word(call, r[3].uw[0] + 0x8) = 0;
                 L138d74:
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc64)) & 0x2;
+                    r[3].ud[0] = sx(DC_FIELD(CCharacter, motionFlags, call.ram, r[4].uw[0])) & 0x2;
                     if (r[3].ud[0] != 0)
                     {
                         r[3].ud[0] = sx(r[17].uw[0] + word(call, r[16].uw[0] + 0x64));
@@ -865,7 +865,7 @@ namespace dc::game
                         word(call, r[3].uw[0] + 0x8) = 0;
                     }
                 L138db8:
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc0));
+                    r[3].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[4].uw[0]));
                     if (r[3].ud[0] != 0)
                     {
                         word(call, r[16].uw[0] + 0x10) = word(call, r[8].uw[0] + 0x10);
@@ -878,7 +878,7 @@ namespace dc::game
                         word(call, r[16].uw[0] + 0x28) = word(call, r[8].uw[0] + 0x28);
                         r[2].ud[0] = sx(word(call, r[8].uw[0] + 0x2c));
                         word(call, r[16].uw[0] + 0x2c) = r[2].uw[0];
-                        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0xc0));
+                        r[4].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[4].uw[0]));
                         r[5] = r[16];
                         r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x64));
                         r[7].ud[0] = sx(r[16].uw[0] + 0x10);
@@ -1795,15 +1795,15 @@ namespace dc::game
         L13830c:
             if (sd(r[5].ud[0]) >= 0)
             {
-                r[3].ud[0] = sx(word(call, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 2) + r[4].uw[0]) + 0xdf4));
+                r[3].ud[0] = sx(DC_MEMBER(CharaEvent, motion, call.ram, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 2) + r[4].uw[0]) + 0xdf4));
                 if (r[3].ud[0] != r[5].ud[0])
                     goto L138350;
             }
             r[6].ud[0] = sx(0xffffffff);
             r[3].ud[0] = sx((((r[7].uw[0] << 2) + r[7].uw[0]) << 2) + r[4].uw[0]);
-            word(call, r[3].uw[0] + 0xdf0) = r[6].uw[0];
-            word(call, r[3].uw[0] + 0xde8) = r[6].uw[0];
-            word(call, r[3].uw[0] + 0xdf8) = 0;
+            DC_MEMBER(CharaEvent, sound, call.ram, r[3].uw[0] + 0xdf0) = r[6].uw[0];
+            DC_MEMBER(CharaEvent, frame, call.ram, r[3].uw[0] + 0xde8) = r[6].uw[0];
+            DC_MEMBER(CharaEvent, word10, call.ram, r[3].uw[0] + 0xdf8) = 0;
         L138350:
             r[7].ud[0] = sx(r[7].uw[0] + 0x1);
         L138354:
@@ -3255,7 +3255,7 @@ namespace dc::game
         {
         L138f7c:
             r[6].ud[0] = sx(r[7].uw[0] << 2);
-            r[3].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xc74) + r[6].uw[0]));
+            r[3].ud[0] = sx(word(call, DC_FIELD(CCharacter, cloths, call.ram, r[4].uw[0]) + r[6].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 word(call, r[3].uw[0] + 0x48) = r[5].uw[0];
@@ -3528,7 +3528,7 @@ namespace dc::game
         {
         L14349c:
             r[3].ud[0] = sx((r[5].uw[0] << 2) + r[4].uw[0]);
-            word(call, r[3].uw[0] + 0x100) = 0;
+            DC_ELEMENT(CBombEffect, active, call.ram, r[3].uw[0] + 0x100) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1434ac:
             r[3].ud[0] = sd(r[5].ud[0]) < 8 ? 1 : 0;

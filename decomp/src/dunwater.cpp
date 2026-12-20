@@ -1539,7 +1539,7 @@ namespace dc::game
                         {
                             r[12].ud[0] = 0x1d50000;
                             r[12].ud[0] = sx(0x1d56da8u + r[10].uw[0]);
-                            r[12].ud[0] = sx(word(call, r[7].uw[0] + r[12].uw[0]));
+                            r[12].ud[0] = sx(DC_ELEMENT(BuildMapCell, rooms, call.ram, r[7].uw[0] + r[12].uw[0]));
                             if (r[12].ud[0] == r[13].ud[0])
                             {
                                 if (r[8].ud[0] != 0)
@@ -1550,7 +1550,7 @@ namespace dc::game
                             }
                             r[12].ud[0] = 0x1d50000;
                             r[12].ud[0] = sx(0x1d56da8u + r[11].uw[0]);
-                            r[13].ud[0] = sx(word(call, r[7].uw[0] + r[12].uw[0]));
+                            r[13].ud[0] = sx(DC_ELEMENT(BuildMapCell, rooms, call.ram, r[7].uw[0] + r[12].uw[0]));
                             r[12].ud[0] = 1;
                             if (r[13].ud[0] == r[12].ud[0])
                             {

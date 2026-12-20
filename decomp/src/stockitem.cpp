@@ -477,7 +477,7 @@ namespace dc::game
             }
             r[7].ud[0] = sx(r[7].uw[0] + 0x1);
         L232164:
-            r[3].ud[0] = sd(r[7].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])))) ? 1 : 0;
+            r[3].ud[0] = sd(r[7].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[5].uw[0])))) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x232140))
@@ -861,7 +861,7 @@ namespace dc::game
         {
             r[8].ud[0] = sx(r[8].uw[0] + 0x1);
         L232208:
-            r[3].ud[0] = sd(r[8].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])))) ? 1 : 0;
+            r[3].ud[0] = sd(r[8].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[5].uw[0])))) ? 1 : 0;
             if (r[3].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x2321d0))

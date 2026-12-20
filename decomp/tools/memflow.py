@@ -26,7 +26,7 @@ In each routine a register's type is what the text makes certain, read from the 
   the loop never writes, and a pointer's type when the loop only steps it by multiples of the type's size.
 Anything else written to a register forgets its type; so does a label a jump from below reaches (a loop's: another
 path joins there; a label only jumps from above reach keeps what they and the path falling in agree on) and,
-for a register calls don't keep (all but s0-s8), a call (a resume label, which only the resume dispatch names, follows
+for a register calls don't keep (all but s0-s8; a checkpoint keeps them all), a call (a resume label, which only the resume dispatch names, follows
 its call: the registers there are the call's). An assignment inside an `if` block (a branch-likely's delay slot, run on one
 path only) forgets the register's type too. `this` copied into a saved register before any branch or label, the
 register written nowhere else, stays `this` to the end (memview's rule).
@@ -125,7 +125,7 @@ def lambdas(body):
                 break
         inside = [b.split('//')[0] for b in body[i:j + 1]]
         out[m.group(1)] = (i, j, {int(w.group(1)) for b in inside for w in memview.WRITE.finditer(b)},
-                           any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in inside),
+                           any('callGuest' in b or 'call.jump' in b for b in inside),
                            any(re.search(r'\(call, call\.sp\(\)', b) for b in inside))
     return out
 
@@ -519,7 +519,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             hits = [v for i_, b in enumerate(inside) for v in lambda_calls(b, lams, k + 1 + i_)]
             loops[k] = (e, {int(w.group(1)) for b in inside for w in memview.WRITE.finditer(b)} |
                         {r for v in hits for r in v[2]},
-                        any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in inside) or
+                        any('callGuest' in b or 'call.jump' in b for b in inside) or
                         any(v[3] for v in hits),
                         any(re.search(r'\(call, call\.sp\(\)', b) for b in inside) or any(v[4] for v in hits))
     # a loop entered by a jump into its body from above: its head is reached from there too (the next time round), so
@@ -579,7 +579,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
         for b in region:
             for w in any_write.finditer(b):
                 wr.setdefault(int(w.group(1) or w.group(2)), []).append(b)
-        calls_ = any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in region)
+        calls_ = any('callGuest' in b or 'call.jump' in b for b in region)
         steps = {}
         for x, bs in wr.items():
             ms = [re.match(r'^\s*r\[%d\]\.ud\[0\] = sx\(r\[%d\]\.uw\[0\] \+ (0x[0-9a-f]+|\d+)\);\s*$' % (x, x), b) for b in bs]
@@ -739,7 +739,8 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
         if JUMP.match(code) and not braceless(body, k):
             dead = True  # until a label or the block's end: not reached from here
             continue
-        if 'callGuest' in code or 'checkpoint' in code:
+        # (a checkpoint keeps every register: the thread leaves with its context and comes back to it)
+        if 'callGuest' in code:
             typed = {r: v for r, v in typed.items() if r in memview.CALLEE_SAVED}
             shifted = {r: v for r, v in shifted.items() if r in memview.CALLEE_SAVED}
             arrays = {r: v for r, v in arrays.items() if r in memview.CALLEE_SAVED}
@@ -1023,6 +1024,8 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             newstride = newmult = newk = None
             mm = re.match(r'^bozo::mult\(call\.ctx->hi1?, call\.ctx->lo1?, r\[(\d+)\]\.uw\[0\], r\[(\d+)\]\.uw\[0\]\)$', src)
             kv = re.match(r'^(?:sx\()?(0x[0-9a-f]+|\d+)u?\)?$', src)
+            # a hand-written `mult` (the opening's lambda over bozo::mult) by a constant
+            lm = re.match(r'^mult\(r\[(\d+)\]\.uw\[0\], (0x[0-9a-f]+|\d+)u?\)$', src)
             ko = re.match(r'^r\[(\d+)\]\.ud\[0\] \| (0x[0-9a-f]+|\d+)$', src)  # lui then ori: a constant
             if kv:
                 newk = int(kv.group(1), 0)
@@ -1030,6 +1033,8 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 newk = 0
             elif ko and int(ko.group(1)) in kvals:
                 newk = kvals[int(ko.group(1))] | int(ko.group(2), 0)
+            elif lm and int(lm.group(1)) not in typed:
+                newmult = (int(lm.group(2), 0) * scaled(int(lm.group(1)))[0], scaled(int(lm.group(1)))[1])
             elif mm:
                 x, y = int(mm.group(1)), int(mm.group(2))
                 for p_, q_ in ((x, y), (y, x)):

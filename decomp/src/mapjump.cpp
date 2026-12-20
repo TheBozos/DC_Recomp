@@ -874,13 +874,13 @@ namespace dc::game
         {
         L1850f4:
             r[3].ud[0] = sx((r[19].uw[0] << 5) + r[17].uw[0]);
-            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
+            r[4].ud[0] = sx(DC_MEMBER(EditPartPiece, tipId, call.ram, r[3].uw[0] + 0x24));
             if (sd(r[4].ud[0]) >= 0)
             {
                 r[1].ud[0] = sd(r[4].ud[0]) < 36 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x2c));
+                    r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, r[3].uw[0] + 0x2c));
                     r[20].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
                     r[4] = {};
                     goto L185150;

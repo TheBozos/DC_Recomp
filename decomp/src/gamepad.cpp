@@ -390,7 +390,7 @@ namespace dc::game
         for (;;)
         {
         L12af60:
-            r[6].ud[0] = sx(word(call, r[4].uw[0]));
+            r[6].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].mask, call.ram, r[4].uw[0]));
             r[5].ud[0] = r[6].ud[0] & r[3].ud[0];
             if (r[5].ud[0] != 0)
             {
@@ -403,14 +403,14 @@ namespace dc::game
                 r[5].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[7].uw[0] + 0x88))) ? 1 : 0;
                 if (r[5].ud[0] == 0)
                 {
-                    r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x4)) | r[3].ud[0];
-                    word(call, r[4].uw[0] + 0x4) = r[5].uw[0];
+                    r[5].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[4].uw[0] + 0x4)) | r[3].ud[0];
+                    DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[4].uw[0] + 0x4) = r[5].uw[0];
                     goto L12afdc;
                 L12afc0:
                     word(call, ((r[16].uw[0] << 2) + r[4].uw[0]) + 0x8) = 0;
                     r[6].ud[0] = ~(r[3].ud[0] | 0);
-                    r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x4)) & r[6].ud[0];
-                    word(call, r[4].uw[0] + 0x4) = r[5].uw[0];
+                    r[5].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[4].uw[0] + 0x4)) & r[6].ud[0];
+                    DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[4].uw[0] + 0x4) = r[5].uw[0];
                 }
             L12afdc:
                 r[5].ud[0] = sx((r[16].uw[0] << 2) + r[4].uw[0]);
@@ -420,7 +420,7 @@ namespace dc::game
                 r[5].ud[0] = r[5].ud[0] ^ 0x1;
                 if (r[5].ud[0] != 0)
                 {
-                    r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x4)) & r[3].ud[0];
+                    r[5].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[4].uw[0] + 0x4)) & r[3].ud[0];
                     if (r[5].ud[0] != 0)
                     {
                         r[6].ud[0] = ~(r[3].ud[0] | 0);
@@ -571,7 +571,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
                 byte(call, (r[5].uw[0] + r[3].uw[0]) + 0x2c) = static_cast<uint8_t>(0);
                 r[2].ud[0] = sx((r[4].uw[0] << 2) + r[3].uw[0]);
-                word(call, r[2].uw[0] + 0x38) = 0;
+                DC_ELEMENT(PadStatus, motorTimers, call.ram, r[2].uw[0] + 0x38) = 0;
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L12a6c4:
                 r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
@@ -584,8 +584,8 @@ namespace dc::game
             r[3].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
             r[5].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 3);
             r[2].ud[0] = sx(r[5].uw[0] + r[16].uw[0]);
-            word(call, r[2].uw[0] + 0x144) = 0;
-            word(call, r[2].uw[0] + 0x148) = 0;
+            DC_MEMBER(AutoRepeat, mask, call.ram, r[2].uw[0] + 0x144) = 0;
+            DC_MEMBER(AutoRepeat, repeating, call.ram, r[2].uw[0] + 0x148) = 0;
             r[3] = {};
             goto L12a724;
             for (;;)
@@ -849,10 +849,10 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[8].ud[0] = ~(r[6].ud[0] | 0);
-                r[3].ud[0] = sx(word(call, r[7].uw[0])) & r[8].ud[0];
-                word(call, r[7].uw[0]) = r[3].uw[0];
-                r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4)) & r[8].ud[0];
-                word(call, r[7].uw[0] + 0x4) = r[3].uw[0];
+                r[3].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].mask, call.ram, r[7].uw[0])) & r[8].ud[0];
+                DC_MEMBER(CGamePad, repeats[0].mask, call.ram, r[7].uw[0]) = r[3].uw[0];
+                r[3].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[7].uw[0] + 0x4)) & r[8].ud[0];
+                DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[7].uw[0] + 0x4) = r[3].uw[0];
                 r[3].ud[0] = sx((r[4].uw[0] << 2) + r[7].uw[0]);
                 word(call, r[3].uw[0] + 0x8) = 0;
                 word(call, r[3].uw[0] + 0x88) = 0;
@@ -887,7 +887,7 @@ namespace dc::game
         for (;;)
         {
         L12b574:
-            r[4].ud[0] = sx(word(call, r[10].uw[0]));
+            r[4].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].mask, call.ram, r[10].uw[0]));
             r[3].ud[0] = r[4].ud[0] & r[9].ud[0];
             if (r[3].ud[0] == 0)
             {
@@ -895,10 +895,10 @@ namespace dc::game
                 if (r[3].ud[0] != 0)
                 {
                     r[3].ud[0] = r[4].ud[0] | r[9].ud[0];
-                    word(call, r[10].uw[0]) = r[3].uw[0];
+                    DC_MEMBER(CGamePad, repeats[0].mask, call.ram, r[10].uw[0]) = r[3].uw[0];
                     r[4].ud[0] = ~(r[9].ud[0] | 0);
-                    r[3].ud[0] = sx(word(call, r[10].uw[0] + 0x4)) & r[4].ud[0];
-                    word(call, r[10].uw[0] + 0x4) = r[3].uw[0];
+                    r[3].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[10].uw[0] + 0x4)) & r[4].ud[0];
+                    DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[10].uw[0] + 0x4) = r[3].uw[0];
                     r[3].ud[0] = sx((r[8].uw[0] << 2) + r[10].uw[0]);
                     word(call, r[3].uw[0] + 0x8) = 0;
                     word(call, r[3].uw[0] + 0x88) = r[6].uw[0];
@@ -2086,39 +2086,39 @@ namespace dc::game
         for (;;)
         {
         L12b158:
-            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x464));
+            r[3].ud[0] = sx(DC_FIELD(CGamePad, vibration, call.ram, r[2].uw[0]));
             if (r[3].ud[0] == 0)
             {
                 r[3].ud[0] = sx((((((r[5].uw[0] << 3) + r[5].uw[0]) << 1) + r[5].uw[0]) << 2) + r[2].uw[0]);
-                byte(call, r[3].uw[0] + 0x2c) = static_cast<uint8_t>(0);
-                byte(call, r[3].uw[0] + 0x2d) = static_cast<uint8_t>(0);
+                DC_MEMBER(PadStatus, motors[0], call.ram, r[3].uw[0] + 0x2c) = static_cast<uint8_t>(0);
+                DC_MEMBER(PadStatus, motors[1], call.ram, r[3].uw[0] + 0x2d) = static_cast<uint8_t>(0);
             }
             r[7].ud[0] = sx(((((r[5].uw[0] << 3) + r[5].uw[0]) << 1) + r[5].uw[0]) << 2);
             r[4].ud[0] = sx(r[7].uw[0] + r[2].uw[0]);
             r[6].ud[0] = sx(r[4].uw[0] + 0x38);
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x38));
+            r[3].ud[0] = sx(DC_MEMBER(PadStatus, motorTimers[0], call.ram, r[4].uw[0] + 0x38));
             if (sd(r[3].ud[0]) > 0)
             {
-                r[3].ud[0] = sx(word(call, r[6].uw[0]) - 0x1);
-                word(call, r[6].uw[0]) = r[3].uw[0];
+                r[3].ud[0] = sx(DC_MEMBER(PadStatus, motorTimers[0], call.ram, r[6].uw[0]) - 0x1);
+                DC_MEMBER(PadStatus, motorTimers[0], call.ram, r[6].uw[0]) = r[3].uw[0];
             }
             else
             {
-                word(call, r[6].uw[0]) = 0;
-                byte(call, r[4].uw[0] + 0x2c) = static_cast<uint8_t>(0);
+                DC_MEMBER(PadStatus, motorTimers[0], call.ram, r[6].uw[0]) = 0;
+                DC_MEMBER(PadStatus, motors[0], call.ram, r[4].uw[0] + 0x2c) = static_cast<uint8_t>(0);
             }
             r[4].ud[0] = sx(r[7].uw[0] + r[2].uw[0]);
             r[6].ud[0] = sx(r[4].uw[0] + 0x3c);
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x3c));
+            r[3].ud[0] = sx(DC_MEMBER(PadStatus, motorTimers[1], call.ram, r[4].uw[0] + 0x3c));
             if (sd(r[3].ud[0]) > 0)
             {
-                r[3].ud[0] = sx(word(call, r[6].uw[0]) - 0x1);
-                word(call, r[6].uw[0]) = r[3].uw[0];
+                r[3].ud[0] = sx(DC_MEMBER(PadStatus, motorTimers[1], call.ram, r[6].uw[0]) - 0x1);
+                DC_MEMBER(PadStatus, motorTimers[1], call.ram, r[6].uw[0]) = r[3].uw[0];
             }
             else
             {
-                word(call, r[6].uw[0]) = 0;
-                byte(call, r[4].uw[0] + 0x2d) = static_cast<uint8_t>(0);
+                DC_MEMBER(PadStatus, motorTimers[1], call.ram, r[6].uw[0]) = 0;
+                DC_MEMBER(PadStatus, motors[1], call.ram, r[4].uw[0] + 0x2d) = static_cast<uint8_t>(0);
             }
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L12b1fc:

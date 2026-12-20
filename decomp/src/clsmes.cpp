@@ -147,11 +147,11 @@ namespace dc::game
         {
         L14f59c:
             r[3].ud[0] = sx((r[5].uw[0] << 3) + r[4].uw[0]);
-            half(call, r[3].uw[0] + 0xc4) = static_cast<uint16_t>(0);
-            half(call, r[3].uw[0] + 0xc6) = static_cast<uint16_t>(0);
-            half(call, r[3].uw[0] + 0xc8) = static_cast<uint16_t>(0);
-            byte(call, r[3].uw[0] + 0xca) = static_cast<uint8_t>(0);
-            byte(call, r[3].uw[0] + 0xcb) = static_cast<uint8_t>(0);
+            DC_MEMBER(MesWinEntry, code, call.ram, r[3].uw[0] + 0xc4) = static_cast<uint16_t>(0);
+            DC_MEMBER(MesWinEntry, offsetX, call.ram, r[3].uw[0] + 0xc6) = static_cast<uint16_t>(0);
+            DC_MEMBER(MesWinEntry, offsetY, call.ram, r[3].uw[0] + 0xc8) = static_cast<uint16_t>(0);
+            DC_MEMBER(MesWinEntry, colour, call.ram, r[3].uw[0] + 0xca) = static_cast<uint8_t>(0);
+            DC_MEMBER(MesWinEntry, wait, call.ram, r[3].uw[0] + 0xcb) = static_cast<uint8_t>(0);
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L14f5bc:
             r[3].ud[0] = sd(r[5].ud[0]) < 700 ? 1 : 0;
@@ -160,7 +160,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x14f59c))
                 return;
         }
-        word(call, r[4].uw[0] + 0x16a4) = 0;
+        DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) = 0;
         return;
     }
     DC_RESUMES(0x14f590, 0x14f59c);
@@ -3710,7 +3710,7 @@ namespace dc::game
         L14d920:
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[5].uw[0] << 2) + r[4].uw[0]);
-            word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
+            DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0] + 0x16e0) = r[3].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L14d934:
             r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
@@ -3725,7 +3725,7 @@ namespace dc::game
         {
         L14d94c:
             r[2].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
-            word(call, r[2].uw[0] + 0x1708) = 0;
+            DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0] + 0x1708) = 0;
             r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         L14d95c:
             r[2].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
@@ -3734,17 +3734,17 @@ namespace dc::game
             if (call.checkpoint(32, 0x14d94c))
                 return;
         }
-        word(call, r[4].uw[0] + 0x1728) = 0;
-        word(call, r[4].uw[0] + 0x172c) = 0;
-        word(call, r[4].uw[0] + 0x1730) = 1;
-        word(call, r[4].uw[0] + 0x1734) = 0;
+        DC_FIELD(ClsMes, number, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(ClsMes, numberSigned, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(ClsMes, numberZero, call.ram, r[4].uw[0]) = 1;
+        DC_FIELD(ClsMes, numberNarrow, call.ram, r[4].uw[0]) = 0;
         r[2].ud[0] = sx(0xffffffff);
-        word(call, r[4].uw[0] + 0x1738) = r[2].uw[0];
-        word(call, r[4].uw[0] + 0x173c) = r[2].uw[0];
-        word(call, r[4].uw[0] + 0x1740) = r[2].uw[0];
-        word(call, r[4].uw[0] + 0x1744) = 0;
-        word(call, r[4].uw[0] + 0x1748) = 0;
-        word(call, r[4].uw[0] + 0x174c) = 0;
+        DC_FIELD(ClsMes, extraW, call.ram, r[4].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, extraH, call.ram, r[4].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[4].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorY, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(ClsMes, cursorOnly, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(ClsMes, fontTexture, call.ram, r[4].uw[0]) = 0;
         r[5] = {};
         goto L14d9bc;
         for (;;)
@@ -3752,8 +3752,8 @@ namespace dc::game
         L14d9a4:
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[5].uw[0] << 3) + r[4].uw[0]);
-            word(call, r[2].uw[0] + 0x1750) = r[3].uw[0];
-            word(call, r[2].uw[0] + 0x1754) = r[3].uw[0];
+            DC_MEMBER(MesLinePos, x, call.ram, r[2].uw[0] + 0x1750) = r[3].uw[0];
+            DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0] + 0x1754) = r[3].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L14d9bc:
             r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
@@ -3762,13 +3762,13 @@ namespace dc::game
             if (call.checkpoint(32, 0x14d9a4))
                 return;
         }
-        word(call, r[4].uw[0] + 0x17a0) = 0;
-        word(call, r[4].uw[0] + 0x17a4) = 0;
-        word(call, r[4].uw[0] + 0x17a8) = 0;
-        word(call, r[4].uw[0] + 0x17ac) = 0;
-        word(call, r[4].uw[0] + 0x17b0) = 0;
+        DC_FIELD(ClsMes, textBuf, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(ClsMes, systemText, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(ClsMes, messageData, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(ClsMes, systemTextData, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(ClsMes, glyphBuf, call.ram, r[4].uw[0]) = 0;
         r[2].ud[0] = 0x250000;
-        word(call, r[4].uw[0] + 0x17b4) = 0x2525d0;
+        DC_FIELD(ClsMes, blinkClut, call.ram, r[4].uw[0]) = 0x2525d0;
         r[2] = r[4];
         return;
     }

@@ -1390,7 +1390,7 @@ namespace dc::game
                             r[4] = r[7];
                         r[4].ud[0] = sx(r[4].uw[0] + 1);
                     findTest:
-                        r[7].ud[0] = sbyte(call, r[8].uw[0]);
+                        r[7].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[8].uw[0]))));
                         r[2].ud[0] = sd(r[4].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
                         if (r[2].ud[0] == 0)
                             break;
@@ -1527,7 +1527,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[3].uw[0] + 2);
                 r[5].ud[0] = sx(r[5].uw[0] + 1);
             mesTest:
-                r[2].ud[0] = sbyte(call, r[7].uw[0]);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[7].uw[0]))));
                 r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;

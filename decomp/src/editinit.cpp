@@ -946,7 +946,7 @@ namespace dc::game
                 r[3].ud[0] = sx(((((r[17].uw[0] << 3) - r[17].uw[0]) << 2) + r[17].uw[0]) << 3);
                 r[2].ud[0] = 0x1d20000;
                 r[2].ud[0] = sx(0x1d19c5cu + r[3].uw[0]);
-                word(call, r[2].uw[0]) = 1;
+                DC_MEMBER(EditPartRecord, inUse, call.ram, r[2].uw[0]) = 1;
                 r[2].ud[0] = 0x1d20000;
                 r[4].ud[0] = 0x1d19bf0;
                 r[5] = r[17];
@@ -4702,7 +4702,7 @@ namespace dc::game
                     if (sd(r[5].ud[0]) >= 0)
                     {
                         r[4].ud[0] = sx(r[9].uw[0] + r[17].uw[0]);
-                        word(call, r[4].uw[0] + 0x54) = r[5].uw[0];
+                        DC_FIELD(VillagerInfo, walks, call.ram, r[4].uw[0]) = r[5].uw[0];
                     }
                 }
                 r[4].ud[0] = 0x1d40000;
@@ -4953,7 +4953,7 @@ namespace dc::game
         {
         L185da0:
             r[3].ud[0] = sx((((r[5].uw[0] << 3) + r[5].uw[0]) << 4) + r[4].uw[0]);
-            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x40));
+            r[2].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[3].uw[0]));
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
@@ -5032,13 +5032,13 @@ namespace dc::game
         {
         L185e90:
             r[3].ud[0] = sx((((r[5].uw[0] << 3) + r[5].uw[0]) << 4) + r[4].uw[0]);
-            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x40));
+            r[2].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[3].uw[0]));
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x54));
+                    r[2].ud[0] = sx(DC_FIELD(VillagerInfo, walks, call.ram, r[3].uw[0]));
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
@@ -5589,9 +5589,9 @@ namespace dc::game
         if (call.callGuest(8, 0x127a00, 0x125ab8)) // CDataAlloc_1_1690000_::Alloc64
             return;
     L125ab8:
-        word(call, r[17].uw[0]) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0xc) = r[16].uw[0];
-        word(call, r[17].uw[0] + 0x8) = 0;
+        DC_FIELD(CDataAlloc2, base, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(CDataAlloc2, size, call.ram, r[17].uw[0]) = r[16].uw[0];
+        DC_FIELD(CDataAlloc2, used, call.ram, r[17].uw[0]) = 0;
         call.close(0x30, saves);
     }
     DC_RESUMES(0x125a90, 0x125ab8);

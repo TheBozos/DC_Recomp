@@ -311,7 +311,7 @@ namespace dc::game
         if (sprite(w.atoraPlateTexture, 0xe0, 0x2195a8))
             return;
     plated:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[16].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) > 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -499,17 +499,17 @@ namespace dc::game
                             r[3].ud[0] = sx(local(0xb8));
                             if (r[3].ud[0] == 0)
                             {
-                                r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
+                                r[3].ud[0] = sx(DC_FIELD(EditChipAttachment, npcNo, call.ram, r[18].uw[0]));
                                 if (sd(r[3].ud[0]) >= 0)
                                 {
                                     town();
-                                    r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                                    r[5].ud[0] = sx(DC_FIELD(EditChipAttachment, chipNo, call.ram, r[18].uw[0]));
                                     if (call.callGuest(8, 0x2185a0, 0x219950)) // AlreadyPeopleTalk
                                         return;
                                 talked:
                                     if (r[2].ud[0] == 0)
                                     {
-                                        r[4].ud[0] = sx(word(call, r[18].uw[0]) + 0x4b);
+                                        r[4].ud[0] = sx(DC_FIELD(EditChipAttachment, chipNo, call.ram, r[18].uw[0]) + 0x4b);
                                         r[3].ud[0] = sx(static_cast<uint32_t>(w.atoraTalkFrame));
                                         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[4].uw[0]);
                                         if (r[4].ud[0] == 0)

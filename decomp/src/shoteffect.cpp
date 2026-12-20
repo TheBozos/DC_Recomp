@@ -124,11 +124,11 @@ namespace dc::game
                         return;
                 L1ac100:
                     r[4] = r[17];
-                    r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0xac));
+                    r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[17].uw[0] + 0xa0) + 0xac));
                     if (call.callGuest(8, r[25].uw[0], 0x1ac114))
                         return;
                 L1ac114:
-                    f[1] = word(call, r[18].uw[0]);
+                    f[1] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
                     f[0] = 0;
                     {
                         const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -138,7 +138,7 @@ namespace dc::game
                     }
                     r[4] = r[17];
                     r[5].ud[0] = sx(call.sp() + 0x60);
-                    r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x14));
+                    r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x14));
                     if (call.callGuest(8, r[25].uw[0], 0x1ac148))
                         return;
                 }

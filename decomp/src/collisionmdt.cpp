@@ -160,7 +160,7 @@ namespace dc::game
         r[2] = {};
         goto L125898;
     L1256e8:
-        f[1] = word(call, r[6].uw[0] + 0x14);
+        f[1] = DC_FIELD(BoxCorners, minY, call.ram, r[6].uw[0]);
         f[0] = word(call, r[4].uw[0] + 0x4);
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -171,7 +171,7 @@ namespace dc::game
         r[2] = {};
         goto L125898;
     L12570c:
-        f[1] = word(call, r[6].uw[0] + 0x18);
+        f[1] = DC_FIELD(BoxCorners, minZ, call.ram, r[6].uw[0]);
         f[0] = word(call, r[4].uw[0] + 0x8);
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -182,7 +182,7 @@ namespace dc::game
         r[2] = {};
         goto L125898;
     L125730:
-        f[2] = word(call, r[6].uw[0]);
+        f[2] = DC_FIELD(BoxCorners, maxX, call.ram, r[6].uw[0]);
         f[0] = word(call, r[4].uw[0] + 0x10);
         {
             const bool c = bozo::ps2f::lt(f[2], f[0]);
@@ -193,7 +193,7 @@ namespace dc::game
         r[2] = {};
         goto L125898;
     L125754:
-        f[1] = word(call, r[6].uw[0] + 0x4);
+        f[1] = DC_FIELD(BoxCorners, maxY, call.ram, r[6].uw[0]);
         f[0] = word(call, r[4].uw[0] + 0x14);
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -204,7 +204,7 @@ namespace dc::game
         r[2] = {};
         goto L125898;
     L125778:
-        f[1] = word(call, r[6].uw[0] + 0x8);
+        f[1] = DC_FIELD(BoxCorners, maxZ, call.ram, r[6].uw[0]);
         f[0] = word(call, r[4].uw[0] + 0x18);
         {
             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -217,17 +217,17 @@ namespace dc::game
     L12579c:
         r[2] = {};
         word(call, call.sp()) = f[2];
-        word(call, call.sp() + 0x4) = word(call, r[6].uw[0] + 0x4);
-        word(call, call.sp() + 0x8) = word(call, r[6].uw[0] + 0x8);
-        word(call, call.sp() + 0x10) = word(call, r[6].uw[0] + 0x10);
-        word(call, call.sp() + 0x14) = word(call, r[6].uw[0] + 0x14);
-        f[0] = word(call, r[6].uw[0] + 0x18);
+        word(call, call.sp() + 0x4) = DC_FIELD(BoxCorners, maxY, call.ram, r[6].uw[0]);
+        word(call, call.sp() + 0x8) = DC_FIELD(BoxCorners, maxZ, call.ram, r[6].uw[0]);
+        word(call, call.sp() + 0x10) = DC_FIELD(BoxCorners, minX, call.ram, r[6].uw[0]);
+        word(call, call.sp() + 0x14) = DC_FIELD(BoxCorners, minY, call.ram, r[6].uw[0]);
+        f[0] = DC_FIELD(BoxCorners, minZ, call.ram, r[6].uw[0]);
         word(call, call.sp() + 0x18) = f[0];
         r[6].ud[0] = sx(call.sp() + 0x0);
         r[3].ud[0] = sx(call.sp() + 0x10);
         lq(call.ram, r[6].uw[0], &call.ctx->vu0_vf[10]);
         lq(call.ram, r[3].uw[0], &call.ctx->vu0_vf[11]);
-        r[7].ud[0] = sx(word(call, r[4].uw[0] + 0x34));
+        r[7].ud[0] = sx(DC_FIELD(CCollisionMDT, polyList, call.ram, r[4].uw[0]));
         r[6] = {};
         goto L125888;
         for (;;)

@@ -867,7 +867,7 @@ namespace dc::game
                 r[16] = {};
             }
             r[1].ud[0] = sx((r[5].uw[0] + r[6].uw[0]) + 0x20000u);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b14)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, lockOnSw, call.ram, r[1].uw[0] - 0x1b14)));
             if (r[2].ud[0] == 0)
             {
                 r[16] = {};
@@ -911,7 +911,7 @@ namespace dc::game
             r[16] = {};
         L1dc0900:
             r[1].ud[0] = sx((r[3].uw[0] + r[4].uw[0]) + 0x20000u);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1bf0)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half040, call.ram, r[1].uw[0] - 0x1bf0)));
             r[2].ud[0] = 2;
             if (r[3].ud[0] != r[2].ud[0])
             {
@@ -1415,13 +1415,13 @@ namespace dc::game
                 r[2].ud[0] = sd(sx(r[21].uw[0] + r[4].uw[0])) < sd(r[3].ud[0]) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
-                    half(call, r[20].uw[0] + 0x4346) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_FIELD(CDngStatusData, money, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                 }
                 else
                 {
-                    r[2].ud[0] = half(call, r[20].uw[0] + 0x4346);
+                    r[2].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[20].uw[0]);
                     r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                    half(call, r[20].uw[0] + 0x4346) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_FIELD(CDngStatusData, money, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[17].ud[0] = 0xe1;
                 goto L1dbfc68;
@@ -1455,7 +1455,7 @@ namespace dc::game
                 {
                     r[2] = {};
                 }
-                half(call, r[22].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_MEMBER(CDngStatusData, money, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                 r[17].ud[0] = 0xe2;
                 goto L1dbfc68;
             L1dbfc40:

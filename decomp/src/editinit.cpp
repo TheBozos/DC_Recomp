@@ -2477,7 +2477,7 @@ namespace dc::game
             f[0] = word(call, r[18].uw[0] + 0x254);
             word(call, call.sp() + 0xc38) = f[0];
             r[4] = r[19];
-            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x14));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[19].uw[0]) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x1820d8))
                 return;
         L1820d8:
@@ -2485,7 +2485,7 @@ namespace dc::game
             f[12] = word(call, r[18].uw[0] + 0x258);
             f[13] = word(call, r[18].uw[0] + 0x25c);
             f[14] = word(call, r[18].uw[0] + 0x260);
-            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x30));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[19].uw[0]) + 0x30));
             if (call.callGuest(8, r[25].uw[0], 0x1820f8))
                 return;
         }
@@ -5294,8 +5294,8 @@ namespace dc::game
         r[12] = r[4];
         r[16] = r[5];
         r[10].ud[0] = 1;
-        DC_FIELD(CFrame, scissor, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[10].uw[0]);
-        DC_FIELD(CFrame, attrFloat, call.ram, r[4].uw[0]) = 0x43160000;
+        DC_FIELD(CFrame, attr.scissor, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[10].uw[0]);
+        DC_FIELD(CFrame, attr.attrFloat, call.ram, r[4].uw[0]) = 0x43160000;
         r[11].ud[0] = sx(r[12].uw[0] + 0x118);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrame, name, call.ram, r[4].uw[0])));
         if (r[3].ud[0] == 0)

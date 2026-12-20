@@ -338,7 +338,7 @@ namespace dc::game
                 L1dbecc4:
                     r[3].ud[0] = sx(world().nowDngMap);
                     r[20].ud[0] = sx(((((r[17].uw[0] << 3) - r[17].uw[0]) << 2) + r[17].uw[0]) << 4);
-                    r[2].ud[0] = sx(word(call, (r[20].uw[0] + r[3].uw[0]) + 0x640));
+                    r[2].ud[0] = sx(DC_MEMBER(CDungeonParts, subFrames[0], call.ram, (r[20].uw[0] + r[3].uw[0]) + 0x640));
                     if (r[2].ud[0] == 0)
                         break;
                     if (call.checkpoint(32, 0x1dbeba4))

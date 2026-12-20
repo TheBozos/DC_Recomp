@@ -233,8 +233,8 @@ namespace dc::game
         if (r[6].ud[0] == r[2].ud[0])
         {
             DC_MEMBER(MesWinEntry, code, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0] + 0x1000);
-            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
-            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
+            DC_MEMBER(MesWinEntry, offsetX, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
+            DC_MEMBER(MesWinEntry, offsetY, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
             r[3].ud[0] = static_cast<uint8_t>(DC_FIELD(ClsMes, clutDefault, call.ram, r[4].uw[0]));
             DC_MEMBER(MesWinEntry, colour, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
             r[2].ud[0] = sx(DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) + 0x1);
@@ -243,8 +243,8 @@ namespace dc::game
         else
         {
             DC_MEMBER(MesWinEntry, code, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0]);
-            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
-            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
+            DC_MEMBER(MesWinEntry, offsetX, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
+            DC_MEMBER(MesWinEntry, offsetY, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
             r[3].ud[0] = static_cast<uint8_t>(DC_FIELD(ClsMes, clutDefault, call.ram, r[4].uw[0]));
             DC_MEMBER(MesWinEntry, colour, call.ram, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
             r[2].ud[0] = sx(DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) + 0x1);
@@ -2495,7 +2495,7 @@ namespace dc::game
                     goto L14e360;
                 }
             }
-            r[2].ud[0] = byte(call, (r[5].uw[0] + r[17].uw[0]) + 0xcb);
+            r[2].ud[0] = DC_MEMBER(MesWinEntry, wait, call.ram, (r[5].uw[0] + r[17].uw[0]) + 0xcb);
             DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = r[2].uw[0];
             r[2] = {};
         }
@@ -3300,7 +3300,7 @@ namespace dc::game
         if (call.callGuest(8, 0x14c3c0, 0x1531b8)) // set2DSprite_Core
             return;
     L1531b8:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[23].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MesWinEntry, code, call.ram, r[23].uw[0])));
         r[5].ud[0] = sx(r[3].uw[0] + 0x284);
         r[1].ud[0] = r[5].ud[0] < 0x21 ? 1 : 0;
         if (r[1].ud[0] != 0)
@@ -4219,7 +4219,7 @@ namespace dc::game
                                 {
                                     r[4].ud[0] = sx(r[4].uw[0] + 0x1);
                                 }
-                                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[7].uw[0] + r[21].uw[0]) + 0xc8)));
+                                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MesWinEntry, offsetY, call.ram, (r[7].uw[0] + r[21].uw[0]) + 0xc8)));
                                 bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[6].uw[0]);
                                 if (r[6].ud[0] == 0)
                                 {
@@ -4234,7 +4234,7 @@ namespace dc::game
                                     if (sd(r[8].ud[0]) >= 0)
                                         goto L153aa4;
                                 }
-                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[7].uw[0] + r[21].uw[0]) + 0xc6)));
+                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MesWinEntry, offsetX, call.ram, (r[7].uw[0] + r[21].uw[0]) + 0xc6)));
                                 r[6].ud[0] = sx(DC_FIELD(ClsMes, y, call.ram, r[21].uw[0]));
                                 r[5].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
                                 r[7].ud[0] = sx(r[22].uw[0] + ((r[7].uw[0] + DC_FIELD(ClsMes, x, call.ram, r[21].uw[0])) + r[3].uw[0]));
@@ -4247,7 +4247,7 @@ namespace dc::game
                                 word(call, call.sp() + 0xc4) = r[2].uw[0];
                                 word(call, call.sp() + 0xc8) = r[9].uw[0];
                                 word(call, call.sp() + 0xcc) = r[10].uw[0];
-                                r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[12].uw[0])))) < -735 ? 1 : 0;
+                                r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MesWinEntry, code, call.ram, r[12].uw[0])))) < -735 ? 1 : 0;
                                 if (r[3].ud[0] == 0)
                                 {
                                     dword(call, call.sp()) = r[2].ud[0];
@@ -4329,7 +4329,7 @@ namespace dc::game
                             L153a9c:
                                 goto L153c18;
                             L153aa4:
-                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[7].uw[0] + r[21].uw[0]) + 0xc6)));
+                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MesWinEntry, offsetX, call.ram, (r[7].uw[0] + r[21].uw[0]) + 0xc6)));
                                 r[7].ud[0] = sx(r[7].uw[0] + r[13].uw[0]);
                                 r[5].ud[0] = sx((r[5].uw[0] + r[8].uw[0]) + r[4].uw[0]);
                                 r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[20].uw[0], r[6].uw[0]);
@@ -4343,7 +4343,7 @@ namespace dc::game
                                 word(call, call.sp() + 0xe4) = r[2].uw[0];
                                 word(call, call.sp() + 0xe8) = r[9].uw[0];
                                 word(call, call.sp() + 0xec) = r[10].uw[0];
-                                r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[12].uw[0])))) < -735 ? 1 : 0;
+                                r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MesWinEntry, code, call.ram, r[12].uw[0])))) < -735 ? 1 : 0;
                                 if (r[3].ud[0] == 0)
                                 {
                                     dword(call, call.sp()) = r[2].ud[0];
@@ -5186,7 +5186,7 @@ namespace dc::game
             if (!c)
                 goto L14e0ec;
         }
-        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x94));
+        r[4].ud[0] = sx(DC_FIELD(ClsMes, fadeIn, call.ram, r[4].uw[0]));
         r[2].ud[0] = 1;
         r[3].ud[0] = 4;
         if (r[4].ud[0] == 0) r[2].ud[0] = r[3].ud[0];

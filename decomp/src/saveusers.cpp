@@ -8188,7 +8188,7 @@ namespace dc::game
             r[2].ud[0] = 1;
             goto L221884;
         L2217d0:
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+            r[2].ud[0] = sx(DC_FIELD(MemoryCardInfo, formatted, call.ram, r[16].uw[0]));
             if (r[2].ud[0] == 0)
             {
                 r[1].ud[0] = 0x1db0000;
@@ -8728,7 +8728,7 @@ namespace dc::game
             r[2].ud[0] = 1;
             goto L222004;
         L221fb0:
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+            r[2].ud[0] = sx(DC_FIELD(MemoryCardInfo, freeClusters, call.ram, r[16].uw[0]));
             r[1].ud[0] = sd(r[2].ud[0]) < 400 ? 1 : 0;
             if (r[1].ud[0] != 0)
             {

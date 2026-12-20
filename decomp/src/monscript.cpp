@@ -2591,7 +2591,7 @@ namespace dc::game
             L1e4ef8:
                 r[4].ud[0] = sx(w.nowMonstorUnit);
                 r[1].ud[0] = sx((r[18].uw[0] + r[4].uw[0]) + 0x20000u);
-                r[3].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
+                r[3].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1e4ec4))
@@ -2648,7 +2648,7 @@ namespace dc::game
             L1e5010:
                 r[6].ud[0] = sx(w.nowMonstorUnit);
                 r[1].ud[0] = sx((r[18].uw[0] + r[6].uw[0]) + 0x20000u);
-                r[3].ud[0] = sd(r[5].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
+                r[3].ud[0] = sd(r[5].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1e4fc0))
@@ -2710,7 +2710,7 @@ namespace dc::game
             L1e5138:
                 r[7].ud[0] = sx(w.nowMonstorUnit);
                 r[1].ud[0] = sx((r[18].uw[0] + r[7].uw[0]) + 0x20000u);
-                r[4].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
+                r[4].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
                 if (r[4].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1e50e8))
@@ -2986,7 +2986,7 @@ namespace dc::game
             L1e18cc:
                 r[7].ud[0] = sx(w.nowMonstorUnit);
                 r[1].ud[0] = sx((r[20].uw[0] + r[7].uw[0]) + 0x20000u);
-                r[4].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
+                r[4].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
                 if (r[4].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1e187c))
@@ -3049,7 +3049,7 @@ namespace dc::game
             L1e19fc:
                 r[7].ud[0] = sx(w.nowMonstorUnit);
                 r[1].ud[0] = sx((r[20].uw[0] + r[7].uw[0]) + 0x20000u);
-                r[4].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
+                r[4].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
                 if (r[4].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1e19ac))
@@ -3117,7 +3117,7 @@ namespace dc::game
             L1e1b3c:
                 r[7].ud[0] = sx(w.nowMonstorUnit);
                 r[1].ud[0] = sx((r[20].uw[0] + r[7].uw[0]) + 0x20000u);
-                r[4].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
+                r[4].ud[0] = sd(r[6].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
                 if (r[4].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1e1aec))

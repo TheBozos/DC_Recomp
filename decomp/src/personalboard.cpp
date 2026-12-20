@@ -1052,7 +1052,7 @@ namespace dc::game
                 r[4].ud[0] = sx(DC_MEMBER(PersonalBoard, cursor, call.ram, r[16].uw[0]) - 0x5);
                 DC_MEMBER(PersonalBoard, cursor, call.ram, r[16].uw[0]) = r[4].uw[0];
             L22eb58:
-                r[5].ud[0] = sx(word(call, r[16].uw[0]));
+                r[5].ud[0] = sx(DC_MEMBER(PersonalBoard, cursor, call.ram, r[16].uw[0]));
                 r[1].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                     break;
@@ -1210,15 +1210,15 @@ namespace dc::game
                 {
                     goto L22edf8;
                 }
-                r[3].ud[0] = sx(word(call, r[18].uw[0]));
+                r[3].ud[0] = sx(DC_MEMBER(PersonalBoard, cursor, call.ram, r[18].uw[0]));
                 r[2].ud[0] = sx(r[19].uw[0] - 0x5);
                 r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
                     r[2].ud[0] = sx(r[3].uw[0] + 0x5);
-                    word(call, r[18].uw[0]) = r[2].uw[0];
+                    DC_MEMBER(PersonalBoard, cursor, call.ram, r[18].uw[0]) = r[2].uw[0];
                 }
-                r[3].ud[0] = sx(word(call, r[18].uw[0]));
+                r[3].ud[0] = sx(DC_MEMBER(PersonalBoard, cursor, call.ram, r[18].uw[0]));
                 r[2].ud[0] = 5;
                 bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
                 if (r[2].ud[0] == 0)
@@ -1257,7 +1257,7 @@ namespace dc::game
                     goto L22ee94;
                 goto L22ee94;
             }
-            r[3].ud[0] = sx(word(call, r[18].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(PersonalBoard, cursor, call.ram, r[18].uw[0]));
             r[2].ud[0] = 5;
             bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[4].ud[0] = call.ctx->hi;
@@ -1265,7 +1265,7 @@ namespace dc::game
             if (r[1].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-                word(call, r[18].uw[0]) = r[2].uw[0];
+                DC_MEMBER(PersonalBoard, cursor, call.ram, r[18].uw[0]) = r[2].uw[0];
                 goto L22ee94;
             }
             r[2].ud[0] = 4;
@@ -1302,7 +1302,7 @@ namespace dc::game
                 DC_MEMBER(PersonalBoard, keyMode, call.ram, r[5].uw[0]) = r[4].uw[0];
                 goto L22ef1c;
             }
-            r[3].ud[0] = sx(word(call, r[18].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(PersonalBoard, cursor, call.ram, r[18].uw[0]));
             r[2].ud[0] = 5;
             bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[2].ud[0] = call.ctx->hi;
@@ -1312,7 +1312,7 @@ namespace dc::game
                 goto L22ef1c;
             }
             r[2].ud[0] = sx(r[3].uw[0] - 0x1);
-            word(call, r[18].uw[0]) = r[2].uw[0];
+            DC_MEMBER(PersonalBoard, cursor, call.ram, r[18].uw[0]) = r[2].uw[0];
         }
     L22ef1c:
         r[2].ud[0] = sx(DC_FIELD(PersonalBoard, keyMode, call.ram, w.pbBoard));
@@ -1841,20 +1841,20 @@ namespace dc::game
                 L22f6c4:
                     r[2].ud[0] = sx(r[6].uw[0] << 5);
                     r[17].ud[0] = sx(((w.pbWeapons + 0x504) + 0x7ff8) + r[2].uw[0]);
-                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x10)));
+                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(PersonalBoard, haveItemId, call.ram, r[16].uw[0] + 0x10)));
                     r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
                     r[4] = r[17];
                     r[5].ud[0] = sx(r[3].uw[0] + 0x13c);
                     if (call.callGuest(8, 0x22e5d0, 0x22f6f0)) // MenuDataSwap
                         return;
                 L22f6f0:
-                    half(call, r[16].uw[0] + 0x10) = static_cast<uint16_t>(r[19].uw[0]);
+                    DC_MEMBER(PersonalBoard, haveItemId, call.ram, r[16].uw[0] + 0x10) = static_cast<uint16_t>(r[19].uw[0]);
                     DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
                 }
             }
         }
     L22f6f8:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x10)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(PersonalBoard, haveItemId, call.ram, r[16].uw[0] + 0x10)));
         r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -2349,16 +2349,16 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x231130)) // DrawMenu2DSprite
             return;
     L231130:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x4) + 0x1);
-        word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_MEMBER(PersonalBoard, word20, call.ram, r[16].uw[0] + 0x4) + 0x1);
+        DC_MEMBER(PersonalBoard, word20, call.ram, r[16].uw[0] + 0x4) = r[3].uw[0];
         r[1].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
         if (r[1].ud[0] == 0)
         {
-            half(call, r[16].uw[0]) = static_cast<uint16_t>(0);
-            word(call, r[16].uw[0] + 0x4) = 0;
+            DC_MEMBER(PersonalBoard, half1C, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+            DC_MEMBER(PersonalBoard, word20, call.ram, r[16].uw[0] + 0x4) = 0;
             goto L231184;
         L231158:
-            r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+            r[3].ud[0] = sx(DC_FIELD(PersonalBoard, keyMode, call.ram, r[6].uw[0]));
             r[2].ud[0] = 2;
             if (r[3].ud[0] == r[2].ud[0])
             {

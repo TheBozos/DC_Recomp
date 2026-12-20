@@ -1904,7 +1904,7 @@ namespace dc::game
                 goto L12acec;
             L12ab18:
                 r[2].ud[0] = 0x63;
-                word(call, r[16].uw[0]) = r[2].uw[0];
+                DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) = r[2].uw[0];
                 goto L12acec;
             }
             r[4] = r[22];
@@ -1945,7 +1945,7 @@ namespace dc::game
             r[3].ud[0] = 5;
             if (r[2].ud[0] != r[3].ud[0])
             {
-                word(call, r[16].uw[0]) = 0;
+                DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) = 0;
                 goto L12acec;
             L12abc4:
                 r[4] = r[22];
@@ -1958,7 +1958,7 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = 0x63;
-                    word(call, r[16].uw[0]) = r[2].uw[0];
+                    DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) = r[2].uw[0];
                 }
                 DC_FIELD(PadStatus, actAlign0, call.ram, r[23].uw[0]) = static_cast<uint8_t>(0);
                 r[2].ud[0] = 1;
@@ -1987,8 +1987,8 @@ namespace dc::game
             L12ac34:
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = sx(word(call, r[16].uw[0]) + 0x1);
-                    word(call, r[16].uw[0]) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) + 0x1);
+                    DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) = r[2].uw[0];
                     goto L12acec;
                 L12ac50:
                     r[4] = r[22];
@@ -2000,10 +2000,10 @@ namespace dc::game
                     if (r[2].ud[0] != r[3].ud[0])
                     {
                         r[2].ud[0] = 0x63;
-                        word(call, r[16].uw[0]) = r[2].uw[0];
+                        DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) = r[2].uw[0];
                         goto L12acec;
                     L12ac7c:
-                        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(PadStatus, padState, call.ram, r[17].uw[0]));
                         r[2].ud[0] = 6;
                         if (r[3].ud[0] != r[2].ud[0])
                         {
@@ -2017,24 +2017,24 @@ namespace dc::game
                         if (call.callGuest(8, 0x12a830, 0x12acac)) // pad_button_read
                             return;
                     L12acac:
-                        word(call, r[18].uw[0]) = r[2].uw[0];
+                        DC_MEMBER(PadStatus, readMode, call.ram, r[18].uw[0]) = r[2].uw[0];
                         if (r[2].ud[0] != 0)
                         {
-                            r[3].ud[0] = sx(word(call, r[19].uw[0]));
+                            r[3].ud[0] = sx(DC_MEMBER(PadStatus, lastReadMode, call.ram, r[19].uw[0]));
                             if (r[3].ud[0] != 0)
                             {
-                                r[2].ud[0] = sx(word(call, r[18].uw[0]));
+                                r[2].ud[0] = sx(DC_MEMBER(PadStatus, readMode, call.ram, r[18].uw[0]));
                                 if (r[2].ud[0] != r[3].ud[0])
                                 {
-                                    word(call, r[19].uw[0]) = 0;
-                                    word(call, r[16].uw[0]) = 0;
+                                    DC_MEMBER(PadStatus, lastReadMode, call.ram, r[19].uw[0]) = 0;
+                                    DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) = 0;
                                     goto L12ace4;
                                 }
                             }
                             r[20].ud[0] = 1;
                         L12ace4:
-                            r[2].ud[0] = sx(word(call, r[18].uw[0]));
-                            word(call, r[19].uw[0]) = r[2].uw[0];
+                            r[2].ud[0] = sx(DC_MEMBER(PadStatus, readMode, call.ram, r[18].uw[0]));
+                            DC_MEMBER(PadStatus, lastReadMode, call.ram, r[19].uw[0]) = r[2].uw[0];
                         }
                     }
                 }
@@ -2050,7 +2050,7 @@ namespace dc::game
             DC_FIELD(PadStatus, rightY, call.ram, r[23].uw[0]) = r[2].uw[0];
             DC_FIELD(PadStatus, rightX, call.ram, r[23].uw[0]) = r[2].uw[0];
         }
-        r[3].ud[0] = sx(word(call, r[18].uw[0]));
+        r[3].ud[0] = sx(DC_MEMBER(PadStatus, readMode, call.ram, r[18].uw[0]));
         r[2].ud[0] = 4;
         if (r[3].ud[0] == r[2].ud[0])
         {

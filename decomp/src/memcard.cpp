@@ -2497,7 +2497,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[17].ud[0]) < -10 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
-            word(call, r[16].uw[0]) = 7;
+            DC_MEMBER(CMemoryCardAccess, errorKind, call.ram, r[16].uw[0]) = 7;
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = 0x29e980;
             r[5] = r[17];
@@ -2517,22 +2517,22 @@ namespace dc::game
             if (call.callGuest(8, 0x213be0, 0x216b90)) // CMemoryCardAccess::GetFuncNo
                 return;
         L216b90:
-            word(call, r[16].uw[0] + 0x4) = r[2].uw[0];
-            word(call, r[16].uw[0] + 0xc) = DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]);
+            DC_MEMBER(CMemoryCardAccess, errorFuncNo, call.ram, r[16].uw[0] + 0x4) = r[2].uw[0];
+            DC_MEMBER(CMemoryCardAccess, errorStep, call.ram, r[16].uw[0] + 0xc) = DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]);
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = 0x29e9c0;
-            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+            r[5].ud[0] = sx(DC_MEMBER(CMemoryCardAccess, errorFuncNo, call.ram, r[16].uw[0] + 0x4));
             if (call.callGuest(8, 0x104698, 0x216bb0)) // printf
                 return;
         L216bb0:
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = 0x29e9d0;
-            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
+            r[5].ud[0] = sx(DC_MEMBER(CMemoryCardAccess, errorStep, call.ram, r[16].uw[0] + 0xc));
             if (call.callGuest(8, 0x104698, 0x216bc4)) // printf
                 return;
         L216bc4:
             r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fileNo, call.ram, r[18].uw[0]));
-            word(call, r[16].uw[0] + 0x8) = r[2].uw[0];
+            DC_MEMBER(CMemoryCardAccess, errorFileNo, call.ram, r[16].uw[0] + 0x8) = r[2].uw[0];
         }
         r[2] = {};
     out:

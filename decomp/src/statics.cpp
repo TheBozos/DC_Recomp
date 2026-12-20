@@ -113,9 +113,9 @@ namespace dc::game
         r[1].ud[0] = 0x1c70000;
         mgWindowRect(call.ram).x = 0;
         r[1].ud[0] = 0x1c70000;
-        mgRenderInfo(call.ram).word314 = 0;
+        mgRenderInfo(call.ram).scissor = 0;
         r[1].ud[0] = 0x1c70000;
-        mgRenderInfo(call.ram).word310 = 0;
+        mgRenderInfo(call.ram).drawFlags = 0;
         r[1].ud[0] = 0x1c70000;
         mgRenderInfo(call.ram).scissorForce = 0;
         r[1].ud[0] = 0x1c70000;

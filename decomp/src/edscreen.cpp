@@ -1002,7 +1002,7 @@ namespace dc::game
                                 return;
                         }
                         r[3].ud[0] = 1;
-                        DC_FIELD(CFrameVu1, visualDirty, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                        DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                     }
                 }
             }
@@ -1529,7 +1529,7 @@ namespace dc::game
             }
             f[1] = f[1] ^ 0x80000000;
         L189e9c:
-            f[2] = bozo::fsub(call.ctx, f[5], word(call, r[18].uw[0] + 0x10));
+            f[2] = bozo::fsub(call.ctx, f[5], DC_MEMBER(EditMapInfo, areaRects[0].min.x, call.ram, r[18].uw[0] + 0x10));
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::lt(f[2], f[0]);
@@ -1540,7 +1540,7 @@ namespace dc::game
             f[2] = f[2] ^ 0x80000000;
         L189ec8:
             f[6] = word(call, r[19].uw[0] + 0x8);
-            f[4] = bozo::fsub(call.ctx, f[6], word(call, r[18].uw[0] + 0x8));
+            f[4] = bozo::fsub(call.ctx, f[6], DC_MEMBER(EditMapInfo, areaRects[0].max.z, call.ram, r[18].uw[0] + 0x8));
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::lt(f[4], f[0]);
@@ -1550,7 +1550,7 @@ namespace dc::game
             }
             f[4] = f[4] ^ 0x80000000;
         L189ef8:
-            f[3] = bozo::fsub(call.ctx, f[6], word(call, r[18].uw[0] + 0x18));
+            f[3] = bozo::fsub(call.ctx, f[6], DC_MEMBER(EditMapInfo, areaRects[0].min.z, call.ram, r[18].uw[0] + 0x18));
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::lt(f[3], f[0]);

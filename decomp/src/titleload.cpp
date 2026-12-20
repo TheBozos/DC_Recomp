@@ -116,7 +116,7 @@ namespace dc::game
         dancerAttr:
             *Ptr<uint8_t>{call.ram, call.sp() + 0x48} = 0;
             r[2].ud[0] = sx(0x1deff9c + r[17].uw[0]);
-            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+            r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[2].uw[0]));
             r[5].ud[0] = sx(call.sp() + 0x40);
             r[6].ud[0] = 1;
             r[7].ud[0] = 4;
@@ -129,7 +129,7 @@ namespace dc::game
             word(call, 0x1df01d8 + r[17].uw[0]) = f[0];
             word(call, 0x1df01e4 + r[17].uw[0]) = 0;
             r[2].ud[0] = sx(0x1df01e8 + r[17].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_MEMBER(CCharacter, lastMotion, call.ram, r[2].uw[0]) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 1);
         dancerTest:
             r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 4 ? 1 : 0;

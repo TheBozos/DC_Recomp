@@ -1169,7 +1169,7 @@ namespace dc::game
                     L1a34f4:
                         r[4] = r[19];
                         r[5].ud[0] = sx(call.sp() + 0x90);
-                        r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x58));
+                        r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[19].uw[0]) + 0x58));
                         if (call.callGuest(8, r[25].uw[0], 0x1a350c))
                             return;
                     L1a350c:
@@ -2132,7 +2132,7 @@ namespace dc::game
                     return;
             L1a4860:
                 half(call, r[17].uw[0]) = static_cast<uint16_t>(r[20].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0xf8)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CMapParts, turns, call.ram, r[19].uw[0] + 0xf8))));
                 half(call, r[17].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
                 word(call, r[17].uw[0] + 0x4) = word(call, call.sp() + 0x1010);
                 word(call, r[17].uw[0] + 0x8) = word(call, call.sp() + 0x1014);

@@ -13,8 +13,12 @@ In each routine a register's type is what the text makes certain, read from the 
 - a copy of a typed register (`r[17] = r[16];`), and a typed register plus a constant (`sx(r[16].uw[0] + 0x40)`: the
   same object, 0x40 further on, while that stays inside it);
 - an array object's address (a view with a count) plus an index the text shows to be a multiple of the element's size
-  (a value shifted left by at least the size's power of two): an element, at the same offset inside it.
-Anything else written to a register forgets its type; so does a label a jump reaches (another path joins there) and,
+  (a value shifted left by at least the size's power of two, or index terms of one value, times constants, adding up
+  to a multiple of any size: `sx(0x1d56de8u + r[16].uw[0])`, r16 = i x 0x4c): an element, at the same offset inside
+  it. In the overlays' shared range only an object the routine's module uses, or whose constant says `in the title
+  overlay` (`dun`, `title`).
+Anything else written to a register forgets its type; so does a label a jump from below reaches (a loop's: another
+path joins there; a label only jumps from above reach keeps what they and the path falling in agree on) and,
 for a register calls don't keep (all but s0-s8), a call (a resume label, which only the resume dispatch names, follows
 its call: the registers there are the call's). An assignment inside an `if` block (a branch-likely's delay slot, run on one
 path only) forgets the register's type too. `this` copied into a saved register before any branch or label, the
@@ -244,6 +248,91 @@ def terms(src):
     return v if pos[0] == len(toks) else None
 
 
+DISPATCH = re.compile(r'^\s*switch \((?:call\.)?from\)\s*$')
+
+
+def join_labels(body):
+    """The labels a jump reaches, where another path's state comes in: every `goto`'s but the resume dispatch's
+    (`switch (call.from)`, a hand-written routine's `switch (from)`): a label only it names follows a call and is reached
+    from it alone (falling through, or resuming), with the registers the call left. A jump table's cases
+    (`switch (target)`) are jumps like any other."""
+    joins, depth, inside = set(), 0, False
+    for k, line in enumerate(body):
+        code = line.split('//')[0]
+        if DISPATCH.match(code):
+            inside, depth = True, 0
+            continue
+        if inside:
+            depth += code.count('{') - code.count('}')
+            if depth <= 0 and '}' in code:
+                inside = False
+            continue
+        joins.update(re.findall(r'goto (\w+);', code))
+    return joins
+
+
+GOTO_LINE = re.compile(r'^\s*(?:(?:else )?if \(.*\)\s*|else\s+|case [^:]+:\s*|default:\s*)?goto (\w+);\s*$')
+
+
+def forward_joins(body, joins):
+    """The join labels every jump to which comes from above, by a line that only jumps (`goto L;`, `if (...) goto L;`,
+    a jump table's `case ...: goto L;`): {label: (its line, the jumps' lines)}. At such a label the state is what the
+    path falling into it (if any) and every jump agree on; a label a jump reaches from below (a loop's) knows nothing."""
+    at, srcs, bad = {}, {}, set()
+    disp, depth, inside = set(), 0, False
+    for k, line in enumerate(body):
+        code = line.split('//')[0]
+        if DISPATCH.match(code):
+            inside, depth = True, 0
+            continue
+        if inside:
+            depth += code.count('{') - code.count('}')
+            if depth <= 0 and '}' in code:
+                inside = False
+            continue
+        m = memview.LABEL.match(code)
+        if m:
+            at[code.strip()[:-1]] = k
+            continue
+        for lab in re.findall(r'goto (\w+);', code):
+            g = GOTO_LINE.match(code)
+            if not g or g.group(1) != lab:
+                bad.add(lab)
+            srcs.setdefault(lab, []).append(k)
+    out = {}
+    for lab in joins:
+        if lab in at and lab not in bad and all(k < at[lab] for k in srcs.get(lab, ())):
+            out[lab] = (at[lab], set(srcs.get(lab, ())))
+    return out
+
+
+def jumps(body):
+    """Every jump outside the resume dispatch: [(its line, its label, whether the line only jumps)], and {label: line}."""
+    out, at, depth, inside = [], {}, 0, False
+    for k, line in enumerate(body):
+        code = line.split('//')[0]
+        if DISPATCH.match(code):
+            inside, depth = True, 0
+            continue
+        if inside:
+            depth += code.count('{') - code.count('}')
+            if depth <= 0 and '}' in code:
+                inside = False
+            continue
+        if memview.LABEL.match(code):
+            at[code.strip()[:-1]] = k
+            continue
+        g = GOTO_LINE.match(code)
+        for lab in re.findall(r'goto (\w+);', code):
+            out.append((k, lab, bool(g) and g.group(1) == lab))
+    return out, at
+
+
+def meet(a, b):
+    """What two states (tuples of {register: value}) agree on."""
+    return tuple({r: v for r, v in x.items() if y.get(r) == v} for x, y in zip(a, b))
+
+
 def linear(src):
     """An expression of registers, constants, +, - and << (`sx(((r[2].uw[0] << 2) + r[2].uw[0]) << 4) + r[17].uw[0])`)
     as ({register: coefficient}, constant), or None for anything else."""
@@ -340,11 +429,16 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
     arrays = {}  # register -> element size: typed from an array object's address (its elements one after the other)
     # the labels some path jumps to: a label only the resume dispatch names (`case 0x...: goto L...;`) follows a call
     # and is reached from it alone (falling through, or resuming), with the registers the call left
-    joins = set()
-    for line in body:
-        code = line.split('//')[0]
-        if not code.strip().startswith('case '):
-            joins.update(re.findall(r'goto (\w+);', code))
+    joins = join_labels(body)
+    fwd = forward_joins(body, joins)
+    fwd_src = {}  # a jump's line -> its label, for the labels fwd merges
+    for lab, (_, ks) in fwd.items():
+        for k_ in ks:
+            fwd_src[k_] = lab
+    incoming = {}  # a label -> what the jumps to it so far agree on
+    jl, jat = jumps(body)
+    snap = {}  # a plain jump's line -> the state there
+    snap_at = {k_ for k_, _, plain in jl if plain}
     # the loops (`for (;;)` and its block, structure.py's): their head is reached from before the loop and from the
     # body's end, so a register the body writes (or, when the body calls out, one calls don't keep) has no type there;
     # what follows the loop is reached from its `break`s, with no more than the head's types
@@ -372,6 +466,35 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in inside) or
                         any(v[3] for v in hits),
                         any(re.search(r'\(call, call\.sp\(\)', b) for b in inside) or any(v[4] for v in hits))
+    # a loop entered by a jump into its body from above: its head is reached from there too (the next time round), so
+    # it knows only what that jump and the path into the `for` agree on; a jump into it from below, nothing
+    entries = {}  # the for line -> the lines of the jumps into its body from outside it (None: one from below / not plain)
+    for k_, (e_, *_r) in loops.items():
+        srcs = []
+        for src, lab, plain in jl:
+            if lab in jat and k_ < jat[lab] < e_ and not k_ <= src <= e_:
+                if src > e_ or not plain:
+                    srcs = None
+                    break
+                srcs.append(src)
+        entries[k_] = srcs
+    heads = {}  # the for line -> its head's state
+    # a label a jump from below reaches inside a loop (the loop's `continue`): every state inside the loop knows no
+    # more than its head, so the head, the jumps from above and the path falling in agree there
+    back = {}  # a label -> the for line of the innermost loop holding it and every jump to it from below
+    for lab, at_ in jat.items():
+        if lab not in joins or lab in fwd:
+            continue
+        srcs = [(src, plain) for src, l_, plain in jl if l_ == lab]
+        if any(src < at_ and not plain for src, plain in srcs):
+            continue
+        below = [src for src, _ in srcs if src >= at_]
+        best = None
+        for k_, (e_, *_r) in loops.items():
+            if k_ < at_ < e_ and all(k_ < src < e_ for src in below) and (best is None or k_ > best):
+                best = k_
+        if best is not None:
+            back[lab] = (best, [src for src, _ in srcs if src < at_])
     # an `if` / `else` block: the code after it is reached through it and around it, so a register keeps a type there
     # only when both paths give it the same one (the block's end and its start agree)
     blocks = {}  # a block's opening line -> its closing line
@@ -399,6 +522,21 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
         if k in loops:
             # (a loop entered by a jump to its test, `goto` just before it: its head is reached from its body's end,
             # with what was known before it but the body's writes)
+            ent = entries.get(k, [])
+            if ent is not None and any(src not in snap for src in ent):
+                ent = None
+            if ent is None:
+                typed = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
+                shifted, arrays, slots, stride, mults, kvals = {}, {}, {}, {}, {}, {}
+            else:
+                got = None if dead else (typed, shifted, arrays, stride, mults, kvals, slots)
+                for src in ent:
+                    got = snap[src] if got is None else meet(got, snap[src])
+                if got is None:
+                    got = ({}, {}, {}, {}, {}, {}, {})
+                keep = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
+                typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in got)
+                typed.update(keep)
             dead = False
             e, writes, calls, stores = loops[k]
             gone = set(writes)
@@ -413,6 +551,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             if stores or (calls and taken):
                 slots = {}
             after[e] = (dict(typed), dict(shifted), dict(arrays), dict(stride), dict(mults), dict(kvals), dict(slots))
+            heads[k] = after[e]
         if k in blocks:
             before[blocks[k]] = (dict(typed), dict(shifted), dict(arrays), dict(stride), dict(mults), dict(kvals),
                                  dict(slots))
@@ -431,8 +570,36 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             typed, shifted, arrays, stride, mults, kvals, slots = after.pop(k)
             dead = False
             continue
+        if k in snap_at:
+            snap[k] = tuple(dict(d) for d in (typed, shifted, arrays, stride, mults, kvals, slots))
+        if k in fwd_src:
+            # (a jump to a label below: what reaches it from here)
+            now = (typed, shifted, arrays, stride, mults, kvals, slots)
+            lab = fwd_src[k]
+            incoming[lab] = meet(incoming[lab], now) if lab in incoming else tuple(dict(d) for d in now)
         if memview.LABEL.match(code):
-            if code.strip()[:-1] in joins or dead:
+            lab = code.strip()[:-1]
+            if lab in fwd and lab in incoming:
+                # reached by jumps from above (and, unless the path ended, by falling in): what they all agree on
+                got = incoming.pop(lab)
+                if not dead:
+                    got = meet(got, (typed, shifted, arrays, stride, mults, kvals, slots))
+                keep = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
+                typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in got)
+                typed.update(keep)
+                dead = False
+            elif lab in back and back[lab][0] in heads and all(src in snap for src in back[lab][1]):
+                # inside a loop, reached from below only from inside it: its head, the jumps from above, the path in
+                got = heads[back[lab][0]]
+                for src in back[lab][1]:
+                    got = meet(got, snap[src])
+                if not dead:
+                    got = meet(got, (typed, shifted, arrays, stride, mults, kvals, slots))
+                keep = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
+                typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in got)
+                typed.update(keep)
+                dead = False
+            elif lab in joins or dead:
                 # (a label after a path's end is reached only from elsewhere: the resume dispatch, a jump)
                 typed = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
                 shifted, arrays, slots = {}, {}, {}
@@ -614,13 +781,33 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 x = int(kx.group(1) or kx.group(4), 16)
                 other = int(kx.group(2) or kx.group(3))
                 if x >= 0x100000 and other in shifted and other not in typed:
-                    hits = [(base, cnt, size, T) for base, cnt, size, T, a_ in objects
+                    hits = [(base, cnt, size, T, a_) for base, cnt, size, T, a_ in objects
                             if cnt > 1 and base <= x < base + size and size & (size - 1) == 0]
                     if OVERLAY[0] <= x < OVERLAY[1]:
-                        hits = [h for h in hits if module in used.get(h[3], ())]
+                        hits = [h for h in hits if module in used.get(h[4], ())]
                     if len(hits) == 1 and (1 << shifted[other]) % hits[0][2] == 0:
-                        base, cnt, size, T = hits[0]
+                        base, cnt, size, T, _ = hits[0]
                         new, newarray = (T, x - base), size
+            if new is None and src.startswith('sx(') and src.endswith(')') and re.search(r'0x[0-9a-f]{6,}', src):
+                # any element size: a fixed address inside an array object's first element plus index terms of one
+                # origin that add up to a multiple of the element's size (`sx(0x1d56de8u + r[16].uw[0])`, r16 = i x 0x4c)
+                tv = terms(src[3:-1])
+                if tv and tv[0] and all(isinstance(x_, int) for x_ in tv[0]):
+                    regs, x = dict(tv[0]), tv[1]
+                    for x_ in [x_ for x_ in regs if x_ in kvals]:
+                        x += regs.pop(x_) * kvals[x_]
+                    parts = {x_: scaled(x_) for x_ in regs}
+                    if regs and not any(x_ in typed for x_ in regs) and len({o_ for _, o_ in parts.values()}) == 1:
+                        kk = sum(regs[x_] * parts[x_][0] for x_ in regs)
+                        hits = [(base, cnt, size, T, a_) for base, cnt, size, T, a_ in objects
+                                if cnt > 1 and base <= x < base + size]
+                        if OVERLAY[0] <= x < OVERLAY[1]:
+                            hits = [h for h in hits if module in used.get(h[4], ())]
+                        if len(hits) == 1 and kk > 0 and kk % hits[0][2] == 0:
+                            base, cnt, size, T, _ = hits[0]
+                            new = (T, x - base)
+                            if size & (size - 1) == 0:
+                                newarray = size
             c = re.match(r'^r\[(\d+)\]$', src)
             p = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] \+ 0x([0-9a-f]+)u?\)$', src)
             w = re.match(r'^(?:sx\()?(?:world\(\)|w)\.(\w+)\)?$', src)
@@ -824,11 +1011,7 @@ def usetypes(body, names, kconst, types):
     assignment, the value is followed forward through copies (one not in an `if` block) to the calls that take it, until
     a label a jump reaches (where another path's value may come in), its last holder's write, or a call that doesn't
     keep it. Every call that takes it must agree."""
-    joins = set()
-    for line in body:
-        code = line.split('//')[0]
-        if not code.strip().startswith('case '):
-            joins.update(re.findall(r'goto (\w+);', code))
+    joins = join_labels(body)
     out = {}
     lams = lambdas(body)
     for j, line in enumerate(body):
@@ -896,11 +1079,7 @@ def infer(out):
         for i, (k, m) in enumerate(starts):
             end = starts[i + 1][0] if i + 1 < len(starts) else len(lines)
             body = lines[k:end]
-            joins = set()
-            for line in body:
-                code = line.split('//')[0]
-                if not code.strip().startswith('case '):
-                    joins.update(re.findall(r'goto (\w+);', code))
+            joins = join_labels(body)
             keyed = {}
             for j, line in enumerate(body):
                 code = line.split('//')[0]
@@ -964,6 +1143,10 @@ def main(args):
             for a in re.findall(r'\b(\w+)\(call\.ram[,)]', line.split('//')[0]):
                 if a in acc and module:
                     used.setdefault(a, set()).add(module)
+    # a view's object in an overlay says so on its constant (`// 128 of them, in the title overlay`): its module's
+    for k_, mod_ in re.findall(r'constexpr uint32_t (k\w+) = 0x[0-9a-fA-F]+; // [^\n]*\bin the (\w+) overlay', text):
+        for a_ in re.findall(r'inline \w+ &(\w+)\(uint8_t \*ram[^)]*\) \{ return \*Ptr<\w+>\{ram, %s\b' % k_, text):
+            used.setdefault(a_, set()).add(mod_)
     counts = {'field': 0, 'cast': 0, 'raw': 0}
     names = routine_names()
     changed = {}

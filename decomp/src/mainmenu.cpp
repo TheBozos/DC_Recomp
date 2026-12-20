@@ -3898,7 +3898,7 @@ namespace dc::game
                 L1f8878:
                     r[17].ud[0] = 0x50;
                 }
-                r[8].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[10].uw[0] + 0x5)));
+                r[8].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[10].uw[0])));
                 r[1].ud[0] = sd(r[20].ud[0]) < sd(r[8].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] == 0)
                 {
@@ -4915,8 +4915,8 @@ namespace dc::game
         r[3].ud[0] = sx(r[8].uw[0] + (((r[7].uw[0] << 5) - r[7].uw[0]) << 3));
         if (r[3].ud[0] != 0)
         {
-            f[22] = word(call, r[3].uw[0] + 0x10);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xc)));
+            f[22] = DC_MEMBER(WeaponHave, whp, call.ram, r[3].uw[0] + 0x10);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, maxWhp, call.ram, r[3].uw[0] + 0xc)));
             f[23] = bozo::ps2f::fromInt(r[2].uw[0]);
             r[2].ud[0] = 0x3f800000;
             f[0] = r[2].uw[0];
@@ -4930,13 +4930,13 @@ namespace dc::game
         L1f4974:
             r[20].ud[0] = sx(r[6].uw[0] << 2);
             r[2].ud[0] = sx(r[20].uw[0] + r[19].uw[0]);
-            f[12] = word(call, r[2].uw[0] + 0x4304);
+            f[12] = DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0] + 0x4304);
             if (call.callGuest(8, 0x1110b0, 0x1f4988)) // fptosi
                 return;
         L1f4988:
             r[18] = r[2];
             r[2].ud[0] = sx(r[20].uw[0] + r[19].uw[0]);
-            f[12] = word(call, r[2].uw[0] + 0x42ec);
+            f[12] = DC_ELEMENT(CDngStatusData, waterMax, call.ram, r[2].uw[0] + 0x42ec);
             if (call.callGuest(8, 0x1110b0, 0x1f499c)) // fptosi
                 return;
         L1f499c:
@@ -5201,8 +5201,8 @@ namespace dc::game
         r[3].ud[0] = sx(r[7].uw[0] + (((r[6].uw[0] << 5) - r[6].uw[0]) << 3));
         if (r[3].ud[0] != 0)
         {
-            f[1] = word(call, r[3].uw[0] + 0x10);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xc)));
+            f[1] = DC_MEMBER(WeaponHave, whp, call.ram, r[3].uw[0] + 0x10);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, maxWhp, call.ram, r[3].uw[0] + 0xc)));
             f[2] = bozo::ps2f::fromInt(r[2].uw[0]);
             r[2].ud[0] = 0x3f800000;
             f[0] = r[2].uw[0];
@@ -9990,7 +9990,7 @@ namespace dc::game
             r[3].ud[0] = sx(world().mesAbsDrawOff);
             if (r[3].ud[0] == 0)
             {
-                r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x16d4));
+                r[2].ud[0] = sx(DC_FIELD(ClsMes, alpha, call.ram, r[19].uw[0]));
                 r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {

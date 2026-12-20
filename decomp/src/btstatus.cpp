@@ -964,8 +964,8 @@ namespace dc::game
                 goto L1b1d6c;
             L1b1d00:
                 r[3].ud[0] = sx((r[3].uw[0] << 2) + r[6].uw[0]);
-                r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8)) | r[4].ud[0];
-                word(call, r[3].uw[0] + 0x42c8) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8)) | r[4].ud[0];
+                DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8) = r[2].uw[0];
                 r[4].ud[0] = 0x6b;
                 r[5].ud[0] = sx(0xffffffff);
                 r[6] = {};
@@ -976,11 +976,11 @@ namespace dc::game
             L1b1d30:
                 r[3].ud[0] = sx((r[3].uw[0] << 2) + r[6].uw[0]);
                 r[5].ud[0] = sx(r[3].uw[0] + 0x42c8);
-                r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8)) & 0x1c;
+                r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8)) & 0x1c;
                 if (r[3].ud[0] == 0)
                 {
-                    r[2].ud[0] = sx(word(call, r[5].uw[0])) | r[4].ud[0];
-                    word(call, r[5].uw[0]) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0])) | r[4].ud[0];
+                    DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0]) = r[2].uw[0];
                     r[4].ud[0] = 0x6b;
                     r[5].ud[0] = sx(0xffffffff);
                     r[6] = {};
@@ -2534,7 +2534,7 @@ namespace dc::game
                 r[2] = {};
                 goto L1af95c;
             }
-            r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
+            r[3].ud[0] = sx(DC_MEMBER(CDungeonParts, hasHealZone, call.ram, r[18].uw[0] + 0x18));
             r[2] = {};
             if (r[3].ud[0] == 0) r[2].ud[0] = 0;
         }

@@ -452,8 +452,8 @@ namespace dc::game
         word(call, r[2].uw[0]) = r[21].uw[0];
         r[2].ud[0] = arg(0x120);
         word(call, r[2].uw[0]) = r[22].uw[0];
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x4e3c));
-        r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, r[16].uw[0] + 0x4e40))) ? 1 : 0;
+        r[3].ud[0] = sx(DC_FIELD(CTextureManager, bufUsed, call.ram, r[16].uw[0]));
+        r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(CTextureManager, bufSize, call.ram, r[16].uw[0]))) ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = 0x2a0000;
@@ -467,7 +467,7 @@ namespace dc::game
         }
         r[2].ud[0] = arg(0x120);
         r[3].ud[0] = sx(word(call, r[2].uw[0]));
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+        r[2].ud[0] = sx(DC_FIELD(CTextureManager, vramLimit, call.ram, r[16].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -523,7 +523,7 @@ namespace dc::game
             }
         }
         r[3].ud[0] = 0xc3;
-        word(call, r[16].uw[0]) = 0xc3;
+        DC_FIELD(CTextureManager, lastRecord, call.ram, r[16].uw[0]) = 0xc3;
     done:
         call.close(0x150, saves);
     }

@@ -106,10 +106,10 @@ namespace dc::game
                 r[5].ud[0] = sx(world().dunCollision);
                 r[4].ud[0] = 0xa;
                 r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
-                DC_MEMBER(CollisionEntry, word70, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]) + 0x70) = r[4].uw[0];
+                DC_MEMBER(CollisionEntry, hitTimer, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]) + 0x70) = r[4].uw[0];
                 r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
                 r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]);
-                DC_MEMBER(CollisionEntry, word74, call.ram, r[2].uw[0] + 0x74) = r[4].uw[0];
+                DC_MEMBER(CollisionEntry, hitInterval, call.ram, r[2].uw[0] + 0x74) = r[4].uw[0];
             }
             r[2].ud[0] = 0x3f800000;
             f[0] = r[2].uw[0];

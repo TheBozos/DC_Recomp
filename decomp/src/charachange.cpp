@@ -1124,7 +1124,7 @@ namespace dc::game
                                         r[2] = {};
                                         goto L229720;
                                     L22948c:
-                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x4)));
+                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
                                         if (r[5].ud[0] != r[2].ud[0])
                                         {
                                             if (call.callGuest(8, 0x22cef0, 0x2294a0)) // ComMenuSePlay

@@ -1533,19 +1533,19 @@ namespace dc::game
             r[3].ud[0] = r[16].ud[0] & 0x1;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, half00, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, drawFlags, call.ram, r[17].uw[0])));
                 half(call, r[4].uw[0] + 0xb0) = static_cast<uint16_t>(r[3].uw[0]);
             }
             r[3].ud[0] = r[16].ud[0] & 0x2;
             if (r[3].ud[0] != 0)
             {
-                f[0] = DC_FIELD(FrameAttributes, word04, call.ram, r[17].uw[0]);
+                f[0] = DC_FIELD(FrameAttributes, attrFloat, call.ram, r[17].uw[0]);
                 word(call, r[4].uw[0] + 0xb4) = f[0];
             }
             r[3].ud[0] = r[16].ud[0] & 0x4;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte08, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, scissor, call.ram, r[17].uw[0])));
                 byte(call, r[4].uw[0] + 0xb8) = static_cast<uint8_t>(r[3].uw[0]);
             }
             r[3].ud[0] = r[16].ud[0] & 0x8;
@@ -1557,19 +1557,19 @@ namespace dc::game
             r[3].ud[0] = r[16].ud[0] & 0x10;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte0A, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, visualDirty, call.ram, r[17].uw[0])));
                 byte(call, r[4].uw[0] + 0xba) = static_cast<uint8_t>(r[3].uw[0]);
             }
             r[3].ud[0] = r[16].ud[0] & 0x20;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte0B, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, renderBit, call.ram, r[17].uw[0])));
                 byte(call, r[4].uw[0] + 0xbb) = static_cast<uint8_t>(r[3].uw[0]);
             }
             r[3].ud[0] = r[16].ud[0] & 0x40;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte0C, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, renderByte, call.ram, r[17].uw[0])));
                 byte(call, r[4].uw[0] + 0xbc) = static_cast<uint8_t>(r[3].uw[0]);
             }
             r[3].ud[0] = r[16].ud[0] & 0x80;
@@ -1587,7 +1587,7 @@ namespace dc::game
             r[3].ud[0] = r[16].ud[0] & 0x200;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte14, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, ownLight, call.ram, r[17].uw[0])));
                 byte(call, r[4].uw[0] + 0xc4) = static_cast<uint8_t>(r[3].uw[0]);
             }
             r[3].ud[0] = r[16].ud[0] & 0x400;
@@ -1599,19 +1599,19 @@ namespace dc::game
             r[3].ud[0] = r[16].ud[0] & 0x800;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, half50, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, alphaRef, call.ram, r[17].uw[0])));
                 half(call, r[4].uw[0] + 0x100) = static_cast<uint16_t>(r[3].uw[0]);
             }
             r[3].ud[0] = r[16].ud[0] & 0x1000;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte54, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, zWrite, call.ram, r[17].uw[0])));
                 byte(call, r[4].uw[0] + 0x104) = static_cast<uint8_t>(r[3].uw[0]);
             }
             r[3].ud[0] = r[16].ud[0] & 0x2000;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, half56, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, renderAttr, call.ram, r[17].uw[0])));
                 half(call, r[4].uw[0] + 0x106) = static_cast<uint16_t>(r[3].uw[0]);
             }
             r[3].ud[0] = r[16].ud[0] & 0x4000;
@@ -1623,14 +1623,14 @@ namespace dc::game
             r[3].ud[0] = r[16].ud[0] & 0x8000;
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, half52, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FrameAttributes, blend, call.ram, r[17].uw[0])));
                 half(call, r[4].uw[0] + 0x102) = static_cast<uint16_t>(r[3].uw[0]);
             }
             r[3].ud[0] = 0x10000;
             r[3].ud[0] = r[16].ud[0] & r[3].ud[0];
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, byte55, call.ram, r[17].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(FrameAttributes, zAlways, call.ram, r[17].uw[0])));
                 byte(call, r[4].uw[0] + 0x105) = static_cast<uint8_t>(r[3].uw[0]);
             }
         }
@@ -1843,10 +1843,10 @@ namespace dc::game
         dword(call, call.sp() + 0x2d8) = dword(call, call.gpRelative(-0x7418));
         r[3].ud[0] = sx(call.sp() + 0x2e0);
         dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, billboard, call.ram, r[4].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.billboard, call.ram, r[4].uw[0])));
         if (r[2].ud[0] != 0)
         {
-            DC_FIELD(CFrameVu1, matrixValid, call.ram, r[18].uw[0]) = 0;
+            DC_FIELD(CFrameVu1, frame.matrixValid, call.ram, r[18].uw[0]) = 0;
             r[5].ud[0] = sx(call.sp() + 0x1c0);
             if (call.callGuest(8, 0x128d60, 0x12949c)) // CFrame::GetWorldPosition
                 return;
@@ -1871,7 +1871,7 @@ namespace dc::game
                 return;
         L1294d8:
             f[23] = f[0];
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, billboard, call.ram, r[18].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.billboard, call.ram, r[18].uw[0])));
             r[2].ud[0] = r[3].ud[0] & 0x2;
             if (r[2].ud[0] != 0)
             {
@@ -1902,7 +1902,7 @@ namespace dc::game
                     word(call, call.sp() + 0xa8) = f[0];
                 }
             }
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, billboard, call.ram, r[18].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.billboard, call.ram, r[18].uw[0])));
             r[2].ud[0] = r[3].ud[0] & 0x2;
             if (r[2].ud[0] != 0)
             {
@@ -2021,11 +2021,11 @@ namespace dc::game
             sq(call.ram, (r[18].uw[0] + 0x160), &r[7]);
             sq(call.ram, (r[18].uw[0] + 0x170), &r[8]);
             sq(call.ram, (r[18].uw[0] + 0x180), &r[9]);
-            r[2].ud[0] = sx(DC_FIELD(CFrameVu1, child, call.ram, r[18].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[18].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 word(call, r[2].uw[0] + 0x240) = 0;
-                r[3].ud[0] = sx(DC_FIELD(CFrameVu1, child, call.ram, r[18].uw[0]));
+                r[3].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[18].uw[0]));
                 r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x13c));
                 if (r[2].ud[0] != 0)
                 {
@@ -2046,7 +2046,7 @@ namespace dc::game
                 }
             }
             r[2].ud[0] = 1;
-            DC_FIELD(CFrameVu1, matrixValid, call.ram, r[18].uw[0]) = r[2].uw[0];
+            DC_FIELD(CFrameVu1, frame.matrixValid, call.ram, r[18].uw[0]) = r[2].uw[0];
         }
         else
         {
@@ -2055,7 +2055,7 @@ namespace dc::game
                 return;
         }
     L129768:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, drawFlags, call.ram, r[18].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.drawFlags, call.ram, r[18].uw[0])));
         r[2].ud[0] = r[3].ud[0] & 0x1;
         if (r[2].ud[0] == 0)
         {
@@ -2080,10 +2080,10 @@ namespace dc::game
         r[2].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, drawFlags, call.ram, r[18].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.drawFlags, call.ram, r[18].uw[0])));
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, boxTest, call.ram, r[18].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.boxTest, call.ram, r[18].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
                     r[5].ud[0] = sx(call.sp() + 0xe0);
@@ -2270,7 +2270,7 @@ namespace dc::game
                     {
                     L129a9c:
                         r[21] = {};
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, visualDirty, call.ram, r[18].uw[0])));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0])));
                         if (r[2].ud[0] != 0)
                         {
                             r[2].ud[0] = 0x40000000;
@@ -2390,7 +2390,7 @@ namespace dc::game
             }
         }
     L129c20:
-        f[0] = word(call, r[18].uw[0] + 0xb4);
+        f[0] = DC_FIELD(CFrameVu1, frame.attr.attrFloat, call.ram, r[18].uw[0]);
         DC_FIELD(MgRenderInfo, word31C, call.ram, r[16].uw[0]) = f[0];
         r[2].ud[0] = 0 < r[19].ud[0] ? 1 : 0;
         if (r[2].ud[0] != 0)
@@ -2399,67 +2399,67 @@ namespace dc::game
         }
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = 0 < static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xb8))) ? 1 : 0;
+            r[2].ud[0] = 0 < static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.scissor, call.ram, r[18].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = 0 < sx(DC_FIELD(MgRenderInfo, scissorForce, call.ram, r[16].uw[0])) ? 1 : 0;
             }
         }
         r[2].ud[0] = r[2].ud[0] & 0xff;
-        DC_FIELD(MgRenderInfo, word314, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xbc)));
+        DC_FIELD(MgRenderInfo, scissor, call.ram, r[16].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.renderByte, call.ram, r[18].uw[0])));
         DC_FIELD(MgRenderInfo, word324, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x106)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.renderAttr, call.ram, r[18].uw[0])));
         DC_FIELD(MgRenderInfo, frameAttrM, call.ram, r[16].uw[0]) = r[2].uw[0];
-        DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = sd(r[20].ud[0]) < 8 ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xba)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0])));
             if (r[2].ud[0] == 0)
                 goto L129c98;
         }
-        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0])) | 0x1;
-        DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0])) | 0x1;
+        DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0]) = r[2].uw[0];
     L129c98:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xba)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0])));
         if (r[2].ud[0] != 0)
         {
             r[21].ud[0] = 1;
         }
-        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, word314, call.ram, r[16].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, scissor, call.ram, r[16].uw[0]));
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0])) | 0x2;
-            DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0])) | 0x2;
+            DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0]) = r[2].uw[0];
         }
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xbb)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.renderBit, call.ram, r[18].uw[0])));
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0])) | 0x4;
-            DC_FIELD(MgRenderInfo, word310, call.ram, r[16].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0])) | 0x4;
+            DC_FIELD(MgRenderInfo, drawFlags, call.ram, r[16].uw[0]) = r[2].uw[0];
         }
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x260));
+        r[2].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
         if (r[2].ud[0] != 0)
         {
             if (r[21].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xb0)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.drawFlags, call.ram, r[18].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[16].uw[0]));
                     if (r[2].ud[0] == 0)
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x100)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.alphaRef, call.ram, r[18].uw[0])));
                         if (sd(r[2].ud[0]) >= 0)
                         {
-                            r[2].ud[0] = byte(call, r[18].uw[0] + 0x100);
+                            r[2].ud[0] = static_cast<uint8_t>(DC_FIELD(CFrameVu1, frame.attr.alphaRef, call.ram, r[18].uw[0]));
                             r[4].ud[0] = half(call, call.sp() + 0x2d8);
                             r[3].ud[0] = sx(r[2].uw[0] << 4);
                             r[2].ud[0] = (r[4].ud[0] & sx(0xfffff00f)) | r[3].ud[0];
                             half(call, call.sp() + 0x2d8) = static_cast<uint16_t>(r[2].uw[0]);
                         }
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0x105)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.zAlways, call.ram, r[18].uw[0])));
                         if (r[2].ud[0] != 0)
                         {
                             r[4].ud[0] = byte(call, call.sp() + 0x2da);
@@ -2471,14 +2471,14 @@ namespace dc::game
                             r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff9)) | r[3].ud[0];
                             byte(call, call.sp() + 0x2da) = static_cast<uint8_t>(r[2].uw[0]);
                         }
-                        r[2].ud[0] = 0 < static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0x104))) ? 1 : 0;
+                        r[2].ud[0] = 0 < static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.zWrite, call.ram, r[18].uw[0]))) ? 1 : 0;
                         r[4].ud[0] = byte(call, call.sp() + 0x2e4);
                         r[3].ud[0] = (r[2].ud[0] ^ 0x1) & 0x1;
                         r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
                         byte(call, call.sp() + 0x2e4) = static_cast<uint8_t>(r[2].uw[0]);
                         r[3].ud[0] = sx(call.sp() + 0x2e8);
                         dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x7408));
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x102)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.blend, call.ram, r[18].uw[0])));
                         if (r[2].ud[0] != 0)
                         {
                             if (sd(r[2].ud[0]) > 0)
@@ -2499,7 +2499,7 @@ namespace dc::game
                                 r[2].ud[0] = (r[4].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
                                 byte(call, call.sp() + 0x2e8) = static_cast<uint8_t>(r[2].uw[0]);
                             }
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x102)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.blend, call.ram, r[18].uw[0])));
                             if (sd(r[2].ud[0]) < 0)
                             {
                                 r[4].ud[0] = byte(call, call.sp() + 0x2e8);
@@ -2529,14 +2529,14 @@ namespace dc::game
                         r[2].ud[0] = sx(r[2].uw[0] << 2);
                         r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
                     }
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xc4)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.ownLight, call.ram, r[18].uw[0])));
                     if (r[2].ud[0] == 0)
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xe1)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.lightsToAmbient, call.ram, r[18].uw[0])));
                         if (r[2].ud[0] == 0)
                             goto L129fa8;
                     }
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xe1)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.lightsToAmbient, call.ram, r[18].uw[0])));
                     if (r[2].ud[0] != 0)
                     {
                         word(call, call.sp() + 0x2c0) = DC_FIELD(MgRenderInfo, light0ColorR, call.ram, r[16].uw[0]);
@@ -2584,24 +2584,24 @@ namespace dc::game
                         lq(call.ram, (r[16].uw[0] + 0x190), &r[3]);
                         r[2].ud[0] = sx(call.sp() + 0x1a0);
                         sq(call.ram, r[2].uw[0], &r[3]);
-                        DC_FIELD(MgRenderInfo, ambientR, call.ram, r[16].uw[0]) = word(call, r[18].uw[0] + 0xd0);
-                        DC_FIELD(MgRenderInfo, ambientG, call.ram, r[16].uw[0]) = word(call, r[18].uw[0] + 0xd4);
-                        f[0] = word(call, r[18].uw[0] + 0xd8);
+                        DC_FIELD(MgRenderInfo, ambientR, call.ram, r[16].uw[0]) = DC_FIELD(CFrameVu1, frame.attr.ambientR, call.ram, r[18].uw[0]);
+                        DC_FIELD(MgRenderInfo, ambientG, call.ram, r[16].uw[0]) = DC_FIELD(CFrameVu1, frame.attr.ambientG, call.ram, r[18].uw[0]);
+                        f[0] = DC_FIELD(CFrameVu1, frame.attr.ambientB, call.ram, r[18].uw[0]);
                         DC_FIELD(MgRenderInfo, ambientB, call.ram, r[16].uw[0]) = f[0];
                     }
                 L129fa8:
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xba)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0])));
                     if (r[2].ud[0] != 0)
                     {
-                        r[4].ud[0] = sx(word(call, r[18].uw[0] + 0x260));
+                        r[4].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
                         r[5] = {};
                         r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0x8) + 0x14));
                         if (call.callGuest(8, r[25].uw[0], 0x129fcc))
                             return;
                     }
                 L129fcc:
-                    byte(call, r[18].uw[0] + 0xba) = static_cast<uint8_t>(0);
-                    r[4].ud[0] = sx(word(call, r[18].uw[0] + 0x260));
+                    DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[18].uw[0]) = static_cast<uint8_t>(0);
+                    r[4].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
                     r[5] = r[17];
                     r[6].ud[0] = sx(call.sp() + 0xa0);
                     r[7] = r[16];
@@ -2614,10 +2614,10 @@ namespace dc::game
                         return;
                 L12a000:
                     r[17].ud[0] = sx(r[17].uw[0] + (r[2].uw[0] << 2));
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xc4)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.ownLight, call.ram, r[18].uw[0])));
                     if (r[2].ud[0] == 0)
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xe1)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, frame.attr.lightsToAmbient, call.ram, r[18].uw[0])));
                         if (r[2].ud[0] == 0)
                             goto L12a03c;
                     }
@@ -2646,10 +2646,10 @@ namespace dc::game
                 }
             }
         }
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xb0))) & 0x2;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.drawFlags, call.ram, r[18].uw[0]))) & 0x2;
         if (r[2].ud[0] == 0)
         {
-            r[18].ud[0] = sx(word(call, r[18].uw[0] + 0x138));
+            r[18].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[18].uw[0]));
             goto L12a0c0;
             for (;;)
             {
@@ -3035,7 +3035,7 @@ namespace dc::game
     L12a278:
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a1150;
-        DC_FIELD(CFrameVu1, vtable, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(CFrameVu1, frame.vtable, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[4] = r[16];
         if (call.callGuest(8, 0x12a230, 0x12a290)) // CFrameVu1::Initialize
             return;
@@ -3183,7 +3183,7 @@ namespace dc::game
         r[4] = r[18];
         r[5].ud[0] = sx(DC_FIELD(Vif1Packet, current, call.ram, r[17].uw[0]));
         r[6] = r[16];
-        r[25].ud[0] = sx(word(call, DC_FIELD(CFrameVu1, vtable, call.ram, r[18].uw[0]) + 0x8));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CFrameVu1, frame.vtable, call.ram, r[18].uw[0]) + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x12a158))
             return;
     L12a158:

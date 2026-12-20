@@ -482,15 +482,15 @@ namespace dc::game
         if (call.callGuest(8, 0x1f3da0, 0x1fc444)) // GetDefaultWeaponNo
             return;
     defaulted:
-        r[3].ud[0] = shalf(call, r[19].uw[0] + 0xc);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[19].uw[0]))));
         f[1] = bozo::fmul(call.ctx, gpWord(call, kTenth), bozo::ps2f::fromInt(r[3].uw[0]));
-        f[0] = word(call, r[19].uw[0] + 0x10);
+        f[0] = DC_FIELD(WeaponHave, whp, call.ram, r[19].uw[0]);
         {
             const bool le = bozo::ps2f::le(f[0], f[1]);
             call.leaveCondition(le);
             if (!le)
             {
-                r[3].ud[0] = shalf(call, r[19].uw[0]);
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[19].uw[0]))));
                 if (r[3].ud[0] != r[2].ud[0])
                     goto repair;
             }
@@ -783,7 +783,7 @@ namespace dc::game
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, r[2].uw[0] + 0x4340)));
             r[4].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
             r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
             r[3].ud[0] = sx(r[17].uw[0] + 0x1);
             if (r[3].ud[0] == r[2].ud[0])
             {

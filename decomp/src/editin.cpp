@@ -1757,7 +1757,7 @@ namespace dc::game
             r[4].ud[0] = sx(((r[4].uw[0] << 2) - r[4].uw[0]) << 5);
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d4d6a0u + r[4].uw[0]);
-            word(call, r[5].uw[0] + 0x14) = word(call, r[3].uw[0]);
+            word(call, r[5].uw[0] + 0x14) = DC_MEMBER(CMapParts, frame, call.ram, r[3].uw[0]);
             r[3].ud[0] = sx(r[17].uw[0] + w.mapRecords);
             r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
             if (sd(r[6].ud[0]) > 0)

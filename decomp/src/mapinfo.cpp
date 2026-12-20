@@ -2233,11 +2233,11 @@ namespace dc::game
             if (call.callGuest(8, 0x1574f0, 0x1a0e98)) // CMapObject::GetCollisionFrame
                 return;
         L1a0e98:
-            word(call, r[18].uw[0] + 0xd0) = r[2].uw[0];
+            DC_MEMBER(CMapParts, collisionFrame, call.ram, r[18].uw[0] + 0xd0) = r[2].uw[0];
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            word(call, r[18].uw[0] + 0xd4) = word(call, (DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34) + r[17].uw[0]) + 0xd4);
+            DC_MEMBER(CMapParts, extraModelA, call.ram, r[18].uw[0] + 0xd4) = word(call, (DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34) + r[17].uw[0]) + 0xd4);
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            word(call, r[18].uw[0] + 0xd8) = word(call, (DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34) + r[17].uw[0]) + 0xd8);
+            DC_MEMBER(CMapParts, extraModelB, call.ram, r[18].uw[0] + 0xd8) = word(call, (DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34) + r[17].uw[0]) + 0xd8);
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             r[2].ud[0] = sx(DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34));
             r[20].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
@@ -2263,13 +2263,13 @@ namespace dc::game
             L1a0f20:
                 r[2].ud[0] = sx(word(call, r[20].uw[0] + 0xdc));
             }
-            word(call, r[18].uw[0] + 0xdc) = r[2].uw[0];
+            DC_MEMBER(CMapParts, collisionFrame2, call.ram, r[18].uw[0] + 0xdc) = r[2].uw[0];
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            word(call, r[18].uw[0] + 0x104) = word(call, (DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34) + r[17].uw[0]) + 0x104);
+            DC_MEMBER(CMapParts, subFrame, call.ram, r[18].uw[0] + 0x104) = word(call, (DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34) + r[17].uw[0]) + 0x104);
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            word(call, r[18].uw[0] + 0xe8) = word(call, (r[17].uw[0] + DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34)) + 0xe8);
+            DC_MEMBER(CMapParts, index, call.ram, r[18].uw[0] + 0xe8) = word(call, (r[17].uw[0] + DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34)) + 0xe8);
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            word(call, r[18].uw[0] + 0x118) = word(call, (r[17].uw[0] + DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34)) + 0x118);
+            DC_MEMBER(CMapParts, partsKind, call.ram, r[18].uw[0] + 0x118) = word(call, (r[17].uw[0] + DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34)) + 0x118);
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             r[2].ud[0] = sx(r[17].uw[0] + DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34));
             lq(call.ram, (r[2].uw[0] + 0x130), &r[3]);

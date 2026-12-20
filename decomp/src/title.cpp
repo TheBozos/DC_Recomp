@@ -4377,10 +4377,10 @@ namespace dc::game
         DC_FIELD(CCursol, arrived, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         goto L1dd4d94;
     L1dd4d90:
-        byte(call, r[4].uw[0] + 0x20) = static_cast<uint8_t>(0);
+        DC_FIELD(CCursol, arrived, call.ram, r[4].uw[0]) = static_cast<uint8_t>(0);
     L1dd4d94:
-        f[0] = word(call, r[4].uw[0] + 0x4);
-        f[2] = word(call, r[4].uw[0]);
+        f[0] = DC_FIELD(CCursol, targetY, call.ram, r[4].uw[0]);
+        f[2] = DC_FIELD(CCursol, posY, call.ram, r[4].uw[0]);
         {
             const bool c = bozo::ps2f::lt(f[0], f[2]);
             call.leaveCondition(c);
@@ -4388,9 +4388,9 @@ namespace dc::game
                 goto L1dd4e08;
         }
         f[1] = bozo::fsub(call.ctx, f[2], f[0]);
-        word(call, r[4].uw[0]) = bozo::fsub(call.ctx, f[2], bozo::fdiv(call.ctx, f[1], 0x40800000u));
-        f[2] = word(call, r[4].uw[0] + 0x4);
-        f[1] = bozo::fsub(call.ctx, word(call, r[4].uw[0]), f[2]);
+        DC_FIELD(CCursol, posY, call.ram, r[4].uw[0]) = bozo::fsub(call.ctx, f[2], bozo::fdiv(call.ctx, f[1], 0x40800000u));
+        f[2] = DC_FIELD(CCursol, targetY, call.ram, r[4].uw[0]);
+        f[1] = bozo::fsub(call.ctx, DC_FIELD(CCursol, posY, call.ram, r[4].uw[0]), f[2]);
         r[2].ud[0] = 0x3f800000;
         f[0] = r[2].uw[0];
         {
@@ -4399,14 +4399,14 @@ namespace dc::game
             if (!c)
                 goto L1dd4e04;
         }
-        word(call, r[4].uw[0]) = f[2];
+        DC_FIELD(CCursol, posY, call.ram, r[4].uw[0]) = f[2];
         r[2].ud[0] = 1;
-        byte(call, r[4].uw[0] + 0x20) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(CCursol, arrived, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         goto L1dd4e08;
     L1dd4e04:
-        byte(call, r[4].uw[0] + 0x20) = static_cast<uint8_t>(0);
+        DC_FIELD(CCursol, arrived, call.ram, r[4].uw[0]) = static_cast<uint8_t>(0);
     L1dd4e08:
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1c));
+        r[3].ud[0] = sx(DC_FIELD(CCursol, selected, call.ram, r[4].uw[0]));
         r[2].ud[0] = 4;
         if (r[3].ud[0] == r[2].ud[0])
             goto L1dd500c;
@@ -4423,172 +4423,172 @@ namespace dc::game
                 {
                     goto L1dd5074;
                 }
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]));
                 r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-                    word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+                    DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]) = r[2].uw[0];
                 }
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                    word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+                    DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]) = r[2].uw[0];
                 }
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                    word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+                    DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]) = r[2].uw[0];
                 }
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                    word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+                    DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]) = r[2].uw[0];
                 }
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]));
                 if (sd(r[2].ud[0]) <= 0)
                     goto L1dd5074;
                 r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]) = r[2].uw[0];
                 goto L1dd5074;
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]));
             r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-                word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]));
             if (sd(r[2].ud[0]) <= 0)
                 goto L1dd5074;
             r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-            word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+            DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]) = r[2].uw[0];
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]));
             r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-                word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+            r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+                DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]) = r[2].uw[0];
                 goto L1dd5074;
             L1dd4f9c:
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                    word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+                    DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]) = r[2].uw[0];
                 }
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                    word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+                    DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]) = r[2].uw[0];
                 }
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                    word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+                    DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]) = r[2].uw[0];
                 }
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]));
                 r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-                    word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+                    DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]) = r[2].uw[0];
                 }
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+                r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                    word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+                    DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]) = r[2].uw[0];
                     goto L1dd5074;
                 L1dd500c:
-                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+                    r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]));
                     if (sd(r[2].ud[0]) > 0)
                     {
                         r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                        word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+                        DC_FIELD(CCursol, rowLevel0, call.ram, r[4].uw[0]) = r[2].uw[0];
                     }
-                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+                    r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]));
                     if (sd(r[2].ud[0]) > 0)
                     {
                         r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                        word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+                        DC_FIELD(CCursol, rowLevel1, call.ram, r[4].uw[0]) = r[2].uw[0];
                     }
-                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+                    r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]));
                     if (sd(r[2].ud[0]) > 0)
                     {
                         r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                        word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+                        DC_FIELD(CCursol, rowLevel2, call.ram, r[4].uw[0]) = r[2].uw[0];
                     }
-                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+                    r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]));
                     if (sd(r[2].ud[0]) > 0)
                     {
                         r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-                        word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+                        DC_FIELD(CCursol, rowLevel3, call.ram, r[4].uw[0]) = r[2].uw[0];
                     }
-                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+                    r[2].ud[0] = sx(DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]));
                     r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
                     if (r[1].ud[0] != 0)
                     {
                         r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-                        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+                        DC_FIELD(CCursol, rowLevel4, call.ram, r[4].uw[0]) = r[2].uw[0];
                     }
                 }
             }
         }
     L1dd5074:
-        f[1] = word(call, r[4].uw[0] + 0x4);
-        f[0] = word(call, r[4].uw[0]);
+        f[1] = DC_FIELD(CCursol, targetY, call.ram, r[4].uw[0]);
+        f[0] = DC_FIELD(CCursol, posY, call.ram, r[4].uw[0]);
         {
             const bool c = bozo::ps2f::eq(f[1], f[0]);
             call.leaveCondition(c);

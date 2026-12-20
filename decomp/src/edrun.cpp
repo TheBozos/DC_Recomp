@@ -1616,7 +1616,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[4] = r[16];
             r[5].ud[0] = sx(0xffffffff);
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0x2b8) + 0x8));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CCamera, vtable, call.ram, r[16].uw[0]) + 0x8));
             if (call.callGuest(8, r[25].uw[0], 0x191fb8))
                 return;
         L191fb8:

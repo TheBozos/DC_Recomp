@@ -6659,7 +6659,7 @@ namespace dc::game
         f[12] = bozo::fadd(call.ctx, f[0], f[1]);
         goto L240f1c;
     L240ee4:
-        f[3] = bozo::ps2f::fromInt(word(call, r[4].uw[0] + 0x10));
+        f[3] = bozo::ps2f::fromInt(DC_FIELD(CFish, minFP, call.ram, r[4].uw[0]));
         f[2] = bozo::fmul(call.ctx, f[3], bozo::fsub(call.ctx, f[4], f[2]));
         r[2].ud[0] = 0x3f000000;
         f[1] = r[2].uw[0];

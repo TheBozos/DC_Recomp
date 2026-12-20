@@ -836,8 +836,16 @@ the address as the original forms it, named), an array view's element (an index 
 size), a pointer member's load, a stack word a typed register was stored to (while nothing overwrites it, and across
 a call only where the routine passes no stack address on), and, with `--uses`, a value a later call takes as a typed
 argument (followed from its assignment through copies to every call that takes it, all agreeing, with no label a jump
-reaches between). A label a jump reaches forgets every type (a resume label, named only by the
-resume dispatch, follows its call and keeps the saved registers'), a call the registers it doesn't keep. A
+reaches between). A label only jumps from above reach (`goto L;`, `if (...) goto L;`, a jump table's `case ...:
+goto L;`) keeps what they and the path falling into it all agree on; one a jump from below reaches (a loop's) forgets
+every type (a resume label, named only by the resume dispatch, `switch (call.from)`, follows its call and keeps the
+saved registers'), a call the registers it doesn't keep. A path ends at a `goto`, `return`, `break` or `continue`:
+after a block that ends so, the state from before it. A lambda's body (a hand-written routine's) is walked on its own,
+and a call to it writes what its body writes. An address an access forms itself (`half(call, ((DC_FIELD(ClsMes,
+winTblCount, ...) << 3) + r[4].uw[0]) + 0xc4)`) is named like a register's, the expression kept as it is. A fixed
+array's element is reached by its address plus index terms adding up to a multiple of its element's size, any size
+(the random map's 0x4C-byte cells); in the overlays' shared range, only an object the routine's module already uses
+or one whose constant says which overlay holds it (`// 128 of them, in the title overlay`). A
 `for (;;)`'s head is reached from before the loop and from its body's end: a register the body writes (one calls
 don't keep, when the body calls out) has no type there, and the code after the loop, reached from its `break`s, has
 no more than the head's types. After an `if` / `else` block a register keeps a type only when the block's start and

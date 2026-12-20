@@ -688,7 +688,7 @@ namespace dc::game
             cursorPlaced:
                 r[3].ud[0] = sx(w.edPointCursorModel);
                 r[2].ud[0] = 2;
-                DC_FIELD(CFrame, billboard, call.ram, r[3].uw[0]) = 2;
+                DC_FIELD(CFrame, attr.billboard, call.ram, r[3].uw[0]) = 2;
                 r[4].ud[0] = sx(w.edPointCursorModel);
                 if (call.callGuest(8, 0x12ed80, 0x17cfbc))
                     return;

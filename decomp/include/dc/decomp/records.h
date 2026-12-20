@@ -218,8 +218,8 @@ namespace dc::decomp
         uint32_t screen32; // + 0x2A8: row 3, z of the screen matrix at +0x270 (float bits)
         uint32_t screen33; // + 0x2AC: row 3, w of the screen matrix at +0x270: 1.0 (float bits)
         uint8_t gap2B0[0x60];
-        uint32_t word310; // + 0x310: only cleared at start-up (statics); no other use found
-        uint32_t word314; // + 0x314: only cleared at start-up (statics); no other use found
+        uint32_t drawFlags; // + 0x310: CFrameVu1::DrawVu1 sets it per frame: 1 its matrix is new (the first 8 frames, or the frame's visual changed, + 0xBA), 2 scissoring (+ 0x314), 4 the frame's byte + 0xBB; cleared at start-up
+        uint32_t scissor; // + 0x314: CFrameVu1::DrawVu1 sets it per frame: 1 when the frame is scissored (its + 0xB8 above 0 or MGScisioringForce on, in its first 8 frames); cleared at start-up
         uint32_t scissorForce; // + 0x318: MGScisioringForce's argument (set by it, cleared at start-up)
         uint32_t word31C; // + 0x31C: only cleared at start-up (statics); no other use found
         uint32_t drawMode; // + 0x320: the draw mode around MGDraw: 1 = MGDrawShadowFast/Fast2, 2 = MGDrawShadow, 8 = MGDrawShade, else 0
@@ -280,8 +280,8 @@ namespace dc::decomp
     static_assert(offsetof(MgRenderInfo, screen31) == 0x2A4);
     static_assert(offsetof(MgRenderInfo, screen32) == 0x2A8);
     static_assert(offsetof(MgRenderInfo, screen33) == 0x2AC);
-    static_assert(offsetof(MgRenderInfo, word310) == 0x310);
-    static_assert(offsetof(MgRenderInfo, word314) == 0x314);
+    static_assert(offsetof(MgRenderInfo, drawFlags) == 0x310);
+    static_assert(offsetof(MgRenderInfo, scissor) == 0x314);
     static_assert(offsetof(MgRenderInfo, scissorForce) == 0x318);
     static_assert(offsetof(MgRenderInfo, word31C) == 0x31C);
     static_assert(offsetof(MgRenderInfo, drawMode) == 0x320);
@@ -341,8 +341,8 @@ namespace dc::decomp
         uint32_t &screen31;
         uint32_t &screen32;
         uint32_t &screen33;
-        uint32_t &word310;
-        uint32_t &word314;
+        uint32_t &drawFlags;
+        uint32_t &scissor;
         uint32_t &scissorForce;
         uint32_t &word31C;
         uint32_t &drawMode;
@@ -1088,11 +1088,14 @@ namespace dc::decomp
     struct MesWinEntry
     {
         uint16_t code; // + 0x00: the entry's code (SetMesWinTbl's first int, + 0x1000 when its second is 1; State takes one under 4096 as a glyph)
-        uint8_t gap002[0x4];
+        uint16_t offsetX; // + 0x2: SetMesWinTbl's first short: DrawMesWin adds it to the window's x for the glyph (int16)
+        uint16_t offsetY; // + 0x4: SetMesWinTbl's second short: DrawMesWin divides it by the line height for the line whose place (MesLinePos) it takes (int16)
         uint8_t colour; // + 0x06: the text's colour then (clutDefault's low byte, from SetMesWinTbl)
         uint8_t wait; // + 0x07: frames to wait after it (SetMesWinTbl's -512..-257 codes add to the last entry's; State copies it to waitFrames)
     };
     static_assert(sizeof(MesWinEntry) == 0x8);
+    static_assert(offsetof(MesWinEntry, offsetY) == 0x4);
+    static_assert(offsetof(MesWinEntry, offsetX) == 0x2);
     static_assert(offsetof(MesWinEntry, code) == 0x0);
     static_assert(offsetof(MesWinEntry, colour) == 0x6);
     static_assert(offsetof(MesWinEntry, wait) == 0x7);
@@ -2940,6 +2943,78 @@ namespace dc::decomp
     inline Ukip &ukip(uint8_t *ram) { return *Ptr<Ukip>{ram, kUkip}; }
     // </view Ukip>
 
+    // <view BuildMapCell>
+    // A cell of the random dungeon's 20 x 20 build grid (BUILD_MAP_INFO, 0x4C bytes; buildRandomMap, buildRoom, joinRoom,
+    // setStair, mapPartsFilter, GetRoomLinkInfo in src/dunmap.cpp and src/dunwater.cpp; copyMapInfo copies the grid but
+    // + 0x04): buildMapDat, the map built, and buildMapWork, joinRoom's copy.
+    struct BuildMapCell
+    {
+        uint32_t kind; // + 0x00: what the cell holds (-1: nothing, which buildRoom requires around a new room; 0x11 from buildRoom for a room's cells)
+        uint32_t word04; // + 0x04: read by buildRandomMap, mapPartsFilter, setStair and setUnderDungeonStart (copyMapInfo leaves it)
+        uint32_t rooms[16]; // + 0x08: one per room number: buildRoom sets 1 in its room's cells; joinRoom puts the corridor's direction (1, 2, 4 or 8) in the cell at a room's edge
+        uint32_t flags; // + 0x48: the cell's bits: joinRoom sets 4 at a corridor's end; mapPartsFilter tests 2 (and its neighbours' 5 and 0x180)
+    };
+    static_assert(sizeof(BuildMapCell) == 0x4C);
+    static_assert(offsetof(BuildMapCell, kind) == 0x0);
+    static_assert(offsetof(BuildMapCell, word04) == 0x4);
+    static_assert(offsetof(BuildMapCell, rooms) == 0x8);
+    static_assert(offsetof(BuildMapCell, flags) == 0x48);
+    // buildMapDat: the random map built (row-major, 20 a row)
+    constexpr uint32_t kBuildMapDat = 0x1D56DA0; // 400 of them
+    inline BuildMapCell &buildMapDat(uint8_t *ram, uint32_t i) { return *Ptr<BuildMapCell>{ram, kBuildMapDat + i * 0x4C}; }
+    // buildMapWork: joinRoom's copy of it
+    constexpr uint32_t kBuildMapWork = 0x1D5E460; // 400 of them
+    inline BuildMapCell &buildMapWork(uint8_t *ram, uint32_t i) { return *Ptr<BuildMapCell>{ram, kBuildMapWork + i * 0x4C}; }
+    // </view BuildMapCell>
+
+    // <view RoomRect>
+    // A room of the random dungeon (roomStack, 16 bytes each: buildRandomMap places them, joinRoom joins two, setRoomDivid
+    // and setRoomObject fill them; src/dunmap.cpp): its cells on the build grid.
+    struct RoomRect
+    {
+        uint32_t x; // + 0x00: its first column (joinRoom measures from one room's to another's)
+        uint32_t z; // + 0x04: its first row
+        uint32_t width; // + 0x08: its width in cells (joinRoom takes the middle, x + width / 2)
+        uint32_t depth; // + 0x0C: its depth in cells
+    };
+    static_assert(sizeof(RoomRect) == 0x10);
+    static_assert(offsetof(RoomRect, x) == 0x0);
+    static_assert(offsetof(RoomRect, z) == 0x4);
+    static_assert(offsetof(RoomRect, width) == 0x8);
+    static_assert(offsetof(RoomRect, depth) == 0xC);
+    // roomStack: the random map's rooms
+    constexpr uint32_t kRoomStack = 0x1D65B20; // 16 of them
+    inline RoomRect &roomStack(uint8_t *ram, uint32_t i) { return *Ptr<RoomRect>{ram, kRoomStack + i * 0x10}; }
+    // </view RoomRect>
+
+    // <view TeigiEntry>
+    // A dungeon floor definition's entry (argValBuff, 0x90 bytes each: TEIGIAnalyz fills one per definition line, its
+    // keyword's numbers and arguments; TEIGIMdsLoad, TEIGIImgLoad and the other TEIGI loaders read them; src/teigi.cpp).
+    struct TeigiEntry
+    {
+        uint32_t values[36]; // + 0x00: the line's values (float bits): a keyword's number (keywords 11 and 12, at + 0x00) or its arguments (checkArg's), by keyword
+    };
+    static_assert(sizeof(TeigiEntry) == 0x90);
+    static_assert(offsetof(TeigiEntry, values) == 0x0);
+    // argValBuff: the definition's entries (world().teigiEntry the one being filled)
+    constexpr uint32_t kArgValBuff = 0x1D6B620; // 640 of them
+    inline TeigiEntry &argValBuff(uint8_t *ram, uint32_t i) { return *Ptr<TeigiEntry>{ram, kArgValBuff + i * 0x90}; }
+    // </view TeigiEntry>
+
+    // <view OpDefEntry>
+    // An entry of the opening's model definitions (the title overlay's argValBuff, 0x100 bytes each; OPMdsLoad reads one
+    // per model: its place, turn and the like as floats; src/opening.cpp).
+    struct OpDefEntry
+    {
+        uint32_t values[64]; // + 0x00: the line's values (float bits), by keyword (OPMdsLoad: + 0x04 to + 0x1C its place, turn and scale)
+    };
+    static_assert(sizeof(OpDefEntry) == 0x100);
+    static_assert(offsetof(OpDefEntry, values) == 0x0);
+    // argValBuff (the title overlay's): the opening's definition entries
+    constexpr uint32_t kOpArgValBuff = 0x1E12440; // 128 of them, in the title overlay
+    inline OpDefEntry &opArgValBuff(uint8_t *ram, uint32_t i) { return *Ptr<OpDefEntry>{ram, kOpArgValBuff + i * 0x100}; }
+    // </view OpDefEntry>
+
     // <view CDungeonParts>
     // A dungeon map part (CDungeonParts: a room or corridor piece's frames, direction, sub-parts and heal zone; 0x1D0 bytes each in the dungeon map; src/mapobject.cpp): a typed view.
     struct CDungeonParts
@@ -2966,16 +3041,16 @@ namespace dc::decomp
         uint32_t posW; // + 0xFC: its w (float bits; 1.0)
         uint16_t turns; // + 0x100: the part's direction in quarter turns (int16)
         uint8_t gap102[0xE];
-        uint32_t subOffset0X; // + 0x110: sub-part 0's x offset from the part's position (float bits; an array of 6 x,y,z,w vectors at +0x110)
-        uint32_t subOffset0Y; // + 0x114: sub-part 0's y offset (float bits)
-        uint32_t subOffset0Z; // + 0x118: sub-part 0's z offset (float bits)
-        uint8_t gap11C[0x54];
-        uint32_t subTurns0; // + 0x170: sub-part 0's extra quarter turns (float bits; an array of 6 floats at +0x170)
-        uint8_t gap174[0x2C];
-        uint32_t healZoneWidth; // + 0x1A0: the heal zone's size along x (float bits; centred on the point at +0x190)
+        FVector subOffsets[6]; // + 0x110: the sub-parts' offsets from the part's position (float bits; TEIGIMdsLoad sets one per sub-part, its table's place x 10; DrawCalc adds the first to the main frame's)
+        uint32_t subTurns[6]; // + 0x170: the sub-parts' extra quarter turns (float bits; DrawCalc turns the main frame by the first; initalize clears them)
+        uint8_t gap188[0x8];
+        FVector healZonePos; // + 0x190: the heal zone's centre (SetHealZone's vector)
+        uint32_t healZoneWidth; // + 0x1A0: the heal zone's size along x (float bits; centred on healZonePos)
         uint32_t healZoneDepth; // + 0x1A4: the heal zone's size along z (float bits)
         uint32_t hasHealZone; // + 0x1A8: flag: the part has a heal zone (SetHealZone sets 1; CheckHealZone reads it)
-        uint8_t gap1AC[0x24];
+        uint8_t gap1AC[0x4];
+        uint32_t subFrames[6]; // + 0x1B0: the sub-parts' frames (CFrame *; TEIGIMdsLoad's LoadMDSFile results; initalize clears them): the dungeon map's parts end at the first whose first is 0 (DrawMapCalc, DrawMapFreeStyle, SetupEvent, setCollisionData, autoCamTrial, MoveChara)
+        uint8_t gap1C8[0x8];
     };
     static_assert(sizeof(CDungeonParts) == 0x1D0);
     static_assert(offsetof(CDungeonParts, pointCount) == 0x12);
@@ -2984,11 +3059,11 @@ namespace dc::decomp
     static_assert(offsetof(CDungeonParts, mainFrame) == 0xC);
     static_assert(offsetof(CDungeonParts, mainTurns) == 0x10);
     static_assert(offsetof(CDungeonParts, turns) == 0x100);
-    static_assert(offsetof(CDungeonParts, subOffset0X) == 0x110);
-    static_assert(offsetof(CDungeonParts, subOffset0Y) == 0x114);
-    static_assert(offsetof(CDungeonParts, subOffset0Z) == 0x118);
-    static_assert(offsetof(CDungeonParts, subTurns0) == 0x170);
+    static_assert(offsetof(CDungeonParts, subOffsets) == 0x110);
+    static_assert(offsetof(CDungeonParts, subTurns) == 0x170);
+    static_assert(offsetof(CDungeonParts, healZonePos) == 0x190);
     static_assert(offsetof(CDungeonParts, healZoneWidth) == 0x1A0);
+    static_assert(offsetof(CDungeonParts, subFrames) == 0x1B0);
     static_assert(offsetof(CDungeonParts, healZoneDepth) == 0x1A4);
     static_assert(offsetof(CDungeonParts, hasHealZone) == 0x1A8);
     static_assert(offsetof(CDungeonParts, half000) == 0x0);
@@ -7207,22 +7282,22 @@ namespace dc::decomp
         uint32_t vec20[3]; // + 0x20: a vector Set makes (1.0, 0, 0; float bits)
         uint8_t gap02C[0x8];
         uint32_t word34; // + 0x34: Set's first int (CMonstorUnit::CheckDmg passes the monster's attack value, doubled while its bin2 is above 0)
-        uint32_t word38; // + 0x38: Set's second float (float bits; 0 from the monsters and the bomb)
+        uint32_t vecScale; // + 0x38: Set's second float (float bits; 0 from the monsters and the bomb): CCollisionData::Step scales + 0x10's vector by it each frame while it isn't 0; cleared when the entry ends
         uint32_t radius; // + 0x3C: Set's first float (float bits): CheckHitUser takes the entry when the place is within it horizontally and within it above or below
-        uint32_t word40; // + 0x40: read by motionDrive
-        uint32_t word44; // + 0x44: Set's second int (2 from the monsters' attacks)
+        uint32_t radiusGrowth; // + 0x40: float bits: CCollisionData::Step adds it to the radius each frame
+        uint32_t life; // + 0x44: Set's second int (2 from the monsters' attacks): CCollisionData::Step counts it down each frame and frees the entry at 0
         uint32_t targetMask; // + 0x48: Set's third int: CheckHitUser takes only the entries whose mask shares a bit with its own (1 from the monsters' attacks)
         uint32_t word4C; // + 0x4C: Set's fourth int (3 from the bomb)
-        uint32_t word50; // + 0x50: Set's fifth int (CSHOT_FIREBAR::Step rewrites it)
+        uint32_t attribute; // + 0x50: Set's fifth int: the hit's attribute bits (GetWeaponElementAttr's, from CSHOT_FIREBAR::Step and the player's swings; CMonstorUnit::CheckDmg tests 0x1000)
         uint32_t word54; // + 0x54: Set's sixth int
-        uint32_t word58; // + 0x58: -1 from Set; CMonstorUnit::CheckDmg sets a monster attack's to 0xC8 + 5 x the unit
-        uint32_t word5C; // + 0x5C: -1 from Set
-        uint32_t word60; // + 0x60: -1 from Set; basic_damage, GoroKey_Play and CSHOT_MACHINGUN::Step write it; CMonstorUnit::CheckDmg sets a monster attack's
+        uint32_t tagKind; // + 0x58: -1 from Set: what made the entry (2 the player's swing, 5 / 1 the fire bar's, 0xC8 + 5 x the unit a monster's attack); CDungeonEventMan::CheckCollisionDataHit looks entries up by it
+        uint32_t ownerUnit; // + 0x5C: -1 from Set: the monster unit whose attack it is; CMonstorUnit::CheckDmg takes no damage from its own
+        uint32_t tagId; // + 0x60: -1 from Set: with + 0x58, what CDungeonEventMan::CheckCollisionDataHit matches (unless it asks for -1)
         uint32_t word64; // + 0x64: 0 from Set; CSHOT::step writes it
         uint32_t word68; // + 0x68: -1 from Set
         uint32_t word6C; // + 0x6C: 1 from Set
-        uint32_t word70; // + 0x70: 0 from Set (SetBombEffect sets it to 10): CheckHitUser takes the entry only while it equals + 0x74
-        uint32_t word74; // + 0x74: 0 from Set (SetBombEffect sets it to 10); see + 0x70
+        uint32_t hitTimer; // + 0x70: 0 from Set: CCollisionData::Step counts it down and reloads it from + 0x74 at 0; CheckHitUser takes the entry only while the two are equal
+        uint32_t hitInterval; // + 0x74: 0 from Set (SetBombEffect sets 10): the frames between hits (see + 0x70)
         uint8_t gap078[0x8];
         uint32_t kickBackX; // + 0x80: the knock-back vector's x (float bits; 0 from Set; SetKickBack's vector)
         uint32_t kickBackY; // + 0x84: the knock-back vector's y (float bits)
@@ -7237,27 +7312,27 @@ namespace dc::decomp
     static_assert(offsetof(CollisionEntry, vec10) == 0x10);
     static_assert(offsetof(CollisionEntry, vec20) == 0x20);
     static_assert(offsetof(CollisionEntry, word34) == 0x34);
-    static_assert(offsetof(CollisionEntry, word38) == 0x38);
+    static_assert(offsetof(CollisionEntry, vecScale) == 0x38);
     static_assert(offsetof(CollisionEntry, radius) == 0x3C);
-    static_assert(offsetof(CollisionEntry, word40) == 0x40);
-    static_assert(offsetof(CollisionEntry, word44) == 0x44);
+    static_assert(offsetof(CollisionEntry, radiusGrowth) == 0x40);
+    static_assert(offsetof(CollisionEntry, life) == 0x44);
     static_assert(offsetof(CollisionEntry, targetMask) == 0x48);
     static_assert(offsetof(CollisionEntry, word4C) == 0x4C);
     static_assert(offsetof(CollisionEntry, word54) == 0x54);
-    static_assert(offsetof(CollisionEntry, word58) == 0x58);
-    static_assert(offsetof(CollisionEntry, word5C) == 0x5C);
+    static_assert(offsetof(CollisionEntry, tagKind) == 0x58);
+    static_assert(offsetof(CollisionEntry, ownerUnit) == 0x5C);
     static_assert(offsetof(CollisionEntry, word68) == 0x68);
     static_assert(offsetof(CollisionEntry, word6C) == 0x6C);
-    static_assert(offsetof(CollisionEntry, word70) == 0x70);
-    static_assert(offsetof(CollisionEntry, word74) == 0x74);
+    static_assert(offsetof(CollisionEntry, hitTimer) == 0x70);
+    static_assert(offsetof(CollisionEntry, hitInterval) == 0x74);
     static_assert(offsetof(CollisionEntry, word8C) == 0x8C);
     static_assert(offsetof(CollisionEntry, word90) == 0x90);
     static_assert(offsetof(CollisionEntry, word94) == 0x94);
     static_assert(offsetof(CollisionEntry, posX) == 0x0);
     static_assert(offsetof(CollisionEntry, posY) == 0x4);
     static_assert(offsetof(CollisionEntry, posZ) == 0x8);
-    static_assert(offsetof(CollisionEntry, word50) == 0x50);
-    static_assert(offsetof(CollisionEntry, word60) == 0x60);
+    static_assert(offsetof(CollisionEntry, attribute) == 0x50);
+    static_assert(offsetof(CollisionEntry, tagId) == 0x60);
     static_assert(offsetof(CollisionEntry, word64) == 0x64);
     static_assert(offsetof(CollisionEntry, kickBackX) == 0x80);
     static_assert(offsetof(CollisionEntry, kickBackY) == 0x84);
@@ -7478,15 +7553,19 @@ namespace dc::decomp
     // </view CDngStatusData>
 
     // <view CDungeonEventData>
-    // A dungeon event (CDungeonEventData: an event switched on and off and its switch checked; src/events.cpp): a typed view.
+    // A dungeon event's slot (CDungeonEventData, 0x40 bytes: CDungeonEventMan's 96 from + 0x1000; an event switched on and off and its switch checked; src/events.cpp): a typed view.
     struct CDungeonEventData
     {
         uint32_t event; // + 0x0: the event it holds (CDungeonEvent *; Set's argument; SearchDataSlotPos reads the event's + 0x2C)
         uint8_t gap004[0x2C];
         uint32_t word30; // + 0x30: copied from the event's + 0x28 by Set
         uint32_t active; // + 0x34: flag: the event is on (Start sets 1, Stop 0; Set copies it from the event given; CheckSwitch needs it)
+        uint32_t used; // + 0x38: flag: the slot holds an event (Set sets 1; CheckSwitch needs it; CDungeonEventMan::SearchDataSlot takes a slot whose event or this is 0)
+        uint32_t word3C; // + 0x3C: -1 from Set
     };
-    static_assert(sizeof(CDungeonEventData) == 0x38);
+    static_assert(sizeof(CDungeonEventData) == 0x40);
+    static_assert(offsetof(CDungeonEventData, used) == 0x38);
+    static_assert(offsetof(CDungeonEventData, word3C) == 0x3C);
     static_assert(offsetof(CDungeonEventData, word30) == 0x30);
     static_assert(offsetof(CDungeonEventData, event) == 0x0);
     static_assert(offsetof(CDungeonEventData, active) == 0x34);
@@ -7913,6 +7992,62 @@ namespace dc::decomp
     static_assert(offsetof(CFish, cpolyCount) == 0x2404);
     // </view CFish>
 
+    // <view FrameAttributes>
+    // A frame's drawing attributes, which CFrame::SetAttr copies into the frame's + 0xB0 block (whole, 0x60 bytes, with mask 0; else member by member by mask bit).
+    struct FrameAttributes
+    {
+        uint16_t drawFlags; // + 0x00: the frame's draw flags (to its + 0xB0, mask 0x1; 1 from Initialize): CFrameVu1::DrawVu1 draws nothing (returns 0) when bit 0 is clear and bit 1 set (CommandFRAME sets 2 on the cloth's frame), and tests the box (+ 0x30) only while it is nonzero; CheckEditEffect takes the frame as on with bit 0
+        uint8_t gap002[0x2];
+        uint32_t attrFloat; // + 0x04: a float (float bits; to the frame's + 0xB4, mask 0x2; 0 from Initialize, 150.0 from SetFrameAttr): CFrameVu1::DrawVu1 copies it to the RenderInfo's + 0x31C
+        uint8_t scissor; // + 0x08: the scissor flag (a signed byte; to the frame's + 0xB8, mask 0x4; 0 from Initialize, 1 from SetFrameAttr, 0 for a name with the N letter; MainChara_Effect sets 1 for the second model): positive, CFrameVu1::DrawVu1 sets the RenderInfo's scissor when its box test asks for it
+        uint8_t byte09; // + 0x09: to the frame's + 0xB9 (mask 0x8; 0 from Initialize); used by SetAttr
+        uint8_t visualDirty; // + 0x0A: to the frame's + 0xBA (mask 0x10; 0 from Initialize): set to 1 after the visual's vertex colours are rewritten (SkyColor, EdSetLightParam, RemakeGrid on the edit area's grid frame): CFrameVu1::DrawVu1 then calls the visual's vtable + 0x14 entry and clears it
+        uint8_t renderBit; // + 0x0B: to the frame's + 0xBB (mask 0x20; 0 from Initialize): nonzero, CFrameVu1::DrawVu1 sets the RenderInfo's drawFlags bit 4
+        uint8_t renderByte; // + 0x0C: to the frame's + 0xBC (mask 0x40; 0 from Initialize): CFrameVu1::DrawVu1 copies it to the RenderInfo's + 0x324
+        uint8_t byte0D; // + 0x0D: to the frame's + 0xBD (mask 0x80; 0 from Initialize); used by SetAttr
+        uint8_t gap00E[0x2];
+        uint32_t word10; // + 0x10: to the frame's + 0xC0 (mask 0x100; 0 from Initialize); used by SetAttr
+        uint8_t ownLight; // + 0x14: to the frame's + 0xC4 (mask 0x200; 0 from Initialize; the town editor sets 1 for its name mark, arrow and point cursor models): nonzero (or + 0x31 set), CFrameVu1::DrawVu1 clears the light matrix and lights the frame by the ambient alone: its own colour (+ 0x20) unless + 0x31 is set
+        uint8_t gap015[0xB];
+        uint32_t ambientR; // + 0x20: the frame's own ambient colour's r (float bits; a vector with + 0x24, + 0x28): with ownLight set and lightsToAmbient clear, CFrameVu1::DrawVu1 lights the frame by it alone
+        uint32_t ambientG; // + 0x24: the own ambient colour's g (float bits)
+        uint32_t ambientB; // + 0x28: the own ambient colour's b (float bits)
+        uint8_t gap02C[0x4];
+        uint8_t boxTest; // + 0x30: to the frame's + 0xE0 (copied with the whole block): while it and drawFlags are set, CFrameVu1::DrawVu1 projects the 8 corners of the frame's box and checks them against the screen, which decides the frame's scissoring and whether it is drawn; DrawGrid clears it on the grid frame in the frames the grid is remade and sets 1 otherwise
+        uint8_t lightsToAmbient; // + 0x31: to the frame's + 0xE1: nonzero, CFrameVu1::DrawVu1 clears the light matrix and adds the first light's colour (scaled) to the scene's ambient instead
+        uint8_t gap032[0x1E];
+        uint16_t alphaRef; // + 0x50: the alpha test's reference (to the frame's + 0x100, mask 0x800; 0xFFFF from Initialize): 0 or more, CFrameVu1::DrawVu1 puts its low byte in the GS TEST register's AREF
+        uint16_t blend; // + 0x52: the blending (to the frame's + 0x102, mask 0x8000; 0 from Initialize): positive, CFrameVu1::DrawVu1 adds the frame's colour (the GS ALPHA register's Cs x As + Cd), negative subtracts it ((0 - Cs) x As + Cd); 0 the usual
+        uint8_t zWrite; // + 0x54: to the frame's + 0x104 (mask 0x1000; 1 from Initialize): positive, CFrameVu1::DrawVu1 lets the frame write depth (the GS ZBUF register's ZMSK clear), else not
+        uint8_t zAlways; // + 0x55: to the frame's + 0x105 (mask 0x10000; 0 from Initialize): nonzero, CFrameVu1::DrawVu1 makes the GS TEST register's depth test always pass
+        uint16_t renderAttr; // + 0x56: to the frame's + 0x106 (mask 0x2000; 0 from Initialize): CFrameVu1::DrawVu1 copies it to the RenderInfo's frameAttrM
+        uint16_t billboard; // + 0x58: the billboard flags (to the frame's + 0x108, mask 0x4000; 0 from Initialize): nonzero, CFrameVu1::DrawVu1 turns the frame's matrix toward the camera, keeping its scale, bits 1 and 2 picking how; EdDrawSysCursor sets 2 on the point cursor's model
+        uint8_t gap05A[0x6];
+    };
+    static_assert(sizeof(FrameAttributes) == 0x60);
+    static_assert(offsetof(FrameAttributes, lightsToAmbient) == 0x31);
+    static_assert(offsetof(FrameAttributes, ambientB) == 0x28);
+    static_assert(offsetof(FrameAttributes, ambientG) == 0x24);
+    static_assert(offsetof(FrameAttributes, ambientR) == 0x20);
+    static_assert(offsetof(FrameAttributes, drawFlags) == 0x0);
+    static_assert(offsetof(FrameAttributes, attrFloat) == 0x4);
+    static_assert(offsetof(FrameAttributes, scissor) == 0x8);
+    static_assert(offsetof(FrameAttributes, byte09) == 0x9);
+    static_assert(offsetof(FrameAttributes, visualDirty) == 0xA);
+    static_assert(offsetof(FrameAttributes, renderBit) == 0xB);
+    static_assert(offsetof(FrameAttributes, renderByte) == 0xC);
+    static_assert(offsetof(FrameAttributes, byte0D) == 0xD);
+    static_assert(offsetof(FrameAttributes, word10) == 0x10);
+    static_assert(offsetof(FrameAttributes, ownLight) == 0x14);
+    static_assert(offsetof(FrameAttributes, boxTest) == 0x30);
+    static_assert(offsetof(FrameAttributes, alphaRef) == 0x50);
+    static_assert(offsetof(FrameAttributes, blend) == 0x52);
+    static_assert(offsetof(FrameAttributes, zWrite) == 0x54);
+    static_assert(offsetof(FrameAttributes, zAlways) == 0x55);
+    static_assert(offsetof(FrameAttributes, renderAttr) == 0x56);
+    static_assert(offsetof(FrameAttributes, billboard) == 0x58);
+    // </view FrameAttributes>
+
     // <view CFrame>
     // The game's 3D frames (CFrame: a model's node, its collision, bounding box, name, parent, children and brother, its world, inverse and local matrices, scale, position and rotation; src/frame.cpp): a typed view.
     struct CFrame
@@ -7927,16 +8062,8 @@ namespace dc::decomp
         uint32_t boxBX; // + 0x20: the bounding box's other corner, x (float bits)
         uint32_t boxBY; // + 0x24: the bounding box's other corner, y (float bits)
         uint32_t boxBZ; // + 0x28: the bounding box's other corner, z (float bits)
-        uint8_t gap02C[0x88];
-        uint32_t attrFloat; // + 0xB4: the frame attribute's float (float bits; 150.0 from SetFrameAttr, CFrameAttr's + 0x04 by SetAttr): CFrameVu1::DrawVu1 copies it to the RenderInfo's + 0x31C
-        uint8_t scissor; // + 0xB8: the frame attribute's scissor flag (a signed byte; 1 from SetFrameAttr, 0 for a name with the N letter; CFrameAttr's + 0x08 by SetAttr): positive, DrawVu1 sets the RenderInfo's + 0x314 when its bounds test asks for it
-        uint8_t gap0B9[0x1];
-        uint8_t visualDirty; // + 0xBA: the frame attributes' byte at + 0x0A (SetAttr): set to 1 to have CFrameVu1::DrawVu1 refresh the visual (its vtable's + 0x14 entry) and clear it; RemakeGrid sets it on the edit area's grid frame
-        uint8_t gap0BB[0x25];
-        uint8_t boxTest; // + 0xE0: the frame attributes' byte at + 0x30 (CFrameVu1::DrawVu1 checks the frame's projected box against the screen while it is set): DrawGrid clears it on the grid frame in the frames the grid is remade and sets 1 otherwise
-        uint8_t gap0E1[0x27];
-        uint16_t billboard; // + 0x108: the billboard flags (half; FrameAttributes.billboard by SetAttr; nonzero: CFrameVu1::DrawVu1 turns the frame toward the camera, bits 1 and 2 picking how): EdDrawSysCursor sets 2 on the point cursor's model
-        uint8_t gap10A[0x6];
+        uint8_t gap02C[0x84];
+        FrameAttributes attr; // + 0xB0: the drawing attributes (SetAttr copies them in, whole or by mask)
         uint32_t parent; // + 0x110: the parent frame (CFrame *; SetParent, which then makes this its child; SetReference points it at a frame with + 0x114 set; 0 from Initialize and __as)
         uint32_t isReference; // + 0x114: 1 when + 0x110 is a reference (SetReference), not a parent: GetLWMatrix then rebuilds the matrix each time (0 from Initialize, DeleteReference)
         uint8_t name; // + 0x118: the frame's name's first byte (a C string from + 0x118, which SearchFrame compares; Initialize empties it)
@@ -7964,9 +8091,7 @@ namespace dc::decomp
         uint32_t vtable; // + 0x250: the vtable pointer (CFrame's, 0x2A1130), set by the constructor
     };
     static_assert(sizeof(CFrame) == 0x254);
-    static_assert(offsetof(CFrame, billboard) == 0x108);
-    static_assert(offsetof(CFrame, boxTest) == 0xE0);
-    static_assert(offsetof(CFrame, visualDirty) == 0xBA);
+    static_assert(offsetof(CFrame, attr) == 0xB0);
     static_assert(offsetof(CFrame, collisionFlags) == 0x0);
     static_assert(offsetof(CFrame, collision) == 0x4);
     static_assert(offsetof(CFrame, boxAX) == 0x10);
@@ -7975,8 +8100,6 @@ namespace dc::decomp
     static_assert(offsetof(CFrame, boxBX) == 0x20);
     static_assert(offsetof(CFrame, boxBY) == 0x24);
     static_assert(offsetof(CFrame, boxBZ) == 0x28);
-    static_assert(offsetof(CFrame, attrFloat) == 0xB4);
-    static_assert(offsetof(CFrame, scissor) == 0xB8);
     static_assert(offsetof(CFrame, parent) == 0x110);
     static_assert(offsetof(CFrame, isReference) == 0x114);
     static_assert(offsetof(CFrame, name) == 0x118);
@@ -8006,32 +8129,13 @@ namespace dc::decomp
     // A frame drawn through VU1 (CFrameVu1, 0x270 bytes (InitBee and DrawBee step through an array of them 0x270 apart): a CFrame, 0x254 bytes, with its CVisualVu1 visual at + 0x260; src/frame.cpp): a typed view.
     struct CFrameVu1
     {
-        uint8_t gap000[0xB0];
-        uint16_t drawFlags; // + 0xB0: the frame attributes' first half (FrameAttributes.half00, copied by SetAttr; 1 from Initialize): DrawVu1 draws nothing (returns 0) when bit 0 is clear and bit 1 set (CommandFRAME sets 2 on the cloth's frame), and tests the box (+ 0xE0) only while it is nonzero
-        uint8_t gap0B2[0x8];
-        uint8_t visualDirty; // + 0xBA: set to 1 after the visual's vertex colours are rewritten (SkyColor, EdSetLightParam; CFrameAttr's + 0x0A by SetAttr): DrawVu1 then calls the visual's vtable + 0x14 entry and clears it
-        uint8_t gap0BB[0x25];
-        uint8_t boxTest; // + 0xE0: a byte of the frame attributes (their + 0x30, copied with the whole block by SetAttr): while it and drawFlags are set, DrawVu1 projects the 8 corners of the frame's box (+ 0x30) and checks them against the screen, which decides the frame's scissoring and whether it is drawn
-        uint8_t gap0E1[0x27];
-        uint16_t billboard; // + 0x108: the CFrame's billboard flags (half; nonzero: DrawVu1 turns the frame's matrix toward the camera, keeping its scale; bits 1 and 2 pick how)
-        uint8_t gap10A[0x2E];
-        uint32_t child; // + 0x138: the first child (CFrame *; CFrame's child): DrawVu1 clears its and its brothers' matrixValid after turning a billboard; CopyFrameVu1 copies it and its brothers (recursing)
-        uint8_t gap13C[0x104];
-        uint32_t matrixValid; // + 0x240: CFrame's matrixValid: DrawVu1 clears it before rebuilding a billboard's world matrix and sets it after
-        uint8_t gap244[0xC];
-        uint32_t vtable; // + 0x250: the vtable pointer (CFrameVu1's, 0x2A1150; CFrame's slot), set by the constructor; DrawVu1 calls its + 8 entry
+        CFrame frame; // + 0x00: the CFrame it is (its vtable CFrameVu1's, 0x2A1150; DrawVu1 calls its + 8 entry)
         uint8_t gap254[0xC];
         uint32_t visual; // + 0x260: the frame's visual (CVisualVu1 *; GetVisual, SetVisual; copied by __as; DrawVu1 draws through it)
         uint8_t gap264[0xC];
     };
     static_assert(sizeof(CFrameVu1) == 0x270);
-    static_assert(offsetof(CFrameVu1, matrixValid) == 0x240);
-    static_assert(offsetof(CFrameVu1, child) == 0x138);
-    static_assert(offsetof(CFrameVu1, boxTest) == 0xE0);
-    static_assert(offsetof(CFrameVu1, drawFlags) == 0xB0);
-    static_assert(offsetof(CFrameVu1, visualDirty) == 0xBA);
-    static_assert(offsetof(CFrameVu1, billboard) == 0x108);
-    static_assert(offsetof(CFrameVu1, vtable) == 0x250);
+    static_assert(offsetof(CFrameVu1, frame) == 0x0);
     static_assert(offsetof(CFrameVu1, visual) == 0x260);
     // </view CFrameVu1>
 
@@ -8047,12 +8151,16 @@ namespace dc::decomp
         uint32_t phase; // + 0x14: read_pad's setup step: 0 when scePadGetState answers 0 (no pad), stepped up one by one through scePadSetMainMode and scePadInfoAct, 0x28, 0x47 and 0x63 its special values (0x63 when the mode is set up; read_pad reads the buttons at 0x47)
         uint32_t padState; // + 0x18: scePadGetState's answer (0: no pad; read_pad waits for 6, stable)
         uint32_t padId; // + 0x1C: scePadInfoMode's answer (the pad's kind, which read_pad compares to its known ids)
-        uint8_t gap020[0xE];
+        uint32_t readMode; // + 0x20: pad_button_read's answer this frame (the pad's mode, 0 when nothing was read; 4, digital: read_pad centres the sticks)
+        uint32_t lastReadMode; // + 0x24: the last nonzero readMode: when a new one differs, read_pad clears it and phase (the pad set up again)
+        uint8_t gap028[0x6];
         uint8_t actAlign0; // + 0x2E: the first byte of the motors' alignment given to scePadSetActAlign (0; the bytes after the second are 0xFF)
         uint8_t actAlign1; // + 0x2F: the second byte of the motors' alignment given to scePadSetActAlign (1)
         uint8_t gap030[0x1C];
     };
     static_assert(sizeof(PadStatus) == 0x4C);
+    static_assert(offsetof(PadStatus, lastReadMode) == 0x24);
+    static_assert(offsetof(PadStatus, readMode) == 0x20);
     static_assert(offsetof(PadStatus, buttons) == 0x0);
     static_assert(offsetof(PadStatus, leftY) == 0x4);
     static_assert(offsetof(PadStatus, leftX) == 0x8);
@@ -8443,7 +8551,7 @@ namespace dc::decomp
         uint16_t stealItem; // + 0xD8: the item a hit can steal (from the parameters; -1 none): CheckDmg's 10% roll checks it with CheckItemGet, sets it with CStealItem::Set, then clears it to -1
         uint16_t half0DA; // + 0xDA: from the parameters (SetupViewMonstor): Step rolls for + 0xE0's item while it is set
         uint16_t half0DC; // + 0xDC: from the parameters (SetupViewMonstor)
-        uint16_t half0DE; // + 0xDE: from the parameters (SetupViewMonstor): CheckDmg compares a float with it
+        uint16_t statusChance; // + 0xDE: from the parameters (SetupViewMonstor): the percent chance a hit's status effect takes (CheckDmg rolls 0-100 below it: the 0x1000 attribute's bin2 = 1800, the 0x20 hit status's tint timer = 180; 0 makes the roll 100, never)
         uint16_t item0E0; // + 0xE0: from the parameters (SetupViewMonstor; -1 none): Step's 10% roll copies it to + 0xA0
         uint8_t gap0E2[0x2];
         uint32_t wordE4; // + 0xE4: read by _STATUS_SET_MUTEKI, cleared by CheckDmg
@@ -8540,7 +8648,7 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, stealItem) == 0xD8);
     static_assert(offsetof(MonsterSlot, half0DA) == 0xDA);
     static_assert(offsetof(MonsterSlot, half0DC) == 0xDC);
-    static_assert(offsetof(MonsterSlot, half0DE) == 0xDE);
+    static_assert(offsetof(MonsterSlot, statusChance) == 0xDE);
     static_assert(offsetof(MonsterSlot, item0E0) == 0xE0);
     static_assert(offsetof(MonsterSlot, wordE4) == 0xE4);
     static_assert(offsetof(MonsterSlot, woken) == 0xE8);
@@ -10167,50 +10275,6 @@ namespace dc::decomp
     static_assert(offsetof(EditPartsInfoHeader, cellMap) == 0x3C);
     // </view EditPartsInfoHeader>
 
-    // <view FrameAttributes>
-    // A frame's drawing attributes, which CFrame::SetAttr copies into the frame's + 0xB0 block (whole, 0x60 bytes, with mask 0; else member by member by mask bit).
-    struct FrameAttributes
-    {
-        uint16_t half00; // + 0x00: to the frame's + 0xB0 (mask 0x1; 1 from Initialize; CheckEditEffect takes the frame as on with its bit 0); used by SetAttr
-        uint8_t gap002[0x2];
-        uint32_t word04; // + 0x04: to the frame's + 0xB4 (mask 0x2; 0 from Initialize); used by SetAttr
-        uint8_t byte08; // + 0x08: to the frame's + 0xB8 (mask 0x4; 0 from Initialize; MainChara_Effect sets 1 for the second model); used by SetAttr
-        uint8_t byte09; // + 0x09: to the frame's + 0xB9 (mask 0x8; 0 from Initialize); used by SetAttr
-        uint8_t byte0A; // + 0x0A: to the frame's + 0xBA (mask 0x10; 0 from Initialize); used by SetAttr
-        uint8_t byte0B; // + 0x0B: to the frame's + 0xBB (mask 0x20; 0 from Initialize); used by SetAttr
-        uint8_t byte0C; // + 0x0C: to the frame's + 0xBC (mask 0x40; 0 from Initialize); used by SetAttr
-        uint8_t byte0D; // + 0x0D: to the frame's + 0xBD (mask 0x80; 0 from Initialize); used by SetAttr
-        uint8_t gap00E[0x2];
-        uint32_t word10; // + 0x10: to the frame's + 0xC0 (mask 0x100; 0 from Initialize); used by SetAttr
-        uint8_t byte14; // + 0x14: to the frame's + 0xC4 (mask 0x200; 0 from Initialize; the town editor sets 1 for its name mark, arrow and point cursor models); used by SetAttr
-        uint8_t gap015[0x3B];
-        uint16_t half50; // + 0x50: to the frame's + 0x100 (mask 0x800; 0xFFFF from Initialize); used by SetAttr
-        uint16_t half52; // + 0x52: to the frame's + 0x102 (mask 0x8000; 0 from Initialize); used by SetAttr
-        uint8_t byte54; // + 0x54: to the frame's + 0x104 (mask 0x1000; 1 from Initialize); used by SetAttr
-        uint8_t byte55; // + 0x55: to the frame's + 0x105 (mask 0x10000; 0 from Initialize); used by SetAttr
-        uint16_t half56; // + 0x56: to the frame's + 0x106 (mask 0x2000; 0 from Initialize); used by SetAttr
-        uint16_t billboard; // + 0x58: the billboard flags, to the frame's + 0x108 (CFrameVu1's billboard; mask 0x4000; 0 from Initialize)
-        uint8_t gap05A[0x6];
-    };
-    static_assert(sizeof(FrameAttributes) == 0x60);
-    static_assert(offsetof(FrameAttributes, half00) == 0x0);
-    static_assert(offsetof(FrameAttributes, word04) == 0x4);
-    static_assert(offsetof(FrameAttributes, byte08) == 0x8);
-    static_assert(offsetof(FrameAttributes, byte09) == 0x9);
-    static_assert(offsetof(FrameAttributes, byte0A) == 0xA);
-    static_assert(offsetof(FrameAttributes, byte0B) == 0xB);
-    static_assert(offsetof(FrameAttributes, byte0C) == 0xC);
-    static_assert(offsetof(FrameAttributes, byte0D) == 0xD);
-    static_assert(offsetof(FrameAttributes, word10) == 0x10);
-    static_assert(offsetof(FrameAttributes, byte14) == 0x14);
-    static_assert(offsetof(FrameAttributes, half50) == 0x50);
-    static_assert(offsetof(FrameAttributes, half52) == 0x52);
-    static_assert(offsetof(FrameAttributes, byte54) == 0x54);
-    static_assert(offsetof(FrameAttributes, byte55) == 0x55);
-    static_assert(offsetof(FrameAttributes, half56) == 0x56);
-    static_assert(offsetof(FrameAttributes, billboard) == 0x58);
-    // </view FrameAttributes>
-
     // <view GsAlphaReg>
     // A GS ALPHA_1 register value (64 bits), as the sce libraries hold it; MGSetGsALPHA and setAlphaFlag add it to a VIF1 packet with sceVif1PkAddGsAD (register 0x42).
     struct GsAlphaReg
@@ -10409,7 +10473,7 @@ namespace dc::decomp
         uint32_t motion; // + 0x14: the motion asked for (its index in the MOTION_INFO table)
         uint32_t motionPlaying; // + 0x18: the motion playing; a blend starts when it differs from motion, which it then takes
         uint32_t blending; // + 0x1C: 1 while blending from the old motion into a new one (SetMotionEX; 0 when blend reaches 1.0)
-        uint8_t gap020[0x4];
+        uint32_t camera; // + 0x20: the camera the motion moves (CCamera *; not 0: MotionProc sets its position and its reference point (SetPos, SetRef) from the key lists)
         uint32_t lookAtOn; // + 0x24: non-zero: SetMotionEX turns lookFrame toward the target (LookAt)
         uint32_t lookFrame; // + 0x28: the CFrameVu1 turned by LookAt (its first argument)
         uint32_t lookTarget; // + 0x2C: the CFrameVu1 looked at (0: the point at + 0x30 instead)
@@ -10417,6 +10481,7 @@ namespace dc::decomp
         uint32_t lookConstraint; // + 0x40: LookAt's _FRAMECONSTRAINT argument
     };
     static_assert(sizeof(MotionState) == 0x44);
+    static_assert(offsetof(MotionState, camera) == 0x20);
     static_assert(offsetof(MotionState, time) == 0x0);
     static_assert(offsetof(MotionState, blend) == 0x4);
     static_assert(offsetof(MotionState, blendStep) == 0x8);

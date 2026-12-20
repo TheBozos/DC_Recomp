@@ -580,9 +580,9 @@ namespace dc::game
         DC_FIELD(CDungeonEventData, event, call.ram, r[4].uw[0]) = r[5].uw[0];
         DC_FIELD(CDungeonEventData, word30, call.ram, r[4].uw[0]) = word(call, r[5].uw[0] + 0x28);
         DC_FIELD(CDungeonEventData, active, call.ram, r[4].uw[0]) = word(call, r[5].uw[0] + 0x34);
-        word(call, r[4].uw[0] + 0x38) = 1;
+        DC_FIELD(CDungeonEventData, used, call.ram, r[4].uw[0]) = 1;
         r[3].ud[0] = sx(0xffffffff);
-        word(call, r[4].uw[0] + 0x3c) = r[3].uw[0];
+        DC_FIELD(CDungeonEventData, word3C, call.ram, r[4].uw[0]) = r[3].uw[0];
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1cc820, 0x1cc840);

@@ -186,7 +186,7 @@ namespace dc::game
                 return;
         inverse:
             r[2].ud[0] = 1;
-            DC_FIELD(CFrameVu1, visualDirty, call.ram, r[16].uw[0]) = 1;
+            DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[16].uw[0]) = 1;
             r[3].ud[0] = sx(word(call, s1() + 4));
             r[2].ud[0] = sx(inf(call, r[3].uw[0]));
             r[4].ud[0] = sx(r[2].uw[0] + 0x50);

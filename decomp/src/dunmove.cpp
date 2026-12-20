@@ -2894,11 +2894,11 @@ namespace dc::game
                                                 goto L1db28d4;
                                             L1db2834:
                                                 r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-                                                r[18].ud[0] = sx(word(call, r[1].uw[0] - 0x7288));
+                                                r[18].ud[0] = sx(DC_MEMBER(DngEvent, index, call.ram, r[1].uw[0] - 0x7288));
                                                 r[6].ud[0] = sx(r[18].uw[0] << 6);
                                                 r[2].ud[0] = sx(r[6].uw[0] + r[4].uw[0]);
                                                 r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                                                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4980));
+                                                r[3].ud[0] = sx(DC_MEMBER(DngTreasureBox, unit, call.ram, r[1].uw[0] - 0x4980));
                                                 r[5].ud[0] = sx(world().nowMonstorUnit);
                                                 if (sd(r[3].ud[0]) >= 0)
                                                 {
@@ -4014,7 +4014,7 @@ namespace dc::game
                         L1db38ac:
                             r[3].ud[0] = sx(world().nowDngMap);
                             r[18].ud[0] = sx(((((r[17].uw[0] << 3) - r[17].uw[0]) << 2) + r[17].uw[0]) << 4);
-                            r[2].ud[0] = sx(word(call, (r[18].uw[0] + r[3].uw[0]) + 0x640));
+                            r[2].ud[0] = sx(DC_MEMBER(CDungeonParts, subFrames[0], call.ram, (r[18].uw[0] + r[3].uw[0]) + 0x640));
                             if (r[2].ud[0] == 0)
                                 break;
                             if (call.checkpoint(32, 0x1db379c))
@@ -6476,7 +6476,7 @@ namespace dc::game
                                             L1db5b8c:
                                                 r[3].ud[0] = sx(world().nowDngMap);
                                                 r[20].ud[0] = sx(((((r[19].uw[0] << 3) - r[19].uw[0]) << 2) + r[19].uw[0]) << 4);
-                                                r[2].ud[0] = sx(word(call, (r[20].uw[0] + r[3].uw[0]) + 0x640));
+                                                r[2].ud[0] = sx(DC_MEMBER(CDungeonParts, subFrames[0], call.ram, (r[20].uw[0] + r[3].uw[0]) + 0x640));
                                                 if (r[2].ud[0] == 0)
                                                     break;
                                                 if (call.checkpoint(32, 0x1db5a7c))

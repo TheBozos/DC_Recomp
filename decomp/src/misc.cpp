@@ -6245,7 +6245,7 @@ namespace dc::game
             if (call.callGuest(8, 0x12a2b0, 0x1276a0)) // C::__as
                 return;
         L1276a0:
-            r[17].ud[0] = sx(DC_FIELD(CFrameVu1, child, call.ram, r[17].uw[0]));
+            r[17].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[17].uw[0]));
             goto L1276d4;
             for (;;)
             {

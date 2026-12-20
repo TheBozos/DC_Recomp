@@ -593,7 +593,7 @@ namespace dc::game
             r[2].ud[0] = sx(field(0x12d4));
             setHalf(call, r[2].uw[0] + 2, 0);
             r[2].ud[0] = 1;
-            *Ptr<uint8_t>{call.ram, r[17].uw[0] + 0x12e1} = 1;
+            DC_FIELD(CWeaponLevelUp, byte12E1, call.ram, r[17].uw[0]) = 1;
         }
         if (r[16].ud[0] == 0)
         {
@@ -659,7 +659,7 @@ namespace dc::game
         }
         world().menuWeaponModelRead = 0;
         r[2].ud[0] = 1;
-        *Ptr<uint8_t>{call.ram, r[17].uw[0] + 0x12e0} = 1;
+        DC_FIELD(CWeaponLevelUp, byte12E0, call.ram, r[17].uw[0]) = 1;
         motion();
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29f4b0); // "effect setmotion tuuka \n"

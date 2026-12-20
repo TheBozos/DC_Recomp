@@ -1986,7 +1986,7 @@ namespace dc::game
         {
             r[23] = {};
             r[18] = {};
-            r[19].ud[0] = sx(word(call, r[20].uw[0]));
+            r[19].ud[0] = sx(DC_FIELD(CFrame, collisionFlags, call.ram, r[20].uw[0]));
             r[22] = r[19];
             r[17] = r[19];
         }

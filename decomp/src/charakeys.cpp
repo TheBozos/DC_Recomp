@@ -119,7 +119,7 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             goto L2432d8;
     L2432d8:
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x4)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, attack, call.ram, r[3].uw[0])));
         r[4].ud[0] = 8;
         if (call.callGuest(8, 0x1b1930, 0x2432e8)) // StatusErrCheck
             return;
@@ -3488,14 +3488,14 @@ namespace dc::game
             return;
     L24436c:
         r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[17].uw[0]));
-        DC_MEMBER(CollisionEntry, word50, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[17].uw[0]) + 0x50) = r[2].uw[0];
+        DC_MEMBER(CollisionEntry, attribute, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[17].uw[0]) + 0x50) = r[2].uw[0];
         r[5].ud[0] = sx(world().dunCollision);
         r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
-        DC_MEMBER(CollisionEntry, word58, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]) + 0x58) = 2;
+        DC_MEMBER(CollisionEntry, tagKind, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]) + 0x58) = 2;
         r[4].ud[0] = 1;
         r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
         r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]);
-        DC_MEMBER(CollisionEntry, word60, call.ram, r[2].uw[0] + 0x60) = r[4].uw[0];
+        DC_MEMBER(CollisionEntry, tagId, call.ram, r[2].uw[0] + 0x60) = r[4].uw[0];
     L2443c0:
         r[2].ud[0] = 0x43f10000;
         f[0] = r[2].uw[0];
@@ -4041,13 +4041,13 @@ namespace dc::game
             return;
     L2413e8:
         r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[18].uw[0]));
-        DC_MEMBER(CollisionEntry, word50, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[18].uw[0]) + 0x50) = r[2].uw[0];
+        DC_MEMBER(CollisionEntry, attribute, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[18].uw[0]) + 0x50) = r[2].uw[0];
         r[5].ud[0] = sx(w.dunCollision);
         r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
-        DC_MEMBER(CollisionEntry, word58, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[5].uw[0]) + 0x58) = r[16].uw[0];
+        DC_MEMBER(CollisionEntry, tagKind, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[5].uw[0]) + 0x58) = r[16].uw[0];
         r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
         r[3].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[5].uw[0]);
-        DC_MEMBER(CollisionEntry, word60, call.ram, r[3].uw[0] + 0x60) = r[17].uw[0];
+        DC_MEMBER(CollisionEntry, tagId, call.ram, r[3].uw[0] + 0x60) = r[17].uw[0];
         call.close(0x40, saves);
     }
     DC_RESUMES(0x241370, 0x2413e8);

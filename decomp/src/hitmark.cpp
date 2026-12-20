@@ -74,8 +74,8 @@ namespace dc::game
                     DC_MEMBER(FVector, y, call.ram, r[5].uw[0]) = f[0];
                 L1b355c:
                     r[3].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
-                    f[1] = bozo::fsub(call.ctx, word(call, r[3].uw[0] + 0x4b0), DC_FIELD(CHitMark, fadeStep, call.ram, r[16].uw[0]));
-                    word(call, r[3].uw[0] + 0x4b0) = f[1];
+                    f[1] = bozo::fsub(call.ctx, DC_ELEMENT(CHitMark, sparkLife, call.ram, r[3].uw[0] + 0x4b0), DC_FIELD(CHitMark, fadeStep, call.ram, r[16].uw[0]));
+                    DC_ELEMENT(CHitMark, sparkLife, call.ram, r[3].uw[0] + 0x4b0) = f[1];
                     f[0] = gpWord(call, -0x7f80);
                     {
                         const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -83,7 +83,7 @@ namespace dc::game
                         if (!c)
                             goto L1b3594;
                     }
-                    word(call, r[7].uw[0]) = 0;
+                    DC_ELEMENT(CHitMark, sparkOn, call.ram, r[7].uw[0]) = 0;
                     r[3].ud[0] = sx(DC_FIELD(CHitMark, sparkCount, call.ram, r[16].uw[0]) - 0x1);
                     DC_FIELD(CHitMark, sparkCount, call.ram, r[16].uw[0]) = r[3].uw[0];
                 }
@@ -362,8 +362,8 @@ namespace dc::game
             L1b2be0:
                 r[2].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
                 r[19].ud[0] = sx(r[2].uw[0] + 0x210);
-                f[1] = bozo::fadd(call.ctx, word(call, r[2].uw[0] + 0x210), word(call, r[2].uw[0] + 0x290));
-                word(call, r[2].uw[0] + 0x210) = f[1];
+                f[1] = bozo::fadd(call.ctx, DC_ELEMENT(CHealEffect, angles, call.ram, r[2].uw[0] + 0x210), DC_ELEMENT(CHealEffect, spins, call.ram, r[2].uw[0] + 0x290));
+                DC_ELEMENT(CHealEffect, angles, call.ram, r[2].uw[0] + 0x210) = f[1];
                 f[0] = gpWord(call, -0x7f50);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -371,11 +371,11 @@ namespace dc::game
                     if (c)
                         goto L1b2c1c;
                 }
-                f[1] = word(call, r[19].uw[0]);
+                f[1] = DC_ELEMENT(CHealEffect, angles, call.ram, r[19].uw[0]);
                 f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7a80));
-                word(call, r[19].uw[0]) = f[0];
+                DC_ELEMENT(CHealEffect, angles, call.ram, r[19].uw[0]) = f[0];
             L1b2c1c:
-                f[1] = word(call, r[19].uw[0]);
+                f[1] = DC_ELEMENT(CHealEffect, angles, call.ram, r[19].uw[0]);
                 f[0] = gpWord(call, -0x7a38);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -384,7 +384,7 @@ namespace dc::game
                         goto L1b2c40;
                 }
                 f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7a34));
-                word(call, r[19].uw[0]) = f[0];
+                DC_ELEMENT(CHealEffect, angles, call.ram, r[19].uw[0]) = f[0];
             L1b2c40:
                 word(call, call.sp() + 0x80) = 0;
                 if (call.callGuest(8, 0x1046f8, 0x1b2c4c)) // rand
@@ -395,7 +395,7 @@ namespace dc::game
                 r[20].ud[0] = sx(r[17].uw[0] << 4);
                 word(call, call.sp() + 0x84) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, (r[20].uw[0] + r[21].uw[0]) + 0x14), f[1]);
                 r[2].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-                f[0] = bozo::fmul(call.ctx, f[20], word(call, r[2].uw[0] + 0x310));
+                f[0] = bozo::fmul(call.ctx, f[20], DC_ELEMENT(CHealEffect, radii, call.ram, r[2].uw[0] + 0x310));
                 word(call, call.sp() + 0x88) = f[0];
                 r[4].ud[0] = sx(call.sp() + 0x90);
                 if (call.callGuest(8, 0x1218a8, 0x1b2ca0)) // sceVu0UnitMatrix
@@ -403,7 +403,7 @@ namespace dc::game
             L1b2ca0:
                 r[4].ud[0] = sx(call.sp() + 0xd0);
                 r[5].ud[0] = sx(call.sp() + 0x90);
-                f[12] = word(call, r[19].uw[0]);
+                f[12] = DC_ELEMENT(CHealEffect, angles, call.ram, r[19].uw[0]);
                 if (call.callGuest(8, 0x121a98, 0x1b2cb4)) // sceVu0RotMatrixY
                     return;
             L1b2cb4:

@@ -1313,17 +1313,17 @@ namespace dc::game
             r[4].ud[0] = sx((r[18].uw[0] << 4) + r[16].uw[0]);
             DC_MEMBER(FVector, y, call.ram, r[4].uw[0] + 0x24) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[4].uw[0] + 0x24), 0x3f000000u);
             r[3].ud[0] = sx(r[5].uw[0] + 0x4a0);
-            f[1] = word(call, r[5].uw[0] + 0x4a0);
+            f[1] = DC_ELEMENT(CWeaponElement, scales, call.ram, r[5].uw[0] + 0x4a0);
             f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7bec));
-            word(call, r[5].uw[0] + 0x4a0) = f[0];
+            DC_ELEMENT(CWeaponElement, scales, call.ram, r[5].uw[0] + 0x4a0) = f[0];
             {
                 const bool c = bozo::ps2f::le(f[0], f[2]);
                 call.leaveCondition(c);
                 if (!c)
                     goto L1b7e94;
             }
-            word(call, r[3].uw[0]) = 0;
-            word(call, r[19].uw[0]) = 0;
+            DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0]) = 0;
+            DC_ELEMENT(CWeaponElement, alphas, call.ram, r[19].uw[0]) = 0;
         L1b7e94:
             r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0])));
             r[3].ud[0] = 4;
@@ -1350,8 +1350,8 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[3].ud[0] = 0x41000000;
-                f[1] = bozo::fsub(call.ctx, word(call, r[19].uw[0]), r[3].uw[0]);
-                word(call, r[19].uw[0]) = f[1];
+                f[1] = bozo::fsub(call.ctx, DC_ELEMENT(CWeaponElement, alphas, call.ram, r[19].uw[0]), r[3].uw[0]);
+                DC_ELEMENT(CWeaponElement, alphas, call.ram, r[19].uw[0]) = f[1];
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1359,12 +1359,12 @@ namespace dc::game
                     if (!c)
                         goto L1b7f88;
                 }
-                word(call, r[19].uw[0]) = 0;
+                DC_ELEMENT(CWeaponElement, alphas, call.ram, r[19].uw[0]) = 0;
             }
             else
             {
-                f[1] = bozo::fadd(call.ctx, word(call, r[19].uw[0]), 0x41800000u);
-                word(call, r[19].uw[0]) = f[1];
+                f[1] = bozo::fadd(call.ctx, DC_ELEMENT(CWeaponElement, alphas, call.ram, r[19].uw[0]), 0x41800000u);
+                DC_ELEMENT(CWeaponElement, alphas, call.ram, r[19].uw[0]) = f[1];
                 r[3].ud[0] = 0x43000000;
                 f[0] = r[3].uw[0];
                 {
@@ -1871,8 +1871,8 @@ namespace dc::game
             DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x24) = f[0];
             r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
             r[4].ud[0] = sx(r[3].uw[0] + 0x4a0);
-            f[1] = bozo::fsub(call.ctx, word(call, r[3].uw[0] + 0x4a0), gpWord(call, -0x7bec));
-            word(call, r[3].uw[0] + 0x4a0) = f[1];
+            f[1] = bozo::fsub(call.ctx, DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0), gpWord(call, -0x7bec));
+            DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0) = f[1];
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1880,8 +1880,8 @@ namespace dc::game
                 if (!c)
                     goto L1b88a8;
             }
-            word(call, r[4].uw[0]) = 0;
-            word(call, r[20].uw[0]) = 0;
+            DC_ELEMENT(CWeaponElement, scales, call.ram, r[4].uw[0]) = 0;
+            DC_ELEMENT(CWeaponElement, alphas, call.ram, r[20].uw[0]) = 0;
         L1b88a8:
             r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0])));
             r[3].ud[0] = 4;
@@ -1908,8 +1908,8 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[3].ud[0] = 0x40c00000;
-                f[1] = bozo::fsub(call.ctx, word(call, r[20].uw[0]), r[3].uw[0]);
-                word(call, r[20].uw[0]) = f[1];
+                f[1] = bozo::fsub(call.ctx, DC_ELEMENT(CWeaponElement, alphas, call.ram, r[20].uw[0]), r[3].uw[0]);
+                DC_ELEMENT(CWeaponElement, alphas, call.ram, r[20].uw[0]) = f[1];
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1917,12 +1917,12 @@ namespace dc::game
                     if (!c)
                         goto L1b899c;
                 }
-                word(call, r[20].uw[0]) = 0;
+                DC_ELEMENT(CWeaponElement, alphas, call.ram, r[20].uw[0]) = 0;
             }
             else
             {
-                f[1] = bozo::fadd(call.ctx, word(call, r[20].uw[0]), 0x41400000u);
-                word(call, r[20].uw[0]) = f[1];
+                f[1] = bozo::fadd(call.ctx, DC_ELEMENT(CWeaponElement, alphas, call.ram, r[20].uw[0]), 0x41400000u);
+                DC_ELEMENT(CWeaponElement, alphas, call.ram, r[20].uw[0]) = f[1];
                 r[3].ud[0] = 0x43000000;
                 f[0] = r[3].uw[0];
                 {
@@ -2480,22 +2480,22 @@ namespace dc::game
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, fading, call.ram, r[3].uw[0] + 0x6ba)));
             if (r[3].ud[0] != 0)
             {
-                f[1] = word(call, r[4].uw[0]);
+                f[1] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[4].uw[0]);
                 r[3].ud[0] = 0x40800000;
                 f[0] = bozo::fsub(call.ctx, f[1], r[3].uw[0]);
-                word(call, r[4].uw[0]) = f[0];
+                DC_ELEMENT(CWeaponElement, alphas, call.ram, r[4].uw[0]) = f[0];
                 {
                     const bool c = bozo::ps2f::le(f[0], f[2]);
                     call.leaveCondition(c);
                     if (!c)
                         goto L1b93c0;
                 }
-                word(call, r[4].uw[0]) = 0;
+                DC_ELEMENT(CWeaponElement, alphas, call.ram, r[4].uw[0]) = 0;
             }
             else
             {
-                f[1] = bozo::fadd(call.ctx, word(call, r[4].uw[0]), 0x42000000u);
-                word(call, r[4].uw[0]) = f[1];
+                f[1] = bozo::fadd(call.ctx, DC_ELEMENT(CWeaponElement, alphas, call.ram, r[4].uw[0]), 0x42000000u);
+                DC_ELEMENT(CWeaponElement, alphas, call.ram, r[4].uw[0]) = f[1];
                 r[3].ud[0] = 0x43000000;
                 f[0] = r[3].uw[0];
                 {
@@ -2525,12 +2525,12 @@ namespace dc::game
             L1b940c:
                 r[4].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 4);
                 r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-                half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
+                DC_ELEMENT(CWeaponElement, cells, call.ram, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
             }
             r[3].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
             r[4].ud[0] = sx(r[3].uw[0] + 0x5b4);
-            f[1] = bozo::fadd(call.ctx, word(call, r[3].uw[0] + 0x5b4), word(call, r[3].uw[0] + 0x634));
-            word(call, r[3].uw[0] + 0x5b4) = f[1];
+            f[1] = bozo::fadd(call.ctx, DC_ELEMENT(CWeaponElement, angles, call.ram, r[3].uw[0] + 0x5b4), DC_ELEMENT(CWeaponElement, spins, call.ram, r[3].uw[0] + 0x634));
+            DC_ELEMENT(CWeaponElement, angles, call.ram, r[3].uw[0] + 0x5b4) = f[1];
             f[0] = gpWord(call, -0x7bbc);
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -2538,9 +2538,9 @@ namespace dc::game
                 if (c)
                     goto L1b945c;
             }
-            f[1] = word(call, r[4].uw[0]);
+            f[1] = DC_ELEMENT(CWeaponElement, angles, call.ram, r[4].uw[0]);
             f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7a5c));
-            word(call, r[4].uw[0]) = f[0];
+            DC_ELEMENT(CWeaponElement, angles, call.ram, r[4].uw[0]) = f[0];
         L1b945c:
             r[3].ud[0] = sx((r[18].uw[0] << 4) + r[16].uw[0]);
             DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x20) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x20), DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x220));

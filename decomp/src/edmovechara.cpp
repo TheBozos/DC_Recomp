@@ -1873,7 +1873,7 @@ namespace dc::game
                         L16b7b0:
                             r[4] = r[17];
                             r[5].ud[0] = sx(0xffffffff);
-                            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0x2b8) + 0x8));
+                            r[25].ud[0] = sx(word(call, DC_FIELD(CCamera, vtable, call.ram, r[17].uw[0]) + 0x8));
                             if (call.callGuest(8, r[25].uw[0], 0x16b7c8))
                                 return;
                         }
@@ -2540,11 +2540,11 @@ namespace dc::game
                     }
                 }
             L16c080:
-                r[3].ud[0] = sx(word(call, r[21].uw[0]));
+                r[3].ud[0] = sx(DC_FIELD(EdEventParam, kind, call.ram, r[21].uw[0]));
                 r[2].ud[0] = 3;
                 if (r[3].ud[0] == r[2].ud[0])
                 {
-                    r[2].ud[0] = sx(word(call, word(call, r[21].uw[0] + 0x50) + 0x1c));
+                    r[2].ud[0] = sx(word(call, DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]) + 0x1c));
                     if (sd(r[2].ud[0]) > 0)
                     {
                         r[22] = r[2];
@@ -3466,7 +3466,7 @@ namespace dc::game
                 L16cd88:
                     r[4] = r[17];
                     r[5].ud[0] = sx(0xffffffff);
-                    r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0x2b8) + 0x8));
+                    r[25].ud[0] = sx(word(call, DC_FIELD(CCamera, vtable, call.ram, r[17].uw[0]) + 0x8));
                     if (call.callGuest(8, r[25].uw[0], 0x16cda0))
                         return;
                 L16cda0:
@@ -3636,7 +3636,7 @@ namespace dc::game
                 L16d014:
                     r[4] = r[17];
                     r[5].ud[0] = sx(0xffffffff);
-                    r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0x2b8) + 0x8));
+                    r[25].ud[0] = sx(word(call, DC_FIELD(CCamera, vtable, call.ram, r[17].uw[0]) + 0x8));
                     if (call.callGuest(8, r[25].uw[0], 0x16d02c))
                         return;
                 L16d02c:
@@ -4344,7 +4344,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x121830, 0x187068)) // sceVu0CopyVector
                     return;
             L187068:
-                r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x54));
+                r[2].ud[0] = sx(DC_FIELD(VillagerInfo, walks, call.ram, r[21].uw[0]));
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = 0x1d20000;
@@ -5108,7 +5108,7 @@ namespace dc::game
                         return;
                 L198e18:
                     f[21] = f[0];
-                    f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7da8), word(call, (r[18].uw[0] + r[20].uw[0]) + 0xb0));
+                    f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7da8), DC_MEMBER(CNPCharacter, wordB0, call.ram, (r[18].uw[0] + r[20].uw[0]) + 0xb0));
                     r[2].ud[0] = 0x40a00000;
                     f[0] = bozo::fadd(call.ctx, r[2].uw[0], f[1]);
                     {
@@ -5143,13 +5143,13 @@ namespace dc::game
                     f[22] = f[0];
                     r[4] = r[19];
                     r[5].ud[0] = sx(call.sp() + 0xd0);
-                    r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x58));
+                    r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[19].uw[0]) + 0x58));
                     if (call.callGuest(8, r[25].uw[0], 0x198eb4))
                         return;
                 L198eb4:
                     r[1].ud[0] = 0x1d40000;
                     r[4].ud[0] = sx(edEventInfo(call.ram).villagerInfo);
-                    r[3].ud[0] = sx(word(call, r[22].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(CNPCharacter, talkInfo, call.ram, r[22].uw[0]));
                     r[2].ud[0] = sx((((r[3].uw[0] << 3) + r[3].uw[0]) << 4) + r[4].uw[0]);
                     r[19].ud[0] = sx(word(call, r[2].uw[0] + 0x6c));
                     f[12] = f[22];
@@ -5162,7 +5162,7 @@ namespace dc::game
                     {
                         if (r[19].ud[0] == 0)
                         {
-                            r[2].ud[0] = sx(word(call, (r[18].uw[0] + r[20].uw[0]) + 0x147c));
+                            r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, talkVariants, call.ram, (r[18].uw[0] + r[20].uw[0]) + 0x147c));
                             if (r[2].ud[0] == 0)
                                 goto L198f38;
                         }

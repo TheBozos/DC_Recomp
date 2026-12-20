@@ -931,11 +931,11 @@ namespace dc::game
             }
             r[5].ud[0] = sx((r[3].uw[0] << 2) + r[6].uw[0]);
             r[6].ud[0] = sx(r[5].uw[0] + 0x42c8);
-            r[5].ud[0] = sx(word(call, r[5].uw[0] + 0x42c8)) & 0x4;
+            r[5].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8)) & 0x4;
             if (r[5].ud[0] != 0)
                 goto L1b1d6c;
-            r[4].ud[0] = sx(word(call, r[6].uw[0])) | r[4].ud[0];
-            word(call, r[6].uw[0]) = r[4].uw[0];
+            r[4].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[6].uw[0])) | r[4].ud[0];
+            DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[6].uw[0]) = r[4].uw[0];
             r[5].ud[0] = 0x708;
             r[4].ud[0] = sx(world().dunStatus);
             r[3].ud[0] = sx((r[3].uw[0] << 1) + r[4].uw[0]);

@@ -161,7 +161,7 @@ namespace dc::game
                     goto L22884c;
                 }
             }
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0])));
             r[2].ud[0] = 5;
             if (r[3].ud[0] == r[2].ud[0])
             {

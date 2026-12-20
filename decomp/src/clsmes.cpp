@@ -224,7 +224,7 @@ namespace dc::game
             if (r[1].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[5].uw[0] + 0xa00);
-                word(call, r[4].uw[0] + 0x38) = r[2].uw[0];
+                DC_FIELD(ClsMes, balloonShape, call.ram, r[4].uw[0]) = r[2].uw[0];
                 r[2] = {};
                 goto L14f774;
             }
@@ -232,23 +232,23 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[6].ud[0] == r[2].ud[0])
         {
-            half(call, ((word(call, r[4].uw[0] + 0x16a4) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0] + 0x1000);
-            half(call, ((word(call, r[4].uw[0] + 0x16a4) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
-            half(call, ((word(call, r[4].uw[0] + 0x16a4) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
-            r[3].ud[0] = byte(call, r[4].uw[0] + 0x16ac);
-            byte(call, ((word(call, r[4].uw[0] + 0x16a4) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x16a4) + 0x1);
-            word(call, r[4].uw[0] + 0x16a4) = r[2].uw[0];
+            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0] + 0x1000);
+            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
+            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
+            r[3].ud[0] = static_cast<uint8_t>(DC_FIELD(ClsMes, clutDefault, call.ram, r[4].uw[0]));
+            byte(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) + 0x1);
+            DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) = r[2].uw[0];
         }
         else
         {
-            half(call, ((word(call, r[4].uw[0] + 0x16a4) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0]);
-            half(call, ((word(call, r[4].uw[0] + 0x16a4) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
-            half(call, ((word(call, r[4].uw[0] + 0x16a4) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
-            r[3].ud[0] = byte(call, r[4].uw[0] + 0x16ac);
-            byte(call, ((word(call, r[4].uw[0] + 0x16a4) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x16a4) + 0x1);
-            word(call, r[4].uw[0] + 0x16a4) = r[2].uw[0];
+            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc4) = static_cast<uint16_t>(r[5].uw[0]);
+            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc6) = static_cast<uint16_t>(r[7].uw[0]);
+            half(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xc8) = static_cast<uint16_t>(r[8].uw[0]);
+            r[3].ud[0] = static_cast<uint8_t>(DC_FIELD(ClsMes, clutDefault, call.ram, r[4].uw[0]));
+            byte(call, ((DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) << 3) + r[4].uw[0]) + 0xca) = static_cast<uint8_t>(r[3].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) + 0x1);
+            DC_FIELD(ClsMes, winTblCount, call.ram, r[4].uw[0]) = r[2].uw[0];
         }
         r[2].ud[0] = 1;
     L14f774:

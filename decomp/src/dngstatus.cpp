@@ -3688,39 +3688,39 @@ namespace dc::game
                 return;
         L1b5838:
             r[5].ud[0] = sx(r[17].uw[0] + r[23].uw[0]);
-            word(call, r[5].uw[0] + 0x18) = 0;
-            word(call, r[5].uw[0] + 0x14) = 0;
-            word(call, r[5].uw[0] + 0x10) = 0;
+            DC_MEMBER(CollisionEntry, vec10[2], call.ram, r[5].uw[0] + 0x18) = 0;
+            DC_MEMBER(CollisionEntry, vec10[1], call.ram, r[5].uw[0] + 0x14) = 0;
+            DC_MEMBER(CollisionEntry, vec10[0], call.ram, r[5].uw[0] + 0x10) = 0;
             r[4].ud[0] = 0x3f800000;
-            word(call, r[5].uw[0] + 0x1c) = r[4].uw[0];
-            word(call, r[5].uw[0] + 0x28) = 0;
-            word(call, r[5].uw[0] + 0x24) = 0;
-            word(call, r[5].uw[0] + 0x20) = 0;
-            word(call, r[5].uw[0] + 0x20) = r[4].uw[0];
-            word(call, r[5].uw[0] + 0x34) = r[22].uw[0];
-            word(call, r[5].uw[0] + 0x38) = f[20];
-            word(call, r[5].uw[0] + 0x44) = r[21].uw[0];
-            word(call, r[5].uw[0] + 0x3c) = f[21];
-            word(call, r[5].uw[0] + 0x48) = r[20].uw[0];
-            word(call, r[5].uw[0] + 0x4c) = r[19].uw[0];
+            DC_MEMBER(CollisionEntry, vec10[3], call.ram, r[5].uw[0] + 0x1c) = r[4].uw[0];
+            DC_MEMBER(CollisionEntry, vec20[2], call.ram, r[5].uw[0] + 0x28) = 0;
+            DC_MEMBER(CollisionEntry, vec20[1], call.ram, r[5].uw[0] + 0x24) = 0;
+            DC_MEMBER(CollisionEntry, vec20[0], call.ram, r[5].uw[0] + 0x20) = 0;
+            DC_MEMBER(CollisionEntry, vec20[0], call.ram, r[5].uw[0] + 0x20) = r[4].uw[0];
+            DC_MEMBER(CollisionEntry, word34, call.ram, r[5].uw[0] + 0x34) = r[22].uw[0];
+            DC_MEMBER(CollisionEntry, word38, call.ram, r[5].uw[0] + 0x38) = f[20];
+            DC_MEMBER(CollisionEntry, word44, call.ram, r[5].uw[0] + 0x44) = r[21].uw[0];
+            DC_MEMBER(CollisionEntry, radius, call.ram, r[5].uw[0] + 0x3c) = f[21];
+            DC_MEMBER(CollisionEntry, targetMask, call.ram, r[5].uw[0] + 0x48) = r[20].uw[0];
+            DC_MEMBER(CollisionEntry, word4C, call.ram, r[5].uw[0] + 0x4c) = r[19].uw[0];
             DC_MEMBER(CollisionEntry, word50, call.ram, r[5].uw[0] + 0x50) = r[18].uw[0];
-            word(call, r[5].uw[0] + 0x54) = r[30].uw[0];
+            DC_MEMBER(CollisionEntry, word54, call.ram, r[5].uw[0] + 0x54) = r[30].uw[0];
             r[3].ud[0] = sx(0xffffffff);
-            word(call, r[5].uw[0] + 0x58) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x5c) = r[3].uw[0];
+            DC_MEMBER(CollisionEntry, word58, call.ram, r[5].uw[0] + 0x58) = r[3].uw[0];
+            DC_MEMBER(CollisionEntry, word5C, call.ram, r[5].uw[0] + 0x5c) = r[3].uw[0];
             DC_MEMBER(CollisionEntry, word60, call.ram, r[5].uw[0] + 0x60) = r[3].uw[0];
             DC_MEMBER(CollisionEntry, word64, call.ram, r[5].uw[0] + 0x64) = 0;
-            word(call, r[5].uw[0] + 0x6c) = 1;
-            word(call, r[5].uw[0] + 0x68) = r[3].uw[0];
+            DC_MEMBER(CollisionEntry, word6C, call.ram, r[5].uw[0] + 0x6c) = 1;
+            DC_MEMBER(CollisionEntry, word68, call.ram, r[5].uw[0] + 0x68) = r[3].uw[0];
             DC_MEMBER(CollisionEntry, kickBackZ, call.ram, r[5].uw[0] + 0x88) = 0;
             DC_MEMBER(CollisionEntry, kickBackY, call.ram, r[5].uw[0] + 0x84) = 0;
             DC_MEMBER(CollisionEntry, kickBackX, call.ram, r[5].uw[0] + 0x80) = 0;
-            word(call, r[5].uw[0] + 0x8c) = r[4].uw[0];
-            word(call, r[5].uw[0] + 0x90) = 0;
-            word(call, r[5].uw[0] + 0x94) = 0;
+            DC_MEMBER(CollisionEntry, word8C, call.ram, r[5].uw[0] + 0x8c) = r[4].uw[0];
+            DC_MEMBER(CollisionEntry, word90, call.ram, r[5].uw[0] + 0x90) = 0;
+            DC_MEMBER(CollisionEntry, word94, call.ram, r[5].uw[0] + 0x94) = 0;
             DC_MEMBER(CollisionEntry, kickBackKind, call.ram, r[5].uw[0] + 0x98) = 0;
-            word(call, r[5].uw[0] + 0x74) = 0;
-            word(call, r[5].uw[0] + 0x70) = 0;
+            DC_MEMBER(CollisionEntry, word74, call.ram, r[5].uw[0] + 0x74) = 0;
+            DC_MEMBER(CollisionEntry, word70, call.ram, r[5].uw[0] + 0x70) = 0;
             DC_FIELD(CCollisionData, lastSet, call.ram, r[23].uw[0]) = r[16].uw[0];
             r[2] = r[16];
         }
@@ -4422,11 +4422,11 @@ namespace dc::game
             {
                 r[17].ud[0] = sx((r[3].uw[0] + r[16].uw[0]) << 5);
                 r[5].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-                r[2].ud[0] = r[18].ud[0] & sx(word(call, r[5].uw[0] + 0x48));
+                r[2].ud[0] = r[18].ud[0] & sx(DC_MEMBER(CollisionEntry, targetMask, call.ram, r[5].uw[0] + 0x48));
                 if (r[2].ud[0] != 0)
                 {
-                    r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x70));
-                    r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x74));
+                    r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, word70, call.ram, r[5].uw[0] + 0x70));
+                    r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, word74, call.ram, r[5].uw[0] + 0x74));
                     if (r[3].ud[0] == r[2].ud[0])
                     {
                         r[4].ud[0] = sx(call.sp() + 0x70);
@@ -4440,7 +4440,7 @@ namespace dc::game
                             return;
                     L1b59d4:
                         r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-                        f[1] = word(call, r[2].uw[0] + 0x3c);
+                        f[1] = DC_MEMBER(CollisionEntry, radius, call.ram, r[2].uw[0] + 0x3c);
                         {
                             const bool c = bozo::ps2f::le(f[0], f[1]);
                             call.leaveCondition(c);

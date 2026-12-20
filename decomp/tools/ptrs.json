@@ -18,6 +18,7 @@
  "menuItems": "ItemPack",
  "menuOptionConfig": "CSaveData",
  "menuUserStatus": "CDngStatusData",
+ "menuWeapon": "WeaponHave",
  "monsterNameMes": "ClsMes",
  "nowDngMap": "DngMap",
  "nowMonstorUnit": "CMonstorUnit",

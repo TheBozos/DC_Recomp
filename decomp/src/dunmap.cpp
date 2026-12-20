@@ -3340,7 +3340,7 @@ namespace dc::game
                         word(call, r[4].uw[0]) = r[3].uw[0];
                         goto L1cb204;
                     }
-                    r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x5)))) < 3 ? 1 : 0;
+                    r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[5].uw[0])))) < 3 ? 1 : 0;
                     if (r[3].ud[0] == 0)
                     {
                         r[1].ud[0] = sd(r[16].ud[0]) < 40 ? 1 : 0;
@@ -3417,7 +3417,7 @@ namespace dc::game
                     word(call, r[4].uw[0]) = r[3].uw[0];
                     goto L1cb204;
                 }
-                r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x5)))) < 3 ? 1 : 0;
+                r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[5].uw[0])))) < 3 ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
                     r[1].ud[0] = sd(r[16].ud[0]) < 20 ? 1 : 0;
@@ -3532,7 +3532,7 @@ namespace dc::game
                 word(call, r[1].uw[0] - 0x63b0) = r[6].uw[0];
                 goto L1cb204;
             }
-            r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x5)))) < 3 ? 1 : 0;
+            r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[5].uw[0])))) < 3 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
                 r[1].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
@@ -4198,7 +4198,7 @@ namespace dc::game
                 {
                     r[5].ud[0] = sx((r[3].uw[0] + r[16].uw[0]) << 5);
                     r[3].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x58));
+                    r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, word58, call.ram, r[3].uw[0] + 0x58));
                     if (r[17].ud[0] == r[2].ud[0])
                     {
                         r[2].ud[0] = sx(0xffffffff);

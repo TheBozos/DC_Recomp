@@ -1297,7 +1297,7 @@ namespace dc::game
                                 goto L1ff48c;
                             }
                             r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x74f0));
+                            r[4].ud[0] = sx(DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0));
                             r[2].ud[0] = 0xa;
                             if (r[4].ud[0] == r[2].ud[0])
                             {
@@ -1312,7 +1312,7 @@ namespace dc::game
                             L1fe3f8:
                                 goto L1ff48c;
                             }
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x5)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[5].uw[0])));
                             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                             if (r[1].ud[0] == 0)
                             {

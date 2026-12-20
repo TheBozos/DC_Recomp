@@ -325,7 +325,7 @@ namespace dc::game
         }
     }
         r[2].ud[0] = sx(0xffffffffu);
-        word(call, r[4].uw[0] + 0x1740) = 0xffffffff;
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[4].uw[0]) = 0xffffffff;
         r[2].ud[0] = sx(w.monsterNameMes);
         r[4].ud[0] = sx(DC_FIELD(ClsMes, fontTexture, call.ram, r[2].uw[0]));
         if (call.callGuest(8, 0x22d0e0, 0x20ef50)) // MenuTextureReload

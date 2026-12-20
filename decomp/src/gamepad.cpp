@@ -1917,11 +1917,11 @@ namespace dc::game
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = 0x63;
-                word(call, r[16].uw[0]) = r[2].uw[0];
+                DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) = r[2].uw[0];
                 goto L12acec;
             }
-            r[2].ud[0] = sx(word(call, r[16].uw[0]) + 0x1);
-            word(call, r[16].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) + 0x1);
+            DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) = r[2].uw[0];
         }
         r[4] = r[22];
         r[5] = r[21];
@@ -1933,8 +1933,8 @@ namespace dc::game
         r[3].ud[0] = 1;
         if (r[2].ud[0] == r[3].ud[0])
         {
-            r[2].ud[0] = sx(word(call, r[16].uw[0]) + 0x1);
-            word(call, r[16].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) + 0x1);
+            DC_MEMBER(PadStatus, phase, call.ram, r[16].uw[0]) = r[2].uw[0];
             goto L12acec;
         L12ab9c:
             r[4] = r[22];

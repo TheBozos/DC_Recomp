@@ -1833,7 +1833,7 @@ namespace dc::game
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[17].uw[0] + w.pbWeapons) + 0x4340)));
                 if (r[18].ud[0] == r[3].ud[0])
                 {
-                    word(call, r[4].uw[0]) = r[18].uw[0];
+                    DC_MEMBER(PersonalBoard, heldEquipSlot, call.ram, r[4].uw[0]) = r[18].uw[0];
                     r[4].ud[0] = sx(0xffffffff);
                     r[3].ud[0] = sx(r[17].uw[0] + w.pbWeapons);
                     byte(call, r[3].uw[0] + 0x4340) = static_cast<uint8_t>(r[4].uw[0]);

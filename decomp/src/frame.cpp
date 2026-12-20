@@ -508,8 +508,8 @@ namespace dc::game
             L128154:
                 goto L128168;
             }
-            word(call, r[4].uw[0] + 0x138) = r[5].uw[0];
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x138));
+            DC_FIELD(CFrame, child, call.ram, r[4].uw[0]) = r[5].uw[0];
+            r[3].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[4].uw[0]));
             word(call, r[3].uw[0] + 0x110) = r[4].uw[0];
         }
     L128168:
@@ -1046,9 +1046,9 @@ namespace dc::game
             L1280f8:
                 goto L12810c;
             }
-            word(call, r[4].uw[0] + 0x13c) = r[5].uw[0];
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x13c));
-            word(call, r[3].uw[0] + 0x140) = r[4].uw[0];
+            DC_FIELD(CFrame, brother, call.ram, r[4].uw[0]) = r[5].uw[0];
+            r[3].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[4].uw[0]));
+            DC_FIELD(CFrame, word140, call.ram, r[3].uw[0]) = r[4].uw[0];
         }
     L12810c:
         lq(call.ram, call.sp(), &r[31]);

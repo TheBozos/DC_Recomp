@@ -79,6 +79,9 @@ def conditional(body, k):
     return False
 
 
+JUMP = re.compile(r'^\s*(?:goto \w+|return|break|continue);\s*$')
+
+
 def braceless(body, k):
     """Whether line k is the one statement of an `if` / `else` without braces (run on one path only)."""
     if body[k].strip() == '{':
@@ -225,10 +228,14 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         blocks[k] = j
                         break
     before = {}  # a block's closing line -> the state at its start
+    dead = False  # past a jump that ends the path
     after = {}  # a loop's closing line -> the state at its head
     for k, line in enumerate(body):
         code, sep, comment = line.partition('//')
         if k in loops:
+            # (a loop entered by a jump to its test, `goto` just before it: its head is reached from its body's end,
+            # with what was known before it but the body's writes)
+            dead = False
             e, writes, calls, stores = loops[k]
             gone = set(writes)
             if calls:
@@ -247,18 +254,29 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                                  dict(slots))
         if k in before:
             b = before.pop(k)
-            typed, shifted, arrays, stride, mults, kvals, slots = (
-                {r: v for r, v in d.items() if b[i].get(r) == v}
-                for i, d in enumerate((typed, shifted, arrays, stride, mults, kvals, slots)))
+            if dead:
+                # the block's path ended in a jump: after it, only the path around it
+                typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in b)
+                dead = False
+            else:
+                typed, shifted, arrays, stride, mults, kvals, slots = (
+                    {r: v for r, v in d.items() if b[i].get(r) == v}
+                    for i, d in enumerate((typed, shifted, arrays, stride, mults, kvals, slots)))
         if k in after:
             body[k] = line
             typed, shifted, arrays, stride, mults, kvals, slots = after.pop(k)
+            dead = False
             continue
         if memview.LABEL.match(code):
-            if code.strip()[:-1] in joins:
+            if code.strip()[:-1] in joins or dead:
+                # (a label after a path's end is reached only from elsewhere: the resume dispatch, a jump)
                 typed = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
                 shifted, arrays, slots = {}, {}, {}
                 stride, mults, kvals = {}, {}, {}
+                dead = False
+            continue
+        if JUMP.match(code) and not braceless(body, k):
+            dead = True  # until a label or the block's end: not reached from here
             continue
         if 'callGuest' in code or 'checkpoint' in code:
             typed = {r: v for r, v in typed.items() if r in memview.CALLEE_SAVED}
@@ -584,8 +602,14 @@ def usetypes(body, names, kconst, types):
             continue
         holders = {int(a.group(1))}
         seen = set()
+        depth, skip = 0, None  # (blocks opened since the assignment; a block whose path ended in a jump)
         for k in range(j + 1, len(body)):
             code = body[k].split('//')[0]
+            depth += code.count('{') - code.count('}')
+            if skip is not None:
+                if depth >= skip:
+                    continue
+                skip = None
             if memview.LABEL.match(code):
                 if code.strip()[:-1] in joins:
                     break
@@ -596,6 +620,11 @@ def usetypes(body, names, kconst, types):
                     if r in args:
                         seen.add(args[r])
                 holders = {r for r in holders if r in memview.CALLEE_SAVED}
+            if JUMP.match(code) and not braceless(body, k):
+                if depth <= 0:
+                    break  # the path ends: what follows isn't reached from here
+                skip = depth  # only this block's: on after its end
+                continue
             c = re.match(r'^\s*r\[(\d+)\] = r\[(\d+)\];', code)
             for wr in memview.WRITE.finditer(code):
                 holders.discard(int(wr.group(1)))

@@ -369,7 +369,7 @@ namespace dc::game
             r[2].ud[0] = sx(0xffffffffu);
             goto out;
         }
-        f[1] = word(call, r[2].uw[0] + 0x60);
+        f[1] = DC_FIELD(CFish, size, call.ram, r[2].uw[0]);
         r[2].ud[0] = 0x41200000;
         f[0] = 0x41200000; // 10
         f[12] = bozo::fmul(call.ctx, f[0], f[1]);
@@ -6500,7 +6500,7 @@ namespace dc::game
                 goto L240cc0;
             }
             r[4].ud[0] = sx(r[4].uw[0] + 0xa0);
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xac));
+            r[25].ud[0] = sx(word(call, DC_MEMBER(CFish, firstModelVtable, call.ram, r[4].uw[0] + 0xa0) + 0xac));
             if (call.callGuest(8, r[25].uw[0], 0x240cc0))
                 return;
         }

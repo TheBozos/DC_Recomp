@@ -7142,20 +7142,57 @@ namespace dc::decomp
         uint32_t posX; // + 0x00: the place's x (float bits; a vector at + 0x00, Set's vector)
         uint32_t posY; // + 0x04: the place's y (float bits)
         uint32_t posZ; // + 0x08: the place's z (float bits)
-        uint8_t gap00C[0x44];
+        uint8_t gap00C[0x4];
+        uint32_t vec10[4]; // + 0x10: a vector Set makes (0, 0, 0, 1.0; float bits)
+        uint32_t vec20[3]; // + 0x20: a vector Set makes (1.0, 0, 0; float bits)
+        uint8_t gap02C[0x8];
+        uint32_t word34; // + 0x34: Set's first int (CMonstorUnit::CheckDmg passes the monster's attack value, doubled while its bin2 is above 0)
+        uint32_t word38; // + 0x38: Set's second float (float bits; 0 from the monsters and the bomb)
+        uint32_t radius; // + 0x3C: Set's first float (float bits): CheckHitUser takes the entry when the place is within it horizontally and within it above or below
+        uint32_t word40; // + 0x40: read by motionDrive
+        uint32_t word44; // + 0x44: Set's second int (2 from the monsters' attacks)
+        uint32_t targetMask; // + 0x48: Set's third int: CheckHitUser takes only the entries whose mask shares a bit with its own (1 from the monsters' attacks)
+        uint32_t word4C; // + 0x4C: Set's fourth int (3 from the bomb)
         uint32_t word50; // + 0x50: Set's fifth int (CSHOT_FIREBAR::Step rewrites it)
-        uint8_t gap054[0xC];
-        uint32_t word60; // + 0x60: -1 from Set; basic_damage, GoroKey_Play and CSHOT_MACHINGUN::Step write it
+        uint32_t word54; // + 0x54: Set's sixth int
+        uint32_t word58; // + 0x58: -1 from Set; CMonstorUnit::CheckDmg sets a monster attack's to 0xC8 + 5 x the unit
+        uint32_t word5C; // + 0x5C: -1 from Set
+        uint32_t word60; // + 0x60: -1 from Set; basic_damage, GoroKey_Play and CSHOT_MACHINGUN::Step write it; CMonstorUnit::CheckDmg sets a monster attack's
         uint32_t word64; // + 0x64: 0 from Set; CSHOT::step writes it
-        uint8_t gap068[0x18];
+        uint32_t word68; // + 0x68: -1 from Set
+        uint32_t word6C; // + 0x6C: 1 from Set
+        uint32_t word70; // + 0x70: 0 from Set (SetBombEffect sets it to 10): CheckHitUser takes the entry only while it equals + 0x74
+        uint32_t word74; // + 0x74: 0 from Set (SetBombEffect sets it to 10); see + 0x70
+        uint8_t gap078[0x8];
         uint32_t kickBackX; // + 0x80: the knock-back vector's x (float bits; 0 from Set; SetKickBack's vector)
         uint32_t kickBackY; // + 0x84: the knock-back vector's y (float bits)
         uint32_t kickBackZ; // + 0x88: the knock-back vector's z (float bits)
-        uint8_t gap08C[0xC];
+        uint32_t word8C; // + 0x8C: 1.0 from Set (float bits)
+        uint32_t word90; // + 0x90: 0 from Set
+        uint32_t word94; // + 0x94: 0 from Set
         uint32_t kickBackKind; // + 0x98: SetKickBack's int (0 from Set; 2 from basic_damage)
         uint8_t gap09C[0x4];
     };
     static_assert(sizeof(CollisionEntry) == 0xA0);
+    static_assert(offsetof(CollisionEntry, vec10) == 0x10);
+    static_assert(offsetof(CollisionEntry, vec20) == 0x20);
+    static_assert(offsetof(CollisionEntry, word34) == 0x34);
+    static_assert(offsetof(CollisionEntry, word38) == 0x38);
+    static_assert(offsetof(CollisionEntry, radius) == 0x3C);
+    static_assert(offsetof(CollisionEntry, word40) == 0x40);
+    static_assert(offsetof(CollisionEntry, word44) == 0x44);
+    static_assert(offsetof(CollisionEntry, targetMask) == 0x48);
+    static_assert(offsetof(CollisionEntry, word4C) == 0x4C);
+    static_assert(offsetof(CollisionEntry, word54) == 0x54);
+    static_assert(offsetof(CollisionEntry, word58) == 0x58);
+    static_assert(offsetof(CollisionEntry, word5C) == 0x5C);
+    static_assert(offsetof(CollisionEntry, word68) == 0x68);
+    static_assert(offsetof(CollisionEntry, word6C) == 0x6C);
+    static_assert(offsetof(CollisionEntry, word70) == 0x70);
+    static_assert(offsetof(CollisionEntry, word74) == 0x74);
+    static_assert(offsetof(CollisionEntry, word8C) == 0x8C);
+    static_assert(offsetof(CollisionEntry, word90) == 0x90);
+    static_assert(offsetof(CollisionEntry, word94) == 0x94);
     static_assert(offsetof(CollisionEntry, posX) == 0x0);
     static_assert(offsetof(CollisionEntry, posY) == 0x4);
     static_assert(offsetof(CollisionEntry, posZ) == 0x8);

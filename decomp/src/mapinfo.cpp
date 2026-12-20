@@ -1675,7 +1675,7 @@ namespace dc::game
                     goto L1a0bc4;
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x118));
+            r[3].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[16].uw[0]));
             r[2].ud[0] = 1;
             if (r[3].ud[0] != r[2].ud[0])
             {

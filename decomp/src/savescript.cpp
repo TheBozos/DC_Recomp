@@ -2332,7 +2332,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x18a350, 0x18fa90)) // GetStackInt
                     return;
             L18fa90:
-                word(call, r[16].uw[0] + 0x1728) = r[2].uw[0];
+                DC_FIELD(ClsMes, number, call.ram, r[16].uw[0]) = r[2].uw[0];
             }
             r[2].ud[0] = sd(r[18].ud[0]) < 4 ? 1 : 0;
             if (r[2].ud[0] == 0)
@@ -2344,7 +2344,7 @@ namespace dc::game
                 L18faac:
                     r[3].ud[0] = sx(0xffffffff);
                     r[2].ud[0] = sx((r[4].uw[0] << 2) + r[16].uw[0]);
-                    word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
+                    DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0] + 0x16e0) = r[3].uw[0];
                     r[4].ud[0] = sx(r[4].uw[0] + 0x1);
                 L18fac0:
                     r[2].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;

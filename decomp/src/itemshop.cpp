@@ -3385,7 +3385,7 @@ namespace dc::game
                         L1e9830:
                             goto L1e9944;
                         }
-                        r[3].ud[0] = sx(word(call, r[7].uw[0]));
+                        r[3].ud[0] = sx(DC_FIELD(HaveItem, source, call.ram, r[7].uw[0]));
                         if (r[3].ud[0] != 0)
                         {
                             r[2].ud[0] = 1;
@@ -3398,7 +3398,7 @@ namespace dc::game
                         L1e9860:
                             goto L1e9944;
                         }
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
+                        r[3].ud[0] = sx(DC_FIELD(HaveItem, kind, call.ram, r[7].uw[0]));
                         r[2].ud[0] = 2;
                         if (r[3].ud[0] != r[2].ud[0])
                         {
@@ -3410,7 +3410,7 @@ namespace dc::game
                                     goto L1e9928;
                                 }
                                 r[4].ud[0] = sx(w.shopBag);
-                                r[5].ud[0] = sx(word(call, r[7].uw[0] + 0xc));
+                                r[5].ud[0] = sx(DC_FIELD(HaveItem, fromSlot, call.ram, r[7].uw[0]));
                                 r[7].ud[0] = sx(r[7].uw[0] + 0x12);
                                 if (call.callGuest(8, 0x23f6c0, 0x1e98a8)) // CStockItem::SetItemToPos
                                     return;
@@ -3418,7 +3418,7 @@ namespace dc::game
                                 goto L1e9928;
                             }
                             r[4].ud[0] = sx(w.shopBag);
-                            r[5].ud[0] = sx(word(call, r[7].uw[0] + 0xc));
+                            r[5].ud[0] = sx(DC_FIELD(HaveItem, fromSlot, call.ram, r[7].uw[0]));
                             r[6].ud[0] = sx(call.sp() + 0x290);
                             if (call.callGuest(8, 0x23f790, 0x1e98c4)) // CStockItem::GetWeaponInfo
                                 return;
@@ -7910,7 +7910,7 @@ namespace dc::game
                                                                                     shopMenu(call.ram).focus = static_cast<uint16_t>(r[2].uw[0]);
                                                                                     goto L1f0488;
                                                                                 }
-                                                                                r[16].ud[0] = sx(word(call, r[2].uw[0]));
+                                                                                r[16].ud[0] = sx(DC_FIELD(HaveItem, source, call.ram, r[2].uw[0]));
                                                                                 r[2].ud[0] = 2;
                                                                                 if (r[16].ud[0] != r[2].ud[0])
                                                                                 {

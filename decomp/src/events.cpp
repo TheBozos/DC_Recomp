@@ -579,7 +579,7 @@ namespace dc::game
         }
         word(call, r[4].uw[0]) = r[5].uw[0];
         word(call, r[4].uw[0] + 0x30) = word(call, r[5].uw[0] + 0x28);
-        word(call, r[4].uw[0] + 0x34) = word(call, r[5].uw[0] + 0x34);
+        DC_FIELD(CDungeonEventData, active, call.ram, r[4].uw[0]) = word(call, r[5].uw[0] + 0x34);
         word(call, r[4].uw[0] + 0x38) = 1;
         r[3].ud[0] = sx(0xffffffff);
         word(call, r[4].uw[0] + 0x3c) = r[3].uw[0];

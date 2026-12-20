@@ -3391,7 +3391,7 @@ namespace dc::game
                                                             L2048ec:
                                                                 goto L205384;
                                                             }
-                                                            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                                            r[4].ud[0] = sx(DC_FIELD(HaveItem, fromSlot, call.ram, r[2].uw[0]));
                                                             r[3].ud[0] = sx(world().menuItems + (r[4].uw[0] << 1));
                                                             r[16].ud[0] = sx(r[3].uw[0] + 0x2);
                                                             r[17].ud[0] = sx(r[3].uw[0] + 0x8);

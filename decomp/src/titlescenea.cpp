@@ -1257,7 +1257,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x11b0;
@@ -1294,7 +1294,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(call.sp() + 0x50);
@@ -1635,7 +1635,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x11b0;
@@ -1672,7 +1672,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x1e40000;
@@ -1871,7 +1871,7 @@ namespace dc::game
             return;
     L1dd0928:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = titleScript(call.ram).entry3On;
+        r[2].ud[0] = titleScript(call.ram).actors[3].on;
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e40000;
@@ -1926,7 +1926,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x11b0;
@@ -1966,7 +1966,7 @@ namespace dc::game
                 r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-                r[2].ud[0] = byte(call, r[2].uw[0]);
+                r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x1e40000;
@@ -6604,7 +6604,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x11b0;
@@ -6641,7 +6641,7 @@ namespace dc::game
             r[4].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[3].ud[0] = 0x1e30000;
             r[3].ud[0] = sx(0x1e2e9f0u + r[4].uw[0]);
-            r[3].ud[0] = byte(call, r[3].uw[0]);
+            r[3].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[3].uw[0]);
             if (r[3].ud[0] != 0)
             {
                 r[2].ud[0] = 0x1e40000;
@@ -6972,7 +6972,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x11b0;
@@ -7009,7 +7009,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x1e40000;
@@ -7126,7 +7126,7 @@ namespace dc::game
             return;
     L1dcf4ec:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = titleScript(call.ram).entry5On;
+        r[2].ud[0] = titleScript(call.ram).actors[5].on;
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e40000;
@@ -7178,7 +7178,7 @@ namespace dc::game
                 r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-                r[2].ud[0] = byte(call, r[2].uw[0]);
+                r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x11b0;
@@ -7216,7 +7216,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 5;
@@ -7359,7 +7359,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x11b0;
@@ -7396,7 +7396,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2e9f0u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x1e40000;

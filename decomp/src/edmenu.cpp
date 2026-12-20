@@ -388,7 +388,7 @@ namespace dc::game
     L172ae4:
         if (r[4].ud[0] != r[7].ud[0])
         {
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+            r[3].ud[0] = sx(DC_FIELD(EditEffectInfo, kind, call.ram, r[16].uw[0]));
             if (sd(r[3].ud[0]) > 0)
             {
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);

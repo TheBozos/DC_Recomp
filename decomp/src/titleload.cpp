@@ -863,7 +863,7 @@ namespace dc::game
         }
     L1dd1524:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = titleScript(call.ram).entry1On;
+        r[2].ud[0] = titleScript(call.ram).actors[1].on;
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e40000;
@@ -886,7 +886,7 @@ namespace dc::game
         }
     L1dd1570:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = titleScript(call.ram).entry2On;
+        r[2].ud[0] = titleScript(call.ram).actors[2].on;
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e40000;
@@ -909,7 +909,7 @@ namespace dc::game
         }
     L1dd15bc:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = titleScript(call.ram).entry0On;
+        r[2].ud[0] = titleScript(call.ram).actors[0].on;
         if (r[2].ud[0] != 0)
         {
             r[4].ud[0] = sx(call.sp() + 0x20);

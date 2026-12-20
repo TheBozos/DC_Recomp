@@ -1011,10 +1011,10 @@ namespace dc::game
             r[4].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + world().nowMonstorUnit);
             f[2] = w.dunCursorScale;
             r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            f[20] = bozo::fmul(call.ctx, bozo::fadd(call.ctx, 0x41400000u, f[2]), word(call, r[1].uw[0] - 0x1b20));
+            f[20] = bozo::fmul(call.ctx, bozo::fadd(call.ctx, 0x41400000u, f[2]), DC_MEMBER(MonsterSlot, lockOnWidth, call.ram, r[1].uw[0] - 0x1b20));
             f[1] = bozo::fadd(call.ctx, 0x40c00000u, bozo::fdiv(call.ctx, f[2], 0x40000000u));
             r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            f[0] = word(call, r[1].uw[0] - 0x1b1c);
+            f[0] = DC_MEMBER(MonsterSlot, lockOnHeight, call.ram, r[1].uw[0] - 0x1b1c);
             f[21] = bozo::fmul(call.ctx, f[1], f[0]);
             r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half042, call.ram, r[1].uw[0] - 0x1bee)));

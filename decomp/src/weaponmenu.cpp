@@ -5774,7 +5774,7 @@ namespace dc::game
         if (r[6].ud[0] == r[3].ud[0])
         {
             r[16].ud[0] = 0xa6;
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[20].uw[0])));
             r[3].ud[0] = 0x10c;
             if (r[4].ud[0] == r[3].ud[0])
             {
@@ -10262,7 +10262,7 @@ namespace dc::game
                 if (r[3].ud[0] == r[2].ud[0])
                 {
                     r[2] = r[19];
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, statusFlags, call.ram, r[2].uw[0] + 0x4)));
                     if (r[3].ud[0] != 0)
                     {
                         r[2].ud[0] = 1;

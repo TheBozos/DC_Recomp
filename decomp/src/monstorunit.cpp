@@ -235,12 +235,12 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xe470;
                 r[22].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[22].uw[0])));
                 r[2].ud[0] = sx(0xffffffff);
                 if (r[3].ud[0] != r[2].ud[0])
                     goto L1d7ecc;
                 r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b56)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0DA, call.ram, r[1].uw[0] - 0x1b56)));
                 if (r[2].ud[0] == 0)
                     goto L1d7ecc;
                 r[4].ud[0] = sx(world().dunStatus);
@@ -268,7 +268,7 @@ namespace dc::game
                 L1d7eb0:
                     if (r[2].ud[0] == 0)
                     {
-                        half(call, r[22].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
+                        DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
                     }
                 }
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
@@ -287,7 +287,7 @@ namespace dc::game
                     r[3].ud[0] = 1;
                     r[2].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    half(call, r[1].uw[0] - 0x1b56) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_MEMBER(MonsterSlot, half0DA, call.ram, r[1].uw[0] - 0x1b56) = static_cast<uint16_t>(r[3].uw[0]);
                     if (call.checkpoint(32, 0x1d7d1c))
                         return;
                     goto L1d7d1c;

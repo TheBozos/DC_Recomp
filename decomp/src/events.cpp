@@ -1317,7 +1317,7 @@ namespace dc::game
                         r[3].ud[0] = 0x14;
                         if (r[6].ud[0] == r[3].ud[0])
                         {
-                            r[6].ud[0] = sx(DC_FIELD(EditPartFunction, word20, call.ram, r[22].uw[0]));
+                            r[6].ud[0] = sx(DC_FIELD(EditPartFunction, id, call.ram, r[22].uw[0]));
                             r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x20));
                             if (r[6].ud[0] == r[3].ud[0])
                             {
@@ -1326,7 +1326,7 @@ namespace dc::game
                                 if (call.callGuest(8, 0x121830, 0x1841f8)) // sceVu0CopyVector
                                     return;
                             L1841f8:
-                                f[12] = DC_FIELD(EditPartFunction, word74, call.ram, r[22].uw[0]);
+                                f[12] = DC_FIELD(EditPartFunction, params.y, call.ram, r[22].uw[0]);
                                 if (call.callGuest(8, 0x1110b0, 0x184204)) // fptosi
                                     return;
                             L184204:
@@ -1376,7 +1376,7 @@ namespace dc::game
                             r[3].ud[0] = 0x13;
                             if (r[6].ud[0] == r[3].ud[0])
                             {
-                                r[6].ud[0] = sx(DC_FIELD(EditPartFunction, word20, call.ram, r[22].uw[0]));
+                                r[6].ud[0] = sx(DC_FIELD(EditPartFunction, id, call.ram, r[22].uw[0]));
                                 r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x20));
                                 if (r[6].ud[0] == r[3].ud[0])
                                 {
@@ -1385,7 +1385,7 @@ namespace dc::game
                                     if (call.callGuest(8, 0x121830, 0x1842c8)) // sceVu0CopyVector
                                         return;
                                 L1842c8:
-                                    f[12] = DC_FIELD(EditPartFunction, word74, call.ram, r[22].uw[0]);
+                                    f[12] = DC_FIELD(EditPartFunction, params.y, call.ram, r[22].uw[0]);
                                     if (call.callGuest(8, 0x1110b0, 0x1842d4)) // fptosi
                                         return;
                                 L1842d4:

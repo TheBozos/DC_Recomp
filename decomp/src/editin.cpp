@@ -1752,14 +1752,14 @@ namespace dc::game
         kind:
             r[17].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 6);
             r[5].ud[0] = sx(r[17].uw[0] + w.mapRecords);
-            r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x14));
+            r[4].ud[0] = sx(DC_FIELD(EditPartFunction, frame, call.ram, r[5].uw[0]));
             r[4].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
             r[4].ud[0] = sx(((r[4].uw[0] << 2) - r[4].uw[0]) << 5);
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d4d6a0u + r[4].uw[0]);
-            word(call, r[5].uw[0] + 0x14) = DC_MEMBER(CMapParts, frame, call.ram, r[3].uw[0]);
+            DC_FIELD(EditPartFunction, frame, call.ram, r[5].uw[0]) = DC_MEMBER(CMapParts, frame, call.ram, r[3].uw[0]);
             r[3].ud[0] = sx(r[17].uw[0] + w.mapRecords);
-            r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
+            r[6].ud[0] = sx(DC_FIELD(EditPartFunction, mapFlag, call.ram, r[3].uw[0]));
             if (sd(r[6].ud[0]) > 0)
             {
                 save();
@@ -1770,14 +1770,14 @@ namespace dc::game
                 {
                     r[2].ud[0] = sx(r[17].uw[0] + w.mapRecords);
                     save();
-                    r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
+                    r[6].ud[0] = sx(DC_FIELD(EditPartFunction, mapFlag, call.ram, r[2].uw[0]));
                     r[7].ud[0] = 1;
                     if (call.callGuest(8, 0x1585a0, 0x19f2e8)) // CSaveData::SetMapInitFlag
                         return;
                 initSet:
                     r[2].ud[0] = sx(w.mapRecords);
                     r[3].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(EditPartFunction, byte28, call.ram, r[3].uw[0]))));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(EditPartFunction, startState, call.ram, r[3].uw[0]))));
                     r[2].ud[0] = r[2].ud[0] != 0 ? 1 : 0;
                     r[2].ud[0] ^= 1;
                     r[7].ud[0] = r[2].ud[0] & 0xff;

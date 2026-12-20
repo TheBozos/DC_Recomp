@@ -864,12 +864,12 @@ namespace dc::game
         }
         else
         {
-            f[12] = DC_FIELD(EditPartFunction, vecAX, call.ram, r[17].uw[0]);
+            f[12] = DC_FIELD(EditPartFunction, point.x, call.ram, r[17].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x166064)) // fptosi
                 return;
         L166064:
             DC_FIELD(OBJ_ANIME_SEQ, type, call.ram, r[16].uw[0]) = r[2].uw[0];
-            f[12] = DC_FIELD(EditPartFunction, vecAY, call.ram, r[17].uw[0]);
+            f[12] = DC_FIELD(EditPartFunction, point.y, call.ram, r[17].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x166074)) // fptosi
                 return;
         L166074:
@@ -884,7 +884,7 @@ namespace dc::game
             if (call.callGuest(8, 0x121830, 0x166098)) // sceVu0CopyVector
                 return;
         L166098:
-            f[12] = DC_FIELD(EditPartFunction, vecAZ, call.ram, r[17].uw[0]);
+            f[12] = DC_FIELD(EditPartFunction, point.z, call.ram, r[17].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x1660a4)) // fptosi
                 return;
         L1660a4:

@@ -2047,7 +2047,7 @@ namespace dc::game
             L181a5c:
                 r[3].ud[0] = sx(w.edAreas + r[18].uw[0]);
                 r[2].ud[0] = sx(r[20].uw[0] + world().editGround);
-                word(call, r[2].uw[0] + 0x4) = r[3].uw[0];
+                DC_ELEMENT(CEditGround, areas, call.ram, r[2].uw[0] + 0x4) = r[3].uw[0];
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L181a74:
@@ -2113,7 +2113,7 @@ namespace dc::game
                 return;
         L181b4c:
             r[1].ud[0] = sx(world().editGround + 0x20000u);
-            word(call, r[1].uw[0] + 0x754) = r[2].uw[0];
+            DC_MEMBER(CEditGround, groundModel2, call.ram, r[1].uw[0] + 0x754) = r[2].uw[0];
             r[3].ud[0] = 2;
             r[2].ud[0] = sx(world().editGround);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
@@ -2122,9 +2122,9 @@ namespace dc::game
         else
         {
             r[1].ud[0] = sx(world().editGround + 0x20000u);
-            word(call, r[1].uw[0] + 0x74c) = 0;
+            DC_MEMBER(CEditGround, groundModel0, call.ram, r[1].uw[0] + 0x74c) = 0;
             r[1].ud[0] = sx(world().editGround + 0x20000u);
-            word(call, r[1].uw[0] + 0x750) = 0;
+            DC_MEMBER(CEditGround, groundModel1, call.ram, r[1].uw[0] + 0x750) = 0;
             r[2].ud[0] = sx(world().editGround);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
             DC_MEMBER(CEditGround, groundModel2, call.ram, r[1].uw[0] + 0x754) = 0;
@@ -2264,14 +2264,14 @@ namespace dc::game
             return;
     L181d90:
         r[1].ud[0] = sx(world().editGround + 0x10000u);
-        word(call, r[1].uw[0] + 0x5f30) = w.edBuildParts;
+        DC_MEMBER(CEditGround, partsTable, call.ram, r[1].uw[0] + 0x5f30) = w.edBuildParts;
         r[1].ud[0] = sx(world().editGround + 0x10000u);
-        word(call, r[1].uw[0] + 0x5f34) = w.edParts23;
+        DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34) = w.edParts23;
         r[1].ud[0] = sx(world().editGround + 0x10000u);
-        word(call, r[1].uw[0] + 0x5f38) = w.edParts1;
+        DC_MEMBER(CEditGround, roadParts, call.ram, r[1].uw[0] + 0x5f38) = w.edParts1;
         r[3].ud[0] = 0x1d20000;
         r[1].ud[0] = sx(world().editGround + 0x10000u);
-        word(call, r[1].uw[0] + 0x5030) = 0x1d19bf0;
+        DC_MEMBER(CEditGround, partsInfo, call.ram, r[1].uw[0] + 0x5030) = 0x1d19bf0;
         r[4].ud[0] = 0x43f50000;
         r[3].ud[0] = sx(w.edBuildParts);
         word(call, r[3].uw[0] + 0x20a0) = r[4].uw[0];
@@ -2402,7 +2402,7 @@ namespace dc::game
         L181f98:
             r[2].ud[0] = 1;
             byte(call, call.sp() + 0xbcc) = static_cast<uint8_t>(r[2].uw[0]);
-            r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x104));
+            r[4].ud[0] = sx(DC_MEMBER(CMapParts, subFrame, call.ram, r[19].uw[0] + 0x104));
             if (r[4].ud[0] != 0)
             {
                 r[2].ud[0] = 0x2a0000;
@@ -2432,7 +2432,7 @@ namespace dc::game
         f[0] = word(call, r[18].uw[0] + 0x254);
         word(call, call.sp() + 0xc28) = f[0];
         r[4] = r[19];
-        r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x14));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CMapParts, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x18201c))
             return;
     L18201c:
@@ -2440,7 +2440,7 @@ namespace dc::game
         f[12] = word(call, r[18].uw[0] + 0x258);
         f[13] = word(call, r[18].uw[0] + 0x25c);
         f[14] = word(call, r[18].uw[0] + 0x260);
-        r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x30));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CMapParts, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x30));
         if (call.callGuest(8, r[25].uw[0], 0x18203c))
             return;
     L18203c:
@@ -2491,8 +2491,8 @@ namespace dc::game
         }
     L1820f8:
         r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x248));
-        word(call, r[19].uw[0] + 0xe8) = r[16].uw[0];
-        word(call, r[19].uw[0] + 0xe4) = r[3].uw[0];
+        DC_MEMBER(CMapParts, index, call.ram, r[19].uw[0] + 0xe8) = r[16].uw[0];
+        DC_MEMBER(CMapParts, category, call.ram, r[19].uw[0] + 0xe4) = r[3].uw[0];
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         if (call.checkpoint(32, 0x181e28))
             return;
@@ -2870,7 +2870,7 @@ namespace dc::game
                     r[5].ud[0] = sx(word(call, r[20].uw[0] + 0x244));
                     r[4].ud[0] = sx(w.edBuildParts);
                     r[3].ud[0] = sx((r[6].uw[0] << 3) - r[6].uw[0]);
-                    r[2].ud[0] = sx(word(call, ((((r[3].uw[0] << 2) - r[3].uw[0]) << 5) + r[4].uw[0]) + 0x118));
+                    r[2].ud[0] = sx(DC_MEMBER(CMapParts, partsKind, call.ram, ((((r[3].uw[0] << 2) - r[3].uw[0]) << 5) + r[4].uw[0]) + 0x118));
                     if (r[5].ud[0] == r[2].ud[0])
                     {
                         word(call, call.sp() + 0x108) = r[6].uw[0];

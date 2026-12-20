@@ -1884,7 +1884,7 @@ namespace dc::game
     L199108:
         r[17].ud[0] = sx(w.edTalkChara);
         r[2].ud[0] = 1;
-        word(call, r[17].uw[0] + 0x1474) = r[2].uw[0];
+        DC_FIELD(CNPCharacter, shown, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[4] = r[21];
         r[5].ud[0] = sx(call.sp() + 0x80);
         r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[21].uw[0]) + 0xa0));
@@ -1899,13 +1899,13 @@ namespace dc::game
     L199144:
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x90);
-        r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0xa0));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x19915c))
             return;
     L19915c:
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0xb0);
-        r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x58));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0x58));
         if (call.callGuest(8, r[25].uw[0], 0x199174))
             return;
     L199174:
@@ -1965,7 +1965,7 @@ namespace dc::game
         L199248:
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x34));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x199260))
                 return;
         }
@@ -2248,10 +2248,10 @@ namespace dc::game
                             return;
                     }
                 L199644:
-                    word(call, r[17].uw[0] + 0xc68) = 0;
-                    word(call, r[17].uw[0] + 0xc64) = 0;
+                    DC_FIELD(CNPCharacter, motionNo, call.ram, r[17].uw[0]) = 0;
+                    DC_FIELD(CNPCharacter, motionFlags, call.ram, r[17].uw[0]) = 0;
                     r[2].ud[0] = 0xffffffffbf800000ull;
-                    word(call, r[17].uw[0] + 0xc60) = r[2].uw[0];
+                    DC_FIELD(CNPCharacter, motionOverride, call.ram, r[17].uw[0]) = r[2].uw[0];
                     r[2].ud[0] = 0x1cc0000;
                     r[4].ud[0] = 0x1cbc540;
                     if (call.callGuest(8, 0x12b8f0, 0x199664)) // CGamePad::AutoRepeatOff
@@ -2286,10 +2286,10 @@ namespace dc::game
         L1996bc:
             r[1].ud[0] = 0x1d20000;
             editMes1(call.ram).cursorLine = 0xffffffff;
-            word(call, r[17].uw[0] + 0xc68) = 3;
-            word(call, r[17].uw[0] + 0xc64) = 0;
+            DC_FIELD(CNPCharacter, motionNo, call.ram, r[17].uw[0]) = 3;
+            DC_FIELD(CNPCharacter, motionFlags, call.ram, r[17].uw[0]) = 0;
             r[2].ud[0] = 0xffffffffbf800000ull;
-            word(call, r[17].uw[0] + 0xc60) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, motionOverride, call.ram, r[17].uw[0]) = r[2].uw[0];
         }
         else
         {
@@ -2530,10 +2530,10 @@ namespace dc::game
                                 return;
                         }
                     L199a48:
-                        word(call, r[17].uw[0] + 0xc68) = 0;
-                        word(call, r[17].uw[0] + 0xc64) = 0;
+                        DC_FIELD(CNPCharacter, motionNo, call.ram, r[17].uw[0]) = 0;
+                        DC_FIELD(CNPCharacter, motionFlags, call.ram, r[17].uw[0]) = 0;
                         r[2].ud[0] = 0xffffffffbf800000ull;
-                        word(call, r[17].uw[0] + 0xc60) = r[2].uw[0];
+                        DC_FIELD(CNPCharacter, motionOverride, call.ram, r[17].uw[0]) = r[2].uw[0];
                         r[2].ud[0] = 0x1cc0000;
                         r[4].ud[0] = 0x1cbc540;
                         if (call.callGuest(8, 0x12b8f0, 0x199a68)) // CGamePad::AutoRepeatOff
@@ -2773,19 +2773,19 @@ namespace dc::game
                         return;
                 }
             L199dc4:
-                word(call, r[17].uw[0] + 0xc68) = 0;
-                word(call, r[17].uw[0] + 0xc64) = 0;
+                DC_FIELD(CNPCharacter, motionNo, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(CNPCharacter, motionFlags, call.ram, r[17].uw[0]) = 0;
                 r[2].ud[0] = 0xffffffffbf800000ull;
-                word(call, r[17].uw[0] + 0xc60) = r[2].uw[0];
+                DC_FIELD(CNPCharacter, motionOverride, call.ram, r[17].uw[0]) = r[2].uw[0];
                 r[2].ud[0] = 1;
                 goto L199f1c;
             }
             r[1].ud[0] = 0x1d20000;
             editMes1(call.ram).cursorLine = w.edTalkWait;
-            word(call, r[17].uw[0] + 0xc68) = 0;
-            word(call, r[17].uw[0] + 0xc64) = 0;
+            DC_FIELD(CNPCharacter, motionNo, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(CNPCharacter, motionFlags, call.ram, r[17].uw[0]) = 0;
             r[2].ud[0] = 0xffffffffbf800000ull;
-            word(call, r[17].uw[0] + 0xc60) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, motionOverride, call.ram, r[17].uw[0]) = r[2].uw[0];
         }
     L199dfc:
         r[2].ud[0] = sx(w.edTalkStep);

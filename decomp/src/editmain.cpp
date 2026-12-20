@@ -5499,7 +5499,7 @@ namespace dc::game
                             if (r[4].ud[0] == r[3].ud[0])
                             {
                                 r[1].ud[0] = sx(world().editGround + 0x20000u);
-                                r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x95c));
+                                r[3].ud[0] = sx(DC_MEMBER(CEditGround, waterOff, call.ram, r[1].uw[0] + 0x95c));
                                 if (r[3].ud[0] != 0)
                                 {
                                     word(call, r[6].uw[0]) = 0;

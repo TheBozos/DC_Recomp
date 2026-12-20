@@ -96,9 +96,7 @@ def views(records_h):
     """accessor -> (base, element size or None, {field: offset}) from records.h's views."""
     text = open(records_h, encoding='utf-8').read()
     consts = {k: int(v, 16) for k, v in re.findall(r'constexpr uint32_t (k\w+) = 0x([0-9a-fA-F]+);', text)}
-    fields = {}
-    for t, f, o in re.findall(r'static_assert\(offsetof\((\w+), (\w+)\) == 0x([0-9a-fA-F]+)\);', text):
-        fields.setdefault(t, {})[f] = int(o, 16)
+    fields = members(records_h)  # (nested members too: `actors[7].onDancer`)
     out = {}
     for m in re.finditer(r'inline (\w+?)(?:Fields)? &?(\w+)\(uint8_t \*ram(, uint32_t i)?\)', text):
         t, acc = m.group(1), m.group(2)
@@ -165,7 +163,8 @@ def main(src_dir, gen_dir):
                                   open(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'),
                                        encoding='utf-8').read(), re.S))
     dc_field = re.compile(r'\bDC_FIELD\((\w+), ([\w.\[\]]+), call\.ram, ')
-    view_ref = re.compile(r'\b(%s)\(call\.ram(?:, (\d+))?\)\.(\w+)' % '|'.join(sorted(typed, key=len, reverse=True)))
+    view_ref = re.compile(r'\b(%s)\(call\.ram(?:, (\d+))?\)\.(\w+(?:\[\d+\]|\.\w+)*)' %
+                          '|'.join(sorted(typed, key=len, reverse=True)))
     # every code address the generated code knows (bodies and resume labels): a routine may pass another's
     labels = {int(x, 16) for body in bodies.values() for x in re.findall(r'case 0x([0-9a-f]+)u:', body)}
     labels |= {address for _, address in bodies}
@@ -218,6 +217,9 @@ def main(src_dir, gen_dir):
                         findings.append(f'constant {where}: {k} {v:#x}')
             for acc, e, f in sorted(set(view_ref.findall(code))):
                 base, size, offs = typed[acc]
+                # (the longest part of the path that names a member: `actors[7].onDancer`, not a method after it)
+                while f not in offs and re.search(r'(?:\[\d+\]|\.\w+)$', f):
+                    f = re.sub(r'(?:\[\d+\]|\.\w+)$', '', f)
                 if f not in offs:
                     continue
                 x = base + (int(e) * size if e and size else 0) + offs[f]

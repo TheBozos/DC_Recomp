@@ -4538,11 +4538,11 @@ namespace dc::game
             r[18] = {};
             r[19] = {};
         L15f4c0:
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x8));
-            r[20].ud[0] = byte(call, word(call, r[17].uw[0]) + r[3].uw[0]);
-            word(call, r[17].uw[0] + 0x8) = r[3].uw[0] + 0x1;
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, r[17].uw[0] + 0x8))) ? 1 : 0;
+            r[3].ud[0] = sx(DC_FIELD(CScriptInterpreter, readPos, call.ram, r[17].uw[0]));
+            r[20].ud[0] = byte(call, DC_FIELD(CScriptInterpreter, script, call.ram, r[17].uw[0]) + r[3].uw[0]);
+            DC_FIELD(CScriptInterpreter, readPos, call.ram, r[17].uw[0]) = r[3].uw[0] + 0x1;
+            r[3].ud[0] = sx(DC_FIELD(CScriptInterpreter, scriptSize, call.ram, r[17].uw[0]));
+            r[1].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(CScriptInterpreter, readPos, call.ram, r[17].uw[0]))) ? 1 : 0;
             r[2].ud[0] = 1;
             if (r[1].ud[0] != 0) r[2].ud[0] = 0;
             if (r[2].ud[0] == 0)
@@ -4588,7 +4588,7 @@ namespace dc::game
             r[2].ud[0] = sx(r[18].uw[0] + call.sp());
             byte(call, r[2].uw[0] + 0x80) = static_cast<uint8_t>(0);
             byte(call, r[2].uw[0] + 0x81) = static_cast<uint8_t>(0);
-            r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x41c));
+            r[2].ud[0] = sx(DC_FIELD(CScriptInterpreter, functions, call.ram, r[17].uw[0]));
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = sx(0xffffffff);
@@ -4599,7 +4599,7 @@ namespace dc::game
             goto L15f5ec;
         L15f5a4:
             r[21].ud[0] = sx(((((r[18].uw[0] << 1) + r[18].uw[0]) << 2) + r[18].uw[0]) << 3);
-            r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x41c) + r[21].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(CScriptInterpreter, functions, call.ram, r[17].uw[0]) + r[21].uw[0]);
             r[4].ud[0] = sx(word(call, r[2].uw[0]));
             r[5].ud[0] = sx(call.sp() + 0x80);
             if (call.callGuest(8, 0x105420, 0x15f5d0)) // strcmp
@@ -4607,14 +4607,14 @@ namespace dc::game
         L15f5d0:
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x41c));
+                r[2].ud[0] = sx(DC_FIELD(CScriptInterpreter, functions, call.ram, r[17].uw[0]));
                 r[20].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
             }
             else
             {
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L15f5ec:
-                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(word(call, r[17].uw[0] + 0x420))) ? 1 : 0;
+                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_FIELD(CScriptInterpreter, functionCount, call.ram, r[17].uw[0]))) ? 1 : 0;
                 if (r[2].ud[0] != 0)
                 {
                     if (call.checkpoint(32, 0x15f5a4))
@@ -4650,7 +4650,7 @@ namespace dc::game
             goto L15f764;
         L15f654:
             r[21] = {};
-            r[2].ud[0] = sx(r[17].uw[0] + word(call, r[17].uw[0] + 0x10));
+            r[2].ud[0] = sx(r[17].uw[0] + DC_FIELD(CScriptInterpreter, bufferUsed, call.ram, r[17].uw[0]));
             r[17].ud[0] = sx(r[2].uw[0] + 0x18);
             r[22].ud[0] = sx(call.sp() + 0x80);
             r[18] = {};

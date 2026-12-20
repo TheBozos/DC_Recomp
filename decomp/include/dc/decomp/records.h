@@ -3055,6 +3055,47 @@ namespace dc::decomp
     inline SysCharaSlot &sysChara(uint8_t *ram, uint32_t i) { return *Ptr<SysCharaSlot>{ram, kSysChara + i * 0xC}; }
     // </view SysCharaSlot>
 
+    // <view BtShotEffect>
+    // A battle shot effect's definition (BT_SHOT_EFFECT, 0x70 bytes: the dungeon overlay's .data from 0x1DC1B60, 0x70
+    // apart; MyEffectEntryTbl's, the monsters' through the table at 0x27FA70): CSHOT_EFFECT::Entry, Entry2 and ReEntry
+    // keep it (CShotEffect.shotData); Set and Step play its steps, 0 to 3 (src/shotfirebar.cpp).
+    struct BtShotEffect
+    {
+        char name[0x10]; // + 0x00: the model's base name (Entry formats the file names from it)
+        uint32_t fixed; // + 0x10: non-zero: Set leaves the part's direction alone (else it aims it at the target, times the step's speed)
+        uint32_t faceShot; // + 0x14: non-zero: the model is turned along the shot (LookAtMatrixZ; when no frame is given)
+        uint32_t speeds[4]; // + 0x18: each step's speed (float bits; Set and Step scale the direction by it)
+        uint32_t radii[4]; // + 0x28: each step's hit radius (float bits; 0 or less: no hit; checkCollision, CCollisionData::Set)
+        uint32_t word38; // + 0x38: Set copies it to the effect's per-part word at + 0x9FD0; no reader seen
+        uint32_t damage; // + 0x3C: the hit's damage (Set copies it to the part's)
+        uint32_t attribute; // + 0x40: the hit's attribute (CCollisionData::Set: the collision entry's attribute)
+        uint32_t hitKind; // + 0x44: the hit's kind (the collision entry's + 0x4C; 3: a knock-back along the shot)
+        uint32_t targetMask; // + 0x48: what it hits (the collision entry's targetMask; checkCollision's, SetBombEffect's)
+        uint16_t motions[4]; // + 0x4C: each step's motion number (int16; -1 ends the steps)
+        uint16_t endAction; // + 0x54: what the end does (int16; 100: a bomb, SetBombEffect)
+        uint8_t gap56[0x2];
+        uint32_t bombScale; // + 0x58: the bomb's scale (float bits; SetBombEffect's)
+        uint32_t bombDamage; // + 0x5C: the bomb's damage (SetBombEffect's, on to CCollisionData::Set)
+        uint32_t sounds[4]; // + 0x60: each step's sound (SndSePlay; -1 none; not when the part's noSound is set)
+    };
+    static_assert(sizeof(BtShotEffect) == 0x70);
+    static_assert(offsetof(BtShotEffect, name) == 0x0);
+    static_assert(offsetof(BtShotEffect, fixed) == 0x10);
+    static_assert(offsetof(BtShotEffect, faceShot) == 0x14);
+    static_assert(offsetof(BtShotEffect, speeds) == 0x18);
+    static_assert(offsetof(BtShotEffect, radii) == 0x28);
+    static_assert(offsetof(BtShotEffect, word38) == 0x38);
+    static_assert(offsetof(BtShotEffect, damage) == 0x3C);
+    static_assert(offsetof(BtShotEffect, attribute) == 0x40);
+    static_assert(offsetof(BtShotEffect, hitKind) == 0x44);
+    static_assert(offsetof(BtShotEffect, targetMask) == 0x48);
+    static_assert(offsetof(BtShotEffect, motions) == 0x4C);
+    static_assert(offsetof(BtShotEffect, endAction) == 0x54);
+    static_assert(offsetof(BtShotEffect, bombScale) == 0x58);
+    static_assert(offsetof(BtShotEffect, bombDamage) == 0x5C);
+    static_assert(offsetof(BtShotEffect, sounds) == 0x60);
+    // </view BtShotEffect>
+
     // <view CDungeonParts>
     // A dungeon map part (CDungeonParts: a room or corridor piece's frames, direction, sub-parts and heal zone; 0x1D0 bytes each in the dungeon map; src/mapobject.cpp): a typed view.
     struct CDungeonParts
@@ -4021,6 +4062,45 @@ namespace dc::decomp
     inline TaimatsuFrames &taimatsuFrames(uint8_t *ram) { return *Ptr<TaimatsuFrames>{ram, kTaimatsuFrames}; }
     // </view TaimatsuFrames>
 
+    // <view CScriptActor>
+    // A character's entry in the title overlay's script (CScript + 0x30, 0x34 bytes each, 23 of them: CScript::Load sets
+    // them up, CheckScript's commands set them by the character's number, the acts' MotionProcess and FaceChange play
+    // them; src/opening.cpp, titlerush.cpp, titletex.cpp, titlescenea.cpp).
+    struct CScriptActor
+    {
+        uint8_t on; // + 0x00: the character is shown and moved (Load sets 1; a command sets it from its argument, 1.0 on)
+        uint8_t gap01[0x3];
+        uint32_t motion; // + 0x04: the motion playing (copied to the character's motionNo; a command sets it; Load 0)
+        uint32_t nextMotion; // + 0x08: the motion queued after it (-1 none): when the motion's frame passes its end it becomes motion
+        uint32_t dancerPart; // + 0x0C: set with onDancer from the command's argument (Load 0); no reader seen
+        uint8_t onDancer; // + 0x10: the character stands at its part of the dancer's model (OpA_MotionProcess; MoveDancers)
+        uint8_t gap11[0x3];
+        uint32_t eyeCell; // + 0x14: the eyes' texture cell (0 open; FaceChange blinks it up and back down, a command sets it)
+        uint32_t eyeTime; // + 0x18: the eyes' timer (float bits; the motion speed taken off each frame; below it a blink may start)
+        uint32_t mouthCell; // + 0x1C: the mouth's texture cell (a command sets it; while talking a random 0..3 every 6 hundredths)
+        uint32_t talkTime; // + 0x20: the mouth's timer (float bits; set with the message's time; the motion speed taken off each frame)
+        uint8_t talking; // + 0x24: the mouth flaps (the message command sets 1; cleared when talkTime runs out)
+        uint8_t gap25[0x3];
+        uint32_t loadPack; // + 0x28: the data to load for it (its CDataAlloc2 slot at 0x1DEFE00 + 16 x it, LoadCharaData; -1 none)
+        uint32_t loadState; // + 0x2C: the load's state (0 to read, 1 reading, 2 read: set up, then -1)
+        uint32_t motionSpeed; // + 0x30: its motion's speed (float bits; copied to the character's motionSpeed)
+    };
+    static_assert(sizeof(CScriptActor) == 0x34);
+    static_assert(offsetof(CScriptActor, on) == 0x0);
+    static_assert(offsetof(CScriptActor, motion) == 0x4);
+    static_assert(offsetof(CScriptActor, nextMotion) == 0x8);
+    static_assert(offsetof(CScriptActor, dancerPart) == 0xC);
+    static_assert(offsetof(CScriptActor, onDancer) == 0x10);
+    static_assert(offsetof(CScriptActor, eyeCell) == 0x14);
+    static_assert(offsetof(CScriptActor, eyeTime) == 0x18);
+    static_assert(offsetof(CScriptActor, mouthCell) == 0x1C);
+    static_assert(offsetof(CScriptActor, talkTime) == 0x20);
+    static_assert(offsetof(CScriptActor, talking) == 0x24);
+    static_assert(offsetof(CScriptActor, loadPack) == 0x28);
+    static_assert(offsetof(CScriptActor, loadState) == 0x2C);
+    static_assert(offsetof(CScriptActor, motionSpeed) == 0x30);
+    // </view CScriptActor>
+
     // <view CScript>
     // The title overlay's script interpreter object (CScript, 0x1DE1B00..0x1DEFEE0 and 0x1E2E9C0 in .bss; src/opening.cpp, titlerush.cpp, titlescenea.cpp, titledraw.cpp, titleload.cpp, ...): the step, act, fade, data loads, 52-byte entry table, scene motion read, subtitle message and sound requests: a typed view.
     struct CScript
@@ -4039,62 +4119,7 @@ namespace dc::decomp
         uint32_t waitTime; // + 0x28: the script's wait (float bits): Step runs commands only while it is below 1.0, else takes motionSpeed (+0x4E4) off; held at 1.0 + speed while +0x24 is set; a command sets it
         uint8_t byte2C; // + 0x2C: cleared by Load; no other use seen
         uint8_t gap02D[0x3];
-        uint8_t entry0On; // + 0x30: the 52-byte entry table's (at +0x30) entry 0: its on flag
-        uint8_t gap031[0x33];
-        uint8_t entry1On; // + 0x64: the 52-byte entry table's (at +0x30) entry 1: its on flag (the opening scene C: the cloth character)
-        uint8_t gap065[0x33];
-        uint8_t entry2On; // + 0x98: the 52-byte entry table's (at +0x30) entry 2: its on flag
-        uint8_t gap099[0x13];
-        uint32_t faceStateA; // + 0xAC: a face change's state (FaceChange: 4 when it starts, 5..7 as it plays)
-        uint32_t faceFrameA; // + 0xB0: the scene's frame (float bits) at which that face change started
-        uint32_t faceStateB; // + 0xB4: the later scene's face change state (4, then 5)
-        uint8_t gap0B8[0x14];
-        uint8_t entry3On; // + 0xCC: the 52-byte entry table's (at +0x30) entry 3: its on flag
-        uint8_t gap0CD[0x13];
-        uint32_t faceStateC; // + 0xE0: another face change's state (3 then 4)
-        uint32_t faceTimeC; // + 0xE4: that face change's timer (float bits; the state moves on when it passes 1.0)
-        uint8_t gap0E8[0x40];
-        uint32_t majinLoad; // + 0x128: the pack of the majin to load (-1 none)
-        uint32_t majinReadState; // + 0x12C: the majin read's state (1 started, 2 read in)
-        uint8_t gap130[0x4];
-        uint8_t entry5On; // + 0x134: the 52-byte entry table's (at +0x30) entry 5: its on flag
-        uint8_t gap135[0x33];
-        uint8_t motionsLoad; // + 0x168: entry 6's on byte; the opening scene A also uses it as the flag to load its motions (LoadMotionData)
-        uint8_t gap169[0x33];
-        uint8_t entry7On; // + 0x19C: the 52-byte entry table's (at +0x30) entry 7: its on flag (the title rush also sets it to 1 when the script reaches step 5)
-        uint8_t gap19D[0x3];
-        uint32_t entry7Motion; // + 0x1A0: entry 7's motion number (the title rush sets 0 or 1 by its cue frames)
-        uint8_t gap1A4[0x8];
-        uint8_t entry7Flag10; // + 0x1AC: a byte at entry 7's +0x10 (tested by MoveDancers)
-        uint8_t gap1AD[0x5B];
-        uint32_t entry9Motion; // + 0x208: entry 9's motion number (OpB_SoundProcess tests it)
-        uint8_t gap20C[0x30];
-        uint32_t entry10Motion; // + 0x23C: entry 10's motion number
-        uint8_t gap240[0x2C];
-        uint8_t entry11On; // + 0x26C: entry 11's on flag (the 52-byte entries from + 0x30)
-        uint8_t gap26D[0x3];
-        uint32_t entry11Motion; // + 0x270: entry 11's motion number
-        uint8_t gap274[0x2C];
-        uint8_t entry12On; // + 0x2A0: entry 12's on flag
-        uint8_t gap2A1[0x33];
-        uint8_t entry13On; // + 0x2D4: entry 13's on flag
-        uint8_t gap2D5[0x33];
-        uint8_t entry14On; // + 0x308: the 52-byte entry table's (at +0x30) entry 14: its on flag
-        uint8_t gap309[0x33];
-        uint8_t entry15On; // + 0x33C: the 52-byte entry table's (at +0x30) entry 15: its on flag
-        uint8_t gap33D[0x33];
-        uint8_t entry16On; // + 0x370: the 52-byte entry table's (at +0x30) entry 16: its on flag
-        uint8_t gap371[0x33];
-        uint8_t entry17On; // + 0x3A4: the 52-byte entry table's (at +0x30) entry 17: its on flag
-        uint8_t gap3A5[0x33];
-        uint8_t entry18On; // + 0x3D8: the 52-byte entry table's (at +0x30) entry 18: its on flag
-        uint8_t gap3D9[0x33];
-        uint8_t entry19On; // + 0x40C: the 52-byte entry table's (at +0x30) entry 19: its on flag
-        uint8_t gap40D[0x33];
-        uint8_t entry20On; // + 0x440: the 52-byte entry table's (at +0x30) entry 20: its on flag
-        uint8_t gap441[0x33];
-        uint8_t entry21On; // + 0x474: entry 21's on flag
-        uint8_t gap475[0x67];
+        CScriptActor actors[23]; // + 0x30: the cast's 23 entries, one per character (the opening's Chara: opChara); Load sets them up
         uint32_t motionStart; // + 0x4DC: the scene motion read's first frame (kept at 0x1E0CDE0)
         uint32_t motionEnd; // + 0x4E0: the scene motion read's frame count (the last is one less)
         uint32_t motionSpeed; // + 0x4E4: the scene motion's speed (float bits)
@@ -4136,6 +4161,7 @@ namespace dc::decomp
         uint8_t gapE0E4[0x21C]; // the rest of the 128 arguments
     };
     static_assert(sizeof(CScript) == 0xE300);
+    static_assert(offsetof(CScript, actors) == 0x30);
     static_assert(offsetof(CScript, step) == 0x0);
     static_assert(offsetof(CScript, word04) == 0x4);
     static_assert(offsetof(CScript, fadeRequest) == 0x8);
@@ -4148,36 +4174,6 @@ namespace dc::decomp
     static_assert(offsetof(CScript, waiting) == 0x24);
     static_assert(offsetof(CScript, waitTime) == 0x28);
     static_assert(offsetof(CScript, byte2C) == 0x2C);
-    static_assert(offsetof(CScript, entry0On) == 0x30);
-    static_assert(offsetof(CScript, entry1On) == 0x64);
-    static_assert(offsetof(CScript, entry2On) == 0x98);
-    static_assert(offsetof(CScript, faceStateA) == 0xAC);
-    static_assert(offsetof(CScript, faceFrameA) == 0xB0);
-    static_assert(offsetof(CScript, faceStateB) == 0xB4);
-    static_assert(offsetof(CScript, entry3On) == 0xCC);
-    static_assert(offsetof(CScript, faceStateC) == 0xE0);
-    static_assert(offsetof(CScript, faceTimeC) == 0xE4);
-    static_assert(offsetof(CScript, majinLoad) == 0x128);
-    static_assert(offsetof(CScript, majinReadState) == 0x12C);
-    static_assert(offsetof(CScript, entry5On) == 0x134);
-    static_assert(offsetof(CScript, motionsLoad) == 0x168);
-    static_assert(offsetof(CScript, entry7On) == 0x19C);
-    static_assert(offsetof(CScript, entry7Motion) == 0x1A0);
-    static_assert(offsetof(CScript, entry7Flag10) == 0x1AC);
-    static_assert(offsetof(CScript, entry9Motion) == 0x208);
-    static_assert(offsetof(CScript, entry10Motion) == 0x23C);
-    static_assert(offsetof(CScript, entry11On) == 0x26C);
-    static_assert(offsetof(CScript, entry11Motion) == 0x270);
-    static_assert(offsetof(CScript, entry12On) == 0x2A0);
-    static_assert(offsetof(CScript, entry13On) == 0x2D4);
-    static_assert(offsetof(CScript, entry14On) == 0x308);
-    static_assert(offsetof(CScript, entry15On) == 0x33C);
-    static_assert(offsetof(CScript, entry16On) == 0x370);
-    static_assert(offsetof(CScript, entry17On) == 0x3A4);
-    static_assert(offsetof(CScript, entry18On) == 0x3D8);
-    static_assert(offsetof(CScript, entry19On) == 0x40C);
-    static_assert(offsetof(CScript, entry20On) == 0x440);
-    static_assert(offsetof(CScript, entry21On) == 0x474);
     static_assert(offsetof(CScript, motionStart) == 0x4DC);
     static_assert(offsetof(CScript, motionEnd) == 0x4E0);
     static_assert(offsetof(CScript, motionSpeed) == 0x4E4);
@@ -8057,8 +8053,9 @@ namespace dc::decomp
         uint8_t gap1EBC[0x544];
         uint32_t cpoly; // + 0x2400: the collision polygons (CCPoly *, SetCPoly; 0 = none): Step keeps the fish off them (PickUpNearPoly, CheckHit, CheckWidth)
         uint32_t cpolyCount; // + 0x2404: the collision polygons' count (SetCPoly's int)
+        uint8_t gap2408[0x8]; // (to the object's end: FishingLoadFish's new[] makes six 0x2410 apart)
     };
-    static_assert(sizeof(CFish) == 0x2408);
+    static_assert(sizeof(CFish) == 0x2410);
     static_assert(offsetof(CFish, kind) == 0x0);
     static_assert(offsetof(CFish, baseSize) == 0x4);
     static_assert(offsetof(CFish, minSize) == 0x8);
@@ -8623,7 +8620,11 @@ namespace dc::decomp
         uint32_t dirX; // + 0x60: the move's direction x (float bits): Step, MoveCheck2 and MoveChecMonster add it times move to the place; cleared when blocked
         uint32_t dirY; // + 0x64: the move's direction y (float bits; as dirX)
         uint32_t dirZ; // + 0x68: the move's direction z (float bits; as dirX)
-        uint8_t gap06C[0x14];
+        uint8_t gap06C[0x4];
+        uint32_t lookAtX; // + 0x70: the point the model looks at, x (float bits; _LOOKAT sets it from the script and turns the model's root frame toward it)
+        uint32_t lookAtY; // + 0x74: the look-at point's y (float bits)
+        uint32_t lookAtZ; // + 0x78: the look-at point's z (float bits)
+        uint8_t gap07C[0x4];
         uint32_t move; // + 0x80: the move under way (float bits; _SET_MOVE sets it, _SET_MOVE_CANSEL and _SET_MONSTOR_MOVE_CANSEL clear it, _CHK_MOVE reads it)
         uint32_t rotation; // + 0x84: the turn under way (float bits; _SET_ROT_CANSEL clears it, _SET_ROTATION and _CHK_ROTATION read it)
         uint32_t fall; // + 0x88: _STATUS_SET_FALL's value (Step reads it)
@@ -8668,7 +8669,9 @@ namespace dc::decomp
         uint16_t half0F8; // + 0xF8: set to 1 by CheckDmg on the kill when + 0xF6 is not -1
         uint8_t gap0FA[0x2];
         uint32_t lockOnTrg; // + 0xFC: set by _STATUS_SET_LOCKON_TRG; setTargetCursor tests it
-        uint8_t gap100[0x18];
+        uint8_t gap100[0x10];
+        uint32_t lockOnWidth; // + 0x110: the lock-on cursor's width factor (float bits; _STATUS_SET_LOCKON_TRG sets it with the target, CleanViewMonstor resets it; setTargetCursor: x (12 + the cursor scale))
+        uint32_t lockOnHeight; // + 0x114: the lock-on cursor's height factor (float bits; as lockOnWidth; setTargetCursor: x (6 + half the cursor scale))
         uint32_t lockOnDist; // + 0x118: the lock-on distance (float bits; _SET_LOCKON_DIST and _STATUS_SET_LOCKON_DIST; setTargetCursor reads it)
         uint16_t lockOnSw; // + 0x11C: the lock-on switch (_SET_LOCKON_SW)
         uint8_t gap11E[0x2];
@@ -8699,6 +8702,11 @@ namespace dc::decomp
         uint8_t gap18C[0x4];
     };
     static_assert(sizeof(MonsterSlot) == 0x190);
+    static_assert(offsetof(MonsterSlot, lockOnHeight) == 0x114);
+    static_assert(offsetof(MonsterSlot, lockOnWidth) == 0x110);
+    static_assert(offsetof(MonsterSlot, lookAtZ) == 0x78);
+    static_assert(offsetof(MonsterSlot, lookAtY) == 0x74);
+    static_assert(offsetof(MonsterSlot, lookAtX) == 0x70);
     static_assert(offsetof(MonsterSlot, state) == 0x0);
     static_assert(offsetof(MonsterSlot, bin2) == 0x10);
     static_assert(offsetof(MonsterSlot, maxLife) == 0x20);
@@ -10303,39 +10311,42 @@ namespace dc::decomp
     // </view EditEffectInfo>
 
     // <view EditPartFunction>
-    // A Georama part's function (an effect, an object animation, an event point; 0xC0 bytes each, GetFuncPoint's stride).
+    // A map part's function (EPARTS_FUNC_DATA, 0xC0 bytes: GetFuncPoint copies them from each part's PTS file into the
+    // map's records, world.mapRecords, 128 at most): an effect, an object animation, a map jump, a door, a camera box,
+    // an event point; src/editin.cpp, mapinfo.cpp, editor.cpp, events.cpp, objanime.cpp.
     struct EditPartFunction
     {
         uint8_t gap000[0x10];
-        uint32_t kind; // + 0x10: the function's kind (6 an object animation; 3, 4, 5, 0xC, 0xD, 0xE, 0xF, 0x15 effects)
-        uint8_t gap014[0x4];
+        uint32_t kind; // + 0x10: the function's kind (1 a ground (the Georama editor's), 2 a map jump, 3, 4, 5, 0xC, 0xD, 0xE, 0xF, 0x15 effects, 6 an object animation, 7 a camera box, 9 (the editor's list), 0xA / 0xB a door, 0x10 an event point's second point, 0x11 to 0x14 event points)
+        uint32_t frame; // + 0x14: its part's number (GetFuncPoint), then LoadData makes it the part's CFrame (the frame SetCameraPos searches, SearchMapJump's GetWorldPosition)
         uint32_t hourFrom; // + 0x18: the hour it starts (float bits; ConvertTime makes the effect's or event point's)
         uint32_t hourTo; // + 0x1C: the hour it ends (float bits; ConvertTime)
-        uint32_t word20; // + 0x20: an id EdInitEventPoint matches between functions: a kind 0x13 or 0x14 function whose + 0x20 equals the event point's function's gives the point its second vector (+ 0x40) and its + 0x74
-        uint32_t mapFlag; // + 0x24: a map flag, copied to the effect's + 0x14, the animation's + 0x88 and the event point
-        uint8_t byte28; // + 0x28: a signed byte: the first time the map's init flag for mapFlag is not set, LoadData and LoadPTS set it and set mapFlag to 1 when this is 0 (or not above 0, LoadPTS), else to 0
+        uint32_t id; // + 0x20: its number: the jump's or door's (kind 2, 0xA, 0xB); kinds 0x10, 0x13, 0x14 matched to their event point by it; a camera box's priority (non-zero boxes win)
+        uint32_t mapFlag; // + 0x24: a map flag (used when above 0), copied to the effect's + 0x14, the animation's + 0x88 and the event point
+        uint8_t startState; // + 0x28: a signed byte: the first time the map's init flag for mapFlag is not set, LoadData and LoadPTS set it and set mapFlag to 1 when this is 0 (or not above 0, LoadPTS), else to 0
         uint8_t gap029[0x7];
         uint8_t frameName; // + 0x30: the name of the frame it is on (a C string from + 0x30; empty: the part's own frame's name)
         uint8_t gap031[0xF];
-        uint32_t vecAX; // + 0x40: the first vector's x (float bits): the effect's position x; InitObjAnime makes it an int (the sequence's + 0x10)
-        uint32_t vecAY; // + 0x44: the first vector's y (float bits): the effect's position y; InitObjAnime makes it an int (the sequence's + 0x14)
-        uint32_t vecAZ; // + 0x48: the first vector's z (float bits): the effect's position z; InitObjAnime makes it an int, its step count
-        uint8_t gap04C[0x28];
-        uint32_t word74; // + 0x74: a float (float bits) EdInitEventPoint makes an int for the event point's + 0x1C or + 0x20 (its own, or a matched kind 0x13 / 0x14 function's)
-        uint8_t gap078[0x48];
+        FVector point; // + 0x40: its point (the effect's, the jump's or door's position; SearchMapJump sets w to 1.0); InitObjAnime makes x, y, z ints (the sequence's kind, + 0x14, step count)
+        FVector dir; // + 0x50: its direction (y the jump's or door's angle; the animation's start)
+        FVector low; // + 0x60: a camera box's low corner (inside: the point not below it); the animation's start or step
+        FVector params; // + 0x70: a camera box's high corner; the animation's end; four floats the doors and event points make ints (the door's motion, the event point's + 0x1C / + 0x20)
+        uint32_t matrix[16]; // + 0x80: a camera box's local matrix (float bits; times its frame's world matrix)
     };
     static_assert(sizeof(EditPartFunction) == 0xC0);
-    static_assert(offsetof(EditPartFunction, word74) == 0x74);
-    static_assert(offsetof(EditPartFunction, byte28) == 0x28);
-    static_assert(offsetof(EditPartFunction, word20) == 0x20);
     static_assert(offsetof(EditPartFunction, kind) == 0x10);
+    static_assert(offsetof(EditPartFunction, frame) == 0x14);
     static_assert(offsetof(EditPartFunction, hourFrom) == 0x18);
     static_assert(offsetof(EditPartFunction, hourTo) == 0x1C);
+    static_assert(offsetof(EditPartFunction, id) == 0x20);
     static_assert(offsetof(EditPartFunction, mapFlag) == 0x24);
+    static_assert(offsetof(EditPartFunction, startState) == 0x28);
     static_assert(offsetof(EditPartFunction, frameName) == 0x30);
-    static_assert(offsetof(EditPartFunction, vecAX) == 0x40);
-    static_assert(offsetof(EditPartFunction, vecAY) == 0x44);
-    static_assert(offsetof(EditPartFunction, vecAZ) == 0x48);
+    static_assert(offsetof(EditPartFunction, point) == 0x40);
+    static_assert(offsetof(EditPartFunction, dir) == 0x50);
+    static_assert(offsetof(EditPartFunction, low) == 0x60);
+    static_assert(offsetof(EditPartFunction, params) == 0x70);
+    static_assert(offsetof(EditPartFunction, matrix) == 0x80);
     // </view EditPartFunction>
 
     // <view EditPartRecord>

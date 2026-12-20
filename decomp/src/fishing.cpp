@@ -340,7 +340,7 @@ namespace dc::game
     angling:
         r[4].ud[0] = sx(world().fishingFish + r[16].uw[0]);
         r[3].ud[0] = 1;
-        word(call, r[4].uw[0] + 0x5c) = 1;
+        DC_FIELD(CFish, useSecondModel, call.ram, r[4].uw[0]) = 1;
     out:
         call.close(0x20, saves);
     }
@@ -958,7 +958,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         const auto status = [&] {
             r[3].ud[0] = sx(world().fishingFish + (((((r[6].uw[0] << 3) + r[6].uw[0]) << 6) + r[6].uw[0]) << 4));
-            r[5].ud[0] = sx(word(call, r[3].uw[0] + 0x50));
+            r[5].ud[0] = sx(DC_FIELD(CFish, state, call.ram, r[3].uw[0]));
         };
         if (call.from == 0x1a9598)
             goto fish;
@@ -1038,9 +1038,9 @@ namespace dc::game
     fish:
         r[4].ud[0] = sx(world().fishingFish + (((((r[5].uw[0] << 3) + r[5].uw[0]) << 6) + r[5].uw[0]) << 4));
         r[3].ud[0] = sx(0xffffffff);
-        word(call, r[4].uw[0] + 0x50) = 0xffffffff;
-        word(call, r[4].uw[0] + 0x4c) = 0xffffffff;
-        word(call, r[4].uw[0] + 0x5c) = 0;
+        DC_FIELD(CFish, state, call.ram, r[4].uw[0]) = 0xffffffff;
+        DC_FIELD(CFish, moveMode, call.ram, r[4].uw[0]) = 0xffffffff;
+        DC_FIELD(CFish, useSecondModel, call.ram, r[4].uw[0]) = 0;
         r[5].ud[0] = sx(r[5].uw[0] + 1);
     test:
         r[3].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;

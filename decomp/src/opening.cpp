@@ -816,7 +816,7 @@ namespace dc::game
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         f[20] = word(call, 0x1e09bc0 + r[3].uw[0]);
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = sx(opScript(call.ram).entry9Motion);
+        r[2].ud[0] = sx(opScript(call.ram).actors[9].motion);
         if (r[2].ud[0] != 0)
             goto wind;
         r[2].ud[0] = sx(w.opBSwingRestStarted);
@@ -1019,7 +1019,7 @@ namespace dc::game
         r[2].ud[0] = 0x37;
         if (r[3].ud[0] != 0x37)
             goto fire;
-        r[3].ud[0] = sx(opScript(call.ram).entry10Motion);
+        r[3].ud[0] = sx(opScript(call.ram).actors[10].motion);
         r[2].ud[0] = 6;
         if (r[3].ud[0] != 6)
             goto fire;
@@ -1454,7 +1454,7 @@ namespace dc::game
         if (r[4].ud[0] == 0)
             goto nextMotion;
         r[4].ud[0] = sx(0x1de1b38 + r[3].uw[0]);
-        r[8].ud[0] = sx(word(call, r[4].uw[0]));
+        r[8].ud[0] = sx(DC_MEMBER(CScriptActor, nextMotion, call.ram, r[4].uw[0]));
         r[5].ud[0] = sx(0xffffffff);
         if (r[8].ud[0] != r[5].ud[0])
         {
@@ -1462,7 +1462,7 @@ namespace dc::game
             r[7].ud[0] = mult(r[2].uw[0], 0x11b0);
             r[6].ud[0] = sx(word(call, 0x1df0224 + r[7].uw[0]));
             r[9].ud[0] = sx(0x1de1b34 + r[3].uw[0]);
-            f[1] = bozo::ps2f::fromInt(word(call, ((word(call, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
+            f[1] = bozo::ps2f::fromInt(word(call, ((DC_MEMBER(CScriptActor, motion, call.ram, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
             r[5].ud[0] = sx(0x1df01d0 + r[7].uw[0]);
             f[0] = word(call, r[5].uw[0]);
             const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -1473,9 +1473,9 @@ namespace dc::game
                 r[5].ud[0] = 1;
             if (r[5].ud[0] != 0)
             {
-                word(call, r[9].uw[0]) = r[8].uw[0];
+                DC_MEMBER(CScriptActor, motion, call.ram, r[9].uw[0]) = r[8].uw[0];
                 r[5].ud[0] = sx(0xffffffff);
-                word(call, r[4].uw[0]) = 0xffffffff;
+                DC_MEMBER(CScriptActor, nextMotion, call.ram, r[4].uw[0]) = 0xffffffff;
             }
         }
         f[0] = word(call, 0x1de1b60 + r[3].uw[0]);
@@ -2356,7 +2356,7 @@ namespace dc::game
             }
         }
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry21On;
+        r[3].ud[0] = opScript(call.ram).actors[21].on;
         if (r[3].ud[0] == 0)
             goto out;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.opDStepRestStarted)));
@@ -2461,7 +2461,7 @@ namespace dc::game
         if (r[4].ud[0] == 0)
             goto nextMotion;
         r[4].ud[0] = sx(0x1de1b38 + r[3].uw[0]);
-        r[8].ud[0] = sx(word(call, r[4].uw[0]));
+        r[8].ud[0] = sx(DC_MEMBER(CScriptActor, nextMotion, call.ram, r[4].uw[0]));
         r[5].ud[0] = sx(0xffffffff);
         if (r[8].ud[0] != r[5].ud[0])
         {
@@ -2469,7 +2469,7 @@ namespace dc::game
             r[7].ud[0] = mult(r[2].uw[0], 0x11b0);
             r[6].ud[0] = sx(word(call, 0x1df0224 + r[7].uw[0]));
             r[9].ud[0] = sx(0x1de1b34 + r[3].uw[0]);
-            f[1] = bozo::ps2f::fromInt(word(call, ((word(call, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
+            f[1] = bozo::ps2f::fromInt(word(call, ((DC_MEMBER(CScriptActor, motion, call.ram, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
             r[5].ud[0] = sx(0x1df01d0 + r[7].uw[0]);
             f[0] = word(call, r[5].uw[0]);
             const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -2480,9 +2480,9 @@ namespace dc::game
                 r[5].ud[0] = 1;
             if (r[5].ud[0] != 0)
             {
-                word(call, r[9].uw[0]) = r[8].uw[0];
+                DC_MEMBER(CScriptActor, motion, call.ram, r[9].uw[0]) = r[8].uw[0];
                 r[5].ud[0] = sx(0xffffffff);
-                word(call, r[4].uw[0]) = 0xffffffff;
+                DC_MEMBER(CScriptActor, nextMotion, call.ram, r[4].uw[0]) = 0xffffffff;
             }
         }
         f[1] = word(call, 0x1de1b60 + r[3].uw[0]);
@@ -4335,7 +4335,7 @@ namespace dc::game
             r[16].ud[0] = 0x28;
         // The step sounds' conditions, each in turn.
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).entry11Motion);
+        r[4].ud[0] = sx(opScript(call.ram).actors[11].motion);
         r[3].ud[0] = 2;
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -4347,7 +4347,7 @@ namespace dc::game
         goto step;
     step1:
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).entry11Motion);
+        r[4].ud[0] = sx(opScript(call.ram).actors[11].motion);
         r[3].ud[0] = 5;
         if (r[4].ud[0] != r[3].ud[0])
             goto step2;
@@ -4355,7 +4355,7 @@ namespace dc::game
         goto step;
     step2:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry13On;
+        r[3].ud[0] = opScript(call.ram).actors[13].on;
         if (r[3].ud[0] != 0)
         {
             k = 2;
@@ -4368,7 +4368,7 @@ namespace dc::game
         if (r[4].ud[0] != r[3].ud[0])
             goto out;
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry12On;
+        r[3].ud[0] = opScript(call.ram).actors[12].on;
         if (r[3].ud[0] == 0)
             goto out;
         k = 3;
@@ -5011,7 +5011,7 @@ namespace dc::game
         }
     majin:
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).majinLoad);
+        r[4].ud[0] = sx(opScript(call.ram).actors[4].loadPack);
         r[3].ud[0] = sx(0xffffffff);
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -7961,7 +7961,7 @@ namespace dc::game
                 r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
                 r[2].ud[0] = 0x1de0000;
                 r[2].ud[0] = sx(0x1de1b30u + r[3].uw[0]);
-                r[2].ud[0] = byte(call, r[2].uw[0]);
+                r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x1e10000;
@@ -8022,7 +8022,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = opScript(call.ram).entry1On;
+        r[2].ud[0] = opScript(call.ram).actors[1].on;
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e10000;
@@ -8246,7 +8246,7 @@ namespace dc::game
         }
     L1db5f20:
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = opScript(call.ram).motionsLoad;
+        r[2].ud[0] = opScript(call.ram).actors[6].on;
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = sx(world().opPause);
@@ -8295,7 +8295,7 @@ namespace dc::game
         }
     L1db5fd4:
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = opScript(call.ram).motionsLoad;
+        r[2].ud[0] = opScript(call.ram).actors[6].on;
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e10000;
@@ -8324,7 +8324,7 @@ namespace dc::game
         }
     L1db6030:
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = opScript(call.ram).entry7On;
+        r[2].ud[0] = opScript(call.ram).actors[7].on;
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = 0x1c70000;
@@ -11715,7 +11715,7 @@ namespace dc::game
                 r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
                 r[2].ud[0] = 0x1de0000;
                 r[2].ud[0] = sx(0x1de1b30u + r[3].uw[0]);
-                r[2].ud[0] = byte(call, r[2].uw[0]);
+                r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x1c70000;
@@ -11801,7 +11801,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(0x1de1b30u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x1e10000;
@@ -15089,7 +15089,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry1On;
+        r[3].ud[0] = opScript(call.ram).actors[1].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1de0000;
@@ -15459,7 +15459,7 @@ namespace dc::game
             r[3].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(0x1de1b30u + r[3].uw[0]);
-            r[2].ud[0] = byte(call, r[2].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = sx(world().opPause);
@@ -15503,7 +15503,7 @@ namespace dc::game
             r[4].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[3].ud[0] = 0x1de0000;
             r[3].ud[0] = sx(0x1de1b30u + r[4].uw[0]);
-            r[3].ud[0] = byte(call, r[3].uw[0]);
+            r[3].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, r[3].uw[0]);
             if (r[3].ud[0] != 0)
             {
                 r[2].ud[0] = 0x1e10000;
@@ -15730,7 +15730,7 @@ namespace dc::game
         dword(call, r[6].uw[0]) = r[4].ud[0];
         word(call, r[6].uw[0] + 0x8) = f[3];
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry7Flag10;
+        r[3].ud[0] = opScript(call.ram).actors[7].onDancer;
         if (r[3].ud[0] != 0)
         {
             r[16] = {};
@@ -15865,7 +15865,7 @@ namespace dc::game
         call.open(0xd0, saves);
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry19On;
+        r[3].ud[0] = opScript(call.ram).actors[19].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e10000;
@@ -16091,7 +16091,7 @@ namespace dc::game
         }
     L1dc1d28:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry20On;
+        r[3].ud[0] = opScript(call.ram).actors[20].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e10000;
@@ -19937,7 +19937,7 @@ namespace dc::game
                             r[4].ud[0] = sx(((((r[21].uw[0] << 1) + r[21].uw[0]) << 2) + r[21].uw[0]) << 2);
                             r[2].ud[0] = 0x1de0000;
                             r[20].ud[0] = sx(0x1de1b44u + r[4].uw[0]);
-                            r[3].ud[0] = sx(word(call, r[20].uw[0]));
+                            r[3].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]));
                             r[2].ud[0] = 0x1dd0000;
                             r[5].ud[0] = sx(0x1dd6814u + r[18].uw[0]);
                             r[2].ud[0] = sx(word(call, r[5].uw[0]));
@@ -19951,7 +19951,7 @@ namespace dc::game
                             r[2].ud[0] = 0x1de0000;
                             r[2].ud[0] = 0x1de1b48;
                             r[19].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                            f[0] = word(call, r[19].uw[0]);
+                            f[0] = DC_MEMBER(CScriptActor, eyeTime, call.ram, r[19].uw[0]);
                             r[1].ud[0] = 0x1de0000;
                             f[1] = opScript(call.ram).motionSpeed;
                             {
@@ -19961,7 +19961,7 @@ namespace dc::game
                                     goto L1db8a68;
                             }
                             f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-                            word(call, r[19].uw[0]) = f[0];
+                            DC_MEMBER(CScriptActor, eyeTime, call.ram, r[19].uw[0]) = f[0];
                             r[2].ud[0] = 0x1dd0000;
                             r[2].ud[0] = 0x1dd6818;
                             r[6].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
@@ -19974,23 +19974,23 @@ namespace dc::game
                                 {
                                     goto L1db8b44;
                                 }
-                                r[2].ud[0] = sx(word(call, r[20].uw[0]));
+                                r[2].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]));
                                 r[4].ud[0] = sx(word(call, r[5].uw[0]));
                                 r[1].ud[0] = sd(r[2].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                                 if (r[1].ud[0] == 0)
                                     goto L1db8b44;
-                                word(call, r[20].uw[0]) = r[2].uw[0] + 0x1;
-                                r[2].ud[0] = sx(word(call, r[20].uw[0]));
+                                DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]) = r[2].uw[0] + 0x1;
+                                r[2].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]));
                                 if (r[2].ud[0] != r[4].ud[0])
                                     goto L1db8b44;
                                 word(call, r[6].uw[0]) = r[3].uw[0];
                                 goto L1db8b44;
                             }
-                            r[2].ud[0] = sx(word(call, r[20].uw[0]));
+                            r[2].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]));
                             if (sd(r[2].ud[0]) > 0)
                             {
                                 r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                                word(call, r[20].uw[0]) = r[2].uw[0];
+                                DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]) = r[2].uw[0];
                                 goto L1db8b44;
                             L1db8a68:
                                 if (call.callGuest(8, 0x1046f8, 0x1db8a70)) // rand
@@ -20001,45 +20001,45 @@ namespace dc::game
                                 r[2].ud[0] = call.ctx->hi;
                                 if (r[2].ud[0] == 0)
                                 {
-                                    r[2].ud[0] = sx(word(call, r[20].uw[0]));
+                                    r[2].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]));
                                     if (r[2].ud[0] != 0)
                                         goto L1db8b44;
                                     r[3].ud[0] = 1;
                                     r[2].ud[0] = 0x1dd0000;
                                     r[2].ud[0] = sx(0x1dd6818u + r[18].uw[0]);
                                     word(call, r[2].uw[0]) = r[3].uw[0];
-                                    word(call, r[20].uw[0]) = r[3].uw[0];
+                                    DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]) = r[3].uw[0];
                                     r[2].ud[0] = 0x41700000;
                                     f[1] = r[2].uw[0];
                                     r[1].ud[0] = 0x1de0000;
                                     f[0] = bozo::fmul(call.ctx, f[1], opScript(call.ram).motionSpeed);
-                                    word(call, r[19].uw[0]) = f[0];
+                                    DC_MEMBER(CScriptActor, eyeTime, call.ram, r[19].uw[0]) = f[0];
                                     goto L1db8b44;
                                 }
                                 r[2].ud[0] = 2;
                                 if (r[21].ud[0] == r[2].ud[0])
                                 {
                                     r[1].ud[0] = 0x1de0000;
-                                    r[3].ud[0] = sx(opScript(call.ram).faceStateA);
+                                    r[3].ud[0] = sx(opScript(call.ram).actors[2].eyeCell);
                                     r[2].ud[0] = 5;
                                     if (r[3].ud[0] == r[2].ud[0])
                                     {
                                         r[2].ud[0] = 4;
                                         r[1].ud[0] = 0x1de0000;
-                                        opScript(call.ram).faceStateA = r[2].uw[0];
+                                        opScript(call.ram).actors[2].eyeCell = r[2].uw[0];
                                         r[1].ud[0] = 0x1de0000;
                                         f[0] = opScript(call.ram).motionSpeed;
                                         r[1].ud[0] = 0x1de0000;
-                                        opScript(call.ram).faceFrameA = f[0];
+                                        opScript(call.ram).actors[2].eyeTime = f[0];
                                         goto L1db8b44;
                                     }
-                                    word(call, r[20].uw[0]) = 0;
+                                    DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]) = 0;
                                     r[2].ud[0] = 0x1dd0000;
                                     r[2].ud[0] = sx(0x1dd6818u + r[18].uw[0]);
                                     word(call, r[2].uw[0]) = 0;
                                     goto L1db8b44;
                                 }
-                                word(call, r[20].uw[0]) = 0;
+                                DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]) = 0;
                                 r[2].ud[0] = 0x1dd0000;
                                 r[2].ud[0] = sx(0x1dd6818u + r[18].uw[0]);
                                 word(call, r[2].uw[0]) = 0;
@@ -20049,7 +20049,7 @@ namespace dc::game
                         r[19].ud[0] = sx(((((r[21].uw[0] << 1) + r[21].uw[0]) << 2) + r[21].uw[0]) << 2);
                         r[2].ud[0] = 0x1de0000;
                         r[2].ud[0] = sx(0x1de1b44u + r[19].uw[0]);
-                        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[2].uw[0]));
                         r[2].ud[0] = 0x1dd0000;
                         r[4].ud[0] = sx(0x1dd6808u + r[18].uw[0]);
                         word(call, r[4].uw[0]) = r[3].uw[0];
@@ -20087,7 +20087,7 @@ namespace dc::game
                         if (r[6].ud[0] == 0)
                         {
                             r[1].ud[0] = 0x1de0000;
-                            f[1] = opScript(call.ram).faceFrameA;
+                            f[1] = opScript(call.ram).actors[2].eyeTime;
                             r[2].ud[0] = 0x3f800000;
                             f[0] = r[2].uw[0];
                             {
@@ -20097,26 +20097,26 @@ namespace dc::game
                                     goto L1db8c78;
                             }
                             r[1].ud[0] = 0x1de0000;
-                            r[3].ud[0] = sx(opScript(call.ram).faceStateA);
+                            r[3].ud[0] = sx(opScript(call.ram).actors[2].eyeCell);
                             r[2].ud[0] = 4;
                             if (r[3].ud[0] == r[2].ud[0])
                             {
                                 r[2].ud[0] = 5;
                                 r[1].ud[0] = 0x1de0000;
-                                opScript(call.ram).faceStateA = r[2].uw[0];
+                                opScript(call.ram).actors[2].eyeCell = r[2].uw[0];
                             }
                             r[1].ud[0] = 0x1de0000;
-                            r[3].ud[0] = sx(opScript(call.ram).faceStateA);
+                            r[3].ud[0] = sx(opScript(call.ram).actors[2].eyeCell);
                             r[2].ud[0] = 6;
                             if (r[3].ud[0] == r[2].ud[0])
                             {
                                 r[2].ud[0] = 7;
                                 r[1].ud[0] = 0x1de0000;
-                                opScript(call.ram).faceStateA = r[2].uw[0];
+                                opScript(call.ram).actors[2].eyeCell = r[2].uw[0];
                             }
                         L1db8c78:
                             r[1].ud[0] = 0x1de0000;
-                            f[1] = opScript(call.ram).faceTimeC;
+                            f[1] = opScript(call.ram).actors[3].eyeTime;
                             r[2].ud[0] = 0x3f800000;
                             f[0] = r[2].uw[0];
                             {
@@ -20126,13 +20126,13 @@ namespace dc::game
                                     goto L1db8cbc;
                             }
                             r[1].ud[0] = 0x1de0000;
-                            r[3].ud[0] = sx(opScript(call.ram).faceStateC);
+                            r[3].ud[0] = sx(opScript(call.ram).actors[3].eyeCell);
                             r[2].ud[0] = 3;
                             if (r[3].ud[0] == r[2].ud[0])
                             {
                                 r[2].ud[0] = 4;
                                 r[1].ud[0] = 0x1de0000;
-                                opScript(call.ram).faceStateC = r[2].uw[0];
+                                opScript(call.ram).actors[3].eyeCell = r[2].uw[0];
                             }
                         }
                     L1db8cbc:
@@ -20141,7 +20141,7 @@ namespace dc::game
                             r[2].ud[0] = 0x1de0000;
                             r[2].ud[0] = 0x1de1b50;
                             r[3].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-                            f[0] = word(call, r[3].uw[0]);
+                            f[0] = DC_MEMBER(CScriptActor, talkTime, call.ram, r[3].uw[0]);
                             r[1].ud[0] = 0x1de0000;
                             f[1] = opScript(call.ram).motionSpeed;
                             {
@@ -20151,15 +20151,15 @@ namespace dc::game
                                     goto L1db8d78;
                             }
                             f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-                            word(call, r[3].uw[0]) = f[0];
+                            DC_MEMBER(CScriptActor, talkTime, call.ram, r[3].uw[0]) = f[0];
                             r[2].ud[0] = 0x1de0000;
                             r[2].ud[0] = sx(0x1de1b54u + r[19].uw[0]);
-                            r[2].ud[0] = byte(call, r[2].uw[0]);
+                            r[2].ud[0] = DC_MEMBER(CScriptActor, talking, call.ram, r[2].uw[0]);
                             if (r[2].ud[0] != 0)
                             {
                                 r[2].ud[0] = 0x42c80000;
                                 f[1] = r[2].uw[0];
-                                f[0] = word(call, r[3].uw[0]);
+                                f[0] = DC_MEMBER(CScriptActor, talkTime, call.ram, r[3].uw[0]);
                                 f[12] = bozo::fmul(call.ctx, f[1], f[0]);
                                 if (call.callGuest(8, 0x1110b0, 0x1db8d24)) // fptosi
                                     return;
@@ -20182,22 +20182,22 @@ namespace dc::game
                                     }
                                     r[2].ud[0] = 0x1de0000;
                                     r[2].ud[0] = sx(0x1de1b4cu + r[19].uw[0]);
-                                    word(call, r[2].uw[0]) = r[3].uw[0];
+                                    DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]) = r[3].uw[0];
                                     goto L1db8d98;
                                 L1db8d78:
                                     r[2].ud[0] = 0x1de0000;
                                     r[2].ud[0] = sx(0x1de1b4cu + r[19].uw[0]);
-                                    word(call, r[2].uw[0]) = 0;
+                                    DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]) = 0;
                                     r[2].ud[0] = 0x1de0000;
                                     r[2].ud[0] = sx(0x1de1b54u + r[19].uw[0]);
-                                    byte(call, r[2].uw[0]) = static_cast<uint8_t>(0);
+                                    DC_MEMBER(CScriptActor, talking, call.ram, r[2].uw[0]) = static_cast<uint8_t>(0);
                                 }
                             }
                         }
                     L1db8d98:
                         r[2].ud[0] = 0x1de0000;
                         r[2].ud[0] = sx(0x1de1b4cu + r[19].uw[0]);
-                        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]));
                         r[2].ud[0] = 0x1dd0000;
                         r[4].ud[0] = sx(0x1dd680cu + r[18].uw[0]);
                         word(call, r[4].uw[0]) = r[3].uw[0];
@@ -20234,13 +20234,13 @@ namespace dc::game
                         if (r[2].ud[0] == 0)
                         {
                             r[1].ud[0] = 0x1de0000;
-                            r[3].ud[0] = sx(opScript(call.ram).faceStateB);
+                            r[3].ud[0] = sx(opScript(call.ram).actors[2].mouthCell);
                             r[2].ud[0] = 4;
                             if (r[3].ud[0] == r[2].ud[0])
                             {
                                 r[2].ud[0] = 5;
                                 r[1].ud[0] = 0x1de0000;
-                                opScript(call.ram).faceStateB = r[2].uw[0];
+                                opScript(call.ram).actors[2].mouthCell = r[2].uw[0];
                             }
                         }
                         goto L1db8ecc;
@@ -20381,7 +20381,7 @@ namespace dc::game
             r[20].ud[0] = sx(((((r[20].uw[0] << 1) + r[20].uw[0]) << 2) + r[20].uw[0]) << 2);
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(0x1de1b44u + r[20].uw[0]);
-            r[3].ud[0] = sx(word(call, r[2].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x1de0000;
             r[4].ud[0] = sx(0x1dda9d8u + r[19].uw[0]);
             word(call, r[4].uw[0]) = r[3].uw[0];
@@ -20422,7 +20422,7 @@ namespace dc::game
                 r[2].ud[0] = 0x1de0000;
                 r[2].ud[0] = 0x1de1b50;
                 r[3].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
-                f[0] = word(call, r[3].uw[0]);
+                f[0] = DC_MEMBER(CScriptActor, talkTime, call.ram, r[3].uw[0]);
                 r[1].ud[0] = 0x1de0000;
                 f[1] = opScript(call.ram).motionSpeed;
                 {
@@ -20432,15 +20432,15 @@ namespace dc::game
                         goto L1dc3f58;
                 }
                 f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-                word(call, r[3].uw[0]) = f[0];
+                DC_MEMBER(CScriptActor, talkTime, call.ram, r[3].uw[0]) = f[0];
                 r[2].ud[0] = 0x1de0000;
                 r[2].ud[0] = sx(0x1de1b54u + r[20].uw[0]);
-                r[2].ud[0] = byte(call, r[2].uw[0]);
+                r[2].ud[0] = DC_MEMBER(CScriptActor, talking, call.ram, r[2].uw[0]);
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x42c80000;
                     f[1] = r[2].uw[0];
-                    f[0] = word(call, r[3].uw[0]);
+                    f[0] = DC_MEMBER(CScriptActor, talkTime, call.ram, r[3].uw[0]);
                     f[12] = bozo::fmul(call.ctx, f[1], f[0]);
                     if (call.callGuest(8, 0x1110b0, 0x1dc3f04)) // fptosi
                         return;
@@ -20463,22 +20463,22 @@ namespace dc::game
                         }
                         r[2].ud[0] = 0x1de0000;
                         r[2].ud[0] = sx(0x1de1b4cu + r[20].uw[0]);
-                        word(call, r[2].uw[0]) = r[3].uw[0];
+                        DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]) = r[3].uw[0];
                         goto L1dc3f78;
                     L1dc3f58:
                         r[2].ud[0] = 0x1de0000;
                         r[2].ud[0] = sx(0x1de1b4cu + r[20].uw[0]);
-                        word(call, r[2].uw[0]) = 0;
+                        DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]) = 0;
                         r[2].ud[0] = 0x1de0000;
                         r[2].ud[0] = sx(0x1de1b54u + r[20].uw[0]);
-                        byte(call, r[2].uw[0]) = static_cast<uint8_t>(0);
+                        DC_MEMBER(CScriptActor, talking, call.ram, r[2].uw[0]) = static_cast<uint8_t>(0);
                     }
                 }
             }
         L1dc3f78:
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(0x1de1b4cu + r[20].uw[0]);
-            r[3].ud[0] = sx(word(call, r[2].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x1de0000;
             r[4].ud[0] = sx(0x1dda9dcu + r[19].uw[0]);
             word(call, r[4].uw[0]) = r[3].uw[0];
@@ -21560,7 +21560,7 @@ namespace dc::game
         r[19].ud[0] = sx(((((r[20].uw[0] << 1) + r[20].uw[0]) << 2) + r[20].uw[0]) << 2);
         r[3].ud[0] = 0x1de0000;
         r[16].ud[0] = sx(0x1de1b5cu + r[19].uw[0]);
-        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+        r[4].ud[0] = sx(DC_MEMBER(CScriptActor, loadState, call.ram, r[16].uw[0]));
         r[3].ud[0] = 2;
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -21579,7 +21579,7 @@ namespace dc::game
                     return;
             L1db8fbc:
                 r[3].ud[0] = 1;
-                word(call, r[16].uw[0]) = r[3].uw[0];
+                DC_MEMBER(CScriptActor, loadState, call.ram, r[16].uw[0]) = r[3].uw[0];
                 goto L1db90ac;
             }
             if (call.callGuest(8, 0x13ee30, 0x1db8fd4)) // ReadBGSync
@@ -21588,7 +21588,7 @@ namespace dc::game
             if (r[2].ud[0] != 0)
                 goto L1db90ac;
             r[3].ud[0] = 2;
-            word(call, r[16].uw[0]) = r[3].uw[0];
+            DC_MEMBER(CScriptActor, loadState, call.ram, r[16].uw[0]) = r[3].uw[0];
         }
         else
         {
@@ -21632,8 +21632,8 @@ namespace dc::game
             r[4].ud[0] = sx(0xffffffff);
             r[3].ud[0] = 0x1de0000;
             r[3].ud[0] = sx(0x1de1b58u + r[19].uw[0]);
-            word(call, r[3].uw[0]) = r[4].uw[0];
-            word(call, r[16].uw[0]) = r[4].uw[0];
+            DC_MEMBER(CScriptActor, loadPack, call.ram, r[3].uw[0]) = r[4].uw[0];
+            DC_MEMBER(CScriptActor, loadState, call.ram, r[16].uw[0]) = r[4].uw[0];
         }
     L1db90ac:
     out:
@@ -21657,7 +21657,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).majinReadState);
+        r[4].ud[0] = sx(opScript(call.ram).actors[4].loadState);
         r[3].ud[0] = 2;
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -21677,7 +21677,7 @@ namespace dc::game
             L1dbfb60:
                 r[3].ud[0] = 1;
                 r[1].ud[0] = 0x1de0000;
-                opScript(call.ram).majinReadState = r[3].uw[0];
+                opScript(call.ram).actors[4].loadState = r[3].uw[0];
                 goto L1dbfc0c;
             }
             if (call.callGuest(8, 0x13ee30, 0x1dbfb7c)) // ReadBGSync
@@ -21687,7 +21687,7 @@ namespace dc::game
                 goto L1dbfc0c;
             r[3].ud[0] = 2;
             r[1].ud[0] = 0x1de0000;
-            opScript(call.ram).majinReadState = r[3].uw[0];
+            opScript(call.ram).actors[4].loadState = r[3].uw[0];
         }
         else
         {
@@ -21717,9 +21717,9 @@ namespace dc::game
             opChara(call.ram, 4).lastMotion = 0;
             r[3].ud[0] = sx(0xffffffff);
             r[1].ud[0] = 0x1de0000;
-            opScript(call.ram).majinLoad = r[3].uw[0];
+            opScript(call.ram).actors[4].loadPack = r[3].uw[0];
             r[1].ud[0] = 0x1de0000;
-            opScript(call.ram).majinReadState = r[3].uw[0];
+            opScript(call.ram).actors[4].loadState = r[3].uw[0];
         }
     L1dbfc0c:
     out:
@@ -23738,21 +23738,21 @@ namespace dc::game
             L1dabe5c:
                 r[5].ud[0] = 1;
                 r[4].ud[0] = sx((((((r[6].uw[0] << 1) + r[6].uw[0]) << 2) + r[6].uw[0]) << 2) + r[16].uw[0]);
-                byte(call, r[4].uw[0] + 0x30) = static_cast<uint8_t>(r[5].uw[0]);
-                word(call, r[4].uw[0] + 0x34) = 0;
+                DC_MEMBER(CScriptActor, on, call.ram, r[4].uw[0] + 0x30) = static_cast<uint8_t>(r[5].uw[0]);
+                DC_MEMBER(CScriptActor, motion, call.ram, r[4].uw[0] + 0x34) = 0;
                 r[3].ud[0] = sx(0xffffffff);
-                word(call, r[4].uw[0] + 0x38) = r[3].uw[0];
-                word(call, r[4].uw[0] + 0x3c) = 0;
-                byte(call, r[4].uw[0] + 0x40) = static_cast<uint8_t>(0);
-                word(call, r[4].uw[0] + 0x44) = 0;
-                word(call, r[4].uw[0] + 0x48) = 0;
-                word(call, r[4].uw[0] + 0x4c) = 0;
-                word(call, r[4].uw[0] + 0x50) = 0;
-                byte(call, r[4].uw[0] + 0x54) = static_cast<uint8_t>(0);
-                word(call, r[4].uw[0] + 0x58) = r[3].uw[0];
-                word(call, r[4].uw[0] + 0x5c) = r[3].uw[0];
+                DC_MEMBER(CScriptActor, nextMotion, call.ram, r[4].uw[0] + 0x38) = r[3].uw[0];
+                DC_MEMBER(CScriptActor, dancerPart, call.ram, r[4].uw[0] + 0x3c) = 0;
+                DC_MEMBER(CScriptActor, onDancer, call.ram, r[4].uw[0] + 0x40) = static_cast<uint8_t>(0);
+                DC_MEMBER(CScriptActor, eyeCell, call.ram, r[4].uw[0] + 0x44) = 0;
+                DC_MEMBER(CScriptActor, eyeTime, call.ram, r[4].uw[0] + 0x48) = 0;
+                DC_MEMBER(CScriptActor, mouthCell, call.ram, r[4].uw[0] + 0x4c) = 0;
+                DC_MEMBER(CScriptActor, talkTime, call.ram, r[4].uw[0] + 0x50) = 0;
+                DC_MEMBER(CScriptActor, talking, call.ram, r[4].uw[0] + 0x54) = static_cast<uint8_t>(0);
+                DC_MEMBER(CScriptActor, loadPack, call.ram, r[4].uw[0] + 0x58) = r[3].uw[0];
+                DC_MEMBER(CScriptActor, loadState, call.ram, r[4].uw[0] + 0x5c) = r[3].uw[0];
                 f[0] = gpWord(call, -0x7f00);
-                word(call, r[4].uw[0] + 0x60) = f[0];
+                DC_MEMBER(CScriptActor, motionSpeed, call.ram, r[4].uw[0] + 0x60) = f[0];
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L1dabeb8:
                 r[3].ud[0] = sd(r[6].ud[0]) < 23 ? 1 : 0;
@@ -24077,7 +24077,7 @@ namespace dc::game
         L1dac1a0:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x34) = r[16].uw[0];
+            DC_MEMBER(CScriptActor, motion, call.ram, r[2].uw[0] + 0x34) = r[16].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             f[12] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
             if (call.callGuest(8, 0x1110b0, 0x1dac1d0)) // fptosi
@@ -24091,7 +24091,7 @@ namespace dc::game
         L1dac1e8:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x38) = r[16].uw[0];
+            DC_MEMBER(CScriptActor, nextMotion, call.ram, r[2].uw[0] + 0x38) = r[16].uw[0];
             goto L1dacc2c;
         L1dac20c:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -24107,7 +24107,7 @@ namespace dc::game
         L1dac238:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x34) = r[16].uw[0];
+            DC_MEMBER(CScriptActor, motion, call.ram, r[2].uw[0] + 0x34) = r[16].uw[0];
             r[16].ud[0] = sx(0xffffffff);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
@@ -24116,7 +24116,7 @@ namespace dc::game
         L1dac26c:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x38) = r[16].uw[0];
+            DC_MEMBER(CScriptActor, nextMotion, call.ram, r[2].uw[0] + 0x38) = r[16].uw[0];
             goto L1dacc2c;
         L1dac290:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -24132,7 +24132,7 @@ namespace dc::game
         L1dac2bc:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x3c) = r[16].uw[0];
+            DC_MEMBER(CScriptActor, dancerPart, call.ram, r[2].uw[0] + 0x3c) = r[16].uw[0];
             r[16].ud[0] = 1;
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
@@ -24141,7 +24141,7 @@ namespace dc::game
         L1dac2f0:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            byte(call, r[2].uw[0] + 0x40) = static_cast<uint8_t>(r[16].uw[0]);
+            DC_MEMBER(CScriptActor, onDancer, call.ram, r[2].uw[0] + 0x40) = static_cast<uint8_t>(r[16].uw[0]);
             goto L1dacc2c;
         L1dac314:
             r[16].ud[0] = 1;
@@ -24152,7 +24152,7 @@ namespace dc::game
         L1dac32c:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            byte(call, r[2].uw[0] + 0x54) = static_cast<uint8_t>(r[16].uw[0]);
+            DC_MEMBER(CScriptActor, talking, call.ram, r[2].uw[0] + 0x54) = static_cast<uint8_t>(r[16].uw[0]);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac35c)) // fptosi
@@ -24171,7 +24171,7 @@ namespace dc::game
         L1dac390:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x50) = f[20];
+            DC_MEMBER(CScriptActor, talkTime, call.ram, r[2].uw[0] + 0x50) = f[20];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             f[12] = DC_MEMBER(CScript, arg3, call.ram, r[1].uw[0] - 0x1f2c);
             if (call.callGuest(8, 0x1110b0, 0x1dac3c0)) // fptosi
@@ -24217,7 +24217,7 @@ namespace dc::game
         L1dac45c:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x44) = r[16].uw[0];
+            DC_MEMBER(CScriptActor, eyeCell, call.ram, r[2].uw[0] + 0x44) = r[16].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             f[20] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -24227,7 +24227,7 @@ namespace dc::game
         L1dac498:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x48) = f[20];
+            DC_MEMBER(CScriptActor, eyeTime, call.ram, r[2].uw[0] + 0x48) = f[20];
             goto L1dacc2c;
         L1dac4bc:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -24243,7 +24243,7 @@ namespace dc::game
         L1dac4ec:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x4c) = r[16].uw[0];
+            DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0] + 0x4c) = r[16].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             f[20] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -24253,7 +24253,7 @@ namespace dc::game
         L1dac528:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x50) = f[20];
+            DC_MEMBER(CScriptActor, talkTime, call.ram, r[2].uw[0] + 0x50) = f[20];
             goto L1dacc2c;
         L1dac54c:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -24274,7 +24274,7 @@ namespace dc::game
         L1dac58c:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            byte(call, r[2].uw[0] + 0x30) = static_cast<uint8_t>(r[16].uw[0]);
+            DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0] + 0x30) = static_cast<uint8_t>(r[16].uw[0]);
             goto L1dacc2c;
         L1dac5b0:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -24284,7 +24284,7 @@ namespace dc::game
         L1dac5c4:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            byte(call, r[2].uw[0] + 0x30) = static_cast<uint8_t>(0);
+            DC_MEMBER(CScriptActor, on, call.ram, r[2].uw[0] + 0x30) = static_cast<uint8_t>(0);
             goto L1dacc2c;
         L1dac5e8:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -24296,7 +24296,7 @@ namespace dc::game
         L1dac608:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x60) = f[20];
+            DC_MEMBER(CScriptActor, motionSpeed, call.ram, r[2].uw[0] + 0x60) = f[20];
             goto L1dacc2c;
         L1dac62c:
             r[2].ud[0] = sx(DC_FIELD(CScript, step, call.ram, r[18].uw[0]));
@@ -24497,7 +24497,7 @@ namespace dc::game
         L1dac944:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x58) = r[16].uw[0];
+            DC_MEMBER(CScriptActor, loadPack, call.ram, r[2].uw[0] + 0x58) = r[16].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac974)) // fptosi
@@ -24505,7 +24505,7 @@ namespace dc::game
         L1dac974:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x5c) = 0;
+            DC_MEMBER(CScriptActor, loadState, call.ram, r[2].uw[0] + 0x5c) = 0;
             goto L1dacc2c;
         L1dac998:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -27084,7 +27084,7 @@ namespace dc::game
         }
         call.open(0x50, saves);
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry14On;
+        r[3].ud[0] = opScript(call.ram).actors[14].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e00000;
@@ -27133,7 +27133,7 @@ namespace dc::game
         }
     L1dc1f88:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry15On;
+        r[3].ud[0] = opScript(call.ram).actors[15].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e00000;
@@ -27182,7 +27182,7 @@ namespace dc::game
         }
     L1dc2028:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry16On;
+        r[3].ud[0] = opScript(call.ram).actors[16].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e00000;
@@ -27231,7 +27231,7 @@ namespace dc::game
         }
     L1dc20c8:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry17On;
+        r[3].ud[0] = opScript(call.ram).actors[17].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e00000;
@@ -27280,7 +27280,7 @@ namespace dc::game
         }
     L1dc2168:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry18On;
+        r[3].ud[0] = opScript(call.ram).actors[18].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e00000;
@@ -27329,7 +27329,7 @@ namespace dc::game
         }
     L1dc2208:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry19On;
+        r[3].ud[0] = opScript(call.ram).actors[19].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e00000;
@@ -27378,7 +27378,7 @@ namespace dc::game
         }
     L1dc22a8:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = opScript(call.ram).entry20On;
+        r[3].ud[0] = opScript(call.ram).actors[20].on;
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e00000;

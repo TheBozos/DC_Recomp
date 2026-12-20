@@ -20,6 +20,10 @@ In each routine a register's type is what the text makes certain, read from the 
 - a typed register (or a world pointer field ptrs types) plus index terms of several values (a row and a column): an
   element of the array of its type the access lands in, whose element size divides every term.
 - what a routine RETURNS lists returns (CDungeonEventMan::SearchSlot: a CDungeonEvent or 0), in v0 after the call.
+- after a `for (;;)` loop, what its breaks agree on; at its head, an induction register (the body only adds constants
+  to it) a multiple of their gcd if it came in as one.
+- at a loop of jumps' label (a jump from below reaches it, in no `for`): what the ways in agree on, for the registers
+  the loop never writes, and a pointer's type when the loop only steps it by multiples of the type's size.
 Anything else written to a register forgets its type; so does a label a jump from below reaches (a loop's: another
 path joins there; a label only jumps from above reach keeps what they and the path falling in agree on) and,
 for a register calls don't keep (all but s0-s8), a call (a resume label, which only the resume dispatch names, follows
@@ -332,6 +336,38 @@ def jumps(body):
     return out, at
 
 
+def loop_breaks(body):
+    """Each `for (;;)` loop's breaks: {its for line: [the lines that break out of it]}; a loop with a break that
+    can't be told apart (in a lambda) is left out."""
+    out, bad, stack = {}, set(), []
+    for k, line in enumerate(body):
+        code = line.split('//')[0].strip()
+        if re.search(r'\bbreak;', code):
+            for kind, at in reversed(stack):
+                if kind == 'lambda':
+                    break
+                if kind == 'switch':
+                    at = None
+                    break
+                if kind == 'for':
+                    out.setdefault(at, []).append(k)
+                    break
+        for ch in code:
+            if ch == '{':
+                prev = body[k - 1].split('//')[0].strip() if code == '{' and k else ''
+                if code != '{' and re.search(r'\]\s*\(.*\)\s*(?:->.*)?\{$|\]\s*\{$', code):
+                    stack.append(('lambda', k))
+                elif code == '{' and prev == 'for (;;)':
+                    stack.append(('for', k - 1))
+                elif code == '{' and prev.startswith('switch'):
+                    stack.append(('switch', k))
+                else:
+                    stack.append(('block', k))
+            elif ch == '}' and stack:
+                stack.pop()
+    return {f: v for f, v in out.items() if f not in bad}
+
+
 def meet(a, b):
     """What two states (tuples of {register: value}) agree on."""
     return tuple({r: v for r, v in x.items() if y.get(r) == v} for x, y in zip(a, b))
@@ -343,7 +379,7 @@ def linear(src):
     s = src.strip()
     if s.startswith('sx(') and s.endswith(')'):
         s = s[3:-1]
-    toks = re.findall(r'r\[\d+\]\.uw\[0\]|0x[0-9a-f]+u?|\d+u?|<<|[-+()]|\S', s)
+    toks = re.findall(r'r\[\d+\]\.uw\[0\]|0x[0-9a-f]+u?|\d+u?|<<|[-+()*]|\S', s)
     pos = [0]
 
     def peek():
@@ -364,11 +400,24 @@ def linear(src):
             return ({}, int(t.rstrip('u'), 0))
         raise ValueError
 
-    def shift():
+    def mul():
+        # (a product with a constant: `r[2].uw[0] * 0x34u`)
         v = atom()
-        while peek() == '<<':
+        while peek() == '*':
             pos[0] += 1
             c = atom()
+            if c[0] and v[0]:
+                raise ValueError
+            if c[0]:
+                v, c = c, v
+            v = ({r: k * c[1] for r, k in v[0].items()}, v[1] * c[1])
+        return v
+
+    def shift():
+        v = mul()
+        while peek() == '<<':
+            pos[0] += 1
+            c = mul()
             if c[0]:
                 raise ValueError
             v = ({r: k << c[1] for r, k in v[0].items()}, v[1] << c[1])
@@ -452,6 +501,9 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
     lam_start = {v[0]: v[1] for v in lams.values()}
     lam_restore = {}
     loops = {}  # the for line -> (its block's closing line, the registers the body writes, whether it calls, stores)
+    brk = loop_breaks(body)  # the for line -> its breaks' lines
+    brk_line = {b_ for v in brk.values() for b_ in v}
+    brk_snap = {}  # a break's line -> the state there
     for k, line in enumerate(body):
         if line.split('//')[0].strip() == 'for (;;)' and k + 1 < len(body) and body[k + 1].strip() == '{':
             depth, e = 0, None
@@ -499,6 +551,41 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 best = k_
         if best is not None:
             back[lab] = (best, [src for src, _ in srcs if src < at_])
+    # a loop of jumps (`record: ... if (...) goto record;` from below, in no `for` that takes it): its label is reached
+    # from above (the path falling in, the plain jumps into the loop) and from the loop's own end. A register the loop
+    # never writes keeps what the ways in agree on (one calls don't keep, only when it makes none); one it only steps
+    # by constants (`r[17] = r[17] + 0xc0`) keeps a type whose size divides them (a pointer walking an array of it)
+    gloops = {}  # a label -> (the jumps into the loop from above, the registers it writes, it calls, it stores, steps)
+    any_write = re.compile(r'\br\[(\d+)\](?:\.\w+\[\d\])? *(?:[-+*/|&^]|<<|>>)?= (?!=)|&r\[(\d+)\]')
+    for lab, at_ in jat.items():
+        if lab not in joins or lab in fwd or lab in back:
+            continue
+        below = [src for src, l_, _ in jl if l_ == lab and src >= at_]
+        if not below:
+            continue
+        e_ = max(below)
+        ins = []
+        for src, l_, plain in jl:
+            if l_ in jat and at_ <= jat[l_] <= e_ and not at_ <= src <= e_:
+                if src > e_ or not plain:
+                    ins = None
+                    break
+                ins.append(src)
+        region = [b.split('//')[0] for b in body[at_ + 1:e_ + 1]]
+        if ins is None or any(v[0] <= e_ and v[1] >= at_ for v in lams.values()) or \
+                any(lambda_calls(b, lams, at_ + 1 + i_) for i_, b in enumerate(region)):
+            continue
+        wr = {}
+        for b in region:
+            for w in any_write.finditer(b):
+                wr.setdefault(int(w.group(1) or w.group(2)), []).append(b)
+        calls_ = any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in region)
+        steps = {}
+        for x, bs in wr.items():
+            ms = [re.match(r'^\s*r\[%d\]\.ud\[0\] = sx\(r\[%d\]\.uw\[0\] \+ (0x[0-9a-f]+|\d+)\);\s*$' % (x, x), b) for b in bs]
+            if all(ms) and (x in memview.CALLEE_SAVED or not calls_):
+                steps[x] = math.gcd(*[int(m_.group(1), 0) for m_ in ms])
+        gloops[lab] = (ins, set(wr), calls_, any(re.search(r'\(call, call\.sp\(\)', b) for b in region), steps)
     # an `if` / `else` block: the code after it is reached through it and around it, so a register keeps a type there
     # only when both paths give it the same one (the block's end and its start agree)
     blocks = {}  # a block's opening line -> its closing line
@@ -546,12 +633,24 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             gone = set(writes)
             if calls:
                 gone |= {r for r in range(32) if r not in memview.CALLEE_SAVED}
+            # an induction register: one the body only steps by constants (r[x] = x + K), and a multiple of their gcd
+            # g on the way in, is one at the head every time round
+            ind = {}
+            for x in gone:
+                steps = [re.match(r'^\s*r\[%d\]\.ud\[0\] = sx\(r\[%d\]\.uw\[0\] \+ (0x[0-9a-f]+|\d+)\);\s*$' % (x, x),
+                                  b.split('//')[0]) for b in body[k + 1:e]
+                         if any(int(w.group(1)) == x for w in memview.WRITE.finditer(b.split('//')[0]))]
+                if steps and all(steps) and (x in memview.CALLEE_SAVED or not calls):
+                    g = math.gcd(*[int(m_.group(1), 0) for m_ in steps])
+                    if g > 1 and ((x in kvals and kvals[x] % g == 0) or (x in mults and mults[x][0] % g == 0)):
+                        ind[x] = (g, ('ind', k, x))
             typed = {r: v for r, v in typed.items() if r not in gone}
             shifted = {r: v for r, v in shifted.items() if r not in gone}
             arrays = {r: v for r, v in arrays.items() if r not in gone}
             stride = {r: v for r, v in stride.items() if r not in gone}
             mults = {r: v for r, v in mults.items() if r not in gone}
             kvals = {r: v for r, v in kvals.items() if r not in gone}
+            mults.update(ind)
             if stores or (calls and taken):
                 slots = {}
             after[e] = (dict(typed), dict(shifted), dict(arrays), dict(stride), dict(mults), dict(kvals), dict(slots))
@@ -572,8 +671,19 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
         if k in after:
             body[k] = line
             typed, shifted, arrays, stride, mults, kvals, slots = after.pop(k)
+            # out of a loop only by its breaks: what they all agree on
+            lp = next((f_ for f_, (e_, *_) in loops.items() if e_ == k), None)
+            if lp in brk and brk[lp] and all(b_ in brk_snap for b_ in brk[lp]):
+                got = brk_snap[brk[lp][0]]
+                for b_ in brk[lp][1:]:
+                    got = meet(got, brk_snap[b_])
+                keep = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
+                typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in got)
+                typed.update(keep)
             dead = False
             continue
+        if k in brk_line and not dead:
+            brk_snap[k] = tuple(dict(d) for d in (typed, shifted, arrays, stride, mults, kvals, slots))
         if k in snap_at:
             snap[k] = tuple(dict(d) for d in (typed, shifted, arrays, stride, mults, kvals, slots))
         if k in fwd_src:
@@ -601,6 +711,22 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                     got = meet(got, (typed, shifted, arrays, stride, mults, kvals, slots))
                 keep = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
                 typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in got)
+                typed.update(keep)
+                dead = False
+            elif lab in gloops and all(src in snap for src in gloops[lab][0]) and (gloops[lab][0] or not dead):
+                ins, wr, calls_, stores_, steps = gloops[lab]
+                now = (typed, shifted, arrays, stride, mults, kvals, slots)
+                got = None if dead else tuple(dict(d) for d in now)
+                for src in ins:
+                    got = snap[src] if got is None else meet(got, snap[src])
+                keep = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
+                lost = wr | (set(range(32)) - memview.CALLEE_SAVED if calls_ else set())
+                walk = {x: v for x, v in got[0].items() if x in steps and types.get(v[0], (0,))[0] and
+                        steps[x] % types[v[0]][0] == 0 and v[1] < types[v[0]][0]}
+                typed, shifted, arrays, stride, mults, kvals = (
+                    {r: v for r, v in d.items() if r not in lost} for d in got[:6])
+                slots = {} if stores_ or (calls_ and taken) else dict(got[6])
+                typed.update(walk)
                 typed.update(keep)
                 dead = False
             elif lab in joins or dead:
@@ -863,6 +989,8 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             ko = re.match(r'^r\[(\d+)\]\.ud\[0\] \| (0x[0-9a-f]+|\d+)$', src)  # lui then ori: a constant
             if kv:
                 newk = int(kv.group(1), 0)
+            elif src == '{}':
+                newk = 0
             elif ko and int(ko.group(1)) in kvals:
                 newk = kvals[int(ko.group(1))] | int(ko.group(2), 0)
             elif mm:

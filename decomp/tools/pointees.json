@@ -45,6 +45,7 @@
   "CRandomItem.freeMapTexture": "CTexture",
   "CRunScript.pc": "vmcode_t",
   "CRunScript.stackTop": "ScriptStackData",
+  "CShotEffect.shotData": "BtShotEffect",
   "CStealItem.model": "CFrame",
   "CTextureManager.defaultLoadList": "LOADTEXTURE_INFO",
   "CWeaponEffect.frameA": "CFrame",

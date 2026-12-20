@@ -306,10 +306,10 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d284u + r[4].uw[0]);
-            word(call, r[2].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(EdEventInfo, npcDrawOf, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d2c4u + r[4].uw[0]);
-            word(call, r[2].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(EdEventInfo, npcDrawShadowOf, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[4] = r[17];
             r[1].ud[0] = 0x1d40000;
             r[5].ud[0] = sx(edEventInfo(call.ram).camera);

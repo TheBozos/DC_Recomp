@@ -659,7 +659,7 @@ namespace dc::game
             }
             else
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0]}));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0]))));
                 r[1].ud[0] = sd(r[2].ud[0]) < 257 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {

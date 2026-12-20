@@ -6830,7 +6830,7 @@ namespace dc::game
                 r[17].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(0x1d3d244u + r[17].uw[0]);
-                r[23].ud[0] = sx(word(call, r[2].uw[0]));
+                r[23].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcCollisionOf, call.ram, r[2].uw[0]));
                 r[4] = r[18];
                 if (call.callGuest(8, 0x156670, 0x17fa20)) // CNPCharacter::CheckDraw
                     return;
@@ -6845,7 +6845,7 @@ namespace dc::game
             L17fa40:
                 r[2].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(0x1d3d304u + r[17].uw[0]);
-                r[19].ud[0] = sx(word(call, r[2].uw[0]));
+                r[19].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcFootSoundOf, call.ram, r[2].uw[0]));
             }
             else
             {

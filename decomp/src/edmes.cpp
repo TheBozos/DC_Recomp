@@ -499,7 +499,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(edEventInfo(call.ram).itemFrame0);
+        r[3].ud[0] = sx(edEventInfo(call.ram).itemFrames[0]);
         if (r[3].ud[0] != 0)
         {
             if (call.callGuest(8, 0x12e280, 0x1733a0)) // GetVif1Packet
@@ -513,7 +513,7 @@ namespace dc::game
                 return;
         L1733b8:
             r[1].ud[0] = 0x1d40000;
-            r[4].ud[0] = sx(edEventInfo(call.ram).itemFrame0);
+            r[4].ud[0] = sx(edEventInfo(call.ram).itemFrames[0]);
             if (call.callGuest(8, 0x12ed80, 0x1733c8)) // MGDraw
                 return;
         }

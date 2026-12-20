@@ -4858,12 +4858,12 @@ namespace dc::game
             r[5].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
             r[3].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x1b68));
+            r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, wordC8, call.ram, r[1].uw[0] - 0x1b68));
             r[4].ud[0] = sx(((r[4].uw[0] << 1) + r[4].uw[0]) << 2);
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(0x291850u + r[4].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] - 0x1b00) = bozo::ps2f::fromInt(word(call, r[2].uw[0]));
+            DC_MEMBER(MonsterSlot, flashR, call.ram, r[1].uw[0] - 0x1b00) = bozo::ps2f::fromInt(word(call, r[2].uw[0]));
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(0x291854u + r[4].uw[0]);
             f[0] = bozo::ps2f::fromInt(word(call, r[2].uw[0]));

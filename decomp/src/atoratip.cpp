@@ -1012,11 +1012,11 @@ namespace dc::game
             r[6].ud[0] = sx(r[3].uw[0] + 0x24);
             if (r[6].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                r[3].ud[0] = sx(DC_MEMBER(EditPartPiece, tipId, call.ram, r[6].uw[0]));
                 r[1].ud[0] = sd(r[3].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] == 0)
                 {
-                    r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+                    r[3].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, r[6].uw[0] + 0x8));
                     if (r[3].ud[0] == 0)
                     {
                         r[4] = {};

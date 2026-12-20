@@ -2479,7 +2479,7 @@ namespace dc::game
                         if (r[2].ud[0] == 0)
                         {
                             r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+                            r[4].ud[0] = sx(DC_FIELD(EdEventPoint, mapFlag, call.ram, r[2].uw[0]));
                             r[5].ud[0] = 1;
                             if (call.callGuest(8, 0x178090, 0x16bfc4)) // EdSetMapFlag
                                 return;
@@ -4721,13 +4721,13 @@ namespace dc::game
                 {
                 L1726a0:
                     r[4].ud[0] = sx(r[16].uw[0] << 2);
-                    r[3].ud[0] = sx(word(call, (r[4].uw[0] + r[17].uw[0]) + 0xb4));
+                    r[3].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawOf, call.ram, (r[4].uw[0] + r[17].uw[0]) + 0xb4));
                     if (r[3].ud[0] == 0)
                     {
                         r[3].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
                         word(call, r[3].uw[0]) = 0;
                     }
-                    r[3].ud[0] = sx(word(call, (r[4].uw[0] + r[17].uw[0]) + 0xf4));
+                    r[3].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawShadowOf, call.ram, (r[4].uw[0] + r[17].uw[0]) + 0xf4));
                     if (r[3].ud[0] == 0)
                     {
                         r[5].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
@@ -4762,7 +4762,7 @@ namespace dc::game
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(r[16].uw[0] << 2);
-                r[3].ud[0] = sx(word(call, (r[4].uw[0] + r[17].uw[0]) + 0x1b4));
+                r[3].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawBefore, call.ram, (r[4].uw[0] + r[17].uw[0]) + 0x1b4));
                 if (r[3].ud[0] != 0)
                 {
                     r[5].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
@@ -5427,7 +5427,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[17].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d344u + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcStopOf, call.ram, r[2].uw[0]));
             if (r[2].ud[0] == 0)
             {
                 r[1].ud[0] = 0x1d40000;
@@ -5481,7 +5481,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[17].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d344u + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcStopOf, call.ram, r[2].uw[0]));
             if (r[2].ud[0] == 0)
             {
                 r[1].ud[0] = 0x1d40000;

@@ -6423,7 +6423,7 @@ namespace dc::game
                     r[3].ud[0] = 0x1d60000;
                     r[7].ud[0] = sx(0x1d5e468u + r[7].uw[0]);
                     r[3].ud[0] = sx((r[12].uw[0] << 2) + r[7].uw[0]);
-                    word(call, r[3].uw[0]) = r[8].uw[0];
+                    DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[8].uw[0];
                 }
                 r[3].ud[0] = 1;
             }
@@ -6482,24 +6482,24 @@ namespace dc::game
                             {
                                 r[3].ud[0] = 0x1d60000;
                                 r[15].ud[0] = sx(0x1d5e4a8u + r[10].uw[0]);
-                                r[14].ud[0] = sx(word(call, r[15].uw[0]));
+                                r[14].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[15].uw[0]));
                                 r[3].ud[0] = r[14].ud[0] & 0x1;
                                 r[13].ud[0] = 1;
                                 if (r[3].ud[0] == r[13].ud[0])
                                 {
                                     r[3].ud[0] = r[14].ud[0] | 0x4;
-                                    word(call, r[15].uw[0]) = r[3].uw[0];
+                                    DC_MEMBER(BuildMapCell, flags, call.ram, r[15].uw[0]) = r[3].uw[0];
                                     r[3].ud[0] = 0x1d60000;
                                     r[10].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
                                     r[3].ud[0] = sx((r[12].uw[0] << 2) + r[10].uw[0]);
-                                    word(call, r[3].uw[0]) = r[13].uw[0];
+                                    DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[13].uw[0];
                                 }
                                 else
                                 {
                                     r[3].ud[0] = 0x1d60000;
                                     r[10].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
                                     r[3].ud[0] = sx((r[12].uw[0] << 2) + r[10].uw[0]);
-                                    word(call, r[3].uw[0]) = r[13].uw[0];
+                                    DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[13].uw[0];
                                 }
                                 r[3].ud[0] = 1;
                             }
@@ -6552,24 +6552,24 @@ namespace dc::game
                     {
                         r[3].ud[0] = 0x1d60000;
                         r[15].ud[0] = sx(0x1d5e4a8u + r[10].uw[0]);
-                        r[14].ud[0] = sx(word(call, r[15].uw[0]));
+                        r[14].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[15].uw[0]));
                         r[3].ud[0] = r[14].ud[0] & 0x1;
                         r[13].ud[0] = 1;
                         if (r[3].ud[0] == r[13].ud[0])
                         {
                             r[3].ud[0] = r[14].ud[0] | 0x4;
-                            word(call, r[15].uw[0]) = r[3].uw[0];
+                            DC_MEMBER(BuildMapCell, flags, call.ram, r[15].uw[0]) = r[3].uw[0];
                             r[3].ud[0] = 0x1d60000;
                             r[10].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
                             r[3].ud[0] = sx((r[12].uw[0] << 2) + r[10].uw[0]);
-                            word(call, r[3].uw[0]) = r[13].uw[0];
+                            DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[13].uw[0];
                         }
                         else
                         {
                             r[3].ud[0] = 0x1d60000;
                             r[10].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
                             r[3].ud[0] = sx((r[12].uw[0] << 2) + r[10].uw[0]);
-                            word(call, r[3].uw[0]) = r[13].uw[0];
+                            DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[13].uw[0];
                         }
                         r[3].ud[0] = 1;
                     }

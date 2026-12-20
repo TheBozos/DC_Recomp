@@ -74,7 +74,7 @@ namespace dc::game
         window:
             r[3].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = sx(0x1d3d3d0 + r[3].uw[0]);
-            r[17].ud[0] = sx(word(call, r[2].uw[0]));
+            r[17].ud[0] = sx(DC_ELEMENT(EdEventInfo, mesWin, call.ram, r[2].uw[0]));
             if (r[17].ud[0] != 0)
             {
                 DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]) = 0x46;
@@ -107,7 +107,7 @@ namespace dc::game
                 line:
                     r[3].ud[0] = sx(0xffffffffu);
                     r[2].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
-                    word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
+                    DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0] + 0x16e0) = r[3].uw[0];
                     r[4].ud[0] = sx(r[4].uw[0] + 1);
                 lineTest:
                     r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
@@ -122,7 +122,7 @@ namespace dc::game
                 {
                 flag:
                     r[2].ud[0] = sx((r[3].uw[0] << 2) + r[17].uw[0]);
-                    word(call, r[2].uw[0] + 0x1708) = 0;
+                    DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0] + 0x1708) = 0;
                     r[3].ud[0] = sx(r[3].uw[0] + 1);
                 flagTest:
                     r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 8 ? 1 : 0;
@@ -131,16 +131,16 @@ namespace dc::game
                     if (call.checkpoint(32, 0x1974c4))
                         return;
                 }
-                word(call, r[17].uw[0] + 0x1728) = 0;
-                word(call, r[17].uw[0] + 0x172c) = 0;
-                word(call, r[17].uw[0] + 0x1730) = 1;
-                word(call, r[17].uw[0] + 0x1734) = 0;
+                DC_FIELD(ClsMes, number, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, numberSigned, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, numberZero, call.ram, r[17].uw[0]) = 1;
+                DC_FIELD(ClsMes, numberNarrow, call.ram, r[17].uw[0]) = 0;
                 r[2].ud[0] = sx(0xffffffffu);
-                word(call, r[17].uw[0] + 0x1738) = 0xffffffffu;
-                word(call, r[17].uw[0] + 0x173c) = 0xffffffffu;
-                word(call, r[17].uw[0] + 0x1740) = 0xffffffffu;
-                word(call, r[17].uw[0] + 0x1744) = 0;
-                word(call, r[17].uw[0] + 0x1748) = 0;
+                DC_FIELD(ClsMes, extraW, call.ram, r[17].uw[0]) = 0xffffffffu;
+                DC_FIELD(ClsMes, extraH, call.ram, r[17].uw[0]) = 0xffffffffu;
+                DC_FIELD(ClsMes, cursorLine, call.ram, r[17].uw[0]) = 0xffffffffu;
+                DC_FIELD(ClsMes, cursorY, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, cursorOnly, call.ram, r[17].uw[0]) = 0;
                 r[4] = {};
                 goto pairTest;
                 for (;;)
@@ -148,8 +148,8 @@ namespace dc::game
                 pair:
                     r[3].ud[0] = sx(0xffffffffu);
                     r[2].ud[0] = sx((r[4].uw[0] << 3) + r[17].uw[0]);
-                    word(call, r[2].uw[0] + 0x1750) = r[3].uw[0];
-                    word(call, r[2].uw[0] + 0x1754) = r[3].uw[0];
+                    DC_MEMBER(MesLinePos, x, call.ram, r[2].uw[0] + 0x1750) = r[3].uw[0];
+                    DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0] + 0x1754) = r[3].uw[0];
                     r[4].ud[0] = sx(r[4].uw[0] + 1);
                 pairTest:
                     r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
@@ -303,7 +303,7 @@ namespace dc::game
             r[18].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
         }
         r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).mesWin1);
+        r[4].ud[0] = sx(edEventInfo(call.ram).mesWin[1]);
         if (r[4].ud[0] != 0)
         {
             r[5] = r[18];
@@ -669,14 +669,14 @@ namespace dc::game
         {
         slot:
             r[4].ud[0] = sx(r[16].uw[0] << 2);
-            word(call, 0x1d3d244 + r[4].uw[0]) = 0;
+            DC_ELEMENT(EdEventInfo, npcCollisionOf, call.ram, 0x1d3d244 + r[4].uw[0]) = 0;
             r[3].ud[0] = 1;
-            word(call, 0x1d3d284 + r[4].uw[0]) = 1;
-            word(call, 0x1d3d2c4 + r[4].uw[0]) = 1;
-            word(call, 0x1d3d304 + r[4].uw[0]) = 1;
-            word(call, 0x1d3d344 + r[4].uw[0]) = 0;
+            DC_ELEMENT(EdEventInfo, npcDrawOf, call.ram, 0x1d3d284 + r[4].uw[0]) = 1;
+            DC_ELEMENT(EdEventInfo, npcDrawShadowOf, call.ram, 0x1d3d2c4 + r[4].uw[0]) = 1;
+            DC_ELEMENT(EdEventInfo, npcFootSoundOf, call.ram, 0x1d3d304 + r[4].uw[0]) = 1;
+            DC_ELEMENT(EdEventInfo, npcStopOf, call.ram, 0x1d3d344 + r[4].uw[0]) = 0;
             r[2].ud[0] = sx(0x1d3d384 + r[4].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(EdEventInfo, npcDrawBefore, call.ram, r[2].uw[0]) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 1);
         slotTest:
             r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 16 ? 1 : 0;
@@ -784,7 +784,7 @@ namespace dc::game
         one:
             r[3].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = sx(0x1d3d42c + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(EdEventInfo, itemFrames, call.ram, r[2].uw[0]) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 1);
         oneTest:
             if (!(static_cast<int64_t>(r[16].ud[0]) <= 0))
@@ -2826,10 +2826,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d284u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(EdEventInfo, npcDrawOf, call.ram, r[2].uw[0]) = 0;
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d2c4u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(EdEventInfo, npcDrawShadowOf, call.ram, r[2].uw[0]) = 0;
             r[2].ud[0] = 1;
         }
     out:
@@ -3450,8 +3450,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d40000;
             r[3].ud[0] = sx(0x1d3d42cu + r[4].uw[0]);
-            word(call, r[3].uw[0]) = r[2].uw[0];
-            r[3].ud[0] = sx(word(call, r[3].uw[0]));
+            DC_ELEMENT(EdEventInfo, itemFrames, call.ram, r[3].uw[0]) = r[2].uw[0];
+            r[3].ud[0] = sx(DC_ELEMENT(EdEventInfo, itemFrames, call.ram, r[3].uw[0]));
             r[2].ud[0] = 1;
             if (r[3].ud[0] == 0) r[2].ud[0] = 0;
         }
@@ -4550,7 +4550,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         {
             r[4] = r[2];
             r[5].ud[0] = sx(call.sp() + 0x20);
-            r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 0xa0) + 0x8c));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[2].uw[0]) + 0x8c));
             if (call.callGuest(8, r[25].uw[0], 0x18e8d0))
                 return;
         L18e8d0:
@@ -11160,7 +11160,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L196cc0:
         r[4] = r[2];
         r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(edEventInfo(call.ram).itemFrame0);
+        r[5].ud[0] = sx(edEventInfo(call.ram).itemFrames[0]);
         r[6].ud[0] = 0x28;
         if (call.callGuest(8, 0x1a8f50, 0x196cd8)) // FishingLoadEsa
             return;

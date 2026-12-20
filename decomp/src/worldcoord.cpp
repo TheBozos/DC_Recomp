@@ -382,7 +382,7 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            r[3].ud[0] = sx(DC_FIELD(ObjectHandle, character, call.ram, r[4].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 r[4] = r[3];
@@ -808,7 +808,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d42cu + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, itemFrames, call.ram, r[2].uw[0]));
     L18b2b4:
         return;
     }
@@ -834,13 +834,13 @@ namespace dc::game
         r[3].ud[0] = 0x1d40000;
         r[3].ud[0] = 0x1d3d42c;
         r[16].ud[0] = sx(r[3].uw[0] + (r[4].uw[0] << 2));
-        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+        r[4].ud[0] = sx(DC_ELEMENT(EdEventInfo, itemFrames, call.ram, r[16].uw[0]));
         if (r[4].ud[0] != 0)
         {
             if (call.callGuest(8, 0x1281a0, 0x18b308)) // C::DeleteReference
                 return;
         L18b308:
-            word(call, r[16].uw[0]) = 0;
+            DC_ELEMENT(EdEventInfo, itemFrames, call.ram, r[16].uw[0]) = 0;
         }
     L18b30c:
         call.close(0x20, saves);

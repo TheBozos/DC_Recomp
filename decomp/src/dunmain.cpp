@@ -2939,7 +2939,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[16].uw[0] << 2);
                     r[2].ud[0] = 0x1d40000;
                     r[2].ud[0] = sx(0x1d3d284u + r[3].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawOf, call.ram, r[2].uw[0]));
                     if (r[2].ud[0] != 0)
                     {
                         r[6].ud[0] = sx(r[16].uw[0] + 0x20);
@@ -4913,7 +4913,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = 0x1d40000;
                 r[17].ud[0] = sx(0x1d3d42cu + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[17].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, itemFrames, call.ram, r[17].uw[0]));
                 if (r[2].ud[0] != 0)
                 {
                     r[6].ud[0] = sx(r[16].uw[0] + 0x28);
@@ -4923,7 +4923,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x133070, 0x1db0584))
                         return;
                 L1db0584:
-                    r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(EdEventInfo, itemFrames, call.ram, r[17].uw[0]));
                     if (call.callGuest(8, 0x12ed80, 0x1db0590))
                         return;
                 }
@@ -5918,12 +5918,12 @@ namespace dc::game
                 r[3].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(0x1d3d2c4u + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawShadowOf, call.ram, r[2].uw[0]));
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x1d40000;
                     r[2].ud[0] = sx(0x1d3d284u + r[3].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawOf, call.ram, r[2].uw[0]));
                     if (r[2].ud[0] != 0)
                     {
                         r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);

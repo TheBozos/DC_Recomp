@@ -394,7 +394,7 @@ namespace dc::game
                             else
                             {
                                 r[3].ud[0] = sx(((((r[5].uw[0] << 3) - r[5].uw[0]) << 2) + r[5].uw[0]) << 4);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[3].uw[0] + r[2].uw[0]) + 0x498)));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, half008, call.ram, (r[3].uw[0] + r[2].uw[0]) + 0x498)));
                             }
                             r[4].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
                             r[1].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;

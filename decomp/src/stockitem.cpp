@@ -979,7 +979,7 @@ namespace dc::game
         }
         else
         {
-            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xa)));
+            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, amounts[0], call.ram, r[2].uw[0])));
             r[2].ud[0] = 0xeb;
             if (r[16].ud[0] == r[2].ud[0])
             {

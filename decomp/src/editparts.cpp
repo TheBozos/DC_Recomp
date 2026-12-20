@@ -2181,7 +2181,7 @@ namespace dc::game
             return;
     L16d7ac:
         r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[17].uw[0]));
-        f[12] = DC_FIELD(EdEventPoint, dir.w, call.ram, r[2].uw[0]);
+        f[12] = DC_FIELD(EdEventPoint, size.w, call.ram, r[2].uw[0]);
         if (call.callGuest(8, 0x1110b0, 0x16d7bc)) // fptosi
             return;
     L16d7bc:

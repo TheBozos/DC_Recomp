@@ -1352,7 +1352,7 @@ namespace dc::game
                         r[3].ud[0] = sx(r[4].uw[0] << 2);
                         r[2].ud[0] = 0x1d40000;
                         r[2].ud[0] = sx(0x1d3d284u + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = r[16].uw[0];
+                        DC_ELEMENT(EdEventInfo, npcDrawOf, call.ram, r[2].uw[0]) = r[16].uw[0];
                     }
                 }
             }
@@ -1419,7 +1419,7 @@ namespace dc::game
                         r[3].ud[0] = sx(r[4].uw[0] << 2);
                         r[2].ud[0] = 0x1d40000;
                         r[2].ud[0] = sx(0x1d3d2c4u + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = r[16].uw[0];
+                        DC_ELEMENT(EdEventInfo, npcDrawShadowOf, call.ram, r[2].uw[0]) = r[16].uw[0];
                     }
                 }
             }
@@ -1487,7 +1487,7 @@ namespace dc::game
                         r[4].ud[0] = sx(r[4].uw[0] << 2);
                         r[3].ud[0] = 0x1d40000;
                         r[3].ud[0] = sx(0x1d3d304u + r[4].uw[0]);
-                        word(call, r[3].uw[0]) = r[16].uw[0];
+                        DC_ELEMENT(EdEventInfo, npcFootSoundOf, call.ram, r[3].uw[0]) = r[16].uw[0];
                     }
                 }
                 r[3].ud[0] = 2;
@@ -1600,7 +1600,7 @@ namespace dc::game
                 r[4].ud[0] = sx(r[2].uw[0] << 2);
                 r[3].ud[0] = 0x1d40000;
                 r[3].ud[0] = sx(0x1d3d244u + r[4].uw[0]);
-                word(call, r[3].uw[0]) = r[16].uw[0];
+                DC_ELEMENT(EdEventInfo, npcCollisionOf, call.ram, r[3].uw[0]) = r[16].uw[0];
             }
             r[3].ud[0] = sx(0xffffffff);
             if (r[2].ud[0] == r[3].ud[0])
@@ -1656,7 +1656,7 @@ namespace dc::game
                 r[4].ud[0] = sx(r[2].uw[0] << 2);
                 r[3].ud[0] = 0x1d40000;
                 r[3].ud[0] = sx(0x1d3d344u + r[4].uw[0]);
-                word(call, r[3].uw[0]) = r[16].uw[0];
+                DC_ELEMENT(EdEventInfo, npcStopOf, call.ram, r[3].uw[0]) = r[16].uw[0];
             }
             r[3].ud[0] = sx(0xffffffff);
             if (r[2].ud[0] == r[3].ud[0])
@@ -1712,7 +1712,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[2].uw[0] << 2);
                 r[2].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(0x1d3d384u + r[3].uw[0]);
-                word(call, r[2].uw[0]) = r[16].uw[0];
+                DC_ELEMENT(EdEventInfo, npcDrawBefore, call.ram, r[2].uw[0]) = r[16].uw[0];
             }
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L18f278:
@@ -2095,7 +2095,7 @@ namespace dc::game
             {
                 r[4] = r[17];
                 r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-                f[12] = word(call, r[2].uw[0] + 0xb0);
+                f[12] = DC_FIELD(CCharacter, bodyRadius, call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x18a400, 0x18f710)) // SetStack
                     return;
             }
@@ -2253,7 +2253,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[4].uw[0] << 2);
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d3d0u + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, mesWin, call.ram, r[2].uw[0]));
     L18f9c8:
         return;
     }

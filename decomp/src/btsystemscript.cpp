@@ -483,7 +483,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = sx(r[4].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d3d0u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(EdEventInfo, mesWin, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1bb484:
             r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
@@ -494,11 +494,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         r[2].ud[0] = 0x1ec0000;
         r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).mesWin1 = 0x1ebab60;
+        edEventInfo(call.ram).mesWin[1] = 0x1ebab60;
         r[2].ud[0] = 0x1ec0000;
         r[2].ud[0] = 0x1ebc320;
         r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).mesWin2 = r[2].uw[0];
+        edEventInfo(call.ram).mesWin[2] = r[2].uw[0];
         r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x1bb4bc)) // CSaveData::GetConfigData
             return;
@@ -513,13 +513,13 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[0] = gpWord(call, -0x7f84);
         }
         r[1].ud[0] = 0x1d40000;
-        DC_FIELD(ClsMes, textSpeed, call.ram, edEventInfo(call.ram).mesWin1) = f[0];
+        DC_FIELD(ClsMes, textSpeed, call.ram, edEventInfo(call.ram).mesWin[1]) = f[0];
         r[1].ud[0] = 0x1d40000;
-        word(call, edEventInfo(call.ram).mesWin2 + 0xa4) = f[0];
+        word(call, edEventInfo(call.ram).mesWin[2] + 0xa4) = f[0];
         r[1].ud[0] = 0x1d40000;
-        DC_FIELD(ClsMes, textSpeedNormal, call.ram, edEventInfo(call.ram).mesWin1) = f[0];
+        DC_FIELD(ClsMes, textSpeedNormal, call.ram, edEventInfo(call.ram).mesWin[1]) = f[0];
         r[1].ud[0] = 0x1d40000;
-        word(call, edEventInfo(call.ram).mesWin2 + 0xa8) = f[0];
+        word(call, edEventInfo(call.ram).mesWin[2] + 0xa8) = f[0];
         r[1].ud[0] = 0x1d50000;
         r[3].ud[0] = sx(btEventInfo(call.ram).fadeBetween);
         if (r[3].ud[0] != 0)
@@ -2067,7 +2067,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
         }
     out:
         call.close(0x10, saves);
@@ -3294,12 +3294,12 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                     if (r[3].ud[0] == 0)
                     {
                         r[4].ud[0] = sx(r[5].uw[0] + 0x79c);
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x79c)));
-                        half(call, r[5].uw[0] + 0x79c) = static_cast<uint16_t>(r[3].uw[0] + 0x1);
-                        r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x79c)))) < 4 ? 1 : 0;
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, boltFrames, call.ram, r[5].uw[0] + 0x79c)));
+                        DC_ELEMENT(CWeaponElement, boltFrames, call.ram, r[5].uw[0] + 0x79c) = static_cast<uint16_t>(r[3].uw[0] + 0x1);
+                        r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, boltFrames, call.ram, r[5].uw[0] + 0x79c)))) < 4 ? 1 : 0;
                         if (r[3].ud[0] == 0)
                         {
-                            half(call, r[4].uw[0]) = static_cast<uint16_t>(0);
+                            DC_ELEMENT(CWeaponElement, boltFrames, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
                         }
                     }
                 }
@@ -3642,7 +3642,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = sx(r[4].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d3d0u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(EdEventInfo, mesWin, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1bb1b4:
             r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
@@ -3653,11 +3653,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         r[2].ud[0] = 0x1ec0000;
         r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).mesWin1 = 0x1ebab60;
+        edEventInfo(call.ram).mesWin[1] = 0x1ebab60;
         r[2].ud[0] = 0x1ec0000;
         r[2].ud[0] = 0x1ebc320;
         r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).mesWin2 = r[2].uw[0];
+        edEventInfo(call.ram).mesWin[2] = r[2].uw[0];
         if (call.callGuest(8, 0x197810, 0x1bb1e8)) // EdEventAllClear
             return;
     L1bb1e8:

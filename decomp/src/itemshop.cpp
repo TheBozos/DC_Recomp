@@ -3437,7 +3437,7 @@ namespace dc::game
                         else
                         {
                             r[4].ud[0] = sx(w.shopBag);
-                            r[5].ud[0] = sx(word(call, r[7].uw[0] + 0xc));
+                            r[5].ud[0] = sx(DC_FIELD(HaveItem, fromSlot, call.ram, r[7].uw[0]));
                             r[6].ud[0] = sx(call.sp() + 0x390);
                             if (call.callGuest(8, 0x23f850, 0x1e9904)) // CStockItem::GetAttachInfo
                                 return;
@@ -4191,7 +4191,7 @@ namespace dc::game
                 }
                 else
                 {
-                    word(call, r[3].uw[0]) = 0;
+                    DC_FIELD(HaveItem, source, call.ram, r[3].uw[0]) = 0;
                     r[1].ud[0] = 0x1d90000;
                     DC_FIELD(HaveItem, kind, call.ram, w.shopHaveItems) = shopMenu(call.ram).bagTab;
                     r[1].ud[0] = 0x1d90000;
@@ -6149,7 +6149,7 @@ namespace dc::game
             }
             else
             {
-                word(call, r[3].uw[0] + 0x8) = r[16].uw[0];
+                DC_FIELD(HaveItem, menuPart, call.ram, r[3].uw[0]) = r[16].uw[0];
                 r[1].ud[0] = 0x1d90000;
                 shopMenu(call.ram).bagTab = r[20].uw[0];
                 if (call.callGuest(8, 0x22eae0, 0x1ee954)) // PersonalBoardLimmitCheck
@@ -7551,7 +7551,7 @@ namespace dc::game
                                                                                     }
                                                                                     else
                                                                                     {
-                                                                                        word(call, r[3].uw[0] + 0x8) = r[17].uw[0];
+                                                                                        DC_FIELD(HaveItem, menuPart, call.ram, r[3].uw[0]) = r[17].uw[0];
                                                                                     }
                                                                                     r[4].ud[0] = 1;
                                                                                     if (call.callGuest(8, 0x22cef0, 0x1efb38)) // ComMenuSePlay

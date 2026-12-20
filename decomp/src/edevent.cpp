@@ -322,7 +322,7 @@ namespace dc::game
     checked:
         if (r[2].ud[0] == 0)
             goto next;
-        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, on, call.ram, r[19].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, kind, call.ram, r[19].uw[0]));
         r[3].ud[0] = 3;
         if (r[4].ud[0] == r[3].ud[0])
         {
@@ -346,8 +346,8 @@ namespace dc::game
         if (call.callGuest(8, kCopyVector, 0x184908))
             return;
     turn:
-        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x14));
-        r[5].ud[0] = sx(word(call, r[19].uw[0] + 0xc));
+        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, object, call.ram, r[19].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(EdEventPoint, partsNo, call.ram, r[19].uw[0]));
         if (static_cast<int64_t>(r[5].ud[0]) < 0)
         {
             if (r[4].ud[0] == 0)
@@ -370,7 +370,7 @@ namespace dc::game
         if (call.callGuest(8, kGetPosRot, 0x184940))
             return;
     placed:
-        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, on, call.ram, r[19].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, kind, call.ram, r[19].uw[0]));
         r[3].ud[0] = 2;
         if (!(r[4].ud[0] != r[3].ud[0] || r[17].ud[0] == 0))
         {
@@ -391,7 +391,7 @@ namespace dc::game
                 return;
         }
     sprite:
-        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, on, call.ram, r[19].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, kind, call.ram, r[19].uw[0]));
         r[3].ud[0] = 3;
         if (r[4].ud[0] != r[3].ud[0])
             goto next;
@@ -1401,7 +1401,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[17].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d3d0u + r[3].uw[0]);
-            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+            r[4].ud[0] = sx(DC_ELEMENT(EdEventInfo, mesWin, call.ram, r[2].uw[0]));
             if (r[4].ud[0] != 0 && call.callGuest(8, 0x14dd90, 0x198320)) // ClsMes::Step
                 return;
         L198320:
@@ -3166,7 +3166,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
         }
     out:
         call.close(0x10, saves);
@@ -4098,7 +4098,7 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            r[3].ud[0] = sx(DC_FIELD(ObjectHandle, character, call.ram, r[4].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 r[4] = r[3];
@@ -4162,7 +4162,7 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            r[3].ud[0] = sx(DC_FIELD(ObjectHandle, character, call.ram, r[4].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 r[4] = r[3];
@@ -4313,7 +4313,7 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            r[3].ud[0] = sx(DC_FIELD(ObjectHandle, character, call.ram, r[4].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 r[4] = r[3];

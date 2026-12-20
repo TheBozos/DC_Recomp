@@ -1158,72 +1158,72 @@ namespace dc::game
         }
         r[3].ud[0] = sx((r[8].uw[0] << 2) + r[4].uw[0]);
         r[17].ud[0] = sx(r[3].uw[0] + 0x4c);
-        r[16].ud[0] = sx(word(call, r[3].uw[0] + 0x4c));
+        r[16].ud[0] = sx(DC_ELEMENT(CSpriteTable, tails, call.ram, r[3].uw[0] + 0x4c));
         if (r[16].ud[0] != 0)
         {
-            dword(call, r[16].uw[0] + 0x28) = dword(call, r[7].uw[0]);
-            half(call, r[16].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
-            half(call, r[16].uw[0] + 0x2) = static_cast<uint16_t>(r[6].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x10)));
-            half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x14)));
-            half(call, r[16].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x8)));
-            half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0xc)));
-            half(call, r[16].uw[0] + 0xa) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x10)));
-            half(call, r[16].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x14)));
-            half(call, r[16].uw[0] + 0xe) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = byte(call, r[7].uw[0] + 0x18);
-            half(call, r[16].uw[0] + 0x10) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = byte(call, r[7].uw[0] + 0x19);
-            half(call, r[16].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = byte(call, r[7].uw[0] + 0x1a);
-            half(call, r[16].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = byte(call, r[7].uw[0] + 0x1b);
-            half(call, r[16].uw[0] + 0x16) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_FIELD(SpriteTableEntry, tex0, call.ram, r[16].uw[0]) = DC_FIELD(MgSprite, tex0, call.ram, r[7].uw[0]);
+            DC_FIELD(SpriteTableEntry, x, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
+            DC_FIELD(SpriteTableEntry, y, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(MgSprite, width, call.ram, r[7].uw[0]))));
+            DC_FIELD(SpriteTableEntry, width, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(MgSprite, height, call.ram, r[7].uw[0]))));
+            DC_FIELD(SpriteTableEntry, height, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(MgSprite, u, call.ram, r[7].uw[0]))));
+            DC_FIELD(SpriteTableEntry, u, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(MgSprite, v, call.ram, r[7].uw[0]))));
+            DC_FIELD(SpriteTableEntry, v, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(MgSprite, width, call.ram, r[7].uw[0]))));
+            DC_FIELD(SpriteTableEntry, texWidth, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(MgSprite, height, call.ram, r[7].uw[0]))));
+            DC_FIELD(SpriteTableEntry, texHeight, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = DC_FIELD(MgSprite, red, call.ram, r[7].uw[0]);
+            DC_FIELD(SpriteTableEntry, red, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = DC_FIELD(MgSprite, green, call.ram, r[7].uw[0]);
+            DC_FIELD(SpriteTableEntry, green, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = DC_FIELD(MgSprite, blue, call.ram, r[7].uw[0]);
+            DC_FIELD(SpriteTableEntry, blue, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = DC_FIELD(MgSprite, alpha, call.ram, r[7].uw[0]);
+            DC_FIELD(SpriteTableEntry, alpha, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             r[2].ud[0] = r[9].ud[0] & 0x1;
             if (r[2].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, width, call.ram, r[16].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, x, call.ram, r[16].uw[0])));
                 r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-                half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(SpriteTableEntry, x, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[2].ud[0] = r[9].ud[0] & 0x2;
             if (r[2].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x2)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, height, call.ram, r[16].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, y, call.ram, r[16].uw[0])));
                 r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-                half(call, r[16].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(SpriteTableEntry, y, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[2].ud[0] = r[9].ud[0] & 0x4;
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, width, call.ram, r[16].uw[0])));
                 r[3].ud[0] = static_cast<uint64_t>(sd(sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1)) << 48) >> 48);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, x, call.ram, r[16].uw[0])));
                 r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-                half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(SpriteTableEntry, x, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[2].ud[0] = r[9].ud[0] & 0x8;
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, height, call.ram, r[16].uw[0])));
                 r[3].ud[0] = static_cast<uint64_t>(sd(sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1)) << 48) >> 48);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x2)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, y, call.ram, r[16].uw[0])));
                 r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-                half(call, r[16].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(SpriteTableEntry, y, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             if (call.callGuest(8, 0x12c0c0, 0x12bfc8)) // CSpriteTable::GetNext
                 return;
         L12bfc8:
-            word(call, r[16].uw[0] + 0x30) = r[2].uw[0];
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x30));
-            word(call, r[17].uw[0]) = r[3].uw[0];
+            DC_FIELD(SpriteTableEntry, next, call.ram, r[16].uw[0]) = r[2].uw[0];
+            r[3].ud[0] = sx(DC_FIELD(SpriteTableEntry, next, call.ram, r[16].uw[0]));
+            DC_ELEMENT(CSpriteTable, tails, call.ram, r[17].uw[0]) = r[3].uw[0];
         }
     out:
         call.close(0x30, saves);
@@ -1243,7 +1243,7 @@ namespace dc::game
         }
         call.open(0x40, saves);
         r[3].ud[0] = sx(call.sp() + 0x10);
-        dword(call, r[3].uw[0]) = DC_FIELD(GsTex0Reg, value, call.ram, r[7].uw[0]);
+        DC_FIELD(MgSprite, tex0, call.ram, r[3].uw[0]) = DC_FIELD(GsTex0Reg, value, call.ram, r[7].uw[0]);
         r[2].ud[0] = sx(call.sp() + 0x18);
         f[3] = DC_FIELD(ScreenRect, x, call.ram, r[8].uw[0]);
         f[2] = DC_FIELD(ScreenRect, y, call.ram, r[8].uw[0]);
@@ -1342,10 +1342,10 @@ namespace dc::game
                 return;
         L12c124:
             r[4].ud[0] = sx((r[17].uw[0] << 2) + r[16].uw[0]);
-            word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
-            word(call, word(call, r[4].uw[0] + 0xc) + 0x30) = 0;
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            word(call, r[4].uw[0] + 0x4c) = r[3].uw[0];
+            DC_ELEMENT(CSpriteTable, heads, call.ram, r[4].uw[0] + 0xc) = r[2].uw[0];
+            word(call, DC_ELEMENT(CSpriteTable, heads, call.ram, r[4].uw[0] + 0xc) + 0x30) = 0;
+            r[3].ud[0] = sx(DC_ELEMENT(CSpriteTable, heads, call.ram, r[4].uw[0] + 0xc));
+            DC_ELEMENT(CSpriteTable, tails, call.ram, r[4].uw[0] + 0x4c) = r[3].uw[0];
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L12c144:
             r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CSpriteTable, count, call.ram, r[16].uw[0]))) ? 1 : 0;
@@ -2279,16 +2279,16 @@ namespace dc::game
         L12bbc4:
             r[20].ud[0] = sx(r[18].uw[0] << 2);
             r[2].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
-            r[19].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+            r[19].ud[0] = sx(DC_ELEMENT(CSpriteTable, heads, call.ram, r[2].uw[0] + 0xc));
             goto L12bdc8;
             for (;;)
             {
             L12bbd8:
                 word(call, call.sp() + 0xdc) = 0x3f800000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x12))) << 8;
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x10))) | r[2].ud[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x16))) << 24;
-                r[3].ud[0] = r[2].ud[0] | ((static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x14))) << 16) | r[3].ud[0]);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, green, call.ram, r[19].uw[0]))) << 8;
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, red, call.ram, r[19].uw[0]))) | r[2].ud[0];
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, alpha, call.ram, r[19].uw[0]))) << 24;
+                r[3].ud[0] = r[2].ud[0] | ((static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, blue, call.ram, r[19].uw[0]))) << 16) | r[3].ud[0]);
                 r[2].ud[0] = word(call, call.sp() + 0xdc);
                 r[2].ud[0] = r[2].ud[0] << 32;
                 r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
@@ -2299,21 +2299,21 @@ namespace dc::game
             L12bc28:
                 r[4] = r[17];
                 r[5].ud[0] = 6;
-                r[6].ud[0] = dword(call, r[19].uw[0] + 0x28);
+                r[6].ud[0] = DC_FIELD(SpriteTableEntry, tex0, call.ram, r[19].uw[0]);
                 if (call.callGuest(8, 0x121028, 0x12bc3c)) // sceVif1PkAddGsAD
                     return;
             L12bc3c:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, x, call.ram, r[19].uw[0])));
                 word(call, call.sp() + 0xa0) = (r[4].uw[0] << 4) + 0x6c00;
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, y, call.ram, r[19].uw[0])));
                 word(call, call.sp() + 0xb0) = static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0] << 4) >> 1) + 0x7900;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, width, call.ram, r[19].uw[0])));
                 r[30].ud[0] = sx(((r[4].uw[0] + r[2].uw[0]) << 4) + 0x6bff);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, height, call.ram, r[19].uw[0])));
                 r[23].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>((r[3].uw[0] + r[2].uw[0]) << 4) >> 1) + 0x78ff);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x8)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, u, call.ram, r[19].uw[0])));
                 r[3].ud[0] = sx(r[2].uw[0] << 4);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0xa)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, v, call.ram, r[19].uw[0])));
                 r[2].ud[0] = sx(r[2].uw[0] << 4) << 16;
                 r[6].ud[0] = r[3].ud[0] | r[2].ud[0];
                 r[4] = r[17];
@@ -2332,11 +2332,11 @@ namespace dc::game
                 if (call.callGuest(8, 0x121028, 0x12bcd4)) // sceVif1PkAddGsAD
                     return;
             L12bcd4:
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x8)));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0xc)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, u, call.ram, r[19].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, texWidth, call.ram, r[19].uw[0])));
                 r[4].ud[0] = sx((r[3].uw[0] + r[2].uw[0]) << 4);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0xa)));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0xe)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, v, call.ram, r[19].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SpriteTableEntry, texHeight, call.ram, r[19].uw[0])));
                 r[2].ud[0] = sx((r[3].uw[0] + r[2].uw[0]) << 4) << 16;
                 r[6].ud[0] = r[4].ud[0] | r[2].ud[0];
                 r[4] = r[17];
@@ -2358,7 +2358,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x121028, 0x12bd48)) // sceVif1PkAddGsAD
                     return;
             L12bd48:
-                r[19].ud[0] = sx(word(call, r[19].uw[0] + 0x30));
+                r[19].ud[0] = sx(DC_FIELD(SpriteTableEntry, next, call.ram, r[19].uw[0]));
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 r[22].ud[0] = sx(r[22].uw[0] + 0x1);
                 r[1].ud[0] = sd(r[16].ud[0]) < 129 ? 1 : 0;
@@ -2397,7 +2397,7 @@ namespace dc::game
                         return;
                 }
             L12bdc8:
-                r[2].ud[0] = sx(word(call, (r[20].uw[0] + r[21].uw[0]) + 0x4c));
+                r[2].ud[0] = sx(DC_ELEMENT(CSpriteTable, tails, call.ram, (r[20].uw[0] + r[21].uw[0]) + 0x4c));
                 if (r[19].ud[0] == r[2].ud[0])
                     break;
                 if (call.checkpoint(32, 0x12bbd8))

@@ -972,7 +972,7 @@ namespace dc::game
                     else
                     {
                         r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x7c0c));
+                        r[2].ud[0] = sx(DC_MEMBER(EditMapInfo, shadowLevel, call.ram, r[1].uw[0] - 0x7c0c));
                         if (sd(r[2].ud[0]) > 0)
                         {
                             r[2].ud[0] = 0x1c70000;
@@ -1061,7 +1061,7 @@ namespace dc::game
             L17c428:
                 r[2].ud[0] = sx(w.edVillagers);
                 r[4].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xac));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xac));
                 if (call.callGuest(8, r[25].uw[0], 0x17c440))
                     return;
             L17c440:

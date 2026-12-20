@@ -2961,7 +2961,7 @@ namespace dc::game
                     return;
             L1a53a4:
                 r[2].ud[0] = sx(r[21].uw[0] + r[17].uw[0]);
-                r[4].ud[0] = sx(word(call, r[22].uw[0]));
+                r[4].ud[0] = sx(DC_MEMBER(CMapParts, collisionFrame2, call.ram, r[22].uw[0]));
                 r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
                 f[12] = DC_MEMBER(CMapParts, rotationX, call.ram, r[1].uw[0] + 0x5fa0);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
@@ -2971,7 +2971,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x128dc0, 0x1a53d8)) // CFrame::SetRotation
                     return;
             L1a53d8:
-                r[22].ud[0] = sx(word(call, r[22].uw[0]));
+                r[22].ud[0] = sx(DC_MEMBER(CMapParts, collisionFrame2, call.ram, r[22].uw[0]));
             }
             if (r[22].ud[0] != 0)
             {

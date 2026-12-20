@@ -662,6 +662,12 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         blocks[k] = j
                         break
     before = {}  # a block's closing line -> the state at its start
+    # an `else` block's closing line -> ('else' or 'elif', the state its `if` block's path left, None when that path
+    # ended in a jump): a plain `else` is reached only from the two branches, an `else if` also by skipping both
+    else_after = {}
+
+    def next_code(j):
+        return next((i for i in range(j + 1, len(body)) if body[i].split('//')[0].strip()), None)
     dead = False  # past a jump that ends the path
     after = {}  # a loop's closing line -> the state at its head
     for k, line in enumerate(body):
@@ -732,6 +738,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                                  dict(slots))
         if k in before:
             b = before.pop(k)
+            then_ = None if dead else tuple(dict(d) for d in (typed, shifted, arrays, stride, mults, kvals, slots))
             if dead:
                 # the block's path ended in a jump: after it, only the path around it
                 typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in b)
@@ -740,6 +747,32 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 typed, shifted, arrays, stride, mults, kvals, slots = (
                     {r: v for r, v in d.items() if b[i].get(r) == v}
                     for i, d in enumerate((typed, shifted, arrays, stride, mults, kvals, slots)))
+            chained = k in else_after  # this block is itself an `else` (its `if`'s path merged in below)
+            if k in else_after:
+                # an `else` block's end: its `if` block's path joins here too (a plain `else`: not the path around)
+                kind_, a_ = else_after.pop(k)
+                if kind_ == 'else':
+                    paths = [p for p in (a_, then_) if p is not None]
+                    if not paths:
+                        dead = True
+                    else:
+                        got = paths[0] if len(paths) == 1 else meet(paths[0], paths[1])
+                        typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in got)
+                elif a_ is not None:
+                    typed, shifted, arrays, stride, mults, kvals, slots = meet(
+                        (typed, shifted, arrays, stride, mults, kvals, slots), a_)
+            j_ = next_code(k)
+            if j_ is not None and re.match(r'^else(?: if \(.*\))?$', body[j_].split('//')[0].strip()):
+                o_ = next_code(j_)
+                if o_ in blocks:
+                    # the `else` block starts from the state before this block, not from what this path left
+                    plain = body[j_].split('//')[0].strip() == 'else'
+                    left = None if dead else tuple(dict(d) for d in (typed, shifted, arrays, stride, mults, kvals,
+                                                                     slots))
+                    # (after an `else if` block, what all the paths so far left: the earlier branches' too)
+                    else_after[blocks[o_]] = ('else' if plain else 'elif', then_ if plain and not chained else left)
+                    typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in b)
+                    dead = False
         if k in after:
             body[k] = line
             typed, shifted, arrays, stride, mults, kvals, slots = after.pop(k)
@@ -1317,6 +1350,10 @@ RETURNS = {
     'NextAnimeSeq__10CActionSeqFv': 'ActSeq',  # the same for the anime list
     'GetDngStatus__9CSaveDataFv': 'CDngStatusData',  # this + 0x540C
     'GetMidiState__6CSoundFv': 'MidiState',  # 0x1CE8240
+    'NewTexAnimeGroupData__13CTextureAnimeFi': 'CTexAnimeData',  # a free pool entry, chained at its group's end, or 0
+    'GetNext__12CSpriteTableFv': 'SpriteTableEntry',  # the next free entry of the pool, or 0
+    'GetNewEventPoint__FP14ED_EVENT_POINTi': 'EdEventPoint',  # the first free one of the n (+ i x 0x90), or 0
+    'GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi': 'EdEventPoint',  # that one, set up from the function, or 0
 }
 # the same by address (main fills it from the routines' names)
 RETURNS_AT = {}

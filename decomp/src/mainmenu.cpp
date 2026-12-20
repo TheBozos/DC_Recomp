@@ -857,7 +857,7 @@ namespace dc::game
                 {
                     if (r[4].ud[0] == 0)
                     {
-                        r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[7].uw[0]}));
+                        r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[7].uw[0]))));
                         if (sd(r[17].ud[0]) < 0)
                             r[17] = {};
                         r[2].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;

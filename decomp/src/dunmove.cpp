@@ -2864,9 +2864,9 @@ namespace dc::game
                                             r[1].ud[0] = 0x1dc0000;
                                             btActStatus(call.ram).motion = 0;
                                             r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-                                            r[18].ud[0] = sx(word(call, r[1].uw[0] - 0x7288));
+                                            r[18].ud[0] = sx(DC_MEMBER(DngEvent, index, call.ram, r[1].uw[0] - 0x7288));
                                             r[1].ud[0] = sx(((r[18].uw[0] << 5) + r[4].uw[0]) + 0x10000u);
-                                            r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x436c));
+                                            r[2].ud[0] = sx(DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c));
                                             if (r[2].ud[0] != 0)
                                             {
                                                 r[2].ud[0] = sx(world().dunStatus);

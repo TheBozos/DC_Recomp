@@ -1522,7 +1522,7 @@ namespace dc::game
             if (r[16].ud[0] != r[3].ud[0])
             {
                 r[4] = {};
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x4c)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(BtShotEffect, motions[0], call.ram, r[5].uw[0])));
                 if (r[2].ud[0] == r[3].ud[0])
                 {
                     r[4].ud[0] = sx(r[4].uw[0] + 0x1);

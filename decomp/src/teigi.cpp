@@ -3080,7 +3080,7 @@ namespace dc::game
                         r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
                         r[2].ud[0] = 0x1d70000;
                         r[2].ud[0] = sx(0x1d6b624u + r[3].uw[0]);
-                        word(call, r[20].uw[0] + r[2].uw[0]) = r[4].uw[0];
+                        DC_ELEMENT(TeigiEntry, values, call.ram, r[20].uw[0] + r[2].uw[0]) = r[4].uw[0];
                         r[2].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {
@@ -3107,7 +3107,7 @@ namespace dc::game
                             r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
                             r[2].ud[0] = 0x1d70000;
                             r[2].ud[0] = sx(0x1d6b624u + r[3].uw[0]);
-                            word(call, r[20].uw[0] + r[2].uw[0]) = 0;
+                            DC_ELEMENT(TeigiEntry, values, call.ram, r[20].uw[0] + r[2].uw[0]) = 0;
                             r[2].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
                             if (r[2].ud[0] == 0)
                             {
@@ -3153,7 +3153,7 @@ namespace dc::game
                         r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
                         r[2].ud[0] = 0x1d70000;
                         r[2].ud[0] = sx(0x1d6b624u + r[3].uw[0]);
-                        word(call, r[20].uw[0] + r[2].uw[0]) = f[0];
+                        DC_ELEMENT(TeigiEntry, values, call.ram, r[20].uw[0] + r[2].uw[0]) = f[0];
                         r[2].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {

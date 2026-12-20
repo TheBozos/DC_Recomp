@@ -705,16 +705,16 @@ namespace dc::decomp
         uint32_t npcFootSound; // + 0x68: whether the NPCs' footsteps sound (SET_NPC_FOOT_SOUND, 1 by default)
         uint32_t npcStop; // + 0x6C: whether the NPCs are stopped (NPC_STOP)
         uint32_t playerExtTex; // + 0x70: the player's extended texture slot (8)
-        uint8_t gap074[0x180];
+        uint32_t npcCollisionOf[16]; // + 0x74: each villager's own collision switch (_NPC_COL with its number; -1 sets npcCollision; VillagerCollision; 0 from EdInitEventParamSimple)
+        uint32_t npcDrawOf[16]; // + 0xB4: each villager's own draw switch (_NPC_DRAW; MainDraw, Draw_MainUnitShadow; _LOAD_CHARA sets it, _DELETE_CHARA clears it; 1 from EdInitEventParamSimple)
+        uint32_t npcDrawShadowOf[16]; // + 0xF4: each villager's own shadow switch (_NPC_DRAW_SHADOW; Draw_MainUnitShadow; _LOAD_CHARA, _DELETE_CHARA; 1 from EdInitEventParamSimple)
+        uint32_t npcFootSoundOf[16]; // + 0x134: each villager's own footstep switch (_SET_NPC_FOOT_SOUND; VillagerCollision; 1 from EdInitEventParamSimple)
+        uint32_t npcStopOf[16]; // + 0x174: each villager's own stop switch (_NPC_STOP; EdEventNPCStep, motionDrive; 0 from EdInitEventParamSimple)
+        uint32_t npcDrawBefore[16]; // + 0x1B4: each villager's _NPC_DRAW_BEFORE switch (0 from EdInitEventParamSimple)
         uint32_t charaBlockBase; // + 0x1F4: the first texture block for the characters the script loads (0x36)
         uint32_t villagerCount; // + 0x1F8: the number of villagers (10)
         uint32_t villagerInfo; // + 0x1FC: the table of the town's villager records (GetVillagerInfo)
-        uint32_t mesWin0; // + 0x200: message window 0 (the first of the 8 window pointers)
-        uint32_t mesWin1; // + 0x204: message window 1 (also the script's message buffer owner)
-        uint32_t mesWin2; // + 0x208: message window 2 (set in the dungeon)
-        uint8_t gap20C[0x4];
-        uint32_t mesWin4; // + 0x210: message window 4
-        uint8_t gap214[0xC];
+        uint32_t mesWin[8]; // + 0x200: the message windows (ClsMes *): 0 and 1 the town's (EditInit), 1 also the script's message buffer owner, 1 and 2 the dungeon's (btsystemscript), 4 EditInit's fifth
         uint32_t nowTime; // + 0x220: the town's time of day (a float)
         uint8_t gap224[0xC];
         uint32_t windX; // + 0x230: the wind vector, x (SET_WIND)
@@ -728,7 +728,7 @@ namespace dc::decomp
         uint32_t editParts; // + 0x250: the edit parts' array (HOBJ_EDITPARTS)
         uint32_t interiorPartsCount; // + 0x254: the number of interior parts
         uint32_t interiorParts; // + 0x258: the interior parts' array (HOBJ_INTERIORPARTS)
-        uint32_t itemFrame0; // + 0x25C: the first of the event's item frames (GetItemFrame)
+        uint32_t itemFrames[1]; // + 0x25C: the event's item frames (CFrame *; a table of one: EdInitEventParamSimple clears it in a loop to 0, _LOAD_ITEM sets it from LoadMDSFile; GetItemFrame)
         uint32_t talkNpc; // + 0x260: the index of the villager being talked to
         uint32_t talkMes[16]; // + 0x264: the talk's message numbers (-1 ends the list; _SET_TALK_MES fills them, EdTalkModeInit and EdTalkMode read them)
         uint32_t talkSelectPage; // + 0x2A4: the talk's page when a selection is set (SET_TALK_SELECT_MES)
@@ -770,6 +770,13 @@ namespace dc::decomp
         uint32_t exitCode; // + 0x44C: the exit code the script set (EXIT_CODE)
     };
     static_assert(sizeof(EdEventInfo) == 0x450);
+    static_assert(offsetof(EdEventInfo, npcCollisionOf) == 0x74);
+    static_assert(offsetof(EdEventInfo, mesWin) == 0x200);
+    static_assert(offsetof(EdEventInfo, npcDrawOf) == 0xB4);
+    static_assert(offsetof(EdEventInfo, npcDrawShadowOf) == 0xF4);
+    static_assert(offsetof(EdEventInfo, npcFootSoundOf) == 0x134);
+    static_assert(offsetof(EdEventInfo, npcStopOf) == 0x174);
+    static_assert(offsetof(EdEventInfo, npcDrawBefore) == 0x1B4);
     static_assert(offsetof(EdEventInfo, eventNo) == 0x0);
     static_assert(offsetof(EdEventInfo, word04) == 0x4);
     static_assert(offsetof(EdEventInfo, mapJumpBgmStop) == 0x30);
@@ -792,10 +799,6 @@ namespace dc::decomp
     static_assert(offsetof(EdEventInfo, charaBlockBase) == 0x1F4);
     static_assert(offsetof(EdEventInfo, villagerCount) == 0x1F8);
     static_assert(offsetof(EdEventInfo, villagerInfo) == 0x1FC);
-    static_assert(offsetof(EdEventInfo, mesWin0) == 0x200);
-    static_assert(offsetof(EdEventInfo, mesWin1) == 0x204);
-    static_assert(offsetof(EdEventInfo, mesWin2) == 0x208);
-    static_assert(offsetof(EdEventInfo, mesWin4) == 0x210);
     static_assert(offsetof(EdEventInfo, nowTime) == 0x220);
     static_assert(offsetof(EdEventInfo, windX) == 0x230);
     static_assert(offsetof(EdEventInfo, windY) == 0x234);
@@ -808,7 +811,7 @@ namespace dc::decomp
     static_assert(offsetof(EdEventInfo, editParts) == 0x250);
     static_assert(offsetof(EdEventInfo, interiorPartsCount) == 0x254);
     static_assert(offsetof(EdEventInfo, interiorParts) == 0x258);
-    static_assert(offsetof(EdEventInfo, itemFrame0) == 0x25C);
+    static_assert(offsetof(EdEventInfo, itemFrames) == 0x25C);
     static_assert(offsetof(EdEventInfo, talkNpc) == 0x260);
     static_assert(offsetof(EdEventInfo, talkMes) == 0x264);
     static_assert(offsetof(EdEventInfo, talkSelectPage) == 0x2A4);
@@ -3664,51 +3667,11 @@ namespace dc::decomp
     // The opening's table of texture slots, one byte per character slot (CharaTexOp, 0x1E095B0..0x1E095C6 in .bss; src/opening.cpp): a typed view.
     struct CharaTexOp
     {
-        uint8_t texSlot00; // + 0x00: texture slot (CTextureManager id) reloaded before drawing opening character slot 0 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot01; // + 0x01: texture slot (CTextureManager id) reloaded before drawing opening character slot 1 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot02; // + 0x02: texture slot (CTextureManager id) reloaded before drawing opening character slot 2 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot03; // + 0x03: texture slot (CTextureManager id) reloaded before drawing opening character slot 3 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot04; // + 0x04: texture slot (CTextureManager id) reloaded before drawing opening character slot 4 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot05; // + 0x05: texture slot (CTextureManager id) reloaded before drawing opening character slot 5 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot06; // + 0x06: texture slot (CTextureManager id) reloaded before drawing opening character slot 6 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot07; // + 0x07: texture slot (CTextureManager id) reloaded before drawing opening character slot 7 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot08; // + 0x08: texture slot (CTextureManager id) reloaded before drawing opening character slot 8 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot09; // + 0x09: texture slot (CTextureManager id) reloaded before drawing opening character slot 9 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot10; // + 0x0A: texture slot (CTextureManager id) reloaded before drawing opening character slot 10 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot11; // + 0x0B: texture slot (CTextureManager id) reloaded before drawing opening character slot 11 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot12; // + 0x0C: texture slot (CTextureManager id) reloaded before drawing opening character slot 12 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot13; // + 0x0D: texture slot (CTextureManager id) reloaded before drawing opening character slot 13 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot14; // + 0x0E: texture slot (CTextureManager id) reloaded before drawing opening character slot 14 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot15; // + 0x0F: texture slot (CTextureManager id) reloaded before drawing opening character slot 15 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot16; // + 0x10: texture slot (CTextureManager id) reloaded before drawing opening character slot 16 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot17; // + 0x11: texture slot (CTextureManager id) reloaded before drawing opening character slot 17 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot18; // + 0x12: texture slot (CTextureManager id) reloaded before drawing opening character slot 18 (set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess)
-        uint8_t texSlot19; // + 0x13: texture slot reloaded before drawing a dancer (DrawDancer, first; set by OpC_InitProcess)
-        uint8_t texSlot20; // + 0x14: texture slot reloaded before drawing a dancer (DrawDancer, second; set by OpC_InitProcess)
+        uint8_t texSlot[21]; // + 0x00: the texture slot (CTextureManager id) reloaded before drawing each opening character slot, 0..18 (the DrawProcesses read slot i's), 19 and 20 the dancers' (DrawDancer; set by OpC_InitProcess); set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess
         uint8_t gap015[0x2];
     };
     static_assert(sizeof(CharaTexOp) == 0x17);
-    static_assert(offsetof(CharaTexOp, texSlot00) == 0x0);
-    static_assert(offsetof(CharaTexOp, texSlot01) == 0x1);
-    static_assert(offsetof(CharaTexOp, texSlot02) == 0x2);
-    static_assert(offsetof(CharaTexOp, texSlot03) == 0x3);
-    static_assert(offsetof(CharaTexOp, texSlot04) == 0x4);
-    static_assert(offsetof(CharaTexOp, texSlot05) == 0x5);
-    static_assert(offsetof(CharaTexOp, texSlot06) == 0x6);
-    static_assert(offsetof(CharaTexOp, texSlot07) == 0x7);
-    static_assert(offsetof(CharaTexOp, texSlot08) == 0x8);
-    static_assert(offsetof(CharaTexOp, texSlot09) == 0x9);
-    static_assert(offsetof(CharaTexOp, texSlot10) == 0xA);
-    static_assert(offsetof(CharaTexOp, texSlot11) == 0xB);
-    static_assert(offsetof(CharaTexOp, texSlot12) == 0xC);
-    static_assert(offsetof(CharaTexOp, texSlot13) == 0xD);
-    static_assert(offsetof(CharaTexOp, texSlot14) == 0xE);
-    static_assert(offsetof(CharaTexOp, texSlot15) == 0xF);
-    static_assert(offsetof(CharaTexOp, texSlot16) == 0x10);
-    static_assert(offsetof(CharaTexOp, texSlot17) == 0x11);
-    static_assert(offsetof(CharaTexOp, texSlot18) == 0x12);
-    static_assert(offsetof(CharaTexOp, texSlot19) == 0x13);
-    static_assert(offsetof(CharaTexOp, texSlot20) == 0x14);
+    static_assert(offsetof(CharaTexOp, texSlot) == 0x0);
     // the opening scenes' per-character texture slots
     constexpr uint32_t kOpCharaTex = 0x1E095B0;
     inline CharaTexOp &opCharaTex(uint8_t *ram) { return *Ptr<CharaTexOp>{ram, kOpCharaTex}; }
@@ -4829,7 +4792,8 @@ namespace dc::decomp
         uint32_t entries; // + 0x00: pointer to the SPRITE_TABLE entries (0x38 bytes each; Initialize's argument; 0 from the static constructor)
         uint32_t count; // + 0x04: the entries (at most 16; 0 from the static constructor)
         uint32_t entryCount; // + 0x8: the SPRITE_TABLE entries there are (Initialize's first int; entriesEnd is entries + it x 0x38)
-        uint8_t gap00C[0x80];
+        uint32_t heads[16]; // + 0x0C: each layer's first SPRITE_TABLE entry (ClearPointer gives each a fresh one; DrawTable walks them by next)
+        uint32_t tails[16]; // + 0x4C: each layer's entry to fill next (AddTable fills it, chains a fresh one from GetNext after it and moves on)
         uint32_t nextFree; // + 0x8C: the next free SPRITE_TABLE entry (GetNext hands it out and moves it on 0x38; ClearPointer sets it back to + 0)
         uint32_t entriesEnd; // + 0x90: the entries' end (+ 0 + Initialize's second argument * 0x38): GetNext gives 0 from here
     };
@@ -4839,6 +4803,8 @@ namespace dc::decomp
     static_assert(offsetof(CSpriteTable, count) == 0x4);
     static_assert(offsetof(CSpriteTable, nextFree) == 0x8C);
     static_assert(offsetof(CSpriteTable, entriesEnd) == 0x90);
+    static_assert(offsetof(CSpriteTable, heads) == 0xC);
+    static_assert(offsetof(CSpriteTable, tails) == 0x4C);
     // the town's sprite table (SpriteTable)
     constexpr uint32_t kSpriteTable = 0x1D48E70;
     inline CSpriteTable &spriteTable(uint8_t *ram) { return *Ptr<CSpriteTable>{ram, kSpriteTable}; }
@@ -4846,6 +4812,71 @@ namespace dc::decomp
     constexpr uint32_t kSpriteTableBack = 0x1D48F10;
     inline CSpriteTable &spriteTableBack(uint8_t *ram) { return *Ptr<CSpriteTable>{ram, kSpriteTableBack}; }
     // </view CSpriteTable>
+
+    // <view MgSprite>
+    // A sprite to add (MG_SPRITE, CSpriteTable::AddTable's argument; the RECT form builds one on its stack with 0x80 colours).
+    struct MgSprite
+    {
+        uint64_t tex0; // + 0x00: the texture's GS TEX0 setting (the entry's tex0)
+        uint32_t u; // + 0x08: the texture rectangle's left (the entry's u)
+        uint32_t v; // + 0x0C: its top (the entry's v)
+        uint32_t width; // + 0x10: its width (the entry's width and texWidth)
+        uint32_t height; // + 0x14: its height (the entry's height and texHeight)
+        uint8_t red; // + 0x18: the red (the entry's)
+        uint8_t green; // + 0x19: the green
+        uint8_t blue; // + 0x1A: the blue
+        uint8_t alpha; // + 0x1B: the alpha
+    };
+    static_assert(sizeof(MgSprite) == 0x20);
+    static_assert(offsetof(MgSprite, tex0) == 0x0);
+    static_assert(offsetof(MgSprite, u) == 0x8);
+    static_assert(offsetof(MgSprite, v) == 0xC);
+    static_assert(offsetof(MgSprite, width) == 0x10);
+    static_assert(offsetof(MgSprite, height) == 0x14);
+    static_assert(offsetof(MgSprite, red) == 0x18);
+    static_assert(offsetof(MgSprite, green) == 0x19);
+    static_assert(offsetof(MgSprite, blue) == 0x1A);
+    static_assert(offsetof(MgSprite, alpha) == 0x1B);
+    // </view MgSprite>
+
+    // <view SpriteTableEntry>
+    // A sprite table's entry (SPRITE_TABLE, 0x38 bytes: Initialize's pool, GetNext hands them out; AddTable fills one from an
+    // MG_SPRITE, its flags moving x and y by the width and height (1, 2) or by their halves (4, 8); DrawTable draws a layer's chain).
+    struct SpriteTableEntry
+    {
+        uint16_t x; // + 0x00: the screen x (AddTable's first int, less the width or its half by the flags)
+        uint16_t y; // + 0x02: the screen y (its second int, less the height or its half)
+        uint16_t width; // + 0x04: the drawn width (the sprite's)
+        uint16_t height; // + 0x06: the drawn height
+        uint16_t u; // + 0x08: the texture rectangle's left
+        uint16_t v; // + 0x0A: its top
+        uint16_t texWidth; // + 0x0C: its width
+        uint16_t texHeight; // + 0x0E: its height
+        uint16_t red; // + 0x10: the red
+        uint16_t green; // + 0x12: the green
+        uint16_t blue; // + 0x14: the blue
+        uint16_t alpha; // + 0x16: the alpha
+        uint8_t gap018[0x10];
+        uint64_t tex0; // + 0x28: the texture's GS TEX0 setting
+        uint32_t next; // + 0x30: the layer's next entry (SPRITE_TABLE *; 0 the chain's end, ClearPointer)
+        uint8_t gap034[0x4];
+    };
+    static_assert(sizeof(SpriteTableEntry) == 0x38);
+    static_assert(offsetof(SpriteTableEntry, x) == 0x0);
+    static_assert(offsetof(SpriteTableEntry, y) == 0x2);
+    static_assert(offsetof(SpriteTableEntry, width) == 0x4);
+    static_assert(offsetof(SpriteTableEntry, height) == 0x6);
+    static_assert(offsetof(SpriteTableEntry, u) == 0x8);
+    static_assert(offsetof(SpriteTableEntry, v) == 0xA);
+    static_assert(offsetof(SpriteTableEntry, texWidth) == 0xC);
+    static_assert(offsetof(SpriteTableEntry, texHeight) == 0xE);
+    static_assert(offsetof(SpriteTableEntry, red) == 0x10);
+    static_assert(offsetof(SpriteTableEntry, green) == 0x12);
+    static_assert(offsetof(SpriteTableEntry, blue) == 0x14);
+    static_assert(offsetof(SpriteTableEntry, alpha) == 0x16);
+    static_assert(offsetof(SpriteTableEntry, tex0) == 0x28);
+    static_assert(offsetof(SpriteTableEntry, next) == 0x30);
+    // </view SpriteTableEntry>
 
     // <view CashModelArgs>
     // CMainItemModel::SetCashModel's six-word local block, zeros, its first two words then set (@862, 0x27EAE0 in .data, copied to its stack; src/trushitem.cpp): a typed view.
@@ -8417,7 +8448,7 @@ namespace dc::decomp
         uint32_t ambientR; // + 0x20: the frame's own ambient colour's r (float bits; a vector with + 0x24, + 0x28): with ownLight set and lightsToAmbient clear, CFrameVu1::DrawVu1 lights the frame by it alone
         uint32_t ambientG; // + 0x24: the own ambient colour's g (float bits)
         uint32_t ambientB; // + 0x28: the own ambient colour's b (float bits)
-        uint8_t gap02C[0x4];
+        uint32_t ambientA; // + 0x2C: the own ambient colour's fourth (float bits; SetFrameAttr sets 128.0 with r, g and b)
         uint8_t boxTest; // + 0x30: to the frame's + 0xE0 (copied with the whole block): while it and drawFlags are set, CFrameVu1::DrawVu1 projects the 8 corners of the frame's box and checks them against the screen, which decides the frame's scissoring and whether it is drawn; DrawGrid clears it on the grid frame in the frames the grid is remade and sets 1 otherwise
         uint8_t lightsToAmbient; // + 0x31: to the frame's + 0xE1: nonzero, CFrameVu1::DrawVu1 clears the light matrix and adds the first light's colour (scaled) to the scene's ambient instead
         uint8_t gap032[0x1E];
@@ -8430,6 +8461,7 @@ namespace dc::decomp
         uint8_t gap05A[0x6];
     };
     static_assert(sizeof(FrameAttributes) == 0x60);
+    static_assert(offsetof(FrameAttributes, ambientA) == 0x2C);
     static_assert(offsetof(FrameAttributes, lightsToAmbient) == 0x31);
     static_assert(offsetof(FrameAttributes, ambientB) == 0x28);
     static_assert(offsetof(FrameAttributes, ambientG) == 0x24);
@@ -11240,11 +11272,12 @@ namespace dc::decomp
     struct ScriptFunction
     {
         uint32_t codeOffset; // + 0x00: the function's first instruction, as an offset from the script's code (call_func returns code + it)
-        uint8_t gap004[0x4];
+        uint32_t name; // + 0x4: the function's name (char *; the VM's runtime errors print it: "RUNTIME ERROR at _CMP: %s: operand is not number")
         uint32_t frameSlots; // + 0x08: the frame's stack slots, arguments and locals (8 bytes each): the stack top is moved to the frame + it x 8
         uint32_t argCount; // + 0x0C: the arguments already pushed: the frame starts that many slots below the stack top; the slots after them are zeroed
     };
     static_assert(sizeof(ScriptFunction) == 0x10);
+    static_assert(offsetof(ScriptFunction, name) == 0x4);
     static_assert(offsetof(ScriptFunction, codeOffset) == 0x0);
     static_assert(offsetof(ScriptFunction, frameSlots) == 0x8);
     static_assert(offsetof(ScriptFunction, argCount) == 0xC);
@@ -11604,32 +11637,46 @@ namespace dc::decomp
     // add them; EdInitEventPoint, EdInitHashigo, the map jumps).
     struct EdEventPoint
     {
-        uint8_t gap000[0x4];
+        uint32_t used; // + 0x00: 1 once GetNewEventPoint has set it up (CheckEventPoint wants it set)
         uint32_t target; // + 0x04: where it leads (the map jump's target)
-        uint8_t gap008[0x8];
-        uint32_t on; // + 0x10: it is in use
-        uint8_t gap014[0x8];
-        uint32_t side; // + 0x1C: its side (1 or -1 for a door's kind 0xA / 0xB)
-        uint32_t value20; // + 0x20: an int (a function's + 0x74 made an int)
-        uint32_t value24; // + 0x24: an int (a function's + 0x70 made an int)
-        uint8_t gap028[0x8];
+        uint32_t mapFlag; // + 0x08: its function's map flag (used when above 0: CheckEventPoint wants it not yet set)
+        uint32_t partsNo; // + 0x0C: its part's number in edBuildParts, or -1 for a part without one (then object)
+        uint32_t kind; // + 0x10: its kind (0 free: GetNewEventPoint takes the first such; 1 LoadPTS's, then EdInitEventPoint's 2 (a marker model), 3 (a sprite), 4, 5; CheckEventPoint wants it above 0)
+        uint32_t object; // + 0x14: the part (a CMapParts) it moves with when that has no number (partsNo -1), else 0
+        uint32_t frame; // + 0x18: the frame of its part named by its function's frameName (CFrame::SearchFrame; 0 for none); CheckEventPoint wants it shown
+        uint32_t side; // + 0x1C: its function's params.x made an int (1 or -1 for a door's kind 0xA / 0xB)
+        uint32_t value20; // + 0x20: its function's params.y made an int (a kind 3 sprite's count)
+        uint32_t value24; // + 0x24: its function's params.z made an int (a kind 2 point's dungeon floor: CheckEventPoint wants the dungeon reached that far)
+        uint32_t param3; // + 0x28: its function's params.w made an int
+        uint8_t gap02C[0x4];
         uint8_t name; // + 0x30: its name's first byte (a C string)
-        uint8_t gap031[0x1F];
-        FVector point; // + 0x50: its point
-        FVector dir; // + 0x60: its direction
-        FVector point2; // + 0x70: its second point
+        uint8_t gap031[0xF];
+        uint32_t hourFrom; // + 0x40: the hour it starts (float bits; ConvertTime of its function's hourFrom)
+        uint32_t hourTo; // + 0x44: the hour it ends (float bits; ConvertTime of its function's hourTo)
+        uint8_t gap048[0x8];
+        FVector point; // + 0x50: its point (its function's point)
+        FVector size; // + 0x60: how near counts: x, y and z the box's half sizes (15 for kind 2, 6 for kinds 4 and 5), w a float the kind passes on (its function's params.x)
+        FVector turn; // + 0x70: its turn (its function's dir; EdEventPointDraw turns the marker by it)
         uint8_t gap080[0x10];
     };
     static_assert(sizeof(EdEventPoint) == 0x90);
+    static_assert(offsetof(EdEventPoint, used) == 0x0);
     static_assert(offsetof(EdEventPoint, target) == 0x4);
-    static_assert(offsetof(EdEventPoint, on) == 0x10);
+    static_assert(offsetof(EdEventPoint, mapFlag) == 0x8);
+    static_assert(offsetof(EdEventPoint, partsNo) == 0xC);
+    static_assert(offsetof(EdEventPoint, kind) == 0x10);
+    static_assert(offsetof(EdEventPoint, object) == 0x14);
+    static_assert(offsetof(EdEventPoint, frame) == 0x18);
     static_assert(offsetof(EdEventPoint, side) == 0x1C);
     static_assert(offsetof(EdEventPoint, value20) == 0x20);
     static_assert(offsetof(EdEventPoint, value24) == 0x24);
+    static_assert(offsetof(EdEventPoint, param3) == 0x28);
     static_assert(offsetof(EdEventPoint, name) == 0x30);
+    static_assert(offsetof(EdEventPoint, hourFrom) == 0x40);
+    static_assert(offsetof(EdEventPoint, hourTo) == 0x44);
     static_assert(offsetof(EdEventPoint, point) == 0x50);
-    static_assert(offsetof(EdEventPoint, dir) == 0x60);
-    static_assert(offsetof(EdEventPoint, point2) == 0x70);
+    static_assert(offsetof(EdEventPoint, size) == 0x60);
+    static_assert(offsetof(EdEventPoint, turn) == 0x70);
     // </view EdEventPoint>
 
     // <view EditMapInfo>

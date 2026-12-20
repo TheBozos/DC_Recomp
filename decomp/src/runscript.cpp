@@ -276,7 +276,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
         }
         call.close(0x10, saves);
     }
@@ -1705,7 +1705,7 @@ namespace dc::game
                                     r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                     r[2].ud[0] = 0x2a0000;
                                     r[5].ud[0] = 0x29f8a0;
-                                    r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                    r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                     if (call.callGuest(8, 0x101bb8, 0x23e8a0)) // fprintf
                                         return;
                                 L23e8a0:
@@ -1917,7 +1917,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f8e0;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23eb14)) // fprintf
                                             return;
                                     L23eb14:
@@ -2007,7 +2007,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f920;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23ec54)) // fprintf
                                             return;
                                     L23ec54:
@@ -2097,7 +2097,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f960;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23ed94)) // fprintf
                                             return;
                                     L23ed94:
@@ -2200,7 +2200,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f990;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23eefc)) // fprintf
                                             return;
                                     L23eefc:
@@ -2338,7 +2338,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f9d0;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23f0c8)) // fprintf
                                             return;
                                     L23f0c8:
@@ -2388,7 +2388,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fa10;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23f174)) // fprintf
                                             return;
                                     L23f174:
@@ -2438,7 +2438,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fa50;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23f220)) // fprintf
                                             return;
                                     L23f220:
@@ -2471,7 +2471,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fa90;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23f298)) // fprintf
                                             return;
                                     L23f298:
@@ -2513,7 +2513,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fac0;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23f32c)) // fprintf
                                             return;
                                     L23f32c:
@@ -2558,7 +2558,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fb00;
-                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
                                         if (call.callGuest(8, 0x101bb8, 0x23f3c8)) // fprintf
                                             return;
                                     L23f3c8:

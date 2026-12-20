@@ -987,7 +987,7 @@ namespace dc::game
                         else
                         {
                             r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b44)));
+                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[1].uw[0] - 0x1b44)));
                             r[3].ud[0] = 0x3510;
                             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[3].uw[0]);
                             r[1].ud[0] = 0x10000;
@@ -2866,7 +2866,7 @@ namespace dc::game
         else
         {
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] - 0x1b6c) = 0xffffffff;
+            DC_MEMBER(MonsterSlot, dmgId, call.ram, r[1].uw[0] - 0x1b6c) = 0xffffffff;
             r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
             r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
             r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);

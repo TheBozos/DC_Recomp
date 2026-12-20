@@ -857,7 +857,9 @@ winTblCount, ...) << 3) + r[4].uw[0]) + 0xc4)`) is named like a register's, the 
 whose address loads a pointer member itself names the member's pointee's member (`pc->operand`:
 `DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, ...))`). In a hand-written routine an
 offset may be decimal (`+ 8`) and its `local(0xb4)` (a lambda over `word(call, call.sp() + off)`) is that stack
-slot. A fixed
+slot. An `else` block starts from what was known before its `if`, not from what the `if` block left, and after
+it only the paths that reach there meet (a plain `else`: the two blocks'; an `else if`: those and the path around
+both). A fixed
 array's element is reached by its address plus index terms adding up to a multiple of its element's size, any size
 (the random map's 0x4C-byte cells); in the overlays' shared range, only an object the routine's module already uses
 or one whose constant says which overlay holds it (`// 128 of them, in the title overlay`). A

@@ -2603,9 +2603,9 @@ namespace dc::game
                 }
                 else
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x8)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[3].uw[0] + 0x8)));
                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                    half(call, r[3].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[3].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[5].ud[0] = sx(0xffffffff);
                 r[6].ud[0] = 0x10;

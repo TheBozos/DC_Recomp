@@ -11317,13 +11317,13 @@ namespace dc::game
             {
                 r[5].ud[0] = 0x3c;
             }
-            word(call, r[4].uw[0]) = word(call, r[4].uw[0]) + 0x1;
-            r[3].ud[0] = sd(sx(word(call, r[4].uw[0]))) < sd(r[5].ud[0]) ? 1 : 0;
+            DC_FIELD(CMenuItemStep, frames, call.ram, r[4].uw[0]) = DC_FIELD(CMenuItemStep, frames, call.ram, r[4].uw[0]) + 0x1;
+            r[3].ud[0] = sd(sx(DC_FIELD(CMenuItemStep, frames, call.ram, r[4].uw[0]))) < sd(r[5].ud[0]) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x28) + 0x1);
-                word(call, r[4].uw[0] + 0x28) = r[3].uw[0];
-                word(call, r[4].uw[0]) = 0;
+                r[3].ud[0] = sx(DC_FIELD(CMenuItemStep, pendingSteps, call.ram, r[4].uw[0]) + 0x1);
+                DC_FIELD(CMenuItemStep, pendingSteps, call.ram, r[4].uw[0]) = r[3].uw[0];
+                DC_FIELD(CMenuItemStep, frames, call.ram, r[4].uw[0]) = 0;
             }
         }
         return;

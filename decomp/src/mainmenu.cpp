@@ -9609,10 +9609,10 @@ namespace dc::game
         r[18].ud[0] = sx(word(call, r[18].uw[0]) - r[3].uw[0]);
         r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
         r[17].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);
-        f[12] = bozo::ps2f::fromInt(word(call, r[19].uw[0] + 0x3c));
+        f[12] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, centerX, call.ram, r[19].uw[0]));
         f[0] = r[3].uw[0];
         f[13] = bozo::ps2f::fromInt(f[0]);
-        f[14] = word(call, r[19].uw[0] + 0x90);
+        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
         if (call.callGuest(8, 0x14c600, 0x152204)) // LinerInterpolation
             return;
     L152204:
@@ -9621,11 +9621,11 @@ namespace dc::game
             return;
     L152210:
         r[22] = r[2];
-        f[12] = bozo::ps2f::fromInt(word(call, r[19].uw[0] + 0x40));
+        f[12] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, centerY, call.ram, r[19].uw[0]));
         r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
         f[0] = r[2].uw[0];
         f[13] = bozo::ps2f::fromInt(f[0]);
-        f[14] = word(call, r[19].uw[0] + 0x90);
+        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
         if (call.callGuest(8, 0x14c600, 0x152238)) // LinerInterpolation
             return;
     L152238:
@@ -9634,7 +9634,7 @@ namespace dc::game
             return;
     L152244:
         r[16] = r[2];
-        f[20] = word(call, r[19].uw[0] + 0x90);
+        f[20] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
         f[0] = bozo::ps2f::fromInt(r[18].uw[0]);
         f[12] = bozo::fmul(call.ctx, f[0], f[20]);
         if (call.callGuest(8, 0x1110b0, 0x152264)) // fptosi
@@ -9695,14 +9695,14 @@ namespace dc::game
                 return;
         }
     L152338:
-        f[0] = word(call, r[19].uw[0] + 0x44);
-        f[20] = bozo::ps2f::fromInt(word(call, r[19].uw[0] + 0x48));
-        f[21] = bozo::ps2f::fromInt(word(call, r[19].uw[0] + 0x4c));
-        f[22] = bozo::ps2f::fromInt(word(call, r[19].uw[0] + 0x50));
-        f[1] = word(call, r[19].uw[0] + 0x3c);
+        f[0] = DC_FIELD(ClsMes, frameX, call.ram, r[19].uw[0]);
+        f[20] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameY, call.ram, r[19].uw[0]));
+        f[21] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameWidth, call.ram, r[19].uw[0]));
+        f[22] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameHeight, call.ram, r[19].uw[0]));
+        f[1] = DC_FIELD(ClsMes, centerX, call.ram, r[19].uw[0]);
         f[12] = bozo::ps2f::fromInt(f[1]);
         f[13] = bozo::ps2f::fromInt(f[0]);
-        f[14] = word(call, r[19].uw[0] + 0x90);
+        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
         if (call.callGuest(8, 0x14c600, 0x15236c)) // LinerInterpolation
             return;
     L15236c:
@@ -9711,10 +9711,10 @@ namespace dc::game
             return;
     L152378:
         r[22] = r[2];
-        f[0] = word(call, r[19].uw[0] + 0x40);
+        f[0] = DC_FIELD(ClsMes, centerY, call.ram, r[19].uw[0]);
         f[12] = bozo::ps2f::fromInt(f[0]);
         f[13] = f[20];
-        f[14] = word(call, r[19].uw[0] + 0x90);
+        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
         if (call.callGuest(8, 0x14c600, 0x152394)) // LinerInterpolation
             return;
     L152394:
@@ -9723,7 +9723,7 @@ namespace dc::game
             return;
     L1523a0:
         r[17] = r[2];
-        f[20] = word(call, r[19].uw[0] + 0x90);
+        f[20] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
         f[12] = bozo::fmul(call.ctx, f[21], f[20]);
         if (call.callGuest(8, 0x1110b0, 0x1523b4)) // fptosi
             return;
@@ -9734,17 +9734,17 @@ namespace dc::game
             return;
     L1523c4:
         word(call, call.sp() + 0xd8) = r[2].uw[0];
-        f[4] = bozo::ps2f::fromInt(word(call, r[19].uw[0] + 0x4c));
+        f[4] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameWidth, call.ram, r[19].uw[0]));
         f[2] = 0x40c00000;
-        f[13] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(word(call, r[19].uw[0] + 0x44)), bozo::fdiv(call.ctx, f[4], f[2]));
-        f[3] = bozo::ps2f::fromInt(word(call, r[19].uw[0] + 0x50));
-        f[21] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(word(call, r[19].uw[0] + 0x48)), bozo::fdiv(call.ctx, f[3], f[2]));
+        f[13] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameX, call.ram, r[19].uw[0])), bozo::fdiv(call.ctx, f[4], f[2]));
+        f[3] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameHeight, call.ram, r[19].uw[0]));
+        f[21] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(DC_FIELD(ClsMes, frameY, call.ram, r[19].uw[0])), bozo::fdiv(call.ctx, f[3], f[2]));
         f[2] = 0x40000000;
         r[2].ud[0] = 0x40400000;
         f[1] = r[2].uw[0];
         f[22] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], f[4]), f[1]);
         f[23] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], f[3]), f[1]);
-        f[0] = word(call, r[19].uw[0] + 0x3c);
+        f[0] = DC_FIELD(ClsMes, centerX, call.ram, r[19].uw[0]);
         f[12] = bozo::ps2f::fromInt(f[0]);
         f[14] = f[20];
         if (call.callGuest(8, 0x14c600, 0x152450)) // LinerInterpolation
@@ -9755,10 +9755,10 @@ namespace dc::game
             return;
     L15245c:
         r[16] = r[2];
-        f[0] = word(call, r[19].uw[0] + 0x40);
+        f[0] = DC_FIELD(ClsMes, centerY, call.ram, r[19].uw[0]);
         f[12] = bozo::ps2f::fromInt(f[0]);
         f[13] = f[21];
-        f[14] = word(call, r[19].uw[0] + 0x90);
+        f[14] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
         if (call.callGuest(8, 0x14c600, 0x152478)) // LinerInterpolation
             return;
     L152478:
@@ -9767,7 +9767,7 @@ namespace dc::game
             return;
     L152484:
         r[18] = r[2];
-        f[20] = word(call, r[19].uw[0] + 0x90);
+        f[20] = DC_FIELD(ClsMes, fade, call.ram, r[19].uw[0]);
         f[12] = bozo::fmul(call.ctx, f[22], f[20]);
         if (call.callGuest(8, 0x1110b0, 0x152498)) // fptosi
             return;

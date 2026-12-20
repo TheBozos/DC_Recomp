@@ -610,7 +610,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x43a0) = 0;
+        DC_MEMBER(DngMap, treasureBoxCount, call.ram, r[1].uw[0] - 0x43a0) = 0;
         r[4] = {};
         goto L1cb7b4;
         for (;;)
@@ -628,7 +628,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4280) = 0;
+        DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) = 0;
         r[4] = {};
         goto L1cb7f8;
         for (;;)
@@ -1036,7 +1036,7 @@ namespace dc::game
             return;
     L1cbe38:
         r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x49b0) = w.randomMapCount;
+        DC_MEMBER(DngMap, roomCount, call.ram, r[1].uw[0] - 0x49b0) = w.randomMapCount;
         r[4].ud[0] = sx((r[21].uw[0] + 0x3558) + 0x7ff8);
         r[2].ud[0] = 0x1d60000;
         r[5].ud[0] = 0x1d65b20;
@@ -1868,7 +1868,7 @@ namespace dc::game
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L1c803c:
                 r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x4280))) ? 1 : 0;
+                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280))) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1c7fec))
@@ -2251,16 +2251,16 @@ namespace dc::game
                             return;
                     L1c8a00:
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx((word(call, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
+                        r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
                         word(call, r[1].uw[0] - 0x4368) = 0;
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx((word(call, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
+                        r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
                         word(call, r[1].uw[0] - 0x4370) = word(call, ((r[20].uw[0] << 2) + call.sp()) + 0xc0);
                         r[3].ud[0] = 1;
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx((word(call, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
+                        r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
                         word(call, r[1].uw[0] - 0x436c) = r[3].uw[0];
                         r[4] = {};
@@ -2305,7 +2305,7 @@ namespace dc::game
                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
                         word(call, r[1].uw[0] - 0x72ac) = r[30].uw[0];
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x4280));
+                        r[2].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280));
                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
                         word(call, r[1].uw[0] - 0x7288) = r[2].uw[0];
                         r[4].ud[0] = sx((r[3].uw[0] + 0xd68) + 0x7ff8);
@@ -2317,9 +2317,9 @@ namespace dc::game
                         r[1].ud[0] = sx((r[17].uw[0] + r[18].uw[0]) + 0x10000u);
                         word(call, r[1].uw[0] - 0x728c) = r[4].uw[0];
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4280) + 0x1);
+                        r[3].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) + 0x1);
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        word(call, r[1].uw[0] - 0x4280) = r[3].uw[0];
+                        DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) = r[3].uw[0];
                         r[20].ud[0] = sx(r[20].uw[0] + 0x1);
                     }
                 L1c8b80:
@@ -2955,7 +2955,7 @@ namespace dc::game
             r[7].ud[0] = sx(r[7].uw[0] + 0x1);
         L1c9fa4:
             r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-            r[3].ud[0] = sd(r[7].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x49b0))) ? 1 : 0;
+            r[3].ud[0] = sd(r[7].ud[0]) < sd(sx(DC_MEMBER(DngMap, roomCount, call.ram, r[1].uw[0] - 0x49b0))) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x1c9f48))
@@ -3302,7 +3302,7 @@ namespace dc::game
                         {
                             goto L1cb204;
                         }
-                        r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x5)))) < 3 ? 1 : 0;
+                        r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[5].uw[0])))) < 3 ? 1 : 0;
                         if (r[3].ud[0] != 0)
                             goto L1cb204;
                         r[1].ud[0] = sd(r[16].ud[0]) < 11 ? 1 : 0;
@@ -5690,7 +5690,7 @@ namespace dc::game
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1c3abc:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x49b0))) ? 1 : 0;
+            r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_MEMBER(DngMap, roomCount, call.ram, r[1].uw[0] - 0x49b0))) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x1c3a44))
@@ -7503,7 +7503,7 @@ namespace dc::game
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1c7f60:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x43a0))) ? 1 : 0;
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DngMap, treasureBoxCount, call.ram, r[1].uw[0] - 0x43a0))) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x1c7f10))
@@ -7537,22 +7537,22 @@ namespace dc::game
         r[18] = r[5];
         r[17] = r[6];
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[2].ud[0] = sx(r[4].uw[0] + (word(call, r[1].uw[0] - 0x4280) << 5));
+        r[2].ud[0] = sx(r[4].uw[0] + (DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5));
         r[4].ud[0] = sx((r[2].uw[0] + 0x3c88) + 0x7ff8);
         if (call.callGuest(8, 0x121830, 0x1c80c8)) // sceVu0CopyVector
             return;
     L1c80c8:
         r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-        r[2].ud[0] = sx((word(call, r[1].uw[0] - 0x4280) << 5) + r[19].uw[0]);
+        r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[19].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
         word(call, r[1].uw[0] - 0x4368) = 0;
         r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-        r[2].ud[0] = sx((word(call, r[1].uw[0] - 0x4280) << 5) + r[19].uw[0]);
+        r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[19].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
         word(call, r[1].uw[0] - 0x4370) = r[17].uw[0];
         r[3].ud[0] = 1;
         r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-        r[2].ud[0] = sx((word(call, r[1].uw[0] - 0x4280) << 5) + r[19].uw[0]);
+        r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[19].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
         word(call, r[1].uw[0] - 0x436c) = r[3].uw[0];
         r[4] = {};
@@ -7593,7 +7593,7 @@ namespace dc::game
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
         word(call, r[1].uw[0] - 0x72a4) = 0;
         r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x4280));
+        r[2].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280));
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
         word(call, r[1].uw[0] - 0x7288) = r[2].uw[0];
         r[4].ud[0] = sx((r[3].uw[0] + 0xd68) + 0x7ff8);
@@ -7605,9 +7605,9 @@ namespace dc::game
         r[1].ud[0] = sx((r[16].uw[0] + r[19].uw[0]) + 0x10000u);
         word(call, r[1].uw[0] - 0x728c) = r[4].uw[0];
         r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4280) + 0x1);
+        r[3].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) + 0x1);
         r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4280) = r[3].uw[0];
+        DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) = r[3].uw[0];
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1c8080, 0x1c80c8, 0x1c8138, 0x1c818c, 0x1c8198, 0x1c81f0);
@@ -7738,7 +7738,7 @@ namespace dc::game
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
             word(call, r[1].uw[0] - 0x72ac) = r[2].uw[0];
             r[1].ud[0] = sx(r[22].uw[0] + 0x10000u);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x43a0));
+            r[2].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxCount, call.ram, r[1].uw[0] - 0x43a0));
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
             word(call, r[1].uw[0] - 0x7288) = r[2].uw[0];
             r[2].ud[0] = 1;
@@ -7776,9 +7776,9 @@ namespace dc::game
             }
         L1c84e8:
             r[1].ud[0] = sx(r[22].uw[0] + 0x10000u);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x43a0) + 0x1);
+            r[2].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxCount, call.ram, r[1].uw[0] - 0x43a0) + 0x1);
             r[1].ud[0] = sx(r[22].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x43a0) = r[2].uw[0];
+            DC_MEMBER(DngMap, treasureBoxCount, call.ram, r[1].uw[0] - 0x43a0) = r[2].uw[0];
             r[2] = r[16];
         }
         call.close(0x80, saves);

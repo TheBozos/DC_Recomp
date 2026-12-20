@@ -1672,7 +1672,7 @@ namespace dc::game
                     L1cfb6c:
                         r[21] = r[2];
                     }
-                    word(call, r[21].uw[0]) = 1;
+                    DC_FIELD(CFrame, collisionFlags, call.ram, r[21].uw[0]) = 1;
                     r[4] = r[21];
                     r[2].ud[0] = 0x2a0000;
                     r[5].ud[0] = 0x29c3b8;

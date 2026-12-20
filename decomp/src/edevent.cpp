@@ -3627,7 +3627,7 @@ namespace dc::game
         }
         else
         {
-            f[0] = word(call, r[4].uw[0] + 0x4);
+            f[0] = DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]);
         }
         return;
     }
@@ -3723,7 +3723,7 @@ namespace dc::game
                 return;
         L18a4ec:
             r[17] = {};
-            word(call, r[16].uw[0] + 0x8) = word(call, r[19].uw[0] + 0xb0);
+            word(call, r[16].uw[0] + 0x8) = DC_FIELD(CMapParts, frame, call.ram, r[19].uw[0]);
             word(call, r[16].uw[0] + 0xc) = word(call, r[19].uw[0] + 0xb4);
             word(call, r[16].uw[0] + 0x10) = word(call, r[19].uw[0] + 0xb8);
             r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xbc));
@@ -3733,33 +3733,33 @@ namespace dc::game
                 return;
         L18a51c:
             word(call, r[16].uw[0] + 0x18) = r[2].uw[0];
-            word(call, r[16].uw[0] + 0x1c) = word(call, r[19].uw[0] + 0xd4);
-            r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xd8));
+            word(call, r[16].uw[0] + 0x1c) = DC_FIELD(CMapParts, extraModelA, call.ram, r[19].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(CMapParts, extraModelB, call.ram, r[19].uw[0]));
             word(call, r[16].uw[0] + 0x20) = r[2].uw[0];
-            r[4].ud[0] = sx(word(call, r[19].uw[0] + 0xdc));
+            r[4].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[19].uw[0]));
             if (r[4].ud[0] == 0)
             {
                 r[2] = {};
             }
             else
             {
-                f[12] = word(call, r[19].uw[0] + 0x10);
-                f[13] = word(call, r[19].uw[0] + 0x14);
-                f[14] = word(call, r[19].uw[0] + 0x18);
+                f[12] = DC_FIELD(CMapParts, positionX, call.ram, r[19].uw[0]);
+                f[13] = DC_FIELD(CMapParts, positionY, call.ram, r[19].uw[0]);
+                f[14] = DC_FIELD(CMapParts, positionZ, call.ram, r[19].uw[0]);
                 if (call.callGuest(8, 0x127e80, 0x18a55c)) // CFrame::SetPosition
                     return;
             L18a55c:
-                r[4].ud[0] = sx(word(call, r[19].uw[0] + 0xdc));
-                f[12] = word(call, r[19].uw[0] + 0x60);
-                f[13] = word(call, r[19].uw[0] + 0x64);
-                f[14] = word(call, r[19].uw[0] + 0x68);
+                r[4].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[19].uw[0]));
+                f[12] = DC_FIELD(CMapParts, rotationX, call.ram, r[19].uw[0]);
+                f[13] = DC_FIELD(CMapParts, rotationY, call.ram, r[19].uw[0]);
+                f[14] = DC_FIELD(CMapParts, rotationZ, call.ram, r[19].uw[0]);
                 if (call.callGuest(8, 0x128dc0, 0x18a574)) // CFrame::SetRotation
                     return;
             L18a574:
-                r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xdc));
+                r[2].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[19].uw[0]));
             }
             word(call, r[16].uw[0] + 0x24) = r[2].uw[0];
-            r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x104));
+            r[2].ud[0] = sx(DC_FIELD(CMapParts, subFrame, call.ram, r[19].uw[0]));
             word(call, r[16].uw[0] + 0x28) = r[2].uw[0];
             r[17].ud[0] = sx(r[17].uw[0] + 0x9);
             goto L18a5a4;
@@ -3862,8 +3862,8 @@ namespace dc::game
                 return;
         L18a6bc:
             r[17] = {};
-            word(call, r[16].uw[0] + 0x8) = word(call, r[19].uw[0] + 0xbc);
-            r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xc0));
+            word(call, r[16].uw[0] + 0x8) = DC_FIELD(CCharacter, rootFrame, call.ram, r[19].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[19].uw[0]));
             word(call, r[16].uw[0] + 0xc) = r[2].uw[0];
             r[17].ud[0] = sx(r[17].uw[0] + 0x2);
             goto L18a6ec;
@@ -3976,7 +3976,7 @@ namespace dc::game
                 r[6].ud[0] = 1;
                 r[7] = r[6];
             }
-            r[3].ud[0] = sx(word(call, r[4].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(ObjectHandle, mapParts, call.ram, r[4].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 word(call, r[3].uw[0] + 0xc4) = r[5].uw[0];

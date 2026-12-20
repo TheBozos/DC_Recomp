@@ -1363,7 +1363,7 @@ namespace dc::game
                 }
                 half(call, r[8].uw[0]) = static_cast<uint16_t>(2);
                 r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0])));
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[5].uw[0] << 1) + word(call, r[4].uw[0])) + 0x4c)));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[5].uw[0] << 1) + DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0])) + 0x4c)));
                 r[5].ud[0] = sx(0xffffffff);
                 if (r[6].ud[0] != r[5].ud[0])
                 {
@@ -1372,7 +1372,7 @@ namespace dc::game
                     r[7].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
                     f[0] = bozo::ps2f::fromInt(word(call, word(call, r[7].uw[0] + 0x1504) + (r[6].uw[0] << 4)));
                     word(call, r[7].uw[0] + 0x14b0) = f[0];
-                    r[6].ud[0] = sx(word(call, r[4].uw[0]));
+                    r[6].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0]));
                     r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0])));
                     r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[5].uw[0] << 1) + r[6].uw[0]) + 0x4c)));
                     word(call, r[7].uw[0] + 0x1e28) = r[5].uw[0];

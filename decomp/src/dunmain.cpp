@@ -2755,7 +2755,7 @@ namespace dc::game
         L1dae660:
             r[4].ud[0] = sx(world().nowDngMap);
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+            r[3].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
             r[2].ud[0] = 1;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -3174,7 +3174,7 @@ namespace dc::game
         L1daebd4:
             r[4].ud[0] = sx(world().nowDngMap);
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+            r[3].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
             r[2].ud[0] = 1;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -5519,7 +5519,7 @@ namespace dc::game
     L1dbac2c:
         r[3].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x427c) = r[2].uw[0];
+        DC_MEMBER(DngMap, atlaBallModel, call.ram, r[1].uw[0] - 0x427c) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = 0x1dc30c0;
@@ -5530,10 +5530,10 @@ namespace dc::game
     L1dbac58:
         r[3].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4278) = r[2].uw[0];
+        DC_MEMBER(DngMap, atlaBallCollision, call.ram, r[1].uw[0] - 0x4278) = r[2].uw[0];
         r[2].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x427c));
+        r[4].ud[0] = sx(DC_MEMBER(DngMap, atlaBallModel, call.ram, r[1].uw[0] - 0x427c));
         r[5].ud[0] = sx(call.sp() + 0x40);
         r[6].ud[0] = 1;
         r[7] = {};
@@ -6544,7 +6544,7 @@ namespace dc::game
     L1db89ec:
         r[4].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+        r[6].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
         r[2].ud[0] = sx(world().dunStatus);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[2].uw[0])));
         r[7].ud[0] = 1;
@@ -6557,13 +6557,13 @@ namespace dc::game
     L1db8a1c:
         r[4].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+        r[5].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
         if (call.callGuest(8, 0x1c24c0, 0x1db8a34)) // CDungeonMap::DrawMapCalc
             return;
     L1db8a34:
         r[5].ud[0] = sx(world().nowDngMap);
         r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+        r[6].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
         r[4].ud[0] = sx(world().dunEventMan);
         if (call.callGuest(8, 0x1ccf40, 0x1db8a50)) // CDungeonEventMan::SetupEvent
             return;

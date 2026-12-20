@@ -693,7 +693,7 @@ namespace dc::game
             word(call, call.sp() + 0xb8) = f[0];
             word(call, call.sp() + 0xb4) = 0;
             word(call, call.sp() + 0xc4) = 0x3f800000;
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
+            r[3].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
             r[18].ud[0] = sx(r[3].uw[0] + word(call, r[3].uw[0] + 0x10));
             r[2].ud[0] = sx(r[3].uw[0] + word(call, r[3].uw[0] + 0x28));
             r[19].ud[0] = sx(r[2].uw[0] + 0x10);

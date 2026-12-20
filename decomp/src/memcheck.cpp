@@ -620,11 +620,11 @@ namespace dc::game
         for (;;)
         {
         L142ec4:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(CCharacter, motionKeyStart, call.ram, r[6].uw[0]));
             r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
             r[6].ud[0] = sx(r[6].uw[0] + 0x8);
             r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
+            DC_MEMBER(CCharacter, motionKeyStart, call.ram, r[5].uw[0]) = r[3].uw[0];
             word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x8);
             if (sd(r[4].ud[0]) <= 0)
@@ -638,11 +638,11 @@ namespace dc::game
         for (;;)
         {
         L142ef4:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(CCharacter, motionKeyEnd, call.ram, r[6].uw[0]));
             r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
             r[6].ud[0] = sx(r[6].uw[0] + 0x8);
             r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
+            DC_MEMBER(CCharacter, motionKeyEnd, call.ram, r[5].uw[0]) = r[3].uw[0];
             word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x8);
             if (sd(r[4].ud[0]) <= 0)
@@ -692,11 +692,11 @@ namespace dc::game
         for (;;)
         {
         L142f84:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(CCharacter, motionTypes, call.ram, r[6].uw[0]));
             r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
             r[6].ud[0] = sx(r[6].uw[0] + 0x8);
             r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
+            DC_MEMBER(CCharacter, motionTypes, call.ram, r[5].uw[0]) = r[3].uw[0];
             word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x8);
             if (sd(r[4].ud[0]) <= 0)
@@ -710,11 +710,11 @@ namespace dc::game
         for (;;)
         {
         L142fb4:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(CCharacter, shadowMotionTypes, call.ram, r[6].uw[0]));
             r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
             r[6].ud[0] = sx(r[6].uw[0] + 0x8);
             r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
+            DC_MEMBER(CCharacter, shadowMotionTypes, call.ram, r[5].uw[0]) = r[3].uw[0];
             word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x8);
             if (sd(r[4].ud[0]) <= 0)

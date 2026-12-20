@@ -328,12 +328,12 @@ namespace dc::game
         for (;;)
         {
         L23d878:
-            r[3].ud[0] = sx(word(call, r[18].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[18].uw[0]));
             if (r[3].ud[0] == 0)
             {
                 r[2].ud[0] = 0x2a0000;
                 r[4].ud[0] = 0x29f7f0;
-                r[5].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+                r[5].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[18].uw[0]));
                 if (call.callGuest(8, 0x104698, 0x23d898)) // printf
                     return;
             L23d898:
@@ -345,7 +345,7 @@ namespace dc::game
                 {
                     r[2].ud[0] = 0x2a0000;
                     r[4].ud[0] = 0x29f7f8;
-                    r[5].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+                    r[5].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[18].uw[0]));
                     if (call.callGuest(8, 0x104698, 0x23d8c0)) // printf
                         return;
                 L23d8c0:
@@ -354,7 +354,7 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 if (r[3].ud[0] == r[2].ud[0])
                 {
-                    f[12] = word(call, r[18].uw[0] + 0x4);
+                    f[12] = DC_FIELD(ScriptStackData, value, call.ram, r[18].uw[0]);
                     if (call.callGuest(8, 0x111240, 0x23d8e0)) // fptodp
                         return;
                 L23d8e0:

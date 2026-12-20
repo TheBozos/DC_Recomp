@@ -387,7 +387,7 @@ namespace dc::game
         else
         {
             r[1].ud[0] = 0x1d50000;
-            btEventInfo(call.ram).entranceResultPtr = word(call, r[4].uw[0] + 0x4);
+            btEventInfo(call.ram).entranceResultPtr = DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]);
             r[1].ud[0] = 0x1d50000;
             btEventInfo(call.ram).request = r[3].uw[0];
             r[2].ud[0] = 1;
@@ -414,7 +414,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
             r[1].ud[0] = 0x1d50000;
             btEventInfo(call.ram).escapeResultPtr = r[2].uw[0];
             if (call.callGuest(8, 0x1b7640, 0x1bc458)) // BtBattleMusic_Stop

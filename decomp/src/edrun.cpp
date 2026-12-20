@@ -1124,7 +1124,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+            r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[18].uw[0]));
             w.edUseItemRecord = r[2].uw[0];
             r[18].ud[0] = sx(r[18].uw[0] + 0x8);
             r[16] = {};
@@ -1187,7 +1187,7 @@ namespace dc::game
         }
         else
         {
-            w.edUseItemRecord = word(call, r[4].uw[0] + 0x4);
+            w.edUseItemRecord = DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]);
             r[2].ud[0] = 0x270000;
             r[6].ud[0] = 0x269ae0;
             r[5].ud[0] = sx(call.sp() + 0x10);
@@ -1354,7 +1354,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L191b48:
             r[4] = r[16];
             r[5].ud[0] = sx(0xffffffff);
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0x2b8) + 0x8));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CCamera, vtable, call.ram, r[16].uw[0]) + 0x8));
             if (call.callGuest(8, r[25].uw[0], 0x191b60))
                 return;
         L191b60:
@@ -1501,7 +1501,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[17].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[17].uw[0]));
             if (r[2].ud[0] != 0)
                 goto L191ea4;
             r[17].ud[0] = sx(r[4].uw[0] + 0x8);
@@ -2332,7 +2332,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 goto L18cf38;
             }
             r[3].ud[0] = sx(r[16].uw[0] + 0x36);
-            word(call, r[17].uw[0] + 0x148c) = r[3].uw[0];
+            DC_FIELD(CNPCharacter, textureGroup, call.ram, r[17].uw[0]) = r[3].uw[0];
             r[4] = r[2];
             r[5] = r[17];
             r[2].ud[0] = 0x1d20000;
@@ -2343,8 +2343,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[18].ud[0] == 0)
             {
                 r[2].ud[0] = sx(0xffffffff);
-                word(call, r[17].uw[0] + 0x1440) = r[2].uw[0];
-                word(call, r[17].uw[0] + 0x1444) = r[2].uw[0];
+                DC_FIELD(CNPCharacter, word1440, call.ram, r[17].uw[0]) = r[2].uw[0];
+                DC_FIELD(CNPCharacter, talkInfo, call.ram, r[17].uw[0]) = r[2].uw[0];
             }
             else
             {
@@ -2357,16 +2357,16 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x1033b0, 0x18ce5c)) // memcpy
                     return;
             L18ce5c:
-                word(call, r[17].uw[0] + 0x1440) = word(call, r[18].uw[0] + 0x48);
+                DC_FIELD(CNPCharacter, word1440, call.ram, r[17].uw[0]) = word(call, r[18].uw[0] + 0x48);
                 r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x44));
-                word(call, r[17].uw[0] + 0x1444) = r[2].uw[0];
+                DC_FIELD(CNPCharacter, talkInfo, call.ram, r[17].uw[0]) = r[2].uw[0];
             }
             r[2].ud[0] = 1;
-            word(call, r[17].uw[0] + 0x1474) = r[2].uw[0];
-            word(call, r[17].uw[0] + 0x146c) = r[2].uw[0];
-            word(call, r[17].uw[0] + 0x1470) = r[2].uw[0];
-            word(call, r[17].uw[0] + 0x147c) = r[2].uw[0];
-            word(call, r[17].uw[0] + 0xcec) = 0x43000000;
+            DC_FIELD(CNPCharacter, shown, call.ram, r[17].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, on, call.ram, r[17].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, word1470, call.ram, r[17].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, talkVariants, call.ram, r[17].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, fade, call.ram, r[17].uw[0]) = 0x43000000;
             r[2].ud[0] = 0x270000;
             r[2].ud[0] = 0x269b60;
             r[5].ud[0] = sx(call.sp() + 0x60);
@@ -2400,20 +2400,20 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18cef4:
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x60);
-            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x14));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18cf0c))
                 return;
         L18cf0c:
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x70);
-            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x34));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18cf24))
                 return;
         L18cf24:
-            word(call, r[17].uw[0] + 0xc68) = 0;
-            word(call, r[17].uw[0] + 0xc64) = 0;
+            DC_FIELD(CNPCharacter, motionNo, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(CNPCharacter, motionFlags, call.ram, r[17].uw[0]) = 0;
             r[2].ud[0] = 0xffffffffbf800000ull;
-            word(call, r[17].uw[0] + 0xc60) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, motionOverride, call.ram, r[17].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
     L18cf38:
@@ -2485,7 +2485,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 goto L18d0fc;
             }
             r[3].ud[0] = sx(r[20].uw[0] + 0x36);
-            word(call, r[16].uw[0] + 0x148c) = r[3].uw[0];
+            DC_FIELD(CNPCharacter, textureGroup, call.ram, r[16].uw[0]) = r[3].uw[0];
             r[4] = r[2];
             r[5] = r[16];
             r[2].ud[0] = 0x1d20000;
@@ -2494,18 +2494,18 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         L18d018:
             r[2].ud[0] = sx(0xffffffff);
-            word(call, r[16].uw[0] + 0x1440) = r[2].uw[0];
-            word(call, r[16].uw[0] + 0x1444) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, word1440, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, talkInfo, call.ram, r[16].uw[0]) = r[2].uw[0];
             if (r[17].ud[0] != 0)
             {
                 word(call, r[17].uw[0] + 0x44) = r[2].uw[0];
             }
             r[2].ud[0] = 1;
-            word(call, r[16].uw[0] + 0x1474) = r[2].uw[0];
-            word(call, r[16].uw[0] + 0x146c) = r[2].uw[0];
-            word(call, r[16].uw[0] + 0x1470) = r[2].uw[0];
-            word(call, r[16].uw[0] + 0x147c) = 0;
-            word(call, r[16].uw[0] + 0xcec) = 0x43000000;
+            DC_FIELD(CNPCharacter, shown, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, on, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, word1470, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, talkVariants, call.ram, r[16].uw[0]) = 0;
+            DC_FIELD(CNPCharacter, fade, call.ram, r[16].uw[0]) = 0x43000000;
             r[2].ud[0] = 0x270000;
             r[2].ud[0] = 0x269b80;
             r[5].ud[0] = sx(call.sp() + 0x60);
@@ -2539,20 +2539,20 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18d0b8:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x60);
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x14));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18d0d0))
                 return;
         L18d0d0:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x70);
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x34));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18d0e8))
                 return;
         L18d0e8:
-            word(call, r[16].uw[0] + 0xc68) = 0;
-            word(call, r[16].uw[0] + 0xc64) = 0;
+            DC_FIELD(CNPCharacter, motionNo, call.ram, r[16].uw[0]) = 0;
+            DC_FIELD(CNPCharacter, motionFlags, call.ram, r[16].uw[0]) = 0;
             r[2].ud[0] = 0xffffffffbf800000ull;
-            word(call, r[16].uw[0] + 0xc60) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, motionOverride, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
     L18d0fc:

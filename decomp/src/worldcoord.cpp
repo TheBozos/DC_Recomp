@@ -1706,7 +1706,7 @@ namespace dc::game
                 }
             L197928:
                 r[4] = r[17];
-                r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0xc4));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]) + 0xc4));
                 if (call.callGuest(8, r[25].uw[0], 0x19793c))
                     return;
             L19793c:

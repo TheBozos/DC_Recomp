@@ -1,7 +1,7 @@
 """Name the members a routine reaches through registers that point into a typed object (decomp/README.md, "Members
 through registers"): memview.py's `this`, arguments and world pointers, followed through the routine.
 
-  python decomp/tools/memflow.py [--ptrs <json>] [--pointees <json>] [--uses] [--write]
+  python decomp/tools/memflow.py [--ptrs <json>] [--pointees <json>] [--uses] [--write] [--misses <tsv>]
   python decomp/tools/memflow.py --infer <pointees.json>
 
 In each routine a register's type is what the text makes certain, read from the top down:
@@ -79,6 +79,10 @@ def conditional(body, k):
     return False
 
 
+MISSES = {}  # (Type, offset) -> {access: [where]}: accesses through a typed register at no member's offset
+WHERE = ['']
+
+
 def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=None, acc=None, module=None, used=None,
          byuse=None):
     """Rewrite one routine's lines (body) in place."""
@@ -119,11 +123,14 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 return m.group(0)
             T, off = typed[r]
             size, fields = types[T]
-            o = int(m.group('o' + g) or '0', 16)
+            o = int(m.group('o' + g) or '0', 16) * (-1 if m.group('s' + g) == '-' else 1)
             at = off + o
             hit = fields.get(at)
             if hit is None or (size and at >= size):
                 counts['raw'] += 1
+                if not (size and at >= size):
+                    a_ = m.group('acc') or (f"{m.group('u') or ''}{m.group('bits')}" if m.group('bits') else m.group('sx'))
+                    MISSES.setdefault((T, at), {}).setdefault(a_, []).append(WHERE[0])
                 return m.group(0)
             if m.group('acc'):
                 w, signed = memview.W[m.group('acc')], False
@@ -136,7 +143,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             if off == 0:
                 ref = f'DC_FIELD({T}, {f}, call.ram, {reg})'
             else:
-                ref = f'DC_MEMBER({T}, {f}, call.ram, {reg}{" + 0x%x" % o if o else ""})'
+                ref = f'DC_MEMBER({T}, {f}, call.ram, {reg}{(" + 0x%x" % o if o > 0 else " - 0x%x" % -o) if o else ""})'
             after = code[m.end():].lstrip()
             write = (after.startswith('=') and not after.startswith('==')) or re.match(r'[-+*/&|^]=|\+\+|--', after)
             plain = after.startswith('=') and not after.startswith('==')
@@ -179,8 +186,21 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         if size & (size - 1) == 0 and (1 << shifted[other]) % size == 0:
                             new, newarray = typed[base], size
                             break
+            # an array object's element by its fixed address plus an index some multiple of the element's size
+            kx = re.match(r'^sx\((?:(0x[0-9a-f]+)u? \+ r\[(\d+)\]\.uw\[0\]|r\[(\d+)\]\.uw\[0\] \+ (0x[0-9a-f]+)u?)\)$', src)
+            if kx and new is None:
+                x = int(kx.group(1) or kx.group(4), 16)
+                other = int(kx.group(2) or kx.group(3))
+                if x >= 0x100000 and other in shifted and other not in typed:
+                    hits = [(base, cnt, size, T) for base, cnt, size, T, a_ in objects
+                            if cnt > 1 and base <= x < base + size and size & (size - 1) == 0]
+                    if OVERLAY[0] <= x < OVERLAY[1]:
+                        hits = [h for h in hits if module in used.get(h[3], ())]
+                    if len(hits) == 1 and (1 << shifted[other]) % hits[0][2] == 0:
+                        base, cnt, size, T = hits[0]
+                        new, newarray = (T, x - base), size
             c = re.match(r'^r\[(\d+)\]$', src)
-            p = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] \+ 0x([0-9a-f]+)\)$', src)
+            p = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] \+ 0x([0-9a-f]+)u?\)$', src)
             w = re.match(r'^(?:sx\()?(?:world\(\)|w)\.(\w+)\)?$', src)
             k2 = CONST.match(src)
             if c and int(c.group(1)) in typed:
@@ -188,7 +208,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             elif p and int(p.group(1)) in typed:
                 T, off = typed[int(p.group(1))]
                 at = off + int(p.group(2), 16)
-                if types[T][0] and at < types[T][0]:
+                if types[T][0] and (at < types[T][0] or (p.group(0).endswith('u)') and at - 0x8000 < types[T][0])):
                     new = (T, at)
             elif w and w.group(1) in ptrs:
                 new = (ptrs[w.group(1)], 0)
@@ -467,6 +487,7 @@ def main(args):
             mod = re.match(r'\s*DC_(OVERLAY_)?ROUTINE\(\s*(\w+)?', lines[k])
             module = 'main' if not mod.group(1) else mod.group(2)
             byuse = usetypes(body, names, kconst, types) if '--uses' in args else {}
+            WHERE[0] = f'{os.path.basename(fn)}:{m.group(0)[:80]}'
             flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees, acc, module, used, byuse)
             lines[k:end] = body
         new = '\n'.join(lines)
@@ -478,6 +499,14 @@ def main(args):
     for fn, new in changed.items():
         if '--write' in args:
             open(fn, 'w', encoding='utf-8', newline='\n').write(new)
+    if '--misses' in args:
+        # the offsets of typed objects the code reaches where no member is named yet, the most reached first
+        out = sorted(MISSES.items(), key=lambda kv: -sum(len(v) for v in kv[1].values()))
+        with open(args[args.index('--misses') + 1], 'w', encoding='utf-8') as f:
+            for (T, at), accs in out:
+                where = sorted({w for v in accs.values() for w in v})
+                f.write(f'{sum(len(v) for v in accs.values())}\t{T}\t0x{at:x}\t'
+                        f'{",".join(f"{a}x{len(v)}" for a, v in accs.items())}\t{len(where)} routines\t{where[0]}\n')
     print(f'{len(changed)} files; {counts["field"]} accesses name a member, {counts["cast"]} cast, '
           f'{counts["raw"]} left as they were')
 

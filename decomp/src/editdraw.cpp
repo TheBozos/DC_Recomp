@@ -1383,8 +1383,8 @@ namespace dc::game
                     r[16] = r[2];
                     if (r[16].ud[0] != 0)
                     {
-                        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
-                        r[3].ud[0] = sx(r[4].uw[0] - word(call, r[16].uw[0] + 0xc));
+                        r[4].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[16].uw[0]));
+                        r[3].ud[0] = sx(r[4].uw[0] - DC_FIELD(EditPartRecord, placedCount, call.ram, r[16].uw[0]));
                         r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                         r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 2);
                         bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[4].uw[0]);

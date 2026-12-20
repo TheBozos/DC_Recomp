@@ -343,10 +343,10 @@ namespace dc::game
             r[3].ud[0] = 0x270e;
             DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]) = r[3].uw[0];
         }
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+        r[3].ud[0] = sx(DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]));
         if (sd(r[3].ud[0]) < 0)
         {
-            word(call, r[4].uw[0] + 0x1d8) = 0;
+            DC_FIELD(CSaveData, day, call.ram, r[4].uw[0]) = 0;
         }
         return;
     }
@@ -384,10 +384,10 @@ namespace dc::game
             r[3].ud[0] = 0x270f;
             DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]) = r[3].uw[0];
         }
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        r[3].ud[0] = sx(DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]));
         if (sd(r[3].ud[0]) < 0)
         {
-            word(call, r[4].uw[0] + 0x1dc) = 0;
+            DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]) = 0;
         }
         return;
     }
@@ -404,10 +404,10 @@ namespace dc::game
             r[3].ud[0] = 0x270f;
             DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]) = r[3].uw[0];
         }
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1dc));
+        r[3].ud[0] = sx(DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]));
         if (sd(r[3].ud[0]) < 0)
         {
-            word(call, r[4].uw[0] + 0x1dc) = 0;
+            DC_FIELD(CSaveData, fishingPoints, call.ram, r[4].uw[0]) = 0;
         }
         return;
     }

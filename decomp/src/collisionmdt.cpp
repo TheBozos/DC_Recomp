@@ -635,7 +635,7 @@ namespace dc::game
                 r[2] = {};
                 goto L125534;
             }
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
+            r[3].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
             r[2].ud[0] = sx(r[3].uw[0] + word(call, r[3].uw[0] + 0x10));
         }
     L125534:

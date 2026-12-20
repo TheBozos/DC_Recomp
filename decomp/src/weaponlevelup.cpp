@@ -2129,7 +2129,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[5].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
-            half(call, r[4].uw[0] + 0x131c) = static_cast<uint16_t>(r[7].uw[0]);
+            DC_FIELD(CWeaponLevelUp, bgmStep, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[7].uw[0]);
         }
         return;
     }

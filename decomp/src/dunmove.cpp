@@ -1371,7 +1371,7 @@ namespace dc::game
                         }
                         if (r[3].ud[0] != 0)
                         {
-                            word(call, r[4].uw[0] + 0x431c) = 0;
+                            DC_FIELD(CDngStatusData, stockFull, call.ram, r[4].uw[0]) = 0;
                             w.dunMode = 0x1e;
                             r[1].ud[0] = 0x1e60000;
                             enemyLifeGage(call.ram).barEnabled = 0;
@@ -1468,7 +1468,7 @@ namespace dc::game
                             if (c)
                                 goto L1db146c;
                         }
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0])));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, chara, call.ram, r[4].uw[0])));
                         if (r[2].ud[0] == 0)
                         {
                             r[2].ud[0] = 0x1d;
@@ -5626,7 +5626,7 @@ namespace dc::game
                         L1db4fb8:
                             r[4].ud[0] = sx(world().nowDngMap);
                             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                            r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+                            r[5].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
                             if (call.callGuest(8, 0x1c24c0, 0x1db4fd0)) // CDungeonMap::DrawMapCalc
                                 return;
                         L1db4fd0:
@@ -5705,7 +5705,7 @@ namespace dc::game
                         L1db50dc:
                             r[4].ud[0] = sx(world().nowDngMap);
                             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                            r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+                            r[5].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
                             if (call.callGuest(8, 0x1c24c0, 0x1db50f4)) // CDungeonMap::DrawMapCalc
                                 return;
                         L1db50f4:
@@ -7367,7 +7367,7 @@ namespace dc::game
                                         w.dunMiniMapStatus = 0;
                                         w.dunMiniMapSaved = 0;
                                     }
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x4)));
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
                                     w.dunSelectChara = r[2].uw[0];
                                     r[3].ud[0] = sx(w.dunShownChara);
                                     r[2].ud[0] = sx(w.dunSelectChara);

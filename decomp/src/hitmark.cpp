@@ -230,13 +230,13 @@ namespace dc::game
                                 goto L1b6948;
                         }
                         word(call, r[3].uw[0]) = f[0];
-                        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x44));
+                        r[3].ud[0] = sx(DC_FIELD(CHitValue, fadeDigit, call.ram, r[4].uw[0]));
                         if (r[7].ud[0] == r[3].ud[0])
                         {
-                            f[1] = word(call, r[4].uw[0] + 0x40);
+                            f[1] = DC_FIELD(CHitValue, alphaStep, call.ram, r[4].uw[0]);
                             f[0] = bozo::fmul(call.ctx, f[1], gpWord(call, -0x7a4c));
-                            word(call, r[4].uw[0] + 0x40) = f[0];
-                            word(call, r[4].uw[0] + 0x44) = r[5].uw[0];
+                            DC_FIELD(CHitValue, alphaStep, call.ram, r[4].uw[0]) = f[0];
+                            DC_FIELD(CHitValue, fadeDigit, call.ram, r[4].uw[0]) = r[5].uw[0];
                         }
                     }
                 L1b6948:
@@ -947,9 +947,9 @@ namespace dc::game
             r[2].ud[0] = sx(word(call, DC_FIELD(CMotionModel, motionInfo, call.ram, r[8].uw[0]) + r[3].uw[0]));
             word(call, r[8].uw[0] + 0x30) = r[2].uw[0];
         }
-        r[4].ud[0] = sx(word(call, r[8].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(CMotionModel, frame, call.ram, r[8].uw[0]));
         r[5].ud[0] = sx(r[8].uw[0] + 0x10);
-        r[6].ud[0] = sx(word(call, r[8].uw[0] + 0x74));
+        r[6].ud[0] = sx(DC_FIELD(CMotionModel, motionInfo, call.ram, r[8].uw[0]));
         r[7].ud[0] = sx(r[8].uw[0] + 0x20);
         r[8].ud[0] = sx(word(call, r[8].uw[0] + 0x70));
         if (call.callGuest(8, 0x148d00, 0x1b6d28)) // SetMotionEX

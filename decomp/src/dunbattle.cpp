@@ -1932,7 +1932,7 @@ namespace dc::game
                     r[1].ud[0] = 0x1dc0000;
                     btActStatus(call.ram).gaugeGainBlock = static_cast<uint16_t>(0);
                 }
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, chara, call.ram, r[6].uw[0])));
                 r[2].ud[0] = 4;
                 if (r[3].ud[0] == r[2].ud[0])
                 {
@@ -1951,7 +1951,7 @@ namespace dc::game
                     r[1].ud[0] = 0x1dc0000;
                     btActStatus(call.ram).gaugeGainBlock = static_cast<uint16_t>(0);
                 }
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0])));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, chara, call.ram, r[6].uw[0])));
                 r[2].ud[0] = 5;
                 if (r[6].ud[0] == r[2].ud[0])
                 {
@@ -2089,7 +2089,7 @@ namespace dc::game
                     r[2].ud[0] = r[2].ud[0] & 0x800;
                     if (r[2].ud[0] != 0)
                     {
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, chara, call.ram, r[3].uw[0])));
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[3].uw[0] << 1) + r[4].uw[0]) + 0x12)));
                         if (sd(r[2].ud[0]) > 0)
                         {
@@ -2375,7 +2375,7 @@ namespace dc::game
                 }
                 else
                 {
-                    half(call, r[5].uw[0] + 0x4346) = static_cast<uint16_t>(r[4].uw[0]);
+                    DC_FIELD(CDngStatusData, money, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                 }
                 r[4].ud[0] = sx(world().dunRandomItem);
                 if (call.callGuest(8, 0x1d7380, 0x1db8648))

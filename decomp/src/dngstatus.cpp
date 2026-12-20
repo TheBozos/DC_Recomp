@@ -2568,7 +2568,7 @@ namespace dc::game
         if (r[5].ud[0] == r[3].ud[0])
         {
             r[3].ud[0] = 0xd;
-            word(call, r[4].uw[0] + 0x24) = r[3].uw[0];
+            DC_FIELD(CDngMessageMan, messageId, call.ram, r[4].uw[0]) = r[3].uw[0];
         }
         r[1].ud[0] = sx(world().dunStatus + 0x10000u);
         r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x74f0));
@@ -2576,11 +2576,11 @@ namespace dc::game
         if (r[5].ud[0] == r[3].ud[0])
         {
             r[3].ud[0] = 0xe;
-            word(call, r[4].uw[0] + 0x24) = r[3].uw[0];
+            DC_FIELD(CDngMessageMan, messageId, call.ram, r[4].uw[0]) = r[3].uw[0];
         }
         r[3].ud[0] = 0xf0;
-        word(call, r[4].uw[0] + 0x4) = r[3].uw[0];
-        word(call, r[4].uw[0] + 0x1c) = 0;
+        DC_FIELD(CDngMessageMan, framesLeft, call.ram, r[4].uw[0]) = r[3].uw[0];
+        DC_FIELD(CDngMessageMan, altWindow, call.ram, r[4].uw[0]) = 0;
         return;
     }
 
@@ -3197,7 +3197,7 @@ namespace dc::game
         }
         dword(call, r[6].uw[0]) = dword(call, r[7].uw[0]);
         r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+        r[3].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
         {

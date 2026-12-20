@@ -2920,8 +2920,8 @@ namespace dc::game
                 if (r[16].ud[0] == 0)
                     goto L21d460;
                 r[19] = {};
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
-                r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
+                r[3].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[16].uw[0]));
+                r[2].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[16].uw[0]));
                 if (r[3].ud[0] == r[2].ud[0])
                 {
                     r[19].ud[0] = 1;
@@ -2930,7 +2930,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x218610, 0x21d0d0)) // AtoraCompOrEvent
                     return;
             L21d0d0:
-                r[4].ud[0] = sx(word(call, r[16].uw[0]));
+                r[4].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[16].uw[0]));
                 if (call.callGuest(8, 0x218500, 0x21d0dc)) // AtoraAllTipGet
                     return;
             L21d0dc:
@@ -3441,16 +3441,16 @@ namespace dc::game
                 goto L21d878;
             }
             r[1].ud[0] = 0x1db0000;
-            r[6].ud[0] = sx(menuAtoraSel(call.ram).tipList + (word(call, r[5].uw[0] + 0xc) << 1));
+            r[6].ud[0] = sx(menuAtoraSel(call.ram).tipList + (DC_FIELD(HaveItem, fromSlot, call.ram, r[5].uw[0]) << 1));
             r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x10)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[5].uw[0])));
             half(call, r[6].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
             r[3].ud[0] = sx(w.atoraTipInfo);
             DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
         }
         else
         {
-            r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+            r[4].ud[0] = sx(DC_FIELD(HaveItem, word08, call.ram, r[5].uw[0]));
             if (call.callGuest(8, 0x218470, 0x21d828)) // SearchAtoraInfo
                 return;
         L21d828:

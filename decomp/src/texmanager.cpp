@@ -226,7 +226,7 @@ namespace dc::game
             r[3].ud[0] = sx(DC_FIELD(CTextureManager, bufSize, call.ram, r[4].uw[0]) - r[5].uw[0]);
             DC_FIELD(CTextureManager, bufSize, call.ram, r[4].uw[0]) = r[3].uw[0];
         }
-        word(call, r[4].uw[0] + 0x4e3c) = 0;
+        DC_FIELD(CTextureManager, bufUsed, call.ram, r[4].uw[0]) = 0;
         return;
     }
 

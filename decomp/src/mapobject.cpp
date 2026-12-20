@@ -1272,7 +1272,7 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xf8));
+            r[3].ud[0] = sx(DC_FIELD(CMapParts, turns, call.ram, r[4].uw[0]));
             r[2].ud[0] = r[3].ud[0] & 0x1;
             if (sd(r[3].ud[0]) < 0)
             {
@@ -1303,7 +1303,7 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xf8));
+            r[3].ud[0] = sx(DC_FIELD(CMapParts, turns, call.ram, r[4].uw[0]));
             r[2].ud[0] = r[3].ud[0] & 0x1;
             if (sd(r[3].ud[0]) < 0)
             {

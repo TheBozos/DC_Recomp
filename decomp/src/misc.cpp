@@ -2179,7 +2179,7 @@ namespace dc::game
                     {
                     L13bde0:
                         r[5].ud[0] = sx((r[17].uw[0] << 2) + ((r[16].uw[0] << 6) + r[21].uw[0]));
-                        r[4].ud[0] = sx(1u << (word(call, r[20].uw[0] + 0x4) & 31));
+                        r[4].ud[0] = sx(1u << (DC_FIELD(CBound, word04, call.ram, r[20].uw[0]) & 31));
                         r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x7150)) & r[4].ud[0];
                         if (r[3].ud[0] != 0)
                         {
@@ -2188,7 +2188,7 @@ namespace dc::game
                             r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                             r[4] = r[20];
                             r[6] = r[18];
-                            r[25].ud[0] = sx(word(call, word(call, r[20].uw[0] + 0x128) + 0xc));
+                            r[25].ud[0] = sx(word(call, DC_FIELD(CBound, vtable, call.ram, r[20].uw[0]) + 0xc));
                             if (call.callGuest(8, r[25].uw[0], 0x13be34))
                                 return;
                         L13be34:
@@ -2203,12 +2203,12 @@ namespace dc::game
                                 if (call.callGuest(8, 0x1217a0, 0x13be60)) // sceVu0AddVector
                                     return;
                             L13be60:
-                                f[0] = word(call, r[20].uw[0] + 0x30);
+                                f[0] = DC_FIELD(CBound, word30, call.ram, r[20].uw[0]);
                                 f[22] = bozo::fadd(call.ctx, f[22], f[0]);
                                 r[23].ud[0] = 1;
                             }
                         }
-                        r[20].ud[0] = sx(word(call, r[20].uw[0]));
+                        r[20].ud[0] = sx(DC_FIELD(CBound, word00, call.ram, r[20].uw[0]));
                     L13be74:
                         if (r[20].ud[0] == 0)
                             break;
@@ -5980,10 +5980,10 @@ namespace dc::game
         if (r[20].ud[0] != 0)
         {
             r[2].ud[0] = 0x2a0000;
-            word(call, r[20].uw[0] + 0x20) = 0x2a1100;
+            DC_FIELD(CCollision, vtable, call.ram, r[20].uw[0]) = 0x2a1100;
             r[2].ud[0] = 0x2a0000;
             r[2].ud[0] = 0x2a10d0;
-            word(call, r[20].uw[0] + 0x20) = r[2].uw[0];
+            DC_FIELD(CCollision, vtable, call.ram, r[20].uw[0]) = r[2].uw[0];
             word(call, r[20].uw[0] + 0x30) = 0;
             word(call, r[20].uw[0] + 0x34) = 0;
             word(call, r[20].uw[0] + 0x38) = 0;
@@ -6236,7 +6236,7 @@ namespace dc::game
                 r[16] = r[2];
             }
             r[4] = r[16];
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0x250) + 0x10));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CFrame, vtable, call.ram, r[16].uw[0]) + 0x10));
             if (call.callGuest(8, r[25].uw[0], 0x127690))
                 return;
         L127690:
@@ -6333,7 +6333,7 @@ namespace dc::game
                 r[16] = r[2];
             }
             r[4] = r[16];
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0x250) + 0x10));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CFrame, vtable, call.ram, r[16].uw[0]) + 0x10));
             if (call.callGuest(8, r[25].uw[0], 0x127780))
                 return;
         L127780:
@@ -6342,7 +6342,7 @@ namespace dc::game
             if (call.callGuest(8, 0x128eb0, 0x127790)) // C::__as
                 return;
         L127790:
-            r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x138));
+            r[17].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[17].uw[0]));
             goto L1277c4;
             for (;;)
             {
@@ -6360,7 +6360,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x128080, 0x1277bc)) // CFrame::SetParent
                     return;
             L1277bc:
-                r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x13c));
+                r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
             L1277c4:
                 if (r[17].ud[0] == 0)
                     break;

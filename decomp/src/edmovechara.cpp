@@ -2470,7 +2470,7 @@ namespace dc::game
                             if (r[19].ud[0] == 0)
                                 goto L16c080;
                         }
-                        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x50));
+                        r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
                         r[23].ud[0] = sx(word(call, r[2].uw[0] + 0x1c));
                         r[4] = r[23];
                         if (call.callGuest(8, 0x1732e0, 0x16bfa8)) // EdCheckGetItem
@@ -2478,14 +2478,14 @@ namespace dc::game
                     L16bfa8:
                         if (r[2].ud[0] == 0)
                         {
-                            r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x50));
+                            r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
                             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
                             r[5].ud[0] = 1;
                             if (call.callGuest(8, 0x178090, 0x16bfc4)) // EdSetMapFlag
                                 return;
                         L16bfc4:
                             r[20].ud[0] = sx(0xffffffff);
-                            r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x50));
+                            r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
                             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x1c));
                             if (call.callGuest(8, 0x2255d0, 0x16bfd8)) // GetAddAttachItem
                                 return;
@@ -2500,14 +2500,14 @@ namespace dc::game
                                 r[2].ud[0] = call.ctx->hi;
                                 r[20].ud[0] = sx(r[2].uw[0] + 0x1);
                             }
-                            r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x50));
+                            r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
                             r[4] = r[23];
                             r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
                             r[6] = r[20];
                             if (call.callGuest(8, 0x1730a0, 0x16c018))
                                 return;
                         L16c018:
-                            r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x50));
+                            r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
                             r[4] = r[23];
                             r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
                             r[6] = r[20];
@@ -4697,13 +4697,13 @@ namespace dc::game
         {
             r[18] = {};
             r[21].ud[0] = 3;
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x60));
+            r[3].ud[0] = sx(DC_FIELD(EdEventInfo, npcDraw, call.ram, r[17].uw[0]));
             if (r[3].ud[0] == 0)
             {
                 r[3].ud[0] = sx(0xfffffffe);
                 r[21].ud[0] = r[21].ud[0] & r[3].ud[0];
             }
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x64));
+            r[3].ud[0] = sx(DC_FIELD(EdEventInfo, npcDrawShadow, call.ram, r[17].uw[0]));
             if (r[3].ud[0] == 0)
             {
                 r[3].ud[0] = sx(0xfffffffd);
@@ -4795,7 +4795,7 @@ namespace dc::game
                                 return;
                         L1727d0:
                             r[4] = r[30];
-                            r[25].ud[0] = sx(word(call, word(call, r[30].uw[0] + 0xa0) + 0xac));
+                            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[30].uw[0]) + 0xac));
                             if (call.callGuest(8, r[25].uw[0], 0x1727e4))
                                 return;
                         }
@@ -4984,7 +4984,7 @@ namespace dc::game
                         return;
                 L172a58:
                     r[4] = r[18];
-                    r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0xac));
+                    r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0xac));
                     if (call.callGuest(8, r[25].uw[0], 0x172a6c))
                         return;
                 }

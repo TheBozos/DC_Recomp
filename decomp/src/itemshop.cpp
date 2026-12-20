@@ -2067,9 +2067,9 @@ namespace dc::game
             if (r[2].ud[0] == 0)
             {
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x8)));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x1)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, byte4361, call.ram, r[5].uw[0] + 0x1)));
                 r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                byte(call, r[5].uw[0] + 0x1) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(CDngStatusData, byte4361, call.ram, r[5].uw[0] + 0x1) = static_cast<uint8_t>(r[2].uw[0]);
             }
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1e7bec:
@@ -4837,7 +4837,7 @@ namespace dc::game
         }
         else
         {
-            half(call, r[5].uw[0] + 0x4346) = static_cast<uint16_t>(r[4].uw[0]);
+            DC_FIELD(CDngStatusData, money, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
         }
         r[1].ud[0] = 0x1d90000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).shopId));
@@ -6048,7 +6048,7 @@ namespace dc::game
                     {
                         goto L1ee814;
                     }
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x12)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, count, call.ram, r[3].uw[0])));
                     word(call, call.sp() + 0x188) = r[2].uw[0];
                     goto L1ee814;
                 }
@@ -6827,7 +6827,7 @@ namespace dc::game
                                         }
                                         else
                                         {
-                                            half(call, r[5].uw[0] + 0x4346) = static_cast<uint16_t>(r[4].uw[0]);
+                                            DC_FIELD(CDngStatusData, money, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                                         }
                                         r[2].ud[0] = static_cast<uint64_t>(sd(r[16].ud[0] << 48) >> 48);
                                         r[2].ud[0] = sx(r[19].uw[0] + (r[2].uw[0] << 2));
@@ -7061,7 +7061,7 @@ namespace dc::game
                                             else
                                             {
                                                 r[2].ud[0] = sx(r[4].uw[0] + (0 - r[17].uw[0]));
-                                                half(call, r[5].uw[0] + 0x4346) = static_cast<uint16_t>(r[2].uw[0]);
+                                                DC_FIELD(CDngStatusData, money, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                                             }
                                             r[4] = {};
                                             r[5] = {};

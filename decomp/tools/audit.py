@@ -69,9 +69,21 @@ def formed(body):
 def members(records_h):
     """type -> {field: offset}: every view's fields (their offsetof asserts)."""
     out = {}
-    for t, f, o in re.findall(r'static_assert\(offsetof\((\w+), (\w+)\) == 0x([0-9a-fA-F]+)\);',
-                              open(records_h, encoding='utf-8').read()):
+    text = open(records_h, encoding='utf-8').read()
+    for t, f, o in re.findall(r'static_assert\(offsetof\((\w+), (\w+)\) == 0x([0-9a-fA-F]+)\);', text):
         out.setdefault(t, {})[f] = int(o, 16)
+    # a member that is another view's object: that view's fields through it (`chara.vtable`, `charas[2].posX`)
+    sizes = {t: int(s, 16) for t, s in re.findall(r'static_assert\(sizeof\((\w+)\) == 0x([0-9A-Fa-f]+)\)', text)}
+    for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
+        for f in re.finditer(r'^\s+(\w+) (\w+)(?:\[(\d+)\])?; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
+            if f.group(1) not in out or f.group(1) not in sizes:
+                continue
+            at = int(f.group(4), 16)
+            for k in range(int(f.group(3) or 1)):
+                name = f'{f.group(2)}[{k}]' if f.group(3) else f.group(2)
+                for sf, so in list(out[f.group(1)].items()):
+                    if '.' not in sf:
+                        out.setdefault(m.group(1), {})[f'{name}.{sf}'] = at + k * sizes[f.group(1)] + so
     return out
 
 
@@ -115,8 +127,8 @@ def main(src_dir, gen_dir):
     bodies = generated(gen_dir)
     typed = views(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
     layout = members(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
-    dc_field = re.compile(r'\bDC_FIELD\((\w+), (\w+), call\.ram, ')
-    dc_member = re.compile(r'\bDC_MEMBER\((\w+), (\w+), call\.ram, (?:r\[\d+\]\.uw\[0\]|call\.arg\(\d\))(?: \+ 0x([0-9a-f]+))?\)')
+    dc_field = re.compile(r'\bDC_FIELD\((\w+), ([\w.\[\]]+), call\.ram, ')
+    dc_member = re.compile(r'\bDC_MEMBER\((\w+), ([\w.\[\]]+), call\.ram, (?:r\[\d+\]\.uw\[0\]|call\.arg\(\d\))(?: ([-+]) 0x([0-9a-f]+))?\)')
     view_ref = re.compile(r'\b(%s)\(call\.ram(?:, (\d+))?\)\.(\w+)' % '|'.join(sorted(typed, key=len, reverse=True)))
     # every code address the generated code knows (bodies and resume labels): a routine may pass another's
     labels = {int(x, 16) for body in bodies.values() for x in re.findall(r'case 0x([0-9a-f]+)u:', body)}
@@ -182,10 +194,11 @@ def main(src_dir, gen_dir):
                     findings.append(f'member {where}: {t}::{f} ' + ('(no such member)' if o is None else f'{o:#x}'))
             # DC_MEMBER: the address as the original forms it (its offset one the original takes), the member one the
             # type has
-            for t, f, x in sorted(set(dc_member.findall(code))):
-                o = int(x, 16) if x else 0
-                if f not in layout.get(t, {}) or o not in taken:
-                    findings.append(f'member {where}: {t}::{f} at + {o:#x}')
+            # (a negative offset is the original's 32-bit immediate: - 0x4214 is + 0xffffbdec)
+            for t, f, sign, x in sorted(set(dc_member.findall(code))):
+                o = (int(x, 16) if x else 0) * (-1 if sign == '-' else 1)
+                if f not in layout.get(t, {}) or o & 0xffffffff not in taken:
+                    findings.append(f'member {where}: {t}::{f} at {o:+#x}')
             for x in sorted(values):
                 if (0x100000 <= x < 0x20000000 and x not in known and x not in labels
                         and not any(lo <= x < hi for lo, hi in HARDWARE)):

@@ -2403,7 +2403,7 @@ namespace dc::game
         else
         {
             r[2] = {};
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
             r[3].ud[0] = sd(r[5].ud[0]) < 91 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {

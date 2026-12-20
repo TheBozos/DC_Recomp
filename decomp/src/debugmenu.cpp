@@ -898,7 +898,7 @@ namespace dc::game
                 }
                 r[5].ud[0] = sx(world().nowDngMap);
                 r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+                r[6].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
                 r[4].ud[0] = sx(w.dunEventMan);
                 if (call.callGuest(8, 0x1ccf40, 0x1b4c60)) // CDungeonEventMan::SetupEvent
                     return;

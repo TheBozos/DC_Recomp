@@ -616,12 +616,12 @@ namespace dc::game
         for (;;)
         {
         L1432ac:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+            r[3].ud[0] = sx(DC_MEMBER(CWater, cornerX, call.ram, r[6].uw[0]));
+            r[2].ud[0] = sx(DC_MEMBER(CWater, cornerY, call.ram, r[6].uw[0] + 0x4));
             r[6].ud[0] = sx(r[6].uw[0] + 0x8);
             r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
+            DC_MEMBER(CWater, cornerX, call.ram, r[5].uw[0]) = r[3].uw[0];
+            DC_MEMBER(CWater, cornerY, call.ram, r[5].uw[0] + 0x4) = r[2].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x8);
             if (sd(r[4].ud[0]) <= 0)
                 break;

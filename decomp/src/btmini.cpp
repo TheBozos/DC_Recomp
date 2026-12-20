@@ -3173,7 +3173,7 @@ namespace dc::game
             if (r[16].ud[0] == 0)
                 goto L1d1378;
         }
-        byte(call, r[4].uw[0]) = static_cast<uint8_t>(r[18].uw[0]);
+        DC_MEMBER(CDngStatusData, chara, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[18].uw[0]);
         r[17].ud[0] = sx(r[18].uw[0] << 2);
         r[2].ud[0] = 0x280000;
         r[2].ud[0] = sx(0x27e7b0u + r[17].uw[0]);

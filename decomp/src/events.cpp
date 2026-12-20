@@ -341,19 +341,19 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x439c) = 0;
+        DC_MEMBER(DngMap, treasureBoxTop0, call.ram, r[1].uw[0] - 0x439c) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4398) = 0;
+        DC_MEMBER(DngMap, treasureBoxModel0, call.ram, r[1].uw[0] - 0x4398) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4394) = 0;
+        DC_MEMBER(DngMap, treasureBoxCollision, call.ram, r[1].uw[0] - 0x4394) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4390) = 0;
+        DC_MEMBER(DngMap, treasureBoxTop1, call.ram, r[1].uw[0] - 0x4390) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x438c) = 0;
+        DC_MEMBER(DngMap, treasureBoxModel1, call.ram, r[1].uw[0] - 0x438c) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4388) = 0;
+        DC_MEMBER(DngMap, treasureBoxCollision1, call.ram, r[1].uw[0] - 0x4388) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4384) = 0;
+        DC_MEMBER(DngMap, nearWaterModel, call.ram, r[1].uw[0] - 0x4384) = 0;
         r[16] = {};
         goto L1cc570;
         for (;;)
@@ -381,7 +381,7 @@ namespace dc::game
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1cc5a0:
             r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-            r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x4280))) ? 1 : 0;
+            r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280))) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x1cc588))
@@ -513,7 +513,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x43a0) = 0;
+        DC_MEMBER(DngMap, treasureBoxCount, call.ram, r[1].uw[0] - 0x43a0) = 0;
         r[5] = {};
         goto L1cc7ac;
         for (;;)
@@ -531,7 +531,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4280) = 0;
+        DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) = 0;
         r[5] = {};
         goto L1cc7f0;
         for (;;)
@@ -1197,7 +1197,7 @@ namespace dc::game
         {
         L18401c:
             r[21] = {};
-            r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x10));
+            r[3].ud[0] = sx(DC_FIELD(EditPartFunction, kind, call.ram, r[20].uw[0]));
             r[2].ud[0] = 0x14;
             if (r[3].ud[0] == r[2].ud[0])
                 goto L184228;
@@ -2084,19 +2084,19 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x439c) = 0;
+        DC_MEMBER(DngMap, treasureBoxTop0, call.ram, r[1].uw[0] - 0x439c) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4398) = 0;
+        DC_MEMBER(DngMap, treasureBoxModel0, call.ram, r[1].uw[0] - 0x4398) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4394) = 0;
+        DC_MEMBER(DngMap, treasureBoxCollision, call.ram, r[1].uw[0] - 0x4394) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4390) = 0;
+        DC_MEMBER(DngMap, treasureBoxTop1, call.ram, r[1].uw[0] - 0x4390) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x438c) = 0;
+        DC_MEMBER(DngMap, treasureBoxModel1, call.ram, r[1].uw[0] - 0x438c) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4388) = 0;
+        DC_MEMBER(DngMap, treasureBoxCollision1, call.ram, r[1].uw[0] - 0x4388) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4384) = 0;
+        DC_MEMBER(DngMap, nearWaterModel, call.ram, r[1].uw[0] - 0x4384) = 0;
         r[16] = {};
         goto L1cc1d4;
         for (;;)
@@ -2124,7 +2124,7 @@ namespace dc::game
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1cc204:
             r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x4280))) ? 1 : 0;
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280))) ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x1cc1ec))
@@ -2262,7 +2262,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x43a0) = 0;
+        DC_MEMBER(DngMap, treasureBoxCount, call.ram, r[1].uw[0] - 0x43a0) = 0;
         r[5] = {};
         goto L1cc424;
         for (;;)
@@ -2280,7 +2280,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x4280) = 0;
+        DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) = 0;
         r[5] = {};
         goto L1cc468;
         for (;;)
@@ -4738,7 +4738,7 @@ namespace dc::game
         r[5].ud[0] = r[3].ud[0] << 32;
         r[3].ud[0] = 0x28000000;
         r[3].ud[0] = r[6].ud[0] | (r[3].ud[0] | r[5].ud[0]);
-        dword(call, r[4].uw[0]) = r[3].ud[0];
+        DC_FIELD(GsTex0Reg, value, call.ram, r[4].uw[0]) = r[3].ud[0];
         return;
     }
     DC_REPLACED(0x12f130);
@@ -4769,7 +4769,7 @@ namespace dc::game
         r[5].ud[0] = r[3].ud[0] << 32;
         r[3].ud[0] = 0x28000000;
         r[3].ud[0] = r[6].ud[0] | (r[3].ud[0] | r[5].ud[0]);
-        dword(call, r[4].uw[0]) = r[3].ud[0];
+        DC_FIELD(GsTex0Reg, value, call.ram, r[4].uw[0]) = r[3].ud[0];
         return;
     }
     DC_REPLACED(0x12f1a0);

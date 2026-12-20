@@ -284,7 +284,7 @@ namespace dc::game
             r[4] = r[17];
             r[9] = r[2];
             r[10] = {};
-            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0xbc));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]) + 0xbc));
             if (call.callGuest(8, r[25].uw[0], 0x18c650))
                 return;
         L18c650:
@@ -295,7 +295,7 @@ namespace dc::game
             word(call, r[17].uw[0] + 0x1470) = r[2].uw[0];
             word(call, r[17].uw[0] + 0x1474) = r[2].uw[0];
             r[2].ud[0] = 0x43000000;
-            word(call, r[17].uw[0] + 0xcec) = r[2].uw[0];
+            DC_FIELD(CCharacter, ambientAlpha, call.ram, r[17].uw[0]) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0x40);
             if (call.callGuest(8, 0x127d40, 0x18c684)) // C::__ct
                 return;
@@ -316,7 +316,7 @@ namespace dc::game
             if (call.callGuest(8, 0x138370, 0x18c6c8)) // CCharacter::SetMotionCamera
                 return;
         L18c6c8:
-            r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xbc));
+            r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[17].uw[0]));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x40);

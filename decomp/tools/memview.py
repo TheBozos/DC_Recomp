@@ -46,6 +46,18 @@ def layouts():
             fields[int(f.group(3), 16)] = (f.group(2), int(f.group(1)) // 8)
         size = re.search(r'static_assert\(sizeof\(' + m.group(1) + r'\) == 0x([0-9A-Fa-f]+)\)', text)
         out[m.group(1)] = (int(size.group(1), 16) if size else None, fields)
+    # a view's member that is another view's object (`CCharacter chara; // + 0x10`, `CCharacter charas[8]; // + 0x11C0`):
+    # that view's members, at their offsets inside it, named through it (`chara.vtable`, `charas[2].posX`)
+    for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
+        for f in re.finditer(r'^\s+(\w+) (\w+)(?:\[(\d+)\])?; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
+            sub = out.get(f.group(1))
+            if not sub or not sub[0] or f.group(1).startswith('uint'):
+                continue
+            at, n = int(f.group(4), 16), int(f.group(3) or 1)
+            for k in range(n):
+                name = f'{f.group(2)}[{k}]' if f.group(3) else f.group(2)
+                for so, (sf, w) in sub[1].items():
+                    out[m.group(1)][1][at + k * sub[0] + so] = (f'{name}.{sf}', w)
     return out
 
 
@@ -66,7 +78,7 @@ def routines(lines):
     return out
 
 
-BASE = r'(?:r\[(?P<r{0}>\d+)\]\.uw\[0\]|call\.arg\((?P<a{0}>\d)\))(?: \+ 0x(?P<o{0}>[0-9a-f]+))?'
+BASE = r'(?:r\[(?P<r{0}>\d+)\]\.uw\[0\]|call\.arg\((?P<a{0}>\d)\))(?: (?P<s{0}>[-+]) 0x(?P<o{0}>[0-9a-f]+))?'
 ACC = re.compile(r'\b(?P<acc>byte|half|word|dword)\(call, ' + BASE.format(1) + r'\)'
                  r'|\*Ptr<(?P<u>u?)int(?P<bits>8|16|32|64)_t>\{call\.ram, ' + BASE.format(2) + r'\}'
                  r'|\b(?P<sx>sbyte|shalf)\(call, ' + BASE.format(3) + r'\)')  # a file's sign-extending reads
@@ -125,7 +137,7 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
             r = 4 + int(m.group('a' + g)) if m.group('a' + g) else int(m.group('r' + g))
             if not ((r == entry and this4) or (r in saved and k > saved[r]) or (r in loaded and k > loaded[r])):
                 return m.group(0)
-            o = int(m.group('o' + g) or '0', 16)
+            o = int(m.group('o' + g) or '0', 16) * (-1 if m.group('s' + g) == '-' else 1)
             hit = fields.get(o)
             if m.group('acc'):
                 w, signed = W[m.group('acc')], False

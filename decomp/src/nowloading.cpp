@@ -1059,20 +1059,20 @@ namespace dc::game
                 return;
         }
     L1548b8:
-        r[5].ud[0] = half(call, r[16].uw[0]);
+        r[5].ud[0] = static_cast<uint16_t>(DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]));
         r[3].ud[0] = (r[5].ud[0] & sx(0xffffc000)) | (r[18].ud[0] & 0x3fff);
         half(call, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         r[5].ud[0] = byte(call, r[16].uw[0] + 0x4);
         r[4].ud[0] = 0 + 0x4;
         r[3].ud[0] = (r[5].ud[0] & sx(0xfffffffb)) | r[4].ud[0];
         byte(call, r[16].uw[0] + 0x4) = static_cast<uint8_t>(r[3].uw[0]);
-        r[6].ud[0] = dword(call, r[16].uw[0]);
+        r[6].ud[0] = DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]);
         r[5].ud[0] = (static_cast<uint64_t>(sd(r[17].ud[0] << 32) >> 32) & 0x3fff) << 37;
         r[3].ud[0] = 0xfffffffffff80000ull;
         r[4].ud[0] = (r[3].ud[0] | 0x1f) << 32;
         r[3].ud[0] = 0xffff;
         r[3].ud[0] = (r[6].ud[0] & (((r[3].ud[0] << 16) | 0xffff) | r[4].ud[0])) | r[5].ud[0];
-        dword(call, r[16].uw[0]) = r[3].ud[0];
+        DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]) = r[3].ud[0];
     out:
         call.close(0xb0, saves);
     }
@@ -1177,20 +1177,20 @@ namespace dc::game
                 return;
         }
     L154a98:
-        r[5].ud[0] = half(call, r[16].uw[0]);
+        r[5].ud[0] = static_cast<uint16_t>(DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]));
         r[3].ud[0] = (r[5].ud[0] & sx(0xffffc000)) | (r[18].ud[0] & 0x3fff);
         half(call, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         r[5].ud[0] = byte(call, r[16].uw[0] + 0x4);
         r[4].ud[0] = 0 + 0x4;
         r[3].ud[0] = (r[5].ud[0] & sx(0xfffffffb)) | r[4].ud[0];
         byte(call, r[16].uw[0] + 0x4) = static_cast<uint8_t>(r[3].uw[0]);
-        r[6].ud[0] = dword(call, r[16].uw[0]);
+        r[6].ud[0] = DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]);
         r[5].ud[0] = (static_cast<uint64_t>(sd(r[17].ud[0] << 32) >> 32) & 0x3fff) << 37;
         r[3].ud[0] = 0xfffffffffff80000ull;
         r[4].ud[0] = (r[3].ud[0] | 0x1f) << 32;
         r[3].ud[0] = 0xffff;
         r[3].ud[0] = (r[6].ud[0] & (((r[3].ud[0] << 16) | 0xffff) | r[4].ud[0])) | r[5].ud[0];
-        dword(call, r[16].uw[0]) = r[3].ud[0];
+        DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]) = r[3].ud[0];
     out:
         call.close(0xb0, saves);
     }

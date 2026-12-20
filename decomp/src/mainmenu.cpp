@@ -1903,7 +1903,7 @@ namespace dc::game
             }
         }
     waku:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x1c) + 0x4a);
+        r[4].ud[0] = sx(DC_FIELD(MenuIconInfo, iconWidth, call.ram, r[16].uw[0]) + 0x4a);
         r[3].ud[0] = sx(w.battleMenuCursor << 3);
         r[2].ud[0] = 0x41000000;
         f[0] = 0x41000000; // 8.0f
@@ -7676,17 +7676,17 @@ namespace dc::game
         r[16] = r[2];
         if (r[16].ud[0] != 0)
         {
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
-            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+            r[4].ud[0] = sx(DC_FIELD(MenuIconInfo, frameU, call.ram, r[16].uw[0]));
+            r[5].ud[0] = sx(DC_FIELD(MenuIconInfo, frameV, call.ram, r[16].uw[0]));
             dword(call, call.sp() + 0xc8) = dword(call, call.gpRelative(-0x7648));
             r[2].ud[0] = sx((r[18].uw[0] << 2) + call.sp());
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xc8)));
             r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xca)));
             if (r[18].ud[0] != 0)
             {
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
-                r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+                r[4].ud[0] = sx(DC_FIELD(MenuIconInfo, frameSelU, call.ram, r[16].uw[0]));
+                r[5].ud[0] = sx(DC_FIELD(MenuIconInfo, frameSelV, call.ram, r[16].uw[0]));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(MenuIconInfo, selectedIcon, call.ram, r[16].uw[0])));
                 if (r[19].ud[0] == r[2].ud[0])
                 {
                     r[3].ud[0] = 0x38;
@@ -7725,16 +7725,16 @@ namespace dc::game
                 r[21].ud[0] = sx(r[21].uw[0] + 0x40);
                 r[20].ud[0] = sx(r[20].uw[0] - 0x1);
             }
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x1c));
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
-            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x14));
+            r[4].ud[0] = sx(DC_FIELD(MenuIconInfo, iconHeight, call.ram, r[16].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(MenuIconInfo, iconWidth, call.ram, r[16].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(MenuIconInfo, iconV, call.ram, r[16].uw[0]));
+            r[5].ud[0] = sx(DC_FIELD(MenuIconInfo, iconU, call.ram, r[16].uw[0]));
             word(call, call.sp() + 0xb0) = r[5].uw[0];
             word(call, call.sp() + 0xb4) = r[2].uw[0];
             word(call, call.sp() + 0xb8) = r[3].uw[0];
             word(call, call.sp() + 0xbc) = r[4].uw[0];
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x20) - 0x1);
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x1c));
+            r[3].ud[0] = sx(DC_FIELD(MenuIconInfo, iconHeight, call.ram, r[16].uw[0]) - 0x1);
+            r[2].ud[0] = sx(DC_FIELD(MenuIconInfo, iconWidth, call.ram, r[16].uw[0]));
             word(call, call.sp() + 0xa0) = r[21].uw[0];
             word(call, call.sp() + 0xa4) = r[20].uw[0];
             word(call, call.sp() + 0xa8) = r[2].uw[0];

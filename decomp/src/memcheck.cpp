@@ -770,13 +770,13 @@ namespace dc::game
             if (call.checkpoint(32, 0x14305c))
                 return;
         }
-        f[2] = DC_FIELD(CCharacter, tintG, call.ram, r[16].uw[0]);
-        f[1] = DC_FIELD(CCharacter, tintB, call.ram, r[16].uw[0]);
-        f[0] = DC_FIELD(CCharacter, tintW, call.ram, r[16].uw[0]);
-        DC_FIELD(CCharacter, tintR, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, tintR, call.ram, r[16].uw[0]);
-        DC_FIELD(CCharacter, tintG, call.ram, r[17].uw[0]) = f[2];
-        DC_FIELD(CCharacter, tintB, call.ram, r[17].uw[0]) = f[1];
-        DC_FIELD(CCharacter, tintW, call.ram, r[17].uw[0]) = f[0];
+        f[2] = DC_FIELD(CCharacter, tint[1], call.ram, r[16].uw[0]);
+        f[1] = DC_FIELD(CCharacter, tint[2], call.ram, r[16].uw[0]);
+        f[0] = DC_FIELD(CCharacter, tint[3], call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, tint[0], call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, tint[0], call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, tint[1], call.ram, r[17].uw[0]) = f[2];
+        DC_FIELD(CCharacter, tint[2], call.ram, r[17].uw[0]) = f[1];
+        DC_FIELD(CCharacter, tint[3], call.ram, r[17].uw[0]) = f[0];
         f[2] = DC_FIELD(CCharacter, ambientAddG, call.ram, r[16].uw[0]);
         f[1] = DC_FIELD(CCharacter, ambientAddB, call.ram, r[16].uw[0]);
         f[0] = DC_FIELD(CCharacter, ambientAlpha, call.ram, r[16].uw[0]);

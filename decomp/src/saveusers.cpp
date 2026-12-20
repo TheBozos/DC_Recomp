@@ -5923,7 +5923,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x2103a8)) // fptosi
             return;
     L2103a8:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(MenuIconInfo, selectedIcon, call.ram, r[16].uw[0])));
         r[4] = r[18];
         r[5] = r[2];
         r[7].ud[0] = 1;

@@ -3057,7 +3057,7 @@ namespace dc::game
             r[2].ud[0] = 1;
             if (r[3].ud[0] == r[2].ud[0])
             {
-                half(call, r[4].uw[0]) = static_cast<uint16_t>(0xffffffff);
+                DC_ELEMENT(CDngStatusData, slotItems, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0xffffffff); // the slot (1 to 3) emptied
                 r[2].ud[0] = sx(world().dunItemSlot);
                 r[2].ud[0] = sx((r[2].uw[0] << 1) + r[5].uw[0]);
                 DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[2].uw[0] + 0x6) = static_cast<uint16_t>(0);
@@ -3716,7 +3716,7 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 if (r[3].ud[0] == r[2].ud[0])
                 {
-                    half(call, r[4].uw[0]) = static_cast<uint16_t>(0xffffffff);
+                    DC_ELEMENT(CDngStatusData, slotItems, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0xffffffff); // the slot (1 to 3) emptied
                     r[2].ud[0] = sx(w.dunItemSlot);
                     r[2].ud[0] = sx((r[2].uw[0] << 1) + r[5].uw[0]);
                     DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[2].uw[0] + 0x6) = static_cast<uint16_t>(0);

@@ -4667,7 +4667,7 @@ namespace dc::game
             if (sd(r[4].ud[0]) < 0)
             {
                 r[3].ud[0] = sx(r[17].uw[0] + (((r[2].uw[0] << 3) + r[2].uw[0]) << 4));
-                byte(call, r[3].uw[0]) = static_cast<uint8_t>(0);
+                DC_ELEMENT(VillagerInfo, name, call.ram, r[3].uw[0]) = static_cast<uint8_t>(0); // villager i's name cleared when chosen[i] is empty (-1)
             }
             else
             {
@@ -4735,7 +4735,7 @@ namespace dc::game
         if (r[1].ud[0] != 0)
         {
             r[3].ud[0] = sx(r[17].uw[0] + (((r[2].uw[0] << 3) + r[2].uw[0]) << 4));
-            byte(call, r[3].uw[0]) = static_cast<uint8_t>(0);
+            DC_ELEMENT(VillagerInfo, name, call.ram, r[3].uw[0]) = static_cast<uint8_t>(0); // villager i's name cleared when chosen[i] is empty (-1)
         }
         f[20] = word(call, call.sp());
         call.close(0x40, saves);

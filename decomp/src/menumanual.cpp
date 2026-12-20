@@ -149,7 +149,7 @@ namespace dc::game
         word(call, r[2].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 0x46;
         mes(call, 2);
-        word(call, r[2].uw[0] + 4) = r[3].uw[0];
+        DC_FIELD(ClsMes, y, call.ram, r[2].uw[0]) = r[3].uw[0];
         mes(call, 4);
         r[3].ud[0] = sh(hB(call, kCursor));
         if (sd(r[3].ud[0]) < 0)
@@ -277,12 +277,12 @@ namespace dc::game
         r[3].ud[0] = sx(kMes);
         world().manualMes = r[3].uw[0];
         mes(call, 3);
-        word(call, r[3].uw[0] + 0x16d4) = 0;
+        DC_FIELD(ClsMes, alpha, call.ram, r[3].uw[0]) = 0;
         r[4].ud[0] = 0x10;
         mes(call, 3);
-        word(call, r[3].uw[0] + 0x2c) = 0x10;
+        DC_FIELD(ClsMes, word2C, call.ram, r[3].uw[0]) = 0x10;
         mes(call, 3);
-        word(call, r[3].uw[0] + 0x30) = 0x10;
+        DC_FIELD(ClsMes, word30, call.ram, r[3].uw[0]) = 0x10;
         r[3].ud[0] = sx(wA(call, 0x52b0));
         wB(call, kText) = r[3].uw[0];
         r[3].ud[0] = sx(wA(call, 0x2330));
@@ -407,32 +407,34 @@ namespace dc::game
         {
             const uint32_t m = r[17].uw[0];
             r[2].ud[0] = 0x46;
-            word(call, m + 0x18) = 0x46;
+            DC_FIELD(ClsMes, cols, call.ram, m) = 0x46;
             r[2].ud[0] = 0xa;
-            word(call, m + 0x1c) = 0xa;
-            word(call, m + 0x20) = 0;
-            word(call, m + 0x24) = 0;
-            word(call, m + 0x28) = 0;
-            word(call, m + 0x90) = 0;
+            DC_FIELD(ClsMes, rows, call.ram, m) = 0xa;
+            DC_FIELD(ClsMes, lineCount, call.ram, m) = 0;
+            DC_FIELD(ClsMes, textWidthPx, call.ram, m) = 0;
+            DC_FIELD(ClsMes, textHeightPx, call.ram, m) = 0;
+            DC_FIELD(ClsMes, fade, call.ram, m) = 0;
             r[2].ud[0] = 1;
-            word(call, m + 0x94) = 1;
-            f[0] = word(call, m + 0xa8);
-            word(call, m + 0xa4) = f[0];
-            word(call, m + 0xac) = 0;
-            for (uint32_t o = 0xb4; o <= 0xc0; o += 4)
-                word(call, m + o) = 0;
+            DC_FIELD(ClsMes, fadeIn, call.ram, m) = 1;
+            f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, m);
+            DC_FIELD(ClsMes, textSpeed, call.ram, m) = f[0];
+            DC_FIELD(ClsMes, pageEnd, call.ram, m) = 0;
+            DC_FIELD(ClsMes, shownChars, call.ram, m) = 0;
+            DC_FIELD(ClsMes, entriesDone, call.ram, m) = 0;
+            DC_FIELD(ClsMes, pageStart, call.ram, m) = 0;
+            DC_FIELD(ClsMes, pageLast, call.ram, m) = 0;
         }
         r[4] = r[17];
         if (call.callGuest(8, kInitMesWinTbl, 0x234068))
             return;
     tabled:
-        word(call, r[17].uw[0] + 0x16ac) = word(call, r[17].uw[0] + 0x16a8);
-        word(call, r[17].uw[0] + 0x16b0) = 0;
-        word(call, r[17].uw[0] + 0x16b4) = 0;
-        word(call, r[17].uw[0] + 0x16b8) = 0;
-        word(call, r[17].uw[0] + 0x16bc) = 0xffffffff;
+        DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]);
+        DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, pageFrames, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, mesId, call.ram, r[17].uw[0]) = 0xffffffff;
         r[2].ud[0] = 0x80;
-        word(call, r[17].uw[0] + 0x16d4) = 0x80;
+        DC_FIELD(ClsMes, alpha, call.ram, r[17].uw[0]) = 0x80;
         r[4] = r[0];
         for (;;)
         {
@@ -460,17 +462,17 @@ namespace dc::game
             word(call, r[2].uw[0] + 0x1708) = 0;
             r[3].ud[0] = sx(r[3].uw[0] + 1);
         }
-        word(call, r[17].uw[0] + 0x1728) = 0;
-        word(call, r[17].uw[0] + 0x172c) = 0;
+        DC_FIELD(ClsMes, number, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, numberSigned, call.ram, r[17].uw[0]) = 0;
         r[2].ud[0] = 1;
-        word(call, r[17].uw[0] + 0x1730) = 1;
-        word(call, r[17].uw[0] + 0x1734) = 0;
+        DC_FIELD(ClsMes, numberZero, call.ram, r[17].uw[0]) = 1;
+        DC_FIELD(ClsMes, numberNarrow, call.ram, r[17].uw[0]) = 0;
         r[2].ud[0] = sx(0xffffffff);
-        word(call, r[17].uw[0] + 0x1738) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x173c) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x1740) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x1744) = 0;
-        word(call, r[17].uw[0] + 0x1748) = 0;
+        DC_FIELD(ClsMes, extraW, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, extraH, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorY, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(ClsMes, cursorOnly, call.ram, r[17].uw[0]) = 0;
         r[4] = r[0];
         for (;;)
         {
@@ -500,16 +502,16 @@ namespace dc::game
             return;
     font:
         mes(call, 3);
-        word(call, r[3].uw[0] + 8) = r[2].uw[0];
+        DC_FIELD(ClsMes, cellW, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[3].ud[0] = 0x16;
         mes(call, 2);
-        word(call, r[2].uw[0] + 0xc) = 0x16;
+        DC_FIELD(ClsMes, cellH, call.ram, r[2].uw[0]) = 0x16;
         r[3].ud[0] = 0x1a;
         mes(call, 2);
-        word(call, r[2].uw[0] + 0x174c) = 0x1a;
+        DC_FIELD(ClsMes, fontTexture, call.ram, r[2].uw[0]) = 0x1a;
         r[3].ud[0] = sx(wA(call, 0x2340));
         mes(call, 2);
-        word(call, r[2].uw[0] + 0x17b0) = r[3].uw[0];
+        DC_FIELD(ClsMes, glyphBuf, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[4] = r[0];
         for (;;)
         {
@@ -540,10 +542,10 @@ namespace dc::game
     buffered:
         r[3].ud[0] = sx(0xffffffff);
         mes(call, 2);
-        word(call, r[2].uw[0] + 0x16bc) = r[3].uw[0];
+        DC_FIELD(ClsMes, mesId, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 1;
         mes(call, 2);
-        word(call, r[2].uw[0] + 0x98) = 1;
+        DC_FIELD(ClsMes, fitToText, call.ram, r[2].uw[0]) = 1;
         mes(call, 4);
         r[5].ud[0] = 0x64;
         if (call.callGuest(8, kMakeMesWin, 0x234218))
@@ -692,9 +694,9 @@ namespace dc::game
         wA(call, 0x5250) = r[3].uw[0];
         wA(call, 0x3ba8) = 0;
         mes(call, 4);
-        word(call, r[4].uw[0] + 0x1740) = r[3].uw[0];
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[4].uw[0]) = r[3].uw[0];
         mes(call, 3);
-        word(call, r[3].uw[0] + 0x98) = 0;
+        DC_FIELD(ClsMes, fitToText, call.ram, r[3].uw[0]) = 0;
         call.close(0x20, saves);
     }
     DC_RESUMES(0x234490, 0x2344d8);
@@ -871,7 +873,7 @@ namespace dc::game
             {
                 r[2].ud[0] = sx(word(call, r[19].uw[0]));
                 mes(call, 3);
-                word(call, r[3].uw[0] + 0x1740) = r[2].uw[0];
+                DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = r[2].uw[0];
                 r[2].ud[0] = sx(0xffffffff);
                 wA(call, 0x5250) = r[2].uw[0];
             }
@@ -988,7 +990,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         wA(call, 0x5250) = r[2].uw[0];
         mes(call, 3);
-        word(call, r[3].uw[0] + 0x1740) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = r[2].uw[0];
         pad(call, 0x204a);
         if (call.callGuest(8, kPadPushed, 0x23490c))
             return;
@@ -1184,7 +1186,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         wA(call, 0x5250) = r[2].uw[0];
         mes(call, 3);
-        word(call, r[3].uw[0] + 0x1740) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[2].ud[0] = sx(wB(call, kTimer));
         r[2].ud[0] = sx(r[2].uw[0] + 1);
         wB(call, kTimer) = r[2].uw[0];
@@ -1207,7 +1209,7 @@ namespace dc::game
         r[2].ud[0] = sx(0xffffffff);
         wA(call, 0x5250) = r[2].uw[0];
         mes(call, 3);
-        word(call, r[3].uw[0] + 0x1740) = r[2].uw[0];
+        DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[2].ud[0] = sx(wB(call, kTimer));
         wB(call, kTimer) = r[2].uw[0] + 1;
         r[2].ud[0] = sx(wB(call, kTimer));

@@ -335,7 +335,7 @@ namespace dc::game
             {
             L18acc0:
                 r[3].ud[0] = sx((r[16].uw[0] << 2) + r[18].uw[0]);
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
+                r[4].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, r[3].uw[0] + 0x8));
                 if (r[4].ud[0] != 0)
                 {
                     r[5] = r[17];
@@ -397,7 +397,7 @@ namespace dc::game
             for (;;)
             {
             L18ad74:
-                r[3].ud[0] = sx(word(call, ((r[6].uw[0] << 2) + r[4].uw[0]) + 0x8));
+                r[3].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, ((r[6].uw[0] << 2) + r[4].uw[0]) + 0x8));
                 if (r[3].ud[0] != 0)
                 {
                     word(call, r[5].uw[0]) = word(call, r[3].uw[0] + 0x210);
@@ -503,7 +503,7 @@ namespace dc::game
         r[17] = {};
         goto L18aeec;
     L18aec8:
-        r[3].ud[0] = sx(word(call, ((r[17].uw[0] << 2) + r[4].uw[0]) + 0x8));
+        r[3].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, ((r[17].uw[0] << 2) + r[4].uw[0]) + 0x8));
         if (r[3].ud[0] != 0)
         {
             r[16] = r[3];
@@ -528,7 +528,7 @@ namespace dc::game
             {
             L18af0c:
                 r[3].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
+                r[4].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, r[3].uw[0] + 0x8));
                 if (r[4].ud[0] != 0)
                 {
                     r[5] = r[16];
@@ -568,7 +568,7 @@ namespace dc::game
         {
         L18af80:
             r[3].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
+            r[4].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, r[3].uw[0] + 0x8));
             if (r[4].ud[0] != 0)
             {
                 if (call.callGuest(8, 0x1281a0, 0x18af9c)) // C::DeleteReference
@@ -623,7 +623,7 @@ namespace dc::game
             {
             L18b030:
                 r[3].ud[0] = sx((r[20].uw[0] << 2) + r[19].uw[0]);
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
+                r[4].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, r[3].uw[0] + 0x8));
                 if (r[4].ud[0] != 0)
                 {
                     r[5] = r[18];

@@ -235,7 +235,7 @@ ALIAS = {'CRect<i>': 'IntRect', 'ED_EVENT_POINT': 'EdEventPoint', 'EDIT_OBJECT_T
          'MOTION_INFO': 'MotionInfo', 'MOTION_STATE': 'MotionState', 'Mot_List': 'MotionKeyList',
          'NAME_TREE': 'NameTree', 'OBJ_HANDLE': 'ObjectHandle', 'PAD_STATUS': 'PadStatus',
          'PERSONAL_BOARD': 'PersonalBoard', 'RECT': 'ScreenRect', 'RS_PROG_HEADER': 'ScriptProgramHeader',
-         'RS_STACKDATA': 'ScriptStackData', 'MG_SPRITE': 'MgSprite', 'SPRITE_TABLE': 'SpriteTableEntry', 'RenderInfo': 'MgRenderInfo', 'SHOP_ITEMLIST': 'ShopListItem',
+         'RS_STACKDATA': 'ScriptStackData', 'MG_SPRITE': 'MgSprite', 'MENU_ICON_INFO': 'MenuIconInfo', 'SPRITE_TABLE': 'SpriteTableEntry', 'RenderInfo': 'MgRenderInfo', 'SHOP_ITEMLIST': 'ShopListItem',
          'SND_SE_SEQ': 'SeSequence', 'TM2_head': 'Tim2Header', 'VILLAGER_INFO': 'VillagerInfo',
          'WEAPON_HAVE': 'WeaponHave', 'WEP_BUILDUP_INFO': 'WeaponBuildUpList', 'funcdata': 'ScriptFunction', 'ACT_SEQ': 'ActSeq', 'CDranMapField': 'DranMapField', 'vmcode_t': 'ScriptInstruction',
          'input_str': 'InputText', 'sceGsAlpha': 'GsAlphaReg', 'sceGsTest': 'GsTestReg', 'sceGsTex0': 'GsTex0Reg',

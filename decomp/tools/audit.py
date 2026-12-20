@@ -241,7 +241,7 @@ def main(src_dir, gen_dir):
             # DC_ELEMENT: an array member's element (the member an array of the type's), at an offset the original takes
             for t, f, sign, x in sorted(set(macro_uses(code, 'DC_ELEMENT'))):
                 o = (int(x, 16) if x else 0) * (-1 if sign == '-' else 1)
-                if not re.search(r'\b\w+ %s\[\d+\]; // \+ 0x' % re.escape(f), struct_text.get(t, '')) or \
+                if not re.search(r'\b\w+ %s\[(?:0x[0-9a-fA-F]+|\d+)\]; // \+ 0x' % re.escape(f), struct_text.get(t, '')) or \
                         not split_ok(o):
                     findings.append(f'element {where}: {t}::{f} at {o:+#x}')
             # (a negative offset is the original's 32-bit immediate: - 0x4214 is + 0xffffbdec)

@@ -3421,7 +3421,7 @@ namespace dc::game
             return;
     L2118e0:
         r[17] = r[2];
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x1c) + 0x4a);
+        r[4].ud[0] = sx(DC_FIELD(MenuIconInfo, iconWidth, call.ram, r[2].uw[0]) + 0x4a);
         f[12] = bozo::fadd(call.ctx, 0x41900000u, f[20]);
         r[2].ud[0] = 0x41700000;
         f[0] = r[2].uw[0];

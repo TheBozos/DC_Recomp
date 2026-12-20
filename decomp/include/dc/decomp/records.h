@@ -2156,6 +2156,32 @@ namespace dc::decomp
     static_assert(offsetof(CharaEvent, sound) == 0x8);
     static_assert(offsetof(CharaEvent, motion) == 0xC);
     static_assert(offsetof(CharaEvent, word10) == 0x10);
+    // <view CFakePointLight>
+    // A character's fake point light (CFakePointLight, 0x30 bytes: two in each CCharacter from + 0xD00, its place, colour and reach; set by CCharacter::SetPointLight, src/character.cpp): a typed view.
+    struct CFakePointLight
+    {
+        FVector position; // + 0x00: its place (SetPointLight copies the vector given; Draw measures the distance from it)
+        uint32_t colorR; // + 0x10: the colour's red (float bits; 128.0 from the constructor), scaled by the falloff when drawn
+        uint32_t colorG; // + 0x14: the colour's green (float bits; 128.0), scaled by the falloff
+        uint32_t colorB; // + 0x18: the colour's blue (float bits; 128.0), scaled by the falloff
+        uint32_t colorA; // + 0x1C: the colour's fourth value (float bits; 128.0), not scaled
+        uint32_t nearDist; // + 0x20: the distance within which the light is full (float bits; 10.0 from the constructor)
+        uint32_t farDist; // + 0x24: the distance past which the light gives nothing (float bits; 70.0): between, 1 - (d - near) / (far - near)
+        uint32_t active; // + 0x28: the light's in-use flag (0 from the constructor and CCharacter::ClearPointLight, 1 from CCharacter::SetPointLight)
+        uint32_t positionW; // + 0x2C: the given vector's fourth word again (SetPointLight)
+    };
+    static_assert(sizeof(CFakePointLight) == 0x30);
+    static_assert(offsetof(CFakePointLight, position) == 0x0);
+    static_assert(offsetof(CFakePointLight, colorR) == 0x10);
+    static_assert(offsetof(CFakePointLight, colorG) == 0x14);
+    static_assert(offsetof(CFakePointLight, colorB) == 0x18);
+    static_assert(offsetof(CFakePointLight, colorA) == 0x1C);
+    static_assert(offsetof(CFakePointLight, nearDist) == 0x20);
+    static_assert(offsetof(CFakePointLight, farDist) == 0x24);
+    static_assert(offsetof(CFakePointLight, active) == 0x28);
+    static_assert(offsetof(CFakePointLight, positionW) == 0x2C);
+    // </view CFakePointLight>
+
     // <view CCharacter>
     // The characters and models (CCharacter, 4,528 bytes): the dungeon's main character and its hand, the menus' character model, the town's scene model, the title overlay's cast (23), logo, clouds and effect: a typed view.
     struct CCharacter
@@ -2220,14 +2246,11 @@ namespace dc::decomp
         uint8_t gap35C[0x64];
         uint32_t shadowMotion0Data; // + 0x3C0: motion 0's shadow block (at +0x360) word +0x60: its frame data (0 at reset)
         uint8_t gap3C4[0x1C];
-        uint32_t motionKeyStart; // + 0x3E0: the motions' first key frames (8 words from here, one per motion slot; -1 none, motion 0's 0 at reset)
-        uint8_t gap3E4[0x1C];
-        uint32_t motionKeyEnd; // + 0x400: the motions' last key frames (8 words from here; -1 none, motion 0's 0x100 at reset); a frame below it falls in that motion
-        uint8_t gap404[0x81C];
-        uint32_t motionTypes; // + 0xC20: the motion slots' blocks (8 pointers from here; slot 0 the built-in block at +0x2E0, the others +0x420 + 0x80n)
-        uint8_t gapC24[0x1C];
-        uint32_t shadowMotionTypes; // + 0xC40: the shadow's motion blocks (8 pointers from here; slot 0 the block at +0x360, the others +0x820 + 0x80n)
-        uint8_t gapC44[0x1C];
+        uint32_t motionKeyStart[8]; // + 0x3E0: the motions' first key frames (one per motion slot; -1 none, motion 0's 0 at reset)
+        uint32_t motionKeyEnd[8]; // + 0x400: the motions' last key frames (-1 none, motion 0's 0x100 at reset); a frame below it falls in that motion
+        uint8_t gap420[0x800];
+        uint32_t motionTypes[8]; // + 0xC20: the motion slots' blocks (slot 0 the built-in block at +0x2E0, the others +0x420 + 0x80n)
+        uint32_t shadowMotionTypes[8]; // + 0xC40: the shadow's motion blocks (slot 0 the block at +0x360, the others +0x820 + 0x80n)
         uint32_t motionOverride; // + 0xC60: a float written to the motion entry's +8 when above 0 (-1.0 = none)
         uint32_t motionFlags; // + 0xC64: motion flags checked by Step (bit 1: clear the entry's step values; 2: clear them past a limit; 4: restart, cleared after use)
         uint32_t motionNo; // + 0xC68: the motion number played (negative = none), set from the battle action (0x1DC448C)
@@ -2238,11 +2261,9 @@ namespace dc::decomp
         uint32_t clothWind; // + 0xC98: the wind (CWind pointer, 0x1E2AC90 in the title) the cloth is blown by; copied into each cloth entry's +0x50
         uint32_t lightDim; // + 0xC9C: 1 while the light scale (+0xCF0) runs down to its floor (+0xCFC), 0 while it runs back to 1.0 (the edit map's light kind 2)
         uint32_t tintTarget; // + 0xCA0: the colour the tint (+0xCD0) moves to: 0 or 1 picks the vector at +0xCB0 or +0xCC0 (10 a frame); else the tint fades to 0
-        uint8_t gapCA4[0x2C];
-        uint32_t tintR; // + 0xCD0: the tint added to the ambient light: r (float bits; a vector with +0xCD4, +0xCD8, +0xCDC)
-        uint32_t tintG; // + 0xCD4: the tint's g (float bits)
-        uint32_t tintB; // + 0xCD8: the tint's b (float bits)
-        uint32_t tintW; // + 0xCDC: the tint's fourth word (copied with it)
+        uint8_t gapCA4[0xC];
+        uint32_t tintColors[8]; // + 0xCB0: the two colours the tint moves to (tintTarget 0 or 1: four words each, r, g, b and a fourth; float bits): Step steps each of the tint's words toward the chosen one's
+        uint32_t tint[4]; // + 0xCD0: the tint added to the ambient light (float bits: r, g, b and a fourth word copied with them)
         uint32_t ambientAddR; // + 0xCE0: an extra amount added to the ambient light's r (float bits; a vector with +0xCE4, +0xCE8; the debug menu sets all three)
         uint32_t ambientAddG; // + 0xCE4: the extra ambient's g (float bits)
         uint32_t ambientAddB; // + 0xCE8: the extra ambient's b (float bits)
@@ -2251,7 +2272,7 @@ namespace dc::decomp
         uint32_t wordCF4; // + 0xCF4: used by Initialize, __as
         uint32_t wordCF8; // + 0xCF8: used by Initialize, __as
         uint32_t lightScaleMin; // + 0xCFC: the light scale's floor while dimmed (float bits; a constant at reset)
-        uint8_t gapD00[0x60];
+        CFakePointLight pointLights[2]; // + 0xD00: its two fake point lights (SetPointLight takes the first not active, ClearPointLight clears both, Draw lights the model by them)
         CharaFootSound footSounds[6]; // + 0xD60: the foot sounds on the motion
         uint32_t footSoundId; // + 0xDD8: the foot sound's kind (SetFootSoundID; SndPlayFootSound's first argument; negative = none)
         uint32_t footSoundOn; // + 0xDDC: 1 while foot sounds play (FootSoundEnable; 1 at reset)
@@ -2324,10 +2345,8 @@ namespace dc::decomp
     static_assert(offsetof(CCharacter, clothWind) == 0xC98);
     static_assert(offsetof(CCharacter, lightDim) == 0xC9C);
     static_assert(offsetof(CCharacter, tintTarget) == 0xCA0);
-    static_assert(offsetof(CCharacter, tintR) == 0xCD0);
-    static_assert(offsetof(CCharacter, tintG) == 0xCD4);
-    static_assert(offsetof(CCharacter, tintB) == 0xCD8);
-    static_assert(offsetof(CCharacter, tintW) == 0xCDC);
+    static_assert(offsetof(CCharacter, tintColors) == 0xCB0);
+    static_assert(offsetof(CCharacter, tint) == 0xCD0);
     static_assert(offsetof(CCharacter, ambientAddR) == 0xCE0);
     static_assert(offsetof(CCharacter, ambientAddG) == 0xCE4);
     static_assert(offsetof(CCharacter, ambientAddB) == 0xCE8);
@@ -2336,6 +2355,7 @@ namespace dc::decomp
     static_assert(offsetof(CCharacter, wordCF4) == 0xCF4);
     static_assert(offsetof(CCharacter, wordCF8) == 0xCF8);
     static_assert(offsetof(CCharacter, lightScaleMin) == 0xCFC);
+    static_assert(offsetof(CCharacter, pointLights) == 0xD00);
     static_assert(offsetof(CCharacter, footSounds) == 0xD60);
     static_assert(offsetof(CCharacter, footSoundId) == 0xDD8);
     static_assert(offsetof(CCharacter, footSoundOn) == 0xDDC);
@@ -8277,29 +8297,6 @@ namespace dc::decomp
     static_assert(offsetof(CEffectParam, texAnimeLoop) == 0xD4);
     // </view CEffectParam>
 
-    // <view CFakePointLight>
-    // A character's fake point light (CFakePointLight, 0x30 bytes: two in each CCharacter from + 0xD00, its place, colour and reach; set by CCharacter::SetPointLight, src/character.cpp): a typed view.
-    struct CFakePointLight
-    {
-        uint8_t gap000[0x10];
-        uint32_t colorR; // + 0x10: the colour's red (float bits; 128.0 from the constructor), scaled by the falloff when drawn
-        uint32_t colorG; // + 0x14: the colour's green (float bits; 128.0), scaled by the falloff
-        uint32_t colorB; // + 0x18: the colour's blue (float bits; 128.0), scaled by the falloff
-        uint32_t colorA; // + 0x1C: the colour's fourth value (float bits; 128.0), not scaled
-        uint32_t nearDist; // + 0x20: the distance within which the light is full (float bits; 10.0 from the constructor)
-        uint32_t farDist; // + 0x24: the distance past which the light gives nothing (float bits; 70.0): between, 1 - (d - near) / (far - near)
-        uint32_t active; // + 0x28: the light's in-use flag (0 from the constructor and CCharacter::ClearPointLight, 1 from CCharacter::SetPointLight)
-    };
-    static_assert(sizeof(CFakePointLight) == 0x2C);
-    static_assert(offsetof(CFakePointLight, colorR) == 0x10);
-    static_assert(offsetof(CFakePointLight, colorG) == 0x14);
-    static_assert(offsetof(CFakePointLight, colorB) == 0x18);
-    static_assert(offsetof(CFakePointLight, colorA) == 0x1C);
-    static_assert(offsetof(CFakePointLight, nearDist) == 0x20);
-    static_assert(offsetof(CFakePointLight, farDist) == 0x24);
-    static_assert(offsetof(CFakePointLight, active) == 0x28);
-    // </view CFakePointLight>
-
     // <view CFireOmni>
     // A fire's flame sprite drawn from a blended, scrolled fire texture.
     struct CFireOmni
@@ -11197,6 +11194,27 @@ namespace dc::decomp
     static_assert(offsetof(MotionType, wgtKeys) == 0x8);
     // </view MotionType>
 
+    // <view MotionSlot>
+    // A character's motion slot (0x80 bytes: CCharacter.motionTypes and shadowMotionTypes point at them, slot 0's at
+    // the character's + 0x2E0 and + 0x360): its motion data, its playback state and the tables SetMotionEX takes with
+    // them (SetMotionEX(frame, &type, motionInfo, &state, frameInf); ShadowStep copies the state to the shadow's).
+    struct MotionSlot
+    {
+        MotionType type; // + 0x00: its motion data (CreateAnimeDataEX's)
+        uint8_t gap00C[0x4];
+        MotionState state; // + 0x10: its playback state
+        uint8_t gap054[0xC];
+        uint32_t frameInf; // + 0x60: its frame data (tagFRAME_INF *, AnimeDataInit's; 0 none)
+        uint32_t motionInfo; // + 0x64: its motions' table (MOTION_INFO, 0x10 bytes each; 0 none)
+        uint8_t gap068[0x18];
+    };
+    static_assert(sizeof(MotionSlot) == 0x80);
+    static_assert(offsetof(MotionSlot, type) == 0x0);
+    static_assert(offsetof(MotionSlot, state) == 0x10);
+    static_assert(offsetof(MotionSlot, frameInf) == 0x60);
+    static_assert(offsetof(MotionSlot, motionInfo) == 0x64);
+    // </view MotionSlot>
+
     // <view MoveCheckInfo>
     // What MoveCheck found under a move's end: whether it lands on a floor polygon, the polygon (GetFootPoly's, twice) and the foot point.
     struct MoveCheckInfo
@@ -11229,12 +11247,117 @@ namespace dc::decomp
     {
         uint32_t mapParts; // + 0x00: the CMapParts handled (0 none; get_obj_pos asks its GetPosition, set_obj_pos its vtable's SetPosition)
         uint32_t character; // + 0x04: the CCharacter handled when there is no map part (0 none; its vtable at + 0xA0, its root frame at + 0xBC takes set_attr_obj); else the 12 CFrame pointers from + 0x8 are used
-        uint8_t gap008[0x30];
+        uint32_t frames[12]; // + 0x08: its frames (CFrame pointers): a map part's four frames, collision frame, two extra models, second collision frame (put at the part's position and rotation) and sub frame; a character's root and part frames; or the one frame SetObjHandle(int, CFrame *) gives. With a frame name, each is replaced by its child of that name (CFrame::SearchFrame) and mapParts cleared
     };
     static_assert(sizeof(ObjectHandle) == 0x38);
     static_assert(offsetof(ObjectHandle, mapParts) == 0x0);
     static_assert(offsetof(ObjectHandle, character) == 0x4);
+    static_assert(offsetof(ObjectHandle, frames) == 0x8);
+    constexpr uint32_t kObjectHandles = 0x1D3D620; // 32 of them (GetObjHandle's, right after EdEventInfo; EdInitEventParam clears them)
+    inline ObjectHandle &objectHandles(uint8_t *ram, uint32_t i) { return *Ptr<ObjectHandle>{ram, kObjectHandles + i * 0x38}; }
     // </view ObjectHandle>
+
+    // <view PtsArchive>
+    // A town's PTS archive (edPtsBuffer, LoadFile2 of the map's PTS file): its parts' files by name (SearchPTS by name
+    // or by number gives the archive plus the entry's offset, a PtsPart).
+    struct PtsEntry
+    {
+        uint8_t name[0x10]; // + 0x00: the part's name (a C string; SearchPTS compares the name after its last '/')
+        uint32_t offset; // + 0x10: its file's offset from the archive's start
+        uint8_t gap014[0x1C];
+    };
+    static_assert(sizeof(PtsEntry) == 0x30);
+    static_assert(offsetof(PtsEntry, name) == 0x0);
+    static_assert(offsetof(PtsEntry, offset) == 0x10);
+    struct PtsArchive
+    {
+        uint8_t gap000[0x4];
+        uint32_t count; // + 0x04: how many parts
+        uint8_t gap008[0x8];
+        PtsEntry entries[1]; // + 0x10: the parts (count of them)
+    };
+    static_assert(sizeof(PtsArchive) == 0x40);
+    static_assert(offsetof(PtsArchive, count) == 0x4);
+    static_assert(offsetof(PtsArchive, entries) == 0x10);
+    // </view PtsArchive>
+
+    // <view PtsPart>
+    // A town part's file in the PTS archive (SearchPTS's result: the archive plus its entry's offset): its info block and
+    // its models' and collisions' places, each an offset from this header and a size (0 for none). LoadPTS hands the
+    // nine (LODs 0 to 3, extra model A, collision, extra model B, sub model, second collision) to LoadMDSFile /
+    // LoadMapObject's file list and LoadCollisionFile.
+    struct PtsPart
+    {
+        uint8_t gap000[0x4];
+        uint32_t infoOffset; // + 0x04: its info block's offset from this header (a PtsInfo)
+        uint8_t gap008[0x40];
+        uint32_t lodOffsets[4]; // + 0x48: its model's four levels of detail (LoadMDSFile takes the first, LoadMDSFileLOD all four)
+        uint32_t lodSizes[4]; // + 0x58: their sizes
+        uint8_t gap068[0x10];
+        uint32_t collisionOffset; // + 0x78: its collision model (LoadCollisionFile: CMapParts.collisionFrame)
+        uint32_t collisionSize; // + 0x7C
+        uint8_t gap080[0x10];
+        uint32_t extraAOffset; // + 0x90: a further model (CMapParts.extraModelA)
+        uint32_t extraASize; // + 0x94
+        uint8_t gap098[0x10];
+        uint32_t extraBOffset; // + 0xA8: a further model (CMapParts.extraModelB)
+        uint32_t extraBSize; // + 0xAC
+        uint8_t gap0B0[0x10];
+        uint32_t collision2Offset; // + 0xC0: a second collision model (CMapParts.collisionFrame2, put at the part's position and rotation)
+        uint32_t collision2Size; // + 0xC4
+        uint8_t gap0C8[0x10];
+        uint32_t subOffset; // + 0xD8: a sub model (CMapParts.subFrame)
+        uint32_t subSize; // + 0xDC
+    };
+    static_assert(sizeof(PtsPart) == 0xE0);
+    static_assert(offsetof(PtsPart, infoOffset) == 0x4);
+    static_assert(offsetof(PtsPart, lodOffsets) == 0x48);
+    static_assert(offsetof(PtsPart, lodSizes) == 0x58);
+    static_assert(offsetof(PtsPart, collisionOffset) == 0x78);
+    static_assert(offsetof(PtsPart, collisionSize) == 0x7C);
+    static_assert(offsetof(PtsPart, extraAOffset) == 0x90);
+    static_assert(offsetof(PtsPart, extraASize) == 0x94);
+    static_assert(offsetof(PtsPart, extraBOffset) == 0xA8);
+    static_assert(offsetof(PtsPart, extraBSize) == 0xAC);
+    static_assert(offsetof(PtsPart, collision2Offset) == 0xC0);
+    static_assert(offsetof(PtsPart, collision2Size) == 0xC4);
+    static_assert(offsetof(PtsPart, subOffset) == 0xD8);
+    static_assert(offsetof(PtsPart, subSize) == 0xDC);
+    // </view PtsPart>
+
+    // <view PtsInfo>
+    // A town part's info block in its PTS file (PtsPart.infoOffset on): the full LoadPTS copies it whole into the
+    // parts' allocator and turns its offsets (from the block's start) into pointers.
+    struct PtsInfo
+    {
+        uint8_t gap000[0x4];
+        uint32_t size; // + 0x04: the block's size in bytes (LoadPTS allocates size / 16 + 1 quads and copies it)
+        uint8_t gap008[0x1C];
+        uint32_t positionX; // + 0x24: its position (float bits; LoadPTS hands x, y, z with w from 0x26A7E0 to the part's SetPosition, vtable + 0x14)
+        uint32_t positionY; // + 0x28
+        uint32_t positionZ; // + 0x2C
+        uint32_t rotationX; // + 0x30: its rotation (float bits; to the part's SetRotation, vtable + 0x30)
+        uint32_t rotationY; // + 0x34
+        uint32_t rotationZ; // + 0x38
+        uint32_t table3C; // + 0x3C: an offset made a pointer
+        uint8_t gap040[0x18];
+        uint32_t tables[6]; // + 0x58: six offsets made pointers (0 for none)
+        uint32_t functions; // + 0x70: its functions' offset (EPARTS_FUNC_DATA, 0xC0 bytes each; GetFuncPoint copies them out), made a pointer: CMapParts.word110
+        uint32_t functionCount; // + 0x74: how many (CMapParts.word10C)
+    };
+    static_assert(sizeof(PtsInfo) == 0x78);
+    static_assert(offsetof(PtsInfo, size) == 0x4);
+    static_assert(offsetof(PtsInfo, positionX) == 0x24);
+    static_assert(offsetof(PtsInfo, positionY) == 0x28);
+    static_assert(offsetof(PtsInfo, positionZ) == 0x2C);
+    static_assert(offsetof(PtsInfo, rotationX) == 0x30);
+    static_assert(offsetof(PtsInfo, rotationY) == 0x34);
+    static_assert(offsetof(PtsInfo, rotationZ) == 0x38);
+    static_assert(offsetof(PtsInfo, table3C) == 0x3C);
+    static_assert(offsetof(PtsInfo, tables) == 0x58);
+    static_assert(offsetof(PtsInfo, functions) == 0x70);
+    static_assert(offsetof(PtsInfo, functionCount) == 0x74);
+    // </view PtsInfo>
 
     // <view ScreenRect>
     // A rectangle in screen pixels (x, y, width, height; ints): a sprite's source or destination, a message window's hit test.
@@ -12039,6 +12162,35 @@ namespace dc::decomp
     constexpr uint32_t kMainItemModel = 0x1EC5060; // 1 of them, in the dun overlay
     inline CMainItemModel &mainItemModel(uint8_t *ram) { return *Ptr<CMainItemModel>{ram, kMainItemModel}; }
     // </view CMainItemModel>
+
+    // <view MenuIconInfo>
+    // A main menu icon's entry (MENU_ICON_INFO, 0x28 bytes; GetMenuIconInfo: the language's table at 0x2945A0 + 0x230
+    // per language): DrawMainMenuIcon draws its frame then the icon from the stay texture.
+    struct MenuIconInfo
+    {
+        uint16_t selectedIcon; // + 0x00: the icon number whose frame is drawn 0x38 high when selected (an int16; DrawMainMenuIcon compares its icon argument)
+        uint8_t gap002[0x2];
+        uint32_t frameSelU; // + 0x04: the frame's source x when drawn selected (DrawMainMenuIcon's fourth argument set)
+        uint32_t frameSelV; // + 0x08: its source y then
+        uint32_t frameU; // + 0x0C: the frame's source x
+        uint32_t frameV; // + 0x10: the frame's source y
+        uint32_t iconU; // + 0x14: the icon's source x
+        uint32_t iconV; // + 0x18: the icon's source y
+        uint32_t iconWidth; // + 0x1C: the icon's width (also its drawn width)
+        uint32_t iconHeight; // + 0x20: the icon's height (drawn one less high)
+        uint8_t gap024[0x4];
+    };
+    static_assert(sizeof(MenuIconInfo) == 0x28);
+    static_assert(offsetof(MenuIconInfo, selectedIcon) == 0x0);
+    static_assert(offsetof(MenuIconInfo, frameSelU) == 0x4);
+    static_assert(offsetof(MenuIconInfo, frameSelV) == 0x8);
+    static_assert(offsetof(MenuIconInfo, frameU) == 0xC);
+    static_assert(offsetof(MenuIconInfo, frameV) == 0x10);
+    static_assert(offsetof(MenuIconInfo, iconU) == 0x14);
+    static_assert(offsetof(MenuIconInfo, iconV) == 0x18);
+    static_assert(offsetof(MenuIconInfo, iconWidth) == 0x1C);
+    static_assert(offsetof(MenuIconInfo, iconHeight) == 0x20);
+    // </view MenuIconInfo>
 
     // <view MenuIconMove>
     // An item icon flying to its slot (0x10 bytes: CMenuIconAutoGet's three; IconMoveTarSet sets one, IconAutoMove moves it).

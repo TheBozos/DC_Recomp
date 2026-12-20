@@ -608,8 +608,8 @@ namespace dc::game
     // int EdInitEventParamSimple(): the event state cleared: the cameras' and the event's words (-1, -1.0f, 0), the
     // active file and buffer, 16 slots' flags (0, 1, 1, 1, 0, 0), 266 action sequences' two words, ten action
     // sequences (CActionSeq::Initialize over the 266), the two sprite tables (32 x 4), texture blocks 45..49
-    // deleted, 0x1D3D620's 0x700 bytes, the character at 0x1D48FB0, the sprites while there are (InitSprite), the
-    // object animations (ClearObjAnime(-1)); 1.
+    // deleted, the 32 object handles (0x1D3D620, 0x700 bytes), the character at 0x1D48FB0, the sprites while there
+    // are (InitSprite), the object animations (ClearObjAnime(-1)); 1.
     DC_ROUTINE(0x196f00, "EdInitEventParamSimple__Fv", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -5715,14 +5715,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                         goto L190d50;
                     }
                     r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-                    word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
+                    DC_FIELD(ObjectHandle, character, call.ram, r[16].uw[0]) = r[3].uw[0];
                 }
                 r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
                 if (r[3].ud[0] == 0)
                 {
                     r[3].ud[0] = sx(word(call, r[2].uw[0]));
                     r[2].ud[0] = sx((r[17].uw[0] << 2) + r[16].uw[0]);
-                    word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
+                    DC_ELEMENT(ObjectHandle, frames, call.ram, r[2].uw[0] + 0x8) = r[3].uw[0];
                 }
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             L190d3c:

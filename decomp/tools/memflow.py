@@ -1353,6 +1353,11 @@ RETURNS = {
     'NewTexAnimeGroupData__13CTextureAnimeFi': 'CTexAnimeData',  # a free pool entry, chained at its group's end, or 0
     'GetNext__12CSpriteTableFv': 'SpriteTableEntry',  # the next free entry of the pool, or 0
     'GetNewEventPoint__FP14ED_EVENT_POINTi': 'EdEventPoint',  # the first free one of the n (+ i x 0x90), or 0
+    'GetObjHandle__Fi': 'ObjectHandle',  # the i-th of the 32 (0x1D3D620 + i x 0x38), or 0 out of range
+    'SearchPTS__FPUiPc': 'PtsPart',  # the archive plus the named part's offset, or 0
+    'SearchPTS__FPUii': 'PtsPart',  # the archive plus the i-th part's offset, or 0
+    'GetMotionParam__10CCharacterFiPiPiPiPi': 'MotionSlot',  # the slot whose frame window holds the frame (motionTypes[i]), or 0
+    'GetMenuIconInfo__Fi': 'MenuIconInfo',  # the icon's entry in its language's table
     'GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi': 'EdEventPoint',  # that one, set up from the function, or 0
 }
 # the same by address (main fills it from the routines' names)

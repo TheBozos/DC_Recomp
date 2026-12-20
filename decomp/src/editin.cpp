@@ -1558,7 +1558,7 @@ namespace dc::game
         ptsLoaded:
             DC_FIELD(CMapParts, index, call.ram, r[19].uw[0]) = r[17].uw[0];
             r[2].ud[0] = 0xf;
-            word(call, r[19].uw[0] + 0xe4) = 0xf;
+            DC_FIELD(CMapParts, category, call.ram, r[19].uw[0]) = 0xf;
             r[20].ud[0] = sx(static_cast<uint32_t>(w.mapRecordCount));
             record(20, 3, 6);
             r[4] = r[17];
@@ -1638,37 +1638,37 @@ namespace dc::game
                 if (call.checkpoint(32, 0x19f0b0))
                     return;
             }
-            r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xd4));
+            r[2].ud[0] = sx(DC_FIELD(CMapParts, extraModelA, call.ram, r[19].uw[0]));
             local(0x160) = r[2].uw[0];
             r[4] = r[19];
             if (call.callGuest(8, 0x1574f0, 0x19f0e8)) // CMapObject::GetCollisionFrame
                 return;
         collision:
             local(0x164) = r[2].uw[0];
-            local(0x168) = word(call, r[19].uw[0] + 0xd8);
-            r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x104));
+            local(0x168) = DC_FIELD(CMapParts, extraModelB, call.ram, r[19].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(CMapParts, subFrame, call.ram, r[19].uw[0]));
             local(0x16c) = r[2].uw[0];
-            r[4].ud[0] = sx(word(call, r[19].uw[0] + 0xdc));
+            r[4].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[19].uw[0]));
             if (r[4].ud[0] == 0)
             {
                 r[2] = {};
             }
             else
             {
-                f[12] = word(call, r[19].uw[0] + 0x10);
-                f[13] = word(call, r[19].uw[0] + 0x14);
-                f[14] = word(call, r[19].uw[0] + 0x18);
+                f[12] = DC_FIELD(CMapParts, positionX, call.ram, r[19].uw[0]);
+                f[13] = DC_FIELD(CMapParts, positionY, call.ram, r[19].uw[0]);
+                f[14] = DC_FIELD(CMapParts, positionZ, call.ram, r[19].uw[0]);
                 if (call.callGuest(8, 0x127e80, 0x19f128)) // CFrame::SetPosition
                     return;
             placed:
-                r[4].ud[0] = sx(word(call, r[19].uw[0] + 0xdc));
-                f[12] = word(call, r[19].uw[0] + 0x60);
-                f[13] = word(call, r[19].uw[0] + 0x64);
-                f[14] = word(call, r[19].uw[0] + 0x68);
+                r[4].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[19].uw[0]));
+                f[12] = DC_FIELD(CMapParts, rotationX, call.ram, r[19].uw[0]);
+                f[13] = DC_FIELD(CMapParts, rotationY, call.ram, r[19].uw[0]);
+                f[14] = DC_FIELD(CMapParts, rotationZ, call.ram, r[19].uw[0]);
                 if (call.callGuest(8, 0x128dc0, 0x19f140)) // CFrame::SetRotation
                     return;
             turned:
-                r[2].ud[0] = sx(word(call, r[19].uw[0] + 0xdc));
+                r[2].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[19].uw[0]));
             }
             local(0x170) = r[2].uw[0];
             record(20, 3, 18);

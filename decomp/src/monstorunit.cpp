@@ -5774,13 +5774,13 @@ namespace dc::game
                     return;
             }
             r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            f[2] = DC_MEMBER(MonsterModel, charas[0].tintG, call.ram, r[2].uw[0] + 0xd74);
-            f[1] = DC_MEMBER(MonsterModel, charas[0].tintB, call.ram, r[2].uw[0] + 0xd78);
-            f[0] = DC_MEMBER(MonsterModel, charas[0].tintW, call.ram, r[2].uw[0] + 0xd7c);
-            DC_MEMBER(MonsterModel, charas[0].tintR, call.ram, r[16].uw[0] + 0xcd0) = DC_MEMBER(MonsterModel, charas[0].tintR, call.ram, r[2].uw[0] + 0xd70);
-            DC_MEMBER(MonsterModel, charas[0].tintG, call.ram, r[16].uw[0] + 0xcd4) = f[2];
-            DC_MEMBER(MonsterModel, charas[0].tintB, call.ram, r[16].uw[0] + 0xcd8) = f[1];
-            DC_MEMBER(MonsterModel, charas[0].tintW, call.ram, r[16].uw[0] + 0xcdc) = f[0];
+            f[2] = DC_MEMBER(MonsterModel, charas[0].tint[1], call.ram, r[2].uw[0] + 0xd74);
+            f[1] = DC_MEMBER(MonsterModel, charas[0].tint[2], call.ram, r[2].uw[0] + 0xd78);
+            f[0] = DC_MEMBER(MonsterModel, charas[0].tint[3], call.ram, r[2].uw[0] + 0xd7c);
+            DC_MEMBER(MonsterModel, charas[0].tint[0], call.ram, r[16].uw[0] + 0xcd0) = DC_MEMBER(MonsterModel, charas[0].tint[0], call.ram, r[2].uw[0] + 0xd70);
+            DC_MEMBER(MonsterModel, charas[0].tint[1], call.ram, r[16].uw[0] + 0xcd4) = f[2];
+            DC_MEMBER(MonsterModel, charas[0].tint[2], call.ram, r[16].uw[0] + 0xcd8) = f[1];
+            DC_MEMBER(MonsterModel, charas[0].tint[3], call.ram, r[16].uw[0] + 0xcdc) = f[0];
             f[2] = DC_MEMBER(MonsterModel, charas[0].ambientAddG, call.ram, r[2].uw[0] + 0xd84);
             f[1] = DC_MEMBER(MonsterModel, charas[0].ambientAddB, call.ram, r[2].uw[0] + 0xd88);
             f[0] = DC_MEMBER(MonsterModel, charas[0].ambientAlpha, call.ram, r[2].uw[0] + 0xd8c);
@@ -5884,7 +5884,7 @@ namespace dc::game
             r[1].ud[0] = r[1].ud[0] | 0xffb0;
             r[2].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterModel, charas[0].motionTypes, call.ram, r[1].uw[0] + 0x8f0) = r[2].uw[0];
+            DC_MEMBER(MonsterModel, charas[0].motionTypes[0], call.ram, r[1].uw[0] + 0x8f0) = r[2].uw[0];
             r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
             r[2].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[2].uw[0], r[4].uw[0]);
             r[2].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
@@ -6207,13 +6207,13 @@ namespace dc::game
                             return;
                     }
                     r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    f[2] = DC_MEMBER(CCharacter, tintG, call.ram, r[3].uw[0] + 0x1f24);
-                    f[1] = DC_MEMBER(CCharacter, tintB, call.ram, r[3].uw[0] + 0x1f28);
-                    f[0] = DC_MEMBER(CCharacter, tintW, call.ram, r[3].uw[0] + 0x1f2c);
-                    DC_MEMBER(CCharacter, tintR, call.ram, r[17].uw[0] + 0xcd0) = DC_MEMBER(CCharacter, tintR, call.ram, r[3].uw[0] + 0x1f20);
-                    DC_MEMBER(CCharacter, tintG, call.ram, r[17].uw[0] + 0xcd4) = f[2];
-                    DC_MEMBER(CCharacter, tintB, call.ram, r[17].uw[0] + 0xcd8) = f[1];
-                    DC_MEMBER(CCharacter, tintW, call.ram, r[17].uw[0] + 0xcdc) = f[0];
+                    f[2] = DC_MEMBER(CCharacter, tint[1], call.ram, r[3].uw[0] + 0x1f24);
+                    f[1] = DC_MEMBER(CCharacter, tint[2], call.ram, r[3].uw[0] + 0x1f28);
+                    f[0] = DC_MEMBER(CCharacter, tint[3], call.ram, r[3].uw[0] + 0x1f2c);
+                    DC_MEMBER(CCharacter, tint[0], call.ram, r[17].uw[0] + 0xcd0) = DC_MEMBER(CCharacter, tint[0], call.ram, r[3].uw[0] + 0x1f20);
+                    DC_MEMBER(CCharacter, tint[1], call.ram, r[17].uw[0] + 0xcd4) = f[2];
+                    DC_MEMBER(CCharacter, tint[2], call.ram, r[17].uw[0] + 0xcd8) = f[1];
+                    DC_MEMBER(CCharacter, tint[3], call.ram, r[17].uw[0] + 0xcdc) = f[0];
                     f[2] = DC_MEMBER(CCharacter, ambientAddG, call.ram, r[3].uw[0] + 0x1f34);
                     f[1] = DC_MEMBER(CCharacter, ambientAddB, call.ram, r[3].uw[0] + 0x1f38);
                     f[0] = DC_MEMBER(CCharacter, ambientAlpha, call.ram, r[3].uw[0] + 0x1f3c);
@@ -6317,7 +6317,7 @@ namespace dc::game
                     r[1].ud[0] = r[1].ud[0] | 0xffb0;
                     r[4].ud[0] = sx((r[5].uw[0] + r[19].uw[0]) + r[1].uw[0]);
                     r[1].ud[0] = sx((r[2].uw[0] + r[5].uw[0]) + 0x20000u);
-                    DC_MEMBER(CCharacter, motionTypes, call.ram, r[1].uw[0] + 0x1aa0) = r[4].uw[0];
+                    DC_ELEMENT(CCharacter, motionTypes, call.ram, r[1].uw[0] + 0x1aa0) = r[4].uw[0];
                     r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
                     r[3].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[3].uw[0], r[6].uw[0]);
                     r[3].ud[0] = sx(r[3].uw[0] + r[22].uw[0]);

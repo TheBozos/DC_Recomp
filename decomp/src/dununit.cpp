@@ -509,7 +509,7 @@ namespace dc::game
                             r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                             r[4].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
                             r[5] = r[19];
-                            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xa0));
+                            r[25].ud[0] = sx(word(call, DC_MEMBER(MonsterModel, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
                             if (call.callGuest(8, r[25].uw[0], 0x1dc0360))
                                 return;
                         L1dc0360:

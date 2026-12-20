@@ -7158,7 +7158,7 @@ namespace dc::game
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0xac0;
         r[17].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-        r[3].ud[0] = 0 < sx(word(call, r[17].uw[0])) ? 1 : 0;
+        r[3].ud[0] = 0 < sx(DC_MEMBER(DngTrapCircle, active, call.ram, r[17].uw[0])) ? 1 : 0;
         r[3].ud[0] = (r[3].ud[0] ^ 0x1) & 0xff;
         if (r[3].ud[0] != 0)
         {
@@ -7169,7 +7169,7 @@ namespace dc::game
                 return;
         L1c7b14:
             r[2].ud[0] = 1;
-            word(call, r[17].uw[0]) = r[2].uw[0];
+            DC_MEMBER(DngTrapCircle, active, call.ram, r[17].uw[0]) = r[2].uw[0];
             if (call.callGuest(8, 0x1046f8, 0x1c7b24)) // rand
                 return;
         L1c7b24:
@@ -7184,12 +7184,12 @@ namespace dc::game
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0xac4;
             r[4].ud[0] = sx((r[16].uw[0] + r[18].uw[0]) + r[1].uw[0]);
-            word(call, r[4].uw[0]) = r[2].uw[0];
-            r[3].ud[0] = sd(sx(word(call, r[4].uw[0]))) < 10 ? 1 : 0;
+            DC_MEMBER(DngTrapCircle, kind, call.ram, r[4].uw[0]) = r[2].uw[0];
+            r[3].ud[0] = sd(sx(DC_MEMBER(DngTrapCircle, kind, call.ram, r[4].uw[0]))) < 10 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
                 r[3].ud[0] = 9;
-                word(call, r[4].uw[0]) = r[3].uw[0];
+                DC_MEMBER(DngTrapCircle, kind, call.ram, r[4].uw[0]) = r[3].uw[0];
             }
             r[3].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
@@ -7368,7 +7368,7 @@ namespace dc::game
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0xac0;
         r[17].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+        r[3].ud[0] = sx(DC_MEMBER(DngTrapCircle, active, call.ram, r[17].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
         {
@@ -7388,7 +7388,7 @@ namespace dc::game
                 if (!c)
                     goto L1c7e2c;
             }
-            word(call, r[17].uw[0]) = 2;
+            DC_MEMBER(DngTrapCircle, active, call.ram, r[17].uw[0]) = 2;
             r[2] = r[19];
         }
         else

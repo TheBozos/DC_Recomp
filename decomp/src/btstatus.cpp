@@ -276,7 +276,7 @@ namespace dc::game
             r[2].ud[0] = sd(sx(w.btErrFrames)) < 180 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
-                r[18].ud[0] = sbyte(call, r[4].uw[0]);
+                r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, chara, call.ram, r[4].uw[0]))));
                 r[2].ud[0] = sx((r[18].uw[0] << 1) + r[17].uw[0]);
                 r[4].ud[0] = shalf(call, r[2].uw[0] + 6);
                 r[16].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7f90)};
@@ -749,7 +749,7 @@ namespace dc::game
                     r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                     r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
                     r[5].ud[0] = sx(call.sp() + 0x60);
-                    r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xa0));
+                    r[25].ud[0] = sx(word(call, DC_MEMBER(MonsterModel, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
                     if (call.callGuest(8, r[25].uw[0], 0x1aff70))
                         return;
                 L1aff70:

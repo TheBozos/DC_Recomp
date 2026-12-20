@@ -401,10 +401,13 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         count = next(c for b, c, s_, t_, a_ in objects if b == base and t_ == T)
                         newarray = size if count > 1 else None
             newstride = newmult = newk = None
-            mm = re.match(r'^bozo::mult\(call\.ctx->hi, call\.ctx->lo, r\[(\d+)\]\.uw\[0\], r\[(\d+)\]\.uw\[0\]\)$', src)
+            mm = re.match(r'^bozo::mult\(call\.ctx->hi1?, call\.ctx->lo1?, r\[(\d+)\]\.uw\[0\], r\[(\d+)\]\.uw\[0\]\)$', src)
             kv = re.match(r'^(?:sx\()?(0x[0-9a-f]+|\d+)u?\)?$', src)
+            ko = re.match(r'^r\[(\d+)\]\.ud\[0\] \| (0x[0-9a-f]+|\d+)$', src)  # lui then ori: a constant
             if kv:
                 newk = int(kv.group(1), 0)
+            elif ko and int(ko.group(1)) in kvals:
+                newk = kvals[int(ko.group(1))] | int(ko.group(2), 0)
             elif mm:
                 x, y = int(mm.group(1)), int(mm.group(2))
                 for p_, q_ in ((x, y), (y, x)):
@@ -415,6 +418,9 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 lin = linear(src)
                 if lin:
                     regs, c0 = lin
+                    # a register holding a known constant (and no type) is that constant
+                    for x in [x for x in regs if x in kvals and x not in typed]:
+                        c0 += regs.pop(x) * kvals[x]
                     t_ = [x for x in regs if x in typed]
                     idx = [x for x in regs if x not in typed]
                     if not t_ and len(idx) == 1 and c0 == 0 and regs[idx[0]] > 1:
@@ -429,6 +435,11 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                     elif len(t_) == 1 and regs[t_[0]] == 1 and not idx and t_[0] in stride:
                         T, off = typed[t_[0]]
                         new, newstride = (T, off + c0), stride[t_[0]]
+                    elif len(t_) == 1 and regs[t_[0]] == 1 and not idx:
+                        # a typed register plus a constant another register held: the same object further on
+                        T, off = typed[t_[0]]
+                        if types[T][0] and 0 <= off + c0 < types[T][0]:
+                            new = (T, off + c0)
             if new is None and k in byuse:
                 new = (byuse[k], 0)
             if new is not None and braceless(body, k):

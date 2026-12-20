@@ -467,12 +467,7 @@ namespace dc::game
         r[5] = {};
         goto L19a2ac;
     L19a28c:
-        r[3].ud[0] = sx(r[5].uw[0] << 3);
-        r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 3);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx((((((r[5].uw[0] << 3) - r[5].uw[0]) << 2) + r[5].uw[0]) << 3) + r[4].uw[0]);
         gWord(call, r[3].uw[0] + 0x70) = 0;
         r[5].ud[0] = sx(r[5].uw[0] + 0x1);
     L19a2ac:
@@ -496,11 +491,7 @@ namespace dc::game
         case 0x19a774: goto L19a774;
         default: break;
         }
-        r[3].ud[0] = sx(r[5].uw[0] << 3);
-        r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
-        r[7].ud[0] = sx(r[3].uw[0] << 3);
+        r[7].ud[0] = sx(((((r[5].uw[0] << 3) - r[5].uw[0]) << 2) + r[5].uw[0]) << 3);
         r[3].ud[0] = sx(r[7].uw[0] + r[4].uw[0]);
         gWord(call, r[3].uw[0] + 0x64) = r[5].uw[0];
         gWord(call, r[3].uw[0] + 0x6c) = 0;
@@ -541,9 +532,7 @@ namespace dc::game
         r[2] = {};
         goto L19a170;
     L19a160:
-        r[2].ud[0] = sx(r[5].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[2].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4));
+        r[2].ud[0] = sx(gWord(call, ((r[5].uw[0] << 2) + r[4].uw[0]) + 0x4));
     L19a170:
         return;
     }
@@ -568,9 +557,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4));
-            r[2].ud[0] = r[2].ud[0] & 0x1;
-            r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+            r[2].ud[0] = 0 < (sx(gWord(call, r[2].uw[0] + 0x4)) & 0x1) ? 1 : 0;
         }
         call.close(0x10, saves);
     }
@@ -595,14 +582,12 @@ namespace dc::game
         {
             if (r[16].ud[0] != 0)
             {
-                r[3].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4));
-                r[3].ud[0] = r[3].ud[0] | 0x1;
+                r[3].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4)) | 0x1;
                 gWord(call, r[2].uw[0] + 0x4) = r[3].uw[0];
                 goto L19a0ec;
             }
             r[4].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4));
-            r[3].ud[0] = sx(0xfffffffe);
-            r[3].ud[0] = r[4].ud[0] & r[3].ud[0];
+            r[3].ud[0] = r[4].ud[0] & sx(0xfffffffe);
             gWord(call, r[2].uw[0] + 0x4) = r[3].uw[0];
         }
     L19a0ec:
@@ -730,10 +715,7 @@ namespace dc::game
         goto L19a5c8;
     L19a5ac:
         r[5].ud[0] = sx(0xffffffff);
-        r[4].ud[0] = sx(r[3].uw[0] << 3);
-        r[4].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
-        r[4].ud[0] = sx(r[4].uw[0] << 2);
-        r[4].ud[0] = sx(r[4].uw[0] + call.sp());
+        r[4].ud[0] = sx((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + call.sp());
         gWord(call, r[4].uw[0] + 0x58) = r[5].uw[0];
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
     L19a5c8:
@@ -764,11 +746,7 @@ namespace dc::game
     L19a614:
         r[4] = r[2];
     L19a618:
-        r[3].ud[0] = sx(r[16].uw[0] << 3);
-        r[3].ud[0] = sx(r[3].uw[0] - r[16].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        r[5].ud[0] = sx(r[3].uw[0] << 3);
+        r[5].ud[0] = sx(((((r[16].uw[0] << 3) - r[16].uw[0]) << 2) + r[16].uw[0]) << 3);
         r[6].ud[0] = sx(r[5].uw[0] + r[18].uw[0]);
         gWord(call, r[6].uw[0] + 0x64) = r[16].uw[0];
         gWord(call, r[6].uw[0] + 0x6c) = 0;
@@ -783,14 +761,11 @@ namespace dc::game
         r[3] = {};
         goto L19a700;
     L19a664:
-        r[6].ud[0] = sx(r[3].uw[0] << 3);
-        r[6].ud[0] = sx(r[6].uw[0] - r[3].uw[0]);
-        r[10].ud[0] = sx(r[6].uw[0] << 2);
+        r[10].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 2);
         r[9].ud[0] = sx(r[10].uw[0] + r[4].uw[0]);
         r[8].ud[0] = sx(gWord(call, r[9].uw[0] + 0x14));
-        r[6].ud[0] = sx(r[5].uw[0] + r[18].uw[0]);
         r[11].ud[0] = sx(r[3].uw[0] << 5);
-        r[7].ud[0] = sx(r[11].uw[0] + r[6].uw[0]);
+        r[7].ud[0] = sx(r[11].uw[0] + (r[5].uw[0] + r[18].uw[0]));
         gWord(call, r[7].uw[0] + 0x88) = r[8].uw[0];
         r[6].ud[0] = sx(gWord(call, r[9].uw[0] + 0x18));
         gWord(call, r[7].uw[0] + 0x8c) = r[6].uw[0];
@@ -803,8 +778,7 @@ namespace dc::game
         r[9].ud[0] = sx(r[7].uw[0] << 2);
         r[12].ud[0] = sx(r[8].uw[0] + r[9].uw[0]);
         gWord(call, r[12].uw[0]) = 0;
-        r[6].ud[0] = sx(r[10].uw[0] + r[4].uw[0]);
-        r[6].ud[0] = sx(r[9].uw[0] + r[6].uw[0]);
+        r[6].ud[0] = sx(r[9].uw[0] + (r[10].uw[0] + r[4].uw[0]));
         r[9].ud[0] = sx(gWord(call, r[6].uw[0] + 0x1c));
         if (r[9].ud[0] != 0)
         {
@@ -823,10 +797,8 @@ namespace dc::game
                 return;
             goto L19a6a8;
         }
-        r[6].ud[0] = sx(r[10].uw[0] + r[4].uw[0]);
-        r[7].ud[0] = sx(gWord(call, r[6].uw[0] + 0x2c));
-        r[6].ud[0] = sx(r[5].uw[0] + r[18].uw[0]);
-        r[6].ud[0] = sx(r[11].uw[0] + r[6].uw[0]);
+        r[7].ud[0] = sx(gWord(call, (r[10].uw[0] + r[4].uw[0]) + 0x2c));
+        r[6].ud[0] = sx(r[11].uw[0] + (r[5].uw[0] + r[18].uw[0]));
         gWord(call, r[6].uw[0] + 0xa4) = r[7].uw[0];
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
     L19a700:
@@ -907,11 +879,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(gHalf(call, r[2].uw[0] + 0x4)));
-                    r[3].ud[0] = sx(r[16].uw[0] << 3);
-                    r[3].ud[0] = sx(r[3].uw[0] - r[16].uw[0]);
-                    r[3].ud[0] = sx(r[3].uw[0] << 2);
-                    r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-                    r[7].ud[0] = sx(r[3].uw[0] << 3);
+                    r[7].ud[0] = sx(((((r[16].uw[0] << 3) - r[16].uw[0]) << 2) + r[16].uw[0]) << 3);
                     r[4].ud[0] = sx(r[7].uw[0] + r[21].uw[0]);
                     gWord(call, r[4].uw[0] + 0x6c) = r[5].uw[0];
                     r[3].ud[0] = sx(gWord(call, r[2].uw[0]));
@@ -921,8 +889,7 @@ namespace dc::game
                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(gHalf(call, r[2].uw[0] + 0x6)));
                         gWord(call, r[4].uw[0] + 0x70) = r[3].uw[0];
                         r[5].ud[0] = sx(r[16].uw[0] << 2);
-                        r[3].ud[0] = sx(r[5].uw[0] + r[17].uw[0]);
-                        r[4].ud[0] = sx(gWord(call, r[3].uw[0] + 0x4));
+                        r[4].ud[0] = sx(gWord(call, (r[5].uw[0] + r[17].uw[0]) + 0x4));
                         r[3].ud[0] = sx(r[5].uw[0] + r[21].uw[0]);
                         gWord(call, r[3].uw[0] + 0x4) = r[4].uw[0];
                     }
@@ -935,12 +902,9 @@ namespace dc::game
                     r[6] = {};
                     goto L19a524;
                 L19a504:
-                    r[3].ud[0] = sx(r[6].uw[0] << 1);
-                    r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(gHalf(call, r[3].uw[0] + 0xa)));
+                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(gHalf(call, ((r[6].uw[0] << 1) + r[2].uw[0]) + 0xa)));
                     r[4].ud[0] = sx(r[7].uw[0] + r[21].uw[0]);
-                    r[3].ud[0] = sx(r[6].uw[0] << 5);
-                    r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                    r[3].ud[0] = sx((r[6].uw[0] << 5) + r[4].uw[0]);
                     gWord(call, r[3].uw[0] + 0x90) = r[5].uw[0];
                     r[6].ud[0] = sx(r[6].uw[0] + 0x1);
                 L19a524:
@@ -998,8 +962,7 @@ namespace dc::game
             goto L19a3b8;
         L19a314:
             r[4].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = sx(r[4].uw[0] + r[20].uw[0]);
-            r[3].ud[0] = sx(gWord(call, r[2].uw[0] + 0x4));
+            r[3].ud[0] = sx(gWord(call, (r[4].uw[0] + r[20].uw[0]) + 0x4));
             r[2].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
             gWord(call, r[2].uw[0] + 0x4) = r[3].uw[0];
             r[4] = r[18];
@@ -1010,11 +973,7 @@ namespace dc::game
         L19a33c:
             if (r[2].ud[0] != 0)
             {
-                r[3].ud[0] = sx(r[16].uw[0] << 3);
-                r[3].ud[0] = sx(r[3].uw[0] - r[16].uw[0]);
-                r[3].ud[0] = sx(r[3].uw[0] << 2);
-                r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-                r[6].ud[0] = sx(r[3].uw[0] << 3);
+                r[6].ud[0] = sx(((((r[16].uw[0] << 3) - r[16].uw[0]) << 2) + r[16].uw[0]) << 3);
                 r[4].ud[0] = sx(r[6].uw[0] + r[20].uw[0]);
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(gHalf(call, r[4].uw[0] + 0x6c)));
                 gHalf(call, r[2].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
@@ -1027,12 +986,9 @@ namespace dc::game
                 r[5] = {};
                 goto L19a3a8;
             L19a388:
-                r[4].ud[0] = sx(r[6].uw[0] + r[20].uw[0]);
-                r[3].ud[0] = sx(r[5].uw[0] << 5);
-                r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                r[3].ud[0] = sx((r[5].uw[0] << 5) + (r[6].uw[0] + r[20].uw[0]));
                 r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(gHalf(call, r[3].uw[0] + 0x90)));
-                r[3].ud[0] = sx(r[5].uw[0] << 1);
-                r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                r[3].ud[0] = sx((r[5].uw[0] << 1) + r[2].uw[0]);
                 gHalf(call, r[3].uw[0] + 0xa) = static_cast<uint16_t>(r[4].uw[0]);
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L19a3a8:
@@ -1092,8 +1048,7 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[5];
         r[5].ud[0] = 8;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
         r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x5030));
         gWord(call, r[3].uw[0]) = r[5].uw[0];
         r[3].ud[0] = sx(gWord(call, r[4].uw[0] + 0x4));
@@ -1108,8 +1063,7 @@ namespace dc::game
                 r[4].ud[0] = 1;
                 if (r[2].ud[0] == r[4].ud[0])
                 {
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x5030));
                     gWord(call, r[3].uw[0] + 0x4) = r[4].uw[0];
                 }
@@ -1117,11 +1071,9 @@ namespace dc::game
             r[3].ud[0] = sx(gWord(call, r[16].uw[0] + 0x100));
             if (r[3].ud[0] != 0)
             {
-                r[2].ud[0] = 0xa;
-                gWord(call, call.sp() + 0x480) = r[2].uw[0];
+                gWord(call, call.sp() + 0x480) = 0xau;
                 gWord(call, call.sp() + 0x484) = 0;
-                r[2].ud[0] = 4;
-                gWord(call, call.sp() + 0x488) = r[2].uw[0];
+                gWord(call, call.sp() + 0x488) = 4u;
                 r[2].ud[0] = 5;
                 gWord(call, call.sp() + 0x48c) = r[2].uw[0];
                 r[4] = r[17];
@@ -1134,8 +1086,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x5030));
                     gWord(call, r[3].uw[0] + 0x8) = r[4].uw[0];
                 }
@@ -1145,10 +1096,8 @@ namespace dc::game
             {
                 r[5].ud[0] = 2;
                 gWord(call, call.sp() + 0x490) = r[5].uw[0];
-                r[2].ud[0] = 8;
-                gWord(call, call.sp() + 0x494) = r[2].uw[0];
-                r[2].ud[0] = 9;
-                gWord(call, call.sp() + 0x498) = r[2].uw[0];
+                gWord(call, call.sp() + 0x494) = 8u;
+                gWord(call, call.sp() + 0x498) = 9u;
                 r[2].ud[0] = 4;
                 gWord(call, call.sp() + 0x49c) = r[2].uw[0];
                 r[4] = r[17];
@@ -1160,8 +1109,7 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x5030));
                     gWord(call, r[3].uw[0] + 0xc) = r[4].uw[0];
                 }
@@ -1190,8 +1138,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x5030));
                     gWord(call, r[3].uw[0] + 0x10) = r[4].uw[0];
                 }
@@ -1220,8 +1167,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x5030));
                     gWord(call, r[3].uw[0] + 0x14) = r[4].uw[0];
                 }
@@ -1259,8 +1205,7 @@ namespace dc::game
                     if (r[3].ud[0] == 0)
                     {
                         r[4].ud[0] = 1;
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                         r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x5030));
                         gWord(call, r[3].uw[0] + 0x18) = r[4].uw[0];
                     }
@@ -1290,8 +1235,7 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x5030));
                     gWord(call, r[3].uw[0] + 0x1c) = r[4].uw[0];
                 }
@@ -1321,16 +1265,9 @@ namespace dc::game
                 r[6] = {};
                 goto L1a6d60;
             L1a6cfc:
-                r[3].ud[0] = sx(r[6].uw[0] << 2);
-                r[3].ud[0] = sx(r[3].uw[0] + call.sp());
-                r[4].ud[0] = sx(gWord(call, r[3].uw[0] + 0x70));
-                r[3].ud[0] = sx(r[4].uw[0] << 3);
-                r[4].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                r[3].ud[0] = sx(r[4].uw[0] << 2);
-                r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                r[3].ud[0] = sx(r[3].uw[0] << 5);
-                r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-                r[3].ud[0] = sx(gWord(call, r[3].uw[0] + 0x120));
+                r[4].ud[0] = sx(gWord(call, ((r[6].uw[0] << 2) + call.sp()) + 0x70));
+                r[4].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
+                r[3].ud[0] = sx(gWord(call, ((((r[4].uw[0] << 2) - r[4].uw[0]) << 5) + r[17].uw[0]) + 0x120));
                 r[1].ud[0] = sd(r[3].ud[0]) < 7 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
@@ -1340,8 +1277,7 @@ namespace dc::game
                 if (r[3].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x5030));
                     gWord(call, r[3].uw[0] + 0x20) = r[4].uw[0];
                     goto L1a6d6c;
@@ -1426,8 +1362,7 @@ namespace dc::game
         r[2].ud[0] = sx(gWord(call, r[5].uw[0] + 0x4));
         r[16].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(gWord(call, r[16].uw[0] + 0x4));
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[5].ud[0] = sx(r[2].uw[0] + 0x1);
+        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) + 0x1);
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d331b0;
         if (call.callGuest(8, 0x1278a0, 0x182920)) // CDataAlloc2_1_::Alloc
@@ -1452,8 +1387,7 @@ namespace dc::game
         r[2].ud[0] = sx(gWord(call, r[2].uw[0] + 0x58));
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-            r[2].ud[0] = sx(gWord(call, r[2].uw[0] + 0x58));
+            r[2].ud[0] = sx(gWord(call, (r[3].uw[0] + r[16].uw[0]) + 0x58));
             r[2].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
             gWord(call, r[4].uw[0]) = r[2].uw[0];
         }
@@ -1596,8 +1530,7 @@ namespace dc::game
         r[3] = {};
         goto L182b44;
     L182b34:
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
         gWord(call, r[2].uw[0] + 0xe0) = 0;
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
     L182b44:
@@ -1612,8 +1545,7 @@ namespace dc::game
         goto L182b74;
     L182b5c:
         r[5].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[5].uw[0] + r[21].uw[0]);
-        r[4].ud[0] = sx(gWord(call, r[2].uw[0] + 0xb0));
+        r[4].ud[0] = sx(gWord(call, (r[5].uw[0] + r[21].uw[0]) + 0xb0));
         r[2].ud[0] = sx(r[5].uw[0] + call.sp());
         gWord(call, r[2].uw[0] + 0xe0) = r[4].uw[0];
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
@@ -1742,14 +1674,11 @@ namespace dc::game
             r[17] = {};
             goto L182d44;
         L182d10:
-            r[2].ud[0] = sx(r[17].uw[0] << 1);
-            r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
+            r[2].ud[0] = sx((r[17].uw[0] << 1) + r[20].uw[0]);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(gHalf(call, r[2].uw[0] + 0x268)));
             if (sd(r[3].ud[0]) > 0)
             {
-                r[2].ud[0] = sx(r[3].uw[0] << 3);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sx(r[2].uw[0] << 4);
+                r[2].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
                 r[5].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
                 r[4].ud[0] = sx(call.sp() + 0xe0);
                 if (call.callGuest(8, 0x165dd0, 0x182d40)) // InitObjAnime
@@ -1775,12 +1704,10 @@ namespace dc::game
                 return;
         L182d70:
             r[4].ud[0] = sx(world().editMapList);
-            r[1].ud[0] = 0x20000;
-            r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
             r[3].ud[0] = sx(gWord(call, r[1].uw[0] - 0x5db0));
             r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            r[1].ud[0] = 0x20000;
-            r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
             gWord(call, r[1].uw[0] - 0x5db0) = r[2].uw[0];
             r[17].ud[0] = sx(gWord(call, r[19].uw[0] + 0x70));
             r[18] = {};
@@ -1803,8 +1730,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x1585a0, 0x182ddc)) // CSaveData::SetMapInitFlag
                         return;
                 L182ddc:
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(gByte(call, r[17].uw[0] + 0x28)));
-                    r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+                    r[2].ud[0] = 0 < static_cast<uint64_t>(static_cast<int8_t>(gByte(call, r[17].uw[0] + 0x28))) ? 1 : 0;
                     r[2].ud[0] = r[2].ud[0] ^ 0x1;
                     r[7].ud[0] = r[2].ud[0] & 0xff;
                     r[4].ud[0] = sx(world().saveDataPtr);
@@ -1823,15 +1749,12 @@ namespace dc::game
                 return;
         L182e18:
             r[2].ud[0] = sx(world().editMapList);
-            r[1].ud[0] = 0x20000;
-            r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
             r[3].ud[0] = sx(gWord(call, r[1].uw[0] - 0x5dc0));
             r[1].ud[0] = sd(r[3].ud[0]) < 128 ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
-                r[2].ud[0] = sx(r[3].uw[0] << 3);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sx(r[2].uw[0] << 4);
+                r[2].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
                 r[7].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
                 r[4].ud[0] = sx(call.sp() + 0xe0);
                 r[5].ud[0] = 9;
@@ -1842,12 +1765,10 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = sx(world().editMapList);
-                    r[1].ud[0] = 0x20000;
-                    r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
                     r[2].ud[0] = sx(gWord(call, r[1].uw[0] - 0x5dc0));
                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                    r[1].ud[0] = 0x20000;
-                    r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
                     gWord(call, r[1].uw[0] - 0x5dc0) = r[2].uw[0];
                 }
             }
@@ -1856,19 +1777,14 @@ namespace dc::game
             if (r[3].ud[0] == r[2].ud[0])
             {
                 r[4].ud[0] = sx(world().editMapList);
-                r[1].ud[0] = 0x20000;
-                r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
                 r[3].ud[0] = sx(gWord(call, r[1].uw[0] - 0x5db4));
-                r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-                r[1].ud[0] = 0x20000;
-                r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                gWord(call, r[1].uw[0] - 0x5db4) = r[2].uw[0];
+                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
+                gWord(call, r[1].uw[0] - 0x5db4) = r[3].uw[0] + 0x1;
                 r[3].ud[0] = sx(r[3].uw[0] << 5);
                 r[2].ud[0] = sx(gWord(call, call.sp() + 0xa8));
                 r[20].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sx(world().editMapList);
-                r[1].ud[0] = 0x20000;
-                r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(world().editMapList + 0x20000u);
                 r[2].ud[0] = sx(gWord(call, r[1].uw[0] - 0x5db4));
                 r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
                 if (r[1].ud[0] == 0)
@@ -1895,17 +1811,12 @@ namespace dc::game
             if (r[3].ud[0] == r[2].ud[0])
             {
                 r[4].ud[0] = sx(world().editGround);
-                r[1].ud[0] = 0x20000;
-                r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
                 r[3].ud[0] = sx(gWord(call, r[1].uw[0] + 0x958));
-                r[2].ud[0] = sx(r[3].uw[0] + 0x1);
-                r[1].ud[0] = 0x20000;
-                r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                gWord(call, r[1].uw[0] + 0x958) = r[2].uw[0];
-                r[2].ud[0] = sx(r[3].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                r[1].ud[0] = 0x20000;
-                r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
+                gWord(call, r[1].uw[0] + 0x958) = r[3].uw[0] + 0x1;
+                r[2].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
+                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
                 gWord(call, r[1].uw[0] + 0x758) = r[17].uw[0];
                 gWord(call, r[17].uw[0] + 0x14) = r[21].uw[0];
             }
@@ -1913,8 +1824,7 @@ namespace dc::game
             r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             r[17].ud[0] = sx(r[17].uw[0] + 0xc0);
         L182f5c:
-            r[2].ud[0] = sx(gWord(call, r[19].uw[0] + 0x74));
-            r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(gWord(call, r[19].uw[0] + 0x74))) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x182da0))
@@ -1996,10 +1906,8 @@ namespace dc::game
             r[4] = {};
             goto L183060;
         L183048:
-            r[2].ud[0] = sx(r[4].uw[0] << 6);
-            r[3].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            r[3].ud[0] = sx(r[5].uw[0] + (r[4].uw[0] << 6));
+            r[2].ud[0] = sx((r[4].uw[0] << 2) + call.sp());
             word(call, r[2].uw[0] + 0x20) = r[3].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L183060:
@@ -2019,8 +1927,7 @@ namespace dc::game
             goto L1830a0;
         L183088:
             r[6].ud[0] = sx(r[4].uw[0] << 2);
-            r[3].ud[0] = sx(r[6].uw[0] + r[16].uw[0]);
-            r[5].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
+            r[5].ud[0] = sx(word(call, (r[6].uw[0] + r[16].uw[0]) + 0xb0));
             r[3].ud[0] = sx(r[6].uw[0] + call.sp());
             word(call, r[3].uw[0] + 0x50) = r[5].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -2190,12 +2097,9 @@ namespace dc::game
         r[2] = {};
         goto L18a228;
     L18a210:
-        r[2].ud[0] = sx(r[4].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[3].ud[0] = sx(((r[4].uw[0] << 3) + r[4].uw[0]) << 4);
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3e5a0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x1d3e5a0u + r[3].uw[0]);
     L18a228:
         return;
     }
@@ -2261,11 +2165,8 @@ namespace dc::game
             return;
     L16d7bc:
         DC_FIELD(EdEventInfo, fArg, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x1c));
-        DC_FIELD(EdEventInfo, iArg1, call.ram, r[16].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x20));
+        DC_FIELD(EdEventInfo, iArg1, call.ram, r[16].uw[0]) = word(call, DC_FIELD(EdEventParam, point, call.ram, r[17].uw[0]) + 0x1c);
+        r[3].ud[0] = sx(word(call, DC_FIELD(EdEventParam, point, call.ram, r[17].uw[0]) + 0x20));
         DC_FIELD(EdEventInfo, iArg2, call.ram, r[16].uw[0]) = r[3].uw[0];
     out:
         call.close(0x30, saves);
@@ -2302,8 +2203,7 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x16d838)) // sceVu0CopyVector
             return;
     L16d838:
-        r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[16].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
+        r[2].ud[0] = sx(word(call, DC_FIELD(EdEventParam, point, call.ram, r[16].uw[0]) + 0x24));
     out:
         call.close(0x30, saves);
     }
@@ -2327,8 +2227,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         if (sd(r[5].ud[0]) < 0)
             goto L16d9a8;
-        r[3].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]))) ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
         L16d9a8:
@@ -2337,21 +2236,14 @@ namespace dc::game
         {
             if (sd(r[6].ud[0]) < 0)
                 goto L16d9c8;
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            r[3].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+            r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
             L16d9c8:
                 goto L16d9f4;
             }
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 6);
-            r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            r[3].ud[0] = sx(r[6].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[6].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[4].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 6) + r[4].uw[0]);
+            r[3].ud[0] = sx((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[4].uw[0]);
             word(call, r[3].uw[0] + 0x28) = r[7].uw[0];
         }
     L16d9f4:
@@ -2364,8 +2256,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         if (sd(r[5].ud[0]) < 0)
             goto L16da18;
-        r[3].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]))) ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
         L16da18:
@@ -2374,21 +2265,14 @@ namespace dc::game
         {
             if (sd(r[6].ud[0]) < 0)
                 goto L16da38;
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            r[3].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+            r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
             L16da38:
                 goto L16da64;
             }
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 6);
-            r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            r[3].ud[0] = sx(r[6].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[6].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[4].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 6) + r[4].uw[0]);
+            r[3].ud[0] = sx((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[4].uw[0]);
             word(call, r[3].uw[0] + 0x34) = r[7].uw[0];
         }
     L16da64:
@@ -2401,8 +2285,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         if (sd(r[5].ud[0]) < 0)
             goto L16da88;
-        r[3].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]))) ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
         L16da88:
@@ -2411,21 +2294,14 @@ namespace dc::game
         {
             if (sd(r[6].ud[0]) < 0)
                 goto L16daa8;
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            r[3].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+            r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
             L16daa8:
                 goto L16dad4;
             }
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 6);
-            r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            r[3].ud[0] = sx(r[6].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[6].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[4].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 6) + r[4].uw[0]);
+            r[3].ud[0] = sx((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[4].uw[0]);
             word(call, r[3].uw[0] + 0x3c) = r[7].uw[0];
         }
     L16dad4:
@@ -2438,8 +2314,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         if (sd(r[5].ud[0]) < 0)
             goto L16daf8;
-        r[3].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]))) ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
         L16daf8:
@@ -2448,21 +2323,14 @@ namespace dc::game
         {
             if (sd(r[6].ud[0]) < 0)
                 goto L16db18;
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            r[3].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+            r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
             L16db18:
                 goto L16db44;
             }
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 6);
-            r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            r[3].ud[0] = sx(r[6].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[6].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[4].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 6) + r[4].uw[0]);
+            r[3].ud[0] = sx((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[4].uw[0]);
             word(call, r[3].uw[0] + 0x38) = r[7].uw[0];
         }
     L16db44:
@@ -2475,8 +2343,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         if (sd(r[5].ud[0]) < 0)
             goto L16db68;
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]));
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]))) ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
         L16db68:
@@ -2486,23 +2353,15 @@ namespace dc::game
         {
             if (sd(r[6].ud[0]) < 0)
                 goto L16db8c;
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            r[2].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L16db8c:
                 r[2].ud[0] = sx(0xffffffff);
                 goto L16dbc0;
             }
-            r[2].ud[0] = sx(r[5].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 6);
-            r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-            r[2].ud[0] = sx(r[6].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x34));
+            r[3].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 6) + r[4].uw[0]);
+            r[2].ud[0] = sx(word(call, ((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[3].uw[0]) + 0x34));
         }
     L16dbc0:
         return;
@@ -2514,8 +2373,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         if (sd(r[5].ud[0]) < 0)
             goto L16dc68;
-        r[3].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]))) ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
         L16dc68:
@@ -2524,8 +2382,7 @@ namespace dc::game
         {
             if (sd(r[6].ud[0]) < 0)
                 goto L16dc88;
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            r[3].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+            r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
             L16dc88:
@@ -2540,14 +2397,8 @@ namespace dc::game
             {
                 r[7].ud[0] = 0x7f;
             }
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 6);
-            r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            r[3].ud[0] = sx(r[6].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[6].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[4].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 6) + r[4].uw[0]);
+            r[3].ud[0] = sx((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[4].uw[0]);
             word(call, r[3].uw[0] + 0x2c) = r[7].uw[0];
         }
     L16dcd0:
@@ -2560,8 +2411,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         if (sd(r[5].ud[0]) < 0)
             goto L16dcf8;
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]));
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]))) ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
         L16dcf8:
@@ -2571,23 +2421,15 @@ namespace dc::game
         {
             if (sd(r[6].ud[0]) < 0)
                 goto L16dd1c;
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            r[2].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L16dd1c:
                 r[2] = {};
                 goto L16dd50;
             }
-            r[2].ud[0] = sx(r[5].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 6);
-            r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-            r[2].ud[0] = sx(r[6].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x2c));
+            r[3].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 6) + r[4].uw[0]);
+            r[2].ud[0] = sx(word(call, ((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[3].uw[0]) + 0x2c));
         }
     L16dd50:
         return;
@@ -2600,8 +2442,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         if (sd(r[5].ud[0]) < 0)
             goto L16dd78;
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]));
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[4].uw[0]))) ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
         L16dd78:
@@ -2611,28 +2452,17 @@ namespace dc::game
         {
             if (sd(r[6].ud[0]) < 0)
                 goto L16dd9c;
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            r[2].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L16dd9c:
                 f[0] = 0;
                 goto L16dde0;
             }
-            r[2].ud[0] = sx(r[5].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 6);
-            r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-            r[2].ud[0] = sx(r[6].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            f[0] = word(call, r[2].uw[0] + 0x2c);
-            f[1] = bozo::ps2f::fromInt(f[0]);
-            f[0] = word(call, r[4].uw[0] + 0x24);
-            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-            f[0] = word(call, r[4].uw[0] + 0x14);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+            r[3].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 6) + r[4].uw[0]);
+            r[2].ud[0] = sx((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[3].uw[0]);
+            f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x2c)), word(call, r[4].uw[0] + 0x24));
+            f[0] = bozo::fadd(call.ctx, word(call, r[4].uw[0] + 0x14), f[1]);
         }
     L16dde0:
         return;
@@ -2775,8 +2605,7 @@ namespace dc::game
     L16df98:
         if (sd(r[5].ud[0]) < 0)
             goto L16dfb0;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[5].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0x8))) ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
         L16dfb0:
@@ -2786,23 +2615,15 @@ namespace dc::game
         {
             if (sd(r[6].ud[0]) < 0)
                 goto L16dfd4;
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-            r[2].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L16dfd4:
                 r[2].ud[0] = sx(0xffffffff);
                 goto L16e008;
             }
-            r[2].ud[0] = sx(r[5].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 6);
-            r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-            r[2].ud[0] = sx(r[6].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x3c));
+            r[3].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 6) + r[4].uw[0]);
+            r[2].ud[0] = sx(word(call, ((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[3].uw[0]) + 0x3c));
         }
     L16e008:
         return;
@@ -2842,11 +2663,8 @@ namespace dc::game
         f[22] = f[12];
         f[21] = f[13];
         f[20] = f[14];
-        r[2].ud[0] = sx(r[5].uw[0] << 3);
-        r[3].ud[0] = sx(r[2].uw[0] - r[23].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 5);
+        r[3].ud[0] = sx((r[5].uw[0] << 3) - r[23].uw[0]);
+        r[2].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
         r[18].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
         f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[4].uw[0]);
         DC_FIELD(CMapParts, unitSize, call.ram, r[18].uw[0]) = f[0];
@@ -2874,14 +2692,10 @@ namespace dc::game
         r[17] = {};
         goto L16e1a4;
     L16e0d0:
-        r[2].ud[0] = sx(word(call, call.sp() + 0xbc));
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-        r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, call.sp() + 0xc0) - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xbc)) >> 1));
         r[19].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[30].uw[0]) >> 1));
-        r[2].ud[0] = sx(word(call, call.sp() + 0xc8));
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, call.sp() + 0xc8) - r[3].uw[0]);
         r[20].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
         r[4] = r[18];
         r[5] = r[16];
@@ -2944,8 +2758,7 @@ namespace dc::game
         }
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L16e1b4:
-        r[2].ud[0] = sx(word(call, call.sp() + 0xbc));
-        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, call.sp() + 0xbc))) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x16e0c4))
@@ -3006,11 +2819,8 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(r[16].uw[0] << 3);
-            r[3].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 5);
+            r[3].ud[0] = sx((r[16].uw[0] << 3) - r[16].uw[0]);
+            r[2].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
             r[23].ud[0] = sx(r[30].uw[0] + r[2].uw[0]);
             r[4] = r[23];
             if (call.callGuest(8, 0x19aa20, 0x16e28c)) // CMapParts::GetWidth
@@ -3028,15 +2838,10 @@ namespace dc::game
             r[17] = {};
             goto L16e40c;
         L16e2b8:
-            r[2].ud[0] = sx(word(call, call.sp() + 0xa8));
-            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-            r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, call.sp() + 0xb0) - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xa8)) >> 1));
             r[18].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = sx(word(call, call.sp() + 0xac));
-            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-            r[2].ud[0] = sx(word(call, call.sp() + 0xb8));
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xac)) >> 1));
+            r[2].ud[0] = sx(word(call, call.sp() + 0xb8) - r[3].uw[0]);
             r[19].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
             r[4] = r[23];
             r[5] = r[16];
@@ -3044,8 +2849,7 @@ namespace dc::game
             if (call.callGuest(8, 0x19aae0, 0x16e2f4)) // CMapParts::GetInfoData
                 return;
         L16e2f4:
-            r[21].ud[0] = r[2].ud[0] << 48;
-            r[21].ud[0] = static_cast<uint64_t>(sd(r[21].ud[0]) >> 48);
+            r[21].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
             if (r[21].ud[0] != 0)
             {
                 r[1].ud[0] = sd(r[21].ud[0]) < 128 ? 1 : 0;
@@ -3067,11 +2871,8 @@ namespace dc::game
                 L16e340:
                     if (sd(r[20].ud[0]) < 0)
                         goto L16e408;
-                    r[2].ud[0] = sx(r[20].uw[0] << 3);
-                    r[3].ud[0] = sx(r[2].uw[0] - r[20].uw[0]);
-                    r[2].ud[0] = sx(r[3].uw[0] << 2);
-                    r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-                    r[2].ud[0] = sx(r[2].uw[0] << 5);
+                    r[3].ud[0] = sx((r[20].uw[0] << 3) - r[20].uw[0]);
+                    r[2].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
                     r[20].ud[0] = sx(r[30].uw[0] + r[2].uw[0]);
                     r[4] = r[20];
                     r[5].ud[0] = sx(call.sp() + 0xc0);
@@ -3087,8 +2888,7 @@ namespace dc::game
                     word(call, call.sp() + 0xc4) = f[0];
                     r[4] = r[20];
                     r[5].ud[0] = sx(call.sp() + 0xc0);
-                    r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[20].uw[0]));
-                    r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+                    r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[20].uw[0]) + 0x14));
                     if (call.callGuest(8, r[25].uw[0], 0x16e3a0))
                         return;
                 L16e3a0:
@@ -3125,8 +2925,7 @@ namespace dc::game
         L16e408:
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L16e40c:
-            r[2].ud[0] = sx(word(call, call.sp() + 0xac));
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(word(call, call.sp() + 0xac))) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x16e2b8))
@@ -3135,8 +2934,7 @@ namespace dc::game
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L16e420:
-            r[2].ud[0] = sx(word(call, call.sp() + 0xa8));
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, call.sp() + 0xa8))) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x16e2ac))
@@ -3174,8 +2972,7 @@ namespace dc::game
         r[19] = r[6];
         if (sd(r[20].ud[0]) < 0)
             goto L16e4b4;
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[21].uw[0]));
-        r[2].ud[0] = sd(r[20].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[20].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[21].uw[0]))) ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
         L16e4b4:
@@ -3185,8 +2982,7 @@ namespace dc::game
         {
             if (sd(r[19].ud[0]) < 0)
                 goto L16e4d8;
-            r[2].ud[0] = sx(DC_FIELD(CEditArea, height, call.ram, r[21].uw[0]));
-            r[2].ud[0] = sd(r[19].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[19].ud[0]) < sd(sx(DC_FIELD(CEditArea, height, call.ram, r[21].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L16e4d8:
@@ -3229,86 +3025,67 @@ namespace dc::game
             if (call.callGuest(8, 0x16de90, 0x16e560)) // CEditArea::GetPartsExtra
                 return;
         L16e560:
-            r[3].ud[0] = r[16].ud[0] ^ 0x2;
-            r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+            r[3].ud[0] = (r[16].ud[0] ^ 0x2) < 0x1 ? 1 : 0;
             word(call, call.sp() + 0x70) = r[3].uw[0];
-            r[3].ud[0] = r[17].ud[0] ^ 0x2;
-            r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+            r[3].ud[0] = (r[17].ud[0] ^ 0x2) < 0x1 ? 1 : 0;
             r[5].ud[0] = sx(call.sp() + 0x74);
             word(call, r[5].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = r[18].ud[0] ^ 0x2;
-            r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+            r[3].ud[0] = (r[18].ud[0] ^ 0x2) < 0x1 ? 1 : 0;
             r[6].ud[0] = sx(call.sp() + 0x78);
             word(call, r[6].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = r[2].ud[0] ^ 0x2;
-            r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+            r[3].ud[0] = (r[2].ud[0] ^ 0x2) < 0x1 ? 1 : 0;
             r[7].ud[0] = sx(call.sp() + 0x7c);
             word(call, r[7].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, call.sp() + 0x70));
-            r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+            r[3].ud[0] = 0 < sx(word(call, call.sp() + 0x70)) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = r[16].ud[0] ^ 0x3;
-                r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+                r[3].ud[0] = (r[16].ud[0] ^ 0x3) < 0x1 ? 1 : 0;
             }
             r[3].ud[0] = r[3].ud[0] & 0xff;
             word(call, call.sp() + 0x70) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, r[5].uw[0]));
-            r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+            r[3].ud[0] = 0 < sx(word(call, r[5].uw[0])) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = r[17].ud[0] ^ 0x3;
-                r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+                r[3].ud[0] = (r[17].ud[0] ^ 0x3) < 0x1 ? 1 : 0;
             }
             r[3].ud[0] = r[3].ud[0] & 0xff;
             word(call, r[5].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+            r[3].ud[0] = 0 < sx(word(call, r[6].uw[0])) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = r[18].ud[0] ^ 0x3;
-                r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+                r[3].ud[0] = (r[18].ud[0] ^ 0x3) < 0x1 ? 1 : 0;
             }
             r[3].ud[0] = r[3].ud[0] & 0xff;
             word(call, r[6].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, r[7].uw[0]));
-            r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+            r[3].ud[0] = 0 < sx(word(call, r[7].uw[0])) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = r[2].ud[0] ^ 0x3;
-                r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+                r[3].ud[0] = (r[2].ud[0] ^ 0x3) < 0x1 ? 1 : 0;
             }
             r[3].ud[0] = r[3].ud[0] & 0xff;
             word(call, r[7].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, call.sp() + 0x70));
-            r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+            r[3].ud[0] = 0 < sx(word(call, call.sp() + 0x70)) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = r[16].ud[0] ^ 0x5;
-                r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+                r[3].ud[0] = (r[16].ud[0] ^ 0x5) < 0x1 ? 1 : 0;
             }
             r[3].ud[0] = r[3].ud[0] & 0xff;
             word(call, call.sp() + 0x70) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, r[5].uw[0]));
-            r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+            r[3].ud[0] = 0 < sx(word(call, r[5].uw[0])) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = r[17].ud[0] ^ 0x5;
-                r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+                r[3].ud[0] = (r[17].ud[0] ^ 0x5) < 0x1 ? 1 : 0;
             }
             r[3].ud[0] = r[3].ud[0] & 0xff;
             word(call, r[5].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+            r[3].ud[0] = 0 < sx(word(call, r[6].uw[0])) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = r[18].ud[0] ^ 0x5;
-                r[3].ud[0] = r[3].ud[0] < 0x1 ? 1 : 0;
+                r[3].ud[0] = (r[18].ud[0] ^ 0x5) < 0x1 ? 1 : 0;
             }
             r[3].ud[0] = r[3].ud[0] & 0xff;
             word(call, r[6].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, r[7].uw[0]));
-            r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+            r[3].ud[0] = 0 < sx(word(call, r[7].uw[0])) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
                 r[2].ud[0] = r[2].ud[0] ^ 0x5;
@@ -3320,9 +3097,7 @@ namespace dc::game
             r[4] = {};
             goto L16e6c0;
         L16e6ac:
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + call.sp());
-            r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x70));
+            r[3].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + call.sp()) + 0x70));
             r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L16e6c0:
@@ -3466,10 +3241,8 @@ namespace dc::game
                 r[2].ud[0] = sx(0xffffffff);
                 goto L16e888;
             }
-            r[2].ud[0] = sx(r[3].uw[0] << 4);
-            r[3].ud[0] = r[2].ud[0] & 0xff0;
-            r[2].ud[0] = r[4].ud[0] & 0xf;
-            r[2].ud[0] = r[3].ud[0] | r[2].ud[0];
+            r[3].ud[0] = sx(r[3].uw[0] << 4) & 0xff0;
+            r[2].ud[0] = r[3].ud[0] | (r[4].ud[0] & 0xf);
         }
     L16e888:
     out:
@@ -3499,8 +3272,7 @@ namespace dc::game
         r[18] = r[6];
         if (sd(r[19].ud[0]) < 0)
             goto L16e8f0;
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[20].uw[0]));
-        r[2].ud[0] = sd(r[19].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[19].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[20].uw[0]))) ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
         L16e8f0:
@@ -3510,8 +3282,7 @@ namespace dc::game
         {
             if (sd(r[18].ud[0]) < 0)
                 goto L16e914;
-            r[2].ud[0] = sx(DC_FIELD(CEditArea, height, call.ram, r[20].uw[0]));
-            r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_FIELD(CEditArea, height, call.ram, r[20].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L16e914:
@@ -3533,8 +3304,7 @@ namespace dc::game
             if (call.callGuest(8, 0x16de90, 0x16e954)) // CEditArea::GetPartsExtra
                 return;
         L16e954:
-            r[2].ud[0] = r[2].ud[0] ^ 0x1;
-            r[2].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
+            r[2].ud[0] = (r[2].ud[0] ^ 0x1) < 0x1 ? 1 : 0;
             word(call, call.sp() + 0x60) = r[2].uw[0];
             r[5].ud[0] = sx(r[19].uw[0] + 0x1);
             r[4] = r[20];
@@ -3542,8 +3312,7 @@ namespace dc::game
             if (call.callGuest(8, 0x16de90, 0x16e974)) // CEditArea::GetPartsExtra
                 return;
         L16e974:
-            r[2].ud[0] = r[2].ud[0] ^ 0x1;
-            r[2].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
+            r[2].ud[0] = (r[2].ud[0] ^ 0x1) < 0x1 ? 1 : 0;
             r[16].ud[0] = sx(call.sp() + 0x64);
             word(call, r[16].uw[0]) = r[2].uw[0];
             r[6].ud[0] = sx(r[18].uw[0] + 0x1);
@@ -3552,8 +3321,7 @@ namespace dc::game
             if (call.callGuest(8, 0x16de90, 0x16e998)) // CEditArea::GetPartsExtra
                 return;
         L16e998:
-            r[2].ud[0] = r[2].ud[0] ^ 0x1;
-            r[2].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
+            r[2].ud[0] = (r[2].ud[0] ^ 0x1) < 0x1 ? 1 : 0;
             r[17].ud[0] = sx(call.sp() + 0x68);
             word(call, r[17].uw[0]) = r[2].uw[0];
             r[5].ud[0] = sx(r[19].uw[0] - 0x1);
@@ -3562,17 +3330,14 @@ namespace dc::game
             if (call.callGuest(8, 0x16de90, 0x16e9bc)) // CEditArea::GetPartsExtra
                 return;
         L16e9bc:
-            r[2].ud[0] = r[2].ud[0] ^ 0x1;
-            r[2].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
+            r[2].ud[0] = (r[2].ud[0] ^ 0x1) < 0x1 ? 1 : 0;
             r[5].ud[0] = sx(call.sp() + 0x6c);
             word(call, r[5].uw[0]) = r[2].uw[0];
             r[2] = {};
             r[4] = {};
             goto L16e9f0;
         L16e9dc:
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + call.sp());
-            r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x60));
+            r[3].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + call.sp()) + 0x60));
             r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L16e9f0:
@@ -3716,10 +3481,8 @@ namespace dc::game
                 r[2].ud[0] = sx(0xffffffff);
                 goto L16ebb8;
             }
-            r[2].ud[0] = sx(r[3].uw[0] << 4);
-            r[3].ud[0] = r[2].ud[0] & 0xff0;
-            r[2].ud[0] = r[4].ud[0] & 0xf;
-            r[2].ud[0] = r[3].ud[0] | r[2].ud[0];
+            r[3].ud[0] = sx(r[3].uw[0] << 4) & 0xff0;
+            r[2].ud[0] = r[3].ud[0] | (r[4].ud[0] & 0xf);
         }
     L16ebb8:
     out:
@@ -3744,16 +3507,9 @@ namespace dc::game
             return;
     L16ebfc:
         r[3].ud[0] = sx(word(call, call.sp() + 0x20));
-        r[2].ud[0] = sx(r[3].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 6);
-        r[4].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[4].ud[0] = sx((((r[3].uw[0] << 3) - r[3].uw[0]) << 6) + r[16].uw[0]);
         r[3].ud[0] = sx(word(call, call.sp() + 0x28));
-        r[2].ud[0] = sx(r[3].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x34));
+        r[2].ud[0] = sx(word(call, ((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[4].uw[0]) + 0x34));
     out:
         call.close(0x30, saves);
     }
@@ -3817,8 +3573,7 @@ namespace dc::game
             r[4] = r[2];
             if (r[4].ud[0] != 0)
             {
-                r[25].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x10));
+                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0x8) + 0x10));
                 if (call.callGuest(8, r[25].uw[0], 0x16ed44))
                     return;
             L16ed44:
@@ -3834,8 +3589,7 @@ namespace dc::game
                 L16ed6c:
                     r[2].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[21].uw[0]));
                     r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-                    r[19].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                    r[19].ud[0] = sx(r[19].uw[0] << 2);
+                    r[19].ud[0] = sx((r[18].uw[0] + r[2].uw[0]) << 2);
                     r[4] = r[21];
                     r[5] = r[18];
                     r[6] = r[17];
@@ -3845,24 +3599,20 @@ namespace dc::game
                     r[3].ud[0] = 0x81;
                     if (r[2].ud[0] == r[3].ud[0])
                     {
-                        r[2].ud[0] = sx(r[19].uw[0] + 0x1);
-                        r[2].ud[0] = sx(r[2].uw[0] << 4);
-                        r[4].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+                        r[4].ud[0] = sx(r[16].uw[0] + ((r[19].uw[0] + 0x1) << 4));
                         r[2].ud[0] = sx(r[19].uw[0] << 4);
                         r[20].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                         r[5] = r[20];
                         if (call.callGuest(8, 0x121830, 0x16edbc)) // sceVu0CopyVector
                             return;
                     L16edbc:
-                        r[2].ud[0] = sx(r[19].uw[0] + 0x2);
-                        r[2].ud[0] = sx(r[2].uw[0] << 4);
+                        r[2].ud[0] = sx((r[19].uw[0] + 0x2) << 4);
                         r[4].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                         r[5] = r[20];
                         if (call.callGuest(8, 0x121830, 0x16edd4)) // sceVu0CopyVector
                             return;
                     L16edd4:
-                        r[2].ud[0] = sx(r[19].uw[0] + 0x3);
-                        r[2].ud[0] = sx(r[2].uw[0] << 4);
+                        r[2].ud[0] = sx((r[19].uw[0] + 0x3) << 4);
                         r[4].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                         r[5] = r[20];
                         if (call.callGuest(8, 0x121830, 0x16edec)) // sceVu0CopyVector
@@ -3871,41 +3621,22 @@ namespace dc::game
                     }
                     else
                     {
-                        r[3].ud[0] = sx(r[19].uw[0] << 4);
-                        f[1] = gpWord(call, -0x7e8c);
-                        f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
-                        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-                        r[3].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
-                        f[0] = word(call, r[3].uw[0]);
-                        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                        word(call, r[3].uw[0] + 0x10) = f[0];
-                        f[0] = word(call, r[3].uw[0] + 0x8);
-                        word(call, r[3].uw[0] + 0x18) = f[0];
-                        f[0] = word(call, r[3].uw[0]);
-                        word(call, r[3].uw[0] + 0x20) = f[0];
-                        f[1] = gpWord(call, -0x7e8c);
-                        f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
-                        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-                        f[0] = word(call, r[3].uw[0] + 0x8);
-                        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                        word(call, r[3].uw[0] + 0x28) = f[0];
-                        f[1] = gpWord(call, -0x7e8c);
-                        f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
-                        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-                        f[0] = word(call, r[3].uw[0]);
-                        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                        word(call, r[3].uw[0] + 0x30) = f[0];
-                        f[1] = gpWord(call, -0x7e8c);
-                        f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
-                        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-                        f[0] = word(call, r[3].uw[0] + 0x8);
-                        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7e8c), DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]));
+                        r[3].ud[0] = sx(r[16].uw[0] + (r[19].uw[0] << 4));
+                        word(call, r[3].uw[0] + 0x10) = bozo::fadd(call.ctx, f[1], word(call, r[3].uw[0]));
+                        word(call, r[3].uw[0] + 0x18) = word(call, r[3].uw[0] + 0x8);
+                        word(call, r[3].uw[0] + 0x20) = word(call, r[3].uw[0]);
+                        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7e8c), DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]));
+                        word(call, r[3].uw[0] + 0x28) = bozo::fadd(call.ctx, f[1], word(call, r[3].uw[0] + 0x8));
+                        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7e8c), DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]));
+                        word(call, r[3].uw[0] + 0x30) = bozo::fadd(call.ctx, f[1], word(call, r[3].uw[0]));
+                        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7e8c), DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]));
+                        f[0] = bozo::fadd(call.ctx, f[1], word(call, r[3].uw[0] + 0x8));
                         word(call, r[3].uw[0] + 0x38) = f[0];
                     }
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L16ee70:
-                    r[3].ud[0] = sx(DC_FIELD(CEditArea, height, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+                    r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CEditArea, height, call.ram, r[21].uw[0]))) ? 1 : 0;
                     if (r[3].ud[0] != 0)
                     {
                         if (call.checkpoint(32, 0x16ed6c))
@@ -3914,8 +3645,7 @@ namespace dc::game
                     }
                     r[18].ud[0] = sx(r[18].uw[0] + 0x1);
                 L16ee84:
-                    r[3].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sd(r[18].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+                    r[3].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[21].uw[0]))) ? 1 : 0;
                     if (r[3].ud[0] != 0)
                     {
                         if (call.checkpoint(32, 0x16ed60))
@@ -3982,14 +3712,7 @@ namespace dc::game
         r[5] = {};
         goto L16efbc;
     L16ef40:
-        r[2].ud[0] = sx(r[4].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 6);
-        r[3].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[2].ud[0] = sx(r[5].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx((((r[5].uw[0] << 3) - r[5].uw[0]) << 2) + ((((r[4].uw[0] << 3) - r[4].uw[0]) << 6) + r[17].uw[0]));
         r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
         if (sd(r[2].ud[0]) >= 0)
         {
@@ -4020,8 +3743,7 @@ namespace dc::game
         }
         r[5].ud[0] = sx(r[5].uw[0] + 0x1);
     L16efbc:
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, height, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CEditArea, height, call.ram, r[17].uw[0]))) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x16ef40))
@@ -4030,8 +3752,7 @@ namespace dc::game
         }
         r[4].ud[0] = sx(r[4].uw[0] + 0x1);
     L16efd0:
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[4].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[17].uw[0]))) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x16ef34))
@@ -4044,17 +3765,13 @@ namespace dc::game
         if (call.callGuest(8, 0x16d920, 0x16eff4)) // CEditArea::GetPos
             return;
     L16eff4:
-        f[1] = DC_FIELD(CEditArea, unitSize, call.ram, r[17].uw[0]);
-        f[0] = word(call, call.sp() + 0x50);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x50), DC_FIELD(CEditArea, unitSize, call.ram, r[17].uw[0]));
         DC_FIELD(CEditArea, partsBoxMaxX, call.ram, r[17].uw[0]) = f[0];
         r[18].ud[0] = sx(call.sp() + 0x54);
-        f[0] = word(call, r[18].uw[0]);
-        DC_FIELD(CEditArea, partsBoxMaxY, call.ram, r[17].uw[0]) = f[0];
+        DC_FIELD(CEditArea, partsBoxMaxY, call.ram, r[17].uw[0]) = word(call, r[18].uw[0]);
         r[19].ud[0] = sx(call.sp() + 0x58);
         f[1] = word(call, r[19].uw[0]);
-        f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[17].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], DC_FIELD(CEditArea, unitSize, call.ram, r[17].uw[0]));
         DC_FIELD(CEditArea, partsBoxMaxZ, call.ram, r[17].uw[0]) = f[0];
         r[2].ud[0] = 0x3f800000;
         DC_FIELD(CEditArea, partsBoxMaxW, call.ram, r[17].uw[0]) = r[2].uw[0];
@@ -4066,10 +3783,8 @@ namespace dc::game
         if (call.callGuest(8, 0x16d920, 0x16f048)) // CEditArea::GetPos
             return;
     L16f048:
-        f[0] = word(call, call.sp() + 0x50);
-        DC_FIELD(CEditArea, partsBoxMinX, call.ram, r[17].uw[0]) = f[0];
-        f[0] = word(call, r[18].uw[0]);
-        DC_FIELD(CEditArea, partsBoxMinY, call.ram, r[17].uw[0]) = f[0];
+        DC_FIELD(CEditArea, partsBoxMinX, call.ram, r[17].uw[0]) = word(call, call.sp() + 0x50);
+        DC_FIELD(CEditArea, partsBoxMinY, call.ram, r[17].uw[0]) = word(call, r[18].uw[0]);
         f[0] = word(call, r[19].uw[0]);
         DC_FIELD(CEditArea, partsBoxMinZ, call.ram, r[17].uw[0]) = f[0];
         r[3].ud[0] = 0x3f800000;
@@ -4097,14 +3812,9 @@ namespace dc::game
         if (call.callGuest(8, 0x16d880, 0x16f16c)) // CEditArea::GetPos
             return;
     L16f16c:
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 1));
-        r[2].ud[0] = sx(word(call, call.sp() + 0x40));
-        r[5].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[18].uw[0] + r[5].uw[0]);
-        r[4].ud[0] = sx(r[2].uw[0] - 0x1);
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
-        r[2].ud[0] = sx(word(call, call.sp() + 0x48));
-        r[6].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+        r[5].ud[0] = sx(word(call, call.sp() + 0x40) - static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 1));
+        r[4].ud[0] = sx((r[18].uw[0] + r[5].uw[0]) - 0x1);
+        r[6].ud[0] = sx(word(call, call.sp() + 0x48) - static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
         r[2].ud[0] = sx(r[16].uw[0] + r[6].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] - 0x1);
         if (sd(r[5].ud[0]) >= 0)
@@ -4119,8 +3829,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto L16f1d0;
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, height, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(CEditArea, height, call.ram, r[17].uw[0]))) ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
         L16f1d0:
@@ -4225,18 +3934,13 @@ namespace dc::game
             r[17] = {};
             goto L16f3e0;
         L16f2ec:
-            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[23].uw[0]) >> 1));
-            r[2].ud[0] = sx(word(call, call.sp() + 0xa0));
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[19].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+            r[19].ud[0] = sx(r[16].uw[0] + (word(call, call.sp() + 0xa0) - static_cast<uint32_t>(static_cast<int32_t>(r[23].uw[0]) >> 1)));
             r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 1));
-            r[2].ud[0] = sx(word(call, call.sp() + 0xa8));
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, call.sp() + 0xa8) - r[3].uw[0]);
             r[20].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
             if (sd(r[19].ud[0]) < 0)
                 goto L16f324;
-            r[2].ud[0] = sx(DC_FIELD(CEditArea, width, call.ram, r[22].uw[0]));
-            r[2].ud[0] = sd(r[19].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[19].ud[0]) < sd(sx(DC_FIELD(CEditArea, width, call.ram, r[22].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L16f324:
@@ -4245,8 +3949,7 @@ namespace dc::game
             }
             if (sd(r[20].ud[0]) < 0)
                 goto L16f348;
-            r[2].ud[0] = sx(DC_FIELD(CEditArea, height, call.ram, r[22].uw[0]));
-            r[2].ud[0] = sd(r[20].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[20].ud[0]) < sd(sx(DC_FIELD(CEditArea, height, call.ram, r[22].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L16f348:
@@ -4259,18 +3962,11 @@ namespace dc::game
             if (call.callGuest(8, 0x19aae0, 0x16f368)) // CMapParts::GetInfoData
                 return;
         L16f368:
-            r[2].ud[0] = r[2].ud[0] << 48;
-            r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0]) >> 48);
+            r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = sx(r[19].uw[0] << 3);
-                r[2].ud[0] = sx(r[2].uw[0] - r[19].uw[0]);
-                r[2].ud[0] = sx(r[2].uw[0] << 6);
-                r[3].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
-                r[2].ud[0] = sx(r[20].uw[0] << 3);
-                r[2].ud[0] = sx(r[2].uw[0] - r[20].uw[0]);
-                r[2].ud[0] = sx(r[2].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[3].ud[0] = sx((((r[19].uw[0] << 3) - r[19].uw[0]) << 6) + r[22].uw[0]);
+                r[2].ud[0] = sx((((r[20].uw[0] << 3) - r[20].uw[0]) << 2) + r[3].uw[0]);
                 r[30].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
                 r[4] = r[22];
                 r[5] = r[19];
@@ -4361,9 +4057,7 @@ namespace dc::game
                 r[3] = {};
                 goto L16f520;
             L16f4b4:
-                r[2].ud[0] = sx(r[3].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xb0));
+                r[4].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xb0));
                 r[2].ud[0] = 3;
                 if (r[4].ud[0] == r[2].ud[0])
                 {
@@ -4419,13 +4113,10 @@ namespace dc::game
                 r[17].ud[0] = sx(0xffffffff);
                 goto L16f5f8;
             L16f580:
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[23].uw[0]) >> 1));
-                r[2].ud[0] = sx(word(call, call.sp() + 0xa0));
-                r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+                r[2].ud[0] = sx(word(call, call.sp() + 0xa0) - static_cast<uint32_t>(static_cast<int32_t>(r[23].uw[0]) >> 1));
                 r[5].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                 r[3].ud[0] = sx(word(call, r[19].uw[0]));
-                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 1));
-                r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+                r[2].ud[0] = sx(r[3].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 1));
                 r[6].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
                 r[4] = r[22];
                 if (call.callGuest(8, 0x16de90, 0x16f5ac)) // CEditArea::GetPartsExtra
@@ -4451,8 +4142,7 @@ namespace dc::game
                 }
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             L16f5f8:
-                r[2].ud[0] = sx(r[18].uw[0] + 0x1);
-                r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[18].uw[0] + 0x1)) ? 1 : 0;
                 if (r[2].ud[0] != 0)
                 {
                     if (call.checkpoint(32, 0x16f580))
@@ -4461,8 +4151,7 @@ namespace dc::game
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L16f60c:
-                r[2].ud[0] = sx(r[23].uw[0] + 0x1);
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[23].uw[0] + 0x1)) ? 1 : 0;
                 if (r[2].ud[0] != 0)
                 {
                     if (call.checkpoint(32, 0x16f574))
@@ -4519,11 +4208,8 @@ namespace dc::game
             if (call.callGuest(8, 0x16d880, 0x16f6c8)) // CEditArea::GetPos
                 return;
         L16f6c8:
-            r[2].ud[0] = sx(word(call, call.sp() + 0x48));
-            r[3].ud[0] = sx(r[2].uw[0] - 0x1);
-            r[2].ud[0] = sx(word(call, call.sp() + 0x40));
-            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-            word(call, call.sp() + 0x50) = r[2].uw[0];
+            r[3].ud[0] = sx(word(call, call.sp() + 0x48) - 0x1);
+            word(call, call.sp() + 0x50) = word(call, call.sp() + 0x40) - 0x1;
             word(call, call.sp() + 0x54) = r[3].uw[0];
             r[2].ud[0] = 2;
             word(call, call.sp() + 0x58) = r[2].uw[0];
@@ -4583,8 +4269,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx((r[2].uw[0] << 2) + r[16].uw[0]);
             r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x70);
@@ -4594,12 +4279,9 @@ namespace dc::game
             if (call.callGuest(8, 0x16d880, 0x1a1064)) // CEditArea::GetPos
                 return;
         L1a1064:
-            r[2].ud[0] = sx(word(call, call.sp() + 0x70));
-            r[2].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-            word(call, call.sp() + 0x70) = r[2].uw[0];
+            word(call, call.sp() + 0x70) = word(call, call.sp() + 0x70) + r[19].uw[0];
             r[19].ud[0] = sx(call.sp() + 0x78);
-            r[2].ud[0] = sx(word(call, r[19].uw[0]));
-            r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+            r[2].ud[0] = sx(word(call, r[19].uw[0]) + r[18].uw[0]);
             word(call, r[19].uw[0]) = r[2].uw[0];
             r[4] = r[17];
             r[5].ud[0] = sx(word(call, call.sp() + 0x70));
@@ -4612,19 +4294,14 @@ namespace dc::game
                 r[2] = {};
                 goto L1a1254;
             }
-            r[3].ud[0] = sx(r[2].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 5);
-            r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+            r[3].ud[0] = sx((r[2].uw[0] << 3) - r[2].uw[0]);
+            r[2].ud[0] = sx(r[16].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
             r[18].ud[0] = sx(r[2].uw[0] + 0x30);
             r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x148));
             r[2].ud[0] = 1;
             if (r[3].ud[0] != r[2].ud[0])
                 goto L1a10e8;
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f38));
             if (r[2].ud[0] == 0)
             {
@@ -4665,17 +4342,10 @@ namespace dc::game
             goto L1a11b0;
         L1a1168:
             r[3].ud[0] = sx(r[17].uw[0] - 0x1);
-            r[2].ud[0] = sx(r[3].uw[0] << 3);
-            r[3].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[3].ud[0] = sx(r[2].uw[0] << 5);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f38));
-            r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(r[20].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[3].ud[0] = sx((r[3].uw[0] << 3) - r[3].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+            r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5f38) + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
+            r[2].ud[0] = sx((r[20].uw[0] << 2) + r[3].uw[0]);
             r[5].ud[0] = sx(word(call, r[2].uw[0] + 0xb0));
             r[4] = r[18];
             r[6] = r[20];
@@ -4692,13 +4362,9 @@ namespace dc::game
                 goto L1a1168;
             }
             r[3].ud[0] = sx(r[17].uw[0] - 0x1);
-            r[2].ud[0] = sx(r[3].uw[0] << 3);
-            r[3].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[17].ud[0] = sx(r[2].uw[0] << 5);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[3].ud[0] = sx((r[3].uw[0] << 3) - r[3].uw[0]);
+            r[17].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f38));
             r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
             if (call.callGuest(8, 0x1574f0, 0x1a11ec)) // CMapObject::GetCollisionFrame
@@ -4710,22 +4376,12 @@ namespace dc::game
             if (call.callGuest(8, 0x19a850, 0x1a1200)) // CMapParts::SetRotY
                 return;
         L1a1200:
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f38));
-            r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xe8));
-            word(call, r[18].uw[0] + 0xe8) = r[2].uw[0];
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f38));
-            r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x118));
-            word(call, r[18].uw[0] + 0x118) = r[2].uw[0];
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f38));
-            r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+            word(call, r[18].uw[0] + 0xe8) = word(call, (r[17].uw[0] + word(call, r[1].uw[0] + 0x5f38)) + 0xe8);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+            word(call, r[18].uw[0] + 0x118) = word(call, (r[17].uw[0] + word(call, r[1].uw[0] + 0x5f38)) + 0x118);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+            r[2].ud[0] = sx(r[17].uw[0] + word(call, r[1].uw[0] + 0x5f38));
             lq(call.ram, (r[2].uw[0] + 0x130), &r[3]);
             lq(call.ram, (r[2].uw[0] + 0x140), &r[2]);
             sq(call.ram, (r[18].uw[0] + 0x130), &r[3]);
@@ -4796,8 +4452,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
+            r[2].ud[0] = sx((r[2].uw[0] << 2) + r[22].uw[0]);
             r[16].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             r[4] = r[16];
             f[12] = f[22];
@@ -4812,11 +4467,8 @@ namespace dc::game
                 r[2].ud[0] = sx(0xffffffff);
                 goto L1a1668;
             }
-            r[2].ud[0] = sx(r[17].uw[0] << 3);
-            r[3].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[18].ud[0] = sx(r[2].uw[0] << 5);
+            r[3].ud[0] = sx((r[17].uw[0] << 3) - r[17].uw[0]);
+            r[18].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
             r[2].ud[0] = sx(r[22].uw[0] + r[18].uw[0]);
             r[19].ud[0] = sx(r[2].uw[0] + 0x30);
             r[4] = r[16];
@@ -4852,8 +4504,7 @@ namespace dc::game
         L1a13c0:
             r[20].ud[0] = sx(word(call, r[19].uw[0] + 0xf0));
             word(call, r[23].uw[0]) = r[20].uw[0];
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[22].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[22].uw[0] + 0x10000u);
             r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f34));
             r[4] = r[19];
             r[5].ud[0] = sx(r[2].uw[0] + 0x2a0);
@@ -4863,8 +4514,7 @@ namespace dc::game
         L1a13e8:
             r[4] = r[19];
             r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[25].ud[0] = sx(word(call, r[19].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x1a1400))
                 return;
         L1a1400:
@@ -4883,8 +4533,7 @@ namespace dc::game
             if (call.callGuest(8, 0x16e010, 0x1a1434)) // CEditArea::SetMapParts
                 return;
         L1a1434:
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[22].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[22].uw[0] + 0x10000u);
             r[4].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
             if (r[4].ud[0] != 0)
             {
@@ -4894,9 +4543,7 @@ namespace dc::game
             L1a1454:
                 if (r[2].ud[0] != 0)
                 {
-                    r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                    word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
+                    word(call, r[2].uw[0] + 0xc) = word(call, r[2].uw[0] + 0xc) - 0x1;
                     r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                     if (sd(r[3].ud[0]) < 0)
                     {
@@ -4907,8 +4554,7 @@ namespace dc::game
             r[2] = r[17];
             goto L1a1668;
         L1a1484:
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[22].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[22].uw[0] + 0x10000u);
             r[4].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
             if (r[4].ud[0] != 0)
             {
@@ -4919,9 +4565,7 @@ namespace dc::game
             L1a14a8:
                 if (r[2].ud[0] != 0)
                 {
-                    r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                    word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
+                    word(call, r[2].uw[0] + 0xc) = word(call, r[2].uw[0] + 0xc) - 0x1;
                     r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                     if (sd(r[3].ud[0]) < 0)
                     {
@@ -4936,8 +4580,7 @@ namespace dc::game
         L1a14dc:
             r[2].ud[0] = 0x3f800000;
             f[1] = r[2].uw[0];
-            f[0] = word(call, call.sp() + 0xc0);
-            f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+            f[12] = bozo::fadd(call.ctx, f[1], word(call, call.sp() + 0xc0));
             r[20].ud[0] = sx(call.sp() + 0xc8);
             f[0] = word(call, r[20].uw[0]);
             f[14] = bozo::fadd(call.ctx, f[1], f[0]);
@@ -5033,8 +4676,7 @@ namespace dc::game
             }
         L1a1638:
             r[3].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x120));
-            word(call, r[23].uw[0]) = r[2].uw[0];
+            word(call, r[23].uw[0]) = word(call, r[3].uw[0] + 0x120);
             r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x128));
             word(call, r[30].uw[0]) = r[2].uw[0];
             r[4] = r[19];
@@ -5042,8 +4684,7 @@ namespace dc::game
                 return;
         L1a1658:
             r[3].ud[0] = sx(0xffffffff);
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            word(call, r[2].uw[0] + 0x118) = r[3].uw[0];
+            word(call, (r[18].uw[0] + r[22].uw[0]) + 0x118) = r[3].uw[0];
             r[2] = r[17];
         }
     L1a1668:
@@ -5086,8 +4727,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx((r[2].uw[0] << 2) + r[16].uw[0]);
             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             f[12] = f[22];
             f[13] = f[21];
@@ -5133,8 +4773,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx((r[2].uw[0] << 2) + r[16].uw[0]);
             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             f[12] = f[22];
             f[13] = f[21];
@@ -5180,8 +4819,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx((r[2].uw[0] << 2) + r[16].uw[0]);
             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             f[12] = f[22];
             f[13] = f[21];
@@ -5219,13 +4857,8 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(r[2].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 5);
-            r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] + 0x30);
+            r[3].ud[0] = sx((r[2].uw[0] << 3) - r[2].uw[0]);
+            r[2].ud[0] = sx((r[16].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5)) + 0x30);
         }
     out:
         call.close(0x20, saves);
@@ -5236,10 +4869,8 @@ namespace dc::game
     DC_ROUTINE(0x1a19c0, "CheckEffect__11CEditGroundFv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f00));
-        r[2].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
+        r[2].ud[0] = sd(r[0].ud[0]) < sd(sx(word(call, r[1].uw[0] + 0x5f00))) ? 1 : 0;
         return;
     }
 
@@ -5266,21 +4897,15 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 5);
-            r[4].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+            r[4].ud[0] = sx((r[5].uw[0] << 3) - r[5].uw[0]);
+            r[4].ud[0] = sx((((r[4].uw[0] << 2) - r[4].uw[0]) << 5) + r[16].uw[0]);
             r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x148));
             if (r[3].ud[0] == 0)
             {
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
                 word(call, r[1].uw[0] + 0x5f04) = r[5].uw[0];
                 r[2].ud[0] = 0xf;
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
                 word(call, r[1].uw[0] + 0x5f00) = r[2].uw[0];
                 r[18].ud[0] = sx(r[4].uw[0] + 0x30);
                 r[4] = r[18];
@@ -5289,40 +4914,27 @@ namespace dc::game
                     return;
             L1a1a68:
                 r[17].ud[0] = sx(call.sp() + 0x44);
-                f[0] = word(call, r[17].uw[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-                word(call, r[1].uw[0] + 0x5f0c) = f[0];
+                r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+                word(call, r[1].uw[0] + 0x5f0c) = word(call, r[17].uw[0]);
                 f[1] = word(call, r[17].uw[0]);
                 r[2].ud[0] = 0x42480000;
-                f[0] = r[2].uw[0];
-                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                f[0] = bozo::fadd(call.ctx, f[1], r[2].uw[0]);
                 word(call, r[17].uw[0]) = f[0];
                 r[4] = r[18];
                 r[5].ud[0] = sx(call.sp() + 0x40);
-                r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]));
-                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x14));
                 if (call.callGuest(8, r[25].uw[0], 0x1a1aac))
                     return;
             L1a1aac:
-                f[0] = word(call, r[17].uw[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-                word(call, r[1].uw[0] + 0x5f08) = f[0];
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+                word(call, r[1].uw[0] + 0x5f08) = word(call, r[17].uw[0]);
+                r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
                 f[1] = word(call, r[1].uw[0] + 0x5f0c);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-                f[0] = word(call, r[1].uw[0] + 0x5f08);
-                f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-                f[0] = word(call, r[1].uw[0] + 0x5f00);
-                f[0] = bozo::ps2f::fromInt(f[0]);
-                f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+                f[1] = bozo::fsub(call.ctx, f[1], word(call, r[1].uw[0] + 0x5f08));
+                r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+                f[0] = bozo::fdiv(call.ctx, f[1], bozo::ps2f::fromInt(word(call, r[1].uw[0] + 0x5f00)));
+                r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
                 word(call, r[1].uw[0] + 0x5f10) = f[0];
             }
         }
@@ -5347,8 +4959,7 @@ namespace dc::game
         call.open(0x40, saves);
         r[17] = r[4];
         r[3].ud[0] = 0 + 0x1;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
         r[4].ud[0] = sx(word(call, r[1].uw[0] + 0x5f04));
         if (sd(r[4].ud[0]) >= 0)
         {
@@ -5358,108 +4969,72 @@ namespace dc::game
                 r[3] = {};
             }
         }
-        r[3].ud[0] = r[3].ud[0] & 0xff;
-        r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+        r[3].ud[0] = 0 < (r[3].ud[0] & 0xff) ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5f00));
-            r[3].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
+            r[3].ud[0] = sd(r[0].ud[0]) < sd(sx(word(call, r[1].uw[0] + 0x5f00))) ? 1 : 0;
             r[3].ud[0] = r[3].ud[0] ^ 0x1;
         }
-        r[3].ud[0] = r[3].ud[0] & 0xff;
-        r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
+        r[3].ud[0] = 0 < (r[3].ud[0] & 0xff) ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
-            r[3].ud[0] = sx(r[4].uw[0] << 3);
-            r[4].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 5);
-            r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-            r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x118));
-            r[3].ud[0] = sd(r[3].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
+            r[4].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
+            r[3].ud[0] = sd(sx(word(call, ((((r[4].uw[0] << 2) - r[4].uw[0]) << 5) + r[17].uw[0]) + 0x118))) < sd(r[0].ud[0]) ? 1 : 0;
         }
         r[3].ud[0] = r[3].ud[0] & 0xff;
         if (r[3].ud[0] != 0)
         {
             r[3].ud[0] = sx(0xffffffff);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
             word(call, r[1].uw[0] + 0x5f04) = r[3].uw[0];
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
             word(call, r[1].uw[0] + 0x5f00) = r[3].uw[0];
         }
         else
         {
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f00));
-            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
+            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f00) - 0x1);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
             word(call, r[1].uw[0] + 0x5f00) = r[2].uw[0];
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
             r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5f04));
-            r[2].ud[0] = sx(r[3].uw[0] << 3);
-            r[3].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 5);
-            r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+            r[3].ud[0] = sx((r[3].uw[0] << 3) - r[3].uw[0]);
+            r[2].ud[0] = sx(r[17].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
             r[4].ud[0] = sx(r[2].uw[0] + 0x30);
             r[5].ud[0] = sx(call.sp() + 0x30);
             if (call.callGuest(8, 0x19a7b0, 0x1a1c30)) // CMapParts::GetPosition
                 return;
         L1a1c30:
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
             f[1] = word(call, r[1].uw[0] + 0x5f10);
             r[16].ud[0] = sx(call.sp() + 0x34);
-            f[0] = word(call, r[16].uw[0]);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+            f[0] = bozo::fadd(call.ctx, word(call, r[16].uw[0]), f[1]);
             word(call, r[16].uw[0]) = f[0];
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
             r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5f04));
-            r[2].ud[0] = sx(r[3].uw[0] << 3);
-            r[3].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 5);
-            r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+            r[3].ud[0] = sx((r[3].uw[0] << 3) - r[3].uw[0]);
+            r[2].ud[0] = sx(r[17].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
             r[4].ud[0] = sx(r[2].uw[0] + 0x30);
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xd0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 0xd0) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x1a1c88))
                 return;
         L1a1c88:
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
             r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5f00));
             if (sd(r[3].ud[0]) <= 0)
             {
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                 f[0] = word(call, r[1].uw[0] + 0x5f0c);
                 word(call, r[16].uw[0]) = f[0];
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                 r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5f04));
-                r[2].ud[0] = sx(r[3].uw[0] << 3);
-                r[3].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-                r[2].ud[0] = sx(r[3].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-                r[2].ud[0] = sx(r[2].uw[0] << 5);
-                r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+                r[3].ud[0] = sx((r[3].uw[0] << 3) - r[3].uw[0]);
+                r[2].ud[0] = sx(r[17].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
                 r[4].ud[0] = sx(r[2].uw[0] + 0x30);
                 r[5].ud[0] = sx(call.sp() + 0x30);
-                r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xd0));
-                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+                r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 0xd0) + 0x14));
                 if (call.callGuest(8, r[25].uw[0], 0x1a1ce8))
                     return;
             }
@@ -5494,8 +5069,7 @@ namespace dc::game
         f[21] = f[13];
         f[20] = f[14];
         r[2].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f14) = r[2].uw[0];
         if (call.callGuest(8, 0x1a16b0, 0x1a1d44)) // CEditGround::GetAreaCode
             return;
@@ -5506,8 +5080,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx((r[2].uw[0] << 2) + r[16].uw[0]);
             r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             r[4] = r[17];
             f[12] = f[22];
@@ -5521,12 +5094,8 @@ namespace dc::game
                 r[2].ud[0] = sx(0xffffffff);
                 goto L1a1e0c;
             }
-            r[3].ud[0] = sx(r[2].uw[0] << 3);
-            r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 5);
-            r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+            r[3].ud[0] = sx((r[2].uw[0] << 3) - r[2].uw[0]);
+            r[2].ud[0] = sx(r[16].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
             r[5].ud[0] = sx(r[2].uw[0] + 0x30);
             r[4] = r[17];
             f[12] = f[22];
@@ -5547,11 +5116,9 @@ namespace dc::game
             if (call.callGuest(8, 0x1a18d0, 0x1a1df0)) // CEditGround::GetPartsID
                 return;
         L1a1df0:
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             word(call, r[1].uw[0] + 0x5f14) = r[2].uw[0];
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5f14));
         }
     L1a1e0c:
@@ -5704,11 +5271,8 @@ namespace dc::game
             if (call.callGuest(8, 0x170210, 0x1a1f98)) // CEditArea::GetUnitAlt
                 return;
         L1a1f98:
-            r[2].ud[0] = 0x40000000;
-            f[1] = r[2].uw[0];
-            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-            f[0] = word(call, call.sp() + 0xa4);
-            f[0] = bozo::fsub(call.ctx, f[0], f[1]);
+            f[1] = bozo::fmul(call.ctx, 0x40000000u, f[0]);
+            f[0] = bozo::fsub(call.ctx, word(call, call.sp() + 0xa4), f[1]);
             word(call, call.sp() + 0xa4) = f[0];
             r[2].ud[0] = 0x3f800000;
             word(call, call.sp() + 0xac) = r[2].uw[0];
@@ -5726,21 +5290,16 @@ namespace dc::game
             if (call.callGuest(8, 0x170170, 0x1a1fe8)) // CEditArea::GetWidth
                 return;
         L1a1fe8:
-            f[0] = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
-            f[1] = bozo::fmul(call.ctx, f[22], f[0]);
-            f[0] = word(call, call.sp() + 0x90);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+            f[1] = bozo::fmul(call.ctx, f[22], bozo::ps2f::fromInt(r[2].uw[0]));
+            f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x90), f[1]);
             word(call, call.sp() + 0x90) = f[0];
             r[4] = r[18];
             if (call.callGuest(8, 0x170210, 0x1a2010)) // CEditArea::GetUnitAlt
                 return;
         L1a2010:
             r[2].ud[0] = 0x42000000;
-            f[1] = r[2].uw[0];
-            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-            f[0] = word(call, call.sp() + 0x94);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+            f[1] = bozo::fmul(call.ctx, r[2].uw[0], f[0]);
+            f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x94), f[1]);
             word(call, call.sp() + 0x94) = f[0];
             r[4] = r[18];
             if (call.callGuest(8, 0x170200, 0x1a2038)) // CEditArea::GetUnitSize
@@ -5751,12 +5310,9 @@ namespace dc::game
             if (call.callGuest(8, 0x170180, 0x1a2048)) // CEditArea::GetHeight
                 return;
         L1a2048:
-            f[0] = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
-            f[1] = bozo::fmul(call.ctx, f[22], f[0]);
+            f[1] = bozo::fmul(call.ctx, f[22], bozo::ps2f::fromInt(r[2].uw[0]));
             r[21].ud[0] = sx(call.sp() + 0x98);
-            f[0] = word(call, r[21].uw[0]);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+            f[0] = bozo::fadd(call.ctx, word(call, r[21].uw[0]), f[1]);
             word(call, r[21].uw[0]) = f[0];
             r[3].ud[0] = 0xffffffffbf800000ull;
             r[2].ud[0] = sx(r[20].uw[0] + call.sp());
@@ -5890,8 +5446,7 @@ namespace dc::game
                 {
                     if (sd(r[6].ud[0]) < 0)
                     {
-                        f[0] = word(call, call.sp() + 0x168);
-                        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+                        f[1] = bozo::fsub(call.ctx, f[1], word(call, call.sp() + 0x168));
                         f[0] = 0;
                         {
                             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -5922,8 +5477,7 @@ namespace dc::game
                 {
                     if (r[6].ud[0] == 0)
                     {
-                        f[0] = word(call, call.sp() + 0x160);
-                        f[1] = bozo::fsub(call.ctx, f[2], f[0]);
+                        f[1] = bozo::fsub(call.ctx, f[2], word(call, call.sp() + 0x160));
                         f[0] = 0;
                         {
                             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -5949,8 +5503,7 @@ namespace dc::game
                 {
                     if (r[6].ud[0] == 0)
                     {
-                        f[0] = word(call, call.sp() + 0x150);
-                        f[1] = bozo::fsub(call.ctx, f[2], f[0]);
+                        f[1] = bozo::fsub(call.ctx, f[2], word(call, call.sp() + 0x150));
                         f[0] = 0;
                         {
                             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -5981,8 +5534,7 @@ namespace dc::game
                 {
                     if (sd(r[6].ud[0]) > 0)
                     {
-                        f[0] = word(call, call.sp() + 0x158);
-                        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+                        f[1] = bozo::fsub(call.ctx, f[1], word(call, call.sp() + 0x158));
                         f[0] = 0;
                         {
                             const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -6044,8 +5596,7 @@ namespace dc::game
                 goto L1a2434;
         }
         r[3].ud[0] = 0xffffffffbf800000ull;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
         goto L1a2694;
     L1a2434:
@@ -6080,8 +5631,7 @@ namespace dc::game
                     r[7] = r[2];
                     goto L1a24d4;
                 }
-                f[0] = r[7].uw[0];
-                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[0] = bozo::ps2f::fromInt(r[7].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[0], f[12]);
                     call.leaveCondition(c);
@@ -6144,8 +5694,7 @@ namespace dc::game
                 if (c)
                     goto L1a25e8;
             }
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             f[1] = word(call, r[1].uw[0] + 0x5f2c);
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -6162,27 +5711,20 @@ namespace dc::game
                     goto L1a2694;
             }
         L1a25a0:
-            f[0] = word(call, call.sp() + 0xb0);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-            word(call, r[1].uw[0] + 0x5f20) = f[0];
-            f[0] = word(call, call.sp() + 0xb4);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-            word(call, r[1].uw[0] + 0x5f24) = f[0];
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+            word(call, r[1].uw[0] + 0x5f20) = word(call, call.sp() + 0xb0);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
+            word(call, r[1].uw[0] + 0x5f24) = word(call, call.sp() + 0xb4);
             f[0] = word(call, call.sp() + 0xb8);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             word(call, r[1].uw[0] + 0x5f28) = f[0];
             r[3].ud[0] = 0x44960000;
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             word(call, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
             goto L1a2694;
         L1a25e8:
             r[3].ud[0] = 0xffffffffbf800000ull;
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             word(call, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
         }
         else
@@ -6291,9 +5833,7 @@ namespace dc::game
         r[30] = {};
         r[17] = {};
     L1a271c:
-        r[2].ud[0] = sx(r[17].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+        r[2].ud[0] = sx(word(call, ((r[17].uw[0] << 2) + r[22].uw[0]) + 0x4));
         if (r[2].ud[0] != 0)
         {
             r[30].ud[0] = sx(r[30].uw[0] + 0x1);
@@ -6311,8 +5851,7 @@ namespace dc::game
             r[19] = {};
             goto L1a295c;
         L1a2760:
-            r[2].ud[0] = sx(r[19].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
+            r[2].ud[0] = sx((r[19].uw[0] << 2) + r[22].uw[0]);
             r[21].ud[0] = sx(r[2].uw[0] + 0x4);
             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             if (call.callGuest(8, 0x170170, 0x1a2778)) // CEditArea::GetWidth
@@ -6366,8 +5905,7 @@ namespace dc::game
                 return;
         L1a281c:
             word(call, call.sp() + 0x20f4) = f[0];
-            f[0] = word(call, call.sp() + 0x2108);
-            word(call, call.sp() + 0x20f8) = f[0];
+            word(call, call.sp() + 0x20f8) = word(call, call.sp() + 0x2108);
             r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
             f[1] = word(call, r[2].uw[0] + 0xc);
             f[0] = 0;
@@ -6395,8 +5933,7 @@ namespace dc::game
             r[20] = {};
             goto L1a28d0;
         L1a2880:
-            r[2].ud[0] = sx(r[20].uw[0] << 4);
-            word(call, call.sp() + 0xb0) = r[2].uw[0];
+            word(call, call.sp() + 0xb0) = r[20].uw[0] << 4;
             r[3].ud[0] = sx(word(call, call.sp() + 0xd0));
             r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
             r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -6405,8 +5942,7 @@ namespace dc::game
                 return;
         L1a28a0:
             r[3].ud[0] = sx(word(call, call.sp() + 0xb0));
-            r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
-            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[2].ud[0] = sx(r[3].uw[0] + word(call, call.sp() + 0xd0));
             f[1] = word(call, r[2].uw[0] + 0xc);
             {
                 const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -6419,8 +5955,7 @@ namespace dc::game
         L1a28cc:
             r[20].ud[0] = sx(r[20].uw[0] + 0x1);
         L1a28d0:
-            r[2].ud[0] = sx(word(call, call.sp() + 0xcc));
-            r[2].ud[0] = sd(r[20].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[20].ud[0]) < sd(sx(word(call, call.sp() + 0xcc))) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x1a2880))
@@ -6440,21 +5975,15 @@ namespace dc::game
             }
             if (r[23].ud[0] == 0)
             {
-                r[3].ud[0] = sx(r[19].uw[0] << 16);
-                r[2].ud[0] = sx(r[18].uw[0] << 8);
-                r[2].ud[0] = r[17].ud[0] | r[2].ud[0];
-                r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-                r[2].ud[0] = sx(r[16].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+                r[3].ud[0] = sx(r[19].uw[0] << 16) | (r[17].ud[0] | sx(r[18].uw[0] << 8));
+                r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
                 word(call, r[2].uw[0] + 0xf0) = r[3].uw[0];
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             }
         L1a2928:
             r[18].ud[0] = sx(r[18].uw[0] + 0x1);
         L1a292c:
-            r[2].ud[0] = sx(word(call, call.sp() + 0xac));
-            r[2].ud[0] = sx(r[2].uw[0] - 0x2);
-            r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(word(call, call.sp() + 0xac) - 0x2)) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x1a27a4))
@@ -6463,9 +5992,7 @@ namespace dc::game
             }
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1a2944:
-            r[2].ud[0] = sx(word(call, call.sp() + 0xa8));
-            r[2].ud[0] = sx(r[2].uw[0] - 0x2);
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(word(call, call.sp() + 0xa8) - 0x2)) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x1a2798))
@@ -6495,16 +6022,11 @@ namespace dc::game
                 call.ctx->pc = 0x1a2990; bozo_break(call.ram, call.ctx, call.rt, 0x7);
             }
             r[2].ud[0] = call.ctx->hi;
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xf0));
+            r[3].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0xf0));
             r[16].ud[0] = r[3].ud[0] & 0xff;
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 8));
-            r[17].ud[0] = r[2].ud[0] & 0xff;
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 16));
-            r[19].ud[0] = r[2].ud[0] & 0xff;
-            r[2].ud[0] = sx(r[19].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
+            r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 8)) & 0xff;
+            r[19].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 16)) & 0xff;
+            r[2].ud[0] = sx((r[19].uw[0] << 2) + r[22].uw[0]);
             r[18].ud[0] = sx(r[2].uw[0] + 0x4);
             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             r[5].ud[0] = sx(call.sp() + 0x2110);
@@ -6518,11 +6040,8 @@ namespace dc::game
             if (call.callGuest(8, 0x170200, 0x1a29ec)) // CEditArea::GetUnitSize
                 return;
         L1a29ec:
-            r[2].ud[0] = 0x3f000000;
-            f[1] = r[2].uw[0];
-            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-            f[0] = word(call, call.sp() + 0x2110);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+            f[1] = bozo::fmul(call.ctx, 0x3f000000u, f[0]);
+            f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x2110), f[1]);
             r[2].ud[0] = sx(word(call, call.sp() + 0xe0));
             word(call, r[2].uw[0]) = f[0];
             r[4].ud[0] = sx(DC_FIELD(CEditGround, area0, call.ram, r[22].uw[0]));
@@ -6537,13 +6056,9 @@ namespace dc::game
             if (call.callGuest(8, 0x170200, 0x1a2a34)) // CEditArea::GetUnitSize
                 return;
         L1a2a34:
-            r[2].ud[0] = 0x3f000000;
-            f[1] = r[2].uw[0];
-            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-            f[0] = word(call, call.sp() + 0x2118);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-            r[2].ud[0] = sx(word(call, call.sp() + 0xe0));
-            word(call, r[2].uw[0] + 0x8) = f[0];
+            f[1] = bozo::fmul(call.ctx, 0x3f000000u, f[0]);
+            f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x2118), f[1]);
+            word(call, word(call, call.sp() + 0xe0) + 0x8) = f[0];
             r[2].ud[0] = 1;
         }
     L1a2a58:
@@ -6618,14 +6133,9 @@ namespace dc::game
         r[16] = {};
         goto L1a2bcc;
     L1a2b54:
-        r[2].ud[0] = sx(r[16].uw[0] << 3);
-        r[3].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 5);
-        r[3].ud[0] = sx(r[2].uw[0] + r[23].uw[0]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
+        r[3].ud[0] = sx((r[16].uw[0] << 3) - r[16].uw[0]);
+        r[3].ud[0] = sx((((r[3].uw[0] << 2) - r[3].uw[0]) << 5) + r[23].uw[0]);
+        r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
         r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x6028));
         if (sd(r[2].ud[0]) >= 0)
         {
@@ -6701,12 +6211,8 @@ namespace dc::game
         r[16] = {};
         goto L1a5564;
     L1a553c:
-        r[2].ud[0] = sx(r[16].uw[0] << 3);
-        r[3].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 5);
-        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx((r[16].uw[0] << 3) - r[16].uw[0]);
+        r[2].ud[0] = sx(r[17].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
         r[4].ud[0] = sx(r[2].uw[0] + 0x30);
         if (call.callGuest(8, 0x19a8c0, 0x1a5560)) // CMapParts::Initialize
             return;
@@ -6745,23 +6251,17 @@ namespace dc::game
             goto L1a557c;
         }
         r[3].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f00) = r[3].uw[0];
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f04) = r[3].uw[0];
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f08) = 0;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f0c) = 0;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f10) = 0;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
         r[4].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
         if (r[4].ud[0] != 0)
         {
@@ -6773,8 +6273,7 @@ namespace dc::game
         r[3].ud[0] = 1;
         if (r[4].ud[0] == r[3].ud[0])
         {
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
             r[4].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
             r[5].ud[0] = 0x10;
             if (call.callGuest(8, 0x199fd0, 0x1a5638)) // CEditPartsInfo::GetPartsInfo
@@ -6782,8 +6281,7 @@ namespace dc::game
         L1a5638:
             r[16] = r[2];
             r[18].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
-            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x18));
-            r[3].ud[0] = sx(r[3].uw[0] + 0x6);
+            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x18) + 0x6);
             word(call, r[2].uw[0] + 0x18) = r[3].uw[0];
             word(call, r[2].uw[0] + 0x8) = 0;
             r[4].ud[0] = sx(DC_FIELD(CEditGround, area0, call.ram, r[17].uw[0]));
@@ -6891,8 +6389,7 @@ namespace dc::game
                 return;
         L1a57c0:
             word(call, r[16].uw[0] + 0xc) = 0;
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
-            r[3].ud[0] = sx(r[3].uw[0] - 0x6);
+            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x18) - 0x6);
             word(call, r[16].uw[0] + 0x18) = r[3].uw[0];
             word(call, r[16].uw[0] + 0x8) = r[18].uw[0];
         }
@@ -6921,23 +6418,18 @@ namespace dc::game
         call.open(0x30, saves);
         r[17] = r[4];
         DC_FIELD(CEditGround, town, call.ram, r[4].uw[0]) = 0;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f30) = 0;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f34) = 0;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f38) = 0;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5030) = 0;
         r[4] = {};
         goto L1a586c;
     L1a5854:
-        r[2].ud[0] = sx(r[4].uw[0] << 2);
-        r[3].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        r[3].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
         word(call, r[3].uw[0] + 0x4) = 0;
         r[2].ud[0] = 1;
         word(call, r[3].uw[0] + 0x14) = r[2].uw[0];
@@ -6953,12 +6445,8 @@ namespace dc::game
         r[16] = {};
         goto L1a58b4;
     L1a5884:
-        r[2].ud[0] = sx(r[16].uw[0] << 3);
-        r[3].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 5);
-        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+        r[3].ud[0] = sx((r[16].uw[0] << 3) - r[16].uw[0]);
+        r[2].ud[0] = sx(r[17].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x5f40;
         r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
@@ -6977,10 +6465,8 @@ namespace dc::game
         r[16] = {};
         goto L1a58e4;
     L1a58cc:
-        r[2].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
+        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
         word(call, r[1].uw[0] + 0x740) = 0;
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1a58e4:
@@ -6993,14 +6479,8 @@ namespace dc::game
         r[16] = {};
         goto L1a5920;
     L1a58f8:
-        r[2].ud[0] = sx(r[16].uw[0] << 4);
-        r[2].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx((((((r[16].uw[0] << 4) - r[16].uw[0]) << 2) - r[16].uw[0]) << 4) + r[17].uw[0]);
+        r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5060) = 0;
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1a5920:
@@ -7014,10 +6494,8 @@ namespace dc::game
         r[16] = {};
         goto L1a5950;
     L1a5938:
-        r[2].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+        r[2].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
+        r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
         word(call, r[1].uw[0] + 0x758) = 0;
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1a5950:
@@ -7028,19 +6506,16 @@ namespace dc::game
                 return;
             goto L1a5938;
         }
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x20000u);
         word(call, r[1].uw[0] + 0x958) = 0;
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x20000u);
         word(call, r[1].uw[0] + 0x95c) = 0;
         r[4] = r[17];
         if (call.callGuest(8, 0x1a5510, 0x1a5980)) // CEditGround::Clear
             return;
     L1a5980:
         r[3].ud[0] = 0xffffffffbf800000ull;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
         word(call, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
     out:
         call.close(0x30, saves);
@@ -7059,8 +6534,7 @@ namespace dc::game
         r[5] = {};
         goto L1a59dc;
     L1a59bc:
-        r[3].ud[0] = sx(r[5].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[3].ud[0] = sx((r[5].uw[0] << 2) + r[4].uw[0]);
         r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
         if (r[6].ud[0] != 0)
         {
@@ -7230,36 +6704,21 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1a5cfc)) // sceVu0CopyVector
             return;
     L1a5cfc:
-        f[0] = r[17].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x3f000000;
-        f[2] = r[2].uw[0];
+        f[0] = bozo::fmul(call.ctx, DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]), bozo::ps2f::fromInt(r[17].uw[0]));
+        f[2] = 0x3f000000;
         f[1] = bozo::fmul(call.ctx, f[2], f[0]);
-        f[0] = word(call, call.sp() + 0xb0);
-        f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-        word(call, call.sp() + 0xb0) = f[0];
-        f[0] = r[16].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[0], f[1]);
+        word(call, call.sp() + 0xb0) = bozo::fsub(call.ctx, word(call, call.sp() + 0xb0), f[1]);
+        f[0] = bozo::fmul(call.ctx, DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]), bozo::ps2f::fromInt(r[16].uw[0]));
         f[1] = bozo::fmul(call.ctx, f[2], f[0]);
         r[23].ud[0] = sx(call.sp() + 0xb8);
-        f[0] = word(call, r[23].uw[0]);
-        f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-        word(call, r[23].uw[0]) = f[0];
+        word(call, r[23].uw[0]) = bozo::fsub(call.ctx, word(call, r[23].uw[0]), f[1]);
         r[2].ud[0] = 0x3e800000;
         f[2] = r[2].uw[0];
-        f[0] = DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]);
-        f[1] = bozo::fmul(call.ctx, f[2], f[0]);
         f[0] = word(call, call.sp() + 0xb0);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[0] = bozo::fadd(call.ctx, f[0], bozo::fmul(call.ctx, f[2], DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0])));
         word(call, call.sp() + 0xb0) = f[0];
-        f[0] = DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]);
-        f[1] = bozo::fmul(call.ctx, f[2], f[0]);
-        f[0] = word(call, r[23].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[1] = bozo::fmul(call.ctx, f[2], DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]));
+        f[0] = bozo::fadd(call.ctx, word(call, r[23].uw[0]), f[1]);
         word(call, r[23].uw[0]) = f[0];
         r[4].ud[0] = sx(call.sp() + 0xa0);
         r[5].ud[0] = sx(call.sp() + 0xb0);
@@ -7366,16 +6825,14 @@ namespace dc::game
                 }
             }
         }
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
+        r[2].ud[0] = sx((r[3].uw[0] << 2) + r[21].uw[0]);
         r[22].ud[0] = sx(r[2].uw[0] + 0x8);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
         r[5].ud[0] = sx(call.sp() + 0xa0);
         if (call.callGuest(8, 0x127ee0, 0x1a5ef0)) // CFrame::SetPosition
             return;
     L1a5ef0:
-        f[0] = r[20].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::ps2f::fromInt(r[20].uw[0]);
         f[0] = gpWord(call, -0x7f38);
         f[13] = bozo::fmul(call.ctx, f[0], f[1]);
         f[12] = 0;
@@ -7399,11 +6856,8 @@ namespace dc::game
             return;
     L1a5f4c:
         r[3].ud[0] = 0x3f000000;
-        f[1] = r[3].uw[0];
-        f[0] = DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]);
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = word(call, r[30].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[1] = bozo::fmul(call.ctx, r[3].uw[0], DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]));
+        f[0] = bozo::fadd(call.ctx, word(call, r[30].uw[0]), f[1]);
         word(call, r[30].uw[0]) = f[0];
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L1a5f6c:
@@ -7415,11 +6869,8 @@ namespace dc::game
             goto L1a5db8;
         }
         r[3].ud[0] = 0x3f000000;
-        f[1] = r[3].uw[0];
-        f[0] = DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]);
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = word(call, call.sp() + 0xa0);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[1] = bozo::fmul(call.ctx, r[3].uw[0], DC_FIELD(CPartsCursor, unitSize, call.ram, r[21].uw[0]));
+        f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0xa0), f[1]);
         word(call, call.sp() + 0xa0) = f[0];
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1a5f98:
@@ -7468,12 +6919,9 @@ namespace dc::game
         goto L1a603c;
     L1a6018:
         r[4].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = sx(r[4].uw[0] + call.sp());
-        word(call, r[3].uw[0] + 0x1830) = 0;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
-        r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+        word(call, (r[4].uw[0] + call.sp()) + 0x1830) = 0;
+        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
+        r[3].ud[0] = sx(r[4].uw[0] + word(call, r[1].uw[0] + 0x5030));
         word(call, r[3].uw[0] + 0x4) = 0;
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1a603c:
@@ -7496,15 +6944,11 @@ namespace dc::game
                 r[1].ud[0] = sd(r[4].ud[0]) < 24 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    r[3].ud[0] = sx(r[4].uw[0] << 8);
-                    r[6].ud[0] = sx(r[3].uw[0] + call.sp());
-                    r[3].ud[0] = sx(r[4].uw[0] << 2);
-                    r[5].ud[0] = sx(r[3].uw[0] + call.sp());
+                    r[6].ud[0] = sx((r[4].uw[0] << 8) + call.sp());
+                    r[5].ud[0] = sx((r[4].uw[0] << 2) + call.sp());
                     r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x1830));
-                    r[3].ud[0] = sx(r[4].uw[0] + 0x1);
-                    word(call, r[5].uw[0] + 0x1830) = r[3].uw[0];
-                    r[3].ud[0] = sx(r[4].uw[0] << 2);
-                    r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
+                    word(call, r[5].uw[0] + 0x1830) = r[4].uw[0] + 0x1;
+                    r[3].ud[0] = sx((r[4].uw[0] << 2) + r[6].uw[0]);
                     word(call, r[3].uw[0] + 0x30) = r[7].uw[0];
                 }
             }
@@ -7574,8 +7018,7 @@ namespace dc::game
         r[16] = {};
         goto L1a61b0;
     L1a6174:
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
         r[4].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
         r[5] = r[16];
         if (call.callGuest(8, 0x19a020, 0x1a618c)) // CEditPartsInfo::CheckComplete
@@ -7583,11 +7026,9 @@ namespace dc::game
     L1a618c:
         if (r[2].ud[0] == 0)
         {
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
             r[4].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[3].ud[0] = sx((r[16].uw[0] << 2) + r[4].uw[0]);
             word(call, r[3].uw[0] + 0x4) = 0;
         }
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -7648,8 +7089,7 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[5];
         r[5].ud[0] = 0xa;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
         r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
         word(call, r[3].uw[0]) = r[5].uw[0];
         r[4].ud[0] = sx(DC_FIELD(CEditGround, area0, call.ram, r[4].uw[0]));
@@ -7706,8 +7146,7 @@ namespace dc::game
             if (r[18].ud[0] != 0)
             {
                 r[4].ud[0] = 1;
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                 r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                 word(call, r[3].uw[0] + 0x44) = r[4].uw[0];
             }
@@ -7716,8 +7155,7 @@ namespace dc::game
             {
                 word(call, call.sp() + 0x8b0) = 0;
                 word(call, call.sp() + 0x8b4) = 0;
-                r[2].ud[0] = 4;
-                word(call, call.sp() + 0x8b8) = r[2].uw[0];
+                word(call, call.sp() + 0x8b8) = 4;
                 r[2].ud[0] = 1;
                 word(call, call.sp() + 0x8bc) = r[2].uw[0];
                 r[4] = r[17];
@@ -7730,8 +7168,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[2].uw[0] + 0x4) = r[3].uw[0];
                 }
@@ -7750,8 +7187,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x4) = r[4].uw[0];
                 }
@@ -7770,10 +7206,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x1a62c0, 0x1a6f5c)) // CEditGround::GetRectParts
                     return;
             L1a6f5c:
-                r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x100));
-                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
-                r[2].ud[0] = sx(r[2].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+                r[2].ud[0] = sx((word(call, word(call, r[16].uw[0] + 0x100) + 0xf4) << 2) + r[17].uw[0]);
                 r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
                 r[5].ud[0] = sx(call.sp() + 0x440);
                 r[6].ud[0] = sx(call.sp() + 0x40);
@@ -7785,16 +7218,9 @@ namespace dc::game
                 r[6] = {};
                 goto L1a6ff8;
             L1a6f94:
-                r[3].ud[0] = sx(r[6].uw[0] << 2);
-                r[3].ud[0] = sx(r[3].uw[0] + call.sp());
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x40));
-                r[3].ud[0] = sx(r[4].uw[0] << 3);
-                r[4].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                r[3].ud[0] = sx(r[4].uw[0] << 2);
-                r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                r[3].ud[0] = sx(r[3].uw[0] << 5);
-                r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x120));
+                r[4].ud[0] = sx(word(call, ((r[6].uw[0] << 2) + call.sp()) + 0x40));
+                r[4].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
+                r[4].ud[0] = sx(word(call, ((((r[4].uw[0] << 2) - r[4].uw[0]) << 5) + r[17].uw[0]) + 0x120));
                 r[3].ud[0] = 0xf;
                 if (r[4].ud[0] == r[3].ud[0])
                 {
@@ -7804,8 +7230,7 @@ namespace dc::game
                 if (r[3].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x8) = r[4].uw[0];
                     goto L1a7004;
@@ -7847,8 +7272,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
                 }
@@ -7862,8 +7286,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
                 }
@@ -7877,8 +7300,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0xc) = r[4].uw[0];
                 }
@@ -7908,8 +7330,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x10) = r[4].uw[0];
                 }
@@ -7918,10 +7339,8 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x8d0) = 0;
-                r[2].ud[0] = 5;
-                word(call, call.sp() + 0x8d4) = r[2].uw[0];
-                r[2].ud[0] = 7;
-                word(call, call.sp() + 0x8d8) = r[2].uw[0];
+                word(call, call.sp() + 0x8d4) = 5;
+                word(call, call.sp() + 0x8d8) = 7;
                 r[2].ud[0] = 3;
                 word(call, call.sp() + 0x8dc) = r[2].uw[0];
                 r[4] = r[17];
@@ -7934,8 +7353,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x14) = r[4].uw[0];
                 }
@@ -7957,8 +7375,7 @@ namespace dc::game
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x18) = r[4].uw[0];
                 }
@@ -7991,8 +7408,7 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[4].ud[0] = 1;
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                         r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                         word(call, r[3].uw[0] + 0x1c) = r[4].uw[0];
                     }
@@ -8015,8 +7431,7 @@ namespace dc::game
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x20) = r[4].uw[0];
                 }
@@ -8035,10 +7450,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x1a62c0, 0x1a72e8)) // CEditGround::GetRectParts
                     return;
             L1a72e8:
-                r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xe00));
-                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
-                r[2].ud[0] = sx(r[2].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+                r[2].ud[0] = sx((word(call, word(call, r[16].uw[0] + 0xe00) + 0xf4) << 2) + r[17].uw[0]);
                 r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
                 r[5].ud[0] = sx(call.sp() + 0x8a0);
                 r[6].ud[0] = sx(call.sp() + 0x4a0);
@@ -8050,16 +7462,9 @@ namespace dc::game
                 r[6] = {};
                 goto L1a73c4;
             L1a7320:
-                r[3].ud[0] = sx(r[6].uw[0] << 2);
-                r[3].ud[0] = sx(r[3].uw[0] + call.sp());
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x4a0));
-                r[3].ud[0] = sx(r[4].uw[0] << 3);
-                r[4].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                r[3].ud[0] = sx(r[4].uw[0] << 2);
-                r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                r[3].ud[0] = sx(r[3].uw[0] << 5);
-                r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x120));
+                r[4].ud[0] = sx(word(call, ((r[6].uw[0] << 2) + call.sp()) + 0x4a0));
+                r[4].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
+                r[4].ud[0] = sx(word(call, ((((r[4].uw[0] << 2) - r[4].uw[0]) << 5) + r[17].uw[0]) + 0x120));
                 r[3].ud[0] = 0x10;
                 if (r[4].ud[0] == r[3].ud[0])
                 {
@@ -8089,8 +7494,7 @@ namespace dc::game
                 if (r[3].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x3c) = r[4].uw[0];
                     goto L1a73d0;
@@ -8144,10 +7548,8 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[5];
         r[5].ud[0] = 0xa;
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
-        word(call, r[3].uw[0]) = r[5].uw[0];
+        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
+        word(call, word(call, r[1].uw[0] + 0x5030)) = r[5].uw[0];
         r[3].ud[0] = sx(DC_FIELD(CEditGround, area0, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
             goto L1a7440;
@@ -8178,15 +7580,13 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[2].uw[0] + 0x4) = r[3].uw[0];
                 }
                 word(call, call.sp() + 0xa0) = 0;
                 word(call, call.sp() + 0xa4) = 0;
-                r[2].ud[0] = 1;
-                word(call, call.sp() + 0xa8) = r[2].uw[0];
+                word(call, call.sp() + 0xa8) = 1;
                 r[2].ud[0] = 8;
                 word(call, call.sp() + 0xac) = r[2].uw[0];
                 r[4] = r[17];
@@ -8199,8 +7599,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x4) = r[4].uw[0];
                 }
@@ -8233,8 +7632,7 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[4].ud[0] = 1;
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                         r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                         word(call, r[3].uw[0] + 0x8) = r[4].uw[0];
                     }
@@ -8268,8 +7666,7 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[4].ud[0] = 1;
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                         r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                         word(call, r[3].uw[0] + 0xc) = r[4].uw[0];
                     }
@@ -8303,8 +7700,7 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[4].ud[0] = 1;
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                         r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                         word(call, r[3].uw[0] + 0x10) = r[4].uw[0];
                     }
@@ -8317,8 +7713,7 @@ namespace dc::game
                 if (r[3].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x14) = r[4].uw[0];
                     goto L1a76a4;
@@ -8328,8 +7723,7 @@ namespace dc::game
                 if (r[4].ud[0] != r[3].ud[0])
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x14) = r[4].uw[0];
                 }
@@ -8344,8 +7738,7 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x18) = r[4].uw[0];
                 }
@@ -8384,8 +7777,7 @@ namespace dc::game
                         if (r[2].ud[0] != 0)
                         {
                             r[4].ud[0] = 1;
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                            r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                             r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                             word(call, r[3].uw[0] + 0x1c) = r[4].uw[0];
                         }
@@ -8399,8 +7791,7 @@ namespace dc::game
                 if (r[3].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x20) = r[4].uw[0];
                 }
@@ -8431,8 +7822,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 1;
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                    r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                     r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                     word(call, r[3].uw[0] + 0x24) = r[4].uw[0];
                 }
@@ -8465,8 +7855,7 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[4].ud[0] = 1;
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
+                        r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
                         r[3].ud[0] = sx(word(call, r[1].uw[0] + 0x5030));
                         word(call, r[3].uw[0] + 0x28) = r[4].uw[0];
                     }
@@ -8519,8 +7908,7 @@ namespace dc::game
         {
             r[16].ud[0] = sx(r[16].uw[0] + 0x4);
         }
-        r[2].ud[0] = r[16].ud[0] ^ r[2].ud[0];
-        r[2].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
+        r[2].ud[0] = (r[16].ud[0] ^ r[2].ud[0]) < 0x1 ? 1 : 0;
     L1a7904:
     out:
         call.close(0x30, saves);
@@ -8636,27 +8024,18 @@ namespace dc::game
                             if (call.callGuest(8, 0x103568, 0x16f810)) // memset
                                 return;
                         L16f810:
-                            r[2].ud[0] = sx(DC_FIELD(CEditArea, mapNo, call.ram, r[21].uw[0]));
-                            r[3].ud[0] = sx(r[2].uw[0] << 2);
+                            r[3].ud[0] = sx(DC_FIELD(CEditArea, mapNo, call.ram, r[21].uw[0]) << 2);
                             r[2].ud[0] = 0x260000;
-                            r[2].ud[0] = 0x266ed0;
-                            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                            r[2].ud[0] = sx(0x266ed0u + r[3].uw[0]);
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
                             half(call, call.sp() + 0x112) = static_cast<uint16_t>(r[2].uw[0]);
                             f[2] = gpWord(call, -0x7f34);
-                            f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
-                            f[1] = bozo::fmul(call.ctx, f[2], f[0]);
-                            f[0] = word(call, call.sp() + 0xb0);
-                            f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-                            word(call, call.sp() + 0xc0) = f[0];
-                            f[0] = word(call, call.sp() + 0xb4);
-                            word(call, call.sp() + 0xc4) = f[0];
-                            f[0] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
-                            f[1] = bozo::fmul(call.ctx, f[2], f[0]);
-                            f[0] = word(call, call.sp() + 0xb8);
-                            f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-                            r[2].ud[0] = sx(call.sp() + 0xc8);
-                            word(call, r[2].uw[0]) = f[0];
+                            f[1] = bozo::fmul(call.ctx, f[2], DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]));
+                            word(call, call.sp() + 0xc0) = bozo::fsub(call.ctx, word(call, call.sp() + 0xb0), f[1]);
+                            word(call, call.sp() + 0xc4) = word(call, call.sp() + 0xb4);
+                            f[1] = bozo::fmul(call.ctx, f[2], DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]));
+                            f[0] = bozo::fsub(call.ctx, word(call, call.sp() + 0xb8), f[1]);
+                            word(call, call.sp() + 0xc8) = f[0];
                             r[2].ud[0] = 0x3f800000;
                             word(call, call.sp() + 0xcc) = r[2].uw[0];
                             r[22].ud[0] = sx(call.sp() + 0xd0);
@@ -8678,32 +8057,19 @@ namespace dc::game
                                 return;
                         L16f8a8:
                             f[2] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
-                            f[0] = gpWord(call, -0x7ee8);
-                            f[1] = bozo::fmul(call.ctx, f[0], f[2]);
-                            f[0] = word(call, call.sp() + 0xc0);
-                            f[0] = bozo::fadd(call.ctx, f[0], f[2]);
-                            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                            word(call, r[22].uw[0]) = f[0];
+                            f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0xc0), f[2]);
+                            word(call, r[22].uw[0]) = bozo::fadd(call.ctx, bozo::fmul(call.ctx, gpWord(call, -0x7ee8), f[2]), f[0]);
                             f[3] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
                             f[2] = gpWord(call, -0x7ee8);
-                            f[1] = bozo::fmul(call.ctx, f[2], f[3]);
                             r[2].ud[0] = sx(call.sp() + 0xc8);
-                            f[0] = word(call, r[2].uw[0]);
-                            f[0] = bozo::fadd(call.ctx, f[0], f[3]);
-                            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                            word(call, call.sp() + 0xe8) = f[0];
+                            f[0] = bozo::fadd(call.ctx, word(call, r[2].uw[0]), f[3]);
+                            word(call, call.sp() + 0xe8) = bozo::fadd(call.ctx, bozo::fmul(call.ctx, f[2], f[3]), f[0]);
                             f[3] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
-                            f[1] = bozo::fmul(call.ctx, f[2], f[3]);
-                            f[0] = word(call, call.sp() + 0xc0);
-                            f[0] = bozo::fadd(call.ctx, f[0], f[3]);
-                            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                            word(call, r[30].uw[0]) = f[0];
+                            f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0xc0), f[3]);
+                            word(call, r[30].uw[0]) = bozo::fadd(call.ctx, bozo::fmul(call.ctx, f[2], f[3]), f[0]);
                             f[2] = DC_FIELD(CEditArea, unitSize, call.ram, r[21].uw[0]);
-                            f[0] = gpWord(call, -0x7ee8);
-                            f[1] = bozo::fmul(call.ctx, f[0], f[2]);
-                            f[0] = word(call, r[2].uw[0]);
-                            f[0] = bozo::fadd(call.ctx, f[0], f[2]);
-                            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                            f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7ee8), f[2]);
+                            f[0] = bozo::fadd(call.ctx, f[1], bozo::fadd(call.ctx, word(call, r[2].uw[0]), f[2]));
                             word(call, call.sp() + 0xf8) = f[0];
                             word(call, call.sp() + 0x100) = 0;
                             r[2].ud[0] = 0x3f800000;
@@ -8777,9 +8143,7 @@ namespace dc::game
         }
         r[18].ud[0] = sx(r[18].uw[0] + 0x1);
     L16fa00:
-        r[2].ud[0] = sx(word(call, call.sp() + 0xac));
-        r[2].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(r[19].uw[0] + word(call, call.sp() + 0xac))) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x16f790))
@@ -8789,9 +8153,7 @@ namespace dc::game
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L16fa18:
         r[3].ud[0] = sx(word(call, call.sp() + 0xa0));
-        r[2].ud[0] = sx(word(call, call.sp() + 0xa8));
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[3].uw[0] + word(call, call.sp() + 0xa8))) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x16f780))
@@ -8828,8 +8190,7 @@ namespace dc::game
         r[2] = {};
         goto L1a62a8;
     L1a6218:
-        r[2].ud[0] = sx(r[6].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        r[2].ud[0] = sx((r[6].uw[0] << 2) + r[17].uw[0]);
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
         if (r[4].ud[0] == 0)
         {
@@ -8846,16 +8207,9 @@ namespace dc::game
             r[5] = {};
             goto L1a6298;
         L1a6258:
-            r[3].ud[0] = sx(r[5].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + call.sp());
-            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x30));
-            r[3].ud[0] = sx(r[4].uw[0] << 3);
-            r[4].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] << 5);
-            r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-            r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x120));
+            r[4].ud[0] = sx(word(call, ((r[5].uw[0] << 2) + call.sp()) + 0x30));
+            r[4].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
+            r[3].ud[0] = sx(word(call, ((((r[4].uw[0] << 2) - r[4].uw[0]) << 5) + r[17].uw[0]) + 0x120));
             if (r[3].ud[0] == r[16].ud[0])
             {
                 r[2].ud[0] = 1;
@@ -8931,8 +8285,7 @@ namespace dc::game
             L1a6358:
                 goto L1a63e4;
             }
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
+            r[3].ud[0] = sx((r[2].uw[0] << 2) + r[21].uw[0]);
             r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
             if (r[4].ud[0] != 0)
             {
@@ -8952,19 +8305,12 @@ namespace dc::game
                 if (call.callGuest(8, 0x19aa80, 0x1a63a8)) // CMapParts::GetHeight
                     return;
             L1a63a8:
-                r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
-                r[3].ud[0] = sx(word(call, call.sp() + 0x80));
-                r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                r[3].ud[0] = sx(r[3].uw[0] - r[18].uw[0]);
-                word(call, r[20].uw[0]) = r[3].uw[0];
-                r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-                r[3].ud[0] = sx(word(call, call.sp() + 0x88));
-                r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                r[3].ud[0] = sx(r[3].uw[0] - r[18].uw[0]);
-                word(call, r[20].uw[0] + 0x4) = r[3].uw[0];
+                r[3].ud[0] = sx(word(call, call.sp() + 0x80) - static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
+                word(call, r[20].uw[0]) = r[3].uw[0] - r[18].uw[0];
+                r[3].ud[0] = sx(word(call, call.sp() + 0x88) - static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
+                word(call, r[20].uw[0] + 0x4) = r[3].uw[0] - r[18].uw[0];
                 r[4].ud[0] = sx(r[18].uw[0] << 1);
-                r[3].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
-                word(call, r[20].uw[0] + 0x8) = r[3].uw[0];
+                word(call, r[20].uw[0] + 0x8) = r[16].uw[0] + r[4].uw[0];
                 r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
                 word(call, r[20].uw[0] + 0xc) = r[3].uw[0];
             }
@@ -9035,8 +8381,7 @@ namespace dc::game
             L1a64b8:
                 goto L1a6714;
             }
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+            r[3].ud[0] = sx((r[2].uw[0] << 2) + r[17].uw[0]);
             r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
             if (r[4].ud[0] != 0)
             {
@@ -9072,9 +8417,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x19a850, 0x1a653c)) // CMapParts::SetRotY
                     return;
             L1a653c:
-                r[2].ud[0] = sx(word(call, call.sp() + 0xac));
-                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-                r[21].ud[0] = sx(r[21].uw[0] - r[2].uw[0]);
+                r[21].ud[0] = sx(r[21].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xac)) >> 1));
                 r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
                 r[20].ud[0] = sx(r[20].uw[0] - r[2].uw[0]);
                 r[18] = {};
@@ -9204,14 +8547,8 @@ namespace dc::game
                 }
             L1a66e4:
                 r[4].ud[0] = sx(word(call, call.sp() + 0xd0));
-                r[3].ud[0] = sx(word(call, call.sp() + 0xb0));
-                r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-                r[3].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
-                word(call, r[23].uw[0]) = r[3].uw[0];
-                r[3].ud[0] = sx(word(call, call.sp() + 0xd8));
-                r[3].ud[0] = sx(r[3].uw[0] + r[30].uw[0]);
-                r[3].ud[0] = sx(r[19].uw[0] + r[3].uw[0]);
-                word(call, r[23].uw[0] + 0x4) = r[3].uw[0];
+                word(call, r[23].uw[0]) = r[18].uw[0] + (r[4].uw[0] + word(call, call.sp() + 0xb0));
+                word(call, r[23].uw[0] + 0x4) = r[19].uw[0] + (word(call, call.sp() + 0xd8) + r[30].uw[0]);
                 r[3].ud[0] = 1;
                 word(call, r[23].uw[0] + 0x8) = r[3].uw[0];
                 word(call, r[23].uw[0] + 0xc) = r[3].uw[0];
@@ -9278,8 +8615,7 @@ namespace dc::game
             L1a67f0:
                 goto L1a6988;
             }
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[22].uw[0]);
+            r[3].ud[0] = sx((r[2].uw[0] << 2) + r[22].uw[0]);
             r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
             if (r[4].ud[0] != 0)
             {
@@ -9339,26 +8675,17 @@ namespace dc::game
                     r[3].ud[0] = 1;
                     if (r[17].ud[0] == r[3].ud[0])
                     {
-                        r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x90));
-                        r[4].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x8));
-                        r[3].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
-                        word(call, r[19].uw[0]) = r[3].uw[0];
+                        r[4].ud[0] = sx(word(call, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
+                        word(call, r[19].uw[0]) = r[4].uw[0] - word(call, r[19].uw[0] + 0x8);
                         r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x98));
-                        r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
+                        r[3].ud[0] = sx(word(call, call.sp() + 0x98) - r[4].uw[0]);
                         word(call, r[19].uw[0] + 0x4) = r[3].uw[0];
                         goto L1a6988;
                     }
-                    r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x90));
-                    r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                    r[3].ud[0] = sx(r[20].uw[0] + r[3].uw[0]);
-                    word(call, r[19].uw[0]) = r[3].uw[0];
+                    r[3].ud[0] = sx(word(call, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
+                    word(call, r[19].uw[0]) = r[20].uw[0] + r[3].uw[0];
                     r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x98));
-                    r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
+                    r[3].ud[0] = sx(word(call, call.sp() + 0x98) - r[4].uw[0]);
                     word(call, r[19].uw[0] + 0x4) = r[3].uw[0];
                     goto L1a6988;
                 }
@@ -9366,26 +8693,15 @@ namespace dc::game
                 word(call, r[19].uw[0] + 0xc) = r[16].uw[0];
                 if (r[17].ud[0] == 0)
                 {
-                    r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x90));
-                    r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                    word(call, r[19].uw[0]) = r[3].uw[0];
-                    r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x98));
-                    r[4].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                    r[3].ud[0] = sx(word(call, r[19].uw[0] + 0xc));
-                    r[3].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
+                    word(call, r[19].uw[0]) = word(call, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1);
+                    r[4].ud[0] = sx(word(call, call.sp() + 0x98) - static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
+                    r[3].ud[0] = sx(r[4].uw[0] - word(call, r[19].uw[0] + 0xc));
                     word(call, r[19].uw[0] + 0x4) = r[3].uw[0];
                     goto L1a6988;
                 }
-                r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
-                r[3].ud[0] = sx(word(call, call.sp() + 0x90));
-                r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                word(call, r[19].uw[0]) = r[3].uw[0];
+                word(call, r[19].uw[0]) = word(call, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1);
                 r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-                r[3].ud[0] = sx(word(call, call.sp() + 0x98));
-                r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-                r[3].ud[0] = sx(r[21].uw[0] + r[3].uw[0]);
+                r[3].ud[0] = sx(r[21].uw[0] + (word(call, call.sp() + 0x98) - r[4].uw[0]));
                 word(call, r[19].uw[0] + 0x4) = r[3].uw[0];
             }
         }
@@ -9463,21 +8779,16 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x1a5a70)) // __construct_array
             return;
     L1a5a70:
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[16].uw[0] + 0x20000u);
         word(call, r[1].uw[0] + 0x744) = 0;
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[16].uw[0] + 0x20000u);
         word(call, r[1].uw[0] + 0x758) = 0;
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[16].uw[0] + 0x20000u);
         word(call, r[1].uw[0] + 0x750) = 0;
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[16].uw[0] + 0x20000u);
         word(call, r[1].uw[0] + 0x74c) = 0;
         r[2].ud[0] = 0x3f800000;
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+        r[1].ud[0] = sx(r[16].uw[0] + 0x20000u);
         word(call, r[1].uw[0] + 0x748) = r[2].uw[0];
         r[4] = r[16];
         if (call.callGuest(8, 0x1a5800, 0x1a5abc)) // CEditGround::Initialize

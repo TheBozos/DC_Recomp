@@ -95,31 +95,21 @@ namespace dc::game
             return;
     positioned:
         r[1].ud[0] = 0x1df0000;
-        r[2].ud[0] = sx(opChara(call.ram, 0).rootFrame);
-        world().titleCamera = r[2].uw[0];
+        world().titleCamera = opChara(call.ram, 0).rootFrame;
         r[2].ud[0] = sx(world().titleCamera);
         r[4].ud[0] = sx(call.sp() + 0x50);
         r[5].ud[0] = sx(r[2].uw[0] + 0x220);
         if (call.callGuest(8, 0x121830, 0x1dcd288)) // sceVu0CopyVector
             return;
     camera:
-        f[1] = word(call, call.sp() + 0x70);
-        f[0] = word(call, call.sp() + 0x50);
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        word(call, call.sp() + 0x60) = f[0];
-        f[1] = word(call, call.sp() + 0x74);
-        f[0] = word(call, call.sp() + 0x54);
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+        word(call, call.sp() + 0x60) = bozo::fsub(call.ctx, word(call, call.sp() + 0x70), word(call, call.sp() + 0x50));
         r[2].ud[0] = 0x41400000;
         f[0] = 0x41400000; // 12
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        f[0] = bozo::fsub(call.ctx, bozo::fsub(call.ctx, word(call, call.sp() + 0x74), word(call, call.sp() + 0x54)), f[0]);
         r[16].ud[0] = sx(call.sp() + 0x64);
         word(call, r[16].uw[0]) = f[0];
-        f[1] = word(call, call.sp() + 0x78);
-        f[0] = word(call, call.sp() + 0x58);
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
         r[17].ud[0] = sx(call.sp() + 0x68);
-        word(call, r[17].uw[0]) = f[0];
+        word(call, r[17].uw[0]) = bozo::fsub(call.ctx, word(call, call.sp() + 0x78), word(call, call.sp() + 0x58));
         f[0] = word(call, call.sp() + 0x60);
         f[1] = bozo::fmul(call.ctx, f[0], f[0]);
         f[0] = word(call, r[16].uw[0]);
@@ -157,8 +147,7 @@ namespace dc::game
     normalized:
         for (const uint32_t a : {call.sp() + 0x60, r[16].uw[0], r[17].uw[0]})
         {
-            f[0] = word(call, a);
-            f[0] = bozo::fmul(call.ctx, f[0], f[20]);
+            f[0] = bozo::fmul(call.ctx, word(call, a), f[20]);
             word(call, a) = f[0];
         }
         word(call, call.sp() + 0x6c) = 0;
@@ -258,8 +247,7 @@ namespace dc::game
             return;
     ring:
         f[1] = w.titleSpin;
-        f[0] = gpWord(call, -0x7e0c);
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7e0c));
         w.titleSpin = f[0];
         rect(call, 0x50, 0, 0, 0x120, 0xa0);
         r[4].ud[0] = 0x120;
@@ -337,13 +325,11 @@ namespace dc::game
         if (call.callGuest(8, kSprite, 0x1dd1a08))
             return;
     start:
-        r[2].ud[0] = sx(w.titleStartWait + 1);
-        w.titleStartWait = r[2].uw[0];
+        w.titleStartWait = w.titleStartWait + 1;
         r[2].ud[0] = static_cast<int32_t>(w.titleStartWait) < 60 ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
-            r[2].ud[0] = sx(w.titleStartAlpha + 1);
-            w.titleStartAlpha = r[2].uw[0];
+            w.titleStartAlpha = w.titleStartAlpha + 1;
             r[2].ud[0] = static_cast<int32_t>(w.titleStartAlpha) < 128 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
@@ -502,9 +488,7 @@ namespace dc::game
         {
             r[2].ud[0] = 0x1de0000;
             r[3].ud[0] = sx(0x1ddff30);
-            r[2].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
@@ -566,8 +550,7 @@ namespace dc::game
                 if (call.callGuest(8, kSprite, 0x1dca0e0))
                     return;
             blinked:
-                r[2].ud[0] = sx(w.titleBlink + 2);
-                r[2].ud[0] = r[2].ud[0] & 0x7f;
+                r[2].ud[0] = sx(w.titleBlink + 2) & 0x7f;
                 w.titleBlink = r[2].uw[0];
             }
             r[2].ud[0] = 0x1cc0000;
@@ -578,8 +561,7 @@ namespace dc::game
         keyed:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = sx(w.titleMenuShown);
-                r[2].ud[0] = r[2].ud[0] ^ 1;
+                r[2].ud[0] = sx(w.titleMenuShown) ^ 1;
                 w.titleMenuShown = r[2].uw[0];
             }
             r[2].ud[0] = sx(w.titleMenuShown);
@@ -688,8 +670,7 @@ namespace dc::game
             r[3].ud[0] = sx(world().opDancerScene);
             r[2].ud[0] = 0x11b0;
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[2].ud[0] = sx(0x1e0998c + r[3].uw[0]);
-            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+            r[4].ud[0] = sx(word(call, 0x1e0998c + r[3].uw[0]));
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = sx(0x1ddfe18);
             if (call.callGuest(8, 0x128700, 0x1dc6960)) // CFrame::SearchFrame
@@ -723,9 +704,7 @@ namespace dc::game
                     goto set;
             }
             f[1] = sp(0x70);
-            f[0] = word(call, r[16].uw[0]);
-            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-            sp(0x100) = f[0];
+            sp(0x100) = bozo::fsub(call.ctx, f[1], word(call, r[16].uw[0]));
             f[0] = sp(0x74);
             r[17].ud[0] = sx(call.sp() + 0x104);
             word(call, r[17].uw[0]) = f[0];
@@ -753,8 +732,7 @@ namespace dc::game
         c2:
             f[0] = sp(0x100);
             sp(0x84) = f[0];
-            f[0] = word(call, r[17].uw[0]);
-            sp(0x94) = f[0];
+            sp(0x94) = word(call, r[17].uw[0]);
             f[0] = word(call, r[16].uw[0]);
             sp(0xa4) = f[0];
             r[2].ud[0] = 0x437f0000;
@@ -771,9 +749,8 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 w.rollLightStarted = 1;
             }
-            f[1] = w.rollLightAngle;
             f[0] = gpWord(call, -0x7e10); // 0.03
-            f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+            f[1] = bozo::fadd(call.ctx, w.rollLightAngle, f[0]);
             w.rollLightAngle = f[1];
             f[0] = gpWord(call, -0x7bf8); // 3.14
             {
@@ -902,8 +879,7 @@ namespace dc::game
         c4:
             f[0] = sp(0x100);
             sp(0x84) = f[0];
-            f[0] = word(call, r[18].uw[0]);
-            sp(0x94) = f[0];
+            sp(0x94) = word(call, r[18].uw[0]);
             f[0] = word(call, r[16].uw[0]);
             sp(0xa4) = f[0];
             r[2].ud[0] = 0x43000000;
@@ -996,9 +972,8 @@ namespace dc::game
         r[2].ud[0] = sx(world().opPause);
         if (r[2].ud[0] == 0)
         {
-            f[1] = w.prizumAngle1;
             f[0] = gpWord(call, -0x7bf4); // 0.01
-            f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+            f[1] = bozo::fadd(call.ctx, w.prizumAngle1, f[0]);
             w.prizumAngle1 = f[1];
             f[0] = gpWord(call, -0x7bf0); // 3.14
             const bool le = bozo::ps2f::le(f[1], f[0]);
@@ -1010,9 +985,8 @@ namespace dc::game
                 f[0] = bozo::fsub(call.ctx, f[1], f[0]);
                 w.prizumAngle1 = f[0];
             }
-            f[1] = w.prizumAngle2;
             f[0] = gpWord(call, -0x7bec); // 0.01
-            f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+            f[1] = bozo::fsub(call.ctx, w.prizumAngle2, f[0]);
             w.prizumAngle2 = f[1];
             f[0] = gpWord(call, -0x7be8); // -3.14
             const bool lt = bozo::ps2f::lt(f[1], f[0]);
@@ -1051,8 +1025,7 @@ namespace dc::game
         r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff3u)) | r[3].ud[0];
         b = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = b;
-        r[3].ud[0] = sx(r[6].uw[0] << 4);
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffffcfu)) | r[3].ud[0];
+        r[2].ud[0] = (r[4].ud[0] & sx(0xffffffcfu)) | sx(r[6].uw[0] << 4);
         b = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = b;
         r[3].ud[0] = 0x40;

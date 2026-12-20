@@ -191,8 +191,7 @@ namespace dc::game
                 if (bozo::ps2f::lt(f[1], f[0]))
                 {
                     r[3].ud[0] = 0x3f800000;
-                    f[0] = 0x3f800000;
-                    f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                    f[0] = bozo::fadd(call.ctx, f[1], 0x3f800000u);
                     r[1].ud[0] = 0x1dd0000;
                     word(call, kFade) = f[0];
                 }

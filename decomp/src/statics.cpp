@@ -130,9 +130,8 @@ namespace dc::game
         mgRenderInfo(call.ram).fogOffset = 0;
         r[1].ud[0] = 0x1c70000;
         mgRenderInfo(call.ram).fogMin = 0;
-        r[2].ud[0] = 0x437f0000;
         r[1].ud[0] = 0x1c70000;
-        mgRenderInfo(call.ram).fogMax = r[2].uw[0];
+        mgRenderInfo(call.ram).fogMax = 0x437f0000u;
         r[2].ud[0] = 0xff;
         r[1].ud[0] = 0x1c70000;
         mgRenderInfo(call.ram).fogB = static_cast<uint8_t>(r[2].uw[0]);
@@ -315,9 +314,8 @@ namespace dc::game
         ebDrawRect(call.ram).y = 0;
         r[1].ud[0] = 0x1d20000;
         ebDrawRect(call.ram).x = 0;
-        r[3].ud[0] = 0x100;
         r[1].ud[0] = 0x2a0000;
-        caution(call.ram).texU = r[3].uw[0];
+        caution(call.ram).texU = 0x100;
         r[1].ud[0] = 0x2a0000;
         caution(call.ram).texV = 0;
         r[3].ud[0] = 0x38;
@@ -533,17 +531,15 @@ namespace dc::game
         if (call.callGuest(8, 0x127b40, 0x2a03ac)) // CDataAlloc2_1_::__ct
             return;
     L2a03ac:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d331c0;
         if (call.callGuest(8, 0x157010, 0x2a03c4)) // CObject::CObject
             return;
     L2a03c4:
         r[2].ud[0] = 0x2a0000;
-        r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1d30000;
-        townMainChara(call.ram).vtable = r[2].uw[0];
+        townMainChara(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d3329c;
         r[5] = {};
@@ -583,19 +579,16 @@ namespace dc::game
     L2a0458:
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d331c0;
-        r[25].ud[0] = sx(townMainChara(call.ram).vtable);
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, townMainChara(call.ram).vtable + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0470))
             return;
     L2a0470:
         r[2].ud[0] = 0x2a0000;
-        r[2].ud[0] = 0x2a11e0;
         r[1].ud[0] = 0x1d30000;
-        townMainChara(call.ram).vtable = r[2].uw[0];
+        townMainChara(call.ram).vtable = 0x2a11e0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d331c0;
-        r[25].ud[0] = sx(townMainChara(call.ram).vtable);
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, townMainChara(call.ram).vtable + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0498))
             return;
     L2a0498:
@@ -604,12 +597,9 @@ namespace dc::game
         if (call.callGuest(8, 0x1639f0, 0x2a04a8)) // CRunEffect::__ct
             return;
     L2a04a8:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d34540;
@@ -624,12 +614,9 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a04f0)) // __register_global_object
             return;
     L2a04f0:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d34840;
@@ -644,12 +631,9 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a0538)) // __register_global_object
             return;
     L2a0538:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d34b40;
@@ -664,12 +648,9 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a0580)) // __register_global_object
             return;
     L2a0580:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d34e40;
@@ -684,12 +665,9 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a05c8)) // __register_global_object
             return;
     L2a05c8:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d35140;
@@ -704,12 +682,9 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a0610)) // __register_global_object
             return;
     L2a0610:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d35440;
@@ -873,17 +848,15 @@ namespace dc::game
         spriteTableBack(call.ram).entries = 0;
         r[1].ud[0] = 0x1d50000;
         spriteTableBack(call.ram).count = 0;
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d48fb0;
         if (call.callGuest(8, 0x157010, 0x2a0820)) // CObject::CObject
             return;
     L2a0820:
         r[2].ud[0] = 0x2a0000;
-        r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1d50000;
-        sceneData(call.ram).vtable = r[2].uw[0];
+        sceneData(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d4908c;
         r[5] = {};
@@ -923,13 +896,11 @@ namespace dc::game
     L2a08b4:
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d48fb0;
-        r[25].ud[0] = sx(sceneData(call.ram).vtable);
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, sceneData(call.ram).vtable + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a08cc))
             return;
     L2a08cc:
-        r[2].ud[0] = 0x40800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x40800000;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d4a170;
         if (call.callGuest(8, 0x1246f0, 0x2a08e4)) // CCamera::__ct
@@ -1033,12 +1004,9 @@ namespace dc::game
         if (call.callGuest(8, 0x1615c0, 0x2a09dc)) // CWater::__ct
             return;
     L2a09dc:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d53ab0;
@@ -1053,12 +1021,9 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a0a24)) // __register_global_object
             return;
     L2a0a24:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d53db0;
@@ -1073,12 +1038,9 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a0a6c)) // __register_global_object
             return;
     L2a0a6c:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d540b0;
@@ -1093,8 +1055,7 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a0ab4)) // __register_global_object
             return;
     L2a0ab4:
-        r[2].ud[0] = 0x40800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x40800000;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d543b0;
         if (call.callGuest(8, 0x1246f0, 0x2a0acc)) // CCamera::__ct
@@ -1108,8 +1069,7 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a0ae8)) // __register_global_object
             return;
     L2a0ae8:
-        r[2].ud[0] = 0x40800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x40800000;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d54680;
         if (call.callGuest(8, 0x1246f0, 0x2a0b00)) // CCamera::__ct
@@ -1152,17 +1112,15 @@ namespace dc::game
         if (call.callGuest(8, 0x12a260, 0x2a0b48)) // C::__ct
             return;
     L2a0b48:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d54c80;
         if (call.callGuest(8, 0x157010, 0x2a0b60)) // CObject::CObject
             return;
     L2a0b60:
         r[2].ud[0] = 0x2a0000;
-        r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1d50000;
-        townRod(call.ram).vtable = r[2].uw[0];
+        townRod(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d54d5c;
         r[5] = {};
@@ -1202,8 +1160,7 @@ namespace dc::game
     L2a0bf4:
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d54c80;
-        r[25].ud[0] = sx(townRod(call.ram).vtable);
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, townRod(call.ram).vtable + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0c0c))
             return;
     L2a0c0c:
@@ -1315,17 +1272,15 @@ namespace dc::game
         if (call.callGuest(8, 0x127b40, 0x2a0cfc)) // CDataAlloc2_1_::__ct
             return;
     L2a0cfc:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = 0x1d90480;
         if (call.callGuest(8, 0x157010, 0x2a0d14)) // CObject::CObject
             return;
     L2a0d14:
         r[2].ud[0] = 0x2a0000;
-        r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1d90000;
-        menuCharaFrame(call.ram).vtable = r[2].uw[0];
+        menuCharaFrame(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = 0x1d9055c;
         r[5] = {};
@@ -1365,8 +1320,7 @@ namespace dc::game
     L2a0da8:
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = 0x1d90480;
-        r[25].ud[0] = sx(menuCharaFrame(call.ram).vtable);
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, menuCharaFrame(call.ram).vtable + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0dc0))
             return;
     L2a0dc0:
@@ -1401,8 +1355,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = 0x40800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x40800000;
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da08d0;
         if (call.callGuest(8, 0x1246f0, 0x2a0e20)) // CCamera::__ct
@@ -1440,9 +1393,8 @@ namespace dc::game
         menuDispRc(call.ram).x = 0;
         r[1].ud[0] = 0x1da0000;
         menuDispRc(call.ram).y = 0;
-        r[3].ud[0] = 0x280;
         r[1].ud[0] = 0x1da0000;
-        menuDispRc(call.ram).w = r[3].uw[0];
+        menuDispRc(call.ram).w = 0x280;
         r[3].ud[0] = 0x1c0;
         r[1].ud[0] = 0x1da0000;
         menuDispRc(call.ram).h = r[3].uw[0];
@@ -1516,17 +1468,15 @@ namespace dc::game
         if (call.callGuest(8, 0x127b40, 0x2a0f3c)) // CDataAlloc2_1_::__ct
             return;
     L2a0f3c:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1daaa00;
         if (call.callGuest(8, 0x157010, 0x2a0f54)) // CObject::CObject
             return;
     L2a0f54:
         r[2].ud[0] = 0x2a0000;
-        r[2].ud[0] = 0x2a12b0;
         r[1].ud[0] = 0x1db0000;
-        menuWepLevelUp(call.ram).objectTable = r[2].uw[0];
+        menuWepLevelUp(call.ram).objectTable = 0x2a12b0u;
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = 0x1daaadc;
         r[5] = {};

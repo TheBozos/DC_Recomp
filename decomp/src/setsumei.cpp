@@ -42,15 +42,13 @@ namespace dc::game
         void blink(const Call &call, int32_t &count, int32_t &step, int64_t steps)
         {
             auto &r = call.ctx->r;
-            r[2].ud[0] = sx(static_cast<uint32_t>(count) + 1);
-            count = static_cast<int32_t>(r[2].uw[0]);
+            count = static_cast<int32_t>(static_cast<uint32_t>(count) + 1);
             r[2].ud[0] = sx(static_cast<uint32_t>(count));
             r[1].ud[0] = sd(r[2].ud[0]) < 31 ? 1 : 0;
             if (r[1].ud[0] != 0)
                 return;
             count = 0;
-            r[2].ud[0] = sx(static_cast<uint32_t>(step) + 1);
-            step = static_cast<int32_t>(r[2].uw[0]);
+            step = static_cast<int32_t>(static_cast<uint32_t>(step) + 1);
             r[2].ud[0] = sx(static_cast<uint32_t>(step));
             r[1].ud[0] = sd(r[2].ud[0]) < steps ? 1 : 0;
             if (r[1].ud[0] == 0)
@@ -377,9 +375,8 @@ namespace dc::game
             {
                 at = kHoming[k].at;
                 r[2].ud[0] = sx(kHoming[k].target);
-                f[1] = r[2].uw[0];
                 f[0] = w.*kHoming[k].x;
-                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
+                f[12] = bozo::fsub(call.ctx, r[2].uw[0], f[0]);
                 r[2].ud[0] = sx(0xc2c80000); // -100
                 f[1] = r[2].uw[0];
                 f[0] = w.*kHoming[k].y;
@@ -392,8 +389,7 @@ namespace dc::game
                 call.leaveCondition(c);
                 if (c)
                 {
-                    f[1] = word(call, call.gpRelative(-0x7c20));
-                    f[1] = bozo::fsub(call.ctx, f[2], f[1]);
+                    f[1] = bozo::fsub(call.ctx, f[2], word(call, call.gpRelative(-0x7c20)));
                     w.*kHoming[k].angle = f[1];
                 }
                 f[1] = w.*kHoming[k].angle;
@@ -401,8 +397,7 @@ namespace dc::game
                 call.leaveCondition(c);
                 if (!c)
                 {
-                    f[0] = word(call, call.gpRelative(-0x7c20));
-                    f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                    f[0] = bozo::fadd(call.ctx, f[1], word(call, call.gpRelative(-0x7c20)));
                     w.*kHoming[k].angle = f[0];
                 }
                 f[12] = w.*kHoming[k].angle;
@@ -454,9 +449,7 @@ namespace dc::game
                 else
                 {
                     r[2].ud[0] = 0x40800000;
-                    f[1] = 0x40800000;
-                    f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-                    f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+                    f[1] = bozo::fmul(call.ctx, 0x40800000u, bozo::fsub(call.ctx, f[0], f[20]));
                     r[2].ud[0] = 0x43000000;
                     f[0] = 0x43000000;
                     f[12] = bozo::fsub(call.ctx, f[0], f[1]);
@@ -478,9 +471,8 @@ namespace dc::game
                     w.*kHoming[k].y = 0x43650000;
                 }
                 r[2].ud[0] = 0x43650000;
-                f[0] = 0x43650000;
                 f[20] = w.*kHoming[k].y;
-                f[1] = bozo::fsub(call.ctx, f[0], f[20]);
+                f[1] = bozo::fsub(call.ctx, 0x43650000u, f[20]);
                 r[2].ud[0] = 0x40000000;
                 f[0] = 0x40000000;
                 f[12] = bozo::fdiv(call.ctx, f[1], f[0]); // its height cut: (229 - y) / 2
@@ -513,8 +505,7 @@ namespace dc::game
                     return;
             h14:
                 word(call, call.sp() + at + 4) = r[2].uw[0];
-                r[2].ud[0] = 0xb2;
-                r[2].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
+                r[2].ud[0] = sx(0xb2u - r[17].uw[0]);
                 word(call, call.sp() + at + 8) = r[2].uw[0];
                 word(call, call.sp() + at + 0xc) = r[2].uw[0];
                 if (call.callGuest(8, kPacket, homingRet(k, 15)))
@@ -545,8 +536,7 @@ namespace dc::game
         if (!w.setsumeiX5Started)
         {
             r[2].ud[0] = 0x2d6;
-            f[0] = 0x2d6;
-            f[0] = bozo::ps2f::fromInt(f[0]); // 726
+            f[0] = bozo::ps2f::fromInt(0x2d6u); // 726
         }
         first(call, w.setsumeiX5Started, w.setsumeiX5, f[0]);
         first(call, w.setsumeiY5Started, w.setsumeiY5, 0xc3990000); // -306
@@ -623,9 +613,7 @@ namespace dc::game
             else
             {
                 r[2].ud[0] = 0x40800000;
-                f[1] = 0x40800000;
-                f[0] = bozo::fsub(call.ctx, f[20], f[0]);
-                f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+                f[1] = bozo::fmul(call.ctx, 0x40800000u, bozo::fsub(call.ctx, f[20], f[0]));
                 r[2].ud[0] = 0x43000000;
                 f[0] = 0x43000000;
                 f[12] = bozo::fsub(call.ctx, f[0], f[1]);
@@ -652,8 +640,7 @@ namespace dc::game
                 else
                 {
                     r[2].ud[0] = 0x2d6;
-                    f[0] = 0x2d6;
-                    f[0] = bozo::ps2f::fromInt(f[0]);
+                    f[0] = bozo::ps2f::fromInt(0x2d6u);
                     w.setsumeiX5 = f[0];
                     r[2].ud[0] = sx(0xc3990000);
                     w.setsumeiY5 = 0xc3990000;

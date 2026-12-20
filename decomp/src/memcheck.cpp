@@ -257,8 +257,7 @@ namespace dc::game
             }
         }
     wait:
-        r[2].ud[0] = sx(w.memCheckWait - 1);
-        w.memCheckWait = r[2].uw[0];
+        w.memCheckWait = w.memCheckWait - 1;
         r[2].ud[0] = sx(w.memCheckWait);
         if (static_cast<int64_t>(r[2].ud[0]) < 0)
             w.memCheckWait = 0;
@@ -447,11 +446,10 @@ namespace dc::game
         if (call.callGuest(8, 0x142da0, 0x142cb0)) // CCharacter::__as
             return;
     L142cb0:
-        f[3] = DC_FIELD(MAP_NPC_MODEL, word11B0, call.ram, r[16].uw[0]);
         f[2] = DC_FIELD(MAP_NPC_MODEL, word11B4, call.ram, r[16].uw[0]);
         f[1] = DC_FIELD(MAP_NPC_MODEL, word11B8, call.ram, r[16].uw[0]);
         f[0] = DC_FIELD(MAP_NPC_MODEL, word11BC, call.ram, r[16].uw[0]);
-        DC_FIELD(MAP_NPC_MODEL, word11B0, call.ram, r[17].uw[0]) = f[3];
+        DC_FIELD(MAP_NPC_MODEL, word11B0, call.ram, r[17].uw[0]) = DC_FIELD(MAP_NPC_MODEL, word11B0, call.ram, r[16].uw[0]);
         DC_FIELD(MAP_NPC_MODEL, word11B4, call.ram, r[17].uw[0]) = f[2];
         DC_FIELD(MAP_NPC_MODEL, word11B8, call.ram, r[17].uw[0]) = f[1];
         DC_FIELD(MAP_NPC_MODEL, word11BC, call.ram, r[17].uw[0]) = f[0];
@@ -463,12 +461,9 @@ namespace dc::game
         DC_FIELD(MAP_NPC_MODEL, word11C4, call.ram, r[17].uw[0]) = f[2];
         DC_FIELD(MAP_NPC_MODEL, word11C8, call.ram, r[17].uw[0]) = f[1];
         DC_FIELD(MAP_NPC_MODEL, word11CC, call.ram, r[17].uw[0]) = f[0];
-        r[2].ud[0] = sx(DC_FIELD(MAP_NPC_MODEL, word11D0, call.ram, r[16].uw[0]));
-        DC_FIELD(MAP_NPC_MODEL, word11D0, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(MAP_NPC_MODEL, word11D4, call.ram, r[16].uw[0]));
-        DC_FIELD(MAP_NPC_MODEL, word11D4, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(MAP_NPC_MODEL, word11D8, call.ram, r[16].uw[0]));
-        DC_FIELD(MAP_NPC_MODEL, word11D8, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(MAP_NPC_MODEL, word11D0, call.ram, r[17].uw[0]) = DC_FIELD(MAP_NPC_MODEL, word11D0, call.ram, r[16].uw[0]);
+        DC_FIELD(MAP_NPC_MODEL, word11D4, call.ram, r[17].uw[0]) = DC_FIELD(MAP_NPC_MODEL, word11D4, call.ram, r[16].uw[0]);
+        DC_FIELD(MAP_NPC_MODEL, word11D8, call.ram, r[17].uw[0]) = DC_FIELD(MAP_NPC_MODEL, word11D8, call.ram, r[16].uw[0]);
         r[2].ud[0] = sx(DC_FIELD(MAP_NPC_MODEL, word11DC, call.ram, r[16].uw[0]));
         DC_FIELD(MAP_NPC_MODEL, word11DC, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[6].ud[0] = sx(r[16].uw[0] + 0x11e0);
@@ -505,8 +500,7 @@ namespace dc::game
                 return;
             goto L142d4c;
         }
-        r[2].ud[0] = sx(DC_FIELD(MAP_NPC_MODEL, word1320, call.ram, r[16].uw[0]));
-        DC_FIELD(MAP_NPC_MODEL, word1320, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(MAP_NPC_MODEL, word1320, call.ram, r[17].uw[0]) = DC_FIELD(MAP_NPC_MODEL, word1320, call.ram, r[16].uw[0]);
         r[2] = r[17];
     out:
         call.close(0x30, saves);
@@ -545,16 +539,11 @@ namespace dc::game
         if (call.callGuest(8, 0x1431e0, 0x142dc0)) // CObject::__as
             return;
     L142dc0:
-        f[0] = DC_FIELD(CCharacter, bodyRadius, call.ram, r[16].uw[0]);
-        DC_FIELD(CCharacter, bodyRadius, call.ram, r[17].uw[0]) = f[0];
-        f[0] = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[16].uw[0]);
-        DC_FIELD(CCharacter, shopTalkScale, call.ram, r[17].uw[0]) = f[0];
-        f[0] = DC_FIELD(CCharacter, bodySizeC, call.ram, r[16].uw[0]);
-        DC_FIELD(CCharacter, bodySizeC, call.ram, r[17].uw[0]) = f[0];
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, rootFrame, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, partFrame, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(CCharacter, bodyRadius, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, bodyRadius, call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, shopTalkScale, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, bodySizeC, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, bodySizeC, call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, rootFrame, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, rootFrame, call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, partFrame, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, partFrame, call.ram, r[16].uw[0]);
         f[3] = DC_FIELD(CCharacter, texName0, call.ram, r[16].uw[0]);
         f[2] = DC_FIELD(CCharacter, texName1, call.ram, r[16].uw[0]);
         f[1] = DC_FIELD(CCharacter, texName2, call.ram, r[16].uw[0]);
@@ -563,8 +552,7 @@ namespace dc::game
         DC_FIELD(CCharacter, texName1, call.ram, r[17].uw[0]) = f[2];
         DC_FIELD(CCharacter, texName2, call.ram, r[17].uw[0]) = f[1];
         DC_FIELD(CCharacter, texName3, call.ram, r[17].uw[0]) = f[0];
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, infoCopy, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, infoCopy, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(CCharacter, infoCopy, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, infoCopy, call.ram, r[16].uw[0]);
         r[2].ud[0] = sx(DC_FIELD(CCharacter, infoSize, call.ram, r[16].uw[0]));
         DC_FIELD(CCharacter, infoSize, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[6].ud[0] = sx(r[16].uw[0] + 0xdc);
@@ -584,8 +572,7 @@ namespace dc::game
                 return;
             goto L142e24;
         }
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, frameData, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, frameData, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(CCharacter, frameData, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, frameData, call.ram, r[16].uw[0]);
         r[2].ud[0] = sx(DC_FIELD(CCharacter, shadowFrameData, call.ram, r[16].uw[0]));
         DC_FIELD(CCharacter, shadowFrameData, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[6].ud[0] = sx(r[16].uw[0] + 0x2e0);
@@ -724,16 +711,12 @@ namespace dc::game
                 return;
             goto L142fb4;
         }
-        f[0] = DC_FIELD(CCharacter, motionOverride, call.ram, r[16].uw[0]);
-        DC_FIELD(CCharacter, motionOverride, call.ram, r[17].uw[0]) = f[0];
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, motionFlags, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, motionFlags, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, motionNo, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, motionNo, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(CCharacter, motionOverride, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, motionOverride, call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, motionFlags, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, motionFlags, call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, motionNo, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, motionNo, call.ram, r[16].uw[0]);
         f[0] = DC_FIELD(CCharacter, wordC6C, call.ram, r[16].uw[0]);
         DC_FIELD(CCharacter, wordC6C, call.ram, r[17].uw[0]) = f[0];
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, motionState, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, motionState, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(CCharacter, motionState, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, motionState, call.ram, r[16].uw[0]);
         r[2].ud[0] = sx(DC_FIELD(CCharacter, cloths, call.ram, r[16].uw[0]));
         DC_FIELD(CCharacter, cloths, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[6].ud[0] = sx(r[16].uw[0] + 0xc78);
@@ -753,10 +736,8 @@ namespace dc::game
                 return;
             goto L143014;
         }
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, clothWind, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, clothWind, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, lightDim, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, lightDim, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(CCharacter, clothWind, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, clothWind, call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, lightDim, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, lightDim, call.ram, r[16].uw[0]);
         r[2].ud[0] = sx(DC_FIELD(CCharacter, tintTarget, call.ram, r[16].uw[0]));
         DC_FIELD(CCharacter, tintTarget, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[6].ud[0] = sx(r[16].uw[0] + 0xcb0);
@@ -776,19 +757,17 @@ namespace dc::game
                 return;
             goto L14305c;
         }
-        f[3] = DC_FIELD(CCharacter, tintR, call.ram, r[16].uw[0]);
         f[2] = DC_FIELD(CCharacter, tintG, call.ram, r[16].uw[0]);
         f[1] = DC_FIELD(CCharacter, tintB, call.ram, r[16].uw[0]);
         f[0] = DC_FIELD(CCharacter, tintW, call.ram, r[16].uw[0]);
-        DC_FIELD(CCharacter, tintR, call.ram, r[17].uw[0]) = f[3];
+        DC_FIELD(CCharacter, tintR, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, tintR, call.ram, r[16].uw[0]);
         DC_FIELD(CCharacter, tintG, call.ram, r[17].uw[0]) = f[2];
         DC_FIELD(CCharacter, tintB, call.ram, r[17].uw[0]) = f[1];
         DC_FIELD(CCharacter, tintW, call.ram, r[17].uw[0]) = f[0];
-        f[3] = DC_FIELD(CCharacter, ambientAddR, call.ram, r[16].uw[0]);
         f[2] = DC_FIELD(CCharacter, ambientAddG, call.ram, r[16].uw[0]);
         f[1] = DC_FIELD(CCharacter, ambientAddB, call.ram, r[16].uw[0]);
         f[0] = DC_FIELD(CCharacter, ambientAlpha, call.ram, r[16].uw[0]);
-        DC_FIELD(CCharacter, ambientAddR, call.ram, r[17].uw[0]) = f[3];
+        DC_FIELD(CCharacter, ambientAddR, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, ambientAddR, call.ram, r[16].uw[0]);
         DC_FIELD(CCharacter, ambientAddG, call.ram, r[17].uw[0]) = f[2];
         DC_FIELD(CCharacter, ambientAddB, call.ram, r[17].uw[0]) = f[1];
         DC_FIELD(CCharacter, ambientAlpha, call.ram, r[17].uw[0]) = f[0];
@@ -834,12 +813,9 @@ namespace dc::game
                 return;
             goto L14311c;
         }
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, footSoundId, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, footSoundId, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, footSoundOn, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, footSoundOn, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CCharacter, footSoundWait, call.ram, r[16].uw[0]));
-        DC_FIELD(CCharacter, footSoundWait, call.ram, r[17].uw[0]) = r[2].uw[0];
+        DC_FIELD(CCharacter, footSoundId, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, footSoundId, call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, footSoundOn, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, footSoundOn, call.ram, r[16].uw[0]);
+        DC_FIELD(CCharacter, footSoundWait, call.ram, r[17].uw[0]) = DC_FIELD(CCharacter, footSoundWait, call.ram, r[16].uw[0]);
         r[2].ud[0] = sx(DC_FIELD(CCharacter, eventsOn, call.ram, r[16].uw[0]));
         DC_FIELD(CCharacter, eventsOn, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[6].ud[0] = sx(r[16].uw[0] + 0xde8);

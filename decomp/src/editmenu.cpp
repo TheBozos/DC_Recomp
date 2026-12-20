@@ -225,8 +225,7 @@ namespace dc::game
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx((static_cast<uint32_t>(cursor()) << 2) + call.sp());
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x30));
+        r[2].ud[0] = sx(word(call, ((static_cast<uint32_t>(cursor()) << 2) + call.sp()) + 0x30));
         world().editMenuMode = r[2].uw[0];
         r[4].ud[0] = 1;
         if (call.callGuest(8, kSe, 0x211b28))
@@ -244,8 +243,7 @@ namespace dc::game
             goto out;
         r[2].ud[0] = 0x2a0000;
         r[3].ud[0] = sx(0x29e480);
-        r[2].ud[0] = sx((r[4].uw[0] << 2) + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
         target = r[2].uw[0];
         if (call.checkpoint(8, target))
             return;
@@ -266,10 +264,8 @@ namespace dc::game
         return;
     atla:
         r[3].ud[0] = sx(call.sp() + 0x48);
-        r[2].ud[0] = dword(call, call.gpRelative(-0x76b8));
-        dword(call, r[3].uw[0]) = r[2].ud[0];
-        r[2].ud[0] = sx(world().editMenuGroup);
-        word(call, call.sp() + 0x48) = r[2].uw[0];
+        dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x76b8));
+        word(call, call.sp() + 0x48) = world().editMenuGroup;
         r[2].ud[0] = sx(w.editMenuRect[0]);
         word(call, call.sp() + 0x4c) = r[2].uw[0];
         r[4].ud[0] = sx(world().mapNo);
@@ -412,8 +408,7 @@ namespace dc::game
         call.open(0x90, saves);
         r[21] = r[4];
         r[20] = r[5];
-        r[3].ud[0] = sx(static_cast<uint32_t>(frame()) + 1);
-        w.analyzeBackFrame = static_cast<int16_t>(r[3].uw[0]);
+        w.analyzeBackFrame = static_cast<int16_t>(static_cast<uint32_t>(frame()) + 1);
         r[3].ud[0] = sd(frame()) < 270 ? 1 : 0;
         if (r[3].ud[0] == 0)
             w.analyzeBackFrame = 0;
@@ -525,19 +520,15 @@ namespace dc::game
             return;
     reading:
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(edMenuBuffer(call.ram).used);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(edMenuBuffer(call.ram).base);
-        r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(edMenuBuffer(call.ram).used << 4);
+        r[18].ud[0] = sx(edMenuBuffer(call.ram).base + r[3].uw[0]);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29e2f8); // "emenu.pak"
         r[5] = r[18];
         if (call.callGuest(8, 0x22bab0, 0x210b00)) // LoadFileBGMenuData
             return;
     read:
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[2].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(r[18].uw[0] + r[2].uw[0] + 0x10);
+        r[2].ud[0] = sx(r[18].uw[0] + (static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4) + 0x10);
         w.editMenuBuffer = r[2].uw[0];
         r[4].ud[0] = sx(w.editMenuBuffer);
         if (call.callGuest(8, 0x22bc00, 0x210b20)) // MenuCalcBufAlignment
@@ -606,10 +597,8 @@ namespace dc::game
             r[2].ud[0] = 0x42500000;
             menuIconPos(call.ram).y0 = 0x42500000; // 52.0f
             r[6].ud[0] = sx(call.sp() + 0x48);
-            r[2].ud[0] = dword(call, call.gpRelative(-0x76d8));
-            dword(call, r[6].uw[0]) = r[2].ud[0];
-            r[2].ud[0] = sx(world().editMenuGroup);
-            word(call, call.sp() + 0x48) = r[2].uw[0];
+            dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x76d8));
+            word(call, call.sp() + 0x48) = world().editMenuGroup;
             r[2].ud[0] = sx(w.editMenuRect[0]);
             word(call, call.sp() + 0x4c) = r[2].uw[0];
             r[4].ud[0] = 2;
@@ -667,10 +656,8 @@ namespace dc::game
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0x50}));
         f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
         r[3].ud[0] = sx(r[16].uw[0] << 3);
-        r[2].ud[0] = sx(0x1d9ef20 + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
-        r[2].ud[0] = sx((((r[16].uw[0] << 2) + r[16].uw[0]) << 3) + 0x4a);
-        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
+        word(call, 0x1d9ef20 + r[3].uw[0]) = f[0];
+        f[0] = bozo::ps2f::fromInt((((r[16].uw[0] << 2) + r[16].uw[0]) << 3) + 0x4a);
         r[2].ud[0] = sx(0x1d9ef24 + r[3].uw[0]);
         word(call, r[2].uw[0]) = f[0];
         r[16].ud[0] = sx(r[16].uw[0] + 1);
@@ -769,8 +756,7 @@ namespace dc::game
             goto drawn;
         r[2].ud[0] = 0x2a0000;
         r[3].ud[0] = sx(0x29e380);
-        r[2].ud[0] = sx((r[4].uw[0] << 2) + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
         target = r[2].uw[0];
         if (call.checkpoint(8, target))
             return;
@@ -789,8 +775,7 @@ namespace dc::game
         call.tailCall(target); // never: the table holds only these (dispatched as bozo_call_indirect)
         return;
     drawn:
-        r[2].ud[0] = sx(world().cursorVibeCnt + 1);
-        world().cursorVibeCnt = r[2].uw[0];
+        world().cursorVibeCnt = world().cursorVibeCnt + 1;
         r[3].ud[0] = sx(world().cursorVibeCnt);
         r[2].ud[0] = 0x405f7e00;
         r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
@@ -836,8 +821,7 @@ namespace dc::game
             r[2].ud[0] = 0xf;
             if (r[3].ud[0] == r[2].ud[0])
             {
-                r[2].ud[0] = sx(static_cast<uint32_t>(slide()) - 8);
-                w.editMenuHelpSlide = static_cast<int16_t>(r[2].uw[0]);
+                w.editMenuHelpSlide = static_cast<int16_t>(static_cast<uint32_t>(slide()) - 8);
                 r[2].ud[0] = slide();
                 if (sd(r[2].ud[0]) < 0)
                     w.editMenuHelpSlide = 0;
@@ -847,8 +831,7 @@ namespace dc::game
             }
             else
             {
-                r[2].ud[0] = sx(static_cast<uint32_t>(slide()) + 8);
-                w.editMenuHelpSlide = static_cast<int16_t>(r[2].uw[0]);
+                w.editMenuHelpSlide = static_cast<int16_t>(static_cast<uint32_t>(slide()) + 8);
                 r[2].ud[0] = slide();
                 r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
                 if (r[1].ud[0] == 0)
@@ -857,8 +840,7 @@ namespace dc::game
                     w.editMenuHelpSlide = 0x80;
                 }
                 r[1].ud[0] = 0x1da0000;
-                r[2].ud[0] = sx(commonMenuMes2(call.ram).alpha + 8);
-                commonMenuMes2(call.ram).alpha = r[2].uw[0];
+                commonMenuMes2(call.ram).alpha = commonMenuMes2(call.ram).alpha + 8;
                 r[2].ud[0] = sx(commonMenuMes2(call.ram).alpha);
                 r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
                 if (r[1].ud[0] == 0)
@@ -1011,10 +993,7 @@ namespace dc::game
             goto panel;
         }
         r[3].ud[0] = 0x280;
-        r[2].ud[0] = sx(world().editMenuSub << 4);
-        r[2].ud[0] = sx(0x280 - r[2].uw[0]);
-        f[0] = r[2].uw[0];
-        f[20] = bozo::ps2f::fromInt(f[0]);
+        f[20] = bozo::ps2f::fromInt(0x280 - (world().editMenuSub << 4));
         r[2].ud[0] = 0x42a00000;
         f[0] = 0x42a00000; // 80.0f
         f[12] = bozo::fadd(call.ctx, f[0], f[20]);
@@ -1137,8 +1116,7 @@ namespace dc::game
         if (call.callGuest(8, 0x2106b0, 0x212cc4)) // CalMoveFromMenuIcon
             return;
     moved:
-        r[3].ud[0] = sx(world().editMenuSub + 1);
-        world().editMenuSub = r[3].uw[0];
+        world().editMenuSub = world().editMenuSub + 1;
         r[3].ud[0] = 1;
         if (r[16].ud[0] == r[3].ud[0])
         {
@@ -1476,13 +1454,11 @@ namespace dc::game
         r[6].ud[0] = sx(0x1d9ef20 + r[4].uw[0]);
         r[3].ud[0] = sx(r[5].uw[0] + call.sp());
         r[3].ud[0] = *Ptr<uint8_t>{call.ram, r[3].uw[0] + 0xd8};
-        f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
         f[2] = word(call, r[6].uw[0]);
-        f[1] = bozo::fsub(call.ctx, f[0], f[2]);
+        f[1] = bozo::fsub(call.ctx, bozo::ps2f::fromInt(r[3].uw[0]), f[2]);
         r[3].ud[0] = 0x40800000;
         f[0] = 0x40800000; // 4.0f
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fadd(call.ctx, f[2], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[2], bozo::fdiv(call.ctx, f[1], f[0]));
         word(call, r[6].uw[0]) = f[0];
         r[5].ud[0] = sx(r[5].uw[0] + 1);
     slides:
@@ -1669,10 +1645,8 @@ namespace dc::game
                 w.editMenuHelpShown = 1;
             }
         }
-        r[2].ud[0] = sx(world().editMenuSub + 1);
-        world().editMenuSub = r[2].uw[0];
-        r[2].ud[0] = sx(world().editMenuSub);
-        r[2].ud[0] = sd(r[2].ud[0]) < 17 ? 1 : 0;
+        world().editMenuSub = world().editMenuSub + 1;
+        r[2].ud[0] = sd(sx(world().editMenuSub)) < 17 ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = sx(w.editMenuHelpShown);
@@ -1703,8 +1677,7 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
         const auto fadeOut = [&](uint32_t a) {
             r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(word(call, a) - 9);
-            word(call, a) = r[2].uw[0];
+            word(call, a) = word(call, a) - 9;
             r[2].ud[0] = sx(word(call, a));
             if (sd(r[2].ud[0]) < 0)
                 word(call, a) = 0;
@@ -1717,8 +1690,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(w.editMenuFrameAlpha)) + 3);
-        w.editMenuFrameAlpha = static_cast<int16_t>(r[2].uw[0]);
+        w.editMenuFrameAlpha = static_cast<int16_t>(static_cast<uint32_t>(static_cast<int32_t>(w.editMenuFrameAlpha)) + 3);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(w.editMenuFrameAlpha));
         r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -1731,17 +1703,15 @@ namespace dc::game
         r[16] = {};
         goto count;
     slide:
-        r[3].ud[0] = sx(r[16].uw[0] << 3);
         r[2].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(0x1d9ef20 + r[3].uw[0]);
+        r[3].ud[0] = sx(0x1d9ef20 + (r[16].uw[0] << 3));
         r[2].ud[0] = sx(0xc35c0000);
         f[0] = 0xc35c0000; // -220.0f
         f[2] = word(call, r[3].uw[0]);
         f[1] = bozo::fsub(call.ctx, f[0], f[2]);
         r[2].ud[0] = 0x40800000;
         f[0] = 0x40800000; // 4.0f
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fadd(call.ctx, f[2], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[2], bozo::fdiv(call.ctx, f[1], f[0]));
         word(call, r[3].uw[0]) = f[0];
         r[16].ud[0] = sx(r[16].uw[0] + 1);
     count:
@@ -1755,8 +1725,7 @@ namespace dc::game
                 return;
             goto slide;
         }
-        r[2].ud[0] = sx(world().editMenuSub + 1);
-        world().editMenuSub = r[2].uw[0];
+        world().editMenuSub = world().editMenuSub + 1;
         r[2].ud[0] = sx(world().editMenuSub);
         r[1].ud[0] = sd(r[2].ud[0]) < 22 ? 1 : 0;
         if (r[1].ud[0] != 0)
@@ -1875,8 +1844,7 @@ namespace dc::game
             if (r[1].ud[0] != 0)
             {
                 r[3].ud[0] = 0x80;
-                r[2].ud[0] = sx(w.editMenuSub);
-                r[2].ud[0] = sx(r[2].uw[0] << 3);
+                r[2].ud[0] = sx(w.editMenuSub << 3);
                 r[17].ud[0] = sx(0x80 - r[2].uw[0]);
             }
         }
@@ -1895,8 +1863,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[17].ud[0]) < 129 ? 1 : 0;
         if (r[1].ud[0] == 0)
             r[17].ud[0] = 0x80;
-        r[2].ud[0] = sx(call.gpRelative(-0x76f8));
-        r[2].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+        r[2].ud[0] = sx(call.gpRelative(-0x76f8) + r[19].uw[0]);
         r[20].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0]}));
         r[4] = r[20];
         if (call.callGuest(8, 0x22df40, 0x2105c0)) // the icon prepared
@@ -1918,8 +1885,7 @@ namespace dc::game
         r[2].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(0x1d9ef20 + r[22].uw[0]);
         f[1] = word(call, r[2].uw[0]);
-        f[0] = r[3].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
         if (call.callGuest(8, kFptosi, 0x210618))
             return;
@@ -1928,8 +1894,7 @@ namespace dc::game
         r[2].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(0x1d9ef24 + r[22].uw[0]);
         f[1] = word(call, r[2].uw[0]);
-        f[0] = r[16].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(r[16].uw[0]);
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
         if (call.callGuest(8, kFptosi, 0x210644))
             return;
@@ -2003,15 +1968,9 @@ namespace dc::game
             r[1].ud[0] = 0x1da0000;
             world().edCur.row = 0;
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(world().edCur.row)));
-            r[2].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = sx(r[2].uw[0] + 0x30);
-            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-            world().edCur.x = f[0];
+            world().edCur.x = bozo::ps2f::fromInt((r[2].uw[0] << 4) + 0x30);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(world().edCur.row)));
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] + 0x4c);
+            r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 3) + 0x4c);
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             world().edCur.y = f[0];
             goto timed;
@@ -2103,9 +2062,7 @@ namespace dc::game
     icons:
         r[4].ud[0] = 0x80;
         r[3].ud[0] = sx(world().editMenuSub);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 1);
+        r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 1);
         r[4].ud[0] = sx(0x80 - r[2].uw[0]);
         if (sd(r[4].ud[0]) < 0)
             r[4] = {};
@@ -2131,10 +2088,8 @@ namespace dc::game
         if (call.callGuest(8, 0x2108f0, 0x212fe0)) // CalMoveToMenuIcon
             return;
     moved:
-        r[3].ud[0] = sx(w.editMenuSub + 1);
-        w.editMenuSub = r[3].uw[0];
-        r[3].ud[0] = sx(w.editMenuSub);
-        r[3].ud[0] = sd(r[3].ud[0]) < 16 ? 1 : 0;
+        w.editMenuSub = w.editMenuSub + 1;
+        r[3].ud[0] = sd(sx(w.editMenuSub)) < 16 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto out;
         w.editMenuSub = 0;
@@ -2144,15 +2099,9 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         world().edCur.row = 2;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(world().edCur.row)));
-        r[3].ud[0] = sx(r[3].uw[0] << 4);
-        r[3].ud[0] = sx(r[3].uw[0] + 0x30);
-        f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-        world().edCur.x = f[0];
+        world().edCur.x = bozo::ps2f::fromInt((r[3].uw[0] << 4) + 0x30);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(world().edCur.row)));
-        r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 3);
-        r[3].ud[0] = sx(r[3].uw[0] + 0x4c);
+        r[3].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 3) + 0x4c);
         f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
         world().edCur.y = f[0];
         world().editMenuMode = 2;
@@ -2535,8 +2484,7 @@ namespace dc::game
                 r[4] = {};
                 goto placesTest;
             place:
-                r[2].ud[0] = sx(r[4].uw[0] << 5);
-                r[3].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+                r[3].ud[0] = sx((r[4].uw[0] << 5) + r[19].uw[0]);
                 r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
                 if (sd(r[2].ud[0]) >= 0)
                 {
@@ -2573,8 +2521,7 @@ namespace dc::game
         r[17] = {};
         goto elementsTest;
     element:
-        r[3].ud[0] = sx(r[17].uw[0] << 1);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] + (r[17].uw[0] << 1));
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0]}));
         r[1].ud[0] = sd(r[3].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -2598,15 +2545,10 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-            f[0] = r[3].uw[0];
-            f[1] = bozo::ps2f::fromInt(f[0]);
             r[3].ud[0] = 0x42c80000;
             f[0] = 0x42c80000; // 100.0f
-            f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-            f[0] = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
-            f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+            f[1] = bozo::fmul(call.ctx, f[0], bozo::ps2f::fromInt(r[18].uw[0] + r[16].uw[0]));
+            f[0] = bozo::fdiv(call.ctx, f[1], bozo::ps2f::fromInt(r[2].uw[0]));
             local(0x140) = f[0];
         }
         f[12] = f[20];
@@ -2620,9 +2562,7 @@ namespace dc::game
         else
         {
             r[2].ud[0] = 0x42c80000;
-            f[0] = 0x42c80000;
-            f[0] = bozo::fmul(call.ctx, f[0], f[21]);
-            f[0] = bozo::fdiv(call.ctx, f[0], f[20]);
+            f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42c80000u, f[21]), f[20]);
             local(0x144) = f[0];
         }
         if (call.callGuest(8, 0x212270, 0x212524)) // AnalyzeRequestPer
@@ -2632,15 +2572,12 @@ namespace dc::game
         r[17] = {};
         goto lengthsTest;
     length:
-        r[2].ud[0] = sx(r[17].uw[0] << 2);
-        r[6].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[6].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
         r[3].ud[0] = 0x43100000;
         f[2] = 0x43100000; // 144.0f
-        f[0] = word(call, r[6].uw[0] + 0x140);
-        f[1] = bozo::fmul(call.ctx, f[2], f[0]);
+        f[1] = bozo::fmul(call.ctx, f[2], word(call, r[6].uw[0] + 0x140));
         r[2].ud[0] = 0x42c80000;
-        f[0] = 0x42c80000;
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+        f[0] = bozo::fdiv(call.ctx, f[1], 0x42c80000u);
         r[2].ud[0] = sx(r[6].uw[0] + 0x150);
         word(call, r[2].uw[0]) = f[0];
         {
@@ -2669,16 +2606,11 @@ namespace dc::game
             r[2].ud[0] = 0x40000000;
             f[1] = 0x40000000; // 2.0f
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(w.editMenuAnalyzeSpeed));
-            f[0] = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
-            f[0] = bozo::fmul(call.ctx, f[1], f[0]);
-            f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+            f[1] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[2].uw[0])));
             r[19].ud[0] = sx(r[17].uw[0] << 2);
             r[2].ud[0] = sx(kBars);
             r[21].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-            f[0] = word(call, r[21].uw[0]);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-            word(call, r[21].uw[0]) = f[0];
+            word(call, r[21].uw[0]) = bozo::fadd(call.ctx, word(call, r[21].uw[0]), f[1]);
             r[2].ud[0] = sx(r[19].uw[0] + call.sp());
             f[20] = word(call, r[2].uw[0] + 0x150);
             f[0] = word(call, r[21].uw[0]);
@@ -2689,8 +2621,7 @@ namespace dc::game
                     word(call, r[21].uw[0]) = f[20];
             }
             f[22] = word(call, r[21].uw[0]);
-            f[0] = gpWord(call, -0x7f30);
-            f[21] = bozo::fmul(call.ctx, f[0], f[22]);
+            f[21] = bozo::fmul(call.ctx, gpWord(call, -0x7f30), f[22]);
             r[2].ud[0] = 0x41000000;
             f[0] = 0x41000000; // 8.0f
             {
@@ -2708,8 +2639,7 @@ namespace dc::game
             r[18] = r[2];
             local(0xb0) = 0;
             r[20].ud[0] = sx(r[17].uw[0] << 4);
-            r[2].ud[0] = sx(r[20].uw[0] + 8);
-            local(0xb4) = r[2].uw[0];
+            local(0xb4) = r[20].uw[0] + 8;
             r[2].ud[0] = 0x36;
             local(0xb8) = 0x36;
             r[2].ud[0] = 7;
@@ -2748,8 +2678,7 @@ namespace dc::game
                 return;
         headDrawn:
             f[1] = word(call, r[21].uw[0]);
-            f[0] = gpWord(call, -0x7f80);
-            f[21] = bozo::fmul(call.ctx, f[0], f[1]);
+            f[21] = bozo::fmul(call.ctx, gpWord(call, -0x7f80), f[1]);
             f[0] = 0;
             {
                 const bool le = bozo::ps2f::le(f[1], f[0]);
@@ -2761,8 +2690,7 @@ namespace dc::game
             rect(0xf0, 0x56, 0x36, 0xa, 9);
             r[2].ud[0] = sx(r[16].uw[0] + 0x36);
             local(0xe0) = r[2].uw[0];
-            f[0] = r[18].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[0] = bozo::ps2f::fromInt(r[18].uw[0]);
             f[12] = bozo::fadd(call.ctx, f[0], f[21]);
             if (call.callGuest(8, kFptosi, 0x212760))
                 return;
@@ -2770,10 +2698,8 @@ namespace dc::game
             local(0xe4) = r[2].uw[0];
             r[2].ud[0] = 0xa;
             local(0xe8) = 0xa;
-            r[2].ud[0] = 0x11c;
-            r[2].ud[0] = sx(r[2].uw[0] - r[18].uw[0]);
-            f[0] = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = sx(0x11cu - r[18].uw[0]);
+            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             f[12] = bozo::fsub(call.ctx, f[0], f[21]);
             if (call.callGuest(8, kFptosi, 0x21278c))
                 return;
@@ -2783,9 +2709,7 @@ namespace dc::game
                 return;
         shown:
             r[2].ud[0] = 0x42c80000;
-            f[1] = 0x42c80000;
-            f[0] = word(call, r[21].uw[0]);
-            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+            f[1] = bozo::fmul(call.ctx, 0x42c80000u, word(call, r[21].uw[0]));
             r[2].ud[0] = 0x43100000;
             f[0] = 0x43100000;
             f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
@@ -2795,8 +2719,7 @@ namespace dc::game
             r[20] = r[2];
             r[3].ud[0] = sx(r[19].uw[0] + call.sp());
             f[12] = word(call, r[3].uw[0] + 0x140);
-            f[0] = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             {
                 const bool lt = bozo::ps2f::lt(f[12], f[0]);
                 call.leaveCondition(lt);
@@ -2819,10 +2742,7 @@ namespace dc::game
             r[2].ud[0] = 0xa;
             bozo::div(call.ctx->hi, call.ctx->lo, r[20].uw[0], r[2].uw[0]);
             r[3].ud[0] = call.ctx->hi;
-            r[2].ud[0] = sx(r[3].uw[0] << 1);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]);
             r[4].ud[0] = 0x6f;
             r[1].ud[0] = sd(r[3].ud[0]) < 9 ? 1 : 0;
             if (r[1].ud[0] == 0) // a 9: the second row's start
@@ -2861,8 +2781,7 @@ namespace dc::game
             if (sprite(0x120, 0x130, 0x80, 0x212924))
                 return;
         sign:
-            f[0] = gpWord(call, -0x7c94);
-            f[1] = bozo::fmul(call.ctx, f[0], f[20]);
+            f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7c94), f[20]);
             f[0] = word(call, r[21].uw[0]);
             {
                 const bool le = bozo::ps2f::le(f[1], f[0]);
@@ -2911,8 +2830,7 @@ namespace dc::game
         constexpr uint32_t kFptosi = 0x1110b0, kAbs = 0x1001c8;
         // Within 4 pixels (|r2| < 4.0f): the coordinate at place set to the goal, counted in s4.
         const auto near = [&](uint32_t place, uint32_t goal) {
-            f[0] = r[2].uw[0];
-            f[1] = bozo::ps2f::fromInt(f[0]);
+            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
             r[2].ud[0] = 0x40800000;
             f[0] = 0x40800000; // 4.0f
             const bool lt = bozo::ps2f::lt(f[1], f[0]);
@@ -2930,9 +2848,7 @@ namespace dc::game
             f[1] = word(call, place);
             f[12] = bozo::fsub(call.ctx, f[0], f[1]);
             r[2].ud[0] = 0x40800000;
-            f[0] = 0x40800000;
-            f[0] = bozo::fdiv(call.ctx, f[12], f[0]);
-            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+            f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, f[12], 0x40800000u));
             word(call, place) = f[0];
         };
         switch (call.from)
@@ -2966,12 +2882,10 @@ namespace dc::game
         goto iconsTest;
     icon:
         r[20] = {};
-        r[2].ud[0] = sx(w.editMenuMode);
-        r[2].ud[0] = sx(r[2].uw[0] - 9);
+        r[2].ud[0] = sx(w.editMenuMode - 9);
         if (r[19].ud[0] == r[2].ud[0])
         {
-            r[2].ud[0] = sx(r[19].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            r[2].ud[0] = sx((r[19].uw[0] << 2) + call.sp());
             r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0xa0}));
             r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0xa2}));
         }
@@ -2989,8 +2903,7 @@ namespace dc::game
         r[23].ud[0] = sx(r[19].uw[0] << 3);
         r[2].ud[0] = sx(0x1d9ef20);
         r[21].ud[0] = sx(r[2].uw[0] + r[23].uw[0]);
-        f[0] = r[17].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(r[17].uw[0]);
         step(r[21].uw[0]);
         if (call.callGuest(8, kFptosi, 0x2107b8))
             return;
@@ -3000,8 +2913,7 @@ namespace dc::game
             return;
     xAbs:
         near(r[21].uw[0], r[17].uw[0]);
-        f[0] = r[18].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(r[18].uw[0]);
         r[2].ud[0] = sx(0x1d9ef24);
         r[17].ud[0] = sx(r[2].uw[0] + r[23].uw[0]);
         step(r[17].uw[0]);
@@ -3127,8 +3039,7 @@ namespace dc::game
         {
             r[2].ud[0] = 0x2a0000;
             r[3].ud[0] = sx(0x29e320);
-            r[2].ud[0] = sx((r[4].uw[0] << 2) + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
             target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
@@ -3173,8 +3084,7 @@ namespace dc::game
         default: break;
         }
         r[4].ud[0] = sx(w.edPartsInfo);
-        f[0] = word(call, r[4].uw[0]);
-        f[2] = bozo::ps2f::fromInt(f[0]);
+        f[2] = bozo::ps2f::fromInt(word(call, r[4].uw[0]));
         r[2].ud[0] = 0x3f800000;
         f[0] = r[2].uw[0];
         {
@@ -3191,9 +3101,7 @@ namespace dc::game
         r[3] = {};
         goto L2122e0;
     L2122b8:
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+        r[2].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + r[4].uw[0]) + 0x4));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = 0x3f800000;
@@ -3211,8 +3119,7 @@ namespace dc::game
         }
         r[2].ud[0] = 0x42c80000;
         f[1] = r[2].uw[0];
-        f[0] = bozo::fmul(call.ctx, f[1], f[3]);
-        f[0] = bozo::fdiv(call.ctx, f[0], f[2]);
+        f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[1], f[3]), f[2]);
         {
             const bool c = bozo::ps2f::lt(f[0], f[1]);
             call.leaveCondition(c);
@@ -3242,14 +3149,12 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[5];
         r[3].ud[0] = sx(call.sp() + 0x38);
-        f[0] = gpWord(call, -0x76f0);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x76ec))));
-        word(call, r[3].uw[0]) = f[0];
+        word(call, r[3].uw[0]) = gpWord(call, -0x76f0);
         half(call, r[3].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
         r[3].ud[0] = sx(call.sp() + 0x40);
-        f[0] = gpWord(call, -0x76e8);
         r[2].ud[0] = byte(call, call.gpRelative(-0x76e4));
-        word(call, r[3].uw[0]) = f[0];
+        word(call, r[3].uw[0]) = gpWord(call, -0x76e8);
         byte(call, r[3].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
         r[3].ud[0] = sx(call.sp() + 0x48);
         f[0] = gpWord(call, -0x76e0);
@@ -3297,13 +3202,9 @@ namespace dc::game
                 goto L210498;
             }
         }
-        r[3].ud[0] = sx(r[17].uw[0] + call.sp());
-        r[3].ud[0] = byte(call, r[3].uw[0] + 0x48);
+        r[3].ud[0] = byte(call, (r[17].uw[0] + call.sp()) + 0x48);
         word(call, r[16].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(r[17].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 3);
-        r[3].ud[0] = sx(r[3].uw[0] + 0x4a);
+        r[3].ud[0] = sx((((r[17].uw[0] << 2) + r[17].uw[0]) << 3) + 0x4a);
         word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
     out:
         call.close(0x50, saves);
@@ -3346,16 +3247,11 @@ namespace dc::game
     L210948:
         r[16].ud[0] = sx(r[21].uw[0] << 3);
         r[2].ud[0] = 0x1da0000;
-        r[2].ud[0] = 0x1d9ef20;
-        r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[17].ud[0] = sx(0x1d9ef20u + r[16].uw[0]);
         f[1] = word(call, r[17].uw[0]);
-        f[0] = word(call, call.sp() + 0x88);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fsub(call.ctx, f[0], f[1]);
+        f[12] = bozo::fsub(call.ctx, bozo::ps2f::fromInt(word(call, call.sp() + 0x88)), f[1]);
         r[2].ud[0] = 0x40800000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[12], f[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, f[12], r[2].uw[0]));
         word(call, r[17].uw[0]) = f[0];
         if (call.callGuest(8, 0x1110b0, 0x210988)) // fptosi
             return;
@@ -3364,8 +3260,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1001c8, 0x210994)) // abs
             return;
     L210994:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
         r[2].ud[0] = 0x40000000;
         f[0] = r[2].uw[0];
         {
@@ -3374,23 +3269,17 @@ namespace dc::game
             if (!c)
                 goto L2109cc;
         }
-        f[0] = word(call, call.sp() + 0x88);
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x88));
         word(call, r[17].uw[0]) = f[0];
         r[22].ud[0] = sx(r[22].uw[0] + 0x1);
     L2109cc:
         r[17].ud[0] = sx(call.sp() + 0x8c);
-        f[0] = word(call, r[17].uw[0]);
-        f[0] = bozo::ps2f::fromInt(f[0]);
         r[2].ud[0] = 0x1da0000;
-        r[2].ud[0] = 0x1d9ef24;
-        r[16].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[16].ud[0] = sx(0x1d9ef24u + r[16].uw[0]);
         f[1] = word(call, r[16].uw[0]);
-        f[12] = bozo::fsub(call.ctx, f[0], f[1]);
+        f[12] = bozo::fsub(call.ctx, bozo::ps2f::fromInt(word(call, r[17].uw[0])), f[1]);
         r[2].ud[0] = 0x40800000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[12], f[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, f[12], r[2].uw[0]));
         word(call, r[16].uw[0]) = f[0];
         if (call.callGuest(8, 0x1110b0, 0x210a0c)) // fptosi
             return;
@@ -3399,8 +3288,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1001c8, 0x210a18)) // abs
             return;
     L210a18:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
         r[2].ud[0] = 0x40000000;
         f[0] = r[2].uw[0];
         {
@@ -3409,8 +3297,7 @@ namespace dc::game
             if (!c)
                 goto L210a50;
         }
-        f[0] = word(call, r[17].uw[0]);
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(word(call, r[17].uw[0]));
         word(call, r[16].uw[0]) = f[0];
         r[22].ud[0] = sx(r[22].uw[0] + 0x1);
     L210a50:
@@ -3469,19 +3356,14 @@ namespace dc::game
     L2117a8:
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().edCur.row));
-        f[0] = r[4].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x41800000;
-        f[2] = r[3].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[2], f[0]);
-        r[3].ud[0] = 0x42400000;
-        f[0] = r[3].uw[0];
+        f[2] = 0x41800000;
+        f[1] = bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(r[4].uw[0]));
+        f[0] = 0x42400000;
         f[20] = bozo::fadd(call.ctx, f[0], f[1]);
         r[3].ud[0] = 6;
         if (r[2].ud[0] == r[3].ud[0])
         {
-            r[5].ud[0] = r[4].ud[0] << 56;
-            r[5].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0]) >> 56);
+            r[5].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 56) >> 56);
             r[3].ud[0] = sx(r[2].uw[0] - 0x2);
             if (r[5].ud[0] == r[3].ud[0])
             {
@@ -3498,8 +3380,7 @@ namespace dc::game
         r[3].ud[0] = 5;
         if (r[2].ud[0] == r[3].ud[0])
         {
-            r[3].ud[0] = r[4].ud[0] << 56;
-            r[3].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0]) >> 56);
+            r[3].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 56) >> 56);
             r[2].ud[0] = sx(r[2].uw[0] - 0x1);
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -3508,46 +3389,27 @@ namespace dc::game
                 f[20] = bozo::fsub(call.ctx, f[20], f[0]);
             }
         }
-        r[2].ud[0] = 0x42200000;
-        f[1] = r[2].uw[0];
-        f[0] = r[4].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x42980000;
-        f[0] = r[2].uw[0];
-        f[21] = bozo::fadd(call.ctx, f[0], f[1]);
+        f[21] = bozo::fadd(call.ctx, 0x42980000u, bozo::fmul(call.ctx, 0x42200000u, bozo::ps2f::fromInt(r[4].uw[0])));
         r[1].ud[0] = 0x1da0000;
         f[2] = world().edCur.x;
-        f[1] = bozo::fsub(call.ctx, f[20], f[2]);
-        r[2].ud[0] = 0x40800000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fadd(call.ctx, f[2], f[0]);
         r[1].ud[0] = 0x1da0000;
-        world().edCur.x = f[0];
+        world().edCur.x = bozo::fadd(call.ctx, f[2], bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[20], f[2]), 0x40800000u));
         r[1].ud[0] = 0x1da0000;
         f[2] = world().edCur.y;
         f[1] = bozo::fsub(call.ctx, f[21], f[2]);
-        r[2].ud[0] = 0x40400000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fadd(call.ctx, f[2], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[2], bozo::fdiv(call.ctx, f[1], 0x40400000u));
         r[1].ud[0] = 0x1da0000;
         world().edCur.y = f[0];
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(world().edCur.row));
-        r[2].ud[0] = sx(call.gpRelative(-0x76f8));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(call.gpRelative(-0x76f8) + r[3].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
         if (call.callGuest(8, 0x22df40, 0x2118e0)) // GetMenuIconInfo
             return;
     L2118e0:
         r[17] = r[2];
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1c));
-        r[4].ud[0] = sx(r[2].uw[0] + 0x4a);
-        r[2].ud[0] = 0x41900000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fadd(call.ctx, f[0], f[20]);
+        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x1c) + 0x4a);
+        f[12] = bozo::fadd(call.ctx, 0x41900000u, f[20]);
         r[2].ud[0] = 0x41700000;
         f[0] = r[2].uw[0];
         f[13] = bozo::fsub(call.ctx, f[21], f[0]);
@@ -3634,9 +3496,8 @@ namespace dc::game
         if (call.callGuest(8, 0x210da0, 0x2120f0)) // EditMenuExit
             return;
     L2120f0:
-        r[2].ud[0] = 3;
         r[1].ud[0] = 0x1d20000;
-        world().editMenuStatus.mode = r[2].uw[0];
+        world().editMenuStatus.mode = 3u;
         r[2].ud[0] = 1;
     out:
         call.close(0x10, saves);

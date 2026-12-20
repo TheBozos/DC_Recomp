@@ -99,12 +99,9 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x1de1044)) // __construct_array
             return;
     L1de1044:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1e10000;
         r[4].ud[0] = 0x1e095e0;
@@ -259,15 +256,13 @@ namespace dc::game
         if (call.callGuest(8, 0x161650, 0x1de1214)) // __ct__9CFireOmniFv
             return;
     L1de1214:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1e4c0;
         if (call.callGuest(8, 0x157010, 0x1de122c)) // __ct__7CObjectFf
             return;
     L1de122c:
-        r[2].ud[0] = 0x2a12b0;
-        titleCloudSky(call.ram).vtable = r[2].uw[0];
+        titleCloudSky(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1e59c;
         r[5] = {};
@@ -307,8 +302,7 @@ namespace dc::game
     L1de12c0:
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1e4c0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1de12d8)) // the object's virtual
             return;
     L1de12d8:
@@ -375,15 +369,13 @@ namespace dc::game
         if (call.callGuest(8, 0x161650, 0x1de1360)) // __ct__9CFireOmniFv
             return;
     L1de1360:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e28fc0;
         if (call.callGuest(8, 0x157010, 0x1de1378)) // __ct__7CObjectFf
             return;
     L1de1378:
-        r[2].ud[0] = 0x2a12b0;
-        opKomono(call.ram).vtable = r[2].uw[0];
+        opKomono(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e2909c;
         r[5] = {};
@@ -423,8 +415,7 @@ namespace dc::game
     L1de140c:
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e28fc0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1de1424)) // the object's virtual
             return;
     L1de1424:
@@ -590,15 +581,13 @@ namespace dc::game
         if (call.callGuest(8, 0x13b5e0, 0x1de15d8)) // __ct__5CWindFv
             return;
     L1de15d8:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e2d2e0;
         if (call.callGuest(8, 0x157010, 0x1de15f0)) // __ct__7CObjectFf
             return;
     L1de15f0:
-        r[2].ud[0] = 0x2a12b0;
-        titleEffect(call.ram).vtable = r[2].uw[0];
+        titleEffect(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e2d3bc;
         r[5] = {};
@@ -638,8 +627,7 @@ namespace dc::game
     L1de1684:
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e2d2e0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1de169c)) // the object's virtual
             return;
     L1de169c:
@@ -648,18 +636,12 @@ namespace dc::game
     L1de16a8:
         r[4].ud[0] = sx(r[0].uw[0] - r[5].uw[0]);
         r[6].ud[0] = sx(r[5].uw[0] << 2);
-        r[3].ud[0] = 0x1e2e5d0;
-        r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
+        r[3].ud[0] = sx(0x1e2e5d0u + r[6].uw[0]);
         word(call, r[3].uw[0]) = r[4].uw[0];
-        f[0] = r[5].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = word(call, call.gpRelative(-0x7c7c)); // 0x2A1B74, in .data
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[3].ud[0] = 0x43000000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-        r[3].ud[0] = 0x1e2e620;
-        r[3].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
+        f[1] = bozo::fmul(call.ctx, f[0], bozo::ps2f::fromInt(r[5].uw[0]));
+        f[0] = bozo::fsub(call.ctx, 0x43000000u, f[1]);
+        r[3].ud[0] = sx(0x1e2e620u + r[6].uw[0]);
         word(call, r[3].uw[0]) = f[0];
         r[5].ud[0] = sx(r[5].uw[0] + 0x1);
     L1de16f8:
@@ -701,13 +683,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = 0x41700000;
-        f[13] = r[2].uw[0];
+        f[13] = 0x41700000;
         f[14] = 0;
-        r[2].ud[0] = 0x41000000;
-        f[15] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[12] = r[2].uw[0];
+        f[15] = 0x41000000;
+        f[12] = 0x41a00000;
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e2e680;
         if (call.callGuest(8, 0x124bf0, 0x1de1754)) // __ct__13CCameraFollowFffff
@@ -925,13 +904,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = 0x41a00000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41700000;
-        f[13] = r[2].uw[0];
+        f[12] = 0x41a00000;
+        f[13] = 0x41700000;
         f[14] = 0;
-        r[2].ud[0] = 0x41000000;
-        f[15] = r[2].uw[0];
+        f[15] = 0x41000000;
         r[2].ud[0] = 0x1dc0000;
         r[4].ud[0] = 0x1dc45e0;
         if (call.callGuest(8, 0x124bf0, 0x1dc35b4)) // __ct__13CCameraFollowFffff
@@ -945,12 +921,9 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x1dc35d0)) // __register_global_object
             return;
     L1dc35d0:
-        r[2].ud[0] = 0x42700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41a00000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x40800000;
-        f[15] = r[2].uw[0];
+        f[12] = 0x42700000;
+        f[13] = 0x41a00000;
+        f[15] = 0x40800000;
         f[14] = 0;
         r[2].ud[0] = 0x1dc0000;
         r[4].ud[0] = 0x1dc48e0;
@@ -1055,15 +1028,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x1dc3754)) // __construct_array
             return;
     L1dc3754:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e8da70;
         if (call.callGuest(8, 0x157010, 0x1dc376c)) // __ct__7CObjectFf
             return;
     L1dc376c:
-        r[2].ud[0] = 0x2a12b0;
-        charaMainEffect(call.ram).charaVtable = r[2].uw[0];
+        charaMainEffect(call.ram).charaVtable = 0x2a12b0;
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e8db4c;
         r[5] = {};
@@ -1103,8 +1074,7 @@ namespace dc::game
     L1dc3800:
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e8da70;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3818)) // the object's virtual
             return;
     L1dc3818:
@@ -1118,15 +1088,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x1dc383c)) // __construct_array
             return;
     L1dc383c:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e97bd0;
         if (call.callGuest(8, 0x157010, 0x1dc3854)) // __ct__7CObjectFf
             return;
     L1dc3854:
-        r[2].ud[0] = 0x2a12b0;
-        charaMainEffectCrash(call.ram).charaVtable = r[2].uw[0];
+        charaMainEffectCrash(call.ram).charaVtable = 0x2a12b0;
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e97cac;
         r[5] = {};
@@ -1166,8 +1134,7 @@ namespace dc::game
     L1dc38e8:
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e97bd0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3900)) // the object's virtual
             return;
     L1dc3900:
@@ -1181,15 +1148,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x1dc3924)) // __construct_array
             return;
     L1dc3924:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea1d20;
         if (call.callGuest(8, 0x157010, 0x1dc393c)) // __ct__7CObjectFf
             return;
     L1dc393c:
-        r[2].ud[0] = 0x2a12b0;
-        charaMain(call.ram).vtable = r[2].uw[0];
+        charaMain(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea1dfc;
         r[5] = {};
@@ -1229,20 +1194,17 @@ namespace dc::game
     L1dc39d0:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea1d20;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc39e8)) // the object's virtual
             return;
     L1dc39e8:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea2ed0;
         if (call.callGuest(8, 0x157010, 0x1dc3a00)) // __ct__7CObjectFf
             return;
     L1dc3a00:
-        r[2].ud[0] = 0x2a12b0;
-        charaHand(call.ram).vtable = r[2].uw[0];
+        charaHand(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea2fac;
         r[5] = {};
@@ -1282,20 +1244,17 @@ namespace dc::game
     L1dc3a94:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea2ed0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3aac)) // the object's virtual
             return;
     L1dc3aac:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea4080;
         if (call.callGuest(8, 0x157010, 0x1dc3ac4)) // __ct__7CObjectFf
             return;
     L1dc3ac4:
-        r[2].ud[0] = 0x2a12b0;
-        mainWeapon(call.ram).vtable = r[2].uw[0];
+        mainWeapon(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea415c;
         r[5] = {};
@@ -1335,20 +1294,17 @@ namespace dc::game
     L1dc3b58:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea4080;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3b70)) // the object's virtual
             return;
     L1dc3b70:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea5230;
         if (call.callGuest(8, 0x157010, 0x1dc3b88)) // __ct__7CObjectFf
             return;
     L1dc3b88:
-        r[2].ud[0] = 0x2a12b0;
-        dunDefaultWeapon(call.ram).vtable = r[2].uw[0];
+        dunDefaultWeapon(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea530c;
         r[5] = {};
@@ -1388,20 +1344,17 @@ namespace dc::game
     L1dc3c1c:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea5230;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3c34)) // the object's virtual
             return;
     L1dc3c34:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea63e0;
         if (call.callGuest(8, 0x157010, 0x1dc3c4c)) // __ct__7CObjectFf
             return;
     L1dc3c4c:
-        r[2].ud[0] = 0x2a12b0;
-        crashWeapon(call.ram).vtable = r[2].uw[0];
+        crashWeapon(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea64bc;
         r[5] = {};
@@ -1441,8 +1394,7 @@ namespace dc::game
     L1dc3ce0:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea63e0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3cf8)) // the object's virtual
             return;
     L1dc3cf8:
@@ -1456,15 +1408,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x1dc3d1c)) // __construct_array
             return;
     L1dc3d1c:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb0020;
         if (call.callGuest(8, 0x157010, 0x1dc3d34)) // __ct__7CObjectFf
             return;
     L1dc3d34:
-        r[2].ud[0] = 0x2a12b0;
-        waterSplash(call.ram).vtable = r[2].uw[0];
+        waterSplash(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb00fc;
         r[5] = {};
@@ -1504,20 +1454,17 @@ namespace dc::game
     L1dc3dc8:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb0020;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3de0)) // the object's virtual
             return;
     L1dc3de0:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb11d0;
         if (call.callGuest(8, 0x157010, 0x1dc3df8)) // __ct__7CObjectFf
             return;
     L1dc3df8:
-        r[2].ud[0] = 0x2a12b0;
-        trapCircle(call.ram).vtable = r[2].uw[0];
+        trapCircle(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb12ac;
         r[5] = {};
@@ -1557,8 +1504,7 @@ namespace dc::game
     L1dc3e8c:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb11d0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3ea4)) // the object's virtual
             return;
     L1dc3ea4:
@@ -1572,15 +1518,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x1dc3ec8)) // __construct_array
             return;
     L1dc3ec8:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb2900;
         if (call.callGuest(8, 0x157010, 0x1dc3ee0)) // __ct__7CObjectFf
             return;
     L1dc3ee0:
-        r[2].ud[0] = 0x2a12b0;
-        escapeEffect(call.ram).vtable = r[2].uw[0];
+        escapeEffect(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb29dc;
         r[5] = {};
@@ -1620,20 +1564,17 @@ namespace dc::game
     L1dc3f74:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb2900;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3f8c)) // the object's virtual
             return;
     L1dc3f8c:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb3ad0;
         if (call.callGuest(8, 0x157010, 0x1dc3fa4)) // __ct__7CObjectFf
             return;
     L1dc3fa4:
-        r[2].ud[0] = 0x2a12b0;
-        newChangeFx(call.ram).vtable = r[2].uw[0];
+        newChangeFx(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb3bac;
         r[5] = {};
@@ -1673,20 +1614,17 @@ namespace dc::game
     L1dc4038:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb3ad0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc4050)) // the object's virtual
             return;
     L1dc4050:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb4ca0;
         if (call.callGuest(8, 0x157010, 0x1dc4068)) // __ct__7CObjectFf
             return;
     L1dc4068:
-        r[2].ud[0] = 0x2a12b0;
-        shortAtraEffect(call.ram).vtable = r[2].uw[0];
+        shortAtraEffect(call.ram).vtable = 0x2a12b0;
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb4d7c;
         r[5] = {};
@@ -1726,8 +1664,7 @@ namespace dc::game
     L1dc40fc:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb4ca0;
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc4114)) // the object's virtual
             return;
     L1dc4114:
@@ -1766,15 +1703,13 @@ namespace dc::game
         if (call.callGuest(8, 0x14d7c0, 0x1dc4184)) // __ct__6ClsMesFv
             return;
     L1dc4184:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
+        f[12] = 0x3f800000;
         r[2].ud[0] = 0x1ec0000;
         r[4].ud[0] = 0x1ebdae0;
         if (call.callGuest(8, 0x157010, 0x1dc419c)) // __ct__7CObjectFf
             return;
     L1dc419c:
-        r[2].ud[0] = 0x2a1720;
-        weaponCrashEffect(call.ram).vtable = r[2].uw[0];
+        weaponCrashEffect(call.ram).vtable = 0x2a1720;
         r[2].ud[0] = 0x1ec0000;
         r[4].ud[0] = 0x1ebe140;
         r[2].ud[0] = 0x140000;

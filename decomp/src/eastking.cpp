@@ -96,8 +96,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().eastKing.frames);
         if (!(static_cast<int64_t>(r[2].ud[0]) < 65))
         {
-            r[2].ud[0] = sh(world().eastKingMsg.level);
-            r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
+            r[2].ud[0] = static_cast<int64_t>(sh(world().eastKingMsg.level)) < 128 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = sh(world().eastKing.ready);
@@ -170,13 +169,8 @@ namespace dc::game
                                     r[3].ud[0] = sh(world().eastKing.which);
                                     r[2].ud[0] = sx(0x295648 + r[3].uw[0]);
                                     r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0]}));
-                                    r[2].ud[0] = sx(r[3].uw[0] << 2);
-                                    r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                                    r[2].ud[0] = sx(r[3].uw[0] << 2);
-                                    r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                                    r[2].ud[0] = sx(r[2].uw[0] << 2);
-                                    r[2].ud[0] = sx(r[2].uw[0] + 0x64);
-                                    r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+                                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
+                                    r[2].ud[0] = sx(r[4].uw[0] + (((r[3].uw[0] + (r[3].uw[0] << 2)) << 2) + 0x64));
                                     r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < static_cast<int64_t>(r[5].ud[0]) ? 1 : 0;
                                     if (r[1].ud[0] != 0)
                                     {
@@ -221,8 +215,7 @@ namespace dc::game
                                     goto end;
                                 state4:
                                     world().eastKing.frames += 1;
-                                    r[2].ud[0] = sh(world().eastKingMsg.level);
-                                    r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
+                                    r[2].ud[0] = static_cast<int64_t>(sh(world().eastKingMsg.level)) < 128 ? 1 : 0;
                                     if (r[2].ud[0] == 0)
                                     {
                                         r[2].ud[0] = 2;
@@ -309,12 +302,9 @@ namespace dc::game
         if (call.callGuest(8, 0x13ece0, 0x232ecc)) // ReadBG
             return;
     read:
-        r[2].ud[0] = sx(word(call, call.sp() + 0x8c));
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x8c)) >> 4) << 4);
         r[2].ud[0] = sx(world().eastKing.buffer);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x100);
+        r[2].ud[0] = sx((r[2].uw[0] + r[3].uw[0]) + 0x100);
         w.eastKingBgmBuffer = r[2].uw[0];
         r[4].ud[0] = sx(w.eastKingBgmBuffer);
         if (call.callGuest(8, kAlign, 0x232ef8))
@@ -332,17 +322,13 @@ namespace dc::game
             return;
     bgmLoaded:
         world().eastKing.ready = 0;
-        r[2].ud[0] = sx(word(call, r[16].uw[0]));
-        world().eastKing.argument = r[2].uw[0];
+        world().eastKing.argument = word(call, r[16].uw[0]);
         world().eastKing.which = static_cast<uint16_t>(r[17].uw[0]);
         world().eastKing.state = 0;
         world().eastKing.frames = 0;
         r[4].ud[0] = sh(world().eastKing.which);
         r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x64);
+        r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 2) + 0x64);
         world().eastKingMsg.message = static_cast<uint16_t>(r[2].uw[0]);
         world().eastKingMsg.half02 = 0;
         world().eastKingMsg.level = 0;
@@ -469,18 +455,15 @@ namespace dc::game
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(eastKingMsgCls(call.ram).cellW);
-            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-            r[2].ud[0] = 0x14c;
-            r[5].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(eastKingMsgCls(call.ram).cellW) >> 1));
+            r[5].ud[0] = sx(0x14cu - r[3].uw[0]);
             r[2].ud[0] = 0x1db0000;
             r[4].ud[0] = 0x1da9080;
             if (call.callGuest(8, 0x22c0d0, 0x232db4)) // GetMenuCommonPutXY
                 return;
         L232db4:
-            r[2].ud[0] = 0x132;
             r[1].ud[0] = 0x1db0000;
-            eastKingMsgCls(call.ram).y = r[2].uw[0];
+            eastKingMsgCls(call.ram).y = 0x132;
             r[1].ud[0] = 0x1db0000;
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
             r[1].ud[0] = 0x1db0000;

@@ -91,8 +91,7 @@ namespace dc::game
             if (call.callGuest(8, 0x14f590, 0x197468)) // ClsMes::InitMesWinTbl
                 return;
         table:
-            r[2].ud[0] = sx(DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]));
-            DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = r[2].uw[0];
+            DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]);
             DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = 0;
             DC_FIELD(ClsMes, pageFrames, call.ram, r[17].uw[0]) = 0;
             DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[17].uw[0]) = 0;
@@ -103,8 +102,7 @@ namespace dc::game
             goto lineTest;
         line:
             r[3].ud[0] = sx(0xffffffffu);
-            r[2].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            r[2].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
             word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         lineTest:
@@ -118,8 +116,7 @@ namespace dc::game
             r[3] = {};
             goto flagTest;
         flag:
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            r[2].ud[0] = sx((r[3].uw[0] << 2) + r[17].uw[0]);
             word(call, r[2].uw[0] + 0x1708) = 0;
             r[3].ud[0] = sx(r[3].uw[0] + 1);
         flagTest:
@@ -144,8 +141,7 @@ namespace dc::game
             goto pairTest;
         pair:
             r[3].ud[0] = sx(0xffffffffu);
-            r[2].ud[0] = sx(r[4].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            r[2].ud[0] = sx((r[4].uw[0] << 3) + r[17].uw[0]);
             word(call, r[2].uw[0] + 0x1750) = r[3].uw[0];
             word(call, r[2].uw[0] + 0x1754) = r[3].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 1);
@@ -425,11 +421,8 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[4].ud[0] = sx(world().edEventStack);
         r[5].ud[0] = sx(word(call, r[4].uw[0] + 8));
-        r[3].ud[0] = sx(r[5].uw[0] << 4);
-        r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, size, call.ram, r[4].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
+        r[3].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[4].uw[0]) + (r[5].uw[0] << 4));
+        r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, size, call.ram, r[4].uw[0]) - r[5].uw[0]);
         r[1].ud[0] = 0x1d20000;
         edVillagerBuffer(call.ram).base = r[3].uw[0];
         edVillagerBuffer(call.ram).size = r[2].uw[0];
@@ -467,11 +460,8 @@ namespace dc::game
         if (r[4].ud[0] != 0)
         {
             r[5].ud[0] = sx(word(call, r[4].uw[0] + 8));
-            r[3].ud[0] = sx(r[5].uw[0] << 4);
-            r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[4].uw[0]));
-            r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, size, call.ram, r[4].uw[0]));
-            r[2].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
+            r[3].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[4].uw[0]) + (r[5].uw[0] << 4));
+            r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, size, call.ram, r[4].uw[0]) - r[5].uw[0]);
             r[1].ud[0] = 0x1d20000;
             edVillagerBuffer(call.ram).base = r[3].uw[0];
             edVillagerBuffer(call.ram).size = r[2].uw[0];
@@ -480,8 +470,7 @@ namespace dc::game
         r[16] = {};
         goto animeTest;
     anime:
-        r[2].ud[0] = sx(r[16].uw[0] * 11);
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
+        r[3].ud[0] = sx((r[16].uw[0] * 11) << 3);
         r[2].ud[0] = sx(kAnime);
         r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         if (call.callGuest(8, 0x1670d0, 0x1972a8)) // CTexAnimeData::Initialize
@@ -514,8 +503,7 @@ namespace dc::game
         r[17].ud[0] = sx(r[16].uw[0] * 0x14a0);
         r[2].ud[0] = sx(word(call, kVillagers));
         r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x197320))
             return;
     reset:
@@ -526,8 +514,7 @@ namespace dc::game
         if (call.callGuest(8, kInitTexAnime, 0x197340))
             return;
     given:
-        r[2].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
-        r[5].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+        r[5].ud[0] = sx(edEventInfo(call.ram).charaBlockBase + r[16].uw[0]);
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(0x1c75870);
         if (call.callGuest(8, 0x133700, 0x19735c)) // CTextureManager::DeleteTextureBlock
@@ -536,8 +523,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] + 1);
     villagerTest:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(word(call, kVillagerCount));
-        r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(sx(word(call, kVillagerCount))) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x1972f0))
@@ -561,10 +547,8 @@ namespace dc::game
     DC_ROUTINE(0x18c2a0, "get_pack_file__Fv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(world().edActiveFile);
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(0x1d4a4d0 + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[3].ud[0] = sx(world().edActiveFile << 2);
+        r[2].ud[0] = sx(word(call, 0x1d4a4d0 + r[3].uw[0]));
     }
 
     // void *get_buffer(): the event script's active buffer record: 0x1D1B380 for kind 1, else 0x1D1B370.
@@ -712,10 +696,8 @@ namespace dc::game
         r[16] = {};
         goto actionTest;
     action:
-        r[2].ud[0] = sx(r[16].uw[0] * 13);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(0x1d41150);
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx((r[16].uw[0] * 13) << 4);
+        r[4].ud[0] = sx(0x1d41150u + r[3].uw[0]);
         r[2].ud[0] = 0x1d40000;
         r[5].ud[0] = sx(0x1d3f010);
         r[6].ud[0] = 0x10a;
@@ -890,10 +872,8 @@ namespace dc::game
             r[2] = {};
             return;
         }
-        r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-        world().edWorldMapResult = r[2].uw[0];
-        r[2].ud[0] = 7;
-        world().edScriptMenu = r[2].uw[0]; // the event menu's kind
+        world().edWorldMapResult = DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]);
+        world().edScriptMenu = 7; // the event menu's kind
         r[2].ud[0] = 1;
     }
 
@@ -1143,13 +1123,11 @@ namespace dc::game
             if (call.callGuest(8, 0x18a350, 0x18be50)) // GetStackInt
                 return;
         L18be50:
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+            r[3].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
             word(call, r[3].uw[0] + 0x40) = r[2].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L18be60:
-            r[2].ud[0] = sx(r[17].uw[0] - 0x1);
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[17].uw[0] - 0x1)) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x18be40))
@@ -1157,8 +1135,7 @@ namespace dc::game
                 goto L18be40;
             }
             r[3].ud[0] = sx(0xffffffff);
-            r[2].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
             word(call, r[2].uw[0] + 0x40) = r[3].uw[0];
             if (call.callGuest(8, 0x172bd0, 0x18be88)) // EdUseItemInit
                 return;
@@ -1167,8 +1144,7 @@ namespace dc::game
             if (call.callGuest(8, 0x172c00, 0x18be94)) // EdSetUseItem
                 return;
         L18be94:
-            r[2].ud[0] = 5;
-            w.edScriptMenu = r[2].uw[0];
+            w.edScriptMenu = 5;
             r[2].ud[0] = 1;
         }
         call.close(0xc0, saves);
@@ -1198,8 +1174,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-            w.edUseItemRecord = r[2].uw[0];
+            w.edUseItemRecord = word(call, r[4].uw[0] + 0x4);
             r[2].ud[0] = 0x270000;
             r[6].ud[0] = 0x269ae0;
             r[5].ud[0] = sx(call.sp() + 0x10);
@@ -1225,8 +1200,7 @@ namespace dc::game
             if (call.callGuest(8, 0x172c00, 0x18c234)) // EdSetUseItem
                 return;
         L18c234:
-            r[2].ud[0] = 9;
-            w.edScriptMenu = r[2].uw[0];
+            w.edScriptMenu = 9;
             r[2].ud[0] = 1;
         }
         call.close(0x90, saves);
@@ -1253,8 +1227,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x172cb0, 0x18bedc)) // EdSetNameRegChara
             return;
     L18bedc:
-        r[2].ud[0] = 6;
-        w.edScriptMenu = r[2].uw[0];
+        w.edScriptMenu = 6;
         r[2].ud[0] = 1;
         call.close(0x10, saves);
     }
@@ -1367,8 +1340,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L191b48:
             r[4] = r[16];
             r[5].ud[0] = sx(0xffffffff);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x2b8));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0x2b8) + 0x8));
             if (call.callGuest(8, r[25].uw[0], 0x191b60))
                 return;
         L191b60:
@@ -1541,8 +1513,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x60);
-                r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x191e9c))
                     return;
             L191e9c:
@@ -1564,8 +1535,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x18a3a0, 0x191ed4)) // GetStackFloat
                 return;
         L191ed4:
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
             word(call, r[2].uw[0] + 0x40) = f[0];
             r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         L191ee4:
@@ -1631,8 +1601,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[4] = r[16];
             r[5].ud[0] = sx(0xffffffff);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x2b8));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0x2b8) + 0x8));
             if (call.callGuest(8, r[25].uw[0], 0x191fb8))
                 return;
         L191fb8:
@@ -1674,15 +1643,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x20);
-                r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x192188))
                     return;
             L192188:
                 r[2].ud[0] = sx(w.edFollowChara);
-                f[1] = gpWord(call, -0x7eb0);
-                f[0] = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[2].uw[0]);
-                f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+                f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7eb0), DC_FIELD(CCharacter, shopTalkScale, call.ram, r[2].uw[0]));
                 f[0] = word(call, call.sp() + 0x24);
                 f[13] = bozo::fadd(call.ctx, f[0], f[1]);
                 r[4] = r[16];
@@ -1942,12 +1908,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x13eab0, 0x18dabc)) // LoadFileBG
             return;
     L18dabc:
-        r[2].ud[0] = sx(word(call, call.sp() + 0x12c));
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 6));
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        r[2].ud[0] = sx(r[2].uw[0] << 6);
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[2].ud[0] = sx(r[2].uw[0] << 4);
+        r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x12c)) >> 6) + 0x1) << 6);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
         r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x20);
         r[5] = r[16];
@@ -2098,9 +2060,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L18bf80:
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).outsideNo = r[2].uw[0];
-        r[2].ud[0] = 7;
         r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).result = r[2].uw[0];
+        edEventInfo(call.ram).result = 7;
         r[2].ud[0] = 1;
     out:
         call.close(0x10, saves);
@@ -2160,9 +2121,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x141d30, 0x18c034)) // MapJump
             return;
     L18c034:
-        r[2].ud[0] = 8;
         r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).result = r[2].uw[0];
+        edEventInfo(call.ram).result = 8;
         r[2].ud[0] = 1;
     out:
         call.close(0x40, saves);
@@ -2373,9 +2333,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             else
             {
-                r[2].ud[0] = sx(r[16].uw[0] << 3);
-                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-                r[3].ud[0] = sx(r[2].uw[0] << 4);
+                r[3].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 4);
                 r[2].ud[0] = 0x1d30000;
                 r[2].ud[0] = 0x1d329d0;
                 r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -2384,8 +2342,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x1033b0, 0x18ce5c)) // memcpy
                     return;
             L18ce5c:
-                r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x48));
-                word(call, r[17].uw[0] + 0x1440) = r[2].uw[0];
+                word(call, r[17].uw[0] + 0x1440) = word(call, r[18].uw[0] + 0x48);
                 r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x44));
                 word(call, r[17].uw[0] + 0x1444) = r[2].uw[0];
             }
@@ -2394,8 +2351,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             word(call, r[17].uw[0] + 0x146c) = r[2].uw[0];
             word(call, r[17].uw[0] + 0x1470) = r[2].uw[0];
             word(call, r[17].uw[0] + 0x147c) = r[2].uw[0];
-            r[2].ud[0] = 0x43000000;
-            word(call, r[17].uw[0] + 0xcec) = r[2].uw[0];
+            word(call, r[17].uw[0] + 0xcec) = 0x43000000;
             r[2].ud[0] = 0x270000;
             r[2].ud[0] = 0x269b60;
             r[5].ud[0] = sx(call.sp() + 0x60);
@@ -2429,15 +2385,13 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18cef4:
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x60);
-            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18cf0c))
                 return;
         L18cf0c:
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x70);
-            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18cf24))
                 return;
         L18cf24:
@@ -2536,8 +2490,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             word(call, r[16].uw[0] + 0x146c) = r[2].uw[0];
             word(call, r[16].uw[0] + 0x1470) = r[2].uw[0];
             word(call, r[16].uw[0] + 0x147c) = 0;
-            r[2].ud[0] = 0x43000000;
-            word(call, r[16].uw[0] + 0xcec) = r[2].uw[0];
+            word(call, r[16].uw[0] + 0xcec) = 0x43000000;
             r[2].ud[0] = 0x270000;
             r[2].ud[0] = 0x269b80;
             r[5].ud[0] = sx(call.sp() + 0x60);
@@ -2571,15 +2524,13 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18d0b8:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x60);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18d0d0))
                 return;
         L18d0d0:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x70);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18d0e8))
                 return;
         L18d0e8:
@@ -2661,12 +2612,9 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a350, 0x18d1b8)) // GetStackInt
             return;
     L18d1b8:
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[4].ud[0] = sx(r[3].uw[0] << 4);
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).villagerInfo);
-        r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[5].ud[0] = sx(r[3].uw[0] + (((r[2].uw[0] << 3) + r[2].uw[0]) << 4));
         r[4] = r[2];
         if (call.callGuest(8, 0x185af0, 0x18d1dc)) // EdCheckVillagerIn
             return;
@@ -2856,19 +2804,16 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         L18d3c4:
             r[4] = r[17];
-            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x18d3d8))
                 return;
         L18d3d8:
             r[3].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
-            r[2].ud[0] = 0x1d3d284;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x1d3d284u + r[3].uw[0]);
             word(call, r[2].uw[0]) = 0;
             r[2].ud[0] = 0x1d40000;
-            r[2].ud[0] = 0x1d3d2c4;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x1d3d2c4u + r[3].uw[0]);
             word(call, r[2].uw[0]) = 0;
             r[2].ud[0] = 1;
         }
@@ -2908,8 +2853,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (r[2].ud[0] != 0)
         {
             r[4] = r[2];
-            r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+            r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x18d480))
                 return;
         }
@@ -2935,13 +2879,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1d20000;
         r[4].ud[0] = sx(edVillagerBuffer(call.ram).used);
-        r[3].ud[0] = sx(r[4].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(edVillagerBuffer(call.ram).base);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(edVillagerBuffer(call.ram).base + (r[4].uw[0] << 4));
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(edVillagerBuffer(call.ram).size);
-        r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
+        r[2].ud[0] = sx(edVillagerBuffer(call.ram).size - r[4].uw[0]);
         r[1].ud[0] = 0x1d20000;
         edEventBuffer(call.ram).base = r[3].uw[0];
         r[1].ud[0] = 0x1d20000;
@@ -2958,13 +2899,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1d20000;
         r[4].ud[0] = sx(edEventBuffer(call.ram).used);
-        r[3].ud[0] = sx(r[4].uw[0] << 4);
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(edEventBuffer(call.ram).base);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(edEventBuffer(call.ram).base + (r[4].uw[0] << 4));
         r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(edEventBuffer(call.ram).size);
-        r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
+        r[2].ud[0] = sx(edEventBuffer(call.ram).size - r[4].uw[0]);
         r[1].ud[0] = 0x1d20000;
         edEventExBuffer(call.ram).base = r[3].uw[0];
         r[1].ud[0] = 0x1d20000;
@@ -3040,14 +2978,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18d634:
             r[4] = r[16];
             r[8] = r[2];
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xb4));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0xb4));
             if (call.callGuest(8, r[25].uw[0], 0x18d64c))
                 return;
         L18d64c:
             r[2].ud[0] = 0x1d50000;
-            r[2].ud[0] = 0x1d4a170;
-            word(call, r[16].uw[0] + 0x310) = r[2].uw[0];
+            word(call, r[16].uw[0] + 0x310) = 0x1d4a170;
             r[2].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
@@ -3336,8 +3272,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18d980:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18d998))
                 return;
         L18d998:
@@ -3384,8 +3319,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18da10:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18da28))
                 return;
         L18da28:
@@ -3499,8 +3433,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18dc34:
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d40000;
-            r[3].ud[0] = 0x1d3d42c;
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[3].ud[0] = sx(0x1d3d42cu + r[4].uw[0]);
             word(call, r[3].uw[0]) = r[2].uw[0];
             r[3].ud[0] = sx(word(call, r[3].uw[0]));
             r[2].ud[0] = 1;
@@ -3829,8 +3762,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[1].ud[0] = 0x1d40000;
             r[4].ud[0] = sx(edEventInfo(call.ram).player);
             r[5].ud[0] = sx(call.sp() + 0x20);
-            r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x18dff4))
                 return;
         L18dff4:
@@ -3910,8 +3842,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[5].ud[0] = sx(call.sp() + 0x10);
-        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x18e0d0))
             return;
     L18e0d0:
@@ -3966,8 +3897,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x34));
         if (call.callGuest(8, r[25].uw[0], 0x18e174))
             return;
     L18e174:
@@ -4000,8 +3930,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[1].ud[0] = 0x1d40000;
             r[4].ud[0] = sx(edEventInfo(call.ram).player);
             r[5].ud[0] = sx(call.sp() + 0x20);
-            r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x58));
             if (call.callGuest(8, r[25].uw[0], 0x18e1d4))
                 return;
         L18e1d4:
@@ -4094,19 +4023,15 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (sd(r[2].ud[0]) < 0)
                 goto L18e2d8;
             r[1].ud[0] = 0x1d40000;
-            r[3].ud[0] = sx(edEventInfo(call.ram).villagerCount);
-            r[3].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+            r[3].ud[0] = sd(r[2].ud[0]) < sd(sx(edEventInfo(call.ram).villagerCount)) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
             L18e2d8:
                 r[2] = {};
                 goto L18e338;
             }
-            r[3].ud[0] = sx(r[2].uw[0] << 5);
-            r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            r[3].ud[0] = sx(r[2].uw[0] << 5);
+            r[3].ud[0] = sx((r[2].uw[0] << 5) + r[2].uw[0]);
+            r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
             r[1].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
             r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -4174,8 +4099,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x18e3c0))
                 return;
         L18e3c0:
@@ -4280,8 +4204,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                     word(call, call.sp() + 0x3c) = r[2].uw[0];
                     r[4] = r[16];
                     r[5].ud[0] = sx(call.sp() + 0x30);
-                    r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-                    r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+                    r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x14));
                     if (call.callGuest(8, r[25].uw[0], 0x18e500))
                         return;
                 L18e500:
@@ -4296,8 +4219,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e51c:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18e534))
                 return;
         L18e534:
@@ -4406,8 +4328,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e65c:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x50);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18e674))
                 return;
         L18e674:
@@ -4459,8 +4380,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x58));
             if (call.callGuest(8, r[25].uw[0], 0x18e710))
                 return;
         L18e710:
@@ -4550,8 +4470,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 r[4] = r[3];
                 f[13] = f[12];
                 f[14] = f[12];
-                r[25].ud[0] = sx(word(call, r[3].uw[0] + 0xa0));
-                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x84));
+                r[25].ud[0] = sx(word(call, word(call, r[3].uw[0] + 0xa0) + 0x84));
                 if (call.callGuest(8, r[25].uw[0], 0x18e820))
                     return;
             L18e820:
@@ -4570,8 +4489,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             L18e848:
                 r[4] = r[3];
                 f[14] = f[0];
-                r[25].ud[0] = sx(word(call, r[3].uw[0] + 0xa0));
-                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x84));
+                r[25].ud[0] = sx(word(call, word(call, r[3].uw[0] + 0xa0) + 0x84));
                 if (call.callGuest(8, r[25].uw[0], 0x18e860))
                     return;
             }
@@ -4616,8 +4534,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         {
             r[4] = r[2];
             r[5].ud[0] = sx(call.sp() + 0x20);
-            r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8c));
+            r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 0xa0) + 0x8c));
             if (call.callGuest(8, r[25].uw[0], 0x18e8d0))
                 return;
         L18e8d0:
@@ -4685,15 +4602,13 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         {
             r[4] = r[19];
             r[5].ud[0] = sx(call.sp() + 0x50);
-            r[25].ud[0] = sx(word(call, r[19].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18e9a0))
                 return;
         L18e9a0:
             r[4] = r[19];
             r[5].ud[0] = sx(call.sp() + 0x50);
-            r[25].ud[0] = sx(word(call, r[19].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18e9b8))
                 return;
         }
@@ -4855,8 +4770,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x14e080, 0x19023c)) // ClsMes::State
                 return;
         L19023c:
-            r[5].ud[0] = r[2].ud[0] ^ 0;
-            r[5].ud[0] = r[5].ud[0] < 0x1 ? 1 : 0;
+            r[5].ud[0] = (r[2].ud[0] ^ 0) < 0x1 ? 1 : 0;
             r[4] = r[16];
             if (call.callGuest(8, 0x18a3e0, 0x190250)) // SetStack
                 return;
@@ -5141,8 +5055,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L190538:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x50);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x58));
             if (call.callGuest(8, r[25].uw[0], 0x190550))
                 return;
         L190550:
@@ -5398,12 +5311,9 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a350, 0x190818)) // GetStackInt
             return;
     L190818:
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[4].ud[0] = sx(r[3].uw[0] << 4);
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).villagerInfo);
-        r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[5].ud[0] = sx(r[3].uw[0] + (((r[2].uw[0] << 3) + r[2].uw[0]) << 4));
         r[4] = r[2];
         r[1].ud[0] = 0x1d40000;
         r[6].ud[0] = sx(edEventInfo(call.ram).ground);
@@ -5484,8 +5394,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (sd(r[5].ud[0]) < 0)
                 goto L190928;
             r[1].ud[0] = 0x1d40000;
-            r[2].ud[0] = sx(edEventInfo(call.ram).fixPartsCount);
-            r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[5].ud[0]) < sd(sx(edEventInfo(call.ram).fixPartsCount)) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L190928:
@@ -5496,14 +5405,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x18a3d0, 0x190940)) // GetStackString
                 return;
         L190940:
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-            r[4].ud[0] = sx(r[3].uw[0] << 5);
+            r[4].ud[0] = sx((r[5].uw[0] << 3) - r[5].uw[0]);
             r[1].ud[0] = 0x1d40000;
             r[3].ud[0] = sx(edEventInfo(call.ram).fixParts);
-            r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[5].ud[0] = sx(r[3].uw[0] + (((r[4].uw[0] << 2) - r[4].uw[0]) << 5));
             r[4] = r[16];
             r[6] = r[2];
             if (call.callGuest(8, 0x18a470, 0x190970)) // SetObjHandle
@@ -5562,8 +5467,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (sd(r[5].ud[0]) < 0)
                 goto L190a28;
             r[1].ud[0] = 0x1d40000;
-            r[2].ud[0] = sx(edEventInfo(call.ram).editPartsCount);
-            r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[5].ud[0]) < sd(sx(edEventInfo(call.ram).editPartsCount)) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L190a28:
@@ -5574,14 +5478,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x18a3d0, 0x190a40)) // GetStackString
                 return;
         L190a40:
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-            r[4].ud[0] = sx(r[3].uw[0] << 5);
+            r[4].ud[0] = sx((r[5].uw[0] << 3) - r[5].uw[0]);
             r[1].ud[0] = 0x1d40000;
             r[3].ud[0] = sx(edEventInfo(call.ram).editParts);
-            r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[5].ud[0] = sx(r[3].uw[0] + (((r[4].uw[0] << 2) - r[4].uw[0]) << 5));
             r[4] = r[16];
             r[6] = r[2];
             if (call.callGuest(8, 0x18a470, 0x190a70)) // SetObjHandle
@@ -5640,8 +5540,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (sd(r[5].ud[0]) < 0)
                 goto L190b28;
             r[1].ud[0] = 0x1d40000;
-            r[2].ud[0] = sx(edEventInfo(call.ram).interiorPartsCount);
-            r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[5].ud[0]) < sd(sx(edEventInfo(call.ram).interiorPartsCount)) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
             L190b28:
@@ -5652,14 +5551,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x18a3d0, 0x190b40)) // GetStackString
                 return;
         L190b40:
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-            r[4].ud[0] = sx(r[3].uw[0] << 5);
+            r[4].ud[0] = sx((r[5].uw[0] << 3) - r[5].uw[0]);
             r[1].ud[0] = 0x1d40000;
             r[3].ud[0] = sx(edEventInfo(call.ram).interiorParts);
-            r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[5].ud[0] = sx(r[3].uw[0] + (((r[4].uw[0] << 2) - r[4].uw[0]) << 5));
             r[4] = r[16];
             r[6] = r[2];
             if (call.callGuest(8, 0x18a470, 0x190b70)) // SetObjHandle
@@ -5807,14 +5702,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[3].ud[0] == 0)
             {
                 r[3].ud[0] = sx(word(call, r[2].uw[0]));
-                r[2].ud[0] = sx(r[17].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                r[2].ud[0] = sx((r[17].uw[0] << 2) + r[16].uw[0]);
                 word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
             }
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L190d3c:
-            r[2].ud[0] = sx(r[18].uw[0] - 0x1);
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[18].uw[0] - 0x1)) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x190cbc))
@@ -5920,8 +5813,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L190e5c:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L190e60:
-        r[2].ud[0] = sx(r[18].uw[0] - 0x1);
-        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[18].uw[0] - 0x1)) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x190e28))
@@ -6508,14 +6400,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
-                r[2].ud[0] = sx(r[3].uw[0] << 5);
-                r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sx(r[3].uw[0] << 2);
-                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                r[3].ud[0] = sx(r[2].uw[0] << 5);
+                r[3].ud[0] = sx((r[3].uw[0] << 5) + r[3].uw[0]);
+                r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
                 r[1].ud[0] = 0x1d40000;
-                r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = sx(edEventInfo(call.ram).villagers + r[3].uw[0]);
                 r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x147c));
             }
         }
@@ -6567,24 +6455,19 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x1915f0))
             return;
     L1915f0:
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).talkNpc);
-        r[2].ud[0] = sx(r[3].uw[0] << 5);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 5);
+        r[3].ud[0] = sx((r[3].uw[0] << 5) + r[3].uw[0]);
+        r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
         r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x19162c))
             return;
     L19162c:
@@ -6592,13 +6475,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[4].ud[0] = sx(edEventInfo(call.ram).villagers);
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).talkNpc);
-        r[2].ud[0] = sx(r[3].uw[0] << 5);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 5);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x147c));
+        r[3].ud[0] = sx((r[3].uw[0] << 5) + r[3].uw[0]);
+        r[2].ud[0] = sx(word(call, (((r[3].uw[0] + (r[3].uw[0] << 2)) << 5) + r[4].uw[0]) + 0x147c));
         if (r[2].ud[0] == 0)
         {
             r[16] = {};
@@ -6631,8 +6509,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[18].ud[0] = sx(call.sp() + 0x84);
         f[1] = word(call, r[18].uw[0]);
         r[2].ud[0] = 0x41700000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], r[2].uw[0]);
         word(call, r[18].uw[0]) = f[0];
         r[1].ud[0] = 0x1d40000;
         r[17].ud[0] = sx(edEventInfo(call.ram).camera);
@@ -6747,8 +6624,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[4].ud[0] = sx(0xffffffff);
         r[3].ud[0] = sx(r[5].uw[0] << 2);
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d434;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x1d3d434u + r[3].uw[0]);
         word(call, r[2].uw[0]) = r[4].uw[0];
         r[5].ud[0] = sx(r[5].uw[0] + 0x1);
     L191854:
@@ -6776,8 +6652,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L191894:
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d40000;
-            r[3].ud[0] = 0x1d3d434;
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[3].ud[0] = sx(0x1d3d434u + r[4].uw[0]);
             word(call, r[3].uw[0]) = r[2].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1918ac:
@@ -6878,8 +6753,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[4].ud[0] = sx(r[4].uw[0] + 0x1);
     L1919c0:
         r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).villagerCount);
-        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[4].ud[0]) < sd(sx(edEventInfo(call.ram).villagerCount)) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x1919a4))
@@ -7266,8 +7140,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[17] = r[2];
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x40);
-            r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 0xa0) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x1922b4))
                 return;
         L1922b4:
@@ -7275,8 +7148,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             word(call, call.sp() + 0x4c) = r[2].uw[0];
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x50);
-            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x58));
             if (call.callGuest(8, r[25].uw[0], 0x1922d4))
                 return;
         L1922d4:
@@ -7485,8 +7357,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x1217a0, 0x19253c)) // sceVu0AddVector
                 return;
         L19253c:
-            f[0] = word(call, call.sp() + 0x80);
-            word(call, call.sp() + 0x60) = f[0];
+            word(call, call.sp() + 0x60) = word(call, call.sp() + 0x80);
             f[0] = word(call, call.sp() + 0x88);
             word(call, call.sp() + 0x68) = f[0];
             r[2].ud[0] = 2;
@@ -7564,8 +7435,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x1217b8, 0x192618)) // sceVu0SubVector
                 return;
         L192618:
-            f[0] = word(call, call.sp() + 0x70);
-            word(call, call.sp() + 0x80) = f[0];
+            word(call, call.sp() + 0x80) = word(call, call.sp() + 0x70);
             word(call, call.sp() + 0x84) = 0;
             f[0] = word(call, call.sp() + 0x78);
             r[16].ud[0] = sx(call.sp() + 0x88);
@@ -7725,8 +7595,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x1217a0, 0x1927f8)) // sceVu0AddVector
                 return;
         L1927f8:
-            f[0] = word(call, call.sp() + 0x70);
-            word(call, call.sp() + 0x40) = f[0];
+            word(call, call.sp() + 0x40) = word(call, call.sp() + 0x70);
             f[0] = word(call, call.sp() + 0x78);
             word(call, call.sp() + 0x48) = f[0];
             r[4] = r[16];
@@ -7994,10 +7863,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         }
     L192cbc:
-        f[0] = r[16].uw[0];
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        f[0] = r[17].uw[0];
-        f[13] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::ps2f::fromInt(r[16].uw[0]);
+        f[13] = bozo::ps2f::fromInt(r[17].uw[0]);
         f[0] = r[2].uw[0];
         f[14] = bozo::ps2f::fromInt(f[0]);
         r[4] = r[18];
@@ -8056,10 +7923,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         }
     L192d9c:
-        f[0] = r[16].uw[0];
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        f[0] = r[17].uw[0];
-        f[13] = bozo::ps2f::fromInt(f[0]);
+        f[12] = bozo::ps2f::fromInt(r[16].uw[0]);
+        f[13] = bozo::ps2f::fromInt(r[17].uw[0]);
         f[0] = r[2].uw[0];
         f[14] = bozo::ps2f::fromInt(f[0]);
         r[4] = r[18];
@@ -8339,8 +8204,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193100:
         r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-        r[2].ud[0] = r[2].ud[0] ^ 0x1;
-        r[2].ud[0] = r[2].ud[0] & 0xff;
+        r[2].ud[0] = (r[2].ud[0] ^ 0x1) & 0xff;
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).drawBack = r[2].uw[0];
         r[2].ud[0] = 0xffffffffbf800000ull;
@@ -8398,8 +8262,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1931c0:
         r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-        r[2].ud[0] = r[2].ud[0] ^ 0x1;
-        r[2].ud[0] = r[2].ud[0] & 0xff;
+        r[2].ud[0] = (r[2].ud[0] ^ 0x1) & 0xff;
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).drawShadow = r[2].uw[0];
         r[2].ud[0] = 1;
@@ -8447,8 +8310,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x121830, 0x193254)) // sceVu0CopyVector
                 return;
         L193254:
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             word(call, r[1].uw[0] + 0x5f2c) = f[20];
         }
         r[2].ud[0] = 1;
@@ -8477,12 +8339,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         L1932a0:
             r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-            r[2].ud[0] = r[2].ud[0] ^ 0x1;
-            r[3].ud[0] = r[2].ud[0] & 0xff;
+            r[3].ud[0] = (r[2].ud[0] ^ 0x1) & 0xff;
             r[1].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(edEventInfo(call.ram).ground);
-            r[1].ud[0] = 0x20000;
-            r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
             word(call, r[1].uw[0] + 0x95c) = r[3].uw[0];
         }
         r[2].ud[0] = 1;
@@ -8530,22 +8390,16 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 {
                     r[1].ud[0] = 0x1d40000;
                     r[4].ud[0] = sx(edEventInfo(call.ram).ground);
-                    r[3].ud[0] = sx(r[2].uw[0] << 4);
-                    r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-                    r[3].ud[0] = sx(r[3].uw[0] << 2);
-                    r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-                    r[2].ud[0] = sx(r[2].uw[0] << 4);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+                    r[3].ud[0] = sx(((r[2].uw[0] << 4) - r[2].uw[0]) << 2);
+                    r[2].ud[0] = sx(((r[3].uw[0] - r[2].uw[0]) << 4) + r[4].uw[0]);
+                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
                     word(call, r[1].uw[0] + 0x5060) = r[16].uw[0];
                 }
             }
         }
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L19337c:
-        r[2].ud[0] = sx(r[18].uw[0] - 0x1);
-        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[18].uw[0] - 0x1)) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x193318))
@@ -8613,20 +8467,13 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = 1;
             r[1].ud[0] = 0x1d40000;
             edEventInfo(call.ram).screenFilter = r[3].uw[0];
-            f[0] = r[16].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
             r[1].ud[0] = 0x1d40000;
-            edEventInfo(call.ram).filterR = f[0];
-            f[0] = r[17].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            edEventInfo(call.ram).filterR = bozo::ps2f::fromInt(r[16].uw[0]);
             r[1].ud[0] = 0x1d40000;
-            edEventInfo(call.ram).filterG = f[0];
-            f[0] = r[18].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            edEventInfo(call.ram).filterG = bozo::ps2f::fromInt(r[17].uw[0]);
             r[1].ud[0] = 0x1d40000;
-            edEventInfo(call.ram).filterB = f[0];
-            f[0] = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            edEventInfo(call.ram).filterB = bozo::ps2f::fromInt(r[18].uw[0]);
+            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             r[1].ud[0] = 0x1d40000;
             edEventInfo(call.ram).filterA = f[0];
             r[2] = r[3];
@@ -8701,21 +8548,16 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x121648, 0x1935b4)) // sceVu0Normalize
             return;
     L1935b4:
-        f[0] = word(call, call.sp() + 0x60);
         r[3].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d500;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
-        f[0] = word(call, r[17].uw[0]);
+        r[2].ud[0] = sx(0x1d3d500u + r[3].uw[0]);
+        word(call, r[2].uw[0]) = word(call, call.sp() + 0x60);
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d510;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
+        r[2].ud[0] = sx(0x1d3d510u + r[3].uw[0]);
+        word(call, r[2].uw[0]) = word(call, r[17].uw[0]);
         f[0] = word(call, r[18].uw[0]);
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d520;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x1d3d520u + r[3].uw[0]);
         word(call, r[2].uw[0]) = f[0];
         r[1].ud[0] = sd(r[19].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -8727,8 +8569,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L193610:
             r[3].ud[0] = sx(r[16].uw[0] << 4);
             r[2].ud[0] = 0x1d40000;
-            r[2].ud[0] = 0x1d3d540;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x1d3d540u + r[3].uw[0]);
             word(call, r[2].uw[0]) = f[0];
             r[4] = r[20];
             r[20].ud[0] = sx(r[4].uw[0] + 0x8);
@@ -8736,16 +8577,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         L193634:
             r[2].ud[0] = 0x1d40000;
-            r[2].ud[0] = 0x1d3d544;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x1d3d544u + r[3].uw[0]);
             word(call, r[2].uw[0]) = f[0];
             r[4] = r[20];
             if (call.callGuest(8, 0x18a3a0, 0x193650)) // GetStackFloat
                 return;
         L193650:
             r[2].ud[0] = 0x1d40000;
-            r[2].ud[0] = 0x1d3d548;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x1d3d548u + r[3].uw[0]);
             word(call, r[2].uw[0]) = f[0];
         }
         r[2].ud[0] = 1;
@@ -8794,8 +8633,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L1936e8:
         r[3].ud[0] = sx(r[3].uw[0] << 4);
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d540;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x1d3d540u + r[3].uw[0]);
         word(call, r[2].uw[0]) = f[0];
         r[4] = r[16];
         r[16].ud[0] = sx(r[4].uw[0] + 0x8);
@@ -8803,16 +8641,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19370c:
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d544;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x1d3d544u + r[3].uw[0]);
         word(call, r[2].uw[0]) = f[0];
         r[4] = r[16];
         if (call.callGuest(8, 0x18a3a0, 0x193728)) // GetStackFloat
             return;
     L193728:
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d548;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x1d3d548u + r[3].uw[0]);
         word(call, r[2].uw[0]) = f[0];
         r[2].ud[0] = 1;
     L19373c:
@@ -8907,16 +8743,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L19382c:
         r[17].ud[0] = sx(r[16].uw[0] << 6);
         r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = 0x1d4a510;
-        r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        r[4].ud[0] = sx(0x1d4a510u + r[17].uw[0]);
         r[2].ud[0] = 0x1d40000;
         r[5].ud[0] = 0x1d3d500;
         if (call.callGuest(8, 0x121840, 0x19384c)) // sceVu0CopyMatrix
             return;
     L19384c:
         r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = 0x1d4a590;
-        r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+        r[4].ud[0] = sx(0x1d4a590u + r[17].uw[0]);
         r[2].ud[0] = 0x1d40000;
         r[5].ud[0] = 0x1d3d540;
         if (call.callGuest(8, 0x121840, 0x193868)) // sceVu0CopyMatrix
@@ -8924,8 +8758,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L193868:
         r[3].ud[0] = sx(r[16].uw[0] << 4);
         r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = 0x1d4a610;
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[4].ud[0] = sx(0x1d4a610u + r[3].uw[0]);
         r[2].ud[0] = 0x1d40000;
         r[5].ud[0] = 0x1d3d580;
         if (call.callGuest(8, 0x121830, 0x193888)) // sceVu0CopyVector
@@ -8985,16 +8818,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[17].ud[0] = sx(r[16].uw[0] << 6);
             r[2].ud[0] = 0x1d50000;
-            r[2].ud[0] = 0x1d4a510;
-            r[5].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            r[5].ud[0] = sx(0x1d4a510u + r[17].uw[0]);
             r[2].ud[0] = 0x1d40000;
             r[4].ud[0] = 0x1d3d500;
             if (call.callGuest(8, 0x121840, 0x193940)) // sceVu0CopyMatrix
                 return;
         L193940:
             r[2].ud[0] = 0x1d50000;
-            r[2].ud[0] = 0x1d4a590;
-            r[5].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            r[5].ud[0] = sx(0x1d4a590u + r[17].uw[0]);
             r[2].ud[0] = 0x1d40000;
             r[4].ud[0] = 0x1d3d540;
             if (call.callGuest(8, 0x121840, 0x19395c)) // sceVu0CopyMatrix
@@ -9002,8 +8833,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L19395c:
             r[3].ud[0] = sx(r[16].uw[0] << 4);
             r[2].ud[0] = 0x1d50000;
-            r[2].ud[0] = 0x1d4a610;
-            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[5].ud[0] = sx(0x1d4a610u + r[3].uw[0]);
             r[2].ud[0] = 0x1d40000;
             r[4].ud[0] = 0x1d3d580;
             if (call.callGuest(8, 0x121830, 0x19397c)) // sceVu0CopyVector
@@ -9258,16 +9088,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x18a350, 0x193c18)) // GetStackInt
                 return;
         L193c18:
-            f[0] = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             word(call, r[16].uw[0] + 0x8) = f[0];
             r[4] = r[18];
             r[18].ud[0] = sx(r[4].uw[0] + 0x8);
             if (call.callGuest(8, 0x18a350, 0x193c38)) // GetStackInt
                 return;
         L193c38:
-            f[0] = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             word(call, r[16].uw[0] + 0xc) = f[0];
             r[2].ud[0] = sx(0xffffffff);
             half(call, r[16].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
@@ -9510,8 +9338,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L193f04:
-        r[2].ud[0] = sx(r[18].uw[0] - 0x1);
-        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[18].uw[0] - 0x1)) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x193ed8))
@@ -10443,10 +10270,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196368:
         r[18].ud[0] = sx(r[18].uw[0] + 0x18);
-        r[2].ud[0] = 0x41200000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x43fa0000;
-        f[13] = r[2].uw[0];
+        f[12] = 0x41200000;
+        f[13] = 0x43fa0000;
         r[2].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
@@ -10558,20 +10383,16 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L1964bc:
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        r[5].ud[0] = sx(r[2].uw[0] << 4);
         r[3].ud[0] = 0x1d40000;
-        r[3].ud[0] = 0x1d3d590;
-        r[5].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
-        r[3].ud[0] = sx(r[6].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+        r[5].ud[0] = sx(0x1d3d590u + (r[2].uw[0] << 4));
+        r[3].ud[0] = sx((r[6].uw[0] << 2) + r[5].uw[0]);
         f[12] = word(call, r[3].uw[0]);
         if (call.callGuest(8, 0x18a400, 0x1964e8)) // SetStack
             return;
     L1964e8:
         r[6].ud[0] = sx(r[6].uw[0] + 0x1);
     L1964ec:
-        r[3].ud[0] = sx(r[16].uw[0] - 0x1);
-        r[3].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+        r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(r[16].uw[0] - 0x1)) ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x1964bc))
@@ -10613,8 +10434,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[4] = r[16];
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d5d0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x1d3d5d0u + r[3].uw[0]);
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x18a3e0, 0x196578)) // SetStack
             return;
@@ -10654,8 +10474,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[4] = r[16];
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d5f0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x1d3d5f0u + r[3].uw[0]);
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x18a3e0, 0x1965e8)) // SetStack
             return;
@@ -10734,13 +10553,11 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x18a350, 0x19669c)) // GetStackInt
                 return;
         L19669c:
-            r[3].ud[0] = sx(r[17].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+            r[3].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
             word(call, r[3].uw[0] + 0x50) = r[2].uw[0];
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1966ac:
-            r[2].ud[0] = sx(r[18].uw[0] - 0x1);
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[18].uw[0] - 0x1)) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x19668c))
@@ -10748,8 +10565,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 goto L19668c;
             }
             r[3].ud[0] = sx(0xffffffff);
-            r[2].ud[0] = sx(r[17].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
             word(call, r[2].uw[0] + 0x50) = r[3].uw[0];
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x50);
@@ -11188,8 +11004,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         {
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x20);
-            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x196b78))
                 return;
         L196b78:
@@ -11221,9 +11036,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                     return;
             }
         L196bd4:
-            r[2].ud[0] = 0xb;
             r[1].ud[0] = 0x1d40000;
-            edEventInfo(call.ram).result = r[2].uw[0];
+            edEventInfo(call.ram).result = 0xb;
             r[2].ud[0] = 1;
         }
     out:

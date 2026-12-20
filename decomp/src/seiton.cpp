@@ -116,8 +116,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[order].uw[0] << 2);
                 r[2].ud[0] = 0x290000;
                 r[2].ud[0] = sx(s.table);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                word(call, r[2].uw[0]) = r[index].uw[0];
+                word(call, r[2].uw[0] + r[3].uw[0]) = r[index].uw[0];
                 r[order].ud[0] = sx(r[order].uw[0] + 1);
                 r[2].ud[0] = sd(r[order].ud[0]) < s.count ? 1 : 0;
                 if (r[2].ud[0] == 0)
@@ -139,8 +138,7 @@ namespace dc::game
                 if (s.kind == Kind::item)
                 {
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[s.base].uw[0]}));
-                    r[2].ud[0] = sx(r[2].uw[0] - 1);
-                    r[2].ud[0] = sd(r[s.outer].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                    r[2].ud[0] = sd(r[s.outer].ud[0]) < sd(sx(r[2].uw[0] - 1)) ? 1 : 0;
                 }
                 else
                     r[2].ud[0] = sd(r[s.outer].ud[0]) < s.outerCount ? 1 : 0;
@@ -399,8 +397,7 @@ namespace dc::game
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
             r[4].ud[0] = sx(r[3].uw[0] << 2);
             r[3].ud[0] = 0x290000;
-            r[3].ud[0] = 0x2927d0;
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[3].ud[0] = sx(0x2927d0u + r[4].uw[0]);
             r[4].ud[0] = sx(word(call, r[3].uw[0]));
         }
         if (r[2].ud[0] != 0)
@@ -408,8 +405,7 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
             r[3].ud[0] = sx(r[2].uw[0] << 2);
             r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x2927d0;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x2927d0u + r[3].uw[0]);
             r[5].ud[0] = sx(word(call, r[2].uw[0]));
         }
         r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
@@ -472,8 +468,7 @@ namespace dc::game
     L1ebe68:
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x292800;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x292800u + r[3].uw[0]);
         r[18].ud[0] = sx(word(call, r[2].uw[0]));
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
         if (call.callGuest(8, 0x231ad0, 0x1ebe88)) // GetAttachKind
@@ -481,8 +476,7 @@ namespace dc::game
     L1ebe88:
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x292800;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x292800u + r[3].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
         r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
@@ -577,8 +571,7 @@ namespace dc::game
     L21c0a4:
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x293eb0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x293eb0u + r[3].uw[0]);
         r[6].ud[0] = sx(word(call, r[2].uw[0]));
         r[4] = r[5];
         if (call.callGuest(8, 0x21c020, 0x21c0c4)) // GetTipKind
@@ -586,8 +579,7 @@ namespace dc::game
     L21c0c4:
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x293eb0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x293eb0u + r[3].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         if (sd(r[7].ud[0]) < 0)
         {
@@ -631,12 +623,10 @@ namespace dc::game
     DC_ROUTINE(0x2317c0, "SwapItem__FP9ITEM_PACKii", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(r[5].uw[0] << 1);
-        r[8].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[8].ud[0] = sx((r[5].uw[0] << 1) + r[4].uw[0]);
         r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0] + 0xe)));
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0] + 0xdc)));
-        r[3].ud[0] = sx(r[6].uw[0] << 1);
-        r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+        r[4].ud[0] = sx((r[6].uw[0] << 1) + r[4].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xe)));
         half(call, r[8].uw[0] + 0xe) = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xdc)));
@@ -675,8 +665,7 @@ namespace dc::game
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
             r[4].ud[0] = sx(r[3].uw[0] << 2);
             r[3].ud[0] = 0x290000;
-            r[3].ud[0] = 0x2955f0;
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[3].ud[0] = sx(0x2955f0u + r[4].uw[0]);
             r[4].ud[0] = sx(word(call, r[3].uw[0]));
         }
         if (r[2].ud[0] != 0)
@@ -684,8 +673,7 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
             r[3].ud[0] = sx(r[2].uw[0] << 2);
             r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x2955f0;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x2955f0u + r[3].uw[0]);
             r[5].ud[0] = sx(word(call, r[2].uw[0]));
         }
         r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
@@ -797,8 +785,7 @@ namespace dc::game
     L231b98:
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x295620;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x295620u + r[3].uw[0]);
         r[18].ud[0] = sx(word(call, r[2].uw[0]));
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
         if (call.callGuest(8, 0x231ad0, 0x231bb8)) // GetAttachKind
@@ -806,8 +793,7 @@ namespace dc::game
     L231bb8:
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x295620;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x295620u + r[3].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
         r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
@@ -880,9 +866,7 @@ namespace dc::game
             dword(call, r[4].uw[0]) = r[3].ud[0];
             word(call, r[4].uw[0] + 0x8) = f[0];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x10));
+            r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x10));
         }
     out:
         call.close(0x20, saves);
@@ -963,8 +947,7 @@ namespace dc::game
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
             r[4].ud[0] = sx(r[3].uw[0] << 2);
             r[3].ud[0] = 0x290000;
-            r[3].ud[0] = 0x295ff0;
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[3].ud[0] = sx(0x295ff0u + r[4].uw[0]);
             r[4].ud[0] = sx(word(call, r[3].uw[0]));
         }
         if (r[2].ud[0] != 0)
@@ -972,8 +955,7 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
             r[3].ud[0] = sx(r[2].uw[0] << 2);
             r[2].ud[0] = 0x290000;
-            r[2].ud[0] = 0x295ff0;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x295ff0u + r[3].uw[0]);
             r[5].ud[0] = sx(word(call, r[2].uw[0]));
         }
         r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
@@ -1036,8 +1018,7 @@ namespace dc::game
     L23fd18:
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x296020;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x296020u + r[3].uw[0]);
         r[18].ud[0] = sx(word(call, r[2].uw[0]));
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
         if (call.callGuest(8, 0x231ad0, 0x23fd38)) // GetAttachKind
@@ -1045,8 +1026,7 @@ namespace dc::game
     L23fd38:
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x296020;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x296020u + r[3].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
         r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;

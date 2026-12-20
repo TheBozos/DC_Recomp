@@ -155,9 +155,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x2a0000;
                 r[3].ud[0] = sx(0x29a2b0);
-                r[2].ud[0] = sx(r[4].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
                 const uint32_t target = r[2].uw[0];
                 if (call.checkpoint(8, target))
                     return;
@@ -180,8 +178,7 @@ namespace dc::game
         edit:
             r[1].ud[0] = 0x1d20000;
             r[2].ud[0] = sx(world().editMenuStatus.mode);
-            r[5].ud[0] = r[2].ud[0] ^ r[0].ud[0];
-            r[5].ud[0] = r[5].ud[0] < 1 ? 1 : 0;
+            r[5].ud[0] = (r[2].ud[0] ^ r[0].ud[0]) < 1 ? 1 : 0;
             r[4].ud[0] = sx(call.sp() + 0x10);
             if (call.callGuest(8, 0x210ab0, 0x172e04)) // EditMenuInit
                 return;
@@ -299,9 +296,7 @@ namespace dc::game
         {
             r[2].ud[0] = 0x2a0000;
             r[3].ud[0] = sx(0x29a2e0);
-            r[2].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
@@ -417,8 +412,7 @@ namespace dc::game
                 r[5] = {};
                 goto L172b60;
             L172b30:
-                r[3].ud[0] = sx(r[5].uw[0] << 2);
-                r[4].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+                r[4].ud[0] = sx((r[5].uw[0] << 2) + r[17].uw[0]);
                 r[6].ud[0] = sx(r[4].uw[0] + 0x1d8);
                 r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
                 if (r[3].ud[0] == 0)
@@ -485,9 +479,8 @@ namespace dc::game
     DC_ROUTINE(0x172bd0, "EdUseItemInit__Fv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = 0x64;
         r[1].ud[0] = 0x1d20000;
-        useItemList(call.ram).item0 = r[3].uw[0];
+        useItemList(call.ram).item0 = 0x64;
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d20000;
         useItemList(call.ram).item1 = r[3].uw[0];
@@ -518,8 +511,7 @@ namespace dc::game
             return;
     L172c38:
         r[3].ud[0] = 0x1d20000;
-        r[3].ud[0] = 0x1d19a00;
-        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+        r[3].ud[0] = sx(0x1d19a00u + r[18].uw[0]);
         word(call, r[3].uw[0]) = r[2].uw[0];
         r[3].ud[0] = sx(word(call, r[3].uw[0]));
         if (sd(r[3].ud[0]) >= 0)

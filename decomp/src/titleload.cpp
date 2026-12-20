@@ -99,12 +99,9 @@ namespace dc::game
     dancer:
         r[2].ud[0] = 0x11b0;
         r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(0x1defee0);
-        r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[2].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[4].ud[0] = sx(0x1defee0u + r[17].uw[0]);
         r[5].ud[0] = sx(world().readBuffer);
-        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x30));
+        r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x30));
         r[2].ud[0] = 0x1df0000;
         r[7].ud[0] = sx(0x1defe00);
         r[8] = {};
@@ -301,11 +298,9 @@ namespace dc::game
         lq(call.ram, r[3].uw[0], &r[3]);
         sq(call.ram, r[4].uw[0], &r[3]);
         r[4].ud[0] = sx(call.sp() + 0x2c);
-        f[1] = word(call, r[4].uw[0]);
         r[3].ud[0] = 0x41200000;
         f[0] = 0x41200000; // 10
-        f[0] = bozo::fmul(call.ctx, f[0], f[13]);
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+        f[1] = bozo::fsub(call.ctx, word(call, r[4].uw[0]), bozo::fmul(call.ctx, f[0], f[13]));
         word(call, r[4].uw[0]) = f[1];
         f[0] = 0;
         call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
@@ -434,9 +429,7 @@ namespace dc::game
         {
             r[3].ud[0] = 0x1de0000;
             r[4].ud[0] = 0x1de0110;
-            r[3].ud[0] = sx(r[5].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            r[3].ud[0] = sx(word(call, r[3].uw[0]));
+            r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
             {
                 const uint32_t target = r[3].uw[0];
                 if (call.checkpoint(8, target))
@@ -578,9 +571,7 @@ namespace dc::game
         {
             r[3].ud[0] = 0x1de0000;
             r[4].ud[0] = 0x1de00e0;
-            r[3].ud[0] = sx(r[5].uw[0] << 2);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            r[3].ud[0] = sx(word(call, r[3].uw[0]));
+            r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
             {
                 const uint32_t target = r[3].uw[0];
                 if (call.checkpoint(8, target))

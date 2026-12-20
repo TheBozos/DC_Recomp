@@ -162,6 +162,20 @@ else) and 1,762 jumps to the next line went: 38518 gotos are left, 26638 of them
 loops' back edges (each after its checkpoint), the rest forward jumps whose code isn't a block (a jump out of one
 block into another, a shared exit).
 
+
+`tools/fold.py --write` folds a temporary into its one use: `r[3].ud[0] = sx(a(call.ram).x);` then
+`b(call.ram).y = r[3].uw[0];` becomes `b(call.ram).y = a(call.ram).x;`, and a chain of them one expression
+(`f[0] = word(...); f[0] = bozo::fmul(call.ctx, f[1], f[0]);` becomes `f[0] = bozo::fmul(call.ctx, f[1], word(...));`).
+Every register is compared at a routine's return and stands at each checkpoint as the original's, so only a write that
+dies inside one stretch of plain statements goes: the write is a statement of its own (not a braceless `if`'s body:
+b258's fold of `if (!bozo_native_instruction(...)) r[6].ud[0] = dword(...);` in `CGamePad` moved the title's runs,
+which the check, sampling calls, did not see), its register is written again in full before any call, checkpoint,
+label, brace, jump or `call.ctx` access (the FPU's `fadd`, `fsub`, `fmul` and `fdiv` are plain: they leave
+FCR31 as it is, but for `fdiv`'s sticky division-by-zero bit), it is read once, nothing between writes what the value
+reads (a register, or memory when it reads memory), and the value keeps its exact C++ type where it goes (`sx(X)`'s
+low word is `uint32_t(X)`: X goes in as it is where its type is `uint32_t` or the use stores the whole word to a 32-bit
+integer). 31,398 temporaries folded; the sources are 418230 lines.
+
 ## Verifying
 
 Three checks, all needed before a routine counts as done:

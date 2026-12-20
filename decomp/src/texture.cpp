@@ -102,12 +102,9 @@ namespace dc::game
             r[2].ud[0] = sx(word(call, sp + 0xa0));
             r[2].ud[0] <<= 14;
             r[3].ud[0] |= r[2].ud[0];
-            r[2].ud[0] = sx(r[18].uw[0]) << 20;
-            r[3].ud[0] |= r[2].ud[0];
-            r[2].ud[0] = sx(r[19].uw[0]) << 26;
-            r[3].ud[0] |= r[2].ud[0];
-            r[2].ud[0] = sx(r[20].uw[0]) << 30;
-            r[3].ud[0] |= r[2].ud[0];
+            r[3].ud[0] |= sx(r[18].uw[0]) << 20;
+            r[3].ud[0] |= sx(r[19].uw[0]) << 26;
+            r[3].ud[0] |= sx(r[20].uw[0]) << 30;
             r[2].ud[0] = 4ull << 32;
             if (clut)
             {
@@ -126,8 +123,7 @@ namespace dc::game
         {
             auto &r = call.ctx->r;
             const uint32_t self = r[16].uw[0];
-            r[2].ud[0] = sx(word(call, self + 0x4e3c));
-            r[3].ud[0] = sx(r[2].uw[0] << 4);
+            r[3].ud[0] = sx(word(call, self + 0x4e3c) << 4);
             r[2].ud[0] = sx(word(call, self + 0x4e38));
             r[reg].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         }
@@ -138,8 +134,7 @@ namespace dc::game
             auto &r = call.ctx->r;
             const uint32_t self = r[16].uw[0];
             r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = sx(word(call, self + 0x4e3c));
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, self + 0x4e3c) + r[3].uw[0]);
             word(call, self + 0x4e3c) = r[2].uw[0];
         }
     }
@@ -304,15 +299,10 @@ namespace dc::game
         next(call, 7);
         // The id's slot in the manager's tables: its first block (s5, at sp+0x110) and its end (s6, at sp+0x120).
         r[2].ud[0] = arg(0x14c);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] + 0x38);
-        word(call, sp() + 0x110) = r[2].uw[0];
+        r[3].ud[0] = sx((((r[2].uw[0] << 4) - r[2].uw[0]) << 2) + r[16].uw[0]);
+        word(call, sp() + 0x110) = r[3].uw[0] + 0x38;
         r[21].ud[0] = sx(word(call, r[3].uw[0] + 0x38));
-        r[2].ud[0] = sx(r[3].uw[0] + 0x3c);
-        word(call, sp() + 0x120) = r[2].uw[0];
+        word(call, sp() + 0x120) = r[3].uw[0] + 0x3c;
         r[22].ud[0] = sx(word(call, r[3].uw[0] + 0x3c));
         r[2].ud[0] = 0x13;
         if (!(r[18].ud[0] != r[2].ud[0] && r[18].ud[0] != 0 && (r[2].ud[0] = 1, r[18].ud[0] != r[2].ud[0])))
@@ -432,8 +422,7 @@ namespace dc::game
                 return;
         clutCopied:
             r[22].ud[0] = sx(r[22].uw[0] + 4);
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4e3c));
-            r[2].ud[0] = sx(r[2].uw[0] + 0x40);
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4e3c) + 0x40);
             word(call, r[16].uw[0] + 0x4e3c) = r[2].uw[0];
             tex0(call, true);
         }
@@ -450,8 +439,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[3].uw[0] - 32);
         if (r[3].ud[0] != 0)
         {
-            r[2].ud[0] = 0x20;
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[2].ud[0] = sx(0x20u - r[3].uw[0]);
             r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
             use(call);
         }
@@ -460,8 +448,7 @@ namespace dc::game
         r[2].ud[0] = arg(0x120);
         word(call, r[2].uw[0]) = r[22].uw[0];
         r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x4e3c));
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4e40));
-        r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+        r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, r[16].uw[0] + 0x4e40))) ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = 0x2a0000;
@@ -511,8 +498,7 @@ namespace dc::game
         if (sd(r[3].ud[0]) > 0 && (r[3].ud[0] = arg(0x158)) != 0)
         {
             // MIPTBP1 at +0x30: the mips' blocks, or the caller's when it gives them (its bits 3-4 and 32-43).
-            r[3].ud[0] = sx(0xffffff88u);
-            r[4].ud[0] = r[3].ud[0] << 32;
+            r[4].ud[0] = sx(0xffffff88u) << 32;
             r[3].ud[0] = 0x368;
             r[3].ud[0] |= r[4].ud[0];
             *Ptr<uint64_t>{call.ram, r[17].uw[0] + 0x30} = r[3].ud[0];

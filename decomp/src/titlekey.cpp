@@ -72,8 +72,7 @@ namespace dc::game
                 r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
                 r[3].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(kScenes);
-                r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-                f[0] = word(call, r[3].uw[0]);
+                f[0] = word(call, r[3].uw[0] + r[4].uw[0]);
                 w.opMotionEnd = f[0];
                 r[3].ud[0] = 1;
                 w.titleWait = 1;
@@ -172,8 +171,7 @@ namespace dc::game
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = 0x1e10000;
         r[2].ud[0] = sx(kSceneModels);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+        r[4].ud[0] = sx(word(call, r[2].uw[0] + r[3].uw[0]));
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = sx(0x1ddfe18);
         if (call.callGuest(8, 0x128700, 0x1dc6cac))
@@ -208,8 +206,7 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 w.seireiKingStarted = 1;
             }
-            r[2].ud[0] = sx(w.seireiKingFrames + 1);
-            w.seireiKingFrames = r[2].uw[0];
+            w.seireiKingFrames = w.seireiKingFrames + 1;
             r[2].ud[0] = sx(w.seireiKingFrames);
             r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
             if (r[1].ud[0] == 0)

@@ -217,11 +217,9 @@ namespace dc::game
         if (call.callGuest(8, 0x14fd60, 0x20f1e0)) // ClsMes::NeedMesWinWH
             return;
     measured:
-        r[3].ud[0] = sx(word(call, call.sp() + 0xd8));
-        r[16].ud[0] = sx(r[16].uw[0] - r[3].uw[0]);
-        r[4].ud[0] = sx(r[16].uw[0] - 0x26);
+        r[16].ud[0] = sx(r[16].uw[0] - word(call, call.sp() + 0xd8));
         r[3].ud[0] = sx(w.escapeMes);
-        DC_FIELD(ClsMes, x, call.ram, r[3].uw[0]) = r[4].uw[0];
+        DC_FIELD(ClsMes, x, call.ram, r[3].uw[0]) = r[16].uw[0] - 0x26;
         r[4].ud[0] = 0x140;
         word(call, r[3].uw[0] + 4) = 0x140;
         r[3].ud[0] = 1;
@@ -408,8 +406,7 @@ namespace dc::game
                 return;
             goto step;
         done:
-            r[2].ud[0] = sh(w.escapeFade);
-            r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
+            r[2].ud[0] = static_cast<int64_t>(sh(w.escapeFade)) < 128 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[16].ud[0] = sh(w.escapeChoice);

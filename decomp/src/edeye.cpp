@@ -36,8 +36,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x78));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x78));
         if (call.callGuest(8, r[25].uw[0], 0x169da8))
             return;
     turned:
@@ -93,18 +92,14 @@ namespace dc::game
         call.leaveCondition(bozo::ps2f::le(f[20], f[0]));
         if (!bozo::ps2f::le(f[20], f[0]))
         {
-            f[1] = world().edEyeYaw;
-            f[0] = gpWord(call, kSpeed);
-            f[0] = bozo::fmul(call.ctx, f[20], f[0]);
-            f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+            f[1] = bozo::fsub(call.ctx, world().edEyeYaw, bozo::fmul(call.ctx, f[20], gpWord(call, kSpeed)));
             world().edEyeYaw = f[1];
             f[0] = gpWord(call, kMinusPi);
             call.leaveCondition(bozo::ps2f::lt(f[1], f[0]));
             if (bozo::ps2f::lt(f[1], f[0]))
             {
                 f[1] = world().edEyeYaw;
-                f[0] = gpWord(call, kTwoPi);
-                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, kTwoPi));
                 world().edEyeYaw = f[0];
             }
         }
@@ -113,18 +108,14 @@ namespace dc::game
         call.leaveCondition(bozo::ps2f::lt(f[20], f[0]));
         if (bozo::ps2f::lt(f[20], f[0]))
         {
-            f[1] = world().edEyeYaw;
-            f[0] = gpWord(call, kSpeed);
-            f[0] = bozo::fmul(call.ctx, f[20], f[0]);
-            f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+            f[1] = bozo::fsub(call.ctx, world().edEyeYaw, bozo::fmul(call.ctx, f[20], gpWord(call, kSpeed)));
             world().edEyeYaw = f[1];
             f[0] = gpWord(call, kPi);
             call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
             if (!bozo::ps2f::le(f[1], f[0]))
             {
                 f[1] = world().edEyeYaw;
-                f[0] = gpWord(call, kTwoPi);
-                f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, kTwoPi));
                 world().edEyeYaw = f[0];
             }
         }
@@ -137,9 +128,7 @@ namespace dc::game
             call.leaveCondition(bozo::ps2f::lt(f[1], f[0]));
             if (bozo::ps2f::lt(f[1], f[0]))
             {
-                f[0] = gpWord(call, kSpeed);
-                f[0] = bozo::fmul(call.ctx, f[2], f[0]);
-                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], gpWord(call, kSpeed)));
                 w.edEyePitch = f[0];
             }
         }
@@ -154,9 +143,7 @@ namespace dc::game
             call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
             if (!bozo::ps2f::le(f[1], f[0]))
             {
-                f[0] = gpWord(call, kSpeed);
-                f[0] = bozo::fmul(call.ctx, f[2], f[0]);
-                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], gpWord(call, kSpeed)));
                 w.edEyePitch = f[0];
             }
         }
@@ -225,28 +212,18 @@ namespace dc::game
     applied:
         r[4] = r[19];
         r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[19].uw[0]));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[19].uw[0]) + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x16a08c))
             return;
     placed:
         r[3].ud[0] = sx(call.sp() + 0x54);
-        f[1] = word(call, r[3].uw[0]);
         r[2].ud[0] = 0x41600000;
         f[0] = 0x41600000; // 14
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[3].uw[0]) = f[0];
-        f[1] = word(call, call.sp() + 0x60);
-        f[0] = word(call, call.sp() + 0x50);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, call.sp() + 0x60) = f[0];
-        f[1] = word(call, r[17].uw[0]);
-        f[0] = word(call, r[3].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[17].uw[0]) = f[0];
+        word(call, r[3].uw[0]) = bozo::fadd(call.ctx, word(call, r[3].uw[0]), f[0]);
+        word(call, call.sp() + 0x60) = bozo::fadd(call.ctx, word(call, call.sp() + 0x60), word(call, call.sp() + 0x50));
+        word(call, r[17].uw[0]) = bozo::fadd(call.ctx, word(call, r[17].uw[0]), word(call, r[3].uw[0]));
         f[1] = word(call, r[18].uw[0]);
-        f[0] = word(call, call.sp() + 0x58);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+        f[0] = bozo::fadd(call.ctx, f[1], word(call, call.sp() + 0x58));
         word(call, r[18].uw[0]) = f[0];
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x50);

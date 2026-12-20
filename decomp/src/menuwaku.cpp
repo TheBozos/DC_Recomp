@@ -128,8 +128,7 @@ namespace dc::game
             lq(call.ram, r[2].uw[0] + 0x10, &r[2]);
             sq(call.ram, r[4].uw[0], &r[3]);
             sq(call.ram, r[4].uw[0] + 0x10, &r[2]);
-            r[2].ud[0] = sx(r[23].uw[0] << 4);
-            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            r[2].ud[0] = sx((r[23].uw[0] << 4) + call.sp());
             r[16].ud[0] = sx(r[2].uw[0] + 0xa0);
             if (corner(call, 0xc0, r[22].uw[0], r[17].uw[0], false, false, 0x217c58))
                 return;
@@ -143,8 +142,7 @@ namespace dc::game
             if (corner(call, 0x120, r[18].uw[0], r[19].uw[0], true, true, 0x217d58))
                 return;
         drawn:
-            r[3].ud[0] = sx(static_cast<uint32_t>(wd.menuWakuFrame) + 1);
-            wd.menuWakuFrame = static_cast<int32_t>(r[3].uw[0]);
+            wd.menuWakuFrame = static_cast<int32_t>(static_cast<uint32_t>(wd.menuWakuFrame) + 1);
             r[3].ud[0] = sx(static_cast<uint32_t>(wd.menuWakuFrame));
             if (static_cast<int64_t>(r[3].ud[0]) >= 0)
             {
@@ -217,11 +215,8 @@ namespace dc::game
             word(call, call.sp() + 0xc4) = r[21].uw[0];
             word(call, call.sp() + 0xc8) = r[3].uw[0];
             word(call, call.sp() + 0xcc) = r[2].uw[0];
-            r[2].ud[0] = sx(r[17].uw[0] << 2);
-            r[3].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
+            r[3].ud[0] = sx((r[17].uw[0] << 2) + r[17].uw[0]);
+            r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 2);
             r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
             r[4] = r[18];
             r[5].ud[0] = sx(call.sp() + 0xc0);
@@ -231,12 +226,10 @@ namespace dc::game
                 return;
         L2177e0:
             word(call, call.sp() + 0xf0) = r[20].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x16);
-            word(call, call.sp() + 0xf4) = r[2].uw[0];
+            word(call, call.sp() + 0xf4) = r[19].uw[0] + 0x16;
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0xf8) = r[3].uw[0];
-            r[2].ud[0] = 0x14;
-            word(call, call.sp() + 0xfc) = r[2].uw[0];
+            word(call, call.sp() + 0xfc) = 0x14;
             word(call, call.sp() + 0xe0) = r[22].uw[0];
             word(call, call.sp() + 0xe4) = r[16].uw[0];
             word(call, call.sp() + 0xe8) = r[3].uw[0];
@@ -250,8 +243,7 @@ namespace dc::game
                 return;
         L217828:
             word(call, call.sp() + 0x110) = r[20].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x2a);
-            word(call, call.sp() + 0x114) = r[2].uw[0];
+            word(call, call.sp() + 0x114) = r[19].uw[0] + 0x2a;
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0x118) = r[3].uw[0];
             r[2].ud[0] = 0x16;
@@ -268,11 +260,9 @@ namespace dc::game
                 return;
         L21786c:
             r[22].ud[0] = sx(r[22].uw[0] + 0x18);
-            r[2].ud[0] = sx(r[20].uw[0] + 0x16);
-            word(call, call.sp() + 0x130) = r[2].uw[0];
+            word(call, call.sp() + 0x130) = r[20].uw[0] + 0x16;
             word(call, call.sp() + 0x134) = r[19].uw[0];
-            r[2].ud[0] = 0x10;
-            word(call, call.sp() + 0x138) = r[2].uw[0];
+            word(call, call.sp() + 0x138) = 0x10;
             r[2].ud[0] = 0x16;
             word(call, call.sp() + 0x13c) = r[2].uw[0];
             word(call, call.sp() + 0x120) = r[22].uw[0];
@@ -286,14 +276,10 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x2178b4)) // DrawMenu2DSprite
                 return;
         L2178b4:
-            r[2].ud[0] = sx(r[20].uw[0] + 0x16);
-            word(call, call.sp() + 0x150) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x16);
-            word(call, call.sp() + 0x154) = r[2].uw[0];
-            r[2].ud[0] = 0x10;
-            word(call, call.sp() + 0x158) = r[2].uw[0];
-            r[2].ud[0] = 0x14;
-            word(call, call.sp() + 0x15c) = r[2].uw[0];
+            word(call, call.sp() + 0x150) = r[20].uw[0] + 0x16;
+            word(call, call.sp() + 0x154) = r[19].uw[0] + 0x16;
+            word(call, call.sp() + 0x158) = 0x10;
+            word(call, call.sp() + 0x15c) = 0x14;
             word(call, call.sp() + 0x140) = r[22].uw[0];
             word(call, call.sp() + 0x144) = r[16].uw[0];
             word(call, call.sp() + 0x148) = r[23].uw[0];
@@ -306,12 +292,9 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x217900)) // DrawMenu2DSprite
                 return;
         L217900:
-            r[2].ud[0] = sx(r[20].uw[0] + 0x16);
-            word(call, call.sp() + 0x170) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x2a);
-            word(call, call.sp() + 0x174) = r[2].uw[0];
-            r[2].ud[0] = 0x10;
-            word(call, call.sp() + 0x178) = r[2].uw[0];
+            word(call, call.sp() + 0x170) = r[20].uw[0] + 0x16;
+            word(call, call.sp() + 0x174) = r[19].uw[0] + 0x2a;
+            word(call, call.sp() + 0x178) = 0x10;
             r[2].ud[0] = 0x16;
             word(call, call.sp() + 0x17c) = r[2].uw[0];
             word(call, call.sp() + 0x160) = r[22].uw[0];
@@ -326,8 +309,7 @@ namespace dc::game
                 return;
         L217948:
             r[22].ud[0] = sx(r[22].uw[0] + r[23].uw[0]);
-            r[2].ud[0] = sx(r[20].uw[0] + 0x26);
-            word(call, call.sp() + 0x190) = r[2].uw[0];
+            word(call, call.sp() + 0x190) = r[20].uw[0] + 0x26;
             word(call, call.sp() + 0x194) = r[19].uw[0];
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0x198) = r[3].uw[0];
@@ -344,14 +326,11 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x217990)) // DrawMenu2DSprite
                 return;
         L217990:
-            r[2].ud[0] = sx(r[20].uw[0] + 0x26);
-            word(call, call.sp() + 0x1b0) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x16);
-            word(call, call.sp() + 0x1b4) = r[2].uw[0];
+            word(call, call.sp() + 0x1b0) = r[20].uw[0] + 0x26;
+            word(call, call.sp() + 0x1b4) = r[19].uw[0] + 0x16;
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0x1b8) = r[3].uw[0];
-            r[2].ud[0] = 0x14;
-            word(call, call.sp() + 0x1bc) = r[2].uw[0];
+            word(call, call.sp() + 0x1bc) = 0x14;
             word(call, call.sp() + 0x1a0) = r[22].uw[0];
             word(call, call.sp() + 0x1a4) = r[16].uw[0];
             word(call, call.sp() + 0x1a8) = r[3].uw[0];
@@ -364,10 +343,8 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x2179dc)) // DrawMenu2DSprite
                 return;
         L2179dc:
-            r[2].ud[0] = sx(r[20].uw[0] + 0x26);
-            word(call, call.sp() + 0x1d0) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x2a);
-            word(call, call.sp() + 0x1d4) = r[2].uw[0];
+            word(call, call.sp() + 0x1d0) = r[20].uw[0] + 0x26;
+            word(call, call.sp() + 0x1d4) = r[19].uw[0] + 0x2a;
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0x1d8) = r[3].uw[0];
             r[2].ud[0] = 0x16;
@@ -523,11 +500,8 @@ namespace dc::game
             r[2].ud[0] = sx(r[17].uw[0] - r[18].uw[0]);
             r[21].ud[0] = sx(r[21].uw[0] - r[2].uw[0]);
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            word(call, call.sp() + 0xa0) = r[2].uw[0];
-            r[2].ud[0] = sx(word(call, call.sp() + 0xb4));
-            word(call, call.sp() + 0xe8) = r[2].uw[0];
+            word(call, call.sp() + 0xa0) = word(call, call.sp() + 0xb0) + r[3].uw[0];
+            word(call, call.sp() + 0xe8) = word(call, call.sp() + 0xb4);
             r[2].ud[0] = sx(word(call, call.sp() + 0xbc));
             word(call, call.sp() + 0xec) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0xe4);
@@ -540,8 +514,7 @@ namespace dc::game
         L217f14:
             r[4].ud[0] = sx(word(call, call.sp() + 0xec));
             r[3].ud[0] = sx(word(call, call.sp() + 0xe8));
-            r[2].ud[0] = sx(word(call, call.sp() + 0xa0));
-            word(call, call.sp() + 0xd0) = r[2].uw[0];
+            word(call, call.sp() + 0xd0) = word(call, call.sp() + 0xa0);
             word(call, call.sp() + 0xd4) = r[3].uw[0];
             word(call, call.sp() + 0xd8) = r[17].uw[0];
             word(call, call.sp() + 0xdc) = r[4].uw[0];

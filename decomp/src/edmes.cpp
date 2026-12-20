@@ -72,9 +72,8 @@ namespace dc::game
                     return;
             value:
                 r[4].ud[0] = sx(0xffffffffu);
-                r[3].ud[0] = sx(r[5].uw[0] << 2);
                 r[2].ud[0] = 0x1d242f0;
-                r[3].ud[0] = sx(0x1d242f0 + r[3].uw[0]);
+                r[3].ud[0] = sx(0x1d242f0 + (r[5].uw[0] << 2));
                 word(call, r[3].uw[0]) = 0xffffffffu;
                 r[2].ud[0] = sx(word(call, r[8].uw[0]));
                 if (sd(r[2].ud[0]) >= 0)
@@ -117,19 +116,15 @@ namespace dc::game
             if (r[4].ud[0] == 0x78)
             {
                 r[1].ud[0] = 0x1d20000;
-                r[2].ud[0] = sx(word(call, kWindow + 0x18));
-                r[3].ud[0] = sx(r[2].uw[0] - 30);
                 r[2].ud[0] = 0x10;
-                r[3].ud[0] = sx(0x10 - r[3].uw[0]);
+                r[3].ud[0] = sx(0x10 - (word(call, kWindow + 0x18) - 30));
                 if (sd(r[3].ud[0]) < 0)
                     r[3] = {};
                 r[7].ud[0] = get(w.edHelpY);
                 r[2].ud[0] = sx(word(call, kWindow + 8));
                 r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
                 r[3].ud[0] = get(w.edHelpX);
-                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                word(call, kHelpPlaces) = r[2].uw[0];
+                word(call, kHelpPlaces) = r[3].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1);
                 word(call, kHelpPlaces + 4) = r[7].uw[0];
                 r[2].ud[0] = sx(r[3].uw[0] + 0xb4);
                 word(call, kHelpPlaces + 8) = r[2].uw[0];
@@ -338,11 +333,8 @@ namespace dc::game
         World &w = world();
         w.edHelpIconX = 0, w.edHelpIconY = 0;
         r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(word(call, kWindow + 8));
-        r[2].ud[0] = sx(r[3].uw[0] * 40);
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-        r[2].ud[0] = sx(0x140 - r[3].uw[0]);
-        w.edHelpX = static_cast<int32_t>(r[2].uw[0]);
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, kWindow + 8) * 40) >> 1));
+        w.edHelpX = static_cast<int32_t>(0x140 - r[3].uw[0]);
         r[2].ud[0] = 0x17c;
         w.edHelpY = 0x17c;
         r[2].ud[0] = r[4].ud[0] != 0 ? 1 : 0;
@@ -462,8 +454,7 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x10);
         std::memcpy(&r[2], at(call.ram, 0x266fa0, 16), 16);
         std::memcpy(at(call.ram, call.sp() + 0x10, 16), &r[2], 16);
-        r[2].ud[0] = sx(r[4].uw[0] + 0x64);
-        word(call, call.sp() + 0x10) = r[2].uw[0];
+        word(call, call.sp() + 0x10) = r[4].uw[0] + 0x64;
         r[2].ud[0] = 0xc8;
         if (sd(r[4].ud[0]) >= 0)
             r[2].ud[0] = 0xc9;

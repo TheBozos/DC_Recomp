@@ -200,12 +200,8 @@ namespace dc::game
     damaged:
         if (r[2].ud[0] != 0)
             r[16].ud[0] = sx(r[16].uw[0] << 1);
-        r[3].ud[0] = sx(world().nowWeaponHave);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 8)));
-        f[0] = r[3].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpWord(call, -0x7bec);
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, world().nowWeaponHave + 8)));
+        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7bec), bozo::ps2f::fromInt(r[3].uw[0]));
         r[3].ud[0] = 0x3fc00000;
         f[0] = 0x3fc00000; // 1.5f
         f[20] = bozo::fsub(call.ctx, f[0], f[1]);
@@ -259,8 +255,7 @@ namespace dc::game
         btActStatus(call.ram).motion = 0xb;
         if (r[17].ud[0] != 0)
             goto aimed;
-        r[2].ud[0] = sx(world().dunPlayerChara);
-        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, world().dunPlayerChara));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = sx(0x1dc2f98);
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -301,12 +296,10 @@ namespace dc::game
     copied:
         f[0] = local(0x50);
         f[1] = local(0x40);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        local(0x50) = f[0];
+        local(0x50) = bozo::fadd(call.ctx, f[0], f[1]);
         f[0] = local(0x54);
         f[2] = local(0x44);
-        f[0] = bozo::fadd(call.ctx, f[0], f[2]);
-        local(0x54) = f[0];
+        local(0x54) = bozo::fadd(call.ctx, f[0], f[2]);
         f[0] = local(0x58);
         f[3] = local(0x48);
         f[0] = bozo::fadd(call.ctx, f[0], f[3]);
@@ -315,10 +308,8 @@ namespace dc::game
         if (r[3].ud[0] != 0)
         {
             r[1].ud[0] = 0x1dc0000;
-            f[0] = bozo::fsub(call.ctx, btActStatus(call.ram).tipX, f[1]);
-            local(0x60) = f[0];
-            f[0] = bozo::fsub(call.ctx, btActStatus(call.ram).tipY, f[2]);
-            local(0x64) = f[0];
+            local(0x60) = bozo::fsub(call.ctx, btActStatus(call.ram).tipX, f[1]);
+            local(0x64) = bozo::fsub(call.ctx, btActStatus(call.ram).tipY, f[2]);
             f[0] = bozo::fsub(call.ctx, btActStatus(call.ram).tipZ, f[3]);
             local(0x68) = f[0];
         }
@@ -330,15 +321,13 @@ namespace dc::game
             w.ozumondEffectStarted = 1;
         }
         w.ozumondEffectTimer += 1;
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.ozumondEffectTimer));
-        r[3].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 10 ? 1 : 0;
+        r[3].ud[0] = static_cast<int64_t>(sx(static_cast<uint32_t>(w.ozumondEffectTimer))) < 10 ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
             w.ozumondEffectTimer = 0;
             if (r[17].ud[0] == 0)
             {
-                r[2].ud[0] = sx(world().dunPlayerChara);
-                r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
+                r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, world().dunPlayerChara));
                 r[2].ud[0] = 0x1dc0000;
                 r[5].ud[0] = sx(0x1dc2f98);
                 if (call.callGuest(8, 0x128700, 0x1dbdf80)) // CFrame::SearchFrame
@@ -365,8 +354,7 @@ namespace dc::game
             w.ozumondShotStarted = 1;
         }
         w.ozumondShotTimer += 1;
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.ozumondShotTimer));
-        r[3].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 10 ? 1 : 0;
+        r[3].ud[0] = static_cast<int64_t>(sx(static_cast<uint32_t>(w.ozumondShotTimer))) < 10 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto checked;
         w.ozumondShotTimer = 0;
@@ -554,8 +542,7 @@ namespace dc::game
         r[3].ud[0] = 0xb;
         r[1].ud[0] = 0x1dc0000;
         btActStatus(call.ram).motion = 0xb;
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.ozumondHTimer) + 1);
-        w.ozumondHTimer = static_cast<int32_t>(r[3].uw[0]);
+        w.ozumondHTimer = static_cast<int32_t>(static_cast<uint32_t>(w.ozumondHTimer) + 1);
         r[3].ud[0] = sd(sx(static_cast<uint32_t>(w.ozumondHTimer))) < 10 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto checked;
@@ -568,8 +555,7 @@ namespace dc::game
     sounded:
         if (r[18].ud[0] != 0)
             goto aimed;
-        r[2].ud[0] = sx(world().dunPlayerChara);
-        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, world().dunPlayerChara));
         r[2].ud[0] = 0x1dc0000;
         r[5].ud[0] = sx(0x1dc2f98);
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -687,8 +673,7 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         auto framePos = [&](uint32_t at, uint32_t ret) {
-            r[2].ud[0] = sx(world().dunPlayerChara);
-            r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, world().dunPlayerChara));
             r[2].ud[0] = 0x1dc0000;
             r[5].ud[0] = sx(0x1dc2f98);
             r[6].ud[0] = sx(call.sp() + at);
@@ -770,8 +755,7 @@ namespace dc::game
         {
             r[2].ud[0] = 0xb;
             btActStatus(call.ram).motion = 0xb;
-            r[2].ud[0] = sx(static_cast<uint32_t>(w.ozumondFTimer) + 1);
-            w.ozumondFTimer = static_cast<int32_t>(r[2].uw[0]);
+            w.ozumondFTimer = static_cast<int32_t>(static_cast<uint32_t>(w.ozumondFTimer) + 1);
             r[2].ud[0] = sd(sx(static_cast<uint32_t>(w.ozumondFTimer))) < 8 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
@@ -894,8 +878,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1aed40, 0x1dbe6a8))
             return;
     moved:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.ozumondFTimer) + 1);
-        w.ozumondFTimer = static_cast<int32_t>(r[2].uw[0]);
+        w.ozumondFTimer = static_cast<int32_t>(static_cast<uint32_t>(w.ozumondFTimer) + 1);
         r[2].ud[0] = sd(sx(static_cast<uint32_t>(w.ozumondFTimer))) < 30 ? 1 : 0;
         if (r[2].ud[0] == 0)
         {

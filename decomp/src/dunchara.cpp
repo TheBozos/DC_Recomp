@@ -198,11 +198,8 @@ namespace dc::game
         // The file's size at sp + at rounded up to 64 bytes, in 16-byte units, allocated.
         const auto alloc = [&](uint32_t at, uint32_t ret) {
             r[2].ud[0] = sx(local(at));
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 6));
-            r[2].ud[0] = sx(r[2].uw[0] + 1);
-            r[2].ud[0] = sx(r[2].uw[0] << 6);
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-            local(at) = r[2].uw[0];
+            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 6) + 1) << 6);
+            local(at) = static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4);
             r[2].ud[0] = 0x1f00000;
             r[4].ud[0] = sx(kEffects);
             r[5].ud[0] = sx(local(at));
@@ -343,11 +340,7 @@ namespace dc::game
         r[16] = {};
         goto animeTest;
     anime:
-        r[2].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
+        r[3].ud[0] = sx(((((r[16].uw[0] << 2) + r[16].uw[0]) << 1) + r[16].uw[0]) << 3);
         r[2].ud[0] = sx(0x1f05040);
         r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         if (call.callGuest(8, 0x1670d0, 0x1dba4ec)) // CTexAnimeData::Initialize
@@ -456,8 +449,7 @@ namespace dc::game
         }
     charaFaced:
         r[1].ud[0] = 0x1ea0000;
-        r[2].ud[0] = sx(word(call, kChara + 0xbc));
-        world().dunMainChara = r[2].uw[0];
+        world().dunMainChara = word(call, kChara + 0xbc);
         r[2].ud[0] = 5;
         if (r[21].ud[0] == r[2].ud[0])
         {
@@ -529,10 +521,9 @@ namespace dc::game
     rubyDone:
         r[1].ud[0] = 0x1f00000;
         r[4].ud[0] = sx(charaModelBuffer(call.ram).used);
-        r[3].ud[0] = sx(r[4].uw[0] << 4);
         r[1].ud[0] = 0x1f00000;
         r[2].ud[0] = sx(charaModelBuffer(call.ram).base);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[3].ud[0] = sx(r[2].uw[0] + (r[4].uw[0] << 4));
         r[2].ud[0] = sx(0x33450 - r[4].uw[0]);
         r[1].ud[0] = 0x1f00000;
         weaponModelBuffer(call.ram).base = r[3].uw[0];
@@ -576,9 +567,7 @@ namespace dc::game
         {
             r[2].ud[0] = 0x1dc0000;
             r[3].ud[0] = 0x1dc3110;
-            r[2].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
             {
                 const uint32_t target = r[2].uw[0];
                 if (call.checkpoint(8, target))
@@ -621,8 +610,7 @@ namespace dc::game
             }
             r[3].ud[0] = sx(r[5].uw[0] << 2);
             r[2].ud[0] = 0x1dc0000;
-            r[2].ud[0] = 0x1dc21fc;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x1dc21fcu + r[3].uw[0]);
             r[2].ud[0] = sx(word(call, r[2].uw[0]));
             goto L1dba224;
         L1dba0ec:
@@ -634,12 +622,8 @@ namespace dc::game
             r[2].ud[0] = 0xaa8;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
             r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
-            r[2].ud[0] = sx(r[3].uw[0] << 5);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 3);
-            r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[4].uw[0] + r[3].uw[0]) + 0x4340)));
+            r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[5].uw[0]);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
             r[4] = {};
             r[1].ud[0] = 0x1dc0000;
@@ -706,8 +690,7 @@ namespace dc::game
             }
             r[3].ud[0] = sx(r[4].uw[0] << 2);
             r[2].ud[0] = 0x1dc0000;
-            r[2].ud[0] = 0x1dc2214;
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(0x1dc2214u + r[3].uw[0]);
             r[2].ud[0] = sx(word(call, r[2].uw[0]));
         }
         else
@@ -734,8 +717,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        r[3].ud[0] = sx(w.nowWeaponHave);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[3].uw[0])));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, w.nowWeaponHave)));
         r[3].ud[0] = 5;
         if (r[6].ud[0] == r[3].ud[0])
         {
@@ -773,23 +755,19 @@ namespace dc::game
                 r[1].ud[0] = sd(r[6].ud[0]) < 6 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    r[2].ud[0] = sx(r[6].uw[0] << 1);
-                    r[3].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+                    r[3].ud[0] = sx((r[6].uw[0] << 1) + r[6].uw[0]);
                     r[2].ud[0] = 0x1dc0000;
-                    r[2].ud[0] = 0x1dc2812;
-                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[2].ud[0] = sx(0x1dc2812u + r[3].uw[0]);
                     r[2].ud[0] = byte(call, r[2].uw[0]);
                     r[7].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
                     r[17].ud[0] = r[7].ud[0] & 0xff;
                     r[2].ud[0] = 0x1dc0000;
-                    r[2].ud[0] = 0x1dc2811;
-                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[2].ud[0] = sx(0x1dc2811u + r[3].uw[0]);
                     r[2].ud[0] = byte(call, r[2].uw[0]);
                     r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
                     r[16].ud[0] = r[6].ud[0] & 0xff;
                     r[2].ud[0] = 0x1dc0000;
-                    r[2].ud[0] = 0x1dc2810;
-                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[2].ud[0] = sx(0x1dc2810u + r[3].uw[0]);
                     r[2].ud[0] = byte(call, r[2].uw[0]);
                     r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
                     r[2].ud[0] = r[3].ud[0] & 0xff;
@@ -836,9 +814,8 @@ namespace dc::game
                     }
                     else
                     {
-                        r[3].ud[0] = sx(r[16].uw[0] >> 1);
                         r[2].ud[0] = r[16].ud[0] & 0x1;
-                        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
+                        r[3].ud[0] = sx(r[16].uw[0] >> 1) | r[2].ud[0];
                         f[0] = r[3].uw[0];
                         f[1] = bozo::ps2f::fromInt(f[0]);
                         f[1] = bozo::fadd(call.ctx, f[1], f[1]);
@@ -860,9 +837,8 @@ namespace dc::game
                     }
                     else
                     {
-                        r[3].ud[0] = sx(r[17].uw[0] >> 1);
                         r[2].ud[0] = r[17].ud[0] & 0x1;
-                        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
+                        r[3].ud[0] = sx(r[17].uw[0] >> 1) | r[2].ud[0];
                         f[0] = r[3].uw[0];
                         f[1] = bozo::ps2f::fromInt(f[0]);
                         f[1] = bozo::fadd(call.ctx, f[1], f[1]);

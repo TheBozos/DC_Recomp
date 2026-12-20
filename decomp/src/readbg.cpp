@@ -158,14 +158,8 @@ namespace dc::game
         r[2] = {};
         goto L13ecb0;
     L13ec80:
-        r[2].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x1cc0000;
-        r[2].ud[0] = 0x1cbb0c0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x1cbb0c0u + (((((r[4].uw[0] << 2) + r[4].uw[0]) << 3) - r[4].uw[0]) << 2));
         r[3].ud[0] = sx(word(call, r[2].uw[0]));
         if (r[3].ud[0] == 0) r[2].ud[0] = 0;
     L13ecb0:

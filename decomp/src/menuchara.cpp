@@ -198,11 +198,7 @@ namespace dc::game
     textures:
         // The character's data follows the pack's (its size rounded down to 16, then 16 more).
         r[16].ud[0] = sx(word(call, r[18].uw[0] + 0x8c));
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x90));
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[2].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-        r[18].ud[0] = sx(r[2].uw[0] + 0x10);
+        r[18].ud[0] = sx((r[16].uw[0] + (static_cast<uint32_t>(static_cast<int32_t>(word(call, r[18].uw[0] + 0x90)) >> 4) << 4)) + 0x10);
         r[6].ud[0] = sx(r[17].uw[0] + 1);
         r[4].ud[0] = sx(call.sp() + 0x40);
         r[2].ud[0] = 0x2a0000;
@@ -291,8 +287,7 @@ namespace dc::game
         }
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[5].uw[0]};
         *Ptr<uint64_t>{call.ram, r[4].uw[0]} = r[2].ud[0];
-        r[2].ud[0] = sx(r[17].uw[0] << 4);
-        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[3].ud[0] = sx((r[17].uw[0] << 4) + call.sp());
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = sx(kChara);
         r[5].ud[0] = sx(r[3].uw[0] + 0xf0);
@@ -303,8 +298,7 @@ namespace dc::game
         if (call.callGuest(8, 0x20def0, 0x20e4a8)) // SetNowCharaMotionNo
             return;
     moving:
-        r[2].ud[0] = sx(r[17].uw[0] * 12);
-        r[3].ud[0] = sx(r[2].uw[0] + call.sp());
+        r[3].ud[0] = sx((r[17].uw[0] * 12) + call.sp());
         r[2].ud[0] = 0x1d90000;
         r[4].ud[0] = sx(kChara);
         r[5].ud[0] = sx(r[3].uw[0] + 0x150);
@@ -372,12 +366,8 @@ namespace dc::game
                 return;
         read:
             word(call, call.sp() + 0x1c) = r[2].uw[0];
-            r[2].ud[0] = sx(word(call, call.sp() + 0x1c));
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-            r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[2].ud[0] = sx(w.charaChangeBuffer);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] + 0x10);
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x1c)) >> 4) << 4);
+            r[2].ud[0] = sx((w.charaChangeBuffer + r[3].uw[0]) + 0x10);
             w.charaChangeBuffer = r[2].uw[0];
         }
         r[2].ud[0] = sx(w.charaChangeBuffer);
@@ -425,10 +415,7 @@ namespace dc::game
         };
         // The size read (sp + 0xEC) rounded up to a quadword past s1.
         const auto past = [&] {
-            r[2].ud[0] = sx(word(call, call.sp() + 0xec));
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-            r[2].ud[0] = sx(r[2].uw[0] + 1);
-            r[2].ud[0] = sx(r[2].uw[0] << 4);
+            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xec)) >> 4) + 1) << 4);
             r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
         };
         switch (call.from)
@@ -586,11 +573,9 @@ namespace dc::game
         // The buffer past the last read: its start plus the size rounded down to 16 bytes, plus 16.
         const auto past = [&](uint32_t start) {
             r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, call.sp() + 0xdc});
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-            r[3].ud[0] = sx(r[2].uw[0] << 4);
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
             r[2].ud[0] = sx(start);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] + 0x10);
+            r[2].ud[0] = sx((r[2].uw[0] + r[3].uw[0]) + 0x10);
             return r[2].uw[0];
         };
         switch (call.from)
@@ -664,15 +649,11 @@ namespace dc::game
             r[4].ud[0] = sx(world().dunStatus);
             r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x4340}));
-            r[2].ud[0] = sx(r[3].uw[0] << 5);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[3].ud[0] = sx(r[2].uw[0] << 3);
+            r[3].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);
             r[2].ud[0] = 0xaa8;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-            r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = sx(0x293960 + r[3].uw[0]);
+            r[4].ud[0] = sx((r[4].uw[0] + r[2].uw[0]) + r[3].uw[0]);
+            r[2].ud[0] = sx(0x293960 + (r[16].uw[0] << 2));
             r[3].ud[0] = sx(word(call, r[2].uw[0]));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[4].uw[0] + 0x450c}));
             r[7].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
@@ -732,12 +713,8 @@ namespace dc::game
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x4340}));
             r[2].ud[0] = 0xaa8;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-            r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x450c);
-            r[2].ud[0] = sx(r[3].uw[0] << 5);
-            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 3);
-            r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+            r[5].ud[0] = sx((r[5].uw[0] + r[2].uw[0]) + 0x450c);
+            r[2].ud[0] = sx(r[5].uw[0] + (((r[3].uw[0] << 5) - r[3].uw[0]) << 3));
             r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x16}));
             if (call.callGuest(8, 0x1dba060, 0x20e85c)) // Get_Main_EffectPtr (the dun overlay)
                 return;
@@ -856,12 +833,8 @@ namespace dc::game
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x4340}));
         r[2].ud[0] = 0xaa8;
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x450c);
-        r[2].ud[0] = sx(r[3].uw[0] << 5);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+        r[5].ud[0] = sx((r[5].uw[0] + r[2].uw[0]) + 0x450c);
+        r[2].ud[0] = sx(r[5].uw[0] + (((r[3].uw[0] << 5) - r[3].uw[0]) << 3));
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x16}));
         if (call.callGuest(8, 0x1dba060, 0x20d0f4)) // Get_Main_EffectPtr (the dun overlay)
             return;
@@ -971,8 +944,7 @@ namespace dc::game
     L20e558:
         r[3].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x293bd0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+        r[2].ud[0] = sx(0x293bd0u + r[3].uw[0]);
         r[4] = r[17];
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x1052f0, 0x20e578)) // strcat

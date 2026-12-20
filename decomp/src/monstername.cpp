@@ -105,8 +105,7 @@ namespace dc::game
         goto test1;
     slots1:
         r[3].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[2].ud[0] = sx((r[4].uw[0] << 2) + r[18].uw[0]);
         word(call, r[2].uw[0] + 0x16e0) = 0xffffffff;
         r[4].ud[0] = sx(r[4].uw[0] + 1);
     test1:
@@ -120,8 +119,7 @@ namespace dc::game
         r[3] = {};
         goto test2;
     slots2:
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[2].ud[0] = sx((r[3].uw[0] << 2) + r[18].uw[0]);
         word(call, r[2].uw[0] + 0x1708) = 0;
         r[3].ud[0] = sx(r[3].uw[0] + 1);
     test2:
@@ -147,8 +145,7 @@ namespace dc::game
         goto test3;
     slots3:
         r[3].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = sx(r[4].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+        r[2].ud[0] = sx((r[4].uw[0] << 3) + r[18].uw[0]);
         word(call, r[2].uw[0] + 0x1750) = 0xffffffff;
         word(call, r[2].uw[0] + 0x1754) = 0xffffffff;
         r[4].ud[0] = sx(r[4].uw[0] + 1);
@@ -166,10 +163,8 @@ namespace dc::game
             return;
     preset:
         r[3].ud[0] = 0x1a;
-        r[2].ud[0] = sx(w.monsterNameMes);
-        DC_FIELD(ClsMes, fontTexture, call.ram, r[2].uw[0]) = 0x1a;
-        r[2].ud[0] = sx(w.monsterNameMes);
-        DC_FIELD(ClsMes, glyphBuf, call.ram, r[2].uw[0]) = r[16].uw[0];
+        DC_FIELD(ClsMes, fontTexture, call.ram, w.monsterNameMes) = 0x1a;
+        DC_FIELD(ClsMes, glyphBuf, call.ram, w.monsterNameMes) = r[16].uw[0];
         r[3].ud[0] = 1;
         r[2].ud[0] = sx(w.monsterNameMes);
         DC_FIELD(ClsMes, maxRows, call.ram, r[2].uw[0]) = 1;
@@ -191,10 +186,8 @@ namespace dc::game
     monster:
         if (r[2].ud[0] != 0)
         {
-            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
-            r[3].ud[0] = 0 < r[3].ud[0] ? 1 : 0;
-            r[3].ud[0] = r[3].ud[0] ^ 1;
-            r[3].ud[0] = r[3].ud[0] & 0xff;
+            r[3].ud[0] = 0 < sx(word(call, r[2].uw[0] + 0x20)) ? 1 : 0;
+            r[3].ud[0] = (r[3].ud[0] ^ 1) & 0xff;
             w.monsterNameDraw = static_cast<int16_t>(r[3].uw[0]);
         }
         w.monsterName2 = 0;
@@ -251,12 +244,8 @@ namespace dc::game
         if (r[6].ud[0] == 0)
             return;
         r[7].ud[0] = sx(DC_FIELD(ClsMes, cols, call.ram, r[6].uw[0]));
-        r[3].ud[0] = sx(r[7].uw[0] << 3);
-        r[3].ud[0] = sx(r[3].uw[0] - r[7].uw[0]);
-        r[3].ud[0] = r[3].ud[0] << 33;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(r[3].ud[0]) >> 33);
-        r[3].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
-        DC_FIELD(ClsMes, x, call.ram, r[6].uw[0]) = r[3].uw[0];
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(sx((r[7].uw[0] << 3) - r[7].uw[0]) << 33) >> 33);
+        DC_FIELD(ClsMes, x, call.ram, r[6].uw[0]) = r[4].uw[0] - r[3].uw[0];
         r[3].ud[0] = r[5].ud[0] & 1;
         if (sd(r[5].ud[0]) < 0 && r[3].ud[0] != 0)
             r[3].ud[0] = sx(r[3].uw[0] - 2);

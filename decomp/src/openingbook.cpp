@@ -113,9 +113,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x2a0000;
                 r[3].ud[0] = sx(0x29f720);
-                r[2].ud[0] = sx(r[4].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
                 const uint32_t target = r[2].uw[0];
                 if (call.checkpoint(8, target))
                     return;
@@ -196,12 +194,8 @@ namespace dc::game
                         return;
                 loaded:
                     // The menu buffer: past the file's data (its size rounded down to 16), 16 more, aligned.
-                    r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x90));
-                    r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-                    r[3].ud[0] = sx(r[2].uw[0] << 4);
-                    r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x8c));
-                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x10);
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[17].uw[0] + 0x90)) >> 4) << 4);
+                    r[2].ud[0] = sx((word(call, r[17].uw[0] + 0x8c) + r[3].uw[0]) + 0x10);
                     wd.openingBookBuffer = static_cast<int32_t>(r[2].uw[0]);
                     r[4].ud[0] = sx(static_cast<uint32_t>(wd.openingBookBuffer));
                     if (call.callGuest(8, kMenuCalcBufAlignment, 0x23d058))
@@ -217,16 +211,13 @@ namespace dc::game
                 message:
                     // The message window: its place, size and defaults.
                     r[17] = r[2];
-                    r[2].ud[0] = 0x46;
-                    word1(call, kMes, 0x2368) = r[2].uw[0];
-                    r[2].ud[0] = 0xa;
-                    word1(call, kMes, 0x236c) = r[2].uw[0];
+                    word1(call, kMes, 0x2368) = 0x46u;
+                    word1(call, kMes, 0x236c) = 0xau;
                     word1(call, kMes, 0x2370) = 0;
                     word1(call, kMes, 0x2374) = 0;
                     word1(call, kMes, 0x2378) = 0;
                     word1(call, kMes, 0x23e0) = 0;
-                    r[2].ud[0] = 1;
-                    word1(call, kMes, 0x23e4) = r[2].uw[0];
+                    word1(call, kMes, 0x23e4) = 1u;
                     fu[0] = word1(call, kMes, 0x23f8);
                     word1(call, kMes, 0x23f4) = fu[0];
                     word1(call, kMes, 0x23fc) = 0;
@@ -283,8 +274,7 @@ namespace dc::game
                     }
                     word1(call, kMes, 0x3a78) = 0;
                     word1(call, kMes, 0x3a7c) = 0;
-                    r[2].ud[0] = 1;
-                    word1(call, kMes, 0x3a80) = r[2].uw[0];
+                    word1(call, kMes, 0x3a80) = 1u;
                     word1(call, kMes, 0x3a84) = 0;
                     r[2].ud[0] = sx(0xffffffffu);
                     word1(call, kMes, 0x3a88) = r[2].uw[0];
@@ -305,8 +295,7 @@ namespace dc::game
                         r[5].ud[0] = sx(r[4].uw[0] << 3);
                         r[2].ud[0] = kMes;
                         r[2].ud[0] = sx(kMes + 0x3aa0);
-                        r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
-                        word(call, r[2].uw[0]) = r[3].uw[0];
+                        word(call, r[2].uw[0] + r[5].uw[0]) = r[3].uw[0];
                         r[2].ud[0] = kMes;
                         r[2].ud[0] = sx(kMes + 0x3aa4);
                         r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
@@ -324,8 +313,7 @@ namespace dc::game
                     r[2].ud[0] = 1;
                     word1(call, kMes, 0x3a14) = r[2].uw[0];
                     word1(call, kMes, 0x3a1c) = r[2].uw[0];
-                    r[2].ud[0] = 0x28;
-                    word1(call, kMes, 0x2360) = r[2].uw[0];
+                    word1(call, kMes, 0x2360) = 0x28u;
                     r[2].ud[0] = 3;
                     word1(call, kMes, 0x2364) = r[2].uw[0];
                     if (call.callGuest(8, kGetMenuLangFlag, 0x23d294))
@@ -338,11 +326,9 @@ namespace dc::game
                         r[2].ud[0] = sx(r[2].uw[0] - 1);
                         word1(call, kMes, 0x2358) = r[2].uw[0];
                     }
-                    r[2].ud[0] = 0x1a;
-                    word1(call, kMes, 0x3a9c) = r[2].uw[0];
+                    word1(call, kMes, 0x3a9c) = 0x1au;
                     r[2].ud[0] = 0x1d00000;
-                    r[2].ud[0] = sx(0x1cf8c40);
-                    word1(call, kMes, 0x3b00) = r[2].uw[0];
+                    word1(call, kMes, 0x3b00) = 0x1cf8c40u;
                     r[2].ud[0] = kMes;
                     r[4].ud[0] = sx(kMes + 0x2350);
                     r[5] = r[17];
@@ -365,8 +351,7 @@ namespace dc::game
                     *at(call.ram, r[4].uw[0] + 6, 1) = static_cast<uint8_t>(r[2].uw[0]);
                     r[2].ud[0] = sx(r[18].uw[0] + sp());
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*at(call.ram, r[2].uw[0] + 0x68, 1))));
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x12c);
-                    word1(call, kMes, 0x2354) = r[2].uw[0];
+                    word1(call, kMes, 0x2354) = r[2].uw[0] + 0x12c;
                     r[2].ud[0] = sx(0xffffffffu);
                     word1(call, kMes, 0x3a0c) = r[2].uw[0];
                     r[2].ud[0] = kMes;
@@ -382,8 +367,7 @@ namespace dc::game
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = sh(half1(call, kTimer));
-                r[2].ud[0] = sx(r[2].uw[0] - 1);
-                half1(call, kTimer) = static_cast<int16_t>(r[2].uw[0]);
+                half1(call, kTimer) = static_cast<int16_t>(r[2].uw[0] - 1);
                 r[2].ud[0] = sh(half1(call, kTimer));
                 if (sd(r[2].ud[0]) <= 0)
                     half1(call, kTimer) = 0;
@@ -398,10 +382,8 @@ namespace dc::game
 
             fadeIn:
                 r[2].ud[0] = sh(half1(call, kAlpha));
-                r[2].ud[0] = sx(r[2].uw[0] + 2);
-                half1(call, kAlpha) = static_cast<int16_t>(r[2].uw[0]);
-                r[2].ud[0] = sh(half1(call, kAlpha));
-                r[2].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
+                half1(call, kAlpha) = static_cast<int16_t>(r[2].uw[0] + 2);
+                r[2].ud[0] = sd(sh(half1(call, kAlpha))) < 128 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = 0x80;
@@ -413,15 +395,13 @@ namespace dc::game
 
                 fadeOut:
                     r[2].ud[0] = sh(half1(call, kAlpha));
-                    r[2].ud[0] = sx(r[2].uw[0] - 2);
-                    half1(call, kAlpha) = static_cast<int16_t>(r[2].uw[0]);
+                    half1(call, kAlpha) = static_cast<int16_t>(r[2].uw[0] - 2);
                     r[2].ud[0] = sh(half1(call, kAlpha));
                     if (sd(r[2].ud[0]) <= 0)
                     {
                         half1(call, kAlpha) = 0;
                         r[2].ud[0] = sh(half1(call, kPage));
-                        r[2].ud[0] = sx(r[2].uw[0] + 1);
-                        half1(call, kPage) = static_cast<int16_t>(r[2].uw[0]);
+                        half1(call, kPage) = static_cast<int16_t>(r[2].uw[0] + 1);
                         r[2].ud[0] = sh(half1(call, kPage));
                         r[5].ud[0] = sx(r[2].uw[0] + 0x64);
                         r[2].ud[0] = kMes;
@@ -444,8 +424,7 @@ namespace dc::game
                         {
                             r[2].ud[0] = 3;
                             half1(call, kStep) = 3;
-                            r[2].ud[0] = sh(half1(call, kPage));
-                            r[2].ud[0] = sd(r[2].ud[0]) < 11 ? 1 : 0;
+                            r[2].ud[0] = sd(sh(half1(call, kPage))) < 11 ? 1 : 0;
                             if (r[2].ud[0] == 0)
                             {
                                 r[2].ud[0] = 4;

@@ -49,9 +49,8 @@ namespace dc::game
         if (call.callGuest(8, 0x105568, 0x1bc4e0)) // strcpy
             return;
     copied:
-        r[2].ud[0] = sx(static_cast<uint32_t>(world().dungeonMap));
         r[1].ud[0] = 0x1dd0000;
-        mainDungeonMap(call.ram).mapNumber = r[2].uw[0];
+        mainDungeonMap(call.ram).mapNumber = static_cast<uint32_t>(world().dungeonMap);
         r[2].ud[0] = 1;
         call.close(0x20, saves);
     }
@@ -170,8 +169,7 @@ namespace dc::game
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x40);
-                r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x1bc198))
                     return;
             }
@@ -262,8 +260,7 @@ namespace dc::game
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x30);
-                r[25].ud[0] = sx(word(call, r[4].uw[0] + 0xa0));
-                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x58));
                 if (call.callGuest(8, r[25].uw[0], 0x1bc2a8))
                     return;
             }
@@ -295,9 +292,8 @@ namespace dc::game
     DC_ROUTINE(0x1bc300, "_SET_URA_DUNGEON__FP12RS_STACKDATAi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = 2;
         r[1].ud[0] = 0x1d50000;
-        btEventInfo(call.ram).request = r[2].uw[0];
+        btEventInfo(call.ram).request = 2;
         r[2].ud[0] = 1;
         return;
     }
@@ -390,9 +386,8 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
             r[1].ud[0] = 0x1d50000;
-            btEventInfo(call.ram).entranceResultPtr = r[2].uw[0];
+            btEventInfo(call.ram).entranceResultPtr = word(call, r[4].uw[0] + 0x4);
             r[1].ud[0] = 0x1d50000;
             btEventInfo(call.ram).request = r[3].uw[0];
             r[2].ud[0] = 1;
@@ -425,9 +420,8 @@ namespace dc::game
             if (call.callGuest(8, 0x1b7640, 0x1bc458)) // BtBattleMusic_Stop
                 return;
         L1bc458:
-            r[2].ud[0] = 6;
             r[1].ud[0] = 0x1d50000;
-            btEventInfo(call.ram).request = r[2].uw[0];
+            btEventInfo(call.ram).request = 6;
             r[2].ud[0] = 1;
         }
         call.close(0x10, saves);
@@ -438,9 +432,8 @@ namespace dc::game
     DC_ROUTINE(0x1bc480, "_GO_DUNGEON__FP12RS_STACKDATAi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = 4;
         r[1].ud[0] = 0x1d50000;
-        btEventInfo(call.ram).request = r[2].uw[0];
+        btEventInfo(call.ram).request = 4;
         r[2].ud[0] = 1;
         return;
     }

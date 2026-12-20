@@ -52,8 +52,7 @@ namespace dc::game
         call.open(0x40, saves);
         r[17] = r[4];
         r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[4].uw[0]));
-        r[2].ud[0] = sx(r[4].uw[0] + r[3].uw[0] * 36);
-        r[16].ud[0] = sx(r[2].uw[0] + 0x4d4);
+        r[16].ud[0] = sx((r[4].uw[0] + r[3].uw[0] * 36) + 0x4d4);
         r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[4].uw[0]));
         if (r[2].ud[0] == 0)
         {
@@ -106,8 +105,7 @@ namespace dc::game
                     goto searching;
                 }
                 info(0) = r[4].uw[0];
-                r[2].ud[0] = sx(word(call, call.sp() + 0x3c));
-                info(0x20) = r[2].uw[0];
+                info(0x20) = word(call, call.sp() + 0x3c);
                 r[3].ud[0] = sx(word(call, call.sp() + 0x3c));
                 r[2].ud[0] = sx(0xfffffffeu);
                 if (r[3].ud[0] == r[2].ud[0])
@@ -244,10 +242,7 @@ namespace dc::game
         // The file's 12-byte entry (this + index * 12): r2.
         const auto entry = [&] {
             r[3].ud[0] = sx(static_cast<uint32_t>(w.mcDirFile));
-            r[2].ud[0] = sx(r[3].uw[0] << 1);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[16].uw[0]);
         };
         switch (call.from)
         {
@@ -308,9 +303,7 @@ namespace dc::game
         {
             r[2].ud[0] = 0x2a0000;
             r[3].ud[0] = sx(0x29e730);
-            r[2].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
             const uint32_t target = r[2].uw[0];
             if (call.checkpoint(8, target))
                 return;
@@ -454,8 +447,7 @@ namespace dc::game
                             }
                             r[3].ud[0] = sx(self(0xe4));
                             r[2].ud[0] = sx(local(0xa8));
-                            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                            self(0xe4) = r[2].uw[0];
+                            self(0xe4) = r[3].uw[0] + r[2].uw[0];
                             r[2].ud[0] = 0x2a0000;
                             r[4].ud[0] = sx(0x29e6f0);
                             r[5].ud[0] = sx(self(0xe8));
@@ -463,8 +455,7 @@ namespace dc::game
                                 return;
                         iconSaid:
                             r[3].ud[0] = sx(self(0xe4));
-                            r[2].ud[0] = sx(self(0xe8));
-                            r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(self(0xe8))) ? 1 : 0;
                             if (r[2].ud[0] != 0)
                                 goto zero;
                             r[4].ud[0] = sx(self(0xc8));
@@ -547,11 +538,9 @@ namespace dc::game
                                         }
                                         r[3].ud[0] = sx(self(0xe4));
                                         r[2].ud[0] = sx(local(0xa8));
-                                        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                                        self(0xe4) = r[2].uw[0];
+                                        self(0xe4) = r[3].uw[0] + r[2].uw[0];
                                         r[3].ud[0] = sx(self(0xe4));
-                                        r[2].ud[0] = sx(self(0xe8));
-                                        r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                                        r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(self(0xe8))) ? 1 : 0;
                                         if (r[2].ud[0] != 0)
                                             goto zero;
                                         r[4].ud[0] = sx(self(0xc8));
@@ -595,8 +584,7 @@ namespace dc::game
                                                 default: break;
                                                 }
                                                 // The next file, or done after the third.
-                                                r[2].ud[0] = sx(static_cast<uint32_t>(w.mcDirFile));
-                                                r[2].ud[0] = sx(r[2].uw[0] + 1);
+                                                r[2].ud[0] = sx(static_cast<uint32_t>(w.mcDirFile) + 1);
                                                 w.mcDirFile = static_cast<int32_t>(r[2].uw[0]);
                                                 r[3].ud[0] = sx(static_cast<uint32_t>(w.mcDirFile));
                                                 r[1].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
@@ -605,10 +593,7 @@ namespace dc::game
                                                     r[2].ud[0] = 1;
                                                     goto out;
                                                 }
-                                                r[2].ud[0] = sx(r[3].uw[0] << 1);
-                                                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                                                r[2].ud[0] = sx(r[2].uw[0] << 2);
-                                                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                                                r[2].ud[0] = sx((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[16].uw[0]);
                                                 r[4].ud[0] = sx(self(0));
                                                 r[5].ud[0] = 1;
                                                 r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x4b0));
@@ -766,10 +751,8 @@ namespace dc::game
         if (call.callGuest(8, 0x213db0, 0x2136a4)) // CMemoryCardAccess::SetVersion
             return;
     L2136a4:
-        r[2].ud[0] = 1;
-        DC_FIELD(CMemoryCardAccess, funcNo, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = 0x3d;
-        DC_FIELD(CMemoryCardAccess, wordE0, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(CMemoryCardAccess, funcNo, call.ram, r[16].uw[0]) = 1;
+        DC_FIELD(CMemoryCardAccess, wordE0, call.ram, r[16].uw[0]) = 0x3d;
         DC_FIELD(CMemoryCardAccess, step, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CMemoryCardAccess, saveImage, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CMemoryCardAccess, readBuffer, call.ram, r[16].uw[0]) = 0;
@@ -890,9 +873,7 @@ namespace dc::game
         {
             r[2].ud[0] = 0x2a0000;
             r[3].ud[0] = 0x29e600;
-            r[2].ud[0] = sx(r[5].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[3].uw[0]));
             {
                 const uint32_t target = r[2].uw[0];
                 if (call.checkpoint(8, target))
@@ -1061,11 +1042,7 @@ namespace dc::game
         call.open(0x180, saves);
         r[17] = r[4];
         r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[4].uw[0]));
-        r[2].ud[0] = sx(r[3].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-        r[16].ud[0] = sx(r[2].uw[0] + 0x4d4);
+        r[16].ud[0] = sx((r[4].uw[0] + (((r[3].uw[0] << 3) + r[3].uw[0]) << 2)) + 0x4d4);
         r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[4].uw[0]));
         r[2].ud[0] = 3;
         if (r[3].ud[0] == r[2].ud[0])
@@ -1100,8 +1077,7 @@ namespace dc::game
                     return;
             L214130:
                 word(call, r[16].uw[0] + 0x10) = 0;
-                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]));
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]) + 0x1);
                 DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]) = r[2].uw[0];
                 goto L214308;
             }
@@ -1125,8 +1101,7 @@ namespace dc::game
         L214184:
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]));
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]) + 0x1);
                 DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]) = r[2].uw[0];
                 goto L214308;
             }
@@ -1195,8 +1170,7 @@ namespace dc::game
             L214280:
                 if (r[2].ud[0] == 0)
                 {
-                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]));
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]) + 0x1);
                     DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]) = r[2].uw[0];
                     goto L214308;
                 }
@@ -1225,8 +1199,7 @@ namespace dc::game
                             goto L21430c;
                         }
                     }
-                    r[2].ud[0] = sx(word(call, call.sp() + 0x17c));
-                    word(call, r[16].uw[0] + 0x1c) = r[2].uw[0];
+                    word(call, r[16].uw[0] + 0x1c) = word(call, call.sp() + 0x17c);
                     r[2].ud[0] = 1;
                     goto L21430c;
                 }
@@ -1357,8 +1330,7 @@ namespace dc::game
         if (call.callGuest(8, 0x105568, 0x213ae4)) // strcpy
             return;
     L213ae4:
-        r[2].ud[0] = 0x14;
-        DC_FIELD(CMemoryCardAccess, iconOffsLF, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(CMemoryCardAccess, iconOffsLF, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0x14);
         r[2].ud[0] = 0x60;
         DC_FIELD(CMemoryCardAccess, iconTransRate, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(r[16].uw[0] + 0xfc);
@@ -1492,8 +1464,7 @@ namespace dc::game
         if (call.callGuest(8, 0x11e700, 0x214954)) // sceMcSync
             return;
     L214954:
-        r[2].ud[0] = sx(word(call, call.sp() + 0x1b8));
-        DC_FIELD(CMemoryCardAccess, fd, call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(CMemoryCardAccess, fd, call.ram, r[16].uw[0]) = word(call, call.sp() + 0x1b8);
         r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fd, call.ram, r[16].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0x20);
         r[2].ud[0] = 0x760000;
@@ -1876,13 +1847,8 @@ namespace dc::game
         call.open(0x90, saves);
         r[20] = r[4];
         r[19] = r[5];
-        r[2].ud[0] = sx(r[5].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] - r[19].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-        r[17].ud[0] = sx(r[2].uw[0] + 0x51c);
-        r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[4].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+        r[17].ud[0] = sx((r[4].uw[0] + (((r[5].uw[0] << 3) - r[19].uw[0]) << 3)) + 0x51c);
+        r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[4].uw[0]) - 0x1);
         r[3].ud[0] = r[2].ud[0] & 0x3;
         if (sd(r[2].ud[0]) < 0)
         {
@@ -1930,8 +1896,7 @@ namespace dc::game
             L21557c:
                 if (r[2].ud[0] == 0)
                 {
-                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x1);
                     DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
                     goto L2159fc;
                 }
@@ -1968,9 +1933,7 @@ namespace dc::game
                     return;
             L21560c:
                 word(call, r[17].uw[0]) = 0;
-                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
-                r[2].ud[0] = sx(r[2].uw[0] + 0x3);
-                DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
+                DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x3;
                 r[2].ud[0] = 1;
                 goto L215a00;
             L215628:
@@ -1997,8 +1960,7 @@ namespace dc::game
         L215674:
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x1);
                 DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
                 goto L2159fc;
             }
@@ -2033,8 +1995,7 @@ namespace dc::game
                 r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, waitCount, call.ram, r[20].uw[0]));
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, waitCount, call.ram, r[20].uw[0]) + 0x1);
                     DC_FIELD(CMemoryCardAccess, waitCount, call.ram, r[20].uw[0]) = r[2].uw[0];
                     r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, waitCount, call.ram, r[20].uw[0]));
                     r[1].ud[0] = sd(r[2].ud[0]) < 101 ? 1 : 0;
@@ -2051,8 +2012,7 @@ namespace dc::game
                     L215734:
                         if (r[2].ud[0] == 0)
                         {
-                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x1);
                             DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
                             goto L2159fc;
                         }
@@ -2060,13 +2020,10 @@ namespace dc::game
                         goto L215a00;
                     }
                 }
-                r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[20].uw[0]));
-                r[2].ud[0] = sx(word(call, call.sp() + 0x8c));
-                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[20].uw[0]) + word(call, call.sp() + 0x8c));
                 DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[20].uw[0]) = r[2].uw[0];
                 r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[20].uw[0]));
-                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[20].uw[0]));
-                r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[20].uw[0]))) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
                     r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fd, call.ram, r[20].uw[0]));
@@ -2075,8 +2032,7 @@ namespace dc::game
                 L21578c:
                     if (r[2].ud[0] == 0)
                     {
-                        r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
-                        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                        r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x1);
                         DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
                         goto L2159fc;
                     }
@@ -2124,8 +2080,7 @@ namespace dc::game
                             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                             r[18].ud[0] = sx(r[18].uw[0] + 0x1);
                         L215840:
-                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[20].uw[0]));
-                            r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                            r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[20].uw[0]))) ? 1 : 0;
                             if (r[2].ud[0] != 0)
                             {
                                 if (call.checkpoint(32, 0x215810))
@@ -2149,11 +2104,9 @@ namespace dc::game
                         L215880:
                             if (r[2].ud[0] != 0)
                             {
-                                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
-                                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x1);
                                 DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
-                                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
-                                word(call, r[18].uw[0] + 0xc) = r[2].uw[0];
+                                word(call, r[18].uw[0] + 0xc) = DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]);
                                 DC_MEMBER(CMemoryCardAccess, errorFileNo, call.ram, r[18].uw[0] + 0x8) = r[19].uw[0];
                                 r[2].ud[0] = 1;
                                 DC_MEMBER(CMemoryCardAccess, errorKind, call.ram, r[18].uw[0]) = r[2].uw[0];
@@ -2165,12 +2118,9 @@ namespace dc::game
                         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                         if (r[1].ud[0] != 0)
                         {
-                            r[2].ud[0] = 3;
-                            word(call, r[18].uw[0]) = r[2].uw[0];
-                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fileNo, call.ram, r[20].uw[0]));
-                            word(call, r[18].uw[0] + 0x8) = r[2].uw[0];
-                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                            word(call, r[18].uw[0]) = 3;
+                            word(call, r[18].uw[0] + 0x8) = DC_FIELD(CMemoryCardAccess, fileNo, call.ram, r[20].uw[0]);
+                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x1);
                             DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
                             r[2].ud[0] = 0x2a0000;
                             r[4].ud[0] = 0x29e7c0;
@@ -2180,8 +2130,7 @@ namespace dc::game
                             r[2].ud[0] = 1;
                             goto L215a00;
                         }
-                        r[2].ud[0] = 1;
-                        word(call, r[17].uw[0]) = r[2].uw[0];
+                        word(call, r[17].uw[0]) = 1;
                         r[2].ud[0] = sx(r[19].uw[0] + 0x1);
                         word(call, r[17].uw[0] + 0x4) = r[2].uw[0];
                         r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
@@ -2202,8 +2151,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x157bb0, 0x215948)) // CSaveData::GetPlayTime
                             return;
                     L215948:
-                        f[0] = r[2].uw[0];
-                        f[0] = bozo::ps2f::fromInt(f[0]);
+                        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
                         word(call, r[17].uw[0] + 0x28) = f[0];
                         r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
                         if (call.callGuest(8, 0x1581e0, 0x215964)) // CSaveData::GetDngStatus
@@ -2240,8 +2188,7 @@ namespace dc::game
                             return;
                     L2159c0:
                         r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x34));
-                        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                        word(call, r[17].uw[0] + 0x34) = r[2].uw[0];
+                        word(call, r[17].uw[0] + 0x34) = r[3].uw[0] + r[2].uw[0];
                         r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x34));
                         r[1].ud[0] = sd(r[2].ud[0]) < 10000 ? 1 : 0;
                         if (r[1].ud[0] == 0)
@@ -2249,8 +2196,7 @@ namespace dc::game
                             r[2].ud[0] = 0x270f;
                             word(call, r[17].uw[0] + 0x34) = r[2].uw[0];
                         }
-                        r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]));
-                        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                        r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x1);
                         DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];
                         r[2].ud[0] = 1;
                         goto L215a00;
@@ -2330,8 +2276,7 @@ namespace dc::game
         L2168b8:
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[16].uw[0]));
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[16].uw[0]) + 0x1);
                 DC_FIELD(CMemoryCardAccess, step, call.ram, r[16].uw[0]) = r[2].uw[0];
                 goto L216968;
             }
@@ -2358,8 +2303,7 @@ namespace dc::game
                     r[2].ud[0] = sx(word(call, call.sp() + 0x68));
                     if (sd(r[2].ud[0]) >= 0)
                         goto L21695c;
-                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, waitCount, call.ram, r[16].uw[0]));
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, waitCount, call.ram, r[16].uw[0]) + 0x1);
                     DC_FIELD(CMemoryCardAccess, waitCount, call.ram, r[16].uw[0]) = r[2].uw[0];
                     r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, waitCount, call.ram, r[16].uw[0]));
                     r[1].ud[0] = sd(r[2].ud[0]) < 121 ? 1 : 0;
@@ -2408,9 +2352,7 @@ namespace dc::game
         {
             r[3].ud[0] = 0x2a0000;
             r[3].ud[0] = 0x29e8b0;
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(word(call, (r[2].uw[0] << 2) + r[3].uw[0]));
             switch (r[2].uw[0]) // a jump table
             {
             case 0x216a2c: goto L216a2c;
@@ -2547,8 +2489,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[17].ud[0]) < -10 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
-            r[2].ud[0] = 7;
-            word(call, r[16].uw[0]) = r[2].uw[0];
+            word(call, r[16].uw[0]) = 7;
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = 0x29e980;
             r[5] = r[17];
@@ -2569,8 +2510,7 @@ namespace dc::game
                 return;
         L216b90:
             word(call, r[16].uw[0] + 0x4) = r[2].uw[0];
-            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]));
-            word(call, r[16].uw[0] + 0xc) = r[2].uw[0];
+            word(call, r[16].uw[0] + 0xc) = DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]);
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = 0x29e9c0;
             r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
@@ -2658,8 +2598,7 @@ namespace dc::game
             r[2].ud[0] = sx(word(call, call.sp() + 0x24));
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[16].uw[0]));
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[16].uw[0]) + 0x1);
                 DC_FIELD(CMemoryCardAccess, step, call.ram, r[16].uw[0]) = r[2].uw[0];
                 goto L216d38;
             }
@@ -2698,11 +2637,7 @@ namespace dc::game
                             goto L216d38;
                     }
                     r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[16].uw[0]));
-                    r[2].ud[0] = sx(r[3].uw[0] << 3);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[2].ud[0] = sx(r[2].uw[0] << 2);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-                    word(call, r[2].uw[0] + 0x4dc) = 0;
+                    word(call, ((((r[3].uw[0] << 3) + r[3].uw[0]) << 2) + r[16].uw[0]) + 0x4dc) = 0;
                     r[2].ud[0] = 1;
                     goto L216d3c;
                 }
@@ -2782,8 +2717,7 @@ namespace dc::game
     L216f88:
         r[19] = r[2];
         word(call, call.sp() + 0x60) = r[20].uw[0];
-        r[2].ud[0] = 0x28;
-        word(call, call.sp() + 0x64) = r[2].uw[0];
+        word(call, call.sp() + 0x64) = 0x28;
         r[2].ud[0] = 0x20;
         word(call, call.sp() + 0x68) = r[2].uw[0];
         word(call, call.sp() + 0x6c) = r[2].uw[0];
@@ -2868,8 +2802,7 @@ namespace dc::game
         f[20] = bozo::fmul(call.ctx, f[0], f[12]);
         f[21] = bozo::fmul(call.ctx, f[0], f[13]);
         r[17].ud[0] = sx(r[20].uw[0] + 0x18);
-        f[0] = r[17].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[0] = bozo::ps2f::fromInt(r[17].uw[0]);
         f[12] = bozo::fadd(call.ctx, f[0], f[21]);
         if (call.callGuest(8, 0x1110b0, 0x2170ac)) // fptosi
             return;
@@ -2931,8 +2864,7 @@ namespace dc::game
                 return;
         L21717c:
             r[21].ud[0] = sx(r[21].uw[0] + 0x18);
-            r[2].ud[0] = 0x30;
-            word(call, call.sp() + 0x100) = r[2].uw[0];
+            word(call, call.sp() + 0x100) = 0x30;
             word(call, call.sp() + 0x104) = 0;
             r[2].ud[0] = 0x18;
             word(call, call.sp() + 0x108) = r[2].uw[0];
@@ -2953,8 +2885,7 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x2171d0)) // DrawMenu2DSprite
                 return;
         L2171d0:
-            r[2].ud[0] = 0x30;
-            word(call, call.sp() + 0x120) = r[2].uw[0];
+            word(call, call.sp() + 0x120) = 0x30;
             r[2].ud[0] = 0x18;
             word(call, call.sp() + 0x124) = r[2].uw[0];
             word(call, call.sp() + 0x128) = r[2].uw[0];
@@ -3000,15 +2931,13 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x217278)) // DrawMenu2DSprite
                 return;
         L217278:
-            f[0] = r[21].uw[0];
-            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[0] = bozo::ps2f::fromInt(r[21].uw[0]);
             f[12] = bozo::fadd(call.ctx, f[0], f[20]);
             if (call.callGuest(8, 0x1110b0, 0x217290)) // fptosi
                 return;
         L217290:
             r[21] = r[2];
-            r[2].ud[0] = 0x48;
-            word(call, call.sp() + 0x160) = r[2].uw[0];
+            word(call, call.sp() + 0x160) = 0x48;
             word(call, call.sp() + 0x164) = 0;
             r[2].ud[0] = 0x18;
             word(call, call.sp() + 0x168) = r[2].uw[0];
@@ -3024,8 +2953,7 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x2172d4)) // DrawMenu2DSprite
                 return;
         L2172d4:
-            r[2].ud[0] = 0x48;
-            word(call, call.sp() + 0x180) = r[2].uw[0];
+            word(call, call.sp() + 0x180) = 0x48;
             r[2].ud[0] = 0x18;
             word(call, call.sp() + 0x184) = r[2].uw[0];
             word(call, call.sp() + 0x188) = r[2].uw[0];
@@ -3045,10 +2973,8 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x217320)) // DrawMenu2DSprite
                 return;
         L217320:
-            r[2].ud[0] = 0x48;
-            word(call, call.sp() + 0x1a0) = r[2].uw[0];
-            r[2].ud[0] = 0x30;
-            word(call, call.sp() + 0x1a4) = r[2].uw[0];
+            word(call, call.sp() + 0x1a0) = 0x48;
+            word(call, call.sp() + 0x1a4) = 0x30;
             r[2].ud[0] = 0x18;
             word(call, call.sp() + 0x1a8) = r[2].uw[0];
             word(call, call.sp() + 0x1ac) = r[2].uw[0];
@@ -3132,11 +3058,8 @@ namespace dc::game
             word(call, call.sp() + 0xc4) = r[21].uw[0];
             word(call, call.sp() + 0xc8) = r[3].uw[0];
             word(call, call.sp() + 0xcc) = r[2].uw[0];
-            r[2].ud[0] = sx(r[17].uw[0] << 2);
-            r[3].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 2);
+            r[3].ud[0] = sx((r[17].uw[0] << 2) + r[17].uw[0]);
+            r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 2);
             r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
             r[4] = r[18];
             r[5].ud[0] = sx(call.sp() + 0xc0);
@@ -3146,12 +3069,10 @@ namespace dc::game
                 return;
         L21748c:
             word(call, call.sp() + 0xf0) = r[20].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x16);
-            word(call, call.sp() + 0xf4) = r[2].uw[0];
+            word(call, call.sp() + 0xf4) = r[19].uw[0] + 0x16;
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0xf8) = r[3].uw[0];
-            r[2].ud[0] = 0x14;
-            word(call, call.sp() + 0xfc) = r[2].uw[0];
+            word(call, call.sp() + 0xfc) = 0x14;
             word(call, call.sp() + 0xe0) = r[22].uw[0];
             word(call, call.sp() + 0xe4) = r[16].uw[0];
             word(call, call.sp() + 0xe8) = r[3].uw[0];
@@ -3165,8 +3086,7 @@ namespace dc::game
                 return;
         L2174d4:
             word(call, call.sp() + 0x110) = r[20].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x2a);
-            word(call, call.sp() + 0x114) = r[2].uw[0];
+            word(call, call.sp() + 0x114) = r[19].uw[0] + 0x2a;
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0x118) = r[3].uw[0];
             r[2].ud[0] = 0x16;
@@ -3183,11 +3103,9 @@ namespace dc::game
                 return;
         L217518:
             r[22].ud[0] = sx(r[22].uw[0] + 0x18);
-            r[2].ud[0] = sx(r[20].uw[0] + 0x16);
-            word(call, call.sp() + 0x130) = r[2].uw[0];
+            word(call, call.sp() + 0x130) = r[20].uw[0] + 0x16;
             word(call, call.sp() + 0x134) = r[19].uw[0];
-            r[2].ud[0] = 0x10;
-            word(call, call.sp() + 0x138) = r[2].uw[0];
+            word(call, call.sp() + 0x138) = 0x10;
             r[2].ud[0] = 0x16;
             word(call, call.sp() + 0x13c) = r[2].uw[0];
             word(call, call.sp() + 0x120) = r[22].uw[0];
@@ -3201,14 +3119,10 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x217560)) // DrawMenu2DSprite
                 return;
         L217560:
-            r[2].ud[0] = sx(r[20].uw[0] + 0x16);
-            word(call, call.sp() + 0x150) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x16);
-            word(call, call.sp() + 0x154) = r[2].uw[0];
-            r[2].ud[0] = 0x10;
-            word(call, call.sp() + 0x158) = r[2].uw[0];
-            r[2].ud[0] = 0x14;
-            word(call, call.sp() + 0x15c) = r[2].uw[0];
+            word(call, call.sp() + 0x150) = r[20].uw[0] + 0x16;
+            word(call, call.sp() + 0x154) = r[19].uw[0] + 0x16;
+            word(call, call.sp() + 0x158) = 0x10;
+            word(call, call.sp() + 0x15c) = 0x14;
             word(call, call.sp() + 0x140) = r[22].uw[0];
             word(call, call.sp() + 0x144) = r[16].uw[0];
             word(call, call.sp() + 0x148) = r[23].uw[0];
@@ -3221,12 +3135,9 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x2175ac)) // DrawMenu2DSprite
                 return;
         L2175ac:
-            r[2].ud[0] = sx(r[20].uw[0] + 0x16);
-            word(call, call.sp() + 0x170) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x2a);
-            word(call, call.sp() + 0x174) = r[2].uw[0];
-            r[2].ud[0] = 0x10;
-            word(call, call.sp() + 0x178) = r[2].uw[0];
+            word(call, call.sp() + 0x170) = r[20].uw[0] + 0x16;
+            word(call, call.sp() + 0x174) = r[19].uw[0] + 0x2a;
+            word(call, call.sp() + 0x178) = 0x10;
             r[2].ud[0] = 0x16;
             word(call, call.sp() + 0x17c) = r[2].uw[0];
             word(call, call.sp() + 0x160) = r[22].uw[0];
@@ -3241,8 +3152,7 @@ namespace dc::game
                 return;
         L2175f4:
             r[22].ud[0] = sx(r[22].uw[0] + r[23].uw[0]);
-            r[2].ud[0] = sx(r[20].uw[0] + 0x26);
-            word(call, call.sp() + 0x190) = r[2].uw[0];
+            word(call, call.sp() + 0x190) = r[20].uw[0] + 0x26;
             word(call, call.sp() + 0x194) = r[19].uw[0];
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0x198) = r[3].uw[0];
@@ -3259,14 +3169,11 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x21763c)) // DrawMenu2DSprite
                 return;
         L21763c:
-            r[2].ud[0] = sx(r[20].uw[0] + 0x26);
-            word(call, call.sp() + 0x1b0) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x16);
-            word(call, call.sp() + 0x1b4) = r[2].uw[0];
+            word(call, call.sp() + 0x1b0) = r[20].uw[0] + 0x26;
+            word(call, call.sp() + 0x1b4) = r[19].uw[0] + 0x16;
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0x1b8) = r[3].uw[0];
-            r[2].ud[0] = 0x14;
-            word(call, call.sp() + 0x1bc) = r[2].uw[0];
+            word(call, call.sp() + 0x1bc) = 0x14;
             word(call, call.sp() + 0x1a0) = r[22].uw[0];
             word(call, call.sp() + 0x1a4) = r[16].uw[0];
             word(call, call.sp() + 0x1a8) = r[3].uw[0];
@@ -3279,10 +3186,8 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x217688)) // DrawMenu2DSprite
                 return;
         L217688:
-            r[2].ud[0] = sx(r[20].uw[0] + 0x26);
-            word(call, call.sp() + 0x1d0) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 0x2a);
-            word(call, call.sp() + 0x1d4) = r[2].uw[0];
+            word(call, call.sp() + 0x1d0) = r[20].uw[0] + 0x26;
+            word(call, call.sp() + 0x1d4) = r[19].uw[0] + 0x2a;
             r[3].ud[0] = 0x18;
             word(call, call.sp() + 0x1d8) = r[3].uw[0];
             r[2].ud[0] = 0x16;
@@ -3334,31 +3239,24 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x70);
         lq(call.ram, r[7].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
-        f[0] = world().cursorVibeCnt;
-        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::ps2f::fromInt(world().cursorVibeCnt);
         f[0] = gpWord(call, -0x7e4c);
         f[12] = bozo::fmul(call.ctx, f[0], f[1]);
         if (call.callGuest(8, 0x11d6b0, 0x216dec)) // cosf
             return;
     L216dec:
         r[2].ud[0] = 0x40e00000;
-        f[1] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = r[20].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[20] = bozo::fadd(call.ctx, f[0], f[1]);
-        f[0] = world().cursorVibeCnt;
-        f[1] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, r[2].uw[0], f[0]);
+        f[20] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(r[20].uw[0]), f[1]);
+        f[1] = bozo::ps2f::fromInt(world().cursorVibeCnt);
         f[0] = gpWord(call, -0x7e48);
         f[12] = bozo::fmul(call.ctx, f[0], f[1]);
         if (call.callGuest(8, 0x11d8a0, 0x216e24)) // sinf
             return;
     L216e24:
         r[2].ud[0] = 0x40a00000;
-        f[1] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = r[19].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        f[1] = bozo::fmul(call.ctx, r[2].uw[0], f[0]);
+        f[0] = bozo::ps2f::fromInt(r[19].uw[0]);
         f[21] = bozo::fadd(call.ctx, f[0], f[1]);
         r[20].ud[0] = sx(word(call, call.sp() + 0x7c));
         r[19].ud[0] = sx(word(call, call.sp() + 0x78));

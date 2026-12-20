@@ -933,7 +933,7 @@ namespace dc::game
         if (call.from == 0x174af8)
             goto done;
         call.open(0x10, {{31, 0}});
-        r[5].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = get(world().editMapInfo);
         if (call.callGuest(8, kStrcpy, 0x174af8))
             return;
@@ -978,8 +978,8 @@ namespace dc::game
         {
             call.open(0x70, saves);
             r[20] = r[4];
-            r[16].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0x18)));
-            word(call, call.sp() + 0x60) = word(call, word(call, r[4].uw[0]));
+            r[16].ud[0] = sx(word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x18)));
+            word(call, call.sp() + 0x60) = word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
             r[17].ud[0] = sx(call.sp() + 0x64);
             word(call, r[17].uw[0]) = word(call, word(call, r[4].uw[0] + 4));
             r[2].ud[0] = sx(word(call, r[4].uw[0] + 8));
@@ -1209,7 +1209,7 @@ namespace dc::game
         r[16].ud[0] = sx((w.editMapInfo + r[3].uw[0]) + 0x17cd0);
         r[2].ud[0] = sx(r[4].uw[0] + 1);
         w.editMapWaterSurfaces = static_cast<int32_t>(r[2].uw[0]);
-        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
         r[4] = r[16];
         if (call.callGuest(8, kStrcpy, 0x17583c))
             return;
@@ -1935,7 +1935,7 @@ namespace dc::game
     DC_ROUTINE(0x176df0, "CommandTIME_TABLE_NO__FPPv", leaf, none)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = sx(word(call, r[3].uw[0]));
         if (sd(r[4].ud[0]) < 0)
             r[4] = {};
@@ -1956,7 +1956,7 @@ namespace dc::game
         case 0x176e94: goto copy;
         default: break;
         }
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[6].ud[0] = sx(word(call, r[3].uw[0]));
         if (sd(r[6].ud[0]) < 0)
             return;
@@ -2186,7 +2186,7 @@ namespace dc::game
         r[16].ud[0] = sx((w.editMapInfo + r[4].uw[0] * 100) + 0x17b40);
         r[2].ud[0] = sx(r[4].uw[0] + 1);
         w.editMapMotionParts = static_cast<int32_t>(r[2].uw[0]);
-        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
         r[4] = r[16];
         if (call.callGuest(8, kStrcpy, 0x1772c4))
             return;
@@ -2427,7 +2427,7 @@ namespace dc::game
     DC_ROUTINE(0x1741d0, "test__FPPv", leaf, v0)
     {
         auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, word(call, r[4].uw[0])));
+        r[2].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
         return;
     }
 

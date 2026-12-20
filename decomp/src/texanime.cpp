@@ -122,7 +122,7 @@ namespace dc::game
         if (call.from)
             goto done;
         call.open(0x10, saves);
-        w.texAnimeGroup = as(word(call, word(call, r[4].uw[0])));
+        w.texAnimeGroup = as(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
         r[2].ud[0] = sx(word(call, word(call, r[4].uw[0] + 4)));
         {
             const bool on = r[2].ud[0] != 0;

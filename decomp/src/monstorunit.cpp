@@ -11145,7 +11145,7 @@ namespace dc::game
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
             DC_MEMBER(MonsterSlot, collisionWidth, call.ram, r[1].uw[0] - 0x1be8) = r[6].uw[0];
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            half(call, r[1].uw[0] - 0x1b9c) = static_cast<uint16_t>(0);
+            DC_MEMBER(MonsterSlot, half094, call.ram, r[1].uw[0] - 0x1b9c) = static_cast<uint16_t>(0);
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
             DC_MEMBER(MonsterSlot, muteki, call.ram, r[1].uw[0] - 0x1b98) = 0;
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
@@ -11206,13 +11206,13 @@ namespace dc::game
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
             DC_MEMBER(MonsterSlot, shadowFlag, call.ram, r[1].uw[0] - 0x1b5e) = static_cast<uint16_t>(r[8].uw[0]);
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] - 0x1ac0) = 0;
+            DC_MEMBER(MonsterSlot, vec170.x, call.ram, r[1].uw[0] - 0x1ac0) = 0;
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] - 0x1abc) = 0;
+            DC_MEMBER(MonsterSlot, vec170.y, call.ram, r[1].uw[0] - 0x1abc) = 0;
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] - 0x1ab8) = 0;
+            DC_MEMBER(MonsterSlot, vec170.z, call.ram, r[1].uw[0] - 0x1ab8) = 0;
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] - 0x1ab4) = r[7].uw[0];
+            DC_MEMBER(MonsterSlot, vec170.w, call.ram, r[1].uw[0] - 0x1ab4) = r[7].uw[0];
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
             DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0) = 0;
             r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);

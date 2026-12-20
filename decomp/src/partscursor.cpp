@@ -570,15 +570,15 @@ namespace dc::game
         {
         L1a2d38:
             r[1].ud[0] = sx(((r[6].uw[0] << 2) + r[4].uw[0]) + 0x20000u);
-            r[17].ud[0] = sx(word(call, r[1].uw[0] + 0x758));
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
+            r[17].ud[0] = sx(DC_MEMBER(CEditGround, peoplePoints[0], call.ram, r[1].uw[0] + 0x758));
+            r[3].ud[0] = sx(DC_FIELD(EdEventPoint, kind, call.ram, r[17].uw[0]));
             r[2].ud[0] = 1;
             if (r[3].ud[0] == r[2].ud[0])
             {
-                r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x20));
+                r[2].ud[0] = sx(DC_FIELD(EdEventPoint, value20, call.ram, r[17].uw[0]));
                 if (r[2].ud[0] == r[5].ud[0])
                 {
-                    r[18].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
+                    r[18].ud[0] = sx(DC_FIELD(EdEventPoint, object, call.ram, r[17].uw[0]));
                     r[5].ud[0] = sx(word(call, r[18].uw[0] + 0xf0));
                     if (sd(r[5].ud[0]) >= 0)
                     {
@@ -639,7 +639,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x128e30, 0x1a2e3c)) // CFrame::GetRotation
                         return;
                 L1a2e3c:
-                    f[1] = word(call, r[17].uw[0] + 0x54);
+                    f[1] = DC_FIELD(EdEventPoint, point.y, call.ram, r[17].uw[0]);
                     f[0] = word(call, call.sp() + 0x64);
                     f[12] = bozo::fadd(call.ctx, f[0], f[1]);
                     if (call.callGuest(8, 0x123be0, 0x1a2e50)) // AngleLimit

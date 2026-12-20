@@ -193,7 +193,7 @@ namespace dc::game
         r[16].ud[0] = sx((world().interiorInfo + r[3].uw[0]) + 0x3ec0);
         r[2].ud[0] = sx(r[4].uw[0] + 1);
         w.mapInfoWater = r[2].uw[0];
-        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
         r[4] = r[16];
         if (call.callGuest(8, kStrcpy, 0x1a0294))
             return;
@@ -832,9 +832,9 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         World &w = world();
-        DC_FIELD(InteriorInfo, ambientR, call.ram, w.interiorInfo) = word(call, word(call, r[4].uw[0]));
-        DC_FIELD(InteriorInfo, ambientG, call.ram, w.interiorInfo) = word(call, word(call, r[4].uw[0] + 0x4));
-        f[0] = word(call, word(call, r[4].uw[0] + 0x8));
+        DC_FIELD(InteriorInfo, ambientR, call.ram, w.interiorInfo) = word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
+        DC_FIELD(InteriorInfo, ambientG, call.ram, w.interiorInfo) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
+        f[0] = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x8));
         DC_FIELD(InteriorInfo, ambientB, call.ram, w.interiorInfo) = f[0];
         r[4].ud[0] = 0x43000000;
         r[3].ud[0] = sx(w.interiorInfo);
@@ -897,16 +897,16 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         World &w = world();
-        DC_FIELD(InteriorInfo, fogNear, call.ram, w.interiorInfo) = word(call, word(call, r[4].uw[0]));
-        DC_FIELD(InteriorInfo, fogFar, call.ram, w.interiorInfo) = word(call, word(call, r[4].uw[0] + 0x4));
-        r[5].ud[0] = byte(call, word(call, r[4].uw[0] + 0x8));
+        DC_FIELD(InteriorInfo, fogNear, call.ram, w.interiorInfo) = word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
+        DC_FIELD(InteriorInfo, fogFar, call.ram, w.interiorInfo) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
+        r[5].ud[0] = byte(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x8));
         DC_FIELD(InteriorInfo, fogR, call.ram, w.interiorInfo) = static_cast<uint8_t>(r[5].uw[0]);
-        r[5].ud[0] = byte(call, word(call, r[4].uw[0] + 0xc));
+        r[5].ud[0] = byte(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0xc));
         DC_FIELD(InteriorInfo, fogG, call.ram, w.interiorInfo) = static_cast<uint8_t>(r[5].uw[0]);
-        r[5].ud[0] = byte(call, word(call, r[4].uw[0] + 0x10));
+        r[5].ud[0] = byte(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x10));
         DC_FIELD(InteriorInfo, fogB, call.ram, w.interiorInfo) = static_cast<uint8_t>(r[5].uw[0]);
-        DC_FIELD(InteriorInfo, fog5, call.ram, w.interiorInfo) = word(call, word(call, r[4].uw[0] + 0x14));
-        f[0] = word(call, word(call, r[4].uw[0] + 0x18));
+        DC_FIELD(InteriorInfo, fog5, call.ram, w.interiorInfo) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x14));
+        f[0] = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x18));
         r[3].ud[0] = sx(w.interiorInfo);
         DC_FIELD(InteriorInfo, fog6, call.ram, r[3].uw[0]) = f[0];
         return;
@@ -918,9 +918,9 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         World &w = world();
-        DC_FIELD(InteriorInfo, bgColorR, call.ram, w.interiorInfo) = word(call, word(call, r[4].uw[0]));
-        DC_FIELD(InteriorInfo, bgColorG, call.ram, w.interiorInfo) = word(call, word(call, r[4].uw[0] + 0x4));
-        f[0] = word(call, word(call, r[4].uw[0] + 0x8));
+        DC_FIELD(InteriorInfo, bgColorR, call.ram, w.interiorInfo) = word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
+        DC_FIELD(InteriorInfo, bgColorG, call.ram, w.interiorInfo) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
+        f[0] = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x8));
         DC_FIELD(InteriorInfo, bgColorB, call.ram, w.interiorInfo) = f[0];
         r[4].ud[0] = 0x43000000;
         r[3].ud[0] = sx(w.interiorInfo);
@@ -934,7 +934,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         World &w = world();
-        f[0] = word(call, word(call, r[4].uw[0]));
+        f[0] = word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[3].ud[0] = sx(w.interiorInfo);
         DC_FIELD(InteriorInfo, projection, call.ram, r[3].uw[0]) = f[0];
         return;

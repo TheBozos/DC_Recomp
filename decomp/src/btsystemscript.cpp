@@ -4072,7 +4072,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                     {
                         r[4] = r[3];
                     }
-                    half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[4].uw[0]);
+                    DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                 }
             }
         }

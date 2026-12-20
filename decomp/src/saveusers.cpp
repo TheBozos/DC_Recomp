@@ -32,7 +32,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = sx(world().saveDataPtr + 0x10000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x2f94));
+        r[2].ud[0] = sx(DC_MEMBER(CSaveData, mardanCatches, call.ram, r[1].uw[0] + 0x2f94));
         return;
     }
 

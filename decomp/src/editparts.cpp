@@ -1825,12 +1825,12 @@ namespace dc::game
                 {
                     r[4].ud[0] = sx(world().editGround);
                     r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                    r[3].ud[0] = sx(DC_MEMBER(CEditGround, word20958, call.ram, r[1].uw[0] + 0x958));
+                    r[3].ud[0] = sx(DC_MEMBER(CEditGround, peoplePointCount, call.ram, r[1].uw[0] + 0x958));
                     r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                    DC_MEMBER(CEditGround, word20958, call.ram, r[1].uw[0] + 0x958) = r[3].uw[0] + 0x1;
+                    DC_MEMBER(CEditGround, peoplePointCount, call.ram, r[1].uw[0] + 0x958) = r[3].uw[0] + 0x1;
                     r[2].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    word(call, r[1].uw[0] + 0x758) = r[17].uw[0];
+                    DC_MEMBER(CEditGround, peoplePoints[0], call.ram, r[1].uw[0] + 0x758) = r[17].uw[0];
                     word(call, r[17].uw[0] + 0x14) = r[21].uw[0];
                 }
             L182f54:
@@ -6509,7 +6509,7 @@ namespace dc::game
         L1a58cc:
             r[2].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] + 0x740) = 0;
+            DC_MEMBER(CEditGround, word20740, call.ram, r[1].uw[0] + 0x740) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1a58e4:
             if (sd(r[16].ud[0]) > 0)
@@ -6540,7 +6540,7 @@ namespace dc::game
         L1a5938:
             r[2].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] + 0x758) = 0;
+            DC_MEMBER(CEditGround, peoplePoints[0], call.ram, r[1].uw[0] + 0x758) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1a5950:
             r[2].ud[0] = sd(r[16].ud[0]) < 128 ? 1 : 0;
@@ -6550,7 +6550,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[17].uw[0] + 0x20000u);
-        DC_MEMBER(CEditGround, word20958, call.ram, r[1].uw[0] + 0x958) = 0;
+        DC_MEMBER(CEditGround, peoplePointCount, call.ram, r[1].uw[0] + 0x958) = 0;
         r[1].ud[0] = sx(r[17].uw[0] + 0x20000u);
         DC_MEMBER(CEditGround, waterOff, call.ram, r[1].uw[0] + 0x95c) = 0;
         r[4] = r[17];
@@ -8836,7 +8836,7 @@ namespace dc::game
         r[1].ud[0] = sx(r[16].uw[0] + 0x20000u);
         DC_MEMBER(CEditGround, groundModelState, call.ram, r[1].uw[0] + 0x744) = 0;
         r[1].ud[0] = sx(r[16].uw[0] + 0x20000u);
-        DC_MEMBER(CEditGround, word20758, call.ram, r[1].uw[0] + 0x758) = 0;
+        DC_MEMBER(CEditGround, peoplePoints[0], call.ram, r[1].uw[0] + 0x758) = 0;
         r[1].ud[0] = sx(r[16].uw[0] + 0x20000u);
         DC_MEMBER(CEditGround, groundModel1, call.ram, r[1].uw[0] + 0x750) = 0;
         r[1].ud[0] = sx(r[16].uw[0] + 0x20000u);

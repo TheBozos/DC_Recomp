@@ -905,7 +905,7 @@ namespace dc::game
         call.open(0x10, saves);
         r[2].ud[0] = sx(world().saveDataPtr);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        r[5].ud[0] = sx(word(call, r[1].uw[0] + 0x2f94));
+        r[5].ud[0] = sx(DC_MEMBER(CSaveData, mardanCatches, call.ram, r[1].uw[0] + 0x2f94));
         if (call.callGuest(8, 0x1bb9c0, 0x1bd420)) // SetStack
             return;
     L1bd420:

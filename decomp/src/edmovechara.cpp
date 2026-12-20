@@ -3523,8 +3523,8 @@ namespace dc::game
                             r[1].ud[0] = 0x10000;
                             r[1].ud[0] = r[1].ud[0] | 0x2f94;
                             r[3].ud[0] = sx(world().saveDataPtr + r[1].uw[0]);
-                            r[2].ud[0] = sx(word(call, r[3].uw[0]) + 0x1);
-                            word(call, r[3].uw[0]) = r[2].uw[0];
+                            r[2].ud[0] = sx(DC_MEMBER(CSaveData, mardanCatches, call.ram, r[3].uw[0]) + 0x1);
+                            DC_MEMBER(CSaveData, mardanCatches, call.ram, r[3].uw[0]) = r[2].uw[0];
                             r[4].ud[0] = 1;
                             if (call.callGuest(8, 0x1f12c0, 0x16ce84)) // SetFishMardanGarayanNum
                                 return;

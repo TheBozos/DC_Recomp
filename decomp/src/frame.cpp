@@ -2024,9 +2024,9 @@ namespace dc::game
             r[2].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[18].uw[0]));
             if (r[2].ud[0] != 0)
             {
-                word(call, r[2].uw[0] + 0x240) = 0;
+                DC_FIELD(CFrame, matrixValid, call.ram, r[2].uw[0]) = 0;
                 r[3].ud[0] = sx(DC_FIELD(CFrameVu1, frame.child, call.ram, r[18].uw[0]));
-                r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x13c));
+                r[2].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[3].uw[0]));
                 if (r[2].ud[0] != 0)
                 {
                     goto L129740;

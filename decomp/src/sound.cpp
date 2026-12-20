@@ -758,7 +758,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         const uint32_t info = static_cast<uint32_t>(world().sndInfo);
-        r[5].ud[0] = sx(word(call, word(call, r[4].uw[0])));
+        r[5].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
         word(call, info) = r[5].uw[0];
         r[4].ud[0] = sx(word(call, word(call, r[4].uw[0] + 4)));
         r[3].ud[0] = sx(info);
@@ -770,7 +770,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         const uint32_t info = static_cast<uint32_t>(world().sndInfo);
-        r[5].ud[0] = sx(word(call, word(call, r[4].uw[0])));
+        r[5].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
         word(call, info + 8) = r[5].uw[0];
         r[4].ud[0] = sx(word(call, word(call, r[4].uw[0] + 4)));
         r[3].ud[0] = sx(info);

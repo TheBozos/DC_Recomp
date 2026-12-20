@@ -8876,7 +8876,7 @@ namespace dc::game
             }
             word(call, r[3].uw[0]) = 0;
             r[2].ud[0] = sx(DC_MEMBER(CDungeonEventData, event, call.ram, (r[20].uw[0] + r[18].uw[0]) + 0x1000));
-            f[21] = word(call, r[2].uw[0] + 0x18);
+            f[21] = DC_FIELD(CDungeonEvent, radius, call.ram, r[2].uw[0]);
             r[4].ud[0] = sx(call.sp() + 0x70);
             r[5].ud[0] = sx(call.sp() + 0x80);
             if (call.callGuest(8, 0x123590, 0x1ccec8)) // DistVector

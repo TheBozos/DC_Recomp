@@ -2173,6 +2173,20 @@ namespace dc::decomp
     static_assert(offsetof(CharaFootSound, frame) == 0x0);
     static_assert(offsetof(CharaFootSound, foot) == 0x8);
     static_assert(offsetof(CharaFootSound, motion) == 0xC);
+    // One of 16 records after a character's sound events (CCharacter + 0x1068, 20 bytes each): Initialize clears them
+    // (-1, -1.0f, 0); the character copies (memcheck's, the monster unit's) carry them; nothing else reads them.
+    struct CharaSlot1068
+    {
+        uint32_t id; // + 0x00: -1 from Initialize
+        uint32_t time; // + 0x04: -1.0f from Initialize (float bits)
+        uint32_t word08; // + 0x08
+        uint32_t word0C; // + 0x0C: 0 from Initialize
+        uint32_t word10; // + 0x10
+    };
+    static_assert(sizeof(CharaSlot1068) == 0x14);
+    static_assert(offsetof(CharaSlot1068, id) == 0x0);
+    static_assert(offsetof(CharaSlot1068, time) == 0x4);
+    static_assert(offsetof(CharaSlot1068, word0C) == 0xC);
     // A character's sound event on its motion (0x14 bytes; CCharacter's 32 from + 0xDE8: SetEvent fills a free one,
     // ClearEvent frees them, Step plays them): a typed view.
     struct CharaEvent
@@ -2312,8 +2326,10 @@ namespace dc::decomp
         uint32_t footSoundWait; // + 0xDE0: frames before the next foot sound (5 after one plays; counts down to 0)
         uint32_t eventsOn; // + 0xDE4: 1 while the motion's events play (EventEnable; 1 at reset)
         CharaEvent events[32]; // + 0xDE8: the sound events on the motion
-        uint8_t gap1068[0x148];
+        CharaSlot1068 slots1068[16]; // + 0x1068: records Initialize clears (-1, -1.0f, 0); no reader found
+        uint8_t gap11A8[0x8];
     };
+    static_assert(offsetof(CCharacter, slots1068) == 0x1068);
     static_assert(sizeof(CCharacter) == 0x11B0);
     static_assert(offsetof(CCharacter, scaleW) == 0x9C);
     static_assert(offsetof(CCharacter, rotAcceleration) == 0x80);
@@ -3280,7 +3296,10 @@ namespace dc::decomp
         uint32_t mainFrame; // + 0x0C: the part's main frame (CFrame *)
         uint16_t mainTurns; // + 0x10: the main frame's quarter turns (int16)
         uint16_t pointCount; // + 0x12: the points set (int16, up to 6): TEIGIMdsLoad adds one (its place a vector at + 0x20 + 16 i, a byte 2 at + 0x80 + i); DrawFire, DrawFireFreeStyle and DrawRaster loop over them
-        uint8_t gap014[0x7C];
+        uint8_t gap014[0xC];
+        FVector points[6]; // + 0x20: the points' places (TEIGIMdsLoad sets the next, pointCount of them; DrawFire, DrawFireFreeStyle and DrawRaster draw there)
+        uint8_t pointKinds[6]; // + 0x80: the points' kinds (byte; TEIGIMdsLoad puts 2)
+        uint8_t gap086[0xA];
         uint32_t waterSet; // + 0x90: 1 once TEIGIMdsLoad has set the part's water box (+ 0xA0 on); CheckHealingWater takes the part while it is set
         uint8_t gap094[0xC];
         FVector waterCorners[4]; // + 0xA0: the water box's four corners (TEIGIMdsLoad copies them in; CheckHealingWater tests the place against the first's x, y, z and the fourth's x, z)
@@ -3320,6 +3339,8 @@ namespace dc::decomp
     static_assert(offsetof(CDungeonParts, healZoneDepth) == 0x1A4);
     static_assert(offsetof(CDungeonParts, hasHealZone) == 0x1A8);
     static_assert(offsetof(CDungeonParts, half000) == 0x0);
+    static_assert(offsetof(CDungeonParts, points) == 0x20);
+    static_assert(offsetof(CDungeonParts, pointKinds) == 0x80);
     static_assert(offsetof(CDungeonParts, waterSet) == 0x90);
     static_assert(offsetof(CDungeonParts, waterCorners) == 0xA0);
     static_assert(offsetof(CDungeonParts, waterR) == 0xE0);
@@ -7871,18 +7892,41 @@ namespace dc::decomp
     static_assert(offsetof(CCollisionData, lastSet) == 0x3D80);
     // </view CCollisionData>
 
+    // <view Box3>
+    // A bounding box (CBox3<float>, 0x20 bytes: its largest corner then its smallest; CreateBBox grows it over the
+    // points given, or zeroes it for none).
+    struct Box3
+    {
+        uint32_t maxX; // + 0x00: the largest x (float bits)
+        uint32_t maxY; // + 0x04: the largest y (float bits)
+        uint32_t maxZ; // + 0x08: the largest z (float bits)
+        uint8_t gap00C[0x4];
+        uint32_t minX; // + 0x10: the smallest x (float bits)
+        uint32_t minY; // + 0x14: the smallest y (float bits)
+        uint32_t minZ; // + 0x18: the smallest z (float bits)
+        uint8_t gap01C[0x4];
+    };
+    static_assert(sizeof(Box3) == 0x20);
+    static_assert(offsetof(Box3, maxX) == 0x0);
+    static_assert(offsetof(Box3, maxY) == 0x4);
+    static_assert(offsetof(Box3, maxZ) == 0x8);
+    static_assert(offsetof(Box3, minX) == 0x10);
+    static_assert(offsetof(Box3, minY) == 0x14);
+    static_assert(offsetof(Box3, minZ) == 0x18);
+    // </view Box3>
+
     // <view CCollisionMDT>
     // A model's collision from MDT data (CCollisionMDT: a CCollision, its bounding box from + 0, with the MDT data and its polygons; src/collisionmdt.cpp, src/camera.cpp): a typed view.
     struct CCollisionMDT
     {
-        uint32_t bboxMaxX; // + 0x00: the bounding box's max x (float bits; the base CCollision's box, made by CreateBBox: max x, y, z at + 0..8, min x, y, z at + 0x10..0x18; PickUpNearPoly tests a box against it)
-        uint8_t gap004[0x2C];
+        Box3 bbox; // + 0x00: the bounding box (the base CCollision's, made by CreateBBox; PickUpNearPoly tests a box against it)
+        uint8_t gap020[0x10];
         uint32_t mdtData; // + 0x30: the collision's MDT data (0: every method returns 0; its + 0xC the vertex count, + 0x10 the vertices' offset, + 0x28 the polygon block's offset, that block's + 0x14 the polygon count)
         uint32_t polyList; // + 0x34: the polygons with their boxes (0x70 bytes each: a CCPoly's 0x50 bytes, then the box's two corners at + 0x50 and + 0x60), gathered by PickUpNearPoly(CCPoly *, const CBoxVu0 &)
         uint32_t polyCount; // + 0x38: the polygons at + 0x34
     };
     static_assert(sizeof(CCollisionMDT) == 0x3C);
-    static_assert(offsetof(CCollisionMDT, bboxMaxX) == 0x0);
+    static_assert(offsetof(CCollisionMDT, bbox) == 0x0);
     static_assert(offsetof(CCollisionMDT, mdtData) == 0x30);
     static_assert(offsetof(CCollisionMDT, polyList) == 0x34);
     static_assert(offsetof(CCollisionMDT, polyCount) == 0x38);
@@ -8318,15 +8362,14 @@ namespace dc::decomp
         uint32_t roadParts; // + 0x15F38: a table of CMapParts (0x2A0 bytes each; 0 by Initialize): SetRoadParts copies a road part's frames and bounds from it
         uint8_t gap15F3C[0x4];
         CMapParts moreParts[64]; // + 0x15F40: 64 more CMapParts (the constructor's second __construct_array of them)
-        uint8_t gap20740[0x4];
+        uint32_t word20740; // + 0x20740: 0 from Initialize (a loop over one entry)
         uint32_t groundModelState; // + 0x20744: 2 once LoadGroundData has loaded the ground models (0 from the constructor)
         uint32_t word20748; // + 0x20748: 1.0 from the constructor (float bits)
         uint32_t groundModel0; // + 0x2074C: a ground model LoadGroundData loads (LoadMDSFile; 0 for the maps it does not load them for)
         uint32_t groundModel1; // + 0x20750: a second ground model (as groundModel0)
         uint32_t groundModel2; // + 0x20754: a third ground model (as groundModel0)
-        uint32_t word20758; // + 0x20758: 0 from the constructor
-        uint8_t gap2075C[0x1FC];
-        uint32_t word20958; // + 0x20958: 0 from Initialize
+        uint32_t peoplePoints[128]; // + 0x20758: the event points villagers stand on (EdEventPoint *: LoadPTS adds those of kind 1, peoplePointCount of them; GetPeoplePos walks them; Initialize clears them)
+        uint32_t peoplePointCount; // + 0x20958: the points in peoplePoints (0 from Initialize; LoadPTS adds one)
         uint32_t waterOff; // + 0x2095C: set by the script's _DRAW_EDIT_WATER (its argument 0), 0 from Initialize: DrawWater and DrawRipple skip the water while it is set
     };
     static_assert(sizeof(CEditGround) == 0x20960);
@@ -8349,13 +8392,14 @@ namespace dc::decomp
     static_assert(offsetof(CEditGround, partsTable) == 0x15F30);
     static_assert(offsetof(CEditGround, riverParts) == 0x15F34);
     static_assert(offsetof(CEditGround, roadParts) == 0x15F38);
+    static_assert(offsetof(CEditGround, word20740) == 0x20740);
     static_assert(offsetof(CEditGround, groundModelState) == 0x20744);
     static_assert(offsetof(CEditGround, word20748) == 0x20748);
     static_assert(offsetof(CEditGround, groundModel0) == 0x2074C);
     static_assert(offsetof(CEditGround, groundModel1) == 0x20750);
     static_assert(offsetof(CEditGround, groundModel2) == 0x20754);
-    static_assert(offsetof(CEditGround, word20758) == 0x20758);
-    static_assert(offsetof(CEditGround, word20958) == 0x20958);
+    static_assert(offsetof(CEditGround, peoplePoints) == 0x20758);
+    static_assert(offsetof(CEditGround, peoplePointCount) == 0x20958);
     static_assert(offsetof(CEditGround, waterOff) == 0x2095C);
     // </view CEditGround>
 
@@ -9284,7 +9328,8 @@ namespace dc::decomp
         uint8_t gap08C[0x4];
         uint16_t half090; // + 0x90: from the parameters (SetupViewMonstor): CheckDmg makes it a float (halved for one attack kind, 3)
         uint16_t half092; // + 0x92: from the parameters (SetupViewMonstor): CheckDmg passes it to SwordDmgCheck1
-        uint8_t gap094[0x4];
+        uint16_t half094; // + 0x94: 0 from CleanViewMonstor
+        uint8_t gap096[0x2];
         uint32_t muteki; // + 0x98: the invincibility setting (_STATUS_SET_MUTEKI; CheckDmg reads it)
         uint8_t gap09C[0x4];
         uint16_t dropItem2; // + 0xA0: an item Step drops on a kill (-1 none; dunRandomItem): Step sets it from + 0xE0 on a 10% roll while + 0xDA is set
@@ -9348,7 +9393,7 @@ namespace dc::decomp
         uint32_t pallet; // + 0x164: the palette in use (_STATUS_SET_PALLET and CheckDmg set it; PalletSet and PalletStep read it)
         uint32_t pulseStep; // + 0x168: added to + 0x16C each step while pallet is above 0 (PalletStep turns it round at 0 and 1, taking one off pallet each time it reaches 0)
         uint32_t pulse; // + 0x16C: 0 to 1 (float bits): PalletStep moves the colour at + 0x140 toward + 0x130 by it
-        uint8_t gap170[0x10];
+        FVector vec170; // + 0x170: (0, 0, 0, 1) from CleanViewMonstor (float bits); no reader found
         uint32_t push; // + 0x180: a push's speed (float bits; CheckDmg: 1.5 x the hit's + 0x90 x + 0x188): Step copies it to move and takes + 0x184 off it until 0
         uint32_t pushDecel; // + 0x184: what Step takes off push each step (float bits; CheckDmg: the hit's + 0x94 x + 0x188)
         uint32_t pushScale; // + 0x188: from the parameters (float bits; SetupViewMonstor): scales push and pushDecel
@@ -9438,6 +9483,8 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, tintOn) == 0x160);
     static_assert(offsetof(MonsterSlot, pulseStep) == 0x168);
     static_assert(offsetof(MonsterSlot, pulse) == 0x16C);
+    static_assert(offsetof(MonsterSlot, half094) == 0x94);
+    static_assert(offsetof(MonsterSlot, vec170) == 0x170);
     static_assert(offsetof(MonsterSlot, push) == 0x180);
     static_assert(offsetof(MonsterSlot, pushDecel) == 0x184);
     static_assert(offsetof(MonsterSlot, pushScale) == 0x188);
@@ -10134,7 +10181,7 @@ namespace dc::decomp
         uint32_t mapInitFlags[1280]; // + 0x11AE8: the maps' init flags (80 maps x 16 words of bits: GetMapInitFlag, SetMapInitFlag)
         uint16_t mapVisits[80]; // + 0x12EE8: the maps' visits (int16, capped at 9999: VisitMap adds its int)
         uint16_t dungeonQuests[6]; // + 0x12F88: the dungeons' quest counts (int16, capped at 9999: QuestDungeon adds its int)
-        uint8_t gap12F94[0x4];
+        uint32_t mardanCatches; // + 0x12F94: the Mardan Garayan fish caught (EdMoveChara adds one for fish 5 or 0x11, then SetFishMardanGarayanNum; GetMardanGareyanFlag and _CHECK_MARDAN read it)
         uint32_t demonShaftQuest; // + 0x12F98: dungeon 6's (the Demon Shaft's) quest count (int, capped at 9999: QuestDungeon)
         uint8_t gap12F9C[0x224];
     };
@@ -10151,6 +10198,7 @@ namespace dc::decomp
     static_assert(offsetof(CSaveData, mapInitFlags) == 0x11AE8);
     static_assert(offsetof(CSaveData, mapVisits) == 0x12EE8);
     static_assert(offsetof(CSaveData, dungeonQuests) == 0x12F88);
+    static_assert(offsetof(CSaveData, mardanCatches) == 0x12F94);
     static_assert(offsetof(CSaveData, demonShaftQuest) == 0x12F98);
     static_assert(offsetof(CSaveData, clockOption) == 0x8);
     static_assert(offsetof(CSaveData, config14) == 0x38);
@@ -11134,28 +11182,6 @@ namespace dc::decomp
     static_assert(offsetof(PersonalBoard, heldEquipSlot) == 0x15C);
     // </view PersonalBoard>
 
-    // <view Box3>
-    // A bounding box (CBox3<float>, 0x20 bytes: its largest corner then its smallest; CreateBBox grows it over the
-    // points given, or zeroes it for none).
-    struct Box3
-    {
-        uint32_t maxX; // + 0x00: the largest x (float bits)
-        uint32_t maxY; // + 0x04: the largest y (float bits)
-        uint32_t maxZ; // + 0x08: the largest z (float bits)
-        uint8_t gap00C[0x4];
-        uint32_t minX; // + 0x10: the smallest x (float bits)
-        uint32_t minY; // + 0x14: the smallest y (float bits)
-        uint32_t minZ; // + 0x18: the smallest z (float bits)
-        uint8_t gap01C[0x4];
-    };
-    static_assert(sizeof(Box3) == 0x20);
-    static_assert(offsetof(Box3, maxX) == 0x0);
-    static_assert(offsetof(Box3, maxY) == 0x4);
-    static_assert(offsetof(Box3, maxZ) == 0x8);
-    static_assert(offsetof(Box3, minX) == 0x10);
-    static_assert(offsetof(Box3, minY) == 0x14);
-    static_assert(offsetof(Box3, minZ) == 0x18);
-    // </view Box3>
 
     // <view BoxCorners>
     // An axis-aligned box as two vu0 vectors, the maximum corner then the minimum corner (0x20 bytes, copied whole by CEditArea::GetPartsBox).
@@ -11345,9 +11371,11 @@ namespace dc::decomp
         uint32_t scaleX; // + 0x50: the size's x (the function data's + 0x60; CCandleEffect::SetScale's first; the fire's size; float bits)
         uint32_t scaleY; // + 0x54: the size's y (CCandleEffect::SetScale's second; float bits)
         uint32_t scaleZ; // + 0x58: the size's z (float bits; CMapParts::DrawParts copies the three with 128.0 as w)
-        uint8_t gap05C[0x4];
+        uint32_t scaleW; // + 0x5C: the size's w (float bits; 1.0 makes a sound source a line from the place, + 0x30, to + 0x50: EdSetSoundSrcVol's GetDistLine)
         uint32_t word60; // + 0x60: the function data's + 0x70 (float bits): a candle (kind 6) also draws the fire when it is 0 or less; used by DrawEditEffect
-        uint8_t gap064[0xC];
+        uint32_t soundNear; // + 0x64: a sound source's near distance (float bits; SndGetVolPan's: EdSetSoundSrcVol)
+        uint32_t soundFar; // + 0x68: its far distance (float bits; heard within it: EdSetSoundSrcVol)
+        uint8_t gap06C[0x4];
     };
     static_assert(sizeof(EditEffectInfo) == 0x70);
     static_assert(offsetof(EditEffectInfo, kind) == 0x10);
@@ -11359,7 +11387,10 @@ namespace dc::decomp
     static_assert(offsetof(EditEffectInfo, scaleX) == 0x50);
     static_assert(offsetof(EditEffectInfo, scaleY) == 0x54);
     static_assert(offsetof(EditEffectInfo, scaleZ) == 0x58);
+    static_assert(offsetof(EditEffectInfo, scaleW) == 0x5C);
     static_assert(offsetof(EditEffectInfo, word60) == 0x60);
+    static_assert(offsetof(EditEffectInfo, soundNear) == 0x64);
+    static_assert(offsetof(EditEffectInfo, soundFar) == 0x68);
     // </view EditEffectInfo>
 
     // <view EditPartFunction>
@@ -11865,15 +11896,63 @@ namespace dc::decomp
     static_assert(offsetof(ScriptFunction, argCount) == 0xC);
     // </view ScriptFunction>
 
+    // <view InfoArgs>
+    // An info file command's arguments (the void ** every Command...__FPPv handler takes: ReadInfo's GetArg fills 16
+    // buffers of 256 bytes on its stack and hands their pointers; the cloth, edit map, sound, texture animation and map
+    // info readers do the same).
+    struct InfoArgs
+    {
+        uint32_t args[16]; // + 0x00: the arguments (char *, in the command's order)
+    };
+    static_assert(sizeof(InfoArgs) == 0x40);
+    static_assert(offsetof(InfoArgs, args) == 0x0);
+    // </view InfoArgs>
+
+    // <view SoundSrc>
+    // A town sound source (0x88 bytes; 4 at 0x1D19720: init_sound_src frees them, get_sound_src finds a sound's or a
+    // free one, EdSetSoundSrcVol adds each nearby map effect's volume and pan, EdPlaySoundSrc plays the loudest).
+    struct SoundSrc
+    {
+        uint32_t sound; // + 0x00: the sound effect's number (-1 free)
+        uint32_t count; // + 0x04: the volumes and pans gathered this frame (up to 16; 0 from init_sound_src)
+        uint32_t volumes[16]; // + 0x08: their volumes (float bits; SndGetVolPan's)
+        uint32_t pans[16]; // + 0x48: their pans (float bits; SndGetVolPan's)
+    };
+    static_assert(sizeof(SoundSrc) == 0x88);
+    static_assert(offsetof(SoundSrc, sound) == 0x0);
+    static_assert(offsetof(SoundSrc, count) == 0x4);
+    static_assert(offsetof(SoundSrc, volumes) == 0x8);
+    static_assert(offsetof(SoundSrc, pans) == 0x48);
+    constexpr uint32_t kSoundSrcs = 0x1D19720; // 4 of them
+    // </view SoundSrc>
+
+    // <view ScriptFuncEntry>
+    // A compiled script program's function entry (8 bytes, in the table at the header's + funcTableOffset; CRunScript::run looks one up by its id).
+    struct ScriptFuncEntry
+    {
+        uint32_t id; // + 0x00: the function's number (run's int)
+        uint32_t offset; // + 0x04: its code's offset from the header (run sets curFunc to header + it)
+    };
+    static_assert(sizeof(ScriptFuncEntry) == 0x8);
+    static_assert(offsetof(ScriptFuncEntry, id) == 0x0);
+    static_assert(offsetof(ScriptFuncEntry, offset) == 0x4);
+    // </view ScriptFuncEntry>
+
     // <view ScriptProgramHeader>
-    // A compiled script program's header (CRunScript::load, reload).
+    // A compiled script program's header (RS_PROG_HEADER: CRunScript::load, reload, run).
     struct ScriptProgramHeader
     {
-        uint8_t gap000[0x8];
+        uint8_t gap000[0x4];
+        uint32_t mainOffset; // + 0x04: the main function's offset from the header (run with a negative number starts there)
         uint32_t codeOffset; // + 0x08: the code's offset from the header (load and reload set the CRunScript's code to header + it)
+        uint32_t funcTableOffset; // + 0x0C: the function table's offset from the header (ScriptFuncEntry, funcCount of them)
+        uint32_t funcCount; // + 0x10: the functions in the table (run looks its number up among them)
     };
-    static_assert(sizeof(ScriptProgramHeader) == 0xC);
+    static_assert(sizeof(ScriptProgramHeader) == 0x14);
+    static_assert(offsetof(ScriptProgramHeader, mainOffset) == 0x4);
     static_assert(offsetof(ScriptProgramHeader, codeOffset) == 0x8);
+    static_assert(offsetof(ScriptProgramHeader, funcTableOffset) == 0xC);
+    static_assert(offsetof(ScriptProgramHeader, funcCount) == 0x10);
     // </view ScriptProgramHeader>
 
     // <view ScriptInstruction>

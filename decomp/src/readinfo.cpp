@@ -249,14 +249,14 @@ namespace dc::game
     DC_ROUTINE(0x139f70, "CommandVERTEX_ANIME__FPPv", leaf, none)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, word(call, r[4].uw[0])));
+        r[3].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
         world().infoVertexAnime = as(r[3].ud[0]);
     }
 
     DC_ROUTINE(0x139f90, "CommandSHADOW_VERTEX_ANIME__FPPv", leaf, none)
     {
         auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, word(call, r[4].uw[0])));
+        r[3].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
         world().infoShadowVertexAnime = as(r[3].ud[0]);
     }
 
@@ -719,7 +719,7 @@ namespace dc::game
         r[3].ud[0] = sd(r[6].ud[0]) < 8 ? 1u : 0u;
         if (r[3].ud[0] == 0)
             return;
-        w.infoKeyStart = as(sx(word(call, word(call, r[4].uw[0]))));
+        w.infoKeyStart = as(sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]))));
         r[5].ud[0] = get(w.infoKeyStart);
         r[4].ud[0] = get(w.infoChara);
         r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
@@ -744,7 +744,7 @@ namespace dc::game
         r[5].ud[0] = sx(r[3].uw[0] << 4);
         r[3].ud[0] = get(w.infoKeys);
         r[5].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
-        word(call, r[5].uw[0]) = word(call, word(call, r[4].uw[0]));
+        word(call, r[5].uw[0]) = word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         word(call, r[5].uw[0] + 4) = word(call, word(call, r[4].uw[0] + 4));
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 8));
         call.ctx->fu[0] = word(call, r[3].uw[0]);
@@ -1068,7 +1068,7 @@ namespace dc::game
         if (call.from == 0x13ac78)
             goto out;
         call.open(0x10, saves);
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 4));
         r[4].ud[0] = get(world().infoChara);
         call.ctx->fu[12] = word(call, r[3].uw[0]);
@@ -1094,7 +1094,7 @@ namespace dc::game
         r[5].ud[0] = sx(word(call, r[3].uw[0]));
         if (sd(r[5].ud[0]) < 0)
             goto out;
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 8));
         r[4].ud[0] = get(world().infoChara);
         call.ctx->fu[12] = word(call, r[3].uw[0]);

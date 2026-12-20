@@ -1375,6 +1375,7 @@ RETURNS = {
     'GetGrdNPCData__9CSaveDataFii': 'SaveGrdNpc',  # a villager's saved data
     'GetElemData__9CSaveDataFi': 'SaveElemData',  # elems[element]
     'GetFishingRank__9CSaveDataFi': 'SaveFishRank',  # fishRanks[fish]
+    'get_sound_src__Fi': 'SoundSrc',  # a sound's source, or a free one (4 at 0x1D19720), or 0
     'GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi': 'EdEventPoint',  # that one, set up from the function, or 0
 }
 # the same by address (main fills it from the routines' names)

@@ -2030,11 +2030,11 @@ namespace dc::game
                 r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    word(call, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b0) = f[0];
+                    DC_MEMBER(FVector, x, call.ram, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b0) = f[0];
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
-                    word(call, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b4) = f[1];
+                    DC_MEMBER(FVector, y, call.ram, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b4) = f[1];
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
-                    word(call, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b8) = f[2];
+                    DC_MEMBER(FVector, z, call.ram, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b8) = f[2];
                     r[3].ud[0] = 2;
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
                     byte(call, (r[2].uw[0] + r[6].uw[0]) + 0x510) = static_cast<uint8_t>(r[3].uw[0]);
@@ -2727,11 +2727,11 @@ namespace dc::game
                 r[1].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    word(call, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b0) = f[0];
+                    DC_MEMBER(FVector, x, call.ram, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b0) = f[0];
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
-                    word(call, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b4) = f[1];
+                    DC_MEMBER(FVector, y, call.ram, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b4) = f[1];
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
-                    word(call, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b8) = f[2];
+                    DC_MEMBER(FVector, z, call.ram, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b8) = f[2];
                     r[6].ud[0] = 3;
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
                     byte(call, (r[3].uw[0] + r[7].uw[0]) + 0x510) = static_cast<uint8_t>(r[6].uw[0]);

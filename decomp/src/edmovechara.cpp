@@ -5301,65 +5301,66 @@ namespace dc::game
         }
         r[16] = {};
         goto L186ebc;
-    L186e24:
-        r[4].ud[0] = sx(r[16].uw[0] + 0x1);
-        goto L186eac;
         for (;;)
         {
-        L186e30:
-            r[6].ud[0] = sx(r[4].uw[0] << 2);
-            r[9].ud[0] = sx(r[18].uw[0] + r[6].uw[0]);
-            f[1] = word(call, r[9].uw[0]);
-            f[0] = 0;
+        L186e24:
+            r[4].ud[0] = sx(r[16].uw[0] + 0x1);
+            goto L186eac;
+            for (;;)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L186ea8;
+            L186e30:
+                r[6].ud[0] = sx(r[4].uw[0] << 2);
+                r[9].ud[0] = sx(r[18].uw[0] + r[6].uw[0]);
+                f[1] = word(call, r[9].uw[0]);
+                f[0] = 0;
+                {
+                    const bool c = bozo::ps2f::lt(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (c)
+                        goto L186ea8;
+                }
+                r[3].ud[0] = sx(r[16].uw[0] << 2);
+                r[8].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
+                f[2] = word(call, r[8].uw[0]);
+                {
+                    const bool c = bozo::ps2f::le(f[2], f[1]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L186e80;
+                }
+                {
+                    const bool c = bozo::ps2f::lt(f[2], f[0]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L186ea8;
+                }
+            L186e80:
+                r[7].ud[0] = sx(r[19].uw[0] + r[3].uw[0]);
+                r[5].ud[0] = sx(word(call, r[7].uw[0]));
+                r[6].ud[0] = sx(r[19].uw[0] + r[6].uw[0]);
+                r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                word(call, r[7].uw[0]) = r[3].uw[0];
+                word(call, r[6].uw[0]) = r[5].uw[0];
+                f[1] = word(call, r[8].uw[0]);
+                f[0] = word(call, r[9].uw[0]);
+                word(call, r[8].uw[0]) = f[0];
+                word(call, r[9].uw[0]) = f[1];
+            L186ea8:
+                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+            L186eac:
+                r[3].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+                if (r[3].ud[0] == 0)
+                    break;
+                if (call.checkpoint(32, 0x186e30))
+                    return;
             }
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[8].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
-            f[2] = word(call, r[8].uw[0]);
-            {
-                const bool c = bozo::ps2f::le(f[2], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L186e80;
-            }
-            {
-                const bool c = bozo::ps2f::lt(f[2], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L186ea8;
-            }
-        L186e80:
-            r[7].ud[0] = sx(r[19].uw[0] + r[3].uw[0]);
-            r[5].ud[0] = sx(word(call, r[7].uw[0]));
-            r[6].ud[0] = sx(r[19].uw[0] + r[6].uw[0]);
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            word(call, r[7].uw[0]) = r[3].uw[0];
-            word(call, r[6].uw[0]) = r[5].uw[0];
-            f[1] = word(call, r[8].uw[0]);
-            f[0] = word(call, r[9].uw[0]);
-            word(call, r[8].uw[0]) = f[0];
-            word(call, r[9].uw[0]) = f[1];
-        L186ea8:
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L186eac:
-            r[3].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L186ebc:
+            r[3].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
-            if (call.checkpoint(32, 0x186e30))
-                return;
-        }
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L186ebc:
-        r[3].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
             if (call.checkpoint(32, 0x186e24))
                 return;
-            goto L186e24;
         }
         call.close(0xb0, saves);
     }

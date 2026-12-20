@@ -754,38 +754,39 @@ namespace dc::game
         }
         r[7] = {};
         goto L170030;
-    L16ffcc:
-        r[8] = {};
-        goto L17001c;
         for (;;)
         {
-        L16ffd8:
-            r[6].ud[0] = sx(0xffffffff);
-            r[5].ud[0] = sx((((r[7].uw[0] << 3) - r[7].uw[0]) << 6) + r[4].uw[0]);
-            r[3].ud[0] = sx((((r[8].uw[0] << 3) - r[8].uw[0]) << 2) + r[5].uw[0]);
-            word(call, r[3].uw[0] + 0x28) = r[6].uw[0];
-            word(call, r[3].uw[0] + 0x2c) = 0;
-            word(call, r[3].uw[0] + 0x30) = 0;
-            word(call, r[3].uw[0] + 0x34) = r[6].uw[0];
-            word(call, r[3].uw[0] + 0x38) = r[6].uw[0];
-            word(call, r[3].uw[0] + 0x3c) = r[6].uw[0];
-            word(call, r[3].uw[0] + 0x40) = r[6].uw[0];
-            r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-        L17001c:
-            r[3].ud[0] = sd(r[8].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
+        L16ffcc:
+            r[8] = {};
+            goto L17001c;
+            for (;;)
+            {
+            L16ffd8:
+                r[6].ud[0] = sx(0xffffffff);
+                r[5].ud[0] = sx((((r[7].uw[0] << 3) - r[7].uw[0]) << 6) + r[4].uw[0]);
+                r[3].ud[0] = sx((((r[8].uw[0] << 3) - r[8].uw[0]) << 2) + r[5].uw[0]);
+                word(call, r[3].uw[0] + 0x28) = r[6].uw[0];
+                word(call, r[3].uw[0] + 0x2c) = 0;
+                word(call, r[3].uw[0] + 0x30) = 0;
+                word(call, r[3].uw[0] + 0x34) = r[6].uw[0];
+                word(call, r[3].uw[0] + 0x38) = r[6].uw[0];
+                word(call, r[3].uw[0] + 0x3c) = r[6].uw[0];
+                word(call, r[3].uw[0] + 0x40) = r[6].uw[0];
+                r[8].ud[0] = sx(r[8].uw[0] + 0x1);
+            L17001c:
+                r[3].ud[0] = sd(r[8].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0xc))) ? 1 : 0;
+                if (r[3].ud[0] == 0)
+                    break;
+                if (call.checkpoint(32, 0x16ffd8))
+                    return;
+            }
+            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+        L170030:
+            r[3].ud[0] = sd(r[7].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0x8))) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
-            if (call.checkpoint(32, 0x16ffd8))
-                return;
-        }
-        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-    L170030:
-        r[3].ud[0] = sd(r[7].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0x8))) ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
             if (call.checkpoint(32, 0x16ffcc))
                 return;
-            goto L16ffcc;
         }
         word(call, r[4].uw[0] + 0x2050) = 1;
         r[3].ud[0] = 4;

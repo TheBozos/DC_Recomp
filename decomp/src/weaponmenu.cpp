@@ -645,117 +645,118 @@ namespace dc::game
     slots:
         r[19] = {};
         goto slotTest;
-    slot:
-        r[2].ud[0] = sx(r[22].uw[0] + (((r[19].uw[0] << 5) - r[19].uw[0]) << 3));
-        if (r[2].ud[0] == 0)
+        for (;;)
         {
-            r[4] = r[19];
-            r[5].ud[0] = sx(0xfffffffe);
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, kReference, 0x20db20)) // SetMenuWeaponModelReference
-                return;
-        }
-        else
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0]}));
-            r[1].ud[0] = sd(r[2].ud[0]) < 257 ? 1 : 0;
-            if (r[1].ud[0] != 0)
+        slot:
+            r[2].ud[0] = sx(r[22].uw[0] + (((r[19].uw[0] << 5) - r[19].uw[0]) << 3));
+            if (r[2].ud[0] == 0)
             {
                 r[4] = r[19];
                 r[5].ud[0] = sx(0xfffffffe);
                 r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, kReference, 0x20db4c))
+                if (call.callGuest(8, kReference, 0x20db20)) // SetMenuWeaponModelReference
                     return;
-                goto slotNext;
             }
-            r[20].ud[0] = sx(r[2].uw[0] - r[23].uw[0]);
-            r[1].ud[0] = r[20].ud[0] < 2 ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            else
             {
-                r[4] = r[19];
-                r[5] = r[20];
-                r[6] = r[20];
-                if (call.callGuest(8, kReference, 0x20db78))
-                    return;
-                goto slotNext;
-            }
-            r[21] = {};
-            r[4] = {};
-            goto infoTest;
-            for (;;)
-            {
-            info:
-                if (call.callGuest(8, 0x20d400, 0x20db98)) // GetMenuWeaponModelInfo
-                    return;
-            infoGot:
-                r[6].ud[0] = sx(word(call, r[2].uw[0] + 4));
-                if (r[6].ud[0] != r[20].ud[0])
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0]}));
+                r[1].ud[0] = sd(r[2].ud[0]) < 257 ? 1 : 0;
+                if (r[1].ud[0] != 0)
                 {
-                    r[4].ud[0] = sx(r[4].uw[0] + 1);
-                }
-                else
-                {
-                    r[21].ud[0] = 1;
                     r[4] = r[19];
-                    r[5].ud[0] = sx(word(call, r[2].uw[0]));
-                    if (call.callGuest(8, kReference, 0x20dbb8))
-                        return;
-                    goto shared;
-                }
-            infoTest:
-                r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x20db90))
-                    return;
-            }
-        shared:
-            if (r[21].ud[0] == 0)
-            {
-                r[4] = r[20];
-                if (call.callGuest(8, kData, 0x20dbe4))
-                    return;
-            kindData:
-                r[21] = r[2];
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
-                if (r[2].ud[0] == 0)
-                {
-                    r[5] = r[20];
-                    if (print(0x29df90, 0x20dc08)) // "%d pack data is NULL\n"
+                    r[5].ud[0] = sx(0xfffffffe);
+                    r[6].ud[0] = sx(0xffffffff);
+                    if (call.callGuest(8, kReference, 0x20db4c))
                         return;
                     goto slotNext;
                 }
-                r[7] = r[20];
-                if (path(0x20dc28))
-                    return;
-            kindPath:
-                r[2].ud[0] = 0x11b0;
-                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
-                r[2].ud[0] = 0x1d90000;
-                r[2].ud[0] = sx(0x1d91630);
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[5].ud[0] = sx(word(call, r[21].uw[0]));
-                if (pack(0x20dc68))
-                    return;
-            kindPack:
-                r[4] = r[19];
-                r[5] = r[18];
-                r[6] = r[20];
-                if (call.callGuest(8, kReference, 0x20dc7c))
-                    return;
-            kindSet:
-                r[18].ud[0] = sx(r[18].uw[0] + 1);
+                r[20].ud[0] = sx(r[2].uw[0] - r[23].uw[0]);
+                r[1].ud[0] = r[20].ud[0] < 2 ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[4] = r[19];
+                    r[5] = r[20];
+                    r[6] = r[20];
+                    if (call.callGuest(8, kReference, 0x20db78))
+                        return;
+                    goto slotNext;
+                }
+                r[21] = {};
+                r[4] = {};
+                goto infoTest;
+                for (;;)
+                {
+                info:
+                    if (call.callGuest(8, 0x20d400, 0x20db98)) // GetMenuWeaponModelInfo
+                        return;
+                infoGot:
+                    r[6].ud[0] = sx(word(call, r[2].uw[0] + 4));
+                    if (r[6].ud[0] != r[20].ud[0])
+                    {
+                        r[4].ud[0] = sx(r[4].uw[0] + 1);
+                    }
+                    else
+                    {
+                        r[21].ud[0] = 1;
+                        r[4] = r[19];
+                        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+                        if (call.callGuest(8, kReference, 0x20dbb8))
+                            return;
+                        goto shared;
+                    }
+                infoTest:
+                    r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x20db90))
+                        return;
+                }
+            shared:
+                if (r[21].ud[0] == 0)
+                {
+                    r[4] = r[20];
+                    if (call.callGuest(8, kData, 0x20dbe4))
+                        return;
+                kindData:
+                    r[21] = r[2];
+                    r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                    if (r[2].ud[0] == 0)
+                    {
+                        r[5] = r[20];
+                        if (print(0x29df90, 0x20dc08)) // "%d pack data is NULL\n"
+                            return;
+                        goto slotNext;
+                    }
+                    r[7] = r[20];
+                    if (path(0x20dc28))
+                        return;
+                kindPath:
+                    r[2].ud[0] = 0x11b0;
+                    r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
+                    r[2].ud[0] = 0x1d90000;
+                    r[2].ud[0] = sx(0x1d91630);
+                    r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[5].ud[0] = sx(word(call, r[21].uw[0]));
+                    if (pack(0x20dc68))
+                        return;
+                kindPack:
+                    r[4] = r[19];
+                    r[5] = r[18];
+                    r[6] = r[20];
+                    if (call.callGuest(8, kReference, 0x20dc7c))
+                        return;
+                kindSet:
+                    r[18].ud[0] = sx(r[18].uw[0] + 1);
+                }
             }
-        }
-    slotNext:
-        r[19].ud[0] = sx(r[19].uw[0] + 1);
-    slotTest:
-        r[2].ud[0] = sd(r[19].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
+        slotNext:
+            r[19].ud[0] = sx(r[19].uw[0] + 1);
+        slotTest:
+            r[2].ud[0] = sd(r[19].ud[0]) < 10 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x20daf4))
                 return;
-            goto slot;
         }
         r[1].ud[0] = 0xec010;
         r[2].ud[0] = sx(w.weaponModelBuildBuffer + r[1].uw[0]);

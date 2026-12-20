@@ -3235,51 +3235,52 @@ namespace dc::game
             }
             r[20] = {};
             goto L20a76c;
-        L20a6ec:
-            r[3] = {};
-            r[2].ud[0] = sx((((r[20].uw[0] << 2) + r[20].uw[0]) << 2) + call.sp());
-            r[4].ud[0] = sx(r[2].uw[0] + 0x90);
-            r[6].ud[0] = sx(r[20].uw[0] + 0x1);
-            goto L20a754;
             for (;;)
             {
-            L20a710:
-                r[2].ud[0] = sx((((r[6].uw[0] << 2) + r[6].uw[0]) << 2) + call.sp());
-                r[5].ud[0] = sx(r[2].uw[0] + 0x90);
-                f[1] = word(call, r[4].uw[0] + 0x4);
-                f[0] = word(call, r[5].uw[0] + 0x4);
+            L20a6ec:
+                r[3] = {};
+                r[2].ud[0] = sx((((r[20].uw[0] << 2) + r[20].uw[0]) << 2) + call.sp());
+                r[4].ud[0] = sx(r[2].uw[0] + 0x90);
+                r[6].ud[0] = sx(r[20].uw[0] + 0x1);
+                goto L20a754;
+                for (;;)
                 {
-                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L20a750;
+                L20a710:
+                    r[2].ud[0] = sx((((r[6].uw[0] << 2) + r[6].uw[0]) << 2) + call.sp());
+                    r[5].ud[0] = sx(r[2].uw[0] + 0x90);
+                    f[1] = word(call, r[4].uw[0] + 0x4);
+                    f[0] = word(call, r[5].uw[0] + 0x4);
+                    {
+                        const bool c = bozo::ps2f::lt(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (!c)
+                            goto L20a750;
+                    }
+                    if (call.callGuest(8, 0x20a430, 0x20a744)) // MenuDataSwap
+                        return;
+                L20a744:
+                    r[3].ud[0] = 1;
+                    goto L20a760;
+                L20a750:
+                    r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+                L20a754:
+                    r[2].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x20a710))
+                        return;
                 }
-                if (call.callGuest(8, 0x20a430, 0x20a744)) // MenuDataSwap
-                    return;
-            L20a744:
-                r[3].ud[0] = 1;
-                goto L20a760;
-            L20a750:
-                r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-            L20a754:
-                r[2].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
+            L20a760:
+                if (r[3].ud[0] == 0)
+                {
+                    r[20].ud[0] = sx(r[20].uw[0] + 0x1);
+                }
+            L20a76c:
+                r[2].ud[0] = sd(r[20].ud[0]) < 16 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
-                if (call.checkpoint(32, 0x20a710))
-                    return;
-            }
-        L20a760:
-            if (r[3].ud[0] == 0)
-            {
-                r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-            }
-        L20a76c:
-            r[2].ud[0] = sd(r[20].ud[0]) < 16 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
                 if (call.checkpoint(32, 0x20a6ec))
                     return;
-                goto L20a6ec;
             }
             r[2].ud[0] = sx(0xffffffff);
             r[3].ud[0] = 0x90000;

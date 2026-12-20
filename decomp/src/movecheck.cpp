@@ -919,120 +919,122 @@ namespace dc::game
             {
                 r[16] = {};
                 goto L14a564;
-            L14a4c4:
-                r[21].ud[0] = sx(r[16].uw[0] + 0x1);
-                goto L14a554;
                 for (;;)
                 {
-                L14a4d0:
-                    r[5].ud[0] = sx((r[16].uw[0] << 4) + r[19].uw[0]);
-                    f[1] = word(call, r[5].uw[0] + 0xc);
-                    r[2].ud[0] = sx((r[21].uw[0] << 4) + r[19].uw[0]);
-                    f[0] = word(call, r[2].uw[0] + 0xc);
+                L14a4c4:
+                    r[21].ud[0] = sx(r[16].uw[0] + 0x1);
+                    goto L14a554;
+                    for (;;)
                     {
-                        const bool c = bozo::ps2f::le(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L14a550;
+                    L14a4d0:
+                        r[5].ud[0] = sx((r[16].uw[0] << 4) + r[19].uw[0]);
+                        f[1] = word(call, r[5].uw[0] + 0xc);
+                        r[2].ud[0] = sx((r[21].uw[0] << 4) + r[19].uw[0]);
+                        f[0] = word(call, r[2].uw[0] + 0xc);
+                        {
+                            const bool c = bozo::ps2f::le(f[1], f[0]);
+                            call.leaveCondition(c);
+                            if (c)
+                                goto L14a550;
+                        }
+                        r[4].ud[0] = sx(r[20].uw[0] + (r[16].uw[0] << 2));
+                        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+                        r[3].ud[0] = sx(r[20].uw[0] + (r[21].uw[0] << 2));
+                        r[2].ud[0] = sx(word(call, r[3].uw[0]));
+                        word(call, r[4].uw[0]) = r[2].uw[0];
+                        word(call, r[3].uw[0]) = r[6].uw[0];
+                        r[4].ud[0] = sx(call.sp() + 0x120);
+                        if (call.callGuest(8, 0x121830, 0x14a524)) // sceVu0CopyVector
+                            return;
+                    L14a524:
+                        r[4].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 4));
+                        r[2].ud[0] = sx(r[21].uw[0] << 4);
+                        r[5].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
+                        if (call.callGuest(8, 0x121830, 0x14a53c)) // sceVu0CopyVector
+                            return;
+                    L14a53c:
+                        r[2].ud[0] = sx(r[21].uw[0] << 4);
+                        r[4].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
+                        r[5].ud[0] = sx(call.sp() + 0x120);
+                        if (call.callGuest(8, 0x121830, 0x14a550)) // sceVu0CopyVector
+                            return;
+                    L14a550:
+                        r[21].ud[0] = sx(r[21].uw[0] + 0x1);
+                    L14a554:
+                        r[2].ud[0] = sd(r[21].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
+                        if (r[2].ud[0] == 0)
+                            break;
+                        if (call.checkpoint(32, 0x14a4d0))
+                            return;
                     }
-                    r[4].ud[0] = sx(r[20].uw[0] + (r[16].uw[0] << 2));
-                    r[6].ud[0] = sx(word(call, r[4].uw[0]));
-                    r[3].ud[0] = sx(r[20].uw[0] + (r[21].uw[0] << 2));
-                    r[2].ud[0] = sx(word(call, r[3].uw[0]));
-                    word(call, r[4].uw[0]) = r[2].uw[0];
-                    word(call, r[3].uw[0]) = r[6].uw[0];
-                    r[4].ud[0] = sx(call.sp() + 0x120);
-                    if (call.callGuest(8, 0x121830, 0x14a524)) // sceVu0CopyVector
-                        return;
-                L14a524:
-                    r[4].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 4));
-                    r[2].ud[0] = sx(r[21].uw[0] << 4);
-                    r[5].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                    if (call.callGuest(8, 0x121830, 0x14a53c)) // sceVu0CopyVector
-                        return;
-                L14a53c:
-                    r[2].ud[0] = sx(r[21].uw[0] << 4);
-                    r[4].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                    r[5].ud[0] = sx(call.sp() + 0x120);
-                    if (call.callGuest(8, 0x121830, 0x14a550)) // sceVu0CopyVector
-                        return;
-                L14a550:
-                    r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-                L14a554:
-                    r[2].ud[0] = sd(r[21].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L14a564:
+                    r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[17].uw[0] - 0x1)) ? 1 : 0;
                     if (r[2].ud[0] == 0)
                         break;
-                    if (call.checkpoint(32, 0x14a4d0))
-                        return;
-                }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L14a564:
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[17].uw[0] - 0x1)) ? 1 : 0;
-                if (r[2].ud[0] != 0)
-                {
                     if (call.checkpoint(32, 0x14a4c4))
                         return;
-                    goto L14a4c4;
                 }
             }
             if (sd(r[18].ud[0]) < 0)
             {
                 r[16] = {};
                 goto L14a628;
-            L14a588:
-                r[21].ud[0] = sx(r[16].uw[0] + 0x1);
-                goto L14a618;
                 for (;;)
                 {
-                L14a594:
-                    r[5].ud[0] = sx((r[16].uw[0] << 4) + r[19].uw[0]);
-                    f[1] = word(call, r[5].uw[0] + 0xc);
-                    r[2].ud[0] = sx((r[21].uw[0] << 4) + r[19].uw[0]);
-                    f[0] = word(call, r[2].uw[0] + 0xc);
+                L14a588:
+                    r[21].ud[0] = sx(r[16].uw[0] + 0x1);
+                    goto L14a618;
+                    for (;;)
                     {
-                        const bool c = bozo::ps2f::le(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L14a614;
+                    L14a594:
+                        r[5].ud[0] = sx((r[16].uw[0] << 4) + r[19].uw[0]);
+                        f[1] = word(call, r[5].uw[0] + 0xc);
+                        r[2].ud[0] = sx((r[21].uw[0] << 4) + r[19].uw[0]);
+                        f[0] = word(call, r[2].uw[0] + 0xc);
+                        {
+                            const bool c = bozo::ps2f::le(f[1], f[0]);
+                            call.leaveCondition(c);
+                            if (c)
+                                goto L14a614;
+                        }
+                        r[4].ud[0] = sx(r[20].uw[0] + (r[16].uw[0] << 2));
+                        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+                        r[3].ud[0] = sx(r[20].uw[0] + (r[21].uw[0] << 2));
+                        r[2].ud[0] = sx(word(call, r[3].uw[0]));
+                        word(call, r[4].uw[0]) = r[2].uw[0];
+                        word(call, r[3].uw[0]) = r[6].uw[0];
+                        r[4].ud[0] = sx(call.sp() + 0x120);
+                        if (call.callGuest(8, 0x121830, 0x14a5e8)) // sceVu0CopyVector
+                            return;
+                    L14a5e8:
+                        r[4].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 4));
+                        r[2].ud[0] = sx(r[21].uw[0] << 4);
+                        r[5].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
+                        if (call.callGuest(8, 0x121830, 0x14a600)) // sceVu0CopyVector
+                            return;
+                    L14a600:
+                        r[2].ud[0] = sx(r[21].uw[0] << 4);
+                        r[4].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
+                        r[5].ud[0] = sx(call.sp() + 0x120);
+                        if (call.callGuest(8, 0x121830, 0x14a614)) // sceVu0CopyVector
+                            return;
+                    L14a614:
+                        r[21].ud[0] = sx(r[21].uw[0] + 0x1);
+                    L14a618:
+                        r[2].ud[0] = sd(r[21].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
+                        if (r[2].ud[0] == 0)
+                            break;
+                        if (call.checkpoint(32, 0x14a594))
+                            return;
                     }
-                    r[4].ud[0] = sx(r[20].uw[0] + (r[16].uw[0] << 2));
-                    r[6].ud[0] = sx(word(call, r[4].uw[0]));
-                    r[3].ud[0] = sx(r[20].uw[0] + (r[21].uw[0] << 2));
-                    r[2].ud[0] = sx(word(call, r[3].uw[0]));
-                    word(call, r[4].uw[0]) = r[2].uw[0];
-                    word(call, r[3].uw[0]) = r[6].uw[0];
-                    r[4].ud[0] = sx(call.sp() + 0x120);
-                    if (call.callGuest(8, 0x121830, 0x14a5e8)) // sceVu0CopyVector
-                        return;
-                L14a5e8:
-                    r[4].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 4));
-                    r[2].ud[0] = sx(r[21].uw[0] << 4);
-                    r[5].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                    if (call.callGuest(8, 0x121830, 0x14a600)) // sceVu0CopyVector
-                        return;
-                L14a600:
-                    r[2].ud[0] = sx(r[21].uw[0] << 4);
-                    r[4].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                    r[5].ud[0] = sx(call.sp() + 0x120);
-                    if (call.callGuest(8, 0x121830, 0x14a614)) // sceVu0CopyVector
-                        return;
-                L14a614:
-                    r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-                L14a618:
-                    r[2].ud[0] = sd(r[21].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L14a628:
+                    r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[17].uw[0] - 0x1)) ? 1 : 0;
                     if (r[2].ud[0] == 0)
                         break;
-                    if (call.checkpoint(32, 0x14a594))
-                        return;
-                }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L14a628:
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[17].uw[0] - 0x1)) ? 1 : 0;
-                if (r[2].ud[0] != 0)
-                {
                     if (call.checkpoint(32, 0x14a588))
                         return;
-                    goto L14a588;
                 }
             }
             r[2] = r[17];

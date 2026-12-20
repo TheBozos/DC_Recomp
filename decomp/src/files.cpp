@@ -977,45 +977,46 @@ namespace dc::game
         L13e71c:
             r[16] = {};
             goto L13e790;
-        L13e728:
-            r[17] = {};
-            goto L13e780;
             for (;;)
             {
-            L13e734:
-                word(call, call.sp() + 0x40) = r[16].uw[0] << 4;
-                word(call, call.sp() + 0x44) = r[17].uw[0] << 4;
-                word(call, call.sp() + 0x48) = 0x400;
-                r[2].ud[0] = 0x200;
-                word(call, call.sp() + 0x4c) = r[2].uw[0];
-                f[12] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
-                if (call.callGuest(8, 0x111140, 0x13e760)) // fptoui
-                    return;
-            L13e760:
-                r[4].ud[0] = sx(call.sp() + 0x40);
-                r[5] = {};
-                r[6] = {};
-                r[7] = {};
-                r[8] = r[2];
-                if (call.callGuest(8, 0x12fa70, 0x13e77c)) // MGFillBox
-                    return;
-            L13e77c:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x20);
-            L13e780:
-                r[2].ud[0] = sd(r[17].ud[0]) < 224 ? 1 : 0;
+            L13e728:
+                r[17] = {};
+                goto L13e780;
+                for (;;)
+                {
+                L13e734:
+                    word(call, call.sp() + 0x40) = r[16].uw[0] << 4;
+                    word(call, call.sp() + 0x44) = r[17].uw[0] << 4;
+                    word(call, call.sp() + 0x48) = 0x400;
+                    r[2].ud[0] = 0x200;
+                    word(call, call.sp() + 0x4c) = r[2].uw[0];
+                    f[12] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
+                    if (call.callGuest(8, 0x111140, 0x13e760)) // fptoui
+                        return;
+                L13e760:
+                    r[4].ud[0] = sx(call.sp() + 0x40);
+                    r[5] = {};
+                    r[6] = {};
+                    r[7] = {};
+                    r[8] = r[2];
+                    if (call.callGuest(8, 0x12fa70, 0x13e77c)) // MGFillBox
+                        return;
+                L13e77c:
+                    r[17].ud[0] = sx(r[17].uw[0] + 0x20);
+                L13e780:
+                    r[2].ud[0] = sd(r[17].ud[0]) < 224 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x13e734))
+                        return;
+                }
+                r[16].ud[0] = sx(r[16].uw[0] + 0x40);
+            L13e790:
+                r[2].ud[0] = sd(r[16].ud[0]) < 640 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
-                if (call.checkpoint(32, 0x13e734))
-                    return;
-            }
-            r[16].ud[0] = sx(r[16].uw[0] + 0x40);
-        L13e790:
-            r[2].ud[0] = sd(r[16].ud[0]) < 640 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
                 if (call.checkpoint(32, 0x13e728))
                     return;
-                goto L13e728;
             }
             f[1] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
             r[2].ud[0] = 0x43000000;
@@ -1091,45 +1092,46 @@ namespace dc::game
         L13e888:
             r[16] = {};
             goto L13e8fc;
-        L13e894:
-            r[17] = {};
-            goto L13e8ec;
             for (;;)
             {
-            L13e8a0:
-                word(call, call.sp() + 0x40) = r[16].uw[0] << 4;
-                word(call, call.sp() + 0x44) = r[17].uw[0] << 4;
-                word(call, call.sp() + 0x48) = 0x400;
-                r[2].ud[0] = 0x200;
-                word(call, call.sp() + 0x4c) = r[2].uw[0];
-                f[12] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
-                if (call.callGuest(8, 0x111140, 0x13e8cc)) // fptoui
-                    return;
-            L13e8cc:
-                r[4].ud[0] = sx(call.sp() + 0x40);
-                r[5] = {};
-                r[6] = {};
-                r[7] = {};
-                r[8] = r[2];
-                if (call.callGuest(8, 0x12fa70, 0x13e8e8)) // MGFillBox
-                    return;
-            L13e8e8:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x20);
-            L13e8ec:
-                r[2].ud[0] = sd(r[17].ud[0]) < 224 ? 1 : 0;
+            L13e894:
+                r[17] = {};
+                goto L13e8ec;
+                for (;;)
+                {
+                L13e8a0:
+                    word(call, call.sp() + 0x40) = r[16].uw[0] << 4;
+                    word(call, call.sp() + 0x44) = r[17].uw[0] << 4;
+                    word(call, call.sp() + 0x48) = 0x400;
+                    r[2].ud[0] = 0x200;
+                    word(call, call.sp() + 0x4c) = r[2].uw[0];
+                    f[12] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
+                    if (call.callGuest(8, 0x111140, 0x13e8cc)) // fptoui
+                        return;
+                L13e8cc:
+                    r[4].ud[0] = sx(call.sp() + 0x40);
+                    r[5] = {};
+                    r[6] = {};
+                    r[7] = {};
+                    r[8] = r[2];
+                    if (call.callGuest(8, 0x12fa70, 0x13e8e8)) // MGFillBox
+                        return;
+                L13e8e8:
+                    r[17].ud[0] = sx(r[17].uw[0] + 0x20);
+                L13e8ec:
+                    r[2].ud[0] = sd(r[17].ud[0]) < 224 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x13e8a0))
+                        return;
+                }
+                r[16].ud[0] = sx(r[16].uw[0] + 0x40);
+            L13e8fc:
+                r[2].ud[0] = sd(r[16].ud[0]) < 640 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
-                if (call.checkpoint(32, 0x13e8a0))
-                    return;
-            }
-            r[16].ud[0] = sx(r[16].uw[0] + 0x40);
-        L13e8fc:
-            r[2].ud[0] = sd(r[16].ud[0]) < 640 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
                 if (call.checkpoint(32, 0x13e894))
                     return;
-                goto L13e894;
             }
             f[1] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
             f[0] = 0;

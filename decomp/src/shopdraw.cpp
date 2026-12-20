@@ -1513,55 +1513,56 @@ namespace dc::game
             }
             r[20] = {};
             goto L1eced0;
-        L1ece2c:
-            r[4].ud[0] = sx(w.shopParty);
-            r[3].ud[0] = 0xaa8;
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[20].uw[0], r[3].uw[0]);
-            r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-            r[22].ud[0] = sx(r[3].uw[0] + 0x450c);
-            r[21] = {};
-            goto L1ecec0;
             for (;;)
             {
-            L1ece4c:
-                r[5].ud[0] = sx((r[20].uw[0] << 2) + r[20].uw[0]);
-                r[4].ud[0] = sx(word(call, (w.shopWeaponFlags + (r[5].uw[0] << 3)) + (r[21].uw[0] << 2)));
-                r[3].ud[0] = 1;
-                if (r[4].ud[0] == r[3].ud[0])
+            L1ece2c:
+                r[4].ud[0] = sx(w.shopParty);
+                r[3].ud[0] = 0xaa8;
+                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[20].uw[0], r[3].uw[0]);
+                r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+                r[22].ud[0] = sx(r[3].uw[0] + 0x450c);
+                r[21] = {};
+                goto L1ecec0;
+                for (;;)
                 {
-                    r[3].ud[0] = sx(r[22].uw[0] + (((r[21].uw[0] << 5) - r[21].uw[0]) << 3));
-                    r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
-                    r[3].ud[0] = sd(r[9].ud[0]) < 257 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
+                L1ece4c:
+                    r[5].ud[0] = sx((r[20].uw[0] << 2) + r[20].uw[0]);
+                    r[4].ud[0] = sx(word(call, (w.shopWeaponFlags + (r[5].uw[0] << 3)) + (r[21].uw[0] << 2)));
+                    r[3].ud[0] = 1;
+                    if (r[4].ud[0] == r[3].ud[0])
                     {
-                        r[2].ud[0] = sx(r[5].uw[0] << 1);
-                        r[8].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                        r[4] = r[19];
-                        r[5] = r[18];
-                        r[6] = r[17];
-                        r[7] = r[16];
-                        r[10].ud[0] = 0x80;
-                        if (call.callGuest(8, 0x1ecbc0, 0x1ecebc)) // DrawLocalTicket
-                            return;
+                        r[3].ud[0] = sx(r[22].uw[0] + (((r[21].uw[0] << 5) - r[21].uw[0]) << 3));
+                        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                        r[3].ud[0] = sd(r[9].ud[0]) < 257 ? 1 : 0;
+                        if (r[3].ud[0] == 0)
+                        {
+                            r[2].ud[0] = sx(r[5].uw[0] << 1);
+                            r[8].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
+                            r[4] = r[19];
+                            r[5] = r[18];
+                            r[6] = r[17];
+                            r[7] = r[16];
+                            r[10].ud[0] = 0x80;
+                            if (call.callGuest(8, 0x1ecbc0, 0x1ecebc)) // DrawLocalTicket
+                                return;
+                        }
                     }
+                L1ecebc:
+                    r[21].ud[0] = sx(r[21].uw[0] + 0x1);
+                L1ecec0:
+                    r[3].ud[0] = sd(r[21].ud[0]) < 10 ? 1 : 0;
+                    if (r[3].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x1ece4c))
+                        return;
                 }
-            L1ecebc:
-                r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-            L1ecec0:
-                r[3].ud[0] = sd(r[21].ud[0]) < 10 ? 1 : 0;
+                r[20].ud[0] = sx(r[20].uw[0] + 0x1);
+            L1eced0:
+                r[3].ud[0] = sd(r[20].ud[0]) < 6 ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
-                if (call.checkpoint(32, 0x1ece4c))
-                    return;
-            }
-            r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-        L1eced0:
-            r[3].ud[0] = sd(r[20].ud[0]) < 6 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
                 if (call.checkpoint(32, 0x1ece2c))
                     return;
-                goto L1ece2c;
             }
         }
         else

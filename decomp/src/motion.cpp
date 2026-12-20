@@ -1883,42 +1883,43 @@ namespace dc::game
         call.open(0x10, saves);
         r[4] = {};
         bozo_native_instruction(call.ram, call.ctx, call.rt, 0x14797c); // the port's native site (nothing in its place)
-    L147984:
-        r[2].ud[0] = 0x1cf0000;
-        r[4].ud[0] = 0x1cecec0;
-        r[2].ud[0] = 0x10000;
-        r[5].ud[0] = r[2].ud[0] | 0x2346;
-        r[6] = {};
-        bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147998); // the port's native site (nothing in its place)
-        if (sd(r[2].ud[0]) < 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x299a20;
-            if (call.callGuest(8, 0x104698, 0x1479b8)) // printf
-                return;
-        L1479b8:
-            if (call.checkpoint(32, 0x1479b8))
-                return;
-            goto L1479b8;
-        }
-        r[3].ud[0] = 0x2710;
         for (;;)
         {
-        L1479c4:
-            r[2] = r[3];
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            if (r[2].ud[0] == 0)
+        L147984:
+            r[2].ud[0] = 0x1cf0000;
+            r[4].ud[0] = 0x1cecec0;
+            r[2].ud[0] = 0x10000;
+            r[5].ud[0] = r[2].ud[0] | 0x2346;
+            r[6] = {};
+            bozo_native_instruction(call.ram, call.ctx, call.rt, 0x147998); // the port's native site (nothing in its place)
+            if (sd(r[2].ud[0]) < 0)
+            {
+                r[2].ud[0] = 0x2a0000;
+                r[4].ud[0] = 0x299a20;
+                if (call.callGuest(8, 0x104698, 0x1479b8)) // printf
+                    return;
+            L1479b8:
+                if (call.checkpoint(32, 0x1479b8))
+                    return;
+                goto L1479b8;
+            }
+            r[3].ud[0] = 0x2710;
+            for (;;)
+            {
+            L1479c4:
+                r[2] = r[3];
+                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+                if (r[2].ud[0] == 0)
+                    break;
+                if (call.checkpoint(32, 0x1479c4))
+                    return;
+            }
+            r[1].ud[0] = 0x1cf0000;
+            r[2].ud[0] = sx(ezMidiClient(call.ram).server);
+            if (r[2].ud[0] != 0)
                 break;
-            if (call.checkpoint(32, 0x1479c4))
-                return;
-        }
-        r[1].ud[0] = 0x1cf0000;
-        r[2].ud[0] = sx(ezMidiClient(call.ram).server);
-        if (r[2].ud[0] == 0)
-        {
             if (call.checkpoint(32, 0x147984))
                 return;
-            goto L147984;
         }
         r[2].ud[0] = 1;
         call.close(0x10, saves);

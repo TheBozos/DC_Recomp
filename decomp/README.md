@@ -157,10 +157,13 @@ A routine written from the generated code starts with one statement per instruct
 `if (!c) { ... }` (the condition turned round where it can be: `!=` for `==`, `>=` for `<`), innermost first; a
 block that ends in a jump past the code after it takes that code as its `else`; a jump to the next line goes, and a
 label nothing jumps to. A block does nothing at run time, so the resume dispatch's jumps to the labels inside one run
-on as before; braces must pair inside it and no `case` may be in it. 12,035 jumps became blocks (1,611 with an
-else) and 1,762 jumps to the next line went: 38518 gotos are left, 26638 of them the resume dispatch's `case`s, 2,518 the
-loops' back edges (each after its checkpoint), the rest forward jumps whose code isn't a block (a jump out of one
-block into another, a shared exit).
+on as before; braces must pair inside it and no `case` may be in it. With `--loops`, a loop the original closes with
+a back edge after its checkpoint (`L: ...; if (c) { if (call.checkpoint(32, X)) return; goto L; }`) becomes
+`for (;;) { L: ...; if (!c) break; if (call.checkpoint(32, X)) return; }` (its body has no `break`, `continue` or
+`case` of its own; a label the resume dispatch or a loop's entry at its test jumps to stays). 12,035 jumps became
+blocks (1,611 with an else), 1,762 jumps to the next line went and 2,134 loops became `for (;;)`: 36384 gotos are left,
+26638 of them the resume dispatch's `case`s, the rest a loop's entry at its test, the back edges of loops that hold
+another's exit, and forward jumps whose code isn't a block (a jump out of one block into another, a shared exit).
 
 
 `tools/fold.py --write` folds a temporary into its one use: `r[3].ud[0] = sx(a(call.ram).x);` then
@@ -174,7 +177,7 @@ label, brace, jump or `call.ctx` access (the FPU's `fadd`, `fsub`, `fmul` and `f
 FCR31 as it is, but for `fdiv`'s sticky division-by-zero bit), it is read once, nothing between writes what the value
 reads (a register, or memory when it reads memory), and the value keeps its exact C++ type where it goes (`sx(X)`'s
 low word is `uint32_t(X)`: X goes in as it is where its type is `uint32_t` or the use stores the whole word to a 32-bit
-integer). 31,398 temporaries folded; the sources are 418230 lines.
+integer). 31,398 temporaries folded; the sources are 420357 lines.
 
 ## Verifying
 

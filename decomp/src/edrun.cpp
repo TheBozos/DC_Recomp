@@ -69,102 +69,103 @@ namespace dc::game
         w.edEventInitWord = 0;
         r[16] = {};
         goto windowTest;
-    window:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = sx(0x1d3d3d0 + r[3].uw[0]);
-        r[17].ud[0] = sx(word(call, r[2].uw[0]));
-        if (r[17].ud[0] != 0)
+        for (;;)
         {
-            DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]) = 0x46;
-            DC_FIELD(ClsMes, rows, call.ram, r[17].uw[0]) = 0xa;
-            DC_FIELD(ClsMes, lineCount, call.ram, r[17].uw[0]) = 0;
-            DC_FIELD(ClsMes, textWidthPx, call.ram, r[17].uw[0]) = 0;
-            DC_FIELD(ClsMes, textHeightPx, call.ram, r[17].uw[0]) = 0;
-            DC_FIELD(ClsMes, fade, call.ram, r[17].uw[0]) = 0;
-            DC_FIELD(ClsMes, fadeIn, call.ram, r[17].uw[0]) = 1;
-            f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[17].uw[0]);
-            DC_FIELD(ClsMes, textSpeed, call.ram, r[17].uw[0]) = f[0];
-            for (const uint32_t at : {0xacu, 0xb4u, 0xb8u, 0xbcu, 0xc0u})
-                word(call, r[17].uw[0] + at) = 0;
-            r[2].ud[0] = 1;
-            r[4] = r[17];
-            if (call.callGuest(8, 0x14f590, 0x197468)) // ClsMes::InitMesWinTbl
-                return;
-        table:
-            DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]);
-            DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = 0;
-            DC_FIELD(ClsMes, pageFrames, call.ram, r[17].uw[0]) = 0;
-            DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[17].uw[0]) = 0;
-            DC_FIELD(ClsMes, mesId, call.ram, r[17].uw[0]) = 0xffffffffu;
-            r[2].ud[0] = 0x80;
-            DC_FIELD(ClsMes, alpha, call.ram, r[17].uw[0]) = 0x80;
-            r[4] = {};
-            goto lineTest;
-            for (;;)
+        window:
+            r[3].ud[0] = sx(r[16].uw[0] << 2);
+            r[2].ud[0] = sx(0x1d3d3d0 + r[3].uw[0]);
+            r[17].ud[0] = sx(word(call, r[2].uw[0]));
+            if (r[17].ud[0] != 0)
             {
-            line:
-                r[3].ud[0] = sx(0xffffffffu);
-                r[2].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
-                word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
-                r[4].ud[0] = sx(r[4].uw[0] + 1);
-            lineTest:
-                r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x197498))
+                DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]) = 0x46;
+                DC_FIELD(ClsMes, rows, call.ram, r[17].uw[0]) = 0xa;
+                DC_FIELD(ClsMes, lineCount, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, textWidthPx, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, textHeightPx, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, fade, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, fadeIn, call.ram, r[17].uw[0]) = 1;
+                f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[17].uw[0]);
+                DC_FIELD(ClsMes, textSpeed, call.ram, r[17].uw[0]) = f[0];
+                for (const uint32_t at : {0xacu, 0xb4u, 0xb8u, 0xbcu, 0xc0u})
+                    word(call, r[17].uw[0] + at) = 0;
+                r[2].ud[0] = 1;
+                r[4] = r[17];
+                if (call.callGuest(8, 0x14f590, 0x197468)) // ClsMes::InitMesWinTbl
                     return;
+            table:
+                DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]);
+                DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, pageFrames, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[17].uw[0]) = 0;
+                DC_FIELD(ClsMes, mesId, call.ram, r[17].uw[0]) = 0xffffffffu;
+                r[2].ud[0] = 0x80;
+                DC_FIELD(ClsMes, alpha, call.ram, r[17].uw[0]) = 0x80;
+                r[4] = {};
+                goto lineTest;
+                for (;;)
+                {
+                line:
+                    r[3].ud[0] = sx(0xffffffffu);
+                    r[2].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
+                    word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
+                    r[4].ud[0] = sx(r[4].uw[0] + 1);
+                lineTest:
+                    r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x197498))
+                        return;
+                }
+                r[3] = {};
+                goto flagTest;
+                for (;;)
+                {
+                flag:
+                    r[2].ud[0] = sx((r[3].uw[0] << 2) + r[17].uw[0]);
+                    word(call, r[2].uw[0] + 0x1708) = 0;
+                    r[3].ud[0] = sx(r[3].uw[0] + 1);
+                flagTest:
+                    r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 8 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x1974c4))
+                        return;
+                }
+                word(call, r[17].uw[0] + 0x1728) = 0;
+                word(call, r[17].uw[0] + 0x172c) = 0;
+                word(call, r[17].uw[0] + 0x1730) = 1;
+                word(call, r[17].uw[0] + 0x1734) = 0;
+                r[2].ud[0] = sx(0xffffffffu);
+                word(call, r[17].uw[0] + 0x1738) = 0xffffffffu;
+                word(call, r[17].uw[0] + 0x173c) = 0xffffffffu;
+                word(call, r[17].uw[0] + 0x1740) = 0xffffffffu;
+                word(call, r[17].uw[0] + 0x1744) = 0;
+                word(call, r[17].uw[0] + 0x1748) = 0;
+                r[4] = {};
+                goto pairTest;
+                for (;;)
+                {
+                pair:
+                    r[3].ud[0] = sx(0xffffffffu);
+                    r[2].ud[0] = sx((r[4].uw[0] << 3) + r[17].uw[0]);
+                    word(call, r[2].uw[0] + 0x1750) = r[3].uw[0];
+                    word(call, r[2].uw[0] + 0x1754) = r[3].uw[0];
+                    r[4].ud[0] = sx(r[4].uw[0] + 1);
+                pairTest:
+                    r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x197518))
+                        return;
+                }
             }
-            r[3] = {};
-            goto flagTest;
-            for (;;)
-            {
-            flag:
-                r[2].ud[0] = sx((r[3].uw[0] << 2) + r[17].uw[0]);
-                word(call, r[2].uw[0] + 0x1708) = 0;
-                r[3].ud[0] = sx(r[3].uw[0] + 1);
-            flagTest:
-                r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 8 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1974c4))
-                    return;
-            }
-            word(call, r[17].uw[0] + 0x1728) = 0;
-            word(call, r[17].uw[0] + 0x172c) = 0;
-            word(call, r[17].uw[0] + 0x1730) = 1;
-            word(call, r[17].uw[0] + 0x1734) = 0;
-            r[2].ud[0] = sx(0xffffffffu);
-            word(call, r[17].uw[0] + 0x1738) = 0xffffffffu;
-            word(call, r[17].uw[0] + 0x173c) = 0xffffffffu;
-            word(call, r[17].uw[0] + 0x1740) = 0xffffffffu;
-            word(call, r[17].uw[0] + 0x1744) = 0;
-            word(call, r[17].uw[0] + 0x1748) = 0;
-            r[4] = {};
-            goto pairTest;
-            for (;;)
-            {
-            pair:
-                r[3].ud[0] = sx(0xffffffffu);
-                r[2].ud[0] = sx((r[4].uw[0] << 3) + r[17].uw[0]);
-                word(call, r[2].uw[0] + 0x1750) = r[3].uw[0];
-                word(call, r[2].uw[0] + 0x1754) = r[3].uw[0];
-                r[4].ud[0] = sx(r[4].uw[0] + 1);
-            pairTest:
-                r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x197518))
-                    return;
-            }
-        }
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    windowTest:
-        r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 8 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        windowTest:
+            r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 8 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1973fc))
                 return;
-            goto window;
         }
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = sx(0x1d4a430);

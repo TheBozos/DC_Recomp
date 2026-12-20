@@ -305,58 +305,74 @@ namespace dc::game
         L14f92c:
             word(call, call.sp() + 0x48) = 0;
             word(call, call.sp() + 0x4c) = 0;
-        L14f934:
-            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
-            r[16].ud[0] = sx(r[16].uw[0] + 0x2);
-            r[2].ud[0] = sx(0xffffff03);
-            if (r[17].ud[0] != r[2].ud[0])
+            for (;;)
             {
-                r[2].ud[0] = sx(r[17].uw[0] + 0x100);
-                r[1].ud[0] = r[2].ud[0] < 0x2 ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                    goto L14f964;
-            }
-            r[2].ud[0] = sx(0xffffffff);
-            DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]) = r[2].uw[0];
-            DC_FIELD(ClsMes, extraH, call.ram, r[18].uw[0]) = r[2].uw[0];
-        L14f964:
-            r[2].ud[0] = sx(0xffffff02);
-            if (r[17].ud[0] != r[2].ud[0])
-            {
+            L14f934:
+                r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+                r[16].ud[0] = sx(r[16].uw[0] + 0x2);
                 r[2].ud[0] = sx(0xffffff03);
                 if (r[17].ud[0] != r[2].ud[0])
                 {
-                    r[2].ud[0] = sx(0xffffff00);
+                    r[2].ud[0] = sx(r[17].uw[0] + 0x100);
+                    r[1].ud[0] = r[2].ud[0] < 0x2 ? 1 : 0;
+                    if (r[1].ud[0] == 0)
+                        goto L14f964;
+                }
+                r[2].ud[0] = sx(0xffffffff);
+                DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]) = r[2].uw[0];
+                DC_FIELD(ClsMes, extraH, call.ram, r[18].uw[0]) = r[2].uw[0];
+            L14f964:
+                r[2].ud[0] = sx(0xffffff02);
+                if (r[17].ud[0] != r[2].ud[0])
+                {
+                    r[2].ud[0] = sx(0xffffff03);
                     if (r[17].ud[0] != r[2].ud[0])
                     {
-                        r[2].ud[0] = sx(0xffffff01);
+                        r[2].ud[0] = sx(0xffffff00);
                         if (r[17].ud[0] != r[2].ud[0])
                         {
-                            goto L14fa8c;
+                            r[2].ud[0] = sx(0xffffff01);
+                            if (r[17].ud[0] != r[2].ud[0])
+                            {
+                                goto L14fa8c;
+                            }
+                            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x48)));
+                            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4c)));
+                            r[4] = r[18];
+                            r[5] = r[17];
+                            r[6] = {};
+                            if (call.callGuest(8, 0x14f5e0, 0x14f9b8)) // ClsMes::SetMesWinTbl
+                                return;
+                        L14f9b8:
+                            r[2].ud[0] = 1;
+                            goto L14fcdc;
                         }
                         r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x48)));
                         r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4c)));
                         r[4] = r[18];
                         r[5] = r[17];
                         r[6] = {};
-                        if (call.callGuest(8, 0x14f5e0, 0x14f9b8)) // ClsMes::SetMesWinTbl
+                        if (call.callGuest(8, 0x14f5e0, 0x14f9e0)) // ClsMes::SetMesWinTbl
                             return;
-                    L14f9b8:
-                        r[2].ud[0] = 1;
-                        goto L14fcdc;
+                    L14f9e0:
+                        word(call, call.sp() + 0x48) = 0;
+                        r[3].ud[0] = sx(word(call, call.sp() + 0x4c));
+                        r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, cellH, call.ram, r[18].uw[0]));
+                        word(call, call.sp() + 0x4c) = r[2].uw[0];
+                        if (call.checkpoint(32, 0x14f934))
+                            return;
+                        goto L14f934;
                     }
                     r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x48)));
                     r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4c)));
                     r[4] = r[18];
                     r[5] = r[17];
                     r[6] = {};
-                    if (call.callGuest(8, 0x14f5e0, 0x14f9e0)) // ClsMes::SetMesWinTbl
+                    if (call.callGuest(8, 0x14f5e0, 0x14fa18)) // ClsMes::SetMesWinTbl
                         return;
-                L14f9e0:
+                L14fa18:
                     word(call, call.sp() + 0x48) = 0;
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x4c));
-                    r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, cellH, call.ram, r[18].uw[0]));
-                    word(call, call.sp() + 0x4c) = r[2].uw[0];
+                    word(call, call.sp() + 0x4c) = 0;
                     if (call.checkpoint(32, 0x14f934))
                         return;
                     goto L14f934;
@@ -366,216 +382,201 @@ namespace dc::game
                 r[4] = r[18];
                 r[5] = r[17];
                 r[6] = {};
-                if (call.callGuest(8, 0x14f5e0, 0x14fa18)) // ClsMes::SetMesWinTbl
+                if (call.callGuest(8, 0x14f5e0, 0x14fa44)) // ClsMes::SetMesWinTbl
                     return;
-            L14fa18:
-                word(call, call.sp() + 0x48) = 0;
-                word(call, call.sp() + 0x4c) = 0;
+            L14fa44:
+                r[2].ud[0] = sx(DC_FIELD(ClsMes, extraH, call.ram, r[18].uw[0]));
+                if (sd(r[2].ud[0]) < 0)
+                {
+                    r[2].ud[0] = sx(DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]));
+                    if (sd(r[2].ud[0]) < 0)
+                        goto L14fa74;
+                }
+                r[3].ud[0] = sx(word(call, call.sp() + 0x48));
+                r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]));
+                word(call, call.sp() + 0x48) = r[2].uw[0];
                 if (call.checkpoint(32, 0x14f934))
                     return;
                 goto L14f934;
-            }
-            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x48)));
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4c)));
-            r[4] = r[18];
-            r[5] = r[17];
-            r[6] = {};
-            if (call.callGuest(8, 0x14f5e0, 0x14fa44)) // ClsMes::SetMesWinTbl
-                return;
-        L14fa44:
-            r[2].ud[0] = sx(DC_FIELD(ClsMes, extraH, call.ram, r[18].uw[0]));
-            if (sd(r[2].ud[0]) < 0)
-            {
-                r[2].ud[0] = sx(DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]));
-                if (sd(r[2].ud[0]) < 0)
-                    goto L14fa74;
-            }
-            r[3].ud[0] = sx(word(call, call.sp() + 0x48));
-            r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]));
-            word(call, call.sp() + 0x48) = r[2].uw[0];
-            if (call.checkpoint(32, 0x14f934))
-                return;
-            goto L14f934;
-        L14fa74:
-            r[3].ud[0] = sx(word(call, call.sp() + 0x48));
-            r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, cellW, call.ram, r[18].uw[0]));
-            word(call, call.sp() + 0x48) = r[2].uw[0];
-            if (call.checkpoint(32, 0x14f934))
-                return;
-            goto L14f934;
-        L14fa8c:
-            r[2].ud[0] = sd(r[17].ud[0]) < -768 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[17].ud[0]) < -610 ? 1 : 0;
-                if (r[1].ud[0] != 0)
+            L14fa74:
+                r[3].ud[0] = sx(word(call, call.sp() + 0x48));
+                r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, cellW, call.ram, r[18].uw[0]));
+                word(call, call.sp() + 0x48) = r[2].uw[0];
+                if (call.checkpoint(32, 0x14f934))
+                    return;
+                goto L14f934;
+            L14fa8c:
+                r[2].ud[0] = sd(r[17].ud[0]) < -768 ? 1 : 0;
+                if (r[2].ud[0] == 0)
                 {
-                    r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x48)));
-                    r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4c)));
-                    r[4] = r[18];
-                    r[5] = r[17];
-                    r[6] = {};
-                    if (call.callGuest(8, 0x14f5e0, 0x14fac0)) // ClsMes::SetMesWinTbl
-                        return;
-                L14fac0:
-                    r[4] = r[18];
-                    r[5] = r[17];
-                    if (call.callGuest(8, 0x14cb30, 0x14fad0)) // ClsMes::GetGaijiW
-                        return;
-                L14fad0:
-                    r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
-                    r[2].ud[0] = sx(word(call, call.sp() + 0x48) + r[3].uw[0]);
-                    word(call, call.sp() + 0x48) = r[2].uw[0];
-                    if (call.checkpoint(32, 0x14f934))
-                        return;
-                    goto L14f934;
-                }
-            }
-            r[2].ud[0] = sd(r[17].ud[0]) < -2304 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[17].ud[0]) < -2048 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[2].ud[0] = sx((r[17].uw[0] + 0x900) << 2);
-                    DC_FIELD(ClsMes, extraH, call.ram, r[18].uw[0]) = r[2].uw[0];
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(DC_FIELD(ClsMes, extraH, call.ram, r[18].uw[0]));
-                    r[6].ud[0] = sx(DC_FIELD(ClsMes, cellW, call.ram, r[18].uw[0]));
-                    r[7].ud[0] = sx(r[16].uw[0] - 0x2);
-                    if (call.callGuest(8, 0x14f780, 0x14fb28)) // ClsMes::CalcSpaceW
-                        return;
-                L14fb28:
-                    DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]) = r[2].uw[0];
-                    if (call.checkpoint(32, 0x14f934))
-                        return;
-                    goto L14f934;
-                }
-            }
-            r[2].ud[0] = sd(r[17].ud[0]) < -2048 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[17].ud[0]) < -1792 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[2].ud[0] = sx(r[17].uw[0] + 0x800);
-                    DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]) = r[2].uw[0];
-                    if (call.checkpoint(32, 0x14f934))
-                        return;
-                    goto L14f934;
-                }
-            }
-            r[2].ud[0] = sd(r[17].ud[0]) < -1792 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[17].ud[0]) < -1536 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[17].uw[0] + 0x700);
-                    r[2].ud[0] = sx(word(call, call.sp() + 0x48) + r[3].uw[0]);
-                    word(call, call.sp() + 0x48) = r[2].uw[0];
-                    if (call.checkpoint(32, 0x14f934))
-                        return;
-                    goto L14f934;
-                }
-            }
-            r[2].ud[0] = sd(r[17].ud[0]) < -1286 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[17].ud[0]) < -1280 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[4].ud[0] = sx(r[17].uw[0] + 0x506);
-                    if (call.callGuest(8, 0x14e580, 0x14fbb0)) // SetAndGetNameRegistTbl
-                        return;
-                L14fbb0:
-                    r[17] = r[2];
-                    if (r[17].ud[0] == 0)
+                    r[1].ud[0] = sd(r[17].ud[0]) < -610 ? 1 : 0;
+                    if (r[1].ud[0] != 0)
                     {
+                        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x48)));
+                        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4c)));
+                        r[4] = r[18];
+                        r[5] = r[17];
+                        r[6] = {};
+                        if (call.callGuest(8, 0x14f5e0, 0x14fac0)) // ClsMes::SetMesWinTbl
+                            return;
+                    L14fac0:
+                        r[4] = r[18];
+                        r[5] = r[17];
+                        if (call.callGuest(8, 0x14cb30, 0x14fad0)) // ClsMes::GetGaijiW
+                            return;
+                    L14fad0:
+                        r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
+                        r[2].ud[0] = sx(word(call, call.sp() + 0x48) + r[3].uw[0]);
+                        word(call, call.sp() + 0x48) = r[2].uw[0];
                         if (call.checkpoint(32, 0x14f934))
                             return;
                         goto L14f934;
                     }
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
-                    goto L14fbfc;
-                    for (;;)
+                }
+                r[2].ud[0] = sd(r[17].ud[0]) < -2304 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                {
+                    r[1].ud[0] = sd(r[17].ud[0]) < -2048 ? 1 : 0;
+                    if (r[1].ud[0] != 0)
                     {
-                    L14fbc8:
-                        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x48)));
-                        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4c)));
+                        r[2].ud[0] = sx((r[17].uw[0] + 0x900) << 2);
+                        DC_FIELD(ClsMes, extraH, call.ram, r[18].uw[0]) = r[2].uw[0];
                         r[4] = r[18];
-                        r[6] = {};
-                        if (call.callGuest(8, 0x14f5e0, 0x14fbe0)) // ClsMes::SetMesWinTbl
+                        r[5].ud[0] = sx(DC_FIELD(ClsMes, extraH, call.ram, r[18].uw[0]));
+                        r[6].ud[0] = sx(DC_FIELD(ClsMes, cellW, call.ram, r[18].uw[0]));
+                        r[7].ud[0] = sx(r[16].uw[0] - 0x2);
+                        if (call.callGuest(8, 0x14f780, 0x14fb28)) // ClsMes::CalcSpaceW
                             return;
-                    L14fbe0:
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x48));
-                        r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, cellW, call.ram, r[18].uw[0]));
+                    L14fb28:
+                        DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]) = r[2].uw[0];
+                        if (call.checkpoint(32, 0x14f934))
+                            return;
+                        goto L14f934;
+                    }
+                }
+                r[2].ud[0] = sd(r[17].ud[0]) < -2048 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                {
+                    r[1].ud[0] = sd(r[17].ud[0]) < -1792 ? 1 : 0;
+                    if (r[1].ud[0] != 0)
+                    {
+                        r[2].ud[0] = sx(r[17].uw[0] + 0x800);
+                        DC_FIELD(ClsMes, extraW, call.ram, r[18].uw[0]) = r[2].uw[0];
+                        if (call.checkpoint(32, 0x14f934))
+                            return;
+                        goto L14f934;
+                    }
+                }
+                r[2].ud[0] = sd(r[17].ud[0]) < -1792 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                {
+                    r[1].ud[0] = sd(r[17].ud[0]) < -1536 ? 1 : 0;
+                    if (r[1].ud[0] != 0)
+                    {
+                        r[3].ud[0] = sx(r[17].uw[0] + 0x700);
+                        r[2].ud[0] = sx(word(call, call.sp() + 0x48) + r[3].uw[0]);
                         word(call, call.sp() + 0x48) = r[2].uw[0];
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x2);
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
-                    L14fbfc:
-                        r[2].ud[0] = sx(0xffffff00);
-                        if (r[5].ud[0] == r[2].ud[0])
+                        if (call.checkpoint(32, 0x14f934))
+                            return;
+                        goto L14f934;
+                    }
+                }
+                r[2].ud[0] = sd(r[17].ud[0]) < -1286 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                {
+                    r[1].ud[0] = sd(r[17].ud[0]) < -1280 ? 1 : 0;
+                    if (r[1].ud[0] != 0)
+                    {
+                        r[4].ud[0] = sx(r[17].uw[0] + 0x506);
+                        if (call.callGuest(8, 0x14e580, 0x14fbb0)) // SetAndGetNameRegistTbl
+                            return;
+                    L14fbb0:
+                        r[17] = r[2];
+                        if (r[17].ud[0] == 0)
                         {
                             if (call.checkpoint(32, 0x14f934))
                                 return;
                             goto L14f934;
                         }
-                        r[2].ud[0] = sx(0xffffff01);
-                        if (r[5].ud[0] == r[2].ud[0])
-                            break;
-                        if (call.checkpoint(32, 0x14fbc8))
+                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+                        goto L14fbfc;
+                        for (;;)
+                        {
+                        L14fbc8:
+                            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x48)));
+                            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4c)));
+                            r[4] = r[18];
+                            r[6] = {};
+                            if (call.callGuest(8, 0x14f5e0, 0x14fbe0)) // ClsMes::SetMesWinTbl
+                                return;
+                        L14fbe0:
+                            r[3].ud[0] = sx(word(call, call.sp() + 0x48));
+                            r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, cellW, call.ram, r[18].uw[0]));
+                            word(call, call.sp() + 0x48) = r[2].uw[0];
+                            r[17].ud[0] = sx(r[17].uw[0] + 0x2);
+                            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+                        L14fbfc:
+                            r[2].ud[0] = sx(0xffffff00);
+                            if (r[5].ud[0] == r[2].ud[0])
+                            {
+                                if (call.checkpoint(32, 0x14f934))
+                                    return;
+                                goto L14f934;
+                            }
+                            r[2].ud[0] = sx(0xffffff01);
+                            if (r[5].ud[0] == r[2].ud[0])
+                                break;
+                            if (call.checkpoint(32, 0x14fbc8))
+                                return;
+                        }
+                        if (call.checkpoint(32, 0x14f934))
                             return;
+                        goto L14f934;
                     }
-                    if (call.checkpoint(32, 0x14f934))
-                        return;
-                    goto L14f934;
                 }
-            }
-            r[2].ud[0] = sx(0xfffffbff);
-            if (r[17].ud[0] == r[2].ud[0])
-            {
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0x48);
-                r[6].ud[0] = sx(call.sp() + 0x4c);
-                if (call.callGuest(8, 0x14e700, 0x14fc3c)) // ClsMes::MakeMesWinTbl_value
-                    return;
-            L14fc3c:
-                if (call.checkpoint(32, 0x14f934))
-                    return;
-                goto L14f934;
-            }
-            r[2].ud[0] = sd(r[17].ud[0]) < -1037 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[17].ud[0]) < -1029 ? 1 : 0;
-                if (r[1].ud[0] != 0)
+                r[2].ud[0] = sx(0xfffffbff);
+                if (r[17].ud[0] == r[2].ud[0])
                 {
-                    r[2].ud[0] = sx(0xfffffbfa);
-                    r[5].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
                     r[4] = r[18];
-                    r[6].ud[0] = sx(call.sp() + 0x48);
-                    r[7].ud[0] = sx(call.sp() + 0x4c);
-                    if (call.callGuest(8, 0x14e930, 0x14fc78)) // ClsMes::MakeMesWinTbl_value
+                    r[5].ud[0] = sx(call.sp() + 0x48);
+                    r[6].ud[0] = sx(call.sp() + 0x4c);
+                    if (call.callGuest(8, 0x14e700, 0x14fc3c)) // ClsMes::MakeMesWinTbl_value
                         return;
-                L14fc78:
+                L14fc3c:
                     if (call.checkpoint(32, 0x14f934))
                         return;
                     goto L14f934;
                 }
-            }
-            r[4] = r[18];
-            r[5] = r[17];
-            r[6].ud[0] = sx(call.sp() + 0x48);
-            r[7].ud[0] = sx(call.sp() + 0x4c);
-            if (call.callGuest(8, 0x14eb70, 0x14fc98)) // ClsMes::MakeMesWinTbl_system
-                return;
-        L14fc98:
-            if (r[2].ud[0] != 0)
-            {
+                r[2].ud[0] = sd(r[17].ud[0]) < -1037 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                {
+                    r[1].ud[0] = sd(r[17].ud[0]) < -1029 ? 1 : 0;
+                    if (r[1].ud[0] != 0)
+                    {
+                        r[2].ud[0] = sx(0xfffffbfa);
+                        r[5].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
+                        r[4] = r[18];
+                        r[6].ud[0] = sx(call.sp() + 0x48);
+                        r[7].ud[0] = sx(call.sp() + 0x4c);
+                        if (call.callGuest(8, 0x14e930, 0x14fc78)) // ClsMes::MakeMesWinTbl_value
+                            return;
+                    L14fc78:
+                        if (call.checkpoint(32, 0x14f934))
+                            return;
+                        goto L14f934;
+                    }
+                }
+                r[4] = r[18];
+                r[5] = r[17];
+                r[6].ud[0] = sx(call.sp() + 0x48);
+                r[7].ud[0] = sx(call.sp() + 0x4c);
+                if (call.callGuest(8, 0x14eb70, 0x14fc98)) // ClsMes::MakeMesWinTbl_system
+                    return;
+            L14fc98:
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x14f934))
                     return;
-                goto L14f934;
             }
             r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x48)));
             r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4c)));

@@ -3551,60 +3551,61 @@ namespace dc::game
         sq(call.ram, r[4].uw[0], &r[3]);
         r[16] = {};
         goto L1dd4398;
-    L1dd42cc:
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddbd30;
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[3].ud[0] = 2;
         for (;;)
         {
-        L1dd42dc:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1dd42dc))
+        L1dd42cc:
+            r[2].ud[0] = 0x1de0000;
+            r[5].ud[0] = 0x1ddbd30;
+            r[4].ud[0] = sx(call.sp() + 0x60);
+            r[3].ud[0] = 2;
+            for (;;)
+            {
+            L1dd42dc:
+                lq(call.ram, r[5].uw[0], &r[2]);
+                r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+                sq(call.ram, r[4].uw[0], &r[2]);
+                r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+                if (sd(r[3].ud[0]) <= 0)
+                    break;
+                if (call.checkpoint(32, 0x1dd42dc))
+                    return;
+            }
+            f[2] = word(call, r[5].uw[0]);
+            word(call, r[4].uw[0]) = f[2];
+            r[19].ud[0] = sx(r[16].uw[0] << 2);
+            r[2].ud[0] = sx(r[19].uw[0] + call.sp());
+            r[1].ud[0] = 0x1e50000;
+            r[4].ud[0] = sx(titleLogo(call.ram).rootFrame);
+            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
+            if (call.callGuest(8, 0x128700, 0x1dd431c)) // CFrame::SearchFrame
                 return;
-        }
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[19].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = sx(r[19].uw[0] + call.sp());
-        r[1].ud[0] = 0x1e50000;
-        r[4].ud[0] = sx(titleLogo(call.ram).rootFrame);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
-        if (call.callGuest(8, 0x128700, 0x1dd431c)) // CFrame::SearchFrame
-            return;
-    L1dd431c:
-        r[18] = r[2];
-        r[3].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-        word(call, call.sp() + 0x5c) = bozo::ps2f::fromInt(word(call, r[3].uw[0]));
-        word(call, r[3].uw[0] + 0x24) = 0x28;
-        word(call, call.sp() + 0x50) = bozo::fdiv(call.ctx, bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x24)), 0x40000000u);
-        f[1] = bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x24));
-        r[2].ud[0] = 0x40800000;
-        word(call, call.sp() + 0x54) = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-        f[0] = bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x24));
-        word(call, call.sp() + 0x58) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x12dd00, 0x1dd4388)) // MGSetAmbient
-            return;
-    L1dd4388:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x12ed80, 0x1dd4394)) // MGDraw
-            return;
-    L1dd4394:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L1dd4398:
-        r[3].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
+        L1dd431c:
+            r[18] = r[2];
+            r[3].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
+            word(call, call.sp() + 0x5c) = bozo::ps2f::fromInt(word(call, r[3].uw[0]));
+            word(call, r[3].uw[0] + 0x24) = 0x28;
+            word(call, call.sp() + 0x50) = bozo::fdiv(call.ctx, bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x24)), 0x40000000u);
+            f[1] = bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x24));
+            r[2].ud[0] = 0x40800000;
+            word(call, call.sp() + 0x54) = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
+            f[0] = bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x24));
+            word(call, call.sp() + 0x58) = f[0];
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x12dd00, 0x1dd4388)) // MGSetAmbient
+                return;
+        L1dd4388:
+            r[4] = r[18];
+            if (call.callGuest(8, 0x12ed80, 0x1dd4394)) // MGDraw
+                return;
+        L1dd4394:
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L1dd4398:
+            r[3].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
+            if (r[3].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1dd42cc))
                 return;
-            goto L1dd42cc;
         }
         call.close(0x90, saves);
     }

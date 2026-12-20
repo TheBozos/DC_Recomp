@@ -837,7 +837,7 @@ namespace dc::game
         goto L183a44;
     L183a1c:
         r[2].ud[0] = sx((((r[6].uw[0] << 3) + r[6].uw[0]) << 4) + r[4].uw[0]);
-        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x10));
+        r[3].ud[0] = sx(DC_FIELD(EdEventPoint, on, call.ram, r[2].uw[0]));
         if (r[3].ud[0] == 0)
         {
         }
@@ -932,7 +932,7 @@ namespace dc::game
             word(call, r[16].uw[0] + 0x44) = f[0];
             r[2].ud[0] = sx(DC_FIELD(EditPartFunction, mapFlag, call.ram, r[17].uw[0]));
             word(call, r[16].uw[0] + 0x8) = r[2].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[18].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(CMapParts, frames[0], call.ram, r[18].uw[0]));
             word(call, r[16].uw[0] + 0x18) = 0;
             if (r[4].ud[0] != 0)
             {
@@ -3490,7 +3490,7 @@ namespace dc::game
         {
         L1837d0:
             r[2].ud[0] = sx((r[16].uw[0] << 2) + r[18].uw[0]);
-            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xb0));
+            r[4].ud[0] = sx(DC_ELEMENT(CMapParts, frames, call.ram, r[2].uw[0] + 0xb0));
             r[5] = r[17];
             if (call.callGuest(8, 0x127610, 0x1837e8)) // CopyFrameVu1
                 return;

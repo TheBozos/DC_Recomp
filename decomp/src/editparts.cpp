@@ -1949,7 +1949,7 @@ namespace dc::game
             {
             L183088:
                 r[6].ud[0] = sx(r[4].uw[0] << 2);
-                r[5].ud[0] = sx(word(call, (r[6].uw[0] + r[16].uw[0]) + 0xb0));
+                r[5].ud[0] = sx(DC_ELEMENT(CMapParts, frames, call.ram, (r[6].uw[0] + r[16].uw[0]) + 0xb0));
                 r[3].ud[0] = sx(r[6].uw[0] + call.sp());
                 word(call, r[3].uw[0] + 0x50) = r[5].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);

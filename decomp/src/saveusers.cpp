@@ -5906,7 +5906,7 @@ namespace dc::game
         r[17].ud[0] = sx(r[17].uw[0] << 3);
         r[2].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(0x1d9ef20u + r[17].uw[0]);
-        f[1] = word(call, r[2].uw[0]);
+        f[1] = DC_MEMBER(IconPlace, x, call.ram, r[2].uw[0]);
         r[2].ud[0] = 0x40c00000;
         f[0] = r[2].uw[0];
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);
@@ -5916,7 +5916,7 @@ namespace dc::game
         r[18] = r[2];
         r[2].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(0x1d9ef24u + r[17].uw[0]);
-        f[1] = word(call, r[2].uw[0]);
+        f[1] = DC_MEMBER(IconPlace, y, call.ram, r[2].uw[0]);
         r[2].ud[0] = 0x40800000;
         f[0] = r[2].uw[0];
         f[12] = bozo::fsub(call.ctx, f[1], f[0]);

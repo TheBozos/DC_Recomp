@@ -1194,13 +1194,13 @@ namespace dc::game
     L179184:
         r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x190);
-        r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]) + 0x14));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x17919c))
             return;
     L17919c:
         r[4].ud[0] = sx(world().edChara);
         r[5].ud[0] = sx(call.sp() + 0x1a0);
-        r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]) + 0x34));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x34));
         if (call.callGuest(8, r[25].uw[0], 0x1791b4))
             return;
     L1791b4:
@@ -3421,7 +3421,7 @@ namespace dc::game
         r[6].ud[0] = 1;
         byte(call, call.sp() + 0x4c) = static_cast<uint8_t>(r[6].uw[0]);
         r[1].ud[0] = 0x1d30000;
-        r[4].ud[0] = sx(townMainChara(call.ram).rootFrame);
+        r[4].ud[0] = sx(townMainChara(call.ram).chara.rootFrame);
         r[5].ud[0] = sx(call.sp() + 0x40);
         r[7].ud[0] = 4;
         if (call.callGuest(8, 0x128b50, 0x18158c)) // C::SetAttr
@@ -4448,13 +4448,13 @@ namespace dc::game
             r[4].ud[0] = sx(((r[4].uw[0] << 1) + r[4].uw[0]) << 2);
             r[3].ud[0] = 0x1d40000;
             r[3].ud[0] = sx(0x1d3cb64u + r[4].uw[0]);
-            r[3].ud[0] = sx(word(call, r[3].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(VillagerAppear, priority, call.ram, r[3].uw[0]));
             r[1].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
                 r[3].ud[0] = 0x1d40000;
                 r[3].ud[0] = sx(0x1d3cb68u + r[4].uw[0]);
-                word(call, r[3].uw[0]) = r[5].uw[0];
+                DC_MEMBER(VillagerAppear, moveTo, call.ram, r[3].uw[0]) = r[5].uw[0];
             }
         }
         return;
@@ -4547,7 +4547,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[2].uw[0] << 2);
             r[3].ud[0] = 0x1d40000;
             r[3].ud[0] = sx(0x1d3cb30u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = r[5].uw[0];
+            DC_ELEMENT(VillagerControl, chosen, call.ram, r[3].uw[0]) = r[5].uw[0];
             r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         L185840:
             r[3].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
@@ -4562,7 +4562,7 @@ namespace dc::game
     L18585c:
         r[4].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(0x1d3cb60u + (((r[2].uw[0] << 1) + r[2].uw[0]) << 2));
-        r[5].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = sx(DC_MEMBER(VillagerAppear, state, call.ram, r[4].uw[0]));
         r[4].ud[0] = 4;
         if (r[5].ud[0] != r[4].ud[0])
         {
@@ -4573,7 +4573,7 @@ namespace dc::game
         r[5].ud[0] = sx(r[3].uw[0] << 2);
         r[4].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(0x1d3cb30u + r[5].uw[0]);
-        word(call, r[4].uw[0]) = r[2].uw[0];
+        DC_ELEMENT(VillagerControl, chosen, call.ram, r[4].uw[0]) = r[2].uw[0];
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
     L1858a8:
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
@@ -4595,12 +4595,12 @@ namespace dc::game
         r[5].ud[0] = sx(r[2].uw[0] << 2);
         r[4].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(0x1d3cb00u + r[5].uw[0]);
-        r[8].ud[0] = sx(word(call, r[4].uw[0]));
+        r[8].ud[0] = sx(DC_ELEMENT(VillagerControl, table, call.ram, r[4].uw[0]));
         if (sd(r[8].ud[0]) >= 0)
         {
             r[4].ud[0] = 0x1d40000;
             r[4].ud[0] = sx(0x1d3cb60u + (((r[8].uw[0] << 1) + r[8].uw[0]) << 2));
-            r[5].ud[0] = sx(word(call, r[4].uw[0]));
+            r[5].ud[0] = sx(DC_MEMBER(VillagerAppear, state, call.ram, r[4].uw[0]));
             r[4].ud[0] = 3;
             if (r[5].ud[0] != r[4].ud[0])
             {
@@ -4614,7 +4614,7 @@ namespace dc::game
                     r[5].ud[0] = sx(r[6].uw[0] << 2);
                     r[4].ud[0] = 0x1d40000;
                     r[4].ud[0] = sx(0x1d3cb30u + r[5].uw[0]);
-                    r[4].ud[0] = sx(word(call, r[4].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(VillagerControl, chosen, call.ram, r[4].uw[0]));
                     if (r[4].ud[0] == r[8].ud[0])
                     {
                         r[7].ud[0] = 1;
@@ -4636,7 +4636,7 @@ namespace dc::game
                         r[5].ud[0] = sx(r[3].uw[0] << 2);
                         r[4].ud[0] = 0x1d40000;
                         r[4].ud[0] = sx(0x1d3cb30u + r[5].uw[0]);
-                        word(call, r[4].uw[0]) = r[8].uw[0];
+                        DC_ELEMENT(VillagerControl, chosen, call.ram, r[4].uw[0]) = r[8].uw[0];
                         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
                     }
                 }
@@ -4663,7 +4663,7 @@ namespace dc::game
             r[3].ud[0] = 0x1d40000;
             r[3].ud[0] = 0x1d3cb30;
             r[8].ud[0] = sx(r[3].uw[0] + (r[2].uw[0] << 2));
-            r[4].ud[0] = sx(word(call, r[8].uw[0]));
+            r[4].ud[0] = sx(DC_ELEMENT(VillagerControl, chosen, call.ram, r[8].uw[0]));
             if (sd(r[4].ud[0]) < 0)
             {
                 r[3].ud[0] = sx(r[17].uw[0] + (((r[2].uw[0] << 3) + r[2].uw[0]) << 4));
@@ -4692,13 +4692,13 @@ namespace dc::game
                     if (call.checkpoint(32, 0x185a1c))
                         return;
                 }
-                r[5].ud[0] = sx(word(call, r[8].uw[0]));
+                r[5].ud[0] = sx(DC_ELEMENT(VillagerControl, chosen, call.ram, r[8].uw[0]));
                 r[4].ud[0] = 0x1d40000;
                 r[5].ud[0] = sx(0x1d3cb60u + (((r[5].uw[0] << 1) + r[5].uw[0]) << 2));
-                r[4].ud[0] = sx(word(call, r[5].uw[0]));
+                r[4].ud[0] = sx(DC_MEMBER(VillagerAppear, state, call.ram, r[5].uw[0]));
                 if (r[4].ud[0] != 0)
                 {
-                    r[5].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+                    r[5].ud[0] = sx(DC_MEMBER(VillagerAppear, moveTo, call.ram, r[5].uw[0] + 0x8));
                     if (sd(r[5].ud[0]) >= 0)
                     {
                         r[4].ud[0] = sx(r[9].uw[0] + r[17].uw[0]);
@@ -4766,7 +4766,7 @@ namespace dc::game
     L185b20:
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3cb60u + (((r[4].uw[0] << 1) + r[4].uw[0]) << 2));
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        r[3].ud[0] = sx(DC_MEMBER(VillagerAppear, state, call.ram, r[2].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
         {
@@ -4792,7 +4792,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[5].uw[0] << 2);
                 r[2].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(0x1d3cb30u + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(VillagerControl, chosen, call.ram, r[2].uw[0]));
                 if (r[4].ud[0] == r[2].ud[0])
                 {
                     r[2] = {};

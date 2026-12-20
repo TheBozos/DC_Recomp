@@ -221,7 +221,7 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
 
 
 # The original's name (in the mangled names) for a type records.h names otherwise.
-ALIAS = {'CRect<i>': 'IntRect', 'CDataAlloc2<1>': 'CDataAlloc2', 'CVector3<f>': 'FVector3', 'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CEditPartsInfo': 'EditPartsInfo', 'EDITPARTS_INFO': 'EditPartRecord', 'CUserStatus': 'CDngStatusData', 'CDungeonMap': 'DngMap',
+ALIAS = {'CRect<i>': 'IntRect', 'ED_EVENT_POINT': 'EdEventPoint', 'EDIT_OBJECT_TIMER': 'EditObjectTimer', 'CDataAlloc2<1>': 'CDataAlloc2', 'CVector3<f>': 'FVector3', 'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CEditPartsInfo': 'EditPartsInfo', 'EDITPARTS_INFO': 'EditPartRecord', 'CUserStatus': 'CDngStatusData', 'CDungeonMap': 'DngMap',
          'CFrameAttr': 'FrameAttributes', 'CSCRIPT_COMMAND': 'ScriptCommand', 'CSHOT_EFFECT': 'CShotEffect',
          'DATA_HEADER': 'DataFileHeader', 'DATA_HEADER_READ': 'DataFileRecord', 'EDITPARTS_INFO': 'EditPartRecord',
          'EDIT_CHIP_ATTACH_DATA': 'EditChipAttachment', 'EDIT_EFFECT_INFO': 'EditEffectInfo',
@@ -257,10 +257,12 @@ def params(mangled):
     i = 0
     while i < len(s):
         ptr = False
+        depth = 0  # a pointer to a pointer (`PP9CMapParts`) points at no object of the class
         while i < len(s) and s[i] in 'CUSV':
             i += 1
         while i < len(s) and s[i] in 'PR':
             ptr = True
+            depth += 1
             i += 1
             while i < len(s) and s[i] in 'CUSV':
                 i += 1
@@ -272,7 +274,7 @@ def params(mangled):
             i += len(n) + int(n)
             if not ptr:
                 return None  # a struct by value
-            if name.isidentifier() or name in ALIAS:  # (a template's instance by its alias: `CRect<i>`)
+            if (name.isidentifier() or name in ALIAS) and depth < 2:  # (a template's instance by its alias: `CRect<i>`)
                 out.append((reg, name))
             reg += 1
         elif s[i] in BUILTIN:

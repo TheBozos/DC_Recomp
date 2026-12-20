@@ -539,7 +539,7 @@ namespace dc::game
     L2a03c4:
         r[2].ud[0] = 0x2a0000;
         r[1].ud[0] = 0x1d30000;
-        townMainChara(call.ram).vtable = 0x2a12b0;
+        townMainChara(call.ram).chara.vtable = 0x2a12b0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d3329c;
         r[5] = {};
@@ -579,16 +579,16 @@ namespace dc::game
     L2a0458:
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d331c0;
-        r[25].ud[0] = sx(word(call, townMainChara(call.ram).vtable + 0xc4));
+        r[25].ud[0] = sx(word(call, townMainChara(call.ram).chara.vtable + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0470))
             return;
     L2a0470:
         r[2].ud[0] = 0x2a0000;
         r[1].ud[0] = 0x1d30000;
-        townMainChara(call.ram).vtable = 0x2a11e0;
+        townMainChara(call.ram).chara.vtable = 0x2a11e0;
         r[2].ud[0] = 0x1d30000;
         r[4].ud[0] = 0x1d331c0;
-        r[25].ud[0] = sx(word(call, townMainChara(call.ram).vtable + 0xc4));
+        r[25].ud[0] = sx(word(call, townMainChara(call.ram).chara.vtable + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x2a0498))
             return;
     L2a0498:

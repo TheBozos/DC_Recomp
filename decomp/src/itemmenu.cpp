@@ -7229,7 +7229,7 @@ namespace dc::game
                         {
                             r[2].ud[0] = 0x1ec0000;
                             r[16].ud[0] = sx(0x1ec7888u + r[21].uw[0]);
-                            r[5].ud[0] = sx(word(call, r[16].uw[0]));
+                            r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[16].uw[0]));
                             r[2].ud[0] = sx(0xffffffff);
                             if (r[5].ud[0] != r[2].ud[0])
                             {
@@ -7239,9 +7239,9 @@ namespace dc::game
                                     return;
                             L22a4e8:
                                 r[2].ud[0] = sx(0xffffffff);
-                                word(call, r[16].uw[0]) = r[2].uw[0];
+                                DC_ELEMENT(ActiveItem, slotModels, call.ram, r[16].uw[0]) = r[2].uw[0];
                             }
-                            r[5].ud[0] = sx(word(call, r[16].uw[0]));
+                            r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[16].uw[0]));
                             r[2].ud[0] = sx(0xffffffff);
                             if (r[5].ud[0] != r[2].ud[0])
                             {
@@ -7260,13 +7260,13 @@ namespace dc::game
                             if (call.callGuest(8, 0x1d45e0, 0x22a530)) // CMainItemModel::SetCashModel
                                 return;
                         L22a530:
-                            word(call, r[16].uw[0]) = r[2].uw[0];
+                            DC_ELEMENT(ActiveItem, slotModels, call.ram, r[16].uw[0]) = r[2].uw[0];
                             r[2].ud[0] = 0x1ec0000;
                             r[2].ud[0] = sx(0x1ec7898u + r[21].uw[0]);
-                            word(call, r[2].uw[0]) = 0;
+                            DC_ELEMENT(ActiveItem, slotFlags, call.ram, r[2].uw[0]) = 0;
                             r[2].ud[0] = 0x1ec0000;
                             r[2].ud[0] = sx(0x1ec7878u + r[21].uw[0]);
-                            word(call, r[2].uw[0]) = r[22].uw[0];
+                            DC_ELEMENT(ActiveItem, itemIds, call.ram, r[2].uw[0]) = r[22].uw[0];
                         }
                     }
                 }

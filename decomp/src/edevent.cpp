@@ -322,11 +322,11 @@ namespace dc::game
     checked:
         if (r[2].ud[0] == 0)
             goto next;
-        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, on, call.ram, r[19].uw[0]));
         r[3].ud[0] = 3;
         if (r[4].ud[0] == r[3].ud[0])
         {
-            r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x20));
+            r[3].ud[0] = sx(DC_FIELD(EdEventPoint, value20, call.ram, r[19].uw[0]));
             if (static_cast<int64_t>(r[3].ud[0]) <= 0)
                 goto next;
         }
@@ -370,7 +370,7 @@ namespace dc::game
         if (call.callGuest(8, kGetPosRot, 0x184940))
             return;
     placed:
-        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, on, call.ram, r[19].uw[0]));
         r[3].ud[0] = 2;
         if (!(r[4].ud[0] != r[3].ud[0] || r[17].ud[0] == 0))
         {
@@ -391,7 +391,7 @@ namespace dc::game
                 return;
         }
     sprite:
-        r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[4].ud[0] = sx(DC_FIELD(EdEventPoint, on, call.ram, r[19].uw[0]));
         r[3].ud[0] = 3;
         if (r[4].ud[0] != r[3].ud[0])
             goto next;
@@ -645,7 +645,7 @@ namespace dc::game
             {
                 r[4].ud[0] = sx(world().edChara);
                 r[5].ud[0] = sx(call.sp() + 0x90);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]) + 0xa0));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x17cf04)) // its position (virtual)
                     return;
             pointPos:
@@ -666,7 +666,7 @@ namespace dc::game
                 f[2] = bozo::fmul(call.ctx, f[1], f[0]);
                 r[2].ud[0] = 0x40400000;
                 f[0] = 0x40400000; // 3.0f
-                f[1] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[0], DC_FIELD(CMainChara, wordB4, call.ram, world().edChara)), f[2]);
+                f[1] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[0], DC_FIELD(CMainChara, chara.shopTalkScale, call.ram, world().edChara)), f[2]);
                 f[0] = local(0x94);
                 local(0x94) = bozo::fadd(call.ctx, f[0], f[1]);
                 f[1] = bozo::fadd(call.ctx, w.edCursorSpin, gpWord(call, -0x7f80));
@@ -2057,7 +2057,7 @@ namespace dc::game
         {
             w.edTalkStep = 1;
             r[1].ud[0] = 0x1d40000;
-            r[2].ud[0] = sx(edEventInfo(call.ram).talkMes0);
+            r[2].ud[0] = sx(edEventInfo(call.ram).talkMes[0]);
             w.edTalkPage = r[2].uw[0];
         }
         else
@@ -2071,7 +2071,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d434u + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, talkMes, call.ram, r[2].uw[0]));
         if (sd(r[2].ud[0]) >= 0)
         {
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -2351,7 +2351,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[5].uw[0] << 2);
                 r[2].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(0x1d3d434u + r[3].uw[0]);
-                w.edTalkPage = word(call, r[2].uw[0]);
+                w.edTalkPage = DC_ELEMENT(EdEventInfo, talkMes, call.ram, r[2].uw[0]);
                 r[1].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(edEventInfo(call.ram).talkSelect);
                 if (r[2].ud[0] == 0)
@@ -2553,7 +2553,7 @@ namespace dc::game
                             r[3].ud[0] = sx(r[2].uw[0] << 2);
                             r[2].ud[0] = 0x1d40000;
                             r[2].ud[0] = sx(0x1d3d434u + r[3].uw[0]);
-                            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                            r[4].ud[0] = sx(DC_ELEMENT(EdEventInfo, talkMes, call.ram, r[2].uw[0]));
                             if (call.callGuest(8, 0x172cc0, 0x199aac)) // EdSetShopNo
                                 return;
                         L199aac:
@@ -2582,7 +2582,7 @@ namespace dc::game
                             }
                         }
                         r[1].ud[0] = 0x1d40000;
-                        r[4].ud[0] = sx(edEventInfo(call.ram).talkMes0);
+                        r[4].ud[0] = sx(edEventInfo(call.ram).talkMes[0]);
                         if (call.callGuest(8, 0x172cc0, 0x199b18)) // EdSetShopNo
                             return;
                     L199b18:
@@ -2606,7 +2606,7 @@ namespace dc::game
                             if (r[18].ud[0] != 0)
                             {
                                 r[1].ud[0] = 0x1d40000;
-                                r[2].ud[0] = sx(edEventInfo(call.ram).talkMes0);
+                                r[2].ud[0] = sx(edEventInfo(call.ram).talkMes[0]);
                                 word(call, r[18].uw[0]) = r[2].uw[0];
                             }
                             r[2].ud[0] = 4;
@@ -3723,10 +3723,10 @@ namespace dc::game
                 return;
         L18a4ec:
             r[17] = {};
-            word(call, r[16].uw[0] + 0x8) = DC_FIELD(CMapParts, frame, call.ram, r[19].uw[0]);
-            word(call, r[16].uw[0] + 0xc) = DC_FIELD(CMapParts, lodFrame1, call.ram, r[19].uw[0]);
-            word(call, r[16].uw[0] + 0x10) = DC_FIELD(CMapParts, lodFrame2, call.ram, r[19].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(CMapParts, lodFrame3, call.ram, r[19].uw[0]));
+            word(call, r[16].uw[0] + 0x8) = DC_FIELD(CMapParts, frames[0], call.ram, r[19].uw[0]);
+            word(call, r[16].uw[0] + 0xc) = DC_FIELD(CMapParts, frames[1], call.ram, r[19].uw[0]);
+            word(call, r[16].uw[0] + 0x10) = DC_FIELD(CMapParts, frames[2], call.ram, r[19].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(CMapParts, frames[3], call.ram, r[19].uw[0]));
             word(call, r[16].uw[0] + 0x14) = r[2].uw[0];
             r[4] = r[19];
             if (call.callGuest(8, 0x1574f0, 0x18a51c)) // CMapObject::GetCollisionFrame

@@ -6646,7 +6646,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = sx(r[5].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d434u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = r[4].uw[0];
+            DC_ELEMENT(EdEventInfo, talkMes, call.ram, r[2].uw[0]) = r[4].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L191854:
             r[2].ud[0] = sd(r[5].ud[0]) < 16 ? 1 : 0;
@@ -6673,7 +6673,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d40000;
             r[3].ud[0] = sx(0x1d3d434u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = r[2].uw[0];
+            DC_ELEMENT(EdEventInfo, talkMes, call.ram, r[3].uw[0]) = r[2].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1918ac:
             r[2].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;

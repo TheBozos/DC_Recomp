@@ -597,7 +597,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x121830, 0x1a2da8)) // sceVu0CopyVector
                         return;
                 L1a2da8:
-                    r[19].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[18].uw[0]));
+                    r[19].ud[0] = sx(DC_FIELD(CMapParts, frames[0], call.ram, r[18].uw[0]));
                     if (r[19].ud[0] == 0)
                     {
                         r[2] = {};

@@ -4065,7 +4065,7 @@ namespace dc::game
             {
             L1575c8:
                 r[3].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
+                r[4].ud[0] = sx(DC_ELEMENT(CMapObject, frames, call.ram, r[3].uw[0] + 0xb0));
                 if (r[4].ud[0] != 0)
                 {
                     r[5] = r[18];

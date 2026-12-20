@@ -158,8 +158,8 @@ namespace dc::game
         {
         L19a920:
             r[3].ud[0] = sx((r[4].uw[0] << 2) + r[16].uw[0]);
-            word(call, r[3].uw[0] + 0x1d8) = 0;
-            word(call, r[3].uw[0] + 0x238) = 0;
+            DC_ELEMENT(CMapParts, effectUsed, call.ram, r[3].uw[0] + 0x1d8) = 0;
+            DC_ELEMENT(CMapParts, effects, call.ram, r[3].uw[0] + 0x238) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L19a934:
             r[3].ud[0] = sd(r[4].ud[0]) < 24 ? 1 : 0;
@@ -197,13 +197,13 @@ namespace dc::game
         DC_FIELD(CObjectFrame, changed, call.ram, r[17].uw[0]) = 0;
         r[4].ud[0] = 1;
         DC_FIELD(CObjectFrame, visible, call.ram, r[17].uw[0]) = r[4].uw[0];
-        DC_FIELD(CObjectFrame, frame, call.ram, r[17].uw[0]) = r[16].uw[0];
+        DC_FIELD(CObjectFrame, frames[0], call.ram, r[17].uw[0]) = r[16].uw[0];
         goto L1574b0;
         for (;;)
         {
         L1574a0:
             r[3].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
-            word(call, r[3].uw[0] + 0xb0) = 0;
+            DC_ELEMENT(CObjectFrame, frames, call.ram, r[3].uw[0] + 0xb0) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1574b0:
             r[3].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
@@ -534,12 +534,12 @@ namespace dc::game
                 goto L19b64c;
             L19b5a4:
                 r[3].ud[0] = sx((r[19].uw[0] << 2) + r[18].uw[0]);
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x1d8));
+                r[4].ud[0] = sx(DC_ELEMENT(CMapParts, effectUsed, call.ram, r[3].uw[0] + 0x1d8));
                 if (sd(r[4].ud[0]) >= 0)
                 {
                     if (r[4].ud[0] != 0)
                     {
-                        r[20].ud[0] = sx(word(call, r[3].uw[0] + 0x238));
+                        r[20].ud[0] = sx(DC_ELEMENT(CMapParts, effects, call.ram, r[3].uw[0] + 0x238));
                         if (r[20].ud[0] != 0)
                         {
                             r[4] = r[20];
@@ -559,14 +559,14 @@ namespace dc::game
                                 if (call.callGuest(8, 0x121830, 0x19b604)) // sceVu0CopyVector
                                     return;
                             L19b604:
-                                r[4].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[18].uw[0]));
+                                r[4].ud[0] = sx(DC_FIELD(CMapParts, frames[0], call.ram, r[18].uw[0]));
                                 if (r[4].ud[0] != 0)
                                 {
                                     r[5].ud[0] = sx(call.sp() + 0x70);
                                     if (call.callGuest(8, 0x127ee0, 0x19b61c)) // CFrame::SetPosition
                                         return;
                                 L19b61c:
-                                    r[4].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[18].uw[0]));
+                                    r[4].ud[0] = sx(DC_FIELD(CMapParts, frames[0], call.ram, r[18].uw[0]));
                                     f[12] = word(call, call.sp() + 0x80);
                                     f[13] = word(call, call.sp() + 0x84);
                                     f[14] = word(call, call.sp() + 0x88);
@@ -1692,12 +1692,12 @@ namespace dc::game
             goto L19b4b4;
         L19b320:
             r[2].ud[0] = sx((r[18].uw[0] << 2) + r[22].uw[0]);
-            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x1d8));
+            r[3].ud[0] = sx(DC_ELEMENT(CMapParts, effectUsed, call.ram, r[2].uw[0] + 0x1d8));
             if (sd(r[3].ud[0]) >= 0)
             {
                 if (r[3].ud[0] == 0)
                     goto L19b4b0;
-                r[19].ud[0] = sx(word(call, r[2].uw[0] + 0x238));
+                r[19].ud[0] = sx(DC_ELEMENT(CMapParts, effects, call.ram, r[2].uw[0] + 0x238));
                 if (r[19].ud[0] == 0)
                     goto L19b4b0;
                 r[3].ud[0] = sx(DC_FIELD(EditEffectInfo, kind, call.ram, r[19].uw[0]));
@@ -1750,14 +1750,14 @@ namespace dc::game
                     if (call.callGuest(8, 0x121830, 0x19b3f0)) // sceVu0CopyVector
                         return;
                 L19b3f0:
-                    r[4].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[22].uw[0]));
+                    r[4].ud[0] = sx(DC_FIELD(CMapParts, frames[0], call.ram, r[22].uw[0]));
                     if (r[4].ud[0] != 0)
                     {
                         r[5].ud[0] = sx(call.sp() + 0x1c0);
                         if (call.callGuest(8, 0x127ee0, 0x19b408)) // CFrame::SetPosition
                             return;
                     L19b408:
-                        r[4].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[22].uw[0]));
+                        r[4].ud[0] = sx(DC_FIELD(CMapParts, frames[0], call.ram, r[22].uw[0]));
                         f[12] = word(call, call.sp() + 0x1d0);
                         f[13] = word(call, call.sp() + 0x1d4);
                         f[14] = word(call, call.sp() + 0x1d8);

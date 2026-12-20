@@ -609,12 +609,12 @@ namespace dc::game
                                     r[2].ud[0] = 1;
                                     world().charaStepHold = r[2].uw[0];
                                     r[4].ud[0] = sx(world().edChara);
-                                    r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]) + 0x8));
+                                    r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x8));
                                     if (call.callGuest(8, r[25].uw[0], 0x17bdf0))
                                         return;
                                 L17bdf0:
                                     r[4].ud[0] = sx(world().edChara);
-                                    r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]) + 0x90));
+                                    r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0x90));
                                     if (call.callGuest(8, r[25].uw[0], 0x17be04))
                                         return;
                                 L17be04:
@@ -720,7 +720,7 @@ namespace dc::game
             }
             r[4].ud[0] = sx(world().edChara);
             r[5].ud[0] = sx(call.sp() + 0x160);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, vtable, call.ram, r[4].uw[0]) + 0xa0));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CMainChara, chara.vtable, call.ram, r[4].uw[0]) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x17bf58))
                 return;
         L17bf58:
@@ -761,7 +761,7 @@ namespace dc::game
                 r[2].ud[0] = sx((r[18].uw[0] << 2) + call.sp());
                 r[21].ud[0] = sx(r[2].uw[0] + 0x190);
                 r[4].ud[0] = sx(word(call, r[21].uw[0]));
-                r[19].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[4].uw[0]));
+                r[19].ud[0] = sx(DC_FIELD(CMapParts, frames[0], call.ram, r[4].uw[0]));
                 if (r[19].ud[0] != 0)
                 {
                     r[5].ud[0] = sx(call.sp() + 0x290);

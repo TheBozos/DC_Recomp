@@ -75,7 +75,7 @@ namespace dc::game
             }
         }
         r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-        r[16].ud[0] = sx(DC_MEMBER(CEditGround, moreParts[1].frame, call.ram, r[1].uw[0] + 0x6290)); // the ground's frame
+        r[16].ud[0] = sx(DC_MEMBER(CEditGround, moreParts[1].frames[0], call.ram, r[1].uw[0] + 0x6290)); // the ground's frame
         if (r[16].ud[0] != 0)
         {
             r[4] = r[16];
@@ -903,7 +903,7 @@ namespace dc::game
             r[4].ud[0] = sx(word(call, r[16].uw[0]));
             if (r[4].ud[0] != 0)
             {
-                r[20].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[4].uw[0]));
+                r[20].ud[0] = sx(DC_FIELD(CMapParts, frames[0], call.ram, r[4].uw[0]));
                 if (r[20].ud[0] != 0)
                 {
                     r[5].ud[0] = sx(call.sp() + 0xa0);

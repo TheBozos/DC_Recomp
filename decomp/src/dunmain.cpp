@@ -1221,10 +1221,10 @@ namespace dc::game
             r[5].ud[0] = sx(r[4].uw[0] << 2);
             r[2].ud[0] = 0x1ec0000;
             r[2].ud[0] = sx(0x1ec7874u + r[5].uw[0]);
-            word(call, r[2].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(ActiveItem, itemIds, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 0x1ec0000;
             r[2].ud[0] = sx(0x1ec7884u + r[5].uw[0]);
-            word(call, r[2].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(ActiveItem, slotModels, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1dacac4:
             r[2].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;

@@ -715,8 +715,7 @@ namespace dc::decomp
         uint32_t interiorParts; // + 0x258: the interior parts' array (HOBJ_INTERIORPARTS)
         uint32_t itemFrame0; // + 0x25C: the first of the event's item frames (GetItemFrame)
         uint32_t talkNpc; // + 0x260: the index of the villager being talked to
-        uint32_t talkMes0; // + 0x264: the first of the talk's message numbers (-1 ends the list)
-        uint8_t gap268[0x3C];
+        uint32_t talkMes[16]; // + 0x264: the talk's message numbers (-1 ends the list; _SET_TALK_MES fills them, EdTalkModeInit and EdTalkMode read them)
         uint32_t talkSelectPage; // + 0x2A4: the talk's page when a selection is set (SET_TALK_SELECT_MES)
         uint32_t talkSelect; // + 0x2A8: the talk's selection mode (SET_TALK_SELECT_MES, -1 none)
         uint32_t interiorNo; // + 0x2AC: the interior the script goes to (GOTO_INTERIOR, -1 none)
@@ -796,7 +795,7 @@ namespace dc::decomp
     static_assert(offsetof(EdEventInfo, interiorParts) == 0x258);
     static_assert(offsetof(EdEventInfo, itemFrame0) == 0x25C);
     static_assert(offsetof(EdEventInfo, talkNpc) == 0x260);
-    static_assert(offsetof(EdEventInfo, talkMes0) == 0x264);
+    static_assert(offsetof(EdEventInfo, talkMes) == 0x264);
     static_assert(offsetof(EdEventInfo, talkSelectPage) == 0x2A4);
     static_assert(offsetof(EdEventInfo, talkSelect) == 0x2A8);
     static_assert(offsetof(EdEventInfo, interiorNo) == 0x2AC);
@@ -2127,20 +2126,26 @@ namespace dc::decomp
     // The characters and models (CCharacter, 4,528 bytes): the dungeon's main character and its hand, the menus' character model, the town's scene model, the title overlay's cast (23), logo, clouds and effect: a typed view.
     struct CCharacter
     {
-        uint8_t gap000[0x10];
+        uint32_t mass; // + 0x0: its mass (float bits; CObject's SetMass, Initialize's argument)
+        uint8_t gap004[0xC];
         uint32_t posX; // + 0x10: the position's x (float bits; CObject's base member, set by SetPosition, given to the model's frame)
         uint32_t posY; // + 0x14: the position's y (float bits; CObject's)
         uint32_t posZ; // + 0x18: the position's z (float bits; CObject's)
         uint32_t posW; // + 0x1C: the position's w (float bits; set to 1.0 by ClothStep before the frame's world position)
-        uint8_t gap020[0x40];
+        FVector velocity; // + 0x20: its velocity (CObject's)
+        FVector acceleration; // + 0x30: its acceleration (CObject's)
+        FVector gravity; // + 0x40: its gravity (CObject's)
+        FVector moment; // + 0x50: its moment (CObject's; 1.0 each from Initialize)
         uint32_t rotX; // + 0x60: the rotation's x (float bits, radians; CObject's base member, given to the model's frame)
         uint32_t rotY; // + 0x64: the rotation's y (float bits, radians; CObject's)
         uint32_t rotZ; // + 0x68: the rotation's z (float bits, radians; CObject's)
-        uint8_t gap06C[0x24];
+        uint32_t rotW; // + 0x6C: its rotation's w (CObject's)
+        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
+        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
         uint32_t scaleX; // + 0x90: the scale's x (float bits; CObject's base member, given to the model's and shadow's frames)
         uint32_t scaleY; // + 0x94: the scale's y (float bits; CObject's)
         uint32_t scaleZ; // + 0x98: the scale's z (float bits; CObject's)
-        uint8_t gap09C[0x4];
+        uint32_t scaleW; // + 0x9C: its scale's w (CObject's)
         uint32_t vtable; // + 0xA0: the derived class's vtable pointer (0x2A12B0), set by the static constructor
         uint8_t gap0A4[0xC];
         uint32_t bodyRadius; // + 0xB0: the body's radius (float bits; BODY_SIZE's second value, 7.0 at reset; PickUpPoly's reach, at least 2.0)
@@ -2222,6 +2227,15 @@ namespace dc::decomp
         uint8_t gap1068[0x148];
     };
     static_assert(sizeof(CCharacter) == 0x11B0);
+    static_assert(offsetof(CCharacter, scaleW) == 0x9C);
+    static_assert(offsetof(CCharacter, rotAcceleration) == 0x80);
+    static_assert(offsetof(CCharacter, rotVelocity) == 0x70);
+    static_assert(offsetof(CCharacter, rotW) == 0x6C);
+    static_assert(offsetof(CCharacter, moment) == 0x50);
+    static_assert(offsetof(CCharacter, gravity) == 0x40);
+    static_assert(offsetof(CCharacter, acceleration) == 0x30);
+    static_assert(offsetof(CCharacter, velocity) == 0x20);
+    static_assert(offsetof(CCharacter, mass) == 0x0);
     static_assert(offsetof(CCharacter, motionCamera) == 0x310);
     static_assert(offsetof(CCharacter, posX) == 0x10);
     static_assert(offsetof(CCharacter, posY) == 0x14);
@@ -2489,19 +2503,52 @@ namespace dc::decomp
     }
     // </view MenuWepLevelUp>
 
+    // <view McCardInfo>
+    // A memory card slot's card (0x24 bytes: McAccess's two, McCheckMCPs2 fills them).
+    struct McCardInfo
+    {
+        uint32_t present; // + 0x00: a card is in (nonzero)
+        uint32_t type; // + 0x04: its type (2 a PS2 card: SaveMenuKeyCheckMcType)
+        uint32_t formatted; // + 0x08: read by SaveMenuKeyUnFormat (its format state, uncertain)
+        uint8_t gap00C[0x18];
+    };
+    static_assert(sizeof(McCardInfo) == 0x24);
+    static_assert(offsetof(McCardInfo, present) == 0x0);
+    static_assert(offsetof(McCardInfo, type) == 0x4);
+    static_assert(offsetof(McCardInfo, formatted) == 0x8);
+    // </view McCardInfo>
+
+    // <view McFileInfo>
+    // A save file on the card (0x38 bytes: McAccess's twelve; DrawMenuSave, SaveMenuKeyFileSelect, SaveMenuKeyLoadDecide).
+    struct McFileInfo
+    {
+        uint32_t used; // + 0x00: the file is there (0: an empty slot, DrawNewFileTemplete)
+        uint8_t gap004[0x34];
+    };
+    static_assert(sizeof(McFileInfo) == 0x38);
+    static_assert(offsetof(McFileInfo, used) == 0x0);
+    // </view McFileInfo>
+
     // <view McAccess>
     // The memory card access state (McAccess, CMemoryCardAccess, 0x1DA8280..0x1DA8A40 in .bss; src/saveusers.cpp, src/savemenu.cpp): a typed view.
     struct McAccess
     {
         uint32_t slot; // + 0x00: the memory card slot being accessed (0/1; indexes the 36-byte card records at +0x4d4, shown as slot+1)
         uint32_t savedSlot; // + 0x04: the card slot chosen for the save/load (also stored in the config data's +0x44)
-        uint8_t gap008[0x8];
+        uint32_t result; // + 0x08: the access's result (1 done: MenuSaveKey then takes its + 0xC, + 0x14 here, into wordC4)
+        uint8_t gap00C[0x4];
         uint32_t messageNumber; // + 0x10: the number shown in common message 0x12b
         uint8_t gap014[0xB0];
         uint32_t wordC4; // + 0xC4: copy of the access result's +0xc value, reset to 0 when 50 or more; used by MenuSaveKey
-        uint8_t gap0C8[0x6F8];
+        uint8_t gap0C8[0x40C];
+        McCardInfo cards[2]; // + 0x4D4: the two slots' cards (McCheckMCPs2 fills them; indexed by slot)
+        McFileInfo files[12]; // + 0x51C: the card's save files (indexed by the save menu's slot)
+        uint8_t gap7BC[0x4];
     };
     static_assert(sizeof(McAccess) == 0x7C0);
+    static_assert(offsetof(McAccess, result) == 0x8);
+    static_assert(offsetof(McAccess, cards) == 0x4D4);
+    static_assert(offsetof(McAccess, files) == 0x51C);
     static_assert(offsetof(McAccess, slot) == 0x0);
     static_assert(offsetof(McAccess, savedSlot) == 0x4);
     static_assert(offsetof(McAccess, messageNumber) == 0x10);
@@ -2824,12 +2871,17 @@ namespace dc::decomp
     struct ActiveItem
     {
         uint32_t selectedSlot; // + 0x00: the selected item slot (1..3); indexes the per-slot arrays at +4 (item ids) and +0x14 (throw model ids)
-        uint8_t gap004[0x30];
+        uint32_t itemIds[4]; // + 0x04: the slots' items (1 to 3 used; BattleActionDrink takes the selected one's)
+        uint32_t slotModels[4]; // + 0x14: the slots' thrown models' handles (-1 none: GameInit; CMainItemModel::SetCashModel's; BtSetActiveItemModel, BattleActionThlow)
+        uint32_t slotFlags[4]; // + 0x24: a flag each slot (cleared on load)
         uint32_t modelHandle; // + 0x34: the item model's handle (-1 none), freed by CMainItemModel::DeleteModel
         uint32_t modelMan; // + 0x38: the item model manager (CMainItemModel at 0x1EC5060) the handle belongs to
     };
     static_assert(sizeof(ActiveItem) == 0x3C);
     static_assert(offsetof(ActiveItem, selectedSlot) == 0x0);
+    static_assert(offsetof(ActiveItem, itemIds) == 0x4);
+    static_assert(offsetof(ActiveItem, slotModels) == 0x14);
+    static_assert(offsetof(ActiveItem, slotFlags) == 0x24);
     static_assert(offsetof(ActiveItem, modelHandle) == 0x34);
     static_assert(offsetof(ActiveItem, modelMan) == 0x38);
     // the item slots' selection and the thrown or drunk item's model
@@ -2951,6 +3003,24 @@ namespace dc::decomp
     // the fishing line's points, set from the rod's tip, hook and float
     constexpr uint32_t kUkip = 0x1D56350;
     inline Ukip &ukip(uint8_t *ram) { return *Ptr<Ukip>{ram, kUkip}; }
+    // the fishing line's points the step before (FishLineStep: velocity = point - old, then old = point; FishLineInit sets them to the points)
+    constexpr uint32_t kFishLineOld = 0x1D55FB0; // 24 of them
+    inline FVector &fishLineOld(uint8_t *ram, uint32_t i) { return *Ptr<FVector>{ram, kFishLineOld + i * 0x10}; }
+    // the fishing line's points' velocities (FishLineStep adds gravity to y, clamps at the water and damps them)
+    constexpr uint32_t kFishLineVel = 0x1D56130; // 24 of them
+    inline FVector &fishLineVel(uint8_t *ram, uint32_t i) { return *Ptr<FVector>{ram, kFishLineVel + i * 0x10}; }
+    // the hook points the step before (as fishLineOld)
+    constexpr uint32_t kHookOld = 0x1D562E0; // 3 of them
+    inline FVector &hookOld(uint8_t *ram, uint32_t i) { return *Ptr<FVector>{ram, kHookOld + i * 0x10}; }
+    // the hook points' velocities (as fishLineVel)
+    constexpr uint32_t kHookVel = 0x1D56310; // 3 of them
+    inline FVector &hookVel(uint8_t *ram, uint32_t i) { return *Ptr<FVector>{ram, kHookVel + i * 0x10}; }
+    // the float's points the step before (as fishLineOld)
+    constexpr uint32_t kUkiOld = 0x1D56390; // 4 of them
+    inline FVector &ukiOld(uint8_t *ram, uint32_t i) { return *Ptr<FVector>{ram, kUkiOld + i * 0x10}; }
+    // the float's points' velocities (as fishLineVel; y lifted by the float's buoyancy)
+    constexpr uint32_t kUkiVel = 0x1D563D0; // 4 of them
+    inline FVector &ukiVel(uint8_t *ram, uint32_t i) { return *Ptr<FVector>{ram, kUkiVel + i * 0x10}; }
     // </view Ukip>
 
     // <view BuildMapCell>
@@ -3496,7 +3566,35 @@ namespace dc::decomp
     // the opening's torches, their twelve sequences
     constexpr uint32_t kOpTaimatsu = 0x1E2ACF0; // 12 of them
     inline ObjAnimeSeq &opTaimatsu(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpTaimatsu + i * 0x90}; }
+    // the opening's object animations (OPMdsLoad's OBJ_ANIME tags fill them, opObjAnimeCount of them)
+    constexpr uint32_t kOpObjAnimes = 0x1E1C520; // 32 of them, in the title overlay
+    inline ObjAnimeSeq &opObjAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpObjAnimes + i * 0x90}; }
+    // the dungeon floor's object animations (TEIGIMdsLoad's GLIGHT, ROT and SCALE tags; the battle's motionDrive plays them)
+    constexpr uint32_t kTeigiObjAnimes = 0x1D81F20; // 48 of them
+    inline ObjAnimeSeq &teigiObjAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kTeigiObjAnimes + i * 0x90}; }
+    // the opening's scene C's two map animations (OpC_InitProcess, OpC_InitProcess5; OpC_MotionProcess plays them)
+    constexpr uint32_t kOpCMapAnimes = 0x1E2AB70; // 2 of them, in the title overlay
+    inline ObjAnimeSeq &opCMapAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpCMapAnimes + i * 0x90}; }
     // </view ObjAnimeSeq>
+
+    // <view OpFires>
+    // The opening's fires (0x900 bytes at 0x1E1D720 in the title overlay: OPMdsLoad's FIRE tags (teigiFire's tag) add one
+    // each, opObjCount of them, the scenes' inits clear the count; each frame OpA_DrawProcess and the others draw each
+    // with opFireC's CFireOmni at its position times 10).
+    struct OpFires
+    {
+        FVector pos[96]; // + 0x00: the fires' positions (the tag's first three values)
+        uint32_t size[96]; // + 0x600: the fires' sizes (float bits: the tag's fourth value; DrawFire's scale)
+        uint32_t kind[96]; // + 0x780: the fires' kinds (the tag's fifth value made an int)
+    };
+    static_assert(sizeof(OpFires) == 0x900);
+    static_assert(offsetof(OpFires, pos) == 0x0);
+    static_assert(offsetof(OpFires, size) == 0x600);
+    static_assert(offsetof(OpFires, kind) == 0x780);
+    // the opening's fires
+    constexpr uint32_t kOpFires = 0x1E1D720; // in the title overlay
+    inline OpFires &opFires(uint8_t *ram) { return *Ptr<OpFires>{ram, kOpFires}; }
+    // </view OpFires>
 
     // <view CFire>
     // The title scenes' and the opening's fires (CFire, 64 bytes; four instances; src/titlescenea.cpp, src/opening.cpp): a typed view.
@@ -3644,9 +3742,12 @@ namespace dc::decomp
         uint32_t faceIndexA; // + 0x18: the face's index read from the table at 0x1DE1B44 (picks the column: <10, <18, else; and the row)
         uint32_t faceIndexB; // + 0x1C: the face's second value read from the table at 0x1DE1B4C (the row of the second copy)
         uint32_t baseY; // + 0x20: the y of the face image's bottom row the cells are counted from
-        uint8_t gap024[0x8];
+        uint32_t eyeLastCell; // + 0x24: the blink's last eye cell (compared with the actor's eyeCell)
+        uint32_t blinkState; // + 0x28: the blink (0 none, 1 closing, 2 opening)
     };
     static_assert(sizeof(Face) == 0x2C);
+    static_assert(offsetof(Face, eyeLastCell) == 0x24);
+    static_assert(offsetof(Face, blinkState) == 0x28);
     static_assert(offsetof(Face, texIdA) == 0x0);
     static_assert(offsetof(Face, texIdB) == 0x4);
     static_assert(offsetof(Face, offsetA) == 0x8);
@@ -3659,6 +3760,9 @@ namespace dc::decomp
     // FaceChange's face copy parameters
     constexpr uint32_t kTitleFace = 0x1DDB0F0;
     inline Face &titleFace(uint8_t *ram) { return *Ptr<Face>{ram, kTitleFace}; }
+    // the opening's faces (FaceChange's argument picks one)
+    constexpr uint32_t kOpFaces = 0x1DD67F0; // 8 of them, in the title overlay
+    inline Face &opFaces(uint8_t *ram, uint32_t i) { return *Ptr<Face>{ram, kOpFaces + i * 0x2C}; }
     // </view Face>
 
     // <view OpFogRate>
@@ -4005,7 +4109,17 @@ namespace dc::decomp
     // The opening's map objects (240 bytes each, a CObject: its vtable at + 0xA0): a typed view.
     struct TitleMapObj
     {
-        uint8_t gap000[0xA0];
+        uint32_t mass; // + 0x0: its mass (float bits; CObject's SetMass, Initialize's argument)
+        uint8_t gap004[0xC];
+        FVector position; // + 0x10: its position (CObject's: the setters write x, y, z)
+        FVector velocity; // + 0x20: its velocity (CObject's)
+        FVector acceleration; // + 0x30: its acceleration (CObject's)
+        FVector gravity; // + 0x40: its gravity (CObject's)
+        FVector moment; // + 0x50: its moment (CObject's; 1.0 each from Initialize)
+        FVector rotation; // + 0x60: its rotation (CObject's: Euler angles, radians)
+        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
+        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
+        FVector scale; // + 0x90: its scale (CObject's: 1.0 each from Initialize)
         uint32_t vtable; // + 0xA0: the object's vtable pointer (its slot + 0x94 called by OpC_DrawProcess)
         uint8_t gap0A4[0x40];
         uint32_t wordE4; // + 0xE4: cleared by OpB_InitProcess2 after the object's SetFrame
@@ -4013,6 +4127,16 @@ namespace dc::decomp
         uint8_t gap0EC[0x4];
     };
     static_assert(sizeof(TitleMapObj) == 0xF0);
+    static_assert(offsetof(TitleMapObj, scale) == 0x90);
+    static_assert(offsetof(TitleMapObj, rotAcceleration) == 0x80);
+    static_assert(offsetof(TitleMapObj, rotVelocity) == 0x70);
+    static_assert(offsetof(TitleMapObj, rotation) == 0x60);
+    static_assert(offsetof(TitleMapObj, moment) == 0x50);
+    static_assert(offsetof(TitleMapObj, gravity) == 0x40);
+    static_assert(offsetof(TitleMapObj, acceleration) == 0x30);
+    static_assert(offsetof(TitleMapObj, velocity) == 0x20);
+    static_assert(offsetof(TitleMapObj, position) == 0x10);
+    static_assert(offsetof(TitleMapObj, mass) == 0x0);
     static_assert(offsetof(TitleMapObj, vtable) == 0xA0);
     static_assert(offsetof(TitleMapObj, wordE4) == 0xE4);
     static_assert(offsetof(TitleMapObj, wordE8) == 0xE8);
@@ -4338,7 +4462,17 @@ namespace dc::decomp
     // The dungeon's weapon crash effect (WeaponCrashEffect, 0x1EBDAE0 in the dungeon overlay's .bss; a CHitMark, 1,632 bytes; src/overlaystatics.cpp): a typed view.
     struct CHitMark
     {
-        uint8_t gap000[0xA0];
+        uint32_t mass; // + 0x0: its mass (float bits; CObject's SetMass, Initialize's argument)
+        uint8_t gap004[0xC];
+        FVector position; // + 0x10: its position (CObject's: the setters write x, y, z)
+        FVector velocity; // + 0x20: its velocity (CObject's)
+        FVector acceleration; // + 0x30: its acceleration (CObject's)
+        FVector gravity; // + 0x40: its gravity (CObject's)
+        FVector moment; // + 0x50: its moment (CObject's; 1.0 each from Initialize)
+        FVector rotation; // + 0x60: its rotation (CObject's: Euler angles, radians)
+        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
+        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
+        FVector scale; // + 0x90: its scale (CObject's: 1.0 each from Initialize)
         uint32_t vtable; // + 0xA0: the vtable pointer (CHitMark's, 0x2A1720), set by the static constructor
         uint8_t gap0A4[0xC];
         FVector sparkPos[32]; // + 0xB0: the sparks' places (Set starts them; Step adds the velocity each step and tests this y plus the y of the vector at + 0x10 against floorY)
@@ -4356,6 +4490,16 @@ namespace dc::decomp
         uint32_t floorY; // + 0x65C: the floor's y: a spark at or below it has its y velocity scaled by gp-0x7F04 (Set's 5th float; float bits)
     };
     static_assert(sizeof(CHitMark) == 0x660);
+    static_assert(offsetof(CHitMark, scale) == 0x90);
+    static_assert(offsetof(CHitMark, rotAcceleration) == 0x80);
+    static_assert(offsetof(CHitMark, rotVelocity) == 0x70);
+    static_assert(offsetof(CHitMark, rotation) == 0x60);
+    static_assert(offsetof(CHitMark, moment) == 0x50);
+    static_assert(offsetof(CHitMark, gravity) == 0x40);
+    static_assert(offsetof(CHitMark, acceleration) == 0x30);
+    static_assert(offsetof(CHitMark, velocity) == 0x20);
+    static_assert(offsetof(CHitMark, position) == 0x10);
+    static_assert(offsetof(CHitMark, mass) == 0x0);
     static_assert(offsetof(CHitMark, vtable) == 0xA0);
     static_assert(offsetof(CHitMark, sparkPos) == 0xB0);
     static_assert(offsetof(CHitMark, sparkVel) == 0x2B0);
@@ -4397,19 +4541,7 @@ namespace dc::decomp
     // The town's main character (MainChara, 0x1D331C0 in .bss; a CMainChara, 4,768 bytes; src/editinit.cpp, src/statics.cpp): a typed view.
     struct CMainChara
     {
-        uint8_t gap000[0xA0];
-        uint32_t vtable; // + 0xA0: the vtable pointer: CCharacter's (0x2A12B0), then CMainChara's (0x2A11E0), set by the static constructor
-        uint8_t gap0A4[0x10];
-        uint32_t wordB4; // + 0xB4: a float (CCharacter's + 0xB4): EdDrawSysCursor and EventMode add it and 3.0 to a cursor's height; used by EditInLoop
-        uint8_t gap0B8[0x4];
-        uint32_t rootFrame; // + 0xBC: the model's root CFrame pointer; EdLoadMainChara gives it attribute 4 (C::SetAttr)
-        uint8_t gap0C0[0xBA0];
-        uint32_t motionOverride; // + 0xC60: as CCharacter's + 0xC60: the motion override (float bits; set to -1.0 = none by GotoInterior, EditLoop, TalkMode)
-        uint32_t motionFlags; // + 0xC64: as CCharacter's + 0xC64: the motion flags (GotoInterior sets 6, EditLoop and TalkMode 0)
-        uint32_t motionNo; // + 0xC68: as CCharacter's + 0xC68: the motion number played (GotoInterior sets it, EditLoop and TalkMode 0)
-        uint8_t gapC6C[0x2C];
-        uint32_t clothWind; // + 0xC98: as CCharacter's + 0xC98: the wind its cloth is blown by (MainEditMode: the town's CWind after its step; EditInInit: 0)
-        uint8_t gapC9C[0x514];
+        CCharacter chara; // + 0x00: its character (CCharacter: the vtable CCharacter's (0x2A12B0), then CMainChara's (0x2A11E0), set by the static constructor; EdLoadMainChara gives the root frame attribute 4; GotoInterior, EditLoop and TalkMode set the motion; MainEditMode the cloth's wind)
         uint32_t word11B0; // + 0x11B0: zeroed by Initialize after CCharacter::Initialize; used by Initialize
         uint32_t word11B4; // + 0x11B4: zeroed by Initialize; used by Initialize
         uint32_t word11B8; // + 0x11B8: zeroed by Initialize; used by Initialize
@@ -4424,13 +4556,7 @@ namespace dc::decomp
         uint8_t gap1222[0x7E];
     };
     static_assert(sizeof(CMainChara) == 0x12A0);
-    static_assert(offsetof(CMainChara, vtable) == 0xA0);
-    static_assert(offsetof(CMainChara, wordB4) == 0xB4);
-    static_assert(offsetof(CMainChara, rootFrame) == 0xBC);
-    static_assert(offsetof(CMainChara, motionOverride) == 0xC60);
-    static_assert(offsetof(CMainChara, motionFlags) == 0xC64);
-    static_assert(offsetof(CMainChara, motionNo) == 0xC68);
-    static_assert(offsetof(CMainChara, clothWind) == 0xC98);
+    static_assert(offsetof(CMainChara, chara) == 0x0);
     static_assert(offsetof(CMainChara, word11B0) == 0x11B0);
     static_assert(offsetof(CMainChara, word11B4) == 0x11B4);
     static_assert(offsetof(CMainChara, word11B8) == 0x11B8);
@@ -4449,22 +4575,27 @@ namespace dc::decomp
     // A map part (CMapParts, 0x2A0 bytes: the interior's 10 (InteriorParts at 0x1D4D5F0 in .bss/.data; src/editin.cpp EditInLoop, LoadData), the town editor's in CEditGround): a typed view.
     struct CMapParts
     {
-        uint8_t gap000[0x10];
+        uint32_t mass; // + 0x0: its mass (float bits; CObject's SetMass, Initialize's argument)
+        uint8_t gap004[0xC];
         uint32_t positionX; // + 0x10: the position's x (CObject's; float bits; a vector at +0x10)
         uint32_t positionY; // + 0x14: the position's y (CObject's; float bits)
         uint32_t positionZ; // + 0x18: the position's z (CObject's; float bits)
-        uint8_t gap01C[0x44];
+        uint32_t positionW; // + 0x1C: its position's w (CObject's)
+        FVector velocity; // + 0x20: its velocity (CObject's)
+        FVector acceleration; // + 0x30: its acceleration (CObject's)
+        FVector gravity; // + 0x40: its gravity (CObject's)
+        FVector moment; // + 0x50: its moment (CObject's; 1.0 each from Initialize)
         uint32_t rotationX; // + 0x60: the rotation's x (CObject's; float bits, radians; a vector at +0x60)
         uint32_t rotationY; // + 0x64: the rotation's y (CObject's; float bits, radians; turns x pi/2; CheckBox uses it)
         uint32_t rotationZ; // + 0x68: the rotation's z (CObject's; float bits, radians)
-        uint8_t gap06C[0x34];
+        uint32_t rotationW; // + 0x6C: its rotation's w (CObject's)
+        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
+        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
+        FVector scale; // + 0x90: its scale (CObject's: 1.0 each from Initialize)
         uint32_t vtable; // + 0xA0: the vtable pointer (CObject's slot; its +0x14 is SetPosition, +0x30 SetRotation)
         uint8_t gap0A4[0xC];
-        uint32_t frame; // + 0xB0: the part's CFrame pointer (EditInLoop's SetCameraPos frame; LoadData copies each part's into its map record's +0x14)
-        uint32_t lodFrame1; // + 0xB4: the second level of detail's frame (CFrameVu1 *; CObjectFrame::SetFrame's index 1; DrawLOD picks among the four from + 0xB0): SetObjHandle copies it into the OBJ_HANDLE's + 0xC
-        uint32_t lodFrame2; // + 0xB8: the third level of detail's frame (CFrameVu1 *; SetFrame's index 2): SetObjHandle copies it into the OBJ_HANDLE's + 0x10
-        uint32_t lodFrame3; // + 0xBC: the fourth level of detail's frame (CFrameVu1 *; SetFrame's index 3): SetObjHandle copies it into the OBJ_HANDLE's + 0x14
-        uint8_t gap0C0[0x4];
+        uint32_t frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the part's CFrame pointer (EditInLoop's SetCameraPos frame; LoadData copies each part's into its map record's +0x14)
+        uint32_t changed; // + 0xC0: set by SetRotation and the like (CObjectFrame's)
         uint32_t shown; // + 0xC4: flag: the part is drawn (CObjectFrame's; Draw and DrawLOD skip it at 0)
         uint8_t gap0C8[0x8];
         uint32_t collisionFrame; // + 0xD0: the part's collision frame (CFrame *; LoadCollisionFile in LoadPTS and LoadMapObject, 0 without one; CopyCMapParts copies it with CopyFrame; CMapObject::GetCollisionFrame returns it placed at the part)
@@ -4500,13 +4631,25 @@ namespace dc::decomp
         uint8_t gap150[0x80];
         uint32_t unitSize; // + 0x1D0: its edit area's grid unit size (float bits)
         uint32_t word1D4; // + 0x1D4: used by Initialize (0 there)
-        uint8_t gap1D8[0xC8];
+        uint32_t effectUsed[24]; // + 0x1D8: its effect slots in use (EnterPartsEffect takes the first free one; the edit mode's draw runs the used)
+        uint32_t effects[24]; // + 0x238: the slots' effects (EDIT_EFFECT_INFO *: the map info's partsEffects entries, InitEditEffect set up)
+        uint8_t gap298[0x8];
     };
     static_assert(sizeof(CMapParts) == 0x2A0);
+    static_assert(offsetof(CMapParts, effects) == 0x238);
+    static_assert(offsetof(CMapParts, effectUsed) == 0x1D8);
+    static_assert(offsetof(CMapParts, changed) == 0xC0);
+    static_assert(offsetof(CMapParts, scale) == 0x90);
+    static_assert(offsetof(CMapParts, rotAcceleration) == 0x80);
+    static_assert(offsetof(CMapParts, rotVelocity) == 0x70);
+    static_assert(offsetof(CMapParts, rotationW) == 0x6C);
+    static_assert(offsetof(CMapParts, moment) == 0x50);
+    static_assert(offsetof(CMapParts, gravity) == 0x40);
+    static_assert(offsetof(CMapParts, acceleration) == 0x30);
+    static_assert(offsetof(CMapParts, velocity) == 0x20);
+    static_assert(offsetof(CMapParts, positionW) == 0x1C);
+    static_assert(offsetof(CMapParts, mass) == 0x0);
     static_assert(offsetof(CMapParts, category) == 0xE4);
-    static_assert(offsetof(CMapParts, lodFrame3) == 0xBC);
-    static_assert(offsetof(CMapParts, lodFrame2) == 0xB8);
-    static_assert(offsetof(CMapParts, lodFrame1) == 0xB4);
     static_assert(offsetof(CMapParts, positionX) == 0x10);
     static_assert(offsetof(CMapParts, positionY) == 0x14);
     static_assert(offsetof(CMapParts, positionZ) == 0x18);
@@ -4514,7 +4657,7 @@ namespace dc::decomp
     static_assert(offsetof(CMapParts, rotationY) == 0x64);
     static_assert(offsetof(CMapParts, rotationZ) == 0x68);
     static_assert(offsetof(CMapParts, vtable) == 0xA0);
-    static_assert(offsetof(CMapParts, frame) == 0xB0);
+    static_assert(offsetof(CMapParts, frames) == 0xB0);
     static_assert(offsetof(CMapParts, shown) == 0xC4);
     static_assert(offsetof(CMapParts, collisionFrame) == 0xD0);
     static_assert(offsetof(CMapParts, extraModelA) == 0xD4);
@@ -5760,17 +5903,40 @@ namespace dc::decomp
     inline MenuDispRc &menuDispRc(uint8_t *ram) { return *Ptr<MenuDispRc>{ram, kMenuDispRc}; }
     // </view MenuDispRc>
 
+    // <view IconPlace>
+    // A menu icon's place (8 bytes: MenuIconPos's six, BtlMenuIconPos's eight).
+    struct IconPlace
+    {
+        uint32_t x; // + 0x00: its x (float bits)
+        uint32_t y; // + 0x04: its y (float bits)
+    };
+    static_assert(sizeof(IconPlace) == 0x8);
+    static_assert(offsetof(IconPlace, x) == 0x0);
+    static_assert(offsetof(IconPlace, y) == 0x4);
+    // </view IconPlace>
+
+    // <view BtlMenuIconPos>
+    // The main (battle) menu's icon places (0x1D90420 in .bss: eight (x, y) float pairs; src/mainmenu.cpp): the town
+    // edit menu's MenuIconPos's twin.
+    struct BtlMenuIconPos
+    {
+        IconPlace places[8]; // + 0x00: the icons' places (BattleMenuInit: x -150, y 48 + 40 i; for an item's throw -230 from the second on, the first at (70, 28); BattleMenuAppear eases them a quarter of the way each frame, BattleMenuExit toward x -198; GetMenuModeMax of them used)
+    };
+    static_assert(sizeof(BtlMenuIconPos) == 0x40);
+    static_assert(offsetof(BtlMenuIconPos, places) == 0x0);
+    // the main menu's icon places
+    constexpr uint32_t kBtlMenuIconPos = 0x1D90420;
+    inline BtlMenuIconPos &btlMenuIconPos(uint8_t *ram) { return *Ptr<BtlMenuIconPos>{ram, kBtlMenuIconPos}; }
+    // </view BtlMenuIconPos>
+
     // <view MenuIconPos>
     // The town edit menu's icon places (MenuIconPos, 0x1D9EF20 in .bss: six (x, y) float pairs, 8 bytes each; src/editmenu.cpp): a typed view.
     struct MenuIconPos
     {
-        uint32_t x0; // + 0x00: the first icon's x (float bits; 80.0 from EditMenuInit; the menu's slides move it)
-        uint32_t y0; // + 0x04: the first icon's y (float bits; 52.0 from EditMenuInit)
-        uint8_t gap008[0x28];
+        IconPlace places[6]; // + 0x00: the icons' places (EditMenuInit: x from its table at 0x293CA0, y 40 i + 74; the menu's slides move them; GetEditMenuMax of them used)
     };
     static_assert(sizeof(MenuIconPos) == 0x30);
-    static_assert(offsetof(MenuIconPos, x0) == 0x0);
-    static_assert(offsetof(MenuIconPos, y0) == 0x4);
+    static_assert(offsetof(MenuIconPos, places) == 0x0);
     // the town edit menu's icon places (an (x, y) pair each)
     constexpr uint32_t kMenuIconPos = 0x1D9EF20;
     inline MenuIconPos &menuIconPos(uint8_t *ram) { return *Ptr<MenuIconPos>{ram, kMenuIconPos}; }
@@ -8636,9 +8802,21 @@ namespace dc::decomp
     // A map object (CMapObject: a CObjectFrame, CObject's members at +0x00..+0xAF and its frames at +0xB0, with collision, shadow and shade frames, a draw category and its number in its table; src/misc.cpp, src/mapobject.cpp): a typed view.
     struct CMapObject
     {
-        uint8_t gap000[0xA0];
+        uint32_t mass; // + 0x0: its mass (float bits; CObject's SetMass, Initialize's argument)
+        uint8_t gap004[0xC];
+        FVector position; // + 0x10: its position (CObject's: the setters write x, y, z)
+        FVector velocity; // + 0x20: its velocity (CObject's)
+        FVector acceleration; // + 0x30: its acceleration (CObject's)
+        FVector gravity; // + 0x40: its gravity (CObject's)
+        FVector moment; // + 0x50: its moment (CObject's; 1.0 each from Initialize)
+        FVector rotation; // + 0x60: its rotation (CObject's: Euler angles, radians)
+        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
+        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
+        FVector scale; // + 0x90: its scale (CObject's: 1.0 each from Initialize)
         uint32_t vtable; // + 0xA0: the vtable pointer (CObject's slot; the constructor sets 0x2A1530 then 0x2A1490)
-        uint8_t gap0A4[0x20];
+        uint8_t gap0A4[0xC];
+        uint32_t frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the frame drawn (CFrameVu1 *; CObjectFrame's: the first of four, one per level of detail)
+        uint32_t changed; // + 0xC0: set by SetRotation and the like (CObjectFrame's)
         uint32_t shown; // + 0xC4: flag: the object is drawn (CObjectFrame's; Draw, DrawLOD, DrawShade and DrawShadow skip it at 0)
         uint8_t gap0C8[0x8];
         uint32_t collisionFrame; // + 0xD0: the collision model's frame (LoadCollisionFile; GetCollisionFrame returns it)
@@ -8650,6 +8828,18 @@ namespace dc::decomp
         uint32_t index; // + 0xE8: the object's number in its table (-1 free: Draw and DrawLOD skip it)
     };
     static_assert(sizeof(CMapObject) == 0xEC);
+    static_assert(offsetof(CMapObject, changed) == 0xC0);
+    static_assert(offsetof(CMapObject, frames) == 0xB0);
+    static_assert(offsetof(CMapObject, scale) == 0x90);
+    static_assert(offsetof(CMapObject, rotAcceleration) == 0x80);
+    static_assert(offsetof(CMapObject, rotVelocity) == 0x70);
+    static_assert(offsetof(CMapObject, rotation) == 0x60);
+    static_assert(offsetof(CMapObject, moment) == 0x50);
+    static_assert(offsetof(CMapObject, gravity) == 0x40);
+    static_assert(offsetof(CMapObject, acceleration) == 0x30);
+    static_assert(offsetof(CMapObject, velocity) == 0x20);
+    static_assert(offsetof(CMapObject, position) == 0x10);
+    static_assert(offsetof(CMapObject, mass) == 0x0);
     static_assert(offsetof(CMapObject, vtable) == 0xA0);
     static_assert(offsetof(CMapObject, shown) == 0xC4);
     static_assert(offsetof(CMapObject, collisionFrame) == 0xD0);
@@ -9282,9 +9472,20 @@ namespace dc::decomp
     // A town villager (CNPCharacter, 0x14A0 bytes (the villagers are an array of them, src/editin.cpp kVillagerSize): a CCharacter, 0x11B0 bytes, with a ring of 8 action sequences of 0x50 bytes from + 0x11C0 (walk to a place or wait), its name, flags and fade; src/character.cpp, src/misc.cpp): a typed view.
     struct CNPCharacter
     {
-        uint8_t gap000[0x64];
+        uint32_t mass; // + 0x0: its mass (float bits; CObject's)
+        uint8_t gap004[0xC];
+        FVector position; // + 0x10: its position (CObject's)
+        FVector velocity; // + 0x20: its velocity (CObject's)
+        FVector acceleration; // + 0x30: its acceleration (CObject's)
+        FVector gravity; // + 0x40: its gravity (CObject's)
+        FVector moment; // + 0x50: its moment (CObject's)
+        uint32_t rotX; // + 0x60: its rotation's x (float bits; CObject's)
         uint32_t rotY; // + 0x64: the CCharacter's rotation's y (float bits): PlaySeq turns it toward the walk's target (AngleInterpolate) and sets the rotation
-        uint8_t gap068[0x38];
+        uint32_t rotZ; // + 0x68: its rotation's z (float bits; CObject's)
+        uint32_t rotW; // + 0x6C: its rotation's w (CObject's)
+        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
+        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
+        FVector scale; // + 0x90: its scale (CObject's)
         uint32_t vtable; // + 0xA0: the vtable pointer (CCharacter's 0x2A12B0, then CNPCharacter's 0x2A13C0, set by the constructor); PlaySeq calls its entries
         uint8_t gap0A4[0xC];
         uint32_t wordB0; // + 0xB0: used by Initialize (it sets 7.0, a float)
@@ -9322,6 +9523,18 @@ namespace dc::decomp
         uint8_t gap1494[0xC];
     };
     static_assert(sizeof(CNPCharacter) == 0x14A0);
+    static_assert(offsetof(CNPCharacter, scale) == 0x90);
+    static_assert(offsetof(CNPCharacter, rotAcceleration) == 0x80);
+    static_assert(offsetof(CNPCharacter, rotVelocity) == 0x70);
+    static_assert(offsetof(CNPCharacter, rotW) == 0x6C);
+    static_assert(offsetof(CNPCharacter, rotZ) == 0x68);
+    static_assert(offsetof(CNPCharacter, rotX) == 0x60);
+    static_assert(offsetof(CNPCharacter, moment) == 0x50);
+    static_assert(offsetof(CNPCharacter, gravity) == 0x40);
+    static_assert(offsetof(CNPCharacter, acceleration) == 0x30);
+    static_assert(offsetof(CNPCharacter, velocity) == 0x20);
+    static_assert(offsetof(CNPCharacter, position) == 0x10);
+    static_assert(offsetof(CNPCharacter, mass) == 0x0);
     static_assert(offsetof(CNPCharacter, rotY) == 0x64);
     static_assert(offsetof(CNPCharacter, vtable) == 0xA0);
     static_assert(offsetof(CNPCharacter, wordB0) == 0xB0);
@@ -9359,10 +9572,30 @@ namespace dc::decomp
     // A moving object (CObject: its mass, position, velocity, acceleration, gravity, moment, rotation with its velocity and acceleration, and scale, the vtable after them; the base of CCharacter; src/object.cpp): a typed view.
     struct CObject
     {
-        uint8_t gap000[0xA0];
+        uint32_t mass; // + 0x0: its mass (float bits; CObject's SetMass, Initialize's argument)
+        uint8_t gap004[0xC];
+        FVector position; // + 0x10: its position (CObject's: the setters write x, y, z)
+        FVector velocity; // + 0x20: its velocity (CObject's)
+        FVector acceleration; // + 0x30: its acceleration (CObject's)
+        FVector gravity; // + 0x40: its gravity (CObject's)
+        FVector moment; // + 0x50: its moment (CObject's; 1.0 each from Initialize)
+        FVector rotation; // + 0x60: its rotation (CObject's: Euler angles, radians)
+        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
+        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
+        FVector scale; // + 0x90: its scale (CObject's: 1.0 each from Initialize)
         uint32_t vtable; // + 0xA0: the vtable pointer (CObject's, 0x2A15D0), set by the constructor; a derived class's constructor replaces it (CCharacter's 0x2A12B0)
     };
     static_assert(sizeof(CObject) == 0xA4);
+    static_assert(offsetof(CObject, scale) == 0x90);
+    static_assert(offsetof(CObject, rotAcceleration) == 0x80);
+    static_assert(offsetof(CObject, rotVelocity) == 0x70);
+    static_assert(offsetof(CObject, rotation) == 0x60);
+    static_assert(offsetof(CObject, moment) == 0x50);
+    static_assert(offsetof(CObject, gravity) == 0x40);
+    static_assert(offsetof(CObject, acceleration) == 0x30);
+    static_assert(offsetof(CObject, velocity) == 0x20);
+    static_assert(offsetof(CObject, position) == 0x10);
+    static_assert(offsetof(CObject, mass) == 0x0);
     static_assert(offsetof(CObject, vtable) == 0xA0);
     // </view CObject>
 
@@ -9370,28 +9603,46 @@ namespace dc::decomp
     // An object drawn with a frame (CObjectFrame: a CObject, its place, rotation and scale given to up to four frames, one per level of detail; the map's objects; src/object.cpp, src/mapobject.cpp): a typed view.
     struct CObjectFrame
     {
-        uint8_t gap000[0x60];
+        uint32_t mass; // + 0x0: its mass (float bits; CObject's SetMass, Initialize's argument)
+        uint8_t gap004[0xC];
+        FVector position; // + 0x10: its position (CObject's: the setters write x, y, z)
+        FVector velocity; // + 0x20: its velocity (CObject's)
+        FVector acceleration; // + 0x30: its acceleration (CObject's)
+        FVector gravity; // + 0x40: its gravity (CObject's)
+        FVector moment; // + 0x50: its moment (CObject's; 1.0 each from Initialize)
         uint32_t rotX; // + 0x60: the rotation's x (float bits; the base CObject's; SetRotation; Draw and DrawLOD hand it to CFrame::SetRotation)
         uint32_t rotY; // + 0x64: the rotation's y (float bits; the base CObject's)
         uint32_t rotZ; // + 0x68: the rotation's z (float bits; the base CObject's)
-        uint8_t gap06C[0x24];
+        uint32_t rotW; // + 0x6C: its rotation's w (CObject's)
+        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
+        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
         uint32_t scaleX; // + 0x90: the scale's x (float bits; the base CObject's; 1.0 from Initialize; Draw's CFrame::SetScale)
         uint32_t scaleY; // + 0x94: the scale's y (float bits; 1.0 from Initialize)
         uint32_t scaleZ; // + 0x98: the scale's z (float bits; 1.0 from Initialize)
-        uint8_t gap09C[0x14];
-        uint32_t frame; // + 0xB0: the frame drawn (CFrameVu1 *; Initialize's argument): the first of four, one per level of detail (+ 0xB0 + 4 i, SetFrame, FrameObjectOnOff), DrawLOD picking among them; 0: nothing drawn
-        uint8_t gap0B4[0xC];
+        uint32_t scaleW; // + 0x9C: its scale's w (CObject's)
+        uint8_t gap0A0[0x10];
+        uint32_t frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the frame drawn (CFrameVu1 *; Initialize's argument): the first of four, one per level of detail (+ 0xB0 + 4 i, SetFrame, FrameObjectOnOff), DrawLOD picking among them; 0: nothing drawn
         uint32_t changed; // + 0xC0: set to 1 by SetRotation, SetMoment, SetRotVelocity and SetRotAcceleration (0 from Initialize)
         uint32_t visible; // + 0xC4: 1 from Initialize; 0: Draw and DrawLOD draw nothing
     };
     static_assert(sizeof(CObjectFrame) == 0xC8);
+    static_assert(offsetof(CObjectFrame, scaleW) == 0x9C);
+    static_assert(offsetof(CObjectFrame, rotAcceleration) == 0x80);
+    static_assert(offsetof(CObjectFrame, rotVelocity) == 0x70);
+    static_assert(offsetof(CObjectFrame, rotW) == 0x6C);
+    static_assert(offsetof(CObjectFrame, moment) == 0x50);
+    static_assert(offsetof(CObjectFrame, gravity) == 0x40);
+    static_assert(offsetof(CObjectFrame, acceleration) == 0x30);
+    static_assert(offsetof(CObjectFrame, velocity) == 0x20);
+    static_assert(offsetof(CObjectFrame, position) == 0x10);
+    static_assert(offsetof(CObjectFrame, mass) == 0x0);
     static_assert(offsetof(CObjectFrame, rotX) == 0x60);
     static_assert(offsetof(CObjectFrame, rotY) == 0x64);
     static_assert(offsetof(CObjectFrame, rotZ) == 0x68);
     static_assert(offsetof(CObjectFrame, scaleX) == 0x90);
     static_assert(offsetof(CObjectFrame, scaleY) == 0x94);
     static_assert(offsetof(CObjectFrame, scaleZ) == 0x98);
-    static_assert(offsetof(CObjectFrame, frame) == 0xB0);
+    static_assert(offsetof(CObjectFrame, frames) == 0xB0);
     static_assert(offsetof(CObjectFrame, changed) == 0xC0);
     static_assert(offsetof(CObjectFrame, visible) == 0xC4);
     // </view CObjectFrame>
@@ -11394,6 +11645,77 @@ namespace dc::decomp
     static_assert(offsetof(EditMapInfo, eventPoints) == 0x23260);
     // </view EditMapInfo>
 
+
+    // <view VillagerAppear>
+    // A villager's appearance order (12 bytes: VillagerControl's 16; the events' _VILLAGER_APPEAR_* commands set them,
+    // EdSelectVillager reads them when it picks who is out).
+    struct VillagerAppear
+    {
+        uint32_t state; // + 0x00: what the events asked (0 nothing; EdVillagerAppearIn 1, Out 2, Off 3, On 4: EdSelectVillager takes those at 4 or 2 first and leaves out those at 3 or 1)
+        uint32_t priority; // + 0x04: the asking command's priority (-1 from EdInitVillagerControl; a command lower than it changes nothing)
+        uint32_t moveTo; // + 0x08: EdVillagerAppearMove's place (-1 from EdInitVillagerControl)
+    };
+    static_assert(sizeof(VillagerAppear) == 0xC);
+    static_assert(offsetof(VillagerAppear, state) == 0x0);
+    static_assert(offsetof(VillagerAppear, priority) == 0x4);
+    static_assert(offsetof(VillagerAppear, moveTo) == 0x8);
+    // </view VillagerAppear>
+
+    // <view VillagerControl>
+    // Who of the town's villagers is out (0x120 bytes at 0x1D3CB00 in .bss: EdInitVillagerTable, EdSelectVillager, the
+    // events' appearance commands).
+    struct VillagerControl
+    {
+        uint32_t table[12]; // + 0x00: the villagers the time table names for now (EdInitVillagerTable copies the map info's timeTables entry for EdGetTime's hour, 10 of them; -1 none)
+        uint32_t chosen[12]; // + 0x30: the villagers picked (EdSelectVillager: -1 the 10 first, then the ones asked out, up to 6)
+        VillagerAppear appear[16]; // + 0x60: each villager's appearance order
+    };
+    static_assert(sizeof(VillagerControl) == 0x120);
+    static_assert(offsetof(VillagerControl, table) == 0x0);
+    static_assert(offsetof(VillagerControl, chosen) == 0x30);
+    static_assert(offsetof(VillagerControl, appear) == 0x60);
+    // the town's villager control
+    constexpr uint32_t kVillagerControl = 0x1D3CB00;
+    inline VillagerControl &villagerControl(uint8_t *ram) { return *Ptr<VillagerControl>{ram, kVillagerControl}; }
+    // </view VillagerControl>
+
+    // <view WaterLing>
+    // A water splash ring (0x20 bytes, six at 0x1D56500 in .bss: StepWaterLing sets one off at the water check's point,
+    // DrawWaterLing draws it; src/btstatus.cpp).
+    struct WaterLing
+    {
+        FVector pos; // + 0x00: its place (the water check's point)
+        uint32_t size; // + 0x10: its size (float bits; 2.0 at the start, growing each frame)
+        uint32_t life; // + 0x14: the frames left (45 at the start; 0 free; WaterSplash_Init clears them)
+        uint8_t gap018[0x8];
+    };
+    static_assert(sizeof(WaterLing) == 0x20);
+    static_assert(offsetof(WaterLing, pos) == 0x0);
+    static_assert(offsetof(WaterLing, size) == 0x10);
+    static_assert(offsetof(WaterLing, life) == 0x14);
+    // the water's splash rings
+    constexpr uint32_t kWaterLings = 0x1D56500; // 6 of them
+    inline WaterLing &waterLings(uint8_t *ram, uint32_t i) { return *Ptr<WaterLing>{ram, kWaterLings + i * 0x20}; }
+    // </view WaterLing>
+
+    // <view FishLinePair>
+    // Two points of the fishing line's hook or float held at a rest length (8 bytes, in .data: three for the hook's
+    // points at 0x26AF80, six for the float's at 0x26AFA0; FishLineInit measures them, FishLineStep keeps them).
+    struct FishLinePair
+    {
+        uint32_t a; // + 0x00: the first point's index (int)
+        uint32_t b; // + 0x04: the second point's index (int)
+    };
+    static_assert(sizeof(FishLinePair) == 0x8);
+    static_assert(offsetof(FishLinePair, a) == 0x0);
+    static_assert(offsetof(FishLinePair, b) == 0x4);
+    // the hook's points' pairs
+    constexpr uint32_t kHookPairs = 0x26AF80; // 3 of them
+    inline FishLinePair &hookPairs(uint8_t *ram, uint32_t i) { return *Ptr<FishLinePair>{ram, kHookPairs + i * 0x8}; }
+    // the float's points' pairs
+    constexpr uint32_t kUkiPairs = 0x26AFA0; // 6 of them
+    inline FishLinePair &ukiPairs(uint8_t *ram, uint32_t i) { return *Ptr<FishLinePair>{ram, kUkiPairs + i * 0x8}; }
+    // </view FishLinePair>
 
     // </views>
 }

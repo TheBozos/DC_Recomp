@@ -3321,7 +3321,7 @@ namespace dc::game
                                                     r[3].ud[0] = sx(r[2].uw[0] << 2);
                                                     r[2].ud[0] = 0x1ec0000;
                                                     r[2].ud[0] = sx(0x1ec7884u + r[3].uw[0]);
-                                                    r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                                                    r[2].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[2].uw[0]));
                                                     if (r[2].ud[0] != r[4].ud[0])
                                                     {
                                                         r[2].ud[0] = 0x1ec0000;
@@ -3329,12 +3329,12 @@ namespace dc::game
                                                         r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                                                         r[1].ud[0] = 0x1ec0000;
                                                         r[4].ud[0] = sx(activeItem(call.ram).modelMan);
-                                                        r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                                                        r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[18].uw[0]));
                                                         if (call.callGuest(8, 0x1d4770, 0x1db2e38)) // CMainItemModel::DeleteModel
                                                             return;
                                                     L1db2e38:
                                                         r[2].ud[0] = sx(0xffffffff);
-                                                        word(call, r[18].uw[0]) = r[2].uw[0];
+                                                        DC_ELEMENT(ActiveItem, slotModels, call.ram, r[18].uw[0]) = r[2].uw[0];
                                                         goto L1db2e54;
                                                     L1db2e48:
                                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[4].uw[0])));

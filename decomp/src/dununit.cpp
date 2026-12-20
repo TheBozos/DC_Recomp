@@ -1286,7 +1286,7 @@ namespace dc::game
         r[3].ud[0] = 0x1ec0000;
         r[3].ud[0] = 0x1ec7884;
         r[16].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[5].ud[0] = sx(word(call, r[16].uw[0]));
+        r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[16].uw[0]));
         if (r[5].ud[0] != r[6].ud[0])
         {
             r[1].ud[0] = 0x1ec0000;
@@ -1295,7 +1295,7 @@ namespace dc::game
                 return;
         L1dbfa38:
             r[3].ud[0] = sx(0xffffffff);
-            word(call, r[16].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(ActiveItem, slotModels, call.ram, r[16].uw[0]) = r[3].uw[0];
             goto L1dbfa54;
         L1dbfa48:
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[8].uw[0])));

@@ -355,7 +355,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[5].uw[0] << 5);
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d56514u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_MEMBER(WaterLing, life, call.ram, r[3].uw[0]) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 1);
         }
         r[3].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
@@ -403,7 +403,7 @@ namespace dc::game
                     r[16].ud[0] = sx(r[4].uw[0] << 5);
                     r[3].ud[0] = 0x1d50000;
                     r[17].ud[0] = sx(0x1d56514u + r[16].uw[0]);
-                    r[3].ud[0] = sx(word(call, r[17].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(WaterLing, life, call.ram, r[17].uw[0]));
                     if (r[3].ud[0] == 0)
                     {
                         r[2].ud[0] = 0x1d50000;
@@ -416,9 +416,9 @@ namespace dc::game
                         r[4].ud[0] = 0x40000000;
                         r[3].ud[0] = 0x1d50000;
                         r[3].ud[0] = sx(0x1d56510u + r[16].uw[0]);
-                        word(call, r[3].uw[0]) = 0x40000000; // 2.0f
+                        DC_MEMBER(WaterLing, size, call.ram, r[3].uw[0]) = 0x40000000; // 2.0f
                         r[3].ud[0] = 0x2d;
-                        word(call, r[17].uw[0]) = 0x2d;
+                        DC_MEMBER(WaterLing, life, call.ram, r[17].uw[0]) = 0x2d;
                         goto ages;
                     }
                     r[4].ud[0] = sx(r[4].uw[0] + 1);
@@ -440,16 +440,16 @@ namespace dc::game
             r[5].ud[0] = sx(r[4].uw[0] << 5);
             r[3].ud[0] = 0x1d50000;
             r[6].ud[0] = sx(0x1d56514u + r[5].uw[0]);
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(WaterLing, life, call.ram, r[6].uw[0]));
             if (sd(r[3].ud[0]) > 0)
             {
                 r[3].ud[0] = 0x1d50000;
                 r[3].ud[0] = sx(0x1d56510u + r[5].uw[0]);
-                f[1] = word(call, r[3].uw[0]);
+                f[1] = DC_MEMBER(WaterLing, size, call.ram, r[3].uw[0]);
                 f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7ae4));
-                word(call, r[3].uw[0]) = f[0];
-                r[3].ud[0] = sx(word(call, r[6].uw[0]) - 1);
-                word(call, r[6].uw[0]) = r[3].uw[0];
+                DC_MEMBER(WaterLing, size, call.ram, r[3].uw[0]) = f[0];
+                r[3].ud[0] = sx(DC_MEMBER(WaterLing, life, call.ram, r[6].uw[0]) - 1);
+                DC_MEMBER(WaterLing, life, call.ram, r[6].uw[0]) = r[3].uw[0];
             }
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         ageTest:
@@ -2839,24 +2839,24 @@ namespace dc::game
             r[3].ud[0] = sx(r[17].uw[0] << 5);
             r[2].ud[0] = 0x1d50000;
             r[20].ud[0] = sx(0x1d56514u + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[20].uw[0]));
+            r[2].ud[0] = sx(DC_MEMBER(WaterLing, life, call.ram, r[20].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = 0x1d50000;
                 r[2].ud[0] = sx(0x1d56510u + r[3].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
+                f[0] = DC_MEMBER(WaterLing, size, call.ram, r[2].uw[0]);
                 r[2].ud[0] = 0x1d50000;
                 r[2].ud[0] = sx(0x1d56500u + r[3].uw[0]);
-                f[1] = word(call, r[2].uw[0]);
+                f[1] = DC_FIELD(WaterLing, pos.x, call.ram, r[2].uw[0]);
                 f[4] = bozo::fsub(call.ctx, f[1], f[0]);
                 word(call, call.sp() + 0x60) = f[4];
                 r[2].ud[0] = 0x1d50000;
                 r[2].ud[0] = sx(0x1d56504u + r[3].uw[0]);
-                f[2] = word(call, r[2].uw[0]);
+                f[2] = DC_MEMBER(WaterLing, pos.y, call.ram, r[2].uw[0]);
                 word(call, call.sp() + 0x64) = f[2];
                 r[2].ud[0] = 0x1d50000;
                 r[2].ud[0] = sx(0x1d56508u + r[3].uw[0]);
-                f[5] = word(call, r[2].uw[0]);
+                f[5] = DC_MEMBER(WaterLing, pos.z, call.ram, r[2].uw[0]);
                 f[3] = bozo::fsub(call.ctx, f[5], f[0]);
                 word(call, call.sp() + 0x68) = f[3];
                 f[1] = bozo::fadd(call.ctx, f[0], f[1]);
@@ -2899,7 +2899,7 @@ namespace dc::game
                 }
                 if (r[18].ud[0] != 0)
                 {
-                    f[1] = bozo::ps2f::fromInt(word(call, r[20].uw[0]));
+                    f[1] = bozo::ps2f::fromInt(DC_MEMBER(WaterLing, life, call.ram, r[20].uw[0]));
                     f[0] = gpWord(call, -0x7a1c);
                     f[12] = bozo::fmul(call.ctx, f[0], f[1]);
                     word(call, call.sp() + 0xe0) = 0;

@@ -826,7 +826,8 @@ got types of their own (44: `ScriptStackData` for `RS_STACKDATA`, `MotionState`,
 `VillagerInfo`, `Tim2Header`...; memview's `ALIAS` maps the original's names to them). Some of them hold the GS
 register values the original builds its packets from (`GsAlphaReg`, `GsTestReg`, `GsTex0Reg`, `GsTexaReg`,
 `GsZbufReg`, `Vif1Packet`, `SpriteRgba`, `Tim2Header`'s pixel format): named, as the original has them, nothing
-new built on them.
+new built on them. A template's instance takes its alias's type (`CRect<i>`: `IntRect`, `CVector3<f>`:
+`FVector3`, `CDataAlloc2<1>`: `CDataAlloc2`); a pointer to a pointer (`PP9CMapParts`) types nothing.
 
 **Members through registers.** `tools/memflow.py --ptrs tools/ptrs.json --pointees tools/pointees.json --uses --write`
 carries a register's type through each routine from the top down: `this`, the typed arguments, the world's pointers,
@@ -865,7 +866,7 @@ class taken where the calls name a class and its base (`CCharacter.rootFrame`: `
 A view's member may be another view's object or an array of them (`CCharacter chara; // + 0x10`, `MonsterModel
 units[16]; // + 0x1FCD0`) or an array of words (`uint32_t counts[8]; // + 0x40`): the tools flatten them, so a fixed
 place is `DC_MEMBER(CMonstorUnit, units[1].chara.rootFrame, ...)`, a fixed word `counts[3]`. memflow also knows a
-value to be an index times k (shift-add chains, `bozo::mult` by a known constant) and an object's address plus such
+value to be an index times k (shift-add chains, `bozo::mult` by a known constant, the opening's `mult` lambda) and an object's address plus such
 an index: where the object's type has an array member of k-byte elements there, an access names the element's
 member (`DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30)`) or, for an array of words, the element
 (`DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420)`: an element of `sizes` at an index the text

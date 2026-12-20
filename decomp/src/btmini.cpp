@@ -3473,7 +3473,7 @@ namespace dc::game
                 r[22].ud[0] = sx(r[17].uw[0] << 2);
                 r[2].ud[0] = 0x1ec0000;
                 r[21].ud[0] = sx(0x1ec7888u + r[22].uw[0]);
-                r[5].ud[0] = sx(word(call, r[21].uw[0]));
+                r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]));
                 r[2].ud[0] = sx(0xffffffff);
                 if (r[5].ud[0] != r[2].ud[0])
                 {
@@ -3483,11 +3483,11 @@ namespace dc::game
                         return;
                 L1d3fc4:
                     r[2].ud[0] = sx(0xffffffff);
-                    word(call, r[21].uw[0]) = r[2].uw[0];
+                    DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]) = r[2].uw[0];
                 }
                 r[18].ud[0] = sx(word(call, call.sp() + 0x11c));
                 r[23].ud[0] = sx(r[16].uw[0] + (word(call, call.sp() + 0x118) << 2));
-                r[5].ud[0] = sx(word(call, r[21].uw[0]));
+                r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]));
                 r[2].ud[0] = sx(0xffffffff);
                 if (r[5].ud[0] != r[2].ud[0])
                 {
@@ -3506,13 +3506,13 @@ namespace dc::game
                 if (call.callGuest(8, 0x1d45e0, 0x1d401c)) // CMainItemModel::SetCashModel
                     return;
             L1d401c:
-                word(call, r[21].uw[0]) = r[2].uw[0];
+                DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]) = r[2].uw[0];
                 r[3].ud[0] = 0x1ec0000;
                 r[3].ud[0] = sx(0x1ec7898u + r[22].uw[0]);
-                word(call, r[3].uw[0]) = 0;
+                DC_ELEMENT(ActiveItem, slotFlags, call.ram, r[3].uw[0]) = 0;
                 r[3].ud[0] = 0x1ec0000;
                 r[3].ud[0] = sx(0x1ec7878u + r[22].uw[0]);
-                word(call, r[3].uw[0]) = r[20].uw[0];
+                DC_ELEMENT(ActiveItem, itemIds, call.ram, r[3].uw[0]) = r[20].uw[0];
             }
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1d4044:

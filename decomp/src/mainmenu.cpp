@@ -557,7 +557,7 @@ namespace dc::game
             {
                 r[3].ud[0] = sx(world().menuItems);
                 r[2].ud[0] = sx((r[6].uw[0] << 1) + r[3].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 8}));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, slotCounts, call.ram, r[2].uw[0] + 0x8))));
                 r[4].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
             }
             else
@@ -566,7 +566,7 @@ namespace dc::game
                 *Ptr<uint16_t>{call.ram, r[5].uw[0]} = 0xffff;
                 r[3].ud[0] = sx(world().menuItems);
                 r[2].ud[0] = sx((r[6].uw[0] << 1) + r[3].uw[0]);
-                *Ptr<uint16_t>{call.ram, r[2].uw[0] + 8} = 0;
+                DC_ELEMENT(ItemPack, slotCounts, call.ram, r[2].uw[0] + 0x8) = 0;
             }
             r[6].ud[0] = sx(r[6].uw[0] + 1);
             r[5].ud[0] = sx(r[5].uw[0] + 2);

@@ -173,7 +173,7 @@ namespace dc::game
             if (call.callGuest(8, 0x157b30, 0x208050)) // CSaveData::GetConfigData
                 return;
         config:
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x38));
+            r[2].ud[0] = sx(DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[1].ud[0] = 0x290000;
@@ -215,7 +215,7 @@ namespace dc::game
             if (call.callGuest(8, 0x157b30, 0x2080f0))
                 return;
         config2:
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x38));
+            r[2].ud[0] = sx(DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]));
             if (r[2].ud[0] == 0)
             {
                 if (print(0x29dba8, 0x20810c)) // "not clear \n"

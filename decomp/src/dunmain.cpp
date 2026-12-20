@@ -935,7 +935,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[4].uw[0] << 2);
             r[2].ud[0] = 0x1ed0000;
             r[2].ud[0] = sx(0x1ec8910u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(CShot, active, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1dac714:
             r[2].ud[0] = sd(r[4].ud[0]) < 12 ? 1 : 0;
@@ -1006,10 +1006,10 @@ namespace dc::game
             r[5].ud[0] = sx(r[4].uw[0] << 2);
             r[2].ud[0] = 0x1f00000;
             r[2].ud[0] = sx(0x1efb230u + r[5].uw[0]);
-            word(call, r[2].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(CShotMachinegun, power, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 0x1f00000;
             r[2].ud[0] = sx(0x1efb2b0u + r[5].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(CShotMachinegun, age, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1dac7f0:
             r[2].ud[0] = sd(r[4].ud[0]) < 16 ? 1 : 0;

@@ -330,7 +330,7 @@ namespace dc::game
                 L157148:
                     if (r[2].ud[0] != 0)
                     {
-                        half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[17].uw[0]);
+                        DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
                     }
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);

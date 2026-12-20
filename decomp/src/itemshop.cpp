@@ -3591,7 +3591,7 @@ namespace dc::game
             L1e9b58:
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                     r[17].ud[0] = sx(r[2].uw[0] + 0x1f4);
                     goto L1e9b70;
                 }
@@ -3643,7 +3643,7 @@ namespace dc::game
                 L1e9c28:
                     if (r[2].ud[0] != 0)
                     {
-                        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                     }
                     else
                     {
@@ -3718,7 +3718,7 @@ namespace dc::game
                 L1e9d68:
                     if (r[2].ud[0] != 0)
                     {
-                        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                     }
                     else
                     {
@@ -8256,7 +8256,7 @@ namespace dc::game
                                                                         L1f04dc:
                                                                             if (r[2].ud[0] != 0)
                                                                             {
-                                                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                                                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                                                                                 r[16].ud[0] = sx(r[2].uw[0] + 0x1f4);
                                                                                 goto L1f04f4;
                                                                             }
@@ -8405,7 +8405,7 @@ namespace dc::game
                                                                         L1f071c:
                                                                             if (r[2].ud[0] != 0)
                                                                             {
-                                                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                                                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                                                                                 r[16].ud[0] = sx(r[2].uw[0] + 0x1f4);
                                                                             }
                                                                         }

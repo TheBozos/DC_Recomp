@@ -3825,7 +3825,7 @@ namespace dc::game
     L1d0fd8:
         if (r[2].ud[0] != 0)
         {
-            r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+            r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
         }
         r[2] = r[16];
     out:

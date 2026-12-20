@@ -1114,7 +1114,7 @@ namespace dc::game
                             r[4] = r[2];
                             if (r[4].ud[0] != 0)
                             {
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xb0))) & 0x1;
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrame, attr.drawFlags, call.ram, r[4].uw[0]))) & 0x1;
                                 if (r[3].ud[0] == 0)
                                     goto L1a35e0;
                             }
@@ -1509,16 +1509,16 @@ namespace dc::game
         r[3].ud[0] = sx(DC_MEMBER(CEditGround, waterOff, call.ram, r[1].uw[0] + 0x95c));
         if (r[3].ud[0] == 0)
         {
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xe8));
+            r[3].ud[0] = sx(DC_FIELD(CMapParts, index, call.ram, r[16].uw[0]));
             if (sd(r[3].ud[0]) >= 0)
             {
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x104));
+                r[3].ud[0] = sx(DC_FIELD(CMapParts, subFrame, call.ram, r[16].uw[0]));
                 if (r[3].ud[0] != 0)
                 {
-                    r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xc4));
+                    r[3].ud[0] = sx(DC_FIELD(CMapParts, shown, call.ram, r[16].uw[0]));
                     if (r[3].ud[0] != 0)
                     {
-                        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xf4));
+                        r[3].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[16].uw[0]));
                         if (sd(r[3].ud[0]) >= 0)
                         {
                             r[3].ud[0] = sx(DC_ELEMENT(CEditGround, areaShown, call.ram, ((r[3].uw[0] << 2) + r[19].uw[0]) + 0x14));
@@ -1561,7 +1561,7 @@ namespace dc::game
                         if (r[2].ud[0] != 0)
                         {
                         L1a3a48:
-                            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x104));
+                            r[3].ud[0] = sx(DC_FIELD(CMapParts, subFrame, call.ram, r[16].uw[0]));
                             if (r[3].ud[0] != 0)
                             {
                                 r[4] = r[16];
@@ -1569,7 +1569,7 @@ namespace dc::game
                                 if (call.callGuest(8, 0x19a7b0, 0x1a3a64)) // CMapParts::GetPosition
                                     return;
                             L1a3a64:
-                                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x104));
+                                r[4].ud[0] = sx(DC_FIELD(CMapParts, subFrame, call.ram, r[16].uw[0]));
                                 r[5].ud[0] = sx(call.sp() + 0x60);
                                 if (call.callGuest(8, 0x127ee0, 0x1a3a74)) // CFrame::SetPosition
                                     return;
@@ -1585,18 +1585,18 @@ namespace dc::game
                             L1a3a90:
                                 r[4] = r[16];
                                 r[5].ud[0] = sx(call.sp() + 0x60);
-                                r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x58));
+                                r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[16].uw[0]) + 0x58));
                                 if (call.callGuest(8, r[25].uw[0], 0x1a3aa8))
                                     return;
                             L1a3aa8:
-                                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x104));
+                                r[4].ud[0] = sx(DC_FIELD(CMapParts, subFrame, call.ram, r[16].uw[0]));
                                 f[12] = word(call, call.sp() + 0x60);
                                 f[13] = word(call, call.sp() + 0x64);
                                 f[14] = word(call, call.sp() + 0x68);
                                 if (call.callGuest(8, 0x128dc0, 0x1a3ac0)) // CFrame::SetRotation
                                     return;
                             L1a3ac0:
-                                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x104));
+                                r[4].ud[0] = sx(DC_FIELD(CMapParts, subFrame, call.ram, r[16].uw[0]));
                                 if (call.callGuest(8, 0x12ed80, 0x1a3acc)) // MGDraw
                                     return;
                             }
@@ -1735,13 +1735,13 @@ namespace dc::game
         for (;;)
         {
         L1a3c54:
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xe4));
+            r[3].ud[0] = sx(DC_FIELD(CMapParts, category, call.ram, r[17].uw[0]));
             if (sd(r[3].ud[0]) >= 0)
             {
-                r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xe8));
+                r[3].ud[0] = sx(DC_FIELD(CMapParts, index, call.ram, r[17].uw[0]));
                 if (sd(r[3].ud[0]) >= 0)
                 {
-                    r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xf4));
+                    r[3].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[17].uw[0]));
                     if (sd(r[3].ud[0]) >= 0)
                     {
                         r[3].ud[0] = sx(DC_ELEMENT(CEditGround, areaShown, call.ram, ((r[3].uw[0] << 2) + r[19].uw[0]) + 0x14));
@@ -1797,7 +1797,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x121588, 0x1a3d38)) // sceVu0ApplyMatrix
                             return;
                     L1a3d38:
-                        f[1] = word(call, r[17].uw[0] + 0x120);
+                        f[1] = DC_FIELD(CMapParts, word120, call.ram, r[17].uw[0]);
                         f[0] = 0;
                         {
                             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1811,7 +1811,7 @@ namespace dc::game
                             if (call.callGuest(8, 0x123560, 0x1a3d68)) // DistVector
                                 return;
                         L1a3d68:
-                            f[1] = word(call, r[17].uw[0] + 0x120);
+                            f[1] = DC_FIELD(CMapParts, word120, call.ram, r[17].uw[0]);
                             {
                                 const bool c = bozo::ps2f::lt(f[1], f[0]);
                                 call.leaveCondition(c);
@@ -1838,7 +1838,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x157870, 0x1a3db0)) // CMapObject::DrawShade
                             return;
                     L1a3db0:
-                        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xd4));
+                        r[3].ud[0] = sx(DC_FIELD(CMapParts, extraModelA, call.ram, r[17].uw[0]));
                         if (r[3].ud[0] != 0)
                         {
                             r[5].ud[0] = 0 < r[18].ud[0] ? 1 : 0;

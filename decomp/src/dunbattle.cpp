@@ -2502,7 +2502,8 @@ namespace dc::game
     // StatusErrCheck): the button held (CGamePad::On) charges it between frames 251 and 252, its sounds; at the
     // weapon's tip (CFrame::SearchFrame, GetWorldPosition) aimed at the target (dunTarget) or ahead by the
     // character's turn (setShotVector, 5.0), the shot started in the first free one of the shots (dunShots: their
-    // 16 vectors at + 0x40 / + 0x1C0, busy flags at + 0x3D0), its sound; the sword's damage (SwordDmgCheck1).
+    // 12 places and velocities at + 0x40 / + 0x1C0, active flags at + 0x3D0), its sound; the sword's damage
+    // (SwordDmgCheck1).
     DC_OVERLAY_ROUTINE(dun, 0x1dbc930, "BattleActionPlay_Jinn__FP10CCharacteri", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -2706,7 +2707,7 @@ namespace dc::game
                     r[19].ud[0] = sx(r[3].uw[0] << 2);
                     r[2].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
                     r[20].ud[0] = sx(r[2].uw[0] + 0x3d0);
-                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x3d0));
+                    r[2].ud[0] = sx(DC_ELEMENT(CShot, active, call.ram, r[2].uw[0] + 0x3d0));
                     if (r[2].ud[0] == 0)
                     {
                         r[2].ud[0] = sx(r[3].uw[0] << 4);
@@ -2722,13 +2723,13 @@ namespace dc::game
                             return;
                     L1dbcc10:
                         r[3].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
-                        word(call, r[3].uw[0] + 0x2b0) = 0x78;
-                        word(call, r[3].uw[0] + 0x2e0) = r[17].uw[0];
-                        word(call, r[3].uw[0] + 0x310) = 0x3f800000;
-                        word(call, r[3].uw[0] + 0x280) = 0;
-                        word(call, r[3].uw[0] + 0x3a0) = 0;
+                        DC_ELEMENT(CShot, life, call.ram, r[3].uw[0] + 0x2b0) = 0x78;
+                        DC_ELEMENT(CShot, power, call.ram, r[3].uw[0] + 0x2e0) = r[17].uw[0];
+                        DC_ELEMENT(CShot, scale, call.ram, r[3].uw[0] + 0x310) = 0x3f800000;
+                        DC_ELEMENT(CShot, stopped, call.ram, r[3].uw[0] + 0x280) = 0;
+                        DC_ELEMENT(CShot, word3A0, call.ram, r[3].uw[0] + 0x3a0) = 0;
                         r[2].ud[0] = 1;
-                        word(call, r[20].uw[0]) = r[2].uw[0];
+                        DC_ELEMENT(CShot, active, call.ram, r[20].uw[0]) = r[2].uw[0];
                     }
                     else
                     {
@@ -2816,7 +2817,7 @@ namespace dc::game
                     r[19].ud[0] = sx(r[3].uw[0] << 2);
                     r[2].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
                     r[20].ud[0] = sx(r[2].uw[0] + 0x3d0);
-                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x3d0));
+                    r[2].ud[0] = sx(DC_ELEMENT(CShot, active, call.ram, r[2].uw[0] + 0x3d0));
                     if (r[2].ud[0] == 0)
                     {
                         r[2].ud[0] = sx(r[3].uw[0] << 4);
@@ -2832,13 +2833,13 @@ namespace dc::game
                             return;
                     L1dbcd88:
                         r[3].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
-                        word(call, r[3].uw[0] + 0x2b0) = 0x78;
-                        word(call, r[3].uw[0] + 0x2e0) = r[17].uw[0];
-                        word(call, r[3].uw[0] + 0x310) = 0x3f800000;
-                        word(call, r[3].uw[0] + 0x280) = 0;
-                        word(call, r[3].uw[0] + 0x3a0) = 0;
+                        DC_ELEMENT(CShot, life, call.ram, r[3].uw[0] + 0x2b0) = 0x78;
+                        DC_ELEMENT(CShot, power, call.ram, r[3].uw[0] + 0x2e0) = r[17].uw[0];
+                        DC_ELEMENT(CShot, scale, call.ram, r[3].uw[0] + 0x310) = 0x3f800000;
+                        DC_ELEMENT(CShot, stopped, call.ram, r[3].uw[0] + 0x280) = 0;
+                        DC_ELEMENT(CShot, word3A0, call.ram, r[3].uw[0] + 0x3a0) = 0;
                         r[2].ud[0] = 1;
-                        word(call, r[20].uw[0]) = r[2].uw[0];
+                        DC_ELEMENT(CShot, active, call.ram, r[20].uw[0]) = r[2].uw[0];
                     }
                     else
                     {
@@ -5469,7 +5470,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x157b30, 0x1dbfd4c)) // CSaveData::GetConfigData
                     return;
             L1dbfd4c:
-                r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x2c));
+                r[3].ud[0] = sx(DC_FIELD(CSaveData, targetLife, call.ram, r[2].uw[0]));
                 if (r[3].ud[0] == 0)
                 {
                     r[1].ud[0] = 0x1e60000;

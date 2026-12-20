@@ -472,7 +472,7 @@ namespace dc::game
             if (call.callGuest(8, 0x157b30, 0x1414b4))
                 return;
         L1414b4:
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x38));
+            r[2].ud[0] = sx(DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[2] = r[18];
@@ -604,7 +604,7 @@ namespace dc::game
             if (call.callGuest(8, 0x157b30, 0x141690))
                 return;
         L141690:
-            word(call, r[2].uw[0] + 0x38) = r[20].uw[0];
+            DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]) = r[20].uw[0];
             r[1].ud[0] = 0x10000000;
             if (call.callGuest(8, 0x12cd90, 0x1416a4))
                 return;
@@ -976,7 +976,7 @@ namespace dc::game
             if (call.callGuest(8, 0x157b30, 0x141b14))
                 return;
         L141b14:
-            r[2].ud[0] = 0 < sx(word(call, r[2].uw[0] + 0x1c)) ? 1 : 0;
+            r[2].ud[0] = 0 < sx(DC_FIELD(CSaveData, vibration, call.ram, r[2].uw[0])) ? 1 : 0;
             r[5].ud[0] = (r[2].ud[0] ^ 0x1) & 0xff;
             r[2].ud[0] = 0x1cc0000;
             r[4].ud[0] = 0x1cbc540;

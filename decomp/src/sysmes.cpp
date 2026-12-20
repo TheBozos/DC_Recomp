@@ -540,7 +540,7 @@ namespace dc::game
             L160370:
                 goto L160384;
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
             r[2].ud[0] = sx(r[2].uw[0] + 0x64);
             word(call, call.sp() + 0x60) = r[2].uw[0];
         }

@@ -1392,10 +1392,10 @@ namespace dc::game
                             if (call.callGuest(8, 0x22f760, 0x1fe510)) // PersonalRetMax
                                 return;
                         L1fe510:
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMenuCursor, reset, call.ram, r[19].uw[0])));
                             if (r[3].ud[0] == 0)
                             {
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x1a)));
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMenuCursor, screen[2], call.ram, r[19].uw[0])));
                                 r[1].ud[0] = 0x1da0000;
                                 wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
                                 r[1].ud[0] = 0x1da0000;
@@ -1411,7 +1411,7 @@ namespace dc::game
                                 r[1].ud[0] = 0x1da0000;
                                 wepMenu(call.ram).screen = static_cast<uint16_t>(r[3].uw[0]);
                             L1fe554:
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMenuCursor, cursor[2], call.ram, r[19].uw[0])));
                                 r[1].ud[0] = 0x1da0000;
                                 wepMenu(call.ram).boardCursor = r[3].uw[0];
                                 r[1].ud[0] = 0x1da0000;
@@ -5565,7 +5565,7 @@ namespace dc::game
         L1fd80c:
             if (r[2].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                 half(call, r[22].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[23].uw[0] + call.sp()) + 0x92)));
                 if (r[3].ud[0] == 0)
@@ -6182,15 +6182,15 @@ namespace dc::game
             if (call.callGuest(8, 0x157b40, 0x1ff7a4)) // CSaveData::GetMenuCursor
                 return;
         L1ff7a4:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMenuCursor, reset, call.ram, r[2].uw[0])));
             if (r[3].ud[0] == 0)
             {
                 r[1].ud[0] = 0x1da0000;
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
-                half(call, r[2].uw[0] + 0x1a) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_FIELD(CMenuCursor, screen[2], call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                 r[1].ud[0] = 0x1da0000;
                 r[3].ud[0] = sx(wepMenu(call.ram).boardCursor);
-                half(call, r[2].uw[0] + 0x6) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_FIELD(CMenuCursor, cursor[2], call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
             }
             r[2].ud[0] = 1;
             r[1].ud[0] = 0x1da0000;
@@ -10816,8 +10816,8 @@ namespace dc::game
                 r[3].ud[0] = 2;
                 r[4].ud[0] = 1;
             }
-            half(call, r[18].uw[0] + 0xb0) = static_cast<uint16_t>(r[4].uw[0]);
-            half(call, r[19].uw[0] + 0xb0) = static_cast<uint16_t>(r[3].uw[0]);
+            DC_FIELD(CFrame, attr.drawFlags, call.ram, r[18].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+            DC_FIELD(CFrame, attr.drawFlags, call.ram, r[19].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
     L20d024:
     out:
@@ -10882,7 +10882,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1d0dd0, 0x22a820)) // GetCommonItemInfo
                 return;
         L22a820:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
             r[2].ud[0] = sx(r[2].uw[0] + 0x64);
         }
     L22a828:
@@ -11162,7 +11162,7 @@ namespace dc::game
     L1f3e98:
         if (r[2].ud[0] != 0)
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
             word(call, r[17].uw[0]) = r[3].uw[0];
         }
         else
@@ -12567,7 +12567,7 @@ namespace dc::game
     L22a850:
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
         }
         else
         {
@@ -12723,7 +12723,7 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
             r[2].ud[0] = 2;
             if (r[3].ud[0] != r[2].ud[0])
             {

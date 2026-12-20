@@ -170,7 +170,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157b40, 0x21a324)) // CSaveData::GetMenuCursor
             return;
     cursor:
-        r[3].ud[0] = sh(half(call, r[2].uw[0]));
+        r[3].ud[0] = sh(DC_FIELD(CMenuCursor, reset, call.ram, r[2].uw[0]));
         if (r[3].ud[0] != 0)
         {
             menuAtoraSel(call.ram).page = 0;
@@ -179,12 +179,12 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sh(half(call, r[2].uw[0] + 0x1c));
+            r[3].ud[0] = sh(DC_FIELD(CMenuCursor, screen[3], call.ram, r[2].uw[0]));
             menuAtoraSel(call.ram).page = r[3].uw[0];
             r[3].ud[0] = sx(menuAtoraSel(call.ram).page);
             if (static_cast<int64_t>(r[3].ud[0]) < 0 || static_cast<int64_t>(r[3].ud[0]) >= 2)
                 menuAtoraSel(call.ram).page = 0;
-            r[4].ud[0] = sh(half(call, r[2].uw[0] + 8));
+            r[4].ud[0] = sh(DC_FIELD(CMenuCursor, cursor[3], call.ram, r[2].uw[0]));
             r[3].ud[0] = sx(menuAtoraSel(call.ram).page);
             r[2].ud[0] = 1;
             if (r[3].ud[0] == 1)

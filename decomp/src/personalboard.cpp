@@ -2474,7 +2474,7 @@ namespace dc::game
             L2312bc:
                 if (r[2].ud[0] != 0)
                 {
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
                     r[2].ud[0] = 1;
                     if (r[3].ud[0] != r[2].ud[0])
                     {
@@ -3106,7 +3106,7 @@ namespace dc::game
         for (;;)
         {
         L22e670:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[5].uw[0] << 1) + r[4].uw[0]) + 0x8)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, slotCounts, call.ram, ((r[5].uw[0] << 1) + r[4].uw[0]) + 0x8)));
             r[6].ud[0] = sx(r[6].uw[0] + r[3].uw[0]);
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L22e684:
@@ -3122,7 +3122,7 @@ namespace dc::game
         for (;;)
         {
         L22e6a0:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[7].uw[0] << 1) + r[4].uw[0]) + 0xe)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, ((r[7].uw[0] << 1) + r[4].uw[0]) + 0xe)));
             r[1].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
             if (r[1].ud[0] != 0)
             {

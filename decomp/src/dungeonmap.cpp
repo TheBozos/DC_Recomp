@@ -148,10 +148,10 @@ namespace dc::game
             return;
     L1bc13c:
         r[16] = r[2];
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]));
         if (r[2].ud[0] == 0)
         {
-            r[4].ud[0] = sx(word(call, r[16].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(BtObjHandle, frame, call.ram, r[16].uw[0]));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x40);
@@ -161,11 +161,11 @@ namespace dc::game
             }
         }
     L1bc168:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+        r[3].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[16].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
         {
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+            r[4].ud[0] = sx(DC_FIELD(BtObjHandle, npc, call.ram, r[16].uw[0]));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x40);
@@ -230,10 +230,10 @@ namespace dc::game
             return;
     L1bc22c:
         r[16] = r[2];
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]));
         if (r[2].ud[0] == 0)
         {
-            r[4].ud[0] = sx(word(call, r[16].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(BtObjHandle, frame, call.ram, r[16].uw[0]));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x40);
@@ -252,11 +252,11 @@ namespace dc::game
                 word(call, call.sp() + 0x3c) = r[2].uw[0];
             }
         }
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+        r[3].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[16].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
         {
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+            r[4].ud[0] = sx(DC_FIELD(BtObjHandle, npc, call.ram, r[16].uw[0]));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x30);

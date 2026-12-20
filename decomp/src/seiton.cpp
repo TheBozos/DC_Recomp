@@ -624,15 +624,15 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[8].ud[0] = sx((r[5].uw[0] << 1) + r[4].uw[0]);
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0] + 0xe)));
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0] + 0xdc)));
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[8].uw[0] + 0xe)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, counts, call.ram, r[8].uw[0] + 0xdc)));
         r[4].ud[0] = sx((r[6].uw[0] << 1) + r[4].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xe)));
-        half(call, r[8].uw[0] + 0xe) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xdc)));
-        half(call, r[8].uw[0] + 0xdc) = static_cast<uint16_t>(r[3].uw[0]);
-        half(call, r[4].uw[0] + 0xe) = static_cast<uint16_t>(r[7].uw[0]);
-        half(call, r[4].uw[0] + 0xdc) = static_cast<uint16_t>(r[5].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[4].uw[0] + 0xe)));
+        DC_ELEMENT(ItemPack, items, call.ram, r[8].uw[0] + 0xe) = static_cast<uint16_t>(r[3].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, counts, call.ram, r[4].uw[0] + 0xdc)));
+        DC_ELEMENT(ItemPack, counts, call.ram, r[8].uw[0] + 0xdc) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_ELEMENT(ItemPack, items, call.ram, r[4].uw[0] + 0xe) = static_cast<uint16_t>(r[7].uw[0]);
+        DC_ELEMENT(ItemPack, counts, call.ram, r[4].uw[0] + 0xdc) = static_cast<uint16_t>(r[5].uw[0]);
         return;
     }
 
@@ -865,7 +865,7 @@ namespace dc::game
             f[0] = itemKindTable(call.ram).kind2;
             dword(call, r[4].uw[0]) = r[3].ud[0];
             word(call, r[4].uw[0] + 0x8) = f[0];
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
             r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x10));
         }
     out:
@@ -894,14 +894,14 @@ namespace dc::game
         }
         else
         {
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
             r[3].ud[0] = 2;
             if (r[4].ud[0] != r[3].ud[0])
             {
                 r[2].ud[0] = sx(0xffffffff);
                 goto L231ef4;
             }
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, index, call.ram, r[2].uw[0])));
             if (call.callGuest(8, 0x1d0d90, 0x231edc)) // GetWeaponDataInfo
                 return;
         L231edc:

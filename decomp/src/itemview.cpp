@@ -1001,7 +1001,7 @@ namespace dc::game
     info:
         if (r[2].ud[0] == 0)
             goto out;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 6}));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0]))));
         r[5].ud[0] = sx(r[3].uw[0] + 0x1f4);
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(commonMenuMes2(call.ram).mesId);

@@ -1927,8 +1927,8 @@ namespace dc::game
                 {
                     r[20].ud[0] = 1;
                 }
-                half(call, r[23].uw[0] + 0xb0) = static_cast<uint16_t>(r[20].uw[0]);
-                word(call, r[23].uw[0]) = r[20].uw[0];
+                DC_FIELD(CFrame, attr.drawFlags, call.ram, r[23].uw[0]) = static_cast<uint16_t>(r[20].uw[0]);
+                DC_FIELD(CFrame, collisionFlags, call.ram, r[23].uw[0]) = r[20].uw[0];
             }
             r[1].ud[0] = 0x280000;
             r[20].ud[0] = sx(dunTeigiPtGlight(call.ram).tagId);

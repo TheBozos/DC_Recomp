@@ -3386,7 +3386,7 @@ namespace dc::game
             return;
     searched:
         if (r[2].ud[0] != 0)
-            *Ptr<uint16_t>{call.ram, r[2].uw[0] + 0xb0} = 0;
+            DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = 0;
         if (load(0x1ddead0, 0x1dba5b8))
             return;
     pack3File:
@@ -9621,25 +9621,25 @@ namespace dc::game
                 r[17].ud[0] = sx(world().opScriptEntries << 5);
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e0e810u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = 1;
+                DC_MEMBER(OpPLight, used, call.ram, r[2].uw[0]) = 1;
                 r[2].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(0x1e12444u + r[20].uw[0]);
                 f[1] = 0x41200000;
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e0e814u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpDefEntry, values[1], call.ram, r[3].uw[0]));
+                DC_MEMBER(OpPLight, x, call.ram, r[2].uw[0]) = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpDefEntry, values[1], call.ram, r[3].uw[0]));
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e12448u + r[20].uw[0]);
                 f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpDefEntry, values[2], call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e0e818u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(OpPLight, y, call.ram, r[2].uw[0]) = f[0];
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e1244cu + r[20].uw[0]);
                 f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(OpDefEntry, values[3], call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e0e81cu + r[17].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(OpPLight, z, call.ram, r[2].uw[0]) = f[0];
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e12450u + r[20].uw[0]);
                 f[12] = DC_MEMBER(OpDefEntry, values[4], call.ram, r[2].uw[0]);
@@ -9648,7 +9648,7 @@ namespace dc::game
             L1db34b8:
                 r[3].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(0x1e0e820u + r[17].uw[0]);
-                byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(OpPLight, red, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e12454u + r[20].uw[0]);
                 f[12] = DC_MEMBER(OpDefEntry, values[5], call.ram, r[2].uw[0]);
@@ -9657,7 +9657,7 @@ namespace dc::game
             L1db34e0:
                 r[3].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(0x1e0e821u + r[17].uw[0]);
-                byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(OpPLight, green, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e12458u + r[20].uw[0]);
                 f[12] = DC_MEMBER(OpDefEntry, values[6], call.ram, r[2].uw[0]);
@@ -9666,7 +9666,7 @@ namespace dc::game
             L1db3508:
                 r[3].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(0x1e0e822u + r[17].uw[0]);
-                byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(OpPLight, blue, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e1245cu + r[20].uw[0]);
                 f[12] = DC_MEMBER(OpDefEntry, values[7], call.ram, r[2].uw[0]);
@@ -9675,7 +9675,7 @@ namespace dc::game
             L1db3530:
                 r[3].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(0x1e0e824u + r[17].uw[0]);
-                word(call, r[3].uw[0]) = r[2].uw[0];
+                DC_MEMBER(OpPLight, value7, call.ram, r[3].uw[0]) = r[2].uw[0];
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e12460u + r[20].uw[0]);
                 f[12] = DC_MEMBER(OpDefEntry, values[8], call.ram, r[2].uw[0]);
@@ -9684,13 +9684,13 @@ namespace dc::game
             L1db3558:
                 r[3].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(0x1e0e828u + r[17].uw[0]);
-                word(call, r[3].uw[0]) = r[2].uw[0];
+                DC_MEMBER(OpPLight, value8, call.ram, r[3].uw[0]) = r[2].uw[0];
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e12464u + r[20].uw[0]);
                 f[0] = DC_MEMBER(OpDefEntry, values[9], call.ram, r[2].uw[0]);
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e0e82cu + r[17].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(OpPLight, value9, call.ram, r[2].uw[0]) = f[0];
                 r[2].ud[0] = sx(world().opScriptEntries + 0x1);
                 world().opScriptEntries = r[2].uw[0];
             }
@@ -15423,7 +15423,7 @@ namespace dc::game
         L1dbb540:
             if (r[2].ud[0] != 0)
             {
-                half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(0);
+                DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(0);
             }
         }
         r[2].ud[0] = 0x1c70000;

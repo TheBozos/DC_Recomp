@@ -3819,7 +3819,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = 2;
-                    half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                 }
                 r[4].ud[0] = sx(DC_FIELD(CMainChara, chara.rootFrame, call.ram, r[18].uw[0]));
                 r[2].ud[0] = 0x2a0000;
@@ -3830,7 +3830,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = 2;
-                    half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                 }
                 r[4].ud[0] = sx(call.sp() + 0x770);
                 f[12] = f[20];

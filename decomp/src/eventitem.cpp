@@ -143,7 +143,7 @@ namespace dc::game
         for (;;)
         {
         count:
-            r[2].ud[0] = shalf(call, ((r[3].uw[0] << 1) + r[19].uw[0]) + 0xe);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, ((r[3].uw[0] << 1) + r[19].uw[0]) + 0xe))));
             r[2].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
@@ -1424,7 +1424,7 @@ namespace dc::game
                         if (r[1].ud[0] != 0)
                         {
                             r[2].ud[0] = sx((r[4].uw[0] << 1) + r[3].uw[0]);
-                            half(call, r[2].uw[0] + 0xe) = 0;
+                            DC_ELEMENT(ItemPack, items, call.ram, r[2].uw[0] + 0xe) = 0;
                             goto given;
                         wantedTest:
                             if (r[19].ud[0] != 0)

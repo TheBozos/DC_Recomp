@@ -1413,7 +1413,7 @@ namespace dc::game
             r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             if (sd(r[3].ud[0]) > 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[0], call.ram, r[16].uw[0]))));
                 if (r[3].ud[0] == 0)
                 {
                     r[2].ud[0] = 5;
@@ -1421,9 +1421,9 @@ namespace dc::game
                 }
                 else
                 {
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x8)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[1], call.ram, r[16].uw[0]))));
                     half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[3].uw[0] + 0x5);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x8)));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[1], call.ram, r[16].uw[0]))));
                     r[3].ud[0] = sx(word(call, r[2].uw[0]));
                     r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                     if (r[1].ud[0] != 0)
@@ -1437,7 +1437,7 @@ namespace dc::game
             }
             else
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[0], call.ram, r[16].uw[0]))));
                 if (r[2].ud[0] != 0)
                 {
                     r[2] = {};
@@ -1469,7 +1469,7 @@ namespace dc::game
         {
         L158aec:
             r[3].ud[0] = sx((r[5].uw[0] << 1) + r[4].uw[0]);
-            half(call, r[3].uw[0] + 0x2) = static_cast<uint16_t>(0);
+            DC_ELEMENT(CMenuCursor, cursor, call.ram, r[3].uw[0] + 0x2) = static_cast<uint16_t>(0);
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L158afc:
             r[3].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
@@ -1485,7 +1485,7 @@ namespace dc::game
         L158b14:
             r[5].ud[0] = sx(0xffffffff);
             r[3].ud[0] = sx((r[6].uw[0] << 1) + r[4].uw[0]);
-            half(call, r[3].uw[0] + 0x16) = static_cast<uint16_t>(r[5].uw[0]);
+            DC_ELEMENT(CMenuCursor, screen, call.ram, r[3].uw[0] + 0x16) = static_cast<uint16_t>(r[5].uw[0]);
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
         L158b28:
             r[3].ud[0] = sd(r[6].ud[0]) < 10 ? 1 : 0;
@@ -1494,11 +1494,11 @@ namespace dc::game
             if (call.checkpoint(32, 0x158b14))
                 return;
         }
-        half(call, r[4].uw[0] + 0x16) = static_cast<uint16_t>(4);
+        DC_FIELD(CMenuCursor, screen[0], call.ram, r[4].uw[0]) = static_cast<uint16_t>(4);
         r[3].ud[0] = 6;
-        half(call, r[4].uw[0] + 0x1a) = static_cast<uint16_t>(r[3].uw[0]);
-        half(call, r[4].uw[0] + 0x1c) = static_cast<uint16_t>(0);
-        half(call, r[4].uw[0] + 0x2a) = static_cast<uint16_t>(0);
+        DC_FIELD(CMenuCursor, screen[2], call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_FIELD(CMenuCursor, screen[3], call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(CMenuCursor, itemCategory, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
         return;
     }
     DC_RESUMES(0x158ae0, 0x158aec, 0x158b14);

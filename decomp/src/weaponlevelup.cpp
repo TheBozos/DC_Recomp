@@ -2327,7 +2327,7 @@ namespace dc::game
                                                     if (call.callGuest(8, 0x1d0dd0, 0x237db0)) // GetCommonItemInfo
                                                         return;
                                                 L237db0:
-                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                                                     word(call, call.sp() + 0x30) = r[2].uw[0] + 0x64;
                                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.level, call.ram, r[17].uw[0])));
                                                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
@@ -2339,7 +2339,7 @@ namespace dc::game
                                                 if (call.callGuest(8, 0x1d0dd0, 0x237de0)) // GetCommonItemInfo
                                                     return;
                                             L237de0:
-                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                                                 word(call, call.sp() + 0x30) = r[2].uw[0] + 0x64;
                                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CWeaponLevelUp, breakRecord.weaponLevel, call.ram, r[17].uw[0])));
                                                 word(call, call.sp() + 0x38) = r[2].uw[0];
@@ -2351,7 +2351,7 @@ namespace dc::game
                                             if (call.callGuest(8, 0x1d0dd0, 0x237e10)) // GetCommonItemInfo
                                                 return;
                                         L237e10:
-                                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                                             r[2].ud[0] = sx(r[2].uw[0] + 0x64);
                                             word(call, call.sp() + 0x30) = r[2].uw[0];
                                             word(call, call.sp() + 0x38) = 0;
@@ -2363,7 +2363,7 @@ namespace dc::game
                                         if (call.callGuest(8, 0x1d0dd0, 0x237e3c)) // GetCommonItemInfo
                                             return;
                                     L237e3c:
-                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                                         word(call, call.sp() + 0x30) = r[2].uw[0] + 0x64;
                                         r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[17].uw[0]));
                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, level, call.ram, r[2].uw[0])));

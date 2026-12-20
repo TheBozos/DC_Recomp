@@ -5,6 +5,7 @@
  "dunCollision": "CCollisionData",
  "dunEventMan": "CDungeonEventMan",
  "dunPlayerChara": "CCharacter",
+ "dunShots": "CShot",
  "dunStatus": "CDngStatusData",
  "edBuildParts": "CMapParts",
  "edChara": "CMainChara",

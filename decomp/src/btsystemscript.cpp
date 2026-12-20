@@ -503,7 +503,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x157b30, 0x1bb4bc)) // CSaveData::GetConfigData
             return;
     L1bb4bc:
-        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x10));
+        r[3].ud[0] = sx(DC_FIELD(CSaveData, messageSpeed, call.ram, r[2].uw[0]));
         if (r[3].ud[0] != 0)
         {
             f[0] = gpWord(call, -0x7f60);
@@ -539,10 +539,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[5].ud[0] = sx(((r[4].uw[0] << 1) + r[4].uw[0]) << 2);
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d56800u + r[5].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_FIELD(BtObjHandle, frame, call.ram, r[3].uw[0]) = 0;
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d56804u + r[5].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_MEMBER(BtObjHandle, npc, call.ram, r[3].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1bb56c:
             r[3].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
@@ -1551,8 +1551,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         L1bbd10:
             if (r[2].ud[0] != 0)
             {
-                word(call, r[18].uw[0]) = r[2].uw[0];
-                word(call, r[18].uw[0] + 0x8) = 0;
+                DC_FIELD(BtObjHandle, frame, call.ram, r[18].uw[0]) = r[2].uw[0];
+                DC_FIELD(BtObjHandle, kind, call.ram, r[18].uw[0]) = 0;
                 goto L1bbd90;
             }
             r[2].ud[0] = 0x2a0000;
@@ -1561,8 +1561,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x104698, 0x1bbd3c)) // printf
                 return;
         L1bbd3c:
-            word(call, r[18].uw[0]) = 0;
-            word(call, r[18].uw[0] + 0x8) = 0;
+            DC_FIELD(BtObjHandle, frame, call.ram, r[18].uw[0]) = 0;
+            DC_FIELD(BtObjHandle, kind, call.ram, r[18].uw[0]) = 0;
         }
         else
         {
@@ -1573,8 +1573,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         L1bbd5c:
             if (r[2].ud[0] != 0)
             {
-                word(call, r[18].uw[0]) = r[2].uw[0];
-                word(call, r[18].uw[0] + 0x8) = 0;
+                DC_FIELD(BtObjHandle, frame, call.ram, r[18].uw[0]) = r[2].uw[0];
+                DC_FIELD(BtObjHandle, kind, call.ram, r[18].uw[0]) = 0;
                 goto L1bbd90;
             }
             r[2].ud[0] = 0x2a0000;
@@ -1583,8 +1583,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x104698, 0x1bbd88)) // printf
                 return;
         L1bbd88:
-            word(call, r[18].uw[0]) = 0;
-            word(call, r[18].uw[0] + 0x8) = 0;
+            DC_FIELD(BtObjHandle, frame, call.ram, r[18].uw[0]) = 0;
+            DC_FIELD(BtObjHandle, kind, call.ram, r[18].uw[0]) = 0;
         }
     L1bbd90:
         r[2].ud[0] = 1;
@@ -1642,15 +1642,15 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[3].ud[0] = sx(DC_MEMBER(DngNpc, chara.rootFrame, call.ram, r[4].uw[0] + 0xbc));
         if (r[3].ud[0] != 0)
         {
-            word(call, r[2].uw[0] + 0x4) = r[4].uw[0];
+            DC_FIELD(BtObjHandle, npc, call.ram, r[2].uw[0]) = r[4].uw[0];
             r[3].ud[0] = 1;
-            word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
+            DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]) = r[3].uw[0];
         }
         else
         {
-            word(call, r[2].uw[0] + 0x4) = 0;
+            DC_FIELD(BtObjHandle, npc, call.ram, r[2].uw[0]) = 0;
             r[3].ud[0] = 1;
-            word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
+            DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]) = r[3].uw[0];
         }
         r[2].ud[0] = 1;
     L1bcbe4:
@@ -3841,10 +3841,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1bbe1c:
         r[16] = r[2];
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]));
         if (r[2].ud[0] == 0)
         {
-            r[4].ud[0] = sx(word(call, r[16].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(BtObjHandle, frame, call.ram, r[16].uw[0]));
             if (r[4].ud[0] != 0)
             {
                 f[12] = f[20];
@@ -3855,11 +3855,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             }
         }
     L1bbe4c:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+        r[3].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[16].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
         {
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+            r[4].ud[0] = sx(DC_FIELD(BtObjHandle, npc, call.ram, r[16].uw[0]));
             if (r[4].ud[0] != 0)
             {
                 f[12] = f[20];
@@ -3938,10 +3938,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1bbf28:
         r[16] = r[2];
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]));
         if (r[2].ud[0] == 0)
         {
-            r[17].ud[0] = sx(word(call, r[16].uw[0]));
+            r[17].ud[0] = sx(DC_FIELD(BtObjHandle, frame, call.ram, r[16].uw[0]));
             if (r[17].ud[0] != 0)
             {
                 r[4] = r[17];
@@ -3972,11 +3972,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             }
         }
     L1bbf98:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+        r[3].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[16].uw[0]));
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
         {
-            r[16].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+            r[16].ud[0] = sx(DC_FIELD(BtObjHandle, npc, call.ram, r[16].uw[0]));
             if (r[16].ud[0] != 0)
             {
                 f[12] = f[22];
@@ -4042,10 +4042,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x1bb200, 0x1bc06c)) // GetObjHDL
             return;
     L1bc06c:
-        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[3].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]));
         if (r[3].ud[0] == 0)
         {
-            r[3].ud[0] = sx(word(call, r[2].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(BtObjHandle, frame, call.ram, r[2].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 r[4].ud[0] = 2;
@@ -4057,11 +4057,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 word(call, r[3].uw[0]) = r[4].uw[0];
             }
         }
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[4].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]));
         r[3].ud[0] = 1;
         if (r[4].ud[0] == r[3].ud[0])
         {
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+            r[2].ud[0] = sx(DC_FIELD(BtObjHandle, npc, call.ram, r[2].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));

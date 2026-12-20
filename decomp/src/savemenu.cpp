@@ -1558,14 +1558,14 @@ namespace dc::game
             if (call.callGuest(8, 0x157b30, 0x21fc88)) // CSaveData::GetConfigData
                 return;
         L21fc88:
-            word(call, r[2].uw[0] + 0x38) = r[16].uw[0];
+            DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]) = r[16].uw[0];
             r[4].ud[0] = sx(world().saveDataPtr);
             if (call.callGuest(8, 0x157b30, 0x21fc98)) // CSaveData::GetConfigData
                 return;
         L21fc98:
             r[3].ud[0] = 0x2a0000;
             r[4].ud[0] = 0x29eb40;
-            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x38));
+            r[5].ud[0] = sx(DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]));
             if (call.callGuest(8, 0x104698, 0x21fcac)) // printf
                 return;
         L21fcac:
@@ -1645,7 +1645,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157b30, 0x2214e4)) // CSaveData::GetConfigData
             return;
     L2214e4:
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x38));
+        r[2].ud[0] = sx(DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = 1;
@@ -1656,7 +1656,7 @@ namespace dc::game
             return;
     L221504:
         r[1].ud[0] = 0x1db0000;
-        world().saveMenu.slot = word(call, r[2].uw[0] + 0x44);
+        world().saveMenu.slot = DC_FIELD(CSaveData, cardSlot, call.ram, r[2].uw[0]);
         r[2].ud[0] = 1;
         call.close(0x10, saves);
     }

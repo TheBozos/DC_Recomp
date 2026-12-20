@@ -540,7 +540,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x157b30, 0x17bcfc))
                         return;
                 L17bcfc:
-                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x18));
+                    r[2].ud[0] = sx(DC_FIELD(CSaveData, depthOfField, call.ram, r[2].uw[0]));
                     if (r[2].ud[0] != 0)
                     {
                         r[16].ud[0] = 1;
@@ -1708,7 +1708,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157b30, 0x17801c)) // CSaveData::GetConfigData
             return;
     L17801c:
-        r[3].ud[0] = 0 < sx(word(call, r[2].uw[0] + 0x8)) ? 1 : 0;
+        r[3].ud[0] = 0 < sx(DC_FIELD(CSaveData, clockOption, call.ram, r[2].uw[0])) ? 1 : 0;
         r[3].ud[0] = (r[3].ud[0] ^ 0x1) & 0xff;
         world().drawClock = r[3].uw[0];
         r[3].ud[0] = sx(w.edEventLock);

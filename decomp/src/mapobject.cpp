@@ -1254,7 +1254,7 @@ namespace dc::game
         L19a9f0:
             if (r[2].ud[0] != 0)
             {
-                half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[16].uw[0]);
+                DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
             }
         }
         call.close(0x40, saves);

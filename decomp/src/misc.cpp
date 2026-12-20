@@ -1034,9 +1034,9 @@ namespace dc::game
             if (call.callGuest(8, 0x1d0dd0, 0x1d0e5c)) // GetCommonItemInfo
                 return;
         L1d0e5c:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
             byte(call, r[16].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, index, call.ram, r[2].uw[0])));
         }
     out:
         call.close(0x20, saves);
@@ -4074,7 +4074,7 @@ namespace dc::game
                 L1575e8:
                     if (r[2].ud[0] != 0)
                     {
-                        half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[17].uw[0]);
+                        DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
                     }
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -4094,7 +4094,7 @@ namespace dc::game
             L15761c:
                 if (r[2].ud[0] != 0)
                 {
-                    half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[17].uw[0]);
+                    DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
                 }
             }
             r[4].ud[0] = sx(DC_FIELD(CMapObject, shadeFrame, call.ram, r[19].uw[0]));
@@ -4106,7 +4106,7 @@ namespace dc::game
             L157640:
                 if (r[2].ud[0] != 0)
                 {
-                    half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[17].uw[0]);
+                    DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
                 }
             }
             r[4].ud[0] = sx(DC_FIELD(CMapObject, collisionFrame, call.ram, r[19].uw[0]));
@@ -4118,7 +4118,7 @@ namespace dc::game
             L157664:
                 if (r[2].ud[0] != 0)
                 {
-                    word(call, r[2].uw[0]) = r[17].uw[0];
+                    DC_FIELD(CFrame, collisionFlags, call.ram, r[2].uw[0]) = r[17].uw[0];
                 }
             }
             r[4].ud[0] = sx(DC_FIELD(CMapObject, collisionFrame2, call.ram, r[19].uw[0]));
@@ -4130,7 +4130,7 @@ namespace dc::game
             L157688:
                 if (r[2].ud[0] != 0)
                 {
-                    word(call, r[2].uw[0]) = r[17].uw[0];
+                    DC_FIELD(CFrame, collisionFlags, call.ram, r[2].uw[0]) = r[17].uw[0];
                 }
             }
         }

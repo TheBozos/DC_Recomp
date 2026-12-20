@@ -134,7 +134,7 @@
   "world.dunPlayerChara": "CCharacter",
   "world.dunRandomItem": "CRandomItem",
   "world.dunShotEffect": "CShotEffect",
-  "world.dunShots": "CSHOT",
+  "world.dunShots": "CShot",
   "world.dunStartLogoTexture": "CTexture",
   "world.dunWepReadyTexture": "CTexture",
   "world.ebCharacter": "CCharacter",

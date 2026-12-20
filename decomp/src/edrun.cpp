@@ -5704,7 +5704,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                     r[2] = {};
                     goto L190d50;
                 }
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+                r[4].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]));
                 r[3].ud[0] = 1;
                 if (r[4].ud[0] == r[3].ud[0])
                 {
@@ -5714,13 +5714,13 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                         r[2] = {};
                         goto L190d50;
                     }
-                    r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                    r[3].ud[0] = sx(DC_FIELD(BtObjHandle, npc, call.ram, r[2].uw[0]));
                     DC_FIELD(ObjectHandle, character, call.ram, r[16].uw[0]) = r[3].uw[0];
                 }
-                r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+                r[3].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]));
                 if (r[3].ud[0] == 0)
                 {
-                    r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[3].ud[0] = sx(DC_FIELD(BtObjHandle, frame, call.ram, r[2].uw[0]));
                     r[2].ud[0] = sx((r[17].uw[0] << 2) + r[16].uw[0]);
                     DC_ELEMENT(ObjectHandle, frames, call.ram, r[2].uw[0] + 0x8) = r[3].uw[0];
                 }

@@ -610,7 +610,7 @@ namespace dc::game
         L1959dc:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[0], call.ram, r[2].uw[0]))));
                 if (r[2].ud[0] != 0)
                 {
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);

@@ -1360,6 +1360,12 @@ RETURNS = {
     'GetMenuIconInfo__Fi': 'MenuIconInfo',  # the icon's entry in its language's table
     'GetWeaponData__Fi': 'WeaponData',  # the weapon's entry in the table at 0x27A6C0, or 0
     'GetMotionInfo__10CCharacterFi': 'MotionInfo',  # the motion's MotionInfo (its slot's motionInfo + 16 x its index), or 0
+    'GetConfigData__9CSaveDataFv': 'CSaveData',  # the record itself (its config is its first member)
+    'GetCommonItemInfo__Fi': 'ItemInfo',  # the item's entry in the table at 0x27DE50, or 0
+    'GetObjHDL__Fi': 'BtObjHandle',  # the dungeon script's handle i (32 at 0x1D56800), or 0
+    'SearchFrame__6CFrameFPc': 'CFrame',  # the frame of that name under this one, or 0
+    'GetMenuCursor__9CSaveDataFv': 'CMenuCursor',  # the record's + 0x650
+    'GetEditPartsInfo__9CSaveDataFii': 'EditPartsInfo',  # a village's edit parts info (from + 0x6E4)
     'GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi': 'EdEventPoint',  # that one, set up from the function, or 0
 }
 # the same by address (main fills it from the routines' names)

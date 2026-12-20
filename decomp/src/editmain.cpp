@@ -325,7 +325,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157b30, 0x17e18c)) // CSaveData::GetConfigData
             return;
     config:
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+        r[2].ud[0] = sx(DC_FIELD(CSaveData, daySpeed, call.ram, r[2].uw[0]));
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = 0x40000000;
@@ -599,7 +599,7 @@ namespace dc::game
                         return;
                 found:
                     if (r[2].ud[0] != 0)
-                        *Ptr<uint16_t>{call.ram, r[2].uw[0] + 0xb0} = static_cast<uint16_t>(r[19].uw[0]);
+                        DC_FIELD(CFrame, attr.drawFlags, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[19].uw[0]);
                 }
             }
         timedNext:
@@ -3544,7 +3544,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157b30, 0x179998)) // CSaveData::GetConfigData
             return;
     L179998:
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x10));
+        r[2].ud[0] = sx(DC_FIELD(CSaveData, messageSpeed, call.ram, r[2].uw[0]));
         if (r[2].ud[0] != 0)
         {
             f[0] = gpWord(call, -0x7f60);

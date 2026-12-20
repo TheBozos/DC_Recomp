@@ -609,6 +609,22 @@ namespace dc::decomp
     inline ItemMenuMode &itemMenuMode(uint8_t *ram) { return *Ptr<ItemMenuMode>{ram, kItemMenuMode}; }
     // </view ItemMenuMode>
 
+    // <view BtObjHandle>
+    // One of the dungeon script's object handles (12 bytes, 32 at 0x1D56800 in .bss, after BtEventInfo: GetObjHDL's
+    // result, or 0 past 31; cleared at the event's start; _GET_NPC_OBJHDL points one at a floor NPC).
+    struct BtObjHandle
+    {
+        uint32_t frame; // + 0x00: a frame (CFrame *) the script's SET_POS moves (CFrame::SetPosition) when kind is 0
+        uint32_t npc; // + 0x04: a floor NPC (DngNpc *, 0 when its character has no root frame) moved through its virtual + 0x18 when kind is 1
+        uint32_t kind; // + 0x08: 0 a frame, 1 an NPC (_GET_NPC_OBJHDL)
+    };
+    static_assert(sizeof(BtObjHandle) == 0xC);
+    static_assert(offsetof(BtObjHandle, frame) == 0x0);
+    static_assert(offsetof(BtObjHandle, npc) == 0x4);
+    static_assert(offsetof(BtObjHandle, kind) == 0x8);
+    constexpr uint32_t kBtObjHandles = 0x1D56800; // 32 of them
+    // </view BtObjHandle>
+
     // <view BtEventInfo>
     // The dungeon's event state (BtEventInfo, 0x1D56740..0x1D56800 in .bss; src/btsystemscript.cpp, dunmove.cpp, dunmain.cpp, btmini.cpp, dungeonmap.cpp, savescript.cpp): the event's place, the script's requests and their results; a typed view.
     struct BtEventInfo
@@ -2372,7 +2388,7 @@ namespace dc::decomp
     constexpr uint32_t kMenuCharaFrame = 0x1D90480;
     inline CCharacter &menuCharaFrame(uint8_t *ram) { return *Ptr<CCharacter>{ram, kMenuCharaFrame}; }
     // the title overlay's characters (Chara, 23 of them: the opening's cast)
-    constexpr uint32_t kOpChara = 0x1DEFEE0; // 23 of them
+    constexpr uint32_t kOpChara = 0x1DEFEE0; // 23 of them, in the title overlay
     inline CCharacter &opChara(uint8_t *ram, uint32_t i) { return *Ptr<CCharacter>{ram, kOpChara + i * 0x11B0}; }
     // the opening's camera rigs (opening.cpp's Cam: a model whose frames carry the camera, one per dancer scene)
     constexpr uint32_t kOpCam = 0x1E098D0; // 3 of them, in the title overlay
@@ -3336,6 +3352,9 @@ namespace dc::decomp
         uint32_t word0C; // + 0xC: cleared by initalize and initSubmap
     };
     static_assert(sizeof(DngCell) == 0x10);
+    static_assert(offsetof(DngCell, part) == 0x0);
+    static_assert(offsetof(DngCell, word04) == 0x4);
+    static_assert(offsetof(DngCell, word08) == 0x8);
     static_assert(offsetof(DngCell, word0C) == 0xC);
     static_assert(offsetof(DngCell, word08) == 0x8);
     static_assert(offsetof(DngCell, word04) == 0x4);
@@ -3630,7 +3649,7 @@ namespace dc::decomp
     constexpr uint32_t kOpDoor = 0x1E2A170;
     inline ObjAnimeSeq &opDoor(uint8_t *ram) { return *Ptr<ObjAnimeSeq>{ram, kOpDoor}; }
     // the opening's torches, their twelve sequences
-    constexpr uint32_t kOpTaimatsu = 0x1E2ACF0; // 12 of them
+    constexpr uint32_t kOpTaimatsu = 0x1E2ACF0; // 12 of them, in the title overlay
     inline ObjAnimeSeq &opTaimatsu(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpTaimatsu + i * 0x90}; }
     // the opening's object animations (OPMdsLoad's OBJ_ANIME tags fill them, opObjAnimeCount of them)
     constexpr uint32_t kOpObjAnimes = 0x1E1C520; // 32 of them, in the title overlay
@@ -3705,7 +3724,7 @@ namespace dc::decomp
     static_assert(sizeof(CharaTexOp) == 0x17);
     static_assert(offsetof(CharaTexOp, texSlot) == 0x0);
     // the opening scenes' per-character texture slots
-    constexpr uint32_t kOpCharaTex = 0x1E095B0;
+    constexpr uint32_t kOpCharaTex = 0x1E095B0; // in the title overlay
     inline CharaTexOp &opCharaTex(uint8_t *ram) { return *Ptr<CharaTexOp>{ram, kOpCharaTex}; }
     // </view CharaTexOp>
 
@@ -3718,7 +3737,7 @@ namespace dc::decomp
     static_assert(sizeof(CharaTexLoad) == 0x9);
     static_assert(offsetof(CharaTexLoad, texSlot) == 0x0);
     // the title scenes' per-character texture slots
-    constexpr uint32_t kTitleCharaTex = 0x1E3D010;
+    constexpr uint32_t kTitleCharaTex = 0x1E3D010; // in the title overlay
     inline CharaTexLoad &titleCharaTex(uint8_t *ram) { return *Ptr<CharaTexLoad>{ram, kTitleCharaTex}; }
     // </view CharaTexLoad>
 
@@ -4074,10 +4093,10 @@ namespace dc::decomp
     constexpr uint32_t kOpLevelOfDetailZ = 0x1DD6130;
     inline TitleVec4 &opLevelOfDetailZ(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kOpLevelOfDetailZ}; }
     // the dancer's position keys (35)
-    constexpr uint32_t kOpDancerPos = 0x1E1E060; // 35 of them
+    constexpr uint32_t kOpDancerPos = 0x1E1E060; // 35 of them, in the title overlay
     inline TitleVec4 &opDancerPos(uint8_t *ram, uint32_t i) { return *Ptr<TitleVec4>{ram, kOpDancerPos + i * 0x10}; }
     // the dancer's rotation keys (35)
-    constexpr uint32_t kOpDancerRot = 0x1E1E290; // 35 of them
+    constexpr uint32_t kOpDancerRot = 0x1E1E290; // 35 of them, in the title overlay
     inline TitleVec4 &opDancerRot(uint8_t *ram, uint32_t i) { return *Ptr<TitleVec4>{ram, kOpDancerRot + i * 0x10}; }
     // </view TitleVec4>
 
@@ -4356,7 +4375,7 @@ namespace dc::decomp
     constexpr uint32_t kOpScript = 0x1DE1B00;
     inline CScript &opScript(uint8_t *ram) { return *Ptr<CScript>{ram, kOpScript}; }
     // the title scenes' script (the scene's step and mode, its characters' on flags and motion reads)
-    constexpr uint32_t kTitleScript = 0x1E2E9C0;
+    constexpr uint32_t kTitleScript = 0x1E2E9C0; // in the title overlay
     inline CScript &titleScript(uint8_t *ram) { return *Ptr<CScript>{ram, kTitleScript}; }
     // </view CScript>
 
@@ -6321,6 +6340,55 @@ namespace dc::decomp
     constexpr uint32_t kOpSceneFiles = 0x1DD5800;
     inline OpSceneFiles &opSceneFiles(uint8_t *ram) { return *Ptr<OpSceneFiles>{ram, kOpSceneFiles}; }
     // </view OpSceneFiles>
+
+    // <view CShot>
+    // The dungeon's shots (CSHOT, 0x400 bytes, 0x1EC8540 in the dungeon overlay: dunShots; the genie's attack starts
+    // them, the battle steps and draws them): twelve shots, each a place and a velocity, alive while its active flag is up.
+    struct CShot
+    {
+        uint8_t gap000[0x40];
+        FVector pos[12]; // + 0x040: each shot's place (the weapon's tip at the start; step adds the velocity)
+        uint8_t gap100[0xC0];
+        FVector vel[12]; // + 0x1C0: each shot's velocity (5.0 long, at the target or ahead)
+        uint32_t stopped[12]; // + 0x280: 0 lets step move it and test it against the walls (the start clears it)
+        uint32_t life[12]; // + 0x2B0: each shot's frames left (120 at the start; step counts it down and ends the shot at 0)
+        uint32_t power[12]; // + 0x2E0: each shot's value (the attack's), handed to CCollisionData::Set when checkCollision stops it
+        uint32_t scale[12]; // + 0x310: each shot's size as drawn (float bits; 1.0 at the start; draw's set3DCellModel)
+        uint8_t gap340[0x60];
+        uint32_t word3A0[12]; // + 0x3A0: a word per shot (0 at the start); step and draw do not read it
+        uint32_t active[12]; // + 0x3D0: the shot is flying (the start sets 1; GameInit clears them; a hit or the end of its life clears it)
+    };
+    static_assert(sizeof(CShot) == 0x400);
+    static_assert(offsetof(CShot, pos) == 0x40);
+    static_assert(offsetof(CShot, vel) == 0x1C0);
+    static_assert(offsetof(CShot, stopped) == 0x280);
+    static_assert(offsetof(CShot, life) == 0x2B0);
+    static_assert(offsetof(CShot, power) == 0x2E0);
+    static_assert(offsetof(CShot, scale) == 0x310);
+    static_assert(offsetof(CShot, word3A0) == 0x3A0);
+    static_assert(offsetof(CShot, active) == 0x3D0);
+    constexpr uint32_t kDunShots = 0x1EC8540; // in the dungeon overlay
+    // </view CShot>
+
+    // <view CShotMachinegun>
+    // Ozumond's machine gun shots (CSHOT_MACHINGUN, 0x2C0 bytes, 0x1EFB030 in the dungeon overlay's .bss: Ozumond's
+    // attack sets one, the battle steps them): sixteen shots, each a place and a velocity, alive while its age counts.
+    struct CShotMachinegun
+    {
+        FVector pos[16]; // + 0x000: each shot's place (Set copies its first argument; Step adds the velocity each frame)
+        FVector vel[16]; // + 0x100: each shot's velocity (Set's second argument: Ozumond's, 10.0 long)
+        uint32_t power[16]; // + 0x200: each shot's value (Set's third argument), handed to CCollisionData::Set when checkCollision returns 3 (1 shows the hit effect instead)
+        uint32_t word240[16]; // + 0x240: Set's fourth argument per shot (Ozumond passes 0); Step does not read it
+        uint32_t age[16]; // + 0x280: each shot's frames (0 a free slot; Set starts it at 1; Step counts it up and frees it at 240, or on a hit)
+    };
+    static_assert(sizeof(CShotMachinegun) == 0x2C0);
+    static_assert(offsetof(CShotMachinegun, pos) == 0x0);
+    static_assert(offsetof(CShotMachinegun, vel) == 0x100);
+    static_assert(offsetof(CShotMachinegun, power) == 0x200);
+    static_assert(offsetof(CShotMachinegun, word240) == 0x240);
+    static_assert(offsetof(CShotMachinegun, age) == 0x280);
+    constexpr uint32_t kOzumondGun = 0x1EFB030; // in the dungeon overlay
+    // </view CShotMachinegun>
 
     // <view OzumondFire>
     // Ozumond's flame (OzumondFire, a CSHOT_FIREBAR of 3344 bytes, 0x1EFB2F0 in the dungeon overlay's .bss; src/dunmain.cpp GameInit, src/ozumond.cpp): a typed view.
@@ -9873,6 +9941,23 @@ namespace dc::decomp
     static_assert(offsetof(CSHOT_FIREBAR, firstFlame) == 0xD00);
     // </view CSHOT_FIREBAR>
 
+    // <view CMenuCursor>
+    // The menus' cursors kept in the save (CMenuCursor, 0x2C bytes at CSaveData + 0x650: CSaveData::GetMenuCursor's
+    // result; InitPos puts them back). A menu left with reset 0 stores where it was; opened again, it starts there.
+    struct CMenuCursor
+    {
+        uint16_t reset; // + 0x00: the option menu's cursor setting (int16; 0 keeps the menus' places, else they start over)
+        uint16_t cursor[10]; // + 0x02: each menu's board cursor (int16, 0 after InitPos): [0] the item menu's, [2] the weapon menu's, [3] the Atla select's
+        uint16_t screen[10]; // + 0x16: each menu's screen (int16, -1 after InitPos): [0] the item menu's mode (4), [2] the weapon menu's screen (6), [3] the Atla select's page (0)
+        uint16_t itemCategory; // + 0x2A: the item menu's category (int16, 0 after InitPos)
+    };
+    static_assert(sizeof(CMenuCursor) == 0x2C);
+    static_assert(offsetof(CMenuCursor, reset) == 0x0);
+    static_assert(offsetof(CMenuCursor, cursor) == 0x2);
+    static_assert(offsetof(CMenuCursor, screen) == 0x16);
+    static_assert(offsetof(CMenuCursor, itemCategory) == 0x2A);
+    // </view CMenuCursor>
+
     // <view CSaveData>
     // The save data (CSaveData: the configuration, the time of day, play time, day count, fishing points and the menu cursor; src/csavedata.cpp): a typed view.
     struct CSaveData
@@ -9888,10 +9973,12 @@ namespace dc::decomp
         uint32_t damageNumbersA; // + 0x24: config entry 9: one kind of damage number (CHitValue::Draw skips the hits whose + 0x48 is 2 when 1; the option menu's row 9)
         uint32_t damageNumbersB; // + 0x28: config entry 10: the other kind of damage number (CHitValue::Draw skips it when 1; the option menu's row 8)
         uint32_t targetLife; // + 0x2C: config entry 11: the target's life bar (DrawTargetLife draws it when 0; the option menu's row 10)
-        uint8_t gap030[0xC];
+        uint8_t gap030[0x8];
+        uint32_t config14; // + 0x38: config entry 14: 1 after the save menu's choice 2, else 0 (SaveMenuKeyLoadConfig and main keep it across a load: saveMenuConfigRead)
         uint32_t config15; // + 0x3C: config entry 15 (an array of 18 config ints at +0x00; ConvertConfig fills them from +0x9748, InvertConfig writes them back)
         uint32_t configCursorPos; // + 0x40: config entry 16: the menu cursor's position (the int16 at +0x650)
-        uint8_t gap044[0x184];
+        uint32_t cardSlot; // + 0x44: config entry 17: the memory card slot of the save (the save menu's slot; McAccess.savedSlot)
+        uint8_t gap048[0x180];
         uint32_t mapNo; // + 0x1C8: the map in play saved (main copies mapNo into it; TitleLoop's continue jumps to it, MapJump)
         uint32_t word1CC; // + 0x1CC: used by Initialize (-1 there)
         uint32_t nowTime; // + 0x1D0: the time of day (float bits; wraps at 12; AddNowTime turns the day when it passes 8.5)
@@ -9901,8 +9988,10 @@ namespace dc::decomp
         uint8_t gap1E0[0x470];
         uint16_t menuCursor; // + 0x650: the menu cursor's position (int16; the first member of a CMenuCursor embedded at +0x650)
     };
-    static_assert(sizeof(CSaveData) == 0x654); // the object is 0x652 bytes: the rest is tail padding
+    static_assert(sizeof(CSaveData) == 0x654); // the view stops at the menu cursor's first member (the object is 0x131C0 bytes)
     static_assert(offsetof(CSaveData, clockOption) == 0x8);
+    static_assert(offsetof(CSaveData, config14) == 0x38);
+    static_assert(offsetof(CSaveData, cardSlot) == 0x44);
     static_assert(offsetof(CSaveData, daySpeed) == 0xC);
     static_assert(offsetof(CSaveData, messageSpeed) == 0x10);
     static_assert(offsetof(CSaveData, soundMode) == 0x14);
@@ -10036,12 +10125,26 @@ namespace dc::decomp
     struct CStealItem
     {
         uint32_t model; // + 0x00: the items' model (CFrameVu1 *; Initialize's argument, the dungeon's dunKaraModel), set at each item's place and drawn
-        uint8_t gap004[0x10C];
+        uint8_t gap004[0xC];
+        FVector pos[8]; // + 0x10: each item's place (Set copies the hit's point; Step bobs it, then moves it to the player at 0x1EA1D30)
+        uint32_t baseY[8]; // + 0x90: each item's height to bob about (float bits; the hit point's y at Set)
+        uint32_t speed[8]; // + 0xB0: each item's speed (float bits; 0.5 at Set; Step adds to it while it bobs and while it homes)
+        uint32_t state[8]; // + 0xD0: each item's state: -1 none (Initialize), 0 bobbing up (Set), 1 flying to the player, 2 at the player (within 5.0); checkEvent hands a reached one's item over and frees it
+        uint32_t wordF0[8]; // + 0xF0: a word per item (-1 from Initialize); no other access seen
         uint32_t spinAngle; // + 0x110: the items' turn (float bits; Draw's CFrame::SetRotation; Step adds gp - 0x7A40 a frame, wrapping at gp - 0x7A80; 0 from Set)
+        uint32_t phase[8]; // + 0x114: each item's bob phase (float bits; 0 at Set; y = baseY + 12 sin(phase); past gp - 0x7F38 it starts flying)
+        uint32_t item[8]; // + 0x134: each item's item number (Set's argument; checkEvent returns it)
     };
-    static_assert(sizeof(CStealItem) == 0x114);
+    static_assert(sizeof(CStealItem) == 0x154);
     static_assert(offsetof(CStealItem, model) == 0x0);
+    static_assert(offsetof(CStealItem, pos) == 0x10);
+    static_assert(offsetof(CStealItem, baseY) == 0x90);
+    static_assert(offsetof(CStealItem, speed) == 0xB0);
+    static_assert(offsetof(CStealItem, state) == 0xD0);
+    static_assert(offsetof(CStealItem, wordF0) == 0xF0);
     static_assert(offsetof(CStealItem, spinAngle) == 0x110);
+    static_assert(offsetof(CStealItem, phase) == 0x114);
+    static_assert(offsetof(CStealItem, item) == 0x134);
     // </view CStealItem>
 
     // <view CTexAnimeData>
@@ -10777,15 +10880,44 @@ namespace dc::decomp
     static_assert(offsetof(IntRect, h) == 0xC);
     // </view IntRect>
 
+    // <view ItemInfo>
+    // An item's common info (ITEM_INFO, 8 bytes; GetCommonItemInfo: the entry in the table at 0x27DE50 for an item,
+    // or 0): its kind and its number among that kind's items, its icon and its message.
+    struct ItemInfo
+    {
+        uint8_t kind; // + 0x00: the item's kind (a signed byte; GetItemTypeInfo hands it out: 2 a weapon; WhatIsKindofItem maps it through the kind table at 0x295638)
+        uint8_t gap001[0x1];
+        uint16_t index; // + 0x02: its number among its kind's items (int16; GetItemTypeInfo's result: GetWeaponData's index for a weapon)
+        uint16_t icon; // + 0x04: its icon (int16, 0..256: column = icon & 7, row = icon >> 3, 32 texels each; DngActiveItemTextureCopy)
+        uint16_t message; // + 0x06: its message number (int16; GetCommonItemDataMsg, GetWeaponMsgNo2; the shops add 500 for the name)
+    };
+    static_assert(sizeof(ItemInfo) == 0x8);
+    static_assert(offsetof(ItemInfo, kind) == 0x0);
+    static_assert(offsetof(ItemInfo, index) == 0x2);
+    static_assert(offsetof(ItemInfo, icon) == 0x4);
+    static_assert(offsetof(ItemInfo, message) == 0x6);
+    constexpr uint32_t kItemInfos = 0x27DE50; // the common items' table
+    // </view ItemInfo>
+
     // <view ItemPack>
     // an item pack (ITEM_PACK, 0x1AC bytes, in the user status at + 0x4360: its size, then the items' numbers at + 0xE and their counts at + 0xDC); here InitEventItemSelect's argument
     struct ItemPack
     {
         uint8_t size; // + 0x00: the pack's size (a signed byte; 50 at set-up): the item lists' length in EventItemSelect*, DrawEventAndFishMenuBoard, ItemMenuMainKey, ItemTrushKey, PersonalRetMax
-        uint8_t gap001[0x1AB];
+        uint8_t byte01; // + 0x01: the byte after the size (cleared by ShopMenuExit)
+        uint16_t slotItems[3]; // + 0x02: the pack's slots 1 to 3's items (int16; -1 empty)
+        uint16_t slotCounts[3]; // + 0x08: the pack's slots 1 to 3's counts (int16)
+        uint16_t items[103]; // + 0x0E: the pack's items (int16; -1 empty)
+        uint16_t counts[103]; // + 0xDC: the pack's items' counts (int16)
+        uint8_t gap1AA[0x2];
     };
     static_assert(sizeof(ItemPack) == 0x1AC);
     static_assert(offsetof(ItemPack, size) == 0x0);
+    static_assert(offsetof(ItemPack, byte01) == 0x1);
+    static_assert(offsetof(ItemPack, slotItems) == 0x2);
+    static_assert(offsetof(ItemPack, slotCounts) == 0x8);
+    static_assert(offsetof(ItemPack, items) == 0xE);
+    static_assert(offsetof(ItemPack, counts) == 0xDC);
     // </view ItemPack>
 
     // <view PersonalBoard>
@@ -12143,8 +12275,13 @@ namespace dc::decomp
     static_assert(sizeof(OpPLight) == 0x20);
     static_assert(offsetof(OpPLight, used) == 0x0);
     static_assert(offsetof(OpPLight, x) == 0x4);
+    static_assert(offsetof(OpPLight, y) == 0x8);
+    static_assert(offsetof(OpPLight, z) == 0xC);
     static_assert(offsetof(OpPLight, red) == 0x10);
+    static_assert(offsetof(OpPLight, green) == 0x11);
+    static_assert(offsetof(OpPLight, blue) == 0x12);
     static_assert(offsetof(OpPLight, value7) == 0x14);
+    static_assert(offsetof(OpPLight, value8) == 0x18);
     static_assert(offsetof(OpPLight, value9) == 0x1C);
     // the opening's point lights
     constexpr uint32_t kOpPLights = 0x1E0E810; // 96 of them, in the title overlay

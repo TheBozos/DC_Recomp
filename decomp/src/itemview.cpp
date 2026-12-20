@@ -685,7 +685,7 @@ namespace dc::game
         weaponData:
             if (r[2].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0x38}));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, statusFlags, call.ram, r[2].uw[0]))));
                 if (r[3].ud[0] != 0)
                 {
                     r[2].ud[0] = 1;

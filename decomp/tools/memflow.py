@@ -1358,6 +1358,8 @@ RETURNS = {
     'SearchPTS__FPUii': 'PtsPart',  # the archive plus the i-th part's offset, or 0
     'GetMotionParam__10CCharacterFiPiPiPiPi': 'MotionSlot',  # the slot whose frame window holds the frame (motionTypes[i]), or 0
     'GetMenuIconInfo__Fi': 'MenuIconInfo',  # the icon's entry in its language's table
+    'GetWeaponData__Fi': 'WeaponData',  # the weapon's entry in the table at 0x27A6C0, or 0
+    'GetMotionInfo__10CCharacterFi': 'MotionInfo',  # the motion's MotionInfo (its slot's motionInfo + 16 x its index), or 0
     'GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi': 'EdEventPoint',  # that one, set up from the function, or 0
 }
 # the same by address (main fills it from the routines' names)

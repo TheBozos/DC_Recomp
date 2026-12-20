@@ -33,6 +33,8 @@
   "CEditGround.area1": "CEditArea",
   "CEditGround.area2": "CEditArea",
   "CEditGround.partsInfo": "EditPartsInfo",
+  "CEditGround.partsTable": "CMapParts",
+  "CEditGround.riverParts": "CMapParts",
   "CFireOmni.texture0": "CTexture",
   "CFireOmni.texture1": "CTexture",
   "CFish.firstModelFrame": "CFrame",

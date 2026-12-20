@@ -5332,13 +5332,13 @@ namespace dc::game
         for (;;)
         {
         L1c23ec:
-            r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
-            word(call, r[3].uw[0] + 0x580) = 0;
-            word(call, r[3].uw[0] + 0x584) = 0;
-            word(call, r[3].uw[0] + 0x588) = 0;
+            r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]); // parts[i] is at + 0x490 from here
+            DC_MEMBER(CDungeonParts, posX, call.ram, r[3].uw[0] + 0x580) = 0;
+            DC_MEMBER(CDungeonParts, posY, call.ram, r[3].uw[0] + 0x584) = 0;
+            DC_MEMBER(CDungeonParts, posZ, call.ram, r[3].uw[0] + 0x588) = 0;
             r[2].ud[0] = 0x3f800000;
-            word(call, r[3].uw[0] + 0x58c) = r[2].uw[0];
-            half(call, r[3].uw[0] + 0x590) = static_cast<uint16_t>(0);
+            DC_MEMBER(CDungeonParts, posW, call.ram, r[3].uw[0] + 0x58c) = r[2].uw[0];
+            DC_MEMBER(CDungeonParts, turns, call.ram, r[3].uw[0] + 0x590) = static_cast<uint16_t>(0);
             r[4].ud[0] = sx(r[3].uw[0] + 0x490);
             if (call.callGuest(8, 0x1c16d0, 0x1c2414)) // CDungeonParts::Draw
                 return;

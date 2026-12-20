@@ -340,9 +340,9 @@ namespace dc::game
         }
     }
 
-    // void InitInfo(): the info emptied (0x2C260 bytes), then its five tables' first words: the 128 object
-    // animations' (+0x1A270, -1), the 64 entrances' and map jumps' (+0x20670, +0x1EA70, 0), the 128 people's bytes
-    // (+0x22260) and the 256 timetable entries' (+0x23270).
+    // void InitInfo(): the info emptied (0x2C260 bytes), then a word of each of its five tables' entries: the 128
+    // object animations' types (+0x1A270, -1), the 64 parts' and models' effects' kinds (+0x20670, +0x1EA70, 0), the
+    // 128 object timers' names' first bytes (+0x22260) and the 256 event points' kinds (+0x23270).
     DC_ROUTINE(0x1741e0, "InitInfo__Fv", calls, none)
     {
         auto &r = call.ctx->r;
@@ -361,7 +361,7 @@ namespace dc::game
         r[4].ud[0] = sx(0xffffffffu);
         r[3].ud[0] = get(w.editMapInfo);
         r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        word(call, r[3].uw[0] + 0x1a270) = r[4].uw[0];
+        DC_MEMBER(EditMapInfo, objAnimes[0].type, call.ram, r[3].uw[0] + 0x1a270) = r[4].uw[0];
         r[6] = {};
         goto animeTest;
         for (;;)
@@ -370,7 +370,7 @@ namespace dc::game
             r[4].ud[0] = get(w.editMapInfo);
             r[3].ud[0] = sx(r[6].uw[0] * 0x90 + r[4].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-            word(call, r[3].uw[0] + 0x1a270) = r[5].uw[0];
+            DC_MEMBER(EditMapInfo, objAnimes[0].type, call.ram, r[3].uw[0] + 0x1a270) = r[5].uw[0];
             r[6].ud[0] = sx(r[6].uw[0] + 1);
         animeTest:
             r[3].ud[0] = lessThan(r[6].ud[0], 128) ? 1 : 0;
@@ -381,14 +381,14 @@ namespace dc::game
         }
         r[3].ud[0] = get(w.editMapInfo);
         r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        word(call, r[3].uw[0] + 0x20670) = 0;
+        DC_MEMBER(EditMapInfo, partsEffects[0].kind, call.ram, r[3].uw[0] + 0x20670) = 0;
         r[5] = {};
         goto entranceTest;
     entrance:
         r[4].ud[0] = get(w.editMapInfo);
         r[3].ud[0] = sx(r[5].uw[0] * 0x70 + r[4].uw[0]);
         r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        word(call, r[3].uw[0] + 0x20670) = 0;
+        DC_MEMBER(EditMapInfo, partsEffects[0].kind, call.ram, r[3].uw[0] + 0x20670) = 0;
         r[5].ud[0] = sx(r[5].uw[0] + 1);
     entranceTest:
         r[3].ud[0] = lessThan(r[5].ud[0], 64) ? 1 : 0;
@@ -400,7 +400,7 @@ namespace dc::game
         }
         r[3].ud[0] = get(w.editMapInfo);
         r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        word(call, r[3].uw[0] + 0x1ea70) = 0;
+        DC_MEMBER(EditMapInfo, modelEffects[0].kind, call.ram, r[3].uw[0] + 0x1ea70) = 0;
         r[5] = {};
         goto jumpTest;
         for (;;)
@@ -408,7 +408,7 @@ namespace dc::game
             r[4].ud[0] = get(w.editMapInfo);
             r[3].ud[0] = sx(r[5].uw[0] * 0x70 + r[4].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-            word(call, r[3].uw[0] + 0x1ea70) = 0;
+            DC_MEMBER(EditMapInfo, modelEffects[0].kind, call.ram, r[3].uw[0] + 0x1ea70) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 1);
         jumpTest:
             r[3].ud[0] = lessThan(r[5].ud[0], 64) ? 1 : 0;
@@ -419,7 +419,7 @@ namespace dc::game
         }
         r[3].ud[0] = get(w.editMapInfo);
         r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        byte(call, r[3].uw[0] + 0x22260) = 0;
+        DC_MEMBER(EditMapInfo, objTimers[0].name, call.ram, r[3].uw[0] + 0x22260) = 0;
         r[5] = {};
         goto personTest;
         for (;;)
@@ -427,7 +427,7 @@ namespace dc::game
             r[4].ud[0] = get(w.editMapInfo);
             r[3].ud[0] = sx((r[5].uw[0] << 5) + r[4].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-            byte(call, r[3].uw[0] + 0x22260) = 0;
+            DC_MEMBER(EditMapInfo, objTimers[0].name, call.ram, r[3].uw[0] + 0x22260) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 1);
         personTest:
             r[3].ud[0] = lessThan(r[5].ud[0], 128) ? 1 : 0;
@@ -438,7 +438,7 @@ namespace dc::game
         }
         r[3].ud[0] = get(w.editMapInfo);
         r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        word(call, r[3].uw[0] + 0x23270) = 0;
+        DC_MEMBER(EditMapInfo, eventPoints[0].kind, call.ram, r[3].uw[0] + 0x23270) = 0;
         r[5] = {};
         goto timeTest;
         for (;;)
@@ -446,7 +446,7 @@ namespace dc::game
             r[4].ud[0] = get(w.editMapInfo);
             r[3].ud[0] = sx(r[5].uw[0] * 0x90 + r[4].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-            word(call, r[3].uw[0] + 0x23270) = 0;
+            DC_MEMBER(EditMapInfo, eventPoints[0].kind, call.ram, r[3].uw[0] + 0x23270) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 1);
         timeTest:
             r[3].ud[0] = lessThan(r[5].ud[0], 256) ? 1 : 0;
@@ -1687,9 +1687,9 @@ namespace dc::game
     DC_RESUMES(0x1767c0, 0x1767f8, 0x176868, 0x176910);
 
     // void CommandENTRANCE(void **args): an entrance (144 bytes at +0x23260; "event over!!!" past 256) into the slot
-    // before the count's: on, the last map jump's name and target, its side ('L' / 'l' -1, 'R' / 'r' 1, else 0),
-    // three vectors; unless a sky is the current owner, its number put in the model's or part's first free slot
-    // (+0x2C8) and the count back up.
+    // before the count's: kind 1, the last map jump's name and target, its side ('L' / 'l' -1, 'R' / 'r' 1, else 0),
+    // three vectors (point, turn, size: + 0x50, + 0x70, + 0x60); unless a sky is the current owner, its number put in
+    // the model's or part's first free slot (+0x2C8) and the count back up.
     DC_ROUTINE(0x1769b0, "CommandENTRANCE__FPPv", calls, none)
     {
         auto &r = call.ctx->r;
@@ -1723,7 +1723,7 @@ namespace dc::game
         r[1].ud[0] = 0x23260;
         r[16].ud[0] = sx((w.editMapInfo + r[3].uw[0]) + 0x23260);
         r[2].ud[0] = 1;
-        word(call, r[16].uw[0] + 0x10) = 1;
+        DC_FIELD(EdEventPoint, kind, call.ram, r[16].uw[0]) = 1;
         r[19].ud[0] = sx(word(call, r[18].uw[0]));
         r[4].ud[0] = sx(r[16].uw[0] + 0x30);
         r[2].ud[0] = 0x1d20000;
@@ -1733,19 +1733,19 @@ namespace dc::game
     named:
     {
         r[3].ud[0] = get(w.editMapJumpTarget);
-        word(call, r[16].uw[0] + 4) = r[3].uw[0];
-        word(call, r[16].uw[0] + 0x1c) = 0;
+        DC_FIELD(EdEventPoint, target, call.ram, r[16].uw[0]) = r[3].uw[0];
+        DC_FIELD(EdEventPoint, side, call.ram, r[16].uw[0]) = 0;
         r[4].ud[0] = sbyte(call, r[19].uw[0]);
         const uint64_t side = r[4].ud[0];
         if ((r[3].ud[0] = 0x4c, side == 0x4c) || (r[3].ud[0] = 0x6c, side == 0x6c))
         {
             r[3].ud[0] = sx(0xffffffffu);
-            word(call, r[16].uw[0] + 0x1c) = 0xffffffff;
+            DC_FIELD(EdEventPoint, side, call.ram, r[16].uw[0]) = 0xffffffff;
         }
         else if ((r[3].ud[0] = 0x52, side == 0x52) || (r[3].ud[0] = 0x72, side == 0x72))
         {
             r[3].ud[0] = 1;
-            word(call, r[16].uw[0] + 0x1c) = 1;
+            DC_FIELD(EdEventPoint, side, call.ram, r[16].uw[0]) = 1;
         }
         static constexpr uint32_t kTo[9] = {0x50, 0x54, 0x58, 0x70, 0x74, 0x78, 0x60, 0x64, 0x68};
         for (uint32_t k = 0; k < 9; ++k)
@@ -1793,7 +1793,7 @@ namespace dc::game
     DC_RESUMES(0x1769b0, 0x1769ec, 0x176a40, 0x176b44);
 
     // void CommandMAPJUMP(void **args): the map jump's target (args[0]) and name (args[1], at 0x1D19B30) noted; an
-    // entrance for it at the count (on, the name and target, 10.0 its vector), its number in the model's or part's
+    // entrance for it at the count (kind 1, the name and target, 10.0 its size), its number in the model's or part's
     // first free slot, counted.
     DC_ROUTINE(0x176bb0, "CommandMAPJUMP__FPPv", calls, none)
     {
@@ -1832,7 +1832,7 @@ namespace dc::game
         r[1].ud[0] = 0x23260;
         r[17].ud[0] = sx((w.editMapInfo + r[3].uw[0]) + 0x23260);
         r[2].ud[0] = 1;
-        word(call, r[17].uw[0] + 0x10) = 1;
+        DC_FIELD(EdEventPoint, kind, call.ram, r[17].uw[0]) = 1;
         r[4].ud[0] = sx(r[17].uw[0] + 0x30);
         r[2].ud[0] = 0x1d20000;
         r[5].ud[0] = sx(kJumpName);
@@ -1840,12 +1840,12 @@ namespace dc::game
             return;
     named:
         r[3].ud[0] = get(w.editMapJumpTarget);
-        word(call, r[17].uw[0] + 4) = r[3].uw[0];
-        word(call, r[17].uw[0] + 0x1c) = 0;
+        DC_FIELD(EdEventPoint, target, call.ram, r[17].uw[0]) = r[3].uw[0];
+        DC_FIELD(EdEventPoint, side, call.ram, r[17].uw[0]) = 0;
         r[3].ud[0] = 0x41200000; // 10.0f
-        word(call, r[17].uw[0] + 0x60) = 0x41200000;
-        word(call, r[17].uw[0] + 0x64) = 0x41200000;
-        word(call, r[17].uw[0] + 0x68) = 0x41200000;
+        DC_FIELD(EdEventPoint, size.x, call.ram, r[17].uw[0]) = 0x41200000;
+        DC_FIELD(EdEventPoint, size.y, call.ram, r[17].uw[0]) = 0x41200000;
+        DC_FIELD(EdEventPoint, size.z, call.ram, r[17].uw[0]) = 0x41200000;
         r[3].ud[0] = get(w.editMapModel);
         if (r[3].ud[0] != 0)
             r[16].ud[0] = sx(r[3].uw[0] + 0x2c8);

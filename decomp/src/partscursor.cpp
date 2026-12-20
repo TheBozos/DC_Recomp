@@ -2085,8 +2085,8 @@ namespace dc::game
         r[16].ud[0] = sx(call.sp() + 0x70);
         r[17].ud[0] = sx(r[16].uw[0] + 0x8);
         r[2].ud[0] = 8;
-        half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-        half(call, r[16].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(TownPartsFile, recordsOffset, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(TownPartsFile, count, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
         r[18] = {};
         goto L1a4898;
         for (;;)
@@ -2110,10 +2110,10 @@ namespace dc::game
                         r[6].ud[0] = sx(DC_MEMBER(CEditGround, partsTable, call.ram, r[1].uw[0] + 0x5f30));
                         r[3].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
                         r[3].ud[0] = sx((((r[3].uw[0] << 2) - r[3].uw[0]) << 5) + r[6].uw[0]);
-                        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x118));
+                        r[2].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[3].uw[0]));
                         if (r[5].ud[0] == r[2].ud[0])
                         {
-                            r[20].ud[0] = sx(word(call, r[3].uw[0] + 0xe8));
+                            r[20].ud[0] = sx(DC_FIELD(CMapParts, index, call.ram, r[3].uw[0]));
                             goto L1a4850;
                         }
                         r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -2131,17 +2131,17 @@ namespace dc::game
                 if (call.callGuest(8, 0x19a7b0, 0x1a4860)) // CMapParts::GetPosition
                     return;
             L1a4860:
-                half(call, r[17].uw[0]) = static_cast<uint16_t>(r[20].uw[0]);
+                DC_FIELD(TownPartsRecord, partsNo, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[20].uw[0]);
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CMapParts, turns, call.ram, r[19].uw[0] + 0xf8))));
-                half(call, r[17].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
-                word(call, r[17].uw[0] + 0x4) = word(call, call.sp() + 0x1010);
-                word(call, r[17].uw[0] + 0x8) = word(call, call.sp() + 0x1014);
+                DC_FIELD(TownPartsRecord, turns, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(TownPartsRecord, x, call.ram, r[17].uw[0]) = word(call, call.sp() + 0x1010);
+                DC_FIELD(TownPartsRecord, y, call.ram, r[17].uw[0]) = word(call, call.sp() + 0x1014);
                 f[0] = word(call, call.sp() + 0x1018);
-                word(call, r[17].uw[0] + 0xc) = f[0];
+                DC_FIELD(TownPartsRecord, z, call.ram, r[17].uw[0]) = f[0];
                 r[17].ud[0] = sx(r[17].uw[0] + 0x10);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsFile, count, call.ram, r[16].uw[0])));
                 r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(TownPartsFile, count, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[18].ud[0] = sx(r[18].uw[0] + 0x1);
         L1a4898:
@@ -2152,14 +2152,14 @@ namespace dc::game
                 return;
         }
         r[2].ud[0] = sx(0xffffffff);
-        half(call, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        half(call, r[17].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
-        word(call, r[17].uw[0] + 0x4) = 0;
-        word(call, r[17].uw[0] + 0x8) = 0;
-        word(call, r[17].uw[0] + 0xc) = 0;
+        DC_FIELD(TownPartsRecord, partsNo, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(TownPartsRecord, turns, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_FIELD(TownPartsRecord, x, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(TownPartsRecord, y, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(TownPartsRecord, z, call.ram, r[17].uw[0]) = 0;
         r[5].ud[0] = sx(call.sp() + 0x70);
-        half(call, r[16].uw[0] + 0x2) = static_cast<uint16_t>((r[17].uw[0] + 0x10) - r[5].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x2)));
+        DC_FIELD(TownPartsFile, size, call.ram, r[16].uw[0]) = static_cast<uint16_t>((r[17].uw[0] + 0x10) - r[5].uw[0]);
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsFile, size, call.ram, r[16].uw[0])));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29b430;
         if (call.callGuest(8, 0x13f620, 0x1a48e0)) // WriteFile
@@ -2218,13 +2218,13 @@ namespace dc::game
         L1a4974:
             r[16] = r[17];
         }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsFile, recordsOffset, call.ram, r[16].uw[0])));
         r[18].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
         r[17] = r[18];
         r[19] = {};
         goto L1a4a18;
     L1a4990:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, partsNo, call.ram, r[17].uw[0])));
         if (sd(r[3].ud[0]) >= 0)
         {
             r[1].ud[0] = sd(r[3].ud[0]) < 24 ? 1 : 0;
@@ -2242,13 +2242,13 @@ namespace dc::game
                 {
                     r[2].ud[0] = 0x3f800000;
                     f[1] = r[2].uw[0];
-                    f[12] = bozo::fadd(call.ctx, f[1], word(call, r[17].uw[0] + 0x4));
-                    f[0] = word(call, r[17].uw[0] + 0xc);
+                    f[12] = bozo::fadd(call.ctx, f[1], DC_FIELD(TownPartsRecord, x, call.ram, r[17].uw[0]));
+                    f[0] = DC_FIELD(TownPartsRecord, z, call.ram, r[17].uw[0]);
                     f[14] = bozo::fadd(call.ctx, f[1], f[0]);
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x2)));
+                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, partsNo, call.ram, r[17].uw[0])));
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, turns, call.ram, r[17].uw[0])));
                     r[4] = r[20];
-                    f[13] = word(call, r[17].uw[0] + 0x8);
+                    f[13] = DC_FIELD(TownPartsRecord, y, call.ram, r[17].uw[0]);
                     if (call.callGuest(8, 0x1a0470, 0x1a4a10)) // CEditGround::SetMapParts
                         return;
                 }
@@ -2256,7 +2256,7 @@ namespace dc::game
                 r[19].ud[0] = sx(r[19].uw[0] + 0x1);
                 r[17].ud[0] = sx(r[17].uw[0] + 0x10);
             L1a4a18:
-                r[3].ud[0] = sd(r[19].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])))) ? 1 : 0;
+                r[3].ud[0] = sd(r[19].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsFile, count, call.ram, r[16].uw[0])))) ? 1 : 0;
                 if (r[3].ud[0] != 0)
                 {
                     if (call.checkpoint(32, 0x1a4990))
@@ -2269,7 +2269,7 @@ namespace dc::game
         r[19] = {};
         goto L1a4b50;
     L1a4a38:
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, partsNo, call.ram, r[17].uw[0])));
         if (sd(r[5].ud[0]) >= 0)
         {
             r[1].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
@@ -2296,12 +2296,12 @@ namespace dc::game
                 {
                     r[2].ud[0] = 0x3f800000;
                     f[1] = r[2].uw[0];
-                    f[12] = bozo::fadd(call.ctx, f[1], word(call, r[17].uw[0] + 0x4));
-                    f[0] = word(call, r[17].uw[0] + 0xc);
+                    f[12] = bozo::fadd(call.ctx, f[1], DC_FIELD(TownPartsRecord, x, call.ram, r[17].uw[0]));
+                    f[0] = DC_FIELD(TownPartsRecord, z, call.ram, r[17].uw[0]);
                     f[14] = bozo::fadd(call.ctx, f[1], f[0]);
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x2)));
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, turns, call.ram, r[17].uw[0])));
                     r[4] = r[20];
-                    f[13] = word(call, r[17].uw[0] + 0x8);
+                    f[13] = DC_FIELD(TownPartsRecord, y, call.ram, r[17].uw[0]);
                     if (call.callGuest(8, 0x1a0470, 0x1a4af8)) // CEditGround::SetMapParts
                         return;
                 L1a4af8:
@@ -2321,12 +2321,12 @@ namespace dc::game
                 L1a4b18:
                     r[2].ud[0] = 0x3f800000;
                     f[1] = r[2].uw[0];
-                    f[12] = bozo::fadd(call.ctx, f[1], word(call, r[17].uw[0] + 0x4));
-                    f[0] = word(call, r[17].uw[0] + 0xc);
+                    f[12] = bozo::fadd(call.ctx, f[1], DC_FIELD(TownPartsRecord, x, call.ram, r[17].uw[0]));
+                    f[0] = DC_FIELD(TownPartsRecord, z, call.ram, r[17].uw[0]);
                     f[14] = bozo::fadd(call.ctx, f[1], f[0]);
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x2)));
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, turns, call.ram, r[17].uw[0])));
                     r[4] = r[20];
-                    f[13] = word(call, r[17].uw[0] + 0x8);
+                    f[13] = DC_FIELD(TownPartsRecord, y, call.ram, r[17].uw[0]);
                     if (call.callGuest(8, 0x1a0470, 0x1a4b48)) // CEditGround::SetMapParts
                         return;
                 }
@@ -2334,7 +2334,7 @@ namespace dc::game
                 r[19].ud[0] = sx(r[19].uw[0] + 0x1);
                 r[17].ud[0] = sx(r[17].uw[0] + 0x10);
             L1a4b50:
-                r[3].ud[0] = sd(r[19].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])))) ? 1 : 0;
+                r[3].ud[0] = sd(r[19].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsFile, count, call.ram, r[16].uw[0])))) ? 1 : 0;
                 if (r[3].ud[0] != 0)
                 {
                     if (call.checkpoint(32, 0x1a4a38))
@@ -2347,7 +2347,7 @@ namespace dc::game
         r[19] = {};
         goto L1a4c08;
     L1a4b70:
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, partsNo, call.ram, r[17].uw[0])));
         if (sd(r[5].ud[0]) >= 0)
         {
             r[1].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
@@ -2356,7 +2356,7 @@ namespace dc::game
                 r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
                 r[6].ud[0] = sx(DC_MEMBER(CEditGround, partsTable, call.ram, r[1].uw[0] + 0x5f30));
                 r[4].ud[0] = sx((r[5].uw[0] << 3) - r[5].uw[0]);
-                r[4].ud[0] = sx(word(call, ((((r[4].uw[0] << 2) - r[4].uw[0]) << 5) + r[6].uw[0]) + 0x118));
+                r[4].ud[0] = sx(DC_MEMBER(CMapParts, partsKind, call.ram, ((((r[4].uw[0] << 2) - r[4].uw[0]) << 5) + r[6].uw[0]) + 0x118));
                 r[3].ud[0] = 5;
                 if (r[4].ud[0] != r[3].ud[0])
                 {
@@ -2368,19 +2368,19 @@ namespace dc::game
                 }
                 r[2].ud[0] = 0x3f800000;
                 f[1] = r[2].uw[0];
-                f[12] = bozo::fadd(call.ctx, f[1], word(call, r[17].uw[0] + 0x4));
-                f[0] = word(call, r[17].uw[0] + 0xc);
+                f[12] = bozo::fadd(call.ctx, f[1], DC_FIELD(TownPartsRecord, x, call.ram, r[17].uw[0]));
+                f[0] = DC_FIELD(TownPartsRecord, z, call.ram, r[17].uw[0]);
                 f[14] = bozo::fadd(call.ctx, f[1], f[0]);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x2)));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, turns, call.ram, r[17].uw[0])));
                 r[4] = r[20];
-                f[13] = word(call, r[17].uw[0] + 0x8);
+                f[13] = DC_FIELD(TownPartsRecord, y, call.ram, r[17].uw[0]);
                 if (call.callGuest(8, 0x1a0470, 0x1a4c00)) // CEditGround::SetMapParts
                     return;
             L1a4c00:
                 r[19].ud[0] = sx(r[19].uw[0] + 0x1);
                 r[17].ud[0] = sx(r[17].uw[0] + 0x10);
             L1a4c08:
-                r[3].ud[0] = sd(r[19].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])))) ? 1 : 0;
+                r[3].ud[0] = sd(r[19].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsFile, count, call.ram, r[16].uw[0])))) ? 1 : 0;
                 if (r[3].ud[0] != 0)
                 {
                     if (call.checkpoint(32, 0x1a4b70))
@@ -2478,10 +2478,10 @@ namespace dc::game
                     r[6].ud[0] = sx(DC_MEMBER(CEditGround, partsTable, call.ram, r[1].uw[0] + 0x5f30));
                     r[3].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
                     r[3].ud[0] = sx((((r[3].uw[0] << 2) - r[3].uw[0]) << 5) + r[6].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x118));
+                    r[2].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[3].uw[0]));
                     if (r[5].ud[0] == r[2].ud[0])
                     {
-                        r[19].ud[0] = sx(word(call, r[3].uw[0] + 0xe8));
+                        r[19].ud[0] = sx(DC_FIELD(CMapParts, index, call.ram, r[3].uw[0]));
                     }
                     else
                     {
@@ -2501,13 +2501,13 @@ namespace dc::game
                     if (call.callGuest(8, 0x19a7b0, 0x1a4d98)) // CMapParts::GetPosition
                         return;
                 L1a4d98:
-                    half(call, r[17].uw[0]) = static_cast<uint16_t>(r[19].uw[0]);
+                    DC_FIELD(TownPartsRecord, partsNo, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[19].uw[0]);
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xf8)));
-                    half(call, r[17].uw[0] + 0x2) = static_cast<uint16_t>(r[3].uw[0]);
-                    word(call, r[17].uw[0] + 0x4) = word(call, call.sp() + 0x60);
-                    word(call, r[17].uw[0] + 0x8) = word(call, call.sp() + 0x64);
+                    DC_FIELD(TownPartsRecord, turns, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_FIELD(TownPartsRecord, x, call.ram, r[17].uw[0]) = word(call, call.sp() + 0x60);
+                    DC_FIELD(TownPartsRecord, y, call.ram, r[17].uw[0]) = word(call, call.sp() + 0x64);
                     f[0] = word(call, call.sp() + 0x68);
-                    word(call, r[17].uw[0] + 0xc) = f[0];
+                    DC_FIELD(TownPartsRecord, z, call.ram, r[17].uw[0]) = f[0];
                     r[17].ud[0] = sx(r[17].uw[0] + 0x10);
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -2519,11 +2519,11 @@ namespace dc::game
                     return;
             }
             r[3].ud[0] = sx(0xffffffff);
-            half(call, r[17].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            half(call, r[17].uw[0] + 0x2) = static_cast<uint16_t>(r[3].uw[0]);
-            word(call, r[17].uw[0] + 0x4) = 0;
-            word(call, r[17].uw[0] + 0x8) = 0;
-            word(call, r[17].uw[0] + 0xc) = 0;
+            DC_FIELD(TownPartsRecord, partsNo, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            DC_FIELD(TownPartsRecord, turns, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            DC_FIELD(TownPartsRecord, x, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(TownPartsRecord, y, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(TownPartsRecord, z, call.ram, r[17].uw[0]) = 0;
         }
         call.close(0x80, saves);
     }
@@ -2554,22 +2554,22 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x504c)));
-            half(call, r[18].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            DC_FIELD(TownPartsFile, count, call.ram, r[18].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
             r[3].ud[0] = 8;
-            half(call, r[18].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+            DC_FIELD(TownPartsFile, recordsOffset, call.ram, r[18].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
             r[4] = {};
             goto L1a4e98;
             for (;;)
             {
             L1a4e64:
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-                half(call, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
-                half(call, r[16].uw[0] + 0x2) = static_cast<uint16_t>(r[3].uw[0]);
-                word(call, r[16].uw[0] + 0x4) = word(call, r[2].uw[0] + 0x4);
-                word(call, r[16].uw[0] + 0x8) = word(call, r[2].uw[0] + 0x8);
-                f[0] = word(call, r[2].uw[0] + 0xc);
-                word(call, r[16].uw[0] + 0xc) = f[0];
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, partsNo, call.ram, r[2].uw[0])));
+                DC_FIELD(TownPartsRecord, partsNo, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(TownPartsRecord, turns, call.ram, r[2].uw[0])));
+                DC_FIELD(TownPartsRecord, turns, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_FIELD(TownPartsRecord, x, call.ram, r[16].uw[0]) = DC_FIELD(TownPartsRecord, x, call.ram, r[2].uw[0]);
+                DC_FIELD(TownPartsRecord, y, call.ram, r[16].uw[0]) = DC_FIELD(TownPartsRecord, y, call.ram, r[2].uw[0]);
+                f[0] = DC_FIELD(TownPartsRecord, z, call.ram, r[2].uw[0]);
+                DC_FIELD(TownPartsRecord, z, call.ram, r[16].uw[0]) = f[0];
                 r[2].ud[0] = sx(r[2].uw[0] + 0x10);
                 r[16].ud[0] = sx(r[16].uw[0] + 0x10);
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -2581,8 +2581,8 @@ namespace dc::game
                     return;
             }
             r[2].ud[0] = sx(0xffffffff);
-            half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-            half(call, r[16].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_FIELD(TownPartsRecord, partsNo, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_FIELD(TownPartsRecord, turns, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x40);
             if (call.callGuest(8, 0x1a4910, 0x1a4ec4)) // CEditGround::Load

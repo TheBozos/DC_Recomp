@@ -1853,7 +1853,7 @@ namespace dc::game
         call.open(0x90, saves);
         r[20] = r[4];
         r[19] = r[5];
-        r[17].ud[0] = sx((r[4].uw[0] + (((r[5].uw[0] << 3) - r[19].uw[0]) << 3)) + 0x51c);
+        r[17].ud[0] = sx((r[4].uw[0] + (((r[5].uw[0] << 3) - r[19].uw[0]) << 3)) + 0x51c); // &files[slot]
         r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[4].uw[0]) - 0x1);
         r[3].ud[0] = r[2].ud[0] & 0x3;
         if (sd(r[2].ud[0]) < 0)
@@ -1938,7 +1938,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x104698, 0x21560c)) // printf
                     return;
             L21560c:
-                word(call, r[17].uw[0]) = 0;
+                DC_FIELD(McFileInfo, used, call.ram, r[17].uw[0]) = 0;
                 DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x3;
                 r[2].ud[0] = 1;
                 goto L215a00;
@@ -2136,9 +2136,9 @@ namespace dc::game
                             r[2].ud[0] = 1;
                             goto L215a00;
                         }
-                        word(call, r[17].uw[0]) = 1;
+                        DC_FIELD(McFileInfo, used, call.ram, r[17].uw[0]) = 1;
                         r[2].ud[0] = sx(r[19].uw[0] + 0x1);
-                        word(call, r[17].uw[0] + 0x4) = r[2].uw[0];
+                        DC_FIELD(McFileInfo, number, call.ram, r[17].uw[0]) = r[2].uw[0];
                         r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
                         r[5] = {};
                         if (call.callGuest(8, 0x157b50, 0x21591c)) // CSaveData::GetCharaName
@@ -2152,20 +2152,20 @@ namespace dc::game
                     L215930:
                         r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
                         r[2].ud[0] = sx(DC_FIELD(CSaveData, mapNo, call.ram, r[2].uw[0]));
-                        word(call, r[17].uw[0] + 0x30) = r[2].uw[0];
+                        DC_FIELD(McFileInfo, mapNo, call.ram, r[17].uw[0]) = r[2].uw[0];
                         r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
                         if (call.callGuest(8, 0x157bb0, 0x215948)) // CSaveData::GetPlayTime
                             return;
                     L215948:
                         f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                        word(call, r[17].uw[0] + 0x28) = f[0];
+                        DC_FIELD(McFileInfo, playTime, call.ram, r[17].uw[0]) = f[0];
                         r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
                         if (call.callGuest(8, 0x1581e0, 0x215964)) // CSaveData::GetDngStatus
                             return;
                     L215964:
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[2].uw[0])));
-                        byte(call, r[17].uw[0] + 0x2c) = static_cast<uint8_t>(r[2].uw[0]);
-                        word(call, r[17].uw[0] + 0x34) = 0;
+                        DC_FIELD(McFileInfo, partySize, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                        DC_FIELD(McFileInfo, questSum, call.ram, r[17].uw[0]) = 0;
                         r[16] = {};
                         goto L2159a0;
                         for (;;)
@@ -2177,9 +2177,9 @@ namespace dc::game
                             if (call.callGuest(8, 0x158870, 0x215990)) // CSaveData::QuestDungeon
                                 return;
                         L215990:
-                            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x34));
+                            r[3].ud[0] = sx(DC_FIELD(McFileInfo, questSum, call.ram, r[17].uw[0]));
                             r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                            word(call, r[17].uw[0] + 0x34) = r[2].uw[0];
+                            DC_FIELD(McFileInfo, questSum, call.ram, r[17].uw[0]) = r[2].uw[0];
                             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                         L2159a0:
                             r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
@@ -2194,14 +2194,14 @@ namespace dc::game
                         if (call.callGuest(8, 0x158870, 0x2159c0)) // CSaveData::QuestDungeon
                             return;
                     L2159c0:
-                        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x34));
-                        word(call, r[17].uw[0] + 0x34) = r[3].uw[0] + r[2].uw[0];
-                        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x34));
+                        r[3].ud[0] = sx(DC_FIELD(McFileInfo, questSum, call.ram, r[17].uw[0]));
+                        DC_FIELD(McFileInfo, questSum, call.ram, r[17].uw[0]) = r[3].uw[0] + r[2].uw[0];
+                        r[2].ud[0] = sx(DC_FIELD(McFileInfo, questSum, call.ram, r[17].uw[0]));
                         r[1].ud[0] = sd(r[2].ud[0]) < 10000 ? 1 : 0;
                         if (r[1].ud[0] == 0)
                         {
                             r[2].ud[0] = 0x270f;
-                            word(call, r[17].uw[0] + 0x34) = r[2].uw[0];
+                            DC_FIELD(McFileInfo, questSum, call.ram, r[17].uw[0]) = r[2].uw[0];
                         }
                         r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) + 0x1);
                         DC_FIELD(CMemoryCardAccess, step, call.ram, r[20].uw[0]) = r[2].uw[0];

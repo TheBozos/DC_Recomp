@@ -3725,7 +3725,7 @@ namespace dc::game
                 r[23].ud[0] = 1;
                 r[3].ud[0] = sx(((r[19].uw[0] << 3) + r[19].uw[0]) << 4);
                 r[20].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-                r[5].ud[0] = sx(word(call, r[20].uw[0] + 0x44));
+                r[5].ud[0] = sx(DC_FIELD(VillagerInfo, number, call.ram, r[20].uw[0]));
                 if (sd(r[5].ud[0]) >= 0)
                 {
                     r[4] = r[16];
@@ -3742,7 +3742,7 @@ namespace dc::game
                         word(call, call.sp() + 0xf4) = f[0];
                         word(call, r[3].uw[0]) = 0x3f800000;
                         r[2] = r[23];
-                        word(call, r[20].uw[0] + 0x40) = r[2].uw[0];
+                        DC_FIELD(VillagerInfo, placed, call.ram, r[20].uw[0]) = r[2].uw[0];
                         r[4].ud[0] = sx(call.sp() + 0xe0);
                         r[5].ud[0] = sx(call.sp() + 0x100);
                         if (call.callGuest(8, 0x121830, 0x1865e0)) // sceVu0CopyVector
@@ -3773,7 +3773,7 @@ namespace dc::game
                 L186630:
                     r[3] = r[22];
                     DC_FIELD(CNPCharacter, talkVariants, call.ram, r[3].uw[0]) = 0;
-                    r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x44));
+                    r[2].ud[0] = sx(DC_FIELD(VillagerInfo, number, call.ram, r[20].uw[0]));
                     DC_FIELD(CNPCharacter, talkInfo, call.ram, r[3].uw[0]) = r[2].uw[0];
                     r[4] = r[22];
                     r[5].ud[0] = sx(call.sp() + 0xe0);
@@ -4098,7 +4098,7 @@ namespace dc::game
             {
             L186a6c:
                 r[20].ud[0] = sx(r[17].uw[0] + (((r[19].uw[0] << 3) + r[19].uw[0]) << 4));
-                r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x40));
+                r[2].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[20].uw[0]));
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = sx(call.sp() + 0x1e0);
@@ -4112,14 +4112,14 @@ namespace dc::game
                         return;
                 L186aa8:
                     r[21] = {};
-                    r[4].ud[0] = sx(word(call, r[20].uw[0] + 0x48));
+                    r[4].ud[0] = sx(DC_FIELD(VillagerInfo, partsNo, call.ram, r[20].uw[0]));
                     if (sd(r[4].ud[0]) < 0)
                         goto L186b78;
                     r[3].ud[0] = sx((r[19].uw[0] << 5) + r[19].uw[0]);
                     r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 5) + r[18].uw[0]);
                     word(call, r[2].uw[0] + 0x1440) = r[4].uw[0];
                     r[4] = r[16];
-                    r[5].ud[0] = sx(word(call, r[20].uw[0] + 0x48));
+                    r[5].ud[0] = sx(DC_FIELD(VillagerInfo, partsNo, call.ram, r[20].uw[0]));
                     if (call.callGuest(8, 0x1a1880, 0x186ae4)) // CEditGround::GetPartsObject
                         return;
                 L186ae4:
@@ -4127,14 +4127,14 @@ namespace dc::game
                     {
                         r[2].ud[0] = 0x1d20000;
                         r[4].ud[0] = 0x1d19bf0;
-                        r[5].ud[0] = sx(word(call, r[20].uw[0] + 0x48));
+                        r[5].ud[0] = sx(DC_FIELD(VillagerInfo, partsNo, call.ram, r[20].uw[0]));
                         if (call.callGuest(8, 0x199fd0, 0x186b00)) // CEditPartsInfo::GetPartsInfo
                             return;
                     L186b00:
                         r[3].ud[0] = sx(DC_FIELD(EditPartRecord, inUse, call.ram, r[2].uw[0]));
                         if (sd(r[3].ud[0]) > 0)
                         {
-                            r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x4c) << 5);
+                            r[3].ud[0] = sx(DC_FIELD(VillagerInfo, partsEntry, call.ram, r[20].uw[0]) << 5);
                             r[2].ud[0] = sx(word(call, (r[3].uw[0] + r[2].uw[0]) + 0x2c));
                             if (r[2].ud[0] != 0)
                             {
@@ -4143,7 +4143,7 @@ namespace dc::game
                         }
                         r[2].ud[0] = 0x1d20000;
                         r[4].ud[0] = 0x1d19bf0;
-                        r[5].ud[0] = sx(word(call, r[20].uw[0] + 0x48));
+                        r[5].ud[0] = sx(DC_FIELD(VillagerInfo, partsNo, call.ram, r[20].uw[0]));
                         if (call.callGuest(8, 0x19a020, 0x186b3c)) // CEditPartsInfo::CheckComplete
                             return;
                     L186b3c:
@@ -4151,13 +4151,13 @@ namespace dc::game
                         {
                             r[2].ud[0] = 0x1d20000;
                             r[4].ud[0] = 0x1d19bf0;
-                            r[5].ud[0] = sx(word(call, r[20].uw[0] + 0x48));
+                            r[5].ud[0] = sx(DC_FIELD(VillagerInfo, partsNo, call.ram, r[20].uw[0]));
                             if (call.callGuest(8, 0x19a100, 0x186b58)) // CEditPartsInfo::GetCompEvent
                                 return;
                         L186b58:
                             if (r[2].ud[0] == 0)
                             {
-                                r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x5c));
+                                r[2].ud[0] = sx(DC_FIELD(VillagerInfo, waitCompEvent, call.ram, r[20].uw[0]));
                                 if (r[2].ud[0] != 0)
                                 {
                                     r[21] = {};
@@ -4172,11 +4172,11 @@ namespace dc::game
                         }
                     }
                 L186b98:
-                    r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x54));
+                    r[2].ud[0] = sx(DC_FIELD(VillagerInfo, walks, call.ram, r[20].uw[0]));
                     if (r[2].ud[0] == 0)
                     {
                         r[4] = r[16];
-                        r[5].ud[0] = sx(word(call, r[20].uw[0] + 0x44));
+                        r[5].ud[0] = sx(DC_FIELD(VillagerInfo, number, call.ram, r[20].uw[0]));
                         r[6].ud[0] = sx(call.sp() + 0x200);
                         if (call.callGuest(8, 0x1a2d10, 0x186bb8)) // CEditGround::GetPeoplePos
                             return;
@@ -4219,8 +4219,8 @@ namespace dc::game
                         return;
                 L186c3c:
                     r[3] = r[22];
-                    DC_FIELD(CNPCharacter, talkVariants, call.ram, r[3].uw[0]) = word(call, r[20].uw[0] + 0x54);
-                    r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x44));
+                    DC_FIELD(CNPCharacter, talkVariants, call.ram, r[3].uw[0]) = DC_FIELD(VillagerInfo, walks, call.ram, r[20].uw[0]);
+                    r[2].ud[0] = sx(DC_FIELD(VillagerInfo, number, call.ram, r[20].uw[0]));
                     DC_FIELD(CNPCharacter, talkInfo, call.ram, r[3].uw[0]) = r[2].uw[0];
                     r[4] = r[22];
                     r[5].ud[0] = sx(call.sp() + 0x1e0);

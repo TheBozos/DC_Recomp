@@ -351,13 +351,13 @@ namespace dc::game
         {
         object:
             r[2].ud[0] = 0x1df0000;
-            r[3].ud[0] = sx(0x1df36b0u + (r[4].uw[0] << 6));
-            word(call, r[3].uw[0] + 0x1000) = 0;
-            word(call, r[3].uw[0] + 0x1034) = 0;
-            word(call, r[3].uw[0] + 0x1038) = 0;
-            word(call, r[3].uw[0] + 0x1030) = 0;
+            r[3].ud[0] = sx(0x1df36b0u + (r[4].uw[0] << 6)); // the event manager's slot i
+            DC_MEMBER(CDungeonEventMan, slots[0].event, call.ram, r[3].uw[0] + 0x1000) = 0;
+            DC_MEMBER(CDungeonEventMan, slots[0].active, call.ram, r[3].uw[0] + 0x1034) = 0;
+            DC_MEMBER(CDungeonEventMan, slots[0].used, call.ram, r[3].uw[0] + 0x1038) = 0;
+            DC_MEMBER(CDungeonEventMan, slots[0].word30, call.ram, r[3].uw[0] + 0x1030) = 0;
             r[2].ud[0] = sx(0xffffffff);
-            word(call, r[3].uw[0] + 0x103c) = r[2].uw[0];
+            DC_MEMBER(CDungeonEventMan, slots[0].word3C, call.ram, r[3].uw[0] + 0x103c) = r[2].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         objectsTest:
             r[2].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;

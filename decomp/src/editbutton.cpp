@@ -132,7 +132,7 @@ namespace dc::game
         w.editButtonA = 0;
         w.ebDebug = 0;
         r[1].ud[0] = 0x260000;
-        ebMotion(call.ram).motion0 = 0xffffffff;
+        ebMotion(call.ram).entries[0].motion = 0xffffffff;
         w.ebKeysDone = 0;
         w.ebEndWait = 0;
         w.editButtonB = 0;
@@ -521,7 +521,7 @@ namespace dc::game
         {
             r[3].ud[0] = sx((r[3].uw[0] + r[16].uw[0]) << 2);
             r[2].ud[0] = sx(kMotions + r[3].uw[0]);
-            word(call, r[2].uw[0]) = r[6].uw[0];
+            DC_FIELD(EbMotionEntry, motion, call.ram, r[2].uw[0]) = r[6].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 1);
             if (call.checkpoint(32, 0x1682cc))
                 return;
@@ -530,13 +530,13 @@ namespace dc::game
         r[5].ud[0] = sx(0xffffffff);
         r[3].ud[0] = sx((r[3].uw[0] + r[16].uw[0]) << 2);
         r[2].ud[0] = sx(kMotions + r[3].uw[0]);
-        word(call, r[2].uw[0]) = r[5].uw[0];
+        DC_FIELD(EbMotionEntry, motion, call.ram, r[2].uw[0]) = r[5].uw[0];
         w.ebCharacter = r[4].uw[0];
         r[16] = {};
     motion:
         r[17].ud[0] = sx(((r[16].uw[0] << 2) + r[16].uw[0]) << 2);
         r[2].ud[0] = sx(kMotions + r[17].uw[0]);
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(EbMotionEntry, motion, call.ram, r[2].uw[0]));
         if (sd(r[5].ud[0]) < 0)
             goto done;
         r[4].ud[0] = sx(w.ebCharacter);
@@ -545,23 +545,23 @@ namespace dc::game
     info:
         if (r[2].ud[0] == 0)
             goto out;
-        f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0]));
-        f[2] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 4));
+        f[1] = bozo::ps2f::fromInt(DC_FIELD(MotionInfo, startFrame, call.ram, r[2].uw[0]));
+        f[2] = bozo::ps2f::fromInt(DC_FIELD(MotionInfo, endFrame, call.ram, r[2].uw[0]));
         r[3].ud[0] = sx(kMotions + 4 + r[17].uw[0]);
-        word(call, r[3].uw[0]) = f[1];
+        DC_MEMBER(EbMotionEntry, start, call.ram, r[3].uw[0]) = f[1];
         r[3].ud[0] = sx(kMotions + 8 + r[17].uw[0]);
-        word(call, r[3].uw[0]) = f[2];
+        DC_MEMBER(EbMotionEntry, end, call.ram, r[3].uw[0]) = f[2];
         r[3].ud[0] = sx(kMotions + 0xc + r[17].uw[0]);
-        word(call, r[3].uw[0]) = word(call, r[2].uw[0] + 8);
+        DC_MEMBER(EbMotionEntry, speed, call.ram, r[3].uw[0]) = DC_FIELD(MotionInfo, step, call.ram, r[2].uw[0]);
         f[1] = bozo::fsub(call.ctx, f[2], f[1]);
-        f[0] = word(call, r[2].uw[0] + 8);
+        f[0] = DC_FIELD(MotionInfo, step, call.ram, r[2].uw[0]);
         f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
         if (call.callGuest(8, kFptosi, 0x1683b8))
             return;
     frames:
         w.ebLength = static_cast<int32_t>(static_cast<uint32_t>(w.ebLength) + r[2].uw[0]);
         r[3].ud[0] = sx(kMotions + 0x10 + r[17].uw[0]);
-        word(call, r[3].uw[0]) = r[2].uw[0];
+        DC_MEMBER(EbMotionEntry, frames, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[16].ud[0] = sx(r[16].uw[0] + 1);
         if (call.checkpoint(32, 0x168328))
             return;
@@ -606,28 +606,28 @@ namespace dc::game
         r[16].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
         r[3].ud[0] = sx(r[7].uw[0] + 1);
         w.ebKeyCount = static_cast<int32_t>(r[3].uw[0]);
-        word(call, r[16].uw[0]) = 0;
+        DC_FIELD(EbKey, frame, call.ram, r[16].uw[0]) = 0;
         r[7] = {};
     motion:
         r[6].ud[0] = sx(((r[7].uw[0] << 2) + r[7].uw[0]) << 2);
         r[3].ud[0] = kMotions;
         r[8].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
-        r[3].ud[0] = sx(word(call, r[8].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(EbMotionEntry, motion, call.ram, r[8].uw[0]));
         if (sd(r[3].ud[0]) >= 0)
         {
             {
-                f[1] = word(call, r[8].uw[0] + 4);
+                f[1] = DC_FIELD(EbMotionEntry, start, call.ram, r[8].uw[0]);
                 bool c = bozo::ps2f::lt(f[12], f[1]);
                 call.leaveCondition(c);
                 if (!c)
                 {
-                    f[0] = word(call, r[8].uw[0] + 8);
+                    f[0] = DC_FIELD(EbMotionEntry, end, call.ram, r[8].uw[0]);
                     c = bozo::ps2f::lt(f[12], f[0]);
                     call.leaveCondition(c);
                     if (c)
                     {
-                        f[1] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[12], f[1]), word(call, r[8].uw[0] + 0xc));
-                        f[0] = bozo::ps2f::fromInt(word(call, r[16].uw[0]));
+                        f[1] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[12], f[1]), DC_FIELD(EbMotionEntry, speed, call.ram, r[8].uw[0]));
+                        f[0] = bozo::ps2f::fromInt(DC_FIELD(EbKey, frame, call.ram, r[16].uw[0]));
                         f[12] = bozo::fadd(call.ctx, f[0], f[1]);
                         if (call.callGuest(8, kFptosi, 0x1684f0))
                             return;
@@ -635,25 +635,25 @@ namespace dc::game
                     }
                 }
             }
-            r[6].ud[0] = sx(word(call, r[16].uw[0]));
-            r[3].ud[0] = sx(r[6].uw[0] + word(call, r[8].uw[0] + 0x10));
-            word(call, r[16].uw[0]) = r[3].uw[0];
+            r[6].ud[0] = sx(DC_FIELD(EbKey, frame, call.ram, r[16].uw[0]));
+            r[3].ud[0] = sx(r[6].uw[0] + DC_FIELD(EbMotionEntry, frames, call.ram, r[8].uw[0]));
+            DC_FIELD(EbKey, frame, call.ram, r[16].uw[0]) = r[3].uw[0];
             r[7].ud[0] = sx(r[7].uw[0] + 1);
             if (call.checkpoint(32, 0x168484))
                 return;
             goto motion;
         converted:
-            word(call, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(EbKey, frame, call.ram, r[16].uw[0]) = r[2].uw[0];
         }
-        word(call, r[16].uw[0] + 4) = r[18].uw[0];
-        word(call, r[16].uw[0] + 0xc) = 0;
+        DC_FIELD(EbKey, button, call.ram, r[16].uw[0]) = r[18].uw[0];
+        DC_FIELD(EbKey, pressed, call.ram, r[16].uw[0]) = 0;
         r[1].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
         if (r[1].ud[0] == 0)
             r[17].ud[0] = 5;
-        word(call, r[16].uw[0] + 8) = r[17].uw[0];
-        word(call, r[16].uw[0] + 0x14) = 0;
-        word(call, r[16].uw[0] + 0x10) = 0;
-        word(call, r[16].uw[0] + 0x18) = 0;
+        DC_FIELD(EbKey, kind, call.ram, r[16].uw[0]) = r[17].uw[0];
+        DC_FIELD(EbKey, passed, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(EbKey, done, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(EbKey, ahead, call.ram, r[16].uw[0]) = 0;
     out:
         call.close(0x40, saves);
     }
@@ -847,17 +847,17 @@ namespace dc::game
     key:
         keyAt(call, 4, 2);
         r[3].ud[0] = sx(static_cast<uint32_t>(w.ebFrame));
-        r[2].ud[0] = sx(r[3].uw[0] - word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(r[3].uw[0] - DC_FIELD(EbKey, frame, call.ram, r[4].uw[0]));
         f[0] = r[2].uw[0];
         f[2] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(f[0]), f[20]);
         r[3] = {};
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 8));
+        r[5].ud[0] = sx(DC_FIELD(EbKey, kind, call.ram, r[4].uw[0]));
         if (sd(r[5].ud[0]) > 0)
         {
             r[2].ud[0] = sx(6 - r[5].uw[0]);
             r[3].ud[0] = sx(r[2].uw[0] << 6);
         }
-        word(call, r[4].uw[0] + 0x18) = 0;
+        DC_FIELD(EbKey, ahead, call.ram, r[4].uw[0]) = 0;
         f[0] = 0;
         if (!le(f[2], f[0]))
         {
@@ -868,7 +868,7 @@ namespace dc::game
             else
             {
                 r[2].ud[0] = 1;
-                word(call, r[4].uw[0] + 0x14) = 1;
+                DC_FIELD(EbKey, passed, call.ram, r[4].uw[0]) = 1;
             }
             r[2].ud[0] = 0x41c00000;
             f[0] = 0x41c00000; // 24.0f
@@ -889,7 +889,7 @@ namespace dc::game
                 if (le(f[2], f[0]))
                 {
                     r[2].ud[0] = 1;
-                    word(call, r[4].uw[0] + 0x18) = 1;
+                    DC_FIELD(EbKey, ahead, call.ram, r[4].uw[0]) = 1;
                 }
             }
         }
@@ -897,7 +897,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[3].ud[0] = sx(static_cast<uint32_t>(w.ebFrame));
-            r[2].ud[0] = sx(word(call, r[4].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(EbKey, frame, call.ram, r[4].uw[0]));
             if (r[3].ud[0] == r[2].ud[0])
             {
                 if (se(9, 0x1688a4))
@@ -932,13 +932,13 @@ namespace dc::game
             if (call.callGuest(8, 0x12b630, 0x1688e8)) // CGamePad::GetPadDown
                 return;
         padA:
-            r[2].ud[0] = sx(word(call, r[17].uw[0] + 0xc)) | r[2].ud[0];
-            word(call, r[17].uw[0] + 0xc) = r[2].uw[0];
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
+            r[2].ud[0] = sx(DC_FIELD(EbKey, pressed, call.ram, r[17].uw[0])) | r[2].ud[0];
+            DC_FIELD(EbKey, pressed, call.ram, r[17].uw[0]) = r[2].uw[0];
+            r[3].ud[0] = sx(DC_FIELD(EbKey, pressed, call.ram, r[17].uw[0]));
             r[2].ud[0] = sx(word(call, r[17].uw[0] + 4));
             if (r[3].ud[0] == r[2].ud[0])
             {
-                r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
+                r[2].ud[0] = sx(DC_FIELD(EbKey, done, call.ram, r[17].uw[0]));
                 if (r[2].ud[0] != 0)
                     goto done;
                 if (r[18].ud[0] != 0)
@@ -964,10 +964,10 @@ namespace dc::game
                 w.ebKeysDone = static_cast<int32_t>(r[2].uw[0]);
             done:
                 r[2].ud[0] = 1;
-                word(call, r[17].uw[0] + 0x10) = 1;
+                DC_FIELD(EbKey, done, call.ram, r[17].uw[0]) = 1;
             }
             r[3].ud[0] = sx(word(call, r[17].uw[0] + 4));
-            r[2].ud[0] = 0 < (r[3].ud[0] ^ (r[3].ud[0] | sx(word(call, r[17].uw[0] + 0xc)))) ? 1 : 0;
+            r[2].ud[0] = 0 < (r[3].ud[0] ^ (r[3].ud[0] | sx(DC_FIELD(EbKey, pressed, call.ram, r[17].uw[0])))) ? 1 : 0;
             if (r[2].ud[0] != 0)
                 r[19].ud[0] = 1;
             goto check;
@@ -980,11 +980,11 @@ namespace dc::game
         goto checkLeft;
     passed:
         keyAt(call, 4, 2);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+        r[2].ud[0] = sx(DC_FIELD(EbKey, passed, call.ram, r[4].uw[0]));
         if (r[2].ud[0] != 0)
         {
             r[3].ud[0] = sx(word(call, r[4].uw[0] + 4));
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+            r[2].ud[0] = sx(DC_FIELD(EbKey, pressed, call.ram, r[4].uw[0]));
             if (r[3].ud[0] != r[2].ud[0])
                 r[19].ud[0] = 1;
             r[16].ud[0] = sx(r[16].uw[0] + 1);
@@ -1147,7 +1147,7 @@ namespace dc::game
         };
         auto fromStart = [&](uint32_t key) { // 200 - (frame - the key's frame) x ebPixelsPerFrame
             r[3].ud[0] = sx(static_cast<uint32_t>(w.ebFrame));
-            f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[3].uw[0] - word(call, key)), f[20]);
+            f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[3].uw[0] - DC_FIELD(EbKey, frame, call.ram, key)), f[20]);
             r[2].ud[0] = 0x43480000;
             f[0] = 0x43480000; // 200.0f
             return bozo::fsub(call.ctx, f[0], f[1]);
@@ -1382,11 +1382,11 @@ namespace dc::game
         if (call.callGuest(8, 0x169730, 0x169014)) // button_scale
             return;
     keyScale:
-        r[4].ud[0] = sx(word(call, r[18].uw[0] + 4));
+        r[4].ud[0] = sx(DC_FIELD(EbKey, button, call.ram, r[18].uw[0]));
         r[5] = r[17];
         r[6].ud[0] = 0x140;
         f[12] = f[0];
-        r[7].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
+        r[7].ud[0] = sx(DC_FIELD(EbKey, ahead, call.ram, r[18].uw[0]));
         if (call.callGuest(8, 0x1690e0, 0x169030)) // DrawButton
             return;
     keyDrawn:

@@ -917,7 +917,7 @@ namespace dc::game
                 L171dc8:
                     r[4].ud[0] = sx(word(call, r[16].uw[0]));
                     r[5].ud[0] = sx(call.sp() + 0xb0);
-                    r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x58));
+                    r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[4].uw[0]) + 0x58));
                     if (call.callGuest(8, r[25].uw[0], 0x171de0))
                         return;
                 L171de0:
@@ -935,13 +935,13 @@ namespace dc::game
                     L171e04:
                         r[3].ud[0] = sx(word(call, r[16].uw[0]));
                         r[2].ud[0] = sx((r[20].uw[0] << 2) + r[3].uw[0]);
-                        r[21].ud[0] = sx(word(call, r[2].uw[0] + 0x238));
-                        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1d8));
+                        r[21].ud[0] = sx(DC_ELEMENT(CMapParts, effects, call.ram, r[2].uw[0] + 0x238));
+                        r[2].ud[0] = sx(DC_ELEMENT(CMapParts, effectUsed, call.ram, r[2].uw[0] + 0x1d8));
                         if (r[2].ud[0] != 0)
                         {
                             if (r[21].ud[0] != 0)
                             {
-                                r[3].ud[0] = sx(word(call, r[21].uw[0] + 0x10));
+                                r[3].ud[0] = sx(DC_FIELD(EditEffectInfo, kind, call.ram, r[21].uw[0]));
                                 r[2].ud[0] = 7;
                                 if (r[3].ud[0] != r[2].ud[0])
                                 {
@@ -953,7 +953,7 @@ namespace dc::game
                                             goto L171fd4;
                                     }
                                 }
-                                r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x20));
+                                r[2].ud[0] = sx(DC_FIELD(EditEffectInfo, frame, call.ram, r[21].uw[0]));
                                 if (r[2].ud[0] != 0)
                                 {
                                     r[4] = r[21];
@@ -963,7 +963,7 @@ namespace dc::game
                                 L171e6c:
                                     if (r[2].ud[0] != 0)
                                     {
-                                        r[4].ud[0] = sx(word(call, r[21].uw[0] + 0x20));
+                                        r[4].ud[0] = sx(DC_FIELD(EditEffectInfo, frame, call.ram, r[21].uw[0]));
                                         r[5].ud[0] = sx(call.sp() + 0xc0);
                                         r[6].ud[0] = sx(r[21].uw[0] + 0x30);
                                         if (call.callGuest(8, 0x128d60, 0x171e88)) // CFrame::GetWorldPosition
@@ -978,7 +978,7 @@ namespace dc::game
                                             if (!c)
                                                 goto L171ef0;
                                         }
-                                        r[4].ud[0] = sx(word(call, r[21].uw[0] + 0x20));
+                                        r[4].ud[0] = sx(DC_FIELD(EditEffectInfo, frame, call.ram, r[21].uw[0]));
                                         r[5].ud[0] = sx(call.sp() + 0xd0);
                                         r[6].ud[0] = sx(r[21].uw[0] + 0x50);
                                         if (call.callGuest(8, 0x128d60, 0x171ebc)) // CFrame::GetWorldPosition
@@ -1008,12 +1008,12 @@ namespace dc::game
                                     L171f04:
                                         f[21] = word(call, r[21].uw[0] + 0x68);
                                         f[22] = word(call, r[21].uw[0] + 0x64);
-                                        f[12] = word(call, r[21].uw[0] + 0x60);
+                                        f[12] = DC_FIELD(EditEffectInfo, word60, call.ram, r[21].uw[0]);
                                         if (call.callGuest(8, 0x1110b0, 0x171f18)) // fptosi
                                             return;
                                     L171f18:
                                         r[22] = r[2];
-                                        r[3].ud[0] = sx(word(call, r[21].uw[0] + 0x10));
+                                        r[3].ud[0] = sx(DC_FIELD(EditEffectInfo, kind, call.ram, r[21].uw[0]));
                                         r[2].ud[0] = 1;
                                         if (r[3].ud[0] != r[2].ud[0])
                                         {

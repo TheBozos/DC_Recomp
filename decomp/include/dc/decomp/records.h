@@ -2576,11 +2576,23 @@ namespace dc::decomp
     // A save file on the card (0x38 bytes: McAccess's twelve; DrawMenuSave, SaveMenuKeyFileSelect, SaveMenuKeyLoadDecide).
     struct McFileInfo
     {
-        uint32_t used; // + 0x00: the file is there (0: an empty slot, DrawNewFileTemplete)
-        uint8_t gap004[0x34];
+        uint32_t used; // + 0x00: the file is there (0: an empty slot, DrawNewFileTemplete; GetSaveFileInfoFromMc sets 1 once read)
+        uint32_t number; // + 0x04: its number shown (the slot + 1)
+        uint8_t charaName[0x20]; // + 0x08: the main character's name (CSaveData::GetCharaName, 0x20 bytes copied)
+        uint32_t playTime; // + 0x28: the play time (float bits of CSaveData::GetPlayTime)
+        uint8_t partySize; // + 0x2C: the party's size (the save's CDngStatusData.partySize)
+        uint8_t gap02D[0x3];
+        uint32_t mapNo; // + 0x30: the map it was saved on (CSaveData.mapNo)
+        uint32_t questSum; // + 0x34: the seven dungeons' quest states summed (CSaveData::QuestDungeon of 0 to 6, at most 9999)
     };
     static_assert(sizeof(McFileInfo) == 0x38);
     static_assert(offsetof(McFileInfo, used) == 0x0);
+    static_assert(offsetof(McFileInfo, number) == 0x4);
+    static_assert(offsetof(McFileInfo, charaName) == 0x8);
+    static_assert(offsetof(McFileInfo, playTime) == 0x28);
+    static_assert(offsetof(McFileInfo, partySize) == 0x2C);
+    static_assert(offsetof(McFileInfo, mapNo) == 0x30);
+    static_assert(offsetof(McFileInfo, questSum) == 0x34);
     // </view McFileInfo>
 
     // <view McAccess>
@@ -4583,6 +4595,40 @@ namespace dc::decomp
     inline CMainChara &townMainChara(uint8_t *ram) { return *Ptr<CMainChara>{ram, kTownMainChara}; }
     // </view CMainChara>
 
+    // <view TownPartsFile>
+    // The town's parts as saved (CEditGround::Save writes it to a file, Load reads it back; the save data keeps only the
+    // records, CSaveData::GetParts): an 8-byte header, then 16-byte TownPartsRecords from recordsOffset, -1 ending them.
+    struct TownPartsFile
+    {
+        uint16_t count; // + 0x00: the records (int16)
+        uint16_t size; // + 0x02: the file's size in bytes, the end record included
+        uint16_t recordsOffset; // + 0x04: where the records start (8)
+        uint8_t gap006[0x2];
+    };
+    static_assert(sizeof(TownPartsFile) == 0x8);
+    static_assert(offsetof(TownPartsFile, count) == 0x0);
+    static_assert(offsetof(TownPartsFile, size) == 0x2);
+    static_assert(offsetof(TownPartsFile, recordsOffset) == 0x4);
+    // </view TownPartsFile>
+
+    // <view TownPartsRecord>
+    // A placed part of the town as saved (16 bytes; CEditGround::Save, Load: SetMapParts puts it back).
+    struct TownPartsRecord
+    {
+        uint16_t partsNo; // + 0x00: the part's number (int16: the CMapParts' index, or the table part of its kind; -1 ends the records)
+        uint16_t turns; // + 0x02: its quarter turns (int16; CMapParts.turns)
+        uint32_t x; // + 0x04: its position's x (float bits; Load adds 1.0 back)
+        uint32_t y; // + 0x08: its position's y (float bits)
+        uint32_t z; // + 0x0C: its position's z (float bits)
+    };
+    static_assert(sizeof(TownPartsRecord) == 0x10);
+    static_assert(offsetof(TownPartsRecord, partsNo) == 0x0);
+    static_assert(offsetof(TownPartsRecord, turns) == 0x2);
+    static_assert(offsetof(TownPartsRecord, x) == 0x4);
+    static_assert(offsetof(TownPartsRecord, y) == 0x8);
+    static_assert(offsetof(TownPartsRecord, z) == 0xC);
+    // </view TownPartsRecord>
+
     // <view CMapParts>
     // A map part (CMapParts, 0x2A0 bytes: the interior's 10 (InteriorParts at 0x1D4D5F0 in .bss/.data; src/editin.cpp EditInLoop, LoadData), the town editor's in CEditGround): a typed view.
     struct CMapParts
@@ -5200,19 +5246,60 @@ namespace dc::decomp
     inline EbDrawRect &ebDrawRect(uint8_t *ram) { return *Ptr<EbDrawRect>{ram, kEbDrawRect}; }
     // </view EbDrawRect>
 
+    // <view EbMotionEntry>
+    // One motion of the edit button sequence (20 bytes; EBSetMotion fills it from the character's MotionInfo).
+    struct EbMotionEntry
+    {
+        uint32_t motion; // + 0x00: the motion number (-1 ends the table)
+        uint32_t start; // + 0x04: its start frame (float bits; the MotionInfo's startFrame as a float)
+        uint32_t end; // + 0x08: its end frame (float bits)
+        uint32_t speed; // + 0x0C: its frames per step (float bits; the MotionInfo's step)
+        uint32_t frames; // + 0x10: its length in steps ((end - start) / speed; EBSetMotion adds it to ebLength)
+    };
+    static_assert(sizeof(EbMotionEntry) == 0x14);
+    static_assert(offsetof(EbMotionEntry, motion) == 0x0);
+    static_assert(offsetof(EbMotionEntry, start) == 0x4);
+    static_assert(offsetof(EbMotionEntry, end) == 0x8);
+    static_assert(offsetof(EbMotionEntry, speed) == 0xC);
+    static_assert(offsetof(EbMotionEntry, frames) == 0x10);
+    // </view EbMotionEntry>
+
     // <view EbMotion>
     // The edit button sequence's motions (eb_motion, 32 entries of 5 words at 0x266B90 in .bss/.data; src/editbutton.cpp EBInit): a typed view.
     struct EbMotion
     {
-        uint32_t motion0; // + 0x00: the first entry's motion number (-1 ends the table; set to -1 by EBInit)
-        uint8_t gap004[0x27C];
+        EbMotionEntry entries[32]; // + 0x00: the motions in order (EBInit ends the table at once: entries[0].motion = -1)
     };
     static_assert(sizeof(EbMotion) == 0x280);
-    static_assert(offsetof(EbMotion, motion0) == 0x0);
+    static_assert(offsetof(EbMotion, entries) == 0x0);
     // the button sequence's motion table (motion, start, end, speed, frames)
     constexpr uint32_t kEbMotion = 0x266B90;
     inline EbMotion &ebMotion(uint8_t *ram) { return *Ptr<EbMotion>{ram, kEbMotion}; }
+
     // </view EbMotion>
+
+    // <view EbKey>
+    // A key of the edit button sequence (eb_key, 28 bytes; at most 64 of them at 0x1D18F70: EBSetKey adds one, EBLoop checks them, EBDraw draws them).
+    struct EbKey
+    {
+        uint32_t frame; // + 0x00: the step it falls on (the motions' frames before the one its time is in, plus its place in that one)
+        uint32_t button; // + 0x04: the button to press (pad bits)
+        uint32_t kind; // + 0x08: its kind (at most 5)
+        uint32_t pressed; // + 0x0C: the buttons pressed for it so far (EBLoop ors the pad's new presses in)
+        uint32_t done; // + 0x10: it was hit (EBLoop sets 1 when the presses match its button)
+        uint32_t passed; // + 0x14: it has gone by (EBLoop sets 1 once now is 48 pixels past it; a passed key without its button fails the sequence)
+        uint32_t ahead; // + 0x18: it is still far ahead (EBLoop clears it each frame, then sets 1 while it is (6 - kind) x 64 - 16 pixels or more ahead)
+    };
+    static_assert(sizeof(EbKey) == 0x1C);
+    static_assert(offsetof(EbKey, frame) == 0x0);
+    static_assert(offsetof(EbKey, button) == 0x4);
+    static_assert(offsetof(EbKey, kind) == 0x8);
+    static_assert(offsetof(EbKey, pressed) == 0xC);
+    static_assert(offsetof(EbKey, done) == 0x10);
+    static_assert(offsetof(EbKey, passed) == 0x14);
+    static_assert(offsetof(EbKey, ahead) == 0x18);
+    constexpr uint32_t kEbKeys = 0x1D18F70; // 64 of them
+    // </view EbKey>
 
     // <view EdEventScript>
     // The town event's script runner (EdEventScript, a CRunScript, 0x1D4A430 in .bss/.data; src/edevent.cpp EdEventMode, src/edrun.cpp): a typed view.
@@ -7784,6 +7871,48 @@ namespace dc::decomp
     static_assert(offsetof(AttachList, weaponId) == 0x2);
     // </view AttachList>
 
+    // <view WeaponData>
+    // A weapon's data (0x4C bytes; GetWeaponData: the weapon's entry in the table at 0x27A6C0, by its number among the
+    // weapons, or 0): what a new weapon starts with (WepDataListToHaveCopy) and its caps.
+    struct WeaponData
+    {
+        uint16_t maxWhp; // + 0x00: its maximum WHp (int16; the new weapon's maxWhp, and its WHp to start)
+        uint16_t attack; // + 0x02: its attack (int16)
+        uint16_t endurance; // + 0x04: its endurance (int16)
+        uint16_t speed; // + 0x06: its speed (int16)
+        uint16_t magic; // + 0x08: its magic (int16)
+        uint8_t owner; // + 0x0A: its character (a signed byte: BtGetWeaponNamePath3 takes the character's first weapon number, 0x26B190 + 4 x it, off the weapon's for its model path)
+        uint8_t gap00B[0x7];
+        uint16_t elementValues[5]; // + 0x12: its five element values (int16; the new weapon's bytes, its element the largest's)
+        uint16_t vsValues[10]; // + 0x1C: its ten values against the monster kinds (int16; the new weapon's bytes)
+        uint16_t expBase; // + 0x30: the ABS its first level up needs (GetWeaponMaxExp)
+        uint16_t expPerLevel; // + 0x32: the ABS each level adds to that (GetWeaponMaxExp)
+        uint8_t gap034[0x4];
+        uint16_t statusFlags; // + 0x38: its status bits (the new weapon's; a default weapon may also get 0x200 or 0x100 by chance)
+        uint8_t gap03A[0x2];
+        uint32_t buildUpBits[2]; // + 0x3C: the weapons it can be built up into (EnableBuildUpModel: bit n of the first for the character's weapon n from 2 to 20, of the second for n - 20 past that)
+        uint16_t attackMax; // + 0x44: its attack's cap (SetLevelUpValue)
+        uint16_t magicMax; // + 0x46: its magic's cap (SetLevelUpValue)
+        uint8_t gap048[0x4];
+    };
+    static_assert(sizeof(WeaponData) == 0x4C);
+    static_assert(offsetof(WeaponData, maxWhp) == 0x0);
+    static_assert(offsetof(WeaponData, attack) == 0x2);
+    static_assert(offsetof(WeaponData, endurance) == 0x4);
+    static_assert(offsetof(WeaponData, speed) == 0x6);
+    static_assert(offsetof(WeaponData, magic) == 0x8);
+    static_assert(offsetof(WeaponData, elementValues) == 0x12);
+    static_assert(offsetof(WeaponData, vsValues) == 0x1C);
+    static_assert(offsetof(WeaponData, expBase) == 0x30);
+    static_assert(offsetof(WeaponData, expPerLevel) == 0x32);
+    static_assert(offsetof(WeaponData, statusFlags) == 0x38);
+    static_assert(offsetof(WeaponData, owner) == 0xA);
+    static_assert(offsetof(WeaponData, buildUpBits) == 0x3C);
+    static_assert(offsetof(WeaponData, attackMax) == 0x44);
+    static_assert(offsetof(WeaponData, magicMax) == 0x46);
+    constexpr uint32_t kWeaponData = 0x27A6C0; // the weapons' entries (GetWeaponData's table)
+    // </view WeaponData>
+
     // <view WeaponHave>
     // a weapon owned (WEAPON_HAVE, 0xF8 bytes: its kind, level, values and status bits); here the equipped one (0x1EA7590 in the dungeon overlay, SetWeaponAttachStatus's argument)
     struct WeaponHave
@@ -8767,15 +8896,21 @@ namespace dc::decomp
     // The bomb item's explosion (CItemBombEffect: five smoke puffs, each with a position, phase, frame count, size, alpha and active flag; src/bombeffect.cpp): a typed view.
     struct CItemBombEffect
     {
-        uint8_t gap000[0x50];
-        uint32_t puffPhase0; // + 0x50: puff 0's phase, 0..3 (an array of 5 ints at +0x50; SetBomb starts it at 2)
-        uint32_t puffPhase1; // + 0x54: puff 1's phase, 0..3 (SetBomb starts it at 1)
-        uint8_t gap058[0x5C];
+        FVector puffPos[5]; // + 0x00: each puff's position (SetBomb copies the bomb's point to all five)
+        uint32_t puffPhase[5]; // + 0x50: each puff's phase, 0..3 (SetBomb clears them, then starts puff 0 at 2 and puff 1 at 1; Step steps a puff by its frame count against 3, 4, 20 and 40)
+        uint32_t puffFrame[5]; // + 0x64: each puff's frame count (SetBomb starts puff i at -3i, so they follow one another; Step counts it up)
+        uint32_t puffSize[5]; // + 0x78: each puff's size (float bits; 20.0 at SetBomb; Step grows it by the phase's step)
+        uint32_t puffAlpha[5]; // + 0x8C: each puff's alpha (float bits; 128.0 at SetBomb; Step recomputes it each phase step)
+        uint32_t puffActive[5]; // + 0xA0: each puff is still shown (1 at SetBomb; Step and Draw test it)
         uint32_t scale; // + 0xB4: the bomb's scale (float bits; SetBomb's argument; Draw sizes the puffs by it)
     };
     static_assert(sizeof(CItemBombEffect) == 0xB8);
-    static_assert(offsetof(CItemBombEffect, puffPhase0) == 0x50);
-    static_assert(offsetof(CItemBombEffect, puffPhase1) == 0x54);
+    static_assert(offsetof(CItemBombEffect, puffPos) == 0x0);
+    static_assert(offsetof(CItemBombEffect, puffPhase) == 0x50);
+    static_assert(offsetof(CItemBombEffect, puffFrame) == 0x64);
+    static_assert(offsetof(CItemBombEffect, puffSize) == 0x78);
+    static_assert(offsetof(CItemBombEffect, puffAlpha) == 0x8C);
+    static_assert(offsetof(CItemBombEffect, puffActive) == 0xA0);
     static_assert(offsetof(CItemBombEffect, scale) == 0xB4);
     // </view CItemBombEffect>
 

@@ -678,32 +678,32 @@ namespace dc::game
         r[5] = {};
         goto test;
     record:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+        r[4].ud[0] = sx(DC_FIELD(EditPartFunction, kind, call.ram, r[16].uw[0]));
         r[3].ud[0] = 2;
         if (r[4].ud[0] != r[3].ud[0])
             goto next;
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
+        r[4].ud[0] = sx(DC_FIELD(EditPartFunction, id, call.ram, r[16].uw[0]));
         r[3].ud[0] = sx(world().edDoorObjects);
         if (r[4].ud[0] != r[3].ud[0])
             goto next;
         r[4] = r[17];
-        f[12] = word(call, r[16].uw[0] + 0x40);
-        f[13] = word(call, r[16].uw[0] + 0x44);
-        f[14] = word(call, r[16].uw[0] + 0x48);
+        f[12] = DC_FIELD(EditPartFunction, point.x, call.ram, r[16].uw[0]);
+        f[13] = DC_FIELD(EditPartFunction, point.y, call.ram, r[16].uw[0]);
+        f[14] = DC_FIELD(EditPartFunction, point.z, call.ram, r[16].uw[0]);
         if (vcall(0x18, 0x19e35c)) // SetPosition
             return;
     placed:
-        f[12] = word(call, r[16].uw[0] + 0x40);
+        f[12] = DC_FIELD(EditPartFunction, point.x, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x111240, 0x19e368)) // fptodp
             return;
     x:
         r[19] = r[2];
-        f[12] = word(call, r[16].uw[0] + 0x44);
+        f[12] = DC_FIELD(EditPartFunction, point.y, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x111240, 0x19e378))
             return;
     y:
         r[18] = r[2];
-        f[12] = word(call, r[16].uw[0] + 0x48);
+        f[12] = DC_FIELD(EditPartFunction, point.z, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x111240, 0x19e388))
             return;
     z:
@@ -715,7 +715,7 @@ namespace dc::game
         if (call.callGuest(8, 0x104698, 0x19e3a4)) // printf
             return;
     printed:
-        f[1] = word(call, r[16].uw[0] + 0x54);
+        f[1] = DC_FIELD(EditPartFunction, dir.y, call.ram, r[16].uw[0]);
         f[0] = gpWord(call, -0x7ed8);
         f[12] = bozo::fadd(call.ctx, f[0], f[1]);
         if (call.callGuest(8, 0x123be0, 0x19e3b8)) // AngleLimit
@@ -2241,27 +2241,27 @@ namespace dc::game
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             r[2].ud[0] = sx(DC_MEMBER(CEditGround, riverParts, call.ram, r[1].uw[0] + 0x5f34));
             r[20].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            r[4].ud[0] = sx(word(call, r[20].uw[0] + 0xdc));
+            r[4].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[20].uw[0]));
             if (r[4].ud[0] == 0)
             {
                 r[2] = {};
             }
             else
             {
-                f[12] = word(call, r[20].uw[0] + 0x10);
-                f[13] = word(call, r[20].uw[0] + 0x14);
-                f[14] = word(call, r[20].uw[0] + 0x18);
+                f[12] = DC_FIELD(CMapParts, positionX, call.ram, r[20].uw[0]);
+                f[13] = DC_FIELD(CMapParts, positionY, call.ram, r[20].uw[0]);
+                f[14] = DC_FIELD(CMapParts, positionZ, call.ram, r[20].uw[0]);
                 if (call.callGuest(8, 0x127e80, 0x1a0f08)) // CFrame::SetPosition
                     return;
             L1a0f08:
-                r[4].ud[0] = sx(word(call, r[20].uw[0] + 0xdc));
-                f[12] = word(call, r[20].uw[0] + 0x60);
-                f[13] = word(call, r[20].uw[0] + 0x64);
-                f[14] = word(call, r[20].uw[0] + 0x68);
+                r[4].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[20].uw[0]));
+                f[12] = DC_FIELD(CMapParts, rotationX, call.ram, r[20].uw[0]);
+                f[13] = DC_FIELD(CMapParts, rotationY, call.ram, r[20].uw[0]);
+                f[14] = DC_FIELD(CMapParts, rotationZ, call.ram, r[20].uw[0]);
                 if (call.callGuest(8, 0x128dc0, 0x1a0f20)) // CFrame::SetRotation
                     return;
             L1a0f20:
-                r[2].ud[0] = sx(word(call, r[20].uw[0] + 0xdc));
+                r[2].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[20].uw[0]));
             }
             DC_MEMBER(CMapParts, collisionFrame2, call.ram, r[18].uw[0] + 0xdc) = r[2].uw[0];
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);

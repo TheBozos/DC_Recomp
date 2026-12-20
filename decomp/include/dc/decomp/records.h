@@ -3634,7 +3634,14 @@ namespace dc::decomp
         uint32_t seStop; // + 0x5E0: 1 when the sound effect is to be stopped (cleared once done)
         uint32_t musicFadeOut; // + 0x5E4: the music's fade-out time (non-zero asks it; cleared once done; the title's fade request too)
         uint32_t scriptSize; // + 0x5E8: the script's size in bytes (LoadFile's size output; CScript::SkipSpace stops at it)
-        uint8_t gap5EC[0xDD14];
+        uint8_t gap5EC[0xDAD4]; // the script's text from + 0x600 (LoadFile reads it there)
+        uint32_t text; // + 0xE0C0: the script text's address (this + 0x600, set by Load; Step and CheckScript read from it)
+        uint32_t textPos; // + 0xE0C4: the read position in the text (0 at Load; SkipSpace and CheckScript move it on; -1 at its end)
+        uint32_t arg0; // + 0xE0C8: the command's first argument (float bits; CheckArg parses up to 128 from + 0xE0C8, Load zeroes them): an entry number for most commands
+        uint32_t arg1; // + 0xE0CC: the command's second argument (float bits)
+        uint32_t arg2; // + 0xE0D0: the command's third argument (float bits)
+        uint32_t arg3; // + 0xE0D4: the command's fourth argument (float bits)
+        uint8_t gapE0D8[0x228]; // the rest of the 128 arguments
     };
     static_assert(sizeof(CScript) == 0xE300);
     static_assert(offsetof(CScript, step) == 0x0);
@@ -3703,6 +3710,12 @@ namespace dc::decomp
     static_assert(offsetof(CScript, seStop) == 0x5E0);
     static_assert(offsetof(CScript, musicFadeOut) == 0x5E4);
     static_assert(offsetof(CScript, scriptSize) == 0x5E8);
+    static_assert(offsetof(CScript, text) == 0xE0C0);
+    static_assert(offsetof(CScript, textPos) == 0xE0C4);
+    static_assert(offsetof(CScript, arg0) == 0xE0C8);
+    static_assert(offsetof(CScript, arg1) == 0xE0CC);
+    static_assert(offsetof(CScript, arg2) == 0xE0D0);
+    static_assert(offsetof(CScript, arg3) == 0xE0D4);
     // the opening's script (its steps, acts, motions, subtitles and sound requests)
     constexpr uint32_t kOpScript = 0x1DE1B00;
     inline CScript &opScript(uint8_t *ram) { return *Ptr<CScript>{ram, kOpScript}; }
@@ -4045,13 +4058,15 @@ namespace dc::decomp
     struct CShotEffect
     {
         uint32_t shotData; // + 0x00: the effect's BT_SHOT_EFFECT record (a pointer; Entry and Entry2 store their first argument, only when it is 0; 0 from Initialize = no effect: Draw draws nothing, Set prints an error; SetAttribute writes the record's + 0x40)
-        uint8_t gap004[0xAC];
-        uint32_t charaVtable; // + 0xB0: the vtable pointer of the CCharacter at +0x10 (CCharacter's, 0x2A12B0), set by the static constructor
-        uint8_t gap0B4[0xA0AC];
+        uint8_t gap004[0xC];
+        CCharacter chara; // + 0x10: the effect's own character (its vtable, CCharacter's 0x2A12B0, set by the static constructor)
+        CCharacter charas[8]; // + 0x11C0: eight more characters (the effect's parts)
+        uint8_t gap9F40[0x220];
     };
     static_assert(sizeof(CShotEffect) == 0xA160);
     static_assert(offsetof(CShotEffect, shotData) == 0x0);
-    static_assert(offsetof(CShotEffect, charaVtable) == 0xB0);
+    static_assert(offsetof(CShotEffect, chara) == 0x10);
+    static_assert(offsetof(CShotEffect, charas) == 0x11C0);
     // the dungeon's main character's shot effect (CharaMainEffect)
     constexpr uint32_t kCharaMainEffect = 0x1E8DA60;
     inline CShotEffect &charaMainEffect(uint8_t *ram) { return *Ptr<CShotEffect>{ram, kCharaMainEffect}; }

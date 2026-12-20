@@ -1035,7 +1035,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157010, 0x1dc376c)) // __ct__7CObjectFf
             return;
     L1dc376c:
-        charaMainEffect(call.ram).charaVtable = 0x2a12b0;
+        charaMainEffect(call.ram).chara.vtable = 0x2a12b0;
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e8db4c;
         r[5] = {};
@@ -1095,7 +1095,7 @@ namespace dc::game
         if (call.callGuest(8, 0x157010, 0x1dc3854)) // __ct__7CObjectFf
             return;
     L1dc3854:
-        charaMainEffectCrash(call.ram).charaVtable = 0x2a12b0;
+        charaMainEffectCrash(call.ram).chara.vtable = 0x2a12b0;
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e97cac;
         r[5] = {};

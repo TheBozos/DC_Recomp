@@ -2454,7 +2454,7 @@ namespace dc::game
                 return;
         L1acd20:
             r[4].ud[0] = sx(r[20].uw[0] + 0x10);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CShotEffect, charaVtable, call.ram, r[20].uw[0]) + 0xc4));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CShotEffect, chara.vtable, call.ram, r[20].uw[0]) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1acd34))
                 return;
         L1acd34:
@@ -2467,7 +2467,7 @@ namespace dc::game
             r[9] = r[18];
             r[10].ud[0] = 1;
             r[11].ud[0] = 0x10;
-            r[25].ud[0] = sx(word(call, DC_FIELD(CShotEffect, charaVtable, call.ram, r[20].uw[0]) + 0xc0));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CShotEffect, chara.vtable, call.ram, r[20].uw[0]) + 0xc0));
             if (call.callGuest(8, r[25].uw[0], 0x1acd6c))
                 return;
         L1acd6c:
@@ -2487,22 +2487,22 @@ namespace dc::game
                     return;
             L1acda0:
                 r[3] = r[23];
-                word(call, r[3].uw[0] + 0x1270) = word(call, r[20].uw[0] + 0xc0);
-                word(call, r[3].uw[0] + 0x1274) = word(call, r[20].uw[0] + 0xc4);
-                word(call, r[3].uw[0] + 0x1278) = word(call, r[20].uw[0] + 0xc8);
+                word(call, r[3].uw[0] + 0x1270) = DC_FIELD(CShotEffect, chara.bodyRadius, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1274) = DC_FIELD(CShotEffect, chara.shopTalkScale, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1278) = DC_FIELD(CShotEffect, chara.bodySizeC, call.ram, r[20].uw[0]);
                 r[16].ud[0] = sx(r[3].uw[0] + 0x127c);
-                word(call, r[3].uw[0] + 0x127c) = word(call, r[20].uw[0] + 0xcc);
-                word(call, r[3].uw[0] + 0x1280) = word(call, r[20].uw[0] + 0xd0);
-                f[3] = word(call, r[20].uw[0] + 0xd4);
-                f[2] = word(call, r[20].uw[0] + 0xd8);
-                f[1] = word(call, r[20].uw[0] + 0xdc);
-                f[0] = word(call, r[20].uw[0] + 0xe0);
+                word(call, r[3].uw[0] + 0x127c) = DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1280) = DC_FIELD(CShotEffect, chara.partFrame, call.ram, r[20].uw[0]);
+                f[3] = DC_FIELD(CShotEffect, chara.texName0, call.ram, r[20].uw[0]);
+                f[2] = DC_FIELD(CShotEffect, chara.texName1, call.ram, r[20].uw[0]);
+                f[1] = DC_FIELD(CShotEffect, chara.texName2, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.texName3, call.ram, r[20].uw[0]);
                 word(call, r[3].uw[0] + 0x1284) = f[3];
                 word(call, r[3].uw[0] + 0x1288) = f[2];
                 word(call, r[3].uw[0] + 0x128c) = f[1];
                 word(call, r[3].uw[0] + 0x1290) = f[0];
-                word(call, r[3].uw[0] + 0x1294) = word(call, r[20].uw[0] + 0xe4);
-                r[2].ud[0] = sx(word(call, r[20].uw[0] + 0xe8));
+                word(call, r[3].uw[0] + 0x1294) = DC_FIELD(CShotEffect, chara.infoCopy, call.ram, r[20].uw[0]);
+                r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.infoSize, call.ram, r[20].uw[0]));
                 word(call, r[3].uw[0] + 0x1298) = r[2].uw[0];
                 r[6].ud[0] = sx(r[20].uw[0] + 0xec);
                 r[5].ud[0] = sx(r[3].uw[0] + 0x129c);
@@ -2523,8 +2523,8 @@ namespace dc::game
                         return;
                 }
                 r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                word(call, r[3].uw[0] + 0x148c) = word(call, r[20].uw[0] + 0x2dc);
-                r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x2e0));
+                word(call, r[3].uw[0] + 0x148c) = DC_FIELD(CShotEffect, chara.frameData, call.ram, r[20].uw[0]);
+                r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.shadowFrameData, call.ram, r[20].uw[0]));
                 word(call, r[3].uw[0] + 0x1490) = r[2].uw[0];
                 r[6].ud[0] = sx(r[20].uw[0] + 0x2f0);
                 r[5].ud[0] = sx(r[3].uw[0] + 0x14a0);
@@ -2570,7 +2570,7 @@ namespace dc::game
                 for (;;)
                 {
                 L1aceb8:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(CShotEffect, chara.motionKeyStart, call.ram, r[6].uw[0]));
                     r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
                     r[6].ud[0] = sx(r[6].uw[0] + 0x8);
                     r[4].ud[0] = sx(r[4].uw[0] - 0x1);
@@ -2589,7 +2589,7 @@ namespace dc::game
                 for (;;)
                 {
                 L1aceec:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(CShotEffect, chara.motionKeyEnd, call.ram, r[6].uw[0]));
                     r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
                     r[6].ud[0] = sx(r[6].uw[0] + 0x8);
                     r[4].ud[0] = sx(r[4].uw[0] - 0x1);
@@ -2646,7 +2646,7 @@ namespace dc::game
                 for (;;)
                 {
                 L1acf8c:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
+                    r[4].ud[0] = sx(DC_MEMBER(CShotEffect, chara.motionTypes, call.ram, r[7].uw[0]));
                     r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
                     r[7].ud[0] = sx(r[7].uw[0] + 0x8);
                     r[5].ud[0] = sx(r[5].uw[0] - 0x1);
@@ -2665,7 +2665,7 @@ namespace dc::game
                 for (;;)
                 {
                 L1acfc0:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
+                    r[4].ud[0] = sx(DC_MEMBER(CShotEffect, chara.shadowMotionTypes, call.ram, r[7].uw[0]));
                     r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
                     r[7].ud[0] = sx(r[7].uw[0] + 0x8);
                     r[5].ud[0] = sx(r[5].uw[0] - 0x1);
@@ -2678,13 +2678,13 @@ namespace dc::game
                         return;
                 }
                 r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                word(call, r[4].uw[0] + 0x1e20) = word(call, r[20].uw[0] + 0xc70);
-                word(call, r[4].uw[0] + 0x1e24) = word(call, r[20].uw[0] + 0xc74);
-                word(call, r[4].uw[0] + 0x1e28) = word(call, r[20].uw[0] + 0xc78);
-                f[0] = word(call, r[20].uw[0] + 0xc7c);
+                word(call, r[4].uw[0] + 0x1e20) = DC_FIELD(CShotEffect, chara.motionOverride, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1e24) = DC_FIELD(CShotEffect, chara.motionFlags, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1e28) = DC_FIELD(CShotEffect, chara.motionNo, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.wordC6C, call.ram, r[20].uw[0]);
                 word(call, r[4].uw[0] + 0x1e2c) = f[0];
-                word(call, r[4].uw[0] + 0x1e30) = word(call, r[20].uw[0] + 0xc80);
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + 0xc84));
+                word(call, r[4].uw[0] + 0x1e30) = DC_FIELD(CShotEffect, chara.motionState, call.ram, r[20].uw[0]);
+                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.cloths, call.ram, r[20].uw[0]));
                 word(call, r[4].uw[0] + 0x1e34) = r[3].uw[0];
                 r[7].ud[0] = sx(r[20].uw[0] + 0xc88);
                 r[6].ud[0] = sx(r[4].uw[0] + 0x1e38);
@@ -2705,9 +2705,9 @@ namespace dc::game
                         return;
                 }
                 r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                word(call, r[4].uw[0] + 0x1e58) = word(call, r[20].uw[0] + 0xca8);
-                word(call, r[4].uw[0] + 0x1e5c) = word(call, r[20].uw[0] + 0xcac);
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + 0xcb0));
+                word(call, r[4].uw[0] + 0x1e58) = DC_FIELD(CShotEffect, chara.clothWind, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1e5c) = DC_FIELD(CShotEffect, chara.lightDim, call.ram, r[20].uw[0]);
+                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.tintTarget, call.ram, r[20].uw[0]));
                 word(call, r[4].uw[0] + 0x1e60) = r[3].uw[0];
                 r[7].ud[0] = sx(r[20].uw[0] + 0xcc0);
                 r[6].ud[0] = sx(r[4].uw[0] + 0x1e70);
@@ -2728,24 +2728,24 @@ namespace dc::game
                         return;
                 }
                 r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                f[2] = word(call, r[20].uw[0] + 0xce4);
-                f[1] = word(call, r[20].uw[0] + 0xce8);
-                f[0] = word(call, r[20].uw[0] + 0xcec);
-                word(call, r[3].uw[0] + 0x1e90) = word(call, r[20].uw[0] + 0xce0);
+                f[2] = DC_FIELD(CShotEffect, chara.tintG, call.ram, r[20].uw[0]);
+                f[1] = DC_FIELD(CShotEffect, chara.tintB, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.tintW, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1e90) = DC_FIELD(CShotEffect, chara.tintR, call.ram, r[20].uw[0]);
                 word(call, r[3].uw[0] + 0x1e94) = f[2];
                 word(call, r[3].uw[0] + 0x1e98) = f[1];
                 word(call, r[3].uw[0] + 0x1e9c) = f[0];
-                f[2] = word(call, r[20].uw[0] + 0xcf4);
-                f[1] = word(call, r[20].uw[0] + 0xcf8);
-                f[0] = word(call, r[20].uw[0] + 0xcfc);
-                word(call, r[3].uw[0] + 0x1ea0) = word(call, r[20].uw[0] + 0xcf0);
+                f[2] = DC_FIELD(CShotEffect, chara.ambientAddG, call.ram, r[20].uw[0]);
+                f[1] = DC_FIELD(CShotEffect, chara.ambientAddB, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.ambientAlpha, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1ea0) = DC_FIELD(CShotEffect, chara.ambientAddR, call.ram, r[20].uw[0]);
                 word(call, r[3].uw[0] + 0x1ea4) = f[2];
                 word(call, r[3].uw[0] + 0x1ea8) = f[1];
                 word(call, r[3].uw[0] + 0x1eac) = f[0];
-                f[3] = word(call, r[20].uw[0] + 0xd00);
-                f[2] = word(call, r[20].uw[0] + 0xd04);
-                f[1] = word(call, r[20].uw[0] + 0xd08);
-                f[0] = word(call, r[20].uw[0] + 0xd0c);
+                f[3] = DC_FIELD(CShotEffect, chara.lightScale, call.ram, r[20].uw[0]);
+                f[2] = DC_FIELD(CShotEffect, chara.wordCF4, call.ram, r[20].uw[0]);
+                f[1] = DC_FIELD(CShotEffect, chara.wordCF8, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.lightScaleMin, call.ram, r[20].uw[0]);
                 word(call, r[3].uw[0] + 0x1eb0) = f[3];
                 word(call, r[3].uw[0] + 0x1eb4) = f[2];
                 word(call, r[3].uw[0] + 0x1eb8) = f[1];
@@ -2788,10 +2788,10 @@ namespace dc::game
                         return;
                 }
                 r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                word(call, r[4].uw[0] + 0x1f98) = word(call, r[20].uw[0] + 0xde8);
-                word(call, r[4].uw[0] + 0x1f9c) = word(call, r[20].uw[0] + 0xdec);
-                word(call, r[4].uw[0] + 0x1fa0) = word(call, r[20].uw[0] + 0xdf0);
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + 0xdf4));
+                word(call, r[4].uw[0] + 0x1f98) = DC_FIELD(CShotEffect, chara.footSoundId, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1f9c) = DC_FIELD(CShotEffect, chara.footSoundOn, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1fa0) = DC_FIELD(CShotEffect, chara.footSoundWait, call.ram, r[20].uw[0]);
+                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.eventsOn, call.ram, r[20].uw[0]));
                 word(call, r[4].uw[0] + 0x1fa4) = r[3].uw[0];
                 r[7].ud[0] = sx(r[20].uw[0] + 0xdf8);
                 r[6].ud[0] = sx(r[4].uw[0] + 0x1fa8);
@@ -2832,7 +2832,7 @@ namespace dc::game
                 }
                 r[3].ud[0] = sx(r[23].uw[0] + 0x14a0);
                 word(call, r[2].uw[0]) = r[3].uw[0];
-                r[4].ud[0] = sx(word(call, r[20].uw[0] + 0xcc));
+                r[4].ud[0] = sx(DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[20].uw[0]));
                 r[5] = r[18];
                 if (call.callGuest(8, 0x127610, 0x1ad1fc)) // CopyFrameVu1
                     return;
@@ -2917,7 +2917,7 @@ namespace dc::game
             r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
             word(call, r[1].uw[0] - 0x5eac) = r[16].uw[0];
             r[4].ud[0] = sx(r[20].uw[0] + 0x10);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CShotEffect, charaVtable, call.ram, r[20].uw[0]) + 0xc4));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CShotEffect, chara.vtable, call.ram, r[20].uw[0]) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1ad2f0))
                 return;
         L1ad2f0:
@@ -2929,7 +2929,7 @@ namespace dc::game
             r[9] = r[18];
             r[10].ud[0] = 1;
             r[11].ud[0] = 0x10;
-            r[25].ud[0] = sx(word(call, DC_FIELD(CShotEffect, charaVtable, call.ram, r[20].uw[0]) + 0xc0));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CShotEffect, chara.vtable, call.ram, r[20].uw[0]) + 0xc0));
             if (call.callGuest(8, r[25].uw[0], 0x1ad320))
                 return;
         L1ad320:
@@ -2949,22 +2949,22 @@ namespace dc::game
                     return;
             L1ad354:
                 r[3] = r[23];
-                word(call, r[3].uw[0] + 0x1270) = word(call, r[20].uw[0] + 0xc0);
-                word(call, r[3].uw[0] + 0x1274) = word(call, r[20].uw[0] + 0xc4);
-                word(call, r[3].uw[0] + 0x1278) = word(call, r[20].uw[0] + 0xc8);
+                word(call, r[3].uw[0] + 0x1270) = DC_FIELD(CShotEffect, chara.bodyRadius, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1274) = DC_FIELD(CShotEffect, chara.shopTalkScale, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1278) = DC_FIELD(CShotEffect, chara.bodySizeC, call.ram, r[20].uw[0]);
                 r[16].ud[0] = sx(r[3].uw[0] + 0x127c);
-                word(call, r[3].uw[0] + 0x127c) = word(call, r[20].uw[0] + 0xcc);
-                word(call, r[3].uw[0] + 0x1280) = word(call, r[20].uw[0] + 0xd0);
-                f[3] = word(call, r[20].uw[0] + 0xd4);
-                f[2] = word(call, r[20].uw[0] + 0xd8);
-                f[1] = word(call, r[20].uw[0] + 0xdc);
-                f[0] = word(call, r[20].uw[0] + 0xe0);
+                word(call, r[3].uw[0] + 0x127c) = DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1280) = DC_FIELD(CShotEffect, chara.partFrame, call.ram, r[20].uw[0]);
+                f[3] = DC_FIELD(CShotEffect, chara.texName0, call.ram, r[20].uw[0]);
+                f[2] = DC_FIELD(CShotEffect, chara.texName1, call.ram, r[20].uw[0]);
+                f[1] = DC_FIELD(CShotEffect, chara.texName2, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.texName3, call.ram, r[20].uw[0]);
                 word(call, r[3].uw[0] + 0x1284) = f[3];
                 word(call, r[3].uw[0] + 0x1288) = f[2];
                 word(call, r[3].uw[0] + 0x128c) = f[1];
                 word(call, r[3].uw[0] + 0x1290) = f[0];
-                word(call, r[3].uw[0] + 0x1294) = word(call, r[20].uw[0] + 0xe4);
-                r[2].ud[0] = sx(word(call, r[20].uw[0] + 0xe8));
+                word(call, r[3].uw[0] + 0x1294) = DC_FIELD(CShotEffect, chara.infoCopy, call.ram, r[20].uw[0]);
+                r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.infoSize, call.ram, r[20].uw[0]));
                 word(call, r[3].uw[0] + 0x1298) = r[2].uw[0];
                 r[6].ud[0] = sx(r[20].uw[0] + 0xec);
                 r[5].ud[0] = sx(r[3].uw[0] + 0x129c);
@@ -2985,8 +2985,8 @@ namespace dc::game
                         return;
                 }
                 r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                word(call, r[3].uw[0] + 0x148c) = word(call, r[20].uw[0] + 0x2dc);
-                r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x2e0));
+                word(call, r[3].uw[0] + 0x148c) = DC_FIELD(CShotEffect, chara.frameData, call.ram, r[20].uw[0]);
+                r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.shadowFrameData, call.ram, r[20].uw[0]));
                 word(call, r[3].uw[0] + 0x1490) = r[2].uw[0];
                 r[6].ud[0] = sx(r[20].uw[0] + 0x2f0);
                 r[5].ud[0] = sx(r[3].uw[0] + 0x14a0);
@@ -3032,7 +3032,7 @@ namespace dc::game
                 for (;;)
                 {
                 L1ad46c:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(CShotEffect, chara.motionKeyStart, call.ram, r[6].uw[0]));
                     r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
                     r[6].ud[0] = sx(r[6].uw[0] + 0x8);
                     r[4].ud[0] = sx(r[4].uw[0] - 0x1);
@@ -3051,7 +3051,7 @@ namespace dc::game
                 for (;;)
                 {
                 L1ad4a0:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(CShotEffect, chara.motionKeyEnd, call.ram, r[6].uw[0]));
                     r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
                     r[6].ud[0] = sx(r[6].uw[0] + 0x8);
                     r[4].ud[0] = sx(r[4].uw[0] - 0x1);
@@ -3108,7 +3108,7 @@ namespace dc::game
                 for (;;)
                 {
                 L1ad540:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
+                    r[4].ud[0] = sx(DC_MEMBER(CShotEffect, chara.motionTypes, call.ram, r[7].uw[0]));
                     r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
                     r[7].ud[0] = sx(r[7].uw[0] + 0x8);
                     r[5].ud[0] = sx(r[5].uw[0] - 0x1);
@@ -3127,7 +3127,7 @@ namespace dc::game
                 for (;;)
                 {
                 L1ad574:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
+                    r[4].ud[0] = sx(DC_MEMBER(CShotEffect, chara.shadowMotionTypes, call.ram, r[7].uw[0]));
                     r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
                     r[7].ud[0] = sx(r[7].uw[0] + 0x8);
                     r[5].ud[0] = sx(r[5].uw[0] - 0x1);
@@ -3140,13 +3140,13 @@ namespace dc::game
                         return;
                 }
                 r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                word(call, r[4].uw[0] + 0x1e20) = word(call, r[20].uw[0] + 0xc70);
-                word(call, r[4].uw[0] + 0x1e24) = word(call, r[20].uw[0] + 0xc74);
-                word(call, r[4].uw[0] + 0x1e28) = word(call, r[20].uw[0] + 0xc78);
-                f[0] = word(call, r[20].uw[0] + 0xc7c);
+                word(call, r[4].uw[0] + 0x1e20) = DC_FIELD(CShotEffect, chara.motionOverride, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1e24) = DC_FIELD(CShotEffect, chara.motionFlags, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1e28) = DC_FIELD(CShotEffect, chara.motionNo, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.wordC6C, call.ram, r[20].uw[0]);
                 word(call, r[4].uw[0] + 0x1e2c) = f[0];
-                word(call, r[4].uw[0] + 0x1e30) = word(call, r[20].uw[0] + 0xc80);
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + 0xc84));
+                word(call, r[4].uw[0] + 0x1e30) = DC_FIELD(CShotEffect, chara.motionState, call.ram, r[20].uw[0]);
+                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.cloths, call.ram, r[20].uw[0]));
                 word(call, r[4].uw[0] + 0x1e34) = r[3].uw[0];
                 r[7].ud[0] = sx(r[20].uw[0] + 0xc88);
                 r[6].ud[0] = sx(r[4].uw[0] + 0x1e38);
@@ -3167,9 +3167,9 @@ namespace dc::game
                         return;
                 }
                 r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                word(call, r[4].uw[0] + 0x1e58) = word(call, r[20].uw[0] + 0xca8);
-                word(call, r[4].uw[0] + 0x1e5c) = word(call, r[20].uw[0] + 0xcac);
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + 0xcb0));
+                word(call, r[4].uw[0] + 0x1e58) = DC_FIELD(CShotEffect, chara.clothWind, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1e5c) = DC_FIELD(CShotEffect, chara.lightDim, call.ram, r[20].uw[0]);
+                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.tintTarget, call.ram, r[20].uw[0]));
                 word(call, r[4].uw[0] + 0x1e60) = r[3].uw[0];
                 r[7].ud[0] = sx(r[20].uw[0] + 0xcc0);
                 r[6].ud[0] = sx(r[4].uw[0] + 0x1e70);
@@ -3190,24 +3190,24 @@ namespace dc::game
                         return;
                 }
                 r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                f[2] = word(call, r[20].uw[0] + 0xce4);
-                f[1] = word(call, r[20].uw[0] + 0xce8);
-                f[0] = word(call, r[20].uw[0] + 0xcec);
-                word(call, r[3].uw[0] + 0x1e90) = word(call, r[20].uw[0] + 0xce0);
+                f[2] = DC_FIELD(CShotEffect, chara.tintG, call.ram, r[20].uw[0]);
+                f[1] = DC_FIELD(CShotEffect, chara.tintB, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.tintW, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1e90) = DC_FIELD(CShotEffect, chara.tintR, call.ram, r[20].uw[0]);
                 word(call, r[3].uw[0] + 0x1e94) = f[2];
                 word(call, r[3].uw[0] + 0x1e98) = f[1];
                 word(call, r[3].uw[0] + 0x1e9c) = f[0];
-                f[2] = word(call, r[20].uw[0] + 0xcf4);
-                f[1] = word(call, r[20].uw[0] + 0xcf8);
-                f[0] = word(call, r[20].uw[0] + 0xcfc);
-                word(call, r[3].uw[0] + 0x1ea0) = word(call, r[20].uw[0] + 0xcf0);
+                f[2] = DC_FIELD(CShotEffect, chara.ambientAddG, call.ram, r[20].uw[0]);
+                f[1] = DC_FIELD(CShotEffect, chara.ambientAddB, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.ambientAlpha, call.ram, r[20].uw[0]);
+                word(call, r[3].uw[0] + 0x1ea0) = DC_FIELD(CShotEffect, chara.ambientAddR, call.ram, r[20].uw[0]);
                 word(call, r[3].uw[0] + 0x1ea4) = f[2];
                 word(call, r[3].uw[0] + 0x1ea8) = f[1];
                 word(call, r[3].uw[0] + 0x1eac) = f[0];
-                f[3] = word(call, r[20].uw[0] + 0xd00);
-                f[2] = word(call, r[20].uw[0] + 0xd04);
-                f[1] = word(call, r[20].uw[0] + 0xd08);
-                f[0] = word(call, r[20].uw[0] + 0xd0c);
+                f[3] = DC_FIELD(CShotEffect, chara.lightScale, call.ram, r[20].uw[0]);
+                f[2] = DC_FIELD(CShotEffect, chara.wordCF4, call.ram, r[20].uw[0]);
+                f[1] = DC_FIELD(CShotEffect, chara.wordCF8, call.ram, r[20].uw[0]);
+                f[0] = DC_FIELD(CShotEffect, chara.lightScaleMin, call.ram, r[20].uw[0]);
                 word(call, r[3].uw[0] + 0x1eb0) = f[3];
                 word(call, r[3].uw[0] + 0x1eb4) = f[2];
                 word(call, r[3].uw[0] + 0x1eb8) = f[1];
@@ -3250,10 +3250,10 @@ namespace dc::game
                         return;
                 }
                 r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                word(call, r[4].uw[0] + 0x1f98) = word(call, r[20].uw[0] + 0xde8);
-                word(call, r[4].uw[0] + 0x1f9c) = word(call, r[20].uw[0] + 0xdec);
-                word(call, r[4].uw[0] + 0x1fa0) = word(call, r[20].uw[0] + 0xdf0);
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + 0xdf4));
+                word(call, r[4].uw[0] + 0x1f98) = DC_FIELD(CShotEffect, chara.footSoundId, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1f9c) = DC_FIELD(CShotEffect, chara.footSoundOn, call.ram, r[20].uw[0]);
+                word(call, r[4].uw[0] + 0x1fa0) = DC_FIELD(CShotEffect, chara.footSoundWait, call.ram, r[20].uw[0]);
+                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.eventsOn, call.ram, r[20].uw[0]));
                 word(call, r[4].uw[0] + 0x1fa4) = r[3].uw[0];
                 r[7].ud[0] = sx(r[20].uw[0] + 0xdf8);
                 r[6].ud[0] = sx(r[4].uw[0] + 0x1fa8);
@@ -3294,7 +3294,7 @@ namespace dc::game
                 }
                 r[3].ud[0] = sx(r[23].uw[0] + 0x14a0);
                 word(call, r[2].uw[0]) = r[3].uw[0];
-                r[4].ud[0] = sx(word(call, r[20].uw[0] + 0xcc));
+                r[4].ud[0] = sx(DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[20].uw[0]));
                 r[5] = r[18];
                 if (call.callGuest(8, 0x127610, 0x1ad7b0)) // CopyFrameVu1
                     return;
@@ -3367,22 +3367,22 @@ namespace dc::game
                 return;
         L1ad868:
             r[3] = r[18];
-            word(call, r[3].uw[0] + 0x1270) = word(call, r[22].uw[0] + 0xc0);
-            word(call, r[3].uw[0] + 0x1274) = word(call, r[22].uw[0] + 0xc4);
-            word(call, r[3].uw[0] + 0x1278) = word(call, r[22].uw[0] + 0xc8);
+            word(call, r[3].uw[0] + 0x1270) = DC_FIELD(CShotEffect, chara.bodyRadius, call.ram, r[22].uw[0]);
+            word(call, r[3].uw[0] + 0x1274) = DC_FIELD(CShotEffect, chara.shopTalkScale, call.ram, r[22].uw[0]);
+            word(call, r[3].uw[0] + 0x1278) = DC_FIELD(CShotEffect, chara.bodySizeC, call.ram, r[22].uw[0]);
             r[19].ud[0] = sx(r[3].uw[0] + 0x127c);
-            word(call, r[3].uw[0] + 0x127c) = word(call, r[22].uw[0] + 0xcc);
-            word(call, r[3].uw[0] + 0x1280) = word(call, r[22].uw[0] + 0xd0);
-            f[3] = word(call, r[22].uw[0] + 0xd4);
-            f[2] = word(call, r[22].uw[0] + 0xd8);
-            f[1] = word(call, r[22].uw[0] + 0xdc);
-            f[0] = word(call, r[22].uw[0] + 0xe0);
+            word(call, r[3].uw[0] + 0x127c) = DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[22].uw[0]);
+            word(call, r[3].uw[0] + 0x1280) = DC_FIELD(CShotEffect, chara.partFrame, call.ram, r[22].uw[0]);
+            f[3] = DC_FIELD(CShotEffect, chara.texName0, call.ram, r[22].uw[0]);
+            f[2] = DC_FIELD(CShotEffect, chara.texName1, call.ram, r[22].uw[0]);
+            f[1] = DC_FIELD(CShotEffect, chara.texName2, call.ram, r[22].uw[0]);
+            f[0] = DC_FIELD(CShotEffect, chara.texName3, call.ram, r[22].uw[0]);
             word(call, r[3].uw[0] + 0x1284) = f[3];
             word(call, r[3].uw[0] + 0x1288) = f[2];
             word(call, r[3].uw[0] + 0x128c) = f[1];
             word(call, r[3].uw[0] + 0x1290) = f[0];
-            word(call, r[3].uw[0] + 0x1294) = word(call, r[22].uw[0] + 0xe4);
-            r[2].ud[0] = sx(word(call, r[22].uw[0] + 0xe8));
+            word(call, r[3].uw[0] + 0x1294) = DC_FIELD(CShotEffect, chara.infoCopy, call.ram, r[22].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.infoSize, call.ram, r[22].uw[0]));
             word(call, r[3].uw[0] + 0x1298) = r[2].uw[0];
             r[6].ud[0] = sx(r[22].uw[0] + 0xec);
             r[5].ud[0] = sx(r[3].uw[0] + 0x129c);
@@ -3403,8 +3403,8 @@ namespace dc::game
                     return;
             }
             r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            word(call, r[3].uw[0] + 0x148c) = word(call, r[22].uw[0] + 0x2dc);
-            r[2].ud[0] = sx(word(call, r[22].uw[0] + 0x2e0));
+            word(call, r[3].uw[0] + 0x148c) = DC_FIELD(CShotEffect, chara.frameData, call.ram, r[22].uw[0]);
+            r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.shadowFrameData, call.ram, r[22].uw[0]));
             word(call, r[3].uw[0] + 0x1490) = r[2].uw[0];
             r[6].ud[0] = sx(r[22].uw[0] + 0x2f0);
             r[5].ud[0] = sx(r[3].uw[0] + 0x14a0);
@@ -3450,7 +3450,7 @@ namespace dc::game
             for (;;)
             {
             L1ad980:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                r[3].ud[0] = sx(DC_MEMBER(CShotEffect, chara.motionKeyStart, call.ram, r[6].uw[0]));
                 r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
                 r[6].ud[0] = sx(r[6].uw[0] + 0x8);
                 r[4].ud[0] = sx(r[4].uw[0] - 0x1);
@@ -3469,7 +3469,7 @@ namespace dc::game
             for (;;)
             {
             L1ad9b4:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                r[3].ud[0] = sx(DC_MEMBER(CShotEffect, chara.motionKeyEnd, call.ram, r[6].uw[0]));
                 r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
                 r[6].ud[0] = sx(r[6].uw[0] + 0x8);
                 r[4].ud[0] = sx(r[4].uw[0] - 0x1);
@@ -3526,7 +3526,7 @@ namespace dc::game
             for (;;)
             {
             L1ada54:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
+                r[4].ud[0] = sx(DC_MEMBER(CShotEffect, chara.motionTypes, call.ram, r[7].uw[0]));
                 r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
                 r[7].ud[0] = sx(r[7].uw[0] + 0x8);
                 r[5].ud[0] = sx(r[5].uw[0] - 0x1);
@@ -3545,7 +3545,7 @@ namespace dc::game
             for (;;)
             {
             L1ada88:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
+                r[4].ud[0] = sx(DC_MEMBER(CShotEffect, chara.shadowMotionTypes, call.ram, r[7].uw[0]));
                 r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
                 r[7].ud[0] = sx(r[7].uw[0] + 0x8);
                 r[5].ud[0] = sx(r[5].uw[0] - 0x1);
@@ -3558,13 +3558,13 @@ namespace dc::game
                     return;
             }
             r[4].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            word(call, r[4].uw[0] + 0x1e20) = word(call, r[22].uw[0] + 0xc70);
-            word(call, r[4].uw[0] + 0x1e24) = word(call, r[22].uw[0] + 0xc74);
-            word(call, r[4].uw[0] + 0x1e28) = word(call, r[22].uw[0] + 0xc78);
-            f[0] = word(call, r[22].uw[0] + 0xc7c);
+            word(call, r[4].uw[0] + 0x1e20) = DC_FIELD(CShotEffect, chara.motionOverride, call.ram, r[22].uw[0]);
+            word(call, r[4].uw[0] + 0x1e24) = DC_FIELD(CShotEffect, chara.motionFlags, call.ram, r[22].uw[0]);
+            word(call, r[4].uw[0] + 0x1e28) = DC_FIELD(CShotEffect, chara.motionNo, call.ram, r[22].uw[0]);
+            f[0] = DC_FIELD(CShotEffect, chara.wordC6C, call.ram, r[22].uw[0]);
             word(call, r[4].uw[0] + 0x1e2c) = f[0];
-            word(call, r[4].uw[0] + 0x1e30) = word(call, r[22].uw[0] + 0xc80);
-            r[3].ud[0] = sx(word(call, r[22].uw[0] + 0xc84));
+            word(call, r[4].uw[0] + 0x1e30) = DC_FIELD(CShotEffect, chara.motionState, call.ram, r[22].uw[0]);
+            r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.cloths, call.ram, r[22].uw[0]));
             word(call, r[4].uw[0] + 0x1e34) = r[3].uw[0];
             r[7].ud[0] = sx(r[22].uw[0] + 0xc88);
             r[6].ud[0] = sx(r[4].uw[0] + 0x1e38);
@@ -3585,9 +3585,9 @@ namespace dc::game
                     return;
             }
             r[4].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            word(call, r[4].uw[0] + 0x1e58) = word(call, r[22].uw[0] + 0xca8);
-            word(call, r[4].uw[0] + 0x1e5c) = word(call, r[22].uw[0] + 0xcac);
-            r[3].ud[0] = sx(word(call, r[22].uw[0] + 0xcb0));
+            word(call, r[4].uw[0] + 0x1e58) = DC_FIELD(CShotEffect, chara.clothWind, call.ram, r[22].uw[0]);
+            word(call, r[4].uw[0] + 0x1e5c) = DC_FIELD(CShotEffect, chara.lightDim, call.ram, r[22].uw[0]);
+            r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.tintTarget, call.ram, r[22].uw[0]));
             word(call, r[4].uw[0] + 0x1e60) = r[3].uw[0];
             r[7].ud[0] = sx(r[22].uw[0] + 0xcc0);
             r[6].ud[0] = sx(r[4].uw[0] + 0x1e70);
@@ -3608,24 +3608,24 @@ namespace dc::game
                     return;
             }
             r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            f[2] = word(call, r[22].uw[0] + 0xce4);
-            f[1] = word(call, r[22].uw[0] + 0xce8);
-            f[0] = word(call, r[22].uw[0] + 0xcec);
-            word(call, r[3].uw[0] + 0x1e90) = word(call, r[22].uw[0] + 0xce0);
+            f[2] = DC_FIELD(CShotEffect, chara.tintG, call.ram, r[22].uw[0]);
+            f[1] = DC_FIELD(CShotEffect, chara.tintB, call.ram, r[22].uw[0]);
+            f[0] = DC_FIELD(CShotEffect, chara.tintW, call.ram, r[22].uw[0]);
+            word(call, r[3].uw[0] + 0x1e90) = DC_FIELD(CShotEffect, chara.tintR, call.ram, r[22].uw[0]);
             word(call, r[3].uw[0] + 0x1e94) = f[2];
             word(call, r[3].uw[0] + 0x1e98) = f[1];
             word(call, r[3].uw[0] + 0x1e9c) = f[0];
-            f[2] = word(call, r[22].uw[0] + 0xcf4);
-            f[1] = word(call, r[22].uw[0] + 0xcf8);
-            f[0] = word(call, r[22].uw[0] + 0xcfc);
-            word(call, r[3].uw[0] + 0x1ea0) = word(call, r[22].uw[0] + 0xcf0);
+            f[2] = DC_FIELD(CShotEffect, chara.ambientAddG, call.ram, r[22].uw[0]);
+            f[1] = DC_FIELD(CShotEffect, chara.ambientAddB, call.ram, r[22].uw[0]);
+            f[0] = DC_FIELD(CShotEffect, chara.ambientAlpha, call.ram, r[22].uw[0]);
+            word(call, r[3].uw[0] + 0x1ea0) = DC_FIELD(CShotEffect, chara.ambientAddR, call.ram, r[22].uw[0]);
             word(call, r[3].uw[0] + 0x1ea4) = f[2];
             word(call, r[3].uw[0] + 0x1ea8) = f[1];
             word(call, r[3].uw[0] + 0x1eac) = f[0];
-            f[3] = word(call, r[22].uw[0] + 0xd00);
-            f[2] = word(call, r[22].uw[0] + 0xd04);
-            f[1] = word(call, r[22].uw[0] + 0xd08);
-            f[0] = word(call, r[22].uw[0] + 0xd0c);
+            f[3] = DC_FIELD(CShotEffect, chara.lightScale, call.ram, r[22].uw[0]);
+            f[2] = DC_FIELD(CShotEffect, chara.wordCF4, call.ram, r[22].uw[0]);
+            f[1] = DC_FIELD(CShotEffect, chara.wordCF8, call.ram, r[22].uw[0]);
+            f[0] = DC_FIELD(CShotEffect, chara.lightScaleMin, call.ram, r[22].uw[0]);
             word(call, r[3].uw[0] + 0x1eb0) = f[3];
             word(call, r[3].uw[0] + 0x1eb4) = f[2];
             word(call, r[3].uw[0] + 0x1eb8) = f[1];
@@ -3668,10 +3668,10 @@ namespace dc::game
                     return;
             }
             r[4].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            word(call, r[4].uw[0] + 0x1f98) = word(call, r[22].uw[0] + 0xde8);
-            word(call, r[4].uw[0] + 0x1f9c) = word(call, r[22].uw[0] + 0xdec);
-            word(call, r[4].uw[0] + 0x1fa0) = word(call, r[22].uw[0] + 0xdf0);
-            r[3].ud[0] = sx(word(call, r[22].uw[0] + 0xdf4));
+            word(call, r[4].uw[0] + 0x1f98) = DC_FIELD(CShotEffect, chara.footSoundId, call.ram, r[22].uw[0]);
+            word(call, r[4].uw[0] + 0x1f9c) = DC_FIELD(CShotEffect, chara.footSoundOn, call.ram, r[22].uw[0]);
+            word(call, r[4].uw[0] + 0x1fa0) = DC_FIELD(CShotEffect, chara.footSoundWait, call.ram, r[22].uw[0]);
+            r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.eventsOn, call.ram, r[22].uw[0]));
             word(call, r[4].uw[0] + 0x1fa4) = r[3].uw[0];
             r[7].ud[0] = sx(r[22].uw[0] + 0xdf8);
             r[6].ud[0] = sx(r[4].uw[0] + 0x1fa8);
@@ -3712,7 +3712,7 @@ namespace dc::game
             }
             r[3].ud[0] = sx(r[18].uw[0] + 0x14a0);
             word(call, r[2].uw[0]) = r[3].uw[0];
-            r[4].ud[0] = sx(word(call, r[22].uw[0] + 0xcc));
+            r[4].ud[0] = sx(DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[22].uw[0]));
             r[5] = r[20];
             if (call.callGuest(8, 0x127610, 0x1adcc4)) // CopyFrameVu1
                 return;

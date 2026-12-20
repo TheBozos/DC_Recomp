@@ -1944,6 +1944,19 @@ namespace dc::decomp
     inline EdMoveCharaInfo &edMoveCharaInfo(uint8_t *ram) { return *Ptr<EdMoveCharaInfo>{ram, kEdMoveCharaInfo}; }
     // </view EdMoveCharaInfo>
 
+    // <view CDataAlloc6000>
+    // The fixed data allocator CDataAlloc<1,6000> (6000 blocks of 16 bytes, then the count handed out: Alloc gives
+    // this + used * 16 and stops at printf when a request passes 6000; Align64 rounds the count; the constructor clears
+    // it; src/misc.cpp).
+    struct CDataAlloc6000
+    {
+        uint8_t blocks[0x17700]; // + 0x00: the blocks (16 bytes each)
+        uint32_t used; // + 0x17700: the blocks handed out so far
+    };
+    static_assert(sizeof(CDataAlloc6000) == 0x17704);
+    static_assert(offsetof(CDataAlloc6000, used) == 0x17700);
+    // </view CDataAlloc6000>
+
     // <view CDataAlloc2>
     // The data allocators CDataAlloc2<1> (16 bytes each; 40 instances in .bss: the town's, the menus', the shops', the dungeon's and the battle's model, script, message and work buffers; SetDataBuffer gives each its area, CDataAlloc2<1>::Alloc hands out 16-byte blocks from it): a typed view.
     struct CDataAlloc2
@@ -6574,14 +6587,29 @@ namespace dc::decomp
     inline SceneIPackNames &sceneIPackNames(uint8_t *ram) { return *Ptr<SceneIPackNames>{ram, kSceneIPackNames}; }
     // </view SceneIPackNames>
 
+    // <view SeInfEntry>
+    // A sound effect's entry in se_inf_tbl (4 bytes; SeInfTbl's 3,000; src/csound.cpp).
+    struct SeInfEntry
+    {
+        int8_t program; // + 0x0: the MIDI program it plays (sent as a program change; GetSeNo matches its first argument here)
+        int8_t note; // + 0x1: the note it plays (the note-on's key; GetSeNo matches its second argument here)
+        int16_t level; // + 0x2: the value sent in SE_Play's 0xF9 message (its third byte)
+    };
+    static_assert(sizeof(SeInfEntry) == 0x4);
+    static_assert(offsetof(SeInfEntry, program) == 0x0);
+    static_assert(offsetof(SeInfEntry, note) == 0x1);
+    static_assert(offsetof(SeInfEntry, level) == 0x2);
+    // </view SeInfEntry>
+
     // <view SeInfTbl>
     // The sound effects' table (se_inf_tbl, 0x1CE9F50 in .bss: 3,000 4-byte entries read from the file by LoadSeInf, then the count; src/csound.cpp): a typed view.
     struct SeInfTbl
     {
-        uint8_t gap000[0x2EE0];
+        SeInfEntry entries[3000]; // + 0x0: the effects, numbered from 0 (GetSeNo's answer)
         uint32_t count; // + 0x2EE0: the entries read (LoadSeInf counts them; GetSeNo's bound)
     };
     static_assert(sizeof(SeInfTbl) == 0x2EE4);
+    static_assert(offsetof(SeInfTbl, entries) == 0x0);
     static_assert(offsetof(SeInfTbl, count) == 0x2EE0);
     // SeInfTbl by its fields, each looked up on its own: an object across a native region's end (above).
     struct SeInfTblFields
@@ -9811,6 +9839,29 @@ namespace dc::decomp
     static_assert(offsetof(CMotionModel, motionRequest) == 0x90);
     // </view CMotionModel>
 
+    // <view NpcSeq>
+    // One of a villager's queued moves (0x50 bytes; CNPCharacter's ring of 8 from + 0x11C0: SetSeq and SetWait fill
+    // the next (GetNextSeq), PlaySeq plays the one at seqNow; src/character.cpp, src/misc.cpp).
+    struct NpcSeq
+    {
+        uint32_t kind; // + 0x00: 1 walk to target (SetSeq), 2 wait (SetWait); 0 cleared (ClearSeq). PlaySeq skips any other
+        uint32_t waitFrames; // + 0x04: a wait's frames left (SetWait's argument; PlaySeq counts it down and moves on below 0)
+        uint8_t gap008[0x8];
+        FVector target; // + 0x10: a walk's target point (SetSeq's vector; PlaySeq walks toward its x and z)
+        uint32_t speed; // + 0x20: a walk's step per frame (float bits; SetSeq's float: PlaySeq scales the direction by it and stops once nearer than it)
+        uint32_t speed2; // + 0x24: SetSeq's float again (unread by PlaySeq)
+        uint32_t speed3; // + 0x28: SetSeq's float again (unread by PlaySeq)
+        uint8_t gap02C[0x24];
+    };
+    static_assert(sizeof(NpcSeq) == 0x50);
+    static_assert(offsetof(NpcSeq, kind) == 0x0);
+    static_assert(offsetof(NpcSeq, waitFrames) == 0x4);
+    static_assert(offsetof(NpcSeq, target) == 0x10);
+    static_assert(offsetof(NpcSeq, speed) == 0x20);
+    static_assert(offsetof(NpcSeq, speed2) == 0x24);
+    static_assert(offsetof(NpcSeq, speed3) == 0x28);
+    // </view NpcSeq>
+
     // <view CNPCharacter>
     // A town villager (CNPCharacter, 0x14A0 bytes (the villagers are an array of them, src/editin.cpp kVillagerSize): a CCharacter, 0x11B0 bytes, with a ring of 8 action sequences of 0x50 bytes from + 0x11C0 (walk to a place or wait), its name, flags and fade; src/character.cpp, src/misc.cpp): a typed view.
     struct CNPCharacter
@@ -9850,7 +9901,8 @@ namespace dc::decomp
         uint32_t seqOn; // + 0x11B0: set by ClearSeq: PlaySeq plays the sequences only while set (the town clears it for a moment around a step)
         uint32_t seqNow; // + 0x11B4: the sequence playing (0..7 in the ring from + 0x11C0; NextSeq moves it on while it differs from seqNext)
         uint32_t seqNext; // + 0x11B8: the ring's next free sequence (0..7; GetNextSeq hands it out and moves it on)
-        uint8_t gap11BC[0x284];
+        uint8_t gap11BC[0x4];
+        NpcSeq seqs[8]; // + 0x11C0: the queued moves, a ring (seqNow plays, seqNext is filled next)
         uint32_t partsNo; // + 0x1440: the map part the villager belongs to (its VillagerInfo's partsNo, copied by EdLoadVillager's callers and EdInitVillagerOnOff; -1 with no info; cleared by Initialize)
         uint32_t talkInfo; // + 0x1444: the villager's own talk info id: EdTalkModeInit returns 0 (no talk) when it is below 0 and uses it when its info argument is below 0
         uint8_t name; // + 0x1448: the villager's name (a string, EdLoadVillager copies it; its first byte cleared by Initialize)
@@ -9895,6 +9947,7 @@ namespace dc::decomp
     static_assert(offsetof(CNPCharacter, ambientB) == 0xCE8);
     static_assert(offsetof(CNPCharacter, fade) == 0xCEC);
     static_assert(offsetof(CNPCharacter, seqOn) == 0x11B0);
+    static_assert(offsetof(CNPCharacter, seqs) == 0x11C0);
     static_assert(offsetof(CNPCharacter, seqNow) == 0x11B4);
     static_assert(offsetof(CNPCharacter, seqNext) == 0x11B8);
     static_assert(offsetof(CNPCharacter, partsNo) == 0x1440);
@@ -11075,6 +11128,22 @@ namespace dc::decomp
     static_assert(offsetof(FVector3, z) == 0x8);
     // </view FVector3>
 
+    // <view TextureFileEntry>
+    // An entry of a texture file list (LOADTEXTURE_INFO and LOADTEXTURE_INFO2, 12 bytes each, ended by a null name):
+    // the loaders (CTextureManager::LoadTextureBlock, LoadTextureBlockEX) load each file and enter its textures
+    // (EnterIMGFile), the EX one a slot at a time (its + 4 matched against the slot it is filling).
+    struct TextureFileEntry
+    {
+        uint32_t name; // + 0x00: the file's name (char *; 0 or empty ends the list)
+        uint32_t slot; // + 0x04: the texture slot it is entered at (EnterIMGFile's first int; -1 none)
+        uint32_t value; // + 0x08: EnterIMGFile's second int (passed on to EnterTexture)
+    };
+    static_assert(sizeof(TextureFileEntry) == 0xC);
+    static_assert(offsetof(TextureFileEntry, name) == 0x0);
+    static_assert(offsetof(TextureFileEntry, slot) == 0x4);
+    static_assert(offsetof(TextureFileEntry, value) == 0x8);
+    // </view TextureFileEntry>
+
     // <view IntRect>
     // A rectangle of ints (CRect<int>, 16 bytes: the sprite routines' and MGMoveImage's `const CRect<int> &` arguments,
     // a texture's rectangle and the screen's).
@@ -11632,6 +11701,25 @@ namespace dc::decomp
     static_assert(offsetof(MotionInfo, startFrame) == 0x0);
     // </view MotionInfo>
 
+    // <view FrameInf>
+    // A model frame's motion info (tagFRAME_INF, 0xD0 bytes, one per frame: AnimeDataInit fills them, MotionProc2
+    // reads them; src/motionproc.cpp).
+    struct FrameInf
+    {
+        uint32_t parent; // + 0x00: the parent frame's number among the model's frames (CFrameVu1, 0x270 each)
+        uint32_t boneQuads; // + 0x04: the bone data's size in 16-byte units (its visual's + 0xC, low 28 bits; MotionProc2 stops past 3000)
+        uint32_t bones; // + 0x08: the bone data (allocated by AnimeDataInit; MotionProc2 copies it to the bone matrices)
+        uint8_t gap00C[0x4];
+        FMatrix matrix; // + 0x10: the frame's matrix at set-up (its + 0x1D0, copied by AnimeDataInit)
+        uint8_t gap050[0x80];
+    };
+    static_assert(sizeof(FrameInf) == 0xD0);
+    static_assert(offsetof(FrameInf, parent) == 0x0);
+    static_assert(offsetof(FrameInf, boneQuads) == 0x4);
+    static_assert(offsetof(FrameInf, bones) == 0x8);
+    static_assert(offsetof(FrameInf, matrix) == 0x10);
+    // </view FrameInf>
+
     // <view MotFileList>
     // A key list's record in a .mot or .wgt file (32 bytes, its keys right after it, 32 bytes each): CreateAnimeDataEX
     // copies it into a MotionKeyList and the keys into a buffer of their own, then goes on while + 0x14 is set.
@@ -11652,6 +11740,19 @@ namespace dc::decomp
     static_assert(offsetof(MotFileList, keyCount) == 0x10);
     static_assert(offsetof(MotFileList, more) == 0x14);
     // </view MotFileList>
+
+    // <view MotionKey>
+    // A motion key (32 bytes; a MotionKeyList's keyCount of them from its keys; src/motion.cpp, src/motionproc.cpp).
+    struct MotionKey
+    {
+        uint32_t frame; // + 0x00: its frame number (MotionProc's binary search; in a skeleton's list, MotionProc2's, the bone it sets, in 16-byte units)
+        uint8_t gap004[0xC];
+        uint32_t value[4]; // + 0x10: its value (a vector, sceVu0CopyVector'd by MotionProc; MotionProc2 takes the first word as the weight)
+    };
+    static_assert(sizeof(MotionKey) == 0x20);
+    static_assert(offsetof(MotionKey, frame) == 0x0);
+    static_assert(offsetof(MotionKey, value) == 0x10);
+    // </view MotionKey>
 
     // <view MotionKeyList>
     // A motion's key list for one frame of the model (CreateAnimeDataEX builds them from the .mot/.wgt files, linked by + 0x14), searched by MotionProc.

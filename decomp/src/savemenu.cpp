@@ -667,7 +667,7 @@ namespace dc::game
         alphaBytes(call, 2, 0x340, 0x344, 22, 18);
         if (r[21].ud[0] != 0)
         {
-            r[2].ud[0] = sx(word(call, r[21].uw[0] + 4));
+            r[2].ud[0] = sx(DC_FIELD(McFileInfo, number, call.ram, r[21].uw[0]));
             stack(call, 0xc0) = r[2].uw[0];
             r[4].ud[0] = sx(stack(call, 0xc0));
             if (call.callGuest(8, kDigits, 0x222bf0))
@@ -722,7 +722,7 @@ namespace dc::game
             return;
     timeAlpha:
         alphaBytes(call, 2, 0x340, 0x344, 22, 18);
-        f[12] = word(call, r[21].uw[0] + 0x28);
+        f[12] = DC_FIELD(McFileInfo, playTime, call.ram, r[21].uw[0]);
         if (call.callGuest(8, kFptosi, 0x222db0))
             return;
     timeRead:
@@ -811,7 +811,7 @@ namespace dc::game
             return;
     hoursAlpha:
         alphaBytes(call, 2, 0x340, 0x344, 22, 18);
-        r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x34));
+        r[2].ud[0] = sx(DC_FIELD(McFileInfo, questSum, call.ram, r[21].uw[0]));
         stack(call, 0x110) = r[2].uw[0];
         r[4].ud[0] = sx(stack(call, 0x110));
         if (call.callGuest(8, kDigits, 0x2230a4))
@@ -837,7 +837,7 @@ namespace dc::game
             digitNext(0x110, 0x100);
         }
         // The dungeon's map icon: its cell from the 0x294070 table (one of 15 halves by the saved dungeon).
-        r[6].ud[0] = sx(word(call, r[21].uw[0] + 0x30));
+        r[6].ud[0] = sx(DC_FIELD(McFileInfo, mapNo, call.ram, r[21].uw[0]));
         if (copyQuads(call, 5, 4, 0x294070, 0x1a0, 7, 0x2231bc, false))
             return;
         goto iconsCopied;
@@ -903,7 +903,7 @@ namespace dc::game
         for (;;)
         {
             r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(
-                byte(call, r[21].uw[0] + 0x2c)))));
+                DC_FIELD(McFileInfo, partySize, call.ram, r[21].uw[0])))));
             r[3].ud[0] = sd(r[20].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;

@@ -126,13 +126,13 @@ namespace dc::game
         r[2].ud[0] = 0xc8;
         if (r[3].ud[0] == r[2].ud[0])
         {
-            r[2].ud[0] = sx(word(call, s1() + 0x14));
+            r[2].ud[0] = sx(DC_FIELD(MotionKeyList, next, call.ram, s1()));
             goto done;
         }
-        r[5].ud[0] = sx(word(call, s1() + 4));
+        r[5].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
         r[6].ud[0] = sx(r[4].uw[0] + r[5].uw[0] * kFrameBytes);
-        r[3].ud[0] = sx(word(call, s1()));
-        r[2].ud[0] = sx(word(call, inf(call, r[3].uw[0])));
+        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, s1()));
+        r[2].ud[0] = sx(DC_FIELD(FrameInf, parent, call.ram, inf(call, r[3].uw[0])));
         if (r[5].ud[0] == r[2].ud[0])
         {
             r[2].ud[0] = sx(r[3].uw[0] * kFrameBytes);
@@ -147,9 +147,9 @@ namespace dc::game
                 return;
         based:
             w.motionBase = static_cast<int32_t>(r[2].uw[0] + word(call, r[2].uw[0] + 0x10));
-            r[3].ud[0] = sx(word(call, s1()));
+            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, s1()));
             r[2].ud[0] = sx(inf(call, r[3].uw[0]));
-            r[5].ud[0] = sx(word(call, r[2].uw[0] + 4));
+            r[5].ud[0] = sx(DC_FIELD(FrameInf, boneQuads, call.ram, r[2].uw[0]));
             r[1].ud[0] = r[5].ud[0] < 0xbb9 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
@@ -160,11 +160,11 @@ namespace dc::game
                     return;
             }
         told:
-            r[3].ud[0] = sx(inf(call, word(call, s1())));
-            r[6].ud[0] = sx(word(call, r[3].uw[0] + 4) << 4);
+            r[3].ud[0] = sx(inf(call, DC_FIELD(MotionKeyList, frame, call.ram, s1())));
+            r[6].ud[0] = sx(DC_FIELD(FrameInf, boneQuads, call.ram, r[3].uw[0]) << 4);
             r[2].ud[0] = 0x1cf0000;
             r[4].ud[0] = sx(kBones);
-            r[5].ud[0] = sx(word(call, r[3].uw[0] + 8));
+            r[5].ud[0] = sx(DC_FIELD(FrameInf, bones, call.ram, r[3].uw[0]));
             if (call.callGuest(8, 0x1033b0, 0x14899c)) // memcpy
                 return;
         copied:
@@ -178,7 +178,7 @@ namespace dc::game
             if (call.callGuest(8, kUnitMatrix, 0x1489bc))
                 return;
         unit2:
-            r[3].ud[0] = sx(inf(call, word(call, s1())));
+            r[3].ud[0] = sx(inf(call, DC_FIELD(MotionKeyList, frame, call.ram, s1())));
             r[2].ud[0] = 0x1d00000;
             r[4].ud[0] = sx(kParentInverse);
             r[5].ud[0] = sx(r[3].uw[0] + 0x10);
@@ -187,13 +187,13 @@ namespace dc::game
         inverse:
             r[2].ud[0] = 1;
             DC_FIELD(CFrameVu1, frame.attr.visualDirty, call.ram, r[16].uw[0]) = 1;
-            r[3].ud[0] = sx(word(call, s1() + 4));
+            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
             r[2].ud[0] = sx(inf(call, r[3].uw[0]));
             r[4].ud[0] = sx(r[2].uw[0] + 0x50);
             if (call.callGuest(8, kUnitMatrix, 0x148a1c))
                 return;
         localUnit:
-            r[3].ud[0] = sx(word(call, s1() + 4));
+            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
             r[2].ud[0] = sx(inf(call, r[3].uw[0]));
             r[4].ud[0] = sx(r[2].uw[0] + 0x90);
             if (call.callGuest(8, kUnitMatrix, 0x148a44))
@@ -206,8 +206,8 @@ namespace dc::game
         if (call.callGuest(8, kCopyMatrix, 0x148a5c))
             return;
     parentCopied:
-        r[2].ud[0] = sx(inf(call, word(call, s1() + 4)));
-        r[2].ud[0] = sx(word(call, r[2].uw[0]) * kInfBytes);
+        r[2].ud[0] = sx(inf(call, DC_FIELD(MotionKeyList, parentFrame, call.ram, s1())));
+        r[2].ud[0] = sx(DC_FIELD(FrameInf, parent, call.ram, r[2].uw[0]) * kInfBytes);
         r[3].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
         r[2].ud[0] = 0x1d00000;
         r[4].ud[0] = sx(kParent);
@@ -217,9 +217,9 @@ namespace dc::game
             return;
     parentMul:
     {
-        r[4].ud[0] = sx(word(call, s1() + 4));
+        r[4].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
         r[2].ud[0] = sx(inf(call, r[4].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0]) * kInfBytes);
+        r[2].ud[0] = sx(DC_FIELD(FrameInf, parent, call.ram, r[2].uw[0]) * kInfBytes);
         const uint32_t parent = r[18].uw[0] + r[2].uw[0];
         r[3].ud[0] = sx(r[4].uw[0] << 6);
         r[6].ud[0] = sx(word(call, r[16].uw[0]) + r[3].uw[0]);
@@ -230,7 +230,7 @@ namespace dc::game
             return;
     }
     modelMul:
-        r[3].ud[0] = sx(word(call, s1() + 4));
+        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
         r[2].ud[0] = sx(inf(call, r[3].uw[0]));
         r[4].ud[0] = sx(r[2].uw[0] + 0x50);
         r[2].ud[0] = 0x1d00000;
@@ -238,7 +238,7 @@ namespace dc::game
         if (call.callGuest(8, kCopyMatrix, 0x148b34))
             return;
     localSet:
-        r[3].ud[0] = sx(word(call, s1() + 4));
+        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, s1()));
         r[2].ud[0] = sx(inf(call, r[3].uw[0]));
         r[4].ud[0] = sx(r[2].uw[0] + 0x90);
         r[2].ud[0] = 0x1d00000;
@@ -269,7 +269,7 @@ namespace dc::game
         r[2] = r[0];
         for (;;)
         {
-            r[3].ud[0] = r[2].ud[0] < sx(word(call, s1() + 0xc)) ? 1 : 0;
+            r[3].ud[0] = r[2].ud[0] < sx(DC_FIELD(MotionKeyList, keyCount, call.ram, s1())) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x148bb0))
@@ -280,14 +280,14 @@ namespace dc::game
             // for it.
             const uint32_t keyAt = r[2].uw[0] << 5;
             r[4].ud[0] = sx(keyAt);
-            r[3].ud[0] = sx(keyAt + word(call, s1() + 0x10));
+            r[3].ud[0] = sx(keyAt + DC_FIELD(MotionKeyList, keys, call.ram, s1()));
             fu[1] = word(call, call.gpRelative(-0x7f34));
-            fu[0] = word(call, r[3].uw[0] + 0x10);
+            fu[0] = DC_FIELD(MotionKey, value[0], call.ram, r[3].uw[0]);
             fu[0] = bozo::fmul(call.ctx, fu[1], fu[0]);
             *Ptr<uint32_t>{call.ram, call.sp() + 0x90} = fu[0];
-            r[5].ud[0] = sx(word(call, word(call, s1() + 0x10) + keyAt) << 4);
+            r[5].ud[0] = sx(DC_MEMBER(MotionKey, frame, call.ram, DC_FIELD(MotionKeyList, keys, call.ram, s1()) + keyAt) << 4);
             r[9].ud[0] = sx(static_cast<uint32_t>(w.motionBase) + r[5].uw[0]);
-            r[8].ud[0] = sx(word(call, inf(call, word(call, s1())) + 8) + r[5].uw[0]);
+            r[8].ud[0] = sx(DC_FIELD(FrameInf, bones, call.ram, inf(call, DC_FIELD(MotionKeyList, frame, call.ram, s1()))) + r[5].uw[0]);
             r[7].ud[0] = sx(kModel);
             r[6].ud[0] = sx(kParent);
             r[5].ud[0] = sx(kBones + r[5].uw[0]);
@@ -297,7 +297,7 @@ namespace dc::game
             r[2].ud[0] = sx(r[2].uw[0] + 1);
         }
         }
-        r[2].ud[0] = sx(word(call, s1() + 0x14));
+        r[2].ud[0] = sx(DC_FIELD(MotionKeyList, next, call.ram, s1()));
     done:
         call.close(0xa0, saves);
     }
@@ -552,7 +552,7 @@ namespace dc::game
                 call.ctx->pc = 0x149450; bozo_break(call.ram, call.ctx, call.rt, 0x7);
             }
             r[2].ud[0] = call.ctx->lo;
-            word(call, r[20].uw[0]) = r[2].uw[0];
+            DC_FIELD(FrameInf, parent, call.ram, r[20].uw[0]) = r[2].uw[0];
             r[19].ud[0] = sx(r[19].uw[0] + 0x1);
         L149460:
             r[2].ud[0] = sd(r[19].ud[0]) < sd(r[30].ud[0]) ? 1 : 0;
@@ -629,10 +629,10 @@ namespace dc::game
                             return;
                     L149594:
                         r[4].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
-                        word(call, ((((((r[4].uw[0] << 1) + r[4].uw[0]) << 2) + r[4].uw[0]) << 4) + r[21].uw[0]) + 0x8) = r[2].uw[0];
+                        DC_MEMBER(FrameInf, bones, call.ram, ((((((r[4].uw[0] << 1) + r[4].uw[0]) << 2) + r[4].uw[0]) << 4) + r[21].uw[0]) + 0x8) = r[2].uw[0];
                         r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
                         r[2].ud[0] = sx((((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4) + r[21].uw[0]);
-                        word(call, r[2].uw[0] + 0x4) = word(call, r[18].uw[0] + 0xc);
+                        DC_FIELD(FrameInf, boneQuads, call.ram, r[2].uw[0]) = word(call, r[18].uw[0] + 0xc);
                         r[4].ud[0] = sx(call.sp() + 0xa0);
                         if (call.callGuest(8, 0x1218a8, 0x1495e4)) // sceVu0UnitMatrix
                             return;
@@ -651,7 +651,7 @@ namespace dc::game
                         L14961c:
                             r[5].ud[0] = sx(r[19].uw[0] << 4);
                             r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
-                            r[2].ud[0] = sx(word(call, ((((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4) + r[21].uw[0]) + 0x8));
+                            r[2].ud[0] = sx(DC_MEMBER(FrameInf, bones, call.ram, ((((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4) + r[21].uw[0]) + 0x8));
                             r[4].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
                             r[6].ud[0] = sx(r[16].uw[0] + r[5].uw[0]);
                             r[5].ud[0] = sx(call.sp() + 0xa0);

@@ -8156,10 +8156,10 @@ namespace dc::game
                                     f[2] = word(call, r[2].uw[0] + 0x4);
                                     f[1] = word(call, r[2].uw[0] + 0x8);
                                     f[0] = word(call, r[2].uw[0] + 0xc);
-                                    word(call, r[20].uw[0] + 0x40) = f[3];
-                                    word(call, r[20].uw[0] + 0x44) = f[2];
-                                    word(call, r[20].uw[0] + 0x48) = f[1];
-                                    word(call, r[20].uw[0] + 0x4c) = f[0];
+                                    DC_FIELD(CollisionPoly, attr40, call.ram, r[20].uw[0]) = f[3];
+                                    DC_FIELD(CollisionPoly, attr44, call.ram, r[20].uw[0]) = f[2];
+                                    DC_FIELD(CollisionPoly, word48, call.ram, r[20].uw[0]) = f[1];
+                                    DC_FIELD(CollisionPoly, word4C, call.ram, r[20].uw[0]) = f[0];
                                     r[4].ud[0] = sx(r[20].uw[0] + 0x50);
                                     r[5] = r[23];
                                     if (call.callGuest(8, 0x121830, 0x16f9a0)) // sceVu0CopyVector

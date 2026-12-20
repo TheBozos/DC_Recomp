@@ -1988,7 +1988,7 @@ namespace dc::game
         {
         L15636c:
             r[3].ud[0] = sx((((r[5].uw[0] << 2) + r[5].uw[0]) << 4) + r[4].uw[0]);
-            word(call, r[3].uw[0] + 0x11c0) = 0;
+            DC_MEMBER(CNPCharacter, seqs[0].kind, call.ram, r[3].uw[0] + 0x11c0) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L156384:
             r[3].ud[0] = sd(r[5].ud[0]) < 8 ? 1 : 0;
@@ -4016,7 +4016,7 @@ namespace dc::game
             if (call.callGuest(8, r[25].uw[0], 0x1561a0))
                 return;
         L1561a0:
-            r[4].ud[0] = sx(word(call, r[16].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(NpcSeq, kind, call.ram, r[16].uw[0]));
             r[3].ud[0] = 2;
             if (r[4].ud[0] != r[3].ud[0])
             {
@@ -4039,7 +4039,7 @@ namespace dc::game
             L1561ec:
                 r[4].ud[0] = sx(call.sp() + 0x40);
                 r[5] = r[4];
-                f[12] = word(call, r[16].uw[0] + 0x20);
+                f[12] = DC_FIELD(NpcSeq, speed, call.ram, r[16].uw[0]);
                 if (call.callGuest(8, 0x1217e8, 0x156200)) // sceVu0ScaleVector
                     return;
             L156200:
@@ -4048,14 +4048,14 @@ namespace dc::game
                 if (call.callGuest(8, 0x121830, 0x156210)) // sceVu0CopyVector
                     return;
             L156210:
-                f[0] = word(call, r[16].uw[0] + 0x14);
+                f[0] = DC_FIELD(NpcSeq, target.y, call.ram, r[16].uw[0]);
                 word(call, call.sp() + 0x64) = f[0];
                 r[4].ud[0] = sx(r[16].uw[0] + 0x10);
                 r[5].ud[0] = sx(call.sp() + 0x60);
                 if (call.callGuest(8, 0x123590, 0x156228)) // DistVector
                     return;
             L156228:
-                f[1] = word(call, r[16].uw[0] + 0x20);
+                f[1] = DC_FIELD(NpcSeq, speed, call.ram, r[16].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[0], f[1]);
                     call.leaveCondition(c);
@@ -4115,8 +4115,8 @@ namespace dc::game
                 DC_FIELD(CNPCharacter, motionOverride, call.ram, r[17].uw[0]) = r[3].uw[0];
                 goto L156338;
             }
-            word(call, r[16].uw[0] + 0x4) = word(call, r[16].uw[0] + 0x4) - 0x1;
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+            DC_FIELD(NpcSeq, waitFrames, call.ram, r[16].uw[0]) = DC_FIELD(NpcSeq, waitFrames, call.ram, r[16].uw[0]) - 0x1;
+            r[3].ud[0] = sx(DC_FIELD(NpcSeq, waitFrames, call.ram, r[16].uw[0]));
             if (sd(r[3].ud[0]) < 0)
             {
                 r[4] = r[17];
@@ -4156,15 +4156,15 @@ namespace dc::game
     L1563c4:
         r[16] = r[2];
         r[3].ud[0] = 1;
-        word(call, r[2].uw[0]) = r[3].uw[0];
+        DC_FIELD(NpcSeq, kind, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[4].ud[0] = sx(r[16].uw[0] + 0x10);
         r[5] = r[17];
         if (call.callGuest(8, 0x121830, 0x1563e0)) // sceVu0CopyVector
             return;
     L1563e0:
-        word(call, r[16].uw[0] + 0x20) = f[20];
-        word(call, r[16].uw[0] + 0x24) = f[20];
-        word(call, r[16].uw[0] + 0x28) = f[20];
+        DC_FIELD(NpcSeq, speed, call.ram, r[16].uw[0]) = f[20];
+        DC_FIELD(NpcSeq, speed2, call.ram, r[16].uw[0]) = f[20];
+        DC_FIELD(NpcSeq, speed3, call.ram, r[16].uw[0]) = f[20];
         r[2].ud[0] = 1;
         f[20] = word(call, call.sp());
         call.close(0x40, saves);

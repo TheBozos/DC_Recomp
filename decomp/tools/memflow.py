@@ -1387,6 +1387,8 @@ RETURNS = {
     'GetElemData__9CSaveDataFi': 'SaveElemData',  # elems[element]
     'GetFishingRank__9CSaveDataFi': 'SaveFishRank',  # fishRanks[fish]
     'GetStockItem__9CSaveDataFv': 'CStockItem',  # stock (+ 0xE0A8)
+    'GetNowSeq__12CNPCharacterFv': 'NpcSeq',  # seqs[seqNow]
+    'GetNextSeq__12CNPCharacterFv': 'NpcSeq',  # seqs[seqNext]
     'GetParts__11CEditGroundFfff': 'CMapParts',  # parts[GetPartsID(x, y, z)] (0 none)
     'GetPartsObject__11CEditGroundFi': 'CMapParts',  # the part in use whose partsNo is id (0 none)
     'GetCharaName__9CSaveDataFi': 'SaveCharaName',  # charaNames[chara] (0 out of range)

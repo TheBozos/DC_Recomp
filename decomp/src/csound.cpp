@@ -365,13 +365,13 @@ namespace dc::game
         r[3].ud[0] = sx(r[6].uw[0] << 2);
         r[2].ud[0] = 0x1cf0000;
         r[2].ud[0] = sx(0x1ce9f50u + r[3].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeInfTbl, entries[0].program, call.ram, 0x1ce9f50u + r[3].uw[0])));
         r[2].ud[0] = 0x1cf0000;
         r[2].ud[0] = sx(0x1ce9f51u + r[3].uw[0]);
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeInfTbl, entries[0].note, call.ram, 0x1ce9f51u + r[3].uw[0])));
         r[2].ud[0] = 0x1cf0000;
         r[2].ud[0] = sx(0x1ce9f52u + r[3].uw[0]);
-        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(SeInfTbl, entries[0].level, call.ram, 0x1ce9f52u + r[3].uw[0])));
         r[8].ud[0] = 0x40;
         r[9].ud[0] = 0x7f;
         if (call.callGuest(8, 0x1455f0, 0x145810)) // CSound::SE_Play
@@ -1334,12 +1334,12 @@ namespace dc::game
             r[4].ud[0] = sx(r[2].uw[0] << 2);
             r[3].ud[0] = 0x1cf0000;
             r[3].ud[0] = sx(0x1ce9f50u + r[4].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeInfTbl, entries[0].program, call.ram, 0x1ce9f50u + r[4].uw[0])));
             if (r[5].ud[0] == r[3].ud[0])
             {
                 r[3].ud[0] = 0x1cf0000;
                 r[3].ud[0] = sx(0x1ce9f51u + r[4].uw[0]);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeInfTbl, entries[0].note, call.ram, 0x1ce9f51u + r[4].uw[0])));
                 if (r[6].ud[0] == r[3].ud[0])
                     goto L143bc8;
             }
@@ -1437,7 +1437,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[3].uw[0] << 2);
             r[3].ud[0] = 0x1cf0000;
             r[3].ud[0] = sx(0x1ce9f50u + r[4].uw[0]);
-            byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SeInfTbl, entries[0].program, call.ram, 0x1ce9f50u + r[4].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             r[4] = {};
             r[5].ud[0] = sx(call.sp() + 0x20);
             if (call.callGuest(8, 0x106a88, 0x144c8c)) // strtok
@@ -1458,7 +1458,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[3].uw[0] << 2);
             r[3].ud[0] = 0x1cf0000;
             r[3].ud[0] = sx(0x1ce9f51u + r[4].uw[0]);
-            byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SeInfTbl, entries[0].note, call.ram, 0x1ce9f51u + r[4].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             r[4] = {};
             r[5].ud[0] = sx(call.sp() + 0x20);
             if (call.callGuest(8, 0x106a88, 0x144cd8)) // strtok
@@ -1479,7 +1479,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[3].uw[0] << 2);
             r[3].ud[0] = 0x1cf0000;
             r[3].ud[0] = sx(0x1ce9f52u + r[4].uw[0]);
-            half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_MEMBER(SeInfTbl, entries[0].level, call.ram, 0x1ce9f52u + r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             r[4] = {};
             r[5].ud[0] = sx(call.sp() + 0x20);
             if (call.callGuest(8, 0x106a88, 0x144d24)) // strtok
@@ -2549,10 +2549,10 @@ namespace dc::game
         r[3].ud[0] = sx(r[6].uw[0] << 2);
         r[2].ud[0] = 0x1cf0000;
         r[2].ud[0] = sx(0x1ce9f50u + r[3].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeInfTbl, entries[0].program, call.ram, 0x1ce9f50u + r[3].uw[0])));
         r[2].ud[0] = 0x1cf0000;
         r[2].ud[0] = sx(0x1ce9f51u + r[3].uw[0]);
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeInfTbl, entries[0].note, call.ram, 0x1ce9f51u + r[3].uw[0])));
         r[8] = r[10];
         if (call.callGuest(8, 0x145990, 0x145ae0)) // CSound::SE_SetPan
             return;

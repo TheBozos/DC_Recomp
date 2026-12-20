@@ -508,7 +508,8 @@ namespace dc::game
         return;
     }
 
-    // CCollision::CreateBBox(): a leaf (no calls).
+    // CCollision::CreateBBox(): the bounding box (min/max x, y, z) of the points its virtual + 0x10 gives (their
+    // count at sp + 0x2c, 16 bytes each); all zero without points.
     DC_ROUTINE(0x124d50, "CreateBBox__10CCollisionFv", calls, v0)
     {
         auto &r = call.ctx->r;
@@ -539,12 +540,12 @@ namespace dc::game
         }
         else
         {
-            DC_FIELD(CCollision, maxX, call.ram, r[16].uw[0]) = word(call, r[5].uw[0]);
-            DC_FIELD(CCollision, maxY, call.ram, r[16].uw[0]) = word(call, r[5].uw[0] + 0x4);
-            DC_FIELD(CCollision, maxZ, call.ram, r[16].uw[0]) = word(call, r[5].uw[0] + 0x8);
-            DC_FIELD(CCollision, minX, call.ram, r[16].uw[0]) = word(call, r[5].uw[0]);
-            DC_FIELD(CCollision, minY, call.ram, r[16].uw[0]) = word(call, r[5].uw[0] + 0x4);
-            f[0] = word(call, r[5].uw[0] + 0x8);
+            DC_FIELD(CCollision, maxX, call.ram, r[16].uw[0]) = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
+            DC_FIELD(CCollision, maxY, call.ram, r[16].uw[0]) = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
+            DC_FIELD(CCollision, maxZ, call.ram, r[16].uw[0]) = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
+            DC_FIELD(CCollision, minX, call.ram, r[16].uw[0]) = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
+            DC_FIELD(CCollision, minY, call.ram, r[16].uw[0]) = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
+            f[0] = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
             DC_FIELD(CCollision, minZ, call.ram, r[16].uw[0]) = f[0];
             r[4] = {};
             goto L124e8c;
@@ -552,7 +553,7 @@ namespace dc::game
             {
             L124ddc:
                 f[0] = DC_FIELD(CCollision, maxX, call.ram, r[16].uw[0]);
-                f[1] = word(call, r[5].uw[0]);
+                f[1] = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
                 {
                     const bool c = bozo::ps2f::lt(f[0], f[1]);
                     call.leaveCondition(c);
@@ -562,7 +563,7 @@ namespace dc::game
                 DC_FIELD(CCollision, maxX, call.ram, r[16].uw[0]) = f[1];
             L124df8:
                 f[0] = DC_FIELD(CCollision, maxY, call.ram, r[16].uw[0]);
-                f[1] = word(call, r[5].uw[0] + 0x4);
+                f[1] = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
                 {
                     const bool c = bozo::ps2f::lt(f[0], f[1]);
                     call.leaveCondition(c);
@@ -572,7 +573,7 @@ namespace dc::game
                 DC_FIELD(CCollision, maxY, call.ram, r[16].uw[0]) = f[1];
             L124e14:
                 f[0] = DC_FIELD(CCollision, maxZ, call.ram, r[16].uw[0]);
-                f[1] = word(call, r[5].uw[0] + 0x8);
+                f[1] = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
                 {
                     const bool c = bozo::ps2f::lt(f[0], f[1]);
                     call.leaveCondition(c);
@@ -582,7 +583,7 @@ namespace dc::game
                 DC_FIELD(CCollision, maxZ, call.ram, r[16].uw[0]) = f[1];
             L124e30:
                 f[0] = DC_FIELD(CCollision, minX, call.ram, r[16].uw[0]);
-                f[1] = word(call, r[5].uw[0]);
+                f[1] = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[0], f[1]);
                     call.leaveCondition(c);
@@ -592,7 +593,7 @@ namespace dc::game
                 DC_FIELD(CCollision, minX, call.ram, r[16].uw[0]) = f[1];
             L124e4c:
                 f[0] = DC_FIELD(CCollision, minY, call.ram, r[16].uw[0]);
-                f[1] = word(call, r[5].uw[0] + 0x4);
+                f[1] = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[0], f[1]);
                     call.leaveCondition(c);
@@ -602,7 +603,7 @@ namespace dc::game
                 DC_FIELD(CCollision, minY, call.ram, r[16].uw[0]) = f[1];
             L124e68:
                 f[0] = DC_FIELD(CCollision, minZ, call.ram, r[16].uw[0]);
-                f[1] = word(call, r[5].uw[0] + 0x8);
+                f[1] = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[0], f[1]);
                     call.leaveCondition(c);

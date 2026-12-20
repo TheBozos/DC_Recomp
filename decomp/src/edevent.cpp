@@ -3279,8 +3279,8 @@ namespace dc::game
                 if (call.callGuest(8, 0x121830, 0x18440c)) // sceVu0CopyVector
                     return;
             L18440c:
-                r[21].ud[0] = sx(word(call, r[20].uw[0] + 0x14));
-                r[5].ud[0] = sx(word(call, r[20].uw[0] + 0xc));
+                r[21].ud[0] = sx(DC_FIELD(EdEventPoint, object, call.ram, r[20].uw[0]));
+                r[5].ud[0] = sx(DC_FIELD(EdEventPoint, partsNo, call.ram, r[20].uw[0]));
                 if (sd(r[5].ud[0]) >= 0)
                 {
                     r[4] = r[23];
@@ -3324,7 +3324,7 @@ namespace dc::game
                     }
                 }
             L18449c:
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x10));
+                r[3].ud[0] = sx(DC_FIELD(EdEventPoint, kind, call.ram, r[20].uw[0]));
                 r[2].ud[0] = 2;
                 if (r[3].ud[0] == r[2].ud[0])
                 {
@@ -3371,7 +3371,7 @@ namespace dc::game
                 }
             L184544:
                 r[21] = {};
-                f[1] = word(call, r[20].uw[0] + 0x60);
+                f[1] = DC_FIELD(EdEventPoint, size.x, call.ram, r[20].uw[0]);
                 {
                     const bool c = bozo::ps2f::lt(f[0], f[1]);
                     call.leaveCondition(c);
@@ -3379,7 +3379,7 @@ namespace dc::game
                         goto L1845e8;
                 }
                 r[21].ud[0] = 1;
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x10));
+                r[3].ud[0] = sx(DC_FIELD(EdEventPoint, kind, call.ram, r[20].uw[0]));
                 r[2].ud[0] = 5;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
@@ -3430,7 +3430,7 @@ namespace dc::game
                         if (c)
                             goto L18461c;
                     }
-                    f[0] = word(call, r[20].uw[0] + 0x60);
+                    f[0] = DC_FIELD(EdEventPoint, size.x, call.ram, r[20].uw[0]);
                     {
                         const bool c = bozo::ps2f::le(f[20], f[0]);
                         call.leaveCondition(c);
@@ -3438,9 +3438,9 @@ namespace dc::game
                             goto L1846d0;
                     }
                 L18461c:
-                    f[20] = word(call, r[20].uw[0] + 0x60);
-                    DC_FIELD(EdEventParam, kind, call.ram, r[18].uw[0]) = word(call, r[20].uw[0] + 0x10);
-                    r[2].ud[0] = sx(word(call, r[20].uw[0] + 0xc));
+                    f[20] = DC_FIELD(EdEventPoint, size.x, call.ram, r[20].uw[0]);
+                    DC_FIELD(EdEventParam, kind, call.ram, r[18].uw[0]) = DC_FIELD(EdEventPoint, kind, call.ram, r[20].uw[0]);
+                    r[2].ud[0] = sx(DC_FIELD(EdEventPoint, partsNo, call.ram, r[20].uw[0]));
                     DC_FIELD(EdEventParam, partsObject, call.ram, r[18].uw[0]) = r[2].uw[0];
                     r[4].ud[0] = sx(r[18].uw[0] + 0x10);
                     r[5].ud[0] = sx(call.sp() + 0xa0);

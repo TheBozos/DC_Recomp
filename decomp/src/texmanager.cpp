@@ -1217,13 +1217,13 @@ namespace dc::game
             r[16] = r[19];
             r[18] = {};
         L134110:
-            r[2].ud[0] = sx(word(call, r[16].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+                    r[2].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
                     if (r[2].ud[0] == r[17].ud[0])
                     {
                         if (r[18].ud[0] == 0)
@@ -1240,7 +1240,7 @@ namespace dc::game
                         word(call, call.sp() + 0xd8) = r[2].uw[0];
                         r[2].ud[0] = 4;
                         word(call, call.sp() + 0xdc) = r[2].uw[0];
-                        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+                        r[4].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0xb0);
                         r[6].ud[0] = sx(call.sp() + 0xd4);
                         r[7].ud[0] = sx(call.sp() + 0xd8);
@@ -1259,7 +1259,7 @@ namespace dc::game
                             dword(call, call.sp() + 0x30) = 0;
                             r[2].ud[0] = 0x1c70000;
                             r[4].ud[0] = 0x1c75870;
-                            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+                            r[5].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
                             r[6].ud[0] = sx(call.sp() + 0xb0);
                             r[7] = {};
                             r[8].ud[0] = sx(word(call, call.sp() + 0xd4));
@@ -1271,9 +1271,9 @@ namespace dc::game
                         L1341d0:
                             goto L1341f4;
                         }
-                        r[7].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
-                        r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
-                        r[5].ud[0] = sx(word(call, r[16].uw[0]));
+                        r[7].ud[0] = sx(DC_FIELD(TextureFileEntry, value, call.ram, r[16].uw[0]));
+                        r[6].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
+                        r[5].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
                         r[4] = r[21];
                         r[8] = r[18];
                         if (call.callGuest(8, 0x132ba0, 0x1341f4)) // CTextureManager::EnterIMGFile
@@ -1344,13 +1344,13 @@ namespace dc::game
             r[16] = r[20];
             r[18] = {};
         L133db8:
-            r[2].ud[0] = sx(word(call, r[16].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+                    r[2].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
                     if (r[2].ud[0] == r[17].ud[0])
                     {
                         if (r[18].ud[0] == 0)
@@ -1367,7 +1367,7 @@ namespace dc::game
                         word(call, call.sp() + 0xe8) = r[2].uw[0];
                         r[2].ud[0] = 4;
                         word(call, call.sp() + 0xec) = r[2].uw[0];
-                        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+                        r[4].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0xc0);
                         r[6].ud[0] = sx(call.sp() + 0xe4);
                         r[7].ud[0] = sx(call.sp() + 0xe8);
@@ -1386,7 +1386,7 @@ namespace dc::game
                             dword(call, call.sp() + 0x30) = 0;
                             r[2].ud[0] = 0x1c70000;
                             r[4].ud[0] = 0x1c75870;
-                            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+                            r[5].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
                             r[6].ud[0] = sx(call.sp() + 0xc0);
                             r[7] = {};
                             r[8].ud[0] = sx(word(call, call.sp() + 0xe4));
@@ -1398,7 +1398,7 @@ namespace dc::game
                         L133e78:
                             goto L133ebc;
                         }
-                        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+                        r[4].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
                         r[5] = r[19];
                         r[6] = {};
                         r[7] = {};
@@ -1409,8 +1409,8 @@ namespace dc::game
                         {
                             r[4] = r[22];
                             r[5] = r[19];
-                            r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
-                            r[7].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+                            r[6].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
+                            r[7].ud[0] = sx(DC_FIELD(TextureFileEntry, value, call.ram, r[16].uw[0]));
                             r[8] = {};
                             if (call.callGuest(8, 0x132ba0, 0x133ebc)) // CTextureManager::EnterIMGFile
                                 return;
@@ -1478,13 +1478,13 @@ namespace dc::game
             r[16] = r[19];
             r[18] = {};
         L133f70:
-            r[2].ud[0] = sx(word(call, r[16].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+                    r[2].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
                     if (r[2].ud[0] == r[17].ud[0])
                     {
                         if (r[18].ud[0] == 0)
@@ -1501,7 +1501,7 @@ namespace dc::game
                         word(call, call.sp() + 0xd8) = r[2].uw[0];
                         r[2].ud[0] = 4;
                         word(call, call.sp() + 0xdc) = r[2].uw[0];
-                        r[4].ud[0] = sx(word(call, r[16].uw[0]));
+                        r[4].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0xb0);
                         r[6].ud[0] = sx(call.sp() + 0xd4);
                         r[7].ud[0] = sx(call.sp() + 0xd8);
@@ -1520,7 +1520,7 @@ namespace dc::game
                             dword(call, call.sp() + 0x30) = 0;
                             r[2].ud[0] = 0x1c70000;
                             r[4].ud[0] = 0x1c75870;
-                            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
+                            r[5].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
                             r[6].ud[0] = sx(call.sp() + 0xb0);
                             r[7] = {};
                             r[8].ud[0] = sx(word(call, call.sp() + 0xd4));
@@ -1532,10 +1532,10 @@ namespace dc::game
                         L134030:
                             goto L134054;
                         }
-                        r[5].ud[0] = sx(word(call, r[16].uw[0]));
+                        r[5].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
                         r[4] = r[21];
-                        r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
-                        r[7].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
+                        r[6].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
+                        r[7].ud[0] = sx(DC_FIELD(TextureFileEntry, value, call.ram, r[16].uw[0]));
                         r[8] = {};
                         if (call.callGuest(8, 0x132ba0, 0x134054)) // CTextureManager::EnterIMGFile
                             return;

@@ -3900,8 +3900,8 @@ namespace dc::game
             return;
     L156428:
         r[3].ud[0] = 2;
-        word(call, r[2].uw[0]) = r[3].uw[0];
-        word(call, r[2].uw[0] + 0x4) = r[16].uw[0];
+        DC_FIELD(NpcSeq, kind, call.ram, r[2].uw[0]) = r[3].uw[0];
+        DC_FIELD(NpcSeq, waitFrames, call.ram, r[2].uw[0]) = r[16].uw[0];
         r[2].ud[0] = 1;
     out:
         call.close(0x20, saves);
@@ -3948,7 +3948,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1564b0, 0x1564e8)) // CNPCharacter::GetNowSeq
             return;
     L1564e8:
-        word(call, r[2].uw[0]) = 0;
+        DC_FIELD(NpcSeq, kind, call.ram, r[2].uw[0]) = 0;
         r[4] = r[16];
         if (call.callGuest(8, 0x156450, 0x1564f8)) // CNPCharacter::CheckSeq
             return;
@@ -5984,18 +5984,18 @@ namespace dc::game
             r[2].ud[0] = 0x2a0000;
             r[2].ud[0] = 0x2a10d0;
             DC_FIELD(CCollision, vtable, call.ram, r[20].uw[0]) = r[2].uw[0];
-            word(call, r[20].uw[0] + 0x30) = 0;
-            word(call, r[20].uw[0] + 0x34) = 0;
-            word(call, r[20].uw[0] + 0x38) = 0;
+            DC_FIELD(CCollisionMDT, mdtData, call.ram, r[20].uw[0]) = 0;
+            DC_FIELD(CCollisionMDT, polyList, call.ram, r[20].uw[0]) = 0;
+            DC_FIELD(CCollisionMDT, polyCount, call.ram, r[20].uw[0]) = 0;
         }
-        word(call, r[20].uw[0] + 0x30) = r[16].uw[0];
+        DC_FIELD(CCollisionMDT, mdtData, call.ram, r[20].uw[0]) = r[16].uw[0];
         r[4] = r[20];
         if (call.callGuest(8, 0x124d50, 0x127314)) // CCollision::CreateBBox
             return;
     L127314:
-        r[17].ud[0] = sx(r[16].uw[0] + word(call, r[16].uw[0] + 0x10));
-        word(call, call.sp() + 0xa0) = r[16].uw[0] + word(call, r[16].uw[0] + 0x38);
-        r[3].ud[0] = sx(r[16].uw[0] + word(call, r[16].uw[0] + 0x28));
+        r[17].ud[0] = sx(r[16].uw[0] + DC_FIELD(MdtHeader, vertexOffset, call.ram, r[16].uw[0]));
+        word(call, call.sp() + 0xa0) = r[16].uw[0] + DC_FIELD(MdtHeader, recordTableOffset, call.ram, r[16].uw[0]);
+        r[3].ud[0] = sx(r[16].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[16].uw[0]));
         word(call, call.sp() + 0xb0) = r[3].uw[0] + 0x10;
         r[18].ud[0] = sx(word(call, call.sp() + 0xb0) + 0x8);
         r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x14));
@@ -6025,7 +6025,7 @@ namespace dc::game
             r[23].ud[0] = sx(r[21].uw[0] + 0x20);
             sq(call.ram, (r[21].uw[0] + 0x20), &r[2]);
             r[3].ud[0] = sx(word(call, r[18].uw[0] + 0xc));
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x38));
+            r[2].ud[0] = sx(DC_FIELD(MdtHeader, recordTableOffset, call.ram, r[16].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 if (sd(r[3].ud[0]) >= 0)
@@ -6069,8 +6069,8 @@ namespace dc::game
             if (call.checkpoint(32, 0x127370))
                 return;
         }
-        word(call, r[20].uw[0] + 0x34) = r[30].uw[0];
-        word(call, r[20].uw[0] + 0x38) = r[3].uw[0];
+        DC_FIELD(CCollisionMDT, polyList, call.ram, r[20].uw[0]) = r[30].uw[0];
+        DC_FIELD(CCollisionMDT, polyCount, call.ram, r[20].uw[0]) = r[3].uw[0];
         r[2] = r[20];
     out:
         call.close(0xc0, saves);
@@ -6983,7 +6983,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(word(call, r[1].uw[0] + 0x7700));
+        r[6].ud[0] = sx(DC_MEMBER(CDataAlloc6000, used, call.ram, r[1].uw[0] + 0x7700));
         r[3].ud[0] = sx(r[6].uw[0] + r[5].uw[0]);
         r[1].ud[0] = sd(r[3].ud[0]) < 6001 ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -7001,7 +7001,7 @@ namespace dc::game
         }
         r[2].ud[0] = sx(r[4].uw[0] + (r[6].uw[0] << 4));
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] + 0x7700) = r[3].uw[0];
+        DC_MEMBER(CDataAlloc6000, used, call.ram, r[1].uw[0] + 0x7700) = r[3].uw[0];
     out:
         call.close(0x10, saves);
     }
@@ -7019,7 +7019,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[5].ud[0] = sx(word(call, r[1].uw[0] + 0x7700));
+        r[5].ud[0] = sx(DC_MEMBER(CDataAlloc6000, used, call.ram, r[1].uw[0] + 0x7700));
         r[3].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 4));
         r[6].ud[0] = r[3].ud[0] & 0x3f;
         if (r[6].ud[0] != 0)
@@ -7027,10 +7027,10 @@ namespace dc::game
             r[3].ud[0] = sx(0x40u - r[6].uw[0]);
             r[3].ud[0] = sx(r[5].uw[0] + (r[3].uw[0] >> 4));
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] + 0x7700) = r[3].uw[0];
+            DC_MEMBER(CDataAlloc6000, used, call.ram, r[1].uw[0] + 0x7700) = r[3].uw[0];
         }
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[5].ud[0] = sx(word(call, r[1].uw[0] + 0x7700));
+        r[5].ud[0] = sx(DC_MEMBER(CDataAlloc6000, used, call.ram, r[1].uw[0] + 0x7700));
         r[3].ud[0] = sd(r[5].ud[0]) < 6000 ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
@@ -7324,7 +7324,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] + 0x7700) = 0;
+        DC_MEMBER(CDataAlloc6000, used, call.ram, r[1].uw[0] + 0x7700) = 0;
         r[2] = r[4];
         return;
     }

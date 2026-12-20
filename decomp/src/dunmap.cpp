@@ -3911,8 +3911,8 @@ namespace dc::game
             {
             L1c044c:
                 r[3].ud[0] = sx((word(call, call.sp() + 0x12c) + (((r[17].uw[0] << 2) + r[17].uw[0]) << 6)) + (r[18].uw[0] << 4));
-                word(call, call.sp() + 0xc0) = word(call, r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                word(call, call.sp() + 0xc0) = DC_FIELD(DngCell, part, call.ram, r[3].uw[0]);
+                r[2].ud[0] = sx(DC_FIELD(DngCell, word04, call.ram, r[3].uw[0]));
                 word(call, call.sp() + 0xd0) = r[2].uw[0];
                 r[30] = {};
                 goto L1c0718;

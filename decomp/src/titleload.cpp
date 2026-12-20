@@ -96,46 +96,47 @@ namespace dc::game
         copy16(call, 0x1dd63f0, call.sp() + 0x30);
         r[16] = {};
         goto dancerTest;
-    dancer:
-        r[2].ud[0] = 0x11b0;
-        r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[4].ud[0] = sx(0x1defee0u + r[17].uw[0]);
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x30));
-        r[2].ud[0] = 0x1df0000;
-        r[7].ud[0] = sx(0x1defe00);
-        r[8] = {};
-        if (call.callGuest(8, 0x1397f0, 0x1db5488)) // CCharacter::LoadPackData
-            return;
-    dancerLoaded:
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, kFrameAttr, 0x1db5494)) // CFrameAttr::CFrameAttr
-            return;
-    dancerAttr:
-        *Ptr<uint8_t>{call.ram, call.sp() + 0x48} = 0;
-        r[2].ud[0] = sx(0x1deff9c + r[17].uw[0]);
-        r[4].ud[0] = sx(word(call, r[2].uw[0]));
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 4;
-        if (call.callGuest(8, kSetAttr, 0x1db54bc)) // CFrame::SetAttr
-            return;
-    dancerSet:
-        r[3].ud[0] = 0x41200000;
-        word(call, 0x1df01d0 + r[17].uw[0]) = 0x41200000; // 10
-        f[0] = gpWord(call, -0x7f00);
-        word(call, 0x1df01d8 + r[17].uw[0]) = f[0];
-        word(call, 0x1df01e4 + r[17].uw[0]) = 0;
-        r[2].ud[0] = sx(0x1df01e8 + r[17].uw[0]);
-        word(call, r[2].uw[0]) = 0;
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    dancerTest:
-        r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 4 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        dancer:
+            r[2].ud[0] = 0x11b0;
+            r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[4].ud[0] = sx(0x1defee0u + r[17].uw[0]);
+            r[5].ud[0] = sx(world().readBuffer);
+            r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x30));
+            r[2].ud[0] = 0x1df0000;
+            r[7].ud[0] = sx(0x1defe00);
+            r[8] = {};
+            if (call.callGuest(8, 0x1397f0, 0x1db5488)) // CCharacter::LoadPackData
+                return;
+        dancerLoaded:
+            r[4].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, kFrameAttr, 0x1db5494)) // CFrameAttr::CFrameAttr
+                return;
+        dancerAttr:
+            *Ptr<uint8_t>{call.ram, call.sp() + 0x48} = 0;
+            r[2].ud[0] = sx(0x1deff9c + r[17].uw[0]);
+            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            r[6].ud[0] = 1;
+            r[7].ud[0] = 4;
+            if (call.callGuest(8, kSetAttr, 0x1db54bc)) // CFrame::SetAttr
+                return;
+        dancerSet:
+            r[3].ud[0] = 0x41200000;
+            word(call, 0x1df01d0 + r[17].uw[0]) = 0x41200000; // 10
+            f[0] = gpWord(call, -0x7f00);
+            word(call, 0x1df01d8 + r[17].uw[0]) = f[0];
+            word(call, 0x1df01e4 + r[17].uw[0]) = 0;
+            r[2].ud[0] = sx(0x1df01e8 + r[17].uw[0]);
+            word(call, r[2].uw[0]) = 0;
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        dancerTest:
+            r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 4 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1db5450))
                 return;
-            goto dancer;
         }
         r[2].ud[0] = 0x42e60000;
         r[1].ud[0] = 0x1df0000;
@@ -411,15 +412,16 @@ namespace dc::game
         r[3].ud[0] = sx(0xffffffff);
         if (r[4].ud[0] != r[3].ud[0])
         {
-        L1dcb2cc:
-            if (call.callGuest(8, 0x13ee30, 0x1dcb2d4)) // ReadBGSync
-                return;
-        L1dcb2d4:
-            if (r[2].ud[0] != 0)
+            for (;;)
             {
+            L1dcb2cc:
+                if (call.callGuest(8, 0x13ee30, 0x1dcb2d4)) // ReadBGSync
+                    return;
+            L1dcb2d4:
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x1dcb2cc))
                     return;
-                goto L1dcb2cc;
             }
         }
         r[1].ud[0] = 0x1e30000;
@@ -550,15 +552,16 @@ namespace dc::game
         r[3].ud[0] = sx(titleScript(call.ram).initAct);
         if (r[3].ud[0] != r[4].ud[0])
         {
-        L1dcb460:
-            if (call.callGuest(8, 0x13ee30, 0x1dcb468)) // ReadBGSync
-                return;
-        L1dcb468:
-            if (r[2].ud[0] != 0)
+            for (;;)
             {
+            L1dcb460:
+                if (call.callGuest(8, 0x13ee30, 0x1dcb468)) // ReadBGSync
+                    return;
+            L1dcb468:
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x1dcb460))
                     return;
-                goto L1dcb460;
             }
             if (call.callGuest(8, 0x13ecc0, 0x1dcb478)) // StartReadBG
                 return;
@@ -679,17 +682,18 @@ namespace dc::game
         r[5].ud[0] = 0x1ddba70;
         r[4].ud[0] = sx(call.sp() + 0x10);
         r[3].ud[0] = 3;
-    L1dd1778:
-        lq(call.ram, r[5].uw[0], &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-        if (sd(r[3].ud[0]) > 0)
+        for (;;)
         {
+        L1dd1778:
+            lq(call.ram, r[5].uw[0], &r[2]);
+            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            sq(call.ram, r[4].uw[0], &r[2]);
+            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+            if (sd(r[3].ud[0]) <= 0)
+                break;
             if (call.checkpoint(32, 0x1dd1778))
                 return;
-            goto L1dd1778;
         }
         r[3].ud[0] = dword(call, r[5].uw[0]);
         f[2] = word(call, r[5].uw[0] + 0x8);

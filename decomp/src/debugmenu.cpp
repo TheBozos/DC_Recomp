@@ -152,19 +152,20 @@ namespace dc::game
             w.debugMenuStarted = 1;
         }
         goto countTest;
-    count:
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    countTest:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = 0x250000;
-        r[2].ud[0] = sx(kNames);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + r[3].uw[0]));
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0]}));
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        count:
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        countTest:
+            r[3].ud[0] = sx(r[16].uw[0] << 2);
+            r[2].ud[0] = 0x250000;
+            r[2].ud[0] = sx(kNames);
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + r[3].uw[0]));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0]}));
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x141e98))
                 return;
-            goto count;
         }
         r[3].ud[0] = sx(call.sp() + 0x28);
         r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7958)};
@@ -333,30 +334,31 @@ namespace dc::game
         grow();
         r[16].ud[0] = 3;
         goto rowLoopTest;
-    row:
-        end(4);
-        mark(r[16].uw[0]);
-        r[6].ud[0] = sx(r[2].uw[0] + call.sp());
-        r[2].ud[0] = 0x250000;
-        r[2].ud[0] = sx(kNames);
-        r[3].ud[0] = sx(r[2].uw[0] + (r[16].uw[0] << 2));
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1c);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x299560);
-        r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x28));
-        r[7].ud[0] = sx(word(call, r[3].uw[0]));
-        if (call.callGuest(8, kSprintf, 0x142438))
-            return;
-    rowDone:
-        grow();
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    rowLoopTest:
-        r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        row:
+            end(4);
+            mark(r[16].uw[0]);
+            r[6].ud[0] = sx(r[2].uw[0] + call.sp());
+            r[2].ud[0] = 0x250000;
+            r[2].ud[0] = sx(kNames);
+            r[3].ud[0] = sx(r[2].uw[0] + (r[16].uw[0] << 2));
+            r[4].ud[0] = sx(r[4].uw[0] + 0x1c);
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = sx(0x299560);
+            r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x28));
+            r[7].ud[0] = sx(word(call, r[3].uw[0]));
+            if (call.callGuest(8, kSprintf, 0x142438))
+                return;
+        rowDone:
+            grow();
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        rowLoopTest:
+            r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1423e4))
                 return;
-            goto row;
         }
         end(4);
         r[2].ud[0] = 0x250000;
@@ -788,22 +790,23 @@ namespace dc::game
                 r[5].ud[0] = sx(w.dunEventMan);
                 r[4] = {};
                 goto L1b4afc;
-            L1b4ad8:
-                r[3].ud[0] = sx(r[5].uw[0] + (r[4].uw[0] << 6));
-                word(call, r[3].uw[0] + 0x1000) = 0;
-                word(call, r[3].uw[0] + 0x1034) = 0;
-                word(call, r[3].uw[0] + 0x1038) = 0;
-                word(call, r[3].uw[0] + 0x1030) = 0;
-                r[2].ud[0] = sx(0xffffffff);
-                word(call, r[3].uw[0] + 0x103c) = r[2].uw[0];
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L1b4afc:
-                r[2].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1b4ad8:
+                    r[3].ud[0] = sx(r[5].uw[0] + (r[4].uw[0] << 6));
+                    word(call, r[3].uw[0] + 0x1000) = 0;
+                    word(call, r[3].uw[0] + 0x1034) = 0;
+                    word(call, r[3].uw[0] + 0x1038) = 0;
+                    word(call, r[3].uw[0] + 0x1030) = 0;
+                    r[2].ud[0] = sx(0xffffffff);
+                    word(call, r[3].uw[0] + 0x103c) = r[2].uw[0];
+                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                L1b4afc:
+                    r[2].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1b4ad8))
                         return;
-                    goto L1b4ad8;
                 }
                 r[4].ud[0] = sx(world().nowDngMap);
                 r[1].ud[0] = 0x1d50000;
@@ -820,74 +823,78 @@ namespace dc::game
                 r[5].ud[0] = sx(world().nowDngMap);
                 r[4] = {};
                 goto L1b4b70;
-            L1b4b40:
-                r[3].ud[0] = sx(0xffffffff);
-                r[2].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 4) + r[5].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x72a8) = r[3].uw[0];
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x7284) = 0;
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L1b4b70:
-                r[2].ud[0] = sd(r[4].ud[0]) < 48 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1b4b40:
+                    r[3].ud[0] = sx(0xffffffff);
+                    r[2].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 4) + r[5].uw[0]);
+                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
+                    word(call, r[1].uw[0] - 0x72a8) = r[3].uw[0];
+                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
+                    word(call, r[1].uw[0] - 0x7284) = 0;
+                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                L1b4b70:
+                    r[2].ud[0] = sd(r[4].ud[0]) < 48 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1b4b40))
                         return;
-                    goto L1b4b40;
                 }
                 r[4] = {};
                 goto L1b4bb8;
-            L1b4b88:
-                r[2].ud[0] = sx((r[4].uw[0] << 6) + r[5].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x49a0) = 0;
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x4974) = 0;
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x4970) = 0;
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L1b4bb8:
-                r[2].ud[0] = sd(r[4].ud[0]) < 24 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1b4b88:
+                    r[2].ud[0] = sx((r[4].uw[0] << 6) + r[5].uw[0]);
+                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
+                    word(call, r[1].uw[0] - 0x49a0) = 0;
+                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
+                    word(call, r[1].uw[0] - 0x4974) = 0;
+                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
+                    word(call, r[1].uw[0] - 0x4970) = 0;
+                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                L1b4bb8:
+                    r[2].ud[0] = sd(r[4].ud[0]) < 24 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1b4b88))
                         return;
-                    goto L1b4b88;
                 }
                 r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
                 word(call, r[1].uw[0] - 0x43a0) = 0;
                 r[4] = {};
                 goto L1b4bf4;
-            L1b4bdc:
-                r[2].ud[0] = sx((r[4].uw[0] << 5) + r[5].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x436c) = 0;
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L1b4bf4:
-                r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1b4bdc:
+                    r[2].ud[0] = sx((r[4].uw[0] << 5) + r[5].uw[0]);
+                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
+                    word(call, r[1].uw[0] - 0x436c) = 0;
+                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                L1b4bf4:
+                    r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1b4bdc))
                         return;
-                    goto L1b4bdc;
                 }
                 r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
                 word(call, r[1].uw[0] - 0x4280) = 0;
                 r[4] = {};
                 goto L1b4c38;
-            L1b4c18:
-                r[2].ud[0] = sx((((r[4].uw[0] << 1) + r[4].uw[0]) << 3) + r[5].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x4264) = 0;
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L1b4c38:
-                r[2].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1b4c18:
+                    r[2].ud[0] = sx((((r[4].uw[0] << 1) + r[4].uw[0]) << 3) + r[5].uw[0]);
+                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
+                    word(call, r[1].uw[0] - 0x4264) = 0;
+                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                L1b4c38:
+                    r[2].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1b4c18))
                         return;
-                    goto L1b4c18;
                 }
                 r[5].ud[0] = sx(world().nowDngMap);
                 r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
@@ -902,18 +909,19 @@ namespace dc::game
         L1b4c6c:
             r[16] = {};
             goto L1b4c7c;
-        L1b4c78:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1b4c7c:
-            r[2].ud[0] = 0x270000;
-            r[2].ud[0] = sx(0x26b0e0u + (r[16].uw[0] << 2));
-            r[3].ud[0] = sx(word(call, r[2].uw[0]));
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] != r[2].ud[0])
+            for (;;)
             {
+            L1b4c78:
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+            L1b4c7c:
+                r[2].ud[0] = 0x270000;
+                r[2].ud[0] = sx(0x26b0e0u + (r[16].uw[0] << 2));
+                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(0xffffffff);
+                if (r[3].ud[0] == r[2].ud[0])
+                    break;
                 if (call.checkpoint(32, 0x1b4c78))
                     return;
-                goto L1b4c78;
             }
             r[1].ud[0] = 0x1d50000;
             r[2].ud[0] = sx(world().debugStatus.setting08);
@@ -2135,94 +2143,112 @@ namespace dc::game
             word(call, r[3].uw[0] + 0x8) = f[0];
             r[16] = {};
             goto L1b4630;
-        L1b3f8c:
-            r[2].ud[0] = sx(w.debugInfoPage);
-            if (r[2].ud[0] == r[16].ud[0])
+            for (;;)
             {
-                r[1].ud[0] = 0x1eb0000;
-                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                r[2].ud[0] = 0x1eb0000;
-                r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
-                r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29bad0;
-                if (call.callGuest(8, 0x105058, 0x1b3fc0)) // sprintf
-                    return;
-            L1b3fc0:
-                r[1].ud[0] = 0x1eb0000;
-                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                r[1].ud[0] = 0x1eb0000;
-                dbgMsg(call.ram).textLen = r[2].uw[0];
-            }
-            else
-            {
-                r[1].ud[0] = 0x1eb0000;
-                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                r[2].ud[0] = 0x1eb0000;
-                r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
-                r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29bad8;
-                if (call.callGuest(8, 0x105058, 0x1b4004)) // sprintf
-                    return;
-            L1b4004:
-                r[1].ud[0] = 0x1eb0000;
-                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                r[1].ud[0] = 0x1eb0000;
-                dbgMsg(call.ram).textLen = r[2].uw[0];
-            }
-            r[2].ud[0] = 0x270000;
-            r[2].ud[0] = sx(0x26b0e0u + r[17].uw[0]);
-            r[3].ud[0] = sx(word(call, r[2].uw[0]));
-            r[2].ud[0] = 0x8c;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 0x82;
+            L1b3f8c:
+                r[2].ud[0] = sx(w.debugInfoPage);
+                if (r[2].ud[0] == r[16].ud[0])
+                {
+                    r[1].ud[0] = 0x1eb0000;
+                    r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                    r[2].ud[0] = 0x1eb0000;
+                    r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
+                    r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
+                    r[2].ud[0] = 0x2a0000;
+                    r[5].ud[0] = 0x29bad0;
+                    if (call.callGuest(8, 0x105058, 0x1b3fc0)) // sprintf
+                        return;
+                L1b3fc0:
+                    r[1].ud[0] = 0x1eb0000;
+                    r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                    r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                    r[1].ud[0] = 0x1eb0000;
+                    dbgMsg(call.ram).textLen = r[2].uw[0];
+                }
+                else
+                {
+                    r[1].ud[0] = 0x1eb0000;
+                    r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                    r[2].ud[0] = 0x1eb0000;
+                    r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
+                    r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
+                    r[2].ud[0] = 0x2a0000;
+                    r[5].ud[0] = 0x29bad8;
+                    if (call.callGuest(8, 0x105058, 0x1b4004)) // sprintf
+                        return;
+                L1b4004:
+                    r[1].ud[0] = 0x1eb0000;
+                    r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                    r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                    r[1].ud[0] = 0x1eb0000;
+                    dbgMsg(call.ram).textLen = r[2].uw[0];
+                }
+                r[2].ud[0] = 0x270000;
+                r[2].ud[0] = sx(0x26b0e0u + r[17].uw[0]);
+                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = 0x8c;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
-                    r[2].ud[0] = 0x78;
+                    r[2].ud[0] = 0x82;
                     if (r[3].ud[0] != r[2].ud[0])
                     {
-                        r[2].ud[0] = 0x5a;
+                        r[2].ud[0] = 0x78;
                         if (r[3].ud[0] != r[2].ud[0])
                         {
-                            r[2].ud[0] = 0x6e;
+                            r[2].ud[0] = 0x5a;
                             if (r[3].ud[0] != r[2].ud[0])
                             {
-                                r[2].ud[0] = 0x50;
+                                r[2].ud[0] = 0x6e;
                                 if (r[3].ud[0] != r[2].ud[0])
                                 {
-                                    r[2].ud[0] = 0x64;
+                                    r[2].ud[0] = 0x50;
                                     if (r[3].ud[0] != r[2].ud[0])
                                     {
-                                        r[2].ud[0] = 0x96;
+                                        r[2].ud[0] = 0x64;
                                         if (r[3].ud[0] != r[2].ud[0])
                                         {
-                                            r[2].ud[0] = 0xa;
+                                            r[2].ud[0] = 0x96;
                                             if (r[3].ud[0] != r[2].ud[0])
                                             {
-                                                r[2].ud[0] = 0x1e;
+                                                r[2].ud[0] = 0xa;
                                                 if (r[3].ud[0] != r[2].ud[0])
                                                 {
-                                                    r[2].ud[0] = 0x32;
+                                                    r[2].ud[0] = 0x1e;
                                                     if (r[3].ud[0] != r[2].ud[0])
                                                     {
-                                                        r[2].ud[0] = 0x14;
+                                                        r[2].ud[0] = 0x32;
                                                         if (r[3].ud[0] != r[2].ud[0])
                                                         {
-                                                            r[2].ud[0] = 0x46;
+                                                            r[2].ud[0] = 0x14;
                                                             if (r[3].ud[0] != r[2].ud[0])
                                                             {
-                                                                r[2].ud[0] = 0x29;
+                                                                r[2].ud[0] = 0x46;
                                                                 if (r[3].ud[0] != r[2].ud[0])
                                                                 {
-                                                                    r[2].ud[0] = 0x28;
+                                                                    r[2].ud[0] = 0x29;
                                                                     if (r[3].ud[0] != r[2].ud[0])
                                                                     {
-                                                                        if (r[3].ud[0] != 0)
+                                                                        r[2].ud[0] = 0x28;
+                                                                        if (r[3].ud[0] != r[2].ud[0])
                                                                         {
+                                                                            if (r[3].ud[0] != 0)
+                                                                            {
+                                                                                goto L1b462c;
+                                                                            }
+                                                                            r[1].ud[0] = 0x1eb0000;
+                                                                            r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                                                                            r[2].ud[0] = 0x1eb0000;
+                                                                            r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
+                                                                            r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
+                                                                            r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                                                                            if (call.callGuest(8, 0x105058, 0x1b4110)) // sprintf
+                                                                                return;
+                                                                        L1b4110:
+                                                                            r[1].ud[0] = 0x1eb0000;
+                                                                            r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                                                                            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                                                                            r[1].ud[0] = 0x1eb0000;
+                                                                            dbgMsg(call.ram).textLen = r[2].uw[0];
                                                                             goto L1b462c;
                                                                         }
                                                                         r[1].ud[0] = 0x1eb0000;
@@ -2231,9 +2257,11 @@ namespace dc::game
                                                                         r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
                                                                         r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
                                                                         r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                                                        if (call.callGuest(8, 0x105058, 0x1b4110)) // sprintf
+                                                                        r[1].ud[0] = 0x1d50000;
+                                                                        r[6].ud[0] = sx(world().debugStatus.setting20);
+                                                                        if (call.callGuest(8, 0x105058, 0x1b4158)) // sprintf
                                                                             return;
-                                                                    L1b4110:
+                                                                    L1b4158:
                                                                         r[1].ud[0] = 0x1eb0000;
                                                                         r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                                                         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2241,40 +2269,46 @@ namespace dc::game
                                                                         dbgMsg(call.ram).textLen = r[2].uw[0];
                                                                         goto L1b462c;
                                                                     }
-                                                                    r[1].ud[0] = 0x1eb0000;
-                                                                    r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                                                                    r[2].ud[0] = 0x1eb0000;
-                                                                    r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
-                                                                    r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-                                                                    r[5].ud[0] = sx(word(call, r[18].uw[0]));
                                                                     r[1].ud[0] = 0x1d50000;
-                                                                    r[6].ud[0] = sx(world().debugStatus.setting20);
-                                                                    if (call.callGuest(8, 0x105058, 0x1b4158)) // sprintf
+                                                                    r[3].ud[0] = sx(world().debugStatus.setting24);
+                                                                    r[2].ud[0] = sx(0xffffffff);
+                                                                    if (r[3].ud[0] == r[2].ud[0])
+                                                                    {
+                                                                        r[1].ud[0] = 0x1eb0000;
+                                                                        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                                                                        r[2].ud[0] = 0x1eb0000;
+                                                                        r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
+                                                                        r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
+                                                                        r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                                                                        r[2].ud[0] = 0x2a0000;
+                                                                        r[6].ud[0] = 0x29b8c8;
+                                                                        if (call.callGuest(8, 0x105058, 0x1b41b4)) // sprintf
+                                                                            return;
+                                                                    L1b41b4:
+                                                                        r[1].ud[0] = 0x1eb0000;
+                                                                        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                                                                        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                                                                        r[1].ud[0] = 0x1eb0000;
+                                                                        dbgMsg(call.ram).textLen = r[2].uw[0];
+                                                                        goto L1b462c;
+                                                                    }
+                                                                    r[6].ud[0] = sx(r[3].uw[0] + 0x1);
+                                                                    r[4].ud[0] = sx(call.sp() + 0x110);
+                                                                    r[2].ud[0] = 0x2a0000;
+                                                                    r[5].ud[0] = 0x29bae0;
+                                                                    if (call.callGuest(8, 0x105058, 0x1b41e8)) // sprintf
                                                                         return;
-                                                                L1b4158:
-                                                                    r[1].ud[0] = 0x1eb0000;
-                                                                    r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                                                                    r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                                                                    r[1].ud[0] = 0x1eb0000;
-                                                                    dbgMsg(call.ram).textLen = r[2].uw[0];
-                                                                    goto L1b462c;
-                                                                }
-                                                                r[1].ud[0] = 0x1d50000;
-                                                                r[3].ud[0] = sx(world().debugStatus.setting24);
-                                                                r[2].ud[0] = sx(0xffffffff);
-                                                                if (r[3].ud[0] == r[2].ud[0])
-                                                                {
+                                                                L1b41e8:
                                                                     r[1].ud[0] = 0x1eb0000;
                                                                     r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                                                     r[2].ud[0] = 0x1eb0000;
                                                                     r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
                                                                     r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
                                                                     r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                                                    r[2].ud[0] = 0x2a0000;
-                                                                    r[6].ud[0] = 0x29b8c8;
-                                                                    if (call.callGuest(8, 0x105058, 0x1b41b4)) // sprintf
+                                                                    r[6].ud[0] = sx(call.sp() + 0x110);
+                                                                    if (call.callGuest(8, 0x105058, 0x1b4210)) // sprintf
                                                                         return;
-                                                                L1b41b4:
+                                                                L1b4210:
                                                                     r[1].ud[0] = 0x1eb0000;
                                                                     r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                                                     r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2282,23 +2316,18 @@ namespace dc::game
                                                                     dbgMsg(call.ram).textLen = r[2].uw[0];
                                                                     goto L1b462c;
                                                                 }
-                                                                r[6].ud[0] = sx(r[3].uw[0] + 0x1);
-                                                                r[4].ud[0] = sx(call.sp() + 0x110);
-                                                                r[2].ud[0] = 0x2a0000;
-                                                                r[5].ud[0] = 0x29bae0;
-                                                                if (call.callGuest(8, 0x105058, 0x1b41e8)) // sprintf
-                                                                    return;
-                                                            L1b41e8:
                                                                 r[1].ud[0] = 0x1eb0000;
-                                                                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                                                 r[2].ud[0] = 0x1eb0000;
-                                                                r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
-                                                                r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
+                                                                r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
+                                                                r[1].ud[0] = 0x1d50000;
+                                                                r[2].ud[0] = sx(world().debugStatus.setting28);
+                                                                r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
+                                                                r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                                 r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                                                r[6].ud[0] = sx(call.sp() + 0x110);
-                                                                if (call.callGuest(8, 0x105058, 0x1b4210)) // sprintf
+                                                                r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
+                                                                if (call.callGuest(8, 0x105058, 0x1b4264)) // sprintf
                                                                     return;
-                                                            L1b4210:
+                                                            L1b4264:
                                                                 r[1].ud[0] = 0x1eb0000;
                                                                 r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                                                 r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2310,14 +2339,14 @@ namespace dc::game
                                                             r[2].ud[0] = 0x1eb0000;
                                                             r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
                                                             r[1].ud[0] = 0x1d50000;
-                                                            r[2].ud[0] = sx(world().debugStatus.setting28);
+                                                            r[2].ud[0] = sx(world().debugStatus.setting14);
                                                             r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                             r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                             r[5].ud[0] = sx(word(call, r[18].uw[0]));
                                                             r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
-                                                            if (call.callGuest(8, 0x105058, 0x1b4264)) // sprintf
+                                                            if (call.callGuest(8, 0x105058, 0x1b42b8)) // sprintf
                                                                 return;
-                                                        L1b4264:
+                                                        L1b42b8:
                                                             r[1].ud[0] = 0x1eb0000;
                                                             r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                                             r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2329,14 +2358,14 @@ namespace dc::game
                                                         r[2].ud[0] = 0x1eb0000;
                                                         r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
                                                         r[1].ud[0] = 0x1d50000;
-                                                        r[2].ud[0] = sx(world().debugStatus.setting14);
+                                                        r[2].ud[0] = sx(world().debugStatus.setting10);
                                                         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                         r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                         r[5].ud[0] = sx(word(call, r[18].uw[0]));
                                                         r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
-                                                        if (call.callGuest(8, 0x105058, 0x1b42b8)) // sprintf
+                                                        if (call.callGuest(8, 0x105058, 0x1b430c)) // sprintf
                                                             return;
-                                                    L1b42b8:
+                                                    L1b430c:
                                                         r[1].ud[0] = 0x1eb0000;
                                                         r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                                         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2348,14 +2377,14 @@ namespace dc::game
                                                     r[2].ud[0] = 0x1eb0000;
                                                     r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
                                                     r[1].ud[0] = 0x1d50000;
-                                                    r[2].ud[0] = sx(world().debugStatus.setting10);
+                                                    r[2].ud[0] = sx(world().debugStatus.setting18);
                                                     r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                     r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                     r[5].ud[0] = sx(word(call, r[18].uw[0]));
                                                     r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
-                                                    if (call.callGuest(8, 0x105058, 0x1b430c)) // sprintf
+                                                    if (call.callGuest(8, 0x105058, 0x1b4360)) // sprintf
                                                         return;
-                                                L1b430c:
+                                                L1b4360:
                                                     r[1].ud[0] = 0x1eb0000;
                                                     r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                                     r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2367,14 +2396,14 @@ namespace dc::game
                                                 r[2].ud[0] = 0x1eb0000;
                                                 r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
                                                 r[1].ud[0] = 0x1d50000;
-                                                r[2].ud[0] = sx(world().debugStatus.setting18);
+                                                r[2].ud[0] = sx(world().debugStatus.setting0C);
                                                 r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                 r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                 r[5].ud[0] = sx(word(call, r[18].uw[0]));
                                                 r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
-                                                if (call.callGuest(8, 0x105058, 0x1b4360)) // sprintf
+                                                if (call.callGuest(8, 0x105058, 0x1b43b4)) // sprintf
                                                     return;
-                                            L1b4360:
+                                            L1b43b4:
                                                 r[1].ud[0] = 0x1eb0000;
                                                 r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                                 r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2386,14 +2415,14 @@ namespace dc::game
                                             r[2].ud[0] = 0x1eb0000;
                                             r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
                                             r[1].ud[0] = 0x1d50000;
-                                            r[2].ud[0] = sx(world().debugStatus.setting0C);
+                                            r[2].ud[0] = sx(world().debugStatus.setting50);
                                             r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                             r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                             r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
-                                            if (call.callGuest(8, 0x105058, 0x1b43b4)) // sprintf
+                                            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x160));
+                                            if (call.callGuest(8, 0x105058, 0x1b4408)) // sprintf
                                                 return;
-                                        L1b43b4:
+                                        L1b4408:
                                             r[1].ud[0] = 0x1eb0000;
                                             r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                             r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2402,17 +2431,18 @@ namespace dc::game
                                             goto L1b462c;
                                         }
                                         r[1].ud[0] = 0x1eb0000;
+                                        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                         r[2].ud[0] = 0x1eb0000;
-                                        r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
-                                        r[1].ud[0] = 0x1d50000;
-                                        r[2].ud[0] = sx(world().debugStatus.setting50);
-                                        r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                                        r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
+                                        r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
+                                        r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
                                         r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x160));
-                                        if (call.callGuest(8, 0x105058, 0x1b4408)) // sprintf
+                                        r[1].ud[0] = 0x1d50000;
+                                        r[6].ud[0] = sx(world().debugStatus.setting38);
+                                        r[1].ud[0] = 0x1d50000;
+                                        r[7].ud[0] = sx(world().debugStatus.setting3C);
+                                        if (call.callGuest(8, 0x105058, 0x1b4458)) // sprintf
                                             return;
-                                    L1b4408:
+                                    L1b4458:
                                         r[1].ud[0] = 0x1eb0000;
                                         r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2426,13 +2456,9 @@ namespace dc::game
                                     r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
                                     r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
                                     r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                    r[1].ud[0] = 0x1d50000;
-                                    r[6].ud[0] = sx(world().debugStatus.setting38);
-                                    r[1].ud[0] = 0x1d50000;
-                                    r[7].ud[0] = sx(world().debugStatus.setting3C);
-                                    if (call.callGuest(8, 0x105058, 0x1b4458)) // sprintf
+                                    if (call.callGuest(8, 0x105058, 0x1b4498)) // sprintf
                                         return;
-                                L1b4458:
+                                L1b4498:
                                     r[1].ud[0] = 0x1eb0000;
                                     r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                     r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2441,14 +2467,17 @@ namespace dc::game
                                     goto L1b462c;
                                 }
                                 r[1].ud[0] = 0x1eb0000;
-                                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                 r[2].ud[0] = 0x1eb0000;
-                                r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
-                                r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
+                                r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
+                                r[1].ud[0] = 0x1d50000;
+                                r[2].ud[0] = sx(world().debugStatus.setting40);
+                                r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
+                                r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                 r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                if (call.callGuest(8, 0x105058, 0x1b4498)) // sprintf
+                                r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x158));
+                                if (call.callGuest(8, 0x105058, 0x1b44ec)) // sprintf
                                     return;
-                            L1b4498:
+                            L1b44ec:
                                 r[1].ud[0] = 0x1eb0000;
                                 r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                                 r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2457,17 +2486,16 @@ namespace dc::game
                                 goto L1b462c;
                             }
                             r[1].ud[0] = 0x1eb0000;
+                            r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                             r[2].ud[0] = 0x1eb0000;
-                            r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
-                            r[1].ud[0] = 0x1d50000;
-                            r[2].ud[0] = sx(world().debugStatus.setting40);
-                            r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                            r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
+                            r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
+                            r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
                             r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x158));
-                            if (call.callGuest(8, 0x105058, 0x1b44ec)) // sprintf
+                            r[1].ud[0] = 0x1d50000;
+                            r[6].ud[0] = sx(world().debugStatus.setting2C);
+                            if (call.callGuest(8, 0x105058, 0x1b4534)) // sprintf
                                 return;
-                        L1b44ec:
+                        L1b4534:
                             r[1].ud[0] = 0x1eb0000;
                             r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                             r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2476,16 +2504,17 @@ namespace dc::game
                             goto L1b462c;
                         }
                         r[1].ud[0] = 0x1eb0000;
-                        r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                         r[2].ud[0] = 0x1eb0000;
-                        r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
-                        r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-                        r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                        r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
                         r[1].ud[0] = 0x1d50000;
-                        r[6].ud[0] = sx(world().debugStatus.setting2C);
-                        if (call.callGuest(8, 0x105058, 0x1b4534)) // sprintf
+                        r[2].ud[0] = sx(world().debugStatus.setting44);
+                        r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
+                        r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
+                        r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf0));
+                        if (call.callGuest(8, 0x105058, 0x1b4588)) // sprintf
                             return;
-                    L1b4534:
+                    L1b4588:
                         r[1].ud[0] = 0x1eb0000;
                         r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
@@ -2494,72 +2523,52 @@ namespace dc::game
                         goto L1b462c;
                     }
                     r[1].ud[0] = 0x1eb0000;
+                    r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                     r[2].ud[0] = 0x1eb0000;
-                    r[3].ud[0] = sx(0x1eb60d0u + dbgMsg(call.ram).textLen);
-                    r[1].ud[0] = 0x1d50000;
-                    r[2].ud[0] = sx(world().debugStatus.setting44);
-                    r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                    r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
+                    r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
+                    r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
                     r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                    r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf0));
-                    if (call.callGuest(8, 0x105058, 0x1b4588)) // sprintf
+                    r[1].ud[0] = 0x1d50000;
+                    r[6].ud[0] = sx(world().debugStatus.setting48);
+                    if (call.callGuest(8, 0x105058, 0x1b45d0)) // sprintf
                         return;
-                L1b4588:
+                L1b45d0:
                     r[1].ud[0] = 0x1eb0000;
                     r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                     r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                     r[1].ud[0] = 0x1eb0000;
                     dbgMsg(call.ram).textLen = r[2].uw[0];
-                    goto L1b462c;
                 }
-                r[1].ud[0] = 0x1eb0000;
-                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                r[2].ud[0] = 0x1eb0000;
-                r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
-                r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-                r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                r[1].ud[0] = 0x1d50000;
-                r[6].ud[0] = sx(world().debugStatus.setting48);
-                if (call.callGuest(8, 0x105058, 0x1b45d0)) // sprintf
-                    return;
-            L1b45d0:
-                r[1].ud[0] = 0x1eb0000;
-                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                r[1].ud[0] = 0x1eb0000;
-                dbgMsg(call.ram).textLen = r[2].uw[0];
-            }
-            else
-            {
-                r[1].ud[0] = 0x1eb0000;
-                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                r[2].ud[0] = 0x1eb0000;
-                r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
-                r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-                r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                r[1].ud[0] = 0x1d50000;
-                r[6].ud[0] = sx(world().debugStatus.setting4C);
-                if (call.callGuest(8, 0x105058, 0x1b4618)) // sprintf
-                    return;
-            L1b4618:
-                r[1].ud[0] = 0x1eb0000;
-                r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
-                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                r[1].ud[0] = 0x1eb0000;
-                dbgMsg(call.ram).textLen = r[2].uw[0];
-            }
-        L1b462c:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1b4630:
-            r[17].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = 0x270000;
-            r[18].ud[0] = sx(0x26b120u + r[17].uw[0]);
-            r[2].ud[0] = sx(word(call, r[18].uw[0]));
-            if (r[2].ud[0] != 0)
-            {
+                else
+                {
+                    r[1].ud[0] = 0x1eb0000;
+                    r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                    r[2].ud[0] = 0x1eb0000;
+                    r[2].ud[0] = sx(0x1eb60d0u + r[3].uw[0]);
+                    r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
+                    r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                    r[1].ud[0] = 0x1d50000;
+                    r[6].ud[0] = sx(world().debugStatus.setting4C);
+                    if (call.callGuest(8, 0x105058, 0x1b4618)) // sprintf
+                        return;
+                L1b4618:
+                    r[1].ud[0] = 0x1eb0000;
+                    r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
+                    r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                    r[1].ud[0] = 0x1eb0000;
+                    dbgMsg(call.ram).textLen = r[2].uw[0];
+                }
+            L1b462c:
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+            L1b4630:
+                r[17].ud[0] = sx(r[16].uw[0] << 2);
+                r[2].ud[0] = 0x270000;
+                r[18].ud[0] = sx(0x26b120u + r[17].uw[0]);
+                r[2].ud[0] = sx(word(call, r[18].uw[0]));
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x1b3f8c))
                     return;
-                goto L1b3f8c;
             }
             word(call, call.sp() + 0x140) = 0x200;
             word(call, call.sp() + 0x144) = 0x280;

@@ -1268,47 +1268,48 @@ namespace dc::game
             r[17] = r[2];
             r[18] = {};
             goto L233ba8;
-        L233b20:
-            if (r[18].ud[0] == 0)
+            for (;;)
             {
-                r[1].ud[0] = 0x1db0000;
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
+            L233b20:
+                if (r[18].ud[0] == 0)
+                {
+                    r[1].ud[0] = 0x1db0000;
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
+                    if (r[3].ud[0] == 0)
+                        goto L233b98;
+                }
+                r[3].ud[0] = 1;
+                if (r[18].ud[0] == r[3].ud[0])
+                {
+                    r[1].ud[0] = 0x1db0000;
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
+                    r[3].ud[0] = sx(r[17].uw[0] - 0x1);
+                    if (r[4].ud[0] == r[3].ud[0])
+                        goto L233bb4;
+                }
+                r[4].ud[0] = sx(word(call, r[19].uw[0]));
+                r[3].ud[0] = sx(word(call, r[20].uw[0]));
+                word(call, call.sp() + 0x80) = word(call, ((r[18].uw[0] << 2) + call.sp()) + 0x98);
+                r[2].ud[0] = 0x106;
+                word(call, call.sp() + 0x84) = r[2].uw[0];
+                word(call, call.sp() + 0x88) = r[3].uw[0];
+                word(call, call.sp() + 0x8c) = r[4].uw[0];
+                r[4] = r[16];
+                r[5].ud[0] = sx(call.sp() + 0x80);
+                r[6].ud[0] = sx(call.sp() + 0x70);
+                r[7].ud[0] = 0x80;
+                if (call.callGuest(8, 0x22cf20, 0x233b98)) // DrawMenu2DSprite
+                    return;
+            L233b98:
+                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+                r[3].ud[0] = sx(word(call, r[21].uw[0]) + 0x20);
+                word(call, r[21].uw[0]) = r[3].uw[0];
+            L233ba8:
+                r[3].ud[0] = sd(r[18].ud[0]) < 2 ? 1 : 0;
                 if (r[3].ud[0] == 0)
-                    goto L233b98;
-            }
-            r[3].ud[0] = 1;
-            if (r[18].ud[0] == r[3].ud[0])
-            {
-                r[1].ud[0] = 0x1db0000;
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
-                r[3].ud[0] = sx(r[17].uw[0] - 0x1);
-                if (r[4].ud[0] == r[3].ud[0])
-                    goto L233bb4;
-            }
-            r[4].ud[0] = sx(word(call, r[19].uw[0]));
-            r[3].ud[0] = sx(word(call, r[20].uw[0]));
-            word(call, call.sp() + 0x80) = word(call, ((r[18].uw[0] << 2) + call.sp()) + 0x98);
-            r[2].ud[0] = 0x106;
-            word(call, call.sp() + 0x84) = r[2].uw[0];
-            word(call, call.sp() + 0x88) = r[3].uw[0];
-            word(call, call.sp() + 0x8c) = r[4].uw[0];
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x80);
-            r[6].ud[0] = sx(call.sp() + 0x70);
-            r[7].ud[0] = 0x80;
-            if (call.callGuest(8, 0x22cf20, 0x233b98)) // DrawMenu2DSprite
-                return;
-        L233b98:
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            r[3].ud[0] = sx(word(call, r[21].uw[0]) + 0x20);
-            word(call, r[21].uw[0]) = r[3].uw[0];
-        L233ba8:
-            r[3].ud[0] = sd(r[18].ud[0]) < 2 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
+                    break;
                 if (call.checkpoint(32, 0x233b20))
                     return;
-                goto L233b20;
             }
         }
     L233bb4:

@@ -140,26 +140,27 @@ namespace dc::game
         half(call, kSelect + 4) = 0;
         r[3] = {};
         goto countTest;
-    count:
-        r[2].ud[0] = shalf(call, ((r[3].uw[0] << 1) + r[19].uw[0]) + 0xe);
-        r[2].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
-        if (r[2].ud[0] == 0)
+        for (;;)
         {
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = shalf(call, kSelect + 4);
-            r[2].ud[0] = sx(r[2].uw[0] + 1);
-            r[1].ud[0] = 0x1db0000;
-            half(call, kSelect + 4) = static_cast<uint16_t>(r[2].uw[0]);
-        }
-        r[3].ud[0] = sx(r[3].uw[0] + 1);
-    countTest:
-        r[2].ud[0] = sbyte(call, r[19].uw[0]);
-        r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
+        count:
+            r[2].ud[0] = shalf(call, ((r[3].uw[0] << 1) + r[19].uw[0]) + 0xe);
+            r[2].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = shalf(call, kSelect + 4);
+                r[2].ud[0] = sx(r[2].uw[0] + 1);
+                r[1].ud[0] = 0x1db0000;
+                half(call, kSelect + 4) = static_cast<uint16_t>(r[2].uw[0]);
+            }
+            r[3].ud[0] = sx(r[3].uw[0] + 1);
+        countTest:
+            r[2].ud[0] = sbyte(call, r[19].uw[0]);
+            r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x223d84))
                 return;
-            goto count;
         }
         r[1].ud[0] = 0x1db0000;
         byte(call, kSelect + 0x45) = 0;
@@ -630,29 +631,30 @@ namespace dc::game
         r[20].ud[0] = sx(w.eventItemRows);
         r[21] = {};
         goto boardsTest;
-    board:
-        r[4].ud[0] = sx(local(0xbc));
-        r[5] = r[20];
-        r[6] = r[30];
-        r[7] = r[19];
-        r[8] = r[16];
-        r[9] = r[22];
-        if (call.callGuest(8, 0x225420, 0x224f64)) // DrawEventItemBoard
-            return;
-    boardDrawn:
-        r[20].ud[0] = sx(r[20].uw[0] + 0x28);
-        r[21].ud[0] = sx(r[21].uw[0] + 1);
-    boardsTest:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, w.eventItemPack))));
-        r[2].ud[0] = 5;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = call.ctx->lo;
-        r[2].ud[0] = sd(r[21].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        board:
+            r[4].ud[0] = sx(local(0xbc));
+            r[5] = r[20];
+            r[6] = r[30];
+            r[7] = r[19];
+            r[8] = r[16];
+            r[9] = r[22];
+            if (call.callGuest(8, 0x225420, 0x224f64)) // DrawEventItemBoard
+                return;
+        boardDrawn:
+            r[20].ud[0] = sx(r[20].uw[0] + 0x28);
+            r[21].ud[0] = sx(r[21].uw[0] + 1);
+        boardsTest:
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, w.eventItemPack))));
+            r[2].ud[0] = 5;
+            bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
+            r[2].ud[0] = call.ctx->lo;
+            r[2].ud[0] = sd(r[21].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x224f44))
                 return;
-            goto board;
         }
         r[4].ud[0] = sx(call.sp() + 0xc0);
         r[5] = {};
@@ -663,25 +665,26 @@ namespace dc::game
         r[21] = {};
         r[6] = {};
         goto goodsTest;
-    good:
-        r[3].ud[0] = shalf(call, ((r[6].uw[0] << 1) + r[3].uw[0]) + 0xe);
-        r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
-        if (r[2].ud[0] == 0)
+        for (;;)
         {
-            r[2].ud[0] = sx((r[21].uw[0] << 1) + call.sp());
-            half(call, r[2].uw[0] + 0xc0) = static_cast<uint16_t>(r[3].uw[0]);
-            r[21].ud[0] = sx(r[21].uw[0] + 1);
-        }
-        r[6].ud[0] = sx(r[6].uw[0] + 1);
-    goodsTest:
-        r[3].ud[0] = sx(w.eventItemPack);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[3].uw[0]))));
-        r[2].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
+        good:
+            r[3].ud[0] = shalf(call, ((r[6].uw[0] << 1) + r[3].uw[0]) + 0xe);
+            r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = sx((r[21].uw[0] << 1) + call.sp());
+                half(call, r[2].uw[0] + 0xc0) = static_cast<uint16_t>(r[3].uw[0]);
+                r[21].ud[0] = sx(r[21].uw[0] + 1);
+            }
+            r[6].ud[0] = sx(r[6].uw[0] + 1);
+        goodsTest:
+            r[3].ud[0] = sx(w.eventItemPack);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[3].uw[0]))));
+            r[2].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x224fbc))
                 return;
-            goto good;
         }
         r[20].ud[0] = sx(w.eventItemRows);
         r[21] = {};
@@ -1138,17 +1141,18 @@ namespace dc::game
             r[5].ud[0] = sx(0x294110);
             r[4].ud[0] = sx(call.sp() + 0x60);
             r[3].ud[0] = 3;
-        copy:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) > 0)
+            for (;;)
             {
+            copy:
+                lq(call.ram, r[5].uw[0], &r[2]);
+                r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+                r[3].ud[0] = sx(r[3].uw[0] - 1);
+                sq(call.ram, r[4].uw[0], &r[2]);
+                r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+                if (sd(r[3].ud[0]) <= 0)
+                    break;
                 if (call.checkpoint(32, 0x2242ac))
                     return;
-                goto copy;
             }
             r[2].ud[0] = sx(w.eventItemBlock);
             local(0x64) = r[2].uw[0];
@@ -1366,31 +1370,32 @@ namespace dc::game
                     r[19].ud[0] = sx(r[8].uw[0] + 0xe);
                     r[4] = {};
                     goto findTest;
-                findItem:
-                    r[3].ud[0] = shalf(call, r[19].uw[0]);
-                    r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
+                    for (;;)
                     {
-                        if (r[6].ud[0] == r[5].ud[0])
+                    findItem:
+                        r[3].ud[0] = shalf(call, r[19].uw[0]);
+                        r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
+                        if (r[2].ud[0] == 0)
                         {
-                            word(call, r[20].uw[0]) = r[3].uw[0];
-                            goto wantedStart;
+                            if (r[6].ud[0] == r[5].ud[0])
+                            {
+                                word(call, r[20].uw[0]) = r[3].uw[0];
+                                goto wantedStart;
+                            }
+                            r[5].ud[0] = sx(r[5].uw[0] + 1);
                         }
-                        r[5].ud[0] = sx(r[5].uw[0] + 1);
-                    }
-                    r[19].ud[0] = sx(r[19].uw[0] + 2);
-                    r[2].ud[0] = sx(r[7].uw[0] - 1);
-                    if (r[4].ud[0] == r[2].ud[0])
-                        r[4] = r[7];
-                    r[4].ud[0] = sx(r[4].uw[0] + 1);
-                findTest:
-                    r[7].ud[0] = sbyte(call, r[8].uw[0]);
-                    r[2].ud[0] = sd(r[4].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
-                    if (r[2].ud[0] != 0)
-                    {
+                        r[19].ud[0] = sx(r[19].uw[0] + 2);
+                        r[2].ud[0] = sx(r[7].uw[0] - 1);
+                        if (r[4].ud[0] == r[2].ud[0])
+                            r[4] = r[7];
+                        r[4].ud[0] = sx(r[4].uw[0] + 1);
+                    findTest:
+                        r[7].ud[0] = sbyte(call, r[8].uw[0]);
+                        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
+                        if (r[2].ud[0] == 0)
+                            break;
                         if (call.checkpoint(32, 0x224684))
                             return;
-                        goto findItem;
                     }
                 }
             wantedStart:
@@ -1508,25 +1513,26 @@ namespace dc::game
             r[3].ud[0] = sx(r[7].uw[0] + 0xe);
             r[5] = {};
             goto mesTest;
-        mesItem:
-            r[2].ud[0] = shalf(call, r[3].uw[0]);
-            r[2].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            for (;;)
             {
-                if (r[6].ud[0] == r[4].ud[0])
-                    goto mesFound;
-                r[4].ud[0] = sx(r[4].uw[0] + 1);
-            }
-            r[3].ud[0] = sx(r[3].uw[0] + 2);
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        mesTest:
-            r[2].ud[0] = sbyte(call, r[7].uw[0]);
-            r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
+            mesItem:
+                r[2].ud[0] = shalf(call, r[3].uw[0]);
+                r[2].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                {
+                    if (r[6].ud[0] == r[4].ud[0])
+                        goto mesFound;
+                    r[4].ud[0] = sx(r[4].uw[0] + 1);
+                }
+                r[3].ud[0] = sx(r[3].uw[0] + 2);
+                r[5].ud[0] = sx(r[5].uw[0] + 1);
+            mesTest:
+                r[2].ud[0] = sbyte(call, r[7].uw[0]);
+                r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x224864))
                     return;
-                goto mesItem;
             }
         }
     mesFound:

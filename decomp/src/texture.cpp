@@ -209,59 +209,63 @@ namespace dc::game
         r[20] = r[0];
         r[3] = r[23];
         goto wideTest;
-    wideHalve:
-        r[3].ud[0] = sx(asr(r[3].uw[0], 1));
-        r[19].ud[0] = sx(r[19].uw[0] + 1);
-    wideTest:
-        r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        for (;;)
         {
+        wideHalve:
+            r[3].ud[0] = sx(asr(r[3].uw[0], 1));
+            r[19].ud[0] = sx(r[19].uw[0] + 1);
+        wideTest:
+            r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+                break;
             if (call.checkpoint(32, 0x1314a4))
                 return;
-            goto wideHalve;
         }
         r[3].ud[0] = 1;
         r[4] = r[0];
         goto wideCount;
-    wideDouble:
-        r[3].ud[0] = sx(r[3].uw[0] << 1);
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    wideCount:
-        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        wideDouble:
+            r[3].ud[0] = sx(r[3].uw[0] << 1);
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        wideCount:
+            r[2].ud[0] = sd(r[4].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1314c8))
                 return;
-            goto wideDouble;
         }
         if (r[23].ud[0] != r[3].ud[0])
             r[19].ud[0] = sx(r[19].uw[0] + 1);
         r[3] = r[30];
         goto highTest;
-    highHalve:
-        r[3].ud[0] = sx(asr(r[3].uw[0], 1));
-        r[20].ud[0] = sx(r[20].uw[0] + 1);
-    highTest:
-        r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        for (;;)
         {
+        highHalve:
+            r[3].ud[0] = sx(asr(r[3].uw[0], 1));
+            r[20].ud[0] = sx(r[20].uw[0] + 1);
+        highTest:
+            r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+                break;
             if (call.checkpoint(32, 0x1314f4))
                 return;
-            goto highHalve;
         }
         r[3].ud[0] = 1;
         r[4] = r[0];
         goto highCount;
-    highDouble:
-        r[3].ud[0] = sx(r[3].uw[0] << 1);
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    highCount:
-        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        highDouble:
+            r[3].ud[0] = sx(r[3].uw[0] << 1);
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        highCount:
+            r[2].ud[0] = sd(r[4].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x131518))
                 return;
-            goto highDouble;
         }
         if (r[30].ud[0] != r[3].ud[0])
             r[20].ud[0] = sx(r[20].uw[0] + 1);

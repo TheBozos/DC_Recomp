@@ -1,6 +1,6 @@
 """Give the decompiled routines' forward jumps the shape of blocks.
 
-  python decomp/tools/structure.py [--write] [files...]
+  python decomp/tools/structure.py [--write] [--loops] [--out <dir>] [files...]
 
 A routine written from the generated code keeps its branches as jumps: `if (c) goto L;`, the code that runs when c is
 false, then `L:`. That is the same as `if (!c) { ... } L:`: a block does nothing at run time, so the jumps into it
@@ -246,12 +246,76 @@ def dead(lines):
     return n
 
 
+def escapes(body):
+    """Whether these lines hold a `break` or `continue` of their own (not inside a loop or switch they hold)."""
+    stack, prev = [], ''
+    for r in body:
+        c = r.split('//')[0].strip()
+        if not c:
+            continue
+        if c == '{':
+            stack.append(bool(re.match(r'^(for|while|do|switch)\b', prev)))
+        elif c.startswith('}'):
+            if stack:
+                stack.pop()
+        elif re.search(r'\b(break|continue);', c) and not any(stack):
+            return True
+        prev = c
+    return False
+
+
+def loops(lines):
+    """A loop the original closes with a back edge after its checkpoint,
+        L: body; if (c) { if (call.checkpoint(32, X)) return; goto L; }
+    becomes `for (;;) { L: body; if (!c) break; if (call.checkpoint(32, X)) return; }`: the same statements in the same
+    order. The body pairs its braces and has no `break`, `continue` or `case` of its own (those of a loop or switch
+inside it are theirs); a label something else jumps
+    to stays (a jump into the loop runs on in it as before). Returns the count."""
+    n = 0
+    while True:
+        at, rf = labels(lines), refs(lines)
+        done = False
+        for i in range(len(lines) - 5):
+            m = IF.match(lines[i])
+            if not m or '//' in lines[i] or not alone(lines, i):
+                continue
+            ind = m.group(1)
+            shape = [ind + '{', ind + '    if (call.checkpoint(32, ', ind + '        return;', ind + '    goto ', ind + '}']
+            if not (lines[i + 1] == shape[0] and lines[i + 2].startswith(shape[1]) and lines[i + 2].endswith('))')
+                    and lines[i + 3] == shape[2] and lines[i + 4].startswith(shape[3]) and lines[i + 5] == shape[4]):
+                continue
+            g = GOTO.match(lines[i + 4])
+            if not g or g.group(2):
+                continue
+            L = g.group(1)
+            back = [t for t in at.get(L, []) if t < i]
+            if len(at.get(L, [])) != 1 or not back:
+                continue
+            t = back[0]
+            if not lines[t].startswith(ind[:-4] if len(ind) >= 4 else '') or LABEL.match(lines[t]).group(2):
+                continue
+            body = lines[t + 1:i]
+            if not plain(body) or escapes(body) or \
+                    any(r.strip() and not r.startswith(ind) and not LABEL.match(r) for r in body):
+                continue
+            keep = rf[L] > 1
+            new = [f'{ind}for (;;)', f'{ind}{{'] + ([f'{ind}{L}:'] if keep else []) + indent(body) + \
+                [f'{ind}    if ({negate(m.group(2))})', f'{ind}        break;', lines[i + 2], lines[i + 3],
+                 f'{ind}}}']
+            lines[t:i + 6] = new
+            n += 1
+            done = True
+            break
+        if not done:
+            return n
+
+
 def main(args):
     write = '--write' in args
     out = args[args.index('--out') + 1] if '--out' in args else None
     files = [a for i, a in enumerate(args) if not a.startswith('--') and (i == 0 or args[i - 1] != '--out')] or \
         sorted(glob.glob(os.path.join(SRC, '*.cpp')))
-    total = [0, 0, 0]
+    total = [0, 0, 0, 0]
     for fn in files:
         src = open(fn, encoding='utf-8').read()
         lines = src.split('\n')
@@ -259,17 +323,20 @@ def main(args):
             d = dead(lines)
             b = blocks(lines)
             e = elses(lines)
+            lp = loops(lines) if '--loops' in args else 0
+            total[3] += lp
             total[0] += b
             total[1] += e
             total[2] += d
-            if not (d or b or e):
+            if not (d or b or e or lp):
                 break
         new = '\n'.join(lines)
         if write and new != src:
             open(fn, 'w', encoding='utf-8', newline='\n').write(new)
         if out and new != src:
             open(os.path.join(out, os.path.basename(fn)), 'w', encoding='utf-8', newline='\n').write(new)
-    print(f'{total[0]} jumps made blocks, {total[1]} of them with an else; {total[2]} jumps to the next line gone')
+    print(f'{total[0]} jumps made blocks, {total[1]} of them with an else; {total[2]} jumps to the next line gone; '
+          f'{total[3]} loops')
 
 
 if __name__ == '__main__':

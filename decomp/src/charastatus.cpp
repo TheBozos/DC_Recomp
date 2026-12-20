@@ -168,31 +168,32 @@ namespace dc::game
                     word(call, r[20].uw[0]) = 0x14;
                     r[19] = {};
                     goto arrowTest;
-                arrow:
-                    r[3].ud[0] = sx(word(call, r[20].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[21].uw[0]));
-                    word(call, call.sp() + 0x80) = r[17].uw[0];
-                    word(call, call.sp() + 0x84) = r[18].uw[0];
-                    word(call, call.sp() + 0x88) = r[2].uw[0];
-                    word(call, call.sp() + 0x8c) = r[3].uw[0];
-                    r[4].ud[0] = sx(world().btStatus2Texture);
-                    r[5].ud[0] = sx(call.sp() + 0x80);
-                    r[6].ud[0] = sx(call.sp() + 0x70);
-                    r[7].ud[0] = 0x80;
-                    if (call.callGuest(8, 0x22cf20, 0x207b4c)) // DrawMenu2DSprite
-                        return;
-                drawn:
-                    r[19].ud[0] = sx(r[19].uw[0] + 1);
-                    r[18].ud[0] = sx(r[18].uw[0] - 20);
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x70) - 40);
-                    word(call, call.sp() + 0x70) = r[3].uw[0];
-                arrowTest:
-                    r[3].ud[0] = sd(r[19].ud[0]) < 2 ? 1 : 0;
-                    if (r[3].ud[0] != 0)
+                    for (;;)
                     {
+                    arrow:
+                        r[3].ud[0] = sx(word(call, r[20].uw[0]));
+                        r[2].ud[0] = sx(word(call, r[21].uw[0]));
+                        word(call, call.sp() + 0x80) = r[17].uw[0];
+                        word(call, call.sp() + 0x84) = r[18].uw[0];
+                        word(call, call.sp() + 0x88) = r[2].uw[0];
+                        word(call, call.sp() + 0x8c) = r[3].uw[0];
+                        r[4].ud[0] = sx(world().btStatus2Texture);
+                        r[5].ud[0] = sx(call.sp() + 0x80);
+                        r[6].ud[0] = sx(call.sp() + 0x70);
+                        r[7].ud[0] = 0x80;
+                        if (call.callGuest(8, 0x22cf20, 0x207b4c)) // DrawMenu2DSprite
+                            return;
+                    drawn:
+                        r[19].ud[0] = sx(r[19].uw[0] + 1);
+                        r[18].ud[0] = sx(r[18].uw[0] - 20);
+                        r[3].ud[0] = sx(word(call, call.sp() + 0x70) - 40);
+                        word(call, call.sp() + 0x70) = r[3].uw[0];
+                    arrowTest:
+                        r[3].ud[0] = sd(r[19].ud[0]) < 2 ? 1 : 0;
+                        if (r[3].ud[0] == 0)
+                            break;
                         if (call.checkpoint(32, 0x207b1c))
                             return;
-                        goto arrow;
                     }
                 }
             }

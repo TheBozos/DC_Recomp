@@ -48,16 +48,17 @@ namespace dc::game
             if (c)
                 goto L114c1c;
         }
-    L114c00:
-        call.ctx->pc = 0x114c00; bozo_set_interrupts(call.ram, call.ctx, call.rt, false);
-        /* no caches, no pipeline to drain */
-        r[2].ud[0] = sx((call.ctx->pc = 0x114c08, bozo_cop0_read(call.ctx, call.rt, 12)));
-        r[2].ud[0] = r[2].ud[0] & r[3].ud[0];
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L114c00:
+            call.ctx->pc = 0x114c00; bozo_set_interrupts(call.ram, call.ctx, call.rt, false);
+            /* no caches, no pipeline to drain */
+            r[2].ud[0] = sx((call.ctx->pc = 0x114c08, bozo_cop0_read(call.ctx, call.rt, 12)));
+            r[2].ud[0] = r[2].ud[0] & r[3].ud[0];
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x114c00))
                 return;
-            goto L114c00;
         }
     L114c1c:
         r[4].ud[0] = 0xffffffffffff0000ull;
@@ -119,16 +120,17 @@ namespace dc::game
             if (c)
                 goto L114d54;
         }
-    L114d38:
-        call.ctx->pc = 0x114d38; bozo_set_interrupts(call.ram, call.ctx, call.rt, false);
-        /* no caches, no pipeline to drain */
-        r[2].ud[0] = sx((call.ctx->pc = 0x114d40, bozo_cop0_read(call.ctx, call.rt, 12)));
-        r[2].ud[0] = r[2].ud[0] & r[3].ud[0];
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L114d38:
+            call.ctx->pc = 0x114d38; bozo_set_interrupts(call.ram, call.ctx, call.rt, false);
+            /* no caches, no pipeline to drain */
+            r[2].ud[0] = sx((call.ctx->pc = 0x114d40, bozo_cop0_read(call.ctx, call.rt, 12)));
+            r[2].ud[0] = r[2].ud[0] & r[3].ud[0];
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x114d38))
                 return;
-            goto L114d38;
         }
     L114d54:
         r[4].ud[0] = 0xffffffffffff0000ull;
@@ -551,15 +553,16 @@ namespace dc::game
             if (c)
                 goto L12079c;
         }
-    L120780:
-        word(call, r[5].uw[0]) = 0;
-        r[5].ud[0] = sx(r[5].uw[0] + 0x4);
-        r[2].ud[0] = r[5].ud[0] & 0xc;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L120780:
+            word(call, r[5].uw[0]) = 0;
+            r[5].ud[0] = sx(r[5].uw[0] + 0x4);
+            r[2].ud[0] = r[5].ud[0] & 0xc;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x120780))
                 return;
-            goto L120780;
         }
     L12079c:
         {
@@ -785,15 +788,16 @@ namespace dc::game
             if (c)
                 goto L120a14;
         }
-    L1209f8:
-        word(call, r[9].uw[0]) = 0;
-        r[9].ud[0] = sx(r[9].uw[0] + 0x4);
-        r[2].ud[0] = r[9].ud[0] & 0xc;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L1209f8:
+            word(call, r[9].uw[0]) = 0;
+            r[9].ud[0] = sx(r[9].uw[0] + 0x4);
+            r[2].ud[0] = r[9].ud[0] & 0xc;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1209f8))
                 return;
-            goto L1209f8;
         }
     L120a14:
         word(call, r[10].uw[0]) = r[9].uw[0];
@@ -1021,15 +1025,16 @@ namespace dc::game
             if (c)
                 goto L120c54;
         }
-    L120c38:
-        word(call, r[5].uw[0]) = 0;
-        r[5].ud[0] = sx(r[5].uw[0] + 0x4);
-        r[2].ud[0] = r[5].ud[0] & 0xc;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L120c38:
+            word(call, r[5].uw[0]) = 0;
+            r[5].ud[0] = sx(r[5].uw[0] + 0x4);
+            r[2].ud[0] = r[5].ud[0] & 0xc;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x120c38))
                 return;
-            goto L120c38;
         }
     L120c54:
         {
@@ -1273,15 +1278,16 @@ namespace dc::game
             if (c)
                 goto L120f6c;
         }
-    L120f50:
-        word(call, r[9].uw[0]) = 0;
-        r[9].ud[0] = sx(r[9].uw[0] + 0x4);
-        r[2].ud[0] = r[9].ud[0] & 0xc;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L120f50:
+            word(call, r[9].uw[0]) = 0;
+            r[9].ud[0] = sx(r[9].uw[0] + 0x4);
+            r[2].ud[0] = r[9].ud[0] & 0xc;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x120f50))
                 return;
-            goto L120f50;
         }
     L120f6c:
         word(call, r[10].uw[0]) = r[9].uw[0];
@@ -1337,18 +1343,19 @@ namespace dc::game
         }
         word(call, r[5].uw[0]) = 0;
         goto L120ff4;
-    L120fe8:
-        r[5].ud[0] = r[3].ud[0] + 0;
-        r[3].ud[0] = sx(r[5].uw[0] + 0x4);
-        word(call, r[5].uw[0]) = 0;
-    L120ff4:
-        word(call, r[4].uw[0]) = r[3].uw[0];
-        r[2].ud[0] = r[3].ud[0] < r[6].ud[0] ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L120fe8:
+            r[5].ud[0] = r[3].ud[0] + 0;
+            r[3].ud[0] = sx(r[5].uw[0] + 0x4);
+            word(call, r[5].uw[0]) = 0;
+        L120ff4:
+            word(call, r[4].uw[0]) = r[3].uw[0];
+            r[2].ud[0] = r[3].ud[0] < r[6].ud[0] ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x120fe8))
                 return;
-            goto L120fe8;
         }
     L121004:
         return;

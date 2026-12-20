@@ -53,65 +53,67 @@ namespace dc::game
         r[16].ud[0] = sx(world().readBuffer);
         r[17] = {};
         goto clearTest;
-    clear:
-        r[3].ud[0] = sx(r[17].uw[0] << 2);
-        r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(kFiles);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = 0;
-        r[17].ud[0] = sx(r[17].uw[0] + 1);
-    clearTest:
-        r[2].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
-            if (call.checkpoint(32, 0x18c388))
-                return;
-            goto clear;
-        }
-        r[17] = {};
-        goto fileTest;
-    file:
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 8);
-        if (call.callGuest(8, 0x18a3d0, 0x18c3c8)) // GetStackString
-            return;
-    string:
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[5] = r[2];
-            if (call.callGuest(8, 0x18b7b0, 0x18c3e0)) // GetFileName
-                return;
-        named:
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x29b0f0);
-            r[5].ud[0] = sx(call.sp() + 0x50);
-            if (call.callGuest(8, 0x104698, 0x18c3f4)) // printf
-                return;
-        printed:
+        clear:
             r[3].ud[0] = sx(r[17].uw[0] << 2);
             r[2].ud[0] = 0x1d50000;
             r[2].ud[0] = sx(kFiles);
             r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            word(call, r[2].uw[0]) = r[16].uw[0];
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[6].ud[0] = sx(call.sp() + 0xdc);
-            if (call.callGuest(8, 0x13eab0, 0x18c41c))
+            word(call, r[2].uw[0]) = 0;
+            r[17].ud[0] = sx(r[17].uw[0] + 1);
+        clearTest:
+            r[2].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
+            if (call.checkpoint(32, 0x18c388))
                 return;
-        read:
-            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xdc)) >> 6) + 1) << 6);
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
-            r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         }
-        r[17].ud[0] = sx(r[17].uw[0] + 1);
-    fileTest:
-        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        r[17] = {};
+        goto fileTest;
+        for (;;)
         {
+        file:
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 8);
+            if (call.callGuest(8, 0x18a3d0, 0x18c3c8)) // GetStackString
+                return;
+        string:
+            if (r[2].ud[0] != 0)
+            {
+                r[4].ud[0] = sx(call.sp() + 0x50);
+                r[5] = r[2];
+                if (call.callGuest(8, 0x18b7b0, 0x18c3e0)) // GetFileName
+                    return;
+            named:
+                r[2].ud[0] = 0x2a0000;
+                r[4].ud[0] = sx(0x29b0f0);
+                r[5].ud[0] = sx(call.sp() + 0x50);
+                if (call.callGuest(8, 0x104698, 0x18c3f4)) // printf
+                    return;
+            printed:
+                r[3].ud[0] = sx(r[17].uw[0] << 2);
+                r[2].ud[0] = 0x1d50000;
+                r[2].ud[0] = sx(kFiles);
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                word(call, r[2].uw[0]) = r[16].uw[0];
+                r[5].ud[0] = sx(word(call, r[2].uw[0]));
+                r[4].ud[0] = sx(call.sp() + 0x50);
+                r[6].ud[0] = sx(call.sp() + 0xdc);
+                if (call.callGuest(8, 0x13eab0, 0x18c41c))
+                    return;
+            read:
+                r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xdc)) >> 6) + 1) << 6);
+                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
+                r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+            }
+            r[17].ud[0] = sx(r[17].uw[0] + 1);
+        fileTest:
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x18c3b8))
                 return;
-            goto file;
         }
         r[2].ud[0] = 1;
         world().loadChrPending = 1;
@@ -397,50 +399,51 @@ namespace dc::game
             }
             r[18] = {};
             goto L18c844;
-        L18c7bc:
-            r[4] = r[22];
-            r[22].ud[0] = sx(r[4].uw[0] + 0x8);
-            if (call.callGuest(8, 0x18a3d0, 0x18c7cc)) // GetStackString
-                return;
-        L18c7cc:
-            r[4] = r[19];
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + 0x15c);
-            if (call.callGuest(8, 0x13f720, 0x18c7e0)) // GetPackFile
-                return;
-        L18c7e0:
-            r[20] = r[2];
-            if (r[20].ud[0] != 0)
+            for (;;)
             {
-                if (call.callGuest(8, 0x18c2c0, 0x18c7f4)) // get_buffer
+            L18c7bc:
+                r[4] = r[22];
+                r[22].ud[0] = sx(r[4].uw[0] + 0x8);
+                if (call.callGuest(8, 0x18a3d0, 0x18c7cc)) // GetStackString
                     return;
-            L18c7f4:
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x15c)) >> 4));
-                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-                r[4] = r[2];
-                if (call.callGuest(8, 0x1278a0, 0x18c80c)) // CDataAlloc2_1_::Alloc
+            L18c7cc:
+                r[4] = r[19];
+                r[5] = r[2];
+                r[6].ud[0] = sx(call.sp() + 0x15c);
+                if (call.callGuest(8, 0x13f720, 0x18c7e0)) // GetPackFile
                     return;
-            L18c80c:
-                r[21] = r[2];
-                r[6].ud[0] = sx(word(call, call.sp() + 0x15c));
-                r[4] = r[21];
-                r[5] = r[20];
-                if (call.callGuest(8, 0x1033b0, 0x18c824)) // memcpy
-                    return;
-            L18c824:
-                r[2].ud[0] = sx((((r[18].uw[0] << 1) + r[18].uw[0]) << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x94) = r[17].uw[0];
-                word(call, r[2].uw[0] + 0x98) = 0;
-                word(call, r[2].uw[0] + 0x90) = r[21].uw[0];
-            }
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L18c844:
-            r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(r[23].uw[0] - 0x1)) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
+            L18c7e0:
+                r[20] = r[2];
+                if (r[20].ud[0] != 0)
+                {
+                    if (call.callGuest(8, 0x18c2c0, 0x18c7f4)) // get_buffer
+                        return;
+                L18c7f4:
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x15c)) >> 4));
+                    r[5].ud[0] = sx(r[3].uw[0] + 0x1);
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x1278a0, 0x18c80c)) // CDataAlloc2_1_::Alloc
+                        return;
+                L18c80c:
+                    r[21] = r[2];
+                    r[6].ud[0] = sx(word(call, call.sp() + 0x15c));
+                    r[4] = r[21];
+                    r[5] = r[20];
+                    if (call.callGuest(8, 0x1033b0, 0x18c824)) // memcpy
+                        return;
+                L18c824:
+                    r[2].ud[0] = sx((((r[18].uw[0] << 1) + r[18].uw[0]) << 2) + call.sp());
+                    word(call, r[2].uw[0] + 0x94) = r[17].uw[0];
+                    word(call, r[2].uw[0] + 0x98) = 0;
+                    word(call, r[2].uw[0] + 0x90) = r[21].uw[0];
+                }
+                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+            L18c844:
+                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(r[23].uw[0] - 0x1)) ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x18c7bc))
                     return;
-                goto L18c7bc;
             }
             word(call, ((((r[18].uw[0] << 1) + r[18].uw[0]) << 2) + call.sp()) + 0x90) = 0;
             r[2].ud[0] = 0x1c70000;
@@ -507,51 +510,52 @@ namespace dc::game
         {
             r[16] = {};
             goto L18c9c0;
-        L18c934:
-            r[4] = r[21];
-            r[21].ud[0] = sx(r[4].uw[0] + 0x8);
-            if (call.callGuest(8, 0x18a3d0, 0x18c944)) // GetStackString
-                return;
-        L18c944:
-            r[4] = r[17];
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + 0x13c);
-            if (call.callGuest(8, 0x13f720, 0x18c958)) // GetPackFile
-                return;
-        L18c958:
-            r[18] = r[2];
-            if (r[18].ud[0] != 0)
+            for (;;)
             {
-                if (call.callGuest(8, 0x18c2c0, 0x18c96c)) // get_buffer
+            L18c934:
+                r[4] = r[21];
+                r[21].ud[0] = sx(r[4].uw[0] + 0x8);
+                if (call.callGuest(8, 0x18a3d0, 0x18c944)) // GetStackString
                     return;
-            L18c96c:
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 4));
-                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-                r[4] = r[2];
-                if (call.callGuest(8, 0x1278a0, 0x18c984)) // CDataAlloc2_1_::Alloc
+            L18c944:
+                r[4] = r[17];
+                r[5] = r[2];
+                r[6].ud[0] = sx(call.sp() + 0x13c);
+                if (call.callGuest(8, 0x13f720, 0x18c958)) // GetPackFile
                     return;
-            L18c984:
-                r[19] = r[2];
-                r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
-                r[4] = r[19];
-                r[5] = r[18];
-                if (call.callGuest(8, 0x1033b0, 0x18c99c)) // memcpy
-                    return;
-            L18c99c:
-                r[3].ud[0] = 0x2d;
-                r[2].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
-                word(call, r[2].uw[0] + 0x78) = 0;
-                word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
-            }
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L18c9c0:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
+            L18c958:
+                r[18] = r[2];
+                if (r[18].ud[0] != 0)
+                {
+                    if (call.callGuest(8, 0x18c2c0, 0x18c96c)) // get_buffer
+                        return;
+                L18c96c:
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 4));
+                    r[5].ud[0] = sx(r[3].uw[0] + 0x1);
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x1278a0, 0x18c984)) // CDataAlloc2_1_::Alloc
+                        return;
+                L18c984:
+                    r[19] = r[2];
+                    r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
+                    r[4] = r[19];
+                    r[5] = r[18];
+                    if (call.callGuest(8, 0x1033b0, 0x18c99c)) // memcpy
+                        return;
+                L18c99c:
+                    r[3].ud[0] = 0x2d;
+                    r[2].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
+                    word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
+                    word(call, r[2].uw[0] + 0x78) = 0;
+                    word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
+                }
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+            L18c9c0:
+                r[2].ud[0] = sd(r[16].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x18c934))
                     return;
-                goto L18c934;
             }
             word(call, ((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp()) + 0x70) = 0;
             r[2].ud[0] = 0x1c70000;
@@ -616,51 +620,52 @@ namespace dc::game
         {
             r[16] = {};
             goto L18cb30;
-        L18caa4:
-            r[4] = r[21];
-            r[21].ud[0] = sx(r[4].uw[0] + 0x8);
-            if (call.callGuest(8, 0x18a3d0, 0x18cab4)) // GetStackString
-                return;
-        L18cab4:
-            r[4] = r[17];
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + 0x13c);
-            if (call.callGuest(8, 0x13f720, 0x18cac8)) // GetPackFile
-                return;
-        L18cac8:
-            r[18] = r[2];
-            if (r[18].ud[0] != 0)
+            for (;;)
             {
-                if (call.callGuest(8, 0x18c2c0, 0x18cadc)) // get_buffer
+            L18caa4:
+                r[4] = r[21];
+                r[21].ud[0] = sx(r[4].uw[0] + 0x8);
+                if (call.callGuest(8, 0x18a3d0, 0x18cab4)) // GetStackString
                     return;
-            L18cadc:
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 4));
-                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-                r[4] = r[2];
-                if (call.callGuest(8, 0x1278a0, 0x18caf4)) // CDataAlloc2_1_::Alloc
+            L18cab4:
+                r[4] = r[17];
+                r[5] = r[2];
+                r[6].ud[0] = sx(call.sp() + 0x13c);
+                if (call.callGuest(8, 0x13f720, 0x18cac8)) // GetPackFile
                     return;
-            L18caf4:
-                r[19] = r[2];
-                r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
-                r[4] = r[19];
-                r[5] = r[18];
-                if (call.callGuest(8, 0x1033b0, 0x18cb0c)) // memcpy
-                    return;
-            L18cb0c:
-                r[3].ud[0] = 0x2e;
-                r[2].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
-                word(call, r[2].uw[0] + 0x78) = 0;
-                word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
-            }
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L18cb30:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
+            L18cac8:
+                r[18] = r[2];
+                if (r[18].ud[0] != 0)
+                {
+                    if (call.callGuest(8, 0x18c2c0, 0x18cadc)) // get_buffer
+                        return;
+                L18cadc:
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 4));
+                    r[5].ud[0] = sx(r[3].uw[0] + 0x1);
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x1278a0, 0x18caf4)) // CDataAlloc2_1_::Alloc
+                        return;
+                L18caf4:
+                    r[19] = r[2];
+                    r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
+                    r[4] = r[19];
+                    r[5] = r[18];
+                    if (call.callGuest(8, 0x1033b0, 0x18cb0c)) // memcpy
+                        return;
+                L18cb0c:
+                    r[3].ud[0] = 0x2e;
+                    r[2].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
+                    word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
+                    word(call, r[2].uw[0] + 0x78) = 0;
+                    word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
+                }
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+            L18cb30:
+                r[2].ud[0] = sd(r[16].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x18caa4))
                     return;
-                goto L18caa4;
             }
             word(call, ((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp()) + 0x70) = 0;
             r[2].ud[0] = 0x1c70000;
@@ -740,50 +745,51 @@ namespace dc::game
         {
             r[17] = {};
             goto L18ccd0;
-        L18cc48:
-            r[4] = r[22];
-            r[22].ud[0] = sx(r[4].uw[0] + 0x8);
-            if (call.callGuest(8, 0x18a3d0, 0x18cc58)) // GetStackString
-                return;
-        L18cc58:
-            r[4] = r[18];
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + 0x14c);
-            if (call.callGuest(8, 0x13f720, 0x18cc6c)) // GetPackFile
-                return;
-        L18cc6c:
-            r[19] = r[2];
-            if (r[19].ud[0] != 0)
+            for (;;)
             {
-                if (call.callGuest(8, 0x18c2c0, 0x18cc80)) // get_buffer
+            L18cc48:
+                r[4] = r[22];
+                r[22].ud[0] = sx(r[4].uw[0] + 0x8);
+                if (call.callGuest(8, 0x18a3d0, 0x18cc58)) // GetStackString
                     return;
-            L18cc80:
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x14c)) >> 4));
-                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-                r[4] = r[2];
-                if (call.callGuest(8, 0x1278a0, 0x18cc98)) // CDataAlloc2_1_::Alloc
+            L18cc58:
+                r[4] = r[18];
+                r[5] = r[2];
+                r[6].ud[0] = sx(call.sp() + 0x14c);
+                if (call.callGuest(8, 0x13f720, 0x18cc6c)) // GetPackFile
                     return;
-            L18cc98:
-                r[20] = r[2];
-                r[6].ud[0] = sx(word(call, call.sp() + 0x14c));
-                r[4] = r[20];
-                r[5] = r[19];
-                if (call.callGuest(8, 0x1033b0, 0x18ccb0)) // memcpy
-                    return;
-            L18ccb0:
-                r[2].ud[0] = sx((((r[17].uw[0] << 1) + r[17].uw[0]) << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x84) = r[16].uw[0];
-                word(call, r[2].uw[0] + 0x88) = 0;
-                word(call, r[2].uw[0] + 0x80) = r[20].uw[0];
-            }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L18ccd0:
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[21].uw[0] - 0x1)) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
+            L18cc6c:
+                r[19] = r[2];
+                if (r[19].ud[0] != 0)
+                {
+                    if (call.callGuest(8, 0x18c2c0, 0x18cc80)) // get_buffer
+                        return;
+                L18cc80:
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x14c)) >> 4));
+                    r[5].ud[0] = sx(r[3].uw[0] + 0x1);
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x1278a0, 0x18cc98)) // CDataAlloc2_1_::Alloc
+                        return;
+                L18cc98:
+                    r[20] = r[2];
+                    r[6].ud[0] = sx(word(call, call.sp() + 0x14c));
+                    r[4] = r[20];
+                    r[5] = r[19];
+                    if (call.callGuest(8, 0x1033b0, 0x18ccb0)) // memcpy
+                        return;
+                L18ccb0:
+                    r[2].ud[0] = sx((((r[17].uw[0] << 1) + r[17].uw[0]) << 2) + call.sp());
+                    word(call, r[2].uw[0] + 0x84) = r[16].uw[0];
+                    word(call, r[2].uw[0] + 0x88) = 0;
+                    word(call, r[2].uw[0] + 0x80) = r[20].uw[0];
+                }
+                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+            L18ccd0:
+                r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[21].uw[0] - 0x1)) ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x18cc48))
                     return;
-                goto L18cc48;
             }
             word(call, ((((r[17].uw[0] << 1) + r[17].uw[0]) << 2) + call.sp()) + 0x80) = 0;
             r[2].ud[0] = 0x1c70000;

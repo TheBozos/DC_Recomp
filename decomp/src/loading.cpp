@@ -41,15 +41,16 @@ namespace dc::game
         {
             if (call.callGuest(8, 0x153f50, 0x153f8c)) // clear_now_loading_vsync_end
                 return;
-        L153f8c:
-            if (call.callGuest(8, 0x153f60, 0x153f94)) // check_now_loading_vsync_end
-                return;
-        L153f94:
-            if (r[2].ud[0] == 0)
+            for (;;)
             {
+            L153f8c:
+                if (call.callGuest(8, 0x153f60, 0x153f94)) // check_now_loading_vsync_end
+                    return;
+            L153f94:
+                if (r[2].ud[0] != 0)
+                    break;
                 if (call.checkpoint(32, 0x153f8c))
                     return;
-                goto L153f8c;
             }
         }
         call.close(0x10, saves);

@@ -229,18 +229,19 @@ namespace dc::game
     L16fcac:
         r[7] = {};
         goto L16fcd0;
-    L16fcb8:
-        r[5].ud[0] = sx((r[6].uw[0] << 6) + r[4].uw[0]);
-        r[3].ud[0] = sx((r[7].uw[0] << 2) + r[5].uw[0]);
-        word(call, r[3].uw[0] + 0x1c28) = 0;
-        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-    L16fcd0:
-        r[3].ud[0] = sd(r[7].ud[0]) < 16 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        for (;;)
         {
+        L16fcb8:
+            r[5].ud[0] = sx((r[6].uw[0] << 6) + r[4].uw[0]);
+            r[3].ud[0] = sx((r[7].uw[0] << 2) + r[5].uw[0]);
+            word(call, r[3].uw[0] + 0x1c28) = 0;
+            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+        L16fcd0:
+            r[3].ud[0] = sd(r[7].ud[0]) < 16 ? 1 : 0;
+            if (r[3].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x16fcb8))
                 return;
-            goto L16fcb8;
         }
         r[6].ud[0] = sx(r[6].uw[0] + 0x1);
     L16fce0:
@@ -370,20 +371,21 @@ namespace dc::game
                 r[4] = {};
                 r[5] = {};
                 goto L16fc14;
-            L16fbf8:
-                r[3].ud[0] = sx(word(call, r[20].uw[0] + (r[5].uw[0] << 2)));
-                if (r[2].ud[0] == r[3].ud[0])
+                for (;;)
                 {
-                    r[4].ud[0] = 1;
-                }
-                r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-            L16fc14:
-                r[3].ud[0] = sd(r[5].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-                if (r[3].ud[0] != 0)
-                {
+                L16fbf8:
+                    r[3].ud[0] = sx(word(call, r[20].uw[0] + (r[5].uw[0] << 2)));
+                    if (r[2].ud[0] == r[3].ud[0])
+                    {
+                        r[4].ud[0] = 1;
+                    }
+                    r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+                L16fc14:
+                    r[3].ud[0] = sd(r[5].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
+                    if (r[3].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x16fbf8))
                         return;
-                    goto L16fbf8;
                 }
                 if (r[4].ud[0] == 0)
                 {

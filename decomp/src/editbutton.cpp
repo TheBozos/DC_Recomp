@@ -238,91 +238,92 @@ namespace dc::game
         r[23].ud[0] = sx(r[17].uw[0] + 0x18);
         r[17] = {};
         goto test;
-    spark:
-        r[3].ud[0] = sx(r[17].uw[0] << 4);
-        r[2].ud[0] = 0x260000;
-        r[2].ud[0] = sx(0x266e10);
-        r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[18];
-        r[5] = r[18];
-        if (call.callGuest(8, 0x121648, 0x1695e4)) // sceVu0Normalize
-            return;
-    normalised:
-        r[3].ud[0] = 0x1e;
-        f[1] = bozo::ps2f::fromInt(r[3].uw[0] - w.drawOkFrames);
-        r[2].ud[0] = 0x40000000;
-        f[0] = 0x40000000; // 2
-        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[5] = r[18];
-        if (call.callGuest(8, 0x1217e8, 0x16961c)) // sceVu0ScaleVector
-            return;
-    scaled:
-        r[21].ud[0] = sx(word(call, r[16].uw[0] + 8));
-        r[18].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-        f[12] = word(call, call.sp() + 0xc0);
-        if (call.callGuest(8, 0x1110b0, 0x169630)) // fptosi
-            return;
-    sparkX:
-        r[2].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
-        r[22].ud[0] = sx(r[2].uw[0] - r[18].uw[0]);
-        f[12] = word(call, call.sp() + 0xc4);
-        if (call.callGuest(8, 0x1110b0, 0x169644)) // fptosi
-            return;
-    sparkY:
-        r[20].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
-        r[18].ud[0] = sx(((r[2].uw[0] + 0x160) - r[20].uw[0]) - 2);
-        r[3].ud[0] = 0x1e;
-        r[2].ud[0] = sx(r[3].uw[0] - (w.drawOkFrames << 1));
-        f[0] = r[2].uw[0];
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        if (call.callGuest(8, 0x111240, 0x169678)) // fptodp
-            return;
-    widened:
-        r[3].ud[0] = 0x40600000;
-        r[4].ud[0] = r[3].ud[0] << 32; // 128.0
-        r[5] = r[2];
-        if (call.callGuest(8, 0x10fe78, 0x16968c)) // dpmul
-            return;
-    multiplied:
-        r[3].ud[0] = 0x403e0000;
-        r[5].ud[0] = r[3].ud[0] << 32; // 30.0
-        r[4] = r[2];
-        if (call.callGuest(8, 0x110120, 0x1696a0)) // dpdiv
-            return;
-    divided:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1104a8, 0x1696ac)) // dptoli
-            return;
-    faded:
-        r[3].ud[0] = 0x80;
-        r[19].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        if (sd(r[19].ud[0]) > 0)
+        for (;;)
         {
-            word(call, call.sp() + 0xe0) = r[22].uw[0];
-            word(call, call.sp() + 0xe4) = r[18].uw[0];
-            word(call, call.sp() + 0xe8) = r[21].uw[0];
-            word(call, call.sp() + 0xec) = r[20].uw[0];
-            if (call.callGuest(8, 0x12e280, 0x1696d4))
+        spark:
+            r[3].ud[0] = sx(r[17].uw[0] << 4);
+            r[2].ud[0] = 0x260000;
+            r[2].ud[0] = sx(0x266e10);
+            r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[18];
+            r[5] = r[18];
+            if (call.callGuest(8, 0x121648, 0x1695e4)) // sceVu0Normalize
                 return;
-        sparkBase:
-            r[8].ud[0] = r[19].ud[0] & 0xff;
+        normalised:
+            r[3].ud[0] = 0x1e;
+            f[1] = bozo::ps2f::fromInt(r[3].uw[0] - w.drawOkFrames);
+            r[2].ud[0] = 0x40000000;
+            f[0] = 0x40000000; // 2
+            f[12] = bozo::fmul(call.ctx, f[0], f[1]);
+            r[4].ud[0] = sx(call.sp() + 0xc0);
+            r[5] = r[18];
+            if (call.callGuest(8, 0x1217e8, 0x16961c)) // sceVu0ScaleVector
+                return;
+        scaled:
+            r[21].ud[0] = sx(word(call, r[16].uw[0] + 8));
+            r[18].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
+            f[12] = word(call, call.sp() + 0xc0);
+            if (call.callGuest(8, 0x1110b0, 0x169630)) // fptosi
+                return;
+        sparkX:
+            r[2].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
+            r[22].ud[0] = sx(r[2].uw[0] - r[18].uw[0]);
+            f[12] = word(call, call.sp() + 0xc4);
+            if (call.callGuest(8, 0x1110b0, 0x169644)) // fptosi
+                return;
+        sparkY:
+            r[20].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
+            r[18].ud[0] = sx(((r[2].uw[0] + 0x160) - r[20].uw[0]) - 2);
+            r[3].ud[0] = 0x1e;
+            r[2].ud[0] = sx(r[3].uw[0] - (w.drawOkFrames << 1));
+            f[0] = r[2].uw[0];
+            f[12] = bozo::ps2f::fromInt(f[0]);
+            if (call.callGuest(8, 0x111240, 0x169678)) // fptodp
+                return;
+        widened:
+            r[3].ud[0] = 0x40600000;
+            r[4].ud[0] = r[3].ud[0] << 32; // 128.0
+            r[5] = r[2];
+            if (call.callGuest(8, 0x10fe78, 0x16968c)) // dpmul
+                return;
+        multiplied:
+            r[3].ud[0] = 0x403e0000;
+            r[5].ud[0] = r[3].ud[0] << 32; // 30.0
             r[4] = r[2];
-            r[5].ud[0] = sx(w.editButtonTexture);
-            r[6].ud[0] = sx(call.sp() + 0xe0);
-            r[7].ud[0] = sx(call.sp() + 0xb0);
-            if (call.callGuest(8, 0x15c310, 0x1696f0))
+            if (call.callGuest(8, 0x110120, 0x1696a0)) // dpdiv
                 return;
-        }
-    next:
-        r[17].ud[0] = sx(r[17].uw[0] + 1);
-    test:
-        r[3].ud[0] = sd(r[17].ud[0]) < 8 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
+        divided:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x1104a8, 0x1696ac)) // dptoli
+                return;
+        faded:
+            r[3].ud[0] = 0x80;
+            r[19].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+            if (sd(r[19].ud[0]) > 0)
+            {
+                word(call, call.sp() + 0xe0) = r[22].uw[0];
+                word(call, call.sp() + 0xe4) = r[18].uw[0];
+                word(call, call.sp() + 0xe8) = r[21].uw[0];
+                word(call, call.sp() + 0xec) = r[20].uw[0];
+                if (call.callGuest(8, 0x12e280, 0x1696d4))
+                    return;
+            sparkBase:
+                r[8].ud[0] = r[19].ud[0] & 0xff;
+                r[4] = r[2];
+                r[5].ud[0] = sx(w.editButtonTexture);
+                r[6].ud[0] = sx(call.sp() + 0xe0);
+                r[7].ud[0] = sx(call.sp() + 0xb0);
+                if (call.callGuest(8, 0x15c310, 0x1696f0))
+                    return;
+            }
+        next:
+            r[17].ud[0] = sx(r[17].uw[0] + 1);
+        test:
+            r[3].ud[0] = sd(r[17].ud[0]) < 8 ? 1 : 0;
+            if (r[3].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1695c4))
                 return;
-            goto spark;
         }
     out:
         call.close(0xf0, saves);

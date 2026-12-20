@@ -633,24 +633,25 @@ namespace dc::game
     L1de169c:
         r[5] = {};
         goto L1de16f8;
-    L1de16a8:
-        r[4].ud[0] = sx(r[0].uw[0] - r[5].uw[0]);
-        r[6].ud[0] = sx(r[5].uw[0] << 2);
-        r[3].ud[0] = sx(0x1e2e5d0u + r[6].uw[0]);
-        word(call, r[3].uw[0]) = r[4].uw[0];
-        f[0] = word(call, call.gpRelative(-0x7c7c)); // 0x2A1B74, in .data
-        f[1] = bozo::fmul(call.ctx, f[0], bozo::ps2f::fromInt(r[5].uw[0]));
-        f[0] = bozo::fsub(call.ctx, 0x43000000u, f[1]);
-        r[3].ud[0] = sx(0x1e2e620u + r[6].uw[0]);
-        word(call, r[3].uw[0]) = f[0];
-        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-    L1de16f8:
-        r[3].ud[0] = sd(r[5].ud[0]) < 20 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        for (;;)
         {
+        L1de16a8:
+            r[4].ud[0] = sx(r[0].uw[0] - r[5].uw[0]);
+            r[6].ud[0] = sx(r[5].uw[0] << 2);
+            r[3].ud[0] = sx(0x1e2e5d0u + r[6].uw[0]);
+            word(call, r[3].uw[0]) = r[4].uw[0];
+            f[0] = word(call, call.gpRelative(-0x7c7c)); // 0x2A1B74, in .data
+            f[1] = bozo::fmul(call.ctx, f[0], bozo::ps2f::fromInt(r[5].uw[0]));
+            f[0] = bozo::fsub(call.ctx, 0x43000000u, f[1]);
+            r[3].ud[0] = sx(0x1e2e620u + r[6].uw[0]);
+            word(call, r[3].uw[0]) = f[0];
+            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+        L1de16f8:
+            r[3].ud[0] = sd(r[5].ud[0]) < 20 ? 1 : 0;
+            if (r[3].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1de16a8))
                 return;
-            goto L1de16a8;
         }
         r[3].ud[0] = 0x43000000;
         seireiKing(call.ram).ripple128 = r[3].uw[0];

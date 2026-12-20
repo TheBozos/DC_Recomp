@@ -1518,35 +1518,36 @@ namespace dc::game
             {
                 r[16] = {};
                 goto L1db7a30;
-            L1db79d8:
-                r[6].ud[0] = sx(r[16].uw[0] << 2);
-                r[3].ud[0] = 0x1d40000;
-                r[3].ud[0] = sx(0x1d3d344u + r[6].uw[0]);
-                r[3].ud[0] = sx(word(call, r[3].uw[0]));
-                if (r[3].ud[0] == 0)
+                for (;;)
                 {
-                    r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-                    r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-                    r[2].ud[0] = 0x1eb0000;
-                    r[2].ud[0] = 0x1ea8460;
-                    r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[4] = r[17];
-                    if (call.callGuest(8, 0x1560f0, 0x1db7a20))
-                        return;
-                L1db7a20:
-                    r[4] = r[17];
-                    if (call.callGuest(8, 0x155fb0, 0x1db7a2c))
-                        return;
-                }
-            L1db7a2c:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1db7a30:
-                r[3].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-                if (r[3].ud[0] != 0)
-                {
+                L1db79d8:
+                    r[6].ud[0] = sx(r[16].uw[0] << 2);
+                    r[3].ud[0] = 0x1d40000;
+                    r[3].ud[0] = sx(0x1d3d344u + r[6].uw[0]);
+                    r[3].ud[0] = sx(word(call, r[3].uw[0]));
+                    if (r[3].ud[0] == 0)
+                    {
+                        r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
+                        r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
+                        r[2].ud[0] = 0x1eb0000;
+                        r[2].ud[0] = 0x1ea8460;
+                        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                        r[4] = r[17];
+                        if (call.callGuest(8, 0x1560f0, 0x1db7a20))
+                            return;
+                    L1db7a20:
+                        r[4] = r[17];
+                        if (call.callGuest(8, 0x155fb0, 0x1db7a2c))
+                            return;
+                    }
+                L1db7a2c:
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L1db7a30:
+                    r[3].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
+                    if (r[3].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1db79d8))
                         return;
-                    goto L1db79d8;
                 }
             }
             r[6].ud[0] = sx(w.dunPaused);
@@ -1759,60 +1760,61 @@ namespace dc::game
                 r[17].ud[0] = sx(world().dunCollision);
                 r[16] = {};
                 goto L1db7dfc;
-            L1db7d40:
-                r[3].ud[0] = sx(r[16].uw[0] << 2);
-                r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-                r[6].ud[0] = sx(r[2].uw[0] + 0x3c00);
-                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x3c00));
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
-                    r[5].ud[0] = sx((r[3].uw[0] + r[16].uw[0]) << 5);
-                    r[3].ud[0] = sx(r[5].uw[0] + r[17].uw[0]);
-                    r[4].ud[0] = sx(r[3].uw[0] + 0x70);
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x70));
-                    if (sd(r[2].ud[0]) > 0)
+                L1db7d40:
+                    r[3].ud[0] = sx(r[16].uw[0] << 2);
+                    r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+                    r[6].ud[0] = sx(r[2].uw[0] + 0x3c00);
+                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x3c00));
+                    if (r[2].ud[0] != 0)
                     {
-                        r[2].ud[0] = sx(word(call, r[4].uw[0]) - 0x1);
-                        word(call, r[4].uw[0]) = r[2].uw[0];
-                    }
-                    else
-                    {
-                        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x74));
-                        word(call, r[4].uw[0]) = r[2].uw[0];
-                    }
-                    r[3].ud[0] = sx(r[5].uw[0] + r[17].uw[0]);
-                    word(call, r[3].uw[0] + 0x44) = word(call, r[3].uw[0] + 0x44) - 0x1;
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x44));
-                    if (sd(r[2].ud[0]) <= 0)
-                    {
-                        word(call, r[6].uw[0]) = 0;
-                        word(call, r[3].uw[0] + 0x38) = 0;
-                        goto L1db7df8;
-                    }
-                    f[1] = word(call, r[3].uw[0] + 0x40);
-                    word(call, r[3].uw[0] + 0x3c) = bozo::fadd(call.ctx, word(call, r[3].uw[0] + 0x3c), f[1]);
-                    f[12] = word(call, r[3].uw[0] + 0x38);
-                    f[0] = 0;
-                    {
-                        const bool c = bozo::ps2f::eq(f[0], f[12]);
-                        call.leaveCondition(c);
-                        if (c)
+                        r[5].ud[0] = sx((r[3].uw[0] + r[16].uw[0]) << 5);
+                        r[3].ud[0] = sx(r[5].uw[0] + r[17].uw[0]);
+                        r[4].ud[0] = sx(r[3].uw[0] + 0x70);
+                        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x70));
+                        if (sd(r[2].ud[0]) > 0)
+                        {
+                            r[2].ud[0] = sx(word(call, r[4].uw[0]) - 0x1);
+                            word(call, r[4].uw[0]) = r[2].uw[0];
+                        }
+                        else
+                        {
+                            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x74));
+                            word(call, r[4].uw[0]) = r[2].uw[0];
+                        }
+                        r[3].ud[0] = sx(r[5].uw[0] + r[17].uw[0]);
+                        word(call, r[3].uw[0] + 0x44) = word(call, r[3].uw[0] + 0x44) - 0x1;
+                        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x44));
+                        if (sd(r[2].ud[0]) <= 0)
+                        {
+                            word(call, r[6].uw[0]) = 0;
+                            word(call, r[3].uw[0] + 0x38) = 0;
                             goto L1db7df8;
+                        }
+                        f[1] = word(call, r[3].uw[0] + 0x40);
+                        word(call, r[3].uw[0] + 0x3c) = bozo::fadd(call.ctx, word(call, r[3].uw[0] + 0x3c), f[1]);
+                        f[12] = word(call, r[3].uw[0] + 0x38);
+                        f[0] = 0;
+                        {
+                            const bool c = bozo::ps2f::eq(f[0], f[12]);
+                            call.leaveCondition(c);
+                            if (c)
+                                goto L1db7df8;
+                        }
+                        r[4].ud[0] = sx(r[3].uw[0] + 0x10);
+                        r[5] = r[4];
+                        if (call.callGuest(8, 0x122118, 0x1db7df8))
+                            return;
                     }
-                    r[4].ud[0] = sx(r[3].uw[0] + 0x10);
-                    r[5] = r[4];
-                    if (call.callGuest(8, 0x122118, 0x1db7df8))
-                        return;
-                }
-            L1db7df8:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1db7dfc:
-                r[2].ud[0] = sd(r[16].ud[0]) < 96 ? 1 : 0;
-                if (r[2].ud[0] != 0)
-                {
+                L1db7df8:
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L1db7dfc:
+                    r[2].ud[0] = sd(r[16].ud[0]) < 96 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1db7d40))
                         return;
-                    goto L1db7d40;
                 }
                 r[4].ud[0] = 4;
                 if (call.callGuest(8, 0x1b1930, 0x1db7e14))
@@ -2122,22 +2124,23 @@ namespace dc::game
             L1db82d0:
                 r[16] = {};
                 goto L1db8300;
-            L1db82dc:
-                r[3].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 4);
-                r[2].ud[0] = 0x1d80000;
-                r[2].ud[0] = 0x1d81f20;
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                if (call.callGuest(8, 0x1661e0, 0x1db82fc))
-                    return;
-            L1db82fc:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1db8300:
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(w.teigiFrameAnimCount)) ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1db82dc:
+                    r[3].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 4);
+                    r[2].ud[0] = 0x1d80000;
+                    r[2].ud[0] = 0x1d81f20;
+                    r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    if (call.callGuest(8, 0x1661e0, 0x1db82fc))
+                        return;
+                L1db82fc:
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L1db8300:
+                    r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(w.teigiFrameAnimCount)) ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1db82dc))
                         return;
-                    goto L1db82dc;
                 }
                 r[16].ud[0] = sx(world().nowDngMap);
                 r[4].ud[0] = sx(r[16].uw[0] + 0x50);
@@ -2155,41 +2158,43 @@ namespace dc::game
             L1db833c:
                 r[16] = {};
                 goto L1db836c;
-            L1db8348:
-                r[3].ud[0] = sx(((r[16].uw[0] << 5) - r[16].uw[0]) << 6);
-                r[2].ud[0] = 0x1e60000;
-                r[2].ud[0] = 0x1e59480;
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                if (call.callGuest(8, 0x1b7940, 0x1db8368))
-                    return;
-            L1db8368:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1db836c:
-                r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1db8348:
+                    r[3].ud[0] = sx(((r[16].uw[0] << 5) - r[16].uw[0]) << 6);
+                    r[2].ud[0] = 0x1e60000;
+                    r[2].ud[0] = 0x1e59480;
+                    r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    if (call.callGuest(8, 0x1b7940, 0x1db8368))
+                        return;
+                L1db8368:
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L1db836c:
+                    r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1db8348))
                         return;
-                    goto L1db8348;
                 }
                 r[16] = {};
                 goto L1db83a8;
-            L1db8384:
-                r[3].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 5);
-                r[2].ud[0] = 0x1ec0000;
-                r[2].ud[0] = 0x1ec7940;
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                if (call.callGuest(8, 0x1b6850, 0x1db83a4))
-                    return;
-            L1db83a4:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1db83a8:
-                r[2].ud[0] = sd(r[16].ud[0]) < 32 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1db8384:
+                    r[3].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 5);
+                    r[2].ud[0] = 0x1ec0000;
+                    r[2].ud[0] = 0x1ec7940;
+                    r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    if (call.callGuest(8, 0x1b6850, 0x1db83a4))
+                        return;
+                L1db83a4:
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L1db83a8:
+                    r[2].ud[0] = sd(r[16].ud[0]) < 32 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1db8384))
                         return;
-                    goto L1db8384;
                 }
                 r[2].ud[0] = 0x1ec0000;
                 r[4].ud[0] = 0x1ec5060;
@@ -2203,36 +2208,37 @@ namespace dc::game
             L1db83d4:
                 r[16] = {};
                 goto L1db8438;
-            L1db83e0:
-                r[3].ud[0] = sx((r[16].uw[0] << 4) + r[16].uw[0]);
-                r[3].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
-                r[2].ud[0] = 0x1ec0000;
-                r[2].ud[0] = 0x1ebe140;
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                if (call.callGuest(8, 0x1b3490, 0x1db8408))
-                    return;
-            L1db8408:
-                r[17].ud[0] = sx(r[16].uw[0] << 5);
-                r[2].ud[0] = 0x1ec0000;
-                r[2].ud[0] = 0x1ec4740;
-                r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-                if (call.callGuest(8, 0x1b3710, 0x1db8420))
-                    return;
-            L1db8420:
-                r[2].ud[0] = 0x1ec0000;
-                r[2].ud[0] = 0x1ec4940;
-                r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-                if (call.callGuest(8, 0x1b3710, 0x1db8434))
-                    return;
-            L1db8434:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1db8438:
-                r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-                if (r[3].ud[0] != 0)
+                for (;;)
                 {
+                L1db83e0:
+                    r[3].ud[0] = sx((r[16].uw[0] << 4) + r[16].uw[0]);
+                    r[3].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
+                    r[2].ud[0] = 0x1ec0000;
+                    r[2].ud[0] = 0x1ebe140;
+                    r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    if (call.callGuest(8, 0x1b3490, 0x1db8408))
+                        return;
+                L1db8408:
+                    r[17].ud[0] = sx(r[16].uw[0] << 5);
+                    r[2].ud[0] = 0x1ec0000;
+                    r[2].ud[0] = 0x1ec4740;
+                    r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+                    if (call.callGuest(8, 0x1b3710, 0x1db8420))
+                        return;
+                L1db8420:
+                    r[2].ud[0] = 0x1ec0000;
+                    r[2].ud[0] = 0x1ec4940;
+                    r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+                    if (call.callGuest(8, 0x1b3710, 0x1db8434))
+                        return;
+                L1db8434:
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L1db8438:
+                    r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
+                    if (r[3].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1db83e0))
                         return;
-                    goto L1db83e0;
                 }
                 r[3].ud[0] = sx(w.dunSeStopped);
                 if (r[3].ud[0] != 0)
@@ -2382,42 +2388,44 @@ namespace dc::game
             L1db8658:
                 r[16] = {};
                 goto L1db8688;
-            L1db8664:
-                r[3].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 6);
-                r[2].ud[0] = 0x1f00000;
-                r[2].ud[0] = 0x1effed0;
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                if (call.callGuest(8, 0x1d5eb0, 0x1db8684))
-                    return;
-            L1db8684:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1db8688:
-                r[2].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1db8664:
+                    r[3].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 6);
+                    r[2].ud[0] = 0x1f00000;
+                    r[2].ud[0] = 0x1effed0;
+                    r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    if (call.callGuest(8, 0x1d5eb0, 0x1db8684))
+                        return;
+                L1db8684:
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L1db8688:
+                    r[2].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1db8664))
                         return;
-                    goto L1db8664;
                 }
                 r[16] = {};
                 goto L1db86c0;
-            L1db86a0:
-                r[2].ud[0] = 0xa160;
-                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                r[2].ud[0] = 0x1e60000;
-                r[2].ud[0] = 0x1e5b380;
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                if (call.callGuest(8, 0x1ac180, 0x1db86bc))
-                    return;
-            L1db86bc:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1db86c0:
-                r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1db86a0:
+                    r[2].ud[0] = 0xa160;
+                    r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+                    r[2].ud[0] = 0x1e60000;
+                    r[2].ud[0] = 0x1e5b380;
+                    r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    if (call.callGuest(8, 0x1ac180, 0x1db86bc))
+                        return;
+                L1db86bc:
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L1db86c0:
+                    r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1db86a0))
                         return;
-                    goto L1db86a0;
                 }
                 r[4].ud[0] = sx(w.dunBombLight);
                 if (call.callGuest(8, 0x1d64e0, 0x1db86d8))
@@ -2426,21 +2434,22 @@ namespace dc::game
                 r[17].ud[0] = sx(world().dunMonsterData);
                 r[16] = {};
                 goto L1db8700;
-            L1db86e8:
-                r[2].ud[0] = 0xa160;
-                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                r[4].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                if (call.callGuest(8, 0x1ac180, 0x1db86fc))
-                    return;
-            L1db86fc:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1db8700:
-                r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L1db86e8:
+                    r[2].ud[0] = 0xa160;
+                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+                    r[4].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+                    if (call.callGuest(8, 0x1ac180, 0x1db86fc))
+                        return;
+                L1db86fc:
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L1db8700:
+                    r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1db86e8))
                         return;
-                    goto L1db86e8;
                 }
                 r[2].ud[0] = 0x1f00000;
                 r[4].ud[0] = 0x1efb030;
@@ -5173,19 +5182,20 @@ namespace dc::game
         L1db9754:
             r[4] = {};
             goto L1db9778;
-        L1db9760:
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = 0x1e60000;
-            r[2].ud[0] = sx(0x1e593d0u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1db9778:
-            r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
-            if (r[2].ud[0] != 0)
+            for (;;)
             {
+            L1db9760:
+                r[3].ud[0] = sx(r[4].uw[0] << 2);
+                r[2].ud[0] = 0x1e60000;
+                r[2].ud[0] = sx(0x1e593d0u + r[3].uw[0]);
+                word(call, r[2].uw[0]) = 0;
+                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+            L1db9778:
+                r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x1db9760))
                     return;
-                goto L1db9760;
             }
             r[2].ud[0] = 0x40;
             r[1].ud[0] = 0x1e60000;
@@ -5274,19 +5284,20 @@ namespace dc::game
         DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[4].uw[0]) = 0;
         r[6] = {};
         goto L1db938c;
-    L1db936c:
-        r[2].ud[0] = 0x1f00000;
-        r[3].ud[0] = sx(0x1f066e0u + (r[6].uw[0] << 4));
-        r[2].ud[0] = sx(r[4].uw[0] + (r[6].uw[0] << 2));
-        word(call, r[2].uw[0]) = r[3].uw[0];
-        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-    L1db938c:
-        r[2].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L1db936c:
+            r[2].ud[0] = 0x1f00000;
+            r[3].ud[0] = sx(0x1f066e0u + (r[6].uw[0] << 4));
+            r[2].ud[0] = sx(r[4].uw[0] + (r[6].uw[0] << 2));
+            word(call, r[2].uw[0]) = r[3].uw[0];
+            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+        L1db938c:
+            r[2].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1db936c))
                 return;
-            goto L1db936c;
         }
         r[2].ud[0] = sx(0xffffffff);
         word(call, r[4].uw[0] + 0x94) = r[2].uw[0];
@@ -5298,22 +5309,23 @@ namespace dc::game
     L1db93b0:
         r[16] = {};
         goto L1db93e8;
-    L1db93bc:
-        r[3].ud[0] = sx(((((r[16].uw[0] << 2) + r[16].uw[0]) << 1) + r[16].uw[0]) << 3);
-        r[2].ud[0] = 0x1d90000;
-        r[2].ud[0] = 0x1d88c80;
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        if (call.callGuest(8, 0x1670d0, 0x1db93e4)) // CTexAnimeData::Initialize
-            return;
-    L1db93e4:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L1db93e8:
-        r[2].ud[0] = sd(r[16].ud[0]) < 320 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L1db93bc:
+            r[3].ud[0] = sx(((((r[16].uw[0] << 2) + r[16].uw[0]) << 1) + r[16].uw[0]) << 3);
+            r[2].ud[0] = 0x1d90000;
+            r[2].ud[0] = 0x1d88c80;
+            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            if (call.callGuest(8, 0x1670d0, 0x1db93e4)) // CTexAnimeData::Initialize
+                return;
+        L1db93e4:
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L1db93e8:
+            r[2].ud[0] = sd(r[16].ud[0]) < 320 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1db93bc))
                 return;
-            goto L1db93bc;
         }
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
@@ -5358,21 +5370,22 @@ namespace dc::game
         r[18].ud[0] = sx(w.dunMonsterData);
         r[16] = {};
         goto L1db94a0;
-    L1db9488:
-        r[2].ud[0] = 0xa160;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-        if (call.callGuest(8, 0x1ae440, 0x1db949c)) // CSHOT_EFFECT::Initialize
-            return;
-    L1db949c:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L1db94a0:
-        r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L1db9488:
+            r[2].ud[0] = 0xa160;
+            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
+            if (call.callGuest(8, 0x1ae440, 0x1db949c)) // CSHOT_EFFECT::Initialize
+                return;
+        L1db949c:
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L1db94a0:
+            r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1db9488))
                 return;
-            goto L1db9488;
         }
         r[16] = {};
         if (r[17].ud[0] == 0)

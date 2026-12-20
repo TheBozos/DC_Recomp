@@ -549,15 +549,16 @@ namespace dc::game
         else
         {
             r[19] = {};
-        L140050:
-            r[2] = r[19];
-            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-            r[2].ud[0] = sx(word(call, r[17].uw[0] + (r[2].uw[0] << 2)));
-            if (sd(r[2].ud[0]) >= 0)
+            for (;;)
             {
+            L140050:
+                r[2] = r[19];
+                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
+                r[2].ud[0] = sx(word(call, r[17].uw[0] + (r[2].uw[0] << 2)));
+                if (sd(r[2].ud[0]) < 0)
+                    break;
                 if (call.checkpoint(32, 0x140050))
                     return;
-                goto L140050;
             }
             r[21] = {};
             goto L1402e0;
@@ -652,26 +653,27 @@ namespace dc::game
                 }
                 r[22] = {};
                 goto L140210;
-            L1401e0:
-                r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
-                r[2].ud[0] = sd(r[3].ud[0]) < 48 ? 1 : 0;
-                if (r[2].ud[0] == 0)
+                for (;;)
                 {
-                    r[1].ud[0] = sd(r[3].ud[0]) < 58 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                        goto L14020c;
-                }
-                r[2].ud[0] = sx(0xffffffff);
-                goto L1402f4;
-            L14020c:
-                r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-            L140210:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[22].uw[0] + call.sp()) + 0x80)));
-                if (r[2].ud[0] != 0)
-                {
+                L1401e0:
+                    r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
+                    r[2].ud[0] = sd(r[3].ud[0]) < 48 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                    {
+                        r[1].ud[0] = sd(r[3].ud[0]) < 58 ? 1 : 0;
+                        if (r[1].ud[0] != 0)
+                            goto L14020c;
+                    }
+                    r[2].ud[0] = sx(0xffffffff);
+                    goto L1402f4;
+                L14020c:
+                    r[22].ud[0] = sx(r[22].uw[0] + 0x1);
+                L140210:
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[22].uw[0] + call.sp()) + 0x80)));
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x1401e0))
                         return;
-                    goto L1401e0;
                 }
                 r[4].ud[0] = sx(call.sp() + 0x80);
                 if (call.callGuest(8, 0x100238, 0x14022c)) // atoi
@@ -684,34 +686,35 @@ namespace dc::game
             {
                 r[22] = {};
                 goto L140294;
-            L14024c:
-                r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
-                r[2].ud[0] = sd(r[3].ud[0]) < 48 ? 1 : 0;
-                if (r[2].ud[0] == 0)
+                for (;;)
                 {
-                    r[1].ud[0] = sd(r[3].ud[0]) < 58 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                        goto L140290;
-                }
-                r[2].ud[0] = 0x2e;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 0x2d;
+                L14024c:
+                    r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
+                    r[2].ud[0] = sd(r[3].ud[0]) < 48 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                    {
+                        r[1].ud[0] = sd(r[3].ud[0]) < 58 ? 1 : 0;
+                        if (r[1].ud[0] != 0)
+                            goto L140290;
+                    }
+                    r[2].ud[0] = 0x2e;
                     if (r[3].ud[0] != r[2].ud[0])
                     {
-                        r[2].ud[0] = sx(0xffffffff);
-                        goto L1402f4;
+                        r[2].ud[0] = 0x2d;
+                        if (r[3].ud[0] != r[2].ud[0])
+                        {
+                            r[2].ud[0] = sx(0xffffffff);
+                            goto L1402f4;
+                        }
                     }
-                }
-            L140290:
-                r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-            L140294:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[22].uw[0] + call.sp()) + 0x80)));
-                if (r[2].ud[0] != 0)
-                {
+                L140290:
+                    r[22].ud[0] = sx(r[22].uw[0] + 0x1);
+                L140294:
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[22].uw[0] + call.sp()) + 0x80)));
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x14024c))
                         return;
-                    goto L14024c;
                 }
                 r[4].ud[0] = sx(call.sp() + 0x80);
                 if (call.callGuest(8, 0x100218, 0x1402b0)) // atof
@@ -804,29 +807,30 @@ namespace dc::game
             byte(call, r[2].uw[0] + 0x50) = static_cast<uint8_t>(0);
             r[16] = {};
             goto L14042c;
-        L1403e8:
-            r[3].ud[0] = sx(((r[16].uw[0] << 4) + r[16].uw[0]) << 2);
-            r[2].ud[0] = 0x250000;
-            r[2].ud[0] = sx(0x2517a0u + r[3].uw[0]);
-            r[4].ud[0] = sx(word(call, r[2].uw[0]));
-            r[5].ud[0] = sx(call.sp() + 0x50);
-            if (call.callGuest(8, 0x105420, 0x140410)) // strcmp
-                return;
-        L140410:
-            if (r[2].ud[0] == 0)
+            for (;;)
             {
-                word(call, r[18].uw[0]) = r[16].uw[0];
-                r[2].ud[0] = 1;
-                goto L140444;
-            }
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L14042c:
-            r[2].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
+            L1403e8:
+                r[3].ud[0] = sx(((r[16].uw[0] << 4) + r[16].uw[0]) << 2);
+                r[2].ud[0] = 0x250000;
+                r[2].ud[0] = sx(0x2517a0u + r[3].uw[0]);
+                r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                r[5].ud[0] = sx(call.sp() + 0x50);
+                if (call.callGuest(8, 0x105420, 0x140410)) // strcmp
+                    return;
+            L140410:
+                if (r[2].ud[0] == 0)
+                {
+                    word(call, r[18].uw[0]) = r[16].uw[0];
+                    r[2].ud[0] = 1;
+                    goto L140444;
+                }
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+            L14042c:
+                r[2].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x1403e8))
                     return;
-                goto L1403e8;
             }
             word(call, r[18].uw[0]) = 0xa;
             r[2].ud[0] = 1;

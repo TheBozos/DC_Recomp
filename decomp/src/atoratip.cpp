@@ -400,154 +400,155 @@ namespace dc::game
             {
                 r[17] = {};
                 goto chipTest;
-            chip:
-                town();
-                r[18].ud[0] = sx(((r[17].uw[0] << 3) - r[17].uw[0]) << 2);
-                r[2].ud[0] = sx(local(0xb4));
-                r[2].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x14));
-                if (call.callGuest(8, 0x158e80, 0x2197dc)) // GetEditAtraChipData
-                    return;
-            chipData:
-                r[3].ud[0] = sx(local(0xb4));
-                r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
-                r[18].ud[0] = sx(r[3].uw[0] + 0x14);
-                r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x14));
-                if (sd(r[3].ud[0]) >= 0)
+                for (;;)
                 {
-                    r[4] = r[16];
-                    r[5] = r[17];
-                    if (call.callGuest(8, 0x218810, 0x219804)) // AtoraTipStatusSearch
+                chip:
+                    town();
+                    r[18].ud[0] = sx(((r[17].uw[0] << 3) - r[17].uw[0]) << 2);
+                    r[2].ud[0] = sx(local(0xb4));
+                    r[2].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
+                    r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x14));
+                    if (call.callGuest(8, 0x158e80, 0x2197dc)) // GetEditAtraChipData
                         return;
-                status:
-                    local(0xd0) = r[2].uw[0];
-                    r[4] = r[18];
-                    if (call.callGuest(8, 0x2188e0, 0x219814)) // AtraTipCanDisplay
-                        return;
-                display:
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[2].ud[0] = 0x32;
-                        local(0xd0) = 0x32;
-                    }
-                    r[30].ud[0] = sx(r[21].uw[0] + r[22].uw[0]);
-                    r[2].ud[0] = sx(local(0xc0));
-                    r[23].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                    r[4] = r[30];
-                    r[5] = r[23];
-                    r[6] = r[16];
-                    r[7] = r[17];
-                    r[8].ud[0] = sx(local(0xd0));
-                    r[9] = r[19];
-                    if (call.callGuest(8, 0x218960, 0x219850)) // AtoraTipRelationDraw
-                        return;
-                relation:
-                    r[3].ud[0] = sx(word(call, r[18].uw[0] + 4));
+                chipData:
+                    r[3].ud[0] = sx(local(0xb4));
+                    r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+                    r[18].ud[0] = sx(r[3].uw[0] + 0x14);
+                    r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x14));
                     if (sd(r[3].ud[0]) >= 0)
                     {
-                        r[3].ud[0] = sx(local(0xd0));
-                        r[1].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
-                        if (r[1].ud[0] == 0)
-                            goto hole;
-                    }
-                    r[4].ud[0] = 0x32;
-                    r[3].ud[0] = sx(local(0xd0));
-                    if (r[3].ud[0] != r[4].ud[0])
-                    {
-                        r[4].ud[0] = sx(DC_FIELD(EditChipAttachment, chipNo, call.ram, r[18].uw[0]));
-                        r[5].ud[0] = sx(call.sp() + 0x1c4);
-                        r[6].ud[0] = sx(call.sp() + 0x1c8);
-                        if (call.callGuest(8, 0x219000, 0x219890)) // AtoraTipGetTexPos
+                        r[4] = r[16];
+                        r[5] = r[17];
+                        if (call.callGuest(8, 0x218810, 0x219804)) // AtoraTipStatusSearch
                             return;
-                    texPos:
-                        r[4].ud[0] = sx(local(0xbc));
-                        r[5].ud[0] = sx(call.sp() + 0x1cc);
-                        if (call.callGuest(8, 0x2191c0, 0x2198a0)) // AtoraTipHoleTexInfoGet
+                    status:
+                        local(0xd0) = r[2].uw[0];
+                        r[4] = r[18];
+                        if (call.callGuest(8, 0x2188e0, 0x219814)) // AtraTipCanDisplay
                             return;
-                    holeInfo:
-                        r[4].ud[0] = sx(local(0x1c8));
-                        r[3].ud[0] = sx(local(0x1c4));
-                        rect(0x170, r[3].uw[0], r[4].uw[0], 0x24, 0x25);
-                        r[4].ud[0] = 0x24;
-                        r[3].ud[0] = 0x25;
-                        rect(0x160, r[30].uw[0], r[23].uw[0], 0x24, 0x24);
-                        r[4] = r[2];
-                        r[5].ud[0] = sx(call.sp() + 0x160);
-                        r[6].ud[0] = sx(call.sp() + 0x170);
-                        r[7].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1cc};
-                        r[8].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1cd};
-                        r[9].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1ce};
-                        r[10] = r[19];
-                        if (call.callGuest(8, 0x22cf90, 0x2198f4)) // DrawMenu2DSprite (tinted)
-                            return;
-                    }
-                hole:
-                    r[6].ud[0] = sx((r[17].uw[0] << 5) + r[16].uw[0]);
-                    r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x2c));
-                    if (r[3].ud[0] != 0)
-                    {
+                    display:
+                        if (r[2].ud[0] == 0)
+                        {
+                            r[2].ud[0] = 0x32;
+                            local(0xd0) = 0x32;
+                        }
+                        r[30].ud[0] = sx(r[21].uw[0] + r[22].uw[0]);
+                        r[2].ud[0] = sx(local(0xc0));
+                        r[23].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
                         r[4] = r[30];
                         r[5] = r[23];
-                        r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x24));
-                        r[7].ud[0] = sx(local(0xbc));
-                        r[8] = r[19];
-                        if (call.callGuest(8, 0x2190e0, 0x219924)) // AtoraTipObjectOrPerson
+                        r[6] = r[16];
+                        r[7] = r[17];
+                        r[8].ud[0] = sx(local(0xd0));
+                        r[9] = r[19];
+                        if (call.callGuest(8, 0x218960, 0x219850)) // AtoraTipRelationDraw
                             return;
-                    person:
-                        r[3].ud[0] = sx(local(0xb8));
-                        if (r[3].ud[0] == 0)
+                    relation:
+                        r[3].ud[0] = sx(word(call, r[18].uw[0] + 4));
+                        if (sd(r[3].ud[0]) >= 0)
                         {
-                            r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
-                            if (sd(r[3].ud[0]) >= 0)
+                            r[3].ud[0] = sx(local(0xd0));
+                            r[1].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
+                            if (r[1].ud[0] == 0)
+                                goto hole;
+                        }
+                        r[4].ud[0] = 0x32;
+                        r[3].ud[0] = sx(local(0xd0));
+                        if (r[3].ud[0] != r[4].ud[0])
+                        {
+                            r[4].ud[0] = sx(DC_FIELD(EditChipAttachment, chipNo, call.ram, r[18].uw[0]));
+                            r[5].ud[0] = sx(call.sp() + 0x1c4);
+                            r[6].ud[0] = sx(call.sp() + 0x1c8);
+                            if (call.callGuest(8, 0x219000, 0x219890)) // AtoraTipGetTexPos
+                                return;
+                        texPos:
+                            r[4].ud[0] = sx(local(0xbc));
+                            r[5].ud[0] = sx(call.sp() + 0x1cc);
+                            if (call.callGuest(8, 0x2191c0, 0x2198a0)) // AtoraTipHoleTexInfoGet
+                                return;
+                        holeInfo:
+                            r[4].ud[0] = sx(local(0x1c8));
+                            r[3].ud[0] = sx(local(0x1c4));
+                            rect(0x170, r[3].uw[0], r[4].uw[0], 0x24, 0x25);
+                            r[4].ud[0] = 0x24;
+                            r[3].ud[0] = 0x25;
+                            rect(0x160, r[30].uw[0], r[23].uw[0], 0x24, 0x24);
+                            r[4] = r[2];
+                            r[5].ud[0] = sx(call.sp() + 0x160);
+                            r[6].ud[0] = sx(call.sp() + 0x170);
+                            r[7].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1cc};
+                            r[8].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1cd};
+                            r[9].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1ce};
+                            r[10] = r[19];
+                            if (call.callGuest(8, 0x22cf90, 0x2198f4)) // DrawMenu2DSprite (tinted)
+                                return;
+                        }
+                    hole:
+                        r[6].ud[0] = sx((r[17].uw[0] << 5) + r[16].uw[0]);
+                        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x2c));
+                        if (r[3].ud[0] != 0)
+                        {
+                            r[4] = r[30];
+                            r[5] = r[23];
+                            r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x24));
+                            r[7].ud[0] = sx(local(0xbc));
+                            r[8] = r[19];
+                            if (call.callGuest(8, 0x2190e0, 0x219924)) // AtoraTipObjectOrPerson
+                                return;
+                        person:
+                            r[3].ud[0] = sx(local(0xb8));
+                            if (r[3].ud[0] == 0)
                             {
-                                town();
-                                r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                if (call.callGuest(8, 0x2185a0, 0x219950)) // AlreadyPeopleTalk
-                                    return;
-                            talked:
-                                if (r[2].ud[0] == 0)
+                                r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
+                                if (sd(r[3].ud[0]) >= 0)
                                 {
-                                    r[4].ud[0] = sx(word(call, r[18].uw[0]) + 0x4b);
-                                    r[3].ud[0] = sx(static_cast<uint32_t>(w.atoraTalkFrame));
-                                    bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[4].uw[0]);
-                                    if (r[4].ud[0] == 0)
+                                    town();
+                                    r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                                    if (call.callGuest(8, 0x2185a0, 0x219950)) // AlreadyPeopleTalk
+                                        return;
+                                talked:
+                                    if (r[2].ud[0] == 0)
                                     {
-                                        call.ctx->pc = 0x219970;
-                                        bozo_break(call.ram, call.ctx, call.rt, 7);
-                                    }
-                                    r[3].ud[0] = call.ctx->hi;
-                                    r[1].ud[0] = sd(r[3].ud[0]) < 70 ? 1 : 0;
-                                    if (r[1].ud[0] != 0)
-                                    {
-                                        rect(0x190, 0xe2, 0, 0x20, 0x16);
-                                        r[3].ud[0] = 0x20;
-                                        rect(0x180, r[30].uw[0] - 9, r[23].uw[0] - 7, 0x20, 0x15);
-                                        r[2].ud[0] = 0x15;
-                                        if (sprite(w.atoraCompleteTexture, 0x180, 0x2199d4))
-                                            return;
+                                        r[4].ud[0] = sx(word(call, r[18].uw[0]) + 0x4b);
+                                        r[3].ud[0] = sx(static_cast<uint32_t>(w.atoraTalkFrame));
+                                        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[4].uw[0]);
+                                        if (r[4].ud[0] == 0)
+                                        {
+                                            call.ctx->pc = 0x219970;
+                                            bozo_break(call.ram, call.ctx, call.rt, 7);
+                                        }
+                                        r[3].ud[0] = call.ctx->hi;
+                                        r[1].ud[0] = sd(r[3].ud[0]) < 70 ? 1 : 0;
+                                        if (r[1].ud[0] != 0)
+                                        {
+                                            rect(0x190, 0xe2, 0, 0x20, 0x16);
+                                            r[3].ud[0] = 0x20;
+                                            rect(0x180, r[30].uw[0] - 9, r[23].uw[0] - 7, 0x20, 0x15);
+                                            r[2].ud[0] = 0x15;
+                                            if (sprite(w.atoraCompleteTexture, 0x180, 0x2199d4))
+                                                return;
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
-            chipNext:
-                r[22].ud[0] = sx(r[22].uw[0] + 0x2c);
-                r[3].ud[0] = 2;
-                if (r[17].ud[0] == r[3].ud[0])
-                {
-                    r[22].ud[0] = 0x78;
-                    r[3].ud[0] = 0x35;
-                    local(0xc0) = 0x35;
-                }
-                r[17].ud[0] = sx(r[17].uw[0] + 1);
-            chipTest:
-                r[3].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
-                if (r[3].ud[0] != 0)
-                {
+                chipNext:
+                    r[22].ud[0] = sx(r[22].uw[0] + 0x2c);
+                    r[3].ud[0] = 2;
+                    if (r[17].ud[0] == r[3].ud[0])
+                    {
+                        r[22].ud[0] = 0x78;
+                        r[3].ud[0] = 0x35;
+                        local(0xc0) = 0x35;
+                    }
+                    r[17].ud[0] = sx(r[17].uw[0] + 1);
+                chipTest:
+                    r[3].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
+                    if (r[3].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x2197b4))
                         return;
-                    goto chip;
                 }
                 goto counted;
             }
@@ -1093,35 +1094,36 @@ namespace dc::game
                 }
                 r[20] = {};
                 goto L218704;
-            L2186bc:
-                r[2].ud[0] = sx(r[21].uw[0] + (r[20].uw[0] << 5));
-                r[3].ud[0] = sx(r[2].uw[0] + 0x24);
-                r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
-                r[2].ud[0] = sd(r[5].ud[0]) < 40 ? 1 : 0;
-                if (r[2].ud[0] == 0)
+                for (;;)
                 {
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x1c));
-                    if (sd(r[2].ud[0]) >= 0)
+                L2186bc:
+                    r[2].ud[0] = sx(r[21].uw[0] + (r[20].uw[0] << 5));
+                    r[3].ud[0] = sx(r[2].uw[0] + 0x24);
+                    r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
+                    r[2].ud[0] = sd(r[5].ud[0]) < 40 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
                     {
-                        r[1].ud[0] = 0x1db0000;
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-                        if (call.callGuest(8, 0x2185a0, 0x2186f4)) // AlreadyPeopleTalk
-                            return;
-                    L2186f4:
-                        if (r[2].ud[0] == 0)
+                        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x1c));
+                        if (sd(r[2].ud[0]) >= 0)
                         {
-                            r[18] = {};
+                            r[1].ud[0] = 0x1db0000;
+                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
+                            if (call.callGuest(8, 0x2185a0, 0x2186f4)) // AlreadyPeopleTalk
+                                return;
+                        L2186f4:
+                            if (r[2].ud[0] == 0)
+                            {
+                                r[18] = {};
+                            }
                         }
                     }
-                }
-                r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-            L218704:
-                r[2].ud[0] = sd(r[20].ud[0]) < 6 ? 1 : 0;
-                if (r[2].ud[0] != 0)
-                {
+                    r[20].ud[0] = sx(r[20].uw[0] + 0x1);
+                L218704:
+                    r[2].ud[0] = sd(r[20].ud[0]) < 6 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x2186bc))
                         return;
-                    goto L2186bc;
                 }
                 r[2].ud[0] = sx(DC_FIELD(EditPartRecord, flags, call.ram, r[21].uw[0])) & 0x1;
                 if (r[2].ud[0] != 0)

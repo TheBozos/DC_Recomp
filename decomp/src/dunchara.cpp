@@ -339,21 +339,22 @@ namespace dc::game
     charaInit:
         r[16] = {};
         goto animeTest;
-    anime:
-        r[3].ud[0] = sx(((((r[16].uw[0] << 2) + r[16].uw[0]) << 1) + r[16].uw[0]) << 3);
-        r[2].ud[0] = sx(0x1f05040);
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        if (call.callGuest(8, 0x1670d0, 0x1dba4ec)) // CTexAnimeData::Initialize
-            return;
-    animeInit:
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    animeTest:
-        r[2].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        anime:
+            r[3].ud[0] = sx(((((r[16].uw[0] << 2) + r[16].uw[0]) << 1) + r[16].uw[0]) << 3);
+            r[2].ud[0] = sx(0x1f05040);
+            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            if (call.callGuest(8, 0x1670d0, 0x1dba4ec)) // CTexAnimeData::Initialize
+                return;
+        animeInit:
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        animeTest:
+            r[2].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1dba4c4))
                 return;
-            goto anime;
         }
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = sx(kChara);

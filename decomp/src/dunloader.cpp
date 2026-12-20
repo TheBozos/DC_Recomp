@@ -95,40 +95,41 @@ namespace dc::game
         word(call, kPrint + 0x18) = r[2].uw[0];
         r[16] = {};
         goto test;
-    name:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(0x1dc2940u + r[3].uw[0]);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        if (call.callGuest(8, 0x105568, 0x1dc1598)) // strcpy
-            return;
-    named:
-        r[2].ud[0] = sx(w.dunLoaderSelect);
+        for (;;)
         {
-            const bool chosen = r[2].ud[0] == r[16].ud[0];
-            r[1].ud[0] = 0x1f00000;
-            r[3].ud[0] = sx(word(call, kPrint + 0x18));
-            r[2].ud[0] = 0x1f00000;
-            r[2].ud[0] = sx(kPrint);
-            r[6].ud[0] = sx(r[16].uw[0] + 1);
-            r[4].ud[0] = sx((r[2].uw[0] + r[3].uw[0]) + 0x1c);
+        name:
+            r[3].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = 0x1dc0000;
-            r[5].ud[0] = sx(chosen ? 0x1dc3550 : 0x1dc3560);
-            r[7].ud[0] = sx(call.sp() + 0x30);
-            if (call.callGuest(8, kSprintf, chosen ? 0x1dc15d4 : 0x1dc1620))
+            r[2].ud[0] = sx(0x1dc2940u + r[3].uw[0]);
+            r[4].ud[0] = sx(call.sp() + 0x30);
+            r[5].ud[0] = sx(word(call, r[2].uw[0]));
+            if (call.callGuest(8, 0x105568, 0x1dc1598)) // strcpy
                 return;
-        }
-    printed:
-        grown();
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    test:
-        r[2].ud[0] = sd(r[16].ud[0]) < 7 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
+        named:
+            r[2].ud[0] = sx(w.dunLoaderSelect);
+            {
+                const bool chosen = r[2].ud[0] == r[16].ud[0];
+                r[1].ud[0] = 0x1f00000;
+                r[3].ud[0] = sx(word(call, kPrint + 0x18));
+                r[2].ud[0] = 0x1f00000;
+                r[2].ud[0] = sx(kPrint);
+                r[6].ud[0] = sx(r[16].uw[0] + 1);
+                r[4].ud[0] = sx((r[2].uw[0] + r[3].uw[0]) + 0x1c);
+                r[2].ud[0] = 0x1dc0000;
+                r[5].ud[0] = sx(chosen ? 0x1dc3550 : 0x1dc3560);
+                r[7].ud[0] = sx(call.sp() + 0x30);
+                if (call.callGuest(8, kSprintf, chosen ? 0x1dc15d4 : 0x1dc1620))
+                    return;
+            }
+        printed:
+            grown();
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        test:
+            r[2].ud[0] = sd(r[16].ud[0]) < 7 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1dc1578))
                 return;
-            goto name;
         }
         if (down(0x1000, 0x1dc1658))
             return;

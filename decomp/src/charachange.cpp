@@ -262,86 +262,87 @@ namespace dc::game
         L228a20:
             r[16] = {};
             goto L228b34;
-        L228a2c:
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).cursor));
-            r[6].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
-            r[2].ud[0] = 0x1db0000;
-            r[2].ud[0] = 0x1da8d68;
-            r[7].ud[0] = sx(r[2].uw[0] + (r[16].uw[0] << 1));
-            half(call, r[7].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
-            if (sd(r[3].ud[0]) < 0)
+            for (;;)
             {
+            L228a2c:
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
-                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                half(call, r[7].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-            }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
-            f[1] = bozo::fmul(call.ctx, f[20], bozo::ps2f::fromInt(r[2].uw[0]));
-            f[0] = gpWord(call, -0x7f50);
-            f[21] = bozo::fadd(call.ctx, f[0], f[1]);
-            f[12] = f[21];
-            if (call.callGuest(8, 0x111240, 0x228a90)) // fptodp
-                return;
-        L228a90:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x11cfd0, 0x228a9c)) // cos
-                return;
-        L228a9c:
-            r[17] = r[2];
-            f[12] = w.ccRate;
-            if (call.callGuest(8, 0x111240, 0x228aac)) // fptodp
-                return;
-        L228aac:
-            r[4] = r[2];
-            r[5] = r[17];
-            if (call.callGuest(8, 0x10fe78, 0x228abc)) // dpmul
-                return;
-        L228abc:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x228ac8)) // dptofp
-                return;
-        L228ac8:
-            r[17].ud[0] = sx(r[16].uw[0] << 3);
-            r[2].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(0x1da8d38u + r[17].uw[0]);
-            word(call, r[2].uw[0]) = f[0];
-            f[12] = f[21];
-            if (call.callGuest(8, 0x111240, 0x228ae8)) // fptodp
-                return;
-        L228ae8:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x11d310, 0x228af4)) // sin
-                return;
-        L228af4:
-            r[19] = r[2];
-            f[12] = w.ccRate;
-            if (call.callGuest(8, 0x111240, 0x228b04)) // fptodp
-                return;
-        L228b04:
-            r[4] = r[2];
-            r[5] = r[19];
-            if (call.callGuest(8, 0x10fe78, 0x228b14)) // dpmul
-                return;
-        L228b14:
-            r[4] = r[2];
-            if (call.callGuest(8, 0x110648, 0x228b20)) // dptofp
-                return;
-        L228b20:
-            r[2].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(0x1da8d3cu + r[17].uw[0]);
-            word(call, r[2].uw[0]) = f[0];
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L228b34:
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount))) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).cursor));
+                r[6].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
+                r[2].ud[0] = 0x1db0000;
+                r[2].ud[0] = 0x1da8d68;
+                r[7].ud[0] = sx(r[2].uw[0] + (r[16].uw[0] << 1));
+                half(call, r[7].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
+                if (sd(r[3].ud[0]) < 0)
+                {
+                    r[1].ud[0] = 0x1db0000;
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
+                    r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                    half(call, r[7].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                }
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
+                f[1] = bozo::fmul(call.ctx, f[20], bozo::ps2f::fromInt(r[2].uw[0]));
+                f[0] = gpWord(call, -0x7f50);
+                f[21] = bozo::fadd(call.ctx, f[0], f[1]);
+                f[12] = f[21];
+                if (call.callGuest(8, 0x111240, 0x228a90)) // fptodp
+                    return;
+            L228a90:
+                r[4] = r[2];
+                if (call.callGuest(8, 0x11cfd0, 0x228a9c)) // cos
+                    return;
+            L228a9c:
+                r[17] = r[2];
+                f[12] = w.ccRate;
+                if (call.callGuest(8, 0x111240, 0x228aac)) // fptodp
+                    return;
+            L228aac:
+                r[4] = r[2];
+                r[5] = r[17];
+                if (call.callGuest(8, 0x10fe78, 0x228abc)) // dpmul
+                    return;
+            L228abc:
+                r[4] = r[2];
+                if (call.callGuest(8, 0x110648, 0x228ac8)) // dptofp
+                    return;
+            L228ac8:
+                r[17].ud[0] = sx(r[16].uw[0] << 3);
+                r[2].ud[0] = 0x1db0000;
+                r[2].ud[0] = sx(0x1da8d38u + r[17].uw[0]);
+                word(call, r[2].uw[0]) = f[0];
+                f[12] = f[21];
+                if (call.callGuest(8, 0x111240, 0x228ae8)) // fptodp
+                    return;
+            L228ae8:
+                r[4] = r[2];
+                if (call.callGuest(8, 0x11d310, 0x228af4)) // sin
+                    return;
+            L228af4:
+                r[19] = r[2];
+                f[12] = w.ccRate;
+                if (call.callGuest(8, 0x111240, 0x228b04)) // fptodp
+                    return;
+            L228b04:
+                r[4] = r[2];
+                r[5] = r[19];
+                if (call.callGuest(8, 0x10fe78, 0x228b14)) // dpmul
+                    return;
+            L228b14:
+                r[4] = r[2];
+                if (call.callGuest(8, 0x110648, 0x228b20)) // dptofp
+                    return;
+            L228b20:
+                r[2].ud[0] = 0x1db0000;
+                r[2].ud[0] = sx(0x1da8d3cu + r[17].uw[0]);
+                word(call, r[2].uw[0]) = f[0];
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+            L228b34:
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = sd(r[16].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount))) ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x228a2c))
                     return;
-                goto L228a2c;
             }
             r[2].ud[0] = 0x1cc0000;
             r[4].ud[0] = 0x1cbc540;
@@ -417,17 +418,18 @@ namespace dc::game
                 r[5].ud[0] = 0x294250;
                 r[4].ud[0] = sx(call.sp() + 0x20);
                 r[3].ud[0] = 2;
-            L228be8:
-                lq(call.ram, r[5].uw[0], &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                sq(call.ram, r[4].uw[0], &r[2]);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                if (sd(r[3].ud[0]) > 0)
+                for (;;)
                 {
+                L228be8:
+                    lq(call.ram, r[5].uw[0], &r[2]);
+                    r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+                    r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+                    sq(call.ram, r[4].uw[0], &r[2]);
+                    r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+                    if (sd(r[3].ud[0]) <= 0)
+                        break;
                     if (call.checkpoint(32, 0x228be8))
                         return;
-                    goto L228be8;
                 }
                 f[2] = word(call, r[5].uw[0]);
                 word(call, r[4].uw[0]) = f[2];
@@ -850,55 +852,57 @@ namespace dc::game
                                 }
                                 r[4] = {};
                                 goto L229108;
-                            L2290d0:
-                                r[2].ud[0] = 0x1db0000;
-                                r[5].ud[0] = sx(0x1da8d68u + (r[4].uw[0] << 1));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
-                                half(call, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + 0x1);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
-                                r[1].ud[0] = 0x1db0000;
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
-                                if (r[3].ud[0] == r[2].ud[0])
+                                for (;;)
                                 {
-                                    half(call, r[5].uw[0]) = static_cast<uint16_t>(0);
-                                }
-                                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                            L229108:
-                                r[2].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
-                                if (r[2].ud[0] != 0)
-                                {
+                                L2290d0:
+                                    r[2].ud[0] = 0x1db0000;
+                                    r[5].ud[0] = sx(0x1da8d68u + (r[4].uw[0] << 1));
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                                    half(call, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + 0x1);
+                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                                    r[1].ud[0] = 0x1db0000;
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
+                                    if (r[3].ud[0] == r[2].ud[0])
+                                    {
+                                        half(call, r[5].uw[0]) = static_cast<uint16_t>(0);
+                                    }
+                                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                                L229108:
+                                    r[2].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
+                                    if (r[2].ud[0] == 0)
+                                        break;
                                     if (call.checkpoint(32, 0x2290d0))
                                         return;
-                                    goto L2290d0;
                                 }
                                 goto L22917c;
                             L22911c:
                                 r[4] = {};
                                 goto L229168;
-                            L229128:
-                                r[2].ud[0] = 0x1db0000;
-                                r[5].ud[0] = sx(0x1da8d68u + (r[4].uw[0] << 1));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
-                                half(call, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0] - 0x1);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
-                                r[2].ud[0] = sx(0xffffffff);
-                                if (r[3].ud[0] == r[2].ud[0])
+                                for (;;)
                                 {
+                                L229128:
+                                    r[2].ud[0] = 0x1db0000;
+                                    r[5].ud[0] = sx(0x1da8d68u + (r[4].uw[0] << 1));
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                                    half(call, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0] - 0x1);
+                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                                    r[2].ud[0] = sx(0xffffffff);
+                                    if (r[3].ud[0] == r[2].ud[0])
+                                    {
+                                        r[1].ud[0] = 0x1db0000;
+                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
+                                        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+                                        half(call, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                                    }
+                                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                                L229168:
                                     r[1].ud[0] = 0x1db0000;
                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
-                                    r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                                    half(call, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                                }
-                                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                            L229168:
-                                r[1].ud[0] = 0x1db0000;
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
-                                r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                                if (r[2].ud[0] != 0)
-                                {
+                                    r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                                    if (r[2].ud[0] == 0)
+                                        break;
                                     if (call.checkpoint(32, 0x229128))
                                         return;
-                                    goto L229128;
                                 }
                             L22917c:
                                 r[1].ud[0] = 0x1db0000;
@@ -1473,78 +1477,79 @@ namespace dc::game
             L2298d8:
                 r[17] = {};
                 goto L2299d0;
-            L2298e4:
-                r[3].ud[0] = sx(r[17].uw[0] << 1);
-                r[2].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(0x1da8d68u + r[3].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                call.ctx->facc = bozo::fmul(call.ctx, f[20], f[0]);
-                r[1].ud[0] = 0x1db0000;
-                f[0] = bozo::ps2f::fromInt(changeMenu(call.ram).stepFrames);
-                f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[21], f[0]);
-                f[0] = gpWord(call, -0x7f50);
-                f[22] = bozo::fadd(call.ctx, f[0], f[1]);
-                f[12] = f[22];
-                if (call.callGuest(8, 0x111240, 0x22992c)) // fptodp
-                    return;
-            L22992c:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x11cfd0, 0x229938)) // cos
-                    return;
-            L229938:
-                r[18] = r[2];
-                f[12] = w.ccRate;
-                if (call.callGuest(8, 0x111240, 0x229948)) // fptodp
-                    return;
-            L229948:
-                r[4] = r[2];
-                r[5] = r[18];
-                if (call.callGuest(8, 0x10fe78, 0x229958)) // dpmul
-                    return;
-            L229958:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x110648, 0x229964)) // dptofp
-                    return;
-            L229964:
-                r[18].ud[0] = sx(r[17].uw[0] << 3);
-                r[2].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(0x1da8d38u + r[18].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
-                f[12] = f[22];
-                if (call.callGuest(8, 0x111240, 0x229984)) // fptodp
-                    return;
-            L229984:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x11d310, 0x229990)) // sin
-                    return;
-            L229990:
-                r[19] = r[2];
-                f[12] = w.ccRate;
-                if (call.callGuest(8, 0x111240, 0x2299a0)) // fptodp
-                    return;
-            L2299a0:
-                r[4] = r[2];
-                r[5] = r[19];
-                if (call.callGuest(8, 0x10fe78, 0x2299b0)) // dpmul
-                    return;
-            L2299b0:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x110648, 0x2299bc)) // dptofp
-                    return;
-            L2299bc:
-                r[2].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(0x1da8d3cu + r[18].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L2299d0:
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = sd(r[17].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount))) ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L2298e4:
+                    r[3].ud[0] = sx(r[17].uw[0] << 1);
+                    r[2].ud[0] = 0x1db0000;
+                    r[2].ud[0] = sx(0x1da8d68u + r[3].uw[0]);
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                    f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
+                    call.ctx->facc = bozo::fmul(call.ctx, f[20], f[0]);
+                    r[1].ud[0] = 0x1db0000;
+                    f[0] = bozo::ps2f::fromInt(changeMenu(call.ram).stepFrames);
+                    f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[21], f[0]);
+                    f[0] = gpWord(call, -0x7f50);
+                    f[22] = bozo::fadd(call.ctx, f[0], f[1]);
+                    f[12] = f[22];
+                    if (call.callGuest(8, 0x111240, 0x22992c)) // fptodp
+                        return;
+                L22992c:
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x11cfd0, 0x229938)) // cos
+                        return;
+                L229938:
+                    r[18] = r[2];
+                    f[12] = w.ccRate;
+                    if (call.callGuest(8, 0x111240, 0x229948)) // fptodp
+                        return;
+                L229948:
+                    r[4] = r[2];
+                    r[5] = r[18];
+                    if (call.callGuest(8, 0x10fe78, 0x229958)) // dpmul
+                        return;
+                L229958:
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x110648, 0x229964)) // dptofp
+                        return;
+                L229964:
+                    r[18].ud[0] = sx(r[17].uw[0] << 3);
+                    r[2].ud[0] = 0x1db0000;
+                    r[2].ud[0] = sx(0x1da8d38u + r[18].uw[0]);
+                    word(call, r[2].uw[0]) = f[0];
+                    f[12] = f[22];
+                    if (call.callGuest(8, 0x111240, 0x229984)) // fptodp
+                        return;
+                L229984:
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x11d310, 0x229990)) // sin
+                        return;
+                L229990:
+                    r[19] = r[2];
+                    f[12] = w.ccRate;
+                    if (call.callGuest(8, 0x111240, 0x2299a0)) // fptodp
+                        return;
+                L2299a0:
+                    r[4] = r[2];
+                    r[5] = r[19];
+                    if (call.callGuest(8, 0x10fe78, 0x2299b0)) // dpmul
+                        return;
+                L2299b0:
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x110648, 0x2299bc)) // dptofp
+                        return;
+                L2299bc:
+                    r[2].ud[0] = 0x1db0000;
+                    r[2].ud[0] = sx(0x1da8d3cu + r[18].uw[0]);
+                    word(call, r[2].uw[0]) = f[0];
+                    r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+                L2299d0:
+                    r[1].ud[0] = 0x1db0000;
+                    r[2].ud[0] = sd(r[17].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount))) ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x2298e4))
                         return;
-                    goto L2298e4;
                 }
             }
             else
@@ -1564,153 +1569,155 @@ namespace dc::game
             L229a20:
                 r[17] = {};
                 goto L229b14;
-            L229a2c:
-                r[3].ud[0] = sx(r[17].uw[0] << 1);
-                r[2].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(0x1da8d68u + r[3].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                call.ctx->facc = bozo::fmul(call.ctx, f[20], f[0]);
-                r[1].ud[0] = 0x1db0000;
-                f[0] = changeMenu(call.ram).stepTimer;
-                f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[21], f[0]);
-                f[0] = gpWord(call, -0x7f50);
-                f[22] = bozo::fadd(call.ctx, f[0], f[1]);
-                f[12] = f[22];
-                if (call.callGuest(8, 0x111240, 0x229a70)) // fptodp
-                    return;
-            L229a70:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x11cfd0, 0x229a7c)) // cos
-                    return;
-            L229a7c:
-                r[18] = r[2];
-                f[12] = w.ccRate;
-                if (call.callGuest(8, 0x111240, 0x229a8c)) // fptodp
-                    return;
-            L229a8c:
-                r[4] = r[2];
-                r[5] = r[18];
-                if (call.callGuest(8, 0x10fe78, 0x229a9c)) // dpmul
-                    return;
-            L229a9c:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x110648, 0x229aa8)) // dptofp
-                    return;
-            L229aa8:
-                r[18].ud[0] = sx(r[17].uw[0] << 3);
-                r[2].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(0x1da8d38u + r[18].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
-                f[12] = f[22];
-                if (call.callGuest(8, 0x111240, 0x229ac8)) // fptodp
-                    return;
-            L229ac8:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x11d310, 0x229ad4)) // sin
-                    return;
-            L229ad4:
-                r[19] = r[2];
-                f[12] = w.ccRate;
-                if (call.callGuest(8, 0x111240, 0x229ae4)) // fptodp
-                    return;
-            L229ae4:
-                r[4] = r[2];
-                r[5] = r[19];
-                if (call.callGuest(8, 0x10fe78, 0x229af4)) // dpmul
-                    return;
-            L229af4:
-                r[4] = r[2];
-                if (call.callGuest(8, 0x110648, 0x229b00)) // dptofp
-                    return;
-            L229b00:
-                r[2].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(0x1da8d3cu + r[18].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L229b14:
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = sd(r[17].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount))) ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                for (;;)
                 {
+                L229a2c:
+                    r[3].ud[0] = sx(r[17].uw[0] << 1);
+                    r[2].ud[0] = 0x1db0000;
+                    r[2].ud[0] = sx(0x1da8d68u + r[3].uw[0]);
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                    f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
+                    call.ctx->facc = bozo::fmul(call.ctx, f[20], f[0]);
+                    r[1].ud[0] = 0x1db0000;
+                    f[0] = changeMenu(call.ram).stepTimer;
+                    f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[21], f[0]);
+                    f[0] = gpWord(call, -0x7f50);
+                    f[22] = bozo::fadd(call.ctx, f[0], f[1]);
+                    f[12] = f[22];
+                    if (call.callGuest(8, 0x111240, 0x229a70)) // fptodp
+                        return;
+                L229a70:
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x11cfd0, 0x229a7c)) // cos
+                        return;
+                L229a7c:
+                    r[18] = r[2];
+                    f[12] = w.ccRate;
+                    if (call.callGuest(8, 0x111240, 0x229a8c)) // fptodp
+                        return;
+                L229a8c:
+                    r[4] = r[2];
+                    r[5] = r[18];
+                    if (call.callGuest(8, 0x10fe78, 0x229a9c)) // dpmul
+                        return;
+                L229a9c:
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x110648, 0x229aa8)) // dptofp
+                        return;
+                L229aa8:
+                    r[18].ud[0] = sx(r[17].uw[0] << 3);
+                    r[2].ud[0] = 0x1db0000;
+                    r[2].ud[0] = sx(0x1da8d38u + r[18].uw[0]);
+                    word(call, r[2].uw[0]) = f[0];
+                    f[12] = f[22];
+                    if (call.callGuest(8, 0x111240, 0x229ac8)) // fptodp
+                        return;
+                L229ac8:
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x11d310, 0x229ad4)) // sin
+                        return;
+                L229ad4:
+                    r[19] = r[2];
+                    f[12] = w.ccRate;
+                    if (call.callGuest(8, 0x111240, 0x229ae4)) // fptodp
+                        return;
+                L229ae4:
+                    r[4] = r[2];
+                    r[5] = r[19];
+                    if (call.callGuest(8, 0x10fe78, 0x229af4)) // dpmul
+                        return;
+                L229af4:
+                    r[4] = r[2];
+                    if (call.callGuest(8, 0x110648, 0x229b00)) // dptofp
+                        return;
+                L229b00:
+                    r[2].ud[0] = 0x1db0000;
+                    r[2].ud[0] = sx(0x1da8d3cu + r[18].uw[0]);
+                    word(call, r[2].uw[0]) = f[0];
+                    r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+                L229b14:
+                    r[1].ud[0] = 0x1db0000;
+                    r[2].ud[0] = sd(r[17].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount))) ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
                     if (call.checkpoint(32, 0x229a2c))
                         return;
-                    goto L229a2c;
                 }
             }
         L229b28:
             r[17].ud[0] = sx(w.ccTexture);
             r[18] = {};
             goto L229c30;
-        L229b38:
-            r[3].ud[0] = sx(r[18].uw[0] << 3);
-            r[2].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(0x1da8d38u + r[3].uw[0]);
-            f[0] = w.ccPlaceX;
-            f[12] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(f[0]), word(call, r[2].uw[0]));
-            f[0] = w.ccPlaceY;
-            f[1] = bozo::ps2f::fromInt(f[0]);
-            r[2].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(0x1da8d3cu + r[3].uw[0]);
-            f[0] = word(call, r[2].uw[0]);
-            f[20] = bozo::fadd(call.ctx, f[1], f[0]);
-            r[19].ud[0] = 0x80;
-            r[2].ud[0] = sx((r[18].uw[0] << 1) + r[18].uw[0]);
-            r[3].ud[0] = sx(r[2].uw[0] << 4);
-            r[6] = {};
-            r[1].ud[0] = sd(r[18].ud[0]) < 3 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            for (;;)
             {
-                r[3].ud[0] = sx(r[18].uw[0] - 0x3);
-                r[2].ud[0] = sx((r[3].uw[0] << 1) + r[3].uw[0]);
+            L229b38:
+                r[3].ud[0] = sx(r[18].uw[0] << 3);
+                r[2].ud[0] = 0x1db0000;
+                r[2].ud[0] = sx(0x1da8d38u + r[3].uw[0]);
+                f[0] = w.ccPlaceX;
+                f[12] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(f[0]), word(call, r[2].uw[0]));
+                f[0] = w.ccPlaceY;
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x1db0000;
+                r[2].ud[0] = sx(0x1da8d3cu + r[3].uw[0]);
+                f[0] = word(call, r[2].uw[0]);
+                f[20] = bozo::fadd(call.ctx, f[1], f[0]);
+                r[19].ud[0] = 0x80;
+                r[2].ud[0] = sx((r[18].uw[0] << 1) + r[18].uw[0]);
                 r[3].ud[0] = sx(r[2].uw[0] << 4);
-                r[6].ud[0] = 0x30;
-            }
-            r[7].ud[0] = sx(w.ccStatus);
-            if (r[7].ud[0] != 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[18].uw[0] << 1) + r[7].uw[0]) + 0x12)));
-                if (sd(r[2].ud[0]) <= 0)
+                r[6] = {};
+                r[1].ud[0] = sd(r[18].ud[0]) < 3 ? 1 : 0;
+                if (r[1].ud[0] == 0)
                 {
-                    r[19].ud[0] = 0x40;
+                    r[3].ud[0] = sx(r[18].uw[0] - 0x3);
+                    r[2].ud[0] = sx((r[3].uw[0] << 1) + r[3].uw[0]);
+                    r[3].ud[0] = sx(r[2].uw[0] << 4);
+                    r[6].ud[0] = 0x30;
                 }
-            }
-            word(call, call.sp() + 0xb0) = r[3].uw[0];
-            word(call, call.sp() + 0xb4) = r[6].uw[0];
-            r[2].ud[0] = 0x30;
-            word(call, call.sp() + 0xb8) = r[2].uw[0];
-            word(call, call.sp() + 0xbc) = r[2].uw[0];
-            if (call.callGuest(8, 0x1110b0, 0x229be8)) // fptosi
-                return;
-        L229be8:
-            word(call, call.sp() + 0xa0) = r[2].uw[0];
-            f[12] = f[20];
-            if (call.callGuest(8, 0x1110b0, 0x229bf8)) // fptosi
-                return;
-        L229bf8:
-            word(call, call.sp() + 0xa4) = r[2].uw[0];
-            r[2].ud[0] = 0x30;
-            word(call, call.sp() + 0xa8) = r[2].uw[0];
-            word(call, call.sp() + 0xac) = r[2].uw[0];
-            r[7].ud[0] = r[19].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4] = r[17];
-            r[5].ud[0] = sx(call.sp() + 0xa0);
-            r[6].ud[0] = sx(call.sp() + 0xb0);
-            r[10] = r[16];
-            if (call.callGuest(8, 0x22cf90, 0x229c2c)) // DrawMenu2DSprite
-                return;
-        L229c2c:
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L229c30:
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sd(r[18].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount))) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
+                r[7].ud[0] = sx(w.ccStatus);
+                if (r[7].ud[0] != 0)
+                {
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[18].uw[0] << 1) + r[7].uw[0]) + 0x12)));
+                    if (sd(r[2].ud[0]) <= 0)
+                    {
+                        r[19].ud[0] = 0x40;
+                    }
+                }
+                word(call, call.sp() + 0xb0) = r[3].uw[0];
+                word(call, call.sp() + 0xb4) = r[6].uw[0];
+                r[2].ud[0] = 0x30;
+                word(call, call.sp() + 0xb8) = r[2].uw[0];
+                word(call, call.sp() + 0xbc) = r[2].uw[0];
+                if (call.callGuest(8, 0x1110b0, 0x229be8)) // fptosi
+                    return;
+            L229be8:
+                word(call, call.sp() + 0xa0) = r[2].uw[0];
+                f[12] = f[20];
+                if (call.callGuest(8, 0x1110b0, 0x229bf8)) // fptosi
+                    return;
+            L229bf8:
+                word(call, call.sp() + 0xa4) = r[2].uw[0];
+                r[2].ud[0] = 0x30;
+                word(call, call.sp() + 0xa8) = r[2].uw[0];
+                word(call, call.sp() + 0xac) = r[2].uw[0];
+                r[7].ud[0] = r[19].ud[0] & 0xff;
+                r[8] = r[7];
+                r[9] = r[7];
+                r[4] = r[17];
+                r[5].ud[0] = sx(call.sp() + 0xa0);
+                r[6].ud[0] = sx(call.sp() + 0xb0);
+                r[10] = r[16];
+                if (call.callGuest(8, 0x22cf90, 0x229c2c)) // DrawMenu2DSprite
+                    return;
+            L229c2c:
+                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+            L229c30:
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = sd(r[18].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount))) ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x229b38))
                     return;
-                goto L229b38;
             }
             r[1].ud[0] = 0x1db0000;
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).step));

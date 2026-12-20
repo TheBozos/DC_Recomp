@@ -103,32 +103,34 @@ namespace dc::game
         mes(0x16d4) = 0x80;
         r[4] = {};
         goto test1;
-    slots1:
-        r[3].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = sx((r[4].uw[0] << 2) + r[18].uw[0]);
-        word(call, r[2].uw[0] + 0x16e0) = 0xffffffff;
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    test1:
-        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        slots1:
+            r[3].ud[0] = sx(0xffffffff);
+            r[2].ud[0] = sx((r[4].uw[0] << 2) + r[18].uw[0]);
+            word(call, r[2].uw[0] + 0x16e0) = 0xffffffff;
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        test1:
+            r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x20ec44))
                 return;
-            goto slots1;
         }
         r[3] = {};
         goto test2;
-    slots2:
-        r[2].ud[0] = sx((r[3].uw[0] << 2) + r[18].uw[0]);
-        word(call, r[2].uw[0] + 0x1708) = 0;
-        r[3].ud[0] = sx(r[3].uw[0] + 1);
-    test2:
-        r[2].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        slots2:
+            r[2].ud[0] = sx((r[3].uw[0] << 2) + r[18].uw[0]);
+            word(call, r[2].uw[0] + 0x1708) = 0;
+            r[3].ud[0] = sx(r[3].uw[0] + 1);
+        test2:
+            r[2].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x20ec70))
                 return;
-            goto slots2;
         }
         mes(0x1728) = 0;
         mes(0x172c) = 0;
@@ -143,19 +145,20 @@ namespace dc::game
         mes(0x1748) = 0;
         r[4] = {};
         goto test3;
-    slots3:
-        r[3].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = sx((r[4].uw[0] << 3) + r[18].uw[0]);
-        word(call, r[2].uw[0] + 0x1750) = 0xffffffff;
-        word(call, r[2].uw[0] + 0x1754) = 0xffffffff;
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    test3:
-        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        slots3:
+            r[3].ud[0] = sx(0xffffffff);
+            r[2].ud[0] = sx((r[4].uw[0] << 3) + r[18].uw[0]);
+            word(call, r[2].uw[0] + 0x1750) = 0xffffffff;
+            word(call, r[2].uw[0] + 0x1754) = 0xffffffff;
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        test3:
+            r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x20ecc4))
                 return;
-            goto slots3;
         }
         r[4].ud[0] = sx(w.monsterNameMes);
         r[5].ud[0] = 4;

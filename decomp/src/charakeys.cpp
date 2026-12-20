@@ -351,36 +351,37 @@ namespace dc::game
         word(call, r[3].uw[0] + 0x8) = f[0];
         r[3] = {};
         goto L24367c;
-    L243620:
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).keyData);
-        r[2].ud[0] = sx(r[4].uw[0] + (word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xe0) << 4));
-        f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x4));
-        f[0] = bozo::ps2f::fromInt(word(call, r[2].uw[0]));
+        for (;;)
         {
-            const bool c = bozo::ps2f::lt(f[0], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243678;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[1], f[20]);
-            call.leaveCondition(c);
-            if (c)
-                goto L243678;
-        }
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gaugeGainBlock = static_cast<uint16_t>(r[2].uw[0]);
-    L243678:
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-    L24367c:
-        r[2].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
+        L243620:
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).keyData);
+            r[2].ud[0] = sx(r[4].uw[0] + (word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xe0) << 4));
+            f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x4));
+            f[0] = bozo::ps2f::fromInt(word(call, r[2].uw[0]));
+            {
+                const bool c = bozo::ps2f::lt(f[0], f[20]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L243678;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[1], f[20]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L243678;
+            }
+            r[2].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).gaugeGainBlock = static_cast<uint16_t>(r[2].uw[0]);
+        L243678:
+            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        L24367c:
+            r[2].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x243620))
                 return;
-            goto L243620;
         }
         r[2].ud[0] = 0x2a2;
         f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -1700,36 +1701,37 @@ namespace dc::game
         sq(call.ram, r[3].uw[0], &r[2]);
         r[3] = {};
         goto L241c70;
-    L241c14:
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).keyData);
-        r[2].ud[0] = sx(r[4].uw[0] + (word(call, ((r[3].uw[0] << 2) + call.sp()) + 0x60) << 4));
-        f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x4));
-        f[0] = bozo::ps2f::fromInt(word(call, r[2].uw[0]));
+        for (;;)
         {
-            const bool c = bozo::ps2f::lt(f[0], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L241c6c;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[1], f[20]);
-            call.leaveCondition(c);
-            if (c)
-                goto L241c6c;
-        }
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gaugeGainBlock = static_cast<uint16_t>(r[2].uw[0]);
-    L241c6c:
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-    L241c70:
-        r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
+        L241c14:
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).keyData);
+            r[2].ud[0] = sx(r[4].uw[0] + (word(call, ((r[3].uw[0] << 2) + call.sp()) + 0x60) << 4));
+            f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x4));
+            f[0] = bozo::ps2f::fromInt(word(call, r[2].uw[0]));
+            {
+                const bool c = bozo::ps2f::lt(f[0], f[20]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L241c6c;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[1], f[20]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L241c6c;
+            }
+            r[2].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).gaugeGainBlock = static_cast<uint16_t>(r[2].uw[0]);
+        L241c6c:
+            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        L241c70:
+            r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x241c14))
                 return;
-            goto L241c14;
         }
         r[2].ud[0] = 0x339;
         f[0] = r[2].uw[0];

@@ -410,15 +410,16 @@ namespace dc::game
     cross:
         if (r[2].ud[0] == 0)
             goto out;
-    sync:
-        if (call.callGuest(8, 0x13ee30, 0x1dafe84)) // ReadBGSync
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        sync:
+            if (call.callGuest(8, 0x13ee30, 0x1dafe84)) // ReadBGSync
+                return;
+        synced:
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1dafe7c))
                 return;
-            goto sync;
         }
         r[2].ud[0] = 1;
         w.opEnding = 1;

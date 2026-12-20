@@ -2984,60 +2984,61 @@ namespace dc::game
             word(call, r[2].uw[0]) = f[0];
             r[20] = {};
             goto L15e838;
-        L15e778:
-            r[21].ud[0] = sx(r[20].uw[0] << 2);
-            f[12] = f[20];
-            if (call.callGuest(8, 0x11d6b0, 0x15e788)) // cosf
-                return;
-        L15e788:
-            r[2].ud[0] = sx(r[21].uw[0] + call.sp());
-            r[22].ud[0] = sx(r[2].uw[0] + 0xd0);
-            f[23] = word(call, r[22].uw[0]);
-            f[21] = bozo::fmul(call.ctx, f[23], f[0]);
-            f[12] = f[20];
-            if (call.callGuest(8, 0x11d8a0, 0x15e7a4)) // sinf
-                return;
-        L15e7a4:
-            r[2].ud[0] = sx(r[21].uw[0] + call.sp());
-            r[21].ud[0] = sx(r[2].uw[0] + 0xc0);
-            f[24] = word(call, r[21].uw[0]);
-            f[0] = bozo::fmul(call.ctx, f[24], f[0]);
-            f[22] = bozo::fadd(call.ctx, f[21], f[0]);
-            f[12] = f[20];
-            if (call.callGuest(8, 0x11d6b0, 0x15e7c4)) // cosf
-                return;
-        L15e7c4:
-            f[21] = bozo::fmul(call.ctx, f[24], f[0]);
-            f[12] = f[20];
-            if (call.callGuest(8, 0x11d8a0, 0x15e7d4)) // sinf
-                return;
-        L15e7d4:
-            f[0] = bozo::fmul(call.ctx, f[23], f[0]);
-            f[21] = bozo::fsub(call.ctx, f[21], f[0]);
-            f[12] = f[22];
-            if (call.callGuest(8, 0x1110b0, 0x15e7e8)) // fptosi
-                return;
-        L15e7e8:
-            r[3].ud[0] = sx(word(call, r[17].uw[0]));
-            r[2].ud[0] = sx(((r[2].uw[0] + r[3].uw[0]) << 4) + 0x6c00);
-            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-            word(call, r[21].uw[0]) = f[0];
-            f[12] = f[21];
-            if (call.callGuest(8, 0x1110b0, 0x15e814)) // fptosi
-                return;
-        L15e814:
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
-            r[2].ud[0] = sx(((r[2].uw[0] + r[3].uw[0]) << 3) + 0x7900);
-            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-            word(call, r[22].uw[0]) = f[0];
-            r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-        L15e838:
-            r[2].ud[0] = sd(r[20].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] != 0)
+            for (;;)
             {
+            L15e778:
+                r[21].ud[0] = sx(r[20].uw[0] << 2);
+                f[12] = f[20];
+                if (call.callGuest(8, 0x11d6b0, 0x15e788)) // cosf
+                    return;
+            L15e788:
+                r[2].ud[0] = sx(r[21].uw[0] + call.sp());
+                r[22].ud[0] = sx(r[2].uw[0] + 0xd0);
+                f[23] = word(call, r[22].uw[0]);
+                f[21] = bozo::fmul(call.ctx, f[23], f[0]);
+                f[12] = f[20];
+                if (call.callGuest(8, 0x11d8a0, 0x15e7a4)) // sinf
+                    return;
+            L15e7a4:
+                r[2].ud[0] = sx(r[21].uw[0] + call.sp());
+                r[21].ud[0] = sx(r[2].uw[0] + 0xc0);
+                f[24] = word(call, r[21].uw[0]);
+                f[0] = bozo::fmul(call.ctx, f[24], f[0]);
+                f[22] = bozo::fadd(call.ctx, f[21], f[0]);
+                f[12] = f[20];
+                if (call.callGuest(8, 0x11d6b0, 0x15e7c4)) // cosf
+                    return;
+            L15e7c4:
+                f[21] = bozo::fmul(call.ctx, f[24], f[0]);
+                f[12] = f[20];
+                if (call.callGuest(8, 0x11d8a0, 0x15e7d4)) // sinf
+                    return;
+            L15e7d4:
+                f[0] = bozo::fmul(call.ctx, f[23], f[0]);
+                f[21] = bozo::fsub(call.ctx, f[21], f[0]);
+                f[12] = f[22];
+                if (call.callGuest(8, 0x1110b0, 0x15e7e8)) // fptosi
+                    return;
+            L15e7e8:
+                r[3].ud[0] = sx(word(call, r[17].uw[0]));
+                r[2].ud[0] = sx(((r[2].uw[0] + r[3].uw[0]) << 4) + 0x6c00);
+                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
+                word(call, r[21].uw[0]) = f[0];
+                f[12] = f[21];
+                if (call.callGuest(8, 0x1110b0, 0x15e814)) // fptosi
+                    return;
+            L15e814:
+                r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
+                r[2].ud[0] = sx(((r[2].uw[0] + r[3].uw[0]) << 3) + 0x7900);
+                f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
+                word(call, r[22].uw[0]) = f[0];
+                r[20].ud[0] = sx(r[20].uw[0] + 0x1);
+            L15e838:
+                r[2].ud[0] = sd(r[20].ud[0]) < 4 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x15e778))
                     return;
-                goto L15e778;
             }
             r[2].ud[0] = sx(call.sp() + 0xf0);
             r[4] = r[19];
@@ -3344,62 +3345,63 @@ namespace dc::game
         word(call, r[2].uw[0]) = f[0];
         r[21] = {};
         goto L15edd4;
-    L15ed00:
-        r[20].ud[0] = sx(r[21].uw[0] << 2);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x11d8a0, 0x15ed10)) // sinf
-            return;
-    L15ed10:
-        r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-        r[16].ud[0] = sx(r[2].uw[0] + 0xd0);
-        f[23] = word(call, r[16].uw[0]);
-        f[1] = f[23] ^ 0x80000000;
-        f[21] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x11d6b0, 0x15ed30)) // cosf
-            return;
-    L15ed30:
-        r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-        r[20].ud[0] = sx(r[2].uw[0] + 0xc0);
-        f[24] = word(call, r[20].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[24], f[0]);
-        f[22] = bozo::fsub(call.ctx, f[21], f[0]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x11d8a0, 0x15ed50)) // sinf
-            return;
-    L15ed50:
-        f[1] = f[24] ^ 0x80000000;
-        f[21] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x11d6b0, 0x15ed64)) // cosf
-            return;
-    L15ed64:
-        f[0] = bozo::fmul(call.ctx, f[23], f[0]);
-        f[21] = bozo::fadd(call.ctx, f[21], f[0]);
-        f[12] = f[22];
-        if (call.callGuest(8, 0x1110b0, 0x15ed78)) // fptosi
-            return;
-    L15ed78:
-        r[3].ud[0] = sx(word(call, r[18].uw[0]) << 4);
-        word(call, r[20].uw[0]) = bozo::ps2f::fromInt((r[2].uw[0] + r[3].uw[0]) + 0x6c00);
-        r[20].ud[0] = sx(word(call, r[18].uw[0] + 0x4) << 3);
-        r[2].ud[0] = 0x3f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fmul(call.ctx, f[0], f[21]);
-        if (call.callGuest(8, 0x1110b0, 0x15edb8)) // fptosi
-            return;
-    L15edb8:
-        r[2].ud[0] = sx((r[2].uw[0] + r[20].uw[0]) + 0x7900);
-        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-        word(call, r[16].uw[0]) = f[0];
-        r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-    L15edd4:
-        r[2].ud[0] = sd(r[21].ud[0]) < 4 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L15ed00:
+            r[20].ud[0] = sx(r[21].uw[0] << 2);
+            f[12] = f[20];
+            if (call.callGuest(8, 0x11d8a0, 0x15ed10)) // sinf
+                return;
+        L15ed10:
+            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
+            r[16].ud[0] = sx(r[2].uw[0] + 0xd0);
+            f[23] = word(call, r[16].uw[0]);
+            f[1] = f[23] ^ 0x80000000;
+            f[21] = bozo::fmul(call.ctx, f[1], f[0]);
+            f[12] = f[20];
+            if (call.callGuest(8, 0x11d6b0, 0x15ed30)) // cosf
+                return;
+        L15ed30:
+            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
+            r[20].ud[0] = sx(r[2].uw[0] + 0xc0);
+            f[24] = word(call, r[20].uw[0]);
+            f[0] = bozo::fmul(call.ctx, f[24], f[0]);
+            f[22] = bozo::fsub(call.ctx, f[21], f[0]);
+            f[12] = f[20];
+            if (call.callGuest(8, 0x11d8a0, 0x15ed50)) // sinf
+                return;
+        L15ed50:
+            f[1] = f[24] ^ 0x80000000;
+            f[21] = bozo::fmul(call.ctx, f[1], f[0]);
+            f[12] = f[20];
+            if (call.callGuest(8, 0x11d6b0, 0x15ed64)) // cosf
+                return;
+        L15ed64:
+            f[0] = bozo::fmul(call.ctx, f[23], f[0]);
+            f[21] = bozo::fadd(call.ctx, f[21], f[0]);
+            f[12] = f[22];
+            if (call.callGuest(8, 0x1110b0, 0x15ed78)) // fptosi
+                return;
+        L15ed78:
+            r[3].ud[0] = sx(word(call, r[18].uw[0]) << 4);
+            word(call, r[20].uw[0]) = bozo::ps2f::fromInt((r[2].uw[0] + r[3].uw[0]) + 0x6c00);
+            r[20].ud[0] = sx(word(call, r[18].uw[0] + 0x4) << 3);
+            r[2].ud[0] = 0x3f000000;
+            f[0] = r[2].uw[0];
+            f[12] = bozo::fmul(call.ctx, f[0], f[21]);
+            if (call.callGuest(8, 0x1110b0, 0x15edb8)) // fptosi
+                return;
+        L15edb8:
+            r[2].ud[0] = sx((r[2].uw[0] + r[20].uw[0]) + 0x7900);
+            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
+            word(call, r[16].uw[0]) = f[0];
+            r[21].ud[0] = sx(r[21].uw[0] + 0x1);
+        L15edd4:
+            r[2].ud[0] = sd(r[21].ud[0]) < 4 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x15ed00))
                 return;
-            goto L15ed00;
         }
         r[2].ud[0] = sx(call.sp() + 0xf0);
         r[4] = r[19];
@@ -3708,60 +3710,61 @@ namespace dc::game
         word(call, r[2].uw[0]) = f[0];
         r[21] = {};
         goto L1834c0;
-    L1833f4:
-        r[20].ud[0] = sx(r[21].uw[0] << 2);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x11d6b0, 0x183404)) // cosf
-            return;
-    L183404:
-        r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-        r[16].ud[0] = sx(r[2].uw[0] + 0xd0);
-        f[23] = word(call, r[16].uw[0]);
-        f[21] = bozo::fmul(call.ctx, f[23], f[0]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x11d8a0, 0x183420)) // sinf
-            return;
-    L183420:
-        r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-        r[20].ud[0] = sx(r[2].uw[0] + 0xc0);
-        f[24] = word(call, r[20].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[24], f[0]);
-        f[22] = bozo::fadd(call.ctx, f[21], f[0]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x11d6b0, 0x183440)) // cosf
-            return;
-    L183440:
-        f[21] = bozo::fmul(call.ctx, f[24], f[0]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x11d8a0, 0x183450)) // sinf
-            return;
-    L183450:
-        f[0] = bozo::fmul(call.ctx, f[23], f[0]);
-        f[21] = bozo::fsub(call.ctx, f[21], f[0]);
-        f[12] = f[22];
-        if (call.callGuest(8, 0x1110b0, 0x183464)) // fptosi
-            return;
-    L183464:
-        r[3].ud[0] = sx(word(call, r[18].uw[0]) << 4);
-        word(call, r[20].uw[0]) = bozo::ps2f::fromInt((r[2].uw[0] + r[3].uw[0]) + 0x6c00);
-        r[20].ud[0] = sx(word(call, r[18].uw[0] + 0x4) << 3);
-        r[2].ud[0] = 0x3f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fmul(call.ctx, f[0], f[21]);
-        if (call.callGuest(8, 0x1110b0, 0x1834a4)) // fptosi
-            return;
-    L1834a4:
-        r[2].ud[0] = sx((r[2].uw[0] + r[20].uw[0]) + 0x7900);
-        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-        word(call, r[16].uw[0]) = f[0];
-        r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-    L1834c0:
-        r[2].ud[0] = sd(r[21].ud[0]) < 4 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L1833f4:
+            r[20].ud[0] = sx(r[21].uw[0] << 2);
+            f[12] = f[20];
+            if (call.callGuest(8, 0x11d6b0, 0x183404)) // cosf
+                return;
+        L183404:
+            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
+            r[16].ud[0] = sx(r[2].uw[0] + 0xd0);
+            f[23] = word(call, r[16].uw[0]);
+            f[21] = bozo::fmul(call.ctx, f[23], f[0]);
+            f[12] = f[20];
+            if (call.callGuest(8, 0x11d8a0, 0x183420)) // sinf
+                return;
+        L183420:
+            r[2].ud[0] = sx(r[20].uw[0] + call.sp());
+            r[20].ud[0] = sx(r[2].uw[0] + 0xc0);
+            f[24] = word(call, r[20].uw[0]);
+            f[0] = bozo::fmul(call.ctx, f[24], f[0]);
+            f[22] = bozo::fadd(call.ctx, f[21], f[0]);
+            f[12] = f[20];
+            if (call.callGuest(8, 0x11d6b0, 0x183440)) // cosf
+                return;
+        L183440:
+            f[21] = bozo::fmul(call.ctx, f[24], f[0]);
+            f[12] = f[20];
+            if (call.callGuest(8, 0x11d8a0, 0x183450)) // sinf
+                return;
+        L183450:
+            f[0] = bozo::fmul(call.ctx, f[23], f[0]);
+            f[21] = bozo::fsub(call.ctx, f[21], f[0]);
+            f[12] = f[22];
+            if (call.callGuest(8, 0x1110b0, 0x183464)) // fptosi
+                return;
+        L183464:
+            r[3].ud[0] = sx(word(call, r[18].uw[0]) << 4);
+            word(call, r[20].uw[0]) = bozo::ps2f::fromInt((r[2].uw[0] + r[3].uw[0]) + 0x6c00);
+            r[20].ud[0] = sx(word(call, r[18].uw[0] + 0x4) << 3);
+            r[2].ud[0] = 0x3f000000;
+            f[0] = r[2].uw[0];
+            f[12] = bozo::fmul(call.ctx, f[0], f[21]);
+            if (call.callGuest(8, 0x1110b0, 0x1834a4)) // fptosi
+                return;
+        L1834a4:
+            r[2].ud[0] = sx((r[2].uw[0] + r[20].uw[0]) + 0x7900);
+            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
+            word(call, r[16].uw[0]) = f[0];
+            r[21].ud[0] = sx(r[21].uw[0] + 0x1);
+        L1834c0:
+            r[2].ud[0] = sd(r[21].ud[0]) < 4 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x1833f4))
                 return;
-            goto L1833f4;
         }
         r[2].ud[0] = sx(call.sp() + 0xf0);
         r[4] = r[19];

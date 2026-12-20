@@ -63,18 +63,19 @@ namespace dc::game
         call.open(0xe0, saves);
         r[3] = {};
         goto clearTest;
-    clear:
-        r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-        word(call, r[2].uw[0] + 0x60) = 0;
-        word(call, r[2].uw[0] + 0x80) = 0;
-        r[3].ud[0] = sx(r[3].uw[0] + 1);
-    clearTest:
-        r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 7 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        clear:
+            r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
+            word(call, r[2].uw[0] + 0x60) = 0;
+            word(call, r[2].uw[0] + 0x80) = 0;
+            r[3].ud[0] = sx(r[3].uw[0] + 1);
+        clearTest:
+            r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 7 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x202148))
                 return;
-            goto clear;
         }
         r[4].ud[0] = sx(call.sp() + 0x60);
         r[5].ud[0] = sx(call.sp() + 0x80);
@@ -142,52 +143,53 @@ namespace dc::game
         {
             r[16] = {};
             goto itemTest;
-        item:
-            r[2].ud[0] = 0xc2;
-            word(call, call.sp() + 0xb0) = 0xc2;
-            r[2].ud[0] = 0xd6;
-            word(call, call.sp() + 0xb4) = 0xd6;
-            r[3].ud[0] = 0x2a;
-            word(call, call.sp() + 0xb8) = 0x2a;
-            word(call, call.sp() + 0xbc) = 0x2a;
-            r[2].ud[0] = 0x138;
-            word(call, call.sp() + 0xa0) = 0x138;
-            word(call, call.sp() + 0xa4) = r[18].uw[0];
-            word(call, call.sp() + 0xa8) = 0x2a;
-            r[2].ud[0] = 0x29;
-            word(call, call.sp() + 0xac) = 0x29;
-            r[7].ud[0] = r[19].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4].ud[0] = sx(world().statusTexture);
-            r[5].ud[0] = sx(call.sp() + 0xa0);
-            r[6].ud[0] = sx(call.sp() + 0xb0);
-            r[10].ud[0] = 0x80;
-            if (call.callGuest(8, 0x22cf90, 0x2022fc)) // DrawMenu2DSprite
-                return;
-        framed:
-            r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-            r[6].ud[0] = sx(r[18].uw[0] + 6);
-            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
-            r[5].ud[0] = 0x13c;
-            r[7] = {};
-            r[8].ud[0] = 0x280;
-            r[9].ud[0] = 0x80;
-            r[10].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
-            if (call.callGuest(8, 0x22d5a0, 0x202328)) // DrawIconParts
-                return;
-        drawn:
-            r[18].ud[0] = sx(r[18].uw[0] + 0x2e);
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-        itemTest:
-            r[3].ud[0] = sx(r[20].uw[0] << 1);
-            r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(sh(0x1d9ebfe + r[3].uw[0], call)) ? 1 : 0;
-            if (r[2].ud[0] != 0)
+            for (;;)
             {
+            item:
+                r[2].ud[0] = 0xc2;
+                word(call, call.sp() + 0xb0) = 0xc2;
+                r[2].ud[0] = 0xd6;
+                word(call, call.sp() + 0xb4) = 0xd6;
+                r[3].ud[0] = 0x2a;
+                word(call, call.sp() + 0xb8) = 0x2a;
+                word(call, call.sp() + 0xbc) = 0x2a;
+                r[2].ud[0] = 0x138;
+                word(call, call.sp() + 0xa0) = 0x138;
+                word(call, call.sp() + 0xa4) = r[18].uw[0];
+                word(call, call.sp() + 0xa8) = 0x2a;
+                r[2].ud[0] = 0x29;
+                word(call, call.sp() + 0xac) = 0x29;
+                r[7].ud[0] = r[19].ud[0] & 0xff;
+                r[8] = r[7];
+                r[9] = r[7];
+                r[4].ud[0] = sx(world().statusTexture);
+                r[5].ud[0] = sx(call.sp() + 0xa0);
+                r[6].ud[0] = sx(call.sp() + 0xb0);
+                r[10].ud[0] = 0x80;
+                if (call.callGuest(8, 0x22cf90, 0x2022fc)) // DrawMenu2DSprite
+                    return;
+            framed:
+                r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
+                r[6].ud[0] = sx(r[18].uw[0] + 6);
+                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
+                r[5].ud[0] = 0x13c;
+                r[7] = {};
+                r[8].ud[0] = 0x280;
+                r[9].ud[0] = 0x80;
+                r[10].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
+                if (call.callGuest(8, 0x22d5a0, 0x202328)) // DrawIconParts
+                    return;
+            drawn:
+                r[18].ud[0] = sx(r[18].uw[0] + 0x2e);
+                r[16].ud[0] = sx(r[16].uw[0] + 1);
+                r[17].ud[0] = sx(r[17].uw[0] + 1);
+            itemTest:
+                r[3].ud[0] = sx(r[20].uw[0] << 1);
+                r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(sh(0x1d9ebfe + r[3].uw[0], call)) ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    break;
                 if (call.checkpoint(32, 0x2022a4))
                     return;
-                goto item;
             }
         }
         else

@@ -723,17 +723,18 @@ namespace dc::game
     L213648:
         r[3] = {};
         goto L213660;
-    L213654:
-        r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        byte(call, r[2].uw[0] + 0x7c) = static_cast<uint8_t>(0);
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-    L213660:
-        r[2].ud[0] = sd(r[3].ud[0]) < 64 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        for (;;)
         {
+        L213654:
+            r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+            byte(call, r[2].uw[0] + 0x7c) = static_cast<uint8_t>(0);
+            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        L213660:
+            r[2].ud[0] = sd(r[3].ud[0]) < 64 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x213654))
                 return;
-            goto L213654;
         }
         DC_FIELD(CMemoryCardAccess, port, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CMemoryCardAccess, fileNo, call.ram, r[16].uw[0]) = 0;
@@ -1263,49 +1264,52 @@ namespace dc::game
         r[5].ud[0] = 0x293d50;
         r[4].ud[0] = sx(call.sp() + 0x20);
         r[3].ud[0] = 4;
-    L213a20:
-        lq(call.ram, r[5].uw[0], &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-        if (sd(r[3].ud[0]) > 0)
+        for (;;)
         {
+        L213a20:
+            lq(call.ram, r[5].uw[0], &r[2]);
+            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            sq(call.ram, r[4].uw[0], &r[2]);
+            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+            if (sd(r[3].ud[0]) <= 0)
+                break;
             if (call.checkpoint(32, 0x213a20))
                 return;
-            goto L213a20;
         }
         r[2].ud[0] = 0x290000;
         r[5].ud[0] = 0x293d90;
         r[4].ud[0] = sx(call.sp() + 0x60);
         r[3].ud[0] = 3;
-    L213a4c:
-        lq(call.ram, r[5].uw[0], &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-        if (sd(r[3].ud[0]) > 0)
+        for (;;)
         {
+        L213a4c:
+            lq(call.ram, r[5].uw[0], &r[2]);
+            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            sq(call.ram, r[4].uw[0], &r[2]);
+            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+            if (sd(r[3].ud[0]) <= 0)
+                break;
             if (call.checkpoint(32, 0x213a4c))
                 return;
-            goto L213a4c;
         }
         r[2].ud[0] = 0x290000;
         r[5].ud[0] = 0x293dc0;
         r[4].ud[0] = sx(call.sp() + 0x90);
         r[3].ud[0] = 3;
-    L213a78:
-        lq(call.ram, r[5].uw[0], &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-        if (sd(r[3].ud[0]) > 0)
+        for (;;)
         {
+        L213a78:
+            lq(call.ram, r[5].uw[0], &r[2]);
+            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            sq(call.ram, r[4].uw[0], &r[2]);
+            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+            if (sd(r[3].ud[0]) <= 0)
+                break;
             if (call.checkpoint(32, 0x213a78))
                 return;
-            goto L213a78;
         }
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x293df0;
@@ -1574,16 +1578,17 @@ namespace dc::game
         r[4].ud[0] = 0x29e670;
         if (call.callGuest(8, 0x104698, 0x214a44)) // printf
             return;
-    L214a44:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x214d20, 0x214a50)) // CMemoryCardAccess::MakeDir
-            return;
-    L214a50:
-        if (r[2].ud[0] == 0)
+        for (;;)
         {
+        L214a44:
+            r[4] = r[18];
+            if (call.callGuest(8, 0x214d20, 0x214a50)) // CMemoryCardAccess::MakeDir
+                return;
+        L214a50:
+            if (r[2].ud[0] != 0)
+                break;
             if (call.checkpoint(32, 0x214a44))
                 return;
-            goto L214a44;
         }
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29e680;
@@ -1592,205 +1597,206 @@ namespace dc::game
     L214a68:
         r[16] = {};
         goto L214cec;
-    L214a74:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29e690;
-        if (call.callGuest(8, 0x105568, 0x214a88)) // strcpy
-            return;
-    L214a88:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5].ud[0] = sx(r[18].uw[0] + 0x5c);
-        if (call.callGuest(8, 0x1052f0, 0x214a98)) // strcat
-            return;
-    L214a98:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29e6a8;
-        if (call.callGuest(8, 0x1052f0, 0x214aac)) // strcat
-            return;
-    L214aac:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5] = r[4];
-        r[6] = r[16];
-        if (call.callGuest(8, 0x105058, 0x214ac0)) // sprintf
-            return;
-    L214ac0:
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29e6b0;
-        if (call.callGuest(8, 0x105568, 0x214ad4)) // strcpy
-            return;
-    L214ad4:
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5].ud[0] = sx(r[18].uw[0] + 0x5c);
-        if (call.callGuest(8, 0x1052f0, 0x214ae4)) // strcat
-            return;
-    L214ae4:
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29e6a8;
-        if (call.callGuest(8, 0x1052f0, 0x214af8)) // strcat
-            return;
-    L214af8:
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5] = r[4];
-        r[6] = r[16];
-        if (call.callGuest(8, 0x105058, 0x214b0c)) // sprintf
-            return;
-    L214b0c:
-        r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[18].uw[0]));
-        r[5].ud[0] = 1;
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        r[7] = r[5];
-        if (call.callGuest(8, 0x11e218, 0x214b24)) // sceMcOpen
-            return;
-    L214b24:
-        if (r[2].ud[0] == 0)
+        for (;;)
         {
-            r[4] = {};
-            r[5].ud[0] = sx(call.sp() + 0x4c);
-            r[6].ud[0] = sx(call.sp() + 0x48);
-            if (call.callGuest(8, 0x11e700, 0x214b40)) // sceMcSync
+        L214a74:
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = 0x29e690;
+            if (call.callGuest(8, 0x105568, 0x214a88)) // strcpy
                 return;
-        L214b40:
-            r[3].ud[0] = sx(word(call, call.sp() + 0x4c));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] == r[2].ud[0])
+        L214a88:
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[5].ud[0] = sx(r[18].uw[0] + 0x5c);
+            if (call.callGuest(8, 0x1052f0, 0x214a98)) // strcat
+                return;
+        L214a98:
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = 0x29e6a8;
+            if (call.callGuest(8, 0x1052f0, 0x214aac)) // strcat
+                return;
+        L214aac:
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[5] = r[4];
+            r[6] = r[16];
+            if (call.callGuest(8, 0x105058, 0x214ac0)) // sprintf
+                return;
+        L214ac0:
+            r[4].ud[0] = sx(call.sp() + 0xd0);
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = 0x29e6b0;
+            if (call.callGuest(8, 0x105568, 0x214ad4)) // strcpy
+                return;
+        L214ad4:
+            r[4].ud[0] = sx(call.sp() + 0xd0);
+            r[5].ud[0] = sx(r[18].uw[0] + 0x5c);
+            if (call.callGuest(8, 0x1052f0, 0x214ae4)) // strcat
+                return;
+        L214ae4:
+            r[4].ud[0] = sx(call.sp() + 0xd0);
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = 0x29e6a8;
+            if (call.callGuest(8, 0x1052f0, 0x214af8)) // strcat
+                return;
+        L214af8:
+            r[4].ud[0] = sx(call.sp() + 0xd0);
+            r[5] = r[4];
+            r[6] = r[16];
+            if (call.callGuest(8, 0x105058, 0x214b0c)) // sprintf
+                return;
+        L214b0c:
+            r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[18].uw[0]));
+            r[5].ud[0] = 1;
+            r[6].ud[0] = sx(call.sp() + 0x50);
+            r[7] = r[5];
+            if (call.callGuest(8, 0x11e218, 0x214b24)) // sceMcOpen
+                return;
+        L214b24:
+            if (r[2].ud[0] == 0)
             {
+                r[4] = {};
+                r[5].ud[0] = sx(call.sp() + 0x4c);
+                r[6].ud[0] = sx(call.sp() + 0x48);
+                if (call.callGuest(8, 0x11e700, 0x214b40)) // sceMcSync
+                    return;
+            L214b40:
+                r[3].ud[0] = sx(word(call, call.sp() + 0x4c));
+                r[2].ud[0] = 2;
                 if (r[3].ud[0] == r[2].ud[0])
                 {
-                    r[2].ud[0] = sx(word(call, call.sp() + 0x48));
-                    if (sd(r[2].ud[0]) < 0)
-                        goto L214ce8;
-                }
-                r[17].ud[0] = sx(word(call, call.sp() + 0x48));
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29e6c8;
-                r[5].ud[0] = sx(call.sp() + 0x50);
-                if (call.callGuest(8, 0x104698, 0x214b7c)) // printf
-                    return;
-            L214b7c:
-                r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, readBuffer, call.ram, r[18].uw[0]));
-                r[5] = {};
-                r[2].ud[0] = 0x10000;
-                r[6].ud[0] = r[2].ud[0] | 0x36e7;
-                if (call.callGuest(8, 0x103568, 0x214b94)) // memset
-                    return;
-            L214b94:
-                r[4] = r[17];
-                r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, readBuffer, call.ram, r[18].uw[0]));
-                r[2].ud[0] = 0x10000;
-                r[6].ud[0] = r[2].ud[0] | 0x36a7;
-                if (call.callGuest(8, 0x11e4e8, 0x214bac)) // sceMcRead
-                    return;
-            L214bac:
-                r[4] = {};
-                r[5].ud[0] = sx(call.sp() + 0x4c);
-                r[6].ud[0] = sx(call.sp() + 0x48);
-                if (call.callGuest(8, 0x11e700, 0x214bc0)) // sceMcSync
-                    return;
-            L214bc0:
-                r[4] = r[17];
-                if (call.callGuest(8, 0x11e338, 0x214bcc)) // sceMcClose
-                    return;
-            L214bcc:
-                r[4] = {};
-                r[5].ud[0] = sx(call.sp() + 0x4c);
-                r[6].ud[0] = sx(call.sp() + 0x48);
-                if (call.callGuest(8, 0x11e700, 0x214be0)) // sceMcSync
-                    return;
-            L214be0:
-                r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[18].uw[0]));
-                r[5].ud[0] = 1;
-                r[6].ud[0] = sx(call.sp() + 0xd0);
-                r[7].ud[0] = 0x202;
-                if (call.callGuest(8, 0x11e218, 0x214bf8)) // sceMcOpen
-                    return;
-            L214bf8:
-                if (r[2].ud[0] == 0)
-                {
+                    if (r[3].ud[0] == r[2].ud[0])
+                    {
+                        r[2].ud[0] = sx(word(call, call.sp() + 0x48));
+                        if (sd(r[2].ud[0]) < 0)
+                            goto L214ce8;
+                    }
+                    r[17].ud[0] = sx(word(call, call.sp() + 0x48));
+                    r[2].ud[0] = 0x2a0000;
+                    r[4].ud[0] = 0x29e6c8;
+                    r[5].ud[0] = sx(call.sp() + 0x50);
+                    if (call.callGuest(8, 0x104698, 0x214b7c)) // printf
+                        return;
+                L214b7c:
+                    r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, readBuffer, call.ram, r[18].uw[0]));
+                    r[5] = {};
+                    r[2].ud[0] = 0x10000;
+                    r[6].ud[0] = r[2].ud[0] | 0x36e7;
+                    if (call.callGuest(8, 0x103568, 0x214b94)) // memset
+                        return;
+                L214b94:
+                    r[4] = r[17];
+                    r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, readBuffer, call.ram, r[18].uw[0]));
+                    r[2].ud[0] = 0x10000;
+                    r[6].ud[0] = r[2].ud[0] | 0x36a7;
+                    if (call.callGuest(8, 0x11e4e8, 0x214bac)) // sceMcRead
+                        return;
+                L214bac:
                     r[4] = {};
                     r[5].ud[0] = sx(call.sp() + 0x4c);
                     r[6].ud[0] = sx(call.sp() + 0x48);
-                    if (call.callGuest(8, 0x11e700, 0x214c14)) // sceMcSync
+                    if (call.callGuest(8, 0x11e700, 0x214bc0)) // sceMcSync
                         return;
-                L214c14:
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x4c));
-                    r[2].ud[0] = 2;
-                    if (r[3].ud[0] == r[2].ud[0])
+                L214bc0:
+                    r[4] = r[17];
+                    if (call.callGuest(8, 0x11e338, 0x214bcc)) // sceMcClose
+                        return;
+                L214bcc:
+                    r[4] = {};
+                    r[5].ud[0] = sx(call.sp() + 0x4c);
+                    r[6].ud[0] = sx(call.sp() + 0x48);
+                    if (call.callGuest(8, 0x11e700, 0x214be0)) // sceMcSync
+                        return;
+                L214be0:
+                    r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[18].uw[0]));
+                    r[5].ud[0] = 1;
+                    r[6].ud[0] = sx(call.sp() + 0xd0);
+                    r[7].ud[0] = 0x202;
+                    if (call.callGuest(8, 0x11e218, 0x214bf8)) // sceMcOpen
+                        return;
+                L214bf8:
+                    if (r[2].ud[0] == 0)
                     {
+                        r[4] = {};
+                        r[5].ud[0] = sx(call.sp() + 0x4c);
+                        r[6].ud[0] = sx(call.sp() + 0x48);
+                        if (call.callGuest(8, 0x11e700, 0x214c14)) // sceMcSync
+                            return;
+                    L214c14:
+                        r[3].ud[0] = sx(word(call, call.sp() + 0x4c));
+                        r[2].ud[0] = 2;
                         if (r[3].ud[0] == r[2].ud[0])
                         {
-                            r[2].ud[0] = sx(word(call, call.sp() + 0x48));
-                            if (sd(r[2].ud[0]) < 0)
-                                goto L214ce8;
+                            if (r[3].ud[0] == r[2].ud[0])
+                            {
+                                r[2].ud[0] = sx(word(call, call.sp() + 0x48));
+                                if (sd(r[2].ud[0]) < 0)
+                                    goto L214ce8;
+                            }
+                            r[17].ud[0] = sx(word(call, call.sp() + 0x48));
+                            r[2].ud[0] = 0x2a0000;
+                            r[4].ud[0] = 0x29e6c8;
+                            r[5].ud[0] = sx(call.sp() + 0xd0);
+                            if (call.callGuest(8, 0x104698, 0x214c50)) // printf
+                                return;
+                        L214c50:
+                            r[4].ud[0] = sx(call.sp() + 0x150);
+                            r[5] = {};
+                            r[2].ud[0] = 0x10000;
+                            r[6].ud[0] = r[2].ud[0] | 0x36e7;
+                            if (call.callGuest(8, 0x103568, 0x214c68)) // memset
+                                return;
+                        L214c68:
+                            r[4] = r[17];
+                            r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, readBuffer, call.ram, r[18].uw[0]));
+                            r[2].ud[0] = 0x10000;
+                            r[6].ud[0] = r[2].ud[0] | 0x36a7;
+                            if (call.callGuest(8, 0x11e5c0, 0x214c80)) // sceMcWrite
+                                return;
+                        L214c80:
+                            r[4] = {};
+                            r[5].ud[0] = sx(call.sp() + 0x4c);
+                            r[6].ud[0] = sx(call.sp() + 0x48);
+                            if (call.callGuest(8, 0x11e700, 0x214c94)) // sceMcSync
+                                return;
+                        L214c94:
+                            r[4] = r[17];
+                            if (call.callGuest(8, 0x11ed38, 0x214ca0)) // sceMcFlush
+                                return;
+                        L214ca0:
+                            r[4] = {};
+                            r[5].ud[0] = sx(call.sp() + 0x4c);
+                            r[6].ud[0] = sx(call.sp() + 0x48);
+                            if (call.callGuest(8, 0x11e700, 0x214cb4)) // sceMcSync
+                                return;
+                        L214cb4:
+                            r[2].ud[0] = 0x2a0000;
+                            r[4].ud[0] = 0x29e6d8;
+                            r[5] = r[16];
+                            if (call.callGuest(8, 0x104698, 0x214cc8)) // printf
+                                return;
+                        L214cc8:
+                            r[4] = r[17];
+                            if (call.callGuest(8, 0x11e338, 0x214cd4)) // sceMcClose
+                                return;
+                        L214cd4:
+                            r[4] = {};
+                            r[5].ud[0] = sx(call.sp() + 0x4c);
+                            r[6].ud[0] = sx(call.sp() + 0x48);
+                            if (call.callGuest(8, 0x11e700, 0x214ce8)) // sceMcSync
+                                return;
                         }
-                        r[17].ud[0] = sx(word(call, call.sp() + 0x48));
-                        r[2].ud[0] = 0x2a0000;
-                        r[4].ud[0] = 0x29e6c8;
-                        r[5].ud[0] = sx(call.sp() + 0xd0);
-                        if (call.callGuest(8, 0x104698, 0x214c50)) // printf
-                            return;
-                    L214c50:
-                        r[4].ud[0] = sx(call.sp() + 0x150);
-                        r[5] = {};
-                        r[2].ud[0] = 0x10000;
-                        r[6].ud[0] = r[2].ud[0] | 0x36e7;
-                        if (call.callGuest(8, 0x103568, 0x214c68)) // memset
-                            return;
-                    L214c68:
-                        r[4] = r[17];
-                        r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, readBuffer, call.ram, r[18].uw[0]));
-                        r[2].ud[0] = 0x10000;
-                        r[6].ud[0] = r[2].ud[0] | 0x36a7;
-                        if (call.callGuest(8, 0x11e5c0, 0x214c80)) // sceMcWrite
-                            return;
-                    L214c80:
-                        r[4] = {};
-                        r[5].ud[0] = sx(call.sp() + 0x4c);
-                        r[6].ud[0] = sx(call.sp() + 0x48);
-                        if (call.callGuest(8, 0x11e700, 0x214c94)) // sceMcSync
-                            return;
-                    L214c94:
-                        r[4] = r[17];
-                        if (call.callGuest(8, 0x11ed38, 0x214ca0)) // sceMcFlush
-                            return;
-                    L214ca0:
-                        r[4] = {};
-                        r[5].ud[0] = sx(call.sp() + 0x4c);
-                        r[6].ud[0] = sx(call.sp() + 0x48);
-                        if (call.callGuest(8, 0x11e700, 0x214cb4)) // sceMcSync
-                            return;
-                    L214cb4:
-                        r[2].ud[0] = 0x2a0000;
-                        r[4].ud[0] = 0x29e6d8;
-                        r[5] = r[16];
-                        if (call.callGuest(8, 0x104698, 0x214cc8)) // printf
-                            return;
-                    L214cc8:
-                        r[4] = r[17];
-                        if (call.callGuest(8, 0x11e338, 0x214cd4)) // sceMcClose
-                            return;
-                    L214cd4:
-                        r[4] = {};
-                        r[5].ud[0] = sx(call.sp() + 0x4c);
-                        r[6].ud[0] = sx(call.sp() + 0x48);
-                        if (call.callGuest(8, 0x11e700, 0x214ce8)) // sceMcSync
-                            return;
                     }
                 }
             }
-        }
-    L214ce8:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L214cec:
-        r[2].ud[0] = sd(r[16].ud[0]) < 12 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
+        L214ce8:
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L214cec:
+            r[2].ud[0] = sd(r[16].ud[0]) < 12 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+                break;
             if (call.checkpoint(32, 0x214a74))
                 return;
-            goto L214a74;
         }
         r[2].ud[0] = 1;
         lq(call.ram, (call.sp() + 0x30), &r[31]);
@@ -2162,24 +2168,25 @@ namespace dc::game
                         word(call, r[17].uw[0] + 0x34) = 0;
                         r[16] = {};
                         goto L2159a0;
-                    L21597c:
-                        r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
-                        r[5] = r[16];
-                        r[6] = {};
-                        if (call.callGuest(8, 0x158870, 0x215990)) // CSaveData::QuestDungeon
-                            return;
-                    L215990:
-                        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x34));
-                        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                        word(call, r[17].uw[0] + 0x34) = r[2].uw[0];
-                        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                    L2159a0:
-                        r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-                        if (r[2].ud[0] != 0)
+                        for (;;)
                         {
+                        L21597c:
+                            r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
+                            r[5] = r[16];
+                            r[6] = {};
+                            if (call.callGuest(8, 0x158870, 0x215990)) // CSaveData::QuestDungeon
+                                return;
+                        L215990:
+                            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x34));
+                            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                            word(call, r[17].uw[0] + 0x34) = r[2].uw[0];
+                            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                        L2159a0:
+                            r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
+                            if (r[2].ud[0] == 0)
+                                break;
                             if (call.checkpoint(32, 0x21597c))
                                 return;
-                            goto L21597c;
                         }
                         r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, infoBuffer, call.ram, r[20].uw[0]));
                         r[5].ud[0] = 6;
@@ -2245,17 +2252,18 @@ namespace dc::game
             r[5].ud[0] = 0x293e00;
             r[4].ud[0] = sx(call.sp() + 0x20);
             r[3].ud[0] = 4;
-        L216864:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) > 0)
+            for (;;)
             {
+            L216864:
+                lq(call.ram, r[5].uw[0], &r[2]);
+                r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+                sq(call.ram, r[4].uw[0], &r[2]);
+                r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+                if (sd(r[3].ud[0]) <= 0)
+                    break;
                 if (call.checkpoint(32, 0x216864))
                     return;
-                goto L216864;
             }
             r[4].ud[0] = sx(call.sp() + 0x20);
             r[5] = r[4];
@@ -2547,20 +2555,21 @@ namespace dc::game
         call.open(0x20, saves);
         r[3] = {};
         goto L216c1c;
-    L216c04:
-        r[4] = {};
-        r[5].ud[0] = sx(call.sp() + 0x18);
-        r[6].ud[0] = sx(call.sp() + 0x1c);
-        if (call.callGuest(8, 0x11e700, 0x216c18)) // sceMcSync
-            return;
-    L216c18:
-        r[3] = r[2];
-    L216c1c:
-        if (r[3].ud[0] == 0)
+        for (;;)
         {
+        L216c04:
+            r[4] = {};
+            r[5].ud[0] = sx(call.sp() + 0x18);
+            r[6].ud[0] = sx(call.sp() + 0x1c);
+            if (call.callGuest(8, 0x11e700, 0x216c18)) // sceMcSync
+                return;
+        L216c18:
+            r[3] = r[2];
+        L216c1c:
+            if (r[3].ud[0] != 0)
+                break;
             if (call.checkpoint(32, 0x216c04))
                 return;
-            goto L216c04;
         }
     out:
         call.close(0x20, saves);

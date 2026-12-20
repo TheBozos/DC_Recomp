@@ -166,27 +166,29 @@ namespace dc::game
         r[4].ud[0] = 2;
         if (call.callGuest(8, kCdMmode, 0x140bbc))
             return;
-    reboot:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = kImage;
-        if (call.callGuest(8, kRebootIop, 0x140bcc))
-            return;
-    rebooted:
-        if (r[2].ud[0] == 0)
+        for (;;)
         {
+        reboot:
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = kImage;
+            if (call.callGuest(8, kRebootIop, 0x140bcc))
+                return;
+        rebooted:
+            if (r[2].ud[0] != 0)
+                break;
             if (call.checkpoint(32, 0x140bbc))
                 return;
-            goto reboot;
         }
-    sync:
-        if (call.callGuest(8, kSyncIop, 0x140bdc))
-            return;
-    synced:
-        if (r[2].ud[0] == 0)
+        for (;;)
         {
+        sync:
+            if (call.callGuest(8, kSyncIop, 0x140bdc))
+                return;
+        synced:
+            if (r[2].ud[0] != 0)
+                break;
             if (call.checkpoint(32, 0x140bd4))
                 return;
-            goto sync;
         }
         r[4] = {};
         if (call.callGuest(8, kSifInitRpc, 0x140bf0))
@@ -206,19 +208,20 @@ namespace dc::game
         // and the retry goes back to its own load (the back edge's checkpoint names that load's address).
         for (module = 0; module < 9; ++module)
         {
-        load:
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = kModules + 0x20 * module;
-            r[5] = {};
-            r[6] = {};
-            if (call.callGuest(8, kLoadModule, 0x140c28 + 0x20 * module))
-                return;
-        loaded:
-            if (static_cast<int64_t>(r[2].ud[0]) < 0)
+            for (;;)
             {
+            load:
+                r[2].ud[0] = 0x2a0000;
+                r[4].ud[0] = kModules + 0x20 * module;
+                r[5] = {};
+                r[6] = {};
+                if (call.callGuest(8, kLoadModule, 0x140c28 + 0x20 * module))
+                    return;
+            loaded:
+                if (!(static_cast<int64_t>(r[2].ud[0]) < 0))
+                    break;
                 if (call.checkpoint(32, 0x140c10 + 0x20 * module))
                     return;
-                goto load;
             }
         }
         if (call.callGuest(8, 0x13f210, 0x140d38)) // InitCDFile
@@ -618,19 +621,20 @@ namespace dc::game
                 r[6].ud[0] = 0x251b00;
                 r[5].ud[0] = sx(call.sp() + 0x30);
                 r[4].ud[0] = 4;
-            L140b14:
-                lq(call.ram, r[6].uw[0], &r[3]);
-                lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-                r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                sq(call.ram, r[5].uw[0], &r[3]);
-                sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-                if (sd(r[4].ud[0]) > 0)
+                for (;;)
                 {
+                L140b14:
+                    lq(call.ram, r[6].uw[0], &r[3]);
+                    lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
+                    r[6].ud[0] = sx(r[6].uw[0] + 0x20);
+                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+                    sq(call.ram, r[5].uw[0], &r[3]);
+                    sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
+                    r[5].ud[0] = sx(r[5].uw[0] + 0x20);
+                    if (sd(r[4].ud[0]) <= 0)
+                        break;
                     if (call.checkpoint(32, 0x140b14))
                         return;
-                    goto L140b14;
                 }
                 r[4].ud[0] = sx(call.sp() + 0x30);
                 r[5].ud[0] = sx(word(call, r[17].uw[0]));

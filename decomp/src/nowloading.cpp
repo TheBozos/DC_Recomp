@@ -95,17 +95,18 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + kDir);
         r[3].ud[0] = 4;
         copyLoop = 0x154040;
-    copy:
-        lq(call.ram, r[5].uw[0], &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[3].ud[0] = sx(r[3].uw[0] - 1);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-        if (static_cast<int64_t>(r[3].ud[0]) > 0)
+        for (;;)
         {
+        copy:
+            lq(call.ram, r[5].uw[0], &r[2]);
+            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+            r[3].ud[0] = sx(r[3].uw[0] - 1);
+            sq(call.ram, r[4].uw[0], &r[2]);
+            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+            if (!(static_cast<int64_t>(r[3].ud[0]) > 0))
+                break;
             if (call.checkpoint(32, copyLoop))
                 return;
-            goto copy;
         }
         if (copyLoop != 0x154094)
         {

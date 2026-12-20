@@ -314,10 +314,6 @@ namespace dc::game
         // of its children (+ 0x138 the first, + 0x13C the next) that has the name. The registers move as the
         // original's: t2 the frame, s0 the child, s1 the name (128 bits each, as its moves copy them). A level the
         // thread stopped in runs on from its label (`from`) with them; the levels above it run on at 0x128754 each.
-        uint64_t sword(const Call &call, uint32_t address)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(*Ptr<uint32_t>{call.ram, address})));
-        }
         void searchFrame(const Call &call, uint32_t from)
         {
             auto &r = call.ctx->r;
@@ -343,7 +339,7 @@ namespace dc::game
                 r[2] = r[10];
                 goto done;
             }
-            r[16].ud[0] = sword(call, r[10].uw[0] + 0x138);
+            r[16].ud[0] = sx(word(call, r[10].uw[0] + 0x138));
             while (r[16].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x128744))
@@ -361,7 +357,7 @@ namespace dc::game
             searched:
                 if (r[2].ud[0] != 0)
                     goto done;
-                r[16].ud[0] = sword(call, r[16].uw[0] + 0x13c);
+                r[16].ud[0] = sx(word(call, r[16].uw[0] + 0x13c));
             }
             r[2] = {};
         done:

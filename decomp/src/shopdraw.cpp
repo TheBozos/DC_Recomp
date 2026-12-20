@@ -28,10 +28,6 @@ namespace dc::game
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t shalf(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, a))));
-        }
 
         constexpr uint32_t kSprite = 0x22cf20, kNumber = 0x217dc0, kFptosi = 0x1110b0, kWaku = 0x22ffc0,
                            kScrollBar = 0x230720, kPerBoard = 0x230dc0;
@@ -435,7 +431,7 @@ namespace dc::game
             goto itemTest;
         item:
             r[7].ud[0] = sx(r[2].uw[0] << 1);
-            r[3].ud[0] = shalf(call, world().shopBag + r[7].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, world().shopBag + r[7].uw[0])));
             r[3].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
             if (r[3].ud[0] == 0)
                 r[4].ud[0] = sx(r[4].uw[0] + 1);
@@ -455,7 +451,7 @@ namespace dc::game
             goto weaponTest;
         weapon:
             r[7].ud[0] = sx(world().shopBag);
-            r[3].ud[0] = shalf(call, ((((r[2].uw[0] << 5) - r[2].uw[0]) << 3) + r[7].uw[0]) + 0xf0);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, ((((r[2].uw[0] << 5) - r[2].uw[0]) << 3) + r[7].uw[0]) + 0xf0)));
             r[3].ud[0] = sd(r[3].ud[0]) < 257 ? 1 : 0;
             if (r[3].ud[0] == 0)
                 r[4].ud[0] = sx(r[4].uw[0] + 1);
@@ -474,7 +470,7 @@ namespace dc::game
             goto attachTest;
         attach:
             r[7].ud[0] = sx(world().shopBag);
-            r[3].ud[0] = shalf(call, ((r[2].uw[0] << 5) + r[7].uw[0]) + 0x1e00);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, ((r[2].uw[0] << 5) + r[7].uw[0]) + 0x1e00)));
             r[3].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
             if (r[3].ud[0] == 0)
                 r[4].ud[0] = sx(r[4].uw[0] + 1);
@@ -570,7 +566,7 @@ namespace dc::game
             goto weaponTest;
         weapon:
             r[2].ud[0] = sx((((r[18].uw[0] << 5) - r[18].uw[0]) << 3) + world().shopBag);
-            r[3].ud[0] = shalf(call, r[2].uw[0] + 0xf0);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xf0)));
             slot(r[3].uw[0], 0);
             r[18].ud[0] = sx(r[18].uw[0] + 1);
         weaponTest:
@@ -588,7 +584,7 @@ namespace dc::game
             goto itemTest;
         item:
             r[4].ud[0] = sx(r[18].uw[0] << 1);
-            r[3].ud[0] = shalf(call, world().shopBag + r[4].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, world().shopBag + r[4].uw[0])));
             half(call, (r[4].uw[0] + call.sp()) + 0xa0) = static_cast<uint16_t>(r[3].uw[0]);
             r[2].ud[0] = sx(r[18].uw[0] + call.sp());
             byte(call, r[2].uw[0] + 0x190) = 0;
@@ -609,10 +605,10 @@ namespace dc::game
             r[6].ud[0] = sx(world().shopBag);
             r[5].ud[0] = sx(r[18].uw[0] << 5);
             r[4].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
-            r[3].ud[0] = shalf(call, r[4].uw[0] + 0x1e00);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[4].uw[0] + 0x1e00)));
             r[2].ud[0] = sx(((r[18].uw[0] << 1) + call.sp()) + 0xa0);
             half(call, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[3].ud[0] = shalf(call, r[2].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
             r[2].ud[0] = sd(r[3].ud[0]) < 91 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
@@ -628,7 +624,7 @@ namespace dc::game
             r[2].ud[0] = 0x5a;
             if (r[3].ud[0] == r[2].ud[0])
             {
-                r[3].ud[0] = byte(call, (r[5].uw[0] + r[6].uw[0]) + 0x1e02);
+                r[3].ud[0] = static_cast<uint8_t>(DC_MEMBER(AttachList, weaponId, call.ram, (r[5].uw[0] + r[6].uw[0]) + 0x1e02));
                 r[2].ud[0] = sx(r[18].uw[0] + call.sp());
                 byte(call, r[2].uw[0] + 0x190) = static_cast<uint8_t>(r[3].uw[0]);
             }
@@ -702,7 +698,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[17].uw[0] << 1);
         r[2].ud[0] = sx(call.gpRelative(-0x7800));
         r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4].ud[0] = shalf(call, r[16].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
         r[5] = r[21];
         r[6] = r[20];
         scrollBar(call);
@@ -710,7 +706,7 @@ namespace dc::game
         if (call.callGuest(8, kScrollBar, 0x1eb278)) // PersonalBoardScrlBarDraw
             return;
     bar:
-        r[4].ud[0] = shalf(call, r[16].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
         r[5] = r[21];
         r[6] = r[20];
         r[7] = r[19];
@@ -782,7 +778,7 @@ namespace dc::game
             r[2].ud[0] = sx((r[19].uw[0] << 6) - r[19].uw[0]);
             r[5].ud[0] = sx(r[2].uw[0] << 2);
             r[3].ud[0] = sx(r[6].uw[0] + r[5].uw[0]);
-            r[4].ud[0] = shalf(call, r[3].uw[0]);
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
             r[10] = {};
             r[2].ud[0] = sd(r[4].ud[0]) < 91 ? 1 : 0;
             if (r[2].ud[0] == 0)
@@ -791,14 +787,14 @@ namespace dc::game
                 if (r[1].ud[0] != 0)
                 {
                     r[2].ud[0] = sx((r[4].uw[0] << 1) + r[3].uw[0]);
-                    r[10].ud[0] = shalf(call, r[2].uw[0] - 0xaa);
+                    r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] - 0xaa)));
                 }
             }
             r[2].ud[0] = 0x5a;
             if (r[4].ud[0] == r[2].ud[0])
             {
                 r[2].ud[0] = sx(r[5].uw[0] + r[6].uw[0]);
-                r[10].ud[0] = shalf(call, r[2].uw[0] + 6);
+                r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 6)));
             }
             r[5] = r[18];
             r[6] = r[23];

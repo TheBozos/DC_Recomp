@@ -38,10 +38,6 @@ namespace dc::game
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint64_t get(int32_t v) { return sx(static_cast<uint32_t>(v)); }
         int32_t as(uint64_t v) { return static_cast<int32_t>(static_cast<uint32_t>(v)); }
-        uint64_t sbyte(const Call &call, uint32_t a)
-        {
-            return sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(*Ptr<uint8_t>{call.ram, a}))));
-        }
 
         // void CommandALLOC_...(void **args): the next of eight names in a list (the count in the world), copied
         // from the argument (strcpy).
@@ -665,10 +661,10 @@ namespace dc::game
     file3:
         r[4].ud[0] = sx(call.sp() + 0xac);
         word(call, r[4].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = sbyte(call, r[18].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0])));
         if (r[3].ud[0] == 0)
             word(call, call.sp() + 0x90) = 0;
-        r[3].ud[0] = sbyte(call, r[19].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
         if (r[3].ud[0] == 0)
             word(call, r[20].uw[0]) = 0;
         r[3].ud[0] = sx(word(call, r[21].uw[0]));

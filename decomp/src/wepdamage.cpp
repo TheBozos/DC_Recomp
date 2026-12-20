@@ -27,10 +27,6 @@ namespace dc::game
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        uint64_t shalf(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, a}));
-        }
 
         constexpr int16_t kTenth = -0x7f80;   // 0.1f (0x2A1870, .sdata)
         constexpr uint32_t kNumberRect = 0x293020;
@@ -419,7 +415,7 @@ namespace dc::game
         local(0xac) = r[2].uw[0];
         r[4].ud[0] = 0x68;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = shalf(call, kMode);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             r[4].ud[0] = sx(r[4].uw[0] + 0xa0);
@@ -601,7 +597,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = shalf(call, kMode);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
         r[3].ud[0] = 0xd;
         if (r[4].ud[0] != r[3].ud[0])
         {

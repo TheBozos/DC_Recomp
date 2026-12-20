@@ -3110,7 +3110,7 @@ namespace dc::game
         L138270:
             r[3].ud[0] = sx(r[4].uw[0] + (((r[5].uw[0] << 2) + r[5].uw[0]) << 2));
             r[19].ud[0] = sx(r[3].uw[0] + 0xde8);
-            f[1] = bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0xde8));
+            f[1] = bozo::ps2f::fromInt(DC_MEMBER(CCharacter, events[0].frame, call.ram, r[3].uw[0] + 0xde8));
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);

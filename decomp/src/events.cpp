@@ -1517,22 +1517,22 @@ namespace dc::game
                 r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                 if (r[16].ud[0] != r[4].ud[0])
                 {
-                    r[2].ud[0] = 0 < sx(word(call, r[4].uw[0] + 0x146c)) ? 1 : 0;
+                    r[2].ud[0] = 0 < sx(DC_MEMBER(CNPCharacter, on, call.ram, r[4].uw[0] + 0x146c)) ? 1 : 0;
                     if (r[2].ud[0] != 0)
                     {
-                        r[2].ud[0] = 0 < sx(word(call, r[4].uw[0] + 0x1470)) ? 1 : 0;
+                        r[2].ud[0] = 0 < sx(DC_MEMBER(CNPCharacter, homeReady, call.ram, r[4].uw[0] + 0x1470)) ? 1 : 0;
                     }
                     r[2].ud[0] = r[2].ud[0] & 0xff;
                     if (r[2].ud[0] != 0)
                     {
-                        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x147c));
+                        r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, talkVariants, call.ram, r[4].uw[0] + 0x147c));
                         if (r[2].ud[0] != 0)
                         {
                             r[20].ud[0] = sx(r[18].uw[0] << 4);
                             r[2].ud[0] = sx(r[20].uw[0] + call.sp());
                             r[19].ud[0] = sx(r[2].uw[0] + 0x100);
                             r[5] = r[19];
-                            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xa0));
+                            r[25].ud[0] = sx(word(call, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
                             if (call.callGuest(8, r[25].uw[0], 0x18783c))
                                 return;
                         L18783c:

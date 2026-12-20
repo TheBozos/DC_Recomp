@@ -8979,7 +8979,7 @@ namespace dc::game
             r[2].ud[0] = 0x1e10000;
             r[2].ud[0] = 0x1e12440;
             r[21].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
-            f[20] = word(call, r[21].uw[0]);
+            f[20] = DC_MEMBER(OpDefEntry, values[0], call.ram, r[21].uw[0]);
             f[12] = f[20];
             if (call.callGuest(8, 0x1110b0, 0x1db29d0))
                 return;
@@ -11150,7 +11150,7 @@ namespace dc::game
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = 0x1e2b6d0;
                 r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x94));
+                r[25].ud[0] = sx(word(call, DC_MEMBER(TitleMapObj, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x94));
                 if (call.callGuest(8, r[25].uw[0], 0x1dc0780))
                     return;
             L1dc0780:
@@ -16357,7 +16357,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[17].uw[0] << 2);
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2abb4u + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = r[16].uw[0];
+                    DC_ELEMENT(ObjAnimeSeq, speed, call.ram, r[2].uw[0]) = r[16].uw[0];
                 }
             }
             r[4] = r[16];
@@ -16920,7 +16920,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[17].uw[0] << 2);
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2abacu + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = r[16].uw[0];
+                    DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[2].uw[0]) = r[16].uw[0];
                 }
             }
             r[4] = r[16];

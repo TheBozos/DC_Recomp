@@ -30,14 +30,6 @@ namespace dc::game
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        uint64_t sbyte(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(byte(call, a))));
-        }
-        uint64_t shalf(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, a))));
-        }
 
         constexpr uint32_t kSelect = 0x1da8b20; // the event item select's work
         constexpr uint32_t kFtoi = 0x1110b0, kBoardVer = 0x224910;
@@ -123,15 +115,15 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         half(call, kSelect + 6) = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0xa8);
-        r[3].ud[0] = shalf(call, call.gpRelative(-0x767c));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x767c))));
         r[2].ud[0] = byte(call, call.gpRelative(-0x767a));
         word(call, r[4].uw[0]) = gpWord(call, -0x7680);
         half(call, r[4].uw[0] + 4) = static_cast<uint16_t>(r[3].uw[0]);
         byte(call, r[4].uw[0] + 6) = static_cast<uint8_t>(r[2].uw[0]);
         w.eventItemX = bozo::ps2f::fromInt(r[18].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = shalf(call, kSelect + 6);
-        r[2].ud[0] = sbyte(call, (r[2].uw[0] + call.sp()) + 0xa8);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[2].uw[0] + call.sp()) + 0xa8)));
         f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
         f[0] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(r[17].uw[0]), f[1]);
         w.eventItemY = f[0];
@@ -148,7 +140,7 @@ namespace dc::game
             if (r[2].ud[0] == 0)
             {
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = shalf(call, kSelect + 4);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 4)));
                 r[2].ud[0] = sx(r[2].uw[0] + 1);
                 r[1].ud[0] = 0x1db0000;
                 half(call, kSelect + 4) = static_cast<uint16_t>(r[2].uw[0]);
@@ -171,14 +163,14 @@ namespace dc::game
         r[2].ud[0] = sx(kSelect + 0xc + r[4].uw[0]);
         word(call, r[2].uw[0]) = word(call, r[20].uw[0] + r[4].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(static_cast<uint32_t>(sbyte(call, kSelect + 0x45)) << 2);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x45)))) << 2);
         r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
         r[5].ud[0] = sx(word(call, r[3].uw[0]));
         if (print(0x29ed38, 0x223e14)) // "itemno = %d\n"
             return;
     printed:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sbyte(call, kSelect + 0x45);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x45)));
         r[2].ud[0] = sx(word(call, r[20].uw[0] + (r[3].uw[0] << 2)));
         if (sd(r[2].ud[0]) >= 0)
         {
@@ -187,7 +179,7 @@ namespace dc::game
             byte(call, kSelect + 0x45) = static_cast<uint8_t>(r[2].uw[0]);
         wantedTest:
             r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = sbyte(call, kSelect + 0x45);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x45)));
             r[2].ud[0] = sd(r[3].ud[0]) < 13 ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
@@ -255,7 +247,7 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         byte(call, kSelect + 0x44) = 0;
         r[1].ud[0] = 0x1db0000;
-        r[16].ud[0] = sbyte(call, kSelect + 0x44);
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
         f[1] = bozo::ps2f::fromInt(r[16].uw[0] * 40);
         r[2].ud[0] = 0x42600000;
         f[0] = 0x42600000; // 56.0f
@@ -361,8 +353,8 @@ namespace dc::game
         r[19] = r[6];
         r[18] = r[7];
         r[22] = r[8];
-        r[16].ud[0] = sbyte(call, call.gpRelative(-0x7678) + r[8].uw[0]);
-        r[17].ud[0] = sbyte(call, call.gpRelative(-0x7670) + r[8].uw[0]);
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.gpRelative(-0x7678) + r[8].uw[0])));
+        r[17].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.gpRelative(-0x7670) + r[8].uw[0])));
         r[2].ud[0] = sx(r[20].uw[0] + 0x1c);
         r[7].ud[0] = 0xd2;
         rect(0x90, r[2].uw[0], 0xd2);
@@ -415,7 +407,7 @@ namespace dc::game
         r[16].ud[0] = sx((r[20].uw[0] + 0xf6) + r[17].uw[0]);
         r[2].ud[0] = 0x42880000;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sbyte(call, kSelect + 0x44);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
         f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42880000u, bozo::ps2f::fromInt(r[2].uw[0])), bozo::ps2f::fromInt(r[3].uw[0]));
         r[2].ud[0] = sx(r[19].uw[0] + 0x3c);
         f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -539,7 +531,7 @@ namespace dc::game
             goto out;
         r[16].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = shalf(call, kSelect + 0x4c);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
         r[2].ud[0] = 3;
         if (r[3].ud[0] == r[2].ud[0])
         {
@@ -576,7 +568,7 @@ namespace dc::game
     y:
         r[18] = r[2];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = shalf(call, kSelect);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect)));
         r[22].ud[0] = sx(r[2].ud[0] != 0 ? w.eventItemFishBoard : w.eventItemBoard); // the board's texture
         r[2].ud[0] = 0x42600000;
         f[0] = 0x42600000; // 56.0f
@@ -610,7 +602,7 @@ namespace dc::game
     boardX:
         local(0xbc) = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sbyte(call, kSelect + 0x44);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
         r[2].ud[0] = sx(r[3].uw[0] * 40);
         f[0] = toFloat(r[2].uw[0]);
         f[12] = bozo::fsub(call.ctx, f[23], f[0]);
@@ -668,7 +660,7 @@ namespace dc::game
         for (;;)
         {
         good:
-            r[3].ud[0] = shalf(call, ((r[6].uw[0] << 1) + r[3].uw[0]) + 0xe);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[6].uw[0] << 1) + r[3].uw[0]) + 0xe)));
             r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
@@ -695,7 +687,7 @@ namespace dc::game
         {
             r[18].ud[0] = sx(r[20].uw[0] + 4);
             r[2].ud[0] = sx((r[21].uw[0] << 1) + call.sp());
-            r[4].ud[0] = shalf(call, r[2].uw[0] + 0xc0);
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xc0)));
             r[5] = r[17];
             r[6] = r[18];
             r[7] = r[30];
@@ -740,7 +732,7 @@ namespace dc::game
             return;
     frameY:
         r[1].ud[0] = 0x1db0000;
-        r[8].ud[0] = shalf(call, kSelect + 6);
+        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 6)));
         r[4] = r[22];
         r[5] = r[17];
         r[6] = r[2];
@@ -764,7 +756,7 @@ namespace dc::game
     cursorX:
         r[17] = r[2];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sbyte(call, kSelect + 0x44);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
         r[3].ud[0] = sx(r[18].uw[0] - (r[3].uw[0] * 5));
         r[2].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
@@ -823,17 +815,17 @@ namespace dc::game
         r[6].ud[0] = sx(call.sp() + 0x190);
         r[3].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0]};
         f[0] = word(call, r[2].uw[0] + 8);
-        r[2].ud[0] = shalf(call, r[2].uw[0] + 0xc);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xc)));
         *Ptr<uint64_t>{call.ram, r[6].uw[0]} = r[3].ud[0];
         word(call, r[6].uw[0] + 8) = f[0];
         half(call, r[6].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = shalf(call, kSelect + 6);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 6)));
         r[17].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = 0x41a00000;
         f[0] = 0x41a00000; // 20.0f
         f[1] = bozo::fadd(call.ctx, f[0], f[20]);
-        r[2].ud[0] = sbyte(call, (r[17].uw[0] + call.sp()) + 0x190);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[17].uw[0] + call.sp()) + 0x190)));
         f[0] = toFloat(r[2].uw[0]);
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         if (ftoi(0x2252e0))
@@ -843,7 +835,7 @@ namespace dc::game
         r[2].ud[0] = 0x43120000;
         f[0] = 0x43120000; // 146.0f
         f[1] = bozo::fadd(call.ctx, f[0], f[21]);
-        r[2].ud[0] = sbyte(call, (r[17].uw[0] + call.sp()) + 0x191);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[17].uw[0] + call.sp()) + 0x191)));
         f[0] = toFloat(r[2].uw[0]);
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         if (ftoi(0x225314))
@@ -857,7 +849,7 @@ namespace dc::game
             return;
     mesDrawn:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = shalf(call, kSelect + 0x4c);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
         r[5].ud[0] = 1;
         if (r[2].ud[0] == r[5].ud[0])
         {
@@ -887,7 +879,7 @@ namespace dc::game
         }
     helpDrawn:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = shalf(call, kSelect + 0x4c);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = sx(word(call, kSelect + 0x50) + 1);
@@ -986,7 +978,7 @@ namespace dc::game
     read:
         r[17].ud[0] = 0x40;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = shalf(call, kSelect + 0x4c);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
         if (r[3].ud[0] == 3)
         {
             r[2].ud[0] = 3;
@@ -1225,7 +1217,7 @@ namespace dc::game
         r[17].ud[0] = sx(cursor());
         r[2].ud[0] = sx(w.eventItemPack);
         r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[2].uw[0]))));
-        r[3].ud[0] = shalf(call, kSelect + 0x4c);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
         if (r[3].ud[0] != 0)
         {
             r[2].ud[0] = 1;
@@ -1307,7 +1299,7 @@ namespace dc::game
             // The list's top row (kSelect + 0x44) kept so the cursor is in its two rows.
             r[1].ud[0] = 0x1db0000;
             r[4].ud[0] = sx(cursor());
-            r[3].ud[0] = sbyte(call, kSelect + 0x44);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
             r[2].ud[0] = sx(r[3].uw[0] * 5);
             r[1].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
@@ -1317,7 +1309,7 @@ namespace dc::game
                 byte(call, kSelect + 0x44) = static_cast<uint8_t>(r[2].uw[0]);
             }
             r[1].ud[0] = 0x1db0000;
-            r[4].ud[0] = sbyte(call, kSelect + 0x44);
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
             r[3].ud[0] = sx(((r[4].uw[0] + 2) * 5) - 1);
             r[1].ud[0] = 0x1db0000;
             r[2].ud[0] = sx(cursor());
@@ -1361,7 +1353,7 @@ namespace dc::game
                 r[1].ud[0] = 0x1db0000;
                 r[6].ud[0] = sx(cursor());
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = shalf(call, kSelect + 4);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 4)));
                 r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
@@ -1373,7 +1365,7 @@ namespace dc::game
                     for (;;)
                     {
                     findItem:
-                        r[3].ud[0] = shalf(call, r[19].uw[0]);
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
                         r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {
@@ -1474,7 +1466,7 @@ namespace dc::game
             missSound:
                 r[16].ud[0] = 1;
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = shalf(call, kSelect);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect)));
                 if (r[2].ud[0] != 0)
                 {
                     r[16] = {};
@@ -1504,7 +1496,7 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         r[6].ud[0] = sx(cursor());
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = shalf(call, kSelect + 4);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 4)));
         r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -1516,7 +1508,7 @@ namespace dc::game
             for (;;)
             {
             mesItem:
-                r[2].ud[0] = shalf(call, r[3].uw[0]);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
                 r[2].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
@@ -1540,7 +1532,7 @@ namespace dc::game
             r[5] = {};
         else
         {
-            r[2].ud[0] = shalf(call, r[3].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
             r[1].ud[0] = 0 < sd(r[2].ud[0]) ? 1 : 0;
             r[5].ud[0] = sx(r[2].uw[0] + 0x1f4);
             if (r[1].ud[0] == 0)

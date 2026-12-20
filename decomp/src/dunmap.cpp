@@ -415,8 +415,8 @@ namespace dc::game
                     r[4].ud[0] = sx((r[18].uw[0] + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) + r[2].uw[0]);
                     r[3].ud[0] = 0x1d50000;
                     r[4].ud[0] = sx(0x1d56e34u + (((((r[4].uw[0] << 3) + r[4].uw[0]) << 1) + r[4].uw[0]) << 2));
-                    r[3].ud[0] = sx(word(call, r[4].uw[0])) | 0x20;
-                    word(call, r[4].uw[0]) = r[3].uw[0];
+                    r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[4].uw[0])) | 0x20;
+                    DC_MEMBER(BuildMapCell, flags, call.ram, r[4].uw[0]) = r[3].uw[0];
                     goto L1c7268;
                 }
                 r[18].ud[0] = sx(word(call, r[3].uw[0] + 0x150));
@@ -6116,9 +6116,9 @@ namespace dc::game
         {
         L1c613c:
             r[9].ud[0] = sx(((((r[7].uw[0] << 3) + r[7].uw[0]) << 1) + r[7].uw[0]) << 2);
-            r[6].ud[0] = sx(word(call, r[5].uw[0] + r[9].uw[0]));
+            r[6].ud[0] = sx(DC_MEMBER(BuildMapCell, kind, call.ram, r[5].uw[0] + r[9].uw[0]));
             r[3].ud[0] = sx(r[4].uw[0] + r[9].uw[0]);
-            word(call, r[3].uw[0]) = r[6].uw[0];
+            DC_FIELD(BuildMapCell, kind, call.ram, r[3].uw[0]) = r[6].uw[0];
             r[8] = {};
             goto L1c618c;
             for (;;)
@@ -6127,7 +6127,7 @@ namespace dc::game
                 r[10].ud[0] = sx(r[8].uw[0] << 2);
                 r[6].ud[0] = sx(word(call, (r[10].uw[0] + (r[9].uw[0] + r[5].uw[0])) + 0x8));
                 r[3].ud[0] = sx(r[10].uw[0] + (r[9].uw[0] + r[4].uw[0]));
-                word(call, r[3].uw[0] + 0x8) = r[6].uw[0];
+                DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0] + 0x8) = r[6].uw[0];
                 r[8].ud[0] = sx(r[8].uw[0] + 0x1);
             L1c618c:
                 r[3].ud[0] = sd(r[8].ud[0]) < 16 ? 1 : 0;
@@ -6136,9 +6136,9 @@ namespace dc::game
                 if (call.checkpoint(32, 0x1c616c))
                     return;
             }
-            r[6].ud[0] = sx(word(call, (r[9].uw[0] + r[5].uw[0]) + 0x48));
+            r[6].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, (r[9].uw[0] + r[5].uw[0]) + 0x48));
             r[3].ud[0] = sx(r[9].uw[0] + r[4].uw[0]);
-            word(call, r[3].uw[0] + 0x48) = r[6].uw[0];
+            DC_FIELD(BuildMapCell, flags, call.ram, r[3].uw[0]) = r[6].uw[0];
             r[7].ud[0] = sx(r[7].uw[0] + 0x1);
         L1c61ac:
             r[3].ud[0] = sd(r[7].ud[0]) < 400 ? 1 : 0;
@@ -6278,8 +6278,8 @@ namespace dc::game
             r[14].ud[0] = sx(((((r[4].uw[0] << 3) + r[4].uw[0]) << 1) + r[4].uw[0]) << 2);
             r[3].ud[0] = 0x1d60000;
             r[4].ud[0] = sx(0x1d5e45cu + r[14].uw[0]);
-            r[3].ud[0] = sx(word(call, r[4].uw[0])) | 0x4;
-            word(call, r[4].uw[0]) = r[3].uw[0];
+            r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[4].uw[0])) | 0x4;
+            DC_MEMBER(BuildMapCell, flags, call.ram, r[4].uw[0]) = r[3].uw[0];
             r[3].ud[0] = 0x1d60000;
             r[4].ud[0] = sx(0x1d5e41cu + r[14].uw[0]);
             r[3].ud[0] = sx((r[12].uw[0] << 2) + r[4].uw[0]);
@@ -6296,8 +6296,8 @@ namespace dc::game
             r[15].ud[0] = sx(((((r[13].uw[0] << 3) + r[13].uw[0]) << 1) + r[13].uw[0]) << 2);
             r[3].ud[0] = 0x1d60000;
             r[13].ud[0] = sx(0x1d5e4f4u + r[15].uw[0]);
-            r[3].ud[0] = sx(word(call, r[13].uw[0])) | 0x4;
-            word(call, r[13].uw[0]) = r[3].uw[0];
+            r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0])) | 0x4;
+            DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0]) = r[3].uw[0];
             r[14].ud[0] = 1;
             r[3].ud[0] = 0x1d60000;
             r[13].ud[0] = sx(0x1d5e4b4u + r[15].uw[0]);
@@ -6765,7 +6765,7 @@ namespace dc::game
                         r[4].ud[0] = 0x1d50000;
                         r[4].ud[0] = 0x1d56da4;
                         r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-                        word(call, r[3].uw[0]) = 0;
+                        DC_MEMBER(BuildMapCell, word04, call.ram, r[3].uw[0]) = 0;
                         r[17] = {};
                     }
                 }
@@ -6928,7 +6928,7 @@ namespace dc::game
         r[3].ud[0] = 0x1d50000;
         r[3].ud[0] = 0x1d56da4;
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        word(call, r[2].uw[0]) = 0;
+        DC_MEMBER(BuildMapCell, word04, call.ram, r[2].uw[0]) = 0;
         r[16] = {};
         r[4] = {};
         goto L1c7788;

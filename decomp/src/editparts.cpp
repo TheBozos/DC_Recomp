@@ -1391,12 +1391,12 @@ namespace dc::game
             r[3].ud[0] = sx(r[18].uw[0] << 2);
             r[2].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
             r[4].ud[0] = sx(r[2].uw[0] + 0x58);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x58));
+            r[2].ud[0] = sx(DC_MEMBER(PtsInfo, tables[0], call.ram, r[2].uw[0] + 0x58));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = sx(word(call, (r[3].uw[0] + r[16].uw[0]) + 0x58));
                 r[2].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                word(call, r[4].uw[0]) = r[2].uw[0];
+                DC_MEMBER(PtsInfo, tables[0], call.ram, r[4].uw[0]) = r[2].uw[0];
             }
             r[18].ud[0] = sx(r[18].uw[0] + 0x1);
         L18297c:

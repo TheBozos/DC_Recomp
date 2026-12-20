@@ -302,7 +302,7 @@ namespace dc::game
     L1de12c0:
         r[2].ud[0] = 0x1e20000;
         r[4].ud[0] = 0x1e1e4c0;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1de12d8)) // the object's virtual
             return;
     L1de12d8:
@@ -415,7 +415,7 @@ namespace dc::game
     L1de140c:
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e28fc0;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1de1424)) // the object's virtual
             return;
     L1de1424:
@@ -627,7 +627,7 @@ namespace dc::game
     L1de1684:
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = 0x1e2d2e0;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1de169c)) // the object's virtual
             return;
     L1de169c:
@@ -1075,7 +1075,7 @@ namespace dc::game
     L1dc3800:
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e8da70;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CShotEffect, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3818)) // the object's virtual
             return;
     L1dc3818:
@@ -1135,7 +1135,7 @@ namespace dc::game
     L1dc38e8:
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = 0x1e97bd0;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CShotEffect, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3900)) // the object's virtual
             return;
     L1dc3900:
@@ -1195,7 +1195,7 @@ namespace dc::game
     L1dc39d0:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea1d20;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc39e8)) // the object's virtual
             return;
     L1dc39e8:
@@ -1245,7 +1245,7 @@ namespace dc::game
     L1dc3a94:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea2ed0;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3aac)) // the object's virtual
             return;
     L1dc3aac:
@@ -1295,7 +1295,7 @@ namespace dc::game
     L1dc3b58:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea4080;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3b70)) // the object's virtual
             return;
     L1dc3b70:
@@ -1345,7 +1345,7 @@ namespace dc::game
     L1dc3c1c:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea5230;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3c34)) // the object's virtual
             return;
     L1dc3c34:
@@ -1395,7 +1395,7 @@ namespace dc::game
     L1dc3ce0:
         r[2].ud[0] = 0x1ea0000;
         r[4].ud[0] = 0x1ea63e0;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3cf8)) // the object's virtual
             return;
     L1dc3cf8:
@@ -1455,7 +1455,7 @@ namespace dc::game
     L1dc3dc8:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb0020;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3de0)) // the object's virtual
             return;
     L1dc3de0:
@@ -1505,7 +1505,7 @@ namespace dc::game
     L1dc3e8c:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb11d0;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3ea4)) // the object's virtual
             return;
     L1dc3ea4:
@@ -1565,7 +1565,7 @@ namespace dc::game
     L1dc3f74:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb2900;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc3f8c)) // the object's virtual
             return;
     L1dc3f8c:
@@ -1615,7 +1615,7 @@ namespace dc::game
     L1dc4038:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb3ad0;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc4050)) // the object's virtual
             return;
     L1dc4050:
@@ -1665,7 +1665,7 @@ namespace dc::game
     L1dc40fc:
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = 0x1eb4ca0;
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x1dc4114)) // the object's virtual
             return;
     L1dc4114:

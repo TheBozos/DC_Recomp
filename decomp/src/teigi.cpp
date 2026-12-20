@@ -27,10 +27,6 @@ namespace dc::game
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
-        uint64_t sbyte(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int8_t>(byte(call, a)));
-        }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
 
         constexpr uint32_t kRand = 0x1046f8, kFptosi = 0x1110b0, kAlign64 = 0x127980, kAlloc = 0x1278a0,
@@ -104,7 +100,7 @@ namespace dc::game
         r[2].ud[0] = 2;
         if (r[3].ud[0] == 2)
         {
-            r[3].ud[0] = sbyte(call, world().dunStatus + 2);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, world().dunStatus + 2)));
             r[2].ud[0] = 8;
             if (r[3].ud[0] == 8)
                 w.dunRubyElement = 0;
@@ -151,12 +147,12 @@ namespace dc::game
                 return;
         cut:
             r[6].ud[0] = sx(r[20].uw[0] + r[4].uw[0]);
-            r[3].ud[0] = sbyte(call, r[6].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0])));
             r[2].ud[0] = 0xd;
             if (r[3].ud[0] == 0xd)
             {
                 r[5].ud[0] = sx(r[6].uw[0] + 1);
-                r[3].ud[0] = sbyte(call, r[6].uw[0] + 1);
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 1)));
                 r[2].ud[0] = 0xa;
                 if (r[3].ud[0] == 0xa)
                 {
@@ -594,7 +590,7 @@ namespace dc::game
             r[2].ud[0] = 0x1d70000;
             r[2].ud[0] = 0x1d6b620;
             r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-            f[12] = word(call, r[17].uw[0]);
+            f[12] = DC_MEMBER(TeigiEntry, values[0], call.ram, r[17].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x1ceb08)) // fptosi
                 return;
         L1ceb08:
@@ -3393,7 +3389,7 @@ namespace dc::game
             r[2].ud[0] = 0x1d70000;
             r[2].ud[0] = 0x1d6b620;
             r[19].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
-            f[12] = word(call, r[19].uw[0]);
+            f[12] = DC_MEMBER(TeigiEntry, values[0], call.ram, r[19].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x1ce5b0)) // fptosi
                 return;
         L1ce5b0:

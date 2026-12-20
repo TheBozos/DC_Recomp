@@ -36,6 +36,7 @@
  "menuUserStatus": "CDngStatusData",
  "menuWeapon": "WeaponHave",
  "monsterNameMes": "ClsMes",
+ "nameEnterName": "SaveCharaName",
  "nowDngMap": "DngMap",
  "nowMonstorUnit": "CMonstorUnit",
  "nowWeaponHave": "WeaponHave",

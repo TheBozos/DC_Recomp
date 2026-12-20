@@ -24,14 +24,6 @@ namespace dc::game
         constexpr uint32_t kScreen = 0x1d9ea72, kColumn = 0x1d9ebe8, kRow = 0x1d9ebe9;
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        uint64_t sbyte(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*Ptr<uint8_t>{call.ram, a})));
-        }
-        uint64_t shalf(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(*Ptr<uint16_t>{call.ram, a})));
-        }
         void setByte(const Call &call, uint32_t a, uint64_t v) { *Ptr<uint8_t>{call.ram, a} = static_cast<uint8_t>(v); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
@@ -67,7 +59,7 @@ namespace dc::game
         }
         call.open(0x40, saves);
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = shalf(call, kScreen);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kScreen)));
         for (const uint32_t s : {8u, 0xau, 9u, 0xbu})
         {
             r[3].ud[0] = s;
@@ -77,7 +69,7 @@ namespace dc::game
         goto keys;
     columns:
         r[1].ud[0] = 0x1da0000;
-        r[16].ud[0] = sbyte(call, kColumn);
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kColumn)));
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = sx(kPad);
         r[5].ud[0] = 0xa;
@@ -87,9 +79,9 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(static_cast<uint32_t>(sbyte(call, kColumn)) + 1);
+            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int8_t>(byte(call, kColumn)))) + 1);
             setByte(call, kColumn, r[2].ud[0]);
-            r[2].ud[0] = sbyte(call, kColumn);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kColumn)));
             r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 3 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
@@ -106,9 +98,9 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = sx(static_cast<uint32_t>(sbyte(call, kColumn)) - 1);
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int8_t>(byte(call, kColumn)))) - 1);
             setByte(call, kColumn, r[3].ud[0]);
-            r[3].ud[0] = sbyte(call, kColumn);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kColumn)));
             if (static_cast<int64_t>(r[3].ud[0]) < 0)
             {
                 r[3].ud[0] = 2;
@@ -116,7 +108,7 @@ namespace dc::game
             }
         }
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = sbyte(call, kColumn);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kColumn)));
         if (r[16].ud[0] != r[5].ud[0])
         {
             {
@@ -132,11 +124,11 @@ namespace dc::game
                 r[4].ud[0] = sx(r[2].uw[0] + 0x30);
                 r[3].ud[0] = sx(*Ptr<uint32_t>{call.ram, r[4].uw[0]});
                 r[1].ud[0] = 0x1da0000;
-                r[2].ud[0] = sbyte(call, kRow);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kRow)));
                 r[1].ud[0] = static_cast<int64_t>(r[3].ud[0]) < static_cast<int64_t>(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    r[2].ud[0] = sbyte(call, r[4].uw[0]);
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0])));
                     r[1].ud[0] = 0x1da0000;
                     setByte(call, kRow, r[2].ud[0]);
                 }
@@ -147,9 +139,9 @@ namespace dc::game
         }
     keys:
         r[1].ud[0] = 0x1da0000;
-        r[17].ud[0] = sbyte(call, kRow);
+        r[17].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kRow)));
         r[1].ud[0] = 0x1da0000;
-        r[16].ud[0] = shalf(call, kScreen);
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kScreen)));
         world().weaponMenuAttachClear = 0;
         r[3].ud[0] = 0xa;
         if (r[16].ud[0] == r[3].ud[0])
@@ -180,11 +172,11 @@ namespace dc::game
         }
     screenDone:
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sbyte(call, kRow);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kRow)));
         if (r[17].ud[0] == r[3].ud[0])
         {
             r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = shalf(call, kScreen);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kScreen)));
             if (r[16].ud[0] == r[3].ud[0])
                 goto done;
         }
@@ -12333,7 +12325,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[4].uw[0] << 3);
         r[2].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(0x1d9ee80u + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(MenuWeaponModelRef, model, call.ram, r[2].uw[0]));
         return;
     }
 

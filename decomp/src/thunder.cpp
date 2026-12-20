@@ -290,7 +290,7 @@ namespace dc::game
     L17169c:
         r[2].ud[0] = 0x1d20000;
         r[2].ud[0] = sx(0x1d19720u + (((r[5].uw[0] << 4) + r[5].uw[0]) << 3));
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        r[3].ud[0] = sx(DC_MEMBER(SoundSrc, sound, call.ram, r[2].uw[0]));
         if (r[4].ud[0] == r[3].ud[0])
         {
         }
@@ -312,7 +312,7 @@ namespace dc::game
             L1716e4:
                 r[2].ud[0] = 0x1d20000;
                 r[2].ud[0] = sx(0x1d19720u + (((r[5].uw[0] << 4) + r[5].uw[0]) << 3));
-                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                r[3].ud[0] = sx(DC_MEMBER(SoundSrc, sound, call.ram, r[2].uw[0]));
                 if (sd(r[3].ud[0]) < 0)
                 {
                     goto L171724;

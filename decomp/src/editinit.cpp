@@ -3810,7 +3810,7 @@ namespace dc::game
             L1866a4:
                 r[20].ud[0] = sx(r[20].uw[0] + 0x1);
             L1866a8:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + (((r[20].uw[0] << 3) + r[20].uw[0]) << 4))));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(VillagerInfo, name[0], call.ram, r[17].uw[0] + (((r[20].uw[0] << 3) + r[20].uw[0]) << 4))));
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1866a4))
@@ -3848,7 +3848,7 @@ namespace dc::game
             L186720:
                 r[20].ud[0] = sx(r[20].uw[0] + 0x1);
             L186724:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + (((r[20].uw[0] << 3) + r[20].uw[0]) << 4))));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(VillagerInfo, name[0], call.ram, r[17].uw[0] + (((r[20].uw[0] << 3) + r[20].uw[0]) << 4))));
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x186720))
@@ -4956,7 +4956,7 @@ namespace dc::game
             r[2].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[3].uw[0]));
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(VillagerInfo, name[0], call.ram, r[3].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
@@ -5035,7 +5035,7 @@ namespace dc::game
             r[2].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[3].uw[0]));
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(VillagerInfo, name[0], call.ram, r[3].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = sx(DC_FIELD(VillagerInfo, walks, call.ram, r[3].uw[0]));

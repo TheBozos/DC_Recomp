@@ -484,8 +484,8 @@ namespace dc::game
         pairs1:
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[4].uw[0] << 3) + r[17].uw[0]);
-            word(call, r[2].uw[0] + 0x1750) = r[3].uw[0];
-            word(call, r[2].uw[0] + 0x1754) = r[3].uw[0];
+            DC_MEMBER(ClsMes, lines[0].x, call.ram, r[2].uw[0] + 0x1750) = r[3].uw[0];
+            DC_MEMBER(ClsMes, lines[0].y, call.ram, r[2].uw[0] + 0x1754) = r[3].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         }
         mes(call, 4);

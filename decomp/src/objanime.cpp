@@ -573,8 +573,8 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[3].ud[0] = sx(0xffffffff);
-        DC_FIELD(OBJ_ANIME_SEQ, type, call.ram, r[4].uw[0]) = r[3].uw[0];
-        DC_FIELD(OBJ_ANIME_SEQ, word88, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(ObjAnimeSeq, type, call.ram, r[4].uw[0]) = r[3].uw[0];
+        DC_FIELD(ObjAnimeSeq, word88, call.ram, r[4].uw[0]) = 0;
         return;
     }
 
@@ -598,7 +598,7 @@ namespace dc::game
         {
         L165d1c:
             r[2].ud[0] = sx((r[3].uw[0] << 2) + r[16].uw[0]);
-            word(call, r[2].uw[0] + 0x60) = 0;
+            DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
             r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         L165d2c:
             r[2].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
@@ -607,7 +607,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x165d1c))
                 return;
         }
-        r[2].ud[0] = sx(DC_FIELD(OBJ_ANIME_SEQ, type, call.ram, r[16].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[16].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -615,21 +615,21 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(OBJ_ANIME_SEQ, frameName, call.ram, r[16].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[16].uw[0])));
             if (r[2].ud[0] != 0)
             {
                 r[5] = r[16];
                 if (call.callGuest(8, 0x128700, 0x165d6c)) // CFrame::SearchFrame
                     return;
             L165d6c:
-                DC_FIELD(OBJ_ANIME_SEQ, frame0, call.ram, r[16].uw[0]) = r[2].uw[0];
+                DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[16].uw[0]) = r[2].uw[0];
             }
             else
             {
                 r[2].ud[0] = sx((r[3].uw[0] << 2) + r[16].uw[0]);
-                word(call, r[2].uw[0] + 0x60) = r[4].uw[0];
+                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = r[4].uw[0];
             }
-            r[2].ud[0] = sx(DC_FIELD(OBJ_ANIME_SEQ, frame0, call.ram, r[16].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[16].uw[0]));
             if (r[2].ud[0] == 0)
             {
                 r[2] = {};
@@ -665,7 +665,7 @@ namespace dc::game
         call.open(0x50, saves);
         r[18] = r[4];
         r[17] = r[5];
-        r[2].ud[0] = sx(DC_FIELD(OBJ_ANIME_SEQ, type, call.ram, r[5].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[5].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -679,7 +679,7 @@ namespace dc::game
             {
             L165e18:
                 r[2].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-                word(call, r[2].uw[0] + 0x60) = 0;
+                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L165e28:
                 r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
@@ -696,22 +696,22 @@ namespace dc::game
                 r[3].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
                 r[19].ud[0] = sx(r[2].uw[0] + 0x60);
-                word(call, r[2].uw[0] + 0x60) = 0;
+                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
                 r[2].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
                 r[4].ud[0] = sx(word(call, r[2].uw[0]));
                 if (r[4].ud[0] != 0)
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(OBJ_ANIME_SEQ, frameName, call.ram, r[17].uw[0])));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[17].uw[0])));
                     if (r[2].ud[0] != 0)
                     {
                         r[5] = r[17];
                         if (call.callGuest(8, 0x128700, 0x165e78)) // CFrame::SearchFrame
                             return;
                     L165e78:
-                        word(call, r[19].uw[0]) = r[2].uw[0];
+                        DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[19].uw[0]) = r[2].uw[0];
                         goto L165e88;
                     }
-                    word(call, r[19].uw[0]) = r[4].uw[0];
+                    DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[19].uw[0]) = r[4].uw[0];
                 }
             L165e88:
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -753,7 +753,7 @@ namespace dc::game
         r[19] = r[5];
         r[18] = r[6];
         r[17] = {};
-        r[2].ud[0] = sx(DC_FIELD(OBJ_ANIME_SEQ, type, call.ram, r[6].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[6].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -772,7 +772,7 @@ namespace dc::game
             {
             L165f34:
                 r[2].ud[0] = sx((r[16].uw[0] << 2) + r[18].uw[0]);
-                word(call, r[2].uw[0] + 0x60) = 0;
+                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L165f44:
                 r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
@@ -790,7 +790,7 @@ namespace dc::game
                 r[4].ud[0] = sx(word(call, r[2].uw[0]));
                 if (r[4].ud[0] != 0)
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(OBJ_ANIME_SEQ, frameName, call.ram, r[18].uw[0])));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[18].uw[0])));
                     if (r[2].ud[0] != 0)
                     {
                         r[5] = r[18];
@@ -798,14 +798,14 @@ namespace dc::game
                             return;
                     L165f88:
                         r[3].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
-                        word(call, r[3].uw[0] + 0x60) = r[2].uw[0];
+                        DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[3].uw[0] + 0x60) = r[2].uw[0];
                     }
                     else
                     {
                         r[2].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
-                        word(call, r[2].uw[0] + 0x60) = r[4].uw[0];
+                        DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = r[4].uw[0];
                     }
-                    r[2].ud[0] = sx(word(call, ((r[17].uw[0] << 2) + r[18].uw[0]) + 0x60));
+                    r[2].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, ((r[17].uw[0] << 2) + r[18].uw[0]) + 0x60));
                     if (r[2].ud[0] != 0)
                     {
                         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
@@ -871,12 +871,12 @@ namespace dc::game
             if (call.callGuest(8, 0x1110b0, 0x166064)) // fptosi
                 return;
         L166064:
-            DC_FIELD(OBJ_ANIME_SEQ, type, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(ObjAnimeSeq, type, call.ram, r[16].uw[0]) = r[2].uw[0];
             f[12] = DC_FIELD(EditPartFunction, point.y, call.ram, r[17].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x166074)) // fptosi
                 return;
         L166074:
-            DC_FIELD(OBJ_ANIME_SEQ, word14, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(ObjAnimeSeq, mode, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[5].ud[0] = sx(r[17].uw[0] + 0x30);
             r[4] = r[16];
             if (call.callGuest(8, 0x105568, 0x166088)) // strcpy
@@ -937,7 +937,7 @@ namespace dc::game
                     return;
             }
         L166140:
-            DC_FIELD(OBJ_ANIME_SEQ, word88, call.ram, r[16].uw[0]) = DC_FIELD(EditPartFunction, mapFlag, call.ram, r[17].uw[0]);
+            DC_FIELD(ObjAnimeSeq, word88, call.ram, r[16].uw[0]) = DC_FIELD(EditPartFunction, mapFlag, call.ram, r[17].uw[0]);
             r[2].ud[0] = 1;
         }
     out:

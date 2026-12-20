@@ -30,7 +30,6 @@ namespace dc::game
         uint64_t get(int32_t v) { return sx(static_cast<uint32_t>(v)); }
         uint32_t &word(const Call &call, uint32_t a) { return *Ptr<uint32_t>{call.ram, a}; }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
-        int16_t sHalf(const Call &call, uint32_t a) { return static_cast<int16_t>(*Ptr<uint16_t>{call.ram, a}); }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         bool lessThan(uint64_t a, int64_t b) { return static_cast<int64_t>(a) < b; }
 
@@ -39,7 +38,6 @@ namespace dc::game
         constexpr uint32_t kPathFormat = 0x29a7e0, kMapDir = 0x1d19af0, kJumpName = 0x1d19b30, kReverbs = 0x269320;
 
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint64_t sbyte(const Call &call, uint32_t a) { return static_cast<uint64_t>(static_cast<int8_t>(byte(call, a))); }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         // An int argument: the word at the address the list holds.
         uint32_t arg(const Call &call, uint32_t args, uint32_t i) { return word(call, word(call, args + 4 * i)); }
@@ -134,7 +132,7 @@ namespace dc::game
             for (;;)
             {
                 r[7].ud[0] = sx(word(call, r[18].uw[0] + (r[16].uw[0] << 2)));
-                r[3].ud[0] = sbyte(call, r[7].uw[0]);
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
                 if (r[3].ud[0] == 0)
                 {
                     r[3].ud[0] = sx(r[17].uw[0] + (r[16].uw[0] << 6));
@@ -225,7 +223,7 @@ namespace dc::game
             else
                 r[16].ud[0] = sx(r[3].uw[0] + 0xdd10);
             r[7].ud[0] = sx(word(call, r[17].uw[0] + 4));
-            r[3].ud[0] = sbyte(call, r[7].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
             if (r[3].ud[0] == 0)
             {
                 byte(call, r[16].uw[0]) = 0;
@@ -861,11 +859,11 @@ namespace dc::game
                     return;
             entranceNamed:
                 word(call, r[17].uw[0] + 0x44) = r[16].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(sHalf(call, r[18].uw[0] + 4)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 4))));
                 word(call, r[17].uw[0] + 0x48) = r[2].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(sHalf(call, r[18].uw[0] + 6)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 6))));
                 word(call, r[17].uw[0] + 0x4c) = r[2].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(sHalf(call, r[18].uw[0] + 0x10)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x10))));
                 word(call, r[17].uw[0] + 0x5c) = r[2].uw[0];
                 r[16].ud[0] = sx(r[16].uw[0] + 1);
             entranceTest:
@@ -1312,7 +1310,7 @@ namespace dc::game
         r[5].ud[0] = sx(arg(call, r[4].uw[0], 0) * 92);
         r[16].ud[0] = sx((world().editMapInfo + r[5].uw[0]) + 0xdba0);
         r[7].ud[0] = sx(word(call, r[4].uw[0] + 4));
-        r[3].ud[0] = sbyte(call, r[7].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
         if (r[3].ud[0] == 0)
         {
             byte(call, r[16].uw[0]) = 0;
@@ -1430,7 +1428,7 @@ namespace dc::game
         r[5].ud[0] = sx(r[5].uw[0] + 1);
     }
     layoutTest:
-        r[3].ud[0] = sbyte(call, r[7].uw[0] + r[5].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0] + r[5].uw[0])));
         if (r[3].ud[0] != 0)
         {
             if (call.checkpoint(32, 0x175f28))
@@ -1519,7 +1517,7 @@ namespace dc::game
         r[1].ud[0] = 0x14dc0;
         r[17].ud[0] = sx((w.editMapInfo + r[4].uw[0]) + 0x14dc0);
         r[7].ud[0] = sx(word(call, r[18].uw[0] + 4));
-        r[3].ud[0] = sbyte(call, r[7].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
         if (r[3].ud[0] == 0)
         {
             DC_FIELD(MapPartsInfo, names[0].first, call.ram, r[17].uw[0]) = 0;
@@ -1557,7 +1555,7 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             goto done;
         r[7].ud[0] = sx(word(call, r[18].uw[0] + 0x10));
-        r[3].ud[0] = sbyte(call, r[7].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
         if (r[3].ud[0] == 0)
         {
             DC_MEMBER(MapPartsInfo, names[7].first, call.ram, r[17].uw[0] + 0x1c0) = 0;
@@ -1662,7 +1660,7 @@ namespace dc::game
     }
     slot:
         r[5].ud[0] = sx(r[17].uw[0] + (r[4].uw[0] << 1));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(sHalf(call, r[5].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[5].uw[0]))));
         if (sd(r[3].ud[0]) <= 0)
         {
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.editMapObjAnimes)));
@@ -1735,7 +1733,7 @@ namespace dc::game
         r[3].ud[0] = get(w.editMapJumpTarget);
         DC_FIELD(EdEventPoint, target, call.ram, r[16].uw[0]) = r[3].uw[0];
         DC_FIELD(EdEventPoint, side, call.ram, r[16].uw[0]) = 0;
-        r[4].ud[0] = sbyte(call, r[19].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
         const uint64_t side = r[4].ud[0];
         if ((r[3].ud[0] = 0x4c, side == 0x4c) || (r[3].ud[0] = 0x6c, side == 0x6c))
         {
@@ -1768,7 +1766,7 @@ namespace dc::game
     }
     slot:
         r[5].ud[0] = sx(r[17].uw[0] + (r[4].uw[0] << 1));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(sHalf(call, r[5].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[5].uw[0]))));
         if (sd(r[3].ud[0]) <= 0)
         {
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.editMapEntrances)));
@@ -1856,7 +1854,7 @@ namespace dc::game
         goto slotTest;
     slot:
         r[5].ud[0] = sx(r[16].uw[0] + (r[4].uw[0] << 1));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(sHalf(call, r[5].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[5].uw[0]))));
         if (sd(r[3].ud[0]) <= 0)
         {
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.editMapEntrances)));
@@ -2130,7 +2128,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = sx(kReverbs + r[3].uw[0]);
             r[4].ud[0] = sx(word(call, r[2].uw[0]));
-            r[2].ud[0] = sbyte(call, r[4].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0])));
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, stage == 0 ? 0x177108 : 0x177178))

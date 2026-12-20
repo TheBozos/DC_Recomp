@@ -45,20 +45,20 @@ def layouts():
         for f in re.finditer(r'uint(8|16|32|64)_t (\w+); // \+ 0x([0-9A-Fa-f]+)', m.group(2)):
             fields[int(f.group(3), 16)] = (f.group(2), int(f.group(1)) // 8)
         # an array of words (`uint32_t counts[8]; // + 0x40`): its elements, `counts[3]`
-        for f in re.finditer(r'uint(8|16|32|64)_t (\w+)\[(\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2)):
+        for f in re.finditer(r'uint(8|16|32|64)_t (\w+)\[(0x[0-9A-Fa-f]+|\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2)):
             w = int(f.group(1)) // 8
-            for k in range(int(f.group(3))):
+            for k in range(int(f.group(3), 0)):
                 fields[int(f.group(4), 16) + k * w] = (f'{f.group(2)}[{k}]', w)
         size = re.search(r'static_assert\(sizeof\(' + m.group(1) + r'\) == 0x([0-9A-Fa-f]+)\)', text)
         out[m.group(1)] = (int(size.group(1), 16) if size else None, fields)
     # a view's member that is another view's object (`CCharacter chara; // + 0x10`, `CCharacter charas[8]; // + 0x11C0`):
     # that view's members, at their offsets inside it, named through it (`chara.vtable`, `charas[2].posX`)
     for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
-        for f in re.finditer(r'^\s+(\w+) (\w+)(?:\[(\d+)\])?; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
+        for f in re.finditer(r'^\s+(\w+) (\w+)(?:\[(0x[0-9A-Fa-f]+|\d+)\])?; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
             sub = out.get(f.group(1))
             if not sub or not sub[0] or f.group(1).startswith('uint'):
                 continue
-            at, n = int(f.group(4), 16), int(f.group(3) or 1)
+            at, n = int(f.group(4), 16), int(f.group(3) or '1', 0)
             for k in range(n):
                 name = f'{f.group(2)}[{k}]' if f.group(3) else f.group(2)
                 for so, (sf, w) in sub[1].items():
@@ -72,14 +72,14 @@ def arrays(types):
     text = open(RECORDS, encoding='utf-8').read()
     out = {}
     for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
-        for f in re.finditer(r'^\s+(\w+) (\w+)\[(\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
+        for f in re.finditer(r'^\s+(\w+) (\w+)\[(0x[0-9A-Fa-f]+|\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
             sub = types.get(f.group(1))
             w = re.match(r'^uint(8|16|32|64)_t$', f.group(1))
             if w:  # an array of words: its element type is the word
-                out.setdefault(m.group(1), []).append((int(f.group(4), 16), int(w.group(1)) // 8, int(f.group(3)),
+                out.setdefault(m.group(1), []).append((int(f.group(4), 16), int(w.group(1)) // 8, int(f.group(3), 0),
                                                        f.group(1), f.group(2)))
             elif sub and sub[0]:
-                out.setdefault(m.group(1), []).append((int(f.group(4), 16), sub[0], int(f.group(3)), f.group(1),
+                out.setdefault(m.group(1), []).append((int(f.group(4), 16), sub[0], int(f.group(3), 0), f.group(1),
                                                        f.group(2)))
     return out
 
@@ -223,7 +223,7 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
 
 
 # The original's name (in the mangled names) for a type records.h names otherwise.
-ALIAS = {'CRect<i>': 'IntRect', 'CBox3<f>': 'Box3', 'MENU_ITEMDATA': 'WeaponHave', 'ED_EVENT_POINT': 'EdEventPoint', 'EDIT_OBJECT_TIMER': 'EditObjectTimer', 'CDataAlloc2<1>': 'CDataAlloc2', 'CVector3<f>': 'FVector3', 'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CEditPartsInfo': 'EditPartsInfo', 'EDITPARTS_INFO': 'EditPartRecord', 'CUserStatus': 'CDngStatusData', 'CDungeonMap': 'DngMap',
+ALIAS = {'CRect<i>': 'IntRect', 'OBJ_ANIME_SEQ': 'ObjAnimeSeq', 'SV_CONFIG_SYS': 'SvConfigSys', 'BUILD_MAP_INFO': 'BuildMapCell', 'CBox3<f>': 'Box3', 'MENU_ITEMDATA': 'WeaponHave', 'ED_EVENT_POINT': 'EdEventPoint', 'EDIT_OBJECT_TIMER': 'EditObjectTimer', 'CDataAlloc2<1>': 'CDataAlloc2', 'CVector3<f>': 'FVector3', 'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CEditPartsInfo': 'EditPartsInfo', 'EDITPARTS_INFO': 'EditPartRecord', 'CUserStatus': 'CDngStatusData', 'CDungeonMap': 'DngMap',
          'CFrameAttr': 'FrameAttributes', 'CSCRIPT_COMMAND': 'ScriptCommand', 'CSHOT_EFFECT': 'CShotEffect', 'CSHOT_MACHINGUN': 'CShotMachinegun', 'CSHOT': 'CShot', 'ITEM_INFO': 'ItemInfo',
          'DATA_HEADER': 'DataFileHeader', 'DATA_HEADER_READ': 'DataFileRecord', 'EDITPARTS_INFO': 'EditPartRecord',
          'EDIT_CHIP_ATTACH_DATA': 'EditChipAttachment', 'EDIT_EFFECT_INFO': 'EditEffectInfo',

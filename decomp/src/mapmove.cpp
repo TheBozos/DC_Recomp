@@ -27,14 +27,6 @@ namespace dc::game
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        uint64_t shalf(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, a))));
-        }
-        uint64_t sbyte(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, a}));
-        }
 
         // The move screen's work (0x1D9EDB0..0x1D9EDCC) is the typed record world().menuMove (world.h: MenuMove).
         constexpr uint32_t kMes = 0x1da3b10, kPad = 0x1cbc540, kTextures = 0x1c75870;
@@ -359,7 +351,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[4].uw[0] << 1);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(0x2935a0u + r[3].uw[0]);
-        r[16].ud[0] = shalf(call, r[2].uw[0]);
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
         r[2].ud[0] = sd(r[16].ud[0]) < 200 ? 1 : 0;
         if (r[2].ud[0] == 0)
             r[16].ud[0] = sx(r[16].uw[0] - 200);
@@ -467,7 +459,7 @@ namespace dc::game
         visited:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = sbyte(call, (r[17].uw[0] + call.sp()) + 0x30);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[17].uw[0] + call.sp()) + 0x30)));
                 r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                     r[16] = r[2];
@@ -482,7 +474,7 @@ namespace dc::game
         }
         r[3].ud[0] = sx(call.sp() + 0x88);
         f[0] = gpWord(call, -0x7728);
-        r[2].ud[0] = shalf(call, call.gpRelative(-0x7724));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7724))));
         word(call, r[3].uw[0]) = f[0];
         half(call, r[3].uw[0] + 4) = static_cast<uint16_t>(r[2].uw[0]);
         r[17].ud[0] = 1;
@@ -495,7 +487,7 @@ namespace dc::game
         quested:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = sbyte(call, (r[17].uw[0] + call.sp()) + 0x87);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[17].uw[0] + call.sp()) + 0x87)));
                 r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                     r[16] = r[2];

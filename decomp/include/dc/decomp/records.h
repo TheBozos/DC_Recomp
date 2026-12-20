@@ -1685,8 +1685,10 @@ namespace dc::decomp
         uint16_t eventFlag; // + 0x19A: the Atla event flag (half; Get/SetMenuAtraEventFlag)
         uint8_t gap19C[0x8];
         uint32_t savedMesBuff; // + 0x1A4: the message window's buffer before the menu (restored by ExitAtoraSelect)
-        uint8_t gap1A8[0x4];
+        uint16_t half1A8; // + 0x1A8: cleared when the menu's background file starts loading (LoadFileBG in InitMenuAtora1)
+        uint8_t gap1AA[0x2];
     };
+    static_assert(offsetof(MenuAtoraSel, half1A8) == 0x1A8);
     static_assert(sizeof(MenuAtoraSel) == 0x1AC);
     static_assert(offsetof(MenuAtoraSel, page) == 0x0);
     static_assert(offsetof(MenuAtoraSel, mode) == 0x4);
@@ -3652,18 +3654,21 @@ namespace dc::decomp
     // The map objects' animation sequences (OBJ_ANIME_SEQ, 144 bytes; src/objanime.cpp plays them: the value at + 0x50 applied to the frame at + 0x60): the opening's windmill (2), door and torches (12), in the title overlay: a typed view.
     struct ObjAnimeSeq
     {
-        uint8_t gap000[0x10];
-        uint32_t type; // + 0x10: the sequence's type: 0 a rotation, 1 the position, 2 the scale, 3 the matrix vector (< 0 off)
-        uint32_t mode; // + 0x14: how the value moves (0 by speed, 1 wrapping, 2 bouncing, 3 to the end, 4..7 random)
+        uint8_t frameName; // + 0x00: the animated frame's name's first byte (a C string, strcpy'd from EPARTS_FUNC_DATA + 0x30; InitObjAnime looks it up with CFrame::SearchFrame; empty: none)
+        uint8_t gap001[0xF];
+        uint32_t type; // + 0x10: the sequence's type: 0 a rotation, 1 the position, 2 the scale, 3 the matrix vector (< 0 off; -1 from Initialize)
+        uint32_t mode; // + 0x14: how the value moves (0 by speed, 1 wrapping, 2 bouncing, 3 to the end, 4..7 random; InitObjAnime: the parts function data's + 0x44 as an int)
         uint8_t gap018[0x8];
         uint32_t start[4]; // + 0x20: the start (float bits): x, y, z (w unused; the axes indexed by 4 each)
         uint32_t end[4]; // + 0x30: the end (float bits): x, y, z (w unused; the axes indexed by 4 each)
         uint32_t speed[4]; // + 0x40: the speed per frame (float bits): x, y, z (w unused; the axes indexed by 4 each)
         uint32_t value[4]; // + 0x50: the value now (float bits; moved from the start toward the end by the mode, applied to the frames): x, y, z (w unused; the axes indexed by 4 each)
         uint32_t frames[10]; // + 0x60: the frames it moves (CFrame pointers; 0 none): the first's position, scale and rotation go to the others
-        uint8_t gap088[0x8];
+        uint32_t word88; // + 0x88: InitObjAnime copies a parts function's map flag here (EPARTS_FUNC_DATA + 0x24; 0 from Initialize); MainEditMode reads it
+        uint8_t gap08C[0x4];
     };
     static_assert(sizeof(ObjAnimeSeq) == 0x90);
+    static_assert(offsetof(ObjAnimeSeq, frameName) == 0x0);
     static_assert(offsetof(ObjAnimeSeq, type) == 0x10);
     static_assert(offsetof(ObjAnimeSeq, mode) == 0x14);
     static_assert(offsetof(ObjAnimeSeq, start) == 0x20);
@@ -3671,6 +3676,7 @@ namespace dc::decomp
     static_assert(offsetof(ObjAnimeSeq, speed) == 0x40);
     static_assert(offsetof(ObjAnimeSeq, value) == 0x50);
     static_assert(offsetof(ObjAnimeSeq, frames) == 0x60);
+    static_assert(offsetof(ObjAnimeSeq, word88) == 0x88);
     // the opening's windmill, its two sequences
     constexpr uint32_t kOpFuusya = 0x1E2A200; // 2 of them, in the title overlay
     inline ObjAnimeSeq &opFuusya(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpFuusya + i * 0x90}; }
@@ -10153,6 +10159,34 @@ namespace dc::decomp
     static_assert(offsetof(SaveElemData, chips) == 0x0);
     // </view SaveElemData>
 
+    // <view SaveCharaName>
+    // A character's name in the save data (64 bytes: CSaveData's six, GetCharaName; the name entry edits one through
+    // its pointer, world: nameEnterName, a character code per half).
+    struct SaveCharaName
+    {
+        uint16_t text[32]; // + 0x00: the name's characters (the font's codes; 0 ends it)
+    };
+    static_assert(sizeof(SaveCharaName) == 0x40);
+    static_assert(offsetof(SaveCharaName, text) == 0x0);
+    // </view SaveCharaName>
+
+    // <view CStockItem>
+    // The stock (CStockItem, 0x21C0 bytes: the save data's + 0xE0A8, CSaveData::GetStockItem; src/stockitem.cpp): the
+    // items, the weapons and the attachments kept, each at a place (SearchSpace, SetItemToPos, SetWepToPos, ...).
+    struct CStockItem
+    {
+        uint16_t items[60]; // + 0x00: the items kept (item numbers, 132..255 a kept one: SearchSpace; GetItemInfo, SetItemToPos swap them)
+        uint16_t counts[60]; // + 0x78: how many of each (the same places)
+        WeaponHave weapons[30]; // + 0xF0: the weapons kept (WEAPON_HAVE; its item number 257 or more a kept one: SearchSpace; SetWepToPos, GetWeaponInfo copy them)
+        AttachList attachments[30]; // + 0x1E00: the attachments kept (ATTACH_LIST; its item number 81 or more a kept one; SetAttachToPos, GetAttachInfo)
+    };
+    static_assert(sizeof(CStockItem) == 0x21C0);
+    static_assert(offsetof(CStockItem, items) == 0x0);
+    static_assert(offsetof(CStockItem, counts) == 0x78);
+    static_assert(offsetof(CStockItem, weapons) == 0xF0);
+    static_assert(offsetof(CStockItem, attachments) == 0x1E00);
+    // </view CStockItem>
+
     // <view CSaveData>
     // The save data (CSaveData, 0x131C0 bytes: the configuration, the names, the time of day, play time, day count, fishing points and ranks, the menu cursor, the towns' Georamas, the Atla chips, the dungeon status, the stock, the game and map flags; src/csavedata.cpp): a typed view.
     struct CSaveData
@@ -10173,7 +10207,7 @@ namespace dc::decomp
         uint32_t config15; // + 0x3C: config entry 15: the minimap mode (an array of 18 config ints at +0x00; ConvertConfig fills it from dngStatus.minimapMode, + 0x9748; InvertConfig writes it back)
         uint32_t configCursorPos; // + 0x40: config entry 16: the menu cursor's position (the int16 at +0x650)
         uint32_t cardSlot; // + 0x44: config entry 17: the memory card slot of the save (the save menu's slot; McAccess.savedSlot)
-        uint8_t charaNames[0x180]; // + 0x48: the characters' names (64 bytes each, 6 of them: GetCharaName)
+        SaveCharaName charaNames[6]; // + 0x48: the characters' names (GetCharaName)
         uint32_t mapNo; // + 0x1C8: the map in play saved (main copies mapNo into it; TitleLoop's continue jumps to it, MapJump)
         uint32_t word1CC; // + 0x1CC: used by Initialize (-1 there)
         uint32_t nowTime; // + 0x1D0: the time of day (float bits; wraps at 12; AddNowTime turns the day when it passes 8.5)
@@ -10189,7 +10223,7 @@ namespace dc::decomp
         uint8_t gap5314[0xF8];
         CDngStatusData dngStatus; // + 0x540C: the dungeon status (GetDngStatus; CUserStatus)
         uint8_t gapDF2C[0x17C];
-        uint8_t stock[0x21C0]; // + 0xE0A8: the stock (CStockItem: GetStockItem, + 0x60B0 + 0x7FF8)
+        CStockItem stock; // + 0xE0A8: the stock (GetStockItem, + 0x60B0 + 0x7FF8)
         uint32_t gameFlags[256]; // + 0x10268: the game flags (bits: GetGameFlag, SetGameFlag; 8192 of them)
         uint32_t gameIntFlags[32]; // + 0x10668: the int flags (GetGameIntFlag, SetGameIntFlag)
         uint32_t mapFlags[1280]; // + 0x106E8: the maps' flags (80 maps x 16 words of bits: GetMapFlag, SetMapFlag)
@@ -10952,27 +10986,6 @@ namespace dc::decomp
     static_assert(offsetof(MenuClsMes, glyphBuf) == 0x18);
     static_assert(offsetof(MenuClsMes, clsMes) == 0x1C);
     // </view MenuClsMes>
-
-    // <view OBJ_ANIME_SEQ>
-    // An animated object's sequence (OBJ_ANIME_SEQ, 144 bytes: a value moved each frame and applied to a frame as its rotation, position, scale or matrix vector; the opening's windmill, door and torches; src/objanime.cpp): a typed view.
-    struct OBJ_ANIME_SEQ
-    {
-        uint8_t frameName; // + 0x00: the animated frame's name's first byte (a C string at + 0x00, strcpy'd from EPARTS_FUNC_DATA + 0x30; InitObjAnime looks it up with CFrame::SearchFrame, empty: the frame given is used)
-        uint8_t gap001[0xF];
-        uint32_t type; // + 0x10: the sequence's type: 0 a rotation, 1 the position, 2 the scale, 3 the matrix vector (-1 from Initialize: off)
-        uint32_t word14; // + 0x14: set by InitObjAnime (the EPARTS_FUNC_DATA one) to that data's + 0x44 converted to an int; used by InitObjAnime
-        uint8_t gap018[0x48];
-        uint32_t frame0; // + 0x60: the first of 10 animated CFrame pointers (+ 0x60..+ 0x84; InitObjAnime clears them and sets the first; it returns 0 and ObjAnimePlay skips while it is 0)
-        uint8_t gap064[0x24];
-        uint32_t word88; // + 0x88: used by Initialize (cleared); InitObjAnime with a parts function's data (EPARTS_FUNC_DATA) copies that data's + 0x24 here; ObjAnimePlay does not read it
-    };
-    static_assert(sizeof(OBJ_ANIME_SEQ) == 0x8C);
-    static_assert(offsetof(OBJ_ANIME_SEQ, frameName) == 0x0);
-    static_assert(offsetof(OBJ_ANIME_SEQ, type) == 0x10);
-    static_assert(offsetof(OBJ_ANIME_SEQ, word14) == 0x14);
-    static_assert(offsetof(OBJ_ANIME_SEQ, frame0) == 0x60);
-    static_assert(offsetof(OBJ_ANIME_SEQ, word88) == 0x88);
-    // </view OBJ_ANIME_SEQ>
 
     // <view ShopIconMove>
     // A shop item icon flying to its place (ShopIconMove: the item, its target slot and cell, its screen place, and a copy of its MENU_ITEMDATA (0xF8 bytes) from + 0x14; IconAutoMove moves it a quarter of the way each frame and stores the item on arrival; src/itemshop.cpp): a typed view.

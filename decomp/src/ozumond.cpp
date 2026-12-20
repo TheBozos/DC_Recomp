@@ -419,14 +419,6 @@ namespace dc::game
                            kCopyVector = 0x121830, kDmgCheck = 0x1db9b30, kFlame = 0x1efb2f0;
 
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-        uint64_t sbyte(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, a}));
-        }
-        uint64_t shalf(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, a))));
-        }
         // The action over: its effect, action and running cleared, the action 18 against a monster.
         void over(const Call &call, int reg)
         {

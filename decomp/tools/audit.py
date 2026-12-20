@@ -74,18 +74,18 @@ def members(records_h):
         out.setdefault(t, {})[f] = int(o, 16)
     # an array of words: its elements (`counts[3]`)
     for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
-        for f in re.finditer(r'uint(8|16|32|64)_t (\w+)\[(\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2)):
-            for k in range(int(f.group(3))):
+        for f in re.finditer(r'uint(8|16|32|64)_t (\w+)\[(0x[0-9A-Fa-f]+|\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2)):
+            for k in range(int(f.group(3), 0)):
                 out.setdefault(m.group(1), {})[f'{f.group(2)}[{k}]'] = int(f.group(4), 16) + k * int(f.group(1)) // 8
     # a member that is another view's object: that view's fields through it (`chara.vtable`, `charas[2].posX`)
     sizes = {t: int(s, 16) for t, s in re.findall(r'static_assert\(sizeof\((\w+)\) == 0x([0-9A-Fa-f]+)\)', text)}
     # (in the order records.h defines them, so a view's nested views are flattened before it is)
     for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
-        for f in re.finditer(r'^\s+(\w+) (\w+)(?:\[(\d+)\])?; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
+        for f in re.finditer(r'^\s+(\w+) (\w+)(?:\[(0x[0-9A-Fa-f]+|\d+)\])?; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
             if f.group(1) not in out or f.group(1) not in sizes:
                 continue
             at = int(f.group(4), 16)
-            for k in range(int(f.group(3) or 1)):
+            for k in range(int(f.group(3) or '1', 0)):
                 name = f'{f.group(2)}[{k}]' if f.group(3) else f.group(2)
                 for sf, so in list(out[f.group(1)].items()):
                     out.setdefault(m.group(1), {})[f'{name}.{sf}'] = at + k * sizes[f.group(1)] + so

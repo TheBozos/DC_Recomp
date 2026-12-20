@@ -31,14 +31,6 @@ namespace dc::game
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        uint64_t sbyte(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*Ptr<uint8_t>{call.ram, a})));
-        }
-        uint64_t shalf(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(*Ptr<uint16_t>{call.ram, a})));
-        }
     }
 
     // void DunEnterDraw(): s0 the alpha, s1 the cursor's row y, s2/s3 a corner's width and height, s4 the corners'
@@ -114,11 +106,11 @@ namespace dc::game
         r[16].ud[0] = 0x80;
         r[3] = r[16];
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = shalf(call, kMode);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
         r[2].ud[0] = 1;
         if (r[4].ud[0] == r[2].ud[0])
         {
-            r[2].ud[0] = sbyte(call, kShown);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kShown)));
             if (r[2].ud[0] != 0)
             {
                 r[3].ud[0] = sx(word(call, kFrame));
@@ -134,7 +126,7 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             r[16].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sbyte(call, kShown);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kShown)));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = 3;
@@ -160,7 +152,7 @@ namespace dc::game
                 if (r[1].ud[0] == 0)
                     world().cursorVibeCnt = 0;
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = shalf(call, kMode);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
                 if (r[2].ud[0] == 0)
                 {
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(dEnterMenu(call.ram).cursor)));
@@ -307,7 +299,7 @@ namespace dc::game
     black:
         r[4].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = shalf(call, kMode);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
         r[2].ud[0] = 2;
         if (r[5].ud[0] == r[2].ud[0])
         {
@@ -375,7 +367,7 @@ namespace dc::game
         // A menu byte (r1 its upper half, as the original reads them).
         const auto get = [&](uint32_t a) {
             r[1].ud[0] = 0x1db0000;
-            return sbyte(call, a);
+            return static_cast<uint64_t>(static_cast<int8_t>(byte(call, a)));
         };
         const auto put = [&](uint32_t a, uint64_t v) {
             r[1].ud[0] = 0x1db0000;
@@ -421,7 +413,7 @@ namespace dc::game
         call.open(0x70, saves);
         r[16].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = shalf(call, kMode);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
         if (r[3].ud[0] != 0)
         {
             r[2].ud[0] = 2;
@@ -812,7 +804,7 @@ namespace dc::game
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto dungeon = [&] {
             r[1].ud[0] = 0x1db0000;
-            return sbyte(call, kDungeon);
+            return static_cast<uint64_t>(static_cast<int8_t>(byte(call, kDungeon)));
         };
         switch (call.from)
         {
@@ -955,7 +947,7 @@ namespace dc::game
     offsets:
         r[4].ud[0] = sx(((r[2].uw[0] << 3) - r[2].uw[0]) + call.sp());
         r[3].ud[0] = dungeon();
-        r[3].ud[0] = sbyte(call, (r[3].uw[0] + r[4].uw[0]) + 0x90);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[3].uw[0] + r[4].uw[0]) + 0x90)));
         r[20].ud[0] = sx(r[21].uw[0] + (r[20].uw[0] + r[3].uw[0]));
         local(0x104) = r[19].uw[0];
         r[3].ud[0] = 0x290000;

@@ -28,14 +28,6 @@ namespace dc::game
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
-        uint64_t shalf(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, a))));
-        }
-        uint64_t sbyte(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, a}));
-        }
 
         // The item mode's work: + 0 its mode (a half), + 2 the character, + 0xA the slots' bits, + 0xC the weapon's
         // flag, + 0xE the goods, + 0x10 the attachments, + 0x12 the weapons (halves), + 0x18, + 0x1C, + 0x20 the
@@ -50,9 +42,9 @@ namespace dc::game
         {
             auto &r = call.ctx->r;
             r[1].ud[0] = 0x1da0000;
-            r[4].ud[0] = shalf(call, kItem + 2);
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
             r[5].ud[0] = sx(world().menuUserStatus);
-            r[3].ud[0] = sbyte(call, (r[4].uw[0] + r[5].uw[0]) + 0x4340);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[4].uw[0] + r[5].uw[0]) + 0x4340)));
             r[2].ud[0] = 0xaa8;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx((r[5].uw[0] + r[2].uw[0]) + 0x450c);
@@ -63,8 +55,8 @@ namespace dc::game
                 r[5] = {};
                 return call.callGuest(8, kSetWeaponForMsg, retNone);
             }
-            r[4].ud[0] = shalf(call, r[2].uw[0]);
-            r[5].ud[0] = shalf(call, r[2].uw[0] + 2);
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 2)));
             return call.callGuest(8, kSetWeaponForMsg, ret);
         }
     }
@@ -79,7 +71,7 @@ namespace dc::game
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto addHalf = [&](uint32_t at) {
             r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = shalf(call, at);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, at)));
             r[2].ud[0] = sx(r[2].uw[0] + 1);
             half(call, at) = static_cast<uint16_t>(r[2].uw[0]);
         };
@@ -144,7 +136,7 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(CMenuCursor, screen[0], call.ram, r[16].uw[0]))));
             r[1].ud[0] = 0x1da0000;
             half(call, kItem) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = shalf(call, kItem);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem)));
             if (sd(r[2].ud[0]) < 0 || (r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0) == 0)
             {
                 r[2].ud[0] = 4;
@@ -250,13 +242,13 @@ namespace dc::game
                 r[3].ud[0] = sx(r[5].uw[0] << 1);
                 r[2].ud[0] = 0x1da0000;
                 r[2].ud[0] = sx(kItem + 0xe + r[3].uw[0]);
-                r[2].ud[0] = shalf(call, r[2].uw[0]);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[2].ud[0] = 1;
                     r[3].ud[0] = sx(1u << ((r[5].uw[0] + 1) & 31));
                     r[1].ud[0] = 0x1da0000;
-                    r[2].ud[0] = shalf(call, kItem + 0xa) | r[3].ud[0];
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 0xa))) | r[3].ud[0];
                     half(call, kItem + 0xa) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[5].ud[0] = sx(r[5].uw[0] + 1);
@@ -275,7 +267,7 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 r[3].ud[0] = sx(1u << ((r[5].uw[0] + 1) & 31));
                 r[1].ud[0] = 0x1da0000;
-                r[2].ud[0] = shalf(call, kItem + 0xa) & r[3].ud[0];
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 0xa))) & r[3].ud[0];
                 if (r[2].ud[0] != 0)
                     word(call, kItem + 0x24) = r[5].uw[0];
                 r[5].ud[0] = sx(r[5].uw[0] - 1);
@@ -474,7 +466,7 @@ namespace dc::game
                 goto out;
         }
         r[1].ud[0] = 0x1da0000;
-        r[16].ud[0] = shalf(call, kItem + 2);
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
         r[2].ud[0] = sx(world().menuUserStatus);
         r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[2].uw[0]))));
         if (down(5, 0x202da4))
@@ -483,8 +475,8 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1da0000;
-            half(call, kItem + 2) = static_cast<uint16_t>(static_cast<uint32_t>(shalf(call, kItem + 2)) - 1);
-            r[2].ud[0] = shalf(call, kItem + 2);
+            half(call, kItem + 2) = static_cast<uint16_t>(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)))) - 1);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
             if (sd(r[2].ud[0]) < 0)
             {
                 r[2].ud[0] = sx(r[17].uw[0] - 1);
@@ -497,9 +489,9 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1da0000;
-            half(call, kItem + 2) = static_cast<uint16_t>(static_cast<uint32_t>(shalf(call, kItem + 2)) + 1);
+            half(call, kItem + 2) = static_cast<uint16_t>(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)))) + 1);
             r[4].ud[0] = sx(r[17].uw[0] - 1);
-            r[3].ud[0] = shalf(call, kItem + 2);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
             r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
@@ -508,10 +500,10 @@ namespace dc::game
             }
         }
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = shalf(call, kItem + 2);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
         if (r[16].ud[0] == r[4].ud[0])
             goto out;
-        r[3].ud[0] = sbyte(call, world().menuUserStatus + 5);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, world().menuUserStatus + 5)));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -526,7 +518,7 @@ namespace dc::game
             return;
     broken:
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = shalf(call, kItem + 2);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
         r[4].ud[0] = sx(w.itemMenuBuffer);
         r[6] = {};
         if (call.callGuest(8, kStartLoadCharaMds, 0x202e80)) // StartLoadCharaMDS
@@ -570,7 +562,7 @@ namespace dc::game
         constexpr uint32_t kPrintf = 0x104698, kNextLife = 0x1be900, kSe = 0x22cef0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto flags = [&] { return sx(word(call, r[17].uw[0] + 4)); };
-        const auto kind = [&] { return shalf(call, r[17].uw[0] + 8); };
+        const auto kind = [&] { return static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 8))); };
         const auto ailments = [&]() -> uint32_t & { return word(call, r[18].uw[0]); };
         const auto sext16 = [](uint64_t v) { return static_cast<uint64_t>(static_cast<int64_t>(v << 48) >> 48); };
         // SetNextLife(status, chara, life (r6, set), f12 = rate).
@@ -623,9 +615,9 @@ namespace dc::game
         r[2].ud[0] = sx(local(0xe0));
         r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         local(0x140) = r[3].uw[0] + 0x12;
-        r[30].ud[0] = shalf(call, r[3].uw[0] + 0x12);
+        r[30].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x12)));
         local(0x130) = r[3].uw[0] + 6;
-        r[2].ud[0] = shalf(call, r[3].uw[0] + 6);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 6)));
         local(0xb0) = r[2].uw[0];
         local(0xf0) = r[6].uw[0] << 2;
         r[2].ud[0] = sx(local(0xf0));
@@ -886,10 +878,10 @@ namespace dc::game
                         r[16] = {};
                         goto statusPrint;
                     }
-                    r[2].ud[0] = shalf(call, call.sp() + 0xb0);
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0xb0)));
                     r[3] = r[2];
                     r[2].ud[0] = sx(local(0xe0));
-                    r[4].ud[0] = shalf(call, (r[2].uw[0] + call.sp()) + 0x260);
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[2].uw[0] + call.sp()) + 0x260)));
                     r[2].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                     if (r[2].ud[0] == 0)
                     {
@@ -901,7 +893,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                     r[2].ud[0] = sx(local(0x130));
                     half(call, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                    r[6].ud[0] = shalf(call, r[2].uw[0]);
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
                     r[2].ud[0] = sd(r[6].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                     if (r[2].ud[0] == 0)
                     {

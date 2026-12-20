@@ -1805,7 +1805,7 @@ namespace dc::game
                     r[3].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 3);
                     r[2].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(0x1da8280u + r[3].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x51c));
+                    r[2].ud[0] = sx(DC_MEMBER(McAccess, files[0].used, call.ram, r[2].uw[0] + 0x51c));
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = 0xc;
@@ -1948,7 +1948,7 @@ namespace dc::game
         r[3].ud[0] = sx(((r[4].uw[0] << 3) + r[4].uw[0]) << 2);
         r[2].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(0x1da8280u + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4dc));
+        r[2].ud[0] = sx(DC_MEMBER(McAccess, cards[0].formatted, call.ram, r[2].uw[0] + 0x4dc));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = 0x1db0000;

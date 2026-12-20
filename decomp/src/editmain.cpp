@@ -264,7 +264,7 @@ namespace dc::game
             r[2].ud[0] = sx(r[3].uw[0] + (r[16].uw[0] * 0x90));
             r[1].ud[0] = 0x1a260;
             r[17].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[4].ud[0] = sx(DC_FIELD(OBJ_ANIME_SEQ, word88, call.ram, r[17].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, word88, call.ram, r[17].uw[0]));
             if (sd(r[4].ud[0]) > 0)
             {
                 if (call.callGuest(8, 0x178050, 0x17e0dc)) // EdGetMapFlag

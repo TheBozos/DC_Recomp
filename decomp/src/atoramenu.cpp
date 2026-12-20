@@ -265,19 +265,12 @@ namespace dc::game
     {
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
 
-        // The Atla menu's record (0x1DA80D0..): its words and halves, r1 its upper half as the original addresses
-        // them. + 0xD0 the page (0 the board, 1 the tips), + 0xD4 the mode, + 0xDC the village, + 0xDE the part,
-        // + 0xE0 the list's y, + 0xE8 the village cursor, + 0xF0 the row, + 0x110 the village's elements,
-        // + 0x25C the step, + 0x260 its frames.
-        uint32_t &atoraWord(const Call &call, uint32_t off)
+        // The Atla menu's record (MenuAtoraSel at 0x1DA80D0), with r1 at its upper half (0x1DB0000) as the original
+        // addresses it.
+        MenuAtoraSel &atora(const Call &call)
         {
             call.ctx->r[1].ud[0] = 0x1db0000;
-            return word(call, 0x1da8000 + off);
-        }
-        uint16_t &atoraHalf(const Call &call, uint32_t off)
-        {
-            call.ctx->r[1].ud[0] = 0x1db0000;
-            return half(call, 0x1da8000 + off);
+            return menuAtoraSel(call.ram);
         }
         constexpr uint32_t kSearchAtora = 0x218470, kFptosi = 0x1110b0, kMakeMesWin = 0x150550;
     }
@@ -325,8 +318,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x80, saves);
-        atoraHalf(call, 0xdc) = static_cast<uint16_t>(r[4].uw[0]);
-        r[16].ud[0] = sh(atoraHalf(call, 0xdc));
+        atora(call).village = static_cast<uint16_t>(r[4].uw[0]);
+        r[16].ud[0] = sh(atora(call).village);
         r[2].ud[0] = sx(w.atoraSelectLoaded);
         if (r[2].ud[0] != 0)
             goto info;
@@ -364,8 +357,8 @@ namespace dc::game
         if (call.callGuest(8, 0x13eab0, 0x21a4d8)) // LoadFileBG
             return;
     reading:
-        atoraHalf(call, 0x278) = 0;
-        r[3].ud[0] = sx(atoraWord(call, 0xd4));
+        atora(call).half1A8 = 0;
+        r[3].ud[0] = sx(atora(call).mode);
         r[2].ud[0] = 2;
         if (r[3].ud[0] != r[2].ud[0])
         {
@@ -373,7 +366,7 @@ namespace dc::game
             if (r[3].ud[0] != r[2].ud[0])
                 goto saved;
         }
-        r[3].ud[0] = sh(atoraHalf(call, 0xdc));
+        r[3].ud[0] = sh(atora(call).village);
         r[2].ud[0] = sx(world().mapNo);
         if (r[3].ud[0] == r[2].ud[0])
         {
@@ -386,7 +379,7 @@ namespace dc::game
         r[2].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(0x1da6aa0);
         w.edPartsInfo = r[2].uw[0];
-        r[5].ud[0] = sh(atoraHalf(call, 0xdc));
+        r[5].ud[0] = sh(atora(call).village);
         r[4].ud[0] = sx(w.edPartsInfo);
         r[6].ud[0] = sx(world().saveDataPtr);
         r[7].ud[0] = 1;
@@ -398,7 +391,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1581a0, 0x21a560)) // CSaveData::GetElemData
             return;
     elements:
-        atoraWord(call, 0x110) = r[2].uw[0];
+        atora(call).tipList = r[2].uw[0];
         r[4].ud[0] = sx(w.edPartsInfo);
         r[5].ud[0] = sx(0xffffffff);
         if (call.callGuest(8, 0x19a180, 0x21a578)) // CEditPartsInfo::GetNextPartsNum
@@ -408,39 +401,39 @@ namespace dc::game
         if (call.callGuest(8, 0x21a060, 0x21a584)) // AtoraTipInfoInit
             return;
     tips:
-        r[4].ud[0] = sh(atoraHalf(call, 0xdc));
+        r[4].ud[0] = sh(atora(call).village);
         if (call.callGuest(8, 0x218780, 0x21a594)) // AtraBoardMaxNum
             return;
     boardMax:
-        r[3].ud[0] = sh(atoraHalf(call, 0xde));
+        r[3].ud[0] = sh(atora(call).part);
         r[2].ud[0] = sx(r[2].uw[0] - 1);
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
-            atoraHalf(call, 0xde) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4].ud[0] = sh(atoraHalf(call, 0xde));
+            atora(call).part = static_cast<uint16_t>(r[2].uw[0]);
+        r[4].ud[0] = sh(atora(call).part);
         if (call.callGuest(8, kSearchAtora, 0x21a5c4)) // SearchAtoraInfo
             return;
     searched:
-        r[3].ud[0] = sx(atoraWord(call, 0xd0));
+        r[3].ud[0] = sx(atora(call).page);
         if (r[3].ud[0] == 0)
         {
             if (r[2].ud[0] == 0)
-                atoraWord(call, 0xf0) = 0;
+                atora(call).row = 0;
             else
             {
-                r[3].ud[0] = sx(atoraWord(call, 0xf0));
+                r[3].ud[0] = sx(atora(call).row);
                 if (sd(r[3].ud[0]) > 0)
                 {
                     r[3].ud[0] = sx(r[3].uw[0] << 5);
                     r[2].ud[0] = sx(word(call, (r[3].uw[0] + r[2].uw[0]) + 4));
                     if (sd(r[2].ud[0]) < 0)
-                        atoraWord(call, 0xf0) = 0;
+                        atora(call).row = 0;
                 }
             }
         }
         r[2].ud[0] = 0x43020000; // 130
         f[1] = r[2].uw[0];
-        r[2].ud[0] = sh(atoraHalf(call, 0xde));
+        r[2].ud[0] = sh(atora(call).part);
         f[1] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[2].uw[0]));
         r[2].ud[0] = 0x43120000; // 146
         f[0] = r[2].uw[0];
@@ -448,27 +441,27 @@ namespace dc::game
         if (call.callGuest(8, kFptosi, 0x21a650))
             return;
     listY:
-        atoraWord(call, 0xe0) = r[2].uw[0];
+        atora(call).listY = r[2].uw[0];
         r[1].ud[0] = 0 < sd(r[16].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
             r[3].ud[0] = 0x42180000; // 38
-            atoraWord(call, 0x250) = r[3].uw[0];
+            atora(call).vibeX = r[3].uw[0];
             r[3].ud[0] = 0x432f0000; // 175
-            atoraWord(call, 0x254) = r[3].uw[0];
+            atora(call).vibeY = r[3].uw[0];
         }
         else
         {
             // The cursor by the row: x 334 + 58 x (row mod 4), y 118 + 50 x (row / 4 - the top, 0..3).
-            r[3].ud[0] = sx(atoraWord(call, 0xf0));
+            r[3].ud[0] = sx(atora(call).row);
             r[6].ud[0] = r[3].ud[0] & 3;
             if (sd(r[3].ud[0]) < 0 && r[6].ud[0] != 0)
                 r[6].ud[0] = sx(r[6].uw[0] - 4);
             f[0] = bozo::ps2f::fromInt((((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[6].uw[0]) << 1) + 0x14e);
-            atoraWord(call, 0x250) = f[0];
-            r[3].ud[0] = sx(atoraWord(call, 0xf0));
+            atora(call).vibeX = f[0];
+            r[3].ud[0] = sx(atora(call).row);
             r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 2));
-            r[3].ud[0] = sx(atoraWord(call, 0xfc));
+            r[3].ud[0] = sx(atora(call).boardScroll);
             r[6].ud[0] = sx(r[6].uw[0] - r[3].uw[0]);
             if (sd(r[6].ud[0]) < 0)
                 r[6] = {};
@@ -478,14 +471,14 @@ namespace dc::game
             r[6].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
             r[3].ud[0] = sx(((r[6].uw[0] + (r[6].uw[0] << 2)) << 1) + 0x76);
             f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-            atoraWord(call, 0x254) = f[0];
+            atora(call).vibeY = f[0];
         }
         if (sd(r[16].ud[0]) <= 0)
             goto out;
         // The three parts after the chosen one: their message numbers and the y of the first.
-        r[2].ud[0] = sh(atoraHalf(call, 0xde));
+        r[2].ud[0] = sh(atora(call).part);
         r[16].ud[0] = sx(r[2].uw[0] - 1);
-        r[2].ud[0] = sx(atoraWord(call, 0xe0));
+        r[2].ud[0] = sx(atora(call).listY);
         f[2] = bozo::ps2f::fromInt(r[2].uw[0] + 0x50);
         r[2].ud[0] = 0x43020000;
         f[1] = r[2].uw[0];
@@ -511,7 +504,7 @@ namespace dc::game
             }
             else
             {
-                r[6].ud[0] = sh(atoraHalf(call, 0xdc));
+                r[6].ud[0] = sh(atora(call).village);
                 r[6].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
                 r[3].ud[0] = sx(((r[6].uw[0] + (r[6].uw[0] << 2)) << 3) + 0x3e8);
                 r[6].ud[0] = sx(word(call, r[2].uw[0]) + r[3].uw[0]);
@@ -567,8 +560,8 @@ namespace dc::game
         constexpr uint32_t kPad = 0x1cbc540, kDown = 0x12b870, kSe = 0x22cef0, kExit = 0x21a890, kSave = 0x19a2c0,
                            kSndStep = 0x159350, kTipMsgNo = 0x218fa0;
         uint32_t target = 0;
-        const auto step = [&]() -> uint32_t & { return atoraWord(call, 0x25c); };
-        const auto frames = [&]() -> uint32_t & { return atoraWord(call, 0x260); };
+        const auto step = [&]() -> uint32_t & { return atora(call).step; };
+        const auto frames = [&]() -> uint32_t & { return atora(call).frames; };
         const auto padDown = [&](uint32_t button, uint32_t ret) {
             r[2].ud[0] = 0x1cc0000;
             r[4].ud[0] = sx(kPad);
@@ -580,7 +573,7 @@ namespace dc::game
             return call.callGuest(8, kSe, ret); // ComMenuSePlay
         };
         const auto save = [&](uint32_t ret) {
-            r[5].ud[0] = sh(atoraHalf(call, 0xdc));
+            r[5].ud[0] = sh(atora(call).village);
             r[4].ud[0] = sx(w.edPartsInfo);
             r[6].ud[0] = sx(world().saveDataPtr);
             return call.callGuest(8, kSave, ret); // CEditPartsInfo::Save
@@ -718,15 +711,15 @@ namespace dc::game
                         goto mes;
                     chosen:
                         // 3: the fifth village's part: Atla's event; else in mode 2 the part to build.
-                        r[3].ud[0] = sh(atoraHalf(call, 0xdc));
+                        r[3].ud[0] = sh(atora(call).village);
                         r[2].ud[0] = 5;
                         if (r[3].ud[0] != r[2].ud[0])
                         {
-                            r[3].ud[0] = sx(atoraWord(call, 0xd4));
+                            r[3].ud[0] = sx(atora(call).mode);
                             r[2].ud[0] = 2;
                             if (r[3].ud[0] != r[2].ud[0])
                                 goto mes;
-                            r[5].ud[0] = sh(atoraHalf(call, 0xde));
+                            r[5].ud[0] = sh(atora(call).part);
                             r[4].ud[0] = sx(w.edPartsInfo);
                             if (call.callGuest(8, 0x199fd0, 0x21c3f8)) // CEditPartsInfo::GetPartsInfo
                                 return;
@@ -735,10 +728,10 @@ namespace dc::game
                             r[2].ud[0] = 5;
                             r[1].ud[0] = 0x1d20000;
                             world().editMenuStatus.mode = 5;
-                            r[2].ud[0] = sh(atoraHalf(call, 0xde));
+                            r[2].ud[0] = sh(atora(call).part);
                             r[1].ud[0] = 0x1d20000;
                             world().editMenuStatus.atla = r[2].uw[0];
-                            atoraHalf(call, 0x24e) = static_cast<uint16_t>(r[2].uw[0]);
+                            atora(call).choicePart = static_cast<uint16_t>(r[2].uw[0]);
                             if (call.callGuest(8, kExit, 0x21c42c))
                                 return;
                         buildExit:
@@ -796,15 +789,15 @@ namespace dc::game
                             word(call, call.sp() + 0x4c) = f[0];
                             r[2].ud[0] = sx(world().atoraPartsBlock);
                             word(call, call.sp() + 0x4c) = r[2].uw[0];
-                            r[4].ud[0] = sh(atoraHalf(call, 0xde));
+                            r[4].ud[0] = sh(atora(call).part);
                             if (call.callGuest(8, kSearchAtora, 0x21c524))
                                 return;
                         eventPart:
                             r[4].ud[0] = sx(word(call, r[2].uw[0]));
-                            r[2].ud[0] = sh(atoraHalf(call, 0xde));
-                            atoraHalf(call, 0x268) = static_cast<uint16_t>(r[2].uw[0]);
-                            r[2].ud[0] = sh(atoraHalf(call, 0xde));
-                            atoraHalf(call, 0x24e) = static_cast<uint16_t>(r[2].uw[0]);
+                            r[2].ud[0] = sh(atora(call).part);
+                            atora(call).eventPart = static_cast<uint16_t>(r[2].uw[0]);
+                            r[2].ud[0] = sh(atora(call).part);
+                            atora(call).choicePart = static_cast<uint16_t>(r[2].uw[0]);
                             r[5].ud[0] = sx(call.sp() + 0x4c);
                             r[6].ud[0] = sx(world().atoraSelectBuffer);
                             if (call.callGuest(8, 0x232e30, 0x21c558)) // InitEastKingEvent
@@ -821,7 +814,7 @@ namespace dc::game
                                 r[2].ud[0] = 9;
                                 step() = 9;
                                 w.atoraSelectLoaded = 0;
-                                r[4].ud[0] = sh(atoraHalf(call, 0xdc));
+                                r[4].ud[0] = sh(atora(call).village);
                                 if (call.callGuest(8, 0x21a440, 0x21c594)) // InitMenuAtoraSelect
                                     return;
                             eventPage:
@@ -862,7 +855,7 @@ namespace dc::game
                                                     step() = 0;
                                             }
                                         keys:
-                                            r[3].ud[0] = sx(atoraWord(call, 0xd0));
+                                            r[3].ud[0] = sx(atora(call).page);
                                             r[2].ud[0] = 1;
                                             if (r[3].ud[0] == r[2].ud[0])
                                             {
@@ -886,7 +879,7 @@ namespace dc::game
                                         villages:
                                             // R1 / L1 (unless a tip's part is shown): the next / previous village, 3..the last, wrapping.
                                             r[17] = r[2];
-                                            r[18].ud[0] = sx(atoraWord(call, 0xe8));
+                                            r[18].ud[0] = sx(atora(call).boardKind);
                                             if (padDown(0xa, 0x21c6c0))
                                                 return;
                                         nextKey:
@@ -899,14 +892,14 @@ namespace dc::game
                                                         return;
                                                     goto prev;
                                                 }
-                                                r[2].ud[0] = sx(atoraWord(call, 0xe8));
-                                                atoraWord(call, 0xe8) = r[2].uw[0] + 1;
-                                                r[2].ud[0] = sx(atoraWord(call, 0xe8));
+                                                r[2].ud[0] = sx(atora(call).boardKind);
+                                                atora(call).boardKind = r[2].uw[0] + 1;
+                                                r[2].ud[0] = sx(atora(call).boardKind);
                                                 r[1].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                                                 if (r[1].ud[0] != 0)
                                                 {
                                                     r[2].ud[0] = 3;
-                                                    atoraWord(call, 0xe8) = 3;
+                                                    atora(call).boardKind = 3;
                                                 }
                                             }
                                         prev:
@@ -922,15 +915,15 @@ namespace dc::game
                                                         return;
                                                     goto village;
                                                 }
-                                                r[2].ud[0] = sx(atoraWord(call, 0xe8));
-                                                atoraWord(call, 0xe8) = r[2].uw[0] - 1;
-                                                r[2].ud[0] = sx(atoraWord(call, 0xe8));
+                                                r[2].ud[0] = sx(atora(call).boardKind);
+                                                atora(call).boardKind = r[2].uw[0] - 1;
+                                                r[2].ud[0] = sx(atora(call).boardKind);
                                                 r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
                                                 if (r[1].ud[0] != 0)
-                                                    atoraWord(call, 0xe8) = r[17].uw[0];
+                                                    atora(call).boardKind = r[17].uw[0];
                                             }
                                         village:
-                                            r[2].ud[0] = sx(atoraWord(call, 0xe8));
+                                            r[2].ud[0] = sx(atora(call).boardKind);
                                             if (r[18].ud[0] != r[2].ud[0])
                                                 r[16].ud[0] = 0x14;
                                             r[2].ud[0] = 0x64;
@@ -943,7 +936,7 @@ namespace dc::game
                                                     if (r[16].ud[0] != r[2].ud[0])
                                                         goto mes;
                                                     // 10: a part to build: the editor's mode 0 with it.
-                                                    r[4].ud[0] = sh(atoraHalf(call, 0xde));
+                                                    r[4].ud[0] = sh(atora(call).part);
                                                     if (call.callGuest(8, kSearchAtora, 0x21c7e0))
                                                         return;
                                                 build:
@@ -951,8 +944,8 @@ namespace dc::game
                                                     world().editMenuStatus.mode = 0;
                                                     r[1].ud[0] = 0x1d20000;
                                                     world().editMenuStatus.part = word(call, r[2].uw[0]);
-                                                    r[2].ud[0] = sh(atoraHalf(call, 0xde));
-                                                    atoraHalf(call, 0x24e) = static_cast<uint16_t>(r[2].uw[0]);
+                                                    r[2].ud[0] = sh(atora(call).part);
+                                                    atora(call).choicePart = static_cast<uint16_t>(r[2].uw[0]);
                                                     if (call.callGuest(8, kExit, 0x21c80c))
                                                         return;
                                                 buildExited:
@@ -971,28 +964,28 @@ namespace dc::game
                                                 if (save(0x21c85c))
                                                     return;
                                             nextSaved:
-                                                r[2].ud[0] = sh(atoraHalf(call, 0xe8));
+                                                r[2].ud[0] = sh(static_cast<uint16_t>(atora(call).boardKind));
                                                 r[2].ud[0] = sx(r[2].uw[0] - 3);
-                                                atoraHalf(call, 0xdc) = static_cast<uint16_t>(r[2].uw[0]);
+                                                atora(call).village = static_cast<uint16_t>(r[2].uw[0]);
                                                 w.atoraSelectLoaded = 0;
-                                                r[4].ud[0] = sh(atoraHalf(call, 0xdc));
+                                                r[4].ud[0] = sh(atora(call).village);
                                                 if (call.callGuest(8, 0x218780, 0x21c884)) // AtraBoardMaxNum
                                                     return;
                                             nextMax:
-                                                r[3].ud[0] = sh(atoraHalf(call, 0xde));
+                                                r[3].ud[0] = sh(atora(call).part);
                                                 r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                                                 if (r[1].ud[0] == 0)
-                                                    atoraHalf(call, 0xde) = static_cast<uint16_t>(r[2].uw[0]);
-                                                r[2].ud[0] = sh(atoraHalf(call, 0xde));
-                                                atoraHalf(call, 0x24e) = static_cast<uint16_t>(r[2].uw[0]);
-                                                r[4].ud[0] = sh(atoraHalf(call, 0xdc));
+                                                    atora(call).part = static_cast<uint16_t>(r[2].uw[0]);
+                                                r[2].ud[0] = sh(atora(call).part);
+                                                atora(call).choicePart = static_cast<uint16_t>(r[2].uw[0]);
+                                                r[4].ud[0] = sh(atora(call).village);
                                                 if (call.callGuest(8, 0x21a440, 0x21c8c0))
                                                     return;
                                             nextPage:
                                                 r[2].ud[0] = 6;
                                                 step() = 6;
                                                 frames() = 0;
-                                                atoraHalf(call, 0x264) = 0;
+                                                atora(call).plateAlpha = 0;
                                                 if (se(1, 0x21c8e8))
                                                     return;
                                                 goto mes;
@@ -1019,15 +1012,15 @@ namespace dc::game
         // Atla's window: the board's part message (1000 +, -0x314: 212), the tip's (1000 + 200 x village +), none
         // until the textures are in or while the fade in waits.
         r[6] = {};
-        r[3].ud[0] = sx(atoraWord(call, 0xd0));
+        r[3].ud[0] = sx(atora(call).page);
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
         {
             if (r[3].ud[0] != 0)
                 goto shown;
-            r[4].ud[0] = sh(atoraHalf(call, 0xdc));
-            r[5].ud[0] = sh(atoraHalf(call, 0xde));
-            r[6].ud[0] = sx(atoraWord(call, 0xf0));
+            r[4].ud[0] = sh(atora(call).village);
+            r[5].ud[0] = sh(atora(call).part);
+            r[6].ud[0] = sx(atora(call).row);
             if (call.callGuest(8, 0x218da0, 0x21c96c)) // AtoraMsgNoGet
                 return;
         boardMsg:
@@ -1040,11 +1033,11 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(atoraWord(call, 0xf0));
+            r[2].ud[0] = sx(atora(call).row);
             r[3].ud[0] = sx(r[2].uw[0] << 1);
-            r[2].ud[0] = sx(atoraWord(call, 0x110));
+            r[2].ud[0] = sx(atora(call).tipList);
             r[5].ud[0] = sh(half(call, r[2].uw[0] + r[3].uw[0]));
-            r[4].ud[0] = sh(atoraHalf(call, 0xdc));
+            r[4].ud[0] = sh(atora(call).village);
             r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
             r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 3);
             r[17].ud[0] = sx(r[2].uw[0] + 0x3e8);

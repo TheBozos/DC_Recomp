@@ -184,7 +184,7 @@ namespace dc::game
         L2387cc:
             r[3].ud[0] = sx(r[17].uw[0] << 1);
             r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0])));
             r[4].ud[0] = sx(call.sp() + 0x88);
             r[6].ud[0] = sx(call.sp() + 0x98);
             r[7].ud[0] = sx(call.sp() + 0x9c);
@@ -1401,7 +1401,7 @@ namespace dc::game
         {
         L239a90:
             r[2].ud[0] = sx(w.nameEnterName + (r[5].uw[0] << 1));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0])));
             if (r[3].ud[0] == 0)
                 goto L239ab4;
             r[2].ud[0] = 0xe6;
@@ -3718,7 +3718,7 @@ namespace dc::game
                         r[4].ud[0] = 0xe6;
                         r[3].ud[0] = sx(r[2].uw[0] << 1);
                         r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        half(call, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                        DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                         goto L23c3d8;
                     }
                     r[1].ud[0] = sd(r[4].ud[0]) < 52 ? 1 : 0;
@@ -3827,7 +3827,7 @@ namespace dc::game
                 }
                 r[3].ud[0] = sx(r[2].uw[0] << 1);
                 r[5].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
                 r[4].ud[0] = sd(r[2].ud[0]) < 36 ? 1 : 0;
                 if (r[4].ud[0] == 0)
                 {
@@ -3842,9 +3842,9 @@ namespace dc::game
                     if (r[1].ud[0] != 0)
                     {
                     L23bce8:
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
                         r[4].ud[0] = sx(r[4].uw[0] + 0xb);
-                        half(call, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                        DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                         goto L23bd38;
                     }
                 }
@@ -3862,9 +3862,9 @@ namespace dc::game
                     if (r[1].ud[0] != 0)
                     {
                     L23bd2c:
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
                         r[4].ud[0] = sx(r[4].uw[0] - 0xb);
-                        half(call, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                        DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                     }
                 }
             L23bd38:
@@ -3873,7 +3873,7 @@ namespace dc::game
                 {
                     r[5].ud[0] = 0x32;
                     r[4].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                    half(call, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
+                    DC_ELEMENT(SaveCharaName, text, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
                 }
                 else
                 {
@@ -3882,14 +3882,14 @@ namespace dc::game
                     {
                         r[5].ud[0] = 0x44;
                         r[4].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
+                        DC_ELEMENT(SaveCharaName, text, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
                         goto L23be90;
                     }
                     r[4].ud[0] = 0x44;
                     if (r[2].ud[0] == r[4].ud[0])
                     {
                         r[4].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
+                        DC_ELEMENT(SaveCharaName, text, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
                         goto L23be90;
                     }
                     r[4].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
@@ -3921,9 +3921,9 @@ namespace dc::game
                         {
                         L23be00:
                             r[5].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
                             r[4].ud[0] = sx(r[4].uw[0] + 0x32);
-                            half(call, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                            DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                             goto L23be90;
                         }
                     }
@@ -3956,9 +3956,9 @@ namespace dc::game
                         {
                         L23be7c:
                             r[5].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0])));
                             r[4].ud[0] = sx(r[4].uw[0] - 0x32);
-                            half(call, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                            DC_ELEMENT(SaveCharaName, text, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                         }
                     }
                 }
@@ -3970,9 +3970,9 @@ namespace dc::game
                     if (r[1].ud[0] != 0)
                     {
                         r[3].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
                         r[2].ud[0] = sx(r[2].uw[0] + 0x1a);
-                        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                        DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                         goto L23c3d8;
                     }
                 }
@@ -3983,9 +3983,9 @@ namespace dc::game
                     if (r[1].ud[0] != 0)
                     {
                         r[3].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
                         r[2].ud[0] = sx(r[2].uw[0] - 0x1a);
-                        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                        DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                         goto L23c3d8;
                     L23bef8:
                         r[1].ud[0] = 0x1db0000;
@@ -3996,7 +3996,7 @@ namespace dc::game
                         {
                         L23bf0c:
                             r[3].ud[0] = sx(w.nameEnterName + (r[4].uw[0] << 1));
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
                             half(call, r[3].uw[0] - 0x2) = static_cast<uint16_t>(r[2].uw[0]);
                             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
                         L23bf24:
@@ -4020,7 +4020,7 @@ namespace dc::game
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
                             r[3].ud[0] = sx(r[2].uw[0] << 1);
                             r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                            half(call, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                            DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                             goto L23c3d8;
                         }
                         r[1].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
@@ -4038,7 +4038,7 @@ namespace dc::game
                         }
                         r[3].ud[0] = 0xe6;
                         r[2].ud[0] = sx(w.nameEnterName);
-                        half(call, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                        DC_FIELD(SaveCharaName, text[0], call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                         goto L23c3d8;
                     L23bfcc:
                         r[1].ud[0] = 0x1db0000;
@@ -4049,8 +4049,8 @@ namespace dc::game
                         {
                         L23bfe0:
                             r[3].ud[0] = sx(w.nameEnterName + (r[5].uw[0] << 1));
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
-                            half(call, r[3].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
+                            DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0] + 0x2) = static_cast<uint16_t>(r[2].uw[0]);
                             r[5].ud[0] = sx(r[5].uw[0] - 0x1);
                         L23bff8:
                             r[1].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
@@ -4062,7 +4062,7 @@ namespace dc::game
                         r[4].ud[0] = 0xe6;
                         r[3].ud[0] = sx(w.nameEnterName);
                         r[2].ud[0] = sx((r[5].uw[0] << 1) + r[3].uw[0]);
-                        half(call, r[2].uw[0] + 0x2) = static_cast<uint16_t>(r[4].uw[0]);
+                        DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0] + 0x2) = static_cast<uint16_t>(r[4].uw[0]);
                         r[5].ud[0] = 0xa;
                         goto L23c03c;
                         for (;;)
@@ -4071,7 +4071,7 @@ namespace dc::game
                             r[4].ud[0] = 0xe6;
                             r[3].ud[0] = sx(r[5].uw[0] << 1);
                             r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                            half(call, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                            DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                         L23c03c:
                             r[2].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
@@ -4239,11 +4239,11 @@ namespace dc::game
                                         {
                                         L23c290:
                                             r[3].ud[0] = sx(w.nameEnterName + (r[5].uw[0] << 1));
-                                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0])));
                                             if (r[2].ud[0] == 0)
                                             {
                                                 r[2].ud[0] = 0xe6;
-                                                half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                                                DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                                             }
                                             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                                         L23c2b4:
@@ -4259,7 +4259,7 @@ namespace dc::game
                                         L23c2c8:
                                             r[3].ud[0] = sx(r[4].uw[0] << 1);
                                             r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                                            half(call, r[2].uw[0]) = static_cast<uint16_t>(0);
+                                            DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(0);
                                             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
                                         L23c2dc:
                                             r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
@@ -4277,7 +4277,7 @@ namespace dc::game
                                     L23c2fc:
                                         r[3].ud[0] = sx(r[4].uw[0] << 1);
                                         r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-                                        half(call, r[2].uw[0]) = static_cast<uint16_t>(0);
+                                        DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0]) = static_cast<uint16_t>(0);
                                         r[4].ud[0] = sx(r[4].uw[0] + 0x1);
                                     L23c310:
                                         r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;

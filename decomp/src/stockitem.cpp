@@ -81,7 +81,7 @@ namespace dc::game
             {
                 goto L23f6b4;
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + (r[5].uw[0] << 1))));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, r[4].uw[0] + (r[5].uw[0] << 1))));
             r[3].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
@@ -96,14 +96,14 @@ namespace dc::game
         else
         {
             r[3].ud[0] = sx((((r[5].uw[0] << 5) - r[5].uw[0]) << 3) + r[4].uw[0]);
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xf0)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[3].uw[0] + 0xf0)));
             r[3].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
                 r[2] = r[4];
                 goto L23f6b4;
             L23f690:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[5].uw[0] << 5) + r[4].uw[0]) + 0x1e00)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, ((r[5].uw[0] << 5) + r[4].uw[0]) + 0x1e00)));
                 r[1].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
@@ -175,13 +175,13 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[5].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 1));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, r[5].uw[0])));
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
-        half(call, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_ELEMENT(CStockItem, items, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         half(call, r[6].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x78)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, counts, call.ram, r[5].uw[0] + 0x78)));
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
-        half(call, r[5].uw[0] + 0x78) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_ELEMENT(CStockItem, counts, call.ram, r[5].uw[0] + 0x78) = static_cast<uint16_t>(r[3].uw[0]);
         half(call, r[7].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
         return;
     }
@@ -191,9 +191,9 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[4].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 1));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, r[4].uw[0])));
         half(call, r[6].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x78)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, counts, call.ram, r[4].uw[0] + 0x78)));
         half(call, r[7].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         return;
     }
@@ -357,7 +357,7 @@ namespace dc::game
                 {
                 L23f8e4:
                     r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xf0)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0xf0)));
                     if (r[2].ud[0] == r[5].ud[0])
                     {
                         r[16].ud[0] = 1;
@@ -385,7 +385,7 @@ namespace dc::game
                         for (;;)
                         {
                         L23f948:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[3].uw[0] << 5) + r[4].uw[0]) + 0x1e00)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, ((r[3].uw[0] << 5) + r[4].uw[0]) + 0x1e00)));
                             if (r[2].ud[0] == r[5].ud[0])
                             {
                                 r[16].ud[0] = 1;
@@ -413,7 +413,7 @@ namespace dc::game
                         for (;;)
                         {
                         L23f9a4:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + (r[3].uw[0] << 1))));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, r[4].uw[0] + (r[3].uw[0] << 1))));
                             if (r[5].ud[0] == r[2].ud[0])
                             {
                                 r[16].ud[0] = 1;

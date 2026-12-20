@@ -27,10 +27,6 @@ namespace dc::game
         uint64_t &dword(const Call &call, uint32_t a) { return *Ptr<uint64_t>{call.ram, a}; }
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
-        uint64_t shalf(const Call &call, uint32_t a)
-        {
-            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, a))));
-        }
 
         constexpr uint32_t kMemcpy = 0x1033b0, kMemset = 0x103568;
     }
@@ -180,10 +176,10 @@ namespace dc::game
                 r[16].ud[0] = sx(r[16].uw[0] + 1);
                 r[3].ud[0] = sx(local(0xa0));
                 r[5].ud[0] = sx((r[6].uw[0] << 1) + r[3].uw[0]);
-                r[4].ud[0] = shalf(call, r[5].uw[0] + 0xe);
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0xe)));
                 r[7].ud[0] = entry(r[16].ud[0]);
                 half(call, w.itemShopHeld + r[7].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                r[4].ud[0] = shalf(call, r[5].uw[0] + 0xdc);
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0xdc)));
                 word(call, (r[7].uw[0] + w.itemShopHeld) + 4) = r[4].uw[0];
                 half(call, r[5].uw[0] + 0xe) = 0;
                 half(call, r[5].uw[0] + 0xdc) = 0;
@@ -209,7 +205,7 @@ namespace dc::game
             if (r[4].ud[0] == r[3].ud[0])
             {
                 weapon(3);
-                r[4].ud[0] = shalf(call, r[17].uw[0]);
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
                 r[3].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
@@ -290,7 +286,7 @@ namespace dc::game
             {
                 r[3].ud[0] = sx(r[19].uw[0] * 63);
                 r[21].ud[0] = entry(r[19].ud[0]);
-                r[20].ud[0] = shalf(call, world().shopList + r[21].uw[0]);
+                r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, world().shopList + r[21].uw[0])));
                 r[3].ud[0] = sd(r[20].ud[0]) < 81 ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
@@ -314,7 +310,7 @@ namespace dc::game
                                 r[2].ud[0] = sx(local(0xa0));
                                 r[3].ud[0] = sx((r[18].uw[0] << 1) + r[2].uw[0]);
                                 half(call, r[3].uw[0] + 0xe) = static_cast<uint16_t>(r[20].uw[0]);
-                                r[2].ud[0] = shalf(call, (r[21].uw[0] + world().shopList) + 4);
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[21].uw[0] + world().shopList) + 4)));
                                 half(call, r[3].uw[0] + 0xdc) = static_cast<uint16_t>(r[2].uw[0]);
                                 r[23].ud[0] = sx(world().shopItemFlags);
                                 goto boughtClear;
@@ -374,7 +370,7 @@ namespace dc::game
         fill:
             r[3].ud[0] = sx(r[18].uw[0] * 63);
             r[19].ud[0] = entry(r[18].ud[0]);
-            r[3].ud[0] = shalf(call, world().shopList + r[19].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, world().shopList + r[19].uw[0])));
             r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
@@ -392,7 +388,7 @@ namespace dc::game
                 if (call.callGuest(8, kMemcpy, 0x1ed410))
                     return;
             filled:
-                r[4].ud[0] = shalf(call, w.itemShopHeld + r[20].uw[0]);
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, w.itemShopHeld + r[20].uw[0])));
                 r[3].ud[0] = sx(world().shopList + r[19].uw[0]);
                 half(call, r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                 r[17].ud[0] = sx(r[17].uw[0] + 1);
@@ -435,7 +431,7 @@ namespace dc::game
         // CTextureManager::GetTexture(the textures, name, the block).
         const auto texture = [&](uint32_t name, uint32_t ret) {
             r[1].ud[0] = 0x1d90000;
-            r[6].ud[0] = shalf(call, kBlock);
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kBlock)));
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = sx(kTextures);
             r[2].ud[0] = 0x2a0000;
@@ -481,7 +477,7 @@ namespace dc::game
         f[2] = word(call, r[5].uw[0]);
         word(call, r[4].uw[0]) = f[2];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = shalf(call, kBlock);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kBlock)));
         local(0x34) = r[2].uw[0];
         local(0x40) = r[2].uw[0];
         r[4] = {};
@@ -494,7 +490,7 @@ namespace dc::game
     file:
         local(0x3c) = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = shalf(call, kBlock);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kBlock)));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         if (call.callGuest(8, 0x133700, 0x1e7d68)) // CTextureManager::DeleteTextureBlock
@@ -3637,7 +3633,7 @@ namespace dc::game
                     r[3].ud[0] = sx(w.shopBag);
                     r[21].ud[0] = sx(((r[21].uw[0] << 5) - r[21].uw[0]) << 3);
                     r[2].ud[0] = sx(r[21].uw[0] + r[3].uw[0]);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xf0)));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0xf0)));
                     if (call.callGuest(8, 0x1d0dd0, 0x1e9c28)) // GetCommonItemInfo
                         return;
                 L1e9c28:
@@ -9804,7 +9800,7 @@ namespace dc::game
                 r[2].ud[0] = sx((r[8].uw[0] + (r[7].uw[0] << 5)) + 0x28);
                 if (r[2].ud[0] != 0)
                 {
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, attach[0].itemId, call.ram, r[2].uw[0])));
                     r[2].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
                     if (r[2].ud[0] == 0)
                     {

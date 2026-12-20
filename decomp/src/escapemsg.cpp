@@ -364,18 +364,19 @@ namespace dc::game
         if (call.callGuest(8, kDown, 0x20f390)) // CGamePad::Down
             return;
     swapped:
-        if (r[2].ud[0] == 0)
-            goto sounded;
-        r[4].ud[0] = sh(w.escapeChoice);
-        r[3].ud[0] = 2;
-        r[2].ud[0] = 1;
-        if (r[4].ud[0] == 2)
-            w.escapeChoice = 1;
-        else if (r[4].ud[0] == 1)
-            w.escapeChoice = 2;
-        r[4] = {};
-        if (call.callGuest(8, kSePlay, 0x20f3d4)) // ComMenuSePlay
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[4].ud[0] = sh(w.escapeChoice);
+            r[3].ud[0] = 2;
+            r[2].ud[0] = 1;
+            if (r[4].ud[0] == 2)
+                w.escapeChoice = 1;
+            else if (r[4].ud[0] == 1)
+                w.escapeChoice = 2;
+            r[4] = {};
+            if (call.callGuest(8, kSePlay, 0x20f3d4)) // ComMenuSePlay
+                return;
+        }
     sounded:
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(w.escapeChoice)) - 1));
         r[3].ud[0] = sx(w.monsterNameMes);
@@ -400,36 +401,38 @@ namespace dc::game
         if (call.callGuest(8, kDown, 0x20f424))
             return;
     cancelled:
-        if (r[2].ud[0] == 0)
-            goto step;
-        r[4].ud[0] = 2;
-        if (call.callGuest(8, kSePlay, 0x20f438))
-            return;
-        goto step;
-    done:
-        r[2].ud[0] = sh(w.escapeFade);
-        r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
         if (r[2].ud[0] != 0)
+        {
+            r[4].ud[0] = 2;
+            if (call.callGuest(8, kSePlay, 0x20f438))
+                return;
             goto step;
-        r[16].ud[0] = sh(w.escapeChoice);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        if (call.callGuest(8, 0x12b8f0, 0x20f464)) // CGamePad::AutoRepeatOff
-            return;
-    repeatOff:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        if (call.callGuest(8, 0x12b930, 0x20f474)) // CGamePad::MenuModeOff
-            return;
-    menuOff:
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(kItemStep);
-        if (call.callGuest(8, 0x235720, 0x20f484)) // CMenuItemStep::CheckItemVolume
-            return;
-    checked:
-        r[3].ud[0] = sx(w.monsterNameMes);
-        r[2].ud[0] = sx(0xffffffffu);
-        DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = 0xffffffff;
+        done:
+            r[2].ud[0] = sh(w.escapeFade);
+            r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                r[16].ud[0] = sh(w.escapeChoice);
+                r[2].ud[0] = 0x1cc0000;
+                r[4].ud[0] = sx(kPad);
+                if (call.callGuest(8, 0x12b8f0, 0x20f464)) // CGamePad::AutoRepeatOff
+                    return;
+            repeatOff:
+                r[2].ud[0] = 0x1cc0000;
+                r[4].ud[0] = sx(kPad);
+                if (call.callGuest(8, 0x12b930, 0x20f474)) // CGamePad::MenuModeOff
+                    return;
+            menuOff:
+                r[2].ud[0] = 0x1db0000;
+                r[4].ud[0] = sx(kItemStep);
+                if (call.callGuest(8, 0x235720, 0x20f484)) // CMenuItemStep::CheckItemVolume
+                    return;
+            checked:
+                r[3].ud[0] = sx(w.monsterNameMes);
+                r[2].ud[0] = sx(0xffffffffu);
+                DC_FIELD(ClsMes, cursorLine, call.ram, r[3].uw[0]) = 0xffffffff;
+            }
+        }
     step:
         r[2].ud[0] = 0x1db0000;
         r[4].ud[0] = sx(kItemStep);

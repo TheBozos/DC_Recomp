@@ -101,48 +101,50 @@ namespace dc::game
                 goto out;
         }
         r[1].ud[0] = sd(r[17].ud[0]) < 50 ? 1 : 0;
-        if (r[1].ud[0] == 0 || sd(r[17].ud[0]) <= 0)
-            goto smallDrawn;
-        word(call, call.sp() + 0x60) = r[7].uw[0];
-        word(call, call.sp() + 0x64) = r[8].uw[0];
-        r[3].ud[0] = 0xc;
-        word(call, call.sp() + 0x68) = 0xc;
-        word(call, call.sp() + 0x6c) = r[9].uw[0];
-        r[2].ud[0] = sx(r[19].uw[0] + r[5].uw[0]);
-        word(call, call.sp() + 0x50) = r[2].uw[0];
-        r[2].ud[0] = sx(r[18].uw[0] + r[6].uw[0]);
-        word(call, call.sp() + 0x54) = r[2].uw[0];
-        word(call, call.sp() + 0x58) = 0xc;
-        word(call, call.sp() + 0x5c) = r[9].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x218aac)) // DrawMenu2DSprite
-            return;
+        if (!(r[1].ud[0] == 0 || sd(r[17].ud[0]) <= 0))
+        {
+            word(call, call.sp() + 0x60) = r[7].uw[0];
+            word(call, call.sp() + 0x64) = r[8].uw[0];
+            r[3].ud[0] = 0xc;
+            word(call, call.sp() + 0x68) = 0xc;
+            word(call, call.sp() + 0x6c) = r[9].uw[0];
+            r[2].ud[0] = sx(r[19].uw[0] + r[5].uw[0]);
+            word(call, call.sp() + 0x50) = r[2].uw[0];
+            r[2].ud[0] = sx(r[18].uw[0] + r[6].uw[0]);
+            word(call, call.sp() + 0x54) = r[2].uw[0];
+            word(call, call.sp() + 0x58) = 0xc;
+            word(call, call.sp() + 0x5c) = r[9].uw[0];
+            r[4].ud[0] = sx(w.atoraPlateTexture);
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            r[6].ud[0] = sx(call.sp() + 0x60);
+            r[7] = r[16];
+            if (call.callGuest(8, 0x22cf20, 0x218aac)) // DrawMenu2DSprite
+                return;
+        }
     smallDrawn:
         r[3].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto largeDrawn;
-        r[2].ud[0] = 0xdc;
-        word(call, call.sp() + 0x80) = 0xdc;
-        r[2].ud[0] = 0x15a;
-        word(call, call.sp() + 0x84) = 0x15a;
-        r[3].ud[0] = 0x24;
-        word(call, call.sp() + 0x88) = 0x24;
-        r[2].ud[0] = 0x25;
-        word(call, call.sp() + 0x8c) = 0x25;
-        word(call, call.sp() + 0x70) = r[19].uw[0];
-        word(call, call.sp() + 0x74) = r[18].uw[0];
-        word(call, call.sp() + 0x78) = 0x24;
-        r[2].ud[0] = 0x23;
-        word(call, call.sp() + 0x7c) = 0x23;
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        r[6].ud[0] = sx(call.sp() + 0x80);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x218b04)) // DrawMenu2DSprite
-            return;
+        if (r[3].ud[0] == 0)
+        {
+            r[2].ud[0] = 0xdc;
+            word(call, call.sp() + 0x80) = 0xdc;
+            r[2].ud[0] = 0x15a;
+            word(call, call.sp() + 0x84) = 0x15a;
+            r[3].ud[0] = 0x24;
+            word(call, call.sp() + 0x88) = 0x24;
+            r[2].ud[0] = 0x25;
+            word(call, call.sp() + 0x8c) = 0x25;
+            word(call, call.sp() + 0x70) = r[19].uw[0];
+            word(call, call.sp() + 0x74) = r[18].uw[0];
+            word(call, call.sp() + 0x78) = 0x24;
+            r[2].ud[0] = 0x23;
+            word(call, call.sp() + 0x7c) = 0x23;
+            r[4].ud[0] = sx(w.atoraPlateTexture);
+            r[5].ud[0] = sx(call.sp() + 0x70);
+            r[6].ud[0] = sx(call.sp() + 0x80);
+            r[7] = r[16];
+            if (call.callGuest(8, 0x22cf20, 0x218b04)) // DrawMenu2DSprite
+                return;
+        }
     largeDrawn:
         r[3].ud[0] = sx(w.atoraTipFrame + 1);
         w.atoraTipFrame = r[3].uw[0];
@@ -314,18 +316,20 @@ namespace dc::game
     plated:
         r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x18));
         r[1].ud[0] = sd(r[3].ud[0]) > 0 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto bar;
-        town();
-        r[3].ud[0] = 5;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto bar;
-        r[4] = r[16];
-        r[5] = r[21];
-        r[6] = r[20];
-        r[7] = r[19];
-        if (call.callGuest(8, 0x219210, 0x2195e4)) // AtoraPlateDrawHaichiBar
-            return;
+        if (r[1].ud[0] != 0)
+        {
+            town();
+            r[3].ud[0] = 5;
+            if (r[4].ud[0] != r[3].ud[0])
+            {
+                r[4] = r[16];
+                r[5] = r[21];
+                r[6] = r[20];
+                r[7] = r[19];
+                if (call.callGuest(8, 0x219210, 0x2195e4)) // AtoraPlateDrawHaichiBar
+                    return;
+            }
+        }
     bar:
         r[3].ud[0] = sx(r[21].uw[0] + 0x20);
         r[4].ud[0] = sx(r[20].uw[0] + 8);
@@ -366,15 +370,16 @@ namespace dc::game
                 r[4].ud[0] = sx(r[20].uw[0] + 0xc);
             }
         }
-        if (r[5].ud[0] == 0)
-            goto icon;
-        r[5].ud[0] = sx(local(0x1c8));
-        r[2].ud[0] = sx(local(0x1c4));
-        rect(0x110, r[2].uw[0], r[5].uw[0], 0x54, 0x54);
-        r[2].ud[0] = 0x54;
-        rect(0x100, r[3].uw[0], r[4].uw[0], 0x54, 0x54);
-        if (sprite(w.atoraPlateTexture, 0x100, 0x2196dc))
-            return;
+        if (r[5].ud[0] != 0)
+        {
+            r[5].ud[0] = sx(local(0x1c8));
+            r[2].ud[0] = sx(local(0x1c4));
+            rect(0x110, r[2].uw[0], r[5].uw[0], 0x54, 0x54);
+            r[2].ud[0] = 0x54;
+            rect(0x100, r[3].uw[0], r[4].uw[0], 0x54, 0x54);
+            if (sprite(w.atoraPlateTexture, 0x100, 0x2196dc))
+                return;
+        }
     icon:
         local(0x1c4) = 0;
         local(0x1c8) = 0;
@@ -383,306 +388,315 @@ namespace dc::game
         local(0xc0) = 8;
         r[3].ud[0] = sx(local(0xb4));
         r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x14));
-        if (sd(r[3].ud[0]) >= 0)
-            goto chips;
-        rect(0x130, 0, 0xf0, r[22].uw[0], 0x5c);
-        r[2].ud[0] = sx(r[20].uw[0] - 1);
-        rect(0x120, r[21].uw[0] + 0x88, r[2].uw[0], r[22].uw[0], 0x5d);
-        r[2].ud[0] = 0x5d;
-        if (sprite(w.atoraPlateTexture, 0x120, 0x21974c))
-            return;
-    none1:
-        rect(0x150, 0, 0x164, 0x64, 0x1c);
-        r[4].ud[0] = 0x64;
-        r[3].ud[0] = 0x1c;
-        r[2].ud[0] = sx(r[20].uw[0] + 7);
-        rect(0x140, r[21].uw[0] + 0x88, r[2].uw[0], 0x64, 0x1c);
-        if (sprite(w.atoraPlateTexture, 0x140, 0x219798))
-            return;
-        goto counted;
-    chips:
-        if (r[17].ud[0] != 0)
-            goto event;
-        r[17] = {};
-        goto chipTest;
-    chip:
-        town();
-        r[2].ud[0] = sx(r[17].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-        r[18].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(local(0xb4));
-        r[2].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x14));
-        if (call.callGuest(8, 0x158e80, 0x2197dc)) // GetEditAtraChipData
-            return;
-    chipData:
-        r[3].ud[0] = sx(local(0xb4));
-        r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
-        r[18].ud[0] = sx(r[3].uw[0] + 0x14);
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x14));
         if (sd(r[3].ud[0]) < 0)
-            goto chipNext;
-        r[4] = r[16];
-        r[5] = r[17];
-        if (call.callGuest(8, 0x218810, 0x219804)) // AtoraTipStatusSearch
-            return;
-    status:
-        local(0xd0) = r[2].uw[0];
-        r[4] = r[18];
-        if (call.callGuest(8, 0x2188e0, 0x219814)) // AtraTipCanDisplay
-            return;
-    display:
-        if (r[2].ud[0] == 0)
         {
-            r[2].ud[0] = 0x32;
-            local(0xd0) = 0x32;
-        }
-        r[30].ud[0] = sx(r[21].uw[0] + r[22].uw[0]);
-        r[2].ud[0] = sx(local(0xc0));
-        r[23].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-        r[4] = r[30];
-        r[5] = r[23];
-        r[6] = r[16];
-        r[7] = r[17];
-        r[8].ud[0] = sx(local(0xd0));
-        r[9] = r[19];
-        if (call.callGuest(8, 0x218960, 0x219850)) // AtoraTipRelationDraw
-            return;
-    relation:
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 4));
-        if (sd(r[3].ud[0]) >= 0)
-        {
-            r[3].ud[0] = sx(local(0xd0));
-            r[1].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-                goto hole;
-        }
-        r[4].ud[0] = 0x32;
-        r[3].ud[0] = sx(local(0xd0));
-        if (r[3].ud[0] == r[4].ud[0])
-            goto hole;
-        r[4].ud[0] = sx(DC_FIELD(EditChipAttachment, chipNo, call.ram, r[18].uw[0]));
-        r[5].ud[0] = sx(call.sp() + 0x1c4);
-        r[6].ud[0] = sx(call.sp() + 0x1c8);
-        if (call.callGuest(8, 0x219000, 0x219890)) // AtoraTipGetTexPos
-            return;
-    texPos:
-        r[4].ud[0] = sx(local(0xbc));
-        r[5].ud[0] = sx(call.sp() + 0x1cc);
-        if (call.callGuest(8, 0x2191c0, 0x2198a0)) // AtoraTipHoleTexInfoGet
-            return;
-    holeInfo:
-        r[4].ud[0] = sx(local(0x1c8));
-        r[3].ud[0] = sx(local(0x1c4));
-        rect(0x170, r[3].uw[0], r[4].uw[0], 0x24, 0x25);
-        r[4].ud[0] = 0x24;
-        r[3].ud[0] = 0x25;
-        rect(0x160, r[30].uw[0], r[23].uw[0], 0x24, 0x24);
-        r[4] = r[2];
-        r[5].ud[0] = sx(call.sp() + 0x160);
-        r[6].ud[0] = sx(call.sp() + 0x170);
-        r[7].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1cc};
-        r[8].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1cd};
-        r[9].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1ce};
-        r[10] = r[19];
-        if (call.callGuest(8, 0x22cf90, 0x2198f4)) // DrawMenu2DSprite (tinted)
-            return;
-    hole:
-        r[3].ud[0] = sx(r[17].uw[0] << 5);
-        r[6].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x2c));
-        if (r[3].ud[0] == 0)
-            goto chipNext;
-        r[4] = r[30];
-        r[5] = r[23];
-        r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x24));
-        r[7].ud[0] = sx(local(0xbc));
-        r[8] = r[19];
-        if (call.callGuest(8, 0x2190e0, 0x219924)) // AtoraTipObjectOrPerson
-            return;
-    person:
-        r[3].ud[0] = sx(local(0xb8));
-        if (r[3].ud[0] != 0)
-            goto chipNext;
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
-        if (sd(r[3].ud[0]) < 0)
-            goto chipNext;
-        town();
-        r[5].ud[0] = sx(word(call, r[18].uw[0]));
-        if (call.callGuest(8, 0x2185a0, 0x219950)) // AlreadyPeopleTalk
-            return;
-    talked:
-        if (r[2].ud[0] != 0)
-            goto chipNext;
-        r[3].ud[0] = sx(word(call, r[18].uw[0]));
-        r[4].ud[0] = sx(r[3].uw[0] + 0x4b);
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.atoraTalkFrame));
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[4].uw[0]);
-        if (r[4].ud[0] == 0)
-        {
-            call.ctx->pc = 0x219970;
-            bozo_break(call.ram, call.ctx, call.rt, 7);
-        }
-        r[3].ud[0] = call.ctx->hi;
-        r[1].ud[0] = sd(r[3].ud[0]) < 70 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto chipNext;
-        rect(0x190, 0xe2, 0, 0x20, 0x16);
-        r[3].ud[0] = 0x20;
-        rect(0x180, r[30].uw[0] - 9, r[23].uw[0] - 7, 0x20, 0x15);
-        r[2].ud[0] = 0x15;
-        if (sprite(w.atoraCompleteTexture, 0x180, 0x2199d4))
-            return;
-    chipNext:
-        r[22].ud[0] = sx(r[22].uw[0] + 0x2c);
-        r[3].ud[0] = 2;
-        if (r[17].ud[0] == r[3].ud[0])
-        {
-            r[22].ud[0] = 0x78;
-            r[3].ud[0] = 0x35;
-            local(0xc0) = 0x35;
-        }
-        r[17].ud[0] = sx(r[17].uw[0] + 1);
-    chipTest:
-        r[3].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x2197b4))
+            rect(0x130, 0, 0xf0, r[22].uw[0], 0x5c);
+            r[2].ud[0] = sx(r[20].uw[0] - 1);
+            rect(0x120, r[21].uw[0] + 0x88, r[2].uw[0], r[22].uw[0], 0x5d);
+            r[2].ud[0] = 0x5d;
+            if (sprite(w.atoraPlateTexture, 0x120, 0x21974c))
                 return;
-            goto chip;
-        }
-        goto counted;
-    event:
-        r[17].ud[0] = sx(r[21].uw[0] + 0x70);
-        r[18].ud[0] = sx(r[20].uw[0] + 6);
-        r[20] = {};
-        r[3] = {};
-        goto foundTest;
-    found:
-        r[2].ud[0] = sx(r[3].uw[0] << 5);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
-        if (sd(r[2].ud[0]) < 0)
-            goto sway;
-        r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            r[20].ud[0] = sx(r[20].uw[0] + 1);
-        r[3].ud[0] = sx(r[3].uw[0] + 1);
-    foundTest:
-        r[2].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x219a20))
+        none1:
+            rect(0x150, 0, 0x164, 0x64, 0x1c);
+            r[4].ud[0] = 0x64;
+            r[3].ud[0] = 0x1c;
+            r[2].ud[0] = sx(r[20].uw[0] + 7);
+            rect(0x140, r[21].uw[0] + 0x88, r[2].uw[0], 0x64, 0x1c);
+            if (sprite(w.atoraPlateTexture, 0x140, 0x219798))
                 return;
-            goto found;
         }
-    sway:
-        angle();
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x43200000;
-        f[0] = 0x43200000; // 160.0f
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        f[12] = bozo::fdiv(call.ctx, f[2], f[0]);
-        if (call.callGuest(8, kCos, 0x219a90)) // cosf
-            return;
-    cos1:
-        f[21] = f[0];
-        r[2].ud[0] = sx(r[17].uw[0] - 6);
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40c00000;
-        f[0] = 0x40c00000; // 6.0f
-        f[20] = bozo::fmul(call.ctx, f[0], f[21]);
-        f[12] = bozo::fadd(call.ctx, f[1], f[20]);
-        if (call.callGuest(8, kToInt, 0x219ac0)) // fptosi
-            return;
-    int1:
-        r[17] = r[2];
-        f[0] = r[18].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = 0x40000000; // 2.0f
-        f[0] = bozo::fmul(call.ctx, f[0], f[21]);
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, kToInt, 0x219aec))
-            return;
-    int2:
-        r[18] = r[2];
-        r[2].ud[0] = 0x43000000;
-        f[0] = 0x43000000; // 128.0f
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        f[12] = f[20];
-        if (call.callGuest(8, kToInt, 0x219b0c))
-            return;
-    int3:
-        r[2].ud[0] = 0x42b00000;
-        f[1] = 0x42b00000; // 88.0f
-        r[2].ud[0] = 0x40400000;
-        f[0] = 0x40400000; // 3.0f
-        f[0] = bozo::fmul(call.ctx, f[0], f[21]);
-        f[21] = bozo::fadd(call.ctx, f[1], f[0]);
-        f[12] = f[21];
-        if (call.callGuest(8, kToInt, 0x219b34))
-            return;
-    int4:
-        angle();
-        r[2].ud[0] = 0x43340000;
-        f[1] = 0x43340000; // 180.0f
-        f[0] = r[20].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        f[12] = bozo::fdiv(call.ctx, f[2], f[0]);
-        if (call.callGuest(8, kCos, 0x219b68))
-            return;
-    cos2:
-        r[2].ud[0] = 0x41000000;
-        f[1] = 0x41000000; // 8.0f
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = r[17].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, kToInt, 0x219b90))
-            return;
-    int5:
-        r[17] = r[2];
-        angle();
-        r[2].ud[0] = 0x430c0000;
-        f[1] = 0x430c0000; // 140.0f
-        f[0] = r[20].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        f[12] = bozo::fdiv(call.ctx, f[2], f[0]);
-        if (call.callGuest(8, 0x11d8a0, 0x219bc8)) // sinf
-            return;
-    sin1:
-        r[2].ud[0] = 0x40800000;
-        f[1] = 0x40800000; // 4.0f
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = r[18].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, kToInt, 0x219bf0))
-            return;
-    int6:
-        r[18] = r[2];
-        rect(0x1b0, 0, 0x28, 0x80, 0x58);
-        r[2].ud[0] = 0x58;
-        local(0x1a0) = r[17].uw[0];
-        local(0x1a4) = r[18].uw[0];
-        f[12] = f[20];
-        if (call.callGuest(8, kToInt, 0x219c24))
-            return;
-    int7:
-        local(0x1a8) = r[2].uw[0];
-        f[12] = f[21];
-        if (call.callGuest(8, kToInt, 0x219c34))
-            return;
-    int8:
-        local(0x1ac) = r[2].uw[0];
-        if (sprite(w.atoraCompleteTexture, 0x1a0, 0x219c50))
-            return;
+        else
+        {
+            if (r[17].ud[0] == 0)
+            {
+                r[17] = {};
+                goto chipTest;
+            chip:
+                town();
+                r[2].ud[0] = sx(r[17].uw[0] << 3);
+                r[2].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
+                r[18].ud[0] = sx(r[2].uw[0] << 2);
+                r[2].ud[0] = sx(local(0xb4));
+                r[2].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
+                r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x14));
+                if (call.callGuest(8, 0x158e80, 0x2197dc)) // GetEditAtraChipData
+                    return;
+            chipData:
+                r[3].ud[0] = sx(local(0xb4));
+                r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
+                r[18].ud[0] = sx(r[3].uw[0] + 0x14);
+                r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x14));
+                if (sd(r[3].ud[0]) >= 0)
+                {
+                    r[4] = r[16];
+                    r[5] = r[17];
+                    if (call.callGuest(8, 0x218810, 0x219804)) // AtoraTipStatusSearch
+                        return;
+                status:
+                    local(0xd0) = r[2].uw[0];
+                    r[4] = r[18];
+                    if (call.callGuest(8, 0x2188e0, 0x219814)) // AtraTipCanDisplay
+                        return;
+                display:
+                    if (r[2].ud[0] == 0)
+                    {
+                        r[2].ud[0] = 0x32;
+                        local(0xd0) = 0x32;
+                    }
+                    r[30].ud[0] = sx(r[21].uw[0] + r[22].uw[0]);
+                    r[2].ud[0] = sx(local(0xc0));
+                    r[23].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
+                    r[4] = r[30];
+                    r[5] = r[23];
+                    r[6] = r[16];
+                    r[7] = r[17];
+                    r[8].ud[0] = sx(local(0xd0));
+                    r[9] = r[19];
+                    if (call.callGuest(8, 0x218960, 0x219850)) // AtoraTipRelationDraw
+                        return;
+                relation:
+                    r[3].ud[0] = sx(word(call, r[18].uw[0] + 4));
+                    if (sd(r[3].ud[0]) >= 0)
+                    {
+                        r[3].ud[0] = sx(local(0xd0));
+                        r[1].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
+                        if (r[1].ud[0] == 0)
+                            goto hole;
+                    }
+                    r[4].ud[0] = 0x32;
+                    r[3].ud[0] = sx(local(0xd0));
+                    if (r[3].ud[0] != r[4].ud[0])
+                    {
+                        r[4].ud[0] = sx(DC_FIELD(EditChipAttachment, chipNo, call.ram, r[18].uw[0]));
+                        r[5].ud[0] = sx(call.sp() + 0x1c4);
+                        r[6].ud[0] = sx(call.sp() + 0x1c8);
+                        if (call.callGuest(8, 0x219000, 0x219890)) // AtoraTipGetTexPos
+                            return;
+                    texPos:
+                        r[4].ud[0] = sx(local(0xbc));
+                        r[5].ud[0] = sx(call.sp() + 0x1cc);
+                        if (call.callGuest(8, 0x2191c0, 0x2198a0)) // AtoraTipHoleTexInfoGet
+                            return;
+                    holeInfo:
+                        r[4].ud[0] = sx(local(0x1c8));
+                        r[3].ud[0] = sx(local(0x1c4));
+                        rect(0x170, r[3].uw[0], r[4].uw[0], 0x24, 0x25);
+                        r[4].ud[0] = 0x24;
+                        r[3].ud[0] = 0x25;
+                        rect(0x160, r[30].uw[0], r[23].uw[0], 0x24, 0x24);
+                        r[4] = r[2];
+                        r[5].ud[0] = sx(call.sp() + 0x160);
+                        r[6].ud[0] = sx(call.sp() + 0x170);
+                        r[7].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1cc};
+                        r[8].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1cd};
+                        r[9].ud[0] = *Ptr<uint8_t>{call.ram, call.sp() + 0x1ce};
+                        r[10] = r[19];
+                        if (call.callGuest(8, 0x22cf90, 0x2198f4)) // DrawMenu2DSprite (tinted)
+                            return;
+                    }
+                hole:
+                    r[3].ud[0] = sx(r[17].uw[0] << 5);
+                    r[6].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+                    r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x2c));
+                    if (r[3].ud[0] != 0)
+                    {
+                        r[4] = r[30];
+                        r[5] = r[23];
+                        r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x24));
+                        r[7].ud[0] = sx(local(0xbc));
+                        r[8] = r[19];
+                        if (call.callGuest(8, 0x2190e0, 0x219924)) // AtoraTipObjectOrPerson
+                            return;
+                    person:
+                        r[3].ud[0] = sx(local(0xb8));
+                        if (r[3].ud[0] == 0)
+                        {
+                            r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
+                            if (sd(r[3].ud[0]) >= 0)
+                            {
+                                town();
+                                r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                                if (call.callGuest(8, 0x2185a0, 0x219950)) // AlreadyPeopleTalk
+                                    return;
+                            talked:
+                                if (r[2].ud[0] == 0)
+                                {
+                                    r[3].ud[0] = sx(word(call, r[18].uw[0]));
+                                    r[4].ud[0] = sx(r[3].uw[0] + 0x4b);
+                                    r[3].ud[0] = sx(static_cast<uint32_t>(w.atoraTalkFrame));
+                                    bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[4].uw[0]);
+                                    if (r[4].ud[0] == 0)
+                                    {
+                                        call.ctx->pc = 0x219970;
+                                        bozo_break(call.ram, call.ctx, call.rt, 7);
+                                    }
+                                    r[3].ud[0] = call.ctx->hi;
+                                    r[1].ud[0] = sd(r[3].ud[0]) < 70 ? 1 : 0;
+                                    if (r[1].ud[0] != 0)
+                                    {
+                                        rect(0x190, 0xe2, 0, 0x20, 0x16);
+                                        r[3].ud[0] = 0x20;
+                                        rect(0x180, r[30].uw[0] - 9, r[23].uw[0] - 7, 0x20, 0x15);
+                                        r[2].ud[0] = 0x15;
+                                        if (sprite(w.atoraCompleteTexture, 0x180, 0x2199d4))
+                                            return;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            chipNext:
+                r[22].ud[0] = sx(r[22].uw[0] + 0x2c);
+                r[3].ud[0] = 2;
+                if (r[17].ud[0] == r[3].ud[0])
+                {
+                    r[22].ud[0] = 0x78;
+                    r[3].ud[0] = 0x35;
+                    local(0xc0) = 0x35;
+                }
+                r[17].ud[0] = sx(r[17].uw[0] + 1);
+            chipTest:
+                r[3].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x2197b4))
+                        return;
+                    goto chip;
+                }
+                goto counted;
+            }
+            r[17].ud[0] = sx(r[21].uw[0] + 0x70);
+            r[18].ud[0] = sx(r[20].uw[0] + 6);
+            r[20] = {};
+            r[3] = {};
+            goto foundTest;
+        found:
+            r[2].ud[0] = sx(r[3].uw[0] << 5);
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
+            if (sd(r[2].ud[0]) >= 0)
+            {
+                r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
+                if (r[1].ud[0] == 0)
+                    r[20].ud[0] = sx(r[20].uw[0] + 1);
+                r[3].ud[0] = sx(r[3].uw[0] + 1);
+            foundTest:
+                r[2].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x219a20))
+                        return;
+                    goto found;
+                }
+            }
+            angle();
+            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = 0x43200000;
+            f[0] = 0x43200000; // 160.0f
+            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+            f[12] = bozo::fdiv(call.ctx, f[2], f[0]);
+            if (call.callGuest(8, kCos, 0x219a90)) // cosf
+                return;
+        cos1:
+            f[21] = f[0];
+            r[2].ud[0] = sx(r[17].uw[0] - 6);
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = 0x40c00000;
+            f[0] = 0x40c00000; // 6.0f
+            f[20] = bozo::fmul(call.ctx, f[0], f[21]);
+            f[12] = bozo::fadd(call.ctx, f[1], f[20]);
+            if (call.callGuest(8, kToInt, 0x219ac0)) // fptosi
+                return;
+        int1:
+            r[17] = r[2];
+            f[0] = r[18].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = 0x40000000;
+            f[0] = 0x40000000; // 2.0f
+            f[0] = bozo::fmul(call.ctx, f[0], f[21]);
+            f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+            if (call.callGuest(8, kToInt, 0x219aec))
+                return;
+        int2:
+            r[18] = r[2];
+            r[2].ud[0] = 0x43000000;
+            f[0] = 0x43000000; // 128.0f
+            f[20] = bozo::fadd(call.ctx, f[0], f[20]);
+            f[12] = f[20];
+            if (call.callGuest(8, kToInt, 0x219b0c))
+                return;
+        int3:
+            r[2].ud[0] = 0x42b00000;
+            f[1] = 0x42b00000; // 88.0f
+            r[2].ud[0] = 0x40400000;
+            f[0] = 0x40400000; // 3.0f
+            f[0] = bozo::fmul(call.ctx, f[0], f[21]);
+            f[21] = bozo::fadd(call.ctx, f[1], f[0]);
+            f[12] = f[21];
+            if (call.callGuest(8, kToInt, 0x219b34))
+                return;
+        int4:
+            angle();
+            r[2].ud[0] = 0x43340000;
+            f[1] = 0x43340000; // 180.0f
+            f[0] = r[20].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+            f[12] = bozo::fdiv(call.ctx, f[2], f[0]);
+            if (call.callGuest(8, kCos, 0x219b68))
+                return;
+        cos2:
+            r[2].ud[0] = 0x41000000;
+            f[1] = 0x41000000; // 8.0f
+            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+            f[0] = r[17].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[12] = bozo::fadd(call.ctx, f[0], f[1]);
+            if (call.callGuest(8, kToInt, 0x219b90))
+                return;
+        int5:
+            r[17] = r[2];
+            angle();
+            r[2].ud[0] = 0x430c0000;
+            f[1] = 0x430c0000; // 140.0f
+            f[0] = r[20].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+            f[12] = bozo::fdiv(call.ctx, f[2], f[0]);
+            if (call.callGuest(8, 0x11d8a0, 0x219bc8)) // sinf
+                return;
+        sin1:
+            r[2].ud[0] = 0x40800000;
+            f[1] = 0x40800000; // 4.0f
+            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+            f[0] = r[18].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[12] = bozo::fadd(call.ctx, f[0], f[1]);
+            if (call.callGuest(8, kToInt, 0x219bf0))
+                return;
+        int6:
+            r[18] = r[2];
+            rect(0x1b0, 0, 0x28, 0x80, 0x58);
+            r[2].ud[0] = 0x58;
+            local(0x1a0) = r[17].uw[0];
+            local(0x1a4) = r[18].uw[0];
+            f[12] = f[20];
+            if (call.callGuest(8, kToInt, 0x219c24))
+                return;
+        int7:
+            local(0x1a8) = r[2].uw[0];
+            f[12] = f[21];
+            if (call.callGuest(8, kToInt, 0x219c34))
+                return;
+        int8:
+            local(0x1ac) = r[2].uw[0];
+            if (sprite(w.atoraCompleteTexture, 0x1a0, 0x219c50))
+                return;
+        }
     counted:
         r[3].ud[0] = sx(static_cast<uint32_t>(w.atoraFrame));
         r[3].ud[0] = sx(r[3].uw[0] + 1);
@@ -727,10 +741,10 @@ namespace dc::game
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[4].uw[0]));
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        if (r[2].ud[0] != 0)
-            goto L219258;
-        call.ctx->pc = 0x219254; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-    L219258:
+        if (r[2].ud[0] == 0)
+        {
+            call.ctx->pc = 0x219254; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        }
         r[3].ud[0] = call.ctx->lo;
         r[2].ud[0] = 0x53;
         r[4].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
@@ -1002,29 +1016,30 @@ namespace dc::game
         goto L2184d4;
     L2184a0:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        if (r[17].ud[0] != r[16].ud[0])
-            goto L2184c4;
-        r[4].ud[0] = sx(w.edPartsInfo);
-        r[5] = r[2];
-        if (call.callGuest(8, 0x199fd0, 0x2184bc)) // CEditPartsInfo::GetPartsInfo
-            return;
-    L2184bc:
-        goto L2184e4;
-    L2184c4:
-        r[4].ud[0] = sx(w.edPartsInfo);
-        r[5] = r[2];
-        if (call.callGuest(8, 0x19a210, 0x2184d4)) // CEditPartsInfo::GetNextParts
-            return;
-    L2184d4:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
+        if (r[17].ud[0] == r[16].ud[0])
         {
-            if (call.checkpoint(32, 0x2184a0))
+            r[4].ud[0] = sx(w.edPartsInfo);
+            r[5] = r[2];
+            if (call.callGuest(8, 0x199fd0, 0x2184bc)) // CEditPartsInfo::GetPartsInfo
                 return;
-            goto L2184a0;
+        L2184bc:
         }
-        r[2] = {};
-    L2184e4:
+        else
+        {
+            r[4].ud[0] = sx(w.edPartsInfo);
+            r[5] = r[2];
+            if (call.callGuest(8, 0x19a210, 0x2184d4)) // CEditPartsInfo::GetNextParts
+                return;
+        L2184d4:
+            r[3].ud[0] = sx(0xffffffff);
+            if (r[2].ud[0] != r[3].ud[0])
+            {
+                if (call.checkpoint(32, 0x2184a0))
+                    return;
+                goto L2184a0;
+            }
+            r[2] = {};
+        }
         call.close(0x30, saves);
     }
     DC_RESUMES(0x218470, 0x218494, 0x2184bc, 0x2184d4, 0x2184a0);
@@ -1047,42 +1062,45 @@ namespace dc::game
         if (call.callGuest(8, 0x199fd0, 0x218518)) // CEditPartsInfo::GetPartsInfo
             return;
     L218518:
-        if (r[2].ud[0] != 0)
-            goto L21852c;
-        r[2] = {};
-        goto L21858c;
-    L21852c:
-        r[4].ud[0] = 1;
-        r[5] = {};
-        goto L21857c;
-    L21853c:
-        r[3].ud[0] = sx(r[5].uw[0] << 5);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[6].ud[0] = sx(r[3].uw[0] + 0x24);
-        if (r[6].ud[0] == 0)
-            goto L218588;
-        r[3].ud[0] = sx(word(call, r[6].uw[0]));
-        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L218578;
-        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
-        if (r[3].ud[0] != 0)
-            goto L218578;
-        r[4] = {};
-        goto L218588;
-    L218578:
-        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-    L21857c:
-        r[3].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        if (r[2].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x21853c))
-                return;
-            goto L21853c;
+            r[2] = {};
         }
-    L218588:
-        r[2] = r[4];
-    L21858c:
+        else
+        {
+            r[4].ud[0] = 1;
+            r[5] = {};
+            goto L21857c;
+        L21853c:
+            r[3].ud[0] = sx(r[5].uw[0] << 5);
+            r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[6].ud[0] = sx(r[3].uw[0] + 0x24);
+            if (r[6].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                r[1].ud[0] = sd(r[3].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
+                if (r[1].ud[0] == 0)
+                {
+                    r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+                    if (r[3].ud[0] == 0)
+                    {
+                        r[4] = {};
+                        goto L218588;
+                    }
+                }
+                r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+            L21857c:
+                r[3].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x21853c))
+                        return;
+                    goto L21853c;
+                }
+            }
+        L218588:
+            r[2] = r[4];
+        }
         call.close(0x10, saves);
     }
     DC_RESUMES(0x218500, 0x218518, 0x21853c);
@@ -1110,81 +1128,90 @@ namespace dc::game
         if (call.callGuest(8, 0x158e00, 0x218648)) // GetEditAtraPartsData
             return;
     L218648:
-        if (r[2].ud[0] != 0)
-            goto L21865c;
-        r[2] = {};
-        goto L21874c;
-    L21865c:
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x10));
-        if (r[2].ud[0] != 0)
-            goto L218674;
-        r[2] = {};
-        goto L21874c;
-    L218674:
-        r[4].ud[0] = sx(w.edPartsInfo);
-        r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[21].uw[0]));
-        if (call.callGuest(8, 0x19a020, 0x218684)) // CEditPartsInfo::CheckComplete
-            return;
-    L218684:
-        r[16] = r[2];
-        r[17] = {};
-        r[18].ud[0] = 1;
-        r[19] = {};
-        if (r[21].ud[0] == 0)
-            goto L218724;
-        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[21].uw[0]));
-        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[21].uw[0]));
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L2186b0;
-        r[17] = r[18];
-    L2186b0:
-        r[20] = {};
-        goto L218704;
-    L2186bc:
-        r[2].ud[0] = sx(r[20].uw[0] << 5);
-        r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] + 0x24);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
-        r[2].ud[0] = sd(r[5].ud[0]) < 40 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L218700;
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x1c));
-        if (sd(r[2].ud[0]) < 0)
-            goto L218700;
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-        if (call.callGuest(8, 0x2185a0, 0x2186f4)) // AlreadyPeopleTalk
-            return;
-    L2186f4:
-        if (r[2].ud[0] != 0)
-            goto L218700;
-        r[18] = {};
-    L218700:
-        r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-    L218704:
-        r[2].ud[0] = sd(r[20].ud[0]) < 6 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x2186bc))
-                return;
-            goto L2186bc;
-        }
-        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, flags, call.ram, r[21].uw[0]));
-        r[2].ud[0] = r[2].ud[0] & 0x1;
         if (r[2].ud[0] == 0)
-            goto L218724;
-        r[19].ud[0] = 1;
-    L218724:
-        r[2] = {};
-        if (r[16].ud[0] == 0)
-            goto L21874c;
-        if (r[17].ud[0] == 0)
-            goto L21874c;
-        if (r[18].ud[0] == 0)
-            goto L21874c;
-        if (r[19].ud[0] != 0)
-            goto L21874c;
-        r[2].ud[0] = 1;
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x10));
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L21874c;
+            }
+            r[4].ud[0] = sx(w.edPartsInfo);
+            r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[21].uw[0]));
+            if (call.callGuest(8, 0x19a020, 0x218684)) // CEditPartsInfo::CheckComplete
+                return;
+        L218684:
+            r[16] = r[2];
+            r[17] = {};
+            r[18].ud[0] = 1;
+            r[19] = {};
+            if (r[21].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[21].uw[0]));
+                r[2].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[21].uw[0]));
+                if (r[3].ud[0] == r[2].ud[0])
+                {
+                    r[17] = r[18];
+                }
+                r[20] = {};
+                goto L218704;
+            L2186bc:
+                r[2].ud[0] = sx(r[20].uw[0] << 5);
+                r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
+                r[3].ud[0] = sx(r[2].uw[0] + 0x24);
+                r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x24));
+                r[2].ud[0] = sd(r[5].ud[0]) < 40 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                {
+                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x1c));
+                    if (sd(r[2].ud[0]) >= 0)
+                    {
+                        r[1].ud[0] = 0x1db0000;
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
+                        if (call.callGuest(8, 0x2185a0, 0x2186f4)) // AlreadyPeopleTalk
+                            return;
+                    L2186f4:
+                        if (r[2].ud[0] == 0)
+                        {
+                            r[18] = {};
+                        }
+                    }
+                }
+                r[20].ud[0] = sx(r[20].uw[0] + 0x1);
+            L218704:
+                r[2].ud[0] = sd(r[20].ud[0]) < 6 ? 1 : 0;
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x2186bc))
+                        return;
+                    goto L2186bc;
+                }
+                r[2].ud[0] = sx(DC_FIELD(EditPartRecord, flags, call.ram, r[21].uw[0]));
+                r[2].ud[0] = r[2].ud[0] & 0x1;
+                if (r[2].ud[0] != 0)
+                {
+                    r[19].ud[0] = 1;
+                }
+            }
+            r[2] = {};
+            if (r[16].ud[0] != 0)
+            {
+                if (r[17].ud[0] != 0)
+                {
+                    if (r[18].ud[0] != 0)
+                    {
+                        if (r[19].ud[0] == 0)
+                        {
+                            r[2].ud[0] = 1;
+                        }
+                    }
+                }
+            }
+        }
     L21874c:
         call.close(0x70, saves);
     }
@@ -1218,32 +1245,34 @@ namespace dc::game
         r[3].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);
         r[2].ud[0] = 0xa;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        if (r[2].ud[0] != 0)
-            goto L21934c;
-        call.ctx->pc = 0x219348; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-    L21934c:
+        if (r[2].ud[0] == 0)
+        {
+            call.ctx->pc = 0x219348; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        }
         r[2].ud[0] = call.ctx->lo;
-        if (sd(r[2].ud[0]) <= 0)
-            goto L219364;
-        r[16].ud[0] = sx(r[16].uw[0] + 0x18);
-        goto L219368;
-    L219364:
-        r[16].ud[0] = sx(r[16].uw[0] + 0xc);
-    L219368:
+        if (sd(r[2].ud[0]) > 0)
+        {
+            r[16].ud[0] = sx(r[16].uw[0] + 0x18);
+        }
+        else
+        {
+            r[16].ud[0] = sx(r[16].uw[0] + 0xc);
+        }
         r[2].ud[0] = 0xa;
         bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-        if (r[2].ud[0] != 0)
-            goto L21937c;
-        call.ctx->pc = 0x219378; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-    L21937c:
+        if (r[2].ud[0] == 0)
+        {
+            call.ctx->pc = 0x219378; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        }
         r[2].ud[0] = call.ctx->lo;
-        if (sd(r[2].ud[0]) <= 0)
-            goto L219394;
-        r[16].ud[0] = sx(r[16].uw[0] + 0x18);
-        goto L219398;
-    L219394:
-        r[16].ud[0] = sx(r[16].uw[0] + 0xc);
-    L219398:
+        if (sd(r[2].ud[0]) > 0)
+        {
+            r[16].ud[0] = sx(r[16].uw[0] + 0x18);
+        }
+        else
+        {
+            r[16].ud[0] = sx(r[16].uw[0] + 0xc);
+        }
         r[6].ud[0] = sx(r[18].uw[0] + 0x5);
         r[5] = r[16];
         r[7].ud[0] = sx(world().stayTexture);

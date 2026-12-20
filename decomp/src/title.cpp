@@ -585,35 +585,35 @@ namespace dc::game
             return;
     L1dd2174:
         r[2].ud[0] = 1;
-        if (r[19].ud[0] != r[2].ud[0])
-            goto L1dd21cc;
-        r[1].ud[0] = 0x1e60000;
-        titleCursol(call.ram).selected = r[2].uw[0];
-        r[2].ud[0] = 0x439e0000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50b0, 0x1dd21a0)) // CCursol::Set
-            return;
-    L1dd21a0:
-        r[16] = {};
-        goto L1dd21c0;
-    L1dd21ac:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd4d20, 0x1dd21bc)) // CCursol::Move
-            return;
-    L1dd21bc:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L1dd21c0:
-        r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[19].ud[0] == r[2].ud[0])
         {
-            if (call.checkpoint(32, 0x1dd21ac))
+            r[1].ud[0] = 0x1e60000;
+            titleCursol(call.ram).selected = r[2].uw[0];
+            r[2].ud[0] = 0x439e0000;
+            f[12] = r[2].uw[0];
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e5df40;
+            if (call.callGuest(8, 0x1dd50b0, 0x1dd21a0)) // CCursol::Set
                 return;
-            goto L1dd21ac;
+        L1dd21a0:
+            r[16] = {};
+            goto L1dd21c0;
+        L1dd21ac:
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e5df40;
+            if (call.callGuest(8, 0x1dd4d20, 0x1dd21bc)) // CCursol::Move
+                return;
+        L1dd21bc:
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L1dd21c0:
+            r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x1dd21ac))
+                    return;
+                goto L1dd21ac;
+            }
         }
-    L1dd21cc:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
         r[5].ud[0] = 0x5000;
@@ -772,699 +772,720 @@ namespace dc::game
     L1dd22a0:
         r[4].ud[0] = sx(w.titleMode);
         r[1].ud[0] = r[4].ud[0] < 0xf ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd2bd8;
-        r[2].ud[0] = 0x1de0000;
-        r[3].ud[0] = 0x1de0e50;
-        r[2].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        if (r[1].ud[0] != 0)
         {
-            const uint32_t target = r[2].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
+            r[2].ud[0] = 0x1de0000;
+            r[3].ud[0] = 0x1de0e50;
+            r[2].ud[0] = sx(r[4].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0]));
             {
-            case 0x1dd22cc: goto L1dd22cc;
-            case 0x1dd2348: goto L1dd2348;
-            case 0x1dd236c: goto L1dd236c;
-            case 0x1dd23c0: goto L1dd23c0;
-            case 0x1dd25ec: goto L1dd25ec;
-            case 0x1dd2878: goto L1dd2878;
-            case 0x1dd28bc: goto L1dd28bc;
-            case 0x1dd2944: goto L1dd2944;
-            case 0x1dd2990: goto L1dd2990;
-            case 0x1dd2a78: goto L1dd2a78;
-            case 0x1dd2a98: goto L1dd2a98;
-            case 0x1dd2abc: goto L1dd2abc;
-            case 0x1dd2b3c: goto L1dd2b3c;
-            case 0x1dd2b60: goto L1dd2b60;
-            case 0x1dd2b94: goto L1dd2b94;
-            default: break;
-            }
-            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-            return;
-        }
-    L1dd22cc:
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        if (call.callGuest(8, 0x1dd5100, 0x1dd22d8)) // CSc::In
-            return;
-    L1dd22d8:
-        if (r[2].ud[0] == 0)
-            goto L1dd22e8;
-        r[2].ud[0] = 2;
-        w.titleMode = r[2].uw[0];
-    L1dd22e8:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x800;
-        if (call.callGuest(8, 0x12b870, 0x1dd22fc)) // CGamePad::Down
-            return;
-    L1dd22fc:
-        if (r[2].ud[0] == 0)
-            goto L1dd2328;
-        r[2].ud[0] = sx(w.titleLoopWait);
-        r[1].ud[0] = sd(r[2].ud[0]) < 17 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd2328;
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        if (call.callGuest(8, 0x1dd5230, 0x1dd2320)) // CSc::Skip
-            return;
-    L1dd2320:
-        r[2].ud[0] = 3;
-        w.titleMode = r[2].uw[0];
-    L1dd2328:
-        r[2].ud[0] = sx(w.titleLoopWait);
-        r[1].ud[0] = sd(r[2].ud[0]) < 100 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd2bd8;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        w.titleLoopWait = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2348:
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        if (call.callGuest(8, 0x1dd5150, 0x1dd2354)) // CSc::In2
-            return;
-    L1dd2354:
-        if (r[2].ud[0] == 0)
-            goto L1dd2bd8;
-        r[2].ud[0] = 4;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd236c:
-        r[2].ud[0] = sx(w.titleStep);
-        r[1].ud[0] = sd(r[2].ud[0]) < 120 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd238c;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        w.titleStep = r[2].uw[0];
-        goto L1dd2394;
-    L1dd238c:
-        r[2].ud[0] = 3;
-        w.titleMode = r[2].uw[0];
-    L1dd2394:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x800;
-        if (call.callGuest(8, 0x12b870, 0x1dd23a8)) // CGamePad::Down
-            return;
-    L1dd23a8:
-        if (r[2].ud[0] == 0)
-            goto L1dd2bd8;
-        r[2].ud[0] = 3;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd23c0:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5de70;
-        if (call.callGuest(8, 0x1dd4cb0, 0x1dd23d0)) // CSprite::Se
-            return;
-    L1dd23d0:
-        if (r[2].ud[0] != 0)
-            goto L1dd23f4;
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = 0xe;
-        r[5].ud[0] = 0x26;
-        r[6].ud[0] = 0x15;
-        if (call.callGuest(8, 0x1dd5240, 0x1dd23f4)) // TiPlayVolSE
-            return;
-    L1dd23f4:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5de70;
-        if (call.callGuest(8, 0x1dd44c0, 0x1dd2404)) // CSprite::Move
-            return;
-    L1dd2404:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x800;
-        if (call.callGuest(8, 0x12b870, 0x1dd2418)) // CGamePad::Down
-            return;
-    L1dd2418:
-        if (r[2].ud[0] == 0)
-            goto L1dd2440;
-        r[2].ud[0] = 0x42e80000;
-        r[1].ud[0] = 0x1e50000;
-        titleLogo(call.ram).motionFrame = r[2].uw[0];
-        r[2].ud[0] = 0x80;
-        w.titleScene = r[2].uw[0];
-        r[2].ud[0] = 0x442f0000;
-        r[1].ud[0] = 0x1e60000;
-        titleSprite(call.ram).timer = r[2].uw[0];
-    L1dd2440:
-        r[1].ud[0] = 0x1e60000;
-        f[1] = titleSprite(call.ram).timer;
-        r[2].ud[0] = 0x42c80000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dd2bd8;
-        }
-        r[1].ud[0] = 0x1e50000;
-        f[1] = titleLogo(call.ram).motionFrame;
-        r[2].ud[0] = 0x42e80000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dd24e8;
-        }
-        r[16] = {};
-        goto L1dd24b4;
-    L1dd2494:
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1e50000;
-        r[2].ud[0] = 0x1e53f40;
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        if (call.callGuest(8, 0x138530, 0x1dd24b0)) // CCharacter::Step
-            return;
-    L1dd24b0:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L1dd24b4:
-        r[2].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x1dd2494))
+                const uint32_t target = r[2].uw[0];
+                if (call.checkpoint(8, target))
+                    return;
+                if (call.jump(target))
+                    return;
+                switch (target)
+                {
+                case 0x1dd22cc: goto L1dd22cc;
+                case 0x1dd2348: goto L1dd2348;
+                case 0x1dd236c: goto L1dd236c;
+                case 0x1dd23c0: goto L1dd23c0;
+                case 0x1dd25ec: goto L1dd25ec;
+                case 0x1dd2878: goto L1dd2878;
+                case 0x1dd28bc: goto L1dd28bc;
+                case 0x1dd2944: goto L1dd2944;
+                case 0x1dd2990: goto L1dd2990;
+                case 0x1dd2a78: goto L1dd2a78;
+                case 0x1dd2a98: goto L1dd2a98;
+                case 0x1dd2abc: goto L1dd2abc;
+                case 0x1dd2b3c: goto L1dd2b3c;
+                case 0x1dd2b60: goto L1dd2b60;
+                case 0x1dd2b94: goto L1dd2b94;
+                default: break;
+                }
+                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
                 return;
-            goto L1dd2494;
+            }
+        L1dd22cc:
+            r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+            if (call.callGuest(8, 0x1dd5100, 0x1dd22d8)) // CSc::In
+                return;
+        L1dd22d8:
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 2;
+                w.titleMode = r[2].uw[0];
+            }
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = 0x800;
+            if (call.callGuest(8, 0x12b870, 0x1dd22fc)) // CGamePad::Down
+                return;
+        L1dd22fc:
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(w.titleLoopWait);
+                r[1].ud[0] = sd(r[2].ud[0]) < 17 ? 1 : 0;
+                if (r[1].ud[0] == 0)
+                {
+                    r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                    if (call.callGuest(8, 0x1dd5230, 0x1dd2320)) // CSc::Skip
+                        return;
+                L1dd2320:
+                    r[2].ud[0] = 3;
+                    w.titleMode = r[2].uw[0];
+                }
+            }
+            r[2].ud[0] = sx(w.titleLoopWait);
+            r[1].ud[0] = sd(r[2].ud[0]) < 100 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                w.titleLoopWait = r[2].uw[0];
+                goto L1dd2bd8;
+            L1dd2348:
+                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                if (call.callGuest(8, 0x1dd5150, 0x1dd2354)) // CSc::In2
+                    return;
+            L1dd2354:
+                if (r[2].ud[0] != 0)
+                {
+                    r[2].ud[0] = 4;
+                    w.titleMode = r[2].uw[0];
+                    goto L1dd2bd8;
+                L1dd236c:
+                    r[2].ud[0] = sx(w.titleStep);
+                    r[1].ud[0] = sd(r[2].ud[0]) < 120 ? 1 : 0;
+                    if (r[1].ud[0] != 0)
+                    {
+                        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                        w.titleStep = r[2].uw[0];
+                    }
+                    else
+                    {
+                        r[2].ud[0] = 3;
+                        w.titleMode = r[2].uw[0];
+                    }
+                    r[2].ud[0] = 0x1cc0000;
+                    r[4].ud[0] = 0x1cbc540;
+                    r[5].ud[0] = 0x800;
+                    if (call.callGuest(8, 0x12b870, 0x1dd23a8)) // CGamePad::Down
+                        return;
+                L1dd23a8:
+                    if (r[2].ud[0] != 0)
+                    {
+                        r[2].ud[0] = 3;
+                        w.titleMode = r[2].uw[0];
+                        goto L1dd2bd8;
+                    L1dd23c0:
+                        r[2].ud[0] = 0x1e60000;
+                        r[4].ud[0] = 0x1e5de70;
+                        if (call.callGuest(8, 0x1dd4cb0, 0x1dd23d0)) // CSprite::Se
+                            return;
+                    L1dd23d0:
+                        if (r[2].ud[0] == 0)
+                        {
+                            r[2].ud[0] = 0x3f800000;
+                            f[12] = r[2].uw[0];
+                            r[4].ud[0] = 0xe;
+                            r[5].ud[0] = 0x26;
+                            r[6].ud[0] = 0x15;
+                            if (call.callGuest(8, 0x1dd5240, 0x1dd23f4)) // TiPlayVolSE
+                                return;
+                        }
+                    L1dd23f4:
+                        r[2].ud[0] = 0x1e60000;
+                        r[4].ud[0] = 0x1e5de70;
+                        if (call.callGuest(8, 0x1dd44c0, 0x1dd2404)) // CSprite::Move
+                            return;
+                    L1dd2404:
+                        r[2].ud[0] = 0x1cc0000;
+                        r[4].ud[0] = 0x1cbc540;
+                        r[5].ud[0] = 0x800;
+                        if (call.callGuest(8, 0x12b870, 0x1dd2418)) // CGamePad::Down
+                            return;
+                    L1dd2418:
+                        if (r[2].ud[0] != 0)
+                        {
+                            r[2].ud[0] = 0x42e80000;
+                            r[1].ud[0] = 0x1e50000;
+                            titleLogo(call.ram).motionFrame = r[2].uw[0];
+                            r[2].ud[0] = 0x80;
+                            w.titleScene = r[2].uw[0];
+                            r[2].ud[0] = 0x442f0000;
+                            r[1].ud[0] = 0x1e60000;
+                            titleSprite(call.ram).timer = r[2].uw[0];
+                        }
+                        r[1].ud[0] = 0x1e60000;
+                        f[1] = titleSprite(call.ram).timer;
+                        r[2].ud[0] = 0x42c80000;
+                        f[0] = r[2].uw[0];
+                        {
+                            const bool c = bozo::ps2f::le(f[1], f[0]);
+                            call.leaveCondition(c);
+                            if (c)
+                                goto L1dd2bd8;
+                        }
+                        r[1].ud[0] = 0x1e50000;
+                        f[1] = titleLogo(call.ram).motionFrame;
+                        r[2].ud[0] = 0x42e80000;
+                        f[0] = r[2].uw[0];
+                        {
+                            const bool c = bozo::ps2f::lt(f[1], f[0]);
+                            call.leaveCondition(c);
+                            if (!c)
+                                goto L1dd24e8;
+                        }
+                        r[16] = {};
+                        goto L1dd24b4;
+                    L1dd2494:
+                        r[2].ud[0] = 0x11b0;
+                        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+                        r[2].ud[0] = 0x1e50000;
+                        r[2].ud[0] = 0x1e53f40;
+                        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                        if (call.callGuest(8, 0x138530, 0x1dd24b0)) // CCharacter::Step
+                            return;
+                    L1dd24b0:
+                        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                    L1dd24b4:
+                        r[2].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
+                        if (r[2].ud[0] != 0)
+                        {
+                            if (call.checkpoint(32, 0x1dd2494))
+                                return;
+                            goto L1dd2494;
+                        }
+                        r[2].ud[0] = 0x1e50000;
+                        r[4].ud[0] = 0x1e52d90;
+                        if (call.callGuest(8, 0x138530, 0x1dd24d0)) // CCharacter::Step
+                            return;
+                    L1dd24d0:
+                        r[2].ud[0] = 0x1e60000;
+                        r[4].ud[0] = 0x1e5dee0;
+                        if (call.callGuest(8, 0x1dd3f00, 0x1dd24e0)) // CLogo::Fade
+                            return;
+                    L1dd24e0:
+                        goto L1dd254c;
+                    L1dd24e8:
+                        r[2].ud[0] = sx(w.titleScene);
+                        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
+                        if (r[1].ud[0] != 0)
+                        {
+                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                            w.titleScene = r[2].uw[0];
+                        }
+                        else
+                        {
+                            r[2].ud[0] = sx(w.titleSceneB);
+                            r[2].ud[0] = sx(r[2].uw[0] + 0x2);
+                            r[2].ud[0] = r[2].ud[0] & 0x7f;
+                            w.titleSceneB = r[2].uw[0];
+                            r[2].ud[0] = sx(w.titleFadeB);
+                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                            w.titleFadeB = r[2].uw[0];
+                            r[2].ud[0] = sx(w.titleFadeB);
+                            r[2].ud[0] = sd(r[2].ud[0]) < 500 ? 1 : 0;
+                            if (r[2].ud[0] == 0)
+                            {
+                                r[2].ud[0] = 0x1f4;
+                                w.titleFadeB = r[2].uw[0];
+                            }
+                        }
+                        r[2].ud[0] = 0x1e60000;
+                        r[4].ud[0] = 0x1e5dee0;
+                        if (call.callGuest(8, 0x1dd43d0, 0x1dd254c)) // CLogo::Move
+                            return;
+                    L1dd254c:
+                        r[2].ud[0] = sx(w.titleScene);
+                        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
+                        if (r[1].ud[0] == 0)
+                        {
+                            r[2].ud[0] = 0x1cc0000;
+                            r[4].ud[0] = 0x1cbc540;
+                            r[5].ud[0] = 0x800;
+                            if (call.callGuest(8, 0x12b870, 0x1dd2570)) // CGamePad::Down
+                                return;
+                        L1dd2570:
+                            if (r[2].ud[0] != 0)
+                            {
+                                r[2].ud[0] = 0x3f800000;
+                                f[12] = r[2].uw[0];
+                                r[4].ud[0] = 0xd;
+                                r[5].ud[0] = 0x7a;
+                                r[6].ud[0] = 0x19;
+                                if (call.callGuest(8, 0x1dd5240, 0x1dd2594)) // TiPlayVolSE
+                                    return;
+                            L1dd2594:
+                                r[2].ud[0] = 4;
+                                w.titleMode = r[2].uw[0];
+                                w.titleFade = 0;
+                            }
+                        }
+                        r[2].ud[0] = sx(w.titleScene);
+                        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
+                        if (r[1].ud[0] == 0)
+                        {
+                            r[2].ud[0] = sx(w.titleFade);
+                            r[1].ud[0] = sd(r[2].ud[0]) < 1801 ? 1 : 0;
+                            if (r[1].ud[0] == 0)
+                            {
+                                r[2].ud[0] = 3;
+                                r[1].ud[0] = 0x1e60000;
+                                titleCursol(call.ram).selected = r[2].uw[0];
+                                r[2].ud[0] = 7;
+                                w.titleMode = r[2].uw[0];
+                                goto L1dd2bd8;
+                            }
+                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                            w.titleFade = r[2].uw[0];
+                            goto L1dd2bd8;
+                        L1dd25ec:
+                            r[2].ud[0] = 0x1e60000;
+                            r[4].ud[0] = 0x1e5dee0;
+                            if (call.callGuest(8, 0x1dd43d0, 0x1dd25fc)) // CLogo::Move
+                                return;
+                        L1dd25fc:
+                            r[2].ud[0] = 0x1e60000;
+                            r[4].ud[0] = 0x1e5df40;
+                            if (call.callGuest(8, 0x1dd4d20, 0x1dd260c)) // CCursol::Move
+                                return;
+                        L1dd260c:
+                            if (r[2].ud[0] != 0)
+                            {
+                                r[2].ud[0] = 0x1cc0000;
+                                r[4].ud[0] = 0x1cbc540;
+                                r[5].ud[0] = 0x1000;
+                                if (call.callGuest(8, 0x12b870, 0x1dd2628)) // CGamePad::Down
+                                    return;
+                            L1dd2628:
+                                if (r[2].ud[0] != 0)
+                                {
+                                    r[1].ud[0] = 0x1e60000;
+                                    r[2].ud[0] = sx(titleCursol(call.ram).selected);
+                                    r[2].ud[0] = sx(r[2].uw[0] - 0x1);
+                                    r[1].ud[0] = 0x1e60000;
+                                    titleCursol(call.ram).selected = r[2].uw[0];
+                                    w.titleFade = 0;
+                                    r[2].ud[0] = 0x3f800000;
+                                    f[12] = r[2].uw[0];
+                                    r[4].ud[0] = 0xd;
+                                    r[5].ud[0] = 0x7a;
+                                    r[6].ud[0] = 0x18;
+                                    if (call.callGuest(8, 0x1dd5240, 0x1dd2664)) // TiPlayVolSE
+                                        return;
+                                }
+                            L1dd2664:
+                                r[2].ud[0] = 0x1cc0000;
+                                r[4].ud[0] = 0x1cbc540;
+                                r[5].ud[0] = 0x4000;
+                                if (call.callGuest(8, 0x12b870, 0x1dd2678)) // CGamePad::Down
+                                    return;
+                            L1dd2678:
+                                if (r[2].ud[0] != 0)
+                                {
+                                    r[1].ud[0] = 0x1e60000;
+                                    r[2].ud[0] = sx(titleCursol(call.ram).selected);
+                                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                                    r[1].ud[0] = 0x1e60000;
+                                    titleCursol(call.ram).selected = r[2].uw[0];
+                                    w.titleFade = 0;
+                                    r[2].ud[0] = 0x3f800000;
+                                    f[12] = r[2].uw[0];
+                                    r[4].ud[0] = 0xd;
+                                    r[5].ud[0] = 0x7a;
+                                    r[6].ud[0] = 0x18;
+                                    if (call.callGuest(8, 0x1dd5240, 0x1dd26b4)) // TiPlayVolSE
+                                        return;
+                                }
+                            L1dd26b4:
+                                r[1].ud[0] = 0x1e60000;
+                                r[2].ud[0] = sx(titleCursol(call.ram).selected);
+                                if (sd(r[2].ud[0]) < 0)
+                                {
+                                    r[2].ud[0] = 2;
+                                    r[1].ud[0] = 0x1e60000;
+                                    titleCursol(call.ram).selected = r[2].uw[0];
+                                }
+                                r[1].ud[0] = 0x1e60000;
+                                r[2].ud[0] = sx(titleCursol(call.ram).selected);
+                                r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
+                                if (r[1].ud[0] == 0)
+                                {
+                                    r[1].ud[0] = 0x1e60000;
+                                    titleCursol(call.ram).selected = 0;
+                                }
+                                r[1].ud[0] = 0x1e60000;
+                                r[3].ud[0] = sx(titleCursol(call.ram).selected);
+                                r[2].ud[0] = 2;
+                                if (r[3].ud[0] != r[2].ud[0])
+                                {
+                                    r[2].ud[0] = 1;
+                                    if (r[3].ud[0] != r[2].ud[0])
+                                    {
+                                        if (r[3].ud[0] != 0)
+                                        {
+                                            goto L1dd2774;
+                                        }
+                                        r[2].ud[0] = 0x43900000;
+                                        f[12] = r[2].uw[0];
+                                        r[2].ud[0] = 0x1e60000;
+                                        r[4].ud[0] = 0x1e5df40;
+                                        if (call.callGuest(8, 0x1dd50b0, 0x1dd2734)) // CCursol::Set
+                                            return;
+                                    L1dd2734:
+                                        goto L1dd2774;
+                                    }
+                                    r[2].ud[0] = 0x439e0000;
+                                    f[12] = r[2].uw[0];
+                                    r[2].ud[0] = 0x1e60000;
+                                    r[4].ud[0] = 0x1e5df40;
+                                    if (call.callGuest(8, 0x1dd50b0, 0x1dd2754)) // CCursol::Set
+                                        return;
+                                L1dd2754:
+                                }
+                                else
+                                {
+                                    r[2].ud[0] = 0x43ae0000;
+                                    f[12] = r[2].uw[0];
+                                    r[2].ud[0] = 0x1e60000;
+                                    r[4].ud[0] = 0x1e5df40;
+                                    if (call.callGuest(8, 0x1dd50b0, 0x1dd2774)) // CCursol::Set
+                                        return;
+                                }
+                            L1dd2774:
+                                r[2].ud[0] = 0x1cc0000;
+                                r[4].ud[0] = 0x1cbc540;
+                                r[5].ud[0] = 0x800;
+                                if (call.callGuest(8, 0x12b870, 0x1dd2788)) // CGamePad::Down
+                                    return;
+                            L1dd2788:
+                                if (r[2].ud[0] == 0)
+                                {
+                                    r[2].ud[0] = 0x1cc0000;
+                                    r[4].ud[0] = 0x1cbc540;
+                                    r[5].ud[0] = 0x40;
+                                    if (call.callGuest(8, 0x12b870, 0x1dd27a4)) // CGamePad::Down
+                                        return;
+                                L1dd27a4:
+                                    if (r[2].ud[0] == 0)
+                                        goto L1dd27d4;
+                                }
+                                r[2].ud[0] = 0x3f800000;
+                                f[12] = r[2].uw[0];
+                                r[4].ud[0] = 0xe;
+                                r[5].ud[0] = 0x26;
+                                r[6].ud[0] = 0x14;
+                                if (call.callGuest(8, 0x1dd5240, 0x1dd27c8)) // TiPlayVolSE
+                                    return;
+                            L1dd27c8:
+                                r[2].ud[0] = 5;
+                                w.titleMode = r[2].uw[0];
+                                w.titleFade = 0;
+                            L1dd27d4:
+                                r[2].ud[0] = 0x1cc0000;
+                                r[4].ud[0] = 0x1cbc540;
+                                r[5].ud[0] = 0x20;
+                                if (call.callGuest(8, 0x12b870, 0x1dd27e8)) // CGamePad::Down
+                                    return;
+                            L1dd27e8:
+                                if (r[2].ud[0] != 0)
+                                {
+                                    w.titleLogoAlpha = 0;
+                                    w.titleSceneC = 0;
+                                    w.titleSceneB = 0;
+                                    w.titleScene = 0;
+                                    r[2].ud[0] = 0x1e60000;
+                                    r[4].ud[0] = 0x1e5de70;
+                                    if (call.callGuest(8, 0x1dd4470, 0x1dd2810)) // CSprite::Init
+                                        return;
+                                L1dd2810:
+                                    r[2].ud[0] = 0x1e60000;
+                                    r[4].ud[0] = 0x1e5dee0;
+                                    if (call.callGuest(8, 0x1dd3e40, 0x1dd2820)) // CLogo::Init
+                                        return;
+                                L1dd2820:
+                                    r[2].ud[0] = 0x1e60000;
+                                    r[4].ud[0] = 0x1e5df40;
+                                    if (call.callGuest(8, 0x1dd4cf0, 0x1dd2830)) // CCursol::Init
+                                        return;
+                                L1dd2830:
+                                    r[2].ud[0] = 3;
+                                    w.titleMode = r[2].uw[0];
+                                    w.titleFade = 0;
+                                }
+                                r[2].ud[0] = sx(w.titleFade);
+                                r[1].ud[0] = sd(r[2].ud[0]) < 1801 ? 1 : 0;
+                                if (r[1].ud[0] == 0)
+                                {
+                                    r[2].ud[0] = 3;
+                                    r[1].ud[0] = 0x1e60000;
+                                    titleCursol(call.ram).selected = r[2].uw[0];
+                                    r[2].ud[0] = 7;
+                                    w.titleMode = r[2].uw[0];
+                                    goto L1dd2bd8;
+                                }
+                                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                                w.titleFade = r[2].uw[0];
+                                goto L1dd2bd8;
+                            L1dd2878:
+                                r[2].ud[0] = 0x1e60000;
+                                r[4].ud[0] = 0x1e5dee0;
+                                if (call.callGuest(8, 0x1dd43d0, 0x1dd2888)) // CLogo::Move
+                                    return;
+                            L1dd2888:
+                                r[2].ud[0] = 1;
+                                w.titleFlag = static_cast<uint8_t>(r[2].uw[0]);
+                                r[2].ud[0] = sx(w.titleOut);
+                                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                                w.titleOut = r[2].uw[0];
+                                r[2].ud[0] = sx(w.titleOut);
+                                r[1].ud[0] = sd(r[2].ud[0]) < 61 ? 1 : 0;
+                                if (r[1].ud[0] == 0)
+                                {
+                                    r[2].ud[0] = 6;
+                                    w.titleMode = r[2].uw[0];
+                                    goto L1dd2bd8;
+                                L1dd28bc:
+                                    r[2].ud[0] = sx(w.titleOut);
+                                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                                    w.titleOut = r[2].uw[0];
+                                    r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                                    if (call.callGuest(8, 0x1dd51a0, 0x1dd28d4)) // CSc::Out
+                                        return;
+                                L1dd28d4:
+                                    if (r[2].ud[0] != 0)
+                                    {
+                                        r[2].ud[0] = 0x1e60000;
+                                        r[4].ud[0] = 0x1e5df40;
+                                        if (call.callGuest(8, 0x1dd50c0, 0x1dd28ec)) // CCursol::GetSelect
+                                            return;
+                                    L1dd28ec:
+                                        r[3].ud[0] = 2;
+                                        if (r[2].ud[0] != r[3].ud[0])
+                                        {
+                                            r[3].ud[0] = 1;
+                                            if (r[2].ud[0] != r[3].ud[0])
+                                            {
+                                                if (r[2].ud[0] != 0)
+                                                {
+                                                    goto L1dd2bd8;
+                                                }
+                                                r[2].ud[0] = 8;
+                                                w.titleMode = r[2].uw[0];
+                                                goto L1dd2bd8;
+                                            }
+                                            r[2].ud[0] = 0xa;
+                                            w.titleMode = r[2].uw[0];
+                                            goto L1dd2bd8;
+                                        }
+                                        r[2].ud[0] = 0xc;
+                                        w.titleMode = r[2].uw[0];
+                                        goto L1dd2bd8;
+                                    L1dd2944:
+                                        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                                        if (call.callGuest(8, 0x1dd51a0, 0x1dd2950)) // CSc::Out
+                                            return;
+                                    L1dd2950:
+                                        if (r[2].ud[0] != 0)
+                                        {
+                                            if (call.callGuest(8, 0x15a450, 0x1dd2960)) // SndStopAllSe
+                                                return;
+                                        L1dd2960:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5] = {};
+                                            if (call.callGuest(8, 0x146910, 0x1dd2970)) // CSound::Stop
+                                                return;
+                                        L1dd2970:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5] = {};
+                                            if (call.callGuest(8, 0x143bf0, 0x1dd2980)) // CSound::StopVoice
+                                                return;
+                                        L1dd2980:
+                                            r[2].ud[0] = 0xe;
+                                            w.titleMode = r[2].uw[0];
+                                            goto L1dd2bd8;
+                                        L1dd2990:
+                                            if (call.callGuest(8, 0x15a450, 0x1dd2998)) // SndStopAllSe
+                                                return;
+                                        L1dd2998:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5] = {};
+                                            if (call.callGuest(8, 0x146910, 0x1dd29a8)) // CSound::Stop
+                                                return;
+                                        L1dd29a8:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5] = {};
+                                            if (call.callGuest(8, 0x143bf0, 0x1dd29b8)) // CSound::StopVoice
+                                                return;
+                                        L1dd29b8:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5] = {};
+                                            r[6].ud[0] = 4;
+                                            r[7].ud[0] = 0x28;
+                                            if (call.callGuest(8, 0x143c50, 0x1dd29d0)) // CSound::SetReverb
+                                                return;
+                                        L1dd29d0:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5].ud[0] = 0xf;
+                                            r[6].ud[0] = 0x100;
+                                            if (call.callGuest(8, 0x146960, 0x1dd29e4)) // CSound::SetVol
+                                                return;
+                                        L1dd29e4:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5].ud[0] = 0xe;
+                                            r[6].ud[0] = 0x100;
+                                            if (call.callGuest(8, 0x146960, 0x1dd29f8)) // CSound::SetVol
+                                                return;
+                                        L1dd29f8:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5].ud[0] = 0xd;
+                                            r[6].ud[0] = 0x100;
+                                            if (call.callGuest(8, 0x146960, 0x1dd2a0c)) // CSound::SetVol
+                                                return;
+                                        L1dd2a0c:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5].ud[0] = 0xc;
+                                            r[6].ud[0] = 0x100;
+                                            if (call.callGuest(8, 0x146960, 0x1dd2a20)) // CSound::SetVol
+                                                return;
+                                        L1dd2a20:
+                                            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                            r[5] = {};
+                                            r[6] = {};
+                                            if (call.callGuest(8, 0x145220, 0x1dd2a34)) // CSound::SQ_Play
+                                                return;
+                                        L1dd2a34:
+                                            r[2].ud[0] = 0x3f000000;
+                                            f[12] = r[2].uw[0];
+                                            r[4].ud[0] = 0xf;
+                                            r[5].ud[0] = 0x10;
+                                            r[6].ud[0] = 0x18;
+                                            if (call.callGuest(8, 0x1dd5240, 0x1dd2a50)) // TiPlayVolSE
+                                                return;
+                                        L1dd2a50:
+                                            r[5].ud[0] = sx(call.sp() + 0x78);
+                                            r[2].ud[0] = dword(call, call.gpRelative(-0x7520));
+                                            dword(call, r[5].uw[0]) = r[2].ud[0];
+                                            r[4].ud[0] = sx(world().readBuffer);
+                                            if (call.callGuest(8, 0x23ce60, 0x1dd2a68)) // InitOpeningBook
+                                                return;
+                                        L1dd2a68:
+                                            r[2].ud[0] = 9;
+                                            w.titleMode = r[2].uw[0];
+                                            goto L1dd2bd8;
+                                        L1dd2a78:
+                                            if (call.callGuest(8, 0x23cf10, 0x1dd2a80)) // OpeningBookKey
+                                                return;
+                                        L1dd2a80:
+                                            if (r[2].ud[0] != 0)
+                                            {
+                                                r[2].ud[0] = 0xe;
+                                                w.titleMode = r[2].uw[0];
+                                                goto L1dd2bd8;
+                                            L1dd2a98:
+                                                r[4] = {};
+                                                r[5].ud[0] = 2;
+                                                r[6] = {};
+                                                if (call.callGuest(8, 0x21fb10, 0x1dd2aac)) // InitMenuSave
+                                                    return;
+                                            L1dd2aac:
+                                                r[2].ud[0] = 0xb;
+                                                w.titleMode = r[2].uw[0];
+                                                goto L1dd2bd8;
+                                            L1dd2abc:
+                                                if (call.callGuest(8, 0x21fed0, 0x1dd2ac4)) // MenuSaveKey
+                                                    return;
+                                            L1dd2ac4:
+                                                r[3].ud[0] = 2;
+                                                if (r[2].ud[0] != r[3].ud[0])
+                                                {
+                                                    r[3].ud[0] = 1;
+                                                    if (r[2].ud[0] != r[3].ud[0])
+                                                    {
+                                                        if (r[2].ud[0] != 0)
+                                                        {
+                                                            goto L1dd2bd8;
+                                                        }
+                                                        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                                                        if (call.callGuest(8, 0x1dd5100, 0x1dd2af8)) // CSc::In
+                                                            return;
+                                                    L1dd2af8:
+                                                        goto L1dd2bd8;
+                                                    }
+                                                    r[2].ud[0] = sx(world().saveDataPtr);
+                                                    r[4].ud[0] = sx(DC_FIELD(CSaveData, mapNo, call.ram, r[2].uw[0]));
+                                                    r[5].ud[0] = sx(0xffffffff);
+                                                    if (call.callGuest(8, 0x141d30, 0x1dd2b14)) // MapJump
+                                                        return;
+                                                L1dd2b14:
+                                                    r[2].ud[0] = 0xe;
+                                                    w.titleMode = r[2].uw[0];
+                                                    goto L1dd2bd8;
+                                                }
+                                                w.titleFlag = static_cast<uint8_t>(0);
+                                                gpWord(call, -0x63c8) = 0;
+                                                r[2].ud[0] = 1;
+                                                w.titleMode = r[2].uw[0];
+                                                goto L1dd2bd8;
+                                            L1dd2b3c:
+                                                r[4] = {};
+                                                r[5].ud[0] = 2;
+                                                r[6] = {};
+                                                if (call.callGuest(8, 0x21e4d0, 0x1dd2b50)) // InitMenuOption
+                                                    return;
+                                            L1dd2b50:
+                                                r[2].ud[0] = 0xd;
+                                                w.titleMode = r[2].uw[0];
+                                                goto L1dd2bd8;
+                                            L1dd2b60:
+                                                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                                                if (call.callGuest(8, 0x1dd5100, 0x1dd2b6c)) // CSc::In
+                                                    return;
+                                            L1dd2b6c:
+                                                if (call.callGuest(8, 0x21e9b0, 0x1dd2b74)) // MenuOptionKey
+                                                    return;
+                                            L1dd2b74:
+                                                if (r[2].ud[0] != 0)
+                                                {
+                                                    w.titleFlag = static_cast<uint8_t>(0);
+                                                    gpWord(call, -0x63c8) = 0;
+                                                    r[2].ud[0] = 1;
+                                                    w.titleMode = r[2].uw[0];
+                                                    goto L1dd2bd8;
+                                                L1dd2b94:
+                                                    if (call.callGuest(8, 0x15a450, 0x1dd2b9c)) // SndStopAllSe
+                                                        return;
+                                                L1dd2b9c:
+                                                    r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                                    r[5] = {};
+                                                    if (call.callGuest(8, 0x146910, 0x1dd2bac)) // CSound::Stop
+                                                        return;
+                                                L1dd2bac:
+                                                    r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                                                    r[5] = {};
+                                                    if (call.callGuest(8, 0x143bf0, 0x1dd2bbc)) // CSound::StopVoice
+                                                        return;
+                                                L1dd2bbc:
+                                                    r[2].ud[0] = 0x1e60000;
+                                                    r[4].ud[0] = 0x1e5df40;
+                                                    if (call.callGuest(8, 0x1dd50c0, 0x1dd2bcc)) // CCursol::GetSelect
+                                                        return;
+                                                L1dd2bcc:
+                                                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                                                    goto L1dd2bf0;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
-        r[2].ud[0] = 0x1e50000;
-        r[4].ud[0] = 0x1e52d90;
-        if (call.callGuest(8, 0x138530, 0x1dd24d0)) // CCharacter::Step
-            return;
-    L1dd24d0:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5dee0;
-        if (call.callGuest(8, 0x1dd3f00, 0x1dd24e0)) // CLogo::Fade
-            return;
-    L1dd24e0:
-        goto L1dd254c;
-    L1dd24e8:
-        r[2].ud[0] = sx(w.titleScene);
-        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd2508;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        w.titleScene = r[2].uw[0];
-        goto L1dd253c;
-    L1dd2508:
-        r[2].ud[0] = sx(w.titleSceneB);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x2);
-        r[2].ud[0] = r[2].ud[0] & 0x7f;
-        w.titleSceneB = r[2].uw[0];
-        r[2].ud[0] = sx(w.titleFadeB);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        w.titleFadeB = r[2].uw[0];
-        r[2].ud[0] = sx(w.titleFadeB);
-        r[2].ud[0] = sd(r[2].ud[0]) < 500 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L1dd253c;
-        r[2].ud[0] = 0x1f4;
-        w.titleFadeB = r[2].uw[0];
-    L1dd253c:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5dee0;
-        if (call.callGuest(8, 0x1dd43d0, 0x1dd254c)) // CLogo::Move
-            return;
-    L1dd254c:
-        r[2].ud[0] = sx(w.titleScene);
-        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd25a0;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x800;
-        if (call.callGuest(8, 0x12b870, 0x1dd2570)) // CGamePad::Down
-            return;
-    L1dd2570:
-        if (r[2].ud[0] == 0)
-            goto L1dd25a0;
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = 0xd;
-        r[5].ud[0] = 0x7a;
-        r[6].ud[0] = 0x19;
-        if (call.callGuest(8, 0x1dd5240, 0x1dd2594)) // TiPlayVolSE
-            return;
-    L1dd2594:
-        r[2].ud[0] = 4;
-        w.titleMode = r[2].uw[0];
-        w.titleFade = 0;
-    L1dd25a0:
-        r[2].ud[0] = sx(w.titleScene);
-        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd2bd8;
-        r[2].ud[0] = sx(w.titleFade);
-        r[1].ud[0] = sd(r[2].ud[0]) < 1801 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd25dc;
-        r[2].ud[0] = 3;
-        r[1].ud[0] = 0x1e60000;
-        titleCursol(call.ram).selected = r[2].uw[0];
-        r[2].ud[0] = 7;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd25dc:
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        w.titleFade = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd25ec:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5dee0;
-        if (call.callGuest(8, 0x1dd43d0, 0x1dd25fc)) // CLogo::Move
-            return;
-    L1dd25fc:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd4d20, 0x1dd260c)) // CCursol::Move
-            return;
-    L1dd260c:
-        if (r[2].ud[0] == 0)
-            goto L1dd2bd8;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x1000;
-        if (call.callGuest(8, 0x12b870, 0x1dd2628)) // CGamePad::Down
-            return;
-    L1dd2628:
-        if (r[2].ud[0] == 0)
-            goto L1dd2664;
-        r[1].ud[0] = 0x1e60000;
-        r[2].ud[0] = sx(titleCursol(call.ram).selected);
-        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-        r[1].ud[0] = 0x1e60000;
-        titleCursol(call.ram).selected = r[2].uw[0];
-        w.titleFade = 0;
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = 0xd;
-        r[5].ud[0] = 0x7a;
-        r[6].ud[0] = 0x18;
-        if (call.callGuest(8, 0x1dd5240, 0x1dd2664)) // TiPlayVolSE
-            return;
-    L1dd2664:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x4000;
-        if (call.callGuest(8, 0x12b870, 0x1dd2678)) // CGamePad::Down
-            return;
-    L1dd2678:
-        if (r[2].ud[0] == 0)
-            goto L1dd26b4;
-        r[1].ud[0] = 0x1e60000;
-        r[2].ud[0] = sx(titleCursol(call.ram).selected);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        r[1].ud[0] = 0x1e60000;
-        titleCursol(call.ram).selected = r[2].uw[0];
-        w.titleFade = 0;
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = 0xd;
-        r[5].ud[0] = 0x7a;
-        r[6].ud[0] = 0x18;
-        if (call.callGuest(8, 0x1dd5240, 0x1dd26b4)) // TiPlayVolSE
-            return;
-    L1dd26b4:
-        r[1].ud[0] = 0x1e60000;
-        r[2].ud[0] = sx(titleCursol(call.ram).selected);
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd26d0;
-        r[2].ud[0] = 2;
-        r[1].ud[0] = 0x1e60000;
-        titleCursol(call.ram).selected = r[2].uw[0];
-    L1dd26d0:
-        r[1].ud[0] = 0x1e60000;
-        r[2].ud[0] = sx(titleCursol(call.ram).selected);
-        r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd26ec;
-        r[1].ud[0] = 0x1e60000;
-        titleCursol(call.ram).selected = 0;
-    L1dd26ec:
-        r[1].ud[0] = 0x1e60000;
-        r[3].ud[0] = sx(titleCursol(call.ram).selected);
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd275c;
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd273c;
-        if (r[3].ud[0] == 0)
-            goto L1dd271c;
-        goto L1dd2774;
-    L1dd271c:
-        r[2].ud[0] = 0x43900000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50b0, 0x1dd2734)) // CCursol::Set
-            return;
-    L1dd2734:
-        goto L1dd2774;
-    L1dd273c:
-        r[2].ud[0] = 0x439e0000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50b0, 0x1dd2754)) // CCursol::Set
-            return;
-    L1dd2754:
-        goto L1dd2774;
-    L1dd275c:
-        r[2].ud[0] = 0x43ae0000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50b0, 0x1dd2774)) // CCursol::Set
-            return;
-    L1dd2774:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x800;
-        if (call.callGuest(8, 0x12b870, 0x1dd2788)) // CGamePad::Down
-            return;
-    L1dd2788:
-        if (r[2].ud[0] != 0)
-            goto L1dd27ac;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12b870, 0x1dd27a4)) // CGamePad::Down
-            return;
-    L1dd27a4:
-        if (r[2].ud[0] == 0)
-            goto L1dd27d4;
-    L1dd27ac:
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = 0xe;
-        r[5].ud[0] = 0x26;
-        r[6].ud[0] = 0x14;
-        if (call.callGuest(8, 0x1dd5240, 0x1dd27c8)) // TiPlayVolSE
-            return;
-    L1dd27c8:
-        r[2].ud[0] = 5;
-        w.titleMode = r[2].uw[0];
-        w.titleFade = 0;
-    L1dd27d4:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x12b870, 0x1dd27e8)) // CGamePad::Down
-            return;
-    L1dd27e8:
-        if (r[2].ud[0] == 0)
-            goto L1dd283c;
-        w.titleLogoAlpha = 0;
-        w.titleSceneC = 0;
-        w.titleSceneB = 0;
-        w.titleScene = 0;
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5de70;
-        if (call.callGuest(8, 0x1dd4470, 0x1dd2810)) // CSprite::Init
-            return;
-    L1dd2810:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5dee0;
-        if (call.callGuest(8, 0x1dd3e40, 0x1dd2820)) // CLogo::Init
-            return;
-    L1dd2820:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd4cf0, 0x1dd2830)) // CCursol::Init
-            return;
-    L1dd2830:
-        r[2].ud[0] = 3;
-        w.titleMode = r[2].uw[0];
-        w.titleFade = 0;
-    L1dd283c:
-        r[2].ud[0] = sx(w.titleFade);
-        r[1].ud[0] = sd(r[2].ud[0]) < 1801 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd2868;
-        r[2].ud[0] = 3;
-        r[1].ud[0] = 0x1e60000;
-        titleCursol(call.ram).selected = r[2].uw[0];
-        r[2].ud[0] = 7;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2868:
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        w.titleFade = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2878:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5dee0;
-        if (call.callGuest(8, 0x1dd43d0, 0x1dd2888)) // CLogo::Move
-            return;
-    L1dd2888:
-        r[2].ud[0] = 1;
-        w.titleFlag = static_cast<uint8_t>(r[2].uw[0]);
-        r[2].ud[0] = sx(w.titleOut);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        w.titleOut = r[2].uw[0];
-        r[2].ud[0] = sx(w.titleOut);
-        r[1].ud[0] = sd(r[2].ud[0]) < 61 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd2bd8;
-        r[2].ud[0] = 6;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd28bc:
-        r[2].ud[0] = sx(w.titleOut);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        w.titleOut = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        if (call.callGuest(8, 0x1dd51a0, 0x1dd28d4)) // CSc::Out
-            return;
-    L1dd28d4:
-        if (r[2].ud[0] == 0)
-            goto L1dd2bd8;
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50c0, 0x1dd28ec)) // CCursol::GetSelect
-            return;
-    L1dd28ec:
-        r[3].ud[0] = 2;
-        if (r[2].ud[0] == r[3].ud[0])
-            goto L1dd2934;
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == r[3].ud[0])
-            goto L1dd2924;
-        if (r[2].ud[0] == 0)
-            goto L1dd2914;
-        goto L1dd2bd8;
-    L1dd2914:
-        r[2].ud[0] = 8;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2924:
-        r[2].ud[0] = 0xa;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2934:
-        r[2].ud[0] = 0xc;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2944:
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        if (call.callGuest(8, 0x1dd51a0, 0x1dd2950)) // CSc::Out
-            return;
-    L1dd2950:
-        if (r[2].ud[0] == 0)
-            goto L1dd2bd8;
-        if (call.callGuest(8, 0x15a450, 0x1dd2960)) // SndStopAllSe
-            return;
-    L1dd2960:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        if (call.callGuest(8, 0x146910, 0x1dd2970)) // CSound::Stop
-            return;
-    L1dd2970:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        if (call.callGuest(8, 0x143bf0, 0x1dd2980)) // CSound::StopVoice
-            return;
-    L1dd2980:
-        r[2].ud[0] = 0xe;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2990:
-        if (call.callGuest(8, 0x15a450, 0x1dd2998)) // SndStopAllSe
-            return;
-    L1dd2998:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        if (call.callGuest(8, 0x146910, 0x1dd29a8)) // CSound::Stop
-            return;
-    L1dd29a8:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        if (call.callGuest(8, 0x143bf0, 0x1dd29b8)) // CSound::StopVoice
-            return;
-    L1dd29b8:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        r[6].ud[0] = 4;
-        r[7].ud[0] = 0x28;
-        if (call.callGuest(8, 0x143c50, 0x1dd29d0)) // CSound::SetReverb
-            return;
-    L1dd29d0:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xf;
-        r[6].ud[0] = 0x100;
-        if (call.callGuest(8, 0x146960, 0x1dd29e4)) // CSound::SetVol
-            return;
-    L1dd29e4:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xe;
-        r[6].ud[0] = 0x100;
-        if (call.callGuest(8, 0x146960, 0x1dd29f8)) // CSound::SetVol
-            return;
-    L1dd29f8:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xd;
-        r[6].ud[0] = 0x100;
-        if (call.callGuest(8, 0x146960, 0x1dd2a0c)) // CSound::SetVol
-            return;
-    L1dd2a0c:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xc;
-        r[6].ud[0] = 0x100;
-        if (call.callGuest(8, 0x146960, 0x1dd2a20)) // CSound::SetVol
-            return;
-    L1dd2a20:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        r[6] = {};
-        if (call.callGuest(8, 0x145220, 0x1dd2a34)) // CSound::SQ_Play
-            return;
-    L1dd2a34:
-        r[2].ud[0] = 0x3f000000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = 0xf;
-        r[5].ud[0] = 0x10;
-        r[6].ud[0] = 0x18;
-        if (call.callGuest(8, 0x1dd5240, 0x1dd2a50)) // TiPlayVolSE
-            return;
-    L1dd2a50:
-        r[5].ud[0] = sx(call.sp() + 0x78);
-        r[2].ud[0] = dword(call, call.gpRelative(-0x7520));
-        dword(call, r[5].uw[0]) = r[2].ud[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        if (call.callGuest(8, 0x23ce60, 0x1dd2a68)) // InitOpeningBook
-            return;
-    L1dd2a68:
-        r[2].ud[0] = 9;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2a78:
-        if (call.callGuest(8, 0x23cf10, 0x1dd2a80)) // OpeningBookKey
-            return;
-    L1dd2a80:
-        if (r[2].ud[0] == 0)
-            goto L1dd2bd8;
-        r[2].ud[0] = 0xe;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2a98:
-        r[4] = {};
-        r[5].ud[0] = 2;
-        r[6] = {};
-        if (call.callGuest(8, 0x21fb10, 0x1dd2aac)) // InitMenuSave
-            return;
-    L1dd2aac:
-        r[2].ud[0] = 0xb;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2abc:
-        if (call.callGuest(8, 0x21fed0, 0x1dd2ac4)) // MenuSaveKey
-            return;
-    L1dd2ac4:
-        r[3].ud[0] = 2;
-        if (r[2].ud[0] == r[3].ud[0])
-            goto L1dd2b24;
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == r[3].ud[0])
-            goto L1dd2b00;
-        if (r[2].ud[0] == 0)
-            goto L1dd2aec;
-        goto L1dd2bd8;
-    L1dd2aec:
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        if (call.callGuest(8, 0x1dd5100, 0x1dd2af8)) // CSc::In
-            return;
-    L1dd2af8:
-        goto L1dd2bd8;
-    L1dd2b00:
-        r[2].ud[0] = sx(world().saveDataPtr);
-        r[4].ud[0] = sx(DC_FIELD(CSaveData, mapNo, call.ram, r[2].uw[0]));
-        r[5].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x141d30, 0x1dd2b14)) // MapJump
-            return;
-    L1dd2b14:
-        r[2].ud[0] = 0xe;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2b24:
-        w.titleFlag = static_cast<uint8_t>(0);
-        gpWord(call, -0x63c8) = 0;
-        r[2].ud[0] = 1;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2b3c:
-        r[4] = {};
-        r[5].ud[0] = 2;
-        r[6] = {};
-        if (call.callGuest(8, 0x21e4d0, 0x1dd2b50)) // InitMenuOption
-            return;
-    L1dd2b50:
-        r[2].ud[0] = 0xd;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2b60:
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        if (call.callGuest(8, 0x1dd5100, 0x1dd2b6c)) // CSc::In
-            return;
-    L1dd2b6c:
-        if (call.callGuest(8, 0x21e9b0, 0x1dd2b74)) // MenuOptionKey
-            return;
-    L1dd2b74:
-        if (r[2].ud[0] == 0)
-            goto L1dd2bd8;
-        w.titleFlag = static_cast<uint8_t>(0);
-        gpWord(call, -0x63c8) = 0;
-        r[2].ud[0] = 1;
-        w.titleMode = r[2].uw[0];
-        goto L1dd2bd8;
-    L1dd2b94:
-        if (call.callGuest(8, 0x15a450, 0x1dd2b9c)) // SndStopAllSe
-            return;
-    L1dd2b9c:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        if (call.callGuest(8, 0x146910, 0x1dd2bac)) // CSound::Stop
-            return;
-    L1dd2bac:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        if (call.callGuest(8, 0x143bf0, 0x1dd2bbc)) // CSound::StopVoice
-            return;
-    L1dd2bbc:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50c0, 0x1dd2bcc)) // CCursol::GetSelect
-            return;
-    L1dd2bcc:
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        goto L1dd2bf0;
     L1dd2bd8:
         if (call.callGuest(8, 0x1dd2c10, 0x1dd2be0)) // TitleDraw
             return;
@@ -1697,24 +1718,25 @@ namespace dc::game
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         r[3].ud[0] = sx(w.titleMode);
-        if (r[3].ud[0] == 0)
-            goto L1dd2d44;
-        r[2].ud[0] = 6;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dd2d34;
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50c0, 0x1dd2d2c)) // CCursol::GetSelect
-            return;
-    L1dd2d2c:
-        if (r[2].ud[0] == 0)
-            goto L1dd2d44;
-    L1dd2d34:
-        r[3].ud[0] = sx(w.titleMode);
-        r[2].ud[0] = 7;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dd2d6c;
-    L1dd2d44:
+        if (r[3].ud[0] != 0)
+        {
+            r[2].ud[0] = 6;
+            if (r[3].ud[0] != r[2].ud[0])
+                goto L1dd2d34;
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e5df40;
+            if (call.callGuest(8, 0x1dd50c0, 0x1dd2d2c)) // CCursol::GetSelect
+                return;
+        L1dd2d2c:
+            if (r[2].ud[0] != 0)
+            {
+            L1dd2d34:
+                r[3].ud[0] = sx(w.titleMode);
+                r[2].ud[0] = 7;
+                if (r[3].ud[0] != r[2].ud[0])
+                    goto L1dd2d6c;
+            }
+        }
         r[4].ud[0] = sx(call.gpRelative(-0x63c8));
         r[5].ud[0] = 0x80;
         if (call.callGuest(8, 0x1dd51f0, 0x1dd2d54)) // CSc::Get
@@ -1761,125 +1783,130 @@ namespace dc::game
     L1dd2dd8:
         r[3].ud[0] = sx(w.titleMode);
         r[2].ud[0] = 9;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd2e88;
-        r[2].ud[0] = 0xe;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd2e88;
-        if (call.callGuest(8, 0x12e280, 0x1dd2dfc)) // GetVif1Packet
-            return;
-    L1dd2dfc:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[2];
-        r[6] = {};
-        if (call.callGuest(8, 0x133070, 0x1dd2e14)) // CTextureManager::ReloadTexture
-            return;
-    L1dd2e14:
-        r[1].ud[0] = 0x1de0000;
-        f[1] = titleRot(call.ram).y;
-        f[0] = gpWord(call, -0x7f5c);
-        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1de0000;
-        titleRot(call.ram).y = f[1];
-        f[0] = gpWord(call, -0x7e54);
+        if (r[3].ud[0] != r[2].ud[0])
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dd2e58;
+            r[2].ud[0] = 0xe;
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                if (call.callGuest(8, 0x12e280, 0x1dd2dfc)) // GetVif1Packet
+                    return;
+            L1dd2dfc:
+                r[3].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[5] = r[2];
+                r[6] = {};
+                if (call.callGuest(8, 0x133070, 0x1dd2e14)) // CTextureManager::ReloadTexture
+                    return;
+            L1dd2e14:
+                r[1].ud[0] = 0x1de0000;
+                f[1] = titleRot(call.ram).y;
+                f[0] = gpWord(call, -0x7f5c);
+                f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+                r[1].ud[0] = 0x1de0000;
+                titleRot(call.ram).y = f[1];
+                f[0] = gpWord(call, -0x7e54);
+                {
+                    const bool c = bozo::ps2f::le(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (c)
+                        goto L1dd2e58;
+                }
+                r[1].ud[0] = 0x1de0000;
+                f[1] = titleRot(call.ram).y;
+                f[0] = gpWord(call, -0x7e50);
+                f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+                r[1].ud[0] = 0x1de0000;
+                titleRot(call.ram).y = f[0];
+            L1dd2e58:
+                r[4].ud[0] = sx(w.titleModel);
+                r[1].ud[0] = 0x1de0000;
+                f[12] = titleRot(call.ram).x;
+                r[1].ud[0] = 0x1de0000;
+                f[13] = titleRot(call.ram).y;
+                r[1].ud[0] = 0x1de0000;
+                f[14] = titleRot(call.ram).z;
+                if (call.callGuest(8, 0x128dc0, 0x1dd2e7c)) // CFrame::SetRotation
+                    return;
+            L1dd2e7c:
+                r[4].ud[0] = sx(w.titleModel);
+                if (call.callGuest(8, 0x12ed80, 0x1dd2e88)) // MGDraw
+                    return;
+            }
         }
-        r[1].ud[0] = 0x1de0000;
-        f[1] = titleRot(call.ram).y;
-        f[0] = gpWord(call, -0x7e50);
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1de0000;
-        titleRot(call.ram).y = f[0];
-    L1dd2e58:
-        r[4].ud[0] = sx(w.titleModel);
-        r[1].ud[0] = 0x1de0000;
-        f[12] = titleRot(call.ram).x;
-        r[1].ud[0] = 0x1de0000;
-        f[13] = titleRot(call.ram).y;
-        r[1].ud[0] = 0x1de0000;
-        f[14] = titleRot(call.ram).z;
-        if (call.callGuest(8, 0x128dc0, 0x1dd2e7c)) // CFrame::SetRotation
-            return;
-    L1dd2e7c:
-        r[4].ud[0] = sx(w.titleModel);
-        if (call.callGuest(8, 0x12ed80, 0x1dd2e88)) // MGDraw
-            return;
     L1dd2e88:
         r[3].ud[0] = sx(w.titleMode);
         r[2].ud[0] = 9;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd2f50;
-        r[2].ud[0] = 0xe;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd2f50;
-        if (call.callGuest(8, 0x12e280, 0x1dd2eac)) // GetVif1Packet
-            return;
-    L1dd2eac:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[2];
-        r[6].ud[0] = 1;
-        if (call.callGuest(8, 0x133070, 0x1dd2ec4)) // CTextureManager::ReloadTexture
-            return;
-    L1dd2ec4:
-        r[3].ud[0] = sx(w.titleMode);
-        if (r[3].ud[0] == 0)
-            goto L1dd2f04;
-        r[2].ud[0] = 6;
         if (r[3].ud[0] != r[2].ud[0])
-            goto L1dd2ef4;
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50c0, 0x1dd2eec)) // CCursol::GetSelect
-            return;
-    L1dd2eec:
-        if (r[2].ud[0] == 0)
-            goto L1dd2f04;
-    L1dd2ef4:
-        r[3].ud[0] = sx(w.titleMode);
-        r[2].ud[0] = 7;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dd2f2c;
-    L1dd2f04:
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = 0x64;
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd2f14)) // CSc::Get
-            return;
-    L1dd2f14:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        word(call, call.sp() + 0x19c) = f[0];
-        goto L1dd2f34;
-    L1dd2f2c:
-        r[2].ud[0] = 0x42c80000;
-        word(call, call.sp() + 0x19c) = r[2].uw[0];
-    L1dd2f34:
-        r[4].ud[0] = sx(call.sp() + 0x190);
-        if (call.callGuest(8, 0x12dd00, 0x1dd2f40)) // MGSetAmbient
-            return;
-    L1dd2f40:
-        r[2].ud[0] = 0x1e50000;
-        r[4].ud[0] = 0x1e51be0;
-        if (call.callGuest(8, 0x139310, 0x1dd2f50)) // CCharacter::Draw
-            return;
+        {
+            r[2].ud[0] = 0xe;
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                if (call.callGuest(8, 0x12e280, 0x1dd2eac)) // GetVif1Packet
+                    return;
+            L1dd2eac:
+                r[3].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[5] = r[2];
+                r[6].ud[0] = 1;
+                if (call.callGuest(8, 0x133070, 0x1dd2ec4)) // CTextureManager::ReloadTexture
+                    return;
+            L1dd2ec4:
+                r[3].ud[0] = sx(w.titleMode);
+                if (r[3].ud[0] != 0)
+                {
+                    r[2].ud[0] = 6;
+                    if (r[3].ud[0] != r[2].ud[0])
+                        goto L1dd2ef4;
+                    r[2].ud[0] = 0x1e60000;
+                    r[4].ud[0] = 0x1e5df40;
+                    if (call.callGuest(8, 0x1dd50c0, 0x1dd2eec)) // CCursol::GetSelect
+                        return;
+                L1dd2eec:
+                    if (r[2].ud[0] != 0)
+                    {
+                    L1dd2ef4:
+                        r[3].ud[0] = sx(w.titleMode);
+                        r[2].ud[0] = 7;
+                        if (r[3].ud[0] != r[2].ud[0])
+                            goto L1dd2f2c;
+                    }
+                }
+                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                r[5].ud[0] = 0x64;
+                if (call.callGuest(8, 0x1dd51f0, 0x1dd2f14)) // CSc::Get
+                    return;
+            L1dd2f14:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                word(call, call.sp() + 0x19c) = f[0];
+                goto L1dd2f34;
+            L1dd2f2c:
+                r[2].ud[0] = 0x42c80000;
+                word(call, call.sp() + 0x19c) = r[2].uw[0];
+            L1dd2f34:
+                r[4].ud[0] = sx(call.sp() + 0x190);
+                if (call.callGuest(8, 0x12dd00, 0x1dd2f40)) // MGSetAmbient
+                    return;
+            L1dd2f40:
+                r[2].ud[0] = 0x1e50000;
+                r[4].ud[0] = 0x1e51be0;
+                if (call.callGuest(8, 0x139310, 0x1dd2f50)) // CCharacter::Draw
+                    return;
+            }
+        }
     L1dd2f50:
         r[2].ud[0] = sx(w.titleMode);
-        if (r[2].ud[0] != 0)
-            goto L1dd2f78;
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = 0x80;
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd2f6c)) // CSc::Get
-            return;
-    L1dd2f6c:
-        r[2].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L1dd3200;
-    L1dd2f78:
+        if (r[2].ud[0] == 0)
+        {
+            r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+            r[5].ud[0] = 0x80;
+            if (call.callGuest(8, 0x1dd51f0, 0x1dd2f6c)) // CSc::Get
+                return;
+        L1dd2f6c:
+            r[2].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+                goto L1dd3200;
+        }
         r[4].ud[0] = sx(call.sp() + 0x480);
         if (call.callGuest(8, 0x12edf0, 0x1dd2f84)) // MGSetGsTEST
             return;
@@ -2115,25 +2142,30 @@ namespace dc::game
         if (r[3].ud[0] == r[2].ud[0])
             goto L1dd3ce0;
         r[2].ud[0] = 7;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd330c;
-        r[2].ud[0] = 6;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd330c;
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd330c;
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd330c;
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd330c;
-        r[2].ud[0] = 3;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd330c;
-        goto L1dd3d6c;
-    L1dd330c:
+        if (r[3].ud[0] != r[2].ud[0])
+        {
+            r[2].ud[0] = 6;
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                r[2].ud[0] = 5;
+                if (r[3].ud[0] != r[2].ud[0])
+                {
+                    r[2].ud[0] = 4;
+                    if (r[3].ud[0] != r[2].ud[0])
+                    {
+                        r[2].ud[0] = 1;
+                        if (r[3].ud[0] != r[2].ud[0])
+                        {
+                            r[2].ud[0] = 3;
+                            if (r[3].ud[0] != r[2].ud[0])
+                            {
+                                goto L1dd3d6c;
+                            }
+                        }
+                    }
+                }
+            }
+        }
         r[4].ud[0] = sx(call.sp() + 0xe0);
         r[5] = r[4];
         if (call.callGuest(8, 0x121648, 0x1dd331c)) // sceVu0Normalize
@@ -2306,12 +2338,13 @@ namespace dc::game
             return;
     L1dd3564:
         r[3].ud[0] = 0x80;
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L1dd3580;
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5de70;
-        if (call.callGuest(8, 0x1dd4760, 0x1dd3580)) // CSprite::Draw
-            return;
+        if (r[2].ud[0] == r[3].ud[0])
+        {
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e5de70;
+            if (call.callGuest(8, 0x1dd4760, 0x1dd3580)) // CSprite::Draw
+                return;
+        }
     L1dd3580:
         word(call, call.sp() + 0x310) = 0;
         r[4].ud[0] = 0x40;
@@ -2352,533 +2385,540 @@ namespace dc::game
     L1dd3604:
         r[3].ud[0] = sx(w.titleMode);
         r[2].ud[0] = 3;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dd36a0;
-        word(call, call.sp() + 0x330) = 0;
-        word(call, call.sp() + 0x334) = 0;
-        r[4].ud[0] = 0x200;
-        word(call, call.sp() + 0x338) = r[4].uw[0];
-        r[3].ud[0] = 0x40;
-        word(call, call.sp() + 0x33c) = r[3].uw[0];
-        word(call, call.sp() + 0x320) = r[3].uw[0];
-        r[2].ud[0] = 0x128;
-        word(call, call.sp() + 0x324) = r[2].uw[0];
-        word(call, call.sp() + 0x328) = r[4].uw[0];
-        word(call, call.sp() + 0x32c) = r[3].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd3648)) // GetVif1Packet
-            return;
-    L1dd3648:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0ea8;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd3668)) // CTextureManager::GetTexture
-            return;
-    L1dd3668:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = sx(w.titleSceneB);
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd367c)) // CSc::Get
-            return;
-    L1dd367c:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x320);
-        r[7].ud[0] = sx(call.sp() + 0x330);
-        if (call.callGuest(8, 0x15c310, 0x1dd3698)) // set2DSprite
-            return;
-    L1dd3698:
-        goto L1dd3d6c;
-    L1dd36a0:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.titleFlagB));
-        if (r[2].ud[0] != 0)
-            goto L1dd36bc;
-        r[2].ud[0] = 0x80;
-        w.titleSceneE = r[2].uw[0];
-        r[2].ud[0] = 1;
-        w.titleFlagB = static_cast<uint8_t>(r[2].uw[0]);
-    L1dd36bc:
-        r[2].ud[0] = w.titleFlag;
-        if (r[2].ud[0] == 0)
-            goto L1dd3708;
-        r[3].ud[0] = sx(w.titleOut);
-        r[2].ud[0] = 3;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        if (r[2].ud[0] != 0)
-            goto L1dd36f8;
-        r[2].ud[0] = 0x20;
-        w.titleSceneE = r[2].uw[0];
-        goto L1dd3710;
-    L1dd36f8:
-        r[2].ud[0] = 0x80;
-        w.titleSceneE = r[2].uw[0];
-        goto L1dd3710;
-    L1dd3708:
-        r[2].ud[0] = 0x80;
-        w.titleSceneE = r[2].uw[0];
-    L1dd3710:
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50c0, 0x1dd3720)) // CCursol::GetSelect
-            return;
-    L1dd3720:
-        r[3].ud[0] = 2;
-        if (r[2].ud[0] == r[3].ud[0])
-            goto L1dd3a90;
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == r[3].ud[0])
-            goto L1dd38ec;
-        if (r[2].ud[0] == 0)
-            goto L1dd3748;
-        goto L1dd3c2c;
-    L1dd3748:
-        word(call, call.sp() + 0x350) = 0;
-        word(call, call.sp() + 0x354) = 0;
-        r[4].ud[0] = 0x100;
-        word(call, call.sp() + 0x358) = r[4].uw[0];
-        r[3].ud[0] = 0x20;
-        word(call, call.sp() + 0x35c) = r[3].uw[0];
-        r[2].ud[0] = 0xc1;
-        word(call, call.sp() + 0x340) = r[2].uw[0];
-        r[2].ud[0] = 0x118;
-        word(call, call.sp() + 0x344) = r[2].uw[0];
-        word(call, call.sp() + 0x348) = r[4].uw[0];
-        word(call, call.sp() + 0x34c) = r[3].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd3780)) // GetVif1Packet
-            return;
-    L1dd3780:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd37a0)) // CTextureManager::GetTexture
-            return;
-    L1dd37a0:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = sx(w.titleSceneE);
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd37b4)) // CSc::Get
-            return;
-    L1dd37b4:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x340);
-        r[7].ud[0] = sx(call.sp() + 0x350);
-        if (call.callGuest(8, 0x15c310, 0x1dd37d0)) // set2DSprite
-            return;
-    L1dd37d0:
-        word(call, call.sp() + 0x370) = 0;
-        r[4].ud[0] = 0x20;
-        word(call, call.sp() + 0x374) = r[4].uw[0];
-        r[3].ud[0] = 0x100;
-        word(call, call.sp() + 0x378) = r[3].uw[0];
-        word(call, call.sp() + 0x37c) = r[4].uw[0];
-        r[2].ud[0] = 0xc1;
-        word(call, call.sp() + 0x360) = r[2].uw[0];
-        r[2].ud[0] = 0x138;
-        word(call, call.sp() + 0x364) = r[2].uw[0];
-        word(call, call.sp() + 0x368) = r[3].uw[0];
-        word(call, call.sp() + 0x36c) = r[4].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd3808)) // GetVif1Packet
-            return;
-    L1dd3808:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd3828)) // CTextureManager::GetTexture
-            return;
-    L1dd3828:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd383c)) // CSc::Get
-            return;
-    L1dd383c:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x360);
-        r[7].ud[0] = sx(call.sp() + 0x370);
-        if (call.callGuest(8, 0x15c310, 0x1dd3858)) // set2DSprite
-            return;
-    L1dd3858:
-        word(call, call.sp() + 0x390) = 0;
-        r[2].ud[0] = 0x40;
-        word(call, call.sp() + 0x394) = r[2].uw[0];
-        r[4].ud[0] = 0x100;
-        word(call, call.sp() + 0x398) = r[4].uw[0];
-        r[3].ud[0] = 0x20;
-        word(call, call.sp() + 0x39c) = r[3].uw[0];
-        r[2].ud[0] = 0xc1;
-        word(call, call.sp() + 0x380) = r[2].uw[0];
-        r[2].ud[0] = 0x158;
-        word(call, call.sp() + 0x384) = r[2].uw[0];
-        word(call, call.sp() + 0x388) = r[4].uw[0];
-        word(call, call.sp() + 0x38c) = r[3].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd3894)) // GetVif1Packet
-            return;
-    L1dd3894:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd38b4)) // CTextureManager::GetTexture
-            return;
-    L1dd38b4:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd38c8)) // CSc::Get
-            return;
-    L1dd38c8:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x380);
-        r[7].ud[0] = sx(call.sp() + 0x390);
-        if (call.callGuest(8, 0x15c310, 0x1dd38e4)) // set2DSprite
-            return;
-    L1dd38e4:
-        goto L1dd3c2c;
-    L1dd38ec:
-        word(call, call.sp() + 0x3b0) = 0;
-        word(call, call.sp() + 0x3b4) = 0;
-        r[4].ud[0] = 0x100;
-        word(call, call.sp() + 0x3b8) = r[4].uw[0];
-        r[3].ud[0] = 0x20;
-        word(call, call.sp() + 0x3bc) = r[3].uw[0];
-        r[2].ud[0] = 0xc1;
-        word(call, call.sp() + 0x3a0) = r[2].uw[0];
-        r[2].ud[0] = 0x118;
-        word(call, call.sp() + 0x3a4) = r[2].uw[0];
-        word(call, call.sp() + 0x3a8) = r[4].uw[0];
-        word(call, call.sp() + 0x3ac) = r[3].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd3924)) // GetVif1Packet
-            return;
-    L1dd3924:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd3944)) // CTextureManager::GetTexture
-            return;
-    L1dd3944:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd3958)) // CSc::Get
-            return;
-    L1dd3958:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x3a0);
-        r[7].ud[0] = sx(call.sp() + 0x3b0);
-        if (call.callGuest(8, 0x15c310, 0x1dd3974)) // set2DSprite
-            return;
-    L1dd3974:
-        word(call, call.sp() + 0x3d0) = 0;
-        r[4].ud[0] = 0x20;
-        word(call, call.sp() + 0x3d4) = r[4].uw[0];
-        r[3].ud[0] = 0x100;
-        word(call, call.sp() + 0x3d8) = r[3].uw[0];
-        word(call, call.sp() + 0x3dc) = r[4].uw[0];
-        r[2].ud[0] = 0xc1;
-        word(call, call.sp() + 0x3c0) = r[2].uw[0];
-        r[2].ud[0] = 0x138;
-        word(call, call.sp() + 0x3c4) = r[2].uw[0];
-        word(call, call.sp() + 0x3c8) = r[3].uw[0];
-        word(call, call.sp() + 0x3cc) = r[4].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd39ac)) // GetVif1Packet
-            return;
-    L1dd39ac:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd39cc)) // CTextureManager::GetTexture
-            return;
-    L1dd39cc:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = sx(w.titleSceneE);
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd39e0)) // CSc::Get
-            return;
-    L1dd39e0:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x3c0);
-        r[7].ud[0] = sx(call.sp() + 0x3d0);
-        if (call.callGuest(8, 0x15c310, 0x1dd39fc)) // set2DSprite
-            return;
-    L1dd39fc:
-        word(call, call.sp() + 0x3f0) = 0;
-        r[2].ud[0] = 0x40;
-        word(call, call.sp() + 0x3f4) = r[2].uw[0];
-        r[4].ud[0] = 0x100;
-        word(call, call.sp() + 0x3f8) = r[4].uw[0];
-        r[3].ud[0] = 0x20;
-        word(call, call.sp() + 0x3fc) = r[3].uw[0];
-        r[2].ud[0] = 0xc1;
-        word(call, call.sp() + 0x3e0) = r[2].uw[0];
-        r[2].ud[0] = 0x158;
-        word(call, call.sp() + 0x3e4) = r[2].uw[0];
-        word(call, call.sp() + 0x3e8) = r[4].uw[0];
-        word(call, call.sp() + 0x3ec) = r[3].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd3a38)) // GetVif1Packet
-            return;
-    L1dd3a38:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd3a58)) // CTextureManager::GetTexture
-            return;
-    L1dd3a58:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd3a6c)) // CSc::Get
-            return;
-    L1dd3a6c:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x3e0);
-        r[7].ud[0] = sx(call.sp() + 0x3f0);
-        if (call.callGuest(8, 0x15c310, 0x1dd3a88)) // set2DSprite
-            return;
-    L1dd3a88:
-        goto L1dd3c2c;
-    L1dd3a90:
-        word(call, call.sp() + 0x410) = 0;
-        word(call, call.sp() + 0x414) = 0;
-        r[4].ud[0] = 0x100;
-        word(call, call.sp() + 0x418) = r[4].uw[0];
-        r[3].ud[0] = 0x20;
-        word(call, call.sp() + 0x41c) = r[3].uw[0];
-        r[2].ud[0] = 0xc1;
-        word(call, call.sp() + 0x400) = r[2].uw[0];
-        r[2].ud[0] = 0x118;
-        word(call, call.sp() + 0x404) = r[2].uw[0];
-        word(call, call.sp() + 0x408) = r[4].uw[0];
-        word(call, call.sp() + 0x40c) = r[3].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd3ac8)) // GetVif1Packet
-            return;
-    L1dd3ac8:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd3ae8)) // CTextureManager::GetTexture
-            return;
-    L1dd3ae8:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd3afc)) // CSc::Get
-            return;
-    L1dd3afc:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x400);
-        r[7].ud[0] = sx(call.sp() + 0x410);
-        if (call.callGuest(8, 0x15c310, 0x1dd3b18)) // set2DSprite
-            return;
-    L1dd3b18:
-        word(call, call.sp() + 0x430) = 0;
-        r[4].ud[0] = 0x20;
-        word(call, call.sp() + 0x434) = r[4].uw[0];
-        r[3].ud[0] = 0x100;
-        word(call, call.sp() + 0x438) = r[3].uw[0];
-        word(call, call.sp() + 0x43c) = r[4].uw[0];
-        r[2].ud[0] = 0xc1;
-        word(call, call.sp() + 0x420) = r[2].uw[0];
-        r[2].ud[0] = 0x138;
-        word(call, call.sp() + 0x424) = r[2].uw[0];
-        word(call, call.sp() + 0x428) = r[3].uw[0];
-        word(call, call.sp() + 0x42c) = r[4].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd3b50)) // GetVif1Packet
-            return;
-    L1dd3b50:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd3b70)) // CTextureManager::GetTexture
-            return;
-    L1dd3b70:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd3b84)) // CSc::Get
-            return;
-    L1dd3b84:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x420);
-        r[7].ud[0] = sx(call.sp() + 0x430);
-        if (call.callGuest(8, 0x15c310, 0x1dd3ba0)) // set2DSprite
-            return;
-    L1dd3ba0:
-        word(call, call.sp() + 0x450) = 0;
-        r[2].ud[0] = 0x40;
-        word(call, call.sp() + 0x454) = r[2].uw[0];
-        r[4].ud[0] = 0x100;
-        word(call, call.sp() + 0x458) = r[4].uw[0];
-        r[3].ud[0] = 0x20;
-        word(call, call.sp() + 0x45c) = r[3].uw[0];
-        r[2].ud[0] = 0xc1;
-        word(call, call.sp() + 0x440) = r[2].uw[0];
-        r[2].ud[0] = 0x158;
-        word(call, call.sp() + 0x444) = r[2].uw[0];
-        word(call, call.sp() + 0x448) = r[4].uw[0];
-        word(call, call.sp() + 0x44c) = r[3].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1dd3bdc)) // GetVif1Packet
-            return;
-    L1dd3bdc:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd3bfc)) // CTextureManager::GetTexture
-            return;
-    L1dd3bfc:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = sx(w.titleSceneE);
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd3c10)) // CSc::Get
-            return;
-    L1dd3c10:
-        r[8].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x440);
-        r[7].ud[0] = sx(call.sp() + 0x450);
-        if (call.callGuest(8, 0x15c310, 0x1dd3c2c)) // set2DSprite
-            return;
-    L1dd3c2c:
-        r[3].ud[0] = sx(w.titleMode);
-        r[2].ud[0] = 7;
         if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd3d6c;
-        r[4] = {};
-        if (call.callGuest(8, 0x15bc10, 0x1dd3c48)) // setbilinear
-            return;
-    L1dd3c48:
-        r[2].ud[0] = sx(world().cursorVibeCnt);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        world().cursorVibeCnt = r[2].uw[0];
-        r[2].ud[0] = 0x1de0000;
-        r[2].ud[0] = 0x1ddbd00;
-        r[3].ud[0] = sx(call.sp() + 0x1a0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e5df40;
-        if (call.callGuest(8, 0x1dd50d0, 0x1dd3c78)) // CCursol::GetPos
-            return;
-    L1dd3c78:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0eb8;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd3c98)) // CTextureManager::GetTexture
-            return;
-    L1dd3c98:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.gpRelative(-0x63c8));
-        r[5].ud[0] = 0x80;
-        if (call.callGuest(8, 0x1dd51f0, 0x1dd3cac)) // CSc::Get
-            return;
-    L1dd3cac:
-        r[4].ud[0] = 0xe1;
-        r[5] = r[17];
-        r[6] = r[16];
-        r[7].ud[0] = sx(call.sp() + 0x1a0);
-        r[8].ud[0] = 0x80;
-        r[9] = r[2];
-        if (call.callGuest(8, 0x216ed0, 0x1dd3ccc)) // DrawObjectVibe
-            return;
-    L1dd3ccc:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, 0x15bc10, 0x1dd3cd8)) // setbilinear
-            return;
-    L1dd3cd8:
-        goto L1dd3d6c;
-    L1dd3ce0:
-        if (call.callGuest(8, 0x12e280, 0x1dd3ce8)) // GetVif1Packet
-            return;
-    L1dd3ce8:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[2];
-        r[6].ud[0] = 2;
-        if (call.callGuest(8, 0x133070, 0x1dd3d00)) // CTextureManager::ReloadTexture
-            return;
-    L1dd3d00:
-        if (call.callGuest(8, 0x23d580, 0x1dd3d08)) // OpeningBookDraw
-            return;
-    L1dd3d08:
-        goto L1dd3d6c;
-    L1dd3d10:
-        if (call.callGuest(8, 0x12e280, 0x1dd3d18)) // GetVif1Packet
-            return;
-    L1dd3d18:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[2];
-        r[6].ud[0] = 2;
-        if (call.callGuest(8, 0x133070, 0x1dd3d30)) // CTextureManager::ReloadTexture
-            return;
-    L1dd3d30:
-        r[4] = {};
-        if (call.callGuest(8, 0x2203d0, 0x1dd3d3c)) // DrawMenuSave
-            return;
-    L1dd3d3c:
-        goto L1dd3d6c;
-    L1dd3d44:
-        if (call.callGuest(8, 0x12e280, 0x1dd3d4c)) // GetVif1Packet
-            return;
-    L1dd3d4c:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[2];
-        r[6].ud[0] = 2;
-        if (call.callGuest(8, 0x133070, 0x1dd3d64)) // CTextureManager::ReloadTexture
-            return;
-    L1dd3d64:
-        if (call.callGuest(8, 0x21f2b0, 0x1dd3d6c)) // DrawMenuOption
-            return;
+        {
+            word(call, call.sp() + 0x330) = 0;
+            word(call, call.sp() + 0x334) = 0;
+            r[4].ud[0] = 0x200;
+            word(call, call.sp() + 0x338) = r[4].uw[0];
+            r[3].ud[0] = 0x40;
+            word(call, call.sp() + 0x33c) = r[3].uw[0];
+            word(call, call.sp() + 0x320) = r[3].uw[0];
+            r[2].ud[0] = 0x128;
+            word(call, call.sp() + 0x324) = r[2].uw[0];
+            word(call, call.sp() + 0x328) = r[4].uw[0];
+            word(call, call.sp() + 0x32c) = r[3].uw[0];
+            if (call.callGuest(8, 0x12e280, 0x1dd3648)) // GetVif1Packet
+                return;
+        L1dd3648:
+            r[17] = r[2];
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[2].ud[0] = 0x1de0000;
+            r[5].ud[0] = 0x1de0ea8;
+            r[6].ud[0] = sx(0xffffffff);
+            if (call.callGuest(8, 0x1312d0, 0x1dd3668)) // CTextureManager::GetTexture
+                return;
+        L1dd3668:
+            r[16] = r[2];
+            r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+            r[5].ud[0] = sx(w.titleSceneB);
+            if (call.callGuest(8, 0x1dd51f0, 0x1dd367c)) // CSc::Get
+                return;
+        L1dd367c:
+            r[8].ud[0] = r[2].ud[0] & 0xff;
+            r[4] = r[17];
+            r[5] = r[16];
+            r[6].ud[0] = sx(call.sp() + 0x320);
+            r[7].ud[0] = sx(call.sp() + 0x330);
+            if (call.callGuest(8, 0x15c310, 0x1dd3698)) // set2DSprite
+                return;
+        L1dd3698:
+        }
+        else
+        {
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.titleFlagB));
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = 0x80;
+                w.titleSceneE = r[2].uw[0];
+                r[2].ud[0] = 1;
+                w.titleFlagB = static_cast<uint8_t>(r[2].uw[0]);
+            }
+            r[2].ud[0] = w.titleFlag;
+            if (r[2].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(w.titleOut);
+                r[2].ud[0] = 3;
+                bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
+                r[2].ud[0] = call.ctx->hi;
+                if (r[2].ud[0] == 0)
+                {
+                    r[2].ud[0] = 0x20;
+                    w.titleSceneE = r[2].uw[0];
+                    goto L1dd3710;
+                }
+                r[2].ud[0] = 0x80;
+                w.titleSceneE = r[2].uw[0];
+            }
+            else
+            {
+                r[2].ud[0] = 0x80;
+                w.titleSceneE = r[2].uw[0];
+            }
+        L1dd3710:
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e5df40;
+            if (call.callGuest(8, 0x1dd50c0, 0x1dd3720)) // CCursol::GetSelect
+                return;
+        L1dd3720:
+            r[3].ud[0] = 2;
+            if (r[2].ud[0] != r[3].ud[0])
+            {
+                r[3].ud[0] = 1;
+                if (r[2].ud[0] != r[3].ud[0])
+                {
+                    if (r[2].ud[0] != 0)
+                    {
+                        goto L1dd3c2c;
+                    }
+                    word(call, call.sp() + 0x350) = 0;
+                    word(call, call.sp() + 0x354) = 0;
+                    r[4].ud[0] = 0x100;
+                    word(call, call.sp() + 0x358) = r[4].uw[0];
+                    r[3].ud[0] = 0x20;
+                    word(call, call.sp() + 0x35c) = r[3].uw[0];
+                    r[2].ud[0] = 0xc1;
+                    word(call, call.sp() + 0x340) = r[2].uw[0];
+                    r[2].ud[0] = 0x118;
+                    word(call, call.sp() + 0x344) = r[2].uw[0];
+                    word(call, call.sp() + 0x348) = r[4].uw[0];
+                    word(call, call.sp() + 0x34c) = r[3].uw[0];
+                    if (call.callGuest(8, 0x12e280, 0x1dd3780)) // GetVif1Packet
+                        return;
+                L1dd3780:
+                    r[17] = r[2];
+                    r[2].ud[0] = 0x1c70000;
+                    r[4].ud[0] = 0x1c75870;
+                    r[2].ud[0] = 0x1de0000;
+                    r[5].ud[0] = 0x1de0eb0;
+                    r[6].ud[0] = sx(0xffffffff);
+                    if (call.callGuest(8, 0x1312d0, 0x1dd37a0)) // CTextureManager::GetTexture
+                        return;
+                L1dd37a0:
+                    r[16] = r[2];
+                    r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                    r[5].ud[0] = sx(w.titleSceneE);
+                    if (call.callGuest(8, 0x1dd51f0, 0x1dd37b4)) // CSc::Get
+                        return;
+                L1dd37b4:
+                    r[8].ud[0] = r[2].ud[0] & 0xff;
+                    r[4] = r[17];
+                    r[5] = r[16];
+                    r[6].ud[0] = sx(call.sp() + 0x340);
+                    r[7].ud[0] = sx(call.sp() + 0x350);
+                    if (call.callGuest(8, 0x15c310, 0x1dd37d0)) // set2DSprite
+                        return;
+                L1dd37d0:
+                    word(call, call.sp() + 0x370) = 0;
+                    r[4].ud[0] = 0x20;
+                    word(call, call.sp() + 0x374) = r[4].uw[0];
+                    r[3].ud[0] = 0x100;
+                    word(call, call.sp() + 0x378) = r[3].uw[0];
+                    word(call, call.sp() + 0x37c) = r[4].uw[0];
+                    r[2].ud[0] = 0xc1;
+                    word(call, call.sp() + 0x360) = r[2].uw[0];
+                    r[2].ud[0] = 0x138;
+                    word(call, call.sp() + 0x364) = r[2].uw[0];
+                    word(call, call.sp() + 0x368) = r[3].uw[0];
+                    word(call, call.sp() + 0x36c) = r[4].uw[0];
+                    if (call.callGuest(8, 0x12e280, 0x1dd3808)) // GetVif1Packet
+                        return;
+                L1dd3808:
+                    r[17] = r[2];
+                    r[2].ud[0] = 0x1c70000;
+                    r[4].ud[0] = 0x1c75870;
+                    r[2].ud[0] = 0x1de0000;
+                    r[5].ud[0] = 0x1de0eb0;
+                    r[6].ud[0] = sx(0xffffffff);
+                    if (call.callGuest(8, 0x1312d0, 0x1dd3828)) // CTextureManager::GetTexture
+                        return;
+                L1dd3828:
+                    r[16] = r[2];
+                    r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                    r[5].ud[0] = 0x20;
+                    if (call.callGuest(8, 0x1dd51f0, 0x1dd383c)) // CSc::Get
+                        return;
+                L1dd383c:
+                    r[8].ud[0] = r[2].ud[0] & 0xff;
+                    r[4] = r[17];
+                    r[5] = r[16];
+                    r[6].ud[0] = sx(call.sp() + 0x360);
+                    r[7].ud[0] = sx(call.sp() + 0x370);
+                    if (call.callGuest(8, 0x15c310, 0x1dd3858)) // set2DSprite
+                        return;
+                L1dd3858:
+                    word(call, call.sp() + 0x390) = 0;
+                    r[2].ud[0] = 0x40;
+                    word(call, call.sp() + 0x394) = r[2].uw[0];
+                    r[4].ud[0] = 0x100;
+                    word(call, call.sp() + 0x398) = r[4].uw[0];
+                    r[3].ud[0] = 0x20;
+                    word(call, call.sp() + 0x39c) = r[3].uw[0];
+                    r[2].ud[0] = 0xc1;
+                    word(call, call.sp() + 0x380) = r[2].uw[0];
+                    r[2].ud[0] = 0x158;
+                    word(call, call.sp() + 0x384) = r[2].uw[0];
+                    word(call, call.sp() + 0x388) = r[4].uw[0];
+                    word(call, call.sp() + 0x38c) = r[3].uw[0];
+                    if (call.callGuest(8, 0x12e280, 0x1dd3894)) // GetVif1Packet
+                        return;
+                L1dd3894:
+                    r[17] = r[2];
+                    r[2].ud[0] = 0x1c70000;
+                    r[4].ud[0] = 0x1c75870;
+                    r[2].ud[0] = 0x1de0000;
+                    r[5].ud[0] = 0x1de0eb0;
+                    r[6].ud[0] = sx(0xffffffff);
+                    if (call.callGuest(8, 0x1312d0, 0x1dd38b4)) // CTextureManager::GetTexture
+                        return;
+                L1dd38b4:
+                    r[16] = r[2];
+                    r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                    r[5].ud[0] = 0x20;
+                    if (call.callGuest(8, 0x1dd51f0, 0x1dd38c8)) // CSc::Get
+                        return;
+                L1dd38c8:
+                    r[8].ud[0] = r[2].ud[0] & 0xff;
+                    r[4] = r[17];
+                    r[5] = r[16];
+                    r[6].ud[0] = sx(call.sp() + 0x380);
+                    r[7].ud[0] = sx(call.sp() + 0x390);
+                    if (call.callGuest(8, 0x15c310, 0x1dd38e4)) // set2DSprite
+                        return;
+                L1dd38e4:
+                    goto L1dd3c2c;
+                }
+                word(call, call.sp() + 0x3b0) = 0;
+                word(call, call.sp() + 0x3b4) = 0;
+                r[4].ud[0] = 0x100;
+                word(call, call.sp() + 0x3b8) = r[4].uw[0];
+                r[3].ud[0] = 0x20;
+                word(call, call.sp() + 0x3bc) = r[3].uw[0];
+                r[2].ud[0] = 0xc1;
+                word(call, call.sp() + 0x3a0) = r[2].uw[0];
+                r[2].ud[0] = 0x118;
+                word(call, call.sp() + 0x3a4) = r[2].uw[0];
+                word(call, call.sp() + 0x3a8) = r[4].uw[0];
+                word(call, call.sp() + 0x3ac) = r[3].uw[0];
+                if (call.callGuest(8, 0x12e280, 0x1dd3924)) // GetVif1Packet
+                    return;
+            L1dd3924:
+                r[17] = r[2];
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[2].ud[0] = 0x1de0000;
+                r[5].ud[0] = 0x1de0eb0;
+                r[6].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x1312d0, 0x1dd3944)) // CTextureManager::GetTexture
+                    return;
+            L1dd3944:
+                r[16] = r[2];
+                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                r[5].ud[0] = 0x20;
+                if (call.callGuest(8, 0x1dd51f0, 0x1dd3958)) // CSc::Get
+                    return;
+            L1dd3958:
+                r[8].ud[0] = r[2].ud[0] & 0xff;
+                r[4] = r[17];
+                r[5] = r[16];
+                r[6].ud[0] = sx(call.sp() + 0x3a0);
+                r[7].ud[0] = sx(call.sp() + 0x3b0);
+                if (call.callGuest(8, 0x15c310, 0x1dd3974)) // set2DSprite
+                    return;
+            L1dd3974:
+                word(call, call.sp() + 0x3d0) = 0;
+                r[4].ud[0] = 0x20;
+                word(call, call.sp() + 0x3d4) = r[4].uw[0];
+                r[3].ud[0] = 0x100;
+                word(call, call.sp() + 0x3d8) = r[3].uw[0];
+                word(call, call.sp() + 0x3dc) = r[4].uw[0];
+                r[2].ud[0] = 0xc1;
+                word(call, call.sp() + 0x3c0) = r[2].uw[0];
+                r[2].ud[0] = 0x138;
+                word(call, call.sp() + 0x3c4) = r[2].uw[0];
+                word(call, call.sp() + 0x3c8) = r[3].uw[0];
+                word(call, call.sp() + 0x3cc) = r[4].uw[0];
+                if (call.callGuest(8, 0x12e280, 0x1dd39ac)) // GetVif1Packet
+                    return;
+            L1dd39ac:
+                r[17] = r[2];
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[2].ud[0] = 0x1de0000;
+                r[5].ud[0] = 0x1de0eb0;
+                r[6].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x1312d0, 0x1dd39cc)) // CTextureManager::GetTexture
+                    return;
+            L1dd39cc:
+                r[16] = r[2];
+                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                r[5].ud[0] = sx(w.titleSceneE);
+                if (call.callGuest(8, 0x1dd51f0, 0x1dd39e0)) // CSc::Get
+                    return;
+            L1dd39e0:
+                r[8].ud[0] = r[2].ud[0] & 0xff;
+                r[4] = r[17];
+                r[5] = r[16];
+                r[6].ud[0] = sx(call.sp() + 0x3c0);
+                r[7].ud[0] = sx(call.sp() + 0x3d0);
+                if (call.callGuest(8, 0x15c310, 0x1dd39fc)) // set2DSprite
+                    return;
+            L1dd39fc:
+                word(call, call.sp() + 0x3f0) = 0;
+                r[2].ud[0] = 0x40;
+                word(call, call.sp() + 0x3f4) = r[2].uw[0];
+                r[4].ud[0] = 0x100;
+                word(call, call.sp() + 0x3f8) = r[4].uw[0];
+                r[3].ud[0] = 0x20;
+                word(call, call.sp() + 0x3fc) = r[3].uw[0];
+                r[2].ud[0] = 0xc1;
+                word(call, call.sp() + 0x3e0) = r[2].uw[0];
+                r[2].ud[0] = 0x158;
+                word(call, call.sp() + 0x3e4) = r[2].uw[0];
+                word(call, call.sp() + 0x3e8) = r[4].uw[0];
+                word(call, call.sp() + 0x3ec) = r[3].uw[0];
+                if (call.callGuest(8, 0x12e280, 0x1dd3a38)) // GetVif1Packet
+                    return;
+            L1dd3a38:
+                r[17] = r[2];
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[2].ud[0] = 0x1de0000;
+                r[5].ud[0] = 0x1de0eb0;
+                r[6].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x1312d0, 0x1dd3a58)) // CTextureManager::GetTexture
+                    return;
+            L1dd3a58:
+                r[16] = r[2];
+                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                r[5].ud[0] = 0x20;
+                if (call.callGuest(8, 0x1dd51f0, 0x1dd3a6c)) // CSc::Get
+                    return;
+            L1dd3a6c:
+                r[8].ud[0] = r[2].ud[0] & 0xff;
+                r[4] = r[17];
+                r[5] = r[16];
+                r[6].ud[0] = sx(call.sp() + 0x3e0);
+                r[7].ud[0] = sx(call.sp() + 0x3f0);
+                if (call.callGuest(8, 0x15c310, 0x1dd3a88)) // set2DSprite
+                    return;
+            L1dd3a88:
+            }
+            else
+            {
+                word(call, call.sp() + 0x410) = 0;
+                word(call, call.sp() + 0x414) = 0;
+                r[4].ud[0] = 0x100;
+                word(call, call.sp() + 0x418) = r[4].uw[0];
+                r[3].ud[0] = 0x20;
+                word(call, call.sp() + 0x41c) = r[3].uw[0];
+                r[2].ud[0] = 0xc1;
+                word(call, call.sp() + 0x400) = r[2].uw[0];
+                r[2].ud[0] = 0x118;
+                word(call, call.sp() + 0x404) = r[2].uw[0];
+                word(call, call.sp() + 0x408) = r[4].uw[0];
+                word(call, call.sp() + 0x40c) = r[3].uw[0];
+                if (call.callGuest(8, 0x12e280, 0x1dd3ac8)) // GetVif1Packet
+                    return;
+            L1dd3ac8:
+                r[17] = r[2];
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[2].ud[0] = 0x1de0000;
+                r[5].ud[0] = 0x1de0eb0;
+                r[6].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x1312d0, 0x1dd3ae8)) // CTextureManager::GetTexture
+                    return;
+            L1dd3ae8:
+                r[16] = r[2];
+                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                r[5].ud[0] = 0x20;
+                if (call.callGuest(8, 0x1dd51f0, 0x1dd3afc)) // CSc::Get
+                    return;
+            L1dd3afc:
+                r[8].ud[0] = r[2].ud[0] & 0xff;
+                r[4] = r[17];
+                r[5] = r[16];
+                r[6].ud[0] = sx(call.sp() + 0x400);
+                r[7].ud[0] = sx(call.sp() + 0x410);
+                if (call.callGuest(8, 0x15c310, 0x1dd3b18)) // set2DSprite
+                    return;
+            L1dd3b18:
+                word(call, call.sp() + 0x430) = 0;
+                r[4].ud[0] = 0x20;
+                word(call, call.sp() + 0x434) = r[4].uw[0];
+                r[3].ud[0] = 0x100;
+                word(call, call.sp() + 0x438) = r[3].uw[0];
+                word(call, call.sp() + 0x43c) = r[4].uw[0];
+                r[2].ud[0] = 0xc1;
+                word(call, call.sp() + 0x420) = r[2].uw[0];
+                r[2].ud[0] = 0x138;
+                word(call, call.sp() + 0x424) = r[2].uw[0];
+                word(call, call.sp() + 0x428) = r[3].uw[0];
+                word(call, call.sp() + 0x42c) = r[4].uw[0];
+                if (call.callGuest(8, 0x12e280, 0x1dd3b50)) // GetVif1Packet
+                    return;
+            L1dd3b50:
+                r[17] = r[2];
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[2].ud[0] = 0x1de0000;
+                r[5].ud[0] = 0x1de0eb0;
+                r[6].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x1312d0, 0x1dd3b70)) // CTextureManager::GetTexture
+                    return;
+            L1dd3b70:
+                r[16] = r[2];
+                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                r[5].ud[0] = 0x20;
+                if (call.callGuest(8, 0x1dd51f0, 0x1dd3b84)) // CSc::Get
+                    return;
+            L1dd3b84:
+                r[8].ud[0] = r[2].ud[0] & 0xff;
+                r[4] = r[17];
+                r[5] = r[16];
+                r[6].ud[0] = sx(call.sp() + 0x420);
+                r[7].ud[0] = sx(call.sp() + 0x430);
+                if (call.callGuest(8, 0x15c310, 0x1dd3ba0)) // set2DSprite
+                    return;
+            L1dd3ba0:
+                word(call, call.sp() + 0x450) = 0;
+                r[2].ud[0] = 0x40;
+                word(call, call.sp() + 0x454) = r[2].uw[0];
+                r[4].ud[0] = 0x100;
+                word(call, call.sp() + 0x458) = r[4].uw[0];
+                r[3].ud[0] = 0x20;
+                word(call, call.sp() + 0x45c) = r[3].uw[0];
+                r[2].ud[0] = 0xc1;
+                word(call, call.sp() + 0x440) = r[2].uw[0];
+                r[2].ud[0] = 0x158;
+                word(call, call.sp() + 0x444) = r[2].uw[0];
+                word(call, call.sp() + 0x448) = r[4].uw[0];
+                word(call, call.sp() + 0x44c) = r[3].uw[0];
+                if (call.callGuest(8, 0x12e280, 0x1dd3bdc)) // GetVif1Packet
+                    return;
+            L1dd3bdc:
+                r[17] = r[2];
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[2].ud[0] = 0x1de0000;
+                r[5].ud[0] = 0x1de0eb0;
+                r[6].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x1312d0, 0x1dd3bfc)) // CTextureManager::GetTexture
+                    return;
+            L1dd3bfc:
+                r[16] = r[2];
+                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                r[5].ud[0] = sx(w.titleSceneE);
+                if (call.callGuest(8, 0x1dd51f0, 0x1dd3c10)) // CSc::Get
+                    return;
+            L1dd3c10:
+                r[8].ud[0] = r[2].ud[0] & 0xff;
+                r[4] = r[17];
+                r[5] = r[16];
+                r[6].ud[0] = sx(call.sp() + 0x440);
+                r[7].ud[0] = sx(call.sp() + 0x450);
+                if (call.callGuest(8, 0x15c310, 0x1dd3c2c)) // set2DSprite
+                    return;
+            }
+        L1dd3c2c:
+            r[3].ud[0] = sx(w.titleMode);
+            r[2].ud[0] = 7;
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                r[4] = {};
+                if (call.callGuest(8, 0x15bc10, 0x1dd3c48)) // setbilinear
+                    return;
+            L1dd3c48:
+                r[2].ud[0] = sx(world().cursorVibeCnt);
+                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                world().cursorVibeCnt = r[2].uw[0];
+                r[2].ud[0] = 0x1de0000;
+                r[2].ud[0] = 0x1ddbd00;
+                r[3].ud[0] = sx(call.sp() + 0x1a0);
+                lq(call.ram, r[2].uw[0], &r[2]);
+                sq(call.ram, r[3].uw[0], &r[2]);
+                r[2].ud[0] = 0x1e60000;
+                r[4].ud[0] = 0x1e5df40;
+                if (call.callGuest(8, 0x1dd50d0, 0x1dd3c78)) // CCursol::GetPos
+                    return;
+            L1dd3c78:
+                r[17] = r[2];
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[2].ud[0] = 0x1de0000;
+                r[5].ud[0] = 0x1de0eb8;
+                r[6].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x1312d0, 0x1dd3c98)) // CTextureManager::GetTexture
+                    return;
+            L1dd3c98:
+                r[16] = r[2];
+                r[4].ud[0] = sx(call.gpRelative(-0x63c8));
+                r[5].ud[0] = 0x80;
+                if (call.callGuest(8, 0x1dd51f0, 0x1dd3cac)) // CSc::Get
+                    return;
+            L1dd3cac:
+                r[4].ud[0] = 0xe1;
+                r[5] = r[17];
+                r[6] = r[16];
+                r[7].ud[0] = sx(call.sp() + 0x1a0);
+                r[8].ud[0] = 0x80;
+                r[9] = r[2];
+                if (call.callGuest(8, 0x216ed0, 0x1dd3ccc)) // DrawObjectVibe
+                    return;
+            L1dd3ccc:
+                r[4].ud[0] = 1;
+                if (call.callGuest(8, 0x15bc10, 0x1dd3cd8)) // setbilinear
+                    return;
+            L1dd3cd8:
+                goto L1dd3d6c;
+            L1dd3ce0:
+                if (call.callGuest(8, 0x12e280, 0x1dd3ce8)) // GetVif1Packet
+                    return;
+            L1dd3ce8:
+                r[3].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[5] = r[2];
+                r[6].ud[0] = 2;
+                if (call.callGuest(8, 0x133070, 0x1dd3d00)) // CTextureManager::ReloadTexture
+                    return;
+            L1dd3d00:
+                if (call.callGuest(8, 0x23d580, 0x1dd3d08)) // OpeningBookDraw
+                    return;
+            L1dd3d08:
+                goto L1dd3d6c;
+            L1dd3d10:
+                if (call.callGuest(8, 0x12e280, 0x1dd3d18)) // GetVif1Packet
+                    return;
+            L1dd3d18:
+                r[3].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[5] = r[2];
+                r[6].ud[0] = 2;
+                if (call.callGuest(8, 0x133070, 0x1dd3d30)) // CTextureManager::ReloadTexture
+                    return;
+            L1dd3d30:
+                r[4] = {};
+                if (call.callGuest(8, 0x2203d0, 0x1dd3d3c)) // DrawMenuSave
+                    return;
+            L1dd3d3c:
+                goto L1dd3d6c;
+            L1dd3d44:
+                if (call.callGuest(8, 0x12e280, 0x1dd3d4c)) // GetVif1Packet
+                    return;
+            L1dd3d4c:
+                r[3].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[5] = r[2];
+                r[6].ud[0] = 2;
+                if (call.callGuest(8, 0x133070, 0x1dd3d64)) // CTextureManager::ReloadTexture
+                    return;
+            L1dd3d64:
+                if (call.callGuest(8, 0x21f2b0, 0x1dd3d6c)) // DrawMenuOption
+                    return;
+            }
+        }
     L1dd3d6c:
         r[4].ud[0] = sx(call.sp() + 0x498);
         if (call.callGuest(8, 0x12f1a0, 0x1dd3d78)) // MGGetFBuffBackTex
@@ -3158,17 +3198,18 @@ namespace dc::game
         call.open(0x10, saves);
         r[3].ud[0] = sx(w.titleLogoAlpha);
         r[1].ud[0] = sd(r[3].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd43f0;
-        r[3].ud[0] = sx(r[3].uw[0] + 0x4);
-        w.titleLogoAlpha = r[3].uw[0];
-    L1dd43f0:
+        if (r[1].ud[0] != 0)
+        {
+            r[3].ud[0] = sx(r[3].uw[0] + 0x4);
+            w.titleLogoAlpha = r[3].uw[0];
+        }
         r[3].ud[0] = sx(w.titleLogoAlpha);
         r[1].ud[0] = sd(r[3].ud[0]) < 65 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd4408;
-        if (call.callGuest(8, 0x1dd3f80, 0x1dd4408)) // CLogo::FadeOut
-            return;
+        if (r[1].ud[0] == 0)
+        {
+            if (call.callGuest(8, 0x1dd3f80, 0x1dd4408)) // CLogo::FadeOut
+                return;
+        }
     L1dd4408:
         call.close(0x10, saves);
     }
@@ -3289,41 +3330,42 @@ namespace dc::game
         }
         r[3].ud[0] = sx(DC_FIELD(CLogo, fadeFrame, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < 2000 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd3f78;
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        DC_FIELD(CLogo, fadeFrame, call.ram, r[4].uw[0]) = r[3].uw[0];
-        r[7] = {};
-        goto L1dd3f6c;
-    L1dd3f24:
-        r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x48));
-        r[5].ud[0] = sx(r[7].uw[0] << 2);
-        r[3].ud[0] = sx(r[5].uw[0] + r[7].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 1);
-        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd3f68;
-        r[5].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
-        r[3].ud[0] = sx(word(call, r[5].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] + 0x4);
-        word(call, r[5].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, r[5].uw[0]));
-        r[1].ud[0] = sd(r[3].ud[0]) < 129 ? 1 : 0;
         if (r[1].ud[0] != 0)
-            goto L1dd3f68;
-        r[3].ud[0] = 0x80;
-        word(call, r[5].uw[0]) = r[3].uw[0];
-    L1dd3f68:
-        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-    L1dd3f6c:
-        r[3].ud[0] = sd(r[7].ud[0]) < 9 ? 1 : 0;
-        if (r[3].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x1dd3f24))
-                return;
-            goto L1dd3f24;
+            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+            DC_FIELD(CLogo, fadeFrame, call.ram, r[4].uw[0]) = r[3].uw[0];
+            r[7] = {};
+            goto L1dd3f6c;
+        L1dd3f24:
+            r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x48));
+            r[5].ud[0] = sx(r[7].uw[0] << 2);
+            r[3].ud[0] = sx(r[5].uw[0] + r[7].uw[0]);
+            r[3].ud[0] = sx(r[3].uw[0] << 1);
+            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[5].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
+                r[3].ud[0] = sx(word(call, r[5].uw[0]));
+                r[3].ud[0] = sx(r[3].uw[0] + 0x4);
+                word(call, r[5].uw[0]) = r[3].uw[0];
+                r[3].ud[0] = sx(word(call, r[5].uw[0]));
+                r[1].ud[0] = sd(r[3].ud[0]) < 129 ? 1 : 0;
+                if (r[1].ud[0] == 0)
+                {
+                    r[3].ud[0] = 0x80;
+                    word(call, r[5].uw[0]) = r[3].uw[0];
+                }
+            }
+            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+        L1dd3f6c:
+            r[3].ud[0] = sd(r[7].ud[0]) < 9 ? 1 : 0;
+            if (r[3].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x1dd3f24))
+                    return;
+                goto L1dd3f24;
+            }
         }
-    L1dd3f78:
         return;
     }
     DC_OVERLAY_RESUMES(title, 0x1dd3f00, 0x1dd3f24);
@@ -3343,11 +3385,11 @@ namespace dc::game
         r[3].ud[0] = sx(r[5].uw[0] << 2);
         r[6].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(word(call, r[6].uw[0]));
-        if (sd(r[3].ud[0]) <= 0)
-            goto L1dd3fa8;
-        r[3].ud[0] = sx(r[3].uw[0] - 0x4);
-        word(call, r[6].uw[0]) = r[3].uw[0];
-    L1dd3fa8:
+        if (sd(r[3].ud[0]) > 0)
+        {
+            r[3].ud[0] = sx(r[3].uw[0] - 0x4);
+            word(call, r[6].uw[0]) = r[3].uw[0];
+        }
         r[5].ud[0] = sx(r[5].uw[0] + 0x1);
     L1dd3fac:
         r[3].ud[0] = sd(r[5].ud[0]) < 9 ? 1 : 0;
@@ -3782,11 +3824,11 @@ namespace dc::game
         word(call, call.sp()) = f[20];
         r[16] = r[4];
         r[3].ud[0] = sx(DC_FIELD(CSprite, started, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] != 0)
-            goto L1dd44ec;
-        r[3].ud[0] = 1;
-        DC_FIELD(CSprite, started, call.ram, r[16].uw[0]) = r[3].uw[0];
-    L1dd44ec:
+        if (r[3].ud[0] == 0)
+        {
+            r[3].ud[0] = 1;
+            DC_FIELD(CSprite, started, call.ram, r[16].uw[0]) = r[3].uw[0];
+        }
         r[7] = {};
         goto L1dd452c;
     L1dd44f8:
@@ -4099,10 +4141,10 @@ namespace dc::game
         r[3].ud[0] = sx(r[17].uw[0] + call.sp());
         r[3].ud[0] = byte(call, r[3].uw[0] + 0xe8);
         bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        if (r[3].ud[0] != 0)
-            goto L1dd487c;
-        call.ctx->pc = 0x1dd4878; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-    L1dd487c:
+        if (r[3].ud[0] == 0)
+        {
+            call.ctx->pc = 0x1dd4878; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        }
         r[5].ud[0] = call.ctx->hi;
         r[4].ud[0] = sx(call.gpRelative(-0x63c8));
         if (call.callGuest(8, 0x1dd51f0, 0x1dd488c)) // CSc::Get
@@ -4134,12 +4176,13 @@ namespace dc::game
             return;
     L1dd48d4:
         r[3].ud[0] = r[2].ud[0] & 0xf;
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd48ec;
-        if (r[3].ud[0] == 0)
-            goto L1dd48ec;
-        r[3].ud[0] = sx(r[3].uw[0] - 0x10);
-    L1dd48ec:
+        if (sd(r[2].ud[0]) < 0)
+        {
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(r[3].uw[0] - 0x10);
+            }
+        }
         f[0] = r[3].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = DC_FIELD(CSprite, trailY0, call.ram, r[19].uw[0]);
@@ -4152,12 +4195,13 @@ namespace dc::game
             return;
     L1dd4914:
         r[3].ud[0] = r[2].ud[0] & 0x7;
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd492c;
-        if (r[3].ud[0] == 0)
-            goto L1dd492c;
-        r[3].ud[0] = sx(r[3].uw[0] - 0x8);
-    L1dd492c:
+        if (sd(r[2].ud[0]) < 0)
+        {
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(r[3].uw[0] - 0x8);
+            }
+        }
         f[0] = r[3].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = DC_FIELD(CSprite, trailX0, call.ram, r[19].uw[0]);
@@ -4190,12 +4234,13 @@ namespace dc::game
             return;
     L1dd49a0:
         r[5].ud[0] = r[2].ud[0] & 0x7f;
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd49b8;
-        if (r[5].ud[0] == 0)
-            goto L1dd49b8;
-        r[5].ud[0] = sx(r[5].uw[0] - 0x80);
-    L1dd49b8:
+        if (sd(r[2].ud[0]) < 0)
+        {
+            if (r[5].ud[0] != 0)
+            {
+                r[5].ud[0] = sx(r[5].uw[0] - 0x80);
+            }
+        }
         r[4].ud[0] = sx(call.gpRelative(-0x63c8));
         if (call.callGuest(8, 0x1dd51f0, 0x1dd49c4)) // CSc::Get
             return;
@@ -4234,12 +4279,13 @@ namespace dc::game
             return;
     L1dd4a48:
         r[3].ud[0] = r[2].ud[0] & 0xf;
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd4a60;
-        if (r[3].ud[0] == 0)
-            goto L1dd4a60;
-        r[3].ud[0] = sx(r[3].uw[0] - 0x10);
-    L1dd4a60:
+        if (sd(r[2].ud[0]) < 0)
+        {
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(r[3].uw[0] - 0x10);
+            }
+        }
         f[0] = r[3].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         f[0] = DC_FIELD(CSprite, trailX0, call.ram, r[19].uw[0]);
@@ -4272,12 +4318,13 @@ namespace dc::game
             return;
     L1dd4ad4:
         r[5].ud[0] = r[2].ud[0] & 0x7f;
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd4aec;
-        if (r[5].ud[0] == 0)
-            goto L1dd4aec;
-        r[5].ud[0] = sx(r[5].uw[0] - 0x80);
-    L1dd4aec:
+        if (sd(r[2].ud[0]) < 0)
+        {
+            if (r[5].ud[0] != 0)
+            {
+                r[5].ud[0] = sx(r[5].uw[0] - 0x80);
+            }
+        }
         r[4].ud[0] = sx(call.gpRelative(-0x63c8));
         if (call.callGuest(8, 0x1dd51f0, 0x1dd4af8)) // CSc::Get
             return;
@@ -4311,12 +4358,13 @@ namespace dc::game
             return;
     L1dd4b60:
         r[3].ud[0] = r[2].ud[0] & 0xf;
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd4b78;
-        if (r[3].ud[0] == 0)
-            goto L1dd4b78;
-        r[3].ud[0] = sx(r[3].uw[0] - 0x10);
-    L1dd4b78:
+        if (sd(r[2].ud[0]) < 0)
+        {
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(r[3].uw[0] - 0x10);
+            }
+        }
         f[0] = r[3].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[18].ud[0] = sx(r[17].uw[0] << 2);
@@ -4334,12 +4382,13 @@ namespace dc::game
             return;
     L1dd4bb8:
         r[3].ud[0] = r[2].ud[0] & 0x7;
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd4bd0;
-        if (r[3].ud[0] == 0)
-            goto L1dd4bd0;
-        r[3].ud[0] = sx(r[3].uw[0] - 0x8);
-    L1dd4bd0:
+        if (sd(r[2].ud[0]) < 0)
+        {
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(r[3].uw[0] - 0x8);
+            }
+        }
         f[0] = r[3].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[2].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
@@ -4522,173 +4571,178 @@ namespace dc::game
         if (r[3].ud[0] == r[2].ud[0])
             goto L1dd4f9c;
         r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd4f2c;
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1dd4ebc;
-        if (r[3].ud[0] == 0)
-            goto L1dd4e4c;
-        goto L1dd5074;
-    L1dd4e4c:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-        r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd4e64;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-        word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
-    L1dd4e64:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4e78;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
-    L1dd4e78:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4e8c;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
-    L1dd4e8c:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4ea0;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
-    L1dd4ea0:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd5074;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
-        goto L1dd5074;
-    L1dd4ebc:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4ed0;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
-    L1dd4ed0:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-        r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd4ee8;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-        word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
-    L1dd4ee8:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4efc;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
-    L1dd4efc:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4f10;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
-    L1dd4f10:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd5074;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
-        goto L1dd5074;
-    L1dd4f2c:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4f40;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
-    L1dd4f40:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4f54;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
-    L1dd4f54:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
-        r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd4f6c;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-        word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
-    L1dd4f6c:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4f80;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
-    L1dd4f80:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd5074;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
-        goto L1dd5074;
-    L1dd4f9c:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4fb0;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
-    L1dd4fb0:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4fc4;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
-    L1dd4fc4:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd4fd8;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
-    L1dd4fd8:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
-        r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd4ff0;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-        word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
-    L1dd4ff0:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd5074;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
-        goto L1dd5074;
-    L1dd500c:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd5020;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
-    L1dd5020:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd5034;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
-    L1dd5034:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd5048;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
-    L1dd5048:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1dd505c;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
-        word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
-    L1dd505c:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
-        r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd5074;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+        if (r[3].ud[0] != r[2].ud[0])
+        {
+            r[2].ud[0] = 1;
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                if (r[3].ud[0] != 0)
+                {
+                    goto L1dd5074;
+                }
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+                r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] + 0x8);
+                    word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+                }
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+                if (sd(r[2].ud[0]) > 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                    word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+                }
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+                if (sd(r[2].ud[0]) > 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                    word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+                }
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+                if (sd(r[2].ud[0]) > 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                    word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+                }
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+                if (sd(r[2].ud[0]) <= 0)
+                    goto L1dd5074;
+                r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+                goto L1dd5074;
+            }
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+            if (sd(r[2].ud[0]) > 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+            }
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+            r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] + 0x8);
+                word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+            }
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+            if (sd(r[2].ud[0]) > 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+            }
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+            if (sd(r[2].ud[0]) > 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+            }
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+            if (sd(r[2].ud[0]) <= 0)
+                goto L1dd5074;
+            r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+            word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+        }
+        else
+        {
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+            if (sd(r[2].ud[0]) > 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+            }
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+            if (sd(r[2].ud[0]) > 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+            }
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+            r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] + 0x8);
+                word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+            }
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+            if (sd(r[2].ud[0]) > 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+            }
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+            if (sd(r[2].ud[0]) > 0)
+            {
+                r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+                goto L1dd5074;
+            L1dd4f9c:
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+                if (sd(r[2].ud[0]) > 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                    word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+                }
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+                if (sd(r[2].ud[0]) > 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                    word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+                }
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+                if (sd(r[2].ud[0]) > 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                    word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+                }
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+                r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] + 0x8);
+                    word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+                }
+                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+                if (sd(r[2].ud[0]) > 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                    word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+                    goto L1dd5074;
+                L1dd500c:
+                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+                    if (sd(r[2].ud[0]) > 0)
+                    {
+                        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                        word(call, r[4].uw[0] + 0x8) = r[2].uw[0];
+                    }
+                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+                    if (sd(r[2].ud[0]) > 0)
+                    {
+                        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                        word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+                    }
+                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+                    if (sd(r[2].ud[0]) > 0)
+                    {
+                        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                        word(call, r[4].uw[0] + 0x10) = r[2].uw[0];
+                    }
+                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
+                    if (sd(r[2].ud[0]) > 0)
+                    {
+                        r[2].ud[0] = sx(r[2].uw[0] - 0x8);
+                        word(call, r[4].uw[0] + 0x14) = r[2].uw[0];
+                    }
+                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+                    r[1].ud[0] = sd(r[2].ud[0]) < 127 ? 1 : 0;
+                    if (r[1].ud[0] != 0)
+                    {
+                        r[2].ud[0] = sx(r[2].uw[0] + 0x8);
+                        word(call, r[4].uw[0] + 0x18) = r[2].uw[0];
+                    }
+                }
+            }
+        }
     L1dd5074:
         f[1] = word(call, r[4].uw[0] + 0x4);
         f[0] = word(call, r[4].uw[0]);
@@ -4751,22 +4805,23 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd513c;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x2);
-        DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
         if (r[1].ud[0] != 0)
-            goto L1dd5130;
-        r[2].ud[0] = 0x80;
-        DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
-    L1dd5130:
-        r[2] = {};
-        goto L1dd5140;
-    L1dd513c:
-        r[2].ud[0] = 1;
-    L1dd5140:
+        {
+            r[2].ud[0] = sx(r[2].uw[0] + 0x2);
+            DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
+            r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[2].ud[0] = 0x80;
+                DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
+            }
+            r[2] = {};
+        }
+        else
+        {
+            r[2].ud[0] = 1;
+        }
         return;
     }
 
@@ -4776,22 +4831,23 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd518c;
-        r[2].ud[0] = sx(r[2].uw[0] + 0x8);
-        DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
         if (r[1].ud[0] != 0)
-            goto L1dd5180;
-        r[2].ud[0] = 0x80;
-        DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
-    L1dd5180:
-        r[2] = {};
-        goto L1dd5190;
-    L1dd518c:
-        r[2].ud[0] = 1;
-    L1dd5190:
+        {
+            r[2].ud[0] = sx(r[2].uw[0] + 0x8);
+            DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
+            r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[2].ud[0] = 0x80;
+                DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
+            }
+            r[2] = {};
+        }
+        else
+        {
+            r[2].ud[0] = 1;
+        }
         return;
     }
 
@@ -4801,22 +4857,23 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < -3 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd51dc;
-        r[2].ud[0] = sx(r[2].uw[0] - 0x2);
-        DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < -4 ? 1 : 0;
         if (r[1].ud[0] == 0)
-            goto L1dd51d0;
-        r[2].ud[0] = sx(0xfffffffc);
-        DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
-    L1dd51d0:
-        r[2] = {};
-        goto L1dd51e0;
-    L1dd51dc:
-        r[2].ud[0] = 1;
-    L1dd51e0:
+        {
+            r[2].ud[0] = sx(r[2].uw[0] - 0x2);
+            DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
+            r[1].ud[0] = sd(r[2].ud[0]) < -4 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(0xfffffffc);
+                DC_FIELD(CScFader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
+            }
+            r[2] = {};
+        }
+        else
+        {
+            r[2].ud[0] = 1;
+        }
         return;
     }
 
@@ -4826,17 +4883,19 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = sx(DC_FIELD(CScFader, level, call.ram, r[4].uw[0]));
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dd521c;
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd5214;
-        r[2] = {};
-        goto L1dd5214;
-    L1dd5214:
-        goto L1dd5220;
-    L1dd521c:
-        r[2] = r[5];
-    L1dd5220:
+        if (r[1].ud[0] != 0)
+        {
+            if (sd(r[2].ud[0]) < 0)
+            {
+                r[2] = {};
+                goto L1dd5214;
+            }
+        L1dd5214:
+        }
+        else
+        {
+            r[2] = r[5];
+        }
         return;
     }
 
@@ -4888,15 +4947,15 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x1dd52ac)) // fptosi
             return;
     L1dd52ac:
-        if (sd(r[2].ud[0]) >= 0)
-            goto L1dd52b8;
-        r[2] = {};
-    L1dd52b8:
+        if (sd(r[2].ud[0]) < 0)
+        {
+            r[2] = {};
+        }
         r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1dd52c8;
-        r[2].ud[0] = 0x7f;
-    L1dd52c8:
+        if (r[1].ud[0] == 0)
+        {
+            r[2].ud[0] = 0x7f;
+        }
         r[4].ud[0] = sx(call.gpRelative(-0x72c4));
         r[5] = r[19];
         r[6] = r[18];

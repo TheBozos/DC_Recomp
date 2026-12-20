@@ -190,22 +190,22 @@ namespace dc::game
         r[2].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        if (sd(r[2].ud[0]) < 0)
-            goto wantedEnd;
-        r[2].ud[0] = sx(r[3].uw[0] + 1);
-        r[1].ud[0] = 0x1db0000;
-        byte(call, kSelect + 0x45) = static_cast<uint8_t>(r[2].uw[0]);
-    wantedTest:
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sbyte(call, kSelect + 0x45);
-        r[2].ud[0] = sd(r[3].ud[0]) < 13 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (sd(r[2].ud[0]) >= 0)
         {
-            if (call.checkpoint(32, 0x223dd4))
-                return;
-            goto wanted;
+            r[2].ud[0] = sx(r[3].uw[0] + 1);
+            r[1].ud[0] = 0x1db0000;
+            byte(call, kSelect + 0x45) = static_cast<uint8_t>(r[2].uw[0]);
+        wantedTest:
+            r[1].ud[0] = 0x1db0000;
+            r[3].ud[0] = sbyte(call, kSelect + 0x45);
+            r[2].ud[0] = sd(r[3].ud[0]) < 13 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x223dd4))
+                    return;
+                goto wanted;
+            }
         }
-    wantedEnd:
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1db0000;
         word(call, kSelect + 0x40) = r[2].uw[0];
@@ -583,20 +583,23 @@ namespace dc::game
             r[16].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
             if (sd(r[16].ud[0]) < 0)
                 r[16] = {};
-            goto placed;
         }
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto placed;
-        r[2].ud[0] = sx(word(call, kSelect + 0x50));
-        r[16].ud[0] = sx(r[2].uw[0] << 3);
-        r[1].ud[0] = sd(r[16].ud[0]) < 129 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto placed;
-        r[16].ud[0] = 0x80;
-        r[1].ud[0] = 0x1db0000;
-        half(call, kSelect + 0x4c) = 0;
-    placed:
+        else
+        {
+            r[2].ud[0] = 2;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[2].ud[0] = sx(word(call, kSelect + 0x50));
+                r[16].ud[0] = sx(r[2].uw[0] << 3);
+                r[1].ud[0] = sd(r[16].ud[0]) < 129 ? 1 : 0;
+                if (r[1].ud[0] == 0)
+                {
+                    r[16].ud[0] = 0x80;
+                    r[1].ud[0] = 0x1db0000;
+                    half(call, kSelect + 0x4c) = 0;
+                }
+            }
+        }
         f[12] = w.eventItemX;
         f[20] = f[12];
         f[21] = w.eventItemY;
@@ -726,45 +729,45 @@ namespace dc::game
         goto iconsTest;
     icon:
         r[2].ud[0] = sd(r[19].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto iconsDone;
-        r[18].ud[0] = sx(r[20].uw[0] + 4);
-        r[2].ud[0] = sx((r[21].uw[0] << 1) + call.sp());
-        r[4].ud[0] = shalf(call, r[2].uw[0] + 0xc0);
-        r[5] = r[17];
-        r[6] = r[18];
-        r[7] = r[30];
-        r[8] = r[19];
-        r[9] = r[16];
-        r[10] = {};
-        if (call.callGuest(8, 0x22d5a0, 0x225048)) // DrawIconParts
-            return;
-    iconDrawn:
-        r[17].ud[0] = sx(r[17].uw[0] + 0x2a);
-        r[23].ud[0] = sx(r[23].uw[0] + 1);
-        r[2].ud[0] = 5;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[21].uw[0], r[2].uw[0]);
-        r[3].ud[0] = call.ctx->hi;
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto iconNext;
-        f[12] = f[22];
-        if (ftoi(0x22507c))
-            return;
-    nextBoard:
-        r[17] = r[2];
-        r[20].ud[0] = sx(r[20].uw[0] + 0x28);
-    iconNext:
-        r[21].ud[0] = sx(r[21].uw[0] + 1);
-    iconsTest:
-        r[2].ud[0] = sd(r[21].ud[0]) < 100 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[2].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x22500c))
+            r[18].ud[0] = sx(r[20].uw[0] + 4);
+            r[2].ud[0] = sx((r[21].uw[0] << 1) + call.sp());
+            r[4].ud[0] = shalf(call, r[2].uw[0] + 0xc0);
+            r[5] = r[17];
+            r[6] = r[18];
+            r[7] = r[30];
+            r[8] = r[19];
+            r[9] = r[16];
+            r[10] = {};
+            if (call.callGuest(8, 0x22d5a0, 0x225048)) // DrawIconParts
                 return;
-            goto icon;
+        iconDrawn:
+            r[17].ud[0] = sx(r[17].uw[0] + 0x2a);
+            r[23].ud[0] = sx(r[23].uw[0] + 1);
+            r[2].ud[0] = 5;
+            bozo::div(call.ctx->hi, call.ctx->lo, r[21].uw[0], r[2].uw[0]);
+            r[3].ud[0] = call.ctx->hi;
+            r[2].ud[0] = 4;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                f[12] = f[22];
+                if (ftoi(0x22507c))
+                    return;
+            nextBoard:
+                r[17] = r[2];
+                r[20].ud[0] = sx(r[20].uw[0] + 0x28);
+            }
+            r[21].ud[0] = sx(r[21].uw[0] + 1);
+        iconsTest:
+            r[2].ud[0] = sd(r[21].ud[0]) < 100 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x22500c))
+                    return;
+                goto icon;
+            }
         }
-    iconsDone:
         f[12] = f[20];
         if (ftoi(0x2250a0))
             return;
@@ -904,30 +907,32 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = shalf(call, kSelect + 0x4c);
         r[5].ud[0] = 1;
-        if (r[2].ud[0] != r[5].ud[0])
-            goto helpDrawn;
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(commonMenuMes1(call.ram).mesId);
         if (r[2].ud[0] == r[5].ud[0])
-            goto made;
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(0x1da0b90);
-        if (call.callGuest(8, 0x150550, 0x225360)) // ClsMes::MakeMesWin
-            return;
-    made:
-        r[4] = {};
-        if (call.callGuest(8, 0x22d280, 0x22536c)) // AllFadeForMenu
-            return;
-    faded:
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes1(call.ram).fitToText = 1;
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(0x1da0b90);
-        r[5].ud[0] = 0xdc;
-        r[6].ud[0] = 0xa0;
-        if (call.callGuest(8, kDrawMenuClsMes, 0x225390))
-            return;
+        {
+            r[1].ud[0] = 0x1da0000;
+            r[2].ud[0] = sx(commonMenuMes1(call.ram).mesId);
+            if (r[2].ud[0] != r[5].ud[0])
+            {
+                r[2].ud[0] = 0x1da0000;
+                r[4].ud[0] = sx(0x1da0b90);
+                if (call.callGuest(8, 0x150550, 0x225360)) // ClsMes::MakeMesWin
+                    return;
+            }
+        made:
+            r[4] = {};
+            if (call.callGuest(8, 0x22d280, 0x22536c)) // AllFadeForMenu
+                return;
+        faded:
+            r[2].ud[0] = 1;
+            r[1].ud[0] = 0x1da0000;
+            commonMenuMes1(call.ram).fitToText = 1;
+            r[2].ud[0] = 0x1da0000;
+            r[4].ud[0] = sx(0x1da0b90);
+            r[5].ud[0] = 0xdc;
+            r[6].ud[0] = 0xa0;
+            if (call.callGuest(8, kDrawMenuClsMes, 0x225390))
+                return;
+        }
     helpDrawn:
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = shalf(call, kSelect + 0x4c);
@@ -1170,369 +1175,378 @@ namespace dc::game
         call.open(0x90, saves);
         r[20] = r[4];
         r[2].ud[0] = sx(w.eventItemLoaded);
-        if (r[2].ud[0] != 0)
-            goto keys;
-        if (call.callGuest(8, 0x13ee30, 0x224294)) // ReadBGSync
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
+        if (r[2].ud[0] == 0)
         {
-            r[2] = {};
-            goto out;
-        }
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = sx(0x294110);
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[3].ud[0] = 3;
-    copy:
-        lq(call.ram, r[5].uw[0], &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[3].ud[0] = sx(r[3].uw[0] - 1);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-        if (sd(r[3].ud[0]) > 0)
-        {
-            if (call.checkpoint(32, 0x2242ac))
+            if (call.callGuest(8, 0x13ee30, 0x224294)) // ReadBGSync
                 return;
-            goto copy;
+        synced:
+            if (r[2].ud[0] != 0)
+            {
+                r[2] = {};
+                goto out;
+            }
+            r[2].ud[0] = 0x290000;
+            r[5].ud[0] = sx(0x294110);
+            r[4].ud[0] = sx(call.sp() + 0x60);
+            r[3].ud[0] = 3;
+        copy:
+            lq(call.ram, r[5].uw[0], &r[2]);
+            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+            r[3].ud[0] = sx(r[3].uw[0] - 1);
+            sq(call.ram, r[4].uw[0], &r[2]);
+            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+            if (sd(r[3].ud[0]) > 0)
+            {
+                if (call.checkpoint(32, 0x2242ac))
+                    return;
+                goto copy;
+            }
+            r[2].ud[0] = sx(w.eventItemBlock);
+            local(0x64) = r[2].uw[0];
+            local(0x70) = r[2].uw[0];
+            local(0x7c) = r[2].uw[0];
+            r[4] = {};
+            if (call.callGuest(8, 0x13ec60, 0x2242e4)) // GetReadBGFile
+                return;
+        readFile:
+            r[16] = r[2];
+            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = sx(0x29ed98); // "eventmnu.img"
+            r[6] = {};
+            if (call.callGuest(8, kGetPackFile, 0x224300))
+                return;
+        eventImg:
+            local(0x6c) = r[2].uw[0];
+            if (pack(0x29eda8, 0x22431c)) // "fishmnu.img"
+                return;
+        fishImg:
+            local(0x78) = r[2].uw[0];
+            textures();
+            r[5].ud[0] = sx(w.eventItemBlock);
+            if (call.callGuest(8, 0x133700, 0x224334)) // CTextureManager::DeleteTextureBlock
+                return;
+        deleted:
+            textures();
+            r[5].ud[0] = sx(0xffffffff);
+            r[6].ud[0] = sx(call.sp() + 0x60);
+            if (call.callGuest(8, 0x1340c0, 0x22434c)) // CTextureManager::LoadTextureBlockEX
+                return;
+        loaded:
+            if (texture(0x29edb8, 0x224368)) // "eventmnu"
+                return;
+        eventTex:
+            w.eventItemBoard = r[2].uw[0];
+            if (texture(0x29edc8, 0x224388)) // "fishmnu"
+                return;
+        fishTex:
+            w.eventItemFishBoard = r[2].uw[0];
+            if (texture(0x29edd0, 0x2243a8)) // "itemicon"
+                return;
+        iconTex:
+            w.itemIconTexture = r[2].uw[0];
+            if (pack(0x29ede0, 0x2243c4)) // "eventuse.bin"
+                return;
+        mesFile:
+            r[4].ud[0] = 1;
+            r[5] = r[2];
+            if (call.callGuest(8, 0x22c140, 0x2243d4)) // InitMenuMesSet
+                return;
+        mesSet:
+            r[2].ud[0] = 0x1da0000;
+            r[4].ud[0] = sx(kMesWin);
+            r[5] = {};
+            if (call.callGuest(8, kMakeMesWin, 0x2243e8)) // ClsMes::MakeMesWin
+                return;
+        mesMade:
+            r[2].ud[0] = 0x1da0000;
+            r[4].ud[0] = sx(kMesWin);
+            if (call.callGuest(8, 0x14dd90, 0x2243f8)) // ClsMes::Step
+                return;
+        mesStepped:
+            r[2].ud[0] = 1;
+            w.eventItemLoaded = 1;
         }
-        r[2].ud[0] = sx(w.eventItemBlock);
-        local(0x64) = r[2].uw[0];
-        local(0x70) = r[2].uw[0];
-        local(0x7c) = r[2].uw[0];
-        r[4] = {};
-        if (call.callGuest(8, 0x13ec60, 0x2242e4)) // GetReadBGFile
-            return;
-    readFile:
-        r[16] = r[2];
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29ed98); // "eventmnu.img"
-        r[6] = {};
-        if (call.callGuest(8, kGetPackFile, 0x224300))
-            return;
-    eventImg:
-        local(0x6c) = r[2].uw[0];
-        if (pack(0x29eda8, 0x22431c)) // "fishmnu.img"
-            return;
-    fishImg:
-        local(0x78) = r[2].uw[0];
-        textures();
-        r[5].ud[0] = sx(w.eventItemBlock);
-        if (call.callGuest(8, 0x133700, 0x224334)) // CTextureManager::DeleteTextureBlock
-            return;
-    deleted:
-        textures();
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x1340c0, 0x22434c)) // CTextureManager::LoadTextureBlockEX
-            return;
-    loaded:
-        if (texture(0x29edb8, 0x224368)) // "eventmnu"
-            return;
-    eventTex:
-        w.eventItemBoard = r[2].uw[0];
-        if (texture(0x29edc8, 0x224388)) // "fishmnu"
-            return;
-    fishTex:
-        w.eventItemFishBoard = r[2].uw[0];
-        if (texture(0x29edd0, 0x2243a8)) // "itemicon"
-            return;
-    iconTex:
-        w.itemIconTexture = r[2].uw[0];
-        if (pack(0x29ede0, 0x2243c4)) // "eventuse.bin"
-            return;
-    mesFile:
-        r[4].ud[0] = 1;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x22c140, 0x2243d4)) // InitMenuMesSet
-            return;
-    mesSet:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(kMesWin);
-        r[5] = {};
-        if (call.callGuest(8, kMakeMesWin, 0x2243e8)) // ClsMes::MakeMesWin
-            return;
-    mesMade:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(kMesWin);
-        if (call.callGuest(8, 0x14dd90, 0x2243f8)) // ClsMes::Step
-            return;
-    mesStepped:
-        r[2].ud[0] = 1;
-        w.eventItemLoaded = 1;
-    keys:
         r[16] = {};
         r[1].ud[0] = 0x1db0000;
         r[17].ud[0] = sx(cursor());
         r[2].ud[0] = sx(w.eventItemPack);
         r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[2].uw[0]))));
         r[3].ud[0] = shalf(call, kSelect + 0x4c);
-        if (r[3].ud[0] == 0)
-            goto choosing;
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto message;
-        if (down(0x60, 0x224460))
-            return;
-    waited:
-        if (r[2].ud[0] != 0)
+        if (r[3].ud[0] != 0)
         {
-            r[1].ud[0] = 0x1db0000;
-            half(call, kSelect + 0x4c) = 0;
-        }
-        goto message;
-    choosing:
-        if (down(0x1000, 0x22448c))
-            return;
-    up:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(cursor());
-            r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[2].ud[0] = sx(r[2].uw[0] - 5);
-                r[1].ud[0] = 0x1db0000;
-                cursor() = r[2].uw[0];
-            }
-        }
-        if (down(0x4000, 0x2244c8))
-            return;
-    downKey:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(cursor());
-            r[2].ud[0] = sx(r[18].uw[0] - 5);
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(r[3].uw[0] + 5);
-                r[1].ud[0] = 0x1db0000;
-                cursor() = r[2].uw[0];
-            }
-        }
-        if (down(0x8000, 0x224508))
-            return;
-    left:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(cursor());
-            r[1].ud[0] = 0 < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(r[2].uw[0] - 1);
-                r[1].ud[0] = 0x1db0000;
-                cursor() = r[2].uw[0];
-            }
-        }
-        if (down(0x2000, 0x224544))
-            return;
-    right:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(cursor());
-            r[2].ud[0] = sx(r[18].uw[0] - 1);
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(r[3].uw[0] + 1);
-                r[1].ud[0] = 0x1db0000;
-                cursor() = r[2].uw[0];
-            }
-        }
-        // The list's top row (kSelect + 0x44) kept so the cursor is in its two rows.
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(cursor());
-        r[3].ud[0] = sbyte(call, kSelect + 0x44);
-        r[2].ud[0] = sx(r[3].uw[0] * 5);
-        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(r[3].uw[0] - 1);
-            r[1].ud[0] = 0x1db0000;
-            byte(call, kSelect + 0x44) = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sbyte(call, kSelect + 0x44);
-        r[3].ud[0] = sx(r[4].uw[0] + 2);
-        r[2].ud[0] = sx(r[3].uw[0] * 5);
-        r[3].ud[0] = sx(r[2].uw[0] - 1);
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(cursor());
-        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(r[4].uw[0] + 1);
-            r[1].ud[0] = 0x1db0000;
-            byte(call, kSelect + 0x44) = static_cast<uint8_t>(r[2].uw[0]);
-        }
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(cursor());
-        if (r[17].ud[0] != r[2].ud[0])
-        {
-            r[4] = {};
-            if (call.callGuest(8, kSePlay, 0x2245f4)) // ComMenuSePlay
-                return;
-        }
-    moved:
-        if (down(0x80, 0x224608))
-            return;
-    square:
-        if (r[2].ud[0] == 0)
-            goto crossKey;
-        r[4].ud[0] = sx(w.eventItemPack);
-        if (call.callGuest(8, 0x231a40, 0x22461c)) // SeitonItemBoard
-            return;
-    sorted:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kSePlay, 0x224628))
-            return;
-        goto message;
-    crossKey:
-        if (down(0x40, 0x224644))
-            return;
-    cross:
-        if (r[2].ud[0] == 0)
-            goto triangleKey;
-        // The item under the cursor: the bag's goods (132 on) counted to it.
-        r[4].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x1db0000;
-        r[6].ud[0] = sx(cursor());
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = shalf(call, kSelect + 4);
-        r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto wantedStart;
-        r[5] = {};
-        r[8].ud[0] = sx(w.eventItemPack);
-        r[19].ud[0] = sx(r[8].uw[0] + 0xe);
-        r[4] = {};
-        goto findTest;
-    findItem:
-        r[3].ud[0] = shalf(call, r[19].uw[0]);
-        r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            if (r[6].ud[0] == r[5].ud[0])
-            {
-                word(call, r[20].uw[0]) = r[3].uw[0];
-                goto wantedStart;
-            }
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        }
-        r[19].ud[0] = sx(r[19].uw[0] + 2);
-        r[2].ud[0] = sx(r[7].uw[0] - 1);
-        if (r[4].ud[0] == r[2].ud[0])
-            r[4] = r[7];
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    findTest:
-        r[7].ud[0] = sbyte(call, r[8].uw[0]);
-        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x224684))
-                return;
-            goto findItem;
-        }
-    wantedStart:
-        // Is it one of the wanted ones (s3 the bag's slot's item, 0 if none)?
-        r[5] = {};
-        r[6] = {};
-        goto wantedTest;
-    wanted:
-        r[2].ud[0] = sx(word(call, r[20].uw[0]));
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[6].ud[0] = sx(r[6].uw[0] + 1);
-            goto wantedTest;
-        }
-        r[5].ud[0] = 1;
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, kSelect + 0x48));
-        if (r[2].ud[0] == 0)
-            goto given;
-        r[1].ud[0] = sd(r[4].ud[0]) < 0 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto given;
-        r[3].ud[0] = sx(w.eventItemPack);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[3].uw[0]))));
-        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto given;
-        r[2].ud[0] = sx((r[4].uw[0] << 1) + r[3].uw[0]);
-        half(call, r[2].uw[0] + 0xe) = 0;
-        goto given;
-    wantedTest:
-        if (r[19].ud[0] == 0)
-            goto given;
-        r[3].ud[0] = sx(r[6].uw[0] << 2);
-        r[2].ud[0] = sx(kSelect + 0xc + r[3].uw[0]);
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
-        r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto given;
-        r[2].ud[0] = sd(r[6].ud[0]) < 13 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x2246e4))
-                return;
-            goto wanted;
-        }
-    given:
-        if (r[19].ud[0] == 0)
-        {
-            r[4].ud[0] = 2;
-            if (call.callGuest(8, kSePlay, 0x224784))
-                return;
-            goto message;
-        }
-        if (r[5].ud[0] != 0)
-        {
-            r[16].ud[0] = 1;
-            r[4] = r[16];
-            if (call.callGuest(8, kSePlay, 0x2247a4))
-                return;
-            goto message;
-        }
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x29edf0); // "Miss\tselected itemNo = %d\n"
-        r[5].ud[0] = sx(word(call, r[20].uw[0]));
-        if (call.callGuest(8, 0x104698, 0x2247c0)) // printf
-            return;
-    missed:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kSePlay, 0x2247cc))
-            return;
-    missSound:
-        r[16].ud[0] = 1;
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = shalf(call, kSelect);
-        if (r[2].ud[0] != 0)
-        {
-            r[16] = {};
             r[2].ud[0] = 1;
-            r[1].ud[0] = 0x1db0000;
-            half(call, kSelect + 0x4c) = 1;
+            if (r[3].ud[0] != r[2].ud[0])
+                goto message;
+            if (down(0x60, 0x224460))
+                return;
+        waited:
+            if (r[2].ud[0] != 0)
+            {
+                r[1].ud[0] = 0x1db0000;
+                half(call, kSelect + 0x4c) = 0;
+            }
         }
-        goto message;
-    triangleKey:
-        if (down(0x20, 0x22480c))
-            return;
-    triangle:
-        if (r[2].ud[0] == 0)
-            goto message;
-        r[4].ud[0] = 2;
-        if (call.callGuest(8, kSePlay, 0x224820))
-            return;
-    backed:
-        r[2].ud[0] = sx(0xffffffff);
-        word(call, r[20].uw[0]) = 0xffffffff;
-        r[16].ud[0] = 1;
+        else
+        {
+            if (down(0x1000, 0x22448c))
+                return;
+        up:
+            if (r[2].ud[0] != 0)
+            {
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = sx(cursor());
+                r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
+                if (r[1].ud[0] == 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] - 5);
+                    r[1].ud[0] = 0x1db0000;
+                    cursor() = r[2].uw[0];
+                }
+            }
+            if (down(0x4000, 0x2244c8))
+                return;
+        downKey:
+            if (r[2].ud[0] != 0)
+            {
+                r[1].ud[0] = 0x1db0000;
+                r[3].ud[0] = sx(cursor());
+                r[2].ud[0] = sx(r[18].uw[0] - 5);
+                r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[2].ud[0] = sx(r[3].uw[0] + 5);
+                    r[1].ud[0] = 0x1db0000;
+                    cursor() = r[2].uw[0];
+                }
+            }
+            if (down(0x8000, 0x224508))
+                return;
+        left:
+            if (r[2].ud[0] != 0)
+            {
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = sx(cursor());
+                r[1].ud[0] = 0 < sd(r[2].ud[0]) ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[2].ud[0] = sx(r[2].uw[0] - 1);
+                    r[1].ud[0] = 0x1db0000;
+                    cursor() = r[2].uw[0];
+                }
+            }
+            if (down(0x2000, 0x224544))
+                return;
+        right:
+            if (r[2].ud[0] != 0)
+            {
+                r[1].ud[0] = 0x1db0000;
+                r[3].ud[0] = sx(cursor());
+                r[2].ud[0] = sx(r[18].uw[0] - 1);
+                r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[2].ud[0] = sx(r[3].uw[0] + 1);
+                    r[1].ud[0] = 0x1db0000;
+                    cursor() = r[2].uw[0];
+                }
+            }
+            // The list's top row (kSelect + 0x44) kept so the cursor is in its two rows.
+            r[1].ud[0] = 0x1db0000;
+            r[4].ud[0] = sx(cursor());
+            r[3].ud[0] = sbyte(call, kSelect + 0x44);
+            r[2].ud[0] = sx(r[3].uw[0] * 5);
+            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(r[3].uw[0] - 1);
+                r[1].ud[0] = 0x1db0000;
+                byte(call, kSelect + 0x44) = static_cast<uint8_t>(r[2].uw[0]);
+            }
+            r[1].ud[0] = 0x1db0000;
+            r[4].ud[0] = sbyte(call, kSelect + 0x44);
+            r[3].ud[0] = sx(r[4].uw[0] + 2);
+            r[2].ud[0] = sx(r[3].uw[0] * 5);
+            r[3].ud[0] = sx(r[2].uw[0] - 1);
+            r[1].ud[0] = 0x1db0000;
+            r[2].ud[0] = sx(cursor());
+            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(r[4].uw[0] + 1);
+                r[1].ud[0] = 0x1db0000;
+                byte(call, kSelect + 0x44) = static_cast<uint8_t>(r[2].uw[0]);
+            }
+            r[1].ud[0] = 0x1db0000;
+            r[2].ud[0] = sx(cursor());
+            if (r[17].ud[0] != r[2].ud[0])
+            {
+                r[4] = {};
+                if (call.callGuest(8, kSePlay, 0x2245f4)) // ComMenuSePlay
+                    return;
+            }
+        moved:
+            if (down(0x80, 0x224608))
+                return;
+        square:
+            if (r[2].ud[0] != 0)
+            {
+                r[4].ud[0] = sx(w.eventItemPack);
+                if (call.callGuest(8, 0x231a40, 0x22461c)) // SeitonItemBoard
+                    return;
+            sorted:
+                r[4].ud[0] = 1;
+                if (call.callGuest(8, kSePlay, 0x224628))
+                    return;
+                goto message;
+            }
+            if (down(0x40, 0x224644))
+                return;
+        cross:
+            if (r[2].ud[0] != 0)
+            {
+                // The item under the cursor: the bag's goods (132 on) counted to it.
+                r[4].ud[0] = sx(0xffffffff);
+                r[1].ud[0] = 0x1db0000;
+                r[6].ud[0] = sx(cursor());
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = shalf(call, kSelect + 4);
+                r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[5] = {};
+                    r[8].ud[0] = sx(w.eventItemPack);
+                    r[19].ud[0] = sx(r[8].uw[0] + 0xe);
+                    r[4] = {};
+                    goto findTest;
+                findItem:
+                    r[3].ud[0] = shalf(call, r[19].uw[0]);
+                    r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                    {
+                        if (r[6].ud[0] == r[5].ud[0])
+                        {
+                            word(call, r[20].uw[0]) = r[3].uw[0];
+                            goto wantedStart;
+                        }
+                        r[5].ud[0] = sx(r[5].uw[0] + 1);
+                    }
+                    r[19].ud[0] = sx(r[19].uw[0] + 2);
+                    r[2].ud[0] = sx(r[7].uw[0] - 1);
+                    if (r[4].ud[0] == r[2].ud[0])
+                        r[4] = r[7];
+                    r[4].ud[0] = sx(r[4].uw[0] + 1);
+                findTest:
+                    r[7].ud[0] = sbyte(call, r[8].uw[0]);
+                    r[2].ud[0] = sd(r[4].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
+                    if (r[2].ud[0] != 0)
+                    {
+                        if (call.checkpoint(32, 0x224684))
+                            return;
+                        goto findItem;
+                    }
+                }
+            wantedStart:
+                // Is it one of the wanted ones (s3 the bag's slot's item, 0 if none)?
+                r[5] = {};
+                r[6] = {};
+                goto wantedTest;
+            wanted:
+                r[2].ud[0] = sx(word(call, r[20].uw[0]));
+                if (r[3].ud[0] != r[2].ud[0])
+                {
+                    r[6].ud[0] = sx(r[6].uw[0] + 1);
+                    goto wantedTest;
+                }
+                r[5].ud[0] = 1;
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = sx(word(call, kSelect + 0x48));
+                if (r[2].ud[0] != 0)
+                {
+                    r[1].ud[0] = sd(r[4].ud[0]) < 0 ? 1 : 0;
+                    if (r[1].ud[0] == 0)
+                    {
+                        r[3].ud[0] = sx(w.eventItemPack);
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[3].uw[0]))));
+                        r[1].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                        if (r[1].ud[0] != 0)
+                        {
+                            r[2].ud[0] = sx((r[4].uw[0] << 1) + r[3].uw[0]);
+                            half(call, r[2].uw[0] + 0xe) = 0;
+                            goto given;
+                        wantedTest:
+                            if (r[19].ud[0] != 0)
+                            {
+                                r[3].ud[0] = sx(r[6].uw[0] << 2);
+                                r[2].ud[0] = sx(kSelect + 0xc + r[3].uw[0]);
+                                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                                r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
+                                if (r[2].ud[0] == 0)
+                                {
+                                    r[2].ud[0] = sd(r[6].ud[0]) < 13 ? 1 : 0;
+                                    if (r[2].ud[0] != 0)
+                                    {
+                                        if (call.checkpoint(32, 0x2246e4))
+                                            return;
+                                        goto wanted;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            given:
+                if (r[19].ud[0] == 0)
+                {
+                    r[4].ud[0] = 2;
+                    if (call.callGuest(8, kSePlay, 0x224784))
+                        return;
+                    goto message;
+                }
+                if (r[5].ud[0] != 0)
+                {
+                    r[16].ud[0] = 1;
+                    r[4] = r[16];
+                    if (call.callGuest(8, kSePlay, 0x2247a4))
+                        return;
+                    goto message;
+                }
+                r[2].ud[0] = 0x2a0000;
+                r[4].ud[0] = sx(0x29edf0); // "Miss\tselected itemNo = %d\n"
+                r[5].ud[0] = sx(word(call, r[20].uw[0]));
+                if (call.callGuest(8, 0x104698, 0x2247c0)) // printf
+                    return;
+            missed:
+                r[4].ud[0] = 1;
+                if (call.callGuest(8, kSePlay, 0x2247cc))
+                    return;
+            missSound:
+                r[16].ud[0] = 1;
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = shalf(call, kSelect);
+                if (r[2].ud[0] != 0)
+                {
+                    r[16] = {};
+                    r[2].ud[0] = 1;
+                    r[1].ud[0] = 0x1db0000;
+                    half(call, kSelect + 0x4c) = 1;
+                }
+                goto message;
+            }
+            if (down(0x20, 0x22480c))
+                return;
+        triangle:
+            if (r[2].ud[0] != 0)
+            {
+                r[4].ud[0] = 2;
+                if (call.callGuest(8, kSePlay, 0x224820))
+                    return;
+            backed:
+                r[2].ud[0] = sx(0xffffffff);
+                word(call, r[20].uw[0]) = 0xffffffff;
+                r[16].ud[0] = 1;
+            }
+        }
     message:
         // The message for the item under the cursor.
         r[3] = {};
@@ -1541,32 +1555,33 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = shalf(call, kSelect + 4);
         r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto mesFound;
-        r[4] = {};
-        r[7].ud[0] = sx(w.eventItemPack);
-        r[3].ud[0] = sx(r[7].uw[0] + 0xe);
-        r[5] = {};
-        goto mesTest;
-    mesItem:
-        r[2].ud[0] = shalf(call, r[3].uw[0]);
-        r[2].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
-        if (r[2].ud[0] == 0)
+        if (r[1].ud[0] != 0)
         {
-            if (r[6].ud[0] == r[4].ud[0])
-                goto mesFound;
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        }
-        r[3].ud[0] = sx(r[3].uw[0] + 2);
-        r[5].ud[0] = sx(r[5].uw[0] + 1);
-    mesTest:
-        r[2].ud[0] = sbyte(call, r[7].uw[0]);
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x224864))
-                return;
-            goto mesItem;
+            r[4] = {};
+            r[7].ud[0] = sx(w.eventItemPack);
+            r[3].ud[0] = sx(r[7].uw[0] + 0xe);
+            r[5] = {};
+            goto mesTest;
+        mesItem:
+            r[2].ud[0] = shalf(call, r[3].uw[0]);
+            r[2].ud[0] = sd(r[2].ud[0]) < 132 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                if (r[6].ud[0] == r[4].ud[0])
+                    goto mesFound;
+                r[4].ud[0] = sx(r[4].uw[0] + 1);
+            }
+            r[3].ud[0] = sx(r[3].uw[0] + 2);
+            r[5].ud[0] = sx(r[5].uw[0] + 1);
+        mesTest:
+            r[2].ud[0] = sbyte(call, r[7].uw[0]);
+            r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x224864))
+                    return;
+                goto mesItem;
+            }
         }
     mesFound:
         if (r[3].ud[0] == 0)

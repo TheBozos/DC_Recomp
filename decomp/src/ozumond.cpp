@@ -332,28 +332,30 @@ namespace dc::game
         w.ozumondEffectTimer += 1;
         r[3].ud[0] = sx(static_cast<uint32_t>(w.ozumondEffectTimer));
         r[3].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 10 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto effect;
-        w.ozumondEffectTimer = 0;
-        if (r[17].ud[0] != 0)
-            goto effect;
-        r[2].ud[0] = sx(world().dunPlayerChara);
-        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
-        r[2].ud[0] = 0x1dc0000;
-        r[5].ud[0] = sx(0x1dc2f98);
-        if (call.callGuest(8, 0x128700, 0x1dbdf80)) // CFrame::SearchFrame
-            return;
-    searched:
-        r[4].ud[0] = sx(world().dunShotEffect);
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        r[7].ud[0] = sx(0xffffffffu);
-        r[8] = r[7];
-        r[9] = {};
-        r[10] = r[2];
-        r[11] = r[7];
-        if (call.callGuest(8, 0x1add60, 0x1dbdfa8)) // CSHOT_EFFECT::Set
-            return;
+        if (r[3].ud[0] == 0)
+        {
+            w.ozumondEffectTimer = 0;
+            if (r[17].ud[0] == 0)
+            {
+                r[2].ud[0] = sx(world().dunPlayerChara);
+                r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
+                r[2].ud[0] = 0x1dc0000;
+                r[5].ud[0] = sx(0x1dc2f98);
+                if (call.callGuest(8, 0x128700, 0x1dbdf80)) // CFrame::SearchFrame
+                    return;
+            searched:
+                r[4].ud[0] = sx(world().dunShotEffect);
+                r[5].ud[0] = sx(call.sp() + 0x40);
+                r[6].ud[0] = sx(call.sp() + 0x50);
+                r[7].ud[0] = sx(0xffffffffu);
+                r[8] = r[7];
+                r[9] = {};
+                r[10] = r[2];
+                r[11] = r[7];
+                if (call.callGuest(8, 0x1add60, 0x1dbdfa8)) // CSHOT_EFFECT::Set
+                    return;
+            }
+        }
     effect:
         r[3].ud[0] = sx(w.ozumondShotStarted);
         if (r[3].ud[0] == 0)
@@ -617,34 +619,35 @@ namespace dc::game
             return;
     set:
         r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] == r[3].ud[0])
-            goto shotDone;
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = sx(world().dunShotEffect);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
-        if (call.callGuest(8, 0x1ae3c0, 0x1dbe2cc)) // CSHOT_EFFECT::SetVsMonster
-            return;
-    vs:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0]))));
-        r[4].ud[0] = sx(world().dunShotEffect);
-        if (call.callGuest(8, 0x1ae380, 0x1dbe2e0)) // CSHOT_EFFECT::SetWepStatus
-            return;
-    status2:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0]))));
-        if (call.callGuest(8, 0x1b69f0, 0x1dbe2f0)) // GetWeaponElementAttr
-            return;
-    element:
-        r[4].ud[0] = sx(world().dunShotEffect);
-        r[5] = r[2];
-        if (call.callGuest(8, 0x1ae350, 0x1dbe300)) // CSHOT_EFFECT::SetAttribute
-            return;
-    attribute:
-        r[4].ud[0] = sx(world().dunShotEffect);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x1ae310, 0x1dbe310)) // CSHOT_EFFECT::SetDmg
-            return;
+        if (r[2].ud[0] != r[3].ud[0])
+        {
+            r[2].ud[0] = sx(world().nowWeaponHave);
+            r[4].ud[0] = sx(world().dunShotEffect);
+            r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
+            if (call.callGuest(8, 0x1ae3c0, 0x1dbe2cc)) // CSHOT_EFFECT::SetVsMonster
+                return;
+        vs:
+            r[2].ud[0] = sx(world().nowWeaponHave);
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0]))));
+            r[4].ud[0] = sx(world().dunShotEffect);
+            if (call.callGuest(8, 0x1ae380, 0x1dbe2e0)) // CSHOT_EFFECT::SetWepStatus
+                return;
+        status2:
+            r[2].ud[0] = sx(world().nowWeaponHave);
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0]))));
+            if (call.callGuest(8, 0x1b69f0, 0x1dbe2f0)) // GetWeaponElementAttr
+                return;
+        element:
+            r[4].ud[0] = sx(world().dunShotEffect);
+            r[5] = r[2];
+            if (call.callGuest(8, 0x1ae350, 0x1dbe300)) // CSHOT_EFFECT::SetAttribute
+                return;
+        attribute:
+            r[4].ud[0] = sx(world().dunShotEffect);
+            r[5] = r[17];
+            if (call.callGuest(8, 0x1ae310, 0x1dbe310)) // CSHOT_EFFECT::SetDmg
+                return;
+        }
     shotDone:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1dc0000;
@@ -763,62 +766,66 @@ namespace dc::game
             r[16].ud[0] = sx(r[16].uw[0] << 1);
         r[1].ud[0] = 0x1dc0000;
         r[3].ud[0] = sx(btActStatus(call.ram).attackKind);
-        if (r[3].ud[0] != 0)
-            goto running;
-        r[2].ud[0] = 0xb;
-        btActStatus(call.ram).motion = 0xb;
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.ozumondFTimer) + 1);
-        w.ozumondFTimer = static_cast<int32_t>(r[2].uw[0]);
-        r[2].ud[0] = sd(sx(static_cast<uint32_t>(w.ozumondFTimer))) < 8 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto startLit;
-        w.ozumondFTimer = 0;
-        r[2].ud[0] = 0x3fc00000;
-        f[12] = 0x3fc00000; // 1.5f
-        r[4] = {};
-        if (call.callGuest(8, kDmgCheck, 0x1dbe44c))
-            return;
-    lit:
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = 1;
-        btActStatus(call.ram).sinceAttack = 0;
-        if (r[17].ud[0] != 0)
+        if (r[3].ud[0] == 0)
         {
-            if (shotVector(0x3f800000, 0x40, 0x1dbe4b8))
+            r[2].ud[0] = 0xb;
+            btActStatus(call.ram).motion = 0xb;
+            r[2].ud[0] = sx(static_cast<uint32_t>(w.ozumondFTimer) + 1);
+            w.ozumondFTimer = static_cast<int32_t>(r[2].uw[0]);
+            r[2].ud[0] = sd(sx(static_cast<uint32_t>(w.ozumondFTimer))) < 8 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                w.ozumondFTimer = 0;
+                r[2].ud[0] = 0x3fc00000;
+                f[12] = 0x3fc00000; // 1.5f
+                r[4] = {};
+                if (call.callGuest(8, kDmgCheck, 0x1dbe44c))
+                    return;
+            lit:
+                r[2].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = 1;
+                btActStatus(call.ram).sinceAttack = 0;
+                if (r[17].ud[0] != 0)
+                {
+                    if (shotVector(0x3f800000, 0x40, 0x1dbe4b8))
+                        return;
+                }
+                else
+                {
+                    if (framePos(0x30, 0x1dbe484))
+                        return;
+                startPos:
+                    if (vector(0x40, 0x1dbe494))
+                        return;
+                    goto startMuzzle;
+                }
+            startShot:
+                if (offset(0x30, 0x1dbe4cc))
+                    return;
+            startOffset:
+                raise(0x34);
+            startMuzzle:
+                r[2].ud[0] = 0x1f00000;
+                r[4].ud[0] = sx(kFlame);
+                r[5].ud[0] = sx(call.sp() + 0x30);
+                r[6].ud[0] = sx(call.sp() + 0x40);
+                r[7] = {};
+                r[8] = {};
+                if (call.callGuest(8, 0x1aeb20, 0x1dbe504))
+                    return;
+            }
+        startLit:
+            if (buttonOn(call, 0x1dbe518))
                 return;
-            goto startShot;
+        startButton:
+            if (r[2].ud[0] == 0)
+            {
+                over(call, 3);
+                r[3].ud[0] = 0xa;
+                w.ozumondFStatic = 0xa;
+            }
         }
-        if (framePos(0x30, 0x1dbe484))
-            return;
-    startPos:
-        if (vector(0x40, 0x1dbe494))
-            return;
-        goto startMuzzle;
-    startShot:
-        if (offset(0x30, 0x1dbe4cc))
-            return;
-    startOffset:
-        raise(0x34);
-    startMuzzle:
-        r[2].ud[0] = 0x1f00000;
-        r[4].ud[0] = sx(kFlame);
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[6].ud[0] = sx(call.sp() + 0x40);
-        r[7] = {};
-        r[8] = {};
-        if (call.callGuest(8, 0x1aeb20, 0x1dbe504))
-            return;
-    startLit:
-        if (buttonOn(call, 0x1dbe518))
-            return;
-    startButton:
-        if (r[2].ud[0] != 0)
-            goto running;
-        over(call, 3);
-        r[3].ud[0] = 0xa;
-        w.ozumondFStatic = 0xa;
-    running:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 1;
@@ -861,14 +868,16 @@ namespace dc::game
         {
             if (shotVector(0x40600000, 0x60, 0x1dbe658))
                 return;
-            goto runShot;
         }
-        if (framePos(0x50, 0x1dbe624))
-            return;
-    runPos:
-        if (vector(0x60, 0x1dbe634))
-            return;
-        goto runMuzzle;
+        else
+        {
+            if (framePos(0x50, 0x1dbe624))
+                return;
+        runPos:
+            if (vector(0x60, 0x1dbe634))
+                return;
+            goto runMuzzle;
+        }
     runShot:
         if (offset(0x50, 0x1dbe66c))
             return;
@@ -888,17 +897,17 @@ namespace dc::game
         r[2].ud[0] = sx(static_cast<uint32_t>(w.ozumondFTimer) + 1);
         w.ozumondFTimer = static_cast<int32_t>(r[2].uw[0]);
         r[2].ud[0] = sd(sx(static_cast<uint32_t>(w.ozumondFTimer))) < 30 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto damaged2;
-        w.ozumondFTimer = 0;
-        f[12] = gpWord(call, -0x7d24);
-        r[4] = {};
-        if (call.callGuest(8, kDmgCheck, 0x1dbe6d8))
-            return;
-    damaged:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-    damaged2:
+        if (r[2].ud[0] == 0)
+        {
+            w.ozumondFTimer = 0;
+            f[12] = gpWord(call, -0x7d24);
+            r[4] = {};
+            if (call.callGuest(8, kDmgCheck, 0x1dbe6d8))
+                return;
+        damaged:
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).sinceAttack = 0;
+        }
         if (buttonOn(call, 0x1dbe6f4))
             return;
     runButton:

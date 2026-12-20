@@ -161,14 +161,14 @@ namespace dc::game
         if (down(0x800, 0x1dc16bc))
             return;
     start:
-        if (r[2].ud[0] != 0)
-            goto load;
-        if (down(0x60, 0x1dc16d8))
-            return;
-    face:
         if (r[2].ud[0] == 0)
-            goto drawing;
-    load:
+        {
+            if (down(0x60, 0x1dc16d8))
+                return;
+        face:
+            if (r[2].ud[0] == 0)
+                goto drawing;
+        }
         r[2].ud[0] = sx(w.dunLoaderSelect);
         world().dunNumber = r[2].uw[0];
         world().mainDungeon = r[2].uw[0];

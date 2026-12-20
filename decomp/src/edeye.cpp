@@ -72,14 +72,16 @@ namespace dc::game
         {
             if (call.callGuest(8, 0x169a70, 0x169e14)) // GetLXf
                 return;
-            goto leftX;
         }
-        f[20] = 0;
-        if (call.callGuest(8, 0x169a30, 0x169e00)) // GetRYf
-            return;
-    right:
-        f[2] = f[0] ^ 0x80000000u;
-        goto turn;
+        else
+        {
+            f[20] = 0;
+            if (call.callGuest(8, 0x169a30, 0x169e00)) // GetRYf
+                return;
+        right:
+            f[2] = f[0] ^ 0x80000000u;
+            goto turn;
+        }
     leftX:
         f[20] = f[0];
         if (call.callGuest(8, 0x169ab0, 0x169e20)) // GetLYf

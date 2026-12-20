@@ -321,21 +321,21 @@ namespace dc::game
     DC_ROUTINE(0x159c00, "SndBgmRePlay__Fv", calls, none)
     {
         auto &r = call.ctx->r;
-        if (call.from == 0x159c34)
-            goto replayed;
-        call.open(0x10, {{31, 0}});
-        r[3].ud[0] = get(world().bgmNo);
-        if (sd(r[3].ud[0]) < 0)
-            goto done;
-        r[4].ud[0] = get(world().bgmState);
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] != 2)
-            goto done;
-        r[4].ud[0] = sound(call);
-        r[5] = {};
-        if (call.callGuest(8, 0x1455a0, 0x159c34)) // CSound::SQ_RePlay
-            return;
-    replayed:
+        if (call.from != 0x159c34)
+        {
+            call.open(0x10, {{31, 0}});
+            r[3].ud[0] = get(world().bgmNo);
+            if (sd(r[3].ud[0]) < 0)
+                goto done;
+            r[4].ud[0] = get(world().bgmState);
+            r[3].ud[0] = 2;
+            if (r[4].ud[0] != 2)
+                goto done;
+            r[4].ud[0] = sound(call);
+            r[5] = {};
+            if (call.callGuest(8, 0x1455a0, 0x159c34)) // CSound::SQ_RePlay
+                return;
+        }
         r[3].ud[0] = 1;
         world().bgmState = 1;
     done:
@@ -387,19 +387,19 @@ namespace dc::game
     DC_ROUTINE(0x159df0, "SndGetDefaultBgmVol__Fv", calls, v0)
     {
         auto &r = call.ctx->r;
-        if (call.from == 0x159e1c)
-            goto state;
-        call.open(0x10, {{31, 0}});
-        r[2].ud[0] = get(world().bgmNo);
-        if (sd(r[2].ud[0]) < 0)
+        if (call.from != 0x159e1c)
         {
-            r[2] = {};
-            return call.close(0x10, {{31, 0}});
+            call.open(0x10, {{31, 0}});
+            r[2].ud[0] = get(world().bgmNo);
+            if (sd(r[2].ud[0]) < 0)
+            {
+                r[2] = {};
+                return call.close(0x10, {{31, 0}});
+            }
+            r[4].ud[0] = sound(call);
+            if (call.callGuest(8, 0x143b50, 0x159e1c)) // CSound::GetMidiState
+                return;
         }
-        r[4].ud[0] = sound(call);
-        if (call.callGuest(8, 0x143b50, 0x159e1c)) // CSound::GetMidiState
-            return;
-    state:
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x30));
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
         call.close(0x10, {{31, 0}});
@@ -427,21 +427,21 @@ namespace dc::game
         r[17] = r[4], r[16] = r[6];
         if (sd(r[17].ud[0]) <= 0)
             goto done;
-        if (sd(r[5].ud[0]) >= 0)
-            goto to;
-        if (call.callGuest(8, kGetDefaultBgmVol, 0x159e70))
-            return;
-    toDefault:
-        r[5] = r[2];
-    to:
+        if (sd(r[5].ud[0]) < 0)
+        {
+            if (call.callGuest(8, kGetDefaultBgmVol, 0x159e70))
+                return;
+        toDefault:
+            r[5] = r[2];
+        }
         w.bgmFadeTo = static_cast<int32_t>(r[5].uw[0]);
-        if (sd(r[16].ud[0]) >= 0)
-            goto from;
-        if (call.callGuest(8, kGetBgmVol, 0x159e88))
-            return;
-    fromNow:
-        r[16] = r[2];
-    from:
+        if (sd(r[16].ud[0]) < 0)
+        {
+            if (call.callGuest(8, kGetBgmVol, 0x159e88))
+                return;
+        fromNow:
+            r[16] = r[2];
+        }
         if (call.callGuest(8, kGetDefaultBgmVol, 0x159e94))
             return;
     compared:
@@ -470,16 +470,16 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        if (call.from == 0x159f34)
-            goto now;
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (sd(r[16].ud[0]) <= 0)
-            goto done;
-        w.bgmFadeTo = static_cast<int32_t>(r[5].uw[0]);
-        if (call.callGuest(8, kGetBgmVol, 0x159f34))
-            return;
-    now:
+        if (call.from != 0x159f34)
+        {
+            call.open(0x20, saves);
+            r[16] = r[4];
+            if (sd(r[16].ud[0]) <= 0)
+                goto done;
+            w.bgmFadeTo = static_cast<int32_t>(r[5].uw[0]);
+            if (call.callGuest(8, kGetBgmVol, 0x159f34))
+                return;
+        }
         f[0] = fromInt(r[2].uw[0]);
         w.bgmFadeVol = f[0];
         r[3].ud[0] = sx(0xffffffffu);
@@ -840,18 +840,19 @@ namespace dc::game
     DC_ROUTINE(0x1b77c0, "BtGetFloorLevel__Fi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        if (sd(r[4].ud[0]) < 0)
-            goto L1b77f0;
-        r[1].ud[0] = sd(r[4].ud[0]) < 25 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1b77f0;
-        r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x26b250;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        goto L1b77f4;
-    L1b77f0:
+        if (sd(r[4].ud[0]) >= 0)
+        {
+            r[1].ud[0] = sd(r[4].ud[0]) < 25 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(r[4].uw[0] << 2);
+                r[2].ud[0] = 0x270000;
+                r[2].ud[0] = 0x26b250;
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                goto L1b77f4;
+            }
+        }
         r[2] = {};
     L1b77f4:
         return;
@@ -916,49 +917,52 @@ namespace dc::game
         DC_FIELD(CWeaponElement, spread, call.ram, r[4].uw[0]) = f[13];
         DC_FIELD(CWeaponElement, anchor, call.ram, r[4].uw[0]) = r[5].uw[0];
         r[2].ud[0] = 4;
-        if (r[7].ud[0] == r[2].ud[0])
-            goto L1b790c;
-        r[2].ud[0] = 2;
-        if (r[7].ud[0] == r[2].ud[0])
-            goto L1b78f8;
-        if (r[7].ud[0] == 0)
-            goto L1b78e4;
-        r[2].ud[0] = 3;
-        if (r[7].ud[0] == r[2].ud[0])
-            goto L1b78d0;
-        r[2].ud[0] = 1;
-        if (r[7].ud[0] == r[2].ud[0])
-            goto L1b78b8;
-        goto L1b78b8;
-    L1b78b8:
-        r[4] = r[16];
-        r[5] = r[6];
-        if (call.callGuest(8, 0x1b8480, 0x1b78c8)) // CWeaponElement::Init_Cold
-            return;
-    L1b78c8:
-        goto L1b7918;
-    L1b78d0:
-        r[5] = r[6];
-        if (call.callGuest(8, 0x1b8e90, 0x1b78dc)) // CWeaponElement::Init_Wind
-            return;
-    L1b78dc:
-        goto L1b7918;
-    L1b78e4:
-        r[5] = r[6];
-        if (call.callGuest(8, 0x1b9ac0, 0x1b78f0)) // CWeaponElement::Init_Fire
-            return;
-    L1b78f0:
-        goto L1b7918;
-    L1b78f8:
-        r[5] = r[6];
-        if (call.callGuest(8, 0x1ba4f0, 0x1b7904)) // CWeaponElement::Init_Thunder
-            return;
-    L1b7904:
-        goto L1b7918;
-    L1b790c:
-        r[5] = r[6];
-        if (call.callGuest(8, 0x1b7aa0, 0x1b7918)) // CWeaponElement::Init_Holy
-            return;
+        if (r[7].ud[0] != r[2].ud[0])
+        {
+            r[2].ud[0] = 2;
+            if (r[7].ud[0] != r[2].ud[0])
+            {
+                if (r[7].ud[0] != 0)
+                {
+                    r[2].ud[0] = 3;
+                    if (r[7].ud[0] != r[2].ud[0])
+                    {
+                        r[2].ud[0] = 1;
+                        if (r[7].ud[0] != r[2].ud[0])
+                        {
+                            goto L1b78b8;
+                        }
+                    L1b78b8:
+                        r[4] = r[16];
+                        r[5] = r[6];
+                        if (call.callGuest(8, 0x1b8480, 0x1b78c8)) // CWeaponElement::Init_Cold
+                            return;
+                    L1b78c8:
+                        goto L1b7918;
+                    }
+                    r[5] = r[6];
+                    if (call.callGuest(8, 0x1b8e90, 0x1b78dc)) // CWeaponElement::Init_Wind
+                        return;
+                L1b78dc:
+                    goto L1b7918;
+                }
+                r[5] = r[6];
+                if (call.callGuest(8, 0x1b9ac0, 0x1b78f0)) // CWeaponElement::Init_Fire
+                    return;
+            L1b78f0:
+                goto L1b7918;
+            }
+            r[5] = r[6];
+            if (call.callGuest(8, 0x1ba4f0, 0x1b7904)) // CWeaponElement::Init_Thunder
+                return;
+        L1b7904:
+        }
+        else
+        {
+            r[5] = r[6];
+            if (call.callGuest(8, 0x1b7aa0, 0x1b7918)) // CWeaponElement::Init_Holy
+                return;
+        }
     L1b7918:
         r[3].ud[0] = 1;
         DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
@@ -985,47 +989,49 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, active, call.ram, r[4].uw[0])));
-        if (r[3].ud[0] == 0)
-            goto L1b79e0;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, kind, call.ram, r[4].uw[0])));
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1b79d8;
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1b79c8;
-        if (r[3].ud[0] == 0)
-            goto L1b79b8;
-        r[2].ud[0] = 3;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1b79a8;
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1b7998;
-        goto L1b7998;
-    L1b7998:
-        if (call.callGuest(8, 0x1b87c0, 0x1b79a0)) // CWeaponElement::Step_Cold
-            return;
-    L1b79a0:
-        goto L1b79e0;
-    L1b79a8:
-        if (call.callGuest(8, 0x1b92d0, 0x1b79b0)) // CWeaponElement::Step_Wind
-            return;
-    L1b79b0:
-        goto L1b79e0;
-    L1b79b8:
-        if (call.callGuest(8, 0x1b9e20, 0x1b79c0)) // CWeaponElement::Step_Fire
-            return;
-    L1b79c0:
-        goto L1b79e0;
-    L1b79c8:
-        if (call.callGuest(8, 0x1baa20, 0x1b79d0)) // CWeaponElement::Step_Thunder
-            return;
-    L1b79d0:
-        goto L1b79e0;
-    L1b79d8:
-        if (call.callGuest(8, 0x1b7de0, 0x1b79e0)) // CWeaponElement::Step_Holy
-            return;
+        if (r[3].ud[0] != 0)
+        {
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, kind, call.ram, r[4].uw[0])));
+            r[2].ud[0] = 4;
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                r[2].ud[0] = 2;
+                if (r[3].ud[0] != r[2].ud[0])
+                {
+                    if (r[3].ud[0] != 0)
+                    {
+                        r[2].ud[0] = 3;
+                        if (r[3].ud[0] != r[2].ud[0])
+                        {
+                            r[2].ud[0] = 1;
+                            if (r[3].ud[0] != r[2].ud[0])
+                            {
+                                goto L1b7998;
+                            }
+                        L1b7998:
+                            if (call.callGuest(8, 0x1b87c0, 0x1b79a0)) // CWeaponElement::Step_Cold
+                                return;
+                        L1b79a0:
+                            goto L1b79e0;
+                        }
+                        if (call.callGuest(8, 0x1b92d0, 0x1b79b0)) // CWeaponElement::Step_Wind
+                            return;
+                    L1b79b0:
+                        goto L1b79e0;
+                    }
+                    if (call.callGuest(8, 0x1b9e20, 0x1b79c0)) // CWeaponElement::Step_Fire
+                        return;
+                L1b79c0:
+                    goto L1b79e0;
+                }
+                if (call.callGuest(8, 0x1baa20, 0x1b79d0)) // CWeaponElement::Step_Thunder
+                    return;
+            L1b79d0:
+                goto L1b79e0;
+            }
+            if (call.callGuest(8, 0x1b7de0, 0x1b79e0)) // CWeaponElement::Step_Holy
+                return;
+        }
     L1b79e0:
         goto out;
     out:
@@ -1050,47 +1056,49 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, active, call.ram, r[4].uw[0])));
-        if (r[3].ud[0] == 0)
-            goto L1b7a90;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, kind, call.ram, r[4].uw[0])));
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1b7a88;
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1b7a78;
-        if (r[3].ud[0] == 0)
-            goto L1b7a68;
-        r[2].ud[0] = 3;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1b7a58;
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1b7a48;
-        goto L1b7a48;
-    L1b7a48:
-        if (call.callGuest(8, 0x1b8ca0, 0x1b7a50)) // CWeaponElement::Draw_Cold
-            return;
-    L1b7a50:
-        goto L1b7a90;
-    L1b7a58:
-        if (call.callGuest(8, 0x1b9880, 0x1b7a60)) // CWeaponElement::Draw_Wind
-            return;
-    L1b7a60:
-        goto L1b7a90;
-    L1b7a68:
-        if (call.callGuest(8, 0x1ba300, 0x1b7a70)) // CWeaponElement::Draw_Fire
-            return;
-    L1b7a70:
-        goto L1b7a90;
-    L1b7a78:
-        if (call.callGuest(8, 0x1bad00, 0x1b7a80)) // CWeaponElement::Draw_Thunder
-            return;
-    L1b7a80:
-        goto L1b7a90;
-    L1b7a88:
-        if (call.callGuest(8, 0x1b8290, 0x1b7a90)) // CWeaponElement::Draw_Holy
-            return;
+        if (r[3].ud[0] != 0)
+        {
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, kind, call.ram, r[4].uw[0])));
+            r[2].ud[0] = 4;
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                r[2].ud[0] = 2;
+                if (r[3].ud[0] != r[2].ud[0])
+                {
+                    if (r[3].ud[0] != 0)
+                    {
+                        r[2].ud[0] = 3;
+                        if (r[3].ud[0] != r[2].ud[0])
+                        {
+                            r[2].ud[0] = 1;
+                            if (r[3].ud[0] != r[2].ud[0])
+                            {
+                                goto L1b7a48;
+                            }
+                        L1b7a48:
+                            if (call.callGuest(8, 0x1b8ca0, 0x1b7a50)) // CWeaponElement::Draw_Cold
+                                return;
+                        L1b7a50:
+                            goto L1b7a90;
+                        }
+                        if (call.callGuest(8, 0x1b9880, 0x1b7a60)) // CWeaponElement::Draw_Wind
+                            return;
+                    L1b7a60:
+                        goto L1b7a90;
+                    }
+                    if (call.callGuest(8, 0x1ba300, 0x1b7a70)) // CWeaponElement::Draw_Fire
+                        return;
+                L1b7a70:
+                    goto L1b7a90;
+                }
+                if (call.callGuest(8, 0x1bad00, 0x1b7a80)) // CWeaponElement::Draw_Thunder
+                    return;
+            L1b7a80:
+                goto L1b7a90;
+            }
+            if (call.callGuest(8, 0x1b8290, 0x1b7a90)) // CWeaponElement::Draw_Holy
+                return;
+        }
     L1b7a90:
         goto out;
     out:
@@ -1396,65 +1404,67 @@ namespace dc::game
     L1b7e94:
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0])));
         r[3].ud[0] = 4;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L1b7ef8;
-        if (call.callGuest(8, 0x1046f8, 0x1b7eac)) // rand
-            return;
-    L1b7eac:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40a00000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1b7ee0)) // fptosi
-            return;
-    L1b7ee0:
-        r[3].ud[0] = sx(r[2].uw[0] << 1);
-        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[4].ud[0] = sx(r[3].uw[0] << 4);
-        r[3].ud[0] = sx(r[18].uw[0] << 1);
-        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
-    L1b7ef8:
+        if (r[4].ud[0] == r[3].ud[0])
+        {
+            if (call.callGuest(8, 0x1046f8, 0x1b7eac)) // rand
+                return;
+        L1b7eac:
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = 0x40a00000;
+            f[0] = r[2].uw[0];
+            f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+            r[2].ud[0] = 0x4f000000;
+            f[0] = r[2].uw[0];
+            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+            if (call.callGuest(8, 0x1110b0, 0x1b7ee0)) // fptosi
+                return;
+        L1b7ee0:
+            r[3].ud[0] = sx(r[2].uw[0] << 1);
+            r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[4].ud[0] = sx(r[3].uw[0] << 4);
+            r[3].ud[0] = sx(r[18].uw[0] << 1);
+            r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+            half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
+        }
         r[3].ud[0] = sx(r[18].uw[0] << 1);
         r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
         r[4].ud[0] = sx(r[3].uw[0] + 0x6ba);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6ba)));
-        if (r[3].ud[0] == 0)
-            goto L1b7f4c;
-        f[1] = word(call, r[19].uw[0]);
-        r[3].ud[0] = 0x41000000;
-        f[0] = r[3].uw[0];
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        word(call, r[19].uw[0]) = f[1];
-        f[0] = 0;
+        if (r[3].ud[0] != 0)
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b7f88;
+            f[1] = word(call, r[19].uw[0]);
+            r[3].ud[0] = 0x41000000;
+            f[0] = r[3].uw[0];
+            f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+            word(call, r[19].uw[0]) = f[1];
+            f[0] = 0;
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L1b7f88;
+            }
+            word(call, r[19].uw[0]) = 0;
         }
-        word(call, r[19].uw[0]) = 0;
-        goto L1b7f88;
-    L1b7f4c:
-        f[1] = word(call, r[19].uw[0]);
-        r[3].ud[0] = 0x41800000;
-        f[0] = r[3].uw[0];
-        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[19].uw[0]) = f[1];
-        r[3].ud[0] = 0x43000000;
-        f[0] = r[3].uw[0];
+        else
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b7f88;
+            f[1] = word(call, r[19].uw[0]);
+            r[3].ud[0] = 0x41800000;
+            f[0] = r[3].uw[0];
+            f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+            word(call, r[19].uw[0]) = f[1];
+            r[3].ud[0] = 0x43000000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L1b7f88;
+            }
+            r[3].ud[0] = 1;
+            half(call, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
-        r[3].ud[0] = 1;
-        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
     L1b7f88:
         r[18].ud[0] = sx(r[18].uw[0] + 0x1);
     L1b7f8c:
@@ -1469,176 +1479,178 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
         DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0])));
-        if (r[3].ud[0] != 0)
-            goto L1b7fb8;
-        r[3].ud[0] = 4;
-        DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-    L1b7fb8:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0])));
-        if (sd(r[3].ud[0]) <= 0)
-            goto L1b8254;
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
-        if (sd(r[3].ud[0]) > 0)
-            goto L1b8254;
-        r[18] = {};
-        goto L1b8248;
-    L1b7ff0:
-        r[19].ud[0] = sx(r[18].uw[0] << 2);
-        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        r[20].ud[0] = sx(r[3].uw[0] + 0x520);
-        f[1] = word(call, r[3].uw[0] + 0x520);
-        f[0] = 0;
+        if (r[3].ud[0] == 0)
         {
-            const bool c = bozo::ps2f::eq(f[0], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b8244;
+            r[3].ud[0] = 4;
+            DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
-        if (call.callGuest(8, 0x1046f8, 0x1b8020)) // rand
-            return;
-    L1b8020:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40c00000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        word(call, r[3].uw[0] + 0x420) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
-        if (call.callGuest(8, 0x1046f8, 0x1b8074)) // rand
-            return;
-    L1b8074:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x42400000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x3f800000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[20].uw[0]) = f[0];
-        r[19].ud[0] = sx(r[18].uw[0] << 1);
-        r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
-        f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b80cc)) // rand
-            return;
-    L1b80cc:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-        r[18].ud[0] = sx(r[18].uw[0] << 4);
-        r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-        word(call, r[2].uw[0] + 0x20) = f[0];
-        f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b8118)) // rand
-            return;
-    L1b8118:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[20], f[0]);
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-        word(call, r[2].uw[0] + 0x24) = f[0];
-        f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b8160)) // rand
-            return;
-    L1b8160:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-        r[3].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-        word(call, r[3].uw[0] + 0x28) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
-        if (call.callGuest(8, 0x1046f8, 0x1b81ac)) // rand
-            return;
-    L1b81ac:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40a00000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1b81e0)) // fptosi
-            return;
-    L1b81e0:
-        r[3].ud[0] = sx(r[2].uw[0] << 1);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        half(call, r[2].uw[0] + 0x6fa) = static_cast<uint16_t>(r[3].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b81fc)) // rand
-            return;
-    L1b81fc:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitInterval, call.ram, r[16].uw[0])));
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1b8234)) // fptosi
-            return;
-    L1b8234:
-        r[3].ud[0] = sx(r[2].uw[0] + 0x1);
-        DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        goto L1b8254;
-    L1b8244:
-        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-    L1b8248:
-        r[3].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0])));
+        if (sd(r[3].ud[0]) > 0)
         {
-            if (call.checkpoint(32, 0x1b7ff0))
-                return;
-            goto L1b7ff0;
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
+            if (sd(r[3].ud[0]) <= 0)
+            {
+                r[18] = {};
+                goto L1b8248;
+            L1b7ff0:
+                r[19].ud[0] = sx(r[18].uw[0] << 2);
+                r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                r[20].ud[0] = sx(r[3].uw[0] + 0x520);
+                f[1] = word(call, r[3].uw[0] + 0x520);
+                f[0] = 0;
+                {
+                    const bool c = bozo::ps2f::eq(f[0], f[1]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L1b8244;
+                }
+                if (call.callGuest(8, 0x1046f8, 0x1b8020)) // rand
+                    return;
+            L1b8020:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x40c00000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+                r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                word(call, r[3].uw[0] + 0x420) = f[0];
+                r[2].ud[0] = 0x3f800000;
+                word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
+                if (call.callGuest(8, 0x1046f8, 0x1b8074)) // rand
+                    return;
+            L1b8074:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x42400000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                r[2].ud[0] = 0x3f800000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+                word(call, r[20].uw[0]) = f[0];
+                r[19].ud[0] = sx(r[18].uw[0] << 1);
+                r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
+                f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b80cc)) // rand
+                    return;
+            L1b80cc:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+                r[18].ud[0] = sx(r[18].uw[0] << 4);
+                r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+                word(call, r[2].uw[0] + 0x20) = f[0];
+                f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b8118)) // rand
+                    return;
+            L1b8118:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[20], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+                r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+                word(call, r[2].uw[0] + 0x24) = f[0];
+                f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b8160)) // rand
+                    return;
+            L1b8160:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+                r[3].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+                word(call, r[3].uw[0] + 0x28) = f[0];
+                r[2].ud[0] = 0x3f800000;
+                word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
+                if (call.callGuest(8, 0x1046f8, 0x1b81ac)) // rand
+                    return;
+            L1b81ac:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x40a00000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                if (call.callGuest(8, 0x1110b0, 0x1b81e0)) // fptosi
+                    return;
+            L1b81e0:
+                r[3].ud[0] = sx(r[2].uw[0] << 1);
+                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                r[3].ud[0] = sx(r[2].uw[0] << 4);
+                r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                half(call, r[2].uw[0] + 0x6fa) = static_cast<uint16_t>(r[3].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b81fc)) // rand
+                    return;
+            L1b81fc:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitInterval, call.ram, r[16].uw[0])));
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                if (call.callGuest(8, 0x1110b0, 0x1b8234)) // fptosi
+                    return;
+            L1b8234:
+                r[3].ud[0] = sx(r[2].uw[0] + 0x1);
+                DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                goto L1b8254;
+            L1b8244:
+                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+            L1b8248:
+                r[3].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x1b7ff0))
+                        return;
+                    goto L1b7ff0;
+                }
+            }
         }
     L1b8254:
         r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1b8264;
-        DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-    L1b8264:
+        if (r[3].ud[0] == 0)
+        {
+            DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+        }
         f[20] = word(call, call.sp());
         goto out;
     out:
@@ -1732,42 +1744,43 @@ namespace dc::game
             return;
     L1b83ac:
         r[3].ud[0] = 1;
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L1b843c;
-        r[2].ud[0] = sx(word(call, r[19].uw[0]));
-        r[22].ud[0] = sx(call.sp() + 0xa0);
-        word(call, r[22].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0x94));
-        word(call, call.sp() + 0xa4) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0x98));
-        word(call, call.sp() + 0xa8) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0x90));
-        r[23].ud[0] = sx(call.sp() + 0xb0);
-        word(call, r[23].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0xc4));
-        word(call, call.sp() + 0xb4) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0xc8));
-        word(call, call.sp() + 0xb8) = r[2].uw[0];
-        r[2].ud[0] = 0xd0;
-        word(call, call.sp() + 0xf0) = r[2].uw[0];
-        word(call, call.sp() + 0xf4) = r[18].uw[0];
-        r[2].ud[0] = 0x30;
-        word(call, call.sp() + 0xf8) = r[2].uw[0];
-        word(call, call.sp() + 0xfc) = r[2].uw[0];
-        f[12] = word(call, r[20].uw[0]);
-        if (call.callGuest(8, 0x111140, 0x1b8414)) // fptoui
-            return;
-    L1b8414:
-        r[4].ud[0] = 0;
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0xf0);
-        r[7].ud[0] = sx(call.sp() + 0x90);
-        r[8] = r[22];
-        r[9] = r[23];
-        r[10] = r[19];
-        r[11] = r[2];
-        if (call.callGuest(8, 0x15d470, 0x1b843c)) // set3DSprite
-            return;
+        if (r[2].ud[0] == r[3].ud[0])
+        {
+            r[2].ud[0] = sx(word(call, r[19].uw[0]));
+            r[22].ud[0] = sx(call.sp() + 0xa0);
+            word(call, r[22].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0x94));
+            word(call, call.sp() + 0xa4) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0x98));
+            word(call, call.sp() + 0xa8) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0x90));
+            r[23].ud[0] = sx(call.sp() + 0xb0);
+            word(call, r[23].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0xc4));
+            word(call, call.sp() + 0xb4) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0xc8));
+            word(call, call.sp() + 0xb8) = r[2].uw[0];
+            r[2].ud[0] = 0xd0;
+            word(call, call.sp() + 0xf0) = r[2].uw[0];
+            word(call, call.sp() + 0xf4) = r[18].uw[0];
+            r[2].ud[0] = 0x30;
+            word(call, call.sp() + 0xf8) = r[2].uw[0];
+            word(call, call.sp() + 0xfc) = r[2].uw[0];
+            f[12] = word(call, r[20].uw[0]);
+            if (call.callGuest(8, 0x111140, 0x1b8414)) // fptoui
+                return;
+        L1b8414:
+            r[4].ud[0] = 0;
+            r[5] = r[16];
+            r[6].ud[0] = sx(call.sp() + 0xf0);
+            r[7].ud[0] = sx(call.sp() + 0x90);
+            r[8] = r[22];
+            r[9] = r[23];
+            r[10] = r[19];
+            r[11] = r[2];
+            if (call.callGuest(8, 0x15d470, 0x1b843c)) // set3DSprite
+                return;
+        }
     L1b843c:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L1b8440:
@@ -2095,65 +2108,67 @@ namespace dc::game
     L1b88a8:
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0])));
         r[3].ud[0] = 4;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L1b890c;
-        if (call.callGuest(8, 0x1046f8, 0x1b88c0)) // rand
-            return;
-    L1b88c0:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40a00000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1b88f4)) // fptosi
-            return;
-    L1b88f4:
-        r[3].ud[0] = sx(r[2].uw[0] << 1);
-        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[4].ud[0] = sx(r[3].uw[0] << 4);
-        r[3].ud[0] = sx(r[18].uw[0] << 1);
-        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
-    L1b890c:
+        if (r[4].ud[0] == r[3].ud[0])
+        {
+            if (call.callGuest(8, 0x1046f8, 0x1b88c0)) // rand
+                return;
+        L1b88c0:
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = 0x40a00000;
+            f[0] = r[2].uw[0];
+            f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+            r[2].ud[0] = 0x4f000000;
+            f[0] = r[2].uw[0];
+            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+            if (call.callGuest(8, 0x1110b0, 0x1b88f4)) // fptosi
+                return;
+        L1b88f4:
+            r[3].ud[0] = sx(r[2].uw[0] << 1);
+            r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[4].ud[0] = sx(r[3].uw[0] << 4);
+            r[3].ud[0] = sx(r[18].uw[0] << 1);
+            r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+            half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
+        }
         r[3].ud[0] = sx(r[18].uw[0] << 1);
         r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
         r[4].ud[0] = sx(r[3].uw[0] + 0x6ba);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6ba)));
-        if (r[3].ud[0] == 0)
-            goto L1b8960;
-        f[1] = word(call, r[20].uw[0]);
-        r[3].ud[0] = 0x40c00000;
-        f[0] = r[3].uw[0];
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        word(call, r[20].uw[0]) = f[1];
-        f[0] = 0;
+        if (r[3].ud[0] != 0)
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b899c;
+            f[1] = word(call, r[20].uw[0]);
+            r[3].ud[0] = 0x40c00000;
+            f[0] = r[3].uw[0];
+            f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+            word(call, r[20].uw[0]) = f[1];
+            f[0] = 0;
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L1b899c;
+            }
+            word(call, r[20].uw[0]) = 0;
         }
-        word(call, r[20].uw[0]) = 0;
-        goto L1b899c;
-    L1b8960:
-        f[1] = word(call, r[20].uw[0]);
-        r[3].ud[0] = 0x41400000;
-        f[0] = r[3].uw[0];
-        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[20].uw[0]) = f[1];
-        r[3].ud[0] = 0x43000000;
-        f[0] = r[3].uw[0];
+        else
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b899c;
+            f[1] = word(call, r[20].uw[0]);
+            r[3].ud[0] = 0x41400000;
+            f[0] = r[3].uw[0];
+            f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+            word(call, r[20].uw[0]) = f[1];
+            r[3].ud[0] = 0x43000000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L1b899c;
+            }
+            r[3].ud[0] = 1;
+            half(call, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
-        r[3].ud[0] = 1;
-        half(call, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
     L1b899c:
         r[18].ud[0] = sx(r[18].uw[0] + 0x1);
     L1b89a0:
@@ -2168,176 +2183,178 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
         DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0])));
-        if (r[3].ud[0] != 0)
-            goto L1b89cc;
-        r[3].ud[0] = 4;
-        DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-    L1b89cc:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0])));
-        if (sd(r[3].ud[0]) <= 0)
-            goto L1b8c68;
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
-        if (sd(r[3].ud[0]) > 0)
-            goto L1b8c68;
-        r[18] = {};
-        goto L1b8c5c;
-    L1b8a04:
-        r[19].ud[0] = sx(r[18].uw[0] << 2);
-        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        r[20].ud[0] = sx(r[3].uw[0] + 0x520);
-        f[1] = word(call, r[3].uw[0] + 0x520);
-        f[0] = 0;
+        if (r[3].ud[0] == 0)
         {
-            const bool c = bozo::ps2f::eq(f[0], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b8c58;
+            r[3].ud[0] = 4;
+            DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
-        if (call.callGuest(8, 0x1046f8, 0x1b8a34)) // rand
-            return;
-    L1b8a34:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40c00000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x40400000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        word(call, r[3].uw[0] + 0x420) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
-        if (call.callGuest(8, 0x1046f8, 0x1b8a88)) // rand
-            return;
-    L1b8a88:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x42400000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x3f800000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[20].uw[0]) = f[0];
-        r[19].ud[0] = sx(r[18].uw[0] << 1);
-        r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
-        f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b8ae0)) // rand
-            return;
-    L1b8ae0:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-        r[18].ud[0] = sx(r[18].uw[0] << 4);
-        r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-        word(call, r[2].uw[0] + 0x20) = f[0];
-        f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b8b2c)) // rand
-            return;
-    L1b8b2c:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[20], f[0]);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-        word(call, r[2].uw[0] + 0x24) = f[0];
-        f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b8b74)) // rand
-            return;
-    L1b8b74:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-        r[3].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-        word(call, r[3].uw[0] + 0x28) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
-        if (call.callGuest(8, 0x1046f8, 0x1b8bc0)) // rand
-            return;
-    L1b8bc0:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40a00000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1b8bf4)) // fptosi
-            return;
-    L1b8bf4:
-        r[3].ud[0] = sx(r[2].uw[0] << 1);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        half(call, r[2].uw[0] + 0x6fa) = static_cast<uint16_t>(r[3].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b8c10)) // rand
-            return;
-    L1b8c10:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitInterval, call.ram, r[16].uw[0])));
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1b8c48)) // fptosi
-            return;
-    L1b8c48:
-        r[3].ud[0] = sx(r[2].uw[0] + 0x1);
-        DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        goto L1b8c68;
-    L1b8c58:
-        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-    L1b8c5c:
-        r[3].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0])));
+        if (sd(r[3].ud[0]) > 0)
         {
-            if (call.checkpoint(32, 0x1b8a04))
-                return;
-            goto L1b8a04;
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
+            if (sd(r[3].ud[0]) <= 0)
+            {
+                r[18] = {};
+                goto L1b8c5c;
+            L1b8a04:
+                r[19].ud[0] = sx(r[18].uw[0] << 2);
+                r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                r[20].ud[0] = sx(r[3].uw[0] + 0x520);
+                f[1] = word(call, r[3].uw[0] + 0x520);
+                f[0] = 0;
+                {
+                    const bool c = bozo::ps2f::eq(f[0], f[1]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L1b8c58;
+                }
+                if (call.callGuest(8, 0x1046f8, 0x1b8a34)) // rand
+                    return;
+            L1b8a34:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x40c00000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                r[2].ud[0] = 0x40400000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+                r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                word(call, r[3].uw[0] + 0x420) = f[0];
+                r[2].ud[0] = 0x3f800000;
+                word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
+                if (call.callGuest(8, 0x1046f8, 0x1b8a88)) // rand
+                    return;
+            L1b8a88:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x42400000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                r[2].ud[0] = 0x3f800000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+                word(call, r[20].uw[0]) = f[0];
+                r[19].ud[0] = sx(r[18].uw[0] << 1);
+                r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
+                f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b8ae0)) // rand
+                    return;
+            L1b8ae0:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+                r[18].ud[0] = sx(r[18].uw[0] << 4);
+                r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+                word(call, r[2].uw[0] + 0x20) = f[0];
+                f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b8b2c)) // rand
+                    return;
+            L1b8b2c:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[20], f[0]);
+                f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+                r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+                word(call, r[2].uw[0] + 0x24) = f[0];
+                f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b8b74)) // rand
+                    return;
+            L1b8b74:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+                r[3].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+                word(call, r[3].uw[0] + 0x28) = f[0];
+                r[2].ud[0] = 0x3f800000;
+                word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
+                if (call.callGuest(8, 0x1046f8, 0x1b8bc0)) // rand
+                    return;
+            L1b8bc0:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x40a00000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                if (call.callGuest(8, 0x1110b0, 0x1b8bf4)) // fptosi
+                    return;
+            L1b8bf4:
+                r[3].ud[0] = sx(r[2].uw[0] << 1);
+                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                r[3].ud[0] = sx(r[2].uw[0] << 4);
+                r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                half(call, r[2].uw[0] + 0x6fa) = static_cast<uint16_t>(r[3].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b8c10)) // rand
+                    return;
+            L1b8c10:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitInterval, call.ram, r[16].uw[0])));
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                if (call.callGuest(8, 0x1110b0, 0x1b8c48)) // fptosi
+                    return;
+            L1b8c48:
+                r[3].ud[0] = sx(r[2].uw[0] + 0x1);
+                DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                goto L1b8c68;
+            L1b8c58:
+                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+            L1b8c5c:
+                r[3].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x1b8a04))
+                        return;
+                    goto L1b8a04;
+                }
+            }
         }
     L1b8c68:
         r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1b8c78;
-        DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-    L1b8c78:
+        if (r[3].ud[0] == 0)
+        {
+            DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+        }
         f[20] = word(call, call.sp());
         goto out;
     out:
@@ -2431,42 +2448,43 @@ namespace dc::game
             return;
     L1b8dbc:
         r[3].ud[0] = 1;
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L1b8e4c;
-        r[2].ud[0] = sx(word(call, r[19].uw[0]));
-        r[22].ud[0] = sx(call.sp() + 0xa0);
-        word(call, r[22].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0x94));
-        word(call, call.sp() + 0xa4) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0x98));
-        word(call, call.sp() + 0xa8) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0x90));
-        r[23].ud[0] = sx(call.sp() + 0xb0);
-        word(call, r[23].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0xc4));
-        word(call, call.sp() + 0xb4) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0xc8));
-        word(call, call.sp() + 0xb8) = r[2].uw[0];
-        r[2].ud[0] = 0xa0;
-        word(call, call.sp() + 0xf0) = r[2].uw[0];
-        word(call, call.sp() + 0xf4) = r[18].uw[0];
-        r[2].ud[0] = 0x30;
-        word(call, call.sp() + 0xf8) = r[2].uw[0];
-        word(call, call.sp() + 0xfc) = r[2].uw[0];
-        f[12] = word(call, r[20].uw[0]);
-        if (call.callGuest(8, 0x111140, 0x1b8e24)) // fptoui
-            return;
-    L1b8e24:
-        r[4].ud[0] = 0;
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0xf0);
-        r[7].ud[0] = sx(call.sp() + 0x90);
-        r[8] = r[22];
-        r[9] = r[23];
-        r[10] = r[19];
-        r[11] = r[2];
-        if (call.callGuest(8, 0x15d470, 0x1b8e4c)) // set3DSprite
-            return;
+        if (r[2].ud[0] == r[3].ud[0])
+        {
+            r[2].ud[0] = sx(word(call, r[19].uw[0]));
+            r[22].ud[0] = sx(call.sp() + 0xa0);
+            word(call, r[22].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0x94));
+            word(call, call.sp() + 0xa4) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0x98));
+            word(call, call.sp() + 0xa8) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0x90));
+            r[23].ud[0] = sx(call.sp() + 0xb0);
+            word(call, r[23].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0xc4));
+            word(call, call.sp() + 0xb4) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0xc8));
+            word(call, call.sp() + 0xb8) = r[2].uw[0];
+            r[2].ud[0] = 0xa0;
+            word(call, call.sp() + 0xf0) = r[2].uw[0];
+            word(call, call.sp() + 0xf4) = r[18].uw[0];
+            r[2].ud[0] = 0x30;
+            word(call, call.sp() + 0xf8) = r[2].uw[0];
+            word(call, call.sp() + 0xfc) = r[2].uw[0];
+            f[12] = word(call, r[20].uw[0]);
+            if (call.callGuest(8, 0x111140, 0x1b8e24)) // fptoui
+                return;
+        L1b8e24:
+            r[4].ud[0] = 0;
+            r[5] = r[16];
+            r[6].ud[0] = sx(call.sp() + 0xf0);
+            r[7].ud[0] = sx(call.sp() + 0x90);
+            r[8] = r[22];
+            r[9] = r[23];
+            r[10] = r[19];
+            r[11] = r[2];
+            if (call.callGuest(8, 0x15d470, 0x1b8e4c)) // set3DSprite
+                return;
+        }
     L1b8e4c:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L1b8e50:
@@ -2834,62 +2852,64 @@ namespace dc::game
         r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
         r[5].ud[0] = sx(r[3].uw[0] + 0x6ba);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6ba)));
-        if (r[3].ud[0] == 0)
-            goto L1b9384;
-        f[1] = word(call, r[4].uw[0]);
-        r[3].ud[0] = 0x40800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        word(call, r[4].uw[0]) = f[0];
+        if (r[3].ud[0] != 0)
         {
-            const bool c = bozo::ps2f::le(f[0], f[2]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b93c0;
+            f[1] = word(call, r[4].uw[0]);
+            r[3].ud[0] = 0x40800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            word(call, r[4].uw[0]) = f[0];
+            {
+                const bool c = bozo::ps2f::le(f[0], f[2]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L1b93c0;
+            }
+            word(call, r[4].uw[0]) = 0;
         }
-        word(call, r[4].uw[0]) = 0;
-        goto L1b93c0;
-    L1b9384:
-        f[1] = word(call, r[4].uw[0]);
-        r[3].ud[0] = 0x42000000;
-        f[0] = r[3].uw[0];
-        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[4].uw[0]) = f[1];
-        r[3].ud[0] = 0x43000000;
-        f[0] = r[3].uw[0];
+        else
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b93c0;
+            f[1] = word(call, r[4].uw[0]);
+            r[3].ud[0] = 0x42000000;
+            f[0] = r[3].uw[0];
+            f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+            word(call, r[4].uw[0]) = f[1];
+            r[3].ud[0] = 0x43000000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L1b93c0;
+            }
+            r[3].ud[0] = 1;
+            half(call, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
-        r[3].ud[0] = 1;
-        half(call, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
     L1b93c0:
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0])));
         r[3].ud[0] = 4;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L1b9420;
-        if (call.callGuest(8, 0x1046f8, 0x1b93d8)) // rand
-            return;
-    L1b93d8:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40a00000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1b940c)) // fptosi
-            return;
-    L1b940c:
-        r[3].ud[0] = sx(r[2].uw[0] << 1);
-        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[4].ud[0] = sx(r[3].uw[0] << 4);
-        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
-    L1b9420:
+        if (r[4].ud[0] == r[3].ud[0])
+        {
+            if (call.callGuest(8, 0x1046f8, 0x1b93d8)) // rand
+                return;
+        L1b93d8:
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = 0x40a00000;
+            f[0] = r[2].uw[0];
+            f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+            r[2].ud[0] = 0x4f000000;
+            f[0] = r[2].uw[0];
+            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+            if (call.callGuest(8, 0x1110b0, 0x1b940c)) // fptosi
+                return;
+        L1b940c:
+            r[3].ud[0] = sx(r[2].uw[0] << 1);
+            r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[4].ud[0] = sx(r[3].uw[0] << 4);
+            r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+            half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
+        }
         r[3].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
         f[1] = word(call, r[3].uw[0] + 0x634);
         r[4].ud[0] = sx(r[3].uw[0] + 0x5b4);
@@ -2936,232 +2956,234 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] - 0x1);
         DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0])));
-        if (r[3].ud[0] != 0)
-            goto L1b94c4;
-        r[3].ud[0] = 4;
-        DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-    L1b94c4:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0])));
-        if (sd(r[3].ud[0]) <= 0)
-            goto L1b9844;
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
-        r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-        DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
-        if (sd(r[3].ud[0]) > 0)
-            goto L1b9844;
-        r[18] = {};
-        goto L1b9838;
-    L1b94fc:
-        r[19].ud[0] = sx(r[18].uw[0] << 2);
-        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        r[20].ud[0] = sx(r[3].uw[0] + 0x520);
-        f[1] = word(call, r[3].uw[0] + 0x520);
-        f[0] = 0;
+        if (r[3].ud[0] == 0)
         {
-            const bool c = bozo::ps2f::eq(f[0], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b9834;
+            r[3].ud[0] = 4;
+            DC_FIELD(CWeaponElement, cellTimer, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
-        if (call.callGuest(8, 0x1046f8, 0x1b952c)) // rand
-            return;
-    L1b952c:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40800000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        word(call, r[3].uw[0] + 0x420) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
-        if (call.callGuest(8, 0x1046f8, 0x1b9580)) // rand
-            return;
-    L1b9580:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x42400000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x3f800000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[20].uw[0]) = f[0];
-        r[20].ud[0] = sx(r[18].uw[0] << 1);
-        r[2].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
-        half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
-        f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b95d8)) // rand
-            return;
-    L1b95d8:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-        r[18].ud[0] = sx(r[18].uw[0] << 4);
-        r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-        word(call, r[2].uw[0] + 0x20) = f[0];
-        f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b9624)) // rand
-            return;
-    L1b9624:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-        r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-        word(call, r[2].uw[0] + 0x24) = f[0];
-        f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b966c)) // rand
-            return;
-    L1b966c:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[20], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-        r[3].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-        word(call, r[3].uw[0] + 0x28) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
-        r[18].ud[0] = sx(r[3].uw[0] + 0x220);
-        r[4] = r[18];
-        r[5].ud[0] = sx(r[3].uw[0] + 0x20);
-        if (call.callGuest(8, 0x121830, 0x1b96c4)) // sceVu0CopyVector
-            return;
-    L1b96c4:
-        r[4] = r[18];
-        r[5] = r[18];
-        if (call.callGuest(8, 0x121648, 0x1b96d4)) // sceVu0Normalize
-            return;
-    L1b96d4:
-        if (call.callGuest(8, 0x1046f8, 0x1b96dc)) // rand
-            return;
-    L1b96dc:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpWord(call, -0x7d70);
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[4] = r[18];
-        r[5] = r[18];
-        if (call.callGuest(8, 0x1217e8, 0x1b9710)) // sceVu0ScaleVector
-            return;
-    L1b9710:
-        if (call.callGuest(8, 0x1046f8, 0x1b9718)) // rand
-            return;
-    L1b9718:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[2] = gpWord(call, -0x7bbc);
-        f[1] = bozo::fmul(call.ctx, f[2], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = bozo::fsub(call.ctx, f[0], f[2]);
-        r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        word(call, r[2].uw[0] + 0x5b4) = f[0];
-        if (call.callGuest(8, 0x1046f8, 0x1b9760)) // rand
-            return;
-    L1b9760:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpWord(call, -0x7a74);
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-        f[0] = gpWord(call, -0x7a70);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-        word(call, r[2].uw[0] + 0x634) = f[0];
-        if (call.callGuest(8, 0x1046f8, 0x1b979c)) // rand
-            return;
-    L1b979c:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x40a00000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1b97d0)) // fptosi
-            return;
-    L1b97d0:
-        r[3].ud[0] = sx(r[2].uw[0] << 1);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
-        half(call, r[2].uw[0] + 0x6fa) = static_cast<uint16_t>(r[3].uw[0]);
-        if (call.callGuest(8, 0x1046f8, 0x1b97ec)) // rand
-            return;
-    L1b97ec:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitInterval, call.ram, r[16].uw[0])));
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1b9824)) // fptosi
-            return;
-    L1b9824:
-        r[3].ud[0] = sx(r[2].uw[0] + 0x1);
-        DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        goto L1b9844;
-    L1b9834:
-        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-    L1b9838:
-        r[3].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0])));
+        if (sd(r[3].ud[0]) > 0)
         {
-            if (call.checkpoint(32, 0x1b94fc))
-                return;
-            goto L1b94fc;
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            DC_FIELD(CWeaponElement, emitTime, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
+            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
+            DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0])));
+            if (sd(r[3].ud[0]) <= 0)
+            {
+                r[18] = {};
+                goto L1b9838;
+            L1b94fc:
+                r[19].ud[0] = sx(r[18].uw[0] << 2);
+                r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                r[20].ud[0] = sx(r[3].uw[0] + 0x520);
+                f[1] = word(call, r[3].uw[0] + 0x520);
+                f[0] = 0;
+                {
+                    const bool c = bozo::ps2f::eq(f[0], f[1]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L1b9834;
+                }
+                if (call.callGuest(8, 0x1046f8, 0x1b952c)) // rand
+                    return;
+            L1b952c:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x40800000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+                r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                word(call, r[3].uw[0] + 0x420) = f[0];
+                r[2].ud[0] = 0x3f800000;
+                word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
+                if (call.callGuest(8, 0x1046f8, 0x1b9580)) // rand
+                    return;
+            L1b9580:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x42400000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                r[2].ud[0] = 0x3f800000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+                word(call, r[20].uw[0]) = f[0];
+                r[20].ud[0] = sx(r[18].uw[0] << 1);
+                r[2].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
+                half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
+                f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b95d8)) // rand
+                    return;
+            L1b95d8:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+                r[18].ud[0] = sx(r[18].uw[0] << 4);
+                r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+                word(call, r[2].uw[0] + 0x20) = f[0];
+                f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b9624)) // rand
+                    return;
+            L1b9624:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+                r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+                word(call, r[2].uw[0] + 0x24) = f[0];
+                f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b966c)) // rand
+                    return;
+            L1b966c:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[20], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+                r[3].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
+                word(call, r[3].uw[0] + 0x28) = f[0];
+                r[2].ud[0] = 0x3f800000;
+                word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
+                r[18].ud[0] = sx(r[3].uw[0] + 0x220);
+                r[4] = r[18];
+                r[5].ud[0] = sx(r[3].uw[0] + 0x20);
+                if (call.callGuest(8, 0x121830, 0x1b96c4)) // sceVu0CopyVector
+                    return;
+            L1b96c4:
+                r[4] = r[18];
+                r[5] = r[18];
+                if (call.callGuest(8, 0x121648, 0x1b96d4)) // sceVu0Normalize
+                    return;
+            L1b96d4:
+                if (call.callGuest(8, 0x1046f8, 0x1b96dc)) // rand
+                    return;
+            L1b96dc:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                f[0] = gpWord(call, -0x7d70);
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                r[4] = r[18];
+                r[5] = r[18];
+                if (call.callGuest(8, 0x1217e8, 0x1b9710)) // sceVu0ScaleVector
+                    return;
+            L1b9710:
+                if (call.callGuest(8, 0x1046f8, 0x1b9718)) // rand
+                    return;
+            L1b9718:
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[2] = gpWord(call, -0x7bbc);
+                f[1] = bozo::fmul(call.ctx, f[2], f[0]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+                f[0] = bozo::fsub(call.ctx, f[0], f[2]);
+                r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                word(call, r[2].uw[0] + 0x5b4) = f[0];
+                if (call.callGuest(8, 0x1046f8, 0x1b9760)) // rand
+                    return;
+            L1b9760:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                f[0] = gpWord(call, -0x7a74);
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                f[0] = gpWord(call, -0x7a70);
+                f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+                r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
+                word(call, r[2].uw[0] + 0x634) = f[0];
+                if (call.callGuest(8, 0x1046f8, 0x1b979c)) // rand
+                    return;
+            L1b979c:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = 0x40a00000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                if (call.callGuest(8, 0x1110b0, 0x1b97d0)) // fptosi
+                    return;
+            L1b97d0:
+                r[3].ud[0] = sx(r[2].uw[0] << 1);
+                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                r[3].ud[0] = sx(r[2].uw[0] << 4);
+                r[2].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
+                half(call, r[2].uw[0] + 0x6fa) = static_cast<uint16_t>(r[3].uw[0]);
+                if (call.callGuest(8, 0x1046f8, 0x1b97ec)) // rand
+                    return;
+            L1b97ec:
+                f[0] = r[2].uw[0];
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, emitInterval, call.ram, r[16].uw[0])));
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+                r[2].ud[0] = 0x4f000000;
+                f[0] = r[2].uw[0];
+                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                if (call.callGuest(8, 0x1110b0, 0x1b9824)) // fptosi
+                    return;
+            L1b9824:
+                r[3].ud[0] = sx(r[2].uw[0] + 0x1);
+                DC_FIELD(CWeaponElement, emitWait, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                goto L1b9844;
+            L1b9834:
+                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+            L1b9838:
+                r[3].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x1b94fc))
+                        return;
+                    goto L1b94fc;
+                }
+            }
         }
     L1b9844:
         r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1b9854;
-        DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-    L1b9854:
+        if (r[3].ud[0] == 0)
+        {
+            DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
+        }
         f[20] = word(call, call.sp());
         goto out;
     out:

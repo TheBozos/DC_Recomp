@@ -97,24 +97,24 @@ namespace dc::game
     initB:
         if (r[17].ud[0] == 0)
             goto out;
-        if (r[18].ud[0] == 0)
-            goto enter;
-        textures();
-        r[5].ud[0] = 0x10;
-        if (call.callGuest(8, kDeleteBlock, 0x1dba294)) // CTextureManager::DeleteTextureBlock
-            return;
-    deleted:
-        textures();
-        if (call.callGuest(8, kCleanBuffer, 0x1dba2a4)) // CTextureManager::CleanUpBuffer
-            return;
-    cleanedBuffer:
-        textures();
-        if (call.callGuest(8, kCleanList, 0x1dba2b4)) // CTextureManager::CleanUpTextureList
-            return;
-    cleanedList:
-        r[1].ud[0] = 0x1f00000;
-        wEffectModelBuffer(call.ram).used = 0;
-    enter:
+        if (r[18].ud[0] != 0)
+        {
+            textures();
+            r[5].ud[0] = 0x10;
+            if (call.callGuest(8, kDeleteBlock, 0x1dba294)) // CTextureManager::DeleteTextureBlock
+                return;
+        deleted:
+            textures();
+            if (call.callGuest(8, kCleanBuffer, 0x1dba2a4)) // CTextureManager::CleanUpBuffer
+                return;
+        cleanedBuffer:
+            textures();
+            if (call.callGuest(8, kCleanList, 0x1dba2b4)) // CTextureManager::CleanUpTextureList
+                return;
+        cleanedList:
+            r[1].ud[0] = 0x1f00000;
+            wEffectModelBuffer(call.ram).used = 0;
+        }
         r[2].ud[0] = 0x1e90000;
         r[4].ud[0] = sx(kShotA);
         r[5] = r[17];
@@ -302,18 +302,19 @@ namespace dc::game
         byte(call, call.sp() + 0x8c) = 1;
         byte(call, call.sp() + 0x88) = 0;
         byte(call, call.sp() + 0x8b) = 0;
-        if (r[20].ud[0] != 0)
-            goto keep;
-        r[2].ud[0] = sx(world().dunMainChara);
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x220);
-        if (call.callGuest(8, 0x121830, 0x1dba434)) // sceVu0CopyVector
-            return;
-    copied:
-        r[4].ud[0] = sx(world().dunMainChara);
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x128e30, 0x1dba444)) // CFrame::GetRotation
-            return;
+        if (r[20].ud[0] == 0)
+        {
+            r[2].ud[0] = sx(world().dunMainChara);
+            r[4].ud[0] = sx(call.sp() + 0xe0);
+            r[5].ud[0] = sx(r[2].uw[0] + 0x220);
+            if (call.callGuest(8, 0x121830, 0x1dba434)) // sceVu0CopyVector
+                return;
+        copied:
+            r[4].ud[0] = sx(world().dunMainChara);
+            r[5].ud[0] = sx(call.sp() + 0xf0);
+            if (call.callGuest(8, 0x128e30, 0x1dba444)) // CFrame::GetRotation
+                return;
+        }
     keep:
         if (drop(0x11, 0x1dba458))
             return;
@@ -390,30 +391,32 @@ namespace dc::game
             return;
     chara2Init:
         r[2].ud[0] = 1;
-        if (r[21].ud[0] != r[2].ud[0])
-            goto xiaoSet;
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        if (call.callGuest(8, kAttrCtor, 0x1dba578))
-            return;
-    xiaoAttr:
-        if (second(0x100, 0x1dba5b4))
-            return;
-    xiaoPacked:
-        if (secondAttr(0x100, 0x1dba5d0))
-            return;
+        if (r[21].ud[0] == r[2].ud[0])
+        {
+            r[4].ud[0] = sx(call.sp() + 0x100);
+            if (call.callGuest(8, kAttrCtor, 0x1dba578))
+                return;
+        xiaoAttr:
+            if (second(0x100, 0x1dba5b4))
+                return;
+        xiaoPacked:
+            if (secondAttr(0x100, 0x1dba5d0))
+                return;
+        }
     xiaoSet:
         r[2].ud[0] = 3;
-        if (r[21].ud[0] != r[2].ud[0])
-            goto rubySet;
-        r[4].ud[0] = sx(call.sp() + 0x160);
-        if (call.callGuest(8, kAttrCtor, 0x1dba5e8))
-            return;
-    rubyAttr:
-        if (second(0x160, 0x1dba624))
-            return;
-    rubyPacked:
-        if (secondAttr(0x160, 0x1dba640))
-            return;
+        if (r[21].ud[0] == r[2].ud[0])
+        {
+            r[4].ud[0] = sx(call.sp() + 0x160);
+            if (call.callGuest(8, kAttrCtor, 0x1dba5e8))
+                return;
+        rubyAttr:
+            if (second(0x160, 0x1dba624))
+                return;
+        rubyPacked:
+            if (secondAttr(0x160, 0x1dba640))
+                return;
+        }
     rubySet:
         r[1].ud[0] = 0x1ea0000;
         r[4].ud[0] = sx(word(call, kChara + 0xbc));
@@ -423,103 +426,106 @@ namespace dc::game
         if (call.callGuest(8, kSetAttr, 0x1dba65c)) // CFrame::SetAttr
             return;
     attrSet:
-        if (r[20].ud[0] != 0)
-            goto charaFaced;
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(word(call, kChara + 0xbc));
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, 0x127ee0, 0x1dba678)) // CFrame::SetPosition
-            return;
-    framePlaced:
-        r[16].ud[0] = sx(call.sp() + 0xf4);
-        r[20].ud[0] = sx(call.sp() + 0xf8);
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(word(call, kChara + 0xbc));
-        facing();
-        if (call.callGuest(8, 0x128dc0, 0x1dba69c)) // CFrame::SetRotation
-            return;
-    frameFaced:
-        r[2].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(kChara);
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, 0x1390e0, 0x1dba6b0)) // CCharacter::SetPosition
-            return;
-    charaPlaced:
-        r[2].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(kChara);
-        facing();
-        if (call.callGuest(8, 0x139150, 0x1dba6cc)) // CCharacter::SetRotation
-            return;
+        if (r[20].ud[0] == 0)
+        {
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(word(call, kChara + 0xbc));
+            r[5].ud[0] = sx(call.sp() + 0xe0);
+            if (call.callGuest(8, 0x127ee0, 0x1dba678)) // CFrame::SetPosition
+                return;
+        framePlaced:
+            r[16].ud[0] = sx(call.sp() + 0xf4);
+            r[20].ud[0] = sx(call.sp() + 0xf8);
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(word(call, kChara + 0xbc));
+            facing();
+            if (call.callGuest(8, 0x128dc0, 0x1dba69c)) // CFrame::SetRotation
+                return;
+        frameFaced:
+            r[2].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(kChara);
+            r[5].ud[0] = sx(call.sp() + 0xe0);
+            if (call.callGuest(8, 0x1390e0, 0x1dba6b0)) // CCharacter::SetPosition
+                return;
+        charaPlaced:
+            r[2].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(kChara);
+            facing();
+            if (call.callGuest(8, 0x139150, 0x1dba6cc)) // CCharacter::SetRotation
+                return;
+        }
     charaFaced:
         r[1].ud[0] = 0x1ea0000;
         r[2].ud[0] = sx(word(call, kChara + 0xbc));
         world().dunMainChara = r[2].uw[0];
         r[2].ud[0] = 5;
-        if (r[21].ud[0] != r[2].ud[0])
-            goto osmondDone;
-        // Osmond's texture file: the texture entry (0x1DC2820) to sp + 0x1C0, the file copied into the allocator.
-        r[2].ud[0] = sx(0x1dc2820);
-        r[4].ud[0] = sx(call.sp() + 0x1c0);
-        lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x10};
-        sq(call.ram, r[4].uw[0], &r[3]);
-        *Ptr<uint64_t>{call.ram, r[4].uw[0] + 0x10} = r[2].ud[0];
-        if (file(0x1dc3188, 0x1d8, 0x1dba718))
-            return;
-    osmondTex:
-        next();
-        r[16].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[6].ud[0] = sx(local(0x1d8));
-        r[4] = r[16];
-        r[5] = r[2];
-        if (call.callGuest(8, kMemcpy, 0x1dba744))
-            return;
-    osmondTexCopied:
-        if (alloc(0x1d8, 0x1dba770))
-            return;
-    osmondTexAlloc:
-        local(0x1c0) = r[16].uw[0];
-        if (drop(0x46, 0x1dba788))
-            return;
-    osmondDropped:
-        textures();
-        r[5].ud[0] = 0x46;
-        r[6].ud[0] = sx(call.sp() + 0x1c0);
-        if (call.callGuest(8, 0x1340c0, 0x1dba7a0)) // CTextureManager::LoadTextureBlockEX
-            return;
-    osmondLoaded:
-        if (file(0x1dc3198, 0x1d8, 0x1dba7b8))
-            return;
-    osmondShot:
-        next();
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        w.dunCharaShotData = r[3].uw[0];
-        r[6].ud[0] = sx(local(0x1d8));
-        r[4].ud[0] = sx(w.dunCharaShotData);
-        r[5] = r[2];
-        if (call.callGuest(8, kMemcpy, 0x1dba7e8))
-            return;
-    osmondShotCopied:
-        if (alloc(0x1d8, 0x1dba814))
-            return;
+        if (r[21].ud[0] == r[2].ud[0])
+        {
+            // Osmond's texture file: the texture entry (0x1DC2820) to sp + 0x1C0, the file copied into the allocator.
+            r[2].ud[0] = sx(0x1dc2820);
+            r[4].ud[0] = sx(call.sp() + 0x1c0);
+            lq(call.ram, r[2].uw[0], &r[3]);
+            r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x10};
+            sq(call.ram, r[4].uw[0], &r[3]);
+            *Ptr<uint64_t>{call.ram, r[4].uw[0] + 0x10} = r[2].ud[0];
+            if (file(0x1dc3188, 0x1d8, 0x1dba718))
+                return;
+        osmondTex:
+            next();
+            r[16].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[6].ud[0] = sx(local(0x1d8));
+            r[4] = r[16];
+            r[5] = r[2];
+            if (call.callGuest(8, kMemcpy, 0x1dba744))
+                return;
+        osmondTexCopied:
+            if (alloc(0x1d8, 0x1dba770))
+                return;
+        osmondTexAlloc:
+            local(0x1c0) = r[16].uw[0];
+            if (drop(0x46, 0x1dba788))
+                return;
+        osmondDropped:
+            textures();
+            r[5].ud[0] = 0x46;
+            r[6].ud[0] = sx(call.sp() + 0x1c0);
+            if (call.callGuest(8, 0x1340c0, 0x1dba7a0)) // CTextureManager::LoadTextureBlockEX
+                return;
+        osmondLoaded:
+            if (file(0x1dc3198, 0x1d8, 0x1dba7b8))
+                return;
+        osmondShot:
+            next();
+            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            w.dunCharaShotData = r[3].uw[0];
+            r[6].ud[0] = sx(local(0x1d8));
+            r[4].ud[0] = sx(w.dunCharaShotData);
+            r[5] = r[2];
+            if (call.callGuest(8, kMemcpy, 0x1dba7e8))
+                return;
+        osmondShotCopied:
+            if (alloc(0x1d8, 0x1dba814))
+                return;
+        }
     osmondDone:
         r[2].ud[0] = 3;
-        if (r[21].ud[0] != r[2].ud[0])
-            goto rubyDone;
-        if (file(0x1dc31a8, 0x1dc, 0x1dba838))
-            return;
-    rubyShot:
-        next();
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        w.dunCharaShotData = r[3].uw[0];
-        r[6].ud[0] = sx(local(0x1dc));
-        r[4].ud[0] = sx(w.dunCharaShotData);
-        r[5] = r[2];
-        if (call.callGuest(8, kMemcpy, 0x1dba868))
-            return;
-    rubyShotCopied:
-        if (alloc(0x1dc, 0x1dba894))
-            return;
+        if (r[21].ud[0] == r[2].ud[0])
+        {
+            if (file(0x1dc31a8, 0x1dc, 0x1dba838))
+                return;
+        rubyShot:
+            next();
+            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            w.dunCharaShotData = r[3].uw[0];
+            r[6].ud[0] = sx(local(0x1dc));
+            r[4].ud[0] = sx(w.dunCharaShotData);
+            r[5] = r[2];
+            if (call.callGuest(8, kMemcpy, 0x1dba868))
+                return;
+        rubyShotCopied:
+            if (alloc(0x1dc, 0x1dba894))
+                return;
+        }
     rubyDone:
         r[1].ud[0] = 0x1f00000;
         r[4].ud[0] = sx(charaModelBuffer(call.ram).used);
@@ -566,146 +572,148 @@ namespace dc::game
         default: break;
         }
         r[1].ud[0] = r[4].ud[0] < 0x6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dba220;
-        r[2].ud[0] = 0x1dc0000;
-        r[3].ud[0] = 0x1dc3110;
-        r[2].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        {
-            const uint32_t target = r[2].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
-            {
-            case 0x1dba088: goto L1dba088;
-            case 0x1dba098: goto L1dba098;
-            case 0x1dba0a8: goto L1dba0a8;
-            case 0x1dba0b8: goto L1dba0b8;
-            case 0x1dba0ec: goto L1dba0ec;
-            case 0x1dba0fc: goto L1dba0fc;
-            default: break;
-            }
-            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-            return;
-        }
-    L1dba088:
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara0Effect);
-        goto L1dba224;
-    L1dba098:
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara1Effect);
-        goto L1dba224;
-    L1dba0a8:
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara2Effect);
-        goto L1dba224;
-    L1dba0b8:
-        if (sd(r[5].ud[0]) < 0)
-            goto L1dba0cc;
-        r[1].ud[0] = sd(r[5].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] != 0)
-            goto L1dba0d0;
-    L1dba0cc:
-        r[5] = {};
-    L1dba0d0:
-        r[3].ud[0] = sx(r[5].uw[0] << 2);
-        r[2].ud[0] = 0x1dc0000;
-        r[2].ud[0] = 0x1dc21fc;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        goto L1dba224;
-    L1dba0ec:
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara4Effect);
-        goto L1dba224;
-    L1dba0fc:
-        r[3].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = 0xaa8;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
-        r[2].ud[0] = sx(r[3].uw[0] << 5);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
-        r[4] = {};
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).weaponEffectKind = 0;
-        r[2].ud[0] = 0x16d;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dba14c;
-        r[4].ud[0] = 3;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).weaponEffectKind = 0;
-    L1dba14c:
-        r[2].ud[0] = 0x170;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dba168;
-        r[4] = {};
-        r[2].ud[0] = 2;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
-    L1dba168:
-        r[2].ud[0] = 0x171;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dba184;
-        r[4] = {};
-        r[2].ud[0] = 2;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
-    L1dba184:
-        r[2].ud[0] = 0x172;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dba19c;
-        r[4].ud[0] = 4;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).weaponEffectKind = 0;
-    L1dba19c:
-        r[2].ud[0] = 0x173;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dba1b4;
-        r[4].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).weaponEffectKind = r[4].uw[0];
-    L1dba1b4:
-        r[2].ud[0] = 0x174;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dba1cc;
-        r[4].ud[0] = 5;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).weaponEffectKind = 0;
-    L1dba1cc:
-        r[2].ud[0] = 0x175;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dba1e8;
-        r[4].ud[0] = 2;
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
-    L1dba1e8:
-        r[2].ud[0] = 0x176;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dba204;
-        r[4].ud[0] = 2;
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
-    L1dba204:
-        r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = 0x1dc0000;
-        r[2].ud[0] = 0x1dc2214;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        goto L1dba224;
-    L1dba220:
-        r[2] = {};
+        {
+            r[2].ud[0] = 0x1dc0000;
+            r[3].ud[0] = 0x1dc3110;
+            r[2].ud[0] = sx(r[4].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            {
+                const uint32_t target = r[2].uw[0];
+                if (call.checkpoint(8, target))
+                    return;
+                if (call.jump(target))
+                    return;
+                switch (target)
+                {
+                case 0x1dba088: goto L1dba088;
+                case 0x1dba098: goto L1dba098;
+                case 0x1dba0a8: goto L1dba0a8;
+                case 0x1dba0b8: goto L1dba0b8;
+                case 0x1dba0ec: goto L1dba0ec;
+                case 0x1dba0fc: goto L1dba0fc;
+                default: break;
+                }
+                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
+                return;
+            }
+        L1dba088:
+            r[1].ud[0] = 0x1dc0000;
+            r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara0Effect);
+            goto L1dba224;
+        L1dba098:
+            r[1].ud[0] = 0x1dc0000;
+            r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara1Effect);
+            goto L1dba224;
+        L1dba0a8:
+            r[1].ud[0] = 0x1dc0000;
+            r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara2Effect);
+            goto L1dba224;
+        L1dba0b8:
+            if (sd(r[5].ud[0]) < 0)
+                goto L1dba0cc;
+            r[1].ud[0] = sd(r[5].ud[0]) < 5 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+            L1dba0cc:
+                r[5] = {};
+            }
+            r[3].ud[0] = sx(r[5].uw[0] << 2);
+            r[2].ud[0] = 0x1dc0000;
+            r[2].ud[0] = 0x1dc21fc;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+            goto L1dba224;
+        L1dba0ec:
+            r[1].ud[0] = 0x1dc0000;
+            r[2].ud[0] = sx(myEffectEntryTbl(call.ram).chara4Effect);
+            goto L1dba224;
+        L1dba0fc:
+            r[3].ud[0] = sx(world().dunStatus);
+            r[2].ud[0] = 0xaa8;
+            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
+            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
+            r[2].ud[0] = sx(r[3].uw[0] << 5);
+            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 3);
+            r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+            r[4] = {};
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).weaponEffectKind = 0;
+            r[2].ud[0] = 0x16d;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[4].ud[0] = 3;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).weaponEffectKind = 0;
+            }
+            r[2].ud[0] = 0x170;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[4] = {};
+                r[2].ud[0] = 2;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
+            }
+            r[2].ud[0] = 0x171;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[4] = {};
+                r[2].ud[0] = 2;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
+            }
+            r[2].ud[0] = 0x172;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[4].ud[0] = 4;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).weaponEffectKind = 0;
+            }
+            r[2].ud[0] = 0x173;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[4].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).weaponEffectKind = r[4].uw[0];
+            }
+            r[2].ud[0] = 0x174;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[4].ud[0] = 5;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).weaponEffectKind = 0;
+            }
+            r[2].ud[0] = 0x175;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[4].ud[0] = 2;
+                r[2].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
+            }
+            r[2].ud[0] = 0x176;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[4].ud[0] = 2;
+                r[2].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).weaponEffectKind = r[2].uw[0];
+            }
+            r[3].ud[0] = sx(r[4].uw[0] << 2);
+            r[2].ud[0] = 0x1dc0000;
+            r[2].ud[0] = 0x1dc2214;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        }
+        else
+        {
+            r[2] = {};
+        }
     L1dba224:
         return;
     }
@@ -729,143 +737,149 @@ namespace dc::game
         r[3].ud[0] = sx(w.nowWeaponHave);
         r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[3].uw[0])));
         r[3].ud[0] = 5;
-        if (r[6].ud[0] != r[3].ud[0])
-            goto L1db9e94;
-        r[3].ud[0] = 0x40;
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorR2 = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorR = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorG2 = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorG = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorB2 = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorB = static_cast<uint8_t>(r[3].uw[0]);
-        r[3].ud[0] = 6;
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowR2 = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowR = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowG2 = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowG = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowB2 = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowB = static_cast<uint8_t>(r[3].uw[0]);
-        goto L1dba048;
-    L1db9e94:
-        if (sd(r[6].ud[0]) < 0)
-            goto L1dba048;
-        r[1].ud[0] = sd(r[6].ud[0]) < 6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dba048;
-        r[2].ud[0] = sx(r[6].uw[0] << 1);
-        r[3].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
-        r[2].ud[0] = 0x1dc0000;
-        r[2].ud[0] = 0x1dc2812;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = byte(call, r[2].uw[0]);
-        r[7].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
-        r[17].ud[0] = r[7].ud[0] & 0xff;
-        r[2].ud[0] = 0x1dc0000;
-        r[2].ud[0] = 0x1dc2811;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = byte(call, r[2].uw[0]);
-        r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
-        r[16].ud[0] = r[6].ud[0] & 0xff;
-        r[2].ud[0] = 0x1dc0000;
-        r[2].ud[0] = 0x1dc2810;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = byte(call, r[2].uw[0]);
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
-        r[2].ud[0] = r[3].ud[0] & 0xff;
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorR2 = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorR = static_cast<uint8_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorG2 = static_cast<uint8_t>(r[6].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorG = static_cast<uint8_t>(r[6].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorB2 = static_cast<uint8_t>(r[7].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).colorB = static_cast<uint8_t>(r[7].uw[0]);
-        if (sd(r[2].ud[0]) < 0)
-            goto L1db9f44;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        goto L1db9f60;
-    L1db9f44:
-        r[3].ud[0] = sx(r[2].uw[0] >> 1);
-        r[2].ud[0] = r[2].ud[0] & 0x1;
-        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-        f[0] = r[3].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fadd(call.ctx, f[1], f[1]);
-    L1db9f60:
-        r[2].ud[0] = 0x41200000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x111140, 0x1db9f78)) // fptoui
-            return;
-    L1db9f78:
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowR2 = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowR = static_cast<uint8_t>(r[2].uw[0]);
-        if (sd(r[16].ud[0]) < 0)
-            goto L1db9fa4;
-        f[0] = r[16].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        goto L1db9fc0;
-    L1db9fa4:
-        r[3].ud[0] = sx(r[16].uw[0] >> 1);
-        r[2].ud[0] = r[16].ud[0] & 0x1;
-        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-        f[0] = r[3].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fadd(call.ctx, f[1], f[1]);
-    L1db9fc0:
-        r[2].ud[0] = 0x41200000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x111140, 0x1db9fd8)) // fptoui
-            return;
-    L1db9fd8:
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowG2 = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowG = static_cast<uint8_t>(r[2].uw[0]);
-        if (sd(r[17].ud[0]) < 0)
-            goto L1dba004;
-        f[0] = r[17].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        goto L1dba020;
-    L1dba004:
-        r[3].ud[0] = sx(r[17].uw[0] >> 1);
-        r[2].ud[0] = r[17].ud[0] & 0x1;
-        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-        f[0] = r[3].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[1] = bozo::fadd(call.ctx, f[1], f[1]);
-    L1dba020:
-        r[2].ud[0] = 0x41200000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x111140, 0x1dba038)) // fptoui
-            return;
-    L1dba038:
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowB2 = static_cast<uint8_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1e60000;
-        weaponFx(call.ram).glowB = static_cast<uint8_t>(r[2].uw[0]);
-    L1dba048:
+        if (r[6].ud[0] == r[3].ud[0])
+        {
+            r[3].ud[0] = 0x40;
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).colorR2 = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).colorR = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).colorG2 = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).colorG = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).colorB2 = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).colorB = static_cast<uint8_t>(r[3].uw[0]);
+            r[3].ud[0] = 6;
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).glowR2 = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).glowR = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).glowG2 = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).glowG = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).glowB2 = static_cast<uint8_t>(r[3].uw[0]);
+            r[1].ud[0] = 0x1e60000;
+            weaponFx(call.ram).glowB = static_cast<uint8_t>(r[3].uw[0]);
+        }
+        else
+        {
+            if (sd(r[6].ud[0]) >= 0)
+            {
+                r[1].ud[0] = sd(r[6].ud[0]) < 6 ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[2].ud[0] = sx(r[6].uw[0] << 1);
+                    r[3].ud[0] = sx(r[2].uw[0] + r[6].uw[0]);
+                    r[2].ud[0] = 0x1dc0000;
+                    r[2].ud[0] = 0x1dc2812;
+                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[2].ud[0] = byte(call, r[2].uw[0]);
+                    r[7].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
+                    r[17].ud[0] = r[7].ud[0] & 0xff;
+                    r[2].ud[0] = 0x1dc0000;
+                    r[2].ud[0] = 0x1dc2811;
+                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[2].ud[0] = byte(call, r[2].uw[0]);
+                    r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
+                    r[16].ud[0] = r[6].ud[0] & 0xff;
+                    r[2].ud[0] = 0x1dc0000;
+                    r[2].ud[0] = 0x1dc2810;
+                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[2].ud[0] = byte(call, r[2].uw[0]);
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
+                    r[2].ud[0] = r[3].ud[0] & 0xff;
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).colorR2 = static_cast<uint8_t>(r[3].uw[0]);
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).colorR = static_cast<uint8_t>(r[3].uw[0]);
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).colorG2 = static_cast<uint8_t>(r[6].uw[0]);
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).colorG = static_cast<uint8_t>(r[6].uw[0]);
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).colorB2 = static_cast<uint8_t>(r[7].uw[0]);
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).colorB = static_cast<uint8_t>(r[7].uw[0]);
+                    if (sd(r[2].ud[0]) >= 0)
+                    {
+                        f[0] = r[2].uw[0];
+                        f[1] = bozo::ps2f::fromInt(f[0]);
+                    }
+                    else
+                    {
+                        r[3].ud[0] = sx(r[2].uw[0] >> 1);
+                        r[2].ud[0] = r[2].ud[0] & 0x1;
+                        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
+                        f[0] = r[3].uw[0];
+                        f[1] = bozo::ps2f::fromInt(f[0]);
+                        f[1] = bozo::fadd(call.ctx, f[1], f[1]);
+                    }
+                    r[2].ud[0] = 0x41200000;
+                    f[0] = r[2].uw[0];
+                    f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                    if (call.callGuest(8, 0x111140, 0x1db9f78)) // fptoui
+                        return;
+                L1db9f78:
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).glowR2 = static_cast<uint8_t>(r[2].uw[0]);
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).glowR = static_cast<uint8_t>(r[2].uw[0]);
+                    if (sd(r[16].ud[0]) >= 0)
+                    {
+                        f[0] = r[16].uw[0];
+                        f[1] = bozo::ps2f::fromInt(f[0]);
+                    }
+                    else
+                    {
+                        r[3].ud[0] = sx(r[16].uw[0] >> 1);
+                        r[2].ud[0] = r[16].ud[0] & 0x1;
+                        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
+                        f[0] = r[3].uw[0];
+                        f[1] = bozo::ps2f::fromInt(f[0]);
+                        f[1] = bozo::fadd(call.ctx, f[1], f[1]);
+                    }
+                    r[2].ud[0] = 0x41200000;
+                    f[0] = r[2].uw[0];
+                    f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                    if (call.callGuest(8, 0x111140, 0x1db9fd8)) // fptoui
+                        return;
+                L1db9fd8:
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).glowG2 = static_cast<uint8_t>(r[2].uw[0]);
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).glowG = static_cast<uint8_t>(r[2].uw[0]);
+                    if (sd(r[17].ud[0]) >= 0)
+                    {
+                        f[0] = r[17].uw[0];
+                        f[1] = bozo::ps2f::fromInt(f[0]);
+                    }
+                    else
+                    {
+                        r[3].ud[0] = sx(r[17].uw[0] >> 1);
+                        r[2].ud[0] = r[17].ud[0] & 0x1;
+                        r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
+                        f[0] = r[3].uw[0];
+                        f[1] = bozo::ps2f::fromInt(f[0]);
+                        f[1] = bozo::fadd(call.ctx, f[1], f[1]);
+                    }
+                    r[2].ud[0] = 0x41200000;
+                    f[0] = r[2].uw[0];
+                    f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                    if (call.callGuest(8, 0x111140, 0x1dba038)) // fptoui
+                        return;
+                L1dba038:
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).glowB2 = static_cast<uint8_t>(r[2].uw[0]);
+                    r[1].ud[0] = 0x1e60000;
+                    weaponFx(call.ram).glowB = static_cast<uint8_t>(r[2].uw[0]);
+                }
+            }
+        }
         goto out;
     out:
         call.close(0x30, saves);

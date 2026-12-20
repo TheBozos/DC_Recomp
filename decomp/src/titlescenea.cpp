@@ -170,53 +170,57 @@ namespace dc::game
         r[3].ud[0] = 0x7f;
         bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
         r[2].ud[0] = call.ctx->hi;
-        if (r[2].ud[0] != 0)
-            goto storm;
-        r[2].ud[0] = 0xfe;
-        w.titleBright = 0xfe;
-        r[2].ud[0] = 4;
-        w.titleFlash = 4;
-        if (call.callGuest(8, kRand, 0x1dcbe5c))
-            return;
-    random2:
-        r[3].ud[0] = 6;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto storm;
-        if (thunder(sx(r[2].uw[0] + 0x43), 0x1dcbe90))
-            return;
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 0xfe;
+            w.titleBright = 0xfe;
+            r[2].ud[0] = 4;
+            w.titleFlash = 4;
+            if (call.callGuest(8, kRand, 0x1dcbe5c))
+                return;
+        random2:
+            r[3].ud[0] = 6;
+            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
+            r[2].ud[0] = call.ctx->hi;
+            r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                if (thunder(sx(r[2].uw[0] + 0x43), 0x1dcbe90))
+                    return;
+            }
+        }
     storm:
         r[1].ud[0] = 0x1e30000;
         r[2].ud[0] = sx(word(call, kMode));
-        if (r[2].ud[0] != 0)
-            goto lights;
-        r[3].ud[0] = sx(world().titleSceneSlot);
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1e50000;
-        r[2].ud[0] = sx(0x1e4c6e0 + r[3].uw[0]);
-        f[1] = word(call, r[2].uw[0]);
-        r[2].ud[0] = 0x41a00000;
-        f[0] = 0x41a00000; // 20.0f
+        if (r[2].ud[0] == 0)
         {
-            const bool le = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(le);
-            if (le)
-                goto lights;
+            r[3].ud[0] = sx(world().titleSceneSlot);
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1e50000;
+            r[2].ud[0] = sx(0x1e4c6e0 + r[3].uw[0]);
+            f[1] = word(call, r[2].uw[0]);
+            r[2].ud[0] = 0x41a00000;
+            f[0] = 0x41a00000; // 20.0f
+            {
+                const bool le = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(le);
+                if (le)
+                    goto lights;
+            }
+            r[2].ud[0] = sx(w.titleThunderOnce);
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = 1;
+                w.titleThunderOnce = 1;
+                r[2].ud[0] = 0xfe;
+                w.titleBright = 0xfe;
+                r[2].ud[0] = 4;
+                w.titleFlash = 4;
+                if (thunder(0x4a, 0x1dcbf10))
+                    return;
+            }
         }
-        r[2].ud[0] = sx(w.titleThunderOnce);
-        if (r[2].ud[0] != 0)
-            goto lights;
-        r[2].ud[0] = 1;
-        w.titleThunderOnce = 1;
-        r[2].ud[0] = 0xfe;
-        w.titleBright = 0xfe;
-        r[2].ud[0] = 4;
-        w.titleFlash = 4;
-        if (thunder(0x4a, 0x1dcbf10))
-            return;
     lights:
         r[3] = {};
         goto lightsTest;
@@ -252,25 +256,26 @@ namespace dc::game
         r[1].ud[0] = 0x1e30000;
         r[3].ud[0] = sx(word(call, kMode));
         r[2].ud[0] = 2;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto characters;
-        r[2].ud[0] = 0x40000000;
-        f[13] = 0x40000000; // 2.0f
-        f[14] = f[13];
-        f[12] = f[13];
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(0x1df6900);
-        if (call.callGuest(8, 0x139250, 0x1dcc098)) // CCharacter::SetScale
-            return;
-    scaled1:
-        r[2].ud[0] = 0x40000000;
-        f[12] = 0x40000000;
-        f[13] = f[12];
-        f[14] = f[12];
-        r[2].ud[0] = 0x1e00000;
-        r[4].ud[0] = sx(0x1df8c60);
-        if (call.callGuest(8, 0x139250, 0x1dcc0bc))
-            return;
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            r[2].ud[0] = 0x40000000;
+            f[13] = 0x40000000; // 2.0f
+            f[14] = f[13];
+            f[12] = f[13];
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = sx(0x1df6900);
+            if (call.callGuest(8, 0x139250, 0x1dcc098)) // CCharacter::SetScale
+                return;
+        scaled1:
+            r[2].ud[0] = 0x40000000;
+            f[12] = 0x40000000;
+            f[13] = f[12];
+            f[14] = f[12];
+            r[2].ud[0] = 0x1e00000;
+            r[4].ud[0] = sx(0x1df8c60);
+            if (call.callGuest(8, 0x139250, 0x1dcc0bc))
+                return;
+        }
     characters:
         r[16] = {};
         goto charactersTest;
@@ -279,36 +284,37 @@ namespace dc::game
         r[2].ud[0] = 0x1e30000;
         r[2].ud[0] = sx(0x1e2e9f0 + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto characterNext;
-        r[2].ud[0] = 0x1e40000;
-        r[2].ud[0] = sx(0x1e3d010 + r[16].uw[0]);
-        if (reload(static_cast<uint32_t>(sbyte(byte(call, r[2].uw[0]))), 0x1dcc118))
-            return;
-    reloaded:
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = sx(0x1defee0);
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138530, 0x1dcc138)) // CCharacter::Step
-            return;
-    stepped:
-        r[4] = r[17];
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dcc148)) // CCharacter::ClothStep
-            return;
-    clothed:
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = sx(0x251b80);
-        r[5].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, kSetPLight, 0x1dcc15c)) // MGSetPLight
-            return;
-    lit:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139310, 0x1dcc168)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x1e40000;
+            r[2].ud[0] = sx(0x1e3d010 + r[16].uw[0]);
+            if (reload(static_cast<uint32_t>(sbyte(byte(call, r[2].uw[0]))), 0x1dcc118))
+                return;
+        reloaded:
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = sx(0x1defee0);
+            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x138530, 0x1dcc138)) // CCharacter::Step
+                return;
+        stepped:
+            r[4] = r[17];
+            r[5] = {};
+            if (call.callGuest(8, 0x138e50, 0x1dcc148)) // CCharacter::ClothStep
+                return;
+        clothed:
+            r[2].ud[0] = 0x250000;
+            r[4].ud[0] = sx(0x251b80);
+            r[5].ud[0] = sx(call.sp() + 0xb0);
+            if (call.callGuest(8, kSetPLight, 0x1dcc15c)) // MGSetPLight
+                return;
+        lit:
+            r[4] = r[17];
+            if (call.callGuest(8, 0x139310, 0x1dcc168)) // CCharacter::Draw
+                return;
+        }
     characterNext:
         r[16].ud[0] = sx(r[16].uw[0] + 1);
     charactersTest:
@@ -355,34 +361,36 @@ namespace dc::game
             r[6].ud[0] = 1;
             if (virtualCall(0x90, 0x1dcc214))
                 return;
-            goto flashed;
         }
-        r[6] = {};
-        if (virtualCall(0x90, 0x1dcc23c))
-            return;
-    noFlash:
-        if (call.callGuest(8, kRand, 0x1dcc244))
-            return;
-    random3:
-        r[3].ud[0] = 0xa;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x41200000;
-        f[0] = 0x41200000; // 10.0f
-        f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[4].ud[0] = sx(world().opObjAnimeCount);
-        r[3].ud[0] = sx(r[4].uw[0] * 0x90);
-        r[2].ud[0] = 0x1e20000;
-        r[2].ud[0] = sx(0x1e1c4d0 + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
-        r[3].ud[0] = sx(r[4].uw[0] - 1);
-        r[3].ud[0] = sx(r[3].uw[0] * 0x90);
-        r[2].ud[0] = sx(0x1e1c520);
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        if (call.callGuest(8, 0x1661e0, 0x1dcc2b8)) // ObjAnimePlay
-            return;
+        else
+        {
+            r[6] = {};
+            if (virtualCall(0x90, 0x1dcc23c))
+                return;
+        noFlash:
+            if (call.callGuest(8, kRand, 0x1dcc244))
+                return;
+        random3:
+            r[3].ud[0] = 0xa;
+            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
+            r[2].ud[0] = call.ctx->hi;
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = 0x41200000;
+            f[0] = 0x41200000; // 10.0f
+            f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
+            r[4].ud[0] = sx(world().opObjAnimeCount);
+            r[3].ud[0] = sx(r[4].uw[0] * 0x90);
+            r[2].ud[0] = 0x1e20000;
+            r[2].ud[0] = sx(0x1e1c4d0 + r[3].uw[0]);
+            word(call, r[2].uw[0]) = f[0];
+            r[3].ud[0] = sx(r[4].uw[0] - 1);
+            r[3].ud[0] = sx(r[3].uw[0] * 0x90);
+            r[2].ud[0] = sx(0x1e1c520);
+            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            if (call.callGuest(8, 0x1661e0, 0x1dcc2b8)) // ObjAnimePlay
+                return;
+        }
     flashed:
         r[2].ud[0] = sx(static_cast<uint32_t>(w.titleFlash));
         if (sd(r[2].ud[0]) > 0)
@@ -1298,20 +1306,21 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dcce18;
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138c90, 0x1dcce0c)) // CCharacter::ShadowStep
-            return;
-    L1dcce0c:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139700, 0x1dcce18)) // CCharacter::DrawShadow
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x138c90, 0x1dcce0c)) // CCharacter::ShadowStep
+                return;
+        L1dcce0c:
+            r[4] = r[17];
+            if (call.callGuest(8, 0x139700, 0x1dcce18)) // CCharacter::DrawShadow
+                return;
+        }
     L1dcce18:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dcce1c:
@@ -1338,81 +1347,84 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dccf68;
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251b80;
-        if (call.callGuest(8, 0x121840, 0x1dcce80)) // sceVu0CopyMatrix
-            return;
-    L1dcce80:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251bc0;
-        if (call.callGuest(8, 0x121840, 0x1dcce94)) // sceVu0CopyMatrix
-            return;
-    L1dcce94:
-        if (r[16].ud[0] != 0)
-            goto L1dcceb8;
-        r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(titleScript(call.ram).step);
-        r[2].ud[0] = 6;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dcceb8;
-        if (call.callGuest(8, 0x1dcd1d0, 0x1dcceb8)) // AtraLight
-            return;
-    L1dcceb8:
-        r[2].ud[0] = 0x1e40000;
-        r[2].ud[0] = 0x1e3d010;
-        r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dccedc)) // CTextureManager::ReloadTexture
-            return;
-    L1dccedc:
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-        r[4] = r[18];
-        if (call.callGuest(8, 0x138050, 0x1dccf00)) // CCharacter::TextureAnime
-            return;
-    L1dccf00:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x138530, 0x1dccf0c)) // CCharacter::Step
-            return;
-    L1dccf0c:
-        r[4] = r[18];
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dccf1c)) // CCharacter::ClothStep
-            return;
-    L1dccf1c:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x139310, 0x1dccf28)) // CCharacter::Draw
-            return;
-    L1dccf28:
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = 0x251b80;
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x121840, 0x1dccf3c)) // sceVu0CopyMatrix
-            return;
-    L1dccf3c:
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = 0x251bc0;
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x121840, 0x1dccf50)) // sceVu0CopyMatrix
-            return;
-    L1dccf50:
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = 0x251b80;
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251bc0;
-        if (call.callGuest(8, 0x12dc20, 0x1dccf68)) // MGSetPLight
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = 0x251b80;
+            if (call.callGuest(8, 0x121840, 0x1dcce80)) // sceVu0CopyMatrix
+                return;
+        L1dcce80:
+            r[4].ud[0] = sx(call.sp() + 0x90);
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = 0x251bc0;
+            if (call.callGuest(8, 0x121840, 0x1dcce94)) // sceVu0CopyMatrix
+                return;
+        L1dcce94:
+            if (r[16].ud[0] == 0)
+            {
+                r[1].ud[0] = 0x1e30000;
+                r[3].ud[0] = sx(titleScript(call.ram).step);
+                r[2].ud[0] = 6;
+                if (r[3].ud[0] == r[2].ud[0])
+                {
+                    if (call.callGuest(8, 0x1dcd1d0, 0x1dcceb8)) // AtraLight
+                        return;
+                }
+            }
+        L1dcceb8:
+            r[2].ud[0] = 0x1e40000;
+            r[2].ud[0] = 0x1e3d010;
+            r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dccedc)) // CTextureManager::ReloadTexture
+                return;
+        L1dccedc:
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+            r[4] = r[18];
+            if (call.callGuest(8, 0x138050, 0x1dccf00)) // CCharacter::TextureAnime
+                return;
+        L1dccf00:
+            r[4] = r[18];
+            if (call.callGuest(8, 0x138530, 0x1dccf0c)) // CCharacter::Step
+                return;
+        L1dccf0c:
+            r[4] = r[18];
+            r[5] = {};
+            if (call.callGuest(8, 0x138e50, 0x1dccf1c)) // CCharacter::ClothStep
+                return;
+        L1dccf1c:
+            r[4] = r[18];
+            if (call.callGuest(8, 0x139310, 0x1dccf28)) // CCharacter::Draw
+                return;
+        L1dccf28:
+            r[2].ud[0] = 0x250000;
+            r[4].ud[0] = 0x251b80;
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x121840, 0x1dccf3c)) // sceVu0CopyMatrix
+                return;
+        L1dccf3c:
+            r[2].ud[0] = 0x250000;
+            r[4].ud[0] = 0x251bc0;
+            r[5].ud[0] = sx(call.sp() + 0x90);
+            if (call.callGuest(8, 0x121840, 0x1dccf50)) // sceVu0CopyMatrix
+                return;
+        L1dccf50:
+            r[2].ud[0] = 0x250000;
+            r[4].ud[0] = 0x251b80;
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = 0x251bc0;
+            if (call.callGuest(8, 0x12dc20, 0x1dccf68)) // MGSetPLight
+                return;
+        }
     L1dccf68:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dccf6c:
@@ -1436,55 +1448,58 @@ namespace dc::game
         r[1].ud[0] = 0x1e30000;
         r[3].ud[0] = sx(titleScript(call.ram).step);
         r[2].ud[0] = 4;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dcd04c;
-        r[1].ud[0] = 0x1df0000;
-        r[2].ud[0] = sx(opChara(call.ram, 0).rootFrame);
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x220);
-        if (call.callGuest(8, 0x121830, 0x1dccfc4)) // sceVu0CopyVector
-            return;
-    L1dccfc4:
-        r[2].ud[0] = 0x1e50000;
-        r[4].ud[0] = 0x1e51540;
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x163470, 0x1dccfd8)) // CRunEffect::Lighting
-            return;
-    L1dccfd8:
-        r[1].ud[0] = 0x1df0000;
-        f[12] = opChara(call.ram, 0).motionFrame;
-        if (call.callGuest(8, 0x1110b0, 0x1dccfe8)) // fptosi
-            return;
-    L1dccfe8:
-        r[3].ud[0] = sd(r[2].ud[0]) < 73 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1dcd000;
-        r[3].ud[0] = sd(r[2].ud[0]) < 74 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1dcd018;
-    L1dcd000:
-        r[3].ud[0] = sd(r[2].ud[0]) < 83 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1dcd02c;
-        r[1].ud[0] = sd(r[2].ud[0]) < 84 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dcd02c;
-    L1dcd018:
-        r[2].ud[0] = 0x1e50000;
-        r[4].ud[0] = 0x1e51540;
-        r[5].ud[0] = sx(call.sp() + 0xd0);
-        if (call.callGuest(8, 0x1638f0, 0x1dcd02c)) // CRunEffect::Set
-            return;
-    L1dcd02c:
-        r[2].ud[0] = 0x1e50000;
-        r[4].ud[0] = 0x1e51540;
-        if (call.callGuest(8, 0x163980, 0x1dcd03c)) // CRunEffect::Step
-            return;
-    L1dcd03c:
-        r[2].ud[0] = 0x1e50000;
-        r[4].ud[0] = 0x1e51540;
-        if (call.callGuest(8, 0x163480, 0x1dcd04c)) // CRunEffect::Draw
-            return;
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            r[1].ud[0] = 0x1df0000;
+            r[2].ud[0] = sx(opChara(call.ram, 0).rootFrame);
+            r[4].ud[0] = sx(call.sp() + 0xd0);
+            r[5].ud[0] = sx(r[2].uw[0] + 0x220);
+            if (call.callGuest(8, 0x121830, 0x1dccfc4)) // sceVu0CopyVector
+                return;
+        L1dccfc4:
+            r[2].ud[0] = 0x1e50000;
+            r[4].ud[0] = 0x1e51540;
+            r[5].ud[0] = 1;
+            if (call.callGuest(8, 0x163470, 0x1dccfd8)) // CRunEffect::Lighting
+                return;
+        L1dccfd8:
+            r[1].ud[0] = 0x1df0000;
+            f[12] = opChara(call.ram, 0).motionFrame;
+            if (call.callGuest(8, 0x1110b0, 0x1dccfe8)) // fptosi
+                return;
+        L1dccfe8:
+            r[3].ud[0] = sd(r[2].ud[0]) < 73 ? 1 : 0;
+            if (r[3].ud[0] == 0)
+            {
+                r[3].ud[0] = sd(r[2].ud[0]) < 74 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                    goto L1dcd018;
+            }
+            r[3].ud[0] = sd(r[2].ud[0]) < 83 ? 1 : 0;
+            if (r[3].ud[0] == 0)
+            {
+                r[1].ud[0] = sd(r[2].ud[0]) < 84 ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                L1dcd018:
+                    r[2].ud[0] = 0x1e50000;
+                    r[4].ud[0] = 0x1e51540;
+                    r[5].ud[0] = sx(call.sp() + 0xd0);
+                    if (call.callGuest(8, 0x1638f0, 0x1dcd02c)) // CRunEffect::Set
+                        return;
+                }
+            }
+        L1dcd02c:
+            r[2].ud[0] = 0x1e50000;
+            r[4].ud[0] = 0x1e51540;
+            if (call.callGuest(8, 0x163980, 0x1dcd03c)) // CRunEffect::Step
+                return;
+        L1dcd03c:
+            r[2].ud[0] = 0x1e50000;
+            r[4].ud[0] = 0x1e51540;
+            if (call.callGuest(8, 0x163480, 0x1dcd04c)) // CRunEffect::Draw
+                return;
+        }
     L1dcd04c:
         r[3].ud[0] = sx(world().titleSceneSlot);
         r[2].ud[0] = 0x11b0;
@@ -1696,20 +1711,21 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dcdbf8;
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138c90, 0x1dcdbec)) // CCharacter::ShadowStep
-            return;
-    L1dcdbec:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139700, 0x1dcdbf8)) // CCharacter::DrawShadow
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x138c90, 0x1dcdbec)) // CCharacter::ShadowStep
+                return;
+        L1dcdbec:
+            r[4] = r[17];
+            if (call.callGuest(8, 0x139700, 0x1dcdbf8)) // CCharacter::DrawShadow
+                return;
+        }
     L1dcdbf8:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dcdbfc:
@@ -1736,35 +1752,36 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dcdcac;
-        r[2].ud[0] = 0x1e40000;
-        r[2].ud[0] = 0x1e3d010;
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dcdc70)) // CTextureManager::ReloadTexture
-            return;
-    L1dcdc70:
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138530, 0x1dcdc90)) // CCharacter::Step
-            return;
-    L1dcdc90:
-        r[4] = r[17];
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dcdca0)) // CCharacter::ClothStep
-            return;
-    L1dcdca0:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139310, 0x1dcdcac)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x1e40000;
+            r[2].ud[0] = 0x1e3d010;
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dcdc70)) // CTextureManager::ReloadTexture
+                return;
+        L1dcdc70:
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x138530, 0x1dcdc90)) // CCharacter::Step
+                return;
+        L1dcdc90:
+            r[4] = r[17];
+            r[5] = {};
+            if (call.callGuest(8, 0x138e50, 0x1dcdca0)) // CCharacter::ClothStep
+                return;
+        L1dcdca0:
+            r[4] = r[17];
+            if (call.callGuest(8, 0x139310, 0x1dcdcac)) // CCharacter::Draw
+                return;
+        }
     L1dcdcac:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dcdcb0:
@@ -1952,31 +1969,32 @@ namespace dc::game
     L1dd0928:
         r[1].ud[0] = 0x1e30000;
         r[2].ud[0] = titleScript(call.ram).entry3On;
-        if (r[2].ud[0] == 0)
-            goto L1dd0988;
-        r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot3));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dd0954)) // CTextureManager::ReloadTexture
-            return;
-    L1dd0954:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df33f0;
-        if (call.callGuest(8, 0x138530, 0x1dd0964)) // CCharacter::Step
-            return;
-    L1dd0964:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df33f0;
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dd0978)) // CCharacter::ClothStep
-            return;
-    L1dd0978:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df33f0;
-        if (call.callGuest(8, 0x139310, 0x1dd0988)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[1].ud[0] = 0x1e40000;
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot3));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dd0954)) // CTextureManager::ReloadTexture
+                return;
+        L1dd0954:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1df33f0;
+            if (call.callGuest(8, 0x138530, 0x1dd0964)) // CCharacter::Step
+                return;
+        L1dd0964:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1df33f0;
+            r[5] = {};
+            if (call.callGuest(8, 0x138e50, 0x1dd0978)) // CCharacter::ClothStep
+                return;
+        L1dd0978:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1df33f0;
+            if (call.callGuest(8, 0x139310, 0x1dd0988)) // CCharacter::Draw
+                return;
+        }
     L1dd0988:
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
@@ -2009,20 +2027,21 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dd0a2c;
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138c90, 0x1dd0a20)) // CCharacter::ShadowStep
-            return;
-    L1dd0a20:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139700, 0x1dd0a2c)) // CCharacter::DrawShadow
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x138c90, 0x1dd0a20)) // CCharacter::ShadowStep
+                return;
+        L1dd0a20:
+            r[4] = r[17];
+            if (call.callGuest(8, 0x139700, 0x1dd0a2c)) // CCharacter::DrawShadow
+                return;
+        }
     L1dd0a2c:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dd0a30:
@@ -2041,46 +2060,48 @@ namespace dc::game
         goto L1dd0af0;
     L1dd0a54:
         r[2].ud[0] = 3;
-        if (r[16].ud[0] == r[2].ud[0])
-            goto L1dd0aec;
-        r[2].ud[0] = sx(r[16].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x1e30000;
-        r[2].ud[0] = 0x1e2e9f0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dd0aec;
-        r[2].ud[0] = 0x1e40000;
-        r[2].ud[0] = 0x1e3d010;
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dd0ab0)) // CTextureManager::ReloadTexture
-            return;
-    L1dd0ab0:
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138530, 0x1dd0ad0)) // CCharacter::Step
-            return;
-    L1dd0ad0:
-        r[4] = r[17];
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dd0ae0)) // CCharacter::ClothStep
-            return;
-    L1dd0ae0:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139310, 0x1dd0aec)) // CCharacter::Draw
-            return;
+        if (r[16].ud[0] != r[2].ud[0])
+        {
+            r[2].ud[0] = sx(r[16].uw[0] << 1);
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[3].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = 0x1e30000;
+            r[2].ud[0] = 0x1e2e9f0;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = byte(call, r[2].uw[0]);
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 0x1e40000;
+                r[2].ud[0] = 0x1e3d010;
+                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[5].ud[0] = 0;
+                if (call.callGuest(8, 0x133070, 0x1dd0ab0)) // CTextureManager::ReloadTexture
+                    return;
+            L1dd0ab0:
+                r[2].ud[0] = 0x11b0;
+                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+                r[2].ud[0] = 0x1df0000;
+                r[2].ud[0] = 0x1defee0;
+                r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[4] = r[17];
+                if (call.callGuest(8, 0x138530, 0x1dd0ad0)) // CCharacter::Step
+                    return;
+            L1dd0ad0:
+                r[4] = r[17];
+                r[5] = {};
+                if (call.callGuest(8, 0x138e50, 0x1dd0ae0)) // CCharacter::ClothStep
+                    return;
+            L1dd0ae0:
+                r[4] = r[17];
+                if (call.callGuest(8, 0x139310, 0x1dd0aec)) // CCharacter::Draw
+                    return;
+            }
+        }
     L1dd0aec:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dd0af0:
@@ -6891,28 +6912,29 @@ namespace dc::game
         r[1].ud[0] = 0x1e30000;
         r[3].ud[0] = sx(titleScript(call.ram).step);
         r[2].ud[0] = 0xa;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dcec7c;
-        r[3].ud[0] = sx(w.titleSceneSlot);
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1e50000;
-        r[2].ud[0] = 0x1e4c6e0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        f[1] = word(call, r[2].uw[0]);
-        r[2].ud[0] = 0x428c0000;
-        f[0] = r[2].uw[0];
+        if (r[3].ud[0] == r[2].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dcec7c;
+            r[3].ud[0] = sx(w.titleSceneSlot);
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1e50000;
+            r[2].ud[0] = 0x1e4c6e0;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            f[1] = word(call, r[2].uw[0]);
+            r[2].ud[0] = 0x428c0000;
+            f[0] = r[2].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L1dcec7c;
+            }
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1defee0;
+            r[5].ud[0] = 3;
+            if (call.callGuest(8, 0x138080, 0x1dcec7c)) // CCharacter::TexAnimeOn
+                return;
         }
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1defee0;
-        r[5].ud[0] = 3;
-        if (call.callGuest(8, 0x138080, 0x1dcec7c)) // CCharacter::TexAnimeOn
-            return;
     L1dcec7c:
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
@@ -6945,20 +6967,21 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dced20;
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138c90, 0x1dced14)) // CCharacter::ShadowStep
-            return;
-    L1dced14:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139700, 0x1dced20)) // CCharacter::DrawShadow
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x138c90, 0x1dced14)) // CCharacter::ShadowStep
+                return;
+        L1dced14:
+            r[4] = r[17];
+            if (call.callGuest(8, 0x139700, 0x1dced20)) // CCharacter::DrawShadow
+                return;
+        }
     L1dced20:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dced24:
@@ -6985,40 +7008,41 @@ namespace dc::game
         r[3].ud[0] = 0x1e2e9f0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[3].ud[0] = byte(call, r[3].uw[0]);
-        if (r[3].ud[0] == 0)
-            goto L1dcede4;
-        r[2].ud[0] = 0x1e40000;
-        r[2].ud[0] = 0x1e3d010;
-        r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dced98)) // CTextureManager::ReloadTexture
-            return;
-    L1dced98:
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-        r[4] = r[18];
-        if (call.callGuest(8, 0x138050, 0x1dcedbc)) // CCharacter::TextureAnime
-            return;
-    L1dcedbc:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x138530, 0x1dcedc8)) // CCharacter::Step
-            return;
-    L1dcedc8:
-        r[4] = r[18];
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dcedd8)) // CCharacter::ClothStep
-            return;
-    L1dcedd8:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x139310, 0x1dcede4)) // CCharacter::Draw
-            return;
+        if (r[3].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x1e40000;
+            r[2].ud[0] = 0x1e3d010;
+            r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dced98)) // CTextureManager::ReloadTexture
+                return;
+        L1dced98:
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+            r[4] = r[18];
+            if (call.callGuest(8, 0x138050, 0x1dcedbc)) // CCharacter::TextureAnime
+                return;
+        L1dcedbc:
+            r[4] = r[18];
+            if (call.callGuest(8, 0x138530, 0x1dcedc8)) // CCharacter::Step
+                return;
+        L1dcedc8:
+            r[4] = r[18];
+            r[5] = {};
+            if (call.callGuest(8, 0x138e50, 0x1dcedd8)) // CCharacter::ClothStep
+                return;
+        L1dcedd8:
+            r[4] = r[18];
+            if (call.callGuest(8, 0x139310, 0x1dcede4)) // CCharacter::Draw
+                return;
+        }
     L1dcede4:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dcede8:
@@ -7115,113 +7139,115 @@ namespace dc::game
         r[1].ud[0] = 0x1e30000;
         r[3].ud[0] = sx(titleScript(call.ram).act);
         r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dcb190;
-        r[2].ud[0] = 0x1de0000;
-        r[2].ud[0] = 0x1ddb180;
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        r[2].ud[0] = 0x1e40000;
-        r[4].ud[0] = 0x1e3cda0;
-        if (call.callGuest(8, 0x127ee0, 0x1dcb0f8)) // CFrame::SetPosition
-            return;
-    L1dcb0f8:
-        if (call.callGuest(8, 0x1046f8, 0x1dcb100)) // rand
-            return;
-    L1dcb100:
-        f[0] = r[2].uw[0];
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        if (call.callGuest(8, 0x111240, 0x1dcb114)) // fptodp
-            return;
-    L1dcb114:
-        r[3].ud[0] = 0x40120000;
-        r[4].ud[0] = r[3].ud[0] << 32;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x10fe78, 0x1dcb128)) // dpmul
-            return;
-    L1dcb128:
-        r[16] = r[2];
-        r[2].ud[0] = 0x7fff0000;
-        r[4].ud[0] = r[2].ud[0] | 0xffff;
-        if (call.callGuest(8, 0x1103f0, 0x1dcb13c)) // litodp
-            return;
-    L1dcb13c:
-        r[4] = r[16];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x110120, 0x1dcb14c)) // dpdiv
-            return;
-    L1dcb14c:
-        r[3].ud[0] = 0x3fe00000;
-        r[4].ud[0] = r[3].ud[0] << 32;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x10fdb8, 0x1dcb160)) // dpadd
-            return;
-    L1dcb160:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x110648, 0x1dcb16c)) // dptofp
-            return;
-    L1dcb16c:
-        r[2].ud[0] = 0x1e40000;
-        r[4].ud[0] = 0x1e3ccf0;
-        r[5].ud[0] = 0xc;
-        r[6].ud[0] = 4;
-        f[12] = f[0];
-        if (call.callGuest(8, 0x161370, 0x1dcb188)) // CWater::Shake
-            return;
-    L1dcb188:
-        goto L1dcb258;
-    L1dcb190:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2e680;
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1246a0, 0x1dcb1a4)) // CCamera::GetRef
-            return;
-    L1dcb1a4:
-        word(call, call.sp() + 0x44) = 0;
-        r[2].ud[0] = 0x1e40000;
-        r[4].ud[0] = 0x1e3cda0;
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x127ee0, 0x1dcb1bc)) // CFrame::SetPosition
-            return;
-    L1dcb1bc:
-        if (call.callGuest(8, 0x1046f8, 0x1dcb1c4)) // rand
-            return;
-    L1dcb1c4:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x42000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1dcb1f8)) // fptosi
-            return;
-    L1dcb1f8:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x1046f8, 0x1dcb204)) // rand
-            return;
-    L1dcb204:
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 0x42000000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1dcb238)) // fptosi
-            return;
-    L1dcb238:
-        r[3].ud[0] = 0xffffffffbf000000ull;
-        f[12] = r[3].uw[0];
-        r[3].ud[0] = 0x1e40000;
-        r[4].ud[0] = 0x1e3ccf0;
-        r[5] = r[16];
-        r[6] = r[2];
-        if (call.callGuest(8, 0x161370, 0x1dcb258)) // CWater::Shake
-            return;
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            r[2].ud[0] = 0x1de0000;
+            r[2].ud[0] = 0x1ddb180;
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            lq(call.ram, r[2].uw[0], &r[2]);
+            sq(call.ram, r[5].uw[0], &r[2]);
+            r[2].ud[0] = 0x1e40000;
+            r[4].ud[0] = 0x1e3cda0;
+            if (call.callGuest(8, 0x127ee0, 0x1dcb0f8)) // CFrame::SetPosition
+                return;
+        L1dcb0f8:
+            if (call.callGuest(8, 0x1046f8, 0x1dcb100)) // rand
+                return;
+        L1dcb100:
+            f[0] = r[2].uw[0];
+            f[12] = bozo::ps2f::fromInt(f[0]);
+            if (call.callGuest(8, 0x111240, 0x1dcb114)) // fptodp
+                return;
+        L1dcb114:
+            r[3].ud[0] = 0x40120000;
+            r[4].ud[0] = r[3].ud[0] << 32;
+            r[5] = r[2];
+            if (call.callGuest(8, 0x10fe78, 0x1dcb128)) // dpmul
+                return;
+        L1dcb128:
+            r[16] = r[2];
+            r[2].ud[0] = 0x7fff0000;
+            r[4].ud[0] = r[2].ud[0] | 0xffff;
+            if (call.callGuest(8, 0x1103f0, 0x1dcb13c)) // litodp
+                return;
+        L1dcb13c:
+            r[4] = r[16];
+            r[5] = r[2];
+            if (call.callGuest(8, 0x110120, 0x1dcb14c)) // dpdiv
+                return;
+        L1dcb14c:
+            r[3].ud[0] = 0x3fe00000;
+            r[4].ud[0] = r[3].ud[0] << 32;
+            r[5] = r[2];
+            if (call.callGuest(8, 0x10fdb8, 0x1dcb160)) // dpadd
+                return;
+        L1dcb160:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x110648, 0x1dcb16c)) // dptofp
+                return;
+        L1dcb16c:
+            r[2].ud[0] = 0x1e40000;
+            r[4].ud[0] = 0x1e3ccf0;
+            r[5].ud[0] = 0xc;
+            r[6].ud[0] = 4;
+            f[12] = f[0];
+            if (call.callGuest(8, 0x161370, 0x1dcb188)) // CWater::Shake
+                return;
+        L1dcb188:
+        }
+        else
+        {
+            r[2].ud[0] = 0x1e30000;
+            r[4].ud[0] = 0x1e2e680;
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x1246a0, 0x1dcb1a4)) // CCamera::GetRef
+                return;
+        L1dcb1a4:
+            word(call, call.sp() + 0x44) = 0;
+            r[2].ud[0] = 0x1e40000;
+            r[4].ud[0] = 0x1e3cda0;
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x127ee0, 0x1dcb1bc)) // CFrame::SetPosition
+                return;
+        L1dcb1bc:
+            if (call.callGuest(8, 0x1046f8, 0x1dcb1c4)) // rand
+                return;
+        L1dcb1c4:
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = 0x42000000;
+            f[0] = r[2].uw[0];
+            f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+            r[2].ud[0] = 0x4f000000;
+            f[0] = r[2].uw[0];
+            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+            if (call.callGuest(8, 0x1110b0, 0x1dcb1f8)) // fptosi
+                return;
+        L1dcb1f8:
+            r[16] = r[2];
+            if (call.callGuest(8, 0x1046f8, 0x1dcb204)) // rand
+                return;
+        L1dcb204:
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[2].ud[0] = 0x42000000;
+            f[0] = r[2].uw[0];
+            f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+            r[2].ud[0] = 0x4f000000;
+            f[0] = r[2].uw[0];
+            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+            if (call.callGuest(8, 0x1110b0, 0x1dcb238)) // fptosi
+                return;
+        L1dcb238:
+            r[3].ud[0] = 0xffffffffbf000000ull;
+            f[12] = r[3].uw[0];
+            r[3].ud[0] = 0x1e40000;
+            r[4].ud[0] = 0x1e3ccf0;
+            r[5] = r[16];
+            r[6] = r[2];
+            if (call.callGuest(8, 0x161370, 0x1dcb258)) // CWater::Shake
+                return;
+        }
     L1dcb258:
         r[2].ud[0] = 0x1e40000;
         r[4].ud[0] = 0x1e3ccf0;
@@ -7330,20 +7356,21 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dce570;
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138c90, 0x1dce564)) // CCharacter::ShadowStep
-            return;
-    L1dce564:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139700, 0x1dce570)) // CCharacter::DrawShadow
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x138c90, 0x1dce564)) // CCharacter::ShadowStep
+                return;
+        L1dce564:
+            r[4] = r[17];
+            if (call.callGuest(8, 0x139700, 0x1dce570)) // CCharacter::DrawShadow
+                return;
+        }
     L1dce570:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dce574:
@@ -7370,40 +7397,41 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dce634;
-        r[2].ud[0] = 0x1e40000;
-        r[2].ud[0] = 0x1e3d010;
-        r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dce5e8)) // CTextureManager::ReloadTexture
-            return;
-    L1dce5e8:
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-        r[4] = r[18];
-        if (call.callGuest(8, 0x138050, 0x1dce60c)) // CCharacter::TextureAnime
-            return;
-    L1dce60c:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x138530, 0x1dce618)) // CCharacter::Step
-            return;
-    L1dce618:
-        r[4] = r[18];
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dce628)) // CCharacter::ClothStep
-            return;
-    L1dce628:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x139310, 0x1dce634)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x1e40000;
+            r[2].ud[0] = 0x1e3d010;
+            r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dce5e8)) // CTextureManager::ReloadTexture
+                return;
+        L1dce5e8:
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+            r[4] = r[18];
+            if (call.callGuest(8, 0x138050, 0x1dce60c)) // CCharacter::TextureAnime
+                return;
+        L1dce60c:
+            r[4] = r[18];
+            if (call.callGuest(8, 0x138530, 0x1dce618)) // CCharacter::Step
+                return;
+        L1dce618:
+            r[4] = r[18];
+            r[5] = {};
+            if (call.callGuest(8, 0x138e50, 0x1dce628)) // CCharacter::ClothStep
+                return;
+        L1dce628:
+            r[4] = r[18];
+            if (call.callGuest(8, 0x139310, 0x1dce634)) // CCharacter::Draw
+                return;
+        }
     L1dce634:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dce638:
@@ -7489,25 +7517,26 @@ namespace dc::game
     L1dcf4ec:
         r[1].ud[0] = 0x1e30000;
         r[2].ud[0] = titleScript(call.ram).entry5On;
-        if (r[2].ud[0] == 0)
-            goto L1dcf538;
-        r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot5));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dcf518)) // CTextureManager::ReloadTexture
-            return;
-    L1dcf518:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df5750;
-        if (call.callGuest(8, 0x138530, 0x1dcf528)) // CCharacter::Step
-            return;
-    L1dcf528:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df5750;
-        if (call.callGuest(8, 0x139310, 0x1dcf538)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[1].ud[0] = 0x1e40000;
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot5));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dcf518)) // CTextureManager::ReloadTexture
+                return;
+        L1dcf518:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1df5750;
+            if (call.callGuest(8, 0x138530, 0x1dcf528)) // CCharacter::Step
+                return;
+        L1dcf528:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1df5750;
+            if (call.callGuest(8, 0x139310, 0x1dcf538)) // CCharacter::Draw
+                return;
+        }
     L1dcf538:
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
@@ -7532,31 +7561,33 @@ namespace dc::game
         goto L1dcf5ec;
     L1dcf584:
         r[2].ud[0] = 5;
-        if (r[16].ud[0] == r[2].ud[0])
-            goto L1dcf5e8;
-        r[2].ud[0] = sx(r[16].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x1e30000;
-        r[2].ud[0] = 0x1e2e9f0;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dcf5e8;
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138c90, 0x1dcf5dc)) // CCharacter::ShadowStep
-            return;
-    L1dcf5dc:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139700, 0x1dcf5e8)) // CCharacter::DrawShadow
-            return;
+        if (r[16].ud[0] != r[2].ud[0])
+        {
+            r[2].ud[0] = sx(r[16].uw[0] << 1);
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[3].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = 0x1e30000;
+            r[2].ud[0] = 0x1e2e9f0;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = byte(call, r[2].uw[0]);
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 0x11b0;
+                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+                r[2].ud[0] = 0x1df0000;
+                r[2].ud[0] = 0x1defee0;
+                r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[4] = r[17];
+                if (call.callGuest(8, 0x138c90, 0x1dcf5dc)) // CCharacter::ShadowStep
+                    return;
+            L1dcf5dc:
+                r[4] = r[17];
+                if (call.callGuest(8, 0x139700, 0x1dcf5e8)) // CCharacter::DrawShadow
+                    return;
+            }
+        }
     L1dcf5e8:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dcf5ec:
@@ -7583,43 +7614,45 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dcf6b8;
-        r[2].ud[0] = 5;
-        if (r[16].ud[0] == r[2].ud[0])
-            goto L1dcf6b8;
-        r[2].ud[0] = 0x1e40000;
-        r[2].ud[0] = 0x1e3d010;
-        r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dcf66c)) // CTextureManager::ReloadTexture
-            return;
-    L1dcf66c:
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-        r[4] = r[18];
-        if (call.callGuest(8, 0x138050, 0x1dcf690)) // CCharacter::TextureAnime
-            return;
-    L1dcf690:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x138530, 0x1dcf69c)) // CCharacter::Step
-            return;
-    L1dcf69c:
-        r[4] = r[18];
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dcf6ac)) // CCharacter::ClothStep
-            return;
-    L1dcf6ac:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x139310, 0x1dcf6b8)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 5;
+            if (r[16].ud[0] != r[2].ud[0])
+            {
+                r[2].ud[0] = 0x1e40000;
+                r[2].ud[0] = 0x1e3d010;
+                r[17].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = 0x1c75870;
+                r[5].ud[0] = 0;
+                if (call.callGuest(8, 0x133070, 0x1dcf66c)) // CTextureManager::ReloadTexture
+                    return;
+            L1dcf66c:
+                r[2].ud[0] = 0x11b0;
+                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+                r[2].ud[0] = 0x1df0000;
+                r[2].ud[0] = 0x1defee0;
+                r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+                r[4] = r[18];
+                if (call.callGuest(8, 0x138050, 0x1dcf690)) // CCharacter::TextureAnime
+                    return;
+            L1dcf690:
+                r[4] = r[18];
+                if (call.callGuest(8, 0x138530, 0x1dcf69c)) // CCharacter::Step
+                    return;
+            L1dcf69c:
+                r[4] = r[18];
+                r[5] = {};
+                if (call.callGuest(8, 0x138e50, 0x1dcf6ac)) // CCharacter::ClothStep
+                    return;
+            L1dcf6ac:
+                r[4] = r[18];
+                if (call.callGuest(8, 0x139310, 0x1dcf6b8)) // CCharacter::Draw
+                    return;
+            }
+        }
     L1dcf6b8:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dcf6bc:
@@ -7730,20 +7763,21 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dcfddc;
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138c90, 0x1dcfdd0)) // CCharacter::ShadowStep
-            return;
-    L1dcfdd0:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139700, 0x1dcfddc)) // CCharacter::DrawShadow
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x138c90, 0x1dcfdd0)) // CCharacter::ShadowStep
+                return;
+        L1dcfdd0:
+            r[4] = r[17];
+            if (call.callGuest(8, 0x139700, 0x1dcfddc)) // CCharacter::DrawShadow
+                return;
+        }
     L1dcfddc:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dcfde0:
@@ -7770,35 +7804,36 @@ namespace dc::game
         r[2].ud[0] = 0x1e2e9f0;
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = byte(call, r[2].uw[0]);
-        if (r[2].ud[0] == 0)
-            goto L1dcfe90;
-        r[2].ud[0] = 0x1e40000;
-        r[2].ud[0] = 0x1e3d010;
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dcfe54)) // CTextureManager::ReloadTexture
-            return;
-    L1dcfe54:
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1defee0;
-        r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x138530, 0x1dcfe74)) // CCharacter::Step
-            return;
-    L1dcfe74:
-        r[4] = r[17];
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dcfe84)) // CCharacter::ClothStep
-            return;
-    L1dcfe84:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x139310, 0x1dcfe90)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x1e40000;
+            r[2].ud[0] = 0x1e3d010;
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dcfe54)) // CTextureManager::ReloadTexture
+                return;
+        L1dcfe54:
+            r[2].ud[0] = 0x11b0;
+            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
+            r[2].ud[0] = 0x1df0000;
+            r[2].ud[0] = 0x1defee0;
+            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x138530, 0x1dcfe74)) // CCharacter::Step
+                return;
+        L1dcfe74:
+            r[4] = r[17];
+            r[5] = {};
+            if (call.callGuest(8, 0x138e50, 0x1dcfe84)) // CCharacter::ClothStep
+                return;
+        L1dcfe84:
+            r[4] = r[17];
+            if (call.callGuest(8, 0x139310, 0x1dcfe90)) // CCharacter::Draw
+                return;
+        }
     L1dcfe90:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1dcfe94:

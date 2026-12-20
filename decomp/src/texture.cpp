@@ -315,127 +315,128 @@ namespace dc::game
         word(call, sp() + 0x120) = r[2].uw[0];
         r[22].ud[0] = sx(word(call, r[3].uw[0] + 0x3c));
         r[2].ud[0] = 0x13;
-        if (r[18].ud[0] != r[2].ud[0] && r[18].ud[0] != 0 && (r[2].ud[0] = 1, r[18].ud[0] != r[2].ud[0]))
-            goto registers;
-        word(call, sp() + 0xb8) = r[22].uw[0];
-        r[2].ud[0] = arg(0x144);
-        if (r[2].ud[0] == 0)
+        if (!(r[18].ud[0] != r[2].ud[0] && r[18].ud[0] != 0 && (r[2].ud[0] = 1, r[18].ud[0] != r[2].ud[0])))
         {
-            // No image: only the blocks reserved (and the CLUT's after them for PSMT8).
-            r[2].ud[0] = arg(0xc0);
-            r[21].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-            r[22] = r[21];
+            word(call, sp() + 0xb8) = r[22].uw[0];
+            r[2].ud[0] = arg(0x144);
+            if (r[2].ud[0] == 0)
+            {
+                // No image: only the blocks reserved (and the CLUT's after them for PSMT8).
+                r[2].ud[0] = arg(0xc0);
+                r[21].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
+                r[22] = r[21];
+                r[2].ud[0] = 0x13;
+                if (r[18].ud[0] != r[2].ud[0])
+                    word(call, sp() + 0xbc) = 0;
+                else
+                {
+                    word(call, sp() + 0xbc) = r[21].uw[0];
+                    r[21].ud[0] = sx(r[21].uw[0] + 4);
+                    r[22] = r[21];
+                }
+                goto registers;
+            }
+            word(call, r[17].uw[0] + 0x38) = r[7].uw[0];
             r[2].ud[0] = 0x13;
-            if (r[18].ud[0] != r[2].ud[0])
-                word(call, sp() + 0xbc) = 0;
+            if (r[18].ud[0] == r[2].ud[0] && (r[2].ud[0] = arg(0x180)) == 0)
+            {
+                r[4] = r[23];
+                r[5] = r[30];
+                r[6].ud[0] = arg(0x144);
+                if (call.callGuest(8, kConv8to32, 0x131680))
+                    return;
+            }
             else
             {
-                word(call, sp() + 0xbc) = r[21].uw[0];
-                r[21].ud[0] = sx(r[21].uw[0] + 4);
-                r[22] = r[21];
+                r[4] = r[7];
+                r[5].ud[0] = arg(0x144);
+                r[6].ud[0] = arg(0xf0);
+                if (call.callGuest(8, kMemcpy, 0x13169c))
+                    return;
             }
-            goto registers;
-        }
-        word(call, r[17].uw[0] + 0x38) = r[7].uw[0];
-        r[2].ud[0] = 0x13;
-        if (r[18].ud[0] == r[2].ud[0] && (r[2].ud[0] = arg(0x180)) == 0)
-        {
-            r[4] = r[23];
-            r[5] = r[30];
-            r[6].ud[0] = arg(0x144);
-            if (call.callGuest(8, kConv8to32, 0x131680))
+        imageCopied:
+            r[2].ud[0] = arg(0xc0);
+            r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
+            use(call);
+            r[2].ud[0] = arg(0x158);
+            if (r[2].ud[0] != 0)
+            {
+                next(call, 7);
+                word(call, r[17].uw[0] + 0x3c) = r[7].uw[0];
+                r[2].ud[0] = 0x13;
+                if (r[18].ud[0] == r[2].ud[0] && (r[2].ud[0] = arg(0x180)) == 0)
+                {
+                    r[4].ud[0] = arg(0xd0);
+                    r[5].ud[0] = arg(0xe0);
+                    r[6].ud[0] = arg(0x160);
+                    if (call.callGuest(8, kConv8to32, 0x131700))
+                        return;
+                }
+                else
+                {
+                    r[2].ud[0] = arg(0xf0);
+                    r[6].ud[0] = sx(asr(r[2].uw[0], 2));
+                    r[4] = r[7];
+                    r[5].ud[0] = arg(0x160);
+                    if (call.callGuest(8, kMemcpy, 0x131720))
+                        return;
+                }
+            mip1Copied:
+                r[2].ud[0] = arg(0xc0);
+                r[2].ud[0] = sx(asr(r[2].uw[0], 2));
+                word(call, sp() + 0x100) = r[2].uw[0];
+                r[2].ud[0] = arg(0x100);
+                r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
+                use(call);
+                next(call, 7);
+                word(call, r[17].uw[0] + 0x40) = r[7].uw[0];
+                r[2].ud[0] = 0x13;
+                if (r[18].ud[0] == r[2].ud[0] && (r[2].ud[0] = arg(0x180)) == 0)
+                {
+                    r[4].ud[0] = sx(asr(r[23].uw[0], 2));
+                    r[5].ud[0] = sx(asr(r[30].uw[0], 2));
+                    r[6].ud[0] = arg(0x168);
+                    if (call.callGuest(8, kConv8to32, 0x131784))
+                        return;
+                }
+                else
+                {
+                    r[2].ud[0] = arg(0xf0);
+                    r[6].ud[0] = sx(asr(r[2].uw[0], 4));
+                    r[4] = r[7];
+                    r[5].ud[0] = arg(0x168);
+                    if (call.callGuest(8, kMemcpy, 0x1317a4))
+                        return;
+                }
+            mip2Copied:
+                r[2].ud[0] = arg(0x100);
+                r[2].ud[0] = sx(asr(r[2].uw[0], 2));
+                r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
+                use(call);
+            }
+            r[2].ud[0] = 0x13;
+            if (r[18].ud[0] != r[2].ud[0])
+            {
+                word(call, r[17].uw[0] + 0x48) = 0;
+                tex0(call, false);
+                goto registers;
+            }
+            r[2].ud[0] = 1;
+            word(call, r[17].uw[0] + 0x4c) = 1;
+            word(call, sp() + 0xbc) = r[22].uw[0];
+            next(call, 4);
+            word(call, r[17].uw[0] + 0x48) = r[4].uw[0];
+            r[5].ud[0] = arg(0x13c);
+            r[6].ud[0] = 0x400;
+            if (call.callGuest(8, kMemcpy, 0x1317fc))
                 return;
+        clutCopied:
+            r[22].ud[0] = sx(r[22].uw[0] + 4);
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4e3c));
+            r[2].ud[0] = sx(r[2].uw[0] + 0x40);
+            word(call, r[16].uw[0] + 0x4e3c) = r[2].uw[0];
+            tex0(call, true);
         }
-        else
-        {
-            r[4] = r[7];
-            r[5].ud[0] = arg(0x144);
-            r[6].ud[0] = arg(0xf0);
-            if (call.callGuest(8, kMemcpy, 0x13169c))
-                return;
-        }
-    imageCopied:
-        r[2].ud[0] = arg(0xc0);
-        r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-        use(call);
-        r[2].ud[0] = arg(0x158);
-        if (r[2].ud[0] == 0)
-            goto clut;
-        next(call, 7);
-        word(call, r[17].uw[0] + 0x3c) = r[7].uw[0];
-        r[2].ud[0] = 0x13;
-        if (r[18].ud[0] == r[2].ud[0] && (r[2].ud[0] = arg(0x180)) == 0)
-        {
-            r[4].ud[0] = arg(0xd0);
-            r[5].ud[0] = arg(0xe0);
-            r[6].ud[0] = arg(0x160);
-            if (call.callGuest(8, kConv8to32, 0x131700))
-                return;
-        }
-        else
-        {
-            r[2].ud[0] = arg(0xf0);
-            r[6].ud[0] = sx(asr(r[2].uw[0], 2));
-            r[4] = r[7];
-            r[5].ud[0] = arg(0x160);
-            if (call.callGuest(8, kMemcpy, 0x131720))
-                return;
-        }
-    mip1Copied:
-        r[2].ud[0] = arg(0xc0);
-        r[2].ud[0] = sx(asr(r[2].uw[0], 2));
-        word(call, sp() + 0x100) = r[2].uw[0];
-        r[2].ud[0] = arg(0x100);
-        r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-        use(call);
-        next(call, 7);
-        word(call, r[17].uw[0] + 0x40) = r[7].uw[0];
-        r[2].ud[0] = 0x13;
-        if (r[18].ud[0] == r[2].ud[0] && (r[2].ud[0] = arg(0x180)) == 0)
-        {
-            r[4].ud[0] = sx(asr(r[23].uw[0], 2));
-            r[5].ud[0] = sx(asr(r[30].uw[0], 2));
-            r[6].ud[0] = arg(0x168);
-            if (call.callGuest(8, kConv8to32, 0x131784))
-                return;
-        }
-        else
-        {
-            r[2].ud[0] = arg(0xf0);
-            r[6].ud[0] = sx(asr(r[2].uw[0], 4));
-            r[4] = r[7];
-            r[5].ud[0] = arg(0x168);
-            if (call.callGuest(8, kMemcpy, 0x1317a4))
-                return;
-        }
-    mip2Copied:
-        r[2].ud[0] = arg(0x100);
-        r[2].ud[0] = sx(asr(r[2].uw[0], 2));
-        r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-        use(call);
-    clut:
-        r[2].ud[0] = 0x13;
-        if (r[18].ud[0] != r[2].ud[0])
-        {
-            word(call, r[17].uw[0] + 0x48) = 0;
-            tex0(call, false);
-            goto registers;
-        }
-        r[2].ud[0] = 1;
-        word(call, r[17].uw[0] + 0x4c) = 1;
-        word(call, sp() + 0xbc) = r[22].uw[0];
-        next(call, 4);
-        word(call, r[17].uw[0] + 0x48) = r[4].uw[0];
-        r[5].ud[0] = arg(0x13c);
-        r[6].ud[0] = 0x400;
-        if (call.callGuest(8, kMemcpy, 0x1317fc))
-            return;
-    clutCopied:
-        r[22].ud[0] = sx(r[22].uw[0] + 4);
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4e3c));
-        r[2].ud[0] = sx(r[2].uw[0] + 0x40);
-        word(call, r[16].uw[0] + 0x4e3c) = r[2].uw[0];
-        tex0(call, true);
     registers:
         r[2].ud[0] = arg(0x144);
         if (r[2].ud[0] == 0)

@@ -217,29 +217,30 @@ namespace dc::game
         r[3].ud[0] = r[4].ud[0] & 1;
         if (sd(r[4].ud[0]) < 0 && r[3].ud[0] != 0)
             r[3].ud[0] = sx(r[3].uw[0] - 2);
-        if (r[3].ud[0] == 0)
-            goto sparks;
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 8));
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
-        r[2].ud[0] = 0xc8;
-        r[5].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
-        r[2].ud[0] = 0x13e;
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        word(call, call.sp() + 0xd0) = r[5].uw[0];
-        word(call, call.sp() + 0xd4) = r[2].uw[0];
-        word(call, call.sp() + 0xd8) = r[4].uw[0];
-        word(call, call.sp() + 0xdc) = r[3].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x169594))
-            return;
-    word1:
-        r[4] = r[2];
-        r[5].ud[0] = sx(w.ebOkTexture);
-        r[6].ud[0] = sx(call.sp() + 0xd0);
-        r[7].ud[0] = sx(word(call, r[16].uw[0]));
-        r[8].ud[0] = sx(word(call, r[16].uw[0] + 4));
-        if (call.callGuest(8, 0x15bd00, 0x1695b0))
-            return;
+        if (r[3].ud[0] != 0)
+        {
+            r[4].ud[0] = sx(word(call, r[16].uw[0] + 8));
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
+            r[2].ud[0] = 0xc8;
+            r[5].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
+            r[2].ud[0] = 0x13e;
+            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            word(call, call.sp() + 0xd0) = r[5].uw[0];
+            word(call, call.sp() + 0xd4) = r[2].uw[0];
+            word(call, call.sp() + 0xd8) = r[4].uw[0];
+            word(call, call.sp() + 0xdc) = r[3].uw[0];
+            if (call.callGuest(8, 0x12e280, 0x169594))
+                return;
+        word1:
+            r[4] = r[2];
+            r[5].ud[0] = sx(w.ebOkTexture);
+            r[6].ud[0] = sx(call.sp() + 0xd0);
+            r[7].ud[0] = sx(word(call, r[16].uw[0]));
+            r[8].ud[0] = sx(word(call, r[16].uw[0] + 4));
+            if (call.callGuest(8, 0x15bd00, 0x1695b0))
+                return;
+        }
     sparks:
         r[16].ud[0] = sx(call.sp() + 0xb0);
         r[23].ud[0] = sx(r[17].uw[0] + 0x18);
@@ -311,22 +312,23 @@ namespace dc::game
     faded:
         r[3].ud[0] = 0x80;
         r[19].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        if (sd(r[19].ud[0]) <= 0)
-            goto next;
-        word(call, call.sp() + 0xe0) = r[22].uw[0];
-        word(call, call.sp() + 0xe4) = r[18].uw[0];
-        word(call, call.sp() + 0xe8) = r[21].uw[0];
-        word(call, call.sp() + 0xec) = r[20].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x1696d4))
-            return;
-    sparkBase:
-        r[8].ud[0] = r[19].ud[0] & 0xff;
-        r[4] = r[2];
-        r[5].ud[0] = sx(w.editButtonTexture);
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x15c310, 0x1696f0))
-            return;
+        if (sd(r[19].ud[0]) > 0)
+        {
+            word(call, call.sp() + 0xe0) = r[22].uw[0];
+            word(call, call.sp() + 0xe4) = r[18].uw[0];
+            word(call, call.sp() + 0xe8) = r[21].uw[0];
+            word(call, call.sp() + 0xec) = r[20].uw[0];
+            if (call.callGuest(8, 0x12e280, 0x1696d4))
+                return;
+        sparkBase:
+            r[8].ud[0] = r[19].ud[0] & 0xff;
+            r[4] = r[2];
+            r[5].ud[0] = sx(w.editButtonTexture);
+            r[6].ud[0] = sx(call.sp() + 0xe0);
+            r[7].ud[0] = sx(call.sp() + 0xb0);
+            if (call.callGuest(8, 0x15c310, 0x1696f0))
+                return;
+        }
     next:
         r[17].ud[0] = sx(r[17].uw[0] + 1);
     test:
@@ -644,42 +646,42 @@ namespace dc::game
         r[3].ud[0] = kMotions;
         r[8].ud[0] = sx(r[3].uw[0] + r[6].uw[0]);
         r[3].ud[0] = sx(word(call, r[8].uw[0]));
-        if (sd(r[3].ud[0]) < 0)
-            goto fill;
+        if (sd(r[3].ud[0]) >= 0)
         {
-            f[1] = word(call, r[8].uw[0] + 4);
-            bool c = bozo::ps2f::lt(f[12], f[1]);
-            call.leaveCondition(c);
-            if (!c)
             {
-                f[0] = word(call, r[8].uw[0] + 8);
-                c = bozo::ps2f::lt(f[12], f[0]);
+                f[1] = word(call, r[8].uw[0] + 4);
+                bool c = bozo::ps2f::lt(f[12], f[1]);
                 call.leaveCondition(c);
-                if (c)
+                if (!c)
                 {
-                    f[1] = bozo::fsub(call.ctx, f[12], f[1]);
-                    f[0] = word(call, r[8].uw[0] + 0xc);
-                    f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
-                    f[0] = word(call, r[16].uw[0]);
-                    f[0] = bozo::ps2f::fromInt(f[0]);
-                    f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, kFptosi, 0x1684f0))
-                        return;
-                    goto converted;
+                    f[0] = word(call, r[8].uw[0] + 8);
+                    c = bozo::ps2f::lt(f[12], f[0]);
+                    call.leaveCondition(c);
+                    if (c)
+                    {
+                        f[1] = bozo::fsub(call.ctx, f[12], f[1]);
+                        f[0] = word(call, r[8].uw[0] + 0xc);
+                        f[1] = bozo::fdiv(call.ctx, f[1], f[0]);
+                        f[0] = word(call, r[16].uw[0]);
+                        f[0] = bozo::ps2f::fromInt(f[0]);
+                        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
+                        if (call.callGuest(8, kFptosi, 0x1684f0))
+                            return;
+                        goto converted;
+                    }
                 }
             }
+            r[6].ud[0] = sx(word(call, r[16].uw[0]));
+            r[3].ud[0] = sx(word(call, r[8].uw[0] + 0x10));
+            r[3].ud[0] = sx(r[6].uw[0] + r[3].uw[0]);
+            word(call, r[16].uw[0]) = r[3].uw[0];
+            r[7].ud[0] = sx(r[7].uw[0] + 1);
+            if (call.checkpoint(32, 0x168484))
+                return;
+            goto motion;
+        converted:
+            word(call, r[16].uw[0]) = r[2].uw[0];
         }
-        r[6].ud[0] = sx(word(call, r[16].uw[0]));
-        r[3].ud[0] = sx(word(call, r[8].uw[0] + 0x10));
-        r[3].ud[0] = sx(r[6].uw[0] + r[3].uw[0]);
-        word(call, r[16].uw[0]) = r[3].uw[0];
-        r[7].ud[0] = sx(r[7].uw[0] + 1);
-        if (call.checkpoint(32, 0x168484))
-            return;
-        goto motion;
-    converted:
-        word(call, r[16].uw[0]) = r[2].uw[0];
-    fill:
         word(call, r[16].uw[0] + 4) = r[18].uw[0];
         word(call, r[16].uw[0] + 0xc) = 0;
         r[1].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
@@ -859,19 +861,21 @@ namespace dc::game
             goto out;
         }
         r[2].ud[0] = sx(static_cast<uint32_t>(w.ebFrame));
-        if (r[2].ud[0] != 0)
-            goto load;
-        r[2].ud[0] = sx(w.ebLoadSound);
         if (r[2].ud[0] == 0)
-            goto load;
-        if (call.callGuest(8, 0x13ecc0, 0x168724)) // StartReadBG
-            return;
-    started:
-        r[4].ud[0] = 0x2f;
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6].ud[0] = sx(call.sp() + 0x6c);
-        if (call.callGuest(8, 0x15b760, 0x168738)) // SndSPSeLoadBG
-            return;
+        {
+            r[2].ud[0] = sx(w.ebLoadSound);
+            if (r[2].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x13ecc0, 0x168724)) // StartReadBG
+                    return;
+            started:
+                r[4].ud[0] = 0x2f;
+                r[5].ud[0] = sx(world().readBuffer);
+                r[6].ud[0] = sx(call.sp() + 0x6c);
+                if (call.callGuest(8, 0x15b760, 0x168738)) // SndSPSeLoadBG
+                    return;
+            }
+        }
     load:
         if (call.callGuest(8, 0x13ece0, 0x168740)) // ReadBG
             return;
@@ -935,17 +939,19 @@ namespace dc::game
             }
         }
         r[2].ud[0] = sx(w.ebDebug);
-        if (r[2].ud[0] == 0)
-            goto nextKey;
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.ebFrame));
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
-        if (r[3].ud[0] != r[2].ud[0])
-            goto nextKey;
-        if (se(9, 0x1688a4))
-            return;
-    played:
-        if (se(1, 0x1688b8))
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[3].ud[0] = sx(static_cast<uint32_t>(w.ebFrame));
+            r[2].ud[0] = sx(word(call, r[4].uw[0]));
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                if (se(9, 0x1688a4))
+                    return;
+            played:
+                if (se(1, 0x1688b8))
+                    return;
+            }
+        }
     nextKey:
         r[16].ud[0] = sx(r[16].uw[0] + 1);
     keysLeft:
@@ -964,57 +970,59 @@ namespace dc::game
             r[4].ud[0] = kPad;
             if (call.callGuest(8, 0x12b630, 0x1689d0)) // CGamePad::GetPadDown
                 return;
-            goto padB;
         }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = kPad;
-        if (call.callGuest(8, 0x12b630, 0x1688e8)) // CGamePad::GetPadDown
-            return;
-    padA:
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
-        r[2].ud[0] = r[3].ud[0] | r[2].ud[0];
-        word(call, r[17].uw[0] + 0xc) = r[2].uw[0];
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 4));
-        if (r[3].ud[0] != r[2].ud[0])
-            goto wrong;
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
-        if (r[2].ud[0] != 0)
-            goto done;
-        if (r[18].ud[0] != 0)
+        else
         {
-            if (se(0xa, 0x16892c))
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = kPad;
+            if (call.callGuest(8, 0x12b630, 0x1688e8)) // CGamePad::GetPadDown
                 return;
+        padA:
+            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
+            r[2].ud[0] = r[3].ud[0] | r[2].ud[0];
+            word(call, r[17].uw[0] + 0xc) = r[2].uw[0];
+            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
+            r[2].ud[0] = sx(word(call, r[17].uw[0] + 4));
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
+                if (r[2].ud[0] != 0)
+                    goto done;
+                if (r[18].ud[0] != 0)
+                {
+                    if (se(0xa, 0x16892c))
+                        return;
+                }
+                else if (se(9, 0x168948))
+                    return;
+            hitSound:
+                r[2].ud[0] = kKeys;
+                r[3].ud[0] = sx(r[17].uw[0] - r[2].uw[0]);
+                r[2].ud[0] = 0x1c;
+                bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
+                r[5].ud[0] = call.ctx->lo;
+                r[4] = r[18];
+                if (call.callGuest(8, 0x169440, 0x168978)) // set_draw_ok
+                    return;
+            shown:
+                r[2].ud[0] = sx(w.ebAllHit);
+                r[2].ud[0] = r[2].ud[0] & r[18].ud[0];
+                w.ebAllHit = r[2].uw[0];
+                r[2].ud[0] = sx(static_cast<uint32_t>(w.ebKeysDone) + 1);
+                w.ebKeysDone = static_cast<int32_t>(r[2].uw[0]);
+            done:
+                r[2].ud[0] = 1;
+                word(call, r[17].uw[0] + 0x10) = 1;
+            }
+            r[3].ud[0] = sx(word(call, r[17].uw[0] + 4));
+            r[2].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
+            r[2].ud[0] = r[3].ud[0] | r[2].ud[0];
+            r[2].ud[0] = r[3].ud[0] ^ r[2].ud[0];
+            r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+            if (r[2].ud[0] != 0)
+                r[19].ud[0] = 1;
+            goto check;
         }
-        else if (se(9, 0x168948))
-            return;
-    hitSound:
-        r[2].ud[0] = kKeys;
-        r[3].ud[0] = sx(r[17].uw[0] - r[2].uw[0]);
-        r[2].ud[0] = 0x1c;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[5].ud[0] = call.ctx->lo;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x169440, 0x168978)) // set_draw_ok
-            return;
-    shown:
-        r[2].ud[0] = sx(w.ebAllHit);
-        r[2].ud[0] = r[2].ud[0] & r[18].ud[0];
-        w.ebAllHit = r[2].uw[0];
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.ebKeysDone) + 1);
-        w.ebKeysDone = static_cast<int32_t>(r[2].uw[0]);
-    done:
-        r[2].ud[0] = 1;
-        word(call, r[17].uw[0] + 0x10) = 1;
-    wrong:
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 4));
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
-        r[2].ud[0] = r[3].ud[0] | r[2].ud[0];
-        r[2].ud[0] = r[3].ud[0] ^ r[2].ud[0];
-        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            r[19].ud[0] = 1;
-        goto check;
     padB:
         if (r[2].ud[0] != 0)
             r[19].ud[0] = 1;
@@ -1024,49 +1032,52 @@ namespace dc::game
     passed:
         keyAt(call, 4, 2);
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x14));
-        if (r[2].ud[0] == 0)
-            goto checked;
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 4));
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-        if (r[3].ud[0] != r[2].ud[0])
-            r[19].ud[0] = 1;
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    checkLeft:
-        r[5].ud[0] = sx(static_cast<uint32_t>(w.ebKeyCount));
-        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x1689e8))
-                return;
-            goto passed;
+            r[3].ud[0] = sx(word(call, r[4].uw[0] + 4));
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
+            if (r[3].ud[0] != r[2].ud[0])
+                r[19].ud[0] = 1;
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        checkLeft:
+            r[5].ud[0] = sx(static_cast<uint32_t>(w.ebKeyCount));
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x1689e8))
+                    return;
+                goto passed;
+            }
         }
-    checked:
-        if (r[19].ud[0] == 0)
-            goto onTime;
-        r[2].ud[0] = sx(w.ebDebug);
-        if (r[2].ud[0] != 0)
-            goto onTime;
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.ebKeysDone));
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto onTime;
-        r[2].ud[0] = sx(gpWord(call, kDrawOff));
-        if (r[2].ud[0] != 0)
-            goto onTime;
-        r[4].ud[0] = 0x28;
-        r[5] = {};
-        if (call.callGuest(8, kFadeOut, 0x168a74))
-            return;
-    missed:
-        r[2].ud[0] = 0x50;
-        w.ebEndWait = 0x50;
-        r[2].ud[0] = sx(0xffffffff);
-        w.ebResult = -1;
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.ebFrame) + 1);
-        w.ebFrame = static_cast<int32_t>(r[2].uw[0]);
-        r[2] = {};
-        goto out;
-    onTime:
+        if (r[19].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(w.ebDebug);
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = sx(static_cast<uint32_t>(w.ebKeysDone));
+                r[1].ud[0] = sd(r[2].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[2].ud[0] = sx(gpWord(call, kDrawOff));
+                    if (r[2].ud[0] == 0)
+                    {
+                        r[4].ud[0] = 0x28;
+                        r[5] = {};
+                        if (call.callGuest(8, kFadeOut, 0x168a74))
+                            return;
+                    missed:
+                        r[2].ud[0] = 0x50;
+                        w.ebEndWait = 0x50;
+                        r[2].ud[0] = sx(0xffffffff);
+                        w.ebResult = -1;
+                        r[2].ud[0] = sx(static_cast<uint32_t>(w.ebFrame) + 1);
+                        w.ebFrame = static_cast<int32_t>(r[2].uw[0]);
+                        r[2] = {};
+                        goto out;
+                    }
+                }
+            }
+        }
         r[3].ud[0] = sx(static_cast<uint32_t>(w.ebFrame));
         r[2].ud[0] = sx(static_cast<uint32_t>(w.ebLength));
         r[2].ud[0] = sx(r[2].uw[0] - 100);
@@ -1083,35 +1094,36 @@ namespace dc::game
         r[3].ud[0] = sx(static_cast<uint32_t>(w.ebFrame));
         r[2].ud[0] = sx(static_cast<uint32_t>(w.ebLength));
         r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto running;
-        r[2].ud[0] = sx(w.ebLoadSound);
         if (r[2].ud[0] == 0)
-            goto finished;
-    sync:
-        if (call.callGuest(8, kSyncBG, 0x168af4))
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x168aec))
-                return;
-            goto sync;
+            r[2].ud[0] = sx(w.ebLoadSound);
+            if (r[2].ud[0] != 0)
+            {
+            sync:
+                if (call.callGuest(8, kSyncBG, 0x168af4))
+                    return;
+            synced:
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x168aec))
+                        return;
+                    goto sync;
+                }
+                r[4].ud[0] = 0x2f;
+                r[5].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x15b880, 0x168b0c)) // SndSPSePlay
+                    return;
+            }
+        finished:
+            r[2].ud[0] = 0xa0;
+            w.ebEndWait = 0xa0;
+            r[2].ud[0] = sx(w.ebAllHit);
+            r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+            r[2].ud[0] = sx(r[2].uw[0] + 1);
+            w.ebResult = static_cast<int32_t>(r[2].uw[0]);
+            r[2] = {};
+            goto out;
         }
-        r[4].ud[0] = 0x2f;
-        r[5].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x15b880, 0x168b0c)) // SndSPSePlay
-            return;
-    finished:
-        r[2].ud[0] = 0xa0;
-        w.ebEndWait = 0xa0;
-        r[2].ud[0] = sx(w.ebAllHit);
-        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-        r[2].ud[0] = sx(r[2].uw[0] + 1);
-        w.ebResult = static_cast<int32_t>(r[2].uw[0]);
-        r[2] = {};
-        goto out;
-    running:
         f[0] = w.ebNeverSet;
         w.ebCopied = f[0];
         if (call.callGuest(8, 0x169460, 0x168b40)) // draw_ok_loop
@@ -1247,63 +1259,64 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto out;
         r[3].ud[0] = sx(static_cast<uint32_t>(w.ebEndWait));
-        if (sd(r[3].ud[0]) <= 0)
-            goto bands;
-        if (call.callGuest(8, kPacket, 0x168be0))
-            return;
-    endPacket:
-        if (reload(0x168bf8))
-            return;
-    endReloaded:
-        r[5].ud[0] = sx(call.sp() + 0x5c);
-        word(call, r[5].uw[0]) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        word(call, r[4].uw[0]) = 0;
-        r[16].ud[0] = sx(call.sp() + 0x54);
-        word(call, r[16].uw[0]) = 0;
-        word(call, call.sp() + 0x50) = 0;
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.ebResult));
-        if (sd(r[3].ud[0]) < 0)
-            rect(0x90, 0x50, 0x92, 0x3c);
-        r[6].ud[0] = 2;
-        if (r[3].ud[0] == r[6].ud[0])
-            rect(0xa0, 0, 0x100, 0x46);
-        r[6].ud[0] = 1;
-        if (r[3].ud[0] == r[6].ud[0])
-            rect(0xb0, 0x92, 0xb8, 0x40);
-        r[8].ud[0] = sx(word(call, r[4].uw[0]));
-        r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[8].uw[0]) >> 1));
-        r[4].ud[0] = 0x140;
-        r[6].ud[0] = sx(r[4].uw[0] - r[6].uw[0]);
-        r[7].ud[0] = sx(word(call, r[5].uw[0]));
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[7].uw[0]) >> 1));
-        r[4].ud[0] = 0xe0;
-        r[5].ud[0] = sx(r[4].uw[0] - r[5].uw[0]);
-        if (sd(r[3].ud[0]) <= 0)
+        if (sd(r[3].ud[0]) > 0)
         {
-            r[3].ud[0] = sx(static_cast<uint32_t>(w.ebEndWait));
-            r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 2));
-            rem(1);
-            if (r[3].ud[0] == 0)
-                goto out;
-        }
-        word(call, call.sp() + 0xc0) = r[6].uw[0];
-        word(call, call.sp() + 0xc4) = r[5].uw[0];
-        word(call, call.sp() + 0xc8) = r[8].uw[0];
-        word(call, call.sp() + 0xcc) = r[7].uw[0];
-        if (call.callGuest(8, kPacket, 0x168d20))
-            return;
-    endSprite:
-        r[4] = r[2];
-        r[5].ud[0] = sx(w.ebOkTexture);
-        r[6].ud[0] = sx(call.sp() + 0xc0);
-        r[7].ud[0] = sx(word(call, call.sp() + 0x50));
-        r[8].ud[0] = sx(word(call, r[16].uw[0]));
-        if (call.callGuest(8, kSprite, 0x168d3c))
-            return;
-        goto out;
+            if (call.callGuest(8, kPacket, 0x168be0))
+                return;
+        endPacket:
+            if (reload(0x168bf8))
+                return;
+        endReloaded:
+            r[5].ud[0] = sx(call.sp() + 0x5c);
+            word(call, r[5].uw[0]) = 0;
+            r[4].ud[0] = sx(call.sp() + 0x58);
+            word(call, r[4].uw[0]) = 0;
+            r[16].ud[0] = sx(call.sp() + 0x54);
+            word(call, r[16].uw[0]) = 0;
+            word(call, call.sp() + 0x50) = 0;
+            r[3].ud[0] = sx(static_cast<uint32_t>(w.ebResult));
+            if (sd(r[3].ud[0]) < 0)
+                rect(0x90, 0x50, 0x92, 0x3c);
+            r[6].ud[0] = 2;
+            if (r[3].ud[0] == r[6].ud[0])
+                rect(0xa0, 0, 0x100, 0x46);
+            r[6].ud[0] = 1;
+            if (r[3].ud[0] == r[6].ud[0])
+                rect(0xb0, 0x92, 0xb8, 0x40);
+            r[8].ud[0] = sx(word(call, r[4].uw[0]));
+            r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[8].uw[0]) >> 1));
+            r[4].ud[0] = 0x140;
+            r[6].ud[0] = sx(r[4].uw[0] - r[6].uw[0]);
+            r[7].ud[0] = sx(word(call, r[5].uw[0]));
+            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[7].uw[0]) >> 1));
+            r[4].ud[0] = 0xe0;
+            r[5].ud[0] = sx(r[4].uw[0] - r[5].uw[0]);
+            if (sd(r[3].ud[0]) <= 0)
+            {
+                r[3].ud[0] = sx(static_cast<uint32_t>(w.ebEndWait));
+                r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 2));
+                rem(1);
+                if (r[3].ud[0] == 0)
+                    goto out;
+            }
+            word(call, call.sp() + 0xc0) = r[6].uw[0];
+            word(call, call.sp() + 0xc4) = r[5].uw[0];
+            word(call, call.sp() + 0xc8) = r[8].uw[0];
+            word(call, call.sp() + 0xcc) = r[7].uw[0];
+            if (call.callGuest(8, kPacket, 0x168d20))
+                return;
+        endSprite:
+            r[4] = r[2];
+            r[5].ud[0] = sx(w.ebOkTexture);
+            r[6].ud[0] = sx(call.sp() + 0xc0);
+            r[7].ud[0] = sx(word(call, call.sp() + 0x50));
+            r[8].ud[0] = sx(word(call, r[16].uw[0]));
+            if (call.callGuest(8, kSprite, 0x168d3c))
+                return;
+            goto out;
 
-    bands: // three bands: (0, 0xA00, 0x2800, 0x100), (0xA80, 0xA00, 0x400, 0x100), (0xC00, 0xA00, 0x100, 0x100)
+        }
+    // three bands: (0, 0xA00, 0x2800, 0x100), (0xA80, 0xA00, 0x400, 0x100), (0xC00, 0xA00, 0x100, 0x100)
         word(call, call.sp() + 0x60) = 0;
         r[5].ud[0] = 0xa00;
         word(call, call.sp() + 0x64) = 0xa00;
@@ -1323,74 +1336,75 @@ namespace dc::game
         word(call, call.sp() + 0x88) = 0x100;
         word(call, call.sp() + 0x8c) = 0x100;
         r[3].ud[0] = sx(w.ebIntro);
-        if (r[3].ud[0] == 0)
-            goto run;
-        if (call.callGuest(8, kPacket, 0x168da0))
-            return;
-    introPacket:
-        if (reload(0x168db8))
-            return;
-    introReloaded:
-        r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(ebDrawRect(call.ram).x);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        for (const uint32_t at : {0x60u, 0x70u, 0x80u})
-        {
-            r[2].ud[0] = sx(word(call, call.sp() + at));
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            word(call, call.sp() + at) = r[2].uw[0];
-        }
-        if (box(0x60, true, 0x168e04))
-            return;
-    introBox1:
-        if (box(0x70, false, 0x168e20))
-            return;
-    introBox2:
-        if (box(0x80, false, 0x168e3c))
-            return;
-    introBoxes:
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.ebIntroFrame));
-        r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 2));
-        rem(1);
-        if (r[3].ud[0] == 0)
-            goto introDrawn;
-        r[1].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(caution(call.ram).width);
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[5].uw[0]) >> 1));
-        r[2].ud[0] = 0x140;
-        r[6].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[4].ud[0] = sx(caution(call.ram).height);
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
-        r[2].ud[0] = 0xe0;
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        word(call, call.sp() + 0xd0) = r[6].uw[0];
-        word(call, call.sp() + 0xd4) = r[2].uw[0];
-        word(call, call.sp() + 0xd8) = r[5].uw[0];
-        word(call, call.sp() + 0xdc) = r[4].uw[0];
-        if (call.callGuest(8, kPacket, 0x168ea4))
-            return;
-    introSprite:
-        r[4] = r[2];
-        r[5].ud[0] = sx(w.ebOkTexture);
-        r[6].ud[0] = sx(call.sp() + 0xd0);
-        r[1].ud[0] = 0x2a0000;
-        r[7].ud[0] = sx(caution(call.ram).texU);
-        r[8].ud[0] = sx(caution(call.ram).texV);
-        if (call.callGuest(8, kSprite, 0x168ec8))
-            return;
-    introDrawn:
-        r[4].ud[0] = sx(static_cast<uint32_t>(w.ebIntroFrame));
-        rem(7);
         if (r[3].ud[0] != 0)
+        {
+            if (call.callGuest(8, kPacket, 0x168da0))
+                return;
+        introPacket:
+            if (reload(0x168db8))
+                return;
+        introReloaded:
+            r[1].ud[0] = 0x1d20000;
+            r[2].ud[0] = sx(ebDrawRect(call.ram).x);
+            r[3].ud[0] = sx(r[2].uw[0] << 4);
+            for (const uint32_t at : {0x60u, 0x70u, 0x80u})
+            {
+                r[2].ud[0] = sx(word(call, call.sp() + at));
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                word(call, call.sp() + at) = r[2].uw[0];
+            }
+            if (box(0x60, true, 0x168e04))
+                return;
+        introBox1:
+            if (box(0x70, false, 0x168e20))
+                return;
+        introBox2:
+            if (box(0x80, false, 0x168e3c))
+                return;
+        introBoxes:
+            r[3].ud[0] = sx(static_cast<uint32_t>(w.ebIntroFrame));
+            r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 2));
+            rem(1);
+            if (r[3].ud[0] != 0)
+            {
+                r[1].ud[0] = 0x2a0000;
+                r[5].ud[0] = sx(caution(call.ram).width);
+                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[5].uw[0]) >> 1));
+                r[2].ud[0] = 0x140;
+                r[6].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+                r[4].ud[0] = sx(caution(call.ram).height);
+                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
+                r[2].ud[0] = 0xe0;
+                r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+                word(call, call.sp() + 0xd0) = r[6].uw[0];
+                word(call, call.sp() + 0xd4) = r[2].uw[0];
+                word(call, call.sp() + 0xd8) = r[5].uw[0];
+                word(call, call.sp() + 0xdc) = r[4].uw[0];
+                if (call.callGuest(8, kPacket, 0x168ea4))
+                    return;
+            introSprite:
+                r[4] = r[2];
+                r[5].ud[0] = sx(w.ebOkTexture);
+                r[6].ud[0] = sx(call.sp() + 0xd0);
+                r[1].ud[0] = 0x2a0000;
+                r[7].ud[0] = sx(caution(call.ram).texU);
+                r[8].ud[0] = sx(caution(call.ram).texV);
+                if (call.callGuest(8, kSprite, 0x168ec8))
+                    return;
+            }
+        introDrawn:
+            r[4].ud[0] = sx(static_cast<uint32_t>(w.ebIntroFrame));
+            rem(7);
+            if (r[3].ud[0] != 0)
+                goto out;
+            r[4].ud[0] = 8;
+            r[5].ud[0] = sx(0xffffffff);
+            r[6] = {};
+            if (call.callGuest(8, kSePlay, 0x168f00))
+                return;
             goto out;
-        r[4].ud[0] = 8;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6] = {};
-        if (call.callGuest(8, kSePlay, 0x168f00))
-            return;
-        goto out;
 
-    run:
+        }
         r[3].ud[0] = sx(w.ebRunning);
         if (r[3].ud[0] == 0)
             goto out;
@@ -1510,163 +1524,166 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[3].ud[0] = sd(r[5].ud[0]) < -32 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L169330;
-        r[1].ud[0] = sd(r[5].ud[0]) < 641 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L169330;
-        if (r[7].ud[0] == 0)
-            goto L169128;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6] = {};
-        r[7].ud[0] = 0x60;
-        if (call.callGuest(8, 0x169340, 0x169120)) // DrawButtonSub
-            return;
-    L169120:
-        goto L169330;
-    L169128:
-        r[3].ud[0] = r[4].ud[0] & 0x20;
         if (r[3].ud[0] == 0)
-            goto L169154;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6] = {};
-        r[7] = {};
-        if (call.callGuest(8, 0x169340, 0x16914c)) // DrawButtonSub
-            return;
-    L16914c:
-        goto L169330;
-    L169154:
-        r[3].ud[0] = r[4].ud[0] & 0x10;
-        if (r[3].ud[0] == 0)
-            goto L169180;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6].ud[0] = 0x20;
-        r[7] = {};
-        if (call.callGuest(8, 0x169340, 0x169178)) // DrawButtonSub
-            return;
-    L169178:
-        goto L169330;
-    L169180:
-        r[3].ud[0] = r[4].ud[0] & 0x80;
-        if (r[3].ud[0] == 0)
-            goto L1691ac;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6].ud[0] = 0x40;
-        r[7] = {};
-        if (call.callGuest(8, 0x169340, 0x1691a4)) // DrawButtonSub
-            return;
-    L1691a4:
-        goto L169330;
-    L1691ac:
-        r[3].ud[0] = r[4].ud[0] & 0x40;
-        if (r[3].ud[0] == 0)
-            goto L1691d8;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6].ud[0] = 0x60;
-        r[7] = {};
-        if (call.callGuest(8, 0x169340, 0x1691d0)) // DrawButtonSub
-            return;
-    L1691d0:
-        goto L169330;
-    L1691d8:
-        r[3].ud[0] = r[4].ud[0] & 0x1000;
-        if (r[3].ud[0] == 0)
-            goto L16925c;
-        r[2].ud[0] = r[4].ud[0] & 0x8000;
-        if (r[2].ud[0] == 0)
-            goto L169210;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6].ud[0] = 0x20;
-        r[7].ud[0] = 0x40;
-        if (call.callGuest(8, 0x169340, 0x169208)) // DrawButtonSub
-            return;
-    L169208:
-        goto L169330;
-    L169210:
-        r[2].ud[0] = r[4].ud[0] & 0x2000;
-        if (r[2].ud[0] == 0)
-            goto L16923c;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6] = {};
-        r[7].ud[0] = 0x40;
-        if (call.callGuest(8, 0x169340, 0x169234)) // DrawButtonSub
-            return;
-    L169234:
-        goto L169330;
-    L16923c:
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6] = {};
-        r[7].ud[0] = 0x20;
-        if (call.callGuest(8, 0x169340, 0x169254)) // DrawButtonSub
-            return;
-    L169254:
-        goto L169330;
-    L16925c:
-        r[7].ud[0] = r[4].ud[0] & 0x8000;
-        if (r[7].ud[0] == 0)
-            goto L169288;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6].ud[0] = 0x60;
-        r[7].ud[0] = 0x20;
-        if (call.callGuest(8, 0x169340, 0x169280)) // DrawButtonSub
-            return;
-    L169280:
-        goto L169330;
-    L169288:
-        r[8].ud[0] = r[4].ud[0] & 0x2000;
-        if (r[8].ud[0] == 0)
-            goto L1692b4;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6].ud[0] = 0x40;
-        r[7].ud[0] = 0x20;
-        if (call.callGuest(8, 0x169340, 0x1692ac)) // DrawButtonSub
-            return;
-    L1692ac:
-        goto L169330;
-    L1692b4:
-        r[3].ud[0] = r[4].ud[0] & 0x4000;
-        if (r[3].ud[0] == 0)
-            goto L169330;
-        if (r[7].ud[0] == 0)
-            goto L1692e8;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6].ud[0] = 0x60;
-        r[7].ud[0] = 0x40;
-        if (call.callGuest(8, 0x169340, 0x1692e0)) // DrawButtonSub
-            return;
-    L1692e0:
-        goto L169330;
-    L1692e8:
-        if (r[8].ud[0] == 0)
-            goto L169310;
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6].ud[0] = 0x40;
-        r[7] = r[6];
-        if (call.callGuest(8, 0x169340, 0x169308)) // DrawButtonSub
-            return;
-    L169308:
-        goto L169330;
-    L169310:
-        r[4] = r[5];
-        r[5] = r[6];
-        r[6].ud[0] = 0x20;
-        r[7] = r[6];
-        if (call.callGuest(8, 0x169340, 0x169328)) // DrawButtonSub
-            return;
-    L169328:
-        goto L169330;
+        {
+            r[1].ud[0] = sd(r[5].ud[0]) < 641 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                if (r[7].ud[0] != 0)
+                {
+                    r[4] = r[5];
+                    r[5] = r[6];
+                    r[6] = {};
+                    r[7].ud[0] = 0x60;
+                    if (call.callGuest(8, 0x169340, 0x169120)) // DrawButtonSub
+                        return;
+                L169120:
+                    goto L169330;
+                }
+                r[3].ud[0] = r[4].ud[0] & 0x20;
+                if (r[3].ud[0] != 0)
+                {
+                    r[4] = r[5];
+                    r[5] = r[6];
+                    r[6] = {};
+                    r[7] = {};
+                    if (call.callGuest(8, 0x169340, 0x16914c)) // DrawButtonSub
+                        return;
+                L16914c:
+                    goto L169330;
+                }
+                r[3].ud[0] = r[4].ud[0] & 0x10;
+                if (r[3].ud[0] != 0)
+                {
+                    r[4] = r[5];
+                    r[5] = r[6];
+                    r[6].ud[0] = 0x20;
+                    r[7] = {};
+                    if (call.callGuest(8, 0x169340, 0x169178)) // DrawButtonSub
+                        return;
+                L169178:
+                    goto L169330;
+                }
+                r[3].ud[0] = r[4].ud[0] & 0x80;
+                if (r[3].ud[0] != 0)
+                {
+                    r[4] = r[5];
+                    r[5] = r[6];
+                    r[6].ud[0] = 0x40;
+                    r[7] = {};
+                    if (call.callGuest(8, 0x169340, 0x1691a4)) // DrawButtonSub
+                        return;
+                L1691a4:
+                    goto L169330;
+                }
+                r[3].ud[0] = r[4].ud[0] & 0x40;
+                if (r[3].ud[0] != 0)
+                {
+                    r[4] = r[5];
+                    r[5] = r[6];
+                    r[6].ud[0] = 0x60;
+                    r[7] = {};
+                    if (call.callGuest(8, 0x169340, 0x1691d0)) // DrawButtonSub
+                        return;
+                L1691d0:
+                    goto L169330;
+                }
+                r[3].ud[0] = r[4].ud[0] & 0x1000;
+                if (r[3].ud[0] != 0)
+                {
+                    r[2].ud[0] = r[4].ud[0] & 0x8000;
+                    if (r[2].ud[0] != 0)
+                    {
+                        r[4] = r[5];
+                        r[5] = r[6];
+                        r[6].ud[0] = 0x20;
+                        r[7].ud[0] = 0x40;
+                        if (call.callGuest(8, 0x169340, 0x169208)) // DrawButtonSub
+                            return;
+                    L169208:
+                        goto L169330;
+                    }
+                    r[2].ud[0] = r[4].ud[0] & 0x2000;
+                    if (r[2].ud[0] != 0)
+                    {
+                        r[4] = r[5];
+                        r[5] = r[6];
+                        r[6] = {};
+                        r[7].ud[0] = 0x40;
+                        if (call.callGuest(8, 0x169340, 0x169234)) // DrawButtonSub
+                            return;
+                    L169234:
+                        goto L169330;
+                    }
+                    r[4] = r[5];
+                    r[5] = r[6];
+                    r[6] = {};
+                    r[7].ud[0] = 0x20;
+                    if (call.callGuest(8, 0x169340, 0x169254)) // DrawButtonSub
+                        return;
+                L169254:
+                    goto L169330;
+                }
+                r[7].ud[0] = r[4].ud[0] & 0x8000;
+                if (r[7].ud[0] != 0)
+                {
+                    r[4] = r[5];
+                    r[5] = r[6];
+                    r[6].ud[0] = 0x60;
+                    r[7].ud[0] = 0x20;
+                    if (call.callGuest(8, 0x169340, 0x169280)) // DrawButtonSub
+                        return;
+                L169280:
+                    goto L169330;
+                }
+                r[8].ud[0] = r[4].ud[0] & 0x2000;
+                if (r[8].ud[0] != 0)
+                {
+                    r[4] = r[5];
+                    r[5] = r[6];
+                    r[6].ud[0] = 0x40;
+                    r[7].ud[0] = 0x20;
+                    if (call.callGuest(8, 0x169340, 0x1692ac)) // DrawButtonSub
+                        return;
+                L1692ac:
+                    goto L169330;
+                }
+                r[3].ud[0] = r[4].ud[0] & 0x4000;
+                if (r[3].ud[0] != 0)
+                {
+                    if (r[7].ud[0] != 0)
+                    {
+                        r[4] = r[5];
+                        r[5] = r[6];
+                        r[6].ud[0] = 0x60;
+                        r[7].ud[0] = 0x40;
+                        if (call.callGuest(8, 0x169340, 0x1692e0)) // DrawButtonSub
+                            return;
+                    L1692e0:
+                        goto L169330;
+                    }
+                    if (r[8].ud[0] != 0)
+                    {
+                        r[4] = r[5];
+                        r[5] = r[6];
+                        r[6].ud[0] = 0x40;
+                        r[7] = r[6];
+                        if (call.callGuest(8, 0x169340, 0x169308)) // DrawButtonSub
+                            return;
+                    L169308:
+                        goto L169330;
+                    }
+                    r[4] = r[5];
+                    r[5] = r[6];
+                    r[6].ud[0] = 0x20;
+                    r[7] = r[6];
+                    if (call.callGuest(8, 0x169340, 0x169328)) // DrawButtonSub
+                        return;
+                L169328:
+                    goto L169330;
+                }
+            }
+        }
     L169330:
         goto out;
     out:

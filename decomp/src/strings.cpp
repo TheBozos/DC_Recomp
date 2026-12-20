@@ -134,29 +134,31 @@ namespace dc::game
             if (r[2].ud[0] == 0)
             {
                 r[2] = r[17];
-                goto done;
             }
-            r[17].ud[0] = sx32(*Ptr<uint32_t>{call.ram, r[17].uw[0] + 0x8});
-            while (r[17].ud[0] != 0)
+            else
             {
-                if (call.checkpoint(32, 0x13ef34))
-                    return;
-            child:
-                r[4] = r[17], r[5] = r[16];
-                recursed = true;
-                if (call.callSite(8, 0x13eef0, 0x13ef44))
-                    return;
-                searchTree(call, 0);
-                if (call.left())
-                    return;
-                if (call.recursionReturned(0x13ef44))
-                    return;
-            searched:
-                if (r[2].ud[0] != 0)
-                    goto done;
-                r[17].ud[0] = sx32(*Ptr<uint32_t>{call.ram, r[17].uw[0] + 0xc});
+                r[17].ud[0] = sx32(*Ptr<uint32_t>{call.ram, r[17].uw[0] + 0x8});
+                while (r[17].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x13ef34))
+                        return;
+                child:
+                    r[4] = r[17], r[5] = r[16];
+                    recursed = true;
+                    if (call.callSite(8, 0x13eef0, 0x13ef44))
+                        return;
+                    searchTree(call, 0);
+                    if (call.left())
+                        return;
+                    if (call.recursionReturned(0x13ef44))
+                        return;
+                searched:
+                    if (r[2].ud[0] != 0)
+                        goto done;
+                    r[17].ud[0] = sx32(*Ptr<uint32_t>{call.ram, r[17].uw[0] + 0xc});
+                }
+                r[2] = {};
             }
-            r[2] = {};
         done:
             call.close(0x30, {{31, 0x20}, {17, 0x10}, {16, 0}});
             call.recursedReturn(recursed, {0x13ef44});
@@ -187,15 +189,15 @@ namespace dc::game
         goto L13ee80;
     L13ee54:
         r[2].ud[0] = sx(word(call, r[4].uw[0]));
-        if (r[2].ud[0] == 0)
-            goto L13ee78;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        if (r[2].ud[0] == 0)
-            goto L13ee8c;
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-        if (r[2].ud[0] == 0)
-            goto L13ee8c;
-    L13ee78:
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            if (r[2].ud[0] == 0)
+                goto L13ee8c;
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+            if (r[2].ud[0] == 0)
+                goto L13ee8c;
+        }
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         r[4].ud[0] = sx(r[4].uw[0] + 0x9c);
     L13ee80:
@@ -208,13 +210,14 @@ namespace dc::game
         }
     L13ee8c:
         r[2].ud[0] = 0x20;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L13eea4;
-        r[2] = {};
-        goto L13eea8;
-    L13eea4:
-        r[2].ud[0] = 1;
-    L13eea8:
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x10, saves);

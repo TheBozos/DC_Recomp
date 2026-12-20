@@ -109,55 +109,55 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         World &w = world();
-        if (call.from == 0x17359c)
-            goto set;
-        call.open(0x10, {{31, 0}});
-        r[10] = r[7], r[9] = r[8];
-        r[2].ud[0] = 0x78;
-        if (r[4].ud[0] == 0x78)
+        if (call.from != 0x17359c)
         {
+            call.open(0x10, {{31, 0}});
+            r[10] = r[7], r[9] = r[8];
+            r[2].ud[0] = 0x78;
+            if (r[4].ud[0] == 0x78)
+            {
+                r[1].ud[0] = 0x1d20000;
+                r[2].ud[0] = sx(word(call, kWindow + 0x18));
+                r[3].ud[0] = sx(r[2].uw[0] - 30);
+                r[2].ud[0] = 0x10;
+                r[3].ud[0] = sx(0x10 - r[3].uw[0]);
+                if (sd(r[3].ud[0]) < 0)
+                    r[3] = {};
+                r[7].ud[0] = get(w.edHelpY);
+                r[2].ud[0] = sx(word(call, kWindow + 8));
+                r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
+                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
+                r[3].ud[0] = get(w.edHelpX);
+                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                word(call, kHelpPlaces) = r[2].uw[0];
+                word(call, kHelpPlaces + 4) = r[7].uw[0];
+                r[2].ud[0] = sx(r[3].uw[0] + 0xb4);
+                word(call, kHelpPlaces + 8) = r[2].uw[0];
+                word(call, kHelpPlaces + 12) = r[7].uw[0];
+            }
+            else
+            {
+                r[2].ud[0] = sx(0xffffffffu);
+                r[1].ud[0] = 0x1d20000;
+                for (uint32_t i = 0; i < 4; ++i)
+                    word(call, kHelpPlaces + 4 * i) = 0xffffffffu;
+            }
             r[1].ud[0] = 0x1d20000;
-            r[2].ud[0] = sx(word(call, kWindow + 0x18));
-            r[3].ud[0] = sx(r[2].uw[0] - 30);
-            r[2].ud[0] = 0x10;
-            r[3].ud[0] = sx(0x10 - r[3].uw[0]);
-            if (sd(r[3].ud[0]) < 0)
-                r[3] = {};
-            r[7].ud[0] = get(w.edHelpY);
-            r[2].ud[0] = sx(word(call, kWindow + 8));
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-            r[3].ud[0] = get(w.edHelpX);
-            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            word(call, kHelpPlaces) = r[2].uw[0];
-            word(call, kHelpPlaces + 4) = r[7].uw[0];
-            r[2].ud[0] = sx(r[3].uw[0] + 0xb4);
-            word(call, kHelpPlaces + 8) = r[2].uw[0];
-            word(call, kHelpPlaces + 12) = r[7].uw[0];
+            r[3].ud[0] = get(w.edSystemMesPos);
+            word(call, kWindow + 0x54) = r[3].uw[0];
+            r[2].ud[0] = get(w.edHelpX);
+            word(call, kWindow) = r[2].uw[0];
+            r[2].ud[0] = get(w.edHelpY);
+            word(call, kWindow + 4) = r[2].uw[0];
+            r[2].ud[0] = get(w.edHelpIconX);
+            word(call, kWindow + 0x9c) = r[2].uw[0];
+            r[2].ud[0] = get(w.edHelpIconY);
+            word(call, kWindow + 0xa0) = r[2].uw[0];
+            word(call, kWindow + 0x54) = r[3].uw[0];
+            r[7] = {}, r[8] = r[10];
+            if (call.callGuest(8, kSetSystemMes, 0x17359c))
+                return;
         }
-        else
-        {
-            r[2].ud[0] = sx(0xffffffffu);
-            r[1].ud[0] = 0x1d20000;
-            for (uint32_t i = 0; i < 4; ++i)
-                word(call, kHelpPlaces + 4 * i) = 0xffffffffu;
-        }
-        r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = get(w.edSystemMesPos);
-        word(call, kWindow + 0x54) = r[3].uw[0];
-        r[2].ud[0] = get(w.edHelpX);
-        word(call, kWindow) = r[2].uw[0];
-        r[2].ud[0] = get(w.edHelpY);
-        word(call, kWindow + 4) = r[2].uw[0];
-        r[2].ud[0] = get(w.edHelpIconX);
-        word(call, kWindow + 0x9c) = r[2].uw[0];
-        r[2].ud[0] = get(w.edHelpIconY);
-        word(call, kWindow + 0xa0) = r[2].uw[0];
-        word(call, kWindow + 0x54) = r[3].uw[0];
-        r[7] = {}, r[8] = r[10];
-        if (call.callGuest(8, kSetSystemMes, 0x17359c))
-            return;
-    set:
         r[1].ud[0] = 0x1d20000;
         r[3].ud[0] = get(w.edSystemMesPos);
         word(call, kWindow + 0x54) = r[3].uw[0];
@@ -509,22 +509,23 @@ namespace dc::game
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).itemFrame0);
-        if (r[3].ud[0] == 0)
-            goto L1733c8;
-        if (call.callGuest(8, 0x12e280, 0x1733a0)) // GetVif1Packet
-            return;
-    L1733a0:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[2];
-        r[6].ud[0] = 0x28;
-        if (call.callGuest(8, 0x133070, 0x1733b8)) // CTextureManager::ReloadTexture
-            return;
-    L1733b8:
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).itemFrame0);
-        if (call.callGuest(8, 0x12ed80, 0x1733c8)) // MGDraw
-            return;
+        if (r[3].ud[0] != 0)
+        {
+            if (call.callGuest(8, 0x12e280, 0x1733a0)) // GetVif1Packet
+                return;
+        L1733a0:
+            r[3].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5] = r[2];
+            r[6].ud[0] = 0x28;
+            if (call.callGuest(8, 0x133070, 0x1733b8)) // CTextureManager::ReloadTexture
+                return;
+        L1733b8:
+            r[1].ud[0] = 0x1d40000;
+            r[4].ud[0] = sx(edEventInfo(call.ram).itemFrame0);
+            if (call.callGuest(8, 0x12ed80, 0x1733c8)) // MGDraw
+                return;
+        }
     L1733c8:
         goto out;
     out:

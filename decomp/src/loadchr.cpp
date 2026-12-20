@@ -76,38 +76,38 @@ namespace dc::game
         if (call.callGuest(8, 0x18a3d0, 0x18c3c8)) // GetStackString
             return;
     string:
-        if (r[2].ud[0] == 0)
-            goto next;
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5] = r[2];
-        if (call.callGuest(8, 0x18b7b0, 0x18c3e0)) // GetFileName
-            return;
-    named:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x29b0f0);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x104698, 0x18c3f4)) // printf
-            return;
-    printed:
-        r[3].ud[0] = sx(r[17].uw[0] << 2);
-        r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = sx(kFiles);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = r[16].uw[0];
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[6].ud[0] = sx(call.sp() + 0xdc);
-        if (call.callGuest(8, 0x13eab0, 0x18c41c))
-            return;
-    read:
-        r[2].ud[0] = sx(word(call, call.sp() + 0xdc));
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 6));
-        r[2].ud[0] = sx(r[2].uw[0] + 1);
-        r[2].ud[0] = sx(r[2].uw[0] << 6);
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[2].ud[0] = sx(r[2].uw[0] << 4);
-        r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-    next:
+        if (r[2].ud[0] != 0)
+        {
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[5] = r[2];
+            if (call.callGuest(8, 0x18b7b0, 0x18c3e0)) // GetFileName
+                return;
+        named:
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = sx(0x29b0f0);
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x104698, 0x18c3f4)) // printf
+                return;
+        printed:
+            r[3].ud[0] = sx(r[17].uw[0] << 2);
+            r[2].ud[0] = 0x1d50000;
+            r[2].ud[0] = sx(kFiles);
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            word(call, r[2].uw[0]) = r[16].uw[0];
+            r[5].ud[0] = sx(word(call, r[2].uw[0]));
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[6].ud[0] = sx(call.sp() + 0xdc);
+            if (call.callGuest(8, 0x13eab0, 0x18c41c))
+                return;
+        read:
+            r[2].ud[0] = sx(word(call, call.sp() + 0xdc));
+            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 6));
+            r[2].ud[0] = sx(r[2].uw[0] + 1);
+            r[2].ud[0] = sx(r[2].uw[0] << 6);
+            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
+            r[2].ud[0] = sx(r[2].uw[0] << 4);
+            r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
+        }
         r[17].ud[0] = sx(r[17].uw[0] + 1);
     fileTest:
         r[2].ud[0] = sd(r[17].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
@@ -192,150 +192,153 @@ namespace dc::game
     L18c4f0:
         r[16] = r[2];
         r[2].ud[0] = sx(0xffffffff);
-        if (r[16].ud[0] != r[2].ud[0])
-            goto L18c5ac;
-        r[1].ud[0] = 0x1d40000;
-        r[16].ud[0] = sx(edEventInfo(call.ram).player);
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a3d0, 0x18c514)) // GetStackString
-            return;
-    L18c514:
-        r[6] = r[2];
-        if (r[6].ud[0] != 0)
-            goto L18c52c;
-        r[2] = {};
-        goto L18c6f4;
-    L18c52c:
-        if (call.callGuest(8, 0x18c2a0, 0x18c534)) // get_pack_file
-            return;
-    L18c534:
-        r[5] = r[2];
-        if (r[5].ud[0] != 0)
-            goto L18c54c;
-        r[2] = {};
-        goto L18c6f4;
-    L18c54c:
-        if (call.callGuest(8, 0x18c2c0, 0x18c554)) // get_buffer
-            return;
-    L18c554:
-        r[7] = r[2];
-        if (call.callGuest(8, 0x18c2c0, 0x18c560)) // get_buffer
-            return;
-    L18c560:
-        r[4] = r[16];
-        r[1].ud[0] = 0x1d40000;
-        r[8].ud[0] = sx(edEventInfo(call.ram).playerExtTex);
-        r[9] = r[2];
-        r[10] = {};
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xbc));
-        if (call.callGuest(8, r[25].uw[0], 0x18c584))
-            return;
-    L18c584:
-        r[4] = r[16];
-        r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (call.callGuest(8, 0x138370, 0x18c598)) // CCharacter::SetMotionCamera
-            return;
-    L18c598:
-        if (call.callGuest(8, 0x18a420, 0x18c5a0)) // PrintMemory
-            return;
-    L18c5a0:
-        r[2].ud[0] = 1;
-        goto L18c6f4;
-    L18c5ac:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18b1c0, 0x18c5b8)) // GetNPC
-            return;
-    L18c5b8:
-        r[17] = r[2];
-        if (r[17].ud[0] != 0)
-            goto L18c5d0;
-        r[2] = {};
-        goto L18c6f4;
-    L18c5d0:
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a3d0, 0x18c5dc)) // GetStackString
-            return;
-    L18c5dc:
-        r[6] = r[2];
-        if (r[6].ud[0] != 0)
-            goto L18c5f4;
-        r[2] = {};
-        goto L18c6f4;
-    L18c5f4:
-        if (call.callGuest(8, 0x18c2a0, 0x18c5fc)) // get_pack_file
-            return;
-    L18c5fc:
-        r[5] = r[2];
-        if (r[5].ud[0] != 0)
-            goto L18c614;
-        r[2] = {};
-        goto L18c6f4;
-    L18c614:
-        if (call.callGuest(8, 0x18c2c0, 0x18c61c)) // get_buffer
-            return;
-    L18c61c:
-        r[7] = r[2];
-        if (call.callGuest(8, 0x18c2c0, 0x18c628)) // get_buffer
-            return;
-    L18c628:
-        r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
-        r[8].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        r[4] = r[17];
-        r[9] = r[2];
-        r[10] = {};
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xbc));
-        if (call.callGuest(8, r[25].uw[0], 0x18c650))
-            return;
-    L18c650:
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        word(call, r[17].uw[0] + 0x148c) = r[2].uw[0];
-        r[2].ud[0] = 1;
-        word(call, r[17].uw[0] + 0x146c) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x1470) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x1474) = r[2].uw[0];
-        r[2].ud[0] = 0x43000000;
-        word(call, r[17].uw[0] + 0xcec) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x127d40, 0x18c684)) // C::__ct
-            return;
-    L18c684:
-        byte(call, call.sp() + 0x48) = static_cast<uint8_t>(0);
-        r[3].ud[0] = 1;
-        byte(call, call.sp() + 0x4c) = static_cast<uint8_t>(r[3].uw[0]);
-        r[4].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d284;
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        word(call, r[2].uw[0]) = r[3].uw[0];
-        r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d2c4;
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        word(call, r[2].uw[0]) = r[3].uw[0];
-        r[4] = r[17];
-        r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (call.callGuest(8, 0x138370, 0x18c6c8)) // CCharacter::SetMotionCamera
-            return;
-    L18c6c8:
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xbc));
-        if (r[4].ud[0] == 0)
-            goto L18c6e8;
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        r[6].ud[0] = 1;
-        r[7].ud[0] = 4;
-        if (call.callGuest(8, 0x128b50, 0x18c6e8)) // C::SetAttr
-            return;
-    L18c6e8:
-        if (call.callGuest(8, 0x18a420, 0x18c6f0)) // PrintMemory
-            return;
-    L18c6f0:
-        r[2].ud[0] = 1;
+        if (r[16].ud[0] == r[2].ud[0])
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[16].ud[0] = sx(edEventInfo(call.ram).player);
+            r[4] = r[18];
+            if (call.callGuest(8, 0x18a3d0, 0x18c514)) // GetStackString
+                return;
+        L18c514:
+            r[6] = r[2];
+            if (r[6].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18c6f4;
+            }
+            if (call.callGuest(8, 0x18c2a0, 0x18c534)) // get_pack_file
+                return;
+        L18c534:
+            r[5] = r[2];
+            if (r[5].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18c6f4;
+            }
+            if (call.callGuest(8, 0x18c2c0, 0x18c554)) // get_buffer
+                return;
+        L18c554:
+            r[7] = r[2];
+            if (call.callGuest(8, 0x18c2c0, 0x18c560)) // get_buffer
+                return;
+        L18c560:
+            r[4] = r[16];
+            r[1].ud[0] = 0x1d40000;
+            r[8].ud[0] = sx(edEventInfo(call.ram).playerExtTex);
+            r[9] = r[2];
+            r[10] = {};
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xbc));
+            if (call.callGuest(8, r[25].uw[0], 0x18c584))
+                return;
+        L18c584:
+            r[4] = r[16];
+            r[1].ud[0] = 0x1d40000;
+            r[5].ud[0] = sx(edEventInfo(call.ram).camera);
+            if (call.callGuest(8, 0x138370, 0x18c598)) // CCharacter::SetMotionCamera
+                return;
+        L18c598:
+            if (call.callGuest(8, 0x18a420, 0x18c5a0)) // PrintMemory
+                return;
+        L18c5a0:
+            r[2].ud[0] = 1;
+        }
+        else
+        {
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18b1c0, 0x18c5b8)) // GetNPC
+                return;
+        L18c5b8:
+            r[17] = r[2];
+            if (r[17].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18c6f4;
+            }
+            r[4] = r[18];
+            if (call.callGuest(8, 0x18a3d0, 0x18c5dc)) // GetStackString
+                return;
+        L18c5dc:
+            r[6] = r[2];
+            if (r[6].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18c6f4;
+            }
+            if (call.callGuest(8, 0x18c2a0, 0x18c5fc)) // get_pack_file
+                return;
+        L18c5fc:
+            r[5] = r[2];
+            if (r[5].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18c6f4;
+            }
+            if (call.callGuest(8, 0x18c2c0, 0x18c61c)) // get_buffer
+                return;
+        L18c61c:
+            r[7] = r[2];
+            if (call.callGuest(8, 0x18c2c0, 0x18c628)) // get_buffer
+                return;
+        L18c628:
+            r[1].ud[0] = 0x1d40000;
+            r[3].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
+            r[8].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+            r[4] = r[17];
+            r[9] = r[2];
+            r[10] = {};
+            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xbc));
+            if (call.callGuest(8, r[25].uw[0], 0x18c650))
+                return;
+        L18c650:
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            word(call, r[17].uw[0] + 0x148c) = r[2].uw[0];
+            r[2].ud[0] = 1;
+            word(call, r[17].uw[0] + 0x146c) = r[2].uw[0];
+            word(call, r[17].uw[0] + 0x1470) = r[2].uw[0];
+            word(call, r[17].uw[0] + 0x1474) = r[2].uw[0];
+            r[2].ud[0] = 0x43000000;
+            word(call, r[17].uw[0] + 0xcec) = r[2].uw[0];
+            r[4].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x127d40, 0x18c684)) // C::__ct
+                return;
+        L18c684:
+            byte(call, call.sp() + 0x48) = static_cast<uint8_t>(0);
+            r[3].ud[0] = 1;
+            byte(call, call.sp() + 0x4c) = static_cast<uint8_t>(r[3].uw[0]);
+            r[4].ud[0] = sx(r[16].uw[0] << 2);
+            r[2].ud[0] = 0x1d40000;
+            r[2].ud[0] = 0x1d3d284;
+            r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+            word(call, r[2].uw[0]) = r[3].uw[0];
+            r[2].ud[0] = 0x1d40000;
+            r[2].ud[0] = 0x1d3d2c4;
+            r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+            word(call, r[2].uw[0]) = r[3].uw[0];
+            r[4] = r[17];
+            r[1].ud[0] = 0x1d40000;
+            r[5].ud[0] = sx(edEventInfo(call.ram).camera);
+            if (call.callGuest(8, 0x138370, 0x18c6c8)) // CCharacter::SetMotionCamera
+                return;
+        L18c6c8:
+            r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xbc));
+            if (r[4].ud[0] != 0)
+            {
+                r[5].ud[0] = sx(call.sp() + 0x40);
+                r[6].ud[0] = 1;
+                r[7].ud[0] = 4;
+                if (call.callGuest(8, 0x128b50, 0x18c6e8)) // C::SetAttr
+                    return;
+            }
+        L18c6e8:
+            if (call.callGuest(8, 0x18a420, 0x18c6f0)) // PrintMemory
+                return;
+        L18c6f0:
+            r[2].ud[0] = 1;
+        }
     L18c6f4:
         goto out;
     out:
@@ -379,106 +382,108 @@ namespace dc::game
             return;
     L18c754:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18c76c;
-        r[2] = {};
-        goto L18c8ac;
-    L18c76c:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc4));
-        if (r[2].ud[0] == 0)
-            goto L18c784;
-        r[2].ud[0] = 1;
-        goto L18c8ac;
-    L18c784:
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
-        r[17].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        if (call.callGuest(8, 0x18c2a0, 0x18c798)) // get_pack_file
-            return;
-    L18c798:
-        r[19] = r[2];
-        if (r[19].ud[0] != 0)
-            goto L18c7b0;
-        r[2] = {};
-        goto L18c8ac;
-    L18c7b0:
-        r[18] = {};
-        goto L18c844;
-    L18c7bc:
-        r[4] = r[22];
-        r[22].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x18c7cc)) // GetStackString
-            return;
-    L18c7cc:
-        r[4] = r[19];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x15c);
-        if (call.callGuest(8, 0x13f720, 0x18c7e0)) // GetPackFile
-            return;
-    L18c7e0:
-        r[20] = r[2];
-        if (r[20].ud[0] == 0)
-            goto L18c840;
-        if (call.callGuest(8, 0x18c2c0, 0x18c7f4)) // get_buffer
-            return;
-    L18c7f4:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x15c));
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 4));
-        r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1278a0, 0x18c80c)) // CDataAlloc2_1_::Alloc
-            return;
-    L18c80c:
-        r[21] = r[2];
-        r[6].ud[0] = sx(word(call, call.sp() + 0x15c));
-        r[4] = r[21];
-        r[5] = r[20];
-        if (call.callGuest(8, 0x1033b0, 0x18c824)) // memcpy
-            return;
-    L18c824:
-        r[2].ud[0] = sx(r[18].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x94) = r[17].uw[0];
-        word(call, r[2].uw[0] + 0x98) = 0;
-        word(call, r[2].uw[0] + 0x90) = r[21].uw[0];
-    L18c840:
-        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-    L18c844:
-        r[2].ud[0] = sx(r[23].uw[0] - 0x1);
-        r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[16].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x18c7bc))
-                return;
-            goto L18c7bc;
+            r[2] = {};
         }
-        r[2].ud[0] = sx(r[18].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x90) = 0;
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[17];
-        if (call.callGuest(8, 0x133700, 0x18c87c)) // CTextureManager::DeleteTextureBlock
-            return;
-    L18c87c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x1337f0, 0x18c88c)) // CTextureManager::CleanUpBuffer
-            return;
-    L18c88c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[17];
-        r[6].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x1340c0, 0x18c8a4)) // CTextureManager::LoadTextureBlockEX
-            return;
-    L18c8a4:
-        word(call, r[16].uw[0] + 0x148c) = r[17].uw[0];
-        r[2].ud[0] = 1;
+        else
+        {
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc4));
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 1;
+                goto L18c8ac;
+            }
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).charaBlockBase);
+            r[17].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+            if (call.callGuest(8, 0x18c2a0, 0x18c798)) // get_pack_file
+                return;
+        L18c798:
+            r[19] = r[2];
+            if (r[19].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18c8ac;
+            }
+            r[18] = {};
+            goto L18c844;
+        L18c7bc:
+            r[4] = r[22];
+            r[22].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x18c7cc)) // GetStackString
+                return;
+        L18c7cc:
+            r[4] = r[19];
+            r[5] = r[2];
+            r[6].ud[0] = sx(call.sp() + 0x15c);
+            if (call.callGuest(8, 0x13f720, 0x18c7e0)) // GetPackFile
+                return;
+        L18c7e0:
+            r[20] = r[2];
+            if (r[20].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x18c2c0, 0x18c7f4)) // get_buffer
+                    return;
+            L18c7f4:
+                r[3].ud[0] = sx(word(call, call.sp() + 0x15c));
+                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 4));
+                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
+                r[4] = r[2];
+                if (call.callGuest(8, 0x1278a0, 0x18c80c)) // CDataAlloc2_1_::Alloc
+                    return;
+            L18c80c:
+                r[21] = r[2];
+                r[6].ud[0] = sx(word(call, call.sp() + 0x15c));
+                r[4] = r[21];
+                r[5] = r[20];
+                if (call.callGuest(8, 0x1033b0, 0x18c824)) // memcpy
+                    return;
+            L18c824:
+                r[2].ud[0] = sx(r[18].uw[0] << 1);
+                r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+                r[2].ud[0] = sx(r[2].uw[0] << 2);
+                r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+                word(call, r[2].uw[0] + 0x94) = r[17].uw[0];
+                word(call, r[2].uw[0] + 0x98) = 0;
+                word(call, r[2].uw[0] + 0x90) = r[21].uw[0];
+            }
+            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
+        L18c844:
+            r[2].ud[0] = sx(r[23].uw[0] - 0x1);
+            r[2].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x18c7bc))
+                    return;
+                goto L18c7bc;
+            }
+            r[2].ud[0] = sx(r[18].uw[0] << 1);
+            r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            word(call, r[2].uw[0] + 0x90) = 0;
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5] = r[17];
+            if (call.callGuest(8, 0x133700, 0x18c87c)) // CTextureManager::DeleteTextureBlock
+                return;
+        L18c87c:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            if (call.callGuest(8, 0x1337f0, 0x18c88c)) // CTextureManager::CleanUpBuffer
+                return;
+        L18c88c:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5] = r[17];
+            r[6].ud[0] = sx(call.sp() + 0x90);
+            if (call.callGuest(8, 0x1340c0, 0x18c8a4)) // CTextureManager::LoadTextureBlockEX
+                return;
+        L18c8a4:
+            word(call, r[16].uw[0] + 0x148c) = r[17].uw[0];
+            r[2].ud[0] = 1;
+        }
     L18c8ac:
         goto out;
     out:
@@ -515,88 +520,89 @@ namespace dc::game
             return;
     L18c910:
         r[17] = r[2];
-        if (r[17].ud[0] != 0)
-            goto L18c928;
-        r[2] = {};
-        goto L18ca20;
-    L18c928:
-        r[16] = {};
-        goto L18c9c0;
-    L18c934:
-        r[4] = r[21];
-        r[21].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x18c944)) // GetStackString
-            return;
-    L18c944:
-        r[4] = r[17];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x13c);
-        if (call.callGuest(8, 0x13f720, 0x18c958)) // GetPackFile
-            return;
-    L18c958:
-        r[18] = r[2];
-        if (r[18].ud[0] == 0)
-            goto L18c9bc;
-        if (call.callGuest(8, 0x18c2c0, 0x18c96c)) // get_buffer
-            return;
-    L18c96c:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x13c));
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 4));
-        r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1278a0, 0x18c984)) // CDataAlloc2_1_::Alloc
-            return;
-    L18c984:
-        r[19] = r[2];
-        r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
-        r[4] = r[19];
-        r[5] = r[18];
-        if (call.callGuest(8, 0x1033b0, 0x18c99c)) // memcpy
-            return;
-    L18c99c:
-        r[3].ud[0] = 0x2d;
-        r[2].ud[0] = sx(r[16].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
-        word(call, r[2].uw[0] + 0x78) = 0;
-        word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
-    L18c9bc:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L18c9c0:
-        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[17].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x18c934))
-                return;
-            goto L18c934;
+            r[2] = {};
         }
-        r[2].ud[0] = sx(r[16].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x70) = 0;
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x2d;
-        if (call.callGuest(8, 0x133700, 0x18c9f4)) // CTextureManager::DeleteTextureBlock
-            return;
-    L18c9f4:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x1337f0, 0x18ca04)) // CTextureManager::CleanUpBuffer
-            return;
-    L18ca04:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x2d;
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x1340c0, 0x18ca1c)) // CTextureManager::LoadTextureBlockEX
-            return;
-    L18ca1c:
-        r[2].ud[0] = 1;
-    L18ca20:
+        else
+        {
+            r[16] = {};
+            goto L18c9c0;
+        L18c934:
+            r[4] = r[21];
+            r[21].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x18c944)) // GetStackString
+                return;
+        L18c944:
+            r[4] = r[17];
+            r[5] = r[2];
+            r[6].ud[0] = sx(call.sp() + 0x13c);
+            if (call.callGuest(8, 0x13f720, 0x18c958)) // GetPackFile
+                return;
+        L18c958:
+            r[18] = r[2];
+            if (r[18].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x18c2c0, 0x18c96c)) // get_buffer
+                    return;
+            L18c96c:
+                r[3].ud[0] = sx(word(call, call.sp() + 0x13c));
+                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 4));
+                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
+                r[4] = r[2];
+                if (call.callGuest(8, 0x1278a0, 0x18c984)) // CDataAlloc2_1_::Alloc
+                    return;
+            L18c984:
+                r[19] = r[2];
+                r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
+                r[4] = r[19];
+                r[5] = r[18];
+                if (call.callGuest(8, 0x1033b0, 0x18c99c)) // memcpy
+                    return;
+            L18c99c:
+                r[3].ud[0] = 0x2d;
+                r[2].ud[0] = sx(r[16].uw[0] << 1);
+                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                r[2].ud[0] = sx(r[2].uw[0] << 2);
+                r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+                word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
+                word(call, r[2].uw[0] + 0x78) = 0;
+                word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
+            }
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L18c9c0:
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x18c934))
+                    return;
+                goto L18c934;
+            }
+            r[2].ud[0] = sx(r[16].uw[0] << 1);
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            word(call, r[2].uw[0] + 0x70) = 0;
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0x2d;
+            if (call.callGuest(8, 0x133700, 0x18c9f4)) // CTextureManager::DeleteTextureBlock
+                return;
+        L18c9f4:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            if (call.callGuest(8, 0x1337f0, 0x18ca04)) // CTextureManager::CleanUpBuffer
+                return;
+        L18ca04:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0x2d;
+            r[6].ud[0] = sx(call.sp() + 0x70);
+            if (call.callGuest(8, 0x1340c0, 0x18ca1c)) // CTextureManager::LoadTextureBlockEX
+                return;
+        L18ca1c:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x140, saves);
@@ -632,88 +638,89 @@ namespace dc::game
             return;
     L18ca80:
         r[17] = r[2];
-        if (r[17].ud[0] != 0)
-            goto L18ca98;
-        r[2] = {};
-        goto L18cb90;
-    L18ca98:
-        r[16] = {};
-        goto L18cb30;
-    L18caa4:
-        r[4] = r[21];
-        r[21].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x18cab4)) // GetStackString
-            return;
-    L18cab4:
-        r[4] = r[17];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x13c);
-        if (call.callGuest(8, 0x13f720, 0x18cac8)) // GetPackFile
-            return;
-    L18cac8:
-        r[18] = r[2];
-        if (r[18].ud[0] == 0)
-            goto L18cb2c;
-        if (call.callGuest(8, 0x18c2c0, 0x18cadc)) // get_buffer
-            return;
-    L18cadc:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x13c));
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 4));
-        r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1278a0, 0x18caf4)) // CDataAlloc2_1_::Alloc
-            return;
-    L18caf4:
-        r[19] = r[2];
-        r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
-        r[4] = r[19];
-        r[5] = r[18];
-        if (call.callGuest(8, 0x1033b0, 0x18cb0c)) // memcpy
-            return;
-    L18cb0c:
-        r[3].ud[0] = 0x2e;
-        r[2].ud[0] = sx(r[16].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
-        word(call, r[2].uw[0] + 0x78) = 0;
-        word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
-    L18cb2c:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L18cb30:
-        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[17].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x18caa4))
-                return;
-            goto L18caa4;
+            r[2] = {};
         }
-        r[2].ud[0] = sx(r[16].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x70) = 0;
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x2e;
-        if (call.callGuest(8, 0x133700, 0x18cb64)) // CTextureManager::DeleteTextureBlock
-            return;
-    L18cb64:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x1337f0, 0x18cb74)) // CTextureManager::CleanUpBuffer
-            return;
-    L18cb74:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x2e;
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x1340c0, 0x18cb8c)) // CTextureManager::LoadTextureBlockEX
-            return;
-    L18cb8c:
-        r[2].ud[0] = 1;
-    L18cb90:
+        else
+        {
+            r[16] = {};
+            goto L18cb30;
+        L18caa4:
+            r[4] = r[21];
+            r[21].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x18cab4)) // GetStackString
+                return;
+        L18cab4:
+            r[4] = r[17];
+            r[5] = r[2];
+            r[6].ud[0] = sx(call.sp() + 0x13c);
+            if (call.callGuest(8, 0x13f720, 0x18cac8)) // GetPackFile
+                return;
+        L18cac8:
+            r[18] = r[2];
+            if (r[18].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x18c2c0, 0x18cadc)) // get_buffer
+                    return;
+            L18cadc:
+                r[3].ud[0] = sx(word(call, call.sp() + 0x13c));
+                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 4));
+                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
+                r[4] = r[2];
+                if (call.callGuest(8, 0x1278a0, 0x18caf4)) // CDataAlloc2_1_::Alloc
+                    return;
+            L18caf4:
+                r[19] = r[2];
+                r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
+                r[4] = r[19];
+                r[5] = r[18];
+                if (call.callGuest(8, 0x1033b0, 0x18cb0c)) // memcpy
+                    return;
+            L18cb0c:
+                r[3].ud[0] = 0x2e;
+                r[2].ud[0] = sx(r[16].uw[0] << 1);
+                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                r[2].ud[0] = sx(r[2].uw[0] << 2);
+                r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+                word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
+                word(call, r[2].uw[0] + 0x78) = 0;
+                word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
+            }
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L18cb30:
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x18caa4))
+                    return;
+                goto L18caa4;
+            }
+            r[2].ud[0] = sx(r[16].uw[0] << 1);
+            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            word(call, r[2].uw[0] + 0x70) = 0;
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0x2e;
+            if (call.callGuest(8, 0x133700, 0x18cb64)) // CTextureManager::DeleteTextureBlock
+                return;
+        L18cb64:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            if (call.callGuest(8, 0x1337f0, 0x18cb74)) // CTextureManager::CleanUpBuffer
+                return;
+        L18cb74:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0x2e;
+            r[6].ud[0] = sx(call.sp() + 0x70);
+            if (call.callGuest(8, 0x1340c0, 0x18cb8c)) // CTextureManager::LoadTextureBlockEX
+                return;
+        L18cb8c:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x140, saves);
@@ -751,12 +758,12 @@ namespace dc::game
     L18cbf4:
         r[16].ud[0] = sx(r[2].uw[0] + 0x2d);
         r[1].ud[0] = sd(r[16].ud[0]) < 50 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L18cc10;
-        r[1].ud[0] = sd(r[16].ud[0]) < 45 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L18cc1c;
-    L18cc10:
+        if (r[1].ud[0] != 0)
+        {
+            r[1].ud[0] = sd(r[16].ud[0]) < 45 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+                goto L18cc1c;
+        }
         r[2] = {};
         goto L18cd34;
     L18cc1c:
@@ -764,87 +771,89 @@ namespace dc::game
             return;
     L18cc24:
         r[18] = r[2];
-        if (r[18].ud[0] != 0)
-            goto L18cc3c;
-        r[2] = {};
-        goto L18cd34;
-    L18cc3c:
-        r[17] = {};
-        goto L18ccd0;
-    L18cc48:
-        r[4] = r[22];
-        r[22].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x18cc58)) // GetStackString
-            return;
-    L18cc58:
-        r[4] = r[18];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x14c);
-        if (call.callGuest(8, 0x13f720, 0x18cc6c)) // GetPackFile
-            return;
-    L18cc6c:
-        r[19] = r[2];
-        if (r[19].ud[0] == 0)
-            goto L18cccc;
-        if (call.callGuest(8, 0x18c2c0, 0x18cc80)) // get_buffer
-            return;
-    L18cc80:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x14c));
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 4));
-        r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1278a0, 0x18cc98)) // CDataAlloc2_1_::Alloc
-            return;
-    L18cc98:
-        r[20] = r[2];
-        r[6].ud[0] = sx(word(call, call.sp() + 0x14c));
-        r[4] = r[20];
-        r[5] = r[19];
-        if (call.callGuest(8, 0x1033b0, 0x18ccb0)) // memcpy
-            return;
-    L18ccb0:
-        r[2].ud[0] = sx(r[17].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x84) = r[16].uw[0];
-        word(call, r[2].uw[0] + 0x88) = 0;
-        word(call, r[2].uw[0] + 0x80) = r[20].uw[0];
-    L18cccc:
-        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-    L18ccd0:
-        r[2].ud[0] = sx(r[21].uw[0] - 0x1);
-        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[18].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x18cc48))
-                return;
-            goto L18cc48;
+            r[2] = {};
         }
-        r[2].ud[0] = sx(r[17].uw[0] << 1);
-        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x80) = 0;
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x133700, 0x18cd08)) // CTextureManager::DeleteTextureBlock
-            return;
-    L18cd08:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x1337f0, 0x18cd18)) // CTextureManager::CleanUpBuffer
-            return;
-    L18cd18:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x1340c0, 0x18cd30)) // CTextureManager::LoadTextureBlockEX
-            return;
-    L18cd30:
-        r[2].ud[0] = 1;
+        else
+        {
+            r[17] = {};
+            goto L18ccd0;
+        L18cc48:
+            r[4] = r[22];
+            r[22].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x18cc58)) // GetStackString
+                return;
+        L18cc58:
+            r[4] = r[18];
+            r[5] = r[2];
+            r[6].ud[0] = sx(call.sp() + 0x14c);
+            if (call.callGuest(8, 0x13f720, 0x18cc6c)) // GetPackFile
+                return;
+        L18cc6c:
+            r[19] = r[2];
+            if (r[19].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x18c2c0, 0x18cc80)) // get_buffer
+                    return;
+            L18cc80:
+                r[3].ud[0] = sx(word(call, call.sp() + 0x14c));
+                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 4));
+                r[5].ud[0] = sx(r[3].uw[0] + 0x1);
+                r[4] = r[2];
+                if (call.callGuest(8, 0x1278a0, 0x18cc98)) // CDataAlloc2_1_::Alloc
+                    return;
+            L18cc98:
+                r[20] = r[2];
+                r[6].ud[0] = sx(word(call, call.sp() + 0x14c));
+                r[4] = r[20];
+                r[5] = r[19];
+                if (call.callGuest(8, 0x1033b0, 0x18ccb0)) // memcpy
+                    return;
+            L18ccb0:
+                r[2].ud[0] = sx(r[17].uw[0] << 1);
+                r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+                r[2].ud[0] = sx(r[2].uw[0] << 2);
+                r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+                word(call, r[2].uw[0] + 0x84) = r[16].uw[0];
+                word(call, r[2].uw[0] + 0x88) = 0;
+                word(call, r[2].uw[0] + 0x80) = r[20].uw[0];
+            }
+            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        L18ccd0:
+            r[2].ud[0] = sx(r[21].uw[0] - 0x1);
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x18cc48))
+                    return;
+                goto L18cc48;
+            }
+            r[2].ud[0] = sx(r[17].uw[0] << 1);
+            r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            word(call, r[2].uw[0] + 0x80) = 0;
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5] = r[16];
+            if (call.callGuest(8, 0x133700, 0x18cd08)) // CTextureManager::DeleteTextureBlock
+                return;
+        L18cd08:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            if (call.callGuest(8, 0x1337f0, 0x18cd18)) // CTextureManager::CleanUpBuffer
+                return;
+        L18cd18:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5] = r[16];
+            r[6].ud[0] = sx(call.sp() + 0x80);
+            if (call.callGuest(8, 0x1340c0, 0x18cd30)) // CTextureManager::LoadTextureBlockEX
+                return;
+        L18cd30:
+            r[2].ud[0] = 1;
+        }
     L18cd34:
         goto out;
     out:

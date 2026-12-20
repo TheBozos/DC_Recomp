@@ -62,78 +62,78 @@ namespace dc::game
         }
         r[1].ud[0] = 0x1de0000;
         r[3].ud[0] = sx(word(call, kWaiting));
-        if (r[3].ud[0] == 0)
-            goto idle;
-        r[3].ud[0] = sx(w.titleWait);
-        if (r[3].ud[0] == 0)
-        {
-            r[4].ud[0] = sx(world().opDancerScene);
-            r[3].ud[0] = 0x11b0;
-            r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-            r[3].ud[0] = 0x1e10000;
-            r[3].ud[0] = sx(kScenes);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            f[0] = word(call, r[3].uw[0]);
-            w.opMotionEnd = f[0];
-            r[3].ud[0] = 1;
-            w.titleWait = 1;
-        }
-        r[3].ud[0] = sx(world().opPause);
         if (r[3].ud[0] != 0)
-            goto out;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x12b870, 0x1daffac))
-            return;
-    start:
-        if (r[2].ud[0] != 0)
-            goto pressed;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12b870, 0x1daffc8))
-            return;
-    cross:
-        if (r[2].ud[0] == 0)
-            goto out;
-    pressed:
-        r[2].ud[0] = 0x1e10000;
-        r[4].ud[0] = sx(kMenu);
-        if (call.callGuest(8, 0x14e080, 0x1daffe0))
-            return;
-    state:
-        r[3].ud[0] = 5;
-        if (r[2].ud[0] == 5)
         {
-            r[2].ud[0] = 0x3f800000;
-            r[1].ud[0] = 0x1e10000;
-            word(call, kMenuA) = 0x3f800000;
-            word(call, kMenuB) = 0x3f800000;
+            r[3].ud[0] = sx(w.titleWait);
+            if (r[3].ud[0] == 0)
+            {
+                r[4].ud[0] = sx(world().opDancerScene);
+                r[3].ud[0] = 0x11b0;
+                r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
+                r[3].ud[0] = 0x1e10000;
+                r[3].ud[0] = sx(kScenes);
+                r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                f[0] = word(call, r[3].uw[0]);
+                w.opMotionEnd = f[0];
+                r[3].ud[0] = 1;
+                w.titleWait = 1;
+            }
+            r[3].ud[0] = sx(world().opPause);
+            if (r[3].ud[0] != 0)
+                goto out;
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = sx(kPad);
+            r[5].ud[0] = 0x20;
+            if (call.callGuest(8, 0x12b870, 0x1daffac))
+                return;
+        start:
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = 0x1cc0000;
+                r[4].ud[0] = sx(kPad);
+                r[5].ud[0] = 0x40;
+                if (call.callGuest(8, 0x12b870, 0x1daffc8))
+                    return;
+            cross:
+                if (r[2].ud[0] == 0)
+                    goto out;
+            }
             r[2].ud[0] = 0x1e10000;
             r[4].ud[0] = sx(kMenu);
-            if (call.callGuest(8, 0x14e170, 0x1db0010))
+            if (call.callGuest(8, 0x14e080, 0x1daffe0))
                 return;
+        state:
+            r[3].ud[0] = 5;
+            if (r[2].ud[0] == 5)
+            {
+                r[2].ud[0] = 0x3f800000;
+                r[1].ud[0] = 0x1e10000;
+                word(call, kMenuA) = 0x3f800000;
+                word(call, kMenuB) = 0x3f800000;
+                r[2].ud[0] = 0x1e10000;
+                r[4].ud[0] = sx(kMenu);
+                if (call.callGuest(8, 0x14e170, 0x1db0010))
+                    return;
+                goto out;
+            }
+            r[2].ud[0] = 0x1e10000;
+            r[4].ud[0] = sx(kMenu);
+            if (call.callGuest(8, 0x14e080, 0x1db0028))
+                return;
+        state2:
+            r[3].ud[0] = 3;
+            if (r[2].ud[0] == 3)
+            {
+                r[1].ud[0] = 0x1de0000;
+                word(call, kWaiting) = 0;
+                w.titleWait = 0;
+                goto out;
+            }
+            r[1].ud[0] = 0x1e10000;
+            word(call, kMenuA) = 0;
+            word(call, kMenuB) = 0;
             goto out;
         }
-        r[2].ud[0] = 0x1e10000;
-        r[4].ud[0] = sx(kMenu);
-        if (call.callGuest(8, 0x14e080, 0x1db0028))
-            return;
-    state2:
-        r[3].ud[0] = 3;
-        if (r[2].ud[0] == 3)
-        {
-            r[1].ud[0] = 0x1de0000;
-            word(call, kWaiting) = 0;
-            w.titleWait = 0;
-            goto out;
-        }
-        r[1].ud[0] = 0x1e10000;
-        word(call, kMenuA) = 0;
-        word(call, kMenuB) = 0;
-        goto out;
-    idle:
         w.titleWait = 0;
         w.titleWait2 = 0;
         r[3].ud[0] = 0x3f800000;
@@ -199,30 +199,31 @@ namespace dc::game
             word(call, call.sp() + 0x60 + 4 * i) = f[0];
         }
         r[2].ud[0] = sx(world().opPause);
-        if (r[2].ud[0] != 0)
-            goto drawn;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.seireiKingStarted)));
         if (r[2].ud[0] == 0)
         {
-            w.seireiKingFrames = 0;
-            r[2].ud[0] = 1;
-            w.seireiKingStarted = 1;
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.seireiKingStarted)));
+            if (r[2].ud[0] == 0)
+            {
+                w.seireiKingFrames = 0;
+                r[2].ud[0] = 1;
+                w.seireiKingStarted = 1;
+            }
+            r[2].ud[0] = sx(w.seireiKingFrames + 1);
+            w.seireiKingFrames = r[2].uw[0];
+            r[2].ud[0] = sx(w.seireiKingFrames);
+            r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+                w.seireiKingFrames = 0;
+            r[2].ud[0] = sx(w.seireiKingFrames);
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = 0x1e30000;
+                r[4].ud[0] = sx(kKing);
+                if (call.callGuest(8, 0x1daf130, 0x1dc6d54)) // CSeireiKing::Step
+                    return;
+            draw:
+            }
         }
-        r[2].ud[0] = sx(w.seireiKingFrames + 1);
-        w.seireiKingFrames = r[2].uw[0];
-        r[2].ud[0] = sx(w.seireiKingFrames);
-        r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            w.seireiKingFrames = 0;
-        r[2].ud[0] = sx(w.seireiKingFrames);
-        if (r[2].ud[0] != 0)
-            goto drawn;
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kKing);
-        if (call.callGuest(8, 0x1daf130, 0x1dc6d54)) // CSeireiKing::Step
-            return;
-    draw:
-    drawn:
         r[2].ud[0] = 0x1e30000;
         r[4].ud[0] = sx(kKing);
         r[5].ud[0] = sx(call.sp() + 0x60);
@@ -326,47 +327,47 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             goto out;
         r[4].ud[0] = sx(world().opPause);
-        if (r[4].ud[0] != 0)
-            goto paused;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        r[5].ud[0] = 0x800;
-        if (call.callGuest(8, 0x12b870, 0x1dafcdc)) // CGamePad::Down
-            return;
-    start:
-        if (r[2].ud[0] == 0)
-            goto out;
-        r[4].ud[0] = sx(sound);
-        r[5] = {};
-        if (call.callGuest(8, 0x146910, 0x1dafcf4))
-            return;
-    stopped:
-        r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = sx(word(call, kTitle));
-        if (r[2].ud[0] != 0)
+        if (r[4].ud[0] == 0)
         {
-            r[4].ud[0] = sx(sound);
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, 0x146910, 0x1dafd14))
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = sx(kPad);
+            r[5].ud[0] = 0x800;
+            if (call.callGuest(8, 0x12b870, 0x1dafcdc)) // CGamePad::Down
                 return;
+        start:
+            if (r[2].ud[0] == 0)
+                goto out;
+            r[4].ud[0] = sx(sound);
+            r[5] = {};
+            if (call.callGuest(8, 0x146910, 0x1dafcf4))
+                return;
+        stopped:
+            r[1].ud[0] = 0x1de0000;
+            r[2].ud[0] = sx(word(call, kTitle));
+            if (r[2].ud[0] != 0)
+            {
+                r[4].ud[0] = sx(sound);
+                r[5].ud[0] = 1;
+                if (call.callGuest(8, 0x146910, 0x1dafd14))
+                    return;
+            }
+        stopped2:
+            if (channels(0, 0, kMuted))
+                return;
+        muted:
+            r[3].ud[0] = 1;
+            world().opPause = 1;
+            w.titlePause = 0;
+            r[4].ud[0] = sx(world().opDancerScene);
+            r[3].ud[0] = 0x11b0;
+            r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
+            r[3].ud[0] = 0x1e10000;
+            r[3].ud[0] = sx(kScenes);
+            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            f[0] = word(call, r[3].uw[0]);
+            w.opMotionEnd = f[0];
+            goto out;
         }
-    stopped2:
-        if (channels(0, 0, kMuted))
-            return;
-    muted:
-        r[3].ud[0] = 1;
-        world().opPause = 1;
-        w.titlePause = 0;
-        r[4].ud[0] = sx(world().opDancerScene);
-        r[3].ud[0] = 0x11b0;
-        r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-        r[3].ud[0] = 0x1e10000;
-        r[3].ud[0] = sx(kScenes);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        f[0] = word(call, r[3].uw[0]);
-        w.opMotionEnd = f[0];
-        goto out;
-    paused:
         r[3].ud[0] = 1;
         if (r[4].ud[0] != r[3].ud[0])
             goto out;

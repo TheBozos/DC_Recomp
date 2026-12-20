@@ -150,107 +150,108 @@ namespace dc::game
         word(call, r[5].uw[0] + 0x10) = f[2];
         r[4].ud[0] = sx(w.edMenuKind);
         r[1].ud[0] = r[4].ud[0] < 0xb ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto opened;
+        if (r[1].ud[0] != 0)
         {
-            r[2].ud[0] = 0x2a0000;
-            r[3].ud[0] = sx(0x29a2b0);
-            r[2].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
-            const uint32_t target = r[2].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
             {
-            case 0x172de8: goto edit;
-            case 0x172e10: goto battle;
-            case 0x172e28: goto shop;
-            case 0x172e44: goto event;
-            case 0x172e80: goto event2;
-            case 0x172ebc: goto naming;
-            case 0x172ed8: goto move;
-            case 0x172ef4: goto exchange;
-            case 0x172f0c: goto record;
-            default: goto opened; // the table is the ELF's own (.rodata): these and 0x172F1C
+                r[2].ud[0] = 0x2a0000;
+                r[3].ud[0] = sx(0x29a2b0);
+                r[2].ud[0] = sx(r[4].uw[0] << 2);
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                const uint32_t target = r[2].uw[0];
+                if (call.checkpoint(8, target))
+                    return;
+                if (call.jump(target))
+                    return;
+                switch (target)
+                {
+                case 0x172de8: goto edit;
+                case 0x172e10: goto battle;
+                case 0x172e28: goto shop;
+                case 0x172e44: goto event;
+                case 0x172e80: goto event2;
+                case 0x172ebc: goto naming;
+                case 0x172ed8: goto move;
+                case 0x172ef4: goto exchange;
+                case 0x172f0c: goto record;
+                default: goto opened; // the table is the ELF's own (.rodata): these and 0x172F1C
+                }
             }
+        edit:
+            r[1].ud[0] = 0x1d20000;
+            r[2].ud[0] = sx(world().editMenuStatus.mode);
+            r[5].ud[0] = r[2].ud[0] ^ r[0].ud[0];
+            r[5].ud[0] = r[5].ud[0] < 1 ? 1 : 0;
+            r[4].ud[0] = sx(call.sp() + 0x10);
+            if (call.callGuest(8, 0x210ab0, 0x172e04)) // EditMenuInit
+                return;
+        edited:
+            r[2].ud[0] = 6;
+            goto out;
+        battle:
+            r[4] = r[5];
+            r[5].ud[0] = 1;
+            if (call.callGuest(8, 0x1f5cf0, 0x172e20)) // BattleMenuInit
+                return;
+            goto opened;
+        shop:
+            r[4].ud[0] = sx(call.sp() + 0x10);
+            r[5].ud[0] = sx(w.edMenuShop);
+            r[6].ud[0] = 1;
+            if (call.callGuest(8, 0x1e6f40, 0x172e3c)) // ShopNoInput
+                return;
+            goto opened;
+        event:
+            r[4].ud[0] = sx(world().saveDataPtr);
+            if (call.callGuest(8, 0x1581e0, 0x172e50))
+                return;
+        eventItems:
+            goto items;
+        event2:
+            r[4].ud[0] = sx(world().saveDataPtr);
+            if (call.callGuest(8, 0x1581e0, 0x172e8c))
+                return;
+        event2Items:
+            second = true;
+        items:
+            // InitEventItemSelect(16, 0x1D19A00, the pack + 0x4360, 180, 210, 1, 0 or 1).
+            r[4].ud[0] = 0x10;
+            r[3].ud[0] = 0x1d20000;
+            r[5].ud[0] = sx(0x1d19a00);
+            r[6].ud[0] = sx(r[2].uw[0] + 0x4360);
+            r[7].ud[0] = 0xb4;
+            r[8].ud[0] = 0xd2;
+            r[9].ud[0] = 1;
+            r[10] = second ? r[9] : r[0];
+            if (call.callGuest(8, 0x223c60, second ? 0x172eb4 : 0x172e78)) // InitEventItemSelect
+                return;
+            goto opened;
+        naming:
+            r[4].ud[0] = sx(w.edMenuNameChara);
+            r[5].ud[0] = 0x10;
+            r[6] = {};
+            if (call.callGuest(8, 0x2384a0, 0x172ed0)) // InitNameRegist
+                return;
+            goto opened;
+        move:
+            r[6].ud[0] = sx(world().readBuffer);
+            r[4].ud[0] = 5;
+            r[5].ud[0] = 0x10;
+            if (call.callGuest(8, 0x207ef0, 0x172eec)) // InitMenuMove
+                return;
+            goto opened;
+        exchange:
+            r[4] = {};
+            r[6] = {};
+            if (call.callGuest(8, 0x1f1410, 0x172f04)) // InitFishingExchange
+                return;
+            goto opened;
+        record:
+            r[4] = {};
+            r[6] = {};
+            if (call.callGuest(8, 0x1f2e80, 0x172f1c)) // InitFishRecordView
+                return;
         }
-    edit:
-        r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(world().editMenuStatus.mode);
-        r[5].ud[0] = r[2].ud[0] ^ r[0].ud[0];
-        r[5].ud[0] = r[5].ud[0] < 1 ? 1 : 0;
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, 0x210ab0, 0x172e04)) // EditMenuInit
-            return;
-    edited:
-        r[2].ud[0] = 6;
-        goto out;
-    battle:
-        r[4] = r[5];
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x1f5cf0, 0x172e20)) // BattleMenuInit
-            return;
-        goto opened;
-    shop:
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[5].ud[0] = sx(w.edMenuShop);
-        r[6].ud[0] = 1;
-        if (call.callGuest(8, 0x1e6f40, 0x172e3c)) // ShopNoInput
-            return;
-        goto opened;
-    event:
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x1581e0, 0x172e50))
-            return;
-    eventItems:
-        goto items;
-    event2:
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x1581e0, 0x172e8c))
-            return;
-    event2Items:
-        second = true;
-    items:
-        // InitEventItemSelect(16, 0x1D19A00, the pack + 0x4360, 180, 210, 1, 0 or 1).
-        r[4].ud[0] = 0x10;
-        r[3].ud[0] = 0x1d20000;
-        r[5].ud[0] = sx(0x1d19a00);
-        r[6].ud[0] = sx(r[2].uw[0] + 0x4360);
-        r[7].ud[0] = 0xb4;
-        r[8].ud[0] = 0xd2;
-        r[9].ud[0] = 1;
-        r[10] = second ? r[9] : r[0];
-        if (call.callGuest(8, 0x223c60, second ? 0x172eb4 : 0x172e78)) // InitEventItemSelect
-            return;
-        goto opened;
-    naming:
-        r[4].ud[0] = sx(w.edMenuNameChara);
-        r[5].ud[0] = 0x10;
-        r[6] = {};
-        if (call.callGuest(8, 0x2384a0, 0x172ed0)) // InitNameRegist
-            return;
-        goto opened;
-    move:
-        r[6].ud[0] = sx(world().readBuffer);
-        r[4].ud[0] = 5;
-        r[5].ud[0] = 0x10;
-        if (call.callGuest(8, 0x207ef0, 0x172eec)) // InitMenuMove
-            return;
-        goto opened;
-    exchange:
-        r[4] = {};
-        r[6] = {};
-        if (call.callGuest(8, 0x1f1410, 0x172f04)) // InitFishingExchange
-            return;
-        goto opened;
-    record:
-        r[4] = {};
-        r[6] = {};
-        if (call.callGuest(8, 0x1f2e80, 0x172f1c)) // InitFishRecordView
-            return;
     opened:
         r[2].ud[0] = 8;
     out:
@@ -390,51 +391,53 @@ namespace dc::game
         r[4].ud[0] = 1;
         goto L172b00;
     L172ae4:
-        if (r[4].ud[0] == r[7].ud[0])
-            goto L172b6c;
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
-        if (sd(r[3].ud[0]) <= 0)
-            goto L172b0c;
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        r[16].ud[0] = sx(r[16].uw[0] + 0x70);
-    L172b00:
-        r[1].ud[0] = sd(r[7].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        if (r[4].ud[0] != r[7].ud[0])
         {
-            if (call.checkpoint(32, 0x172ae4))
+            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+            if (sd(r[3].ud[0]) > 0)
+            {
+                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                r[16].ud[0] = sx(r[16].uw[0] + 0x70);
+            L172b00:
+                r[1].ud[0] = sd(r[7].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
+                if (r[1].ud[0] == 0)
+                {
+                    if (call.checkpoint(32, 0x172ae4))
+                        return;
+                    goto L172ae4;
+                }
+            }
+            r[4].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[17].uw[0]));
+            r[6] = r[16];
+            if (call.callGuest(8, 0x1669d0, 0x172b1c)) // InitEditEffect
                 return;
-            goto L172ae4;
-        }
-    L172b0c:
-        r[4].ud[0] = sx(DC_FIELD(CMapParts, frame, call.ram, r[17].uw[0]));
-        r[6] = r[16];
-        if (call.callGuest(8, 0x1669d0, 0x172b1c)) // InitEditEffect
-            return;
-    L172b1c:
-        if (r[2].ud[0] == 0)
-            goto L172b6c;
-        r[5] = {};
-        goto L172b60;
-    L172b30:
-        r[3].ud[0] = sx(r[5].uw[0] << 2);
-        r[4].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-        r[6].ud[0] = sx(r[4].uw[0] + 0x1d8);
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
-        if (r[3].ud[0] != 0)
-            goto L172b5c;
-        r[3].ud[0] = 1;
-        word(call, r[6].uw[0]) = r[3].uw[0];
-        word(call, r[4].uw[0] + 0x238) = r[16].uw[0];
-        goto L172b6c;
-    L172b5c:
-        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-    L172b60:
-        r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x172b30))
-                return;
-            goto L172b30;
+        L172b1c:
+            if (r[2].ud[0] != 0)
+            {
+                r[5] = {};
+                goto L172b60;
+            L172b30:
+                r[3].ud[0] = sx(r[5].uw[0] << 2);
+                r[4].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+                r[6].ud[0] = sx(r[4].uw[0] + 0x1d8);
+                r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x1d8));
+                if (r[3].ud[0] == 0)
+                {
+                    r[3].ud[0] = 1;
+                    word(call, r[6].uw[0]) = r[3].uw[0];
+                    word(call, r[4].uw[0] + 0x238) = r[16].uw[0];
+                    goto L172b6c;
+                }
+                r[5].ud[0] = sx(r[5].uw[0] + 0x1);
+            L172b60:
+                r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x172b30))
+                        return;
+                    goto L172b30;
+                }
+            }
         }
     L172b6c:
         goto out;
@@ -522,18 +525,18 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
         word(call, r[3].uw[0]) = r[2].uw[0];
         r[3].ud[0] = sx(word(call, r[3].uw[0]));
-        if (sd(r[3].ud[0]) < 0)
-            goto L172c64;
-        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-    L172c58:
-        r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        if (sd(r[3].ud[0]) >= 0)
         {
-            if (call.checkpoint(32, 0x172c24))
-                return;
-            goto L172c24;
+            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        L172c58:
+            r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
+            if (r[3].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x172c24))
+                    return;
+                goto L172c24;
+            }
         }
-    L172c64:
         goto out;
     out:
         call.close(0x40, saves);

@@ -224,72 +224,72 @@ namespace dc::game
             r[2].ud[0] = sx(r[16].uw[0] + call.sp());
             r[20].ud[0] = sx(word(call, r[2].uw[0] + 0xe0));
             r[2].ud[0] = 3;
-            if (r[20].ud[0] == 3)
-                goto three;
-            r[2].ud[0] = 2;
-            if (r[20].ud[0] != 2)
+            if (r[20].ud[0] != 3)
             {
-                r[2].ud[0] = 1;
-                if (r[20].ud[0] != 1 && r[20].ud[0] != 0)
-                    goto rowDone;
-            }
-            // Two choices: the chosen one (its value * 0x40 as the texture's x: 0 or 0x40) and the other.
-            r[2].ud[0] = sx(kValues + 4);
-            r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
-            r[16].ud[0] = sx(r[2].uw[0] << 6);
-            r[2].ud[0] = sx(r[20].uw[0] << 1);
-            r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 4);
-            r[17].ud[0] = sx(r[2].uw[0] + 0xb0);
-            stack(call, 0x140) = r[16].uw[0];
-            r[2].ud[0] = sx(r[17].uw[0] + 1);
-            stack(call, 0x144) = r[2].uw[0];
-            r[3].ud[0] = 0x40;
-            stack(call, 0x148) = 0x40;
-            r[2].ud[0] = 0x18;
-            stack(call, 0x14c) = 0x18;
-            r[2].ud[0] = sx(r[18].uw[0] + 0xee);
-            stack(call, 0x130) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 1);
-            stack(call, 0x134) = r[2].uw[0];
-            stack(call, 0x138) = r[3].uw[0];
-            r[2].ud[0] = 0x17;
-            stack(call, 0x13c) = 0x17;
-            sprite(call, 0x130, 0x140, 21);
-            if (call.callGuest(8, kSprite, 0x21e220))
-                return;
-        firstChoice:
-            r[1].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
-            r[16].ud[0] = 0x40;
-            if (r[1].ud[0] == 0)
-                r[16] = r[0];
-            r[2].ud[0] = sx(r[20].uw[0] << 1);
-            r[3].ud[0] = sx(r[2].uw[0] + 1);
-            r[2].ud[0] = sx(r[3].uw[0] << 1);
-            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = sx(r[2].uw[0] << 3);
-            r[17].ud[0] = sx(r[2].uw[0] + 0xb0);
-            stack(call, 0x160) = r[16].uw[0];
-            r[2].ud[0] = sx(r[17].uw[0] + 1);
-            stack(call, 0x164) = r[2].uw[0];
-            r[3].ud[0] = 0x40;
-            stack(call, 0x168) = 0x40;
-            r[2].ud[0] = 0x18;
-            stack(call, 0x16c) = 0x18;
-            r[2].ud[0] = sx(r[18].uw[0] + 0x136);
-            stack(call, 0x150) = r[2].uw[0];
-            r[2].ud[0] = sx(r[19].uw[0] + 1);
-            stack(call, 0x154) = r[2].uw[0];
-            stack(call, 0x158) = r[3].uw[0];
-            r[2].ud[0] = 0x17;
-            stack(call, 0x15c) = 0x17;
-            sprite(call, 0x150, 0x160, 21);
-            if (call.callGuest(8, kSprite, 0x21e29c))
-                return;
-            goto rowDone;
+                r[2].ud[0] = 2;
+                if (r[20].ud[0] != 2)
+                {
+                    r[2].ud[0] = 1;
+                    if (r[20].ud[0] != 1 && r[20].ud[0] != 0)
+                        goto rowDone;
+                }
+                // Two choices: the chosen one (its value * 0x40 as the texture's x: 0 or 0x40) and the other.
+                r[2].ud[0] = sx(kValues + 4);
+                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                r[16].ud[0] = sx(r[2].uw[0] << 6);
+                r[2].ud[0] = sx(r[20].uw[0] << 1);
+                r[2].ud[0] = sx(r[2].uw[0] + r[20].uw[0]);
+                r[2].ud[0] = sx(r[2].uw[0] << 4);
+                r[17].ud[0] = sx(r[2].uw[0] + 0xb0);
+                stack(call, 0x140) = r[16].uw[0];
+                r[2].ud[0] = sx(r[17].uw[0] + 1);
+                stack(call, 0x144) = r[2].uw[0];
+                r[3].ud[0] = 0x40;
+                stack(call, 0x148) = 0x40;
+                r[2].ud[0] = 0x18;
+                stack(call, 0x14c) = 0x18;
+                r[2].ud[0] = sx(r[18].uw[0] + 0xee);
+                stack(call, 0x130) = r[2].uw[0];
+                r[2].ud[0] = sx(r[19].uw[0] + 1);
+                stack(call, 0x134) = r[2].uw[0];
+                stack(call, 0x138) = r[3].uw[0];
+                r[2].ud[0] = 0x17;
+                stack(call, 0x13c) = 0x17;
+                sprite(call, 0x130, 0x140, 21);
+                if (call.callGuest(8, kSprite, 0x21e220))
+                    return;
+            firstChoice:
+                r[1].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
+                r[16].ud[0] = 0x40;
+                if (r[1].ud[0] == 0)
+                    r[16] = r[0];
+                r[2].ud[0] = sx(r[20].uw[0] << 1);
+                r[3].ud[0] = sx(r[2].uw[0] + 1);
+                r[2].ud[0] = sx(r[3].uw[0] << 1);
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = sx(r[2].uw[0] << 3);
+                r[17].ud[0] = sx(r[2].uw[0] + 0xb0);
+                stack(call, 0x160) = r[16].uw[0];
+                r[2].ud[0] = sx(r[17].uw[0] + 1);
+                stack(call, 0x164) = r[2].uw[0];
+                r[3].ud[0] = 0x40;
+                stack(call, 0x168) = 0x40;
+                r[2].ud[0] = 0x18;
+                stack(call, 0x16c) = 0x18;
+                r[2].ud[0] = sx(r[18].uw[0] + 0x136);
+                stack(call, 0x150) = r[2].uw[0];
+                r[2].ud[0] = sx(r[19].uw[0] + 1);
+                stack(call, 0x154) = r[2].uw[0];
+                stack(call, 0x158) = r[3].uw[0];
+                r[2].ud[0] = 0x17;
+                stack(call, 0x15c) = 0x17;
+                sprite(call, 0x150, 0x160, 21);
+                if (call.callGuest(8, kSprite, 0x21e29c))
+                    return;
+                goto rowDone;
 
-        three:
+            }
             r[17].ud[0] = 0xb0;
             r[23].ud[0] = sx(r[18].uw[0] + 0xee);
             r[2].ud[0] = sx(kValues + 4);
@@ -484,116 +484,118 @@ namespace dc::game
         r[16] = r[0];
         r[3].ud[0] = sx(wB(call, kMode));
         r[2].ud[0] = 2;
-        if (r[3].ud[0] == 2)
-            goto leaving;
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != 1)
-            goto keys;
-
-        r[2].ud[0] = sh(hB(call, kLoaded));
-        if (r[2].ud[0] != 0)
-            goto loadedCheck;
-        if (call.callGuest(8, kReadBG, 0x21ea08))
-            return;
-    served:
-        if (call.callGuest(8, kReadBGSync, 0x21ea10))
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
-            goto loadedCheck;
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = sx(0x293f20);
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[3].ud[0] = 2;
-        for (;;)
+        if (r[3].ud[0] != 2)
         {
-        copy:
-            load128(call, 2, r[5].uw[0]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            store128(call, r[4].uw[0], 2);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x21ea28))
-                return;
-        }
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[2].ud[0] = sh(hB(call, kTextureId));
-        stack(call, 0x44) = r[2].uw[0];
-        stack(call, 0x50) = r[2].uw[0];
-        r[4] = r[0];
-        if (call.callGuest(8, kGetReadBGFile, 0x21ea68))
-            return;
-    file:
-        r[17] = r[2];
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29eb00);
-        r[6] = r[0];
-        if (call.callGuest(8, kGetPackFile, 0x21ea84))
-            return;
-    packed:
-        stack(call, 0x4c) = r[2].uw[0];
-        r[5].ud[0] = sh(hB(call, kTextureId));
-        textures(call);
-        if (call.callGuest(8, kDeleteTextureBlock, 0x21eaa0))
-            return;
-    deleted:
-        textures(call);
-        if (call.callGuest(8, kTextureBlockSync, 0x21eab0))
-            return;
-    blockSynced:
-        textures(call);
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, kLoadTextureBlockEX, 0x21eac8))
-            return;
-    loaded:
-        textures(call);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29eb10);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x21eae4))
-            return;
-    textured:
-        world().optionTexture = r[2].uw[0];
-        r[2].ud[0] = sx(wB(call, kHelpOff));
-        if (r[2].ud[0] != 0)
-            goto made;
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x8c));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29eb18);
-        r[6] = r[0];
-        if (call.callGuest(8, kGetPackFile, 0x21eb10))
-            return;
-    helpPacked:
-        r[4] = r[0];
-        r[5] = r[2];
-        if (call.callGuest(8, kInitMenuMesSet, 0x21eb20))
-            return;
-    helpSet:
-        mes(call);
-        r[5].ud[0] = 0x15e;
-        if (call.callGuest(8, kMakeMesWin, 0x21eb34))
-            return;
-    made:
-        r[2].ud[0] = 1;
-        hB(call, kLoaded) = 1;
-    loadedCheck:
-        r[2].ud[0] = sh(hB(call, kLoaded));
-        if (r[2].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = sx(wB(call, kTimer));
-        r[1].ud[0] = sd(r[2].ud[0]) < 13 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto out;
-        wB(call, kMode) = 0;
-        wB(call, kTimer) = 0;
-        goto out;
+            r[2].ud[0] = 1;
+            if (r[3].ud[0] != 1)
+                goto keys;
 
-    leaving:
+            r[2].ud[0] = sh(hB(call, kLoaded));
+            if (r[2].ud[0] == 0)
+            {
+                if (call.callGuest(8, kReadBG, 0x21ea08))
+                    return;
+            served:
+                if (call.callGuest(8, kReadBGSync, 0x21ea10))
+                    return;
+            synced:
+                if (r[2].ud[0] == 0)
+                {
+                    r[2].ud[0] = 0x290000;
+                    r[5].ud[0] = sx(0x293f20);
+                    r[4].ud[0] = sx(call.sp() + 0x40);
+                    r[3].ud[0] = 2;
+                    for (;;)
+                    {
+                    copy:
+                        load128(call, 2, r[5].uw[0]);
+                        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+                        r[3].ud[0] = sx(r[3].uw[0] - 1);
+                        store128(call, r[4].uw[0], 2);
+                        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+                        if (sd(r[3].ud[0]) <= 0)
+                            break;
+                        if (call.checkpoint(32, 0x21ea28))
+                            return;
+                    }
+                    f[2] = word(call, r[5].uw[0]);
+                    word(call, r[4].uw[0]) = f[2];
+                    r[2].ud[0] = sh(hB(call, kTextureId));
+                    stack(call, 0x44) = r[2].uw[0];
+                    stack(call, 0x50) = r[2].uw[0];
+                    r[4] = r[0];
+                    if (call.callGuest(8, kGetReadBGFile, 0x21ea68))
+                        return;
+                file:
+                    r[17] = r[2];
+                    r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+                    r[2].ud[0] = 0x2a0000;
+                    r[5].ud[0] = sx(0x29eb00);
+                    r[6] = r[0];
+                    if (call.callGuest(8, kGetPackFile, 0x21ea84))
+                        return;
+                packed:
+                    stack(call, 0x4c) = r[2].uw[0];
+                    r[5].ud[0] = sh(hB(call, kTextureId));
+                    textures(call);
+                    if (call.callGuest(8, kDeleteTextureBlock, 0x21eaa0))
+                        return;
+                deleted:
+                    textures(call);
+                    if (call.callGuest(8, kTextureBlockSync, 0x21eab0))
+                        return;
+                blockSynced:
+                    textures(call);
+                    r[5].ud[0] = sx(0xffffffff);
+                    r[6].ud[0] = sx(call.sp() + 0x40);
+                    if (call.callGuest(8, kLoadTextureBlockEX, 0x21eac8))
+                        return;
+                loaded:
+                    textures(call);
+                    r[2].ud[0] = 0x2a0000;
+                    r[5].ud[0] = sx(0x29eb10);
+                    r[6].ud[0] = sx(0xffffffff);
+                    if (call.callGuest(8, kGetTexture, 0x21eae4))
+                        return;
+                textured:
+                    world().optionTexture = r[2].uw[0];
+                    r[2].ud[0] = sx(wB(call, kHelpOff));
+                    if (r[2].ud[0] == 0)
+                    {
+                        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x8c));
+                        r[2].ud[0] = 0x2a0000;
+                        r[5].ud[0] = sx(0x29eb18);
+                        r[6] = r[0];
+                        if (call.callGuest(8, kGetPackFile, 0x21eb10))
+                            return;
+                    helpPacked:
+                        r[4] = r[0];
+                        r[5] = r[2];
+                        if (call.callGuest(8, kInitMenuMesSet, 0x21eb20))
+                            return;
+                    helpSet:
+                        mes(call);
+                        r[5].ud[0] = 0x15e;
+                        if (call.callGuest(8, kMakeMesWin, 0x21eb34))
+                            return;
+                    }
+                made:
+                    r[2].ud[0] = 1;
+                    hB(call, kLoaded) = 1;
+                }
+            }
+            r[2].ud[0] = sh(hB(call, kLoaded));
+            if (r[2].ud[0] == 0)
+                goto out;
+            r[2].ud[0] = sx(wB(call, kTimer));
+            r[1].ud[0] = sd(r[2].ud[0]) < 13 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+                goto out;
+            wB(call, kMode) = 0;
+            wB(call, kTimer) = 0;
+            goto out;
+
+        }
         r[2].ud[0] = sx(wB(call, kTimer));
         r[1].ud[0] = sd(r[2].ud[0]) < 25 ? 1 : 0;
         if (r[1].ud[0] != 0)
@@ -625,219 +627,221 @@ namespace dc::game
         r[2].ud[0] = 1;
         if (r[3].ud[0] == 1)
             goto helpColumn;
-        if (r[3].ud[0] != 0)
-            goto keysDone;
-        pad(call, 0x4000);
-        if (call.callGuest(8, kPadPushed, 0x21ec74))
-            return;
-    downPushed:
-        if (r[2].ud[0] != 0)
+        if (r[3].ud[0] == 0)
         {
-            row(3);
-            r[3].ud[0] = sx(r[2].uw[0] - 1);
-            r[2].ud[0] = 0xb;
-            if (r[3].ud[0] != 0xb)
+            pad(call, 0x4000);
+            if (call.callGuest(8, kPadPushed, 0x21ec74))
+                return;
+        downPushed:
+            if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = 5;
-                if (r[3].ud[0] != 5)
+                row(3);
+                r[3].ud[0] = sx(r[2].uw[0] - 1);
+                r[2].ud[0] = 0xb;
+                if (r[3].ud[0] != 0xb)
                 {
-                    add(0xa);
-                    goto down;
+                    r[2].ud[0] = 5;
+                    if (r[3].ud[0] != 5)
+                    {
+                        add(0xa);
+                        goto down;
+                    }
                 }
-            }
-            r[2].ud[0] = 1;
-            wB(call, kColumn) = 1;
-        }
-    down:
-        pad(call, 0x1000);
-        if (call.callGuest(8, kPadPushed, 0x21ecfc))
-            return;
-    upPushed:
-        if (r[2].ud[0] != 0)
-        {
-            row(3);
-            r[3].ud[0] = sx(r[2].uw[0] - 1);
-            r[2].ud[0] = 6;
-            if (r[3].ud[0] != 6 && r[3].ud[0] != 0)
-                add(0xfffffff6);
-            else
-            {
                 r[2].ud[0] = 1;
                 wB(call, kColumn) = 1;
             }
-        }
-        pad(call, 0x2000);
-        if (call.callGuest(8, kPadPushed, 0x21ed80))
-            return;
-    rightPushed:
-        if (r[2].ud[0] != 0)
-        {
-            add(1);
-            r[5].ud[0] = sx(wB(call, kCursor));
-            r[2].ud[0] = 0xa;
-            div(call, 5, 2);
-            r[2].ud[0] = call.ctx->lo;
-            r[3].ud[0] = sx(r[2].uw[0] - 1);
-            r[2].ud[0] = 6;
-            if (r[3].ud[0] == 6)
-            {
-                r[2].ud[0] = 0xa;
-                div(call, 5, 2);
-                r[3].ud[0] = call.ctx->hi;
-                r[2].ud[0] = 4;
-                if (r[3].ud[0] == 4)
-                    add(0xffffffc0);
-            }
-            else
-            {
-                r[4].ud[0] = 0xa;
-                div(call, 5, 4);
-                r[3].ud[0] = call.ctx->hi;
-                r[2].ud[0] = 2;
-                if (r[3].ud[0] == 2)
-                {
-                    add(0xfffffffe);
-                    add(0x3c);
-                    r[2].ud[0] = sx(wB(call, kCursor));
-                    div(call, 2, 4);
-                    r[2].ud[0] = call.ctx->lo;
-                    r[2].ud[0] = sx(r[2].uw[0] - 1);
-                    r[2].ud[0] = sd(r[2].ud[0]) < 12 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        add(0xffffff88);
-                }
-            }
-        }
-        pad(call, 0x8000);
-        if (call.callGuest(8, kPadPushed, 0x21eeac))
-            return;
-    leftPushed:
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(wB(call, kCursor));
-            r[3].ud[0] = 0xa;
-            div(call, 4, 3);
-            r[2].ud[0] = call.ctx->hi;
+        down:
+            pad(call, 0x1000);
+            if (call.callGuest(8, kPadPushed, 0x21ecfc))
+                return;
+        upPushed:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = sx(r[4].uw[0] - 1);
-                wB(call, kCursor) = r[2].uw[0];
-            }
-            else
-            {
-                div(call, 4, 3);
-                r[2].ud[0] = call.ctx->lo;
-                r[2].ud[0] = sx(r[2].uw[0] - 1);
-                if (r[2].ud[0] == 0)
+                row(3);
+                r[3].ud[0] = sx(r[2].uw[0] - 1);
+                r[2].ud[0] = 6;
+                if (r[3].ud[0] != 6 && r[3].ud[0] != 0)
+                    add(0xfffffff6);
+                else
                 {
-                    r[2].ud[0] = 0x49;
-                    wB(call, kCursor) = 0x49;
+                    r[2].ud[0] = 1;
+                    wB(call, kColumn) = 1;
+                }
+            }
+            pad(call, 0x2000);
+            if (call.callGuest(8, kPadPushed, 0x21ed80))
+                return;
+        rightPushed:
+            if (r[2].ud[0] != 0)
+            {
+                add(1);
+                r[5].ud[0] = sx(wB(call, kCursor));
+                r[2].ud[0] = 0xa;
+                div(call, 5, 2);
+                r[2].ud[0] = call.ctx->lo;
+                r[3].ud[0] = sx(r[2].uw[0] - 1);
+                r[2].ud[0] = 6;
+                if (r[3].ud[0] == 6)
+                {
+                    r[2].ud[0] = 0xa;
+                    div(call, 5, 2);
+                    r[3].ud[0] = call.ctx->hi;
+                    r[2].ud[0] = 4;
+                    if (r[3].ud[0] == 4)
+                        add(0xffffffc0);
                 }
                 else
                 {
-                    r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-                    add(r[1].ud[0] != 0 ? 0x3c : 0xffffffc4);
-                    add(1);
+                    r[4].ud[0] = 0xa;
+                    div(call, 5, 4);
+                    r[3].ud[0] = call.ctx->hi;
+                    r[2].ud[0] = 2;
+                    if (r[3].ud[0] == 2)
+                    {
+                        add(0xfffffffe);
+                        add(0x3c);
+                        r[2].ud[0] = sx(wB(call, kCursor));
+                        div(call, 2, 4);
+                        r[2].ud[0] = call.ctx->lo;
+                        r[2].ud[0] = sx(r[2].uw[0] - 1);
+                        r[2].ud[0] = sd(r[2].ud[0]) < 12 ? 1 : 0;
+                        if (r[2].ud[0] == 0)
+                            add(0xffffff88);
+                    }
                 }
             }
-        }
-        // A choice past the row's (the choices of row 7's second column: 0..1 only... as the original keeps it).
-        r[4].ud[0] = sx(wB(call, kCursor));
-        r[2].ud[0] = 0xa;
-        div(call, 4, 2);
-        r[2].ud[0] = call.ctx->lo;
-        r[3].ud[0] = sx(r[2].uw[0] - 1);
-        r[2].ud[0] = 6;
-        if (r[3].ud[0] != 6)
-        {
+            pad(call, 0x8000);
+            if (call.callGuest(8, kPadPushed, 0x21eeac))
+                return;
+        leftPushed:
+            if (r[2].ud[0] != 0)
+            {
+                r[4].ud[0] = sx(wB(call, kCursor));
+                r[3].ud[0] = 0xa;
+                div(call, 4, 3);
+                r[2].ud[0] = call.ctx->hi;
+                if (r[2].ud[0] != 0)
+                {
+                    r[2].ud[0] = sx(r[4].uw[0] - 1);
+                    wB(call, kCursor) = r[2].uw[0];
+                }
+                else
+                {
+                    div(call, 4, 3);
+                    r[2].ud[0] = call.ctx->lo;
+                    r[2].ud[0] = sx(r[2].uw[0] - 1);
+                    if (r[2].ud[0] == 0)
+                    {
+                        r[2].ud[0] = 0x49;
+                        wB(call, kCursor) = 0x49;
+                    }
+                    else
+                    {
+                        r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
+                        add(r[1].ud[0] != 0 ? 0x3c : 0xffffffc4);
+                        add(1);
+                    }
+                }
+            }
+            // A choice past the row's (the choices of row 7's second column: 0..1 only... as the original keeps it).
+            r[4].ud[0] = sx(wB(call, kCursor));
             r[2].ud[0] = 0xa;
             div(call, 4, 2);
-            r[2].ud[0] = call.ctx->hi;
-            r[2].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                add(0xffffffff);
-        }
-        pad(call, 0x40);
-        if (call.callGuest(8, kPadPushed, 0x21eff0))
-            return;
-    okPushed:
-        if (r[2].ud[0] == 0)
-            goto keysDone;
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kSePlay, 0x21f004))
-            return;
-    okPlayed:
-        r[3].ud[0] = sx(wB(call, kCursor));
-        r[2].ud[0] = 0xa;
-        div(call, 3, 2);
-        r[4].ud[0] = call.ctx->hi;
-        div(call, 3, 2);
-        r[2].ud[0] = call.ctx->lo;
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = kB;
-        r[2].ud[0] = sx(kValues);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = r[4].uw[0];
-        goto keysDone;
+            r[2].ud[0] = call.ctx->lo;
+            r[3].ud[0] = sx(r[2].uw[0] - 1);
+            r[2].ud[0] = 6;
+            if (r[3].ud[0] != 6)
+            {
+                r[2].ud[0] = 0xa;
+                div(call, 4, 2);
+                r[2].ud[0] = call.ctx->hi;
+                r[2].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
+                if (r[2].ud[0] == 0)
+                    add(0xffffffff);
+            }
+            pad(call, 0x40);
+            if (call.callGuest(8, kPadPushed, 0x21eff0))
+                return;
+        okPushed:
+            if (r[2].ud[0] != 0)
+            {
+                r[4].ud[0] = 1;
+                if (call.callGuest(8, kSePlay, 0x21f004))
+                    return;
+            okPlayed:
+                r[3].ud[0] = sx(wB(call, kCursor));
+                r[2].ud[0] = 0xa;
+                div(call, 3, 2);
+                r[4].ud[0] = call.ctx->hi;
+                div(call, 3, 2);
+                r[2].ud[0] = call.ctx->lo;
+                r[3].ud[0] = sx(r[2].uw[0] << 2);
+                r[2].ud[0] = kB;
+                r[2].ud[0] = sx(kValues);
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                word(call, r[2].uw[0]) = r[4].uw[0];
+                goto keysDone;
 
-    helpColumn:
-        pad(call, 0x4000);
-        if (call.callGuest(8, kPadPushed, 0x21f064))
-            return;
-    helpDown:
-        if (r[2].ud[0] != 0)
-        {
-            wB(call, kColumn) = 0;
-            row(3);
-            r[2].ud[0] = sx(r[2].uw[0] - 1);
-            r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-            r[2].ud[0] = r[1].ud[0] != 0 ? 0xa : 0x3c;
-            wB(call, kCursor) = r[2].uw[0];
-        }
-        pad(call, 0x1000);
-        if (call.callGuest(8, kPadPushed, 0x21f0d8))
-            return;
-    helpUp:
-        if (r[2].ud[0] != 0)
-        {
-            wB(call, kColumn) = 0;
-            row(3);
-            r[2].ud[0] = sx(r[2].uw[0] - 1);
-            r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-            r[2].ud[0] = r[1].ud[0] != 0 ? 0x3c : 0x78;
-            wB(call, kCursor) = r[2].uw[0];
-        }
-        pad(call, 0x40);
-        if (call.callGuest(8, kPadPushed, 0x21f14c))
-            return;
-    helpOk:
-        if (r[2].ud[0] != 0)
-        {
-            r[4].ud[0] = 2;
-            wB(call, kMode) = 2;
-            wB(call, kTimer) = 0;
-            if (call.callGuest(8, kSePlay, 0x21f170))
-                return;
-            goto keysDone;
-        }
-        pad(call, 0x80);
-        if (call.callGuest(8, kPadPushed, 0x21f18c))
-            return;
-    helpCrossPushed:
-        if (r[2].ud[0] != 0)
-        {
-            if (call.callGuest(8, kInitOptionFlag, 0x21f19c))
-                return;
-            goto keysDone;
-        }
-        pad(call, 0x10);
-        if (call.callGuest(8, kPadPushed, 0x21f1b8))
-            return;
-    helpSquarePushed:
-        if (r[2].ud[0] != 0)
-        {
-            if (call.callGuest(8, kPrevOptionSetFunc, 0x21f1c8))
-                return;
+            helpColumn:
+                pad(call, 0x4000);
+                if (call.callGuest(8, kPadPushed, 0x21f064))
+                    return;
+            helpDown:
+                if (r[2].ud[0] != 0)
+                {
+                    wB(call, kColumn) = 0;
+                    row(3);
+                    r[2].ud[0] = sx(r[2].uw[0] - 1);
+                    r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
+                    r[2].ud[0] = r[1].ud[0] != 0 ? 0xa : 0x3c;
+                    wB(call, kCursor) = r[2].uw[0];
+                }
+                pad(call, 0x1000);
+                if (call.callGuest(8, kPadPushed, 0x21f0d8))
+                    return;
+            helpUp:
+                if (r[2].ud[0] != 0)
+                {
+                    wB(call, kColumn) = 0;
+                    row(3);
+                    r[2].ud[0] = sx(r[2].uw[0] - 1);
+                    r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
+                    r[2].ud[0] = r[1].ud[0] != 0 ? 0x3c : 0x78;
+                    wB(call, kCursor) = r[2].uw[0];
+                }
+                pad(call, 0x40);
+                if (call.callGuest(8, kPadPushed, 0x21f14c))
+                    return;
+            helpOk:
+                if (r[2].ud[0] != 0)
+                {
+                    r[4].ud[0] = 2;
+                    wB(call, kMode) = 2;
+                    wB(call, kTimer) = 0;
+                    if (call.callGuest(8, kSePlay, 0x21f170))
+                        return;
+                    goto keysDone;
+                }
+                pad(call, 0x80);
+                if (call.callGuest(8, kPadPushed, 0x21f18c))
+                    return;
+            helpCrossPushed:
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.callGuest(8, kInitOptionFlag, 0x21f19c))
+                        return;
+                    goto keysDone;
+                }
+                pad(call, 0x10);
+                if (call.callGuest(8, kPadPushed, 0x21f1b8))
+                    return;
+            helpSquarePushed:
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.callGuest(8, kPrevOptionSetFunc, 0x21f1c8))
+                        return;
+                }
+            }
         }
     keysDone:
         r[2].ud[0] = sx(wB(call, kCursor));
@@ -1103,188 +1107,189 @@ namespace dc::game
         }
         r[6].ud[0] = sx(wB(call, kMode));
         r[2].ud[0] = 2;
-        if (r[6].ud[0] == 2)
-            goto counted;
-        r[3].ud[0] = 1;
-        if (r[6].ud[0] == 1)
-            goto counted;
-        // The cursor: its four corners, f20 = 0x2A188C * the breathing counter apart.
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(w.optionBlinkStarted))));
-        if (r[2].ud[0] == 0)
+        if (r[6].ud[0] != 2)
         {
-            w.optionBlink = 0;
-            w.optionBlinkStarted = static_cast<uint8_t>(r[3].uw[0]);
+            r[3].ud[0] = 1;
+            if (r[6].ud[0] != 1)
+            {
+                // The cursor: its four corners, f20 = 0x2A188C * the breathing counter apart.
+                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(w.optionBlinkStarted))));
+                if (r[2].ud[0] == 0)
+                {
+                    w.optionBlink = 0;
+                    w.optionBlinkStarted = static_cast<uint8_t>(r[3].uw[0]);
+                }
+                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(w.optionSpinStarted))));
+                if (r[2].ud[0] == 0)
+                {
+                    w.optionSpin = 0;
+                    r[2].ud[0] = 1;
+                    w.optionSpinStarted = 1;
+                }
+                r[2].ud[0] = sx(r[17].uw[0] + 0x14);
+                f[0] = r[2].uw[0];
+                f[2] = bozo::ps2f::fromInt(f[0]);
+                f[0] = static_cast<uint32_t>(w.optionBlink);
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                f[0] = gpFloat(-0x7f64);
+                f[20] = bozo::fmul(call.ctx, f[0], f[1]);
+                f[12] = bozo::fadd(call.ctx, f[2], f[20]);
+                if (call.callGuest(8, kFptosi, 0x21f62c))
+                    return;
+            left:
+                r[30] = r[2];
+                r[2].ud[0] = sx(r[18].uw[0] - 9);
+                offset(r[2].uw[0], false);
+                if (call.callGuest(8, kFptosi, 0x21f64c))
+                    return;
+            top:
+                r[22] = r[2];
+                r[2].ud[0] = sx(r[17].uw[0] + 0x14);
+                r[2].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
+                offset(r[2].uw[0], true);
+                if (call.callGuest(8, kFptosi, 0x21f670))
+                    return;
+            right:
+                r[23] = r[2];
+                r[2].ud[0] = sx(r[18].uw[0] + 0x11);
+                offset(r[2].uw[0], true);
+                if (call.callGuest(8, kFptosi, 0x21f690))
+                    return;
+            bottom:
+                r[17] = r[2];
+                r[2].ud[0] = 0x290000;
+                r[2].ud[0] = sx(0x293f50);
+                r[3].ud[0] = sx(call.sp() + 0xb0);
+                load128(call, 2, r[2].uw[0]);
+                store128(call, r[3].uw[0], 2);
+                r[19].ud[0] = sx(stack(call, 0xbc));
+                r[18].ud[0] = sx(stack(call, 0xb8));
+                r[20].ud[0] = sx(stack(call, 0xb4));
+                r[2].ud[0] = sx(stack(call, 0xb0));
+                rect(call, 0xe0, r[2].uw[0], r[20].uw[0], r[18].uw[0], r[19].uw[0]);
+                rect(call, 0xd0, r[30].uw[0], r[22].uw[0], r[18].uw[0], r[19].uw[0]);
+                sprite(call, 0xd0, 0xe0, 16);
+                if (call.callGuest(8, kSprite, 0x21f6f0))
+                    return;
+            corner1:
+                r[2].ud[0] = sx(stack(call, 0xb0));
+                r[21].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
+                rect(call, 0x100, r[21].uw[0], r[20].uw[0], r[18].uw[0], r[19].uw[0]);
+                rect(call, 0xf0, r[23].uw[0], r[22].uw[0], r[18].uw[0], r[19].uw[0]);
+                sprite(call, 0xf0, 0x100, 16);
+                if (call.callGuest(8, kSprite, 0x21f730))
+                    return;
+            corner2:
+                r[20].ud[0] = sx(r[20].uw[0] + r[19].uw[0]);
+                r[2].ud[0] = sx(stack(call, 0xb0));
+                rect(call, 0x120, r[2].uw[0], r[20].uw[0], r[18].uw[0], r[19].uw[0]);
+                rect(call, 0x110, r[30].uw[0], r[17].uw[0], r[18].uw[0], r[19].uw[0]);
+                sprite(call, 0x110, 0x120, 16);
+                if (call.callGuest(8, kSprite, 0x21f770))
+                    return;
+            corner3:
+                rect(call, 0x140, r[21].uw[0], r[20].uw[0], r[18].uw[0], r[19].uw[0]);
+                rect(call, 0x130, r[23].uw[0], r[17].uw[0], r[18].uw[0], r[19].uw[0]);
+                sprite(call, 0x130, 0x140, 16);
+                if (call.callGuest(8, kSprite, 0x21f7a8))
+                    return;
+            corner4:
+                r[2].ud[0] = sx(static_cast<uint32_t>(w.optionBlink));
+                r[2].ud[0] = sx(r[2].uw[0] + 1);
+                w.optionBlink = static_cast<int32_t>(r[2].uw[0]);
+                r[2].ud[0] = sx(static_cast<uint32_t>(w.optionBlink));
+                if (sd(r[2].ud[0]) < 0)
+                    w.optionBlink = 0;
+                else
+                {
+                    r[2].ud[0] = sd(r[2].ud[0]) < 30 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        w.optionBlink = 0;
+                }
+                // The mark, circling the cursor (7 by 5) with the spin counter.
+                f[0] = static_cast<uint32_t>(w.optionSpin);
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                f[0] = gpFloat(-0x7e4c);
+                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
+                if (call.callGuest(8, kCosf, 0x21f7e8))
+                    return;
+            cosDone:
+                r[2].ud[0] = 0x40e00000;
+                f[1] = 0x40e00000;
+                f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+                f[0] = wB(call, kCursorX);
+                f[20] = bozo::fadd(call.ctx, f[0], f[1]);
+                f[0] = static_cast<uint32_t>(w.optionSpin);
+                f[1] = bozo::ps2f::fromInt(f[0]);
+                f[0] = gpFloat(-0x7e48);
+                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
+                if (call.callGuest(8, kSinf, 0x21f81c))
+                    return;
+            sinDone:
+                r[2].ud[0] = 0x40a00000;
+                f[2] = 0x40a00000;
+                f[1] = bozo::fmul(call.ctx, f[2], f[0]);
+                f[0] = wB(call, kCursorY);
+                f[21] = bozo::fadd(call.ctx, f[0], f[1]);
+                rect(call, 0xc0, 0xd2, 0xf8, 0x20, 0x20);
+                r[2].ud[0] = 0x20;
+                f[12] = bozo::fadd(call.ctx, f[2], f[20]);
+                if (call.callGuest(8, kFptosi, 0x21f860))
+                    return;
+            markX:
+                stack(call, 0x150) = r[2].uw[0];
+                r[2].ud[0] = 0x40400000;
+                f[0] = 0x40400000;
+                f[12] = bozo::fadd(call.ctx, f[0], f[21]);
+                if (call.callGuest(8, kFptosi, 0x21f87c))
+                    return;
+            markY:
+                stack(call, 0x154) = r[2].uw[0];
+                r[2].ud[0] = 0x20;
+                stack(call, 0x158) = 0x20;
+                stack(call, 0x15c) = 0x20;
+                // Its shadow, black at alpha * 100 / 128.
+                r[2].ud[0] = sx(r[16].uw[0] << 2);
+                r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                r[2].ud[0] = sx(r[3].uw[0] << 2);
+                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                r[2].ud[0] = sx(r[2].uw[0] << 2);
+                r[10].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
+                r[4].ud[0] = sx(w.optionTexture);
+                r[5].ud[0] = sx(call.sp() + 0x150);
+                r[6].ud[0] = sx(call.sp() + 0xc0);
+                r[7] = r[0], r[8] = r[0], r[9] = r[0];
+                if (call.callGuest(8, kSpriteRGB, 0x21f8c4))
+                    return;
+            shadowDrawn:
+                f[12] = f[20];
+                if (call.callGuest(8, kFptosi, 0x21f8d0))
+                    return;
+            spinX:
+                stack(call, 0x160) = r[2].uw[0];
+                f[12] = f[21];
+                if (call.callGuest(8, kFptosi, 0x21f8e0))
+                    return;
+            spinY:
+                stack(call, 0x164) = r[2].uw[0];
+                r[2].ud[0] = 0x20;
+                stack(call, 0x168) = 0x20;
+                stack(call, 0x16c) = 0x20;
+                sprite(call, 0x160, 0xc0, 16);
+                if (call.callGuest(8, kSprite, 0x21f908))
+                    return;
+            spinDrawn:
+                r[2].ud[0] = sx(static_cast<uint32_t>(w.optionSpin));
+                r[2].ud[0] = sx(r[2].uw[0] + 1);
+                w.optionSpin = static_cast<int32_t>(r[2].uw[0]);
+                r[2].ud[0] = sx(static_cast<uint32_t>(w.optionSpin));
+                r[1].ud[0] = 0x100000;
+                r[1].ud[0] = r[1].ud[0] | 0x7ac1;
+                r[1].ud[0] = sd(r[2].ud[0]) < sd(r[1].ud[0]) ? 1 : 0;
+                if (r[1].ud[0] == 0 || sd(r[2].ud[0]) < 0)
+                    w.optionSpin = 0;
+            }
         }
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(w.optionSpinStarted))));
-        if (r[2].ud[0] == 0)
-        {
-            w.optionSpin = 0;
-            r[2].ud[0] = 1;
-            w.optionSpinStarted = 1;
-        }
-        r[2].ud[0] = sx(r[17].uw[0] + 0x14);
-        f[0] = r[2].uw[0];
-        f[2] = bozo::ps2f::fromInt(f[0]);
-        f[0] = static_cast<uint32_t>(w.optionBlink);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpFloat(-0x7f64);
-        f[20] = bozo::fmul(call.ctx, f[0], f[1]);
-        f[12] = bozo::fadd(call.ctx, f[2], f[20]);
-        if (call.callGuest(8, kFptosi, 0x21f62c))
-            return;
-    left:
-        r[30] = r[2];
-        r[2].ud[0] = sx(r[18].uw[0] - 9);
-        offset(r[2].uw[0], false);
-        if (call.callGuest(8, kFptosi, 0x21f64c))
-            return;
-    top:
-        r[22] = r[2];
-        r[2].ud[0] = sx(r[17].uw[0] + 0x14);
-        r[2].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-        offset(r[2].uw[0], true);
-        if (call.callGuest(8, kFptosi, 0x21f670))
-            return;
-    right:
-        r[23] = r[2];
-        r[2].ud[0] = sx(r[18].uw[0] + 0x11);
-        offset(r[2].uw[0], true);
-        if (call.callGuest(8, kFptosi, 0x21f690))
-            return;
-    bottom:
-        r[17] = r[2];
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x293f50);
-        r[3].ud[0] = sx(call.sp() + 0xb0);
-        load128(call, 2, r[2].uw[0]);
-        store128(call, r[3].uw[0], 2);
-        r[19].ud[0] = sx(stack(call, 0xbc));
-        r[18].ud[0] = sx(stack(call, 0xb8));
-        r[20].ud[0] = sx(stack(call, 0xb4));
-        r[2].ud[0] = sx(stack(call, 0xb0));
-        rect(call, 0xe0, r[2].uw[0], r[20].uw[0], r[18].uw[0], r[19].uw[0]);
-        rect(call, 0xd0, r[30].uw[0], r[22].uw[0], r[18].uw[0], r[19].uw[0]);
-        sprite(call, 0xd0, 0xe0, 16);
-        if (call.callGuest(8, kSprite, 0x21f6f0))
-            return;
-    corner1:
-        r[2].ud[0] = sx(stack(call, 0xb0));
-        r[21].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-        rect(call, 0x100, r[21].uw[0], r[20].uw[0], r[18].uw[0], r[19].uw[0]);
-        rect(call, 0xf0, r[23].uw[0], r[22].uw[0], r[18].uw[0], r[19].uw[0]);
-        sprite(call, 0xf0, 0x100, 16);
-        if (call.callGuest(8, kSprite, 0x21f730))
-            return;
-    corner2:
-        r[20].ud[0] = sx(r[20].uw[0] + r[19].uw[0]);
-        r[2].ud[0] = sx(stack(call, 0xb0));
-        rect(call, 0x120, r[2].uw[0], r[20].uw[0], r[18].uw[0], r[19].uw[0]);
-        rect(call, 0x110, r[30].uw[0], r[17].uw[0], r[18].uw[0], r[19].uw[0]);
-        sprite(call, 0x110, 0x120, 16);
-        if (call.callGuest(8, kSprite, 0x21f770))
-            return;
-    corner3:
-        rect(call, 0x140, r[21].uw[0], r[20].uw[0], r[18].uw[0], r[19].uw[0]);
-        rect(call, 0x130, r[23].uw[0], r[17].uw[0], r[18].uw[0], r[19].uw[0]);
-        sprite(call, 0x130, 0x140, 16);
-        if (call.callGuest(8, kSprite, 0x21f7a8))
-            return;
-    corner4:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.optionBlink));
-        r[2].ud[0] = sx(r[2].uw[0] + 1);
-        w.optionBlink = static_cast<int32_t>(r[2].uw[0]);
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.optionBlink));
-        if (sd(r[2].ud[0]) < 0)
-            w.optionBlink = 0;
-        else
-        {
-            r[2].ud[0] = sd(r[2].ud[0]) < 30 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                w.optionBlink = 0;
-        }
-        // The mark, circling the cursor (7 by 5) with the spin counter.
-        f[0] = static_cast<uint32_t>(w.optionSpin);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpFloat(-0x7e4c);
-        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, kCosf, 0x21f7e8))
-            return;
-    cosDone:
-        r[2].ud[0] = 0x40e00000;
-        f[1] = 0x40e00000;
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = wB(call, kCursorX);
-        f[20] = bozo::fadd(call.ctx, f[0], f[1]);
-        f[0] = static_cast<uint32_t>(w.optionSpin);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpFloat(-0x7e48);
-        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, kSinf, 0x21f81c))
-            return;
-    sinDone:
-        r[2].ud[0] = 0x40a00000;
-        f[2] = 0x40a00000;
-        f[1] = bozo::fmul(call.ctx, f[2], f[0]);
-        f[0] = wB(call, kCursorY);
-        f[21] = bozo::fadd(call.ctx, f[0], f[1]);
-        rect(call, 0xc0, 0xd2, 0xf8, 0x20, 0x20);
-        r[2].ud[0] = 0x20;
-        f[12] = bozo::fadd(call.ctx, f[2], f[20]);
-        if (call.callGuest(8, kFptosi, 0x21f860))
-            return;
-    markX:
-        stack(call, 0x150) = r[2].uw[0];
-        r[2].ud[0] = 0x40400000;
-        f[0] = 0x40400000;
-        f[12] = bozo::fadd(call.ctx, f[0], f[21]);
-        if (call.callGuest(8, kFptosi, 0x21f87c))
-            return;
-    markY:
-        stack(call, 0x154) = r[2].uw[0];
-        r[2].ud[0] = 0x20;
-        stack(call, 0x158) = 0x20;
-        stack(call, 0x15c) = 0x20;
-        // Its shadow, black at alpha * 100 / 128.
-        r[2].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[10].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
-        r[4].ud[0] = sx(w.optionTexture);
-        r[5].ud[0] = sx(call.sp() + 0x150);
-        r[6].ud[0] = sx(call.sp() + 0xc0);
-        r[7] = r[0], r[8] = r[0], r[9] = r[0];
-        if (call.callGuest(8, kSpriteRGB, 0x21f8c4))
-            return;
-    shadowDrawn:
-        f[12] = f[20];
-        if (call.callGuest(8, kFptosi, 0x21f8d0))
-            return;
-    spinX:
-        stack(call, 0x160) = r[2].uw[0];
-        f[12] = f[21];
-        if (call.callGuest(8, kFptosi, 0x21f8e0))
-            return;
-    spinY:
-        stack(call, 0x164) = r[2].uw[0];
-        r[2].ud[0] = 0x20;
-        stack(call, 0x168) = 0x20;
-        stack(call, 0x16c) = 0x20;
-        sprite(call, 0x160, 0xc0, 16);
-        if (call.callGuest(8, kSprite, 0x21f908))
-            return;
-    spinDrawn:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.optionSpin));
-        r[2].ud[0] = sx(r[2].uw[0] + 1);
-        w.optionSpin = static_cast<int32_t>(r[2].uw[0]);
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.optionSpin));
-        r[1].ud[0] = 0x100000;
-        r[1].ud[0] = r[1].ud[0] | 0x7ac1;
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[1].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0 || sd(r[2].ud[0]) < 0)
-            w.optionSpin = 0;
-    counted:
         r[2].ud[0] = sx(wB(call, kMode));
         if (r[2].ud[0] != 0)
         {
@@ -1295,77 +1300,78 @@ namespace dc::game
         else
             wB(call, kTimer) = 0;
         r[2].ud[0] = sx(wB(call, kHelpOff));
-        if (r[2].ud[0] != 0)
-            goto helpDrawn;
-        r[2].ud[0] = 0xb3;
-        stack(call, 0x180) = 0xb3;
-        r[2].ud[0] = 0x118;
-        stack(call, 0x184) = 0x118;
-        r[4].ud[0] = 0xaa;
-        stack(call, 0x188) = 0xaa;
-        r[3].ud[0] = 0x28;
-        stack(call, 0x18c) = 0x28;
-        r[2].ud[0] = 0x50;
-        rect(call, 0x170, 0x50, 0x28, 0xaa, 0x28);
-        sprite(call, 0x170, 0x180, 16);
-        if (call.callGuest(8, kSprite, 0x21f9d0))
-            return;
-    helpFrame:
-        r[4].ud[0] = sx(call.sp() + 0x198);
-        r[5].ud[0] = sx(call.sp() + 0x19c);
-        r[6].ud[0] = sx(call.sp() + 0x1a0);
-        r[7].ud[0] = sx(call.sp() + 0x1a4);
-        if (call.callGuest(8, kHelpWinOffset, 0x21f9e8))
-            return;
-    helpOffsets:
-        f[12] = stack(call, 0x198);
-        if (call.callGuest(8, kFptosi, 0x21f9f4))
-            return;
-    helpX:
-        r[17] = r[2];
-        f[12] = stack(call, 0x19c);
-        if (call.callGuest(8, kFptosi, 0x21fa04))
-            return;
-    helpY:
-        r[4] = r[17];
-        r[5] = r[2];
-        f[12] = stack(call, 0x1a0);
-        f[13] = stack(call, 0x1a4);
-        r[6] = r[16];
-        if (call.callGuest(8, kHelpWindow, 0x21fa20))
-            return;
-    helpWindow:
-        r[4].ud[0] = sx(call.sp() + 0x1a8);
-        r[5].ud[0] = sx(call.sp() + 0x1ac);
-        if (call.callGuest(8, kHelpMsgOffset, 0x21fa30))
-            return;
-    msgOffsets:
-        wA(call, 0x3a24) = r[16].uw[0];
-        r[4].ud[0] = sx(wA(call, 0x3a9c));
-        if (call.callGuest(8, kMenuWindow, 0x21fa48))
-            return;
-    msgFramed:
-        f[1] = stack(call, 0x198);
-        f[0] = stack(call, 0x1a8);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, kFptosi, 0x21fa60))
-            return;
-    msgX:
-        r[16] = r[2];
-        f[1] = stack(call, 0x19c);
-        f[0] = stack(call, 0x1ac);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, kFptosi, 0x21fa7c))
-            return;
-    msgY:
-        r[3].ud[0] = kA;
-        r[4].ud[0] = sx(kMes);
-        r[5] = r[16];
-        r[6] = r[2];
-        if (call.callGuest(8, kDrawMenuClsMes, 0x21fa94))
-            return;
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 0xb3;
+            stack(call, 0x180) = 0xb3;
+            r[2].ud[0] = 0x118;
+            stack(call, 0x184) = 0x118;
+            r[4].ud[0] = 0xaa;
+            stack(call, 0x188) = 0xaa;
+            r[3].ud[0] = 0x28;
+            stack(call, 0x18c) = 0x28;
+            r[2].ud[0] = 0x50;
+            rect(call, 0x170, 0x50, 0x28, 0xaa, 0x28);
+            sprite(call, 0x170, 0x180, 16);
+            if (call.callGuest(8, kSprite, 0x21f9d0))
+                return;
+        helpFrame:
+            r[4].ud[0] = sx(call.sp() + 0x198);
+            r[5].ud[0] = sx(call.sp() + 0x19c);
+            r[6].ud[0] = sx(call.sp() + 0x1a0);
+            r[7].ud[0] = sx(call.sp() + 0x1a4);
+            if (call.callGuest(8, kHelpWinOffset, 0x21f9e8))
+                return;
+        helpOffsets:
+            f[12] = stack(call, 0x198);
+            if (call.callGuest(8, kFptosi, 0x21f9f4))
+                return;
+        helpX:
+            r[17] = r[2];
+            f[12] = stack(call, 0x19c);
+            if (call.callGuest(8, kFptosi, 0x21fa04))
+                return;
+        helpY:
+            r[4] = r[17];
+            r[5] = r[2];
+            f[12] = stack(call, 0x1a0);
+            f[13] = stack(call, 0x1a4);
+            r[6] = r[16];
+            if (call.callGuest(8, kHelpWindow, 0x21fa20))
+                return;
+        helpWindow:
+            r[4].ud[0] = sx(call.sp() + 0x1a8);
+            r[5].ud[0] = sx(call.sp() + 0x1ac);
+            if (call.callGuest(8, kHelpMsgOffset, 0x21fa30))
+                return;
+        msgOffsets:
+            wA(call, 0x3a24) = r[16].uw[0];
+            r[4].ud[0] = sx(wA(call, 0x3a9c));
+            if (call.callGuest(8, kMenuWindow, 0x21fa48))
+                return;
+        msgFramed:
+            f[1] = stack(call, 0x198);
+            f[0] = stack(call, 0x1a8);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+            if (call.callGuest(8, kFptosi, 0x21fa60))
+                return;
+        msgX:
+            r[16] = r[2];
+            f[1] = stack(call, 0x19c);
+            f[0] = stack(call, 0x1ac);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+            if (call.callGuest(8, kFptosi, 0x21fa7c))
+                return;
+        msgY:
+            r[3].ud[0] = kA;
+            r[4].ud[0] = sx(kMes);
+            r[5] = r[16];
+            r[6] = r[2];
+            if (call.callGuest(8, kDrawMenuClsMes, 0x21fa94))
+                return;
+        }
     helpDrawn:
         r[4].ud[0] = 1;
         if (call.callGuest(8, kMenuDrawMode, 0x21faa0))
@@ -1457,12 +1463,12 @@ namespace dc::game
         goto L21deb0;
     L21dd1c:
         r[2].ud[0] = sd(r[17].ud[0]) < 96 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L21dd34;
-        r[1].ud[0] = sd(r[17].ud[0]) < 342 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L21dd40;
-    L21dd34:
+        if (r[2].ud[0] == 0)
+        {
+            r[1].ud[0] = sd(r[17].ud[0]) < 342 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+                goto L21dd40;
+        }
         r[19].ud[0] = 0x3e7;
         goto L21dd78;
     L21dd40:
@@ -1470,18 +1476,20 @@ namespace dc::game
         if (call.callGuest(8, 0x218470, 0x21dd4c)) // SearchAtoraInfo
             return;
     L21dd4c:
-        if (r[2].ud[0] == 0)
-            goto L21dd74;
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        if (call.callGuest(8, 0x218cc0, 0x21dd68)) // GetAtraMsgNo
-            return;
-    L21dd68:
-        r[19] = r[2];
-        goto L21dd78;
-    L21dd74:
-        r[19].ud[0] = 0x3e7;
+        if (r[2].ud[0] != 0)
+        {
+            r[1].ud[0] = 0x1db0000;
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
+            r[5].ud[0] = sx(word(call, r[2].uw[0]));
+            if (call.callGuest(8, 0x218cc0, 0x21dd68)) // GetAtraMsgNo
+                return;
+        L21dd68:
+            r[19] = r[2];
+        }
+        else
+        {
+            r[19].ud[0] = 0x3e7;
+        }
     L21dd78:
         r[3].ud[0] = sx(r[18].uw[0] << 2);
         r[2].ud[0] = 0x1da0000;
@@ -1498,17 +1506,18 @@ namespace dc::game
         if (call.callGuest(8, 0x22ba00, 0x21ddac)) // GetMenuLangFlag
             return;
     L21ddac:
-        if (r[2].ud[0] != 0)
-            goto L21ddd0;
-        r[2].ud[0] = 0x3e8;
-        if (r[19].ud[0] != r[2].ud[0])
-            goto L21ddd0;
-        r[4] = {};
-        if (call.callGuest(8, 0x23cde0, 0x21ddcc)) // GetMsgLengthCharaName
-            return;
-    L21ddcc:
-        r[20].ud[0] = sx(r[2].uw[0] + 0x3);
-    L21ddd0:
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 0x3e8;
+            if (r[19].ud[0] == r[2].ud[0])
+            {
+                r[4] = {};
+                if (call.callGuest(8, 0x23cde0, 0x21ddcc)) // GetMsgLengthCharaName
+                    return;
+            L21ddcc:
+                r[20].ud[0] = sx(r[2].uw[0] + 0x3);
+            }
+        }
         f[0] = r[20].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[2].ud[0] = 0x41200000;
@@ -1527,33 +1536,35 @@ namespace dc::game
         if (call.callGuest(8, 0x22ba00, 0x21de20)) // GetMenuLangFlag
             return;
     L21de20:
-        if (sd(r[2].ud[0]) <= 0)
-            goto L21de48;
-        r[2].ud[0] = 0x7d1;
-        if (r[19].ud[0] != r[2].ud[0])
-            goto L21de38;
-        r[20].ud[0] = sx(r[20].uw[0] + 0x6);
-    L21de38:
-        r[2].ud[0] = 0x7d2;
-        if (r[19].ud[0] != r[2].ud[0])
-            goto L21de48;
-        r[20].ud[0] = sx(r[20].uw[0] + 0x8);
-    L21de48:
-        if (sd(r[18].ud[0]) < 0)
-            goto L21de80;
-        r[1].ud[0] = sd(r[18].ud[0]) < 10 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L21de80;
-        r[3].ud[0] = sx(r[18].uw[0] << 3);
-        r[2].ud[0] = 0x1da0000;
-        r[2].ud[0] = 0x1da6a20;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = r[20].uw[0];
-        r[2].ud[0] = 0x1da0000;
-        r[2].ud[0] = 0x1da6a24;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = r[17].uw[0];
-    L21de80:
+        if (sd(r[2].ud[0]) > 0)
+        {
+            r[2].ud[0] = 0x7d1;
+            if (r[19].ud[0] == r[2].ud[0])
+            {
+                r[20].ud[0] = sx(r[20].uw[0] + 0x6);
+            }
+            r[2].ud[0] = 0x7d2;
+            if (r[19].ud[0] == r[2].ud[0])
+            {
+                r[20].ud[0] = sx(r[20].uw[0] + 0x8);
+            }
+        }
+        if (sd(r[18].ud[0]) >= 0)
+        {
+            r[1].ud[0] = sd(r[18].ud[0]) < 10 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(r[18].uw[0] << 3);
+                r[2].ud[0] = 0x1da0000;
+                r[2].ud[0] = 0x1da6a20;
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                word(call, r[2].uw[0]) = r[20].uw[0];
+                r[2].ud[0] = 0x1da0000;
+                r[2].ud[0] = 0x1da6a24;
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                word(call, r[2].uw[0]) = r[17].uw[0];
+            }
+        }
         f[0] = r[17].uw[0];
         f[1] = bozo::ps2f::fromInt(f[0]);
         r[2].ud[0] = 0x43020000;
@@ -1585,29 +1596,30 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
         r[2].ud[0] = r[3].ud[0] ^ r[2].ud[0];
         r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-        if (r[2].ud[0] == 0)
-            goto L21df1c;
-        r[2].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).mesId = r[2].uw[0];
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da52d0;
-        r[5].ud[0] = 0xd2;
-        if (call.callGuest(8, 0x150550, 0x21df14)) // ClsMes::MakeMesWin
-            return;
-    L21df14:
-        goto L21df2c;
-    L21df1c:
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-    L21df20:
-        r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x21dec8))
+            r[2].ud[0] = sx(0xffffffff);
+            r[1].ud[0] = 0x1da0000;
+            atoraNameMes(call.ram).mesId = r[2].uw[0];
+            r[2].ud[0] = 0x1da0000;
+            r[4].ud[0] = 0x1da52d0;
+            r[5].ud[0] = 0xd2;
+            if (call.callGuest(8, 0x150550, 0x21df14)) // ClsMes::MakeMesWin
                 return;
-            goto L21dec8;
+        L21df14:
         }
-    L21df2c:
+        else
+        {
+            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+        L21df20:
+            r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x21dec8))
+                    return;
+                goto L21dec8;
+            }
+        }
         r[1].ud[0] = 0x1db0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).plateAlpha));
         r[1].ud[0] = 0x1db0000;
@@ -1616,33 +1628,36 @@ namespace dc::game
         if (r[3].ud[0] == r[2].ud[0])
             goto L21dfb4;
         r[2].ud[0] = 9;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L21df90;
-        r[2].ud[0] = 7;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L21df68;
-        goto L21dfb8;
-    L21df68:
-        r[3].ud[0] = 0x80;
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
-        r[2].ud[0] = sx(r[2].uw[0] << 1);
-        r[4].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        if (sd(r[4].ud[0]) >= 0)
-            goto L21dfb8;
-        r[4] = {};
-        goto L21dfb8;
-    L21df90:
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
-        r[4].ud[0] = sx(r[2].uw[0] << 1);
-        r[1].ud[0] = sd(r[4].ud[0]) < 129 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L21dfb8;
-        r[4].ud[0] = 0x80;
-        goto L21dfb8;
-    L21dfb4:
-        r[4] = {};
+        if (r[3].ud[0] != r[2].ud[0])
+        {
+            r[2].ud[0] = 7;
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                goto L21dfb8;
+            }
+            r[3].ud[0] = 0x80;
+            r[1].ud[0] = 0x1db0000;
+            r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
+            r[2].ud[0] = sx(r[2].uw[0] << 1);
+            r[4].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+            if (sd(r[4].ud[0]) >= 0)
+                goto L21dfb8;
+            r[4] = {};
+        }
+        else
+        {
+            r[1].ud[0] = 0x1db0000;
+            r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
+            r[4].ud[0] = sx(r[2].uw[0] << 1);
+            r[1].ud[0] = sd(r[4].ud[0]) < 129 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[4].ud[0] = 0x80;
+                goto L21dfb8;
+            L21dfb4:
+                r[4] = {};
+            }
+        }
     L21dfb8:
         r[1].ud[0] = 0x1da0000;
         atoraNameMes(call.ram).alpha = r[4].uw[0];
@@ -1659,10 +1674,11 @@ namespace dc::game
         if (call.callGuest(8, 0x21a090, 0x21dfe8)) // GetMenuAtraEventFlag
             return;
     L21dfe8:
-        if (r[2].ud[0] != 0)
-            goto L21dff8;
-        if (call.callGuest(8, 0x21d890, 0x21dff8)) // AtoraBoardFadeEffect
-            return;
+        if (r[2].ud[0] == 0)
+        {
+            if (call.callGuest(8, 0x21d890, 0x21dff8)) // AtoraBoardFadeEffect
+                return;
+        }
     L21dff8:
         goto out;
     out:

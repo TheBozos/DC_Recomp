@@ -126,10 +126,10 @@ namespace dc::game
         if (call.callGuest(8, 0x1b1930, 0x2432e8)) // StatusErrCheck
             return;
     L2432e8:
-        if (r[2].ud[0] == 0)
-            goto L2432f4;
-        r[16].ud[0] = sx(r[16].uw[0] << 1);
-    L2432f4:
+        if (r[2].ud[0] != 0)
+        {
+            r[16].ud[0] = sx(r[16].uw[0] << 1);
+        }
         r[2].ud[0] = 0x2a2;
         f[0] = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
@@ -528,563 +528,571 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x25;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L243a10;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = sx(world().dunActionButton);
-        if (call.callGuest(8, 0x12b810, 0x24387c)) // CGamePad::On
-            return;
-    L24387c:
-        if (r[2].ud[0] != 0)
-            goto L243890;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[3].uw[0];
-    L243890:
-        r[3].ud[0] = 0x25;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x254);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[4].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = r[4].uw[0];
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = sx(world().dunActionButton);
+            if (call.callGuest(8, 0x12b810, 0x24387c)) // CGamePad::On
+                return;
+        L24387c:
+            if (r[2].ud[0] == 0)
+            {
+                r[3].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = r[3].uw[0];
+            }
+            r[3].ud[0] = 0x25;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x254);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[4].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = r[4].uw[0];
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L243a10;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L243a10;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
+            if (r[3].ud[0] == r[4].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                f[1] = btActStatus(call.ram).gauge;
+                r[2].ud[0] = 0x41a00000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = f[1];
+                f[0] = 0;
+                {
+                    const bool c = bozo::ps2f::le(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L243938;
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = 0;
+            L243938:
+                r[2].ud[0] = 0x26;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[2].uw[0];
+                r[2].ud[0] = 1;
+                world().dunBattleTold = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).sinceAttack = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboWindow = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboQueued = 0;
+                r[1].ud[0] = 0x1dc0000;
+                f[12] = btActStatus(call.ram).moveX;
+                r[1].ud[0] = 0x1dc0000;
+                f[13] = btActStatus(call.ram).moveZ;
+                if (call.callGuest(8, 0x11dd40, 0x243984)) // atan2f
+                    return;
+            L243984:
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackFacing = f[0];
                 goto L243a10;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
+            if (r[3].ud[0] == 0)
+            {
+                r[3].ud[0] = 0xd;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[3].uw[0];
+                world().dunBattleTold = r[4].uw[0];
+                goto L24402c;
+            }
+            r[3].ud[0] = sx(world().dunTarget);
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 0x12;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectState = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = 0;
+            r[3].ud[0] = 0x14;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackCooldown = static_cast<uint16_t>(r[3].uw[0]);
         }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243a10;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
-        if (r[3].ud[0] != r[4].ud[0])
-            goto L243994;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[2].ud[0] = 0x41a00000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = f[1];
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243938;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = 0;
-    L243938:
-        r[2].ud[0] = 0x26;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 1;
-        world().dunBattleTold = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
-        r[1].ud[0] = 0x1dc0000;
-        f[12] = btActStatus(call.ram).moveX;
-        r[1].ud[0] = 0x1dc0000;
-        f[13] = btActStatus(call.ram).moveZ;
-        if (call.callGuest(8, 0x11dd40, 0x243984)) // atan2f
-            return;
-    L243984:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackFacing = f[0];
-        goto L243a10;
-    L243994:
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
-        if (r[3].ud[0] != 0)
-            goto L2439c4;
-        r[3].ud[0] = 0xd;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[3].uw[0];
-        world().dunBattleTold = r[4].uw[0];
-        goto L24402c;
-    L2439c4:
-        r[3].ud[0] = sx(world().dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L2439dc;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L2439dc:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-        r[3].ud[0] = 0x14;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackCooldown = static_cast<uint16_t>(r[3].uw[0]);
     L243a10:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x26;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L243bb8;
-        r[2].ud[0] = 0x2a7;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L243a6c;
-        }
-        f[0] = gpWord(call, -0x7ae8);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243a6c;
-        }
-        r[2].ud[0] = 0x3e800000;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-    L243a6c:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = sx(world().dunActionButton);
-        if (call.callGuest(8, 0x12b810, 0x243a80)) // CGamePad::On
-            return;
-    L243a80:
-        if (r[2].ud[0] != 0)
-            goto L243a94;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[3].uw[0];
-    L243a94:
-        r[3].ud[0] = 0x26;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x264);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[4].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = r[4].uw[0];
-        r[3].ud[0] = 0x3f000000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
+            r[2].ud[0] = 0x2a7;
+            f[0] = r[2].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L243a6c;
+            }
+            f[0] = gpWord(call, -0x7ae8);
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L243a6c;
+            }
+            r[2].ud[0] = 0x3e800000;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = r[2].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = 0;
+        L243a6c:
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = sx(world().dunActionButton);
+            if (call.callGuest(8, 0x12b810, 0x243a80)) // CGamePad::On
+                return;
+        L243a80:
+            if (r[2].ud[0] == 0)
+            {
+                r[3].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = r[3].uw[0];
+            }
+            r[3].ud[0] = 0x26;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x264);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[4].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = r[4].uw[0];
+            r[3].ud[0] = 0x3f000000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L243bb8;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L243bb8;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
+            if (r[3].ud[0] == r[4].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                f[1] = btActStatus(call.ram).gauge;
+                r[3].ud[0] = 0x41a00000;
+                f[0] = r[3].uw[0];
+                f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = f[1];
+                f[0] = 0;
+                {
+                    const bool c = bozo::ps2f::le(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L243b3c;
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = 0;
+            L243b3c:
+                r[3].ud[0] = 0x27;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[3].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+                r[3].ud[0] = 1;
+                world().dunBattleTold = r[3].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).sinceAttack = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboWindow = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboQueued = 0;
                 goto L243bb8;
+            }
+            r[3].ud[0] = sx(world().dunTarget);
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 0x12;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectState = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = 0;
         }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243bb8;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
-        if (r[3].ud[0] != r[4].ud[0])
-            goto L243b78;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[3].ud[0] = 0x41a00000;
-        f[0] = r[3].uw[0];
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = f[1];
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243b3c;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = 0;
-    L243b3c:
-        r[3].ud[0] = 0x27;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[3].ud[0] = 1;
-        world().dunBattleTold = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
-        goto L243bb8;
-    L243b78:
-        r[3].ud[0] = sx(world().dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L243b90;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L243b90:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
     L243bb8:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x27;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L243cd0;
-        r[2].ud[0] = 0x2bb;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L243c10;
+            r[2].ud[0] = 0x2bb;
+            f[0] = r[2].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L243c10;
+            }
+            f[0] = gpWord(call, -0x7af8);
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L243c10;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = 0;
+        L243c10:
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = sx(world().dunActionButton);
+            if (call.callGuest(8, 0x12b810, 0x243c24)) // CGamePad::On
+                return;
+        L243c24:
+            if (r[2].ud[0] == 0)
+            {
+                r[3].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = r[3].uw[0];
+            }
+            r[3].ud[0] = 0x27;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x274);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = r[3].uw[0];
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L243cd0;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L243cd0;
+            }
+            r[3].ud[0] = sx(world().dunTarget);
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 0x12;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectState = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = 0;
         }
-        f[0] = gpWord(call, -0x7af8);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243c10;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-    L243c10:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = sx(world().dunActionButton);
-        if (call.callGuest(8, 0x12b810, 0x243c24)) // CGamePad::On
-            return;
-    L243c24:
-        if (r[2].ud[0] != 0)
-            goto L243c38;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[3].uw[0];
-    L243c38:
-        r[3].ud[0] = 0x27;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x274);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = r[3].uw[0];
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L243cd0;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243cd0;
-        }
-        r[3].ud[0] = sx(world().dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L243ca8;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L243ca8:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
     L243cd0:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0xd;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L243dc0;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = sx(world().dunActionButton);
-        if (call.callGuest(8, 0x12b810, 0x243cf8)) // CGamePad::On
-            return;
-    L243cf8:
-        if (r[2].ud[0] != 0)
-            goto L243d0c;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[3].uw[0];
-    L243d0c:
-        r[3].ud[0] = 0xd;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
-        if (r[3].ud[0] == 0)
-            goto L243d58;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[3].ud[0] = sx(world().dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L243d58;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L243d58:
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0xd4);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x40000000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L243dc0;
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = sx(world().dunActionButton);
+            if (call.callGuest(8, 0x12b810, 0x243cf8)) // CGamePad::On
+                return;
+        L243cf8:
+            if (r[2].ud[0] == 0)
+            {
+                r[3].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = r[3].uw[0];
+            }
+            r[3].ud[0] = 0xd;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
+            if (r[3].ud[0] != 0)
+            {
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).effectState = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackRunning = 0;
+                r[3].ud[0] = sx(world().dunTarget);
+                if (r[3].ud[0] != 0)
+                {
+                    r[3].ud[0] = 0x12;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).motion = r[3].uw[0];
+                }
+            }
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0xd4);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x40000000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L243dc0;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L243dc0;
+            }
+            r[2].ud[0] = 0xe;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[2].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackKind = r[2].uw[0];
+            r[4].ud[0] = 0x1a6;
+            r[5].ud[0] = sx(0xffffffff);
+            r[6] = {};
+            if (call.callGuest(8, 0x15a6b0, 0x243dc0)) // SndSePlay
+                return;
         }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243dc0;
-        }
-        r[2].ud[0] = 0xe;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[4].ud[0] = 0x1a6;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6] = {};
-        if (call.callGuest(8, 0x15a6b0, 0x243dc0)) // SndSePlay
-            return;
     L243dc0:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0xe;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L243f94;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = sx(world().dunActionButton);
-        if (call.callGuest(8, 0x12b810, 0x243de8)) // CGamePad::On
-            return;
-    L243de8:
-        if (r[2].ud[0] != 0)
-            goto L243dfc;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[3].uw[0];
-    L243dfc:
-        r[3].ud[0] = 0xe;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.ungagaStateSet));
-        if (r[3].ud[0] != 0)
-            goto L243e20;
-        w.ungagaState = 0;
-        r[3].ud[0] = 1;
-        w.ungagaStateSet = static_cast<uint8_t>(r[3].uw[0]);
-    L243e20:
-        r[3].ud[0] = sx(w.ungagaState);
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        w.ungagaState = r[3].uw[0];
-        r[3].ud[0] = sx(w.ungagaState);
-        r[3].ud[0] = sd(r[3].ud[0]) < 30 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L243f70;
-        r[4].ud[0] = 0x192;
-        r[5].ud[0] = 0x1e;
-        r[6].ud[0] = 1;
-        if (call.callGuest(8, 0x15af20, 0x243e50)) // SndSeSeqPlayStop
-            return;
-    L243e50:
-        w.ungagaState = 0;
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fd88;
-        r[6].ud[0] = sx(call.sp() + 0xc0);
-        if (call.callGuest(8, 0x1b6f30, 0x243e70)) // getFramePos
-            return;
-    L243e70:
-        f[12] = 0;
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        if (call.callGuest(8, 0x1d41a0, 0x243e80)) // getCharacterVector
-            return;
-    L243e80:
-        f[1] = word(call, call.sp() + 0xd0);
-        f[0] = word(call, call.sp() + 0xc0);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, call.sp() + 0xd0) = f[0];
-        f[1] = word(call, call.sp() + 0xd4);
-        f[0] = word(call, call.sp() + 0xc4);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, call.sp() + 0xd4) = f[0];
-        f[1] = word(call, call.sp() + 0xd8);
-        f[0] = word(call, call.sp() + 0xc8);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, call.sp() + 0xd8) = f[0];
-        r[4].ud[0] = sx(world().dunShotEffect);
-        r[5].ud[0] = sx(call.sp() + 0xc0);
-        r[6].ud[0] = sx(call.sp() + 0xd0);
-        r[7].ud[0] = 4;
-        r[8].ud[0] = 2;
-        r[9] = {};
-        r[10] = {};
-        r[11].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1add60, 0x243ed8)) // CSHOT_E::Set
-            return;
-    L243ed8:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = sx(world().dunShotEffect);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
-        if (call.callGuest(8, 0x1ae3c0, 0x243eec)) // CSHOT_E::SetVsMonster
-            return;
-    L243eec:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0])));
-        r[4].ud[0] = sx(world().dunShotEffect);
-        if (call.callGuest(8, 0x1ae380, 0x243f00)) // CSHOT_E::SetWepStatus
-            return;
-    L243f00:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
-        if (call.callGuest(8, 0x1b69f0, 0x243f10)) // GetWeaponElementAttr
-            return;
-    L243f10:
-        r[4].ud[0] = sx(world().dunShotEffect);
-        r[5] = r[2];
-        if (call.callGuest(8, 0x1ae350, 0x243f20)) // CSHOT_E::SetAttribute
-            return;
-    L243f20:
-        r[2].ud[0] = 0x3fc00000;
-        f[1] = r[2].uw[0];
-        f[0] = r[16].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x243f40)) // fptosi
-            return;
-    L243f40:
-        r[4].ud[0] = sx(world().dunShotEffect);
-        r[5] = r[2];
-        if (call.callGuest(8, 0x1ae310, 0x243f50)) // CSHOT_E::SetDmg
-            return;
-    L243f50:
-        r[4].ud[0] = sx(world().dunShotEffect);
-        r[5].ud[0] = 0x2d;
-        if (call.callGuest(8, 0x1ae1c0, 0x243f60)) // CSHOT_E::SetWait
-            return;
-    L243f60:
-        f[12] = gpWord(call, -0x7c24);
-        r[4] = {};
-        if (call.callGuest(8, 0x1db9b30, 0x243f70)) // SwordDmgCheck1
-            return;
-    L243f70:
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
-        if (r[3].ud[0] == 0)
-            goto L243f94;
-        r[3].ud[0] = 0xf;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[3].uw[0];
-    L243f94:
+        if (r[4].ud[0] == r[3].ud[0])
+        {
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = sx(world().dunActionButton);
+            if (call.callGuest(8, 0x12b810, 0x243de8)) // CGamePad::On
+                return;
+        L243de8:
+            if (r[2].ud[0] == 0)
+            {
+                r[3].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = r[3].uw[0];
+            }
+            r[3].ud[0] = 0xe;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(w.ungagaStateSet));
+            if (r[3].ud[0] == 0)
+            {
+                w.ungagaState = 0;
+                r[3].ud[0] = 1;
+                w.ungagaStateSet = static_cast<uint8_t>(r[3].uw[0]);
+            }
+            r[3].ud[0] = sx(w.ungagaState);
+            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+            w.ungagaState = r[3].uw[0];
+            r[3].ud[0] = sx(w.ungagaState);
+            r[3].ud[0] = sd(r[3].ud[0]) < 30 ? 1 : 0;
+            if (r[3].ud[0] == 0)
+            {
+                r[4].ud[0] = 0x192;
+                r[5].ud[0] = 0x1e;
+                r[6].ud[0] = 1;
+                if (call.callGuest(8, 0x15af20, 0x243e50)) // SndSeSeqPlayStop
+                    return;
+            L243e50:
+                w.ungagaState = 0;
+                r[1].ud[0] = 0x1ea0000;
+                r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+                r[2].ud[0] = 0x2a0000;
+                r[5].ud[0] = 0x29fd88;
+                r[6].ud[0] = sx(call.sp() + 0xc0);
+                if (call.callGuest(8, 0x1b6f30, 0x243e70)) // getFramePos
+                    return;
+            L243e70:
+                f[12] = 0;
+                r[4].ud[0] = sx(call.sp() + 0xd0);
+                if (call.callGuest(8, 0x1d41a0, 0x243e80)) // getCharacterVector
+                    return;
+            L243e80:
+                f[1] = word(call, call.sp() + 0xd0);
+                f[0] = word(call, call.sp() + 0xc0);
+                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                word(call, call.sp() + 0xd0) = f[0];
+                f[1] = word(call, call.sp() + 0xd4);
+                f[0] = word(call, call.sp() + 0xc4);
+                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                word(call, call.sp() + 0xd4) = f[0];
+                f[1] = word(call, call.sp() + 0xd8);
+                f[0] = word(call, call.sp() + 0xc8);
+                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                word(call, call.sp() + 0xd8) = f[0];
+                r[4].ud[0] = sx(world().dunShotEffect);
+                r[5].ud[0] = sx(call.sp() + 0xc0);
+                r[6].ud[0] = sx(call.sp() + 0xd0);
+                r[7].ud[0] = 4;
+                r[8].ud[0] = 2;
+                r[9] = {};
+                r[10] = {};
+                r[11].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x1add60, 0x243ed8)) // CSHOT_E::Set
+                    return;
+            L243ed8:
+                r[2].ud[0] = sx(world().nowWeaponHave);
+                r[4].ud[0] = sx(world().dunShotEffect);
+                r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
+                if (call.callGuest(8, 0x1ae3c0, 0x243eec)) // CSHOT_E::SetVsMonster
+                    return;
+            L243eec:
+                r[2].ud[0] = sx(world().nowWeaponHave);
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0])));
+                r[4].ud[0] = sx(world().dunShotEffect);
+                if (call.callGuest(8, 0x1ae380, 0x243f00)) // CSHOT_E::SetWepStatus
+                    return;
+            L243f00:
+                r[2].ud[0] = sx(world().nowWeaponHave);
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
+                if (call.callGuest(8, 0x1b69f0, 0x243f10)) // GetWeaponElementAttr
+                    return;
+            L243f10:
+                r[4].ud[0] = sx(world().dunShotEffect);
+                r[5] = r[2];
+                if (call.callGuest(8, 0x1ae350, 0x243f20)) // CSHOT_E::SetAttribute
+                    return;
+            L243f20:
+                r[2].ud[0] = 0x3fc00000;
+                f[1] = r[2].uw[0];
+                f[0] = r[16].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+                if (call.callGuest(8, 0x1110b0, 0x243f40)) // fptosi
+                    return;
+            L243f40:
+                r[4].ud[0] = sx(world().dunShotEffect);
+                r[5] = r[2];
+                if (call.callGuest(8, 0x1ae310, 0x243f50)) // CSHOT_E::SetDmg
+                    return;
+            L243f50:
+                r[4].ud[0] = sx(world().dunShotEffect);
+                r[5].ud[0] = 0x2d;
+                if (call.callGuest(8, 0x1ae1c0, 0x243f60)) // CSHOT_E::SetWait
+                    return;
+            L243f60:
+                f[12] = gpWord(call, -0x7c24);
+                r[4] = {};
+                if (call.callGuest(8, 0x1db9b30, 0x243f70)) // SwordDmgCheck1
+                    return;
+            }
+        L243f70:
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 0xf;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[3].uw[0];
+            }
+        }
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0xf;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L24402c;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0xf4);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x40000000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L24402c;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0xf4);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x40000000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L24402c;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L24402c;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectState = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = 0;
+            r[2].ud[0] = sx(world().dunTarget);
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 0x12;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[2].uw[0];
+            }
+            r[4].ud[0] = sx(world().dunShotEffect);
+            if (call.callGuest(8, 0x1acb30, 0x24402c)) // CSHOT_E::EndEffect
+                return;
         }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L24402c;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[2].ud[0] = sx(world().dunTarget);
-        if (r[2].ud[0] == 0)
-            goto L244020;
-        r[2].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-    L244020:
-        r[4].ud[0] = sx(world().dunShotEffect);
-        if (call.callGuest(8, 0x1acb30, 0x24402c)) // CSHOT_E::EndEffect
-            return;
     L24402c:
         f[20] = word(call, call.sp());
         call.close(0xf0, saves);
@@ -1111,147 +1119,156 @@ namespace dc::game
         call.open(0x20, saves);
         r[1].ud[0] = 0x1dc0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(btActStatus(call.ram).attackCooldown));
-        if (sd(r[3].ud[0]) > 0)
-            goto L241674;
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).attackRunning);
-        if (r[3].ud[0] != 0)
-            goto L241504;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboTimer = 0;
-        r[2].ud[0] = 0x24;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = 0;
-        r[2].ud[0] = 0x3f800000;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackScale = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectStarted = 0;
-        w.dunBattleTold = r[3].uw[0];
-        r[2].ud[0] = 0x43080000;
-        r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).motionFrame = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        r[2].ud[0] = 0x1ea0000;
-        r[4].ud[0] = 0x1ea1d20;
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, 0x156ef0, 0x2414f0)) // CObject::GetRotation
-            return;
-    L2414f0:
-        f[0] = word(call, call.sp() + 0x14);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackFacing = f[0];
-        goto L241674;
-    L241504:
-        r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
-        r[3].ud[0] = 0x24;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L241560;
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
-        if (r[3].ud[0] == 0)
-            goto L241560;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[3].ud[0] = 0x41a00000;
-        f[0] = r[3].uw[0];
+        if (sd(r[3].ud[0]) <= 0)
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L241560;
-        }
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboTimer = 0;
-    L241560:
-        r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
-        r[3].ud[0] = 0x25;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L2415bc;
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
-        if (r[3].ud[0] == 0)
-            goto L2415bc;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[3].ud[0] = 0x41a00000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2415bc;
-        }
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboTimer = 0;
-    L2415bc:
-        r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
-        r[3].ud[0] = 0x26;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L241618;
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
-        if (r[3].ud[0] == 0)
-            goto L241618;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[3].ud[0] = 0x41a00000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L241618;
-        }
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboTimer = 0;
-    L241618:
-        r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
-        r[3].ud[0] = 0x27;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L241674;
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
-        if (r[3].ud[0] == 0)
-            goto L241674;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[3].ud[0] = 0x41a00000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).attackRunning);
+            if (r[3].ud[0] == 0)
+            {
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboTimer = 0;
+                r[2].ud[0] = 0x24;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[2].uw[0];
+                r[3].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackRunning = r[3].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = 0;
+                r[2].ud[0] = 0x3f800000;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackScale = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).effectStarted = 0;
+                w.dunBattleTold = r[3].uw[0];
+                r[2].ud[0] = 0x43080000;
+                r[1].ud[0] = 0x1ea0000;
+                charaMain(call.ram).motionFrame = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboWindow = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboQueued = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).sinceAttack = 0;
+                r[2].ud[0] = 0x1ea0000;
+                r[4].ud[0] = 0x1ea1d20;
+                r[5].ud[0] = sx(call.sp() + 0x10);
+                if (call.callGuest(8, 0x156ef0, 0x2414f0)) // CObject::GetRotation
+                    return;
+            L2414f0:
+                f[0] = word(call, call.sp() + 0x14);
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackFacing = f[0];
                 goto L241674;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
+            r[3].ud[0] = 0x24;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
+                if (r[3].ud[0] != 0)
+                {
+                    r[1].ud[0] = 0x1dc0000;
+                    f[1] = btActStatus(call.ram).gauge;
+                    r[3].ud[0] = 0x41a00000;
+                    f[0] = r[3].uw[0];
+                    {
+                        const bool c = bozo::ps2f::lt(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (c)
+                            goto L241560;
+                    }
+                    r[3].ud[0] = 1;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboQueued = r[3].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboTimer = 0;
+                }
+            }
+        L241560:
+            r[1].ud[0] = 0x1dc0000;
+            r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
+            r[3].ud[0] = 0x25;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
+                if (r[3].ud[0] != 0)
+                {
+                    r[1].ud[0] = 0x1dc0000;
+                    f[1] = btActStatus(call.ram).gauge;
+                    r[3].ud[0] = 0x41a00000;
+                    f[0] = r[3].uw[0];
+                    {
+                        const bool c = bozo::ps2f::lt(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (c)
+                            goto L2415bc;
+                    }
+                    r[3].ud[0] = 1;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboQueued = r[3].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboTimer = 0;
+                }
+            }
+        L2415bc:
+            r[1].ud[0] = 0x1dc0000;
+            r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
+            r[3].ud[0] = 0x26;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
+                if (r[3].ud[0] != 0)
+                {
+                    r[1].ud[0] = 0x1dc0000;
+                    f[1] = btActStatus(call.ram).gauge;
+                    r[3].ud[0] = 0x41a00000;
+                    f[0] = r[3].uw[0];
+                    {
+                        const bool c = bozo::ps2f::lt(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (c)
+                            goto L241618;
+                    }
+                    r[3].ud[0] = 1;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboQueued = r[3].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboTimer = 0;
+                }
+            }
+        L241618:
+            r[1].ud[0] = 0x1dc0000;
+            r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
+            r[3].ud[0] = 0x27;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
+                if (r[3].ud[0] != 0)
+                {
+                    r[1].ud[0] = 0x1dc0000;
+                    f[1] = btActStatus(call.ram).gauge;
+                    r[3].ud[0] = 0x41a00000;
+                    f[0] = r[3].uw[0];
+                    {
+                        const bool c = bozo::ps2f::lt(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (c)
+                            goto L241674;
+                    }
+                    r[3].ud[0] = 1;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboQueued = r[3].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboTimer = 0;
+                }
+            }
         }
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboTimer = 0;
     L241674:
         call.close(0x20, saves);
     }
@@ -1368,18 +1385,18 @@ namespace dc::game
         if (call.callGuest(8, 0x1b1930, 0x2416c4)) // StatusErrCheck
             return;
     L2416c4:
-        if (r[2].ud[0] == 0)
-            goto L2416d0;
-        r[16].ud[0] = sx(r[16].uw[0] << 1);
-    L2416d0:
+        if (r[2].ud[0] != 0)
+        {
+            r[16].ud[0] = sx(r[16].uw[0] << 1);
+        }
         r[3].ud[0] = sx(0xffffffff);
         r[2].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
         r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L2416ec;
-        r[3].ud[0] = sx(r[2].uw[0] + 0x65);
-    L2416ec:
+        if (r[1].ud[0] != 0)
+        {
+            r[3].ud[0] = sx(r[2].uw[0] + 0x65);
+        }
         r[2].ud[0] = 0x66;
         if (r[3].ud[0] != r[2].ud[0])
             goto L2416f8;
@@ -1924,1307 +1941,1331 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x24;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L2420e8;
-        r[2].ud[0] = 0x444d0000;
-        f[0] = r[2].uw[0];
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L241ebc;
+            r[2].ud[0] = 0x444d0000;
+            f[0] = r[2].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L241ebc;
+            }
+            f[0] = gpWord(call, -0x7b5c);
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L241ebc;
+            }
+            f[0] = gpWord(call, -0x7b58);
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = f[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = 0;
+        L241ebc:
+            r[2].ud[0] = 0x24;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[2].uw[0];
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = sx(w.dunActionButton);
+            if (call.callGuest(8, 0x12b810, 0x241edc)) // CGamePad::On
+                return;
+        L241edc:
+            if (r[2].ud[0] == 0)
+            {
+                r[3].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = r[3].uw[0];
+            }
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x244);
+            f[21] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x444e0000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L241f60;
+            }
+            r[3].ud[0] = 0x339;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L241f60;
+            }
+            r[2].ud[0] = 0x42000000;
+            f[12] = r[2].uw[0];
+            r[2].ud[0] = 0x42800000;
+            f[13] = r[2].uw[0];
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e58f40;
+            r[5].ud[0] = 8;
+            if (call.callGuest(8, 0x1d6640, 0x241f60)) // CWeaponEffect::Set
+                return;
+        L241f60:
+            r[4].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = r[4].uw[0];
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[21], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L2420e8;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[21]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L2420e8;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
+            if (r[3].ud[0] == 0)
+            {
+                r[3].ud[0] = 0xe;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[3].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeSpeed = 0;
+            }
+            else
+            {
+                r[1].ud[0] = 0x1dc0000;
+                r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
+                if (r[3].ud[0] == r[4].ud[0])
+                {
+                    r[1].ud[0] = 0x1dc0000;
+                    f[1] = btActStatus(call.ram).gauge;
+                    r[2].ud[0] = 0x41c80000;
+                    f[0] = r[2].uw[0];
+                    f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).gauge = f[1];
+                    f[0] = 0;
+                    {
+                        const bool c = bozo::ps2f::le(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (!c)
+                            goto L242028;
+                    }
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).gauge = 0;
+                L242028:
+                    r[2].ud[0] = 0x25;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).attackKind = r[2].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).motion = r[2].uw[0];
+                    r[2].ud[0] = 1;
+                    w.dunBattleTold = r[2].uw[0];
+                    r[1].ud[0] = 0x1ea0000;
+                    r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+                    r[2].ud[0] = 0x2a0000;
+                    r[5].ud[0] = 0x29fd78;
+                    if (call.callGuest(8, 0x128700, 0x24205c)) // CFrame::SearchFrame
+                        return;
+                L24205c:
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).sinceAttack = 0;
+                    r[1].ud[0] = 0x1dc0000;
+                    f[12] = btActStatus(call.ram).moveX;
+                    r[1].ud[0] = 0x1dc0000;
+                    f[13] = btActStatus(call.ram).moveZ;
+                    if (call.callGuest(8, 0x11dd40, 0x24207c)) // atan2f
+                        return;
+                L24207c:
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).attackFacing = f[0];
+                    goto L2420d8;
+                }
+                r[3].ud[0] = sx(w.dunTarget);
+                if (r[3].ud[0] != 0)
+                {
+                    r[3].ud[0] = 0x12;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).motion = r[3].uw[0];
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).effectState = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackRunning = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeSpeed = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeDecay = 0;
+                r[3].ud[0] = 0xf;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackCooldown = static_cast<uint16_t>(r[3].uw[0]);
+            }
+        L2420d8:
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboQueued = 0;
         }
-        f[0] = gpWord(call, -0x7b5c);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L241ebc;
-        }
-        f[0] = gpWord(call, -0x7b58);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = f[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-    L241ebc:
-        r[2].ud[0] = 0x24;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = sx(w.dunActionButton);
-        if (call.callGuest(8, 0x12b810, 0x241edc)) // CGamePad::On
-            return;
-    L241edc:
-        if (r[2].ud[0] != 0)
-            goto L241ef0;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[3].uw[0];
-    L241ef0:
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x244);
-        f[21] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x444e0000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L241f60;
-        }
-        r[3].ud[0] = 0x339;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L241f60;
-        }
-        r[2].ud[0] = 0x42000000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x42800000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e58f40;
-        r[5].ud[0] = 8;
-        if (call.callGuest(8, 0x1d6640, 0x241f60)) // CWeaponEffect::Set
-            return;
-    L241f60:
-        r[4].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = r[4].uw[0];
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[21], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2420e8;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[21]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L2420e8;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
-        if (r[3].ud[0] != 0)
-            goto L241fd8;
-        r[3].ud[0] = 0xe;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        goto L2420d8;
-    L241fd8:
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
-        if (r[3].ud[0] != r[4].ud[0])
-            goto L24208c;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[2].ud[0] = 0x41c80000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = f[1];
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242028;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = 0;
-    L242028:
-        r[2].ud[0] = 0x25;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 1;
-        w.dunBattleTold = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fd78;
-        if (call.callGuest(8, 0x128700, 0x24205c)) // CFrame::SearchFrame
-            return;
-    L24205c:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        r[1].ud[0] = 0x1dc0000;
-        f[12] = btActStatus(call.ram).moveX;
-        r[1].ud[0] = 0x1dc0000;
-        f[13] = btActStatus(call.ram).moveZ;
-        if (call.callGuest(8, 0x11dd40, 0x24207c)) // atan2f
-            return;
-    L24207c:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackFacing = f[0];
-        goto L2420d8;
-    L24208c:
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L2420a4;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L2420a4:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-        r[3].ud[0] = 0xf;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackCooldown = static_cast<uint16_t>(r[3].uw[0]);
-    L2420d8:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
     L2420e8:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x25;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L242310;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).moveDist;
-        f[0] = 0;
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242154;
+            r[1].ud[0] = 0x1dc0000;
+            f[1] = btActStatus(call.ram).moveDist;
+            f[0] = 0;
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242154;
+            }
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+            r[1].ud[0] = 0x1dc0000;
+            f[12] = btActStatus(call.ram).attackFacing;
+            if (call.callGuest(8, 0x140810, 0x242134)) // unitRotation
+                return;
+        L242134:
+            f[12] = 0;
+            f[14] = f[12];
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+            f[13] = f[0];
+            if (call.callGuest(8, 0x128dc0, 0x242154)) // CFrame::SetRotation
+                return;
+        L242154:
+            r[3].ud[0] = 0x25;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x254);
+            f[21] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x44500000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L2421d0;
+            }
+            r[3].ud[0] = 0x341;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L2421d0;
+            }
+            r[2].ud[0] = 0x42000000;
+            f[12] = r[2].uw[0];
+            f[13] = f[12];
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e58f40;
+            r[5].ud[0] = 0xa;
+            if (call.callGuest(8, 0x1d6640, 0x2421d0)) // CWeaponEffect::Set
+                return;
+        L2421d0:
+            r[4].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = r[4].uw[0];
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[21], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242310;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[21]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242310;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
+            if (r[3].ud[0] == r[4].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                f[1] = btActStatus(call.ram).gauge;
+                r[2].ud[0] = 0x41c80000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = f[1];
+                f[0] = 0;
+                {
+                    const bool c = bozo::ps2f::le(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L24225c;
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = 0;
+            L24225c:
+                r[2].ud[0] = 0x26;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[2].uw[0];
+                r[2].ud[0] = 1;
+                w.dunBattleTold = r[2].uw[0];
+                r[1].ud[0] = 0x1ea0000;
+                r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+                r[2].ud[0] = 0x2a0000;
+                r[5].ud[0] = 0x29fd78;
+                if (call.callGuest(8, 0x128700, 0x242290)) // CFrame::SearchFrame
+                    return;
+            L242290:
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).sinceAttack = 0;
+                r[1].ud[0] = 0x1dc0000;
+                f[12] = btActStatus(call.ram).moveX;
+                r[1].ud[0] = 0x1dc0000;
+                f[13] = btActStatus(call.ram).moveZ;
+                if (call.callGuest(8, 0x11dd40, 0x2422b0)) // atan2f
+                    return;
+            L2422b0:
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackFacing = f[0];
+            }
+            else
+            {
+                r[3].ud[0] = sx(w.dunTarget);
+                if (r[3].ud[0] != 0)
+                {
+                    r[3].ud[0] = 0x12;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).motion = r[3].uw[0];
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).effectState = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackRunning = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeSpeed = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeDecay = 0;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboQueued = 0;
         }
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[1].ud[0] = 0x1dc0000;
-        f[12] = btActStatus(call.ram).attackFacing;
-        if (call.callGuest(8, 0x140810, 0x242134)) // unitRotation
-            return;
-    L242134:
-        f[12] = 0;
-        f[14] = f[12];
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        f[13] = f[0];
-        if (call.callGuest(8, 0x128dc0, 0x242154)) // CFrame::SetRotation
-            return;
-    L242154:
-        r[3].ud[0] = 0x25;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x254);
-        f[21] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x44500000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2421d0;
-        }
-        r[3].ud[0] = 0x341;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L2421d0;
-        }
-        r[2].ud[0] = 0x42000000;
-        f[12] = r[2].uw[0];
-        f[13] = f[12];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e58f40;
-        r[5].ud[0] = 0xa;
-        if (call.callGuest(8, 0x1d6640, 0x2421d0)) // CWeaponEffect::Set
-            return;
-    L2421d0:
-        r[4].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = r[4].uw[0];
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[21], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242310;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[21]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242310;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
-        if (r[3].ud[0] != r[4].ud[0])
-            goto L2422c0;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[2].ud[0] = 0x41c80000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = f[1];
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L24225c;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = 0;
-    L24225c:
-        r[2].ud[0] = 0x26;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 1;
-        w.dunBattleTold = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fd78;
-        if (call.callGuest(8, 0x128700, 0x242290)) // CFrame::SearchFrame
-            return;
-    L242290:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        r[1].ud[0] = 0x1dc0000;
-        f[12] = btActStatus(call.ram).moveX;
-        r[1].ud[0] = 0x1dc0000;
-        f[13] = btActStatus(call.ram).moveZ;
-        if (call.callGuest(8, 0x11dd40, 0x2422b0)) // atan2f
-            return;
-    L2422b0:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackFacing = f[0];
-        goto L242300;
-    L2422c0:
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L2422d8;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L2422d8:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-    L242300:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
     L242310:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x26;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L242530;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).moveDist;
-        f[0] = 0;
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L24237c;
+            r[1].ud[0] = 0x1dc0000;
+            f[1] = btActStatus(call.ram).moveDist;
+            f[0] = 0;
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L24237c;
+            }
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+            r[1].ud[0] = 0x1dc0000;
+            f[12] = btActStatus(call.ram).attackFacing;
+            if (call.callGuest(8, 0x140810, 0x24235c)) // unitRotation
+                return;
+        L24235c:
+            f[12] = 0;
+            f[14] = f[12];
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+            f[13] = f[0];
+            if (call.callGuest(8, 0x128dc0, 0x24237c)) // CFrame::SetRotation
+                return;
+        L24237c:
+            r[3].ud[0] = 0x26;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x264);
+            f[21] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x349;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L2423f0;
+            }
+            f[0] = gpWord(call, -0x7b54);
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L2423f0;
+            }
+            r[2].ud[0] = 0x42000000;
+            f[12] = r[2].uw[0];
+            r[2].ud[0] = 0x42800000;
+            f[13] = r[2].uw[0];
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e58f40;
+            r[5].ud[0] = 8;
+            if (call.callGuest(8, 0x1d6640, 0x2423f0)) // CWeaponEffect::Set
+                return;
+        L2423f0:
+            r[4].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = r[4].uw[0];
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[21], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242530;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[21]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242530;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
+            if (r[3].ud[0] == r[4].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                f[1] = btActStatus(call.ram).gauge;
+                r[2].ud[0] = 0x41c80000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = f[1];
+                f[0] = 0;
+                {
+                    const bool c = bozo::ps2f::le(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L24247c;
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = 0;
+            L24247c:
+                r[2].ud[0] = 0x27;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[2].uw[0];
+                r[2].ud[0] = 1;
+                w.dunBattleTold = r[2].uw[0];
+                r[1].ud[0] = 0x1ea0000;
+                r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+                r[2].ud[0] = 0x2a0000;
+                r[5].ud[0] = 0x29fd78;
+                if (call.callGuest(8, 0x128700, 0x2424b0)) // CFrame::SearchFrame
+                    return;
+            L2424b0:
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).sinceAttack = 0;
+                r[1].ud[0] = 0x1dc0000;
+                f[12] = btActStatus(call.ram).moveX;
+                r[1].ud[0] = 0x1dc0000;
+                f[13] = btActStatus(call.ram).moveZ;
+                if (call.callGuest(8, 0x11dd40, 0x2424d0)) // atan2f
+                    return;
+            L2424d0:
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackFacing = f[0];
+            }
+            else
+            {
+                r[3].ud[0] = sx(w.dunTarget);
+                if (r[3].ud[0] != 0)
+                {
+                    r[3].ud[0] = 0x12;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).motion = r[3].uw[0];
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).effectState = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackRunning = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeSpeed = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeDecay = 0;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboQueued = 0;
         }
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[1].ud[0] = 0x1dc0000;
-        f[12] = btActStatus(call.ram).attackFacing;
-        if (call.callGuest(8, 0x140810, 0x24235c)) // unitRotation
-            return;
-    L24235c:
-        f[12] = 0;
-        f[14] = f[12];
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        f[13] = f[0];
-        if (call.callGuest(8, 0x128dc0, 0x24237c)) // CFrame::SetRotation
-            return;
-    L24237c:
-        r[3].ud[0] = 0x26;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x264);
-        f[21] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x349;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2423f0;
-        }
-        f[0] = gpWord(call, -0x7b54);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L2423f0;
-        }
-        r[2].ud[0] = 0x42000000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x42800000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e58f40;
-        r[5].ud[0] = 8;
-        if (call.callGuest(8, 0x1d6640, 0x2423f0)) // CWeaponEffect::Set
-            return;
-    L2423f0:
-        r[4].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = r[4].uw[0];
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[21], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242530;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[21]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242530;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
-        if (r[3].ud[0] != r[4].ud[0])
-            goto L2424e0;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[2].ud[0] = 0x41c80000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = f[1];
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L24247c;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = 0;
-    L24247c:
-        r[2].ud[0] = 0x27;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 1;
-        w.dunBattleTold = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fd78;
-        if (call.callGuest(8, 0x128700, 0x2424b0)) // CFrame::SearchFrame
-            return;
-    L2424b0:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        r[1].ud[0] = 0x1dc0000;
-        f[12] = btActStatus(call.ram).moveX;
-        r[1].ud[0] = 0x1dc0000;
-        f[13] = btActStatus(call.ram).moveZ;
-        if (call.callGuest(8, 0x11dd40, 0x2424d0)) // atan2f
-            return;
-    L2424d0:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackFacing = f[0];
-        goto L242520;
-    L2424e0:
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L2424f8;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L2424f8:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-    L242520:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
     L242530:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x27;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L242730;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).moveDist;
-        f[0] = 0;
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L24259c;
+            r[1].ud[0] = 0x1dc0000;
+            f[1] = btActStatus(call.ram).moveDist;
+            f[0] = 0;
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L24259c;
+            }
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+            r[1].ud[0] = 0x1dc0000;
+            f[12] = btActStatus(call.ram).attackFacing;
+            if (call.callGuest(8, 0x140810, 0x24257c)) // unitRotation
+                return;
+        L24257c:
+            f[12] = 0;
+            f[14] = f[12];
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+            f[13] = f[0];
+            if (call.callGuest(8, 0x128dc0, 0x24259c)) // CFrame::SetRotation
+                return;
+        L24259c:
+            r[3].ud[0] = 0x27;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x274);
+            f[21] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x351;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242610;
+            }
+            f[0] = gpWord(call, -0x7b50);
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242610;
+            }
+            r[2].ud[0] = 0x42000000;
+            f[12] = r[2].uw[0];
+            f[13] = f[12];
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e58f40;
+            r[5].ud[0] = 0xa;
+            if (call.callGuest(8, 0x1d6640, 0x242610)) // CWeaponEffect::Set
+                return;
+        L242610:
+            r[4].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = r[4].uw[0];
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[21], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242730;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[21]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242730;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
+            if (r[3].ud[0] == r[4].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                f[1] = btActStatus(call.ram).gauge;
+                r[2].ud[0] = 0x41c80000;
+                f[0] = r[2].uw[0];
+                f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = f[1];
+                f[0] = 0;
+                {
+                    const bool c = bozo::ps2f::le(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L24269c;
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = 0;
+            L24269c:
+                r[2].ud[0] = 0x28;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[2].uw[0];
+                r[2].ud[0] = 1;
+                w.dunBattleTold = r[2].uw[0];
+                r[1].ud[0] = 0x1ea0000;
+                r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
+                r[2].ud[0] = 0x2a0000;
+                r[5].ud[0] = 0x29fd78;
+                if (call.callGuest(8, 0x128700, 0x2426d0)) // CFrame::SearchFrame
+                    return;
+            L2426d0:
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).sinceAttack = 0;
+            }
+            else
+            {
+                r[3].ud[0] = sx(w.dunTarget);
+                if (r[3].ud[0] != 0)
+                {
+                    r[3].ud[0] = 0x12;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).motion = r[3].uw[0];
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).effectState = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackRunning = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeSpeed = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeDecay = 0;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboQueued = 0;
         }
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[1].ud[0] = 0x1dc0000;
-        f[12] = btActStatus(call.ram).attackFacing;
-        if (call.callGuest(8, 0x140810, 0x24257c)) // unitRotation
-            return;
-    L24257c:
-        f[12] = 0;
-        f[14] = f[12];
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        f[13] = f[0];
-        if (call.callGuest(8, 0x128dc0, 0x24259c)) // CFrame::SetRotation
-            return;
-    L24259c:
-        r[3].ud[0] = 0x27;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x274);
-        f[21] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x351;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242610;
-        }
-        f[0] = gpWord(call, -0x7b50);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242610;
-        }
-        r[2].ud[0] = 0x42000000;
-        f[12] = r[2].uw[0];
-        f[13] = f[12];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e58f40;
-        r[5].ud[0] = 0xa;
-        if (call.callGuest(8, 0x1d6640, 0x242610)) // CWeaponEffect::Set
-            return;
-    L242610:
-        r[4].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = r[4].uw[0];
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[21], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242730;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[21]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242730;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboQueued);
-        if (r[3].ud[0] != r[4].ud[0])
-            goto L2426e0;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[2].ud[0] = 0x41c80000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = f[1];
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L24269c;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = 0;
-    L24269c:
-        r[2].ud[0] = 0x28;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 1;
-        w.dunBattleTold = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fd78;
-        if (call.callGuest(8, 0x128700, 0x2426d0)) // CFrame::SearchFrame
-            return;
-    L2426d0:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        goto L242720;
-    L2426e0:
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L2426f8;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L2426f8:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-    L242720:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
     L242730:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x28;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L242878;
-        f[0] = gpWord(call, -0x7b4c);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242784;
+            f[0] = gpWord(call, -0x7b4c);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242784;
+            }
+            r[3].ud[0] = 0x44590000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242784;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = 0;
+        L242784:
+            r[3].ud[0] = 0x28;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[3].ud[0] = 0x35d;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L2427e8;
+            }
+            f[0] = gpWord(call, -0x7b48);
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L2427e8;
+            }
+            r[2].ud[0] = 0x41c00000;
+            f[12] = r[2].uw[0];
+            r[2].ud[0] = 0x42000000;
+            f[13] = r[2].uw[0];
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e58f40;
+            r[5].ud[0] = 0xe;
+            if (call.callGuest(8, 0x1d6640, 0x2427e8)) // CWeaponEffect::Set
+                return;
+        L2427e8:
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x284);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242878;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242878;
+            }
+            r[3].ud[0] = sx(w.dunTarget);
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 0x12;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectState = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboQueued = 0;
         }
-        r[3].ud[0] = 0x44590000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242784;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-    L242784:
-        r[3].ud[0] = 0x28;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[3].ud[0] = 0x35d;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2427e8;
-        }
-        f[0] = gpWord(call, -0x7b48);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L2427e8;
-        }
-        r[2].ud[0] = 0x41c00000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x42000000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e58f40;
-        r[5].ud[0] = 0xe;
-        if (call.callGuest(8, 0x1d6640, 0x2427e8)) // CWeaponEffect::Set
-            return;
-    L2427e8:
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x284);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242878;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242878;
-        }
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L242840;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L242840:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
     L242878:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0xe;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L242be0;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = sx(w.dunActionButton);
-        if (call.callGuest(8, 0x12b810, 0x2428a0)) // CGamePad::On
-            return;
-    L2428a0:
-        if (r[2].ud[0] != 0)
-            goto L2428b4;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[3].uw[0];
-    L2428b4:
-        r[3].ud[0] = 0xe;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).attackScale;
-        f[0] = gpWord(call, -0x7b44);
-        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackScale = f[1];
-        r[3].ud[0] = 0x3fc00000;
-        f[0] = r[3].uw[0];
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L24293c;
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = sx(w.dunActionButton);
+            if (call.callGuest(8, 0x12b810, 0x2428a0)) // CGamePad::On
+                return;
+        L2428a0:
+            if (r[2].ud[0] == 0)
+            {
+                r[3].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = r[3].uw[0];
+            }
+            r[3].ud[0] = 0xe;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            f[1] = btActStatus(call.ram).attackScale;
+            f[0] = gpWord(call, -0x7b44);
+            f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackScale = f[1];
+            r[3].ud[0] = 0x3fc00000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L24293c;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).effectStarted);
+            if (r[3].ud[0] == 0)
+            {
+                r[2].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).effectStarted = r[2].uw[0];
+                r[2].ud[0] = 0x41700000;
+                f[12] = r[2].uw[0];
+                r[2].ud[0] = 0x3f800000;
+                f[13] = r[2].uw[0];
+                f[14] = 0;
+                r[2].ud[0] = 0x42f40000;
+                f[15] = r[2].uw[0];
+                r[2].ud[0] = 0x43500000;
+                f[16] = r[2].uw[0];
+                if (call.callGuest(8, 0x1dc1000, 0x24293c)) // setUnitAmbientAnime
+                    return;
+            }
+        L24293c:
+            r[3].ud[0] = sx(world().dunStatus);
+            r[3].ud[0] = sx(DC_FIELD(CDngStatusData, specialSkill0, call.ram, r[3].uw[0]));
+            if (r[3].ud[0] != 0)
+            {
+                r[1].ud[0] = 0x1dc0000;
+                f[1] = btActStatus(call.ram).attackScale;
+                r[3].ud[0] = 0x40200000;
+                f[0] = r[3].uw[0];
+                {
+                    const bool c = bozo::ps2f::lt(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (c)
+                        goto L2429bc;
+                }
+                r[1].ud[0] = 0x1dc0000;
+                r[4].ud[0] = sx(btActStatus(call.ram).effectStarted);
+                r[3].ud[0] = 1;
+                if (r[4].ud[0] == r[3].ud[0])
+                {
+                    r[2].ud[0] = 2;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).effectStarted = r[2].uw[0];
+                    r[2].ud[0] = 0x41700000;
+                    f[12] = r[2].uw[0];
+                    r[2].ud[0] = 0x3f800000;
+                    f[13] = r[2].uw[0];
+                    f[14] = 0;
+                    r[2].ud[0] = 0x42f40000;
+                    f[15] = r[2].uw[0];
+                    r[2].ud[0] = 0x43500000;
+                    f[16] = r[2].uw[0];
+                    if (call.callGuest(8, 0x1dc1000, 0x2429bc)) // setUnitAmbientAnime
+                        return;
+                }
+            }
+        L2429bc:
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
+            r[4].ud[0] = 1;
+            if (r[3].ud[0] == r[4].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                f[1] = btActStatus(call.ram).attackScale;
+                r[3].ud[0] = 0x3fc00000;
+                f[0] = r[3].uw[0];
+                {
+                    const bool c = bozo::ps2f::lt(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (c)
+                        goto L242bb0;
+                }
+                r[17] = {};
+                r[3].ud[0] = sx(world().dunStatus);
+                r[3].ud[0] = sx(DC_FIELD(CDngStatusData, specialSkill0, call.ram, r[3].uw[0]));
+                if (r[3].ud[0] != 0)
+                {
+                    r[3].ud[0] = 0x40200000;
+                    f[0] = r[3].uw[0];
+                    {
+                        const bool c = bozo::ps2f::lt(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (c)
+                            goto L242a28;
+                    }
+                    r[17] = r[4];
+                }
+            L242a28:
+                r[3].ud[0] = 0x40400000;
+                f[0] = r[3].uw[0];
+                {
+                    const bool c = bozo::ps2f::lt(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (c)
+                        goto L242a4c;
+                }
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackScale = r[3].uw[0];
+            L242a4c:
+                if (r[17].ud[0] == 0)
+                {
+                    r[2].ud[0] = 0xf;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).attackKind = r[2].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).motion = r[2].uw[0];
+                    r[2].ud[0] = 1;
+                    w.dunBattleTold = r[2].uw[0];
+                    r[2].ud[0] = 0x40000000;
+                    f[12] = r[2].uw[0];
+                    r[4] = {};
+                    if (call.callGuest(8, 0x1db9b30, 0x242a84)) // SwordDmgCheck1
+                        return;
+                }
+            L242a84:
+                if (r[17].ud[0] != 0)
+                {
+                    r[2].ud[0] = 0x290000;
+                    r[2].ud[0] = 0x2965e0;
+                    r[3].ud[0] = sx(call.sp() + 0xe0);
+                    lq(call.ram, r[2].uw[0], &r[2]);
+                    sq(call.ram, r[3].uw[0], &r[2]);
+                    r[4].ud[0] = sx(call.sp() + 0xd0);
+                    r[2].ud[0] = 0x1ea0000;
+                    r[5].ud[0] = 0x1ea1d30;
+                    if (call.callGuest(8, 0x121830, 0x242ab4)) // sceVu0CopyVector
+                        return;
+                L242ab4:
+                    r[4].ud[0] = sx(w.dunShotEffect);
+                    r[5].ud[0] = sx(call.sp() + 0xd0);
+                    r[6].ud[0] = sx(call.sp() + 0xe0);
+                    r[7] = {};
+                    r[8].ud[0] = sx(0xffffffff);
+                    r[9] = {};
+                    r[10] = {};
+                    r[11] = r[8];
+                    if (call.callGuest(8, 0x1add60, 0x242adc)) // CSHOT_E::Set
+                        return;
+                L242adc:
+                    r[2].ud[0] = sx(world().nowWeaponHave);
+                    r[4].ud[0] = sx(w.dunShotEffect);
+                    r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
+                    if (call.callGuest(8, 0x1ae3c0, 0x242af0)) // CSHOT_E::SetVsMonster
+                        return;
+                L242af0:
+                    r[2].ud[0] = sx(world().nowWeaponHave);
+                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0])));
+                    r[4].ud[0] = sx(w.dunShotEffect);
+                    if (call.callGuest(8, 0x1ae380, 0x242b04)) // CSHOT_E::SetWepStatus
+                        return;
+                L242b04:
+                    r[2].ud[0] = 0x3fc00000;
+                    f[1] = r[2].uw[0];
+                    f[0] = r[16].uw[0];
+                    f[0] = bozo::ps2f::fromInt(f[0]);
+                    f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+                    if (call.callGuest(8, 0x1110b0, 0x242b24)) // fptosi
+                        return;
+                L242b24:
+                    r[4].ud[0] = sx(w.dunShotEffect);
+                    r[5] = r[2];
+                    if (call.callGuest(8, 0x1ae310, 0x242b34)) // CSHOT_E::SetDmg
+                        return;
+                L242b34:
+                    r[4].ud[0] = sx(w.dunShotEffect);
+                    r[5].ud[0] = 0x2d;
+                    if (call.callGuest(8, 0x1ae1c0, 0x242b44)) // CSHOT_E::SetWait
+                        return;
+                L242b44:
+                    r[2].ud[0] = sx(world().nowWeaponHave);
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
+                    if (call.callGuest(8, 0x1b69f0, 0x242b54)) // GetWeaponElementAttr
+                        return;
+                L242b54:
+                    r[4].ud[0] = sx(w.dunShotEffect);
+                    r[5] = r[2];
+                    if (call.callGuest(8, 0x1ae350, 0x242b64)) // CSHOT_E::SetAttribute
+                        return;
+                L242b64:
+                    r[2].ud[0] = 0x40400000;
+                    f[12] = r[2].uw[0];
+                    r[4] = {};
+                    if (call.callGuest(8, 0x1db9b30, 0x242b78)) // SwordDmgCheck1
+                        return;
+                L242b78:
+                    r[2].ud[0] = 0x18;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).attackKind = r[2].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).motion = r[2].uw[0];
+                    r[2].ud[0] = 1;
+                    w.dunBattleTold = r[2].uw[0];
+                    r[4].ud[0] = 0x1a7;
+                    r[5].ud[0] = sx(0xffffffff);
+                    r[6] = {};
+                    if (call.callGuest(8, 0x15a6b0, 0x242ba8)) // SndSePlay
+                        return;
+                L242ba8:
+                    goto L242be0;
+                L242bb0:
+                    r[3].ud[0] = sx(w.dunTarget);
+                    if (r[3].ud[0] != 0)
+                    {
+                        r[3].ud[0] = 0x12;
+                        r[1].ud[0] = 0x1dc0000;
+                        btActStatus(call.ram).motion = r[3].uw[0];
+                    }
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).effectState = 0;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).motion = 0;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).attackRunning = 0;
+                }
+            }
         }
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).effectStarted);
-        if (r[3].ud[0] != 0)
-            goto L24293c;
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectStarted = r[2].uw[0];
-        r[2].ud[0] = 0x41700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x3f800000;
-        f[13] = r[2].uw[0];
-        f[14] = 0;
-        r[2].ud[0] = 0x42f40000;
-        f[15] = r[2].uw[0];
-        r[2].ud[0] = 0x43500000;
-        f[16] = r[2].uw[0];
-        if (call.callGuest(8, 0x1dc1000, 0x24293c)) // setUnitAmbientAnime
-            return;
-    L24293c:
-        r[3].ud[0] = sx(world().dunStatus);
-        r[3].ud[0] = sx(DC_FIELD(CDngStatusData, specialSkill0, call.ram, r[3].uw[0]));
-        if (r[3].ud[0] == 0)
-            goto L2429bc;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).attackScale;
-        r[3].ud[0] = 0x40200000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2429bc;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(btActStatus(call.ram).effectStarted);
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L2429bc;
-        r[2].ud[0] = 2;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectStarted = r[2].uw[0];
-        r[2].ud[0] = 0x41700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x3f800000;
-        f[13] = r[2].uw[0];
-        f[14] = 0;
-        r[2].ud[0] = 0x42f40000;
-        f[15] = r[2].uw[0];
-        r[2].ud[0] = 0x43500000;
-        f[16] = r[2].uw[0];
-        if (call.callGuest(8, 0x1dc1000, 0x2429bc)) // setUnitAmbientAnime
-            return;
-    L2429bc:
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
-        r[4].ud[0] = 1;
-        if (r[3].ud[0] != r[4].ud[0])
-            goto L242be0;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).attackScale;
-        r[3].ud[0] = 0x3fc00000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242bb0;
-        }
-        r[17] = {};
-        r[3].ud[0] = sx(world().dunStatus);
-        r[3].ud[0] = sx(DC_FIELD(CDngStatusData, specialSkill0, call.ram, r[3].uw[0]));
-        if (r[3].ud[0] == 0)
-            goto L242a28;
-        r[3].ud[0] = 0x40200000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242a28;
-        }
-        r[17] = r[4];
-    L242a28:
-        r[3].ud[0] = 0x40400000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242a4c;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackScale = r[3].uw[0];
-    L242a4c:
-        if (r[17].ud[0] != 0)
-            goto L242a84;
-        r[2].ud[0] = 0xf;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 1;
-        w.dunBattleTold = r[2].uw[0];
-        r[2].ud[0] = 0x40000000;
-        f[12] = r[2].uw[0];
-        r[4] = {};
-        if (call.callGuest(8, 0x1db9b30, 0x242a84)) // SwordDmgCheck1
-            return;
-    L242a84:
-        if (r[17].ud[0] == 0)
-            goto L242be0;
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x2965e0;
-        r[3].ud[0] = sx(call.sp() + 0xe0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x242ab4)) // sceVu0CopyVector
-            return;
-    L242ab4:
-        r[4].ud[0] = sx(w.dunShotEffect);
-        r[5].ud[0] = sx(call.sp() + 0xd0);
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7] = {};
-        r[8].ud[0] = sx(0xffffffff);
-        r[9] = {};
-        r[10] = {};
-        r[11] = r[8];
-        if (call.callGuest(8, 0x1add60, 0x242adc)) // CSHOT_E::Set
-            return;
-    L242adc:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = sx(w.dunShotEffect);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x1c);
-        if (call.callGuest(8, 0x1ae3c0, 0x242af0)) // CSHOT_E::SetVsMonster
-            return;
-    L242af0:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0])));
-        r[4].ud[0] = sx(w.dunShotEffect);
-        if (call.callGuest(8, 0x1ae380, 0x242b04)) // CSHOT_E::SetWepStatus
-            return;
-    L242b04:
-        r[2].ud[0] = 0x3fc00000;
-        f[1] = r[2].uw[0];
-        f[0] = r[16].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x242b24)) // fptosi
-            return;
-    L242b24:
-        r[4].ud[0] = sx(w.dunShotEffect);
-        r[5] = r[2];
-        if (call.callGuest(8, 0x1ae310, 0x242b34)) // CSHOT_E::SetDmg
-            return;
-    L242b34:
-        r[4].ud[0] = sx(w.dunShotEffect);
-        r[5].ud[0] = 0x2d;
-        if (call.callGuest(8, 0x1ae1c0, 0x242b44)) // CSHOT_E::SetWait
-            return;
-    L242b44:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
-        if (call.callGuest(8, 0x1b69f0, 0x242b54)) // GetWeaponElementAttr
-            return;
-    L242b54:
-        r[4].ud[0] = sx(w.dunShotEffect);
-        r[5] = r[2];
-        if (call.callGuest(8, 0x1ae350, 0x242b64)) // CSHOT_E::SetAttribute
-            return;
-    L242b64:
-        r[2].ud[0] = 0x40400000;
-        f[12] = r[2].uw[0];
-        r[4] = {};
-        if (call.callGuest(8, 0x1db9b30, 0x242b78)) // SwordDmgCheck1
-            return;
-    L242b78:
-        r[2].ud[0] = 0x18;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 1;
-        w.dunBattleTold = r[2].uw[0];
-        r[4].ud[0] = 0x1a7;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6] = {};
-        if (call.callGuest(8, 0x15a6b0, 0x242ba8)) // SndSePlay
-            return;
-    L242ba8:
-        goto L242be0;
-    L242bb0:
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L242bc8;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L242bc8:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
     L242be0:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x18;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L242d00;
-        r[3].ud[0] = 0x44340000;
-        f[0] = r[3].uw[0];
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242c48;
+            r[3].ud[0] = 0x44340000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242c48;
+            }
+            f[0] = gpWord(call, -0x7b3c);
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242c48;
+            }
+            r[2].ud[0] = 0x41e00000;
+            f[12] = r[2].uw[0];
+            r[2].ud[0] = 0x41800000;
+            f[13] = r[2].uw[0];
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e58f40;
+            r[5].ud[0] = 0x1e;
+            if (call.callGuest(8, 0x1d6640, 0x242c48)) // CWeaponEffect::Set
+                return;
+        L242c48:
+            r[3].ud[0] = 0x1770;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackGuard = r[3].uw[0];
+            r[3].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackProtect = r[3].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).padOn = static_cast<uint16_t>(0);
+            r[3].ud[0] = 0x18;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x184);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242d00;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242d00;
+            }
+            r[3].ud[0] = sx(w.dunTarget);
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 0x12;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectState = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackGuard = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackProtect = 0;
+            r[3].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).padOn = static_cast<uint16_t>(r[3].uw[0]);
         }
-        f[0] = gpWord(call, -0x7b3c);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242c48;
-        }
-        r[2].ud[0] = 0x41e00000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x41800000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e58f40;
-        r[5].ud[0] = 0x1e;
-        if (call.callGuest(8, 0x1d6640, 0x242c48)) // CWeaponEffect::Set
-            return;
-    L242c48:
-        r[3].ud[0] = 0x1770;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackGuard = r[3].uw[0];
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackProtect = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).padOn = static_cast<uint16_t>(0);
-        r[3].ud[0] = 0x18;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x184);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242d00;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242d00;
-        }
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L242ccc;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L242ccc:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackGuard = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackProtect = 0;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).padOn = static_cast<uint16_t>(r[3].uw[0]);
     L242d00:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0xf;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L242e84;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[3].ud[0] = 0x1770;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackGuard = r[3].uw[0];
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackProtect = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).padOn = static_cast<uint16_t>(0);
-        r[3].ud[0] = 0x433b0000;
-        f[0] = r[3].uw[0];
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242e18;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[3].ud[0] = 0x1770;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackGuard = r[3].uw[0];
+            r[3].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackProtect = r[3].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).padOn = static_cast<uint16_t>(0);
+            r[3].ud[0] = 0x433b0000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242e18;
+            }
+            r[3].ud[0] = 0x433c0000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242e18;
+            }
+            r[4].ud[0] = sx(call.sp() + 0xf0);
+            r[2].ud[0] = 0x1ea0000;
+            r[5].ud[0] = 0x1ea1d30;
+            if (call.callGuest(8, 0x121830, 0x242d88)) // sceVu0CopyVector
+                return;
+        L242d88:
+            f[12] = 0;
+            r[4].ud[0] = sx(call.sp() + 0x100);
+            if (call.callGuest(8, 0x1d41a0, 0x242d98)) // getCharacterVector
+                return;
+        L242d98:
+            r[2].ud[0] = 0x41800000;
+            f[12] = r[2].uw[0];
+            r[4].ud[0] = sx(call.sp() + 0x100);
+            r[5] = r[4];
+            if (call.callGuest(8, 0x122118, 0x242db0)) // sceVu0ScaleVectorXYZ
+                return;
+        L242db0:
+            f[1] = word(call, call.sp() + 0x100);
+            f[0] = word(call, call.sp() + 0xf0);
+            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+            word(call, call.sp() + 0x100) = f[0];
+            f[0] = word(call, call.sp() + 0xf4);
+            word(call, call.sp() + 0x104) = f[0];
+            f[1] = word(call, call.sp() + 0x108);
+            f[0] = word(call, call.sp() + 0xf8);
+            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+            word(call, call.sp() + 0x108) = f[0];
+            r[2].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).jumping = r[2].uw[0];
+            r[2].ud[0] = 0x42200000;
+            f[13] = r[2].uw[0];
+            r[2].ud[0] = 0x1dc0000;
+            r[4].ud[0] = 0x1dc44b0;
+            r[5].ud[0] = sx(call.sp() + 0xf0);
+            r[6].ud[0] = sx(call.sp() + 0x100);
+            f[12] = gpWord(call, -0x7f80);
+            if (call.callGuest(8, 0x1d4080, 0x242e08)) // ParabolicInitialVector
+                return;
+        L242e08:
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).jumpVelZ = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).jumpVelX = 0;
+        L242e18:
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[4].uw[0] + 0xf4);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242e84;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242e84;
+            }
+            r[3].ud[0] = 0x10;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackKind = r[3].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[3].ud[0] = 1;
+            w.dunBattleTold = r[3].uw[0];
+            f[0] = word(call, r[4].uw[0] + 0x100);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            r[1].ud[0] = 0x1ea0000;
+            charaMain(call.ram).motionFrame = f[0];
         }
-        r[3].ud[0] = 0x433c0000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242e18;
-        }
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x242d88)) // sceVu0CopyVector
-            return;
-    L242d88:
-        f[12] = 0;
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        if (call.callGuest(8, 0x1d41a0, 0x242d98)) // getCharacterVector
-            return;
-    L242d98:
-        r[2].ud[0] = 0x41800000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x122118, 0x242db0)) // sceVu0ScaleVectorXYZ
-            return;
-    L242db0:
-        f[1] = word(call, call.sp() + 0x100);
-        f[0] = word(call, call.sp() + 0xf0);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, call.sp() + 0x100) = f[0];
-        f[0] = word(call, call.sp() + 0xf4);
-        word(call, call.sp() + 0x104) = f[0];
-        f[1] = word(call, call.sp() + 0x108);
-        f[0] = word(call, call.sp() + 0xf8);
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, call.sp() + 0x108) = f[0];
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).jumping = r[2].uw[0];
-        r[2].ud[0] = 0x42200000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc44b0;
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        r[6].ud[0] = sx(call.sp() + 0x100);
-        f[12] = gpWord(call, -0x7f80);
-        if (call.callGuest(8, 0x1d4080, 0x242e08)) // ParabolicInitialVector
-            return;
-    L242e08:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).jumpVelZ = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).jumpVelX = 0;
-    L242e18:
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[4].uw[0] + 0xf4);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242e84;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242e84;
-        }
-        r[3].ud[0] = 0x10;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[3].ud[0] = 1;
-        w.dunBattleTold = r[3].uw[0];
-        f[0] = word(call, r[4].uw[0] + 0x100);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).motionFrame = f[0];
     L242e84:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x10;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L242f20;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).jumpVelY;
-        f[0] = gpWord(call, -0x7b38);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242f20;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            f[1] = btActStatus(call.ram).jumpVelY;
+            f[0] = gpWord(call, -0x7b38);
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242f20;
+            }
+            r[2].ud[0] = 3;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackKind = r[2].uw[0];
+            r[2].ud[0] = 1;
+            w.dunBattleTold = r[2].uw[0];
+            r[2].ud[0] = 0x41800000;
+            f[12] = r[2].uw[0];
+            r[2].ud[0] = 0x42800000;
+            f[13] = r[2].uw[0];
+            r[2].ud[0] = 0x1e60000;
+            r[4].ud[0] = 0x1e58f40;
+            r[5].ud[0] = 0x14;
+            if (call.callGuest(8, 0x1d6640, 0x242ef4)) // CWeaponEffect::Set
+                return;
+        L242ef4:
+            r[1].ud[0] = 0x1ea0000;
+            r[2].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[2].uw[0] + 0x30);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            r[1].ud[0] = 0x1ea0000;
+            charaMain(call.ram).motionFrame = f[0];
+            r[4].ud[0] = 0x1a6;
+            r[5].ud[0] = sx(0xffffffff);
+            r[6] = {};
+            if (call.callGuest(8, 0x15a6b0, 0x242f20)) // SndSePlay
+                return;
         }
-        r[2].ud[0] = 3;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[2].ud[0] = 1;
-        w.dunBattleTold = r[2].uw[0];
-        r[2].ud[0] = 0x41800000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x42800000;
-        f[13] = r[2].uw[0];
-        r[2].ud[0] = 0x1e60000;
-        r[4].ud[0] = 0x1e58f40;
-        r[5].ud[0] = 0x14;
-        if (call.callGuest(8, 0x1d6640, 0x242ef4)) // CWeaponEffect::Set
-            return;
-    L242ef4:
-        r[1].ud[0] = 0x1ea0000;
-        r[2].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[2].uw[0] + 0x30);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).motionFrame = f[0];
-        r[4].ud[0] = 0x1a6;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6] = {};
-        if (call.callGuest(8, 0x15a6b0, 0x242f20)) // SndSePlay
-            return;
     L242f20:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 3;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L242fa0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[4].uw[0] + 0x34);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L242fa0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[4].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[4].uw[0] + 0x34);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L242fa0;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L242fa0;
+            }
+            r[3].ud[0] = 0x19;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackKind = r[3].uw[0];
+            r[3].ud[0] = 1;
+            w.dunBattleTold = r[3].uw[0];
+            f[0] = word(call, r[4].uw[0] + 0x190);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            r[1].ud[0] = 0x1ea0000;
+            charaMain(call.ram).motionFrame = f[0];
         }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L242fa0;
-        }
-        r[3].ud[0] = 0x19;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[3].uw[0];
-        r[3].ud[0] = 1;
-        w.dunBattleTold = r[3].uw[0];
-        f[0] = word(call, r[4].uw[0] + 0x190);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).motionFrame = f[0];
     L242fa0:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x19;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L243014;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).groundGap;
-        r[3].ud[0] = 0x40000000;
-        f[0] = r[3].uw[0];
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L243014;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            f[1] = btActStatus(call.ram).groundGap;
+            r[3].ud[0] = 0x40000000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[1], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L243014;
+            }
+            r[3].ud[0] = 0x11;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackKind = r[3].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).jumping = 0;
+            r[3].ud[0] = 1;
+            w.dunBattleTold = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x110);
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            r[1].ud[0] = 0x1ea0000;
+            charaMain(call.ram).motionFrame = f[0];
         }
-        r[3].ud[0] = 0x11;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).jumping = 0;
-        r[3].ud[0] = 1;
-        w.dunBattleTold = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x110);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).motionFrame = f[0];
     L243014:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x11;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L2430bc;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x114);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2430bc;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x114);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L2430bc;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L2430bc;
+            }
+            r[3].ud[0] = sx(w.dunTarget);
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 0x12;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectState = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackGuard = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackProtect = 0;
+            r[3].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).padOn = static_cast<uint16_t>(r[3].uw[0]);
         }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L2430bc;
-        }
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L243088;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L243088:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackGuard = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackProtect = 0;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).padOn = static_cast<uint16_t>(r[3].uw[0]);
     L2430bc:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
@@ -3255,98 +3296,103 @@ namespace dc::game
         call.open(0x20, saves);
         r[1].ud[0] = 0x1dc0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(btActStatus(call.ram).attackCooldown));
-        if (sd(r[3].ud[0]) > 0)
-            goto L243250;
-        r[3].ud[0] = sx(world().dunStatus);
-        r[5].ud[0] = 1;
-        DC_FIELD(CDngStatusData, specialSkill4, call.ram, r[3].uw[0]) = r[5].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).attackRunning);
-        if (r[3].ud[0] != 0)
-            goto L24319c;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboTimer = 0;
-        r[2].ud[0] = 0x25;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = r[5].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = 0;
-        r[2].ud[0] = 0x3f800000;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackScale = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectStarted = 0;
-        w.dunBattleTold = r[5].uw[0];
-        r[2].ud[0] = 0x43080000;
-        r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).motionFrame = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        r[2].ud[0] = 0x1ea0000;
-        r[4].ud[0] = 0x1ea1d20;
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, 0x156ef0, 0x243188)) // CObject::GetRotation
-            return;
-    L243188:
-        f[0] = word(call, call.sp() + 0x14);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackFacing = f[0];
-        goto L243250;
-    L24319c:
-        r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
-        r[3].ud[0] = 0x25;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L2431f4;
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
-        if (r[3].ud[0] == 0)
-            goto L2431f4;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[3].ud[0] = 0x42200000;
-        f[0] = r[3].uw[0];
+        if (sd(r[3].ud[0]) <= 0)
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2431f4;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = r[5].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboTimer = 0;
-    L2431f4:
-        r[1].ud[0] = 0x1dc0000;
-        r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
-        r[3].ud[0] = 0x26;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L243250;
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
-        if (r[3].ud[0] == 0)
-            goto L243250;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[3].ud[0] = 0x42200000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
+            r[3].ud[0] = sx(world().dunStatus);
+            r[5].ud[0] = 1;
+            DC_FIELD(CDngStatusData, specialSkill4, call.ram, r[3].uw[0]) = r[5].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).attackRunning);
+            if (r[3].ud[0] == 0)
+            {
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboTimer = 0;
+                r[2].ud[0] = 0x25;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackRunning = r[5].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = 0;
+                r[2].ud[0] = 0x3f800000;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackScale = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).effectStarted = 0;
+                w.dunBattleTold = r[5].uw[0];
+                r[2].ud[0] = 0x43080000;
+                r[1].ud[0] = 0x1ea0000;
+                charaMain(call.ram).motionFrame = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboWindow = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).comboQueued = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).sinceAttack = 0;
+                r[2].ud[0] = 0x1ea0000;
+                r[4].ud[0] = 0x1ea1d20;
+                r[5].ud[0] = sx(call.sp() + 0x10);
+                if (call.callGuest(8, 0x156ef0, 0x243188)) // CObject::GetRotation
+                    return;
+            L243188:
+                f[0] = word(call, call.sp() + 0x14);
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackFacing = f[0];
                 goto L243250;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
+            r[3].ud[0] = 0x25;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
+                if (r[3].ud[0] != 0)
+                {
+                    r[1].ud[0] = 0x1dc0000;
+                    f[1] = btActStatus(call.ram).gauge;
+                    r[3].ud[0] = 0x42200000;
+                    f[0] = r[3].uw[0];
+                    {
+                        const bool c = bozo::ps2f::lt(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (c)
+                            goto L2431f4;
+                    }
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboQueued = r[5].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboTimer = 0;
+                }
+            }
+        L2431f4:
+            r[1].ud[0] = 0x1dc0000;
+            r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
+            r[3].ud[0] = 0x26;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[1].ud[0] = 0x1dc0000;
+                r[3].ud[0] = sx(btActStatus(call.ram).comboWindow);
+                if (r[3].ud[0] != 0)
+                {
+                    r[1].ud[0] = 0x1dc0000;
+                    f[1] = btActStatus(call.ram).gauge;
+                    r[3].ud[0] = 0x42200000;
+                    f[0] = r[3].uw[0];
+                    {
+                        const bool c = bozo::ps2f::lt(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (c)
+                            goto L243250;
+                    }
+                    r[3].ud[0] = 1;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboQueued = r[3].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboTimer = 0;
+                }
+            }
         }
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboTimer = 0;
     L243250:
         call.close(0x20, saves);
     }
@@ -3367,54 +3413,55 @@ namespace dc::game
         call.open(0x20, saves);
         r[1].ud[0] = 0x1dc0000;
         r[3].ud[0] = sx(btActStatus(call.ram).attackRunning);
-        if (r[3].ud[0] != 0)
-            goto L244118;
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[3].ud[0] = 0x42c80000;
-        f[0] = r[3].uw[0];
+        if (r[3].ud[0] == 0)
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L244110;
+            r[1].ud[0] = 0x1dc0000;
+            f[1] = btActStatus(call.ram).gauge;
+            r[3].ud[0] = 0x42c80000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L244110;
+            }
+            r[2].ud[0] = 0x24;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackKind = r[2].uw[0];
+            r[3].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = r[3].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).buttonReleased = 0;
+            r[2].ud[0] = 0x3f800000;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackScale = r[2].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).gauge = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectStarted = 0;
+            w.dunBattleTold = r[3].uw[0];
+            r[2].ud[0] = 0x43080000;
+            r[1].ud[0] = 0x1ea0000;
+            charaMain(call.ram).motionFrame = r[2].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboQueued = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).sinceAttack = 0;
+            r[2].ud[0] = 0x1ea0000;
+            r[4].ud[0] = 0x1ea1d20;
+            r[5].ud[0] = sx(call.sp() + 0x10);
+            if (call.callGuest(8, 0x156ef0, 0x244104)) // CObject::GetRotation
+                return;
+        L244104:
+            f[0] = word(call, call.sp() + 0x14);
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackFacing = f[0];
+        L244110:
+            goto L244118;
         }
-        r[2].ud[0] = 0x24;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = 0;
-        r[2].ud[0] = 0x3f800000;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackScale = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectStarted = 0;
-        w.dunBattleTold = r[3].uw[0];
-        r[2].ud[0] = 0x43080000;
-        r[1].ud[0] = 0x1ea0000;
-        charaMain(call.ram).motionFrame = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        r[2].ud[0] = 0x1ea0000;
-        r[4].ud[0] = 0x1ea1d20;
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, 0x156ef0, 0x244104)) // CObject::GetRotation
-            return;
-    L244104:
-        f[0] = word(call, call.sp() + 0x14);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackFacing = f[0];
-    L244110:
-        goto L244118;
     L244118:
         call.close(0x20, saves);
     }
@@ -3476,18 +3523,18 @@ namespace dc::game
         if (call.callGuest(8, 0x1b1930, 0x244160)) // StatusErrCheck
             return;
     L244160:
-        if (r[2].ud[0] == 0)
-            goto L24416c;
-        r[16].ud[0] = sx(r[16].uw[0] << 1);
-    L24416c:
+        if (r[2].ud[0] != 0)
+        {
+            r[16].ud[0] = sx(r[16].uw[0] << 1);
+        }
         r[3].ud[0] = sx(0xffffffff);
         r[2].ud[0] = sx(world().nowWeaponHave);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
         r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L244188;
-        r[3].ud[0] = sx(r[2].uw[0] + 0x65);
-    L244188:
+        if (r[1].ud[0] != 0)
+        {
+            r[3].ud[0] = sx(r[2].uw[0] + 0x65);
+        }
         r[2].ud[0] = 0x66;
         if (r[3].ud[0] != r[2].ud[0])
             goto L244194;
@@ -3894,284 +3941,291 @@ namespace dc::game
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0x24;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L2448a4;
-        r[2].ud[0] = 0x42bd0000;
-        f[0] = r[2].uw[0];
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L244758;
+            r[2].ud[0] = 0x42bd0000;
+            f[0] = r[2].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L244758;
+            }
+            r[2].ud[0] = 0x42be0000;
+            f[0] = r[2].uw[0];
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L244758;
+            }
+            r[2].ud[0] = 0x3e800000;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = r[2].uw[0];
+            f[0] = gpWord(call, -0x7bec);
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = f[0];
+        L244758:
+            r[2].ud[0] = 0x24;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[2].uw[0];
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = sx(w.dunActionButton);
+            if (call.callGuest(8, 0x12b810, 0x244778)) // CGamePad::On
+                return;
+        L244778:
+            if (r[2].ud[0] == 0)
+            {
+                r[3].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = r[3].uw[0];
+            }
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0x244);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = r[3].uw[0];
+            r[3].ud[0] = 0x42be0000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L244824;
+            }
+            r[3].ud[0] = 0x42bf0000;
+            f[0] = r[3].uw[0];
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L244824;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
+            if (r[3].ud[0] == 0)
+            {
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = 0;
+                r[3].ud[0] = 0xd;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[3].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeSpeed = 0;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).lungeDecay = 0;
+                goto L244b08;
+            }
+        L244824:
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L2448a4;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L2448a4;
+            }
+            r[3].ud[0] = sx(w.dunTarget);
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 0x12;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectState = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeSpeed = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).lungeDecay = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboWindow = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).comboQueued = 0;
         }
-        r[2].ud[0] = 0x42be0000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L244758;
-        }
-        r[2].ud[0] = 0x3e800000;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = r[2].uw[0];
-        f[0] = gpWord(call, -0x7bec);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = f[0];
-    L244758:
-        r[2].ud[0] = 0x24;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = sx(w.dunActionButton);
-        if (call.callGuest(8, 0x12b810, 0x244778)) // CGamePad::On
-            return;
-    L244778:
-        if (r[2].ud[0] != 0)
-            goto L24478c;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[3].uw[0];
-    L24478c:
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0x244);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = r[3].uw[0];
-        r[3].ud[0] = 0x42be0000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L244824;
-        }
-        r[3].ud[0] = 0x42bf0000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L244824;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
-        if (r[3].ud[0] != 0)
-            goto L244824;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = 0;
-        r[3].ud[0] = 0xd;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-        goto L244b08;
-    L244824:
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L2448a4;
-        }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L2448a4;
-        }
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L24486c;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-    L24486c:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
     L2448a4:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0xd;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L244a58;
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(btActStatus(call.ram).buttonReleased);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
-        r[2].ud[0] = sd(r[3].ud[0]) < 45 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L244924;
-        r[2].ud[0] = 0x2d;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L244918;
-        r[2].ud[0] = 0x3f800000;
-        f[13] = r[2].uw[0];
-        f[14] = 0;
-        r[2].ud[0] = 0x43500000;
-        f[16] = r[2].uw[0];
-        r[2].ud[0] = 0x41700000;
-        f[12] = r[2].uw[0];
-        r[2].ud[0] = 0x42f40000;
-        f[15] = r[2].uw[0];
-        if (call.callGuest(8, 0x1dc1000, 0x244918)) // setUnitAmbientAnime
-            return;
-    L244918:
-        r[2].ud[0] = 0x2e;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = r[2].uw[0];
-    L244924:
-        r[2].ud[0] = 0xd;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[2].uw[0];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = sx(w.dunActionButton);
-        if (call.callGuest(8, 0x12b810, 0x244944)) // CGamePad::On
-            return;
-    L244944:
-        if (r[2].ud[0] != 0)
-            goto L244a58;
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(btActStatus(call.ram).buttonReleased);
-        r[1].ud[0] = sd(r[2].ud[0]) < 45 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L2449f4;
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).buttonReleased = 0;
-        r[2].ud[0] = 0x3f800000;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackScale = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        f[1] = btActStatus(call.ram).gauge;
-        r[2].ud[0] = 0x41700000;
-        f[0] = r[2].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = f[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectStarted = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0;
-        r[2].ud[0] = 0x1ea0000;
-        r[4].ud[0] = 0x1ea1d20;
-        r[5].ud[0] = sx(call.sp() + 0xd0);
-        if (call.callGuest(8, 0x156ef0, 0x2449d4)) // CObject::GetRotation
-            return;
-    L2449d4:
-        f[0] = word(call, call.sp() + 0xd4);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackFacing = f[0];
-        r[3].ud[0] = 0x24;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[3].uw[0];
-        goto L244a58;
-    L2449f4:
-        r[2].ud[0] = 0xe;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gauge = 0;
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackGuard = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackProtect = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).padOn = static_cast<uint16_t>(0);
-        r[2].ud[0] = 0x3e7;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackGuard = r[2].uw[0];
-        r[2].ud[0] = 0x40000000;
-        f[12] = r[2].uw[0];
-        r[4] = {};
-        if (call.callGuest(8, 0x1db9b30, 0x244a44)) // SwordDmgCheck1
-            return;
-    L244a44:
-        r[4].ud[0] = 0x108;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6] = {};
-        if (call.callGuest(8, 0x15a6b0, 0x244a58)) // SndSePlay
-            return;
+        if (r[4].ud[0] == r[3].ud[0])
+        {
+            r[1].ud[0] = 0x1dc0000;
+            r[2].ud[0] = sx(btActStatus(call.ram).buttonReleased);
+            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).buttonReleased = r[2].uw[0];
+            r[1].ud[0] = 0x1dc0000;
+            r[3].ud[0] = sx(btActStatus(call.ram).buttonReleased);
+            r[2].ud[0] = sd(r[3].ud[0]) < 45 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = 0x2d;
+                if (r[3].ud[0] == r[2].ud[0])
+                {
+                    r[2].ud[0] = 0x3f800000;
+                    f[13] = r[2].uw[0];
+                    f[14] = 0;
+                    r[2].ud[0] = 0x43500000;
+                    f[16] = r[2].uw[0];
+                    r[2].ud[0] = 0x41700000;
+                    f[12] = r[2].uw[0];
+                    r[2].ud[0] = 0x42f40000;
+                    f[15] = r[2].uw[0];
+                    if (call.callGuest(8, 0x1dc1000, 0x244918)) // setUnitAmbientAnime
+                        return;
+                }
+            L244918:
+                r[2].ud[0] = 0x2e;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).buttonReleased = r[2].uw[0];
+            }
+            r[2].ud[0] = 0xd;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[2].uw[0];
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = 0x1cbc540;
+            r[5].ud[0] = sx(w.dunActionButton);
+            if (call.callGuest(8, 0x12b810, 0x244944)) // CGamePad::On
+                return;
+        L244944:
+            if (r[2].ud[0] == 0)
+            {
+                r[1].ud[0] = 0x1dc0000;
+                r[2].ud[0] = sx(btActStatus(call.ram).buttonReleased);
+                r[1].ud[0] = sd(r[2].ud[0]) < 45 ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[2].ud[0] = 1;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).attackRunning = r[2].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).buttonReleased = 0;
+                    r[2].ud[0] = 0x3f800000;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).attackScale = r[2].uw[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    f[1] = btActStatus(call.ram).gauge;
+                    r[2].ud[0] = 0x41700000;
+                    f[0] = r[2].uw[0];
+                    f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).gauge = f[0];
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).effectStarted = 0;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboWindow = 0;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).comboQueued = 0;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).sinceAttack = 0;
+                    r[2].ud[0] = 0x1ea0000;
+                    r[4].ud[0] = 0x1ea1d20;
+                    r[5].ud[0] = sx(call.sp() + 0xd0);
+                    if (call.callGuest(8, 0x156ef0, 0x2449d4)) // CObject::GetRotation
+                        return;
+                L2449d4:
+                    f[0] = word(call, call.sp() + 0xd4);
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).attackFacing = f[0];
+                    r[3].ud[0] = 0x24;
+                    r[1].ud[0] = 0x1dc0000;
+                    btActStatus(call.ram).attackKind = r[3].uw[0];
+                    goto L244a58;
+                }
+                r[2].ud[0] = 0xe;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackKind = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).gauge = 0;
+                r[2].ud[0] = 1;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackGuard = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackProtect = r[2].uw[0];
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).padOn = static_cast<uint16_t>(0);
+                r[2].ud[0] = 0x3e7;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).attackGuard = r[2].uw[0];
+                r[2].ud[0] = 0x40000000;
+                f[12] = r[2].uw[0];
+                r[4] = {};
+                if (call.callGuest(8, 0x1db9b30, 0x244a44)) // SwordDmgCheck1
+                    return;
+            L244a44:
+                r[4].ud[0] = 0x108;
+                r[5].ud[0] = sx(0xffffffff);
+                r[6] = {};
+                if (call.callGuest(8, 0x15a6b0, 0x244a58)) // SndSePlay
+                    return;
+            }
+        }
     L244a58:
         r[1].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(btActStatus(call.ram).attackKind);
         r[3].ud[0] = 0xe;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L244b08;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        r[3].ud[0] = sx(charaMain(call.ram).keyData);
-        f[0] = word(call, r[3].uw[0] + 0xe4);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+        if (r[4].ud[0] == r[3].ud[0])
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L244b08;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = r[3].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            r[3].ud[0] = sx(charaMain(call.ram).keyData);
+            f[0] = word(call, r[3].uw[0] + 0xe4);
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            r[3].ud[0] = 0x3f800000;
+            f[0] = r[3].uw[0];
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L244b08;
+            }
+            {
+                const bool c = bozo::ps2f::le(f[20], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L244b08;
+            }
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).effectState = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).motion = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackRunning = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackGuard = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackProtect = 0;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).attackGuard = 0;
+            r[3].ud[0] = 1;
+            r[1].ud[0] = 0x1dc0000;
+            btActStatus(call.ram).padOn = static_cast<uint16_t>(r[3].uw[0]);
+            r[3].ud[0] = sx(w.dunTarget);
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 0x12;
+                r[1].ud[0] = 0x1dc0000;
+                btActStatus(call.ram).motion = r[3].uw[0];
+            }
         }
-        {
-            const bool c = bozo::ps2f::le(f[20], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L244b08;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectState = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackGuard = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackProtect = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackGuard = 0;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).padOn = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = sx(w.dunTarget);
-        if (r[3].ud[0] == 0)
-            goto L244b08;
-        r[3].ud[0] = 0x12;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = r[3].uw[0];
     L244b08:
         f[20] = word(call, call.sp());
         call.close(0xe0, saves);
@@ -4246,12 +4300,12 @@ namespace dc::game
     DC_ROUTINE(0x2412e0, "GetFishFileName__Fi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        if (sd(r[4].ud[0]) < 0)
-            goto L2412f4;
-        r[2].ud[0] = sd(r[4].ud[0]) < 18 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L241300;
-    L2412f4:
+        if (sd(r[4].ud[0]) >= 0)
+        {
+            r[2].ud[0] = sd(r[4].ud[0]) < 18 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+                goto L241300;
+        }
         r[2] = {};
         goto L241318;
     L241300:

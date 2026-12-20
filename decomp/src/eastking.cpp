@@ -94,138 +94,148 @@ namespace dc::game
             return;
     textures:
         r[2].ud[0] = sx(world().eastKing.frames);
-        if (static_cast<int64_t>(r[2].ud[0]) < 65)
-            goto end;
-        r[2].ud[0] = sh(world().eastKingMsg.level);
-        r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto end;
-        r[2].ud[0] = sh(world().eastKing.ready);
-        if (r[2].ud[0] == 0)
-            goto end;
-        world().eastKing.state = 2;
-        world().eastKing.frames = 0;
-        r[2].ud[0] = 1;
-        world().eastKingMsg.shown = 1;
-        goto end;
-    state1:
-        r[3].ud[0] = sx(world().eastKing.frames);
-        r[2].ud[0] = 0x32;
-        if (r[3].ud[0] == 0x32)
-            if (call.callGuest(8, 0x159ba0, 0x2330d8)) // SndBgmStop
-                return;
-    stopped:
-        r[3].ud[0] = sx(world().eastKing.frames);
-        r[2].ud[0] = 0x3a;
-        if (r[3].ud[0] != 0x3a)
-            goto loaded;
-        if (call.callGuest(8, 0x13ecc0, 0x2330f4)) // StartReadBG
-            return;
-    started:
-        r[4].ud[0] = sh(world().eastKingPrevBgm);
-        r[5].ud[0] = sx(world().eastKingBgmBuffer);
-        r[6].ud[0] = sx(call.sp() + 0x2c);
-        if (call.callGuest(8, 0x1599f0, 0x233108)) // SndBgmLoadBG
-            return;
-    loaded:
-        world().eastKing.frames += 1;
-        r[2].ud[0] = sx(world().eastKing.frames);
-        r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 65 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto end;
-        if (call.callGuest(8, 0x159ab0, 0x233138)) // SndBgmSyncBG
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
-            goto end;
-        r[16].ud[0] = 1;
-        r[5].ud[0] = sh(world().eastKingBgmVol);
-        r[4].ud[0] = 0x3c;
-        r[6] = {};
-        if (call.callGuest(8, 0x159e40, 0x233158)) // SndBgmFadeIn
-            return;
-    faded:
-        r[4] = {};
-        if (call.callGuest(8, 0x159b30, 0x233164)) // SndBgmPlay
-            return;
-        goto end;
-    state2:
-        r[4].ud[0] = sx(kPad);
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12b870, 0x233180)) // CGamePad::Down
-            return;
-    answer:
-        if (r[2].ud[0] == 0)
-            goto other;
-        r[4].ud[0] = sx(kMes);
-        if (call.callGuest(8, 0x14e080, 0x233198)) // ClsMes::State
-            return;
-    waiting:
-        r[6].ud[0] = 3;
-        if (r[2].ud[0] != 3)
-            goto other;
-        r[2].ud[0] = sh(world().eastKingMsg.message);
-        r[5].ud[0] = sx(r[2].uw[0] + 1);
-        r[3].ud[0] = sh(world().eastKing.which);
-        r[2].ud[0] = sx(0x295648 + r[3].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0]}));
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x64);
-        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-        r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < static_cast<int64_t>(r[5].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        if (!(static_cast<int64_t>(r[2].ud[0]) < 65))
         {
-            r[2].ud[0] = 1;
-            world().eastKing.state = 1;
-            world().eastKing.frames = 0;
-            r[4].ud[0] = 0x5a;
-            r[5] = {};
-            if (call.callGuest(8, 0x159f10, 0x233214)) // SndBgmFadeOut
-                return;
-            goto end;
+            r[2].ud[0] = sh(world().eastKingMsg.level);
+            r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = sh(world().eastKing.ready);
+                if (r[2].ud[0] != 0)
+                {
+                    world().eastKing.state = 2;
+                    world().eastKing.frames = 0;
+                    r[2].ud[0] = 1;
+                    world().eastKingMsg.shown = 1;
+                    goto end;
+                state1:
+                    r[3].ud[0] = sx(world().eastKing.frames);
+                    r[2].ud[0] = 0x32;
+                    if (r[3].ud[0] == 0x32)
+                        if (call.callGuest(8, 0x159ba0, 0x2330d8)) // SndBgmStop
+                            return;
+                stopped:
+                    r[3].ud[0] = sx(world().eastKing.frames);
+                    r[2].ud[0] = 0x3a;
+                    if (r[3].ud[0] == 0x3a)
+                    {
+                        if (call.callGuest(8, 0x13ecc0, 0x2330f4)) // StartReadBG
+                            return;
+                    started:
+                        r[4].ud[0] = sh(world().eastKingPrevBgm);
+                        r[5].ud[0] = sx(world().eastKingBgmBuffer);
+                        r[6].ud[0] = sx(call.sp() + 0x2c);
+                        if (call.callGuest(8, 0x1599f0, 0x233108)) // SndBgmLoadBG
+                            return;
+                    }
+                loaded:
+                    world().eastKing.frames += 1;
+                    r[2].ud[0] = sx(world().eastKing.frames);
+                    r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 65 ? 1 : 0;
+                    if (r[1].ud[0] == 0)
+                    {
+                        if (call.callGuest(8, 0x159ab0, 0x233138)) // SndBgmSyncBG
+                            return;
+                    synced:
+                        if (r[2].ud[0] == 0)
+                        {
+                            r[16].ud[0] = 1;
+                            r[5].ud[0] = sh(world().eastKingBgmVol);
+                            r[4].ud[0] = 0x3c;
+                            r[6] = {};
+                            if (call.callGuest(8, 0x159e40, 0x233158)) // SndBgmFadeIn
+                                return;
+                        faded:
+                            r[4] = {};
+                            if (call.callGuest(8, 0x159b30, 0x233164)) // SndBgmPlay
+                                return;
+                            goto end;
+                        state2:
+                            r[4].ud[0] = sx(kPad);
+                            r[5].ud[0] = 0x40;
+                            if (call.callGuest(8, 0x12b870, 0x233180)) // CGamePad::Down
+                                return;
+                        answer:
+                            if (r[2].ud[0] != 0)
+                            {
+                                r[4].ud[0] = sx(kMes);
+                                if (call.callGuest(8, 0x14e080, 0x233198)) // ClsMes::State
+                                    return;
+                            waiting:
+                                r[6].ud[0] = 3;
+                                if (r[2].ud[0] == 3)
+                                {
+                                    r[2].ud[0] = sh(world().eastKingMsg.message);
+                                    r[5].ud[0] = sx(r[2].uw[0] + 1);
+                                    r[3].ud[0] = sh(world().eastKing.which);
+                                    r[2].ud[0] = sx(0x295648 + r[3].uw[0]);
+                                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0]}));
+                                    r[2].ud[0] = sx(r[3].uw[0] << 2);
+                                    r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                                    r[2].ud[0] = sx(r[3].uw[0] << 2);
+                                    r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                                    r[2].ud[0] = sx(r[2].uw[0] << 2);
+                                    r[2].ud[0] = sx(r[2].uw[0] + 0x64);
+                                    r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
+                                    r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < static_cast<int64_t>(r[5].ud[0]) ? 1 : 0;
+                                    if (r[1].ud[0] != 0)
+                                    {
+                                        r[2].ud[0] = 1;
+                                        world().eastKing.state = 1;
+                                        world().eastKing.frames = 0;
+                                        r[4].ud[0] = 0x5a;
+                                        r[5] = {};
+                                        if (call.callGuest(8, 0x159f10, 0x233214)) // SndBgmFadeOut
+                                            return;
+                                        goto end;
+                                    }
+                                    world().eastKing.state = 3;
+                                    world().eastKing.frames = 0;
+                                    world().eastKingMsg.shown = 0;
+                                    goto end;
+                                }
+                            }
+                            r[4].ud[0] = sx(kPad);
+                            r[5].ud[0] = 0x20;
+                            if (call.callGuest(8, 0x12b870, 0x233250))
+                                return;
+                        back:
+                            if (r[2].ud[0] != 0)
+                            {
+                                world().eastKing.frames = 0;
+                                r[2].ud[0] = 1;
+                                world().eastKing.state = 1;
+                                goto end;
+                            state3:
+                                world().eastKing.frames += 1;
+                                r[2].ud[0] = sh(world().eastKingMsg.level);
+                                if (!(static_cast<int64_t>(r[2].ud[0]) > 0))
+                                {
+                                    world().eastKing.state = 4;
+                                    world().eastKingMsg.level = 0;
+                                    world().eastKingMsg.message += 1;
+                                    r[2].ud[0] = sh(world().eastKingMsg.message);
+                                    world().eastKing.frames = 0;
+                                    r[2].ud[0] = 1;
+                                    world().eastKingMsg.shown = 1;
+                                    goto end;
+                                state4:
+                                    world().eastKing.frames += 1;
+                                    r[2].ud[0] = sh(world().eastKingMsg.level);
+                                    r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
+                                    if (r[2].ud[0] == 0)
+                                    {
+                                        r[2].ud[0] = 2;
+                                        world().eastKing.state = 2;
+                                        world().eastKing.frames = 0;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
-        world().eastKing.state = 3;
-        world().eastKing.frames = 0;
-        world().eastKingMsg.shown = 0;
-        goto end;
-    other:
-        r[4].ud[0] = sx(kPad);
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x12b870, 0x233250))
-            return;
-    back:
-        if (r[2].ud[0] == 0)
-            goto end;
-        world().eastKing.frames = 0;
-        r[2].ud[0] = 1;
-        world().eastKing.state = 1;
-        goto end;
-    state3:
-        world().eastKing.frames += 1;
-        r[2].ud[0] = sh(world().eastKingMsg.level);
-        if (static_cast<int64_t>(r[2].ud[0]) > 0)
-            goto end;
-        world().eastKing.state = 4;
-        world().eastKingMsg.level = 0;
-        world().eastKingMsg.message += 1;
-        r[2].ud[0] = sh(world().eastKingMsg.message);
-        world().eastKing.frames = 0;
-        r[2].ud[0] = 1;
-        world().eastKingMsg.shown = 1;
-        goto end;
-    state4:
-        world().eastKing.frames += 1;
-        r[2].ud[0] = sh(world().eastKingMsg.level);
-        r[2].ud[0] = static_cast<int64_t>(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto end;
-        r[2].ud[0] = 2;
-        world().eastKing.state = 2;
-        world().eastKing.frames = 0;
     end:
         if (call.callGuest(8, kSndStep, 0x23331c))
             return;
@@ -375,22 +385,25 @@ namespace dc::game
         call.open(0x10, saves);
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
-        if (r[2].ud[0] == 0)
-            goto L232cb0;
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(eastKingMsgCls(call.ram).mesId);
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.message));
-        if (r[2].ud[0] == r[5].ud[0])
-            goto L232cb0;
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.shown));
-        if (r[2].ud[0] == 0)
-            goto L232cb0;
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1da9080;
-        if (call.callGuest(8, 0x150550, 0x232cb0)) // ClsMes::MakeMesWin
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[1].ud[0] = 0x1db0000;
+            r[2].ud[0] = sx(eastKingMsgCls(call.ram).mesId);
+            r[1].ud[0] = 0x1db0000;
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.message));
+            if (r[2].ud[0] != r[5].ud[0])
+            {
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.shown));
+                if (r[2].ud[0] != 0)
+                {
+                    r[2].ud[0] = 0x1db0000;
+                    r[4].ud[0] = 0x1da9080;
+                    if (call.callGuest(8, 0x150550, 0x232cb0)) // ClsMes::MakeMesWin
+                        return;
+                }
+            }
+        }
     L232cb0:
         r[1].ud[0] = 0x1db0000;
         r[4].ud[0] = sx(eastKingMsgCls(call.ram).fontTexture);
@@ -400,33 +413,35 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.state));
         r[3].ud[0] = 3;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L232d34;
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L232d34;
-        r[3].ud[0] = 4;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L232d18;
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L232d18;
-        if (r[4].ud[0] == 0)
-            goto L232d08;
-        goto L232d48;
-    L232d08:
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
-        if (r[3].ud[0] == 0)
-            goto L232d48;
-    L232d18:
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
-        r[3].ud[0] = sx(r[3].uw[0] + 0x2);
-        r[1].ud[0] = 0x1db0000;
-        world().eastKingMsg.level = static_cast<uint16_t>(r[3].uw[0]);
-        goto L232d48;
-    L232d34:
+        if (r[4].ud[0] != r[3].ud[0])
+        {
+            r[3].ud[0] = 1;
+            if (r[4].ud[0] != r[3].ud[0])
+            {
+                r[3].ud[0] = 4;
+                if (r[4].ud[0] != r[3].ud[0])
+                {
+                    r[3].ud[0] = 2;
+                    if (r[4].ud[0] != r[3].ud[0])
+                    {
+                        if (r[4].ud[0] != 0)
+                        {
+                            goto L232d48;
+                        }
+                        r[1].ud[0] = 0x1db0000;
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
+                        if (r[3].ud[0] == 0)
+                            goto L232d48;
+                    }
+                }
+                r[1].ud[0] = 0x1db0000;
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
+                r[3].ud[0] = sx(r[3].uw[0] + 0x2);
+                r[1].ud[0] = 0x1db0000;
+                world().eastKingMsg.level = static_cast<uint16_t>(r[3].uw[0]);
+                goto L232d48;
+            }
+        }
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
         r[3].ud[0] = sx(r[3].uw[0] - 0x2);
@@ -435,50 +450,51 @@ namespace dc::game
     L232d48:
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
-        if (sd(r[3].ud[0]) >= 0)
-            goto L232d60;
-        r[1].ud[0] = 0x1db0000;
-        world().eastKingMsg.level = static_cast<uint16_t>(0);
-    L232d60:
+        if (sd(r[3].ud[0]) < 0)
+        {
+            r[1].ud[0] = 0x1db0000;
+            world().eastKingMsg.level = static_cast<uint16_t>(0);
+        }
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
         r[1].ud[0] = sd(r[3].ud[0]) < 129 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L232d80;
-        r[3].ud[0] = 0x80;
-        r[1].ud[0] = 0x1db0000;
-        world().eastKingMsg.level = static_cast<uint16_t>(r[3].uw[0]);
-    L232d80:
+        if (r[1].ud[0] == 0)
+        {
+            r[3].ud[0] = 0x80;
+            r[1].ud[0] = 0x1db0000;
+            world().eastKingMsg.level = static_cast<uint16_t>(r[3].uw[0]);
+        }
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKing.ready));
-        if (r[3].ud[0] == 0)
-            goto L232df0;
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(eastKingMsgCls(call.ram).cellW);
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-        r[2].ud[0] = 0x14c;
-        r[5].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1da9080;
-        if (call.callGuest(8, 0x22c0d0, 0x232db4)) // GetMenuCommonPutXY
-            return;
-    L232db4:
-        r[2].ud[0] = 0x132;
-        r[1].ud[0] = 0x1db0000;
-        eastKingMsgCls(call.ram).y = r[2].uw[0];
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
-        r[1].ud[0] = 0x1db0000;
-        eastKingMsgCls(call.ram).alpha = r[2].uw[0];
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1da9080;
-        if (call.callGuest(8, 0x14dd90, 0x232de0)) // ClsMes::Step
-            return;
-    L232de0:
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1da9080;
-        if (call.callGuest(8, 0x153310, 0x232df0)) // ClsMes::DrawMesWin
-            return;
+        if (r[3].ud[0] != 0)
+        {
+            r[1].ud[0] = 0x1db0000;
+            r[2].ud[0] = sx(eastKingMsgCls(call.ram).cellW);
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
+            r[2].ud[0] = 0x14c;
+            r[5].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[2].ud[0] = 0x1db0000;
+            r[4].ud[0] = 0x1da9080;
+            if (call.callGuest(8, 0x22c0d0, 0x232db4)) // GetMenuCommonPutXY
+                return;
+        L232db4:
+            r[2].ud[0] = 0x132;
+            r[1].ud[0] = 0x1db0000;
+            eastKingMsgCls(call.ram).y = r[2].uw[0];
+            r[1].ud[0] = 0x1db0000;
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().eastKingMsg.level));
+            r[1].ud[0] = 0x1db0000;
+            eastKingMsgCls(call.ram).alpha = r[2].uw[0];
+            r[2].ud[0] = 0x1db0000;
+            r[4].ud[0] = 0x1da9080;
+            if (call.callGuest(8, 0x14dd90, 0x232de0)) // ClsMes::Step
+                return;
+        L232de0:
+            r[2].ud[0] = 0x1db0000;
+            r[4].ud[0] = 0x1da9080;
+            if (call.callGuest(8, 0x153310, 0x232df0)) // ClsMes::DrawMesWin
+                return;
+        }
     L232df0:
         goto out;
     out:

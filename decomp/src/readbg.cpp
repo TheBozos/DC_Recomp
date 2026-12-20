@@ -67,76 +67,79 @@ namespace dc::game
             return;
     counted:
         r[3].ud[0] = sx(static_cast<uint32_t>(w.readBgFrame));
-        if (r[3].ud[0] == r[2].ud[0])
-            goto done;
-        w.readBgFrame = static_cast<int32_t>(r[2].uw[0]);
-        w.readBgFrames += 1;
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.readBgFrames));
-        *at(call.ram, call.sp() + 0x2c, 1) = 0;
-        r[3].ud[0] = 1;
-        *at(call.ram, call.sp() + 0x2d, 1) = 1;
-        *at(call.ram, call.sp() + 0x2e, 1) = 0;
-        r[3].ud[0] = 0x1cc0000;
-        r[16].ud[0] = kRequests;
-        r[4] = {};
-        for (;;)
+        if (r[3].ud[0] != r[2].ud[0])
         {
-            r[3].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13ed34))
-                return;
-        request:
-            r[3].ud[0] = sx(word(call, r[16].uw[0]));
-            if (r[3].ud[0] != 0)
+            w.readBgFrame = static_cast<int32_t>(r[2].uw[0]);
+            w.readBgFrames += 1;
+            r[3].ud[0] = sx(static_cast<uint32_t>(w.readBgFrames));
+            *at(call.ram, call.sp() + 0x2c, 1) = 0;
+            r[3].ud[0] = 1;
+            *at(call.ram, call.sp() + 0x2d, 1) = 1;
+            *at(call.ram, call.sp() + 0x2e, 1) = 0;
+            r[3].ud[0] = 0x1cc0000;
+            r[16].ud[0] = kRequests;
+            r[4] = {};
+            for (;;)
             {
-                r[5].ud[0] = sx(word(call, r[16].uw[0] + 4));
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 8));
+                r[3].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
+                if (call.checkpoint(32, 0x13ed34))
+                    return;
+            request:
+                r[3].ud[0] = sx(word(call, r[16].uw[0]));
+                if (r[3].ud[0] != 0)
+                {
+                    r[5].ud[0] = sx(word(call, r[16].uw[0] + 4));
+                    r[3].ud[0] = sx(word(call, r[16].uw[0] + 8));
+                    if (r[3].ud[0] == 0)
+                        break;
+                }
+                r[4].ud[0] = sx(r[4].uw[0] + 1);
+                r[16].ud[0] = sx(r[16].uw[0] + kRequestSize);
             }
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-            r[16].ud[0] = sx(r[16].uw[0] + kRequestSize);
+            r[3].ud[0] = 0x20;
+            if (r[4].ud[0] != 0x20)
+            {
+                r[3].ud[0] = sx(word(call, r[16].uw[0] + 4));
+                if (r[3].ud[0] == 0)
+                {
+                    w.readBgFrames = 0;
+                    r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x94));
+                    r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x98));
+                    r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                    r[7].ud[0] = sx(call.sp() + 0x2c);
+                    if (call.callGuest(8, 0x10a4c0, 0x13edb4)) // sceCdRead
+                        return;
+                started:
+                    word(call, r[16].uw[0] + 4) = r[2].uw[0];
+                    goto done;
+                }
+                r[4].ud[0] = 1;
+                if (call.callGuest(8, 0x10ad98, 0x13edd4)) // sceCdSync(1)
+                    return;
+            synced:
+                if (r[2].ud[0] == 0)
+                {
+                    if (call.callGuest(8, 0x10b6f8, 0x13ede4)) // sceCdGetError
+                        return;
+                checked:
+                    if (r[2].ud[0] == 0)
+                    {
+                        r[3].ud[0] = 1;
+                        word(call, r[16].uw[0] + 8) = 1;
+                        goto done;
+                    }
+                    r[2].ud[0] = 0x2a0000;
+                    r[4].ud[0] = 0x2990b8;
+                    r[5].ud[0] = sx(r[16].uw[0] + 0xc);
+                    if (call.callGuest(8, 0x104698, 0x13ee00)) // printf
+                        return;
+                printed:
+                    word(call, r[16].uw[0] + 4) = 0;
+                }
+            }
         }
-        r[3].ud[0] = 0x20;
-        if (r[4].ud[0] == 0x20)
-            goto done;
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 4));
-        if (r[3].ud[0] == 0)
-        {
-            w.readBgFrames = 0;
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x94));
-            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x98));
-            r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
-            r[7].ud[0] = sx(call.sp() + 0x2c);
-            if (call.callGuest(8, 0x10a4c0, 0x13edb4)) // sceCdRead
-                return;
-        started:
-            word(call, r[16].uw[0] + 4) = r[2].uw[0];
-            goto done;
-        }
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, 0x10ad98, 0x13edd4)) // sceCdSync(1)
-            return;
-    synced:
-        if (r[2].ud[0] != 0)
-            goto done;
-        if (call.callGuest(8, 0x10b6f8, 0x13ede4)) // sceCdGetError
-            return;
-    checked:
-        if (r[2].ud[0] == 0)
-        {
-            r[3].ud[0] = 1;
-            word(call, r[16].uw[0] + 8) = 1;
-            goto done;
-        }
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x2990b8;
-        r[5].ud[0] = sx(r[16].uw[0] + 0xc);
-        if (call.callGuest(8, 0x104698, 0x13ee00)) // printf
-            return;
-    printed:
-        word(call, r[16].uw[0] + 4) = 0;
     done:
         call.close(0x30, saves);
     }
@@ -146,12 +149,12 @@ namespace dc::game
     DC_ROUTINE(0x13ec60, "GetReadBGFile__Fi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        if (sd(r[4].ud[0]) < 0)
-            goto L13ec74;
-        r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L13ec80;
-    L13ec74:
+        if (sd(r[4].ud[0]) >= 0)
+        {
+            r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+                goto L13ec80;
+        }
         r[2] = {};
         goto L13ecb0;
     L13ec80:

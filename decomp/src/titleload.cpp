@@ -414,242 +414,245 @@ namespace dc::game
         r[1].ud[0] = 0x1e30000;
         r[4].ud[0] = sx(titleScript(call.ram).dataLoad);
         r[3].ud[0] = sx(0xffffffff);
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L1dcb2dc;
-    L1dcb2cc:
-        if (call.callGuest(8, 0x13ee30, 0x1dcb2d4)) // ReadBGSync
-            return;
-    L1dcb2d4:
-        if (r[2].ud[0] != 0)
+        if (r[4].ud[0] != r[3].ud[0])
         {
-            if (call.checkpoint(32, 0x1dcb2cc))
+        L1dcb2cc:
+            if (call.callGuest(8, 0x13ee30, 0x1dcb2d4)) // ReadBGSync
                 return;
-            goto L1dcb2cc;
+        L1dcb2d4:
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x1dcb2cc))
+                    return;
+                goto L1dcb2cc;
+            }
         }
-    L1dcb2dc:
         r[1].ud[0] = 0x1e30000;
         r[5].ud[0] = sx(titleScript(call.ram).dataLoad);
         r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dcb444;
-        r[3].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de0110;
-        r[3].ud[0] = sx(r[5].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        if (r[1].ud[0] != 0)
         {
-            const uint32_t target = r[3].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
+            r[3].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1de0110;
+            r[3].ud[0] = sx(r[5].uw[0] << 2);
+            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[3].ud[0] = sx(word(call, r[3].uw[0]));
             {
-            case 0x1dcb30c: goto L1dcb30c;
-            case 0x1dcb32c: goto L1dcb32c;
-            case 0x1dcb34c: goto L1dcb34c;
-            case 0x1dcb36c: goto L1dcb36c;
-            case 0x1dcb38c: goto L1dcb38c;
-            case 0x1dcb3ac: goto L1dcb3ac;
-            case 0x1dcb3cc: goto L1dcb3cc;
-            case 0x1dcb3ec: goto L1dcb3ec;
-            case 0x1dcb40c: goto L1dcb40c;
-            case 0x1dcb42c: goto L1dcb42c;
-            default: break;
+                const uint32_t target = r[3].uw[0];
+                if (call.checkpoint(8, target))
+                    return;
+                if (call.jump(target))
+                    return;
+                switch (target)
+                {
+                case 0x1dcb30c: goto L1dcb30c;
+                case 0x1dcb32c: goto L1dcb32c;
+                case 0x1dcb34c: goto L1dcb34c;
+                case 0x1dcb36c: goto L1dcb36c;
+                case 0x1dcb38c: goto L1dcb38c;
+                case 0x1dcb3ac: goto L1dcb3ac;
+                case 0x1dcb3cc: goto L1dcb3cc;
+                case 0x1dcb3ec: goto L1dcb3ec;
+                case 0x1dcb40c: goto L1dcb40c;
+                case 0x1dcb42c: goto L1dcb42c;
+                default: break;
+                }
+                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
+                return;
             }
-            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-            return;
+        L1dcb30c:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1ddffb0;
+            r[6] = {};
+            if (call.callGuest(8, 0x13f360, 0x1dcb324)) // LoadFile
+                return;
+        L1dcb324:
+            goto L1dcb444;
+        L1dcb32c:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1ddffd0;
+            r[6] = {};
+            if (call.callGuest(8, 0x13eab0, 0x1dcb344)) // LoadFileBG
+                return;
+        L1dcb344:
+            goto L1dcb444;
+        L1dcb34c:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1ddfff0;
+            r[6] = {};
+            if (call.callGuest(8, 0x13eab0, 0x1dcb364)) // LoadFileBG
+                return;
+        L1dcb364:
+            goto L1dcb444;
+        L1dcb36c:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1de0010;
+            r[6] = {};
+            if (call.callGuest(8, 0x13eab0, 0x1dcb384)) // LoadFileBG
+                return;
+        L1dcb384:
+            goto L1dcb444;
+        L1dcb38c:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1de0030;
+            r[6] = {};
+            if (call.callGuest(8, 0x13eab0, 0x1dcb3a4)) // LoadFileBG
+                return;
+        L1dcb3a4:
+            goto L1dcb444;
+        L1dcb3ac:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1de0050;
+            r[6] = {};
+            if (call.callGuest(8, 0x13eab0, 0x1dcb3c4)) // LoadFileBG
+                return;
+        L1dcb3c4:
+            goto L1dcb444;
+        L1dcb3cc:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1de0070;
+            r[6] = {};
+            if (call.callGuest(8, 0x13eab0, 0x1dcb3e4)) // LoadFileBG
+                return;
+        L1dcb3e4:
+            goto L1dcb444;
+        L1dcb3ec:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1de0090;
+            r[6] = {};
+            if (call.callGuest(8, 0x13eab0, 0x1dcb404)) // LoadFileBG
+                return;
+        L1dcb404:
+            goto L1dcb444;
+        L1dcb40c:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1de00b0;
+            r[6] = {};
+            if (call.callGuest(8, 0x13eab0, 0x1dcb424)) // LoadFileBG
+                return;
+        L1dcb424:
+            goto L1dcb444;
+        L1dcb42c:
+            r[5].ud[0] = sx(w.readBuffer);
+            r[2].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1de00d0;
+            r[6] = {};
+            if (call.callGuest(8, 0x13eab0, 0x1dcb444)) // LoadFileBG
+                return;
         }
-    L1dcb30c:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1ddffb0;
-        r[6] = {};
-        if (call.callGuest(8, 0x13f360, 0x1dcb324)) // LoadFile
-            return;
-    L1dcb324:
-        goto L1dcb444;
-    L1dcb32c:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1ddffd0;
-        r[6] = {};
-        if (call.callGuest(8, 0x13eab0, 0x1dcb344)) // LoadFileBG
-            return;
-    L1dcb344:
-        goto L1dcb444;
-    L1dcb34c:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1ddfff0;
-        r[6] = {};
-        if (call.callGuest(8, 0x13eab0, 0x1dcb364)) // LoadFileBG
-            return;
-    L1dcb364:
-        goto L1dcb444;
-    L1dcb36c:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de0010;
-        r[6] = {};
-        if (call.callGuest(8, 0x13eab0, 0x1dcb384)) // LoadFileBG
-            return;
-    L1dcb384:
-        goto L1dcb444;
-    L1dcb38c:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de0030;
-        r[6] = {};
-        if (call.callGuest(8, 0x13eab0, 0x1dcb3a4)) // LoadFileBG
-            return;
-    L1dcb3a4:
-        goto L1dcb444;
-    L1dcb3ac:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de0050;
-        r[6] = {};
-        if (call.callGuest(8, 0x13eab0, 0x1dcb3c4)) // LoadFileBG
-            return;
-    L1dcb3c4:
-        goto L1dcb444;
-    L1dcb3cc:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de0070;
-        r[6] = {};
-        if (call.callGuest(8, 0x13eab0, 0x1dcb3e4)) // LoadFileBG
-            return;
-    L1dcb3e4:
-        goto L1dcb444;
-    L1dcb3ec:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de0090;
-        r[6] = {};
-        if (call.callGuest(8, 0x13eab0, 0x1dcb404)) // LoadFileBG
-            return;
-    L1dcb404:
-        goto L1dcb444;
-    L1dcb40c:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de00b0;
-        r[6] = {};
-        if (call.callGuest(8, 0x13eab0, 0x1dcb424)) // LoadFileBG
-            return;
-    L1dcb424:
-        goto L1dcb444;
-    L1dcb42c:
-        r[5].ud[0] = sx(w.readBuffer);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de00d0;
-        r[6] = {};
-        if (call.callGuest(8, 0x13eab0, 0x1dcb444)) // LoadFileBG
-            return;
     L1dcb444:
         r[4].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1e30000;
         titleScript(call.ram).dataLoad = r[4].uw[0];
         r[1].ud[0] = 0x1e30000;
         r[3].ud[0] = sx(titleScript(call.ram).initAct);
-        if (r[3].ud[0] == r[4].ud[0])
-            goto L1dcb478;
-    L1dcb460:
-        if (call.callGuest(8, 0x13ee30, 0x1dcb468)) // ReadBGSync
-            return;
-    L1dcb468:
-        if (r[2].ud[0] != 0)
+        if (r[3].ud[0] != r[4].ud[0])
         {
-            if (call.checkpoint(32, 0x1dcb460))
+        L1dcb460:
+            if (call.callGuest(8, 0x13ee30, 0x1dcb468)) // ReadBGSync
                 return;
-            goto L1dcb460;
+        L1dcb468:
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x1dcb460))
+                    return;
+                goto L1dcb460;
+            }
+            if (call.callGuest(8, 0x13ecc0, 0x1dcb478)) // StartReadBG
+                return;
         }
-        if (call.callGuest(8, 0x13ecc0, 0x1dcb478)) // StartReadBG
-            return;
     L1dcb478:
         r[1].ud[0] = 0x1e30000;
         r[5].ud[0] = sx(titleScript(call.ram).initAct);
         r[1].ud[0] = r[5].ud[0] < 0xa ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1dcb540;
-        r[3].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de00e0;
-        r[3].ud[0] = sx(r[5].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        if (r[1].ud[0] != 0)
         {
-            const uint32_t target = r[3].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
+            r[3].ud[0] = 0x1de0000;
+            r[4].ud[0] = 0x1de00e0;
+            r[3].ud[0] = sx(r[5].uw[0] << 2);
+            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[3].ud[0] = sx(word(call, r[3].uw[0]));
             {
-            case 0x1dcb4a8: goto L1dcb4a8;
-            case 0x1dcb4b8: goto L1dcb4b8;
-            case 0x1dcb4c8: goto L1dcb4c8;
-            case 0x1dcb4d8: goto L1dcb4d8;
-            case 0x1dcb4e8: goto L1dcb4e8;
-            case 0x1dcb4f8: goto L1dcb4f8;
-            case 0x1dcb508: goto L1dcb508;
-            case 0x1dcb518: goto L1dcb518;
-            case 0x1dcb528: goto L1dcb528;
-            case 0x1dcb538: goto L1dcb538;
-            default: break;
+                const uint32_t target = r[3].uw[0];
+                if (call.checkpoint(8, target))
+                    return;
+                if (call.jump(target))
+                    return;
+                switch (target)
+                {
+                case 0x1dcb4a8: goto L1dcb4a8;
+                case 0x1dcb4b8: goto L1dcb4b8;
+                case 0x1dcb4c8: goto L1dcb4c8;
+                case 0x1dcb4d8: goto L1dcb4d8;
+                case 0x1dcb4e8: goto L1dcb4e8;
+                case 0x1dcb4f8: goto L1dcb4f8;
+                case 0x1dcb508: goto L1dcb508;
+                case 0x1dcb518: goto L1dcb518;
+                case 0x1dcb528: goto L1dcb528;
+                case 0x1dcb538: goto L1dcb538;
+                default: break;
+                }
+                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
+                return;
             }
-            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-            return;
+        L1dcb4a8:
+            if (call.callGuest(8, 0x1dcb560, 0x1dcb4b0)) // InitProcA
+                return;
+        L1dcb4b0:
+            goto L1dcb540;
+        L1dcb4b8:
+            if (call.callGuest(8, 0x1dcc570, 0x1dcb4c0)) // InitProcB
+                return;
+        L1dcb4c0:
+            goto L1dcb540;
+        L1dcb4c8:
+            if (call.callGuest(8, 0x1dcd460, 0x1dcb4d0)) // InitProcC
+                return;
+        L1dcb4d0:
+            goto L1dcb540;
+        L1dcb4d8:
+            if (call.callGuest(8, 0x1dcde60, 0x1dcb4e0)) // InitProcD
+                return;
+        L1dcb4e0:
+            goto L1dcb540;
+        L1dcb4e8:
+            if (call.callGuest(8, 0x1dce6a0, 0x1dcb4f0)) // InitProcE
+                return;
+        L1dcb4f0:
+            goto L1dcb540;
+        L1dcb4f8:
+            if (call.callGuest(8, 0x1dcee10, 0x1dcb500)) // InitProcF
+                return;
+        L1dcb500:
+            goto L1dcb540;
+        L1dcb508:
+            if (call.callGuest(8, 0x1dcf720, 0x1dcb510)) // InitProcG
+                return;
+        L1dcb510:
+            goto L1dcb540;
+        L1dcb518:
+            if (call.callGuest(8, 0x1dcfef0, 0x1dcb520)) // InitProcH
+                return;
+        L1dcb520:
+            goto L1dcb540;
+        L1dcb528:
+            if (call.callGuest(8, 0x1dd0ca0, 0x1dcb530)) // InitProcI
+                return;
+        L1dcb530:
+            goto L1dcb540;
+        L1dcb538:
+            if (call.callGuest(8, 0x1dd1760, 0x1dcb540)) // InitProcTitle
+                return;
         }
-    L1dcb4a8:
-        if (call.callGuest(8, 0x1dcb560, 0x1dcb4b0)) // InitProcA
-            return;
-    L1dcb4b0:
-        goto L1dcb540;
-    L1dcb4b8:
-        if (call.callGuest(8, 0x1dcc570, 0x1dcb4c0)) // InitProcB
-            return;
-    L1dcb4c0:
-        goto L1dcb540;
-    L1dcb4c8:
-        if (call.callGuest(8, 0x1dcd460, 0x1dcb4d0)) // InitProcC
-            return;
-    L1dcb4d0:
-        goto L1dcb540;
-    L1dcb4d8:
-        if (call.callGuest(8, 0x1dcde60, 0x1dcb4e0)) // InitProcD
-            return;
-    L1dcb4e0:
-        goto L1dcb540;
-    L1dcb4e8:
-        if (call.callGuest(8, 0x1dce6a0, 0x1dcb4f0)) // InitProcE
-            return;
-    L1dcb4f0:
-        goto L1dcb540;
-    L1dcb4f8:
-        if (call.callGuest(8, 0x1dcee10, 0x1dcb500)) // InitProcF
-            return;
-    L1dcb500:
-        goto L1dcb540;
-    L1dcb508:
-        if (call.callGuest(8, 0x1dcf720, 0x1dcb510)) // InitProcG
-            return;
-    L1dcb510:
-        goto L1dcb540;
-    L1dcb518:
-        if (call.callGuest(8, 0x1dcfef0, 0x1dcb520)) // InitProcH
-            return;
-    L1dcb520:
-        goto L1dcb540;
-    L1dcb528:
-        if (call.callGuest(8, 0x1dd0ca0, 0x1dcb530)) // InitProcI
-            return;
-    L1dcb530:
-        goto L1dcb540;
-    L1dcb538:
-        if (call.callGuest(8, 0x1dd1760, 0x1dcb540)) // InitProcTitle
-            return;
     L1dcb540:
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1e30000;
@@ -859,158 +862,162 @@ namespace dc::game
         r[1].ud[0] = 0x1e30000;
         r[3].ud[0] = sx(titleScript(call.ram).step);
         r[2].ud[0] = 0x12;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1dd1524;
-        r[2].ud[0] = 0x1e20000;
-        r[4].ud[0] = 0x1e1af40;
-        if (call.callGuest(8, 0x1439c0, 0x1dd1524)) // CMap::Draw
-            return;
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            r[2].ud[0] = 0x1e20000;
+            r[4].ud[0] = 0x1e1af40;
+            if (call.callGuest(8, 0x1439c0, 0x1dd1524)) // CMap::Draw
+                return;
+        }
     L1dd1524:
         r[1].ud[0] = 0x1e30000;
         r[2].ud[0] = titleScript(call.ram).entry1On;
-        if (r[2].ud[0] == 0)
-            goto L1dd1570;
-        r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot1));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dd1550)) // CTextureManager::ReloadTexture
-            return;
-    L1dd1550:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df1090;
-        if (call.callGuest(8, 0x138530, 0x1dd1560)) // CCharacter::Step
-            return;
-    L1dd1560:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df1090;
-        if (call.callGuest(8, 0x139310, 0x1dd1570)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[1].ud[0] = 0x1e40000;
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot1));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dd1550)) // CTextureManager::ReloadTexture
+                return;
+        L1dd1550:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1df1090;
+            if (call.callGuest(8, 0x138530, 0x1dd1560)) // CCharacter::Step
+                return;
+        L1dd1560:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1df1090;
+            if (call.callGuest(8, 0x139310, 0x1dd1570)) // CCharacter::Draw
+                return;
+        }
     L1dd1570:
         r[1].ud[0] = 0x1e30000;
         r[2].ud[0] = titleScript(call.ram).entry2On;
-        if (r[2].ud[0] == 0)
-            goto L1dd15bc;
-        r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot2));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dd159c)) // CTextureManager::ReloadTexture
-            return;
-    L1dd159c:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df2240;
-        if (call.callGuest(8, 0x138530, 0x1dd15ac)) // CCharacter::Step
-            return;
-    L1dd15ac:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df2240;
-        if (call.callGuest(8, 0x139310, 0x1dd15bc)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[1].ud[0] = 0x1e40000;
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot2));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dd159c)) // CTextureManager::ReloadTexture
+                return;
+        L1dd159c:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1df2240;
+            if (call.callGuest(8, 0x138530, 0x1dd15ac)) // CCharacter::Step
+                return;
+        L1dd15ac:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1df2240;
+            if (call.callGuest(8, 0x139310, 0x1dd15bc)) // CCharacter::Draw
+                return;
+        }
     L1dd15bc:
         r[1].ud[0] = 0x1e30000;
         r[2].ud[0] = titleScript(call.ram).entry0On;
-        if (r[2].ud[0] == 0)
-            goto L1dd1714;
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251b80;
-        if (call.callGuest(8, 0x121840, 0x1dd15e0)) // sceVu0CopyMatrix
-            return;
-    L1dd15e0:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251bc0;
-        if (call.callGuest(8, 0x121840, 0x1dd15f4)) // sceVu0CopyMatrix
-            return;
-    L1dd15f4:
-        f[0] = gpWord(call, -0x7e30);
-        r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m10 = f[0];
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = 0x251b80;
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251bc0;
-        if (call.callGuest(8, 0x12dc20, 0x1dd1618)) // MGSetPLight
-            return;
-    L1dd1618:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        r[6].ud[0] = 0x17;
-        if (call.callGuest(8, 0x133070, 0x1dd1630)) // CTextureManager::ReloadTexture
-            return;
-    L1dd1630:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0488;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dd164c)) // CTextureManager::GetTexture
-            return;
-    L1dd164c:
-        r[4].ud[0] = dword(call, r[2].uw[0] + 0x28);
-        if (call.callGuest(8, 0x1308a0, 0x1dd1658)) // MGBeginDrawShadow
-            return;
-    L1dd1658:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1defee0;
-        if (call.callGuest(8, 0x138c90, 0x1dd1668)) // CCharacter::ShadowStep
-            return;
-    L1dd1668:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1defee0;
-        if (call.callGuest(8, 0x139700, 0x1dd1678)) // CCharacter::DrawShadow
-            return;
-    L1dd1678:
-        r[4].ud[0] = 0x34;
-        if (call.callGuest(8, 0x130b30, 0x1dd1684)) // MGEndDrawShadow
-            return;
-    L1dd1684:
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = 0x251b80;
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x121840, 0x1dd1698)) // sceVu0CopyMatrix
-            return;
-    L1dd1698:
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = 0x251bc0;
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x121840, 0x1dd16ac)) // sceVu0CopyMatrix
-            return;
-    L1dd16ac:
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = 0x251b80;
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251bc0;
-        if (call.callGuest(8, 0x12dc20, 0x1dd16c4)) // MGSetPLight
-            return;
-    L1dd16c4:
-        r[1].ud[0] = 0x1e40000;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot0));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x1dd16e0)) // CTextureManager::ReloadTexture
-            return;
-    L1dd16e0:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1defee0;
-        if (call.callGuest(8, 0x138530, 0x1dd16f0)) // CCharacter::Step
-            return;
-    L1dd16f0:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1defee0;
-        r[5] = {};
-        if (call.callGuest(8, 0x138e50, 0x1dd1704)) // CCharacter::ClothStep
-            return;
-    L1dd1704:
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1defee0;
-        if (call.callGuest(8, 0x139310, 0x1dd1714)) // CCharacter::Draw
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[4].ud[0] = sx(call.sp() + 0x20);
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = 0x251b80;
+            if (call.callGuest(8, 0x121840, 0x1dd15e0)) // sceVu0CopyMatrix
+                return;
+        L1dd15e0:
+            r[4].ud[0] = sx(call.sp() + 0x60);
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = 0x251bc0;
+            if (call.callGuest(8, 0x121840, 0x1dd15f4)) // sceVu0CopyMatrix
+                return;
+        L1dd15f4:
+            f[0] = gpWord(call, -0x7e30);
+            r[1].ud[0] = 0x250000;
+            titleLightMatrix(call.ram).m10 = f[0];
+            r[2].ud[0] = 0x250000;
+            r[4].ud[0] = 0x251b80;
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = 0x251bc0;
+            if (call.callGuest(8, 0x12dc20, 0x1dd1618)) // MGSetPLight
+                return;
+        L1dd1618:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            r[6].ud[0] = 0x17;
+            if (call.callGuest(8, 0x133070, 0x1dd1630)) // CTextureManager::ReloadTexture
+                return;
+        L1dd1630:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[2].ud[0] = 0x1de0000;
+            r[5].ud[0] = 0x1de0488;
+            r[6].ud[0] = sx(0xffffffff);
+            if (call.callGuest(8, 0x1312d0, 0x1dd164c)) // CTextureManager::GetTexture
+                return;
+        L1dd164c:
+            r[4].ud[0] = dword(call, r[2].uw[0] + 0x28);
+            if (call.callGuest(8, 0x1308a0, 0x1dd1658)) // MGBeginDrawShadow
+                return;
+        L1dd1658:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1defee0;
+            if (call.callGuest(8, 0x138c90, 0x1dd1668)) // CCharacter::ShadowStep
+                return;
+        L1dd1668:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1defee0;
+            if (call.callGuest(8, 0x139700, 0x1dd1678)) // CCharacter::DrawShadow
+                return;
+        L1dd1678:
+            r[4].ud[0] = 0x34;
+            if (call.callGuest(8, 0x130b30, 0x1dd1684)) // MGEndDrawShadow
+                return;
+        L1dd1684:
+            r[2].ud[0] = 0x250000;
+            r[4].ud[0] = 0x251b80;
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            if (call.callGuest(8, 0x121840, 0x1dd1698)) // sceVu0CopyMatrix
+                return;
+        L1dd1698:
+            r[2].ud[0] = 0x250000;
+            r[4].ud[0] = 0x251bc0;
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            if (call.callGuest(8, 0x121840, 0x1dd16ac)) // sceVu0CopyMatrix
+                return;
+        L1dd16ac:
+            r[2].ud[0] = 0x250000;
+            r[4].ud[0] = 0x251b80;
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = 0x251bc0;
+            if (call.callGuest(8, 0x12dc20, 0x1dd16c4)) // MGSetPLight
+                return;
+        L1dd16c4:
+            r[1].ud[0] = 0x1e40000;
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot0));
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0;
+            if (call.callGuest(8, 0x133070, 0x1dd16e0)) // CTextureManager::ReloadTexture
+                return;
+        L1dd16e0:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1defee0;
+            if (call.callGuest(8, 0x138530, 0x1dd16f0)) // CCharacter::Step
+                return;
+        L1dd16f0:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1defee0;
+            r[5] = {};
+            if (call.callGuest(8, 0x138e50, 0x1dd1704)) // CCharacter::ClothStep
+                return;
+        L1dd1704:
+            r[2].ud[0] = 0x1df0000;
+            r[4].ud[0] = 0x1defee0;
+            if (call.callGuest(8, 0x139310, 0x1dd1714)) // CCharacter::Draw
+                return;
+        }
     L1dd1714:
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;

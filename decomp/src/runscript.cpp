@@ -267,16 +267,17 @@ namespace dc::game
         call.open(0x10, saves);
         r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1e166c;
-        f[12] = DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1e1664)) // fptosi
-            return;
-    L1e1664:
-        goto L1e1674;
-    L1e166c:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-    L1e1674:
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            f[12] = DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]);
+            if (call.callGuest(8, 0x1110b0, 0x1e1664)) // fptosi
+                return;
+        L1e1664:
+        }
+        else
+        {
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        }
         goto out;
     out:
         call.close(0x10, saves);
@@ -297,11 +298,11 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[6].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[3].ud[0] = 3;
-        if (r[6].ud[0] != r[3].ud[0])
-            goto L1e16e8;
-        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-        word(call, r[3].uw[0] + 0x4) = r[5].uw[0];
-    L1e16e8:
+        if (r[6].ud[0] == r[3].ud[0])
+        {
+            r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
+            word(call, r[3].uw[0] + 0x4) = r[5].uw[0];
+        }
         return;
     }
 
@@ -328,39 +329,42 @@ namespace dc::game
         goto L23d910;
     L23d878:
         r[3].ud[0] = sx(word(call, r[18].uw[0]));
-        if (r[3].ud[0] != 0)
-            goto L23d8a0;
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f7f0;
-        r[5].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
-        if (call.callGuest(8, 0x104698, 0x23d898)) // printf
-            return;
-    L23d898:
-        goto L23d8f4;
-    L23d8a0:
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23d8c8;
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f7f8;
-        r[5].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
-        if (call.callGuest(8, 0x104698, 0x23d8c0)) // printf
-            return;
-    L23d8c0:
-        goto L23d8f4;
-    L23d8c8:
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23d8f4;
-        f[12] = word(call, r[18].uw[0] + 0x4);
-        if (call.callGuest(8, 0x111240, 0x23d8e0)) // fptodp
-            return;
-    L23d8e0:
-        r[3].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f800;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x104698, 0x23d8f4)) // printf
-            return;
+        if (r[3].ud[0] == 0)
+        {
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = 0x29f7f0;
+            r[5].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+            if (call.callGuest(8, 0x104698, 0x23d898)) // printf
+                return;
+        L23d898:
+        }
+        else
+        {
+            r[2].ud[0] = 2;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[2].ud[0] = 0x2a0000;
+                r[4].ud[0] = 0x29f7f8;
+                r[5].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+                if (call.callGuest(8, 0x104698, 0x23d8c0)) // printf
+                    return;
+            L23d8c0:
+                goto L23d8f4;
+            }
+            r[2].ud[0] = 1;
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                f[12] = word(call, r[18].uw[0] + 0x4);
+                if (call.callGuest(8, 0x111240, 0x23d8e0)) // fptodp
+                    return;
+            L23d8e0:
+                r[3].ud[0] = 0x2a0000;
+                r[4].ud[0] = 0x29f800;
+                r[5] = r[2];
+                if (call.callGuest(8, 0x104698, 0x23d8f4)) // printf
+                    return;
+            }
+        }
     L23d8f4:
         r[1].ud[0] = 0x250000;
         r[2].ud[0] = sx(impurePtr(call.ram).reent);
@@ -418,91 +422,93 @@ namespace dc::game
     L23d5a0:
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.shown));
-        if (r[3].ud[0] == 0)
-            goto L23d6a4;
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.textureBlock));
-        if (call.callGuest(8, 0x22d0e0, 0x23d5c0)) // MenuTextureReload
-            return;
-    L23d5c0:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f738;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x23d5dc)) // CTextureManager::GetTexture
-            return;
-    L23d5dc:
-        r[4] = r[2];
-        r[5] = {};
-        r[6] = {};
-        r[7].ud[0] = 0x80;
-        if (call.callGuest(8, 0x2327d0, 0x23d5f4)) // DrawFullSizePicture
-            return;
-    L23d5f4:
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.step));
-        r[1].ud[0] = r[5].ud[0] < 0x7 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L23d6a4;
-        r[3].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f750;
-        r[3].ud[0] = sx(r[5].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        if (r[3].ud[0] != 0)
         {
-            const uint32_t target = r[3].uw[0];
-            if (call.checkpoint(8, target))
+            r[1].ud[0] = 0x1db0000;
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.textureBlock));
+            if (call.callGuest(8, 0x22d0e0, 0x23d5c0)) // MenuTextureReload
                 return;
-            if (call.jump(target))
+        L23d5c0:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = 0x29f738;
+            r[6].ud[0] = sx(0xffffffff);
+            if (call.callGuest(8, 0x1312d0, 0x23d5dc)) // CTextureManager::GetTexture
                 return;
-            switch (target)
+        L23d5dc:
+            r[4] = r[2];
+            r[5] = {};
+            r[6] = {};
+            r[7].ud[0] = 0x80;
+            if (call.callGuest(8, 0x2327d0, 0x23d5f4)) // DrawFullSizePicture
+                return;
+        L23d5f4:
+            r[1].ud[0] = 0x1db0000;
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.step));
+            r[1].ud[0] = r[5].ud[0] < 0x7 ? 1 : 0;
+            if (r[1].ud[0] != 0)
             {
-            case 0x23d624: goto L23d624;
-            case 0x23d69c: goto L23d69c;
-            default: break;
+                r[3].ud[0] = 0x2a0000;
+                r[4].ud[0] = 0x29f750;
+                r[3].ud[0] = sx(r[5].uw[0] << 2);
+                r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                r[3].ud[0] = sx(word(call, r[3].uw[0]));
+                {
+                    const uint32_t target = r[3].uw[0];
+                    if (call.checkpoint(8, target))
+                        return;
+                    if (call.jump(target))
+                        return;
+                    switch (target)
+                    {
+                    case 0x23d624: goto L23d624;
+                    case 0x23d69c: goto L23d69c;
+                    default: break;
+                    }
+                    call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
+                    return;
+                }
+            L23d624:
+                r[1].ud[0] = 0x1da0000;
+                r[4].ud[0] = sx(commonMenuMes2(call.ram).fontTexture);
+                if (call.callGuest(8, 0x22d0e0, 0x23d634)) // MenuTextureReload
+                    return;
+            L23d634:
+                r[1].ud[0] = 0x1db0000;
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.windowWord));
+                r[1].ud[0] = 0x1da0000;
+                commonMenuMes2(call.ram).alpha = r[2].uw[0];
+                r[3].ud[0] = 0x14c;
+                r[1].ud[0] = 0x1da0000;
+                r[2].ud[0] = sx(commonMenuMes2(call.ram).cellW);
+                r[5].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+                r[2].ud[0] = 0x1da0000;
+                r[4].ud[0] = 0x1da2350;
+                if (call.callGuest(8, 0x22c0d0, 0x23d664)) // GetMenuCommonPutXY
+                    return;
+            L23d664:
+                r[2].ud[0] = 0x1da0000;
+                r[4].ud[0] = 0x1da2350;
+                if (call.callGuest(8, 0x14dd90, 0x23d674)) // ClsMes::Step
+                    return;
+            L23d674:
+                r[2].ud[0] = 0x1da0000;
+                r[4].ud[0] = 0x1da2350;
+                if (call.callGuest(8, 0x153310, 0x23d684)) // ClsMes::DrawMesWin
+                    return;
+            L23d684:
+                r[1].ud[0] = 0x1db0000;
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.fade));
+                if (call.callGuest(8, 0x22d280, 0x23d694)) // AllFadeForMenu
+                    return;
+            L23d694:
+                goto L23d6a4;
+            L23d69c:
+                if (call.callGuest(8, 0x239ba0, 0x23d6a4)) // NameEnterDraw
+                    return;
             }
-            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-            return;
         }
-    L23d624:
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(commonMenuMes2(call.ram).fontTexture);
-        if (call.callGuest(8, 0x22d0e0, 0x23d634)) // MenuTextureReload
-            return;
-    L23d634:
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.windowWord));
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes2(call.ram).alpha = r[2].uw[0];
-        r[3].ud[0] = 0x14c;
-        r[1].ud[0] = 0x1da0000;
-        r[2].ud[0] = sx(commonMenuMes2(call.ram).cellW);
-        r[5].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da2350;
-        if (call.callGuest(8, 0x22c0d0, 0x23d664)) // GetMenuCommonPutXY
-            return;
-    L23d664:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da2350;
-        if (call.callGuest(8, 0x14dd90, 0x23d674)) // ClsMes::Step
-            return;
-    L23d674:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da2350;
-        if (call.callGuest(8, 0x153310, 0x23d684)) // ClsMes::DrawMesWin
-            return;
-    L23d684:
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.fade));
-        if (call.callGuest(8, 0x22d280, 0x23d694)) // AllFadeForMenu
-            return;
-    L23d694:
-        goto L23d6a4;
-    L23d69c:
-        if (call.callGuest(8, 0x239ba0, 0x23d6a4)) // NameEnterDraw
-            return;
     L23d6a4:
         goto out;
     out:
@@ -580,25 +586,26 @@ namespace dc::game
         r[6] = r[5];
         r[2].ud[0] = sx(word(call, call.sp() + 0x1c));
         r[3].ud[0] = sx(word(call, call.sp() + 0x18));
-        if (r[3].ud[0] != 0)
-            goto L23d768;
-        goto L23d798;
-    L23d768:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f7a0;
-        r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23d788)) // fprintf
-            return;
-    L23d788:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23d794)) // exit
-            return;
-    L23d794:
-        r[2] = {};
-    L23d798:
+        if (r[3].ud[0] == 0)
+        {
+        }
+        else
+        {
+            r[1].ud[0] = 0x250000;
+            r[2].ud[0] = sx(impurePtr(call.ram).reent);
+            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = 0x29f7a0;
+            r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+            if (call.callGuest(8, 0x101bb8, 0x23d788)) // fprintf
+                return;
+        L23d788:
+            r[4].ud[0] = sx(0xffffffff);
+            if (call.callGuest(8, 0x101770, 0x23d794)) // exit
+                return;
+        L23d794:
+            r[2] = {};
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -698,16 +705,17 @@ namespace dc::game
         r[3].ud[0] = sx(DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]));
         r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackLimit, call.ram, r[4].uw[0]));
         r[2].ud[0] = r[3].ud[0] < r[2].ud[0] ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L23dc00;
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f810;
-        if (call.callGuest(8, 0x104698, 0x23dbf4)) // printf
-            return;
-    L23dbf4:
-        r[4].ud[0] = sx(0xfffffffe);
-        if (call.callGuest(8, 0x101770, 0x23dc00)) // exit
-            return;
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = 0x29f810;
+            if (call.callGuest(8, 0x104698, 0x23dbf4)) // printf
+                return;
+        L23dbf4:
+            r[4].ud[0] = sx(0xfffffffe);
+            if (call.callGuest(8, 0x101770, 0x23dc00)) // exit
+                return;
+        }
     L23dc00:
         r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]));
         word(call, r[2].uw[0]) = r[18].uw[0];
@@ -836,102 +844,106 @@ namespace dc::game
         call.open(0x20, saves);
         r[16] = r[4];
         r[2].ud[0] = sx(DC_FIELD(CRunScript, program, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] != 0)
-            goto L23de98;
-        r[2].ud[0] = sx(0xffffffff);
-        goto L23dfdc;
-    L23de98:
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, stackBase, call.ram, r[16].uw[0]));
-        DC_FIELD(CRunScript, stackTop, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackBase, call.ram, r[16].uw[0]));
-        DC_FIELD(CRunScript, callStackTop, call.ram, r[16].uw[0]) = r[2].uw[0];
-        DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]) = 0;
-        if (sd(r[5].ud[0]) >= 0)
-            goto L23decc;
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, program, call.ram, r[16].uw[0]));
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]) = r[2].uw[0];
-        goto L23df1c;
-    L23decc:
-        r[6].ud[0] = sx(DC_FIELD(CRunScript, program, call.ram, r[16].uw[0]));
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0xc));
-        r[3].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-        r[4] = {};
-        goto L23df0c;
-    L23dee4:
-        r[2].ud[0] = sx(word(call, r[3].uw[0]));
-        if (r[2].ud[0] != r[5].ud[0])
-            goto L23df04;
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        r[2].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-        DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]) = r[2].uw[0];
-        goto L23df1c;
-    L23df04:
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        r[3].ud[0] = sx(r[3].uw[0] + 0x8);
-    L23df0c:
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x10));
-        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[2].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x23dee4))
-                return;
-            goto L23dee4;
+            r[2].ud[0] = sx(0xffffffff);
         }
-    L23df1c:
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
-        if (r[2].ud[0] != 0)
-            goto L23df44;
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f880;
-        if (call.callGuest(8, 0x104698, 0x23df38)) // printf
-            return;
-    L23df38:
-        r[2].ud[0] = sx(0xffffffff);
-        goto L23dfdc;
-    L23df44:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[16].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        DC_FIELD(CRunScript, frameBase, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[16].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        DC_FIELD(CRunScript, stackTop, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x23d980, 0x23df7c)) // CRunScript::check_stack
-            return;
-    L23df7c:
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
-        r[6].ud[0] = sx(word(call, r[5].uw[0] + 0xc));
-        r[3].ud[0] = sx(r[6].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[16].uw[0]));
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
-        r[2].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
-        r[6].ud[0] = sx(r[2].uw[0] << 3);
-        r[5] = {};
-        if (call.callGuest(8, 0x103568, 0x23dfa8)) // memset
-            return;
-    L23dfa8:
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[16].uw[0]));
-        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        DC_FIELD(CRunScript, finished, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CRunScript, skipping, call.ram, r[16].uw[0]) = 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x23e080, 0x23dfcc)) // CRunScript::exe
-            return;
-    L23dfcc:
-        r[4].ud[0] = sx(DC_FIELD(CRunScript, finished, call.ram, r[16].uw[0]));
-        r[2] = {};
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] == 0) r[2].ud[0] = r[3].ud[0];
+        else
+        {
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, stackBase, call.ram, r[16].uw[0]));
+            DC_FIELD(CRunScript, stackTop, call.ram, r[16].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackBase, call.ram, r[16].uw[0]));
+            DC_FIELD(CRunScript, callStackTop, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]) = 0;
+            if (sd(r[5].ud[0]) < 0)
+            {
+                r[3].ud[0] = sx(DC_FIELD(CRunScript, program, call.ram, r[16].uw[0]));
+                r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]) = r[2].uw[0];
+            }
+            else
+            {
+                r[6].ud[0] = sx(DC_FIELD(CRunScript, program, call.ram, r[16].uw[0]));
+                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0xc));
+                r[3].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
+                r[4] = {};
+                goto L23df0c;
+            L23dee4:
+                r[2].ud[0] = sx(word(call, r[3].uw[0]));
+                if (r[2].ud[0] == r[5].ud[0])
+                {
+                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                    r[2].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
+                    DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]) = r[2].uw[0];
+                    goto L23df1c;
+                }
+                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+                r[3].ud[0] = sx(r[3].uw[0] + 0x8);
+            L23df0c:
+                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x10));
+                r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x23dee4))
+                        return;
+                    goto L23dee4;
+                }
+            }
+        L23df1c:
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = 0x2a0000;
+                r[4].ud[0] = 0x29f880;
+                if (call.callGuest(8, 0x104698, 0x23df38)) // printf
+                    return;
+            L23df38:
+                r[2].ud[0] = sx(0xffffffff);
+                goto L23dfdc;
+            }
+            r[3].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[16].uw[0]));
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+            r[2].ud[0] = sx(r[2].uw[0] << 3);
+            r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+            DC_FIELD(CRunScript, frameBase, call.ram, r[16].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+            r[3].ud[0] = sx(r[2].uw[0] << 3);
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[16].uw[0]));
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            DC_FIELD(CRunScript, stackTop, call.ram, r[16].uw[0]) = r[2].uw[0];
+            r[4] = r[16];
+            if (call.callGuest(8, 0x23d980, 0x23df7c)) // CRunScript::check_stack
+                return;
+        L23df7c:
+            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
+            r[6].ud[0] = sx(word(call, r[5].uw[0] + 0xc));
+            r[3].ud[0] = sx(r[6].uw[0] << 3);
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[16].uw[0]));
+            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+            r[2].ud[0] = sx(r[2].uw[0] - r[6].uw[0]);
+            r[6].ud[0] = sx(r[2].uw[0] << 3);
+            r[5] = {};
+            if (call.callGuest(8, 0x103568, 0x23dfa8)) // memset
+                return;
+        L23dfa8:
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[16].uw[0]));
+            r[3].ud[0] = sx(word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[16].uw[0]));
+            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            DC_FIELD(CRunScript, finished, call.ram, r[16].uw[0]) = 0;
+            DC_FIELD(CRunScript, skipping, call.ram, r[16].uw[0]) = 0;
+            r[4] = r[16];
+            if (call.callGuest(8, 0x23e080, 0x23dfcc)) // CRunScript::exe
+                return;
+        L23dfcc:
+            r[4].ud[0] = sx(DC_FIELD(CRunScript, finished, call.ram, r[16].uw[0]));
+            r[2] = {};
+            r[3].ud[0] = 1;
+            if (r[4].ud[0] == 0) r[2].ud[0] = r[3].ud[0];
+        }
     L23dfdc:
         goto out;
     out:
@@ -955,24 +967,25 @@ namespace dc::game
         goto L23e028;
     L23e008:
         r[2].ud[0] = sx(word(call, r[3].uw[0]));
-        if (r[2].ud[0] != r[5].ud[0])
-            goto L23e020;
-        r[2].ud[0] = 1;
-        goto L23e03c;
-    L23e020:
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        r[3].ud[0] = sx(r[3].uw[0] + 0x8);
-    L23e028:
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x10));
-        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[2].ud[0] == r[5].ud[0])
         {
-            if (call.checkpoint(32, 0x23e008))
-                return;
-            goto L23e008;
+            r[2].ud[0] = 1;
         }
-        r[2] = {};
-    L23e03c:
+        else
+        {
+            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+            r[3].ud[0] = sx(r[3].uw[0] + 0x8);
+        L23e028:
+            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x10));
+            r[2].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x23e008))
+                    return;
+                goto L23e008;
+            }
+            r[2] = {};
+        }
         return;
     }
     DC_RESUMES(0x23dff0, 0x23e008);
@@ -1208,1583 +1221,1619 @@ namespace dc::game
         r[6].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
         r[5].ud[0] = sx(word(call, r[6].uw[0]));
         r[1].ud[0] = r[5].ud[0] < 0x1f ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L23f554;
-        r[3].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29fb80;
-        r[3].ud[0] = sx(r[5].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        if (r[1].ud[0] != 0)
         {
-            const uint32_t target = r[3].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
+            r[3].ud[0] = 0x2a0000;
+            r[4].ud[0] = 0x29fb80;
+            r[3].ud[0] = sx(r[5].uw[0] << 2);
+            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[3].ud[0] = sx(word(call, r[3].uw[0]));
             {
-            case 0x23f554: goto L23f554;
-            case 0x23e0d0: goto L23e0d0;
-            case 0x23e32c: goto L23e32c;
-            case 0x23e560: goto L23e560;
-            case 0x23e5d8: goto L23e5d8;
-            case 0x23e510: goto L23e510;
-            case 0x23e9e8: goto L23e9e8;
-            case 0x23eb28: goto L23eb28;
-            case 0x23ec68: goto L23ec68;
-            case 0x23eda8: goto L23eda8;
-            case 0x23ef10: goto L23ef10;
-            case 0x23f044: goto L23f044;
-            case 0x23f2ac: goto L23f2ac;
-            case 0x23f340: goto L23f340;
-            case 0x23e6e8: goto L23e6e8;
-            case 0x23f490: goto L23f490;
-            case 0x23e5ec: goto L23e5ec;
-            case 0x23e67c: goto L23e67c;
-            case 0x23e610: goto L23e610;
-            case 0x23f460: goto L23f460;
-            case 0x23f3dc: goto L23f3dc;
-            case 0x23f40c: goto L23f40c;
-            case 0x23f514: goto L23f514;
-            case 0x23ef8c: goto L23ef8c;
-            case 0x23efe8: goto L23efe8;
-            case 0x23f234: goto L23f234;
-            case 0x23f44c: goto L23f44c;
-            case 0x23f530: goto L23f530;
-            case 0x23f0dc: goto L23f0dc;
-            case 0x23f188: goto L23f188;
-            default: break;
+                const uint32_t target = r[3].uw[0];
+                if (call.checkpoint(8, target))
+                    return;
+                if (call.jump(target))
+                    return;
+                switch (target)
+                {
+                case 0x23f554: goto L23f554;
+                case 0x23e0d0: goto L23e0d0;
+                case 0x23e32c: goto L23e32c;
+                case 0x23e560: goto L23e560;
+                case 0x23e5d8: goto L23e5d8;
+                case 0x23e510: goto L23e510;
+                case 0x23e9e8: goto L23e9e8;
+                case 0x23eb28: goto L23eb28;
+                case 0x23ec68: goto L23ec68;
+                case 0x23eda8: goto L23eda8;
+                case 0x23ef10: goto L23ef10;
+                case 0x23f044: goto L23f044;
+                case 0x23f2ac: goto L23f2ac;
+                case 0x23f340: goto L23f340;
+                case 0x23e6e8: goto L23e6e8;
+                case 0x23f490: goto L23f490;
+                case 0x23e5ec: goto L23e5ec;
+                case 0x23e67c: goto L23e67c;
+                case 0x23e610: goto L23e610;
+                case 0x23f460: goto L23f460;
+                case 0x23f3dc: goto L23f3dc;
+                case 0x23f40c: goto L23f40c;
+                case 0x23f514: goto L23f514;
+                case 0x23ef8c: goto L23ef8c;
+                case 0x23efe8: goto L23efe8;
+                case 0x23f234: goto L23f234;
+                case 0x23f44c: goto L23f44c;
+                case 0x23f530: goto L23f530;
+                case 0x23f0dc: goto L23f0dc;
+                case 0x23f188: goto L23f188;
+                default: break;
+                }
+                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
+                return;
             }
-            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-            return;
-        }
-    L23e0d0:
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
-        r[3].ud[0] = 0x20;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e2b0;
-        r[3].ud[0] = 0x10;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e23c;
-        r[3].ud[0] = 8;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e1f8;
-        r[3].ud[0] = 4;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e1a0;
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e14c;
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e124;
-        goto L23f554;
-    L23e124:
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        r[5].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x23d9c0, 0x23e144)) // CRunScript::push
-            return;
-    L23e144:
-        goto L23f554;
-    L23e14c:
-        r[4].ud[0] = sx(call.sp() + 0x68);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e15c)) // CRunScript::pop
-            return;
-    L23e15c:
-        r[4].ud[0] = dword(call, call.sp() + 0x68);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23e16c)) // chk_int
-            return;
-    L23e16c:
-        r[4].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[4] = r[17];
-        r[5].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x23d9c0, 0x23e198)) // CRunScript::push
-            return;
-    L23e198:
-        goto L23f554;
-    L23e1a0:
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e1b0)) // CRunScript::pop
-            return;
-    L23e1b0:
-        r[4].ud[0] = dword(call, call.sp() + 0x70);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23e1c0)) // chk_int
-            return;
-    L23e1c0:
-        r[4].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[4] = r[17];
-        r[5].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x23d9c0, 0x23e1f0)) // CRunScript::push
-            return;
-    L23e1f0:
-        goto L23f554;
-    L23e1f8:
-        r[4].ud[0] = 1;
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = r[4].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        r[5].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x23d9c0, 0x23e234)) // CRunScript::push
-            return;
-    L23e234:
-        goto L23f554;
-    L23e23c:
-        r[4].ud[0] = sx(call.sp() + 0x78);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e24c)) // CRunScript::pop
-            return;
-    L23e24c:
-        r[4].ud[0] = dword(call, call.sp() + 0x78);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23e25c)) // chk_int
-            return;
-    L23e25c:
-        r[5].ud[0] = 1;
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        r[4].ud[0] = sx(r[3].uw[0] << 3);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[4].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        word(call, r[2].uw[0]) = r[5].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[4] = r[17];
-        r[5].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x23d9c0, 0x23e2a8)) // CRunScript::push
-            return;
-    L23e2a8:
-        goto L23f554;
-    L23e2b0:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e2c0)) // CRunScript::pop
-            return;
-    L23e2c0:
-        r[4].ud[0] = dword(call, call.sp() + 0x80);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23e2d0)) // chk_int
-            return;
-    L23e2d0:
-        r[5].ud[0] = 1;
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        r[4].ud[0] = sx(r[3].uw[0] << 3);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-        r[4].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        word(call, r[2].uw[0]) = r[5].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[4] = r[17];
-        r[5].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x23d9c0, 0x23e324)) // CRunScript::push
-            return;
-    L23e324:
-        goto L23f554;
-    L23e32c:
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
-        r[3].ud[0] = 0x20;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e4bc;
-        r[3].ud[0] = 0x10;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e46c;
-        r[3].ud[0] = 8;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e448;
-        r[3].ud[0] = 4;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e3f4;
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e3a4;
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto L23e380;
-        goto L23f554;
-    L23e380:
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23dac0, 0x23e39c)) // CRunScript::push_ptr
-            return;
-    L23e39c:
-        goto L23f554;
-    L23e3a4:
-        r[4].ud[0] = sx(call.sp() + 0x88);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e3b4)) // CRunScript::pop
-            return;
-    L23e3b4:
-        r[4].ud[0] = dword(call, call.sp() + 0x88);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23e3c4)) // chk_int
-            return;
-    L23e3c4:
-        r[4].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23dac0, 0x23e3ec)) // CRunScript::push_ptr
-            return;
-    L23e3ec:
-        goto L23f554;
-    L23e3f4:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e404)) // CRunScript::pop
-            return;
-    L23e404:
-        r[4].ud[0] = dword(call, call.sp() + 0x90);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23e414)) // chk_int
-            return;
-    L23e414:
-        r[4].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23dac0, 0x23e440)) // CRunScript::push_ptr
-            return;
-    L23e440:
-        goto L23f554;
-    L23e448:
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23dac0, 0x23e464)) // CRunScript::push_ptr
-            return;
-    L23e464:
-        goto L23f554;
-    L23e46c:
-        r[4].ud[0] = sx(call.sp() + 0x98);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e47c)) // CRunScript::pop
-            return;
-    L23e47c:
-        r[4].ud[0] = dword(call, call.sp() + 0x98);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23e48c)) // chk_int
-            return;
-    L23e48c:
-        r[4].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23dac0, 0x23e4b4)) // CRunScript::push_ptr
-            return;
-    L23e4b4:
-        goto L23f554;
-    L23e4bc:
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e4cc)) // CRunScript::pop
-            return;
-    L23e4cc:
-        r[4].ud[0] = dword(call, call.sp() + 0xa0);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23e4dc)) // chk_int
-            return;
-    L23e4dc:
-        r[4].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23dac0, 0x23e508)) // CRunScript::push_ptr
-            return;
-    L23e508:
-        goto L23f554;
-    L23e510:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e520)) // CRunScript::pop
-            return;
-    L23e520:
-        r[4].ud[0] = sx(call.sp() + 0xa8);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e530)) // CRunScript::pop
-            return;
-    L23e530:
-        r[3].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = sx(word(call, call.sp() + 0xac));
-        f[1] = word(call, r[3].uw[0]);
-        f[0] = word(call, r[3].uw[0] + 0x4);
-        word(call, r[2].uw[0]) = f[1];
-        word(call, r[2].uw[0] + 0x4) = f[0];
-        r[4] = r[17];
-        r[5].ud[0] = dword(call, call.sp() + 0x50);
-        if (call.callGuest(8, 0x23d9c0, 0x23e558)) // CRunScript::push
-            return;
-    L23e558:
-        goto L23f554;
-    L23e560:
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L23e588;
-        r[4] = r[17];
-        r[5].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
-        if (call.callGuest(8, 0x23da10, 0x23e580)) // CRunScript::push_int
-            return;
-    L23e580:
-        goto L23f554;
-    L23e588:
-        r[3].ud[0] = 3;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L23e5b4;
-        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
-        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da60, 0x23e5ac)) // CRunScript::push_str
-            return;
-    L23e5ac:
-        goto L23f554;
-    L23e5b4:
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L23f554;
-        r[4] = r[17];
-        f[12] = word(call, r[6].uw[0] + 0x8);
-        if (call.callGuest(8, 0x23db20, 0x23e5d0)) // CRunScript::push_float
-            return;
-    L23e5d0:
-        goto L23f554;
-    L23e5d8:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] - 0x8);
-        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[3].uw[0];
-        goto L23f554;
-    L23e5ec:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-        if (r[3].ud[0] != 0)
-            goto L23f554;
-        r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-        if (call.checkpoint(32, 0x23e0a0))
-            return;
-        goto L23e0a0;
-    L23e610:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-        if (r[3].ud[0] != 0)
-            goto L23f554;
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e62c)) // CRunScript::pop
-            return;
-    L23e62c:
-        r[4].ud[0] = dword(call, call.sp() + 0xb0);
-        if (call.callGuest(8, 0x23d7b0, 0x23e638)) // is_true
-            return;
-    L23e638:
-        if (r[2].ud[0] == 0)
-            goto L23f554;
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
-        if (r[3].ud[0] == 0)
-            goto L23e660;
-        r[4] = r[17];
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x23da10, 0x23e660)) // CRunScript::push_int
-            return;
-    L23e660:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-        if (call.checkpoint(32, 0x23e0a0))
-            return;
-        goto L23e0a0;
-    L23e67c:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-        if (r[3].ud[0] != 0)
-            goto L23f554;
-        r[4].ud[0] = sx(call.sp() + 0xb8);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e698)) // CRunScript::pop
-            return;
-    L23e698:
-        r[4].ud[0] = dword(call, call.sp() + 0xb8);
-        if (call.callGuest(8, 0x23d7b0, 0x23e6a4)) // is_true
-            return;
-    L23e6a4:
-        if (r[2].ud[0] != 0)
-            goto L23f554;
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
-        if (r[3].ud[0] == 0)
-            goto L23e6cc;
-        r[4] = r[17];
-        r[5] = {};
-        if (call.callGuest(8, 0x23da10, 0x23e6cc)) // CRunScript::push_int
-            return;
-    L23e6cc:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-        if (call.checkpoint(32, 0x23e0a0))
-            return;
-        goto L23e0a0;
-    L23e6e8:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e6f8)) // CRunScript::pop
-            return;
-    L23e6f8:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e708)) // CRunScript::pop
-            return;
-    L23e708:
-        r[5].ud[0] = sx(word(call, call.sp() + 0x60));
-        if (r[5].ud[0] != 0)
-            goto L23e7fc;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[3].ud[0] != 0)
-            goto L23e7fc;
-        r[16].ud[0] = sx(word(call, call.sp() + 0x5c));
-        r[6].ud[0] = sx(word(call, call.sp() + 0x64));
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        r[5].ud[0] = sx(r[3].uw[0] - 0x28);
-        r[1].ud[0] = r[5].ud[0] < 0x6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L23f554;
-        r[3].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29fb60;
-        r[3].ud[0] = sx(r[5].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[3].ud[0] = sx(word(call, r[3].uw[0]));
-        {
-            const uint32_t target = r[3].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
+        L23e0d0:
+            r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+            r[3].ud[0] = 0x20;
+            if (r[4].ud[0] != r[3].ud[0])
             {
-            case 0x23e75c: goto L23e75c;
-            case 0x23e778: goto L23e778;
-            case 0x23e794: goto L23e794;
-            case 0x23e7ac: goto L23e7ac;
-            case 0x23e7c8: goto L23e7c8;
-            case 0x23e7e0: goto L23e7e0;
-            default: break;
+                r[3].ud[0] = 0x10;
+                if (r[4].ud[0] != r[3].ud[0])
+                {
+                    r[3].ud[0] = 8;
+                    if (r[4].ud[0] != r[3].ud[0])
+                    {
+                        r[3].ud[0] = 4;
+                        if (r[4].ud[0] != r[3].ud[0])
+                        {
+                            r[3].ud[0] = 2;
+                            if (r[4].ud[0] != r[3].ud[0])
+                            {
+                                r[3].ud[0] = 1;
+                                if (r[4].ud[0] != r[3].ud[0])
+                                {
+                                    goto L23f554;
+                                }
+                                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+                                r[3].ud[0] = sx(r[2].uw[0] << 3);
+                                r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                                r[4] = r[17];
+                                r[5].ud[0] = dword(call, r[2].uw[0]);
+                                if (call.callGuest(8, 0x23d9c0, 0x23e144)) // CRunScript::push
+                                    return;
+                            L23e144:
+                                goto L23f554;
+                            }
+                            r[4].ud[0] = sx(call.sp() + 0x68);
+                            r[5] = r[17];
+                            if (call.callGuest(8, 0x23db80, 0x23e15c)) // CRunScript::pop
+                                return;
+                        L23e15c:
+                            r[4].ud[0] = dword(call, call.sp() + 0x68);
+                            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                            if (call.callGuest(8, 0x23d740, 0x23e16c)) // chk_int
+                                return;
+                        L23e16c:
+                            r[4].ud[0] = sx(r[2].uw[0] << 3);
+                            r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                            r[3].ud[0] = sx(r[2].uw[0] << 3);
+                            r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                            r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+                            r[4] = r[17];
+                            r[5].ud[0] = dword(call, r[2].uw[0]);
+                            if (call.callGuest(8, 0x23d9c0, 0x23e198)) // CRunScript::push
+                                return;
+                        L23e198:
+                            goto L23f554;
+                        }
+                        r[4].ud[0] = sx(call.sp() + 0x70);
+                        r[5] = r[17];
+                        if (call.callGuest(8, 0x23db80, 0x23e1b0)) // CRunScript::pop
+                            return;
+                    L23e1b0:
+                        r[4].ud[0] = dword(call, call.sp() + 0x70);
+                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                        if (call.callGuest(8, 0x23d740, 0x23e1c0)) // chk_int
+                            return;
+                    L23e1c0:
+                        r[4].ud[0] = sx(r[2].uw[0] << 3);
+                        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                        r[3].ud[0] = sx(r[2].uw[0] << 3);
+                        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+                        r[4] = r[17];
+                        r[5].ud[0] = dword(call, r[2].uw[0]);
+                        if (call.callGuest(8, 0x23d9c0, 0x23e1f0)) // CRunScript::push
+                            return;
+                    L23e1f0:
+                        goto L23f554;
+                    }
+                    r[4].ud[0] = 1;
+                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+                    r[3].ud[0] = sx(r[2].uw[0] << 3);
+                    r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    word(call, r[2].uw[0]) = r[4].uw[0];
+                    r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                    r[3].ud[0] = sx(r[2].uw[0] << 3);
+                    r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[4] = r[17];
+                    r[5].ud[0] = dword(call, r[2].uw[0]);
+                    if (call.callGuest(8, 0x23d9c0, 0x23e234)) // CRunScript::push
+                        return;
+                L23e234:
+                    goto L23f554;
+                }
+                r[4].ud[0] = sx(call.sp() + 0x78);
+                r[5] = r[17];
+                if (call.callGuest(8, 0x23db80, 0x23e24c)) // CRunScript::pop
+                    return;
+            L23e24c:
+                r[4].ud[0] = dword(call, call.sp() + 0x78);
+                r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                if (call.callGuest(8, 0x23d740, 0x23e25c)) // chk_int
+                    return;
+            L23e25c:
+                r[5].ud[0] = 1;
+                r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                r[4].ud[0] = sx(r[3].uw[0] << 3);
+                r[3].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                r[4].ud[0] = sx(r[2].uw[0] << 3);
+                r[2].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                word(call, r[2].uw[0]) = r[5].uw[0];
+                r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                r[3].ud[0] = sx(r[2].uw[0] << 3);
+                r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+                r[4] = r[17];
+                r[5].ud[0] = dword(call, r[2].uw[0]);
+                if (call.callGuest(8, 0x23d9c0, 0x23e2a8)) // CRunScript::push
+                    return;
+            L23e2a8:
+                goto L23f554;
             }
-            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-            return;
-        }
-    L23e75c:
-        r[5].ud[0] = r[16].ud[0] ^ r[6].ud[0];
-        r[5].ud[0] = r[5].ud[0] < 0x1 ? 1 : 0;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e770)) // CRunScript::push_int
-            return;
-    L23e770:
-        goto L23f554;
-    L23e778:
-        r[5].ud[0] = r[16].ud[0] ^ r[6].ud[0];
-        r[5].ud[0] = 0 < r[5].ud[0] ? 1 : 0;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e78c)) // CRunScript::push_int
-            return;
-    L23e78c:
-        goto L23f554;
-    L23e794:
-        r[5].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e7a4)) // CRunScript::push_int
-            return;
-    L23e7a4:
-        goto L23f554;
-    L23e7ac:
-        r[5].ud[0] = sd(r[16].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-        r[5].ud[0] = r[5].ud[0] ^ 0x1;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e7c0)) // CRunScript::push_int
-            return;
-    L23e7c0:
-        goto L23f554;
-    L23e7c8:
-        r[5].ud[0] = sd(r[16].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e7d8)) // CRunScript::push_int
-            return;
-    L23e7d8:
-        goto L23f554;
-    L23e7e0:
-        r[5].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-        r[5].ud[0] = r[5].ud[0] ^ 0x1;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e7f4)) // CRunScript::push_int
-            return;
-    L23e7f4:
-        goto L23f554;
-    L23e7fc:
-        r[4].ud[0] = 1;
-        if (r[5].ud[0] != r[4].ud[0])
-            goto L23e824;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[3].ud[0] != r[4].ud[0])
-            goto L23e824;
-        f[20] = word(call, call.sp() + 0x5c);
-        f[21] = word(call, call.sp() + 0x64);
-        goto L23e8ac;
-    L23e824:
-        if (r[5].ud[0] != 0)
-            goto L23e850;
-        r[4].ud[0] = sx(word(call, call.sp() + 0x58));
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L23e850;
-        f[20] = word(call, call.sp() + 0x5c);
-        f[0] = word(call, call.sp() + 0x64);
-        f[21] = bozo::ps2f::fromInt(f[0]);
-        goto L23e8ac;
-    L23e850:
-        r[3].ud[0] = 1;
-        if (r[5].ud[0] != r[3].ud[0])
-            goto L23e87c;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[3].ud[0] != 0)
-            goto L23e87c;
-        f[0] = word(call, call.sp() + 0x5c);
-        f[20] = bozo::ps2f::fromInt(f[0]);
-        f[21] = word(call, call.sp() + 0x64);
-        goto L23e8ac;
-    L23e87c:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f8a0;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23e8a0)) // fprintf
-            return;
-    L23e8a0:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23e8ac)) // exit
-            return;
-    L23e8ac:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        r[5].ud[0] = sx(r[3].uw[0] - 0x28);
-        r[1].ud[0] = r[5].ud[0] < 0x6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+            r[4].ud[0] = sx(call.sp() + 0x80);
+            r[5] = r[17];
+            if (call.callGuest(8, 0x23db80, 0x23e2c0)) // CRunScript::pop
+                return;
+        L23e2c0:
+            r[4].ud[0] = dword(call, call.sp() + 0x80);
+            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+            if (call.callGuest(8, 0x23d740, 0x23e2d0)) // chk_int
+                return;
+        L23e2d0:
+            r[5].ud[0] = 1;
+            r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+            r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+            r[4].ud[0] = sx(r[3].uw[0] << 3);
+            r[3].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+            r[3].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
+            r[4].ud[0] = sx(r[2].uw[0] << 3);
+            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+            r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+            word(call, r[2].uw[0]) = r[5].uw[0];
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+            r[3].ud[0] = sx(r[2].uw[0] << 3);
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+            r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+            r[4] = r[17];
+            r[5].ud[0] = dword(call, r[2].uw[0]);
+            if (call.callGuest(8, 0x23d9c0, 0x23e324)) // CRunScript::push
+                return;
+        L23e324:
             goto L23f554;
-        r[3].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29fb40;
-        r[3].ud[0] = sx(r[5].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[3].ud[0] = sx(word(call, r[3].uw[0]));
-        {
-            const uint32_t target = r[3].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
+        L23e32c:
+            r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+            r[3].ud[0] = 0x20;
+            if (r[4].ud[0] != r[3].ud[0])
             {
-            case 0x23e8e0: goto L23e8e0;
-            case 0x23e90c: goto L23e90c;
-            case 0x23e938: goto L23e938;
-            case 0x23e964: goto L23e964;
-            case 0x23e990: goto L23e990;
-            case 0x23e9bc: goto L23e9bc;
-            default: break;
+                r[3].ud[0] = 0x10;
+                if (r[4].ud[0] != r[3].ud[0])
+                {
+                    r[3].ud[0] = 8;
+                    if (r[4].ud[0] != r[3].ud[0])
+                    {
+                        r[3].ud[0] = 4;
+                        if (r[4].ud[0] != r[3].ud[0])
+                        {
+                            r[3].ud[0] = 2;
+                            if (r[4].ud[0] != r[3].ud[0])
+                            {
+                                r[3].ud[0] = 1;
+                                if (r[4].ud[0] != r[3].ud[0])
+                                {
+                                    goto L23f554;
+                                }
+                                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+                                r[3].ud[0] = sx(r[2].uw[0] << 3);
+                                r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                                r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                                r[4] = r[17];
+                                if (call.callGuest(8, 0x23dac0, 0x23e39c)) // CRunScript::push_ptr
+                                    return;
+                            L23e39c:
+                                goto L23f554;
+                            }
+                            r[4].ud[0] = sx(call.sp() + 0x88);
+                            r[5] = r[17];
+                            if (call.callGuest(8, 0x23db80, 0x23e3b4)) // CRunScript::pop
+                                return;
+                        L23e3b4:
+                            r[4].ud[0] = dword(call, call.sp() + 0x88);
+                            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                            if (call.callGuest(8, 0x23d740, 0x23e3c4)) // chk_int
+                                return;
+                        L23e3c4:
+                            r[4].ud[0] = sx(r[2].uw[0] << 3);
+                            r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                            r[3].ud[0] = sx(r[2].uw[0] << 3);
+                            r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                            r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+                            r[4] = r[17];
+                            if (call.callGuest(8, 0x23dac0, 0x23e3ec)) // CRunScript::push_ptr
+                                return;
+                        L23e3ec:
+                            goto L23f554;
+                        }
+                        r[4].ud[0] = sx(call.sp() + 0x90);
+                        r[5] = r[17];
+                        if (call.callGuest(8, 0x23db80, 0x23e404)) // CRunScript::pop
+                            return;
+                    L23e404:
+                        r[4].ud[0] = dword(call, call.sp() + 0x90);
+                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                        if (call.callGuest(8, 0x23d740, 0x23e414)) // chk_int
+                            return;
+                    L23e414:
+                        r[4].ud[0] = sx(r[2].uw[0] << 3);
+                        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                        r[3].ud[0] = sx(r[2].uw[0] << 3);
+                        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                        r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+                        r[4] = r[17];
+                        if (call.callGuest(8, 0x23dac0, 0x23e440)) // CRunScript::push_ptr
+                            return;
+                    L23e440:
+                        goto L23f554;
+                    }
+                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+                    r[3].ud[0] = sx(r[2].uw[0] << 3);
+                    r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                    r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[4] = r[17];
+                    if (call.callGuest(8, 0x23dac0, 0x23e464)) // CRunScript::push_ptr
+                        return;
+                L23e464:
+                    goto L23f554;
+                }
+                r[4].ud[0] = sx(call.sp() + 0x98);
+                r[5] = r[17];
+                if (call.callGuest(8, 0x23db80, 0x23e47c)) // CRunScript::pop
+                    return;
+            L23e47c:
+                r[4].ud[0] = dword(call, call.sp() + 0x98);
+                r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                if (call.callGuest(8, 0x23d740, 0x23e48c)) // chk_int
+                    return;
+            L23e48c:
+                r[4].ud[0] = sx(r[2].uw[0] << 3);
+                r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                r[3].ud[0] = sx(r[2].uw[0] << 3);
+                r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+                r[4] = r[17];
+                if (call.callGuest(8, 0x23dac0, 0x23e4b4)) // CRunScript::push_ptr
+                    return;
+            L23e4b4:
+                goto L23f554;
             }
-            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-            return;
-        }
-    L23e8e0:
-        r[2].ud[0] = 1;
-        {
-            const bool c = bozo::ps2f::eq(f[20], f[21]);
-            call.leaveCondition(c);
-            if (c)
-                goto L23e8f4;
-        }
-        r[2] = {};
-    L23e8f4:
-        r[5].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e904)) // CRunScript::push_int
-            return;
-    L23e904:
-        goto L23f554;
-    L23e90c:
-        r[2].ud[0] = 1;
-        {
-            const bool c = bozo::ps2f::eq(f[20], f[21]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L23e920;
-        }
-        r[2] = {};
-    L23e920:
-        r[5].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e930)) // CRunScript::push_int
-            return;
-    L23e930:
-        goto L23f554;
-    L23e938:
-        r[2].ud[0] = 1;
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[20]);
-            call.leaveCondition(c);
-            if (c)
-                goto L23e94c;
-        }
-        r[2] = {};
-    L23e94c:
-        r[5].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e95c)) // CRunScript::push_int
-            return;
-    L23e95c:
-        goto L23f554;
-    L23e964:
-        r[2].ud[0] = 1;
-        {
-            const bool c = bozo::ps2f::le(f[21], f[20]);
-            call.leaveCondition(c);
-            if (c)
-                goto L23e978;
-        }
-        r[2] = {};
-    L23e978:
-        r[5].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e988)) // CRunScript::push_int
-            return;
-    L23e988:
-        goto L23f554;
-    L23e990:
-        r[2].ud[0] = 1;
-        {
-            const bool c = bozo::ps2f::le(f[21], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L23e9a4;
-        }
-        r[2] = {};
-    L23e9a4:
-        r[5].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e9b4)) // CRunScript::push_int
-            return;
-    L23e9b4:
-        goto L23f554;
-    L23e9bc:
-        r[2].ud[0] = 1;
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L23e9d0;
-        }
-        r[2] = {};
-    L23e9d0:
-        r[5].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23e9e0)) // CRunScript::push_int
-            return;
-    L23e9e0:
-        goto L23f554;
-    L23e9e8:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23e9f8)) // CRunScript::pop
-            return;
-    L23e9f8:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23ea08)) // CRunScript::pop
-            return;
-    L23ea08:
-        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
-        if (r[4].ud[0] != 0)
-            goto L23ea40;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != 0)
-            goto L23ea40;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x64));
-        r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
-        r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23ea38)) // CRunScript::push_int
-            return;
-    L23ea38:
-        goto L23f554;
-    L23ea40:
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L23ea78;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L23ea78;
-        f[1] = word(call, call.sp() + 0x64);
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23ea70)) // CRunScript::push_float
-            return;
-    L23ea70:
-        goto L23f554;
-    L23ea78:
-        if (r[4].ud[0] != 0)
-            goto L23eab4;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23eab4;
-        f[0] = word(call, call.sp() + 0x64);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23eaac)) // CRunScript::push_float
-            return;
-    L23eaac:
-        goto L23f554;
-    L23eab4:
-        r[2].ud[0] = 1;
-        if (r[4].ud[0] != r[2].ud[0])
-            goto L23eaf0;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != 0)
-            goto L23eaf0;
-        f[1] = word(call, call.sp() + 0x64);
-        f[0] = word(call, call.sp() + 0x5c);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23eae8)) // CRunScript::push_float
-            return;
-    L23eae8:
-        goto L23f554;
-    L23eaf0:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f8e0;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23eb14)) // fprintf
-            return;
-    L23eb14:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23eb20)) // exit
-            return;
-    L23eb20:
-        goto L23f554;
-    L23eb28:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23eb38)) // CRunScript::pop
-            return;
-    L23eb38:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23eb48)) // CRunScript::pop
-            return;
-    L23eb48:
-        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
-        if (r[4].ud[0] != 0)
-            goto L23eb80;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != 0)
-            goto L23eb80;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x64));
-        r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
-        r[5].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23eb78)) // CRunScript::push_int
-            return;
-    L23eb78:
-        goto L23f554;
-    L23eb80:
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L23ebb8;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L23ebb8;
-        f[1] = word(call, call.sp() + 0x64);
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23ebb0)) // CRunScript::push_float
-            return;
-    L23ebb0:
-        goto L23f554;
-    L23ebb8:
-        if (r[4].ud[0] != 0)
-            goto L23ebf4;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23ebf4;
-        f[0] = word(call, call.sp() + 0x64);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23ebec)) // CRunScript::push_float
-            return;
-    L23ebec:
-        goto L23f554;
-    L23ebf4:
-        r[2].ud[0] = 1;
-        if (r[4].ud[0] != r[2].ud[0])
-            goto L23ec30;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != 0)
-            goto L23ec30;
-        f[1] = word(call, call.sp() + 0x64);
-        f[0] = word(call, call.sp() + 0x5c);
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23ec28)) // CRunScript::push_float
-            return;
-    L23ec28:
-        goto L23f554;
-    L23ec30:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f920;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23ec54)) // fprintf
-            return;
-    L23ec54:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23ec60)) // exit
-            return;
-    L23ec60:
-        goto L23f554;
-    L23ec68:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23ec78)) // CRunScript::pop
-            return;
-    L23ec78:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23ec88)) // CRunScript::pop
-            return;
-    L23ec88:
-        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
-        if (r[4].ud[0] != 0)
-            goto L23ecc0;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != 0)
-            goto L23ecc0;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x64));
-        r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
-        r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23ecb8)) // CRunScript::push_int
-            return;
-    L23ecb8:
-        goto L23f554;
-    L23ecc0:
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L23ecf8;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L23ecf8;
-        f[1] = word(call, call.sp() + 0x64);
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23ecf0)) // CRunScript::push_float
-            return;
-    L23ecf0:
-        goto L23f554;
-    L23ecf8:
-        if (r[4].ud[0] != 0)
-            goto L23ed34;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23ed34;
-        f[0] = word(call, call.sp() + 0x64);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23ed2c)) // CRunScript::push_float
-            return;
-    L23ed2c:
-        goto L23f554;
-    L23ed34:
-        r[2].ud[0] = 1;
-        if (r[4].ud[0] != r[2].ud[0])
-            goto L23ed70;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != 0)
-            goto L23ed70;
-        f[0] = word(call, call.sp() + 0x5c);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = word(call, call.sp() + 0x64);
-        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23ed68)) // CRunScript::push_float
-            return;
-    L23ed68:
-        goto L23f554;
-    L23ed70:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f960;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23ed94)) // fprintf
-            return;
-    L23ed94:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23eda0)) // exit
-            return;
-    L23eda0:
-        goto L23f554;
-    L23eda8:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23edb8)) // CRunScript::pop
-            return;
-    L23edb8:
-        r[16].ud[0] = sx(call.sp() + 0x5c);
-        r[2].ud[0] = sx(word(call, r[16].uw[0]));
-        if (r[2].ud[0] != 0)
-            goto L23edd0;
-        if (call.callGuest(8, 0x23d7f0, 0x23edd0)) // divby0error
-            return;
-    L23edd0:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23ede0)) // CRunScript::pop
-            return;
-    L23ede0:
-        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
-        if (r[4].ud[0] != 0)
-            goto L23ee28;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != 0)
-            goto L23ee28;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x64));
-        r[2].ud[0] = sx(word(call, r[16].uw[0]));
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        if (r[2].ud[0] != 0)
-            goto L23ee10;
-        call.ctx->pc = 0x23ee0c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-    L23ee10:
-        r[5].ud[0] = call.ctx->lo;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23ee20)) // CRunScript::push_int
-            return;
-    L23ee20:
-        goto L23f554;
-    L23ee28:
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L23ee60;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L23ee60;
-        f[1] = word(call, call.sp() + 0x64);
-        f[0] = word(call, r[16].uw[0]);
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23ee58)) // CRunScript::push_float
-            return;
-    L23ee58:
-        goto L23f554;
-    L23ee60:
-        if (r[4].ud[0] != 0)
-            goto L23ee9c;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23ee9c;
-        f[0] = word(call, call.sp() + 0x64);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = word(call, r[16].uw[0]);
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23ee94)) // CRunScript::push_float
-            return;
-    L23ee94:
-        goto L23f554;
-    L23ee9c:
-        r[2].ud[0] = 1;
-        if (r[4].ud[0] != r[2].ud[0])
-            goto L23eed8;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != 0)
-            goto L23eed8;
-        f[0] = word(call, r[16].uw[0]);
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = word(call, call.sp() + 0x64);
-        f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23eed0)) // CRunScript::push_float
-            return;
-    L23eed0:
-        goto L23f554;
-    L23eed8:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f990;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23eefc)) // fprintf
-            return;
-    L23eefc:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23ef08)) // exit
-            return;
-    L23ef08:
-        goto L23f554;
-    L23ef10:
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23ef20)) // CRunScript::pop
-            return;
-    L23ef20:
-        r[4].ud[0] = dword(call, call.sp() + 0xc0);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23ef30)) // chk_int
-            return;
-    L23ef30:
-        r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L23ef44;
-        if (call.callGuest(8, 0x23d820, 0x23ef44)) // modby0error
-            return;
-    L23ef44:
-        r[4].ud[0] = sx(call.sp() + 0xc8);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23ef54)) // CRunScript::pop
-            return;
-    L23ef54:
-        r[4].ud[0] = dword(call, call.sp() + 0xc8);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23ef64)) // chk_int
-            return;
-    L23ef64:
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[16].uw[0]);
-        if (r[16].ud[0] != 0)
-            goto L23ef74;
-        call.ctx->pc = 0x23ef70; bozo_break(call.ram, call.ctx, call.rt, 0x7);
-    L23ef74:
-        r[5].ud[0] = call.ctx->hi;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23ef84)) // CRunScript::push_int
-            return;
-    L23ef84:
-        goto L23f554;
-    L23ef8c:
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23ef9c)) // CRunScript::pop
-            return;
-    L23ef9c:
-        r[4].ud[0] = dword(call, call.sp() + 0xd0);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23efac)) // chk_int
-            return;
-    L23efac:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.sp() + 0xd8);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23efc0)) // CRunScript::pop
-            return;
-    L23efc0:
-        r[4].ud[0] = dword(call, call.sp() + 0xd8);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23efd0)) // chk_int
-            return;
-    L23efd0:
-        r[5].ud[0] = r[16].ud[0] & r[2].ud[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23efe0)) // CRunScript::push_int
-            return;
-    L23efe0:
-        goto L23f554;
-    L23efe8:
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23eff8)) // CRunScript::pop
-            return;
-    L23eff8:
-        r[4].ud[0] = dword(call, call.sp() + 0xe0);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23f008)) // chk_int
-            return;
-    L23f008:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.sp() + 0xe8);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23f01c)) // CRunScript::pop
-            return;
-    L23f01c:
-        r[4].ud[0] = dword(call, call.sp() + 0xe8);
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        if (call.callGuest(8, 0x23d740, 0x23f02c)) // chk_int
-            return;
-    L23f02c:
-        r[5].ud[0] = r[16].ud[0] | r[2].ud[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23f03c)) // CRunScript::push_int
-            return;
-    L23f03c:
-        goto L23f554;
-    L23f044:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23f054)) // CRunScript::pop
-            return;
-    L23f054:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[3].ud[0] != 0)
-            goto L23f07c;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
-        r[5].ud[0] = sx(0 - r[2].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23f074)) // CRunScript::push_int
-            return;
-    L23f074:
-        goto L23f554;
-    L23f07c:
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23f0a4;
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = f[0] ^ 0x80000000;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23f09c)) // CRunScript::push_float
-            return;
-    L23f09c:
-        goto L23f554;
-    L23f0a4:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f9d0;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23f0c8)) // fprintf
-            return;
-    L23f0c8:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23f0d4)) // exit
-            return;
-    L23f0d4:
-        goto L23f554;
-    L23f0dc:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23f0ec)) // CRunScript::pop
-            return;
-    L23f0ec:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[3].ud[0] != 0)
-            goto L23f120;
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        if (call.callGuest(8, 0x11d8a0, 0x23f108)) // sinf
-            return;
-    L23f108:
-        r[4] = r[17];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x23db20, 0x23f118)) // CRunScript::push_float
-            return;
-    L23f118:
-        goto L23f554;
-    L23f120:
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23f150;
-        f[12] = word(call, call.sp() + 0x5c);
-        if (call.callGuest(8, 0x11d8a0, 0x23f138)) // sinf
-            return;
-    L23f138:
-        r[4] = r[17];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x23db20, 0x23f148)) // CRunScript::push_float
-            return;
-    L23f148:
-        goto L23f554;
-    L23f150:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fa10;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23f174)) // fprintf
-            return;
-    L23f174:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23f180)) // exit
-            return;
-    L23f180:
-        goto L23f554;
-    L23f188:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23f198)) // CRunScript::pop
-            return;
-    L23f198:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[3].ud[0] != 0)
-            goto L23f1cc;
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        if (call.callGuest(8, 0x11d6b0, 0x23f1b4)) // cosf
-            return;
-    L23f1b4:
-        r[4] = r[17];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x23db20, 0x23f1c4)) // CRunScript::push_float
-            return;
-    L23f1c4:
-        goto L23f554;
-    L23f1cc:
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23f1fc;
-        f[12] = word(call, call.sp() + 0x5c);
-        if (call.callGuest(8, 0x11d6b0, 0x23f1e4)) // cosf
-            return;
-    L23f1e4:
-        r[4] = r[17];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x23db20, 0x23f1f4)) // CRunScript::push_float
-            return;
-    L23f1f4:
-        goto L23f554;
-    L23f1fc:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fa50;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23f220)) // fprintf
-            return;
-    L23f220:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23f22c)) // exit
-            return;
-    L23f22c:
-        goto L23f554;
-    L23f234:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23f244)) // CRunScript::pop
-            return;
-    L23f244:
-        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[2].ud[0] != 0)
-            goto L23f274;
-        r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
-        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-        r[2].ud[0] = r[2].ud[0] ^ 0x1;
-        r[5].ud[0] = r[2].ud[0] & 0xff;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23f26c)) // CRunScript::push_int
-            return;
-    L23f26c:
-        goto L23f554;
-    L23f274:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fa90;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23f298)) // fprintf
-            return;
-    L23f298:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23f2a4)) // exit
-            return;
-    L23f2a4:
-        goto L23f554;
-    L23f2ac:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23f2bc)) // CRunScript::pop
-            return;
-    L23f2bc:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[3].ud[0] != 0)
-            goto L23f2e4;
-        f[0] = word(call, call.sp() + 0x5c);
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23db20, 0x23f2dc)) // CRunScript::push_float
-            return;
-    L23f2dc:
-        goto L23f554;
-    L23f2e4:
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23f308;
-        r[4] = r[17];
-        f[12] = word(call, call.sp() + 0x5c);
-        if (call.callGuest(8, 0x23db20, 0x23f300)) // CRunScript::push_float
-            return;
-    L23f300:
-        goto L23f554;
-    L23f308:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fac0;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23f32c)) // fprintf
-            return;
-    L23f32c:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23f338)) // exit
-            return;
-    L23f338:
-        goto L23f554;
-    L23f340:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23f350)) // CRunScript::pop
-            return;
-    L23f350:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
-        if (r[3].ud[0] != 0)
-            goto L23f374;
-        r[5].ud[0] = sx(word(call, call.sp() + 0x5c));
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23da10, 0x23f36c)) // CRunScript::push_int
-            return;
-    L23f36c:
-        goto L23f554;
-    L23f374:
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L23f3a4;
-        f[12] = word(call, call.sp() + 0x5c);
-        if (call.callGuest(8, 0x1110b0, 0x23f38c)) // fptosi
-            return;
-    L23f38c:
-        r[4] = r[17];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x23da10, 0x23f39c)) // CRunScript::push_int
-            return;
-    L23f39c:
-        goto L23f554;
-    L23f3a4:
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fb00;
-        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
-        if (call.callGuest(8, 0x101bb8, 0x23f3c8)) // fprintf
-            return;
-    L23f3c8:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23f3d4)) // exit
-            return;
-    L23f3d4:
-        goto L23f554;
-    L23f3dc:
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-        r[3].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[4].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        if (call.callGuest(8, 0x23d850, 0x23f404)) // print
-            return;
-    L23f404:
-        goto L23f554;
-    L23f40c:
-        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-        r[4].ud[0] = sx(r[3].uw[0] << 3);
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-        if (r[3].ud[0] != 0)
+            r[4].ud[0] = sx(call.sp() + 0xa0);
+            r[5] = r[17];
+            if (call.callGuest(8, 0x23db80, 0x23e4cc)) // CRunScript::pop
+                return;
+        L23e4cc:
+            r[4].ud[0] = dword(call, call.sp() + 0xa0);
+            r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+            if (call.callGuest(8, 0x23d740, 0x23e4dc)) // chk_int
+                return;
+        L23e4dc:
+            r[4].ud[0] = sx(r[2].uw[0] << 3);
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+            r[3].ud[0] = sx(r[2].uw[0] << 3);
+            r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+            r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x23dac0, 0x23e508)) // CRunScript::push_ptr
+                return;
+        L23e508:
             goto L23f554;
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[4] = r[17];
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
-        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        if (call.callGuest(8, 0x23dd00, 0x23f444)) // CRunScript::ext
-            return;
-    L23f444:
-        goto L23f554;
-    L23f44c:
-        r[3].ud[0] = 1;
-        DC_FIELD(CRunScript, finished, call.ram, r[17].uw[0]) = r[3].uw[0];
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = 0;
-        goto L23f568;
-    L23f460:
-        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
-        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23dbb0, 0x23f478)) // CRunScript::call_func
-            return;
-    L23f478:
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] - 0xc);
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-        goto L23f554;
-    L23f490:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x23db80, 0x23f4a0)) // CRunScript::pop
-            return;
-    L23f4a0:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackBase, call.ram, r[17].uw[0]));
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L23f4d0;
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23dcc0, 0x23f4c4)) // CRunScript::ret_func
-            return;
-    L23f4c4:
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[2].uw[0];
-        goto L23f4fc;
-    L23f4d0:
-        r[2].ud[0] = sx(word(call, call.sp() + 0x54));
-        DC_FIELD(CRunScript, result, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[4] = r[17];
-        r[5].ud[0] = dword(call, call.sp() + 0x50);
-        if (call.callGuest(8, 0x23d9c0, 0x23f4e8)) // CRunScript::push
-            return;
-    L23f4e8:
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = 0;
-        r[3].ud[0] = 1;
-        DC_FIELD(CRunScript, finished, call.ram, r[17].uw[0]) = r[3].uw[0];
-        goto L23f568;
-    L23f4fc:
-        r[4] = r[17];
-        r[5].ud[0] = dword(call, call.sp() + 0x50);
-        if (call.callGuest(8, 0x23d9c0, 0x23f50c)) // CRunScript::push
-            return;
-    L23f50c:
-        goto L23f554;
-    L23f514:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-        if (r[3].ud[0] != 0)
+        L23e510:
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[5] = r[17];
+            if (call.callGuest(8, 0x23db80, 0x23e520)) // CRunScript::pop
+                return;
+        L23e520:
+            r[4].ud[0] = sx(call.sp() + 0xa8);
+            r[5] = r[17];
+            if (call.callGuest(8, 0x23db80, 0x23e530)) // CRunScript::pop
+                return;
+        L23e530:
+            r[3].ud[0] = sx(call.sp() + 0x50);
+            r[2].ud[0] = sx(word(call, call.sp() + 0xac));
+            f[1] = word(call, r[3].uw[0]);
+            f[0] = word(call, r[3].uw[0] + 0x4);
+            word(call, r[2].uw[0]) = f[1];
+            word(call, r[2].uw[0] + 0x4) = f[0];
+            r[4] = r[17];
+            r[5].ud[0] = dword(call, call.sp() + 0x50);
+            if (call.callGuest(8, 0x23d9c0, 0x23e558)) // CRunScript::push
+                return;
+        L23e558:
             goto L23f554;
-        r[3].ud[0] = sx(r[6].uw[0] + 0xc);
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-        goto L23f568;
-    L23f530:
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
-        if (r[3].ud[0] == 0)
-            goto L23f554;
-        DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]) = 0;
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] + 0xc);
-        DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
-        goto L23f568;
+        L23e560:
+            r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+            r[3].ud[0] = 1;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[4] = r[17];
+                r[5].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+                if (call.callGuest(8, 0x23da10, 0x23e580)) // CRunScript::push_int
+                    return;
+            L23e580:
+                goto L23f554;
+            }
+            r[3].ud[0] = 3;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+                r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
+                r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[4] = r[17];
+                if (call.callGuest(8, 0x23da60, 0x23e5ac)) // CRunScript::push_str
+                    return;
+            L23e5ac:
+                goto L23f554;
+            }
+            r[3].ud[0] = 2;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[4] = r[17];
+                f[12] = word(call, r[6].uw[0] + 0x8);
+                if (call.callGuest(8, 0x23db20, 0x23e5d0)) // CRunScript::push_float
+                    return;
+            L23e5d0:
+                goto L23f554;
+            L23e5d8:
+                r[3].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
+                r[3].ud[0] = sx(r[3].uw[0] - 0x8);
+                DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[3].uw[0];
+                goto L23f554;
+            L23e5ec:
+                r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
+                if (r[3].ud[0] == 0)
+                {
+                    r[4].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+                    r[3].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
+                    r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                    DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
+                    if (call.checkpoint(32, 0x23e0a0))
+                        return;
+                    goto L23e0a0;
+                L23e610:
+                    r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
+                    if (r[3].ud[0] == 0)
+                    {
+                        r[4].ud[0] = sx(call.sp() + 0xb0);
+                        r[5] = r[17];
+                        if (call.callGuest(8, 0x23db80, 0x23e62c)) // CRunScript::pop
+                            return;
+                    L23e62c:
+                        r[4].ud[0] = dword(call, call.sp() + 0xb0);
+                        if (call.callGuest(8, 0x23d7b0, 0x23e638)) // is_true
+                            return;
+                    L23e638:
+                        if (r[2].ud[0] != 0)
+                        {
+                            r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                            r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
+                            if (r[3].ud[0] != 0)
+                            {
+                                r[4] = r[17];
+                                r[5].ud[0] = 1;
+                                if (call.callGuest(8, 0x23da10, 0x23e660)) // CRunScript::push_int
+                                    return;
+                            }
+                        L23e660:
+                            r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                            r[3].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
+                            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                            DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
+                            if (call.checkpoint(32, 0x23e0a0))
+                                return;
+                            goto L23e0a0;
+                        L23e67c:
+                            r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
+                            if (r[3].ud[0] == 0)
+                            {
+                                r[4].ud[0] = sx(call.sp() + 0xb8);
+                                r[5] = r[17];
+                                if (call.callGuest(8, 0x23db80, 0x23e698)) // CRunScript::pop
+                                    return;
+                            L23e698:
+                                r[4].ud[0] = dword(call, call.sp() + 0xb8);
+                                if (call.callGuest(8, 0x23d7b0, 0x23e6a4)) // is_true
+                                    return;
+                            L23e6a4:
+                                if (r[2].ud[0] == 0)
+                                {
+                                    r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                                    r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
+                                    if (r[3].ud[0] != 0)
+                                    {
+                                        r[4] = r[17];
+                                        r[5] = {};
+                                        if (call.callGuest(8, 0x23da10, 0x23e6cc)) // CRunScript::push_int
+                                            return;
+                                    }
+                                L23e6cc:
+                                    r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                                    r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                    r[3].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
+                                    r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                                    DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
+                                    if (call.checkpoint(32, 0x23e0a0))
+                                        return;
+                                    goto L23e0a0;
+                                L23e6e8:
+                                    r[4].ud[0] = sx(call.sp() + 0x58);
+                                    r[5] = r[17];
+                                    if (call.callGuest(8, 0x23db80, 0x23e6f8)) // CRunScript::pop
+                                        return;
+                                L23e6f8:
+                                    r[4].ud[0] = sx(call.sp() + 0x60);
+                                    r[5] = r[17];
+                                    if (call.callGuest(8, 0x23db80, 0x23e708)) // CRunScript::pop
+                                        return;
+                                L23e708:
+                                    r[5].ud[0] = sx(word(call, call.sp() + 0x60));
+                                    if (r[5].ud[0] == 0)
+                                    {
+                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        if (r[3].ud[0] == 0)
+                                        {
+                                            r[16].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                            r[6].ud[0] = sx(word(call, call.sp() + 0x64));
+                                            r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                                            r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                            r[5].ud[0] = sx(r[3].uw[0] - 0x28);
+                                            r[1].ud[0] = r[5].ud[0] < 0x6 ? 1 : 0;
+                                            if (r[1].ud[0] == 0)
+                                                goto L23f554;
+                                            r[3].ud[0] = 0x2a0000;
+                                            r[4].ud[0] = 0x29fb60;
+                                            r[3].ud[0] = sx(r[5].uw[0] << 2);
+                                            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                                            r[3].ud[0] = sx(word(call, r[3].uw[0]));
+                                            {
+                                                const uint32_t target = r[3].uw[0];
+                                                if (call.checkpoint(8, target))
+                                                    return;
+                                                if (call.jump(target))
+                                                    return;
+                                                switch (target)
+                                                {
+                                                case 0x23e75c: goto L23e75c;
+                                                case 0x23e778: goto L23e778;
+                                                case 0x23e794: goto L23e794;
+                                                case 0x23e7ac: goto L23e7ac;
+                                                case 0x23e7c8: goto L23e7c8;
+                                                case 0x23e7e0: goto L23e7e0;
+                                                default: break;
+                                                }
+                                                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
+                                                return;
+                                            }
+                                        L23e75c:
+                                            r[5].ud[0] = r[16].ud[0] ^ r[6].ud[0];
+                                            r[5].ud[0] = r[5].ud[0] < 0x1 ? 1 : 0;
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23da10, 0x23e770)) // CRunScript::push_int
+                                                return;
+                                        L23e770:
+                                            goto L23f554;
+                                        L23e778:
+                                            r[5].ud[0] = r[16].ud[0] ^ r[6].ud[0];
+                                            r[5].ud[0] = 0 < r[5].ud[0] ? 1 : 0;
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23da10, 0x23e78c)) // CRunScript::push_int
+                                                return;
+                                        L23e78c:
+                                            goto L23f554;
+                                        L23e794:
+                                            r[5].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23da10, 0x23e7a4)) // CRunScript::push_int
+                                                return;
+                                        L23e7a4:
+                                            goto L23f554;
+                                        L23e7ac:
+                                            r[5].ud[0] = sd(r[16].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
+                                            r[5].ud[0] = r[5].ud[0] ^ 0x1;
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23da10, 0x23e7c0)) // CRunScript::push_int
+                                                return;
+                                        L23e7c0:
+                                            goto L23f554;
+                                        L23e7c8:
+                                            r[5].ud[0] = sd(r[16].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23da10, 0x23e7d8)) // CRunScript::push_int
+                                                return;
+                                        L23e7d8:
+                                            goto L23f554;
+                                        L23e7e0:
+                                            r[5].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
+                                            r[5].ud[0] = r[5].ud[0] ^ 0x1;
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23da10, 0x23e7f4)) // CRunScript::push_int
+                                                return;
+                                        L23e7f4:
+                                            goto L23f554;
+                                        }
+                                    }
+                                    r[4].ud[0] = 1;
+                                    if (r[5].ud[0] == r[4].ud[0])
+                                    {
+                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        if (r[3].ud[0] == r[4].ud[0])
+                                        {
+                                            f[20] = word(call, call.sp() + 0x5c);
+                                            f[21] = word(call, call.sp() + 0x64);
+                                            goto L23e8ac;
+                                        }
+                                    }
+                                    if (r[5].ud[0] == 0)
+                                    {
+                                        r[4].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[3].ud[0] = 1;
+                                        if (r[4].ud[0] == r[3].ud[0])
+                                        {
+                                            f[20] = word(call, call.sp() + 0x5c);
+                                            f[0] = word(call, call.sp() + 0x64);
+                                            f[21] = bozo::ps2f::fromInt(f[0]);
+                                            goto L23e8ac;
+                                        }
+                                    }
+                                    r[3].ud[0] = 1;
+                                    if (r[5].ud[0] == r[3].ud[0])
+                                    {
+                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        if (r[3].ud[0] == 0)
+                                        {
+                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[20] = bozo::ps2f::fromInt(f[0]);
+                                            f[21] = word(call, call.sp() + 0x64);
+                                            goto L23e8ac;
+                                        }
+                                    }
+                                    r[1].ud[0] = 0x250000;
+                                    r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                    r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                    r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                    r[2].ud[0] = 0x2a0000;
+                                    r[5].ud[0] = 0x29f8a0;
+                                    r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                    if (call.callGuest(8, 0x101bb8, 0x23e8a0)) // fprintf
+                                        return;
+                                L23e8a0:
+                                    r[4].ud[0] = sx(0xffffffff);
+                                    if (call.callGuest(8, 0x101770, 0x23e8ac)) // exit
+                                        return;
+                                L23e8ac:
+                                    r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                                    r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                    r[5].ud[0] = sx(r[3].uw[0] - 0x28);
+                                    r[1].ud[0] = r[5].ud[0] < 0x6 ? 1 : 0;
+                                    if (r[1].ud[0] != 0)
+                                    {
+                                        r[3].ud[0] = 0x2a0000;
+                                        r[4].ud[0] = 0x29fb40;
+                                        r[3].ud[0] = sx(r[5].uw[0] << 2);
+                                        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                                        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+                                        {
+                                            const uint32_t target = r[3].uw[0];
+                                            if (call.checkpoint(8, target))
+                                                return;
+                                            if (call.jump(target))
+                                                return;
+                                            switch (target)
+                                            {
+                                            case 0x23e8e0: goto L23e8e0;
+                                            case 0x23e90c: goto L23e90c;
+                                            case 0x23e938: goto L23e938;
+                                            case 0x23e964: goto L23e964;
+                                            case 0x23e990: goto L23e990;
+                                            case 0x23e9bc: goto L23e9bc;
+                                            default: break;
+                                            }
+                                            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
+                                            return;
+                                        }
+                                    L23e8e0:
+                                        r[2].ud[0] = 1;
+                                        {
+                                            const bool c = bozo::ps2f::eq(f[20], f[21]);
+                                            call.leaveCondition(c);
+                                            if (c)
+                                                goto L23e8f4;
+                                        }
+                                        r[2] = {};
+                                    L23e8f4:
+                                        r[5].ud[0] = r[2].ud[0] & 0xff;
+                                        r[4] = r[17];
+                                        if (call.callGuest(8, 0x23da10, 0x23e904)) // CRunScript::push_int
+                                            return;
+                                    L23e904:
+                                        goto L23f554;
+                                    L23e90c:
+                                        r[2].ud[0] = 1;
+                                        {
+                                            const bool c = bozo::ps2f::eq(f[20], f[21]);
+                                            call.leaveCondition(c);
+                                            if (!c)
+                                                goto L23e920;
+                                        }
+                                        r[2] = {};
+                                    L23e920:
+                                        r[5].ud[0] = r[2].ud[0] & 0xff;
+                                        r[4] = r[17];
+                                        if (call.callGuest(8, 0x23da10, 0x23e930)) // CRunScript::push_int
+                                            return;
+                                    L23e930:
+                                        goto L23f554;
+                                    L23e938:
+                                        r[2].ud[0] = 1;
+                                        {
+                                            const bool c = bozo::ps2f::lt(f[21], f[20]);
+                                            call.leaveCondition(c);
+                                            if (c)
+                                                goto L23e94c;
+                                        }
+                                        r[2] = {};
+                                    L23e94c:
+                                        r[5].ud[0] = r[2].ud[0] & 0xff;
+                                        r[4] = r[17];
+                                        if (call.callGuest(8, 0x23da10, 0x23e95c)) // CRunScript::push_int
+                                            return;
+                                    L23e95c:
+                                        goto L23f554;
+                                    L23e964:
+                                        r[2].ud[0] = 1;
+                                        {
+                                            const bool c = bozo::ps2f::le(f[21], f[20]);
+                                            call.leaveCondition(c);
+                                            if (c)
+                                                goto L23e978;
+                                        }
+                                        r[2] = {};
+                                    L23e978:
+                                        r[5].ud[0] = r[2].ud[0] & 0xff;
+                                        r[4] = r[17];
+                                        if (call.callGuest(8, 0x23da10, 0x23e988)) // CRunScript::push_int
+                                            return;
+                                    L23e988:
+                                        goto L23f554;
+                                    L23e990:
+                                        r[2].ud[0] = 1;
+                                        {
+                                            const bool c = bozo::ps2f::le(f[21], f[20]);
+                                            call.leaveCondition(c);
+                                            if (!c)
+                                                goto L23e9a4;
+                                        }
+                                        r[2] = {};
+                                    L23e9a4:
+                                        r[5].ud[0] = r[2].ud[0] & 0xff;
+                                        r[4] = r[17];
+                                        if (call.callGuest(8, 0x23da10, 0x23e9b4)) // CRunScript::push_int
+                                            return;
+                                    L23e9b4:
+                                        goto L23f554;
+                                    L23e9bc:
+                                        r[2].ud[0] = 1;
+                                        {
+                                            const bool c = bozo::ps2f::lt(f[21], f[20]);
+                                            call.leaveCondition(c);
+                                            if (!c)
+                                                goto L23e9d0;
+                                        }
+                                        r[2] = {};
+                                    L23e9d0:
+                                        r[5].ud[0] = r[2].ud[0] & 0xff;
+                                        r[4] = r[17];
+                                        if (call.callGuest(8, 0x23da10, 0x23e9e0)) // CRunScript::push_int
+                                            return;
+                                    L23e9e0:
+                                        goto L23f554;
+                                    L23e9e8:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23e9f8)) // CRunScript::pop
+                                            return;
+                                    L23e9f8:
+                                        r[4].ud[0] = sx(call.sp() + 0x60);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23ea08)) // CRunScript::pop
+                                            return;
+                                    L23ea08:
+                                        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
+                                        if (r[4].ud[0] == 0)
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == 0)
+                                            {
+                                                r[3].ud[0] = sx(word(call, call.sp() + 0x64));
+                                                r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                                r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23da10, 0x23ea38)) // CRunScript::push_int
+                                                    return;
+                                            L23ea38:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[3].ud[0] = 1;
+                                        if (r[4].ud[0] == r[3].ud[0])
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == r[3].ud[0])
+                                            {
+                                                f[1] = word(call, call.sp() + 0x64);
+                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23ea70)) // CRunScript::push_float
+                                                    return;
+                                            L23ea70:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        if (r[4].ud[0] == 0)
+                                        {
+                                            r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = 1;
+                                            if (r[3].ud[0] == r[2].ud[0])
+                                            {
+                                                f[0] = word(call, call.sp() + 0x64);
+                                                f[1] = bozo::ps2f::fromInt(f[0]);
+                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23eaac)) // CRunScript::push_float
+                                                    return;
+                                            L23eaac:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[2].ud[0] = 1;
+                                        if (r[4].ud[0] == r[2].ud[0])
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == 0)
+                                            {
+                                                f[1] = word(call, call.sp() + 0x64);
+                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[0] = bozo::ps2f::fromInt(f[0]);
+                                                f[12] = bozo::fadd(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23eae8)) // CRunScript::push_float
+                                                    return;
+                                            L23eae8:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29f8e0;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23eb14)) // fprintf
+                                            return;
+                                    L23eb14:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23eb20)) // exit
+                                            return;
+                                    L23eb20:
+                                        goto L23f554;
+                                    L23eb28:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23eb38)) // CRunScript::pop
+                                            return;
+                                    L23eb38:
+                                        r[4].ud[0] = sx(call.sp() + 0x60);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23eb48)) // CRunScript::pop
+                                            return;
+                                    L23eb48:
+                                        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
+                                        if (r[4].ud[0] == 0)
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == 0)
+                                            {
+                                                r[3].ud[0] = sx(word(call, call.sp() + 0x64));
+                                                r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                                r[5].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23da10, 0x23eb78)) // CRunScript::push_int
+                                                    return;
+                                            L23eb78:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[3].ud[0] = 1;
+                                        if (r[4].ud[0] == r[3].ud[0])
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == r[3].ud[0])
+                                            {
+                                                f[1] = word(call, call.sp() + 0x64);
+                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23ebb0)) // CRunScript::push_float
+                                                    return;
+                                            L23ebb0:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        if (r[4].ud[0] == 0)
+                                        {
+                                            r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = 1;
+                                            if (r[3].ud[0] == r[2].ud[0])
+                                            {
+                                                f[0] = word(call, call.sp() + 0x64);
+                                                f[1] = bozo::ps2f::fromInt(f[0]);
+                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23ebec)) // CRunScript::push_float
+                                                    return;
+                                            L23ebec:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[2].ud[0] = 1;
+                                        if (r[4].ud[0] == r[2].ud[0])
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == 0)
+                                            {
+                                                f[1] = word(call, call.sp() + 0x64);
+                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[0] = bozo::ps2f::fromInt(f[0]);
+                                                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23ec28)) // CRunScript::push_float
+                                                    return;
+                                            L23ec28:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29f920;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23ec54)) // fprintf
+                                            return;
+                                    L23ec54:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23ec60)) // exit
+                                            return;
+                                    L23ec60:
+                                        goto L23f554;
+                                    L23ec68:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23ec78)) // CRunScript::pop
+                                            return;
+                                    L23ec78:
+                                        r[4].ud[0] = sx(call.sp() + 0x60);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23ec88)) // CRunScript::pop
+                                            return;
+                                    L23ec88:
+                                        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
+                                        if (r[4].ud[0] == 0)
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == 0)
+                                            {
+                                                r[3].ud[0] = sx(word(call, call.sp() + 0x64));
+                                                r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                                r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23da10, 0x23ecb8)) // CRunScript::push_int
+                                                    return;
+                                            L23ecb8:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[3].ud[0] = 1;
+                                        if (r[4].ud[0] == r[3].ud[0])
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == r[3].ud[0])
+                                            {
+                                                f[1] = word(call, call.sp() + 0x64);
+                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23ecf0)) // CRunScript::push_float
+                                                    return;
+                                            L23ecf0:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        if (r[4].ud[0] == 0)
+                                        {
+                                            r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = 1;
+                                            if (r[3].ud[0] == r[2].ud[0])
+                                            {
+                                                f[0] = word(call, call.sp() + 0x64);
+                                                f[1] = bozo::ps2f::fromInt(f[0]);
+                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23ed2c)) // CRunScript::push_float
+                                                    return;
+                                            L23ed2c:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[2].ud[0] = 1;
+                                        if (r[4].ud[0] == r[2].ud[0])
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == 0)
+                                            {
+                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[1] = bozo::ps2f::fromInt(f[0]);
+                                                f[0] = word(call, call.sp() + 0x64);
+                                                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23ed68)) // CRunScript::push_float
+                                                    return;
+                                            L23ed68:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29f960;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23ed94)) // fprintf
+                                            return;
+                                    L23ed94:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23eda0)) // exit
+                                            return;
+                                    L23eda0:
+                                        goto L23f554;
+                                    L23eda8:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23edb8)) // CRunScript::pop
+                                            return;
+                                    L23edb8:
+                                        r[16].ud[0] = sx(call.sp() + 0x5c);
+                                        r[2].ud[0] = sx(word(call, r[16].uw[0]));
+                                        if (r[2].ud[0] == 0)
+                                        {
+                                            if (call.callGuest(8, 0x23d7f0, 0x23edd0)) // divby0error
+                                                return;
+                                        }
+                                    L23edd0:
+                                        r[4].ud[0] = sx(call.sp() + 0x60);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23ede0)) // CRunScript::pop
+                                            return;
+                                    L23ede0:
+                                        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
+                                        if (r[4].ud[0] == 0)
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == 0)
+                                            {
+                                                r[3].ud[0] = sx(word(call, call.sp() + 0x64));
+                                                r[2].ud[0] = sx(word(call, r[16].uw[0]));
+                                                bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
+                                                if (r[2].ud[0] == 0)
+                                                {
+                                                    call.ctx->pc = 0x23ee0c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+                                                }
+                                                r[5].ud[0] = call.ctx->lo;
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23da10, 0x23ee20)) // CRunScript::push_int
+                                                    return;
+                                            L23ee20:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[3].ud[0] = 1;
+                                        if (r[4].ud[0] == r[3].ud[0])
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == r[3].ud[0])
+                                            {
+                                                f[1] = word(call, call.sp() + 0x64);
+                                                f[0] = word(call, r[16].uw[0]);
+                                                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23ee58)) // CRunScript::push_float
+                                                    return;
+                                            L23ee58:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        if (r[4].ud[0] == 0)
+                                        {
+                                            r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = 1;
+                                            if (r[3].ud[0] == r[2].ud[0])
+                                            {
+                                                f[0] = word(call, call.sp() + 0x64);
+                                                f[1] = bozo::ps2f::fromInt(f[0]);
+                                                f[0] = word(call, r[16].uw[0]);
+                                                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23ee94)) // CRunScript::push_float
+                                                    return;
+                                            L23ee94:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[2].ud[0] = 1;
+                                        if (r[4].ud[0] == r[2].ud[0])
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            if (r[2].ud[0] == 0)
+                                            {
+                                                f[0] = word(call, r[16].uw[0]);
+                                                f[1] = bozo::ps2f::fromInt(f[0]);
+                                                f[0] = word(call, call.sp() + 0x64);
+                                                f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23db20, 0x23eed0)) // CRunScript::push_float
+                                                    return;
+                                            L23eed0:
+                                                goto L23f554;
+                                            }
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29f990;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23eefc)) // fprintf
+                                            return;
+                                    L23eefc:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23ef08)) // exit
+                                            return;
+                                    L23ef08:
+                                        goto L23f554;
+                                    L23ef10:
+                                        r[4].ud[0] = sx(call.sp() + 0xc0);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23ef20)) // CRunScript::pop
+                                            return;
+                                    L23ef20:
+                                        r[4].ud[0] = dword(call, call.sp() + 0xc0);
+                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        if (call.callGuest(8, 0x23d740, 0x23ef30)) // chk_int
+                                            return;
+                                    L23ef30:
+                                        r[16] = r[2];
+                                        if (r[16].ud[0] == 0)
+                                        {
+                                            if (call.callGuest(8, 0x23d820, 0x23ef44)) // modby0error
+                                                return;
+                                        }
+                                    L23ef44:
+                                        r[4].ud[0] = sx(call.sp() + 0xc8);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23ef54)) // CRunScript::pop
+                                            return;
+                                    L23ef54:
+                                        r[4].ud[0] = dword(call, call.sp() + 0xc8);
+                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        if (call.callGuest(8, 0x23d740, 0x23ef64)) // chk_int
+                                            return;
+                                    L23ef64:
+                                        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[16].uw[0]);
+                                        if (r[16].ud[0] == 0)
+                                        {
+                                            call.ctx->pc = 0x23ef70; bozo_break(call.ram, call.ctx, call.rt, 0x7);
+                                        }
+                                        r[5].ud[0] = call.ctx->hi;
+                                        r[4] = r[17];
+                                        if (call.callGuest(8, 0x23da10, 0x23ef84)) // CRunScript::push_int
+                                            return;
+                                    L23ef84:
+                                        goto L23f554;
+                                    L23ef8c:
+                                        r[4].ud[0] = sx(call.sp() + 0xd0);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23ef9c)) // CRunScript::pop
+                                            return;
+                                    L23ef9c:
+                                        r[4].ud[0] = dword(call, call.sp() + 0xd0);
+                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        if (call.callGuest(8, 0x23d740, 0x23efac)) // chk_int
+                                            return;
+                                    L23efac:
+                                        r[16] = r[2];
+                                        r[4].ud[0] = sx(call.sp() + 0xd8);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23efc0)) // CRunScript::pop
+                                            return;
+                                    L23efc0:
+                                        r[4].ud[0] = dword(call, call.sp() + 0xd8);
+                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        if (call.callGuest(8, 0x23d740, 0x23efd0)) // chk_int
+                                            return;
+                                    L23efd0:
+                                        r[5].ud[0] = r[16].ud[0] & r[2].ud[0];
+                                        r[4] = r[17];
+                                        if (call.callGuest(8, 0x23da10, 0x23efe0)) // CRunScript::push_int
+                                            return;
+                                    L23efe0:
+                                        goto L23f554;
+                                    L23efe8:
+                                        r[4].ud[0] = sx(call.sp() + 0xe0);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23eff8)) // CRunScript::pop
+                                            return;
+                                    L23eff8:
+                                        r[4].ud[0] = dword(call, call.sp() + 0xe0);
+                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        if (call.callGuest(8, 0x23d740, 0x23f008)) // chk_int
+                                            return;
+                                    L23f008:
+                                        r[16] = r[2];
+                                        r[4].ud[0] = sx(call.sp() + 0xe8);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23f01c)) // CRunScript::pop
+                                            return;
+                                    L23f01c:
+                                        r[4].ud[0] = dword(call, call.sp() + 0xe8);
+                                        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        if (call.callGuest(8, 0x23d740, 0x23f02c)) // chk_int
+                                            return;
+                                    L23f02c:
+                                        r[5].ud[0] = r[16].ud[0] | r[2].ud[0];
+                                        r[4] = r[17];
+                                        if (call.callGuest(8, 0x23da10, 0x23f03c)) // CRunScript::push_int
+                                            return;
+                                    L23f03c:
+                                        goto L23f554;
+                                    L23f044:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23f054)) // CRunScript::pop
+                                            return;
+                                    L23f054:
+                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        if (r[3].ud[0] == 0)
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                            r[5].ud[0] = sx(0 - r[2].uw[0]);
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23da10, 0x23f074)) // CRunScript::push_int
+                                                return;
+                                        L23f074:
+                                            goto L23f554;
+                                        }
+                                        r[2].ud[0] = 1;
+                                        if (r[3].ud[0] == r[2].ud[0])
+                                        {
+                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[12] = f[0] ^ 0x80000000;
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23db20, 0x23f09c)) // CRunScript::push_float
+                                                return;
+                                        L23f09c:
+                                            goto L23f554;
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29f9d0;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23f0c8)) // fprintf
+                                            return;
+                                    L23f0c8:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23f0d4)) // exit
+                                            return;
+                                    L23f0d4:
+                                        goto L23f554;
+                                    L23f0dc:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23f0ec)) // CRunScript::pop
+                                            return;
+                                    L23f0ec:
+                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        if (r[3].ud[0] == 0)
+                                        {
+                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[12] = bozo::ps2f::fromInt(f[0]);
+                                            if (call.callGuest(8, 0x11d8a0, 0x23f108)) // sinf
+                                                return;
+                                        L23f108:
+                                            r[4] = r[17];
+                                            f[12] = f[0];
+                                            if (call.callGuest(8, 0x23db20, 0x23f118)) // CRunScript::push_float
+                                                return;
+                                        L23f118:
+                                            goto L23f554;
+                                        }
+                                        r[2].ud[0] = 1;
+                                        if (r[3].ud[0] == r[2].ud[0])
+                                        {
+                                            f[12] = word(call, call.sp() + 0x5c);
+                                            if (call.callGuest(8, 0x11d8a0, 0x23f138)) // sinf
+                                                return;
+                                        L23f138:
+                                            r[4] = r[17];
+                                            f[12] = f[0];
+                                            if (call.callGuest(8, 0x23db20, 0x23f148)) // CRunScript::push_float
+                                                return;
+                                        L23f148:
+                                            goto L23f554;
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29fa10;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23f174)) // fprintf
+                                            return;
+                                    L23f174:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23f180)) // exit
+                                            return;
+                                    L23f180:
+                                        goto L23f554;
+                                    L23f188:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23f198)) // CRunScript::pop
+                                            return;
+                                    L23f198:
+                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        if (r[3].ud[0] == 0)
+                                        {
+                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[12] = bozo::ps2f::fromInt(f[0]);
+                                            if (call.callGuest(8, 0x11d6b0, 0x23f1b4)) // cosf
+                                                return;
+                                        L23f1b4:
+                                            r[4] = r[17];
+                                            f[12] = f[0];
+                                            if (call.callGuest(8, 0x23db20, 0x23f1c4)) // CRunScript::push_float
+                                                return;
+                                        L23f1c4:
+                                            goto L23f554;
+                                        }
+                                        r[2].ud[0] = 1;
+                                        if (r[3].ud[0] == r[2].ud[0])
+                                        {
+                                            f[12] = word(call, call.sp() + 0x5c);
+                                            if (call.callGuest(8, 0x11d6b0, 0x23f1e4)) // cosf
+                                                return;
+                                        L23f1e4:
+                                            r[4] = r[17];
+                                            f[12] = f[0];
+                                            if (call.callGuest(8, 0x23db20, 0x23f1f4)) // CRunScript::push_float
+                                                return;
+                                        L23f1f4:
+                                            goto L23f554;
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29fa50;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23f220)) // fprintf
+                                            return;
+                                    L23f220:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23f22c)) // exit
+                                            return;
+                                    L23f22c:
+                                        goto L23f554;
+                                    L23f234:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23f244)) // CRunScript::pop
+                                            return;
+                                    L23f244:
+                                        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        if (r[2].ud[0] == 0)
+                                        {
+                                            r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                            r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+                                            r[2].ud[0] = r[2].ud[0] ^ 0x1;
+                                            r[5].ud[0] = r[2].ud[0] & 0xff;
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23da10, 0x23f26c)) // CRunScript::push_int
+                                                return;
+                                        L23f26c:
+                                            goto L23f554;
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29fa90;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23f298)) // fprintf
+                                            return;
+                                    L23f298:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23f2a4)) // exit
+                                            return;
+                                    L23f2a4:
+                                        goto L23f554;
+                                    L23f2ac:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23f2bc)) // CRunScript::pop
+                                            return;
+                                    L23f2bc:
+                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        if (r[3].ud[0] == 0)
+                                        {
+                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[12] = bozo::ps2f::fromInt(f[0]);
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23db20, 0x23f2dc)) // CRunScript::push_float
+                                                return;
+                                        L23f2dc:
+                                            goto L23f554;
+                                        }
+                                        r[2].ud[0] = 1;
+                                        if (r[3].ud[0] == r[2].ud[0])
+                                        {
+                                            r[4] = r[17];
+                                            f[12] = word(call, call.sp() + 0x5c);
+                                            if (call.callGuest(8, 0x23db20, 0x23f300)) // CRunScript::push_float
+                                                return;
+                                        L23f300:
+                                            goto L23f554;
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29fac0;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23f32c)) // fprintf
+                                            return;
+                                    L23f32c:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23f338)) // exit
+                                            return;
+                                    L23f338:
+                                        goto L23f554;
+                                    L23f340:
+                                        r[4].ud[0] = sx(call.sp() + 0x58);
+                                        r[5] = r[17];
+                                        if (call.callGuest(8, 0x23db80, 0x23f350)) // CRunScript::pop
+                                            return;
+                                    L23f350:
+                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        if (r[3].ud[0] == 0)
+                                        {
+                                            r[5].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23da10, 0x23f36c)) // CRunScript::push_int
+                                                return;
+                                        L23f36c:
+                                            goto L23f554;
+                                        }
+                                        r[2].ud[0] = 1;
+                                        if (r[3].ud[0] == r[2].ud[0])
+                                        {
+                                            f[12] = word(call, call.sp() + 0x5c);
+                                            if (call.callGuest(8, 0x1110b0, 0x23f38c)) // fptosi
+                                                return;
+                                        L23f38c:
+                                            r[4] = r[17];
+                                            r[5] = r[2];
+                                            if (call.callGuest(8, 0x23da10, 0x23f39c)) // CRunScript::push_int
+                                                return;
+                                        L23f39c:
+                                            goto L23f554;
+                                        }
+                                        r[1].ud[0] = 0x250000;
+                                        r[2].ud[0] = sx(impurePtr(call.ram).reent);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[2].ud[0] = 0x2a0000;
+                                        r[5].ud[0] = 0x29fb00;
+                                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x101bb8, 0x23f3c8)) // fprintf
+                                            return;
+                                    L23f3c8:
+                                        r[4].ud[0] = sx(0xffffffff);
+                                        if (call.callGuest(8, 0x101770, 0x23f3d4)) // exit
+                                            return;
+                                    L23f3d4:
+                                        goto L23f554;
+                                    L23f3dc:
+                                        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+                                        r[3].ud[0] = sx(r[2].uw[0] << 3);
+                                        r[2].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
+                                        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+                                        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[2].uw[0];
+                                        r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                                        r[4].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
+                                        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                                        if (call.callGuest(8, 0x23d850, 0x23f404)) // print
+                                            return;
+                                    L23f404:
+                                        goto L23f554;
+                                    L23f40c:
+                                        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+                                        r[4].ud[0] = sx(r[3].uw[0] << 3);
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
+                                        r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
+                                        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[3].uw[0];
+                                        r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
+                                        if (r[3].ud[0] == 0)
+                                        {
+                                            r[2].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                                            r[4] = r[17];
+                                            r[5].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
+                                            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                                            if (call.callGuest(8, 0x23dd00, 0x23f444)) // CRunScript::ext
+                                                return;
+                                        L23f444:
+                                            goto L23f554;
+                                        L23f44c:
+                                            r[3].ud[0] = 1;
+                                            DC_FIELD(CRunScript, finished, call.ram, r[17].uw[0]) = r[3].uw[0];
+                                            DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = 0;
+                                            goto L23f568;
+                                        L23f460:
+                                            r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+                                            r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
+                                            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                                            r[4] = r[17];
+                                            if (call.callGuest(8, 0x23dbb0, 0x23f478)) // CRunScript::call_func
+                                                return;
+                                        L23f478:
+                                            DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[2].uw[0];
+                                            r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                                            r[3].ud[0] = sx(r[3].uw[0] - 0xc);
+                                            DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
+                                            goto L23f554;
+                                        L23f490:
+                                            r[4].ud[0] = sx(call.sp() + 0x50);
+                                            r[5] = r[17];
+                                            if (call.callGuest(8, 0x23db80, 0x23f4a0)) // CRunScript::pop
+                                                return;
+                                        L23f4a0:
+                                            r[3].ud[0] = sx(DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]));
+                                            r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackBase, call.ram, r[17].uw[0]));
+                                            if (r[3].ud[0] != r[2].ud[0])
+                                            {
+                                                r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
+                                                DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[2].uw[0];
+                                                r[4] = r[17];
+                                                if (call.callGuest(8, 0x23dcc0, 0x23f4c4)) // CRunScript::ret_func
+                                                    return;
+                                            L23f4c4:
+                                                DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[2].uw[0];
+                                            }
+                                            else
+                                            {
+                                                r[2].ud[0] = sx(word(call, call.sp() + 0x54));
+                                                DC_FIELD(CRunScript, result, call.ram, r[17].uw[0]) = r[2].uw[0];
+                                                r[4] = r[17];
+                                                r[5].ud[0] = dword(call, call.sp() + 0x50);
+                                                if (call.callGuest(8, 0x23d9c0, 0x23f4e8)) // CRunScript::push
+                                                    return;
+                                            L23f4e8:
+                                                DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = 0;
+                                                r[3].ud[0] = 1;
+                                                DC_FIELD(CRunScript, finished, call.ram, r[17].uw[0]) = r[3].uw[0];
+                                                goto L23f568;
+                                            }
+                                            r[4] = r[17];
+                                            r[5].ud[0] = dword(call, call.sp() + 0x50);
+                                            if (call.callGuest(8, 0x23d9c0, 0x23f50c)) // CRunScript::push
+                                                return;
+                                        L23f50c:
+                                            goto L23f554;
+                                        L23f514:
+                                            r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
+                                            if (r[3].ud[0] == 0)
+                                            {
+                                                r[3].ud[0] = sx(r[6].uw[0] + 0xc);
+                                                DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
+                                                goto L23f568;
+                                            L23f530:
+                                                r[3].ud[0] = sx(DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]));
+                                                if (r[3].ud[0] != 0)
+                                                {
+                                                    DC_FIELD(CRunScript, skipping, call.ram, r[17].uw[0]) = 0;
+                                                    r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
+                                                    r[3].ud[0] = sx(r[3].uw[0] + 0xc);
+                                                    DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]) = r[3].uw[0];
+                                                    goto L23f568;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     L23f554:
         r[3].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0]));
         r[3].ud[0] = sx(r[3].uw[0] + 0xc);
@@ -2831,10 +2880,11 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[5].ud[0] = sx(DC_FIELD(CRunScript, pc, call.ram, r[4].uw[0]));
-        if (r[5].ud[0] == 0)
-            goto L23de5c;
-        if (call.callGuest(8, 0x23e080, 0x23de5c)) // CRunScript::exe
-            return;
+        if (r[5].ud[0] != 0)
+        {
+            if (call.callGuest(8, 0x23e080, 0x23de5c)) // CRunScript::exe
+                return;
+        }
     L23de5c:
         goto out;
     out:

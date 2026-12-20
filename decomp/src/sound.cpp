@@ -59,29 +59,29 @@ namespace dc::game
             static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
             if (call.from == site[0])
                 goto file;
-            if (call.from == site[1])
-                goto read;
-            if (call.from == site[2])
-                goto set;
-            call.open(0xc0, saves);
-            r[16] = r[4];
-            r[2].ud[0] = get(world().*b.no);
-            if (r[2].ud[0] == r[16].ud[0])
+            if (call.from != site[1])
             {
-                r[2] = {};
-                return call.close(0xc0, saves);
+                if (call.from == site[2])
+                    goto set;
+                call.open(0xc0, saves);
+                r[16] = r[4];
+                r[2].ud[0] = get(world().*b.no);
+                if (r[2].ud[0] == r[16].ud[0])
+                {
+                    r[2] = {};
+                    return call.close(0xc0, saves);
+                }
+                r[5].ud[0] = sx(call.sp() + 0x20);
+                r[6].ud[0] = sx(call.sp() + 0xa0);
+                if (call.callGuest(8, b.getFile, site[0]))
+                    return;
+            file:
+                r[4].ud[0] = sx(call.sp() + 0x20);
+                r[5].ud[0] = get(world().sndReadBuffer);
+                r[6] = {}, r[7] = {};
+                if (call.callGuest(8, kLoadFile2, site[1]))
+                    return;
             }
-            r[5].ud[0] = sx(call.sp() + 0x20);
-            r[6].ud[0] = sx(call.sp() + 0xa0);
-            if (call.callGuest(8, b.getFile, site[0]))
-                return;
-        file:
-            r[4].ud[0] = sx(call.sp() + 0x20);
-            r[5].ud[0] = get(world().sndReadBuffer);
-            r[6] = {}, r[7] = {};
-            if (call.callGuest(8, kLoadFile2, site[1]))
-                return;
-        read:
             if (r[2].ud[0] == 0)
             {
                 r[2] = {};
@@ -106,33 +106,33 @@ namespace dc::game
             static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
             if (call.from == site[0])
                 goto file;
-            if (call.from == site[1])
-                goto started;
-            call.open(0xc0, saves);
-            r[18] = r[4], r[17] = r[5], r[16] = r[6];
-            if (r[16].ud[0] != 0)
-                word(call, r[16].uw[0]) = 0;
-            if (check)
+            if (call.from != site[1])
             {
-                r[2].ud[0] = get(world().*b.no);
-                if (r[2].ud[0] == r[18].ud[0])
+                call.open(0xc0, saves);
+                r[18] = r[4], r[17] = r[5], r[16] = r[6];
+                if (r[16].ud[0] != 0)
+                    word(call, r[16].uw[0]) = 0;
+                if (check)
                 {
-                    r[2] = {};
-                    return call.close(0xc0, saves);
+                    r[2].ud[0] = get(world().*b.no);
+                    if (r[2].ud[0] == r[18].ud[0])
+                    {
+                        r[2] = {};
+                        return call.close(0xc0, saves);
+                    }
                 }
+                r[4] = r[18];
+                r[5].ud[0] = sx(call.sp() + 0x40);
+                r[2].ud[0] = 0x1d00000;
+                r[6].ud[0] = sx(b.name);
+                if (call.callGuest(8, b.getFile, site[0]))
+                    return;
+            file:
+                r[4].ud[0] = sx(call.sp() + 0x40);
+                r[5] = r[17], r[6] = r[16];
+                if (call.callGuest(8, kLoadFileBG, site[1]))
+                    return;
             }
-            r[4] = r[18];
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            r[2].ud[0] = 0x1d00000;
-            r[6].ud[0] = sx(b.name);
-            if (call.callGuest(8, b.getFile, site[0]))
-                return;
-        file:
-            r[4].ud[0] = sx(call.sp() + 0x40);
-            r[5] = r[17], r[6] = r[16];
-            if (call.callGuest(8, kLoadFileBG, site[1]))
-                return;
-        started:
             if (r[2].ud[0] == 0)
                 r[2] = {};
             else
@@ -150,24 +150,25 @@ namespace dc::game
         {
             auto &r = call.ctx->r;
             World &w = world();
-            if (call.from == site[0])
-                goto synced;
-            if (call.from == site[1])
-                goto set;
-            call.open(0x10, {{31, 0}});
-            r[2].ud[0] = get(w.*b.bgNo);
-            if (sd(r[2].ud[0]) >= 0)
+            if (call.from != site[0])
             {
-                r[2].ud[0] = get(w.*b.bgTo);
-                if (r[2].ud[0] != 0)
+                if (call.from == site[1])
+                    goto set;
+                call.open(0x10, {{31, 0}});
+                r[2].ud[0] = get(w.*b.bgNo);
+                if (sd(r[2].ud[0]) >= 0)
                 {
-                    if (call.callGuest(8, kReadBGSync, site[0]))
-                        return;
-                    goto synced;
+                    r[2].ud[0] = get(w.*b.bgTo);
+                    if (r[2].ud[0] != 0)
+                    {
+                        if (call.callGuest(8, kReadBGSync, site[0]))
+                            return;
+                        goto synced;
+                    }
                 }
+                r[2] = {};
+                return call.close(0x10, {{31, 0}});
             }
-            r[2] = {};
-            return call.close(0x10, {{31, 0}});
         synced:
             if (r[2].ud[0] != 0)
             {
@@ -192,18 +193,18 @@ namespace dc::game
         {
             auto &r = call.ctx->r;
             static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-            if (call.from == site[0])
-                goto handed;
-            if (call.from == site[1])
-                goto set;
-            call.open(0x20, saves);
-            r[16] = r[4];
-            r[2] = r[5];
-            r[4].ud[0] = sound(call);
-            r[5] = r[6], r[6] = r[2];
-            if (call.callGuest(8, kLoadSoundFileFromPack, site[0]))
-                return;
-        handed:
+            if (call.from != site[0])
+            {
+                if (call.from == site[1])
+                    goto set;
+                call.open(0x20, saves);
+                r[16] = r[4];
+                r[2] = r[5];
+                r[4].ud[0] = sound(call);
+                r[5] = r[6], r[6] = r[2];
+                if (call.callGuest(8, kLoadSoundFileFromPack, site[0]))
+                    return;
+            }
             r[4].ud[0] = sound(call);
             r[5].ud[0] = channel, r[6].ud[0] = 0x100;
             if (call.callGuest(8, kSetVol, site[1]))
@@ -804,41 +805,42 @@ namespace dc::game
             return;
     L15a98c:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L15a9a4;
-        r[2] = {};
-        goto L15aa0c;
-    L15a9a4:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        if (call.callGuest(8, 0x143b60, 0x15a9b0)) // CSound::GetSeInfTbl
-            return;
-    L15a9b0:
-        r[6].ud[0] = 0x40;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
-        if (sd(r[3].ud[0]) < 0)
-            goto L15a9d0;
-        r[3].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
-    L15a9d0:
-        f[0] = r[6].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fmul(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x15a9e8)) // fptosi
-            return;
-    L15a9e8:
-        r[6] = r[2];
-        if (sd(r[6].ud[0]) >= 0)
-            goto L15a9f8;
-        r[6] = {};
-    L15a9f8:
-        r[1].ud[0] = sd(r[6].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L15aa08;
-        r[6].ud[0] = 0x7f;
-    L15aa08:
-        r[2] = r[6];
-    L15aa0c:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            if (call.callGuest(8, 0x143b60, 0x15a9b0)) // CSound::GetSeInfTbl
+                return;
+        L15a9b0:
+            r[6].ud[0] = 0x40;
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+            if (sd(r[3].ud[0]) >= 0)
+            {
+                r[3].ud[0] = sx(r[3].uw[0] << 2);
+                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
+            }
+            f[0] = r[6].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[12] = bozo::fmul(call.ctx, f[0], f[20]);
+            if (call.callGuest(8, 0x1110b0, 0x15a9e8)) // fptosi
+                return;
+        L15a9e8:
+            r[6] = r[2];
+            if (sd(r[6].ud[0]) < 0)
+            {
+                r[6] = {};
+            }
+            r[1].ud[0] = sd(r[6].ud[0]) < 128 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[6].ud[0] = 0x7f;
+            }
+            r[2] = r[6];
+        }
         f[20] = word(call, call.sp());
         goto out;
     out:
@@ -992,15 +994,15 @@ namespace dc::game
         r[3].ud[0] = 0x25dfb0;
         r[17].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
-        if (sd(r[5].ud[0]) < 0)
-            goto L1593ec;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        if (call.callGuest(8, 0x143b70, 0x1593e8)) // CSound::GetSeNo
-            return;
-    L1593e8:
-        half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-    L1593ec:
+        if (sd(r[5].ud[0]) >= 0)
+        {
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x1)));
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            if (call.callGuest(8, 0x143b70, 0x1593e8)) // CSound::GetSeNo
+                return;
+        L1593e8:
+            half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+        }
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L1593f0:
         r[3].ud[0] = sd(r[16].ud[0]) < 2800 ? 1 : 0;
@@ -1018,38 +1020,39 @@ namespace dc::game
         r[3].ud[0] = 0x265ba0;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[18].ud[0] = sx(word(call, r[3].uw[0]));
-        if (r[18].ud[0] == 0)
-            goto L15947c;
-        r[16] = {};
-        goto L159470;
-    L159430:
-        r[3].ud[0] = sx(r[16].uw[0] << 1);
-        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 1);
-        r[19].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
-        r[3].ud[0] = sx(0xffffff80);
-        if (r[5].ud[0] == r[3].ud[0])
-            goto L15947c;
-        if (sd(r[5].ud[0]) < 0)
-            goto L15946c;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        if (call.callGuest(8, 0x143b70, 0x159468)) // CSound::GetSeNo
-            return;
-    L159468:
-        half(call, r[19].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-    L15946c:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L159470:
-        r[3].ud[0] = sd(r[16].ud[0]) < 100 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        if (r[18].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x159430))
-                return;
-            goto L159430;
+            r[16] = {};
+            goto L159470;
+        L159430:
+            r[3].ud[0] = sx(r[16].uw[0] << 1);
+            r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+            r[3].ud[0] = sx(r[3].uw[0] << 1);
+            r[19].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
+            r[3].ud[0] = sx(0xffffff80);
+            if (r[5].ud[0] != r[3].ud[0])
+            {
+                if (sd(r[5].ud[0]) >= 0)
+                {
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x1)));
+                    r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                    if (call.callGuest(8, 0x143b70, 0x159468)) // CSound::GetSeNo
+                        return;
+                L159468:
+                    half(call, r[19].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                }
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+            L159470:
+                r[3].ud[0] = sd(r[16].ud[0]) < 100 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x159430))
+                        return;
+                    goto L159430;
+                }
+            }
         }
-    L15947c:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L159480:
         r[3].ud[0] = sd(r[17].ud[0]) < 100 ? 1 : 0;
@@ -1066,38 +1069,39 @@ namespace dc::game
         r[3].ud[0] = sx(call.gpRelative(-0x7918));
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[18].ud[0] = sx(word(call, r[3].uw[0]));
-        if (r[18].ud[0] == 0)
-            goto L159508;
-        r[16] = {};
-        goto L1594fc;
-    L1594bc:
-        r[3].ud[0] = sx(r[16].uw[0] << 1);
-        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 1);
-        r[19].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
-        r[3].ud[0] = sx(0xffffff80);
-        if (r[5].ud[0] == r[3].ud[0])
-            goto L159508;
-        if (sd(r[5].ud[0]) < 0)
-            goto L1594f8;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        if (call.callGuest(8, 0x143b70, 0x1594f4)) // CSound::GetSeNo
-            return;
-    L1594f4:
-        half(call, r[19].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-    L1594f8:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L1594fc:
-        r[3].ud[0] = sd(r[16].ud[0]) < 200 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        if (r[18].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x1594bc))
-                return;
-            goto L1594bc;
+            r[16] = {};
+            goto L1594fc;
+        L1594bc:
+            r[3].ud[0] = sx(r[16].uw[0] << 1);
+            r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+            r[3].ud[0] = sx(r[3].uw[0] << 1);
+            r[19].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
+            r[3].ud[0] = sx(0xffffff80);
+            if (r[5].ud[0] != r[3].ud[0])
+            {
+                if (sd(r[5].ud[0]) >= 0)
+                {
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x1)));
+                    r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                    if (call.callGuest(8, 0x143b70, 0x1594f4)) // CSound::GetSeNo
+                        return;
+                L1594f4:
+                    half(call, r[19].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                }
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+            L1594fc:
+                r[3].ud[0] = sd(r[16].ud[0]) < 200 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x1594bc))
+                        return;
+                    goto L1594bc;
+                }
+            }
         }
-    L159508:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L15950c:
         r[3].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
@@ -1115,38 +1119,39 @@ namespace dc::game
         r[3].ud[0] = 0x266580;
         r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[18].ud[0] = sx(word(call, r[3].uw[0]));
-        if (r[18].ud[0] == 0)
-            goto L159598;
-        r[16] = {};
-        goto L15958c;
-    L15954c:
-        r[3].ud[0] = sx(r[16].uw[0] << 1);
-        r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 1);
-        r[19].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
-        r[3].ud[0] = sx(0xffffff80);
-        if (r[5].ud[0] == r[3].ud[0])
-            goto L159598;
-        if (sd(r[5].ud[0]) < 0)
-            goto L159588;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        if (call.callGuest(8, 0x143b70, 0x159584)) // CSound::GetSeNo
-            return;
-    L159584:
-        half(call, r[19].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-    L159588:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L15958c:
-        r[3].ud[0] = sd(r[16].ud[0]) < 100 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        if (r[18].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x15954c))
-                return;
-            goto L15954c;
+            r[16] = {};
+            goto L15958c;
+        L15954c:
+            r[3].ud[0] = sx(r[16].uw[0] << 1);
+            r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+            r[3].ud[0] = sx(r[3].uw[0] << 1);
+            r[19].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
+            r[3].ud[0] = sx(0xffffff80);
+            if (r[5].ud[0] != r[3].ud[0])
+            {
+                if (sd(r[5].ud[0]) >= 0)
+                {
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x1)));
+                    r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                    if (call.callGuest(8, 0x143b70, 0x159584)) // CSound::GetSeNo
+                        return;
+                L159584:
+                    half(call, r[19].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                }
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+            L15958c:
+                r[3].ud[0] = sd(r[16].ud[0]) < 100 ? 1 : 0;
+                if (r[3].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x15954c))
+                        return;
+                    goto L15954c;
+                }
+            }
         }
-    L159598:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L15959c:
         r[3].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
@@ -1167,27 +1172,27 @@ namespace dc::game
         r[17].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
         r[3].ud[0] = sx(0xffffff80);
-        if (r[5].ud[0] == r[3].ud[0])
-            goto L159608;
-        if (sd(r[5].ud[0]) < 0)
-            goto L1595f8;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        if (call.callGuest(8, 0x143b70, 0x1595f4)) // CSound::GetSeNo
-            return;
-    L1595f4:
-        half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-    L1595f8:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L1595fc:
-        r[3].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        if (r[5].ud[0] != r[3].ud[0])
         {
-            if (call.checkpoint(32, 0x1595b4))
-                return;
-            goto L1595b4;
+            if (sd(r[5].ud[0]) >= 0)
+            {
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x1)));
+                r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                if (call.callGuest(8, 0x143b70, 0x1595f4)) // CSound::GetSeNo
+                    return;
+            L1595f4:
+                half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+            }
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L1595fc:
+            r[3].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
+            if (r[3].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x1595b4))
+                    return;
+                goto L1595b4;
+            }
         }
-    L159608:
         goto out;
     out:
         call.close(0x50, saves);
@@ -1212,33 +1217,35 @@ namespace dc::game
         if (call.callGuest(8, 0x159ab0, 0x159680)) // SndBgmSyncBG
             return;
     L159680:
-        if (r[2].ud[0] == 0)
-            goto L159694;
-        r[2].ud[0] = 1;
-        goto L1596e0;
-    L159694:
-        if (call.callGuest(8, 0x15a630, 0x15969c)) // SndSoundSyncBG
-            return;
-    L15969c:
-        if (r[2].ud[0] == 0)
-            goto L1596b0;
-        r[2].ud[0] = 1;
-        goto L1596e0;
-    L1596b0:
-        if (call.callGuest(8, 0x15b800, 0x1596b8)) // SndSPSeSyncBG
-            return;
-    L1596b8:
-        if (r[2].ud[0] == 0)
-            goto L1596cc;
-        r[2].ud[0] = 1;
-        goto L1596e0;
-    L1596cc:
-        if (call.callGuest(8, 0x15b530, 0x1596d4)) // SndVoiceSyncBG
-            return;
-    L1596d4:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-        r[2] = r[3];
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 1;
+        }
+        else
+        {
+            if (call.callGuest(8, 0x15a630, 0x15969c)) // SndSoundSyncBG
+                return;
+        L15969c:
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 1;
+                goto L1596e0;
+            }
+            if (call.callGuest(8, 0x15b800, 0x1596b8)) // SndSPSeSyncBG
+                return;
+        L1596b8:
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 1;
+                goto L1596e0;
+            }
+            if (call.callGuest(8, 0x15b530, 0x1596d4)) // SndVoiceSyncBG
+                return;
+        L1596d4:
+            r[3].ud[0] = 1;
+            if (r[2].ud[0] == 0) r[3].ud[0] = 0;
+            r[2] = r[3];
+        }
     L1596e0:
         goto out;
     out:
@@ -1291,12 +1298,13 @@ namespace dc::game
             return;
     L15a210:
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x3)));
-        if (sd(r[2].ud[0]) < 0)
-            goto L15a224;
-        goto L15a228;
-    L15a224:
-        r[2].ud[0] = 0xe;
-    L15a228:
+        if (sd(r[2].ud[0]) >= 0)
+        {
+        }
+        else
+        {
+            r[2].ud[0] = 0xe;
+        }
         goto out;
     out:
         call.close(0x10, saves);
@@ -1439,35 +1447,36 @@ namespace dc::game
             return;
     L15a790:
         r[16] = r[2];
-        if (r[16].ud[0] == 0)
-            goto L15a7f8;
-        if (call.callGuest(8, 0x15a970, 0x15a7a4)) // SndGetVolf
-            return;
-    L15a7a4:
-        r[17] = r[2];
-        f[12] = f[20];
-        if (call.callGuest(8, 0x15aa30, 0x15a7b4)) // SndGetPanf
-            return;
-    L15a7b4:
-        r[8] = r[2];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
-        if (sd(r[2].ud[0]) >= 0)
-            goto L15a7c8;
-        r[17].ud[0] = 0x7f;
-    L15a7c8:
-        r[4] = r[19];
-        if (call.callGuest(8, 0x15a200, 0x15a7d4)) // GetPortNo
-            return;
-    L15a7d4:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = r[2];
-        r[9].ud[0] = 0x7f;
-        r[10] = r[17];
-        r[11] = r[18];
-        if (call.callGuest(8, 0x1455f0, 0x15a7f8)) // CSound::SE_Play
-            return;
+        if (r[16].ud[0] != 0)
+        {
+            if (call.callGuest(8, 0x15a970, 0x15a7a4)) // SndGetVolf
+                return;
+        L15a7a4:
+            r[17] = r[2];
+            f[12] = f[20];
+            if (call.callGuest(8, 0x15aa30, 0x15a7b4)) // SndGetPanf
+                return;
+        L15a7b4:
+            r[8] = r[2];
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+            if (sd(r[2].ud[0]) < 0)
+            {
+                r[17].ud[0] = 0x7f;
+            }
+            r[4] = r[19];
+            if (call.callGuest(8, 0x15a200, 0x15a7d4)) // GetPortNo
+                return;
+        L15a7d4:
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
+            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x1)));
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            r[5] = r[2];
+            r[9].ud[0] = 0x7f;
+            r[10] = r[17];
+            r[11] = r[18];
+            if (call.callGuest(8, 0x1455f0, 0x15a7f8)) // CSound::SE_Play
+                return;
+        }
     L15a7f8:
         f[20] = word(call, call.sp());
         goto out;
@@ -1547,17 +1556,18 @@ namespace dc::game
             return;
     L15a8c4:
         r[7] = r[2];
-        if (r[7].ud[0] == 0)
-            goto L15a8f0;
-        if (call.callGuest(8, 0x15a200, 0x15a8d8)) // GetPortNo
-            return;
-    L15a8d8:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = r[2];
-        if (call.callGuest(8, 0x145af0, 0x15a8f0)) // CSound::SE_Stop
-            return;
+        if (r[7].ud[0] != 0)
+        {
+            if (call.callGuest(8, 0x15a200, 0x15a8d8)) // GetPortNo
+                return;
+        L15a8d8:
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
+            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0] + 0x1)));
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            r[5] = r[2];
+            if (call.callGuest(8, 0x145af0, 0x15a8f0)) // CSound::SE_Stop
+                return;
+        }
     L15a8f0:
         goto out;
     out:
@@ -1583,26 +1593,29 @@ namespace dc::game
         if (sd(r[8].ud[0]) < 0)
             goto L15a924;
         r[1].ud[0] = sd(r[8].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L15a92c;
-    L15a924:
-        goto L15a960;
-    L15a92c:
-        if (call.callGuest(8, 0x15a0b0, 0x15a934)) // GetSeInfo
-            return;
-    L15a934:
-        r[7] = r[2];
-        if (r[7].ud[0] == 0)
-            goto L15a960;
-        if (call.callGuest(8, 0x15a200, 0x15a948)) // GetPortNo
-            return;
-    L15a948:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = r[2];
-        if (call.callGuest(8, 0x145880, 0x15a960)) // CSound::SE_SetVol
-            return;
+        if (r[1].ud[0] == 0)
+        {
+        L15a924:
+        }
+        else
+        {
+            if (call.callGuest(8, 0x15a0b0, 0x15a934)) // GetSeInfo
+                return;
+        L15a934:
+            r[7] = r[2];
+            if (r[7].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x15a200, 0x15a948)) // GetPortNo
+                    return;
+            L15a948:
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
+                r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0] + 0x1)));
+                r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                r[5] = r[2];
+                if (call.callGuest(8, 0x145880, 0x15a960)) // CSound::SE_SetVol
+                    return;
+            }
+        }
     L15a960:
         goto out;
     out:
@@ -1673,16 +1686,17 @@ namespace dc::game
         if (call.callGuest(8, 0x15a0b0, 0x15aad0)) // GetSeInfo
             return;
     L15aad0:
-        if (r[2].ud[0] == 0)
-            goto L15aaf4;
-        if (call.callGuest(8, 0x15a970, 0x15aae0)) // SndGetVolf
-            return;
-    L15aae0:
-        r[4] = r[17];
-        r[5] = r[2];
-        r[6] = r[16];
-        if (call.callGuest(8, 0x15a900, 0x15aaf4)) // SndSetSeVol
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            if (call.callGuest(8, 0x15a970, 0x15aae0)) // SndGetVolf
+                return;
+        L15aae0:
+            r[4] = r[17];
+            r[5] = r[2];
+            r[6] = r[16];
+            if (call.callGuest(8, 0x15a900, 0x15aaf4)) // SndSetSeVol
+                return;
+        }
     L15aaf4:
         goto out;
     out:
@@ -1710,23 +1724,24 @@ namespace dc::game
             return;
     L15ab34:
         r[16] = r[2];
-        if (r[16].ud[0] == 0)
-            goto L15ab74;
-        if (call.callGuest(8, 0x15aa30, 0x15ab48)) // SndGetPanf
-            return;
-    L15ab48:
-        r[8] = r[2];
-        r[4] = r[18];
-        if (call.callGuest(8, 0x15a200, 0x15ab58)) // GetPortNo
-            return;
-    L15ab58:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = r[2];
-        r[9] = r[17];
-        if (call.callGuest(8, 0x145990, 0x15ab74)) // CSound::SE_SetPan
-            return;
+        if (r[16].ud[0] != 0)
+        {
+            if (call.callGuest(8, 0x15aa30, 0x15ab48)) // SndGetPanf
+                return;
+        L15ab48:
+            r[8] = r[2];
+            r[4] = r[18];
+            if (call.callGuest(8, 0x15a200, 0x15ab58)) // GetPortNo
+                return;
+        L15ab58:
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
+            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x1)));
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            r[5] = r[2];
+            r[9] = r[17];
+            if (call.callGuest(8, 0x145990, 0x15ab74)) // CSound::SE_SetPan
+                return;
+        }
     L15ab74:
         goto out;
     out:
@@ -1953,53 +1968,55 @@ namespace dc::game
         r[2].ud[0] = 0x1cfb530;
         r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
-        if (sd(r[2].ud[0]) >= 0)
-            goto L15ae4c;
-        r[8] = r[3];
-        goto L15ae5c;
-    L15ae4c:
-        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-    L15ae50:
-        r[2].ud[0] = sd(r[7].ud[0]) < 32 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (sd(r[2].ud[0]) < 0)
         {
-            if (call.checkpoint(32, 0x15ae24))
-                return;
-            goto L15ae24;
+            r[8] = r[3];
         }
-    L15ae5c:
-        if (sd(r[5].ud[0]) < 0)
-            goto L15aec4;
-        r[7] = {};
-        goto L15aeb8;
-    L15ae70:
-        r[9].ud[0] = sx(r[7].uw[0] << 3);
-        r[2].ud[0] = 0x1d00000;
-        r[2].ud[0] = 0x1cfb530;
-        r[2].ud[0] = sx(r[2].uw[0] + r[9].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-        if (r[5].ud[0] != r[3].ud[0])
-            goto L15aeb4;
-        r[3].ud[0] = 0x1d00000;
-        r[3].ud[0] = 0x1cfb536;
-        r[3].ud[0] = sx(r[3].uw[0] + r[9].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
-        if (r[6].ud[0] != r[3].ud[0])
-            goto L15aeb4;
-        r[3].ud[0] = 1;
-        word(call, r[4].uw[0]) = r[3].uw[0];
-        goto L15aec8;
-    L15aeb4:
-        r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-    L15aeb8:
-        r[2].ud[0] = sd(r[7].ud[0]) < 32 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        else
         {
-            if (call.checkpoint(32, 0x15ae70))
-                return;
-            goto L15ae70;
+            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+        L15ae50:
+            r[2].ud[0] = sd(r[7].ud[0]) < 32 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x15ae24))
+                    return;
+                goto L15ae24;
+            }
         }
-    L15aec4:
+        if (sd(r[5].ud[0]) >= 0)
+        {
+            r[7] = {};
+            goto L15aeb8;
+        L15ae70:
+            r[9].ud[0] = sx(r[7].uw[0] << 3);
+            r[2].ud[0] = 0x1d00000;
+            r[2].ud[0] = 0x1cfb530;
+            r[2].ud[0] = sx(r[2].uw[0] + r[9].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+            if (r[5].ud[0] == r[3].ud[0])
+            {
+                r[3].ud[0] = 0x1d00000;
+                r[3].ud[0] = 0x1cfb536;
+                r[3].ud[0] = sx(r[3].uw[0] + r[9].uw[0]);
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                if (r[6].ud[0] == r[3].ud[0])
+                {
+                    r[3].ud[0] = 1;
+                    word(call, r[4].uw[0]) = r[3].uw[0];
+                    goto L15aec8;
+                }
+            }
+            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
+        L15aeb8:
+            r[2].ud[0] = sd(r[7].ud[0]) < 32 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x15ae70))
+                    return;
+                goto L15ae70;
+            }
+        }
         r[2] = r[8];
     L15aec8:
         return;
@@ -2061,25 +2078,27 @@ namespace dc::game
         if (call.callGuest(8, 0x15ae10, 0x15af40)) // GetSeSeq
             return;
     L15af40:
-        if (r[2].ud[0] != 0)
-            goto L15af54;
-        r[2] = {};
-        goto L15af84;
-    L15af54:
-        half(call, r[2].uw[0]) = static_cast<uint16_t>(r[11].uw[0]);
-        half(call, r[2].uw[0] + 0x2) = static_cast<uint16_t>(r[10].uw[0]);
-        r[3].ud[0] = sx(word(call, call.sp() + 0x1c));
-        if (r[3].ud[0] == 0)
-            goto L15af78;
-        r[3].ud[0] = 1;
-        half(call, r[2].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
-        goto L15af7c;
-    L15af78:
-        half(call, r[2].uw[0] + 0x4) = static_cast<uint16_t>(0);
-    L15af7c:
-        half(call, r[2].uw[0] + 0x6) = static_cast<uint16_t>(r[6].uw[0]);
-        r[2].ud[0] = 1;
-    L15af84:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            half(call, r[2].uw[0]) = static_cast<uint16_t>(r[11].uw[0]);
+            half(call, r[2].uw[0] + 0x2) = static_cast<uint16_t>(r[10].uw[0]);
+            r[3].ud[0] = sx(word(call, call.sp() + 0x1c));
+            if (r[3].ud[0] != 0)
+            {
+                r[3].ud[0] = 1;
+                half(call, r[2].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+            }
+            else
+            {
+                half(call, r[2].uw[0] + 0x4) = static_cast<uint16_t>(0);
+            }
+            half(call, r[2].uw[0] + 0x6) = static_cast<uint16_t>(r[6].uw[0]);
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -2108,34 +2127,36 @@ namespace dc::game
         r[3].ud[0] = 0x1cfb530;
         r[17].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
-        if (sd(r[4].ud[0]) < 0)
-            goto L15b030;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
-        if (r[3].ud[0] != 0)
-            goto L15aff4;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x6)));
-        r[5].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x15a6b0, 0x15aff4)) // SndSePlay
-            return;
-    L15aff4:
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x2)));
-        r[3].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L15b024;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x6)));
-        if (call.callGuest(8, 0x15a8b0, 0x15b018)) // SndSeStop
-            return;
-    L15b018:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x15ae00, 0x15b024)) // InitSeSeq
-            return;
-    L15b024:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
-    L15b030:
+        if (sd(r[4].ud[0]) >= 0)
+        {
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
+            if (r[3].ud[0] == 0)
+            {
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x6)));
+                r[5].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, 0x15a6b0, 0x15aff4)) // SndSePlay
+                    return;
+            }
+        L15aff4:
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x2)));
+            r[3].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+            if (r[3].ud[0] == 0)
+            {
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x6)));
+                if (call.callGuest(8, 0x15a8b0, 0x15b018)) // SndSeStop
+                    return;
+            L15b018:
+                r[4] = r[17];
+                if (call.callGuest(8, 0x15ae00, 0x15b024)) // InitSeSeq
+                    return;
+            }
+        L15b024:
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
+            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+            half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+        }
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L15b034:
         r[3].ud[0] = sd(r[16].ud[0]) < 32 ? 1 : 0;
@@ -2172,20 +2193,20 @@ namespace dc::game
         r[3].ud[0] = 0x1cfb530;
         r[16].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, seNo, call.ram, r[16].uw[0])));
-        if (sd(r[4].ud[0]) < 0)
-            goto L15b0bc;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));
-        if (call.callGuest(8, 0x15a8b0, 0x15b0a4)) // SndSeStop
-            return;
-    L15b0a4:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x15ae00, 0x15b0b0)) // InitSeSeq
-            return;
-    L15b0b0:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
-    L15b0bc:
+        if (sd(r[4].ud[0]) >= 0)
+        {
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));
+            if (call.callGuest(8, 0x15a8b0, 0x15b0a4)) // SndSeStop
+                return;
+        L15b0a4:
+            r[4] = r[16];
+            if (call.callGuest(8, 0x15ae00, 0x15b0b0)) // InitSeSeq
+                return;
+        L15b0b0:
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+            half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+        }
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L15b0c0:
         r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
@@ -2248,12 +2269,12 @@ namespace dc::game
     DC_ROUTINE(0x15b5b0, "GetSPInfo__Fi", leaf, v0)
     {
         auto &r = call.ctx->r;
-        if (sd(r[4].ud[0]) < 0)
-            goto L15b5c4;
-        r[2].ud[0] = sd(r[4].ud[0]) < 64 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L15b5d0;
-    L15b5c4:
+        if (sd(r[4].ud[0]) >= 0)
+        {
+            r[2].ud[0] = sd(r[4].ud[0]) < 64 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+                goto L15b5d0;
+        }
         r[2] = {};
         goto L15b5e8;
     L15b5d0:
@@ -2327,30 +2348,31 @@ namespace dc::game
         if (call.callGuest(8, 0x15b5b0, 0x15b894)) // GetSPInfo
             return;
     L15b894:
-        if (r[2].ud[0] == 0)
-            goto L15b8ec;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
-        if (sd(r[6].ud[0]) >= 0)
-            goto L15b8ac;
-        r[8].ud[0] = 0x40;
-    L15b8ac:
-        if (sd(r[8].ud[0]) >= 0)
-            goto L15b8d0;
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xc;
-        r[7] = {};
-        if (call.callGuest(8, 0x1457c0, 0x15b8c8)) // CSound::SE_Play
-            return;
-    L15b8c8:
-        goto L15b8ec;
-    L15b8d0:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xc;
-        r[9] = {};
-        if (call.callGuest(8, 0x145820, 0x15b8ec)) // CSound::SE_Play
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
+            if (sd(r[6].ud[0]) < 0)
+            {
+                r[8].ud[0] = 0x40;
+            }
+            if (sd(r[8].ud[0]) < 0)
+            {
+                r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+                r[5].ud[0] = 0xc;
+                r[7] = {};
+                if (call.callGuest(8, 0x1457c0, 0x15b8c8)) // CSound::SE_Play
+                    return;
+            L15b8c8:
+                goto L15b8ec;
+            }
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1)));
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            r[5].ud[0] = 0xc;
+            r[9] = {};
+            if (call.callGuest(8, 0x145820, 0x15b8ec)) // CSound::SE_Play
+                return;
+        }
     L15b8ec:
         goto out;
     out:
@@ -2373,15 +2395,16 @@ namespace dc::game
         if (call.callGuest(8, 0x15b5b0, 0x15b910)) // GetSPInfo
             return;
     L15b910:
-        if (r[2].ud[0] == 0)
-            goto L15b934;
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xc;
-        r[8] = {};
-        if (call.callGuest(8, 0x145af0, 0x15b934)) // CSound::SE_Stop
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1)));
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            r[5].ud[0] = 0xc;
+            r[8] = {};
+            if (call.callGuest(8, 0x145af0, 0x15b934)) // CSound::SE_Stop
+                return;
+        }
     L15b934:
         goto out;
     out:
@@ -2410,39 +2433,40 @@ namespace dc::game
             return;
     L15b96c:
         r[16] = r[2];
-        if (r[16].ud[0] == 0)
-            goto L15b9e8;
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        if (call.callGuest(8, 0x143b60, 0x15b984)) // CSound::GetSeInfTbl
-            return;
-    L15b984:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
-        r[3].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        f[12] = bozo::fmul(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x15b9ac)) // fptosi
-            return;
-    L15b9ac:
-        if (sd(r[2].ud[0]) >= 0)
-            goto L15b9b8;
-        r[2] = {};
-    L15b9b8:
-        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L15b9c8;
-        r[2].ud[0] = 0x7f;
-    L15b9c8:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x1)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xc;
-        r[8] = r[2];
-        r[9] = {};
-        if (call.callGuest(8, 0x145880, 0x15b9e8)) // CSound::SE_SetVol
-            return;
+        if (r[16].ud[0] != 0)
+        {
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            if (call.callGuest(8, 0x143b60, 0x15b984)) // CSound::GetSeInfTbl
+                return;
+        L15b984:
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+            r[3].ud[0] = sx(r[3].uw[0] << 2);
+            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
+            f[0] = r[2].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            f[12] = bozo::fmul(call.ctx, f[0], f[20]);
+            if (call.callGuest(8, 0x1110b0, 0x15b9ac)) // fptosi
+                return;
+        L15b9ac:
+            if (sd(r[2].ud[0]) < 0)
+            {
+                r[2] = {};
+            }
+            r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[2].ud[0] = 0x7f;
+            }
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
+            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x1)));
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            r[5].ud[0] = 0xc;
+            r[8] = r[2];
+            r[9] = {};
+            if (call.callGuest(8, 0x145880, 0x15b9e8)) // CSound::SE_SetVol
+                return;
+        }
     L15b9e8:
         f[20] = word(call, call.sp());
         goto out;
@@ -2489,21 +2513,22 @@ namespace dc::game
             return;
     L15ba54:
         r[16] = r[2];
-        if (r[16].ud[0] == 0)
-            goto L15ba94;
-        r[2].ud[0] = 0x427c0000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fmul(call.ctx, f[0], f[12]);
-        if (call.callGuest(8, 0x1110b0, 0x15ba78)) // fptosi
-            return;
-    L15ba78:
-        r[7].ud[0] = sx(r[2].uw[0] + 0x40);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 0xc;
-        r[8] = {};
-        if (call.callGuest(8, 0x145aa0, 0x15ba94)) // CSound::SE_SetPan
-            return;
+        if (r[16].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x427c0000;
+            f[0] = r[2].uw[0];
+            f[12] = bozo::fmul(call.ctx, f[0], f[12]);
+            if (call.callGuest(8, 0x1110b0, 0x15ba78)) // fptosi
+                return;
+        L15ba78:
+            r[7].ud[0] = sx(r[2].uw[0] + 0x40);
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
+            r[5].ud[0] = 0xc;
+            r[8] = {};
+            if (call.callGuest(8, 0x145aa0, 0x15ba94)) // CSound::SE_SetPan
+                return;
+        }
     L15ba94:
         goto out;
     out:

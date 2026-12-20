@@ -540,216 +540,218 @@ namespace dc::game
         call.open(0x60, saves);
         r[16] = r[4];
         r[3].ud[0] = sx(gpWord(call, -0x7470));
-        if (r[3].ud[0] != 0)
-            goto L1241ec;
-        f[1] = DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]);
-        f[0] = 0;
+        if (r[3].ud[0] == 0)
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L123f78;
-        }
-        r[2].ud[0] = 0x3f800000;
-        DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]) = r[2].uw[0];
-    L123f78:
-        if (sd(r[5].ud[0]) >= 0)
-            goto L123fbc;
-        r[3] = {};
-        goto L123fa8;
-    L123f8c:
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        f[0] = word(call, r[2].uw[0] + 0x280);
-        word(call, r[2].uw[0] + 0x260) = f[0];
-        f[0] = word(call, r[2].uw[0] + 0x290);
-        word(call, r[2].uw[0] + 0x270) = f[0];
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-    L123fa8:
-        r[2].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x123f8c))
-                return;
-            goto L123f8c;
-        }
-        goto L124160;
-    L123fbc:
-        r[4] = {};
-        goto L124154;
-    L123fc8:
-        r[6] = {};
-        goto L124144;
-    L123fd4:
-        f[4] = DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]);
-        r[2].ud[0] = 0x3f800000;
-        f[2] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::eq(f[2], f[4]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L124014;
-        }
-        r[2].ud[0] = sx(r[6].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        f[0] = word(call, r[2].uw[0] + 0x280);
-        word(call, r[2].uw[0] + 0x260) = f[0];
-        f[0] = word(call, r[2].uw[0] + 0x290);
-        word(call, r[2].uw[0] + 0x270) = f[0];
-        goto L124140;
-    L124014:
-        r[3].ud[0] = sx(r[6].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        r[9].ud[0] = sx(r[2].uw[0] + 0x280);
-        f[1] = word(call, r[2].uw[0] + 0x280);
-        r[7].ud[0] = sx(r[2].uw[0] + 0x260);
-        f[0] = word(call, r[2].uw[0] + 0x260);
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        f[3] = bozo::fdiv(call.ctx, f[0], f[4]);
-        {
-            const bool c = bozo::ps2f::lt(f[4], f[2]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L124048;
-        }
-        f[4] = f[2];
-    L124048:
-        r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-        r[10].ud[0] = sx(r[2].uw[0] + 0x290);
-        f[1] = word(call, r[2].uw[0] + 0x290);
-        r[8].ud[0] = sx(r[2].uw[0] + 0x270);
-        f[0] = word(call, r[2].uw[0] + 0x270);
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        f[1] = bozo::fdiv(call.ctx, f[0], f[4]);
-        r[3].ud[0] = sx(DC_FIELD(CCamera, clampEyeStep, call.ram, r[16].uw[0]));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1240b4;
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[3], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L124094;
-        }
-        f[3] = f[0];
-    L124094:
-        r[2].ud[0] = 0xffffffffc0000000ull;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[3], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1240b4;
-        }
-        f[3] = f[0];
-    L1240b4:
-        f[0] = word(call, r[7].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[0], f[3]);
-        word(call, r[7].uw[0]) = f[0];
-        f[0] = word(call, r[8].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, r[8].uw[0]) = f[0];
-        f[0] = word(call, r[7].uw[0]);
-        f[3] = word(call, r[9].uw[0]);
-        f[2] = bozo::fsub(call.ctx, f[0], f[3]);
-        f[1] = word(call, r[8].uw[0]);
-        f[0] = word(call, r[10].uw[0]);
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-        f[0] = DC_FIELD(CCamera, snapDistance, call.ram, r[16].uw[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L124110;
-        }
-        f[0] = f[0] ^ 0x80000000;
-        {
-            const bool c = bozo::ps2f::le(f[2], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L124110;
-        }
-        word(call, r[7].uw[0]) = f[3];
-    L124110:
-        f[0] = DC_FIELD(CCamera, snapDistance, call.ram, r[16].uw[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
+            f[1] = DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]);
+            f[0] = 0;
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L123f78;
+            }
+            r[2].ud[0] = 0x3f800000;
+            DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]) = r[2].uw[0];
+        L123f78:
+            if (sd(r[5].ud[0]) < 0)
+            {
+                r[3] = {};
+                goto L123fa8;
+            L123f8c:
+                r[2].ud[0] = sx(r[3].uw[0] << 2);
+                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                f[0] = word(call, r[2].uw[0] + 0x280);
+                word(call, r[2].uw[0] + 0x260) = f[0];
+                f[0] = word(call, r[2].uw[0] + 0x290);
+                word(call, r[2].uw[0] + 0x270) = f[0];
+                r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+            L123fa8:
+                r[2].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x123f8c))
+                        return;
+                    goto L123f8c;
+                }
+            }
+            else
+            {
+                r[4] = {};
+                goto L124154;
+            L123fc8:
+                r[6] = {};
+                goto L124144;
+            L123fd4:
+                f[4] = DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]);
+                r[2].ud[0] = 0x3f800000;
+                f[2] = r[2].uw[0];
+                {
+                    const bool c = bozo::ps2f::eq(f[2], f[4]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L124014;
+                }
+                r[2].ud[0] = sx(r[6].uw[0] << 2);
+                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                f[0] = word(call, r[2].uw[0] + 0x280);
+                word(call, r[2].uw[0] + 0x260) = f[0];
+                f[0] = word(call, r[2].uw[0] + 0x290);
+                word(call, r[2].uw[0] + 0x270) = f[0];
                 goto L124140;
-        }
-        f[0] = f[0] ^ 0x80000000;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L124140;
-        }
-        f[0] = word(call, r[10].uw[0]);
-        word(call, r[8].uw[0]) = f[0];
-    L124140:
-        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-    L124144:
-        r[2].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x123fd4))
+            L124014:
+                r[3].ud[0] = sx(r[6].uw[0] << 2);
+                r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+                r[9].ud[0] = sx(r[2].uw[0] + 0x280);
+                f[1] = word(call, r[2].uw[0] + 0x280);
+                r[7].ud[0] = sx(r[2].uw[0] + 0x260);
+                f[0] = word(call, r[2].uw[0] + 0x260);
+                f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+                f[3] = bozo::fdiv(call.ctx, f[0], f[4]);
+                {
+                    const bool c = bozo::ps2f::lt(f[4], f[2]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L124048;
+                }
+                f[4] = f[2];
+            L124048:
+                r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
+                r[10].ud[0] = sx(r[2].uw[0] + 0x290);
+                f[1] = word(call, r[2].uw[0] + 0x290);
+                r[8].ud[0] = sx(r[2].uw[0] + 0x270);
+                f[0] = word(call, r[2].uw[0] + 0x270);
+                f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+                f[1] = bozo::fdiv(call.ctx, f[0], f[4]);
+                r[3].ud[0] = sx(DC_FIELD(CCamera, clampEyeStep, call.ram, r[16].uw[0]));
+                r[2].ud[0] = 1;
+                if (r[3].ud[0] == r[2].ud[0])
+                {
+                    r[2].ud[0] = 0x40000000;
+                    f[0] = r[2].uw[0];
+                    {
+                        const bool c = bozo::ps2f::le(f[3], f[0]);
+                        call.leaveCondition(c);
+                        if (c)
+                            goto L124094;
+                    }
+                    f[3] = f[0];
+                L124094:
+                    r[2].ud[0] = 0xffffffffc0000000ull;
+                    f[0] = r[2].uw[0];
+                    {
+                        const bool c = bozo::ps2f::lt(f[3], f[0]);
+                        call.leaveCondition(c);
+                        if (!c)
+                            goto L1240b4;
+                    }
+                    f[3] = f[0];
+                }
+            L1240b4:
+                f[0] = word(call, r[7].uw[0]);
+                f[0] = bozo::fadd(call.ctx, f[0], f[3]);
+                word(call, r[7].uw[0]) = f[0];
+                f[0] = word(call, r[8].uw[0]);
+                f[0] = bozo::fadd(call.ctx, f[0], f[1]);
+                word(call, r[8].uw[0]) = f[0];
+                f[0] = word(call, r[7].uw[0]);
+                f[3] = word(call, r[9].uw[0]);
+                f[2] = bozo::fsub(call.ctx, f[0], f[3]);
+                f[1] = word(call, r[8].uw[0]);
+                f[0] = word(call, r[10].uw[0]);
+                f[1] = bozo::fsub(call.ctx, f[1], f[0]);
+                f[0] = DC_FIELD(CCamera, snapDistance, call.ram, r[16].uw[0]);
+                {
+                    const bool c = bozo::ps2f::lt(f[2], f[0]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L124110;
+                }
+                f[0] = f[0] ^ 0x80000000;
+                {
+                    const bool c = bozo::ps2f::le(f[2], f[0]);
+                    call.leaveCondition(c);
+                    if (c)
+                        goto L124110;
+                }
+                word(call, r[7].uw[0]) = f[3];
+            L124110:
+                f[0] = DC_FIELD(CCamera, snapDistance, call.ram, r[16].uw[0]);
+                {
+                    const bool c = bozo::ps2f::lt(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (!c)
+                        goto L124140;
+                }
+                f[0] = f[0] ^ 0x80000000;
+                {
+                    const bool c = bozo::ps2f::le(f[1], f[0]);
+                    call.leaveCondition(c);
+                    if (c)
+                        goto L124140;
+                }
+                f[0] = word(call, r[10].uw[0]);
+                word(call, r[8].uw[0]) = f[0];
+            L124140:
+                r[6].ud[0] = sx(r[6].uw[0] + 0x1);
+            L124144:
+                r[2].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x123fd4))
+                        return;
+                    goto L123fd4;
+                }
+                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+            L124154:
+                r[2].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x123fc8))
+                        return;
+                    goto L123fc8;
+                }
+            }
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x1243a0, 0x124170)) // CCamera::GetDir
                 return;
-            goto L123fd4;
-        }
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-    L124154:
-        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x123fc8))
+        L124170:
+            f[0] = word(call, call.sp() + 0x40);
+            word(call, call.sp() + 0x50) = f[0];
+            word(call, call.sp() + 0x54) = 0;
+            r[18].ud[0] = sx(call.sp() + 0x48);
+            f[0] = word(call, r[18].uw[0]);
+            r[17].ud[0] = sx(call.sp() + 0x58);
+            word(call, r[17].uw[0]) = f[0];
+            word(call, call.sp() + 0x5c) = 0;
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[5] = r[4];
+            if (call.callGuest(8, 0x121648, 0x1241a0)) // sceVu0Normalize
                 return;
-            goto L123fc8;
+        L1241a0:
+            f[0] = word(call, call.sp() + 0x50);
+            f[12] = f[0] ^ 0x80000000;
+            f[0] = word(call, r[17].uw[0]);
+            f[13] = f[0] ^ 0x80000000;
+            if (call.callGuest(8, 0x11dd40, 0x1241b8)) // atan2f
+                return;
+        L1241b8:
+            DC_FIELD(CCamera, angleH, call.ram, r[16].uw[0]) = f[0];
+            f[0] = word(call, call.sp() + 0x40);
+            call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
+            f[0] = word(call, r[18].uw[0]);
+            f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
+            if (call.callGuest(8, 0x11de68, 0x1241d4)) // sqrtf
+                return;
+        L1241d4:
+            f[12] = word(call, call.sp() + 0x44);
+            f[13] = f[0];
+            if (call.callGuest(8, 0x11dd40, 0x1241e4)) // atan2f
+                return;
+        L1241e4:
+            f[0] = f[0] ^ 0x80000000;
+            DC_FIELD(CCamera, angleV, call.ram, r[16].uw[0]) = f[0];
         }
-    L124160:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1243a0, 0x124170)) // CCamera::GetDir
-            return;
-    L124170:
-        f[0] = word(call, call.sp() + 0x40);
-        word(call, call.sp() + 0x50) = f[0];
-        word(call, call.sp() + 0x54) = 0;
-        r[18].ud[0] = sx(call.sp() + 0x48);
-        f[0] = word(call, r[18].uw[0]);
-        r[17].ud[0] = sx(call.sp() + 0x58);
-        word(call, r[17].uw[0]) = f[0];
-        word(call, call.sp() + 0x5c) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x121648, 0x1241a0)) // sceVu0Normalize
-            return;
-    L1241a0:
-        f[0] = word(call, call.sp() + 0x50);
-        f[12] = f[0] ^ 0x80000000;
-        f[0] = word(call, r[17].uw[0]);
-        f[13] = f[0] ^ 0x80000000;
-        if (call.callGuest(8, 0x11dd40, 0x1241b8)) // atan2f
-            return;
-    L1241b8:
-        DC_FIELD(CCamera, angleH, call.ram, r[16].uw[0]) = f[0];
-        f[0] = word(call, call.sp() + 0x40);
-        call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
-        f[0] = word(call, r[18].uw[0]);
-        f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
-        if (call.callGuest(8, 0x11de68, 0x1241d4)) // sqrtf
-            return;
-    L1241d4:
-        f[12] = word(call, call.sp() + 0x44);
-        f[13] = f[0];
-        if (call.callGuest(8, 0x11dd40, 0x1241e4)) // atan2f
-            return;
-    L1241e4:
-        f[0] = f[0] ^ 0x80000000;
-        DC_FIELD(CCamera, angleV, call.ram, r[16].uw[0]) = f[0];
-    L1241ec:
         goto out;
     out:
         call.close(0x60, saves);

@@ -95,12 +95,13 @@ namespace dc::game
         if (call.callGuest(8, 0x11df80, 0x142844))
             return;
     checked:
-        if (r[2].ud[0] == 0)
-            goto cleared;
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x299590);
-        if (call.callGuest(8, 0x104698, 0x14285c)) // printf
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = sx(0x299590);
+            if (call.callGuest(8, 0x104698, 0x14285c)) // printf
+                return;
+        }
     cleared:
         w.memCheckState = 0;
         r[3].ud[0] = 2;
@@ -179,80 +180,81 @@ namespace dc::game
             goto wait;
         }
         r[2].ud[0] = sx(w.memCheckWait);
-        if (static_cast<int64_t>(r[2].ud[0]) > 0)
+        if (!(static_cast<int64_t>(r[2].ud[0]) > 0))
+        {
+            if (call.callGuest(8, 0x223ac0, 0x14290c)) // SaveEnableCheck
+                return;
+        checked:
+            r[3].ud[0] = sx(0xffffffff);
+            if (r[2].ud[0] == r[3].ud[0])
+            {
+                r[2].ud[0] = 3;
+                w.memCheckState = 3;
+                goto wait;
+            }
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = 2;
+                w.memCheckState = 2;
+                goto wait;
+            }
+            r[3].ud[0] = 1;
+            if (r[2].ud[0] == r[3].ud[0])
+            {
+                r[2] = r[3];
+                goto out;
+            }
             goto wait;
-        if (call.callGuest(8, 0x223ac0, 0x14290c)) // SaveEnableCheck
-            return;
-    checked:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] == r[3].ud[0])
-        {
-            r[2].ud[0] = 3;
-            w.memCheckState = 3;
-            goto wait;
-        }
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 2;
-            w.memCheckState = 2;
-            goto wait;
-        }
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == r[3].ud[0])
-        {
-            r[2] = r[3];
-            goto out;
-        }
-        goto wait;
-    screen:
-        word(call, call.sp() + rect) = 0;
-        word(call, call.sp() + rect + 4) = 0;
-        r[2].ud[0] = 0x280;
-        word(call, call.sp() + rect + 8) = 0x280;
-        r[2].ud[0] = 0x1c0;
-        word(call, call.sp() + rect + 0xc) = 0x1c0;
-        if (call.callGuest(8, 0x12e280, sites[0]))
-            return;
-    screen1:
-        r[16] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(name);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, sites[1])) // CTextureManager::GetTexture
-            return;
-    screen2:
-        r[4] = r[16];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + rect);
-        r[7] = {};
-        r[8] = {};
-        if (call.callGuest(8, 0x15bd00, sites[2]))
-            return;
-    screen3:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(0x1cbc540);
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x12b870, sites[3])) // CGamePad::Down
-            return;
-    screen4:
-        if (r[2].ud[0] != 0)
-        {
-            w.memCheckState = 0;
-            r[2].ud[0] = 3;
-            w.memCheckWait = 3;
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(0x1cbc540);
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12b870, sites[4])) // CGamePad::Down
-            return;
-    screen5:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 4;
-            w.memCheckState = 4;
+        screen:
+            word(call, call.sp() + rect) = 0;
+            word(call, call.sp() + rect + 4) = 0;
+            r[2].ud[0] = 0x280;
+            word(call, call.sp() + rect + 8) = 0x280;
+            r[2].ud[0] = 0x1c0;
+            word(call, call.sp() + rect + 0xc) = 0x1c0;
+            if (call.callGuest(8, 0x12e280, sites[0]))
+                return;
+        screen1:
+            r[16] = r[2];
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = sx(kTextures);
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = sx(name);
+            r[6].ud[0] = sx(0xffffffff);
+            if (call.callGuest(8, 0x1312d0, sites[1])) // CTextureManager::GetTexture
+                return;
+        screen2:
+            r[4] = r[16];
+            r[5] = r[2];
+            r[6].ud[0] = sx(call.sp() + rect);
+            r[7] = {};
+            r[8] = {};
+            if (call.callGuest(8, 0x15bd00, sites[2]))
+                return;
+        screen3:
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = sx(0x1cbc540);
+            r[5].ud[0] = 0x20;
+            if (call.callGuest(8, 0x12b870, sites[3])) // CGamePad::Down
+                return;
+        screen4:
+            if (r[2].ud[0] != 0)
+            {
+                w.memCheckState = 0;
+                r[2].ud[0] = 3;
+                w.memCheckWait = 3;
+            }
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = sx(0x1cbc540);
+            r[5].ud[0] = 0x40;
+            if (call.callGuest(8, 0x12b870, sites[4])) // CGamePad::Down
+                return;
+        screen5:
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 4;
+                w.memCheckState = 4;
+            }
         }
     wait:
         r[2].ud[0] = sx(w.memCheckWait - 1);

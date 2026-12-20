@@ -73,91 +73,91 @@ namespace dc::game
         r[3].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = sx(0x1d3d3d0 + r[3].uw[0]);
         r[17].ud[0] = sx(word(call, r[2].uw[0]));
-        if (r[17].ud[0] == 0)
-            goto nextWindow;
-        DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]) = 0x46;
-        DC_FIELD(ClsMes, rows, call.ram, r[17].uw[0]) = 0xa;
-        DC_FIELD(ClsMes, lineCount, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, textWidthPx, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, textHeightPx, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, fade, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, fadeIn, call.ram, r[17].uw[0]) = 1;
-        f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[17].uw[0]);
-        DC_FIELD(ClsMes, textSpeed, call.ram, r[17].uw[0]) = f[0];
-        for (const uint32_t at : {0xacu, 0xb4u, 0xb8u, 0xbcu, 0xc0u})
-            word(call, r[17].uw[0] + at) = 0;
-        r[2].ud[0] = 1;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x14f590, 0x197468)) // ClsMes::InitMesWinTbl
-            return;
-    table:
-        r[2].ud[0] = sx(DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]));
-        DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = r[2].uw[0];
-        DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, pageFrames, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(ClsMes, mesId, call.ram, r[17].uw[0]) = 0xffffffffu;
-        r[2].ud[0] = 0x80;
-        DC_FIELD(ClsMes, alpha, call.ram, r[17].uw[0]) = 0x80;
-        r[4] = {};
-        goto lineTest;
-    line:
-        r[3].ud[0] = sx(0xffffffffu);
-        r[2].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    lineTest:
-        r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[17].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x197498))
+            DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]) = 0x46;
+            DC_FIELD(ClsMes, rows, call.ram, r[17].uw[0]) = 0xa;
+            DC_FIELD(ClsMes, lineCount, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(ClsMes, textWidthPx, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(ClsMes, textHeightPx, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(ClsMes, fade, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(ClsMes, fadeIn, call.ram, r[17].uw[0]) = 1;
+            f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[17].uw[0]);
+            DC_FIELD(ClsMes, textSpeed, call.ram, r[17].uw[0]) = f[0];
+            for (const uint32_t at : {0xacu, 0xb4u, 0xb8u, 0xbcu, 0xc0u})
+                word(call, r[17].uw[0] + at) = 0;
+            r[2].ud[0] = 1;
+            r[4] = r[17];
+            if (call.callGuest(8, 0x14f590, 0x197468)) // ClsMes::InitMesWinTbl
                 return;
-            goto line;
+        table:
+            r[2].ud[0] = sx(DC_FIELD(ClsMes, clutNow, call.ram, r[17].uw[0]));
+            DC_FIELD(ClsMes, clutDefault, call.ram, r[17].uw[0]) = r[2].uw[0];
+            DC_FIELD(ClsMes, waitFrames, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(ClsMes, pageFrames, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(ClsMes, pageAutoFrames, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(ClsMes, mesId, call.ram, r[17].uw[0]) = 0xffffffffu;
+            r[2].ud[0] = 0x80;
+            DC_FIELD(ClsMes, alpha, call.ram, r[17].uw[0]) = 0x80;
+            r[4] = {};
+            goto lineTest;
+        line:
+            r[3].ud[0] = sx(0xffffffffu);
+            r[2].ud[0] = sx(r[4].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        lineTest:
+            r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x197498))
+                    return;
+                goto line;
+            }
+            r[3] = {};
+            goto flagTest;
+        flag:
+            r[2].ud[0] = sx(r[3].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            word(call, r[2].uw[0] + 0x1708) = 0;
+            r[3].ud[0] = sx(r[3].uw[0] + 1);
+        flagTest:
+            r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 8 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x1974c4))
+                    return;
+                goto flag;
+            }
+            word(call, r[17].uw[0] + 0x1728) = 0;
+            word(call, r[17].uw[0] + 0x172c) = 0;
+            word(call, r[17].uw[0] + 0x1730) = 1;
+            word(call, r[17].uw[0] + 0x1734) = 0;
+            r[2].ud[0] = sx(0xffffffffu);
+            word(call, r[17].uw[0] + 0x1738) = 0xffffffffu;
+            word(call, r[17].uw[0] + 0x173c) = 0xffffffffu;
+            word(call, r[17].uw[0] + 0x1740) = 0xffffffffu;
+            word(call, r[17].uw[0] + 0x1744) = 0;
+            word(call, r[17].uw[0] + 0x1748) = 0;
+            r[4] = {};
+            goto pairTest;
+        pair:
+            r[3].ud[0] = sx(0xffffffffu);
+            r[2].ud[0] = sx(r[4].uw[0] << 3);
+            r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            word(call, r[2].uw[0] + 0x1750) = r[3].uw[0];
+            word(call, r[2].uw[0] + 0x1754) = r[3].uw[0];
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        pairTest:
+            r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x197518))
+                    return;
+                goto pair;
+            }
         }
-        r[3] = {};
-        goto flagTest;
-    flag:
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        word(call, r[2].uw[0] + 0x1708) = 0;
-        r[3].ud[0] = sx(r[3].uw[0] + 1);
-    flagTest:
-        r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 8 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x1974c4))
-                return;
-            goto flag;
-        }
-        word(call, r[17].uw[0] + 0x1728) = 0;
-        word(call, r[17].uw[0] + 0x172c) = 0;
-        word(call, r[17].uw[0] + 0x1730) = 1;
-        word(call, r[17].uw[0] + 0x1734) = 0;
-        r[2].ud[0] = sx(0xffffffffu);
-        word(call, r[17].uw[0] + 0x1738) = 0xffffffffu;
-        word(call, r[17].uw[0] + 0x173c) = 0xffffffffu;
-        word(call, r[17].uw[0] + 0x1740) = 0xffffffffu;
-        word(call, r[17].uw[0] + 0x1744) = 0;
-        word(call, r[17].uw[0] + 0x1748) = 0;
-        r[4] = {};
-        goto pairTest;
-    pair:
-        r[3].ud[0] = sx(0xffffffffu);
-        r[2].ud[0] = sx(r[4].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        word(call, r[2].uw[0] + 0x1750) = r[3].uw[0];
-        word(call, r[2].uw[0] + 0x1754) = r[3].uw[0];
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    pairTest:
-        r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x197518))
-                return;
-            goto pair;
-        }
-    nextWindow:
         r[16].ud[0] = sx(r[16].uw[0] + 1);
     windowTest:
         r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 8 ? 1 : 0;
@@ -370,11 +370,13 @@ namespace dc::game
             r[4].ud[0] = sx(0x29b160);
             if (call.callGuest(8, kPrintf, 0x196e8c))
                 return;
-            goto next;
         }
-        r[3].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(kExternals + r[3].uw[0]);
-        word(call, r[2].uw[0]) = r[7].uw[0];
+        else
+        {
+            r[3].ud[0] = sx(r[3].uw[0] << 2);
+            r[2].ud[0] = sx(kExternals + r[3].uw[0]);
+            word(call, r[2].uw[0]) = r[7].uw[0];
+        }
     next:
         r[16].ud[0] = sx(r[16].uw[0] + 1);
         if (call.checkpoint(32, 0x196ddc))
@@ -808,22 +810,22 @@ namespace dc::game
         if (call.callGuest(8, 0x18a150, 0x1971c0)) // the sprite n
             return;
     spriteGot:
-        if (r[2].ud[0] == 0)
-            goto spritesDone;
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18a190, 0x1971d4)) // InitSprite
-            return;
-    spriteDone:
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    spriteTest:
-        r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 16 ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x1971b4))
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18a190, 0x1971d4)) // InitSprite
                 return;
-            goto sprite;
+        spriteDone:
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        spriteTest:
+            r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 16 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x1971b4))
+                    return;
+                goto sprite;
+            }
         }
-    spritesDone:
         r[4].ud[0] = sx(0xffffffffu);
         if (call.callGuest(8, 0x18a230, 0x1971f0)) // ClearObjAnime
             return;
@@ -981,37 +983,38 @@ namespace dc::game
     L1929ac:
         w.edCamRefChara = r[2].uw[0];
         r[2].ud[0] = 4;
-        if (r[16].ud[0] != r[2].ud[0])
-            goto L192a08;
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x1929cc)) // GetStackFloat
-            return;
-    L1929cc:
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).x = f[0];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x1929e4)) // GetStackFloat
-            return;
-    L1929e4:
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).y = f[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x1929f8)) // GetStackFloat
-            return;
-    L1929f8:
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).z = f[0];
-        goto L192a20;
-    L192a08:
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).x = 0;
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).y = 0;
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).z = 0;
-    L192a20:
+        if (r[16].ud[0] == r[2].ud[0])
+        {
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x1929cc)) // GetStackFloat
+                return;
+        L1929cc:
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).x = f[0];
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x1929e4)) // GetStackFloat
+                return;
+        L1929e4:
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).y = f[0];
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3a0, 0x1929f8)) // GetStackFloat
+                return;
+        L1929f8:
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).z = f[0];
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).x = 0;
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).y = 0;
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).z = 0;
+        }
         r[2].ud[0] = 1;
         call.close(0x30, saves);
     }
@@ -1056,37 +1059,38 @@ namespace dc::game
     L192a7c:
         w.edCamRefObject = r[2].uw[0];
         r[2].ud[0] = 4;
-        if (r[16].ud[0] != r[2].ud[0])
-            goto L192ad8;
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x192a9c)) // GetStackFloat
-            return;
-    L192a9c:
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).x = f[0];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x192ab4)) // GetStackFloat
-            return;
-    L192ab4:
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).y = f[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x192ac8)) // GetStackFloat
-            return;
-    L192ac8:
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).z = f[0];
-        goto L192af0;
-    L192ad8:
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).x = 0;
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).y = 0;
-        r[1].ud[0] = 0x1d40000;
-        syncCameraRefOffset(call.ram).z = 0;
-    L192af0:
+        if (r[16].ud[0] == r[2].ud[0])
+        {
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x192a9c)) // GetStackFloat
+                return;
+        L192a9c:
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).x = f[0];
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x192ab4)) // GetStackFloat
+                return;
+        L192ab4:
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).y = f[0];
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3a0, 0x192ac8)) // GetStackFloat
+                return;
+        L192ac8:
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).z = f[0];
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).x = 0;
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).y = 0;
+            r[1].ud[0] = 0x1d40000;
+            syncCameraRefOffset(call.ram).z = 0;
+        }
         r[2].ud[0] = 1;
         call.close(0x30, saves);
     }
@@ -1122,50 +1126,51 @@ namespace dc::game
         r[17] = r[5];
         r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[2].ud[0] = 3;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L18be28;
-        r[2] = {};
-        goto L18bea0;
-    L18be28:
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
-        w.edUseItemRecord = r[2].uw[0];
-        r[18].ud[0] = sx(r[18].uw[0] + 0x8);
-        r[16] = {};
-        goto L18be60;
-    L18be40:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x18be50)) // GetStackInt
-            return;
-    L18be50:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + call.sp());
-        word(call, r[3].uw[0] + 0x40) = r[2].uw[0];
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L18be60:
-        r[2].ud[0] = sx(r[17].uw[0] - 0x1);
-        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[3].ud[0] != r[2].ud[0])
         {
-            if (call.checkpoint(32, 0x18be40))
-                return;
-            goto L18be40;
+            r[2] = {};
         }
-        r[3].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x40) = r[3].uw[0];
-        if (call.callGuest(8, 0x172bd0, 0x18be88)) // EdUseItemInit
-            return;
-    L18be88:
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x172c00, 0x18be94)) // EdSetUseItem
-            return;
-    L18be94:
-        r[2].ud[0] = 5;
-        w.edScriptMenu = r[2].uw[0];
-        r[2].ud[0] = 1;
-    L18bea0:
+        else
+        {
+            r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+            w.edUseItemRecord = r[2].uw[0];
+            r[18].ud[0] = sx(r[18].uw[0] + 0x8);
+            r[16] = {};
+            goto L18be60;
+        L18be40:
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x18be50)) // GetStackInt
+                return;
+        L18be50:
+            r[3].ud[0] = sx(r[16].uw[0] << 2);
+            r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+            word(call, r[3].uw[0] + 0x40) = r[2].uw[0];
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L18be60:
+            r[2].ud[0] = sx(r[17].uw[0] - 0x1);
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x18be40))
+                    return;
+                goto L18be40;
+            }
+            r[3].ud[0] = sx(0xffffffff);
+            r[2].ud[0] = sx(r[16].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            word(call, r[2].uw[0] + 0x40) = r[3].uw[0];
+            if (call.callGuest(8, 0x172bd0, 0x18be88)) // EdUseItemInit
+                return;
+        L18be88:
+            r[4].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x172c00, 0x18be94)) // EdSetUseItem
+                return;
+        L18be94:
+            r[2].ud[0] = 5;
+            w.edScriptMenu = r[2].uw[0];
+            r[2].ud[0] = 1;
+        }
         call.close(0xc0, saves);
     }
     DC_RESUMES(0x18bdf0, 0x18be50, 0x18be40, 0x18be88, 0x18be94);
@@ -1187,42 +1192,43 @@ namespace dc::game
         call.open(0x90, saves);
         r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
         r[2].ud[0] = 3;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L18c1e4;
-        r[2] = {};
-        goto L18c240;
-    L18c1e4:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        w.edUseItemRecord = r[2].uw[0];
-        r[2].ud[0] = 0x270000;
-        r[6].ud[0] = 0x269ae0;
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        r[4].ud[0] = 4;
-    L18c1fc:
-        lq(call.ram, r[6].uw[0], &r[3]);
-        lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-        r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-        sq(call.ram, r[5].uw[0], &r[3]);
-        sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-        if (sd(r[4].ud[0]) > 0)
+        if (r[3].ud[0] != r[2].ud[0])
         {
-            if (call.checkpoint(32, 0x18c1fc))
-                return;
-            goto L18c1fc;
+            r[2] = {};
         }
-        if (call.callGuest(8, 0x172bd0, 0x18c228)) // EdUseItemInit
-            return;
-    L18c228:
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, 0x172c00, 0x18c234)) // EdSetUseItem
-            return;
-    L18c234:
-        r[2].ud[0] = 9;
-        w.edScriptMenu = r[2].uw[0];
-        r[2].ud[0] = 1;
-    L18c240:
+        else
+        {
+            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            w.edUseItemRecord = r[2].uw[0];
+            r[2].ud[0] = 0x270000;
+            r[6].ud[0] = 0x269ae0;
+            r[5].ud[0] = sx(call.sp() + 0x10);
+            r[4].ud[0] = 4;
+        L18c1fc:
+            lq(call.ram, r[6].uw[0], &r[3]);
+            lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
+            r[6].ud[0] = sx(r[6].uw[0] + 0x20);
+            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
+            sq(call.ram, r[5].uw[0], &r[3]);
+            sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
+            r[5].ud[0] = sx(r[5].uw[0] + 0x20);
+            if (sd(r[4].ud[0]) > 0)
+            {
+                if (call.checkpoint(32, 0x18c1fc))
+                    return;
+                goto L18c1fc;
+            }
+            if (call.callGuest(8, 0x172bd0, 0x18c228)) // EdUseItemInit
+                return;
+        L18c228:
+            r[4].ud[0] = sx(call.sp() + 0x10);
+            if (call.callGuest(8, 0x172c00, 0x18c234)) // EdSetUseItem
+                return;
+        L18c234:
+            r[2].ud[0] = 9;
+            w.edScriptMenu = r[2].uw[0];
+            r[2].ud[0] = 1;
+        }
         call.close(0x90, saves);
     }
     DC_RESUMES(0x18c1c0, 0x18c1fc, 0x18c228, 0x18c234);
@@ -1294,79 +1300,80 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[17] = r[4];
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L191a84;
-        r[2] = {};
-        goto L191b64;
-    L191a84:
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x18b5f0, 0x191a90)) // GetPosition
-            return;
-    L191a90:
-        r[4].ud[0] = sx(r[17].uw[0] + 0x18);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x18b5f0, 0x191aa0)) // GetPosition
-            return;
-    L191aa0:
-        r[17].ud[0] = sx(r[17].uw[0] + 0x30);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x191ab0)) // GetStackFloat
-            return;
-    L191ab0:
-        f[20] = f[0];
-        w.edFollowChara = 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b10, 0x191ac4)) // CCamera::FollowOff
-            return;
-    L191ac4:
-        r[4] = r[16];
-        r[5] = {};
-        f[12] = word(call, call.sp() + 0x40);
-        f[13] = word(call, call.sp() + 0x44);
-        f[14] = word(call, call.sp() + 0x48);
-        if (call.callGuest(8, 0x1242d0, 0x191ae0)) // CCamera::SetNextPos
-            return;
-    L191ae0:
-        r[4] = r[16];
-        r[5] = {};
-        f[12] = word(call, call.sp() + 0x50);
-        f[13] = word(call, call.sp() + 0x54);
-        f[14] = word(call, call.sp() + 0x58);
-        if (call.callGuest(8, 0x124380, 0x191afc)) // CCamera::SetNextRef
-            return;
-    L191afc:
-        r[4] = r[16];
-        f[12] = f[20];
-        if (call.callGuest(8, 0x124650, 0x191b0c)) // CCamera::SetSpeed
-            return;
-    L191b0c:
-        r[2].ud[0] = 0x3f800000;
-        f[0] = r[2].uw[0];
+        if (r[16].ud[0] == 0)
         {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L191b60;
+            r[2] = {};
         }
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x124290, 0x191b38)) // CCamera::SetPos
-            return;
-    L191b38:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x124310, 0x191b48)) // CCamera::SetRef
-            return;
-    L191b48:
-        r[4] = r[16];
-        r[5].ud[0] = sx(0xffffffff);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x2b8));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
-        if (call.callGuest(8, r[25].uw[0], 0x191b60))
-            return;
-    L191b60:
-        r[2].ud[0] = 1;
-    L191b64:
+        else
+        {
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x18b5f0, 0x191a90)) // GetPosition
+                return;
+        L191a90:
+            r[4].ud[0] = sx(r[17].uw[0] + 0x18);
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x18b5f0, 0x191aa0)) // GetPosition
+                return;
+        L191aa0:
+            r[17].ud[0] = sx(r[17].uw[0] + 0x30);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3a0, 0x191ab0)) // GetStackFloat
+                return;
+        L191ab0:
+            f[20] = f[0];
+            w.edFollowChara = 0;
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b10, 0x191ac4)) // CCamera::FollowOff
+                return;
+        L191ac4:
+            r[4] = r[16];
+            r[5] = {};
+            f[12] = word(call, call.sp() + 0x40);
+            f[13] = word(call, call.sp() + 0x44);
+            f[14] = word(call, call.sp() + 0x48);
+            if (call.callGuest(8, 0x1242d0, 0x191ae0)) // CCamera::SetNextPos
+                return;
+        L191ae0:
+            r[4] = r[16];
+            r[5] = {};
+            f[12] = word(call, call.sp() + 0x50);
+            f[13] = word(call, call.sp() + 0x54);
+            f[14] = word(call, call.sp() + 0x58);
+            if (call.callGuest(8, 0x124380, 0x191afc)) // CCamera::SetNextRef
+                return;
+        L191afc:
+            r[4] = r[16];
+            f[12] = f[20];
+            if (call.callGuest(8, 0x124650, 0x191b0c)) // CCamera::SetSpeed
+                return;
+        L191b0c:
+            r[2].ud[0] = 0x3f800000;
+            f[0] = r[2].uw[0];
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L191b60;
+            }
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x124290, 0x191b38)) // CCamera::SetPos
+                return;
+        L191b38:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x124310, 0x191b48)) // CCamera::SetRef
+                return;
+        L191b48:
+            r[4] = r[16];
+            r[5].ud[0] = sx(0xffffffff);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x2b8));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
+            if (call.callGuest(8, r[25].uw[0], 0x191b60))
+                return;
+        L191b60:
+            r[2].ud[0] = 1;
+        }
         f[20] = word(call, call.sp());
         call.close(0x60, saves);
     }
@@ -1391,31 +1398,32 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[17] = r[4];
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L191bb0;
-        r[2] = {};
-        goto L191bf0;
-    L191bb0:
-        w.edFollowChara = 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b10, 0x191bc0)) // CCamera::FollowOff
-            return;
-    L191bc0:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18b5f0, 0x191bd0)) // GetPosition
-            return;
-    L191bd0:
-        r[4] = r[16];
-        r[5] = {};
-        f[12] = word(call, call.sp() + 0x30);
-        f[13] = word(call, call.sp() + 0x34);
-        f[14] = word(call, call.sp() + 0x38);
-        if (call.callGuest(8, 0x1242d0, 0x191bec)) // CCamera::SetNextPos
-            return;
-    L191bec:
-        r[2].ud[0] = 1;
-    L191bf0:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            w.edFollowChara = 0;
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b10, 0x191bc0)) // CCamera::FollowOff
+                return;
+        L191bc0:
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18b5f0, 0x191bd0)) // GetPosition
+                return;
+        L191bd0:
+            r[4] = r[16];
+            r[5] = {};
+            f[12] = word(call, call.sp() + 0x30);
+            f[13] = word(call, call.sp() + 0x34);
+            f[14] = word(call, call.sp() + 0x38);
+            if (call.callGuest(8, 0x1242d0, 0x191bec)) // CCamera::SetNextPos
+                return;
+        L191bec:
+            r[2].ud[0] = 1;
+        }
         call.close(0x40, saves);
     }
     DC_RESUMES(0x191b80, 0x191bc0, 0x191bd0, 0x191bec);
@@ -1438,31 +1446,32 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[17] = r[4];
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L191cc0;
-        r[2] = {};
-        goto L191d00;
-    L191cc0:
-        w.edFollowChara = 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b10, 0x191cd0)) // CCamera::FollowOff
-            return;
-    L191cd0:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18b5f0, 0x191ce0)) // GetPosition
-            return;
-    L191ce0:
-        r[4] = r[16];
-        r[5] = {};
-        f[12] = word(call, call.sp() + 0x30);
-        f[13] = word(call, call.sp() + 0x34);
-        f[14] = word(call, call.sp() + 0x38);
-        if (call.callGuest(8, 0x124380, 0x191cfc)) // CCamera::SetNextRef
-            return;
-    L191cfc:
-        r[2].ud[0] = 1;
-    L191d00:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            w.edFollowChara = 0;
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b10, 0x191cd0)) // CCamera::FollowOff
+                return;
+        L191cd0:
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18b5f0, 0x191ce0)) // GetPosition
+                return;
+        L191ce0:
+            r[4] = r[16];
+            r[5] = {};
+            f[12] = word(call, call.sp() + 0x30);
+            f[13] = word(call, call.sp() + 0x34);
+            f[14] = word(call, call.sp() + 0x38);
+            if (call.callGuest(8, 0x124380, 0x191cfc)) // CCamera::SetNextRef
+                return;
+        L191cfc:
+            r[2].ud[0] = 1;
+        }
         call.close(0x40, saves);
     }
     DC_RESUMES(0x191c90, 0x191cd0, 0x191ce0, 0x191cfc);
@@ -1500,136 +1509,139 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[17] = r[4];
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L191e34;
-        r[2] = {};
-        goto L191fc8;
-    L191e34:
-        r[2].ud[0] = sx(word(call, r[17].uw[0]));
-        if (r[2].ud[0] != 0)
-            goto L191ea4;
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x191e4c)) // GetStackInt
-            return;
-    L191e4c:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L191e6c;
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).player);
-        w.edFollowChara = r[2].uw[0];
-        goto L191e7c;
-    L191e6c:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18b1c0, 0x191e78)) // GetNPC
-            return;
-    L191e78:
-        w.edFollowChara = r[2].uw[0];
-    L191e7c:
-        r[4].ud[0] = sx(w.edFollowChara);
-        if (r[4].ud[0] == 0)
-            goto L191eb8;
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x191e9c))
-            return;
-    L191e9c:
-        goto L191eb8;
-    L191ea4:
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x18b5f0, 0x191eb0)) // GetPosition
-            return;
-    L191eb0:
-        r[17].ud[0] = sx(r[17].uw[0] + 0x18);
-        w.edFollowChara = 0;
-    L191eb8:
-        r[3] = {};
-        goto L191ee4;
-    L191ec4:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x191ed4)) // GetStackFloat
-            return;
-    L191ed4:
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x40) = f[0];
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-    L191ee4:
-        r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[16].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x191ec4))
+            r[2] = {};
+        }
+        else
+        {
+            r[2].ud[0] = sx(word(call, r[17].uw[0]));
+            if (r[2].ud[0] != 0)
+                goto L191ea4;
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x191e4c)) // GetStackInt
                 return;
-            goto L191ec4;
+        L191e4c:
+            r[3].ud[0] = sx(0xffffffff);
+            if (r[2].ud[0] == r[3].ud[0])
+            {
+                r[1].ud[0] = 0x1d40000;
+                r[2].ud[0] = sx(edEventInfo(call.ram).player);
+                w.edFollowChara = r[2].uw[0];
+            }
+            else
+            {
+                r[4] = r[2];
+                if (call.callGuest(8, 0x18b1c0, 0x191e78)) // GetNPC
+                    return;
+            L191e78:
+                w.edFollowChara = r[2].uw[0];
+            }
+            r[4].ud[0] = sx(w.edFollowChara);
+            if (r[4].ud[0] != 0)
+            {
+                r[5].ud[0] = sx(call.sp() + 0x60);
+                r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
+                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+                if (call.callGuest(8, r[25].uw[0], 0x191e9c))
+                    return;
+            L191e9c:
+                goto L191eb8;
+            L191ea4:
+                r[5].ud[0] = sx(call.sp() + 0x60);
+                if (call.callGuest(8, 0x18b5f0, 0x191eb0)) // GetPosition
+                    return;
+            L191eb0:
+                r[17].ud[0] = sx(r[17].uw[0] + 0x18);
+                w.edFollowChara = 0;
+            }
+        L191eb8:
+            r[3] = {};
+            goto L191ee4;
+        L191ec4:
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x191ed4)) // GetStackFloat
+                return;
+        L191ed4:
+            r[2].ud[0] = sx(r[3].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            word(call, r[2].uw[0] + 0x40) = f[0];
+            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+        L191ee4:
+            r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x191ec4))
+                    return;
+                goto L191ec4;
+            }
+            f[0] = word(call, call.sp() + 0x48);
+            r[17].ud[0] = sx(call.sp() + 0x74);
+            word(call, r[17].uw[0]) = f[0];
+            r[4].ud[0] = sx(call.sp() + 0x70);
+            r[5] = r[4];
+            if (call.callGuest(8, 0x18b4d0, 0x191f0c)) // GetWorldRot
+                return;
+        L191f0c:
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b00, 0x191f18)) // CCamera::FollowOn
+                return;
+        L191f18:
+            r[4] = r[16];
+            f[12] = word(call, call.sp() + 0x60);
+            f[13] = word(call, call.sp() + 0x64);
+            f[14] = word(call, call.sp() + 0x68);
+            if (call.callGuest(8, 0x124ae0, 0x191f30)) // CCameraFollow::SetFollow
+                return;
+        L191f30:
+            r[4] = r[16];
+            f[12] = word(call, call.sp() + 0x40);
+            if (call.callGuest(8, 0x124bb0, 0x191f40)) // CCamera::SetHeight
+                return;
+        L191f40:
+            r[4] = r[16];
+            f[12] = word(call, call.sp() + 0x44);
+            if (call.callGuest(8, 0x124b70, 0x191f50)) // CCamera::SetDistance
+                return;
+        L191f50:
+            r[4] = r[16];
+            f[12] = word(call, r[17].uw[0]);
+            if (call.callGuest(8, 0x124b20, 0x191f60)) // CCamera::SetAngle
+                return;
+        L191f60:
+            r[4] = r[16];
+            f[12] = word(call, r[17].uw[0]);
+            if (call.callGuest(8, 0x124b30, 0x191f70)) // CCamera::SetAngleSoon
+                return;
+        L191f70:
+            f[20] = word(call, call.sp() + 0x4c);
+            r[4] = r[16];
+            f[12] = f[20];
+            if (call.callGuest(8, 0x124650, 0x191f84)) // CCamera::SetSpeed
+                return;
+        L191f84:
+            r[2].ud[0] = 0x3f800000;
+            f[0] = r[2].uw[0];
+            {
+                const bool c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L191fb8;
+            }
+            r[4] = r[16];
+            r[5].ud[0] = sx(0xffffffff);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x2b8));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
+            if (call.callGuest(8, r[25].uw[0], 0x191fb8))
+                return;
+        L191fb8:
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b00, 0x191fc4)) // CCamera::FollowOn
+                return;
+        L191fc4:
+            r[2].ud[0] = 1;
         }
-        f[0] = word(call, call.sp() + 0x48);
-        r[17].ud[0] = sx(call.sp() + 0x74);
-        word(call, r[17].uw[0]) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x18b4d0, 0x191f0c)) // GetWorldRot
-            return;
-    L191f0c:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b00, 0x191f18)) // CCamera::FollowOn
-            return;
-    L191f18:
-        r[4] = r[16];
-        f[12] = word(call, call.sp() + 0x60);
-        f[13] = word(call, call.sp() + 0x64);
-        f[14] = word(call, call.sp() + 0x68);
-        if (call.callGuest(8, 0x124ae0, 0x191f30)) // CCameraFollow::SetFollow
-            return;
-    L191f30:
-        r[4] = r[16];
-        f[12] = word(call, call.sp() + 0x40);
-        if (call.callGuest(8, 0x124bb0, 0x191f40)) // CCamera::SetHeight
-            return;
-    L191f40:
-        r[4] = r[16];
-        f[12] = word(call, call.sp() + 0x44);
-        if (call.callGuest(8, 0x124b70, 0x191f50)) // CCamera::SetDistance
-            return;
-    L191f50:
-        r[4] = r[16];
-        f[12] = word(call, r[17].uw[0]);
-        if (call.callGuest(8, 0x124b20, 0x191f60)) // CCamera::SetAngle
-            return;
-    L191f60:
-        r[4] = r[16];
-        f[12] = word(call, r[17].uw[0]);
-        if (call.callGuest(8, 0x124b30, 0x191f70)) // CCamera::SetAngleSoon
-            return;
-    L191f70:
-        f[20] = word(call, call.sp() + 0x4c);
-        r[4] = r[16];
-        f[12] = f[20];
-        if (call.callGuest(8, 0x124650, 0x191f84)) // CCamera::SetSpeed
-            return;
-    L191f84:
-        r[2].ud[0] = 0x3f800000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L191fb8;
-        }
-        r[4] = r[16];
-        r[5].ud[0] = sx(0xffffffff);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0x2b8));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8));
-        if (call.callGuest(8, r[25].uw[0], 0x191fb8))
-            return;
-    L191fb8:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b00, 0x191fc4)) // CCamera::FollowOn
-            return;
-    L191fc4:
-        r[2].ud[0] = 1;
-    L191fc8:
         f[20] = word(call, call.sp());
         call.close(0x80, saves);
     }
@@ -1652,34 +1664,36 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L192168;
-        r[2].ud[0] = 1;
-        goto L1921b8;
-    L192168:
-        r[4].ud[0] = sx(w.edFollowChara);
-        if (r[4].ud[0] == 0)
-            goto L1921b4;
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x192188))
-            return;
-    L192188:
-        r[2].ud[0] = sx(w.edFollowChara);
-        f[1] = gpWord(call, -0x7eb0);
-        f[0] = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[2].uw[0]);
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[0] = word(call, call.sp() + 0x24);
-        f[13] = bozo::fadd(call.ctx, f[0], f[1]);
-        r[4] = r[16];
-        f[12] = word(call, call.sp() + 0x20);
-        f[14] = word(call, call.sp() + 0x28);
-        if (call.callGuest(8, 0x124ae0, 0x1921b4)) // CCameraFollow::SetFollow
-            return;
-    L1921b4:
-        r[2].ud[0] = 1;
-    L1921b8:
+        if (r[16].ud[0] == 0)
+        {
+            r[2].ud[0] = 1;
+        }
+        else
+        {
+            r[4].ud[0] = sx(w.edFollowChara);
+            if (r[4].ud[0] != 0)
+            {
+                r[5].ud[0] = sx(call.sp() + 0x20);
+                r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
+                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+                if (call.callGuest(8, r[25].uw[0], 0x192188))
+                    return;
+            L192188:
+                r[2].ud[0] = sx(w.edFollowChara);
+                f[1] = gpWord(call, -0x7eb0);
+                f[0] = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[2].uw[0]);
+                f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+                f[0] = word(call, call.sp() + 0x24);
+                f[13] = bozo::fadd(call.ctx, f[0], f[1]);
+                r[4] = r[16];
+                f[12] = word(call, call.sp() + 0x20);
+                f[14] = word(call, call.sp() + 0x28);
+                if (call.callGuest(8, 0x124ae0, 0x1921b4)) // CCameraFollow::SetFollow
+                    return;
+            }
+        L1921b4:
+            r[2].ud[0] = 1;
+        }
         call.close(0x30, saves);
     }
     DC_RESUMES(0x192140, 0x192188, 0x1921b4);
@@ -1916,12 +1930,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18da78:
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0x20)));
-        if (r[2].ud[0] == 0)
-            goto L18da90;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0xa0)));
         if (r[2].ud[0] != 0)
-            goto L18da9c;
-    L18da90:
+        {
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0xa0)));
+            if (r[2].ud[0] != 0)
+                goto L18da9c;
+        }
         r[2] = {};
         goto L18daf0;
     L18da9c:
@@ -1982,40 +1996,42 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a430, 0x190f7c)) // GetObjHandle
             return;
     L190f7c:
-        if (r[2].ud[0] != 0)
-            goto L190f90;
-        r[2] = {};
-        goto L190ff4;
-    L190f90:
-        r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L190fa8;
-        r[2] = {};
-        goto L190ff4;
-    L190fa8:
-        r[4] = r[2];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18a930, 0x190fb8)) // get_obj_pos
-            return;
-    L190fb8:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x30);
-        if (call.callGuest(8, 0x18a400, 0x190fcc)) // SetStack
-            return;
-    L190fcc:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x34);
-        if (call.callGuest(8, 0x18a400, 0x190fe0)) // SetStack
-            return;
-    L190fe0:
-        r[4] = r[17];
-        f[12] = word(call, call.sp() + 0x38);
-        if (call.callGuest(8, 0x18a400, 0x190ff0)) // SetStack
-            return;
-    L190ff0:
-        r[2].ud[0] = 1;
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2] = {};
+                goto L190ff4;
+            }
+            r[4] = r[2];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18a930, 0x190fb8)) // get_obj_pos
+                return;
+        L190fb8:
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x30);
+            if (call.callGuest(8, 0x18a400, 0x190fcc)) // SetStack
+                return;
+        L190fcc:
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x34);
+            if (call.callGuest(8, 0x18a400, 0x190fe0)) // SetStack
+                return;
+        L190fe0:
+            r[4] = r[17];
+            f[12] = word(call, call.sp() + 0x38);
+            if (call.callGuest(8, 0x18a400, 0x190ff0)) // SetStack
+                return;
+        L190ff0:
+            r[2].ud[0] = 1;
+        }
     L190ff4:
         goto out;
     out:
@@ -2145,11 +2161,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[16].ud[0] = sx(r[2].uw[0] - 0x1);
         r[2].ud[0] = sx(0xffffffff);
         r[3].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L18c024;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a350, 0x18c024)) // GetStackInt
-            return;
+        if (r[3].ud[0] == 0)
+        {
+            r[4] = r[18];
+            if (call.callGuest(8, 0x18a350, 0x18c024)) // GetStackInt
+                return;
+        }
     L18c024:
         r[4] = r[16];
         r[5] = r[2];
@@ -2276,19 +2293,20 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a3d0, 0x18c260)) // GetStackString
             return;
     L18c260:
-        if (r[2].ud[0] != 0)
-            goto L18c274;
-        r[2] = {};
-        goto L18c28c;
-    L18c274:
-        r[3].ud[0] = 0x1d40000;
-        r[4].ud[0] = 0x1d3eea0;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x105568, 0x18c288)) // strcpy
-            return;
-    L18c288:
-        r[2].ud[0] = 1;
-    L18c28c:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[3].ud[0] = 0x1d40000;
+            r[4].ud[0] = 0x1d3eea0;
+            r[5] = r[2];
+            if (call.callGuest(8, 0x105568, 0x18c288)) // strcpy
+                return;
+        L18c288:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x10, saves);
@@ -2331,119 +2349,123 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18cd9c:
         r[17] = r[2];
-        if (r[17].ud[0] != 0)
-            goto L18cdb4;
-        r[2] = {};
-        goto L18cf38;
-    L18cdb4:
-        r[4] = r[20];
-        r[20].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x18cdc4)) // GetStackInt
-            return;
-    L18cdc4:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18b320, 0x18cdd0)) // GetVillagerInfo
-            return;
-    L18cdd0:
-        r[18] = r[2];
-        r[4] = r[20];
-        r[20].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x18cde4)) // GetStackString
-            return;
-    L18cde4:
-        if (r[2].ud[0] != 0)
-            goto L18cdf8;
-        r[2] = {};
-        goto L18cf38;
-    L18cdf8:
-        r[3].ud[0] = sx(r[16].uw[0] + 0x36);
-        word(call, r[17].uw[0] + 0x148c) = r[3].uw[0];
-        r[4] = r[2];
-        r[5] = r[17];
-        r[2].ud[0] = 0x1d20000;
-        r[6].ud[0] = 0x1d1b360;
-        if (call.callGuest(8, 0x186290, 0x18ce18)) // EdLoadVillager
-            return;
-    L18ce18:
-        if (r[18].ud[0] != 0)
-            goto L18ce34;
-        r[2].ud[0] = sx(0xffffffff);
-        word(call, r[17].uw[0] + 0x1440) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x1444) = r[2].uw[0];
-        goto L18ce6c;
-    L18ce34:
-        r[2].ud[0] = sx(r[16].uw[0] << 3);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = 0x1d30000;
-        r[2].ud[0] = 0x1d329d0;
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5] = r[18];
-        r[6].ud[0] = 0x90;
-        if (call.callGuest(8, 0x1033b0, 0x18ce5c)) // memcpy
-            return;
-    L18ce5c:
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x48));
-        word(call, r[17].uw[0] + 0x1440) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x44));
-        word(call, r[17].uw[0] + 0x1444) = r[2].uw[0];
-    L18ce6c:
-        r[2].ud[0] = 1;
-        word(call, r[17].uw[0] + 0x1474) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x146c) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x1470) = r[2].uw[0];
-        word(call, r[17].uw[0] + 0x147c) = r[2].uw[0];
-        r[2].ud[0] = 0x43000000;
-        word(call, r[17].uw[0] + 0xcec) = r[2].uw[0];
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x269b60;
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x269b70;
-        r[3].ud[0] = sx(call.sp() + 0x70);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[1].ud[0] = sd(r[19].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L18cef4;
-        r[4] = r[20];
-        if (call.callGuest(8, 0x18b5f0, 0x18cec8)) // GetPosition
-            return;
-    L18cec8:
-        r[20].ud[0] = sx(r[20].uw[0] + 0x18);
-        r[4] = r[20];
-        if (call.callGuest(8, 0x18a3a0, 0x18ced8)) // GetStackFloat
-            return;
-    L18ced8:
-        word(call, call.sp() + 0x74) = f[0];
-        word(call, call.sp() + 0x78) = 0;
-        word(call, call.sp() + 0x70) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x18b4d0, 0x18cef4)) // GetWorldRot
-            return;
-    L18cef4:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
-        if (call.callGuest(8, r[25].uw[0], 0x18cf0c))
-            return;
-    L18cf0c:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
-        if (call.callGuest(8, r[25].uw[0], 0x18cf24))
-            return;
-    L18cf24:
-        word(call, r[17].uw[0] + 0xc68) = 0;
-        word(call, r[17].uw[0] + 0xc64) = 0;
-        r[2].ud[0] = 0xffffffffbf800000ull;
-        word(call, r[17].uw[0] + 0xc60) = r[2].uw[0];
-        r[2].ud[0] = 1;
+        if (r[17].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[20];
+            r[20].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x18cdc4)) // GetStackInt
+                return;
+        L18cdc4:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18b320, 0x18cdd0)) // GetVillagerInfo
+                return;
+        L18cdd0:
+            r[18] = r[2];
+            r[4] = r[20];
+            r[20].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x18cde4)) // GetStackString
+                return;
+        L18cde4:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18cf38;
+            }
+            r[3].ud[0] = sx(r[16].uw[0] + 0x36);
+            word(call, r[17].uw[0] + 0x148c) = r[3].uw[0];
+            r[4] = r[2];
+            r[5] = r[17];
+            r[2].ud[0] = 0x1d20000;
+            r[6].ud[0] = 0x1d1b360;
+            if (call.callGuest(8, 0x186290, 0x18ce18)) // EdLoadVillager
+                return;
+        L18ce18:
+            if (r[18].ud[0] == 0)
+            {
+                r[2].ud[0] = sx(0xffffffff);
+                word(call, r[17].uw[0] + 0x1440) = r[2].uw[0];
+                word(call, r[17].uw[0] + 0x1444) = r[2].uw[0];
+            }
+            else
+            {
+                r[2].ud[0] = sx(r[16].uw[0] << 3);
+                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                r[3].ud[0] = sx(r[2].uw[0] << 4);
+                r[2].ud[0] = 0x1d30000;
+                r[2].ud[0] = 0x1d329d0;
+                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[5] = r[18];
+                r[6].ud[0] = 0x90;
+                if (call.callGuest(8, 0x1033b0, 0x18ce5c)) // memcpy
+                    return;
+            L18ce5c:
+                r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x48));
+                word(call, r[17].uw[0] + 0x1440) = r[2].uw[0];
+                r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x44));
+                word(call, r[17].uw[0] + 0x1444) = r[2].uw[0];
+            }
+            r[2].ud[0] = 1;
+            word(call, r[17].uw[0] + 0x1474) = r[2].uw[0];
+            word(call, r[17].uw[0] + 0x146c) = r[2].uw[0];
+            word(call, r[17].uw[0] + 0x1470) = r[2].uw[0];
+            word(call, r[17].uw[0] + 0x147c) = r[2].uw[0];
+            r[2].ud[0] = 0x43000000;
+            word(call, r[17].uw[0] + 0xcec) = r[2].uw[0];
+            r[2].ud[0] = 0x270000;
+            r[2].ud[0] = 0x269b60;
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            lq(call.ram, r[2].uw[0], &r[2]);
+            sq(call.ram, r[5].uw[0], &r[2]);
+            r[2].ud[0] = 0x270000;
+            r[2].ud[0] = 0x269b70;
+            r[3].ud[0] = sx(call.sp() + 0x70);
+            lq(call.ram, r[2].uw[0], &r[2]);
+            sq(call.ram, r[3].uw[0], &r[2]);
+            r[1].ud[0] = sd(r[19].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[4] = r[20];
+                if (call.callGuest(8, 0x18b5f0, 0x18cec8)) // GetPosition
+                    return;
+            L18cec8:
+                r[20].ud[0] = sx(r[20].uw[0] + 0x18);
+                r[4] = r[20];
+                if (call.callGuest(8, 0x18a3a0, 0x18ced8)) // GetStackFloat
+                    return;
+            L18ced8:
+                word(call, call.sp() + 0x74) = f[0];
+                word(call, call.sp() + 0x78) = 0;
+                word(call, call.sp() + 0x70) = 0;
+                r[4].ud[0] = sx(call.sp() + 0x70);
+                r[5] = r[4];
+                if (call.callGuest(8, 0x18b4d0, 0x18cef4)) // GetWorldRot
+                    return;
+            }
+        L18cef4:
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            if (call.callGuest(8, r[25].uw[0], 0x18cf0c))
+                return;
+        L18cf0c:
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x70);
+            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            if (call.callGuest(8, r[25].uw[0], 0x18cf24))
+                return;
+        L18cf24:
+            word(call, r[17].uw[0] + 0xc68) = 0;
+            word(call, r[17].uw[0] + 0xc64) = 0;
+            r[2].ud[0] = 0xffffffffbf800000ull;
+            word(call, r[17].uw[0] + 0xc60) = r[2].uw[0];
+            r[2].ud[0] = 1;
+        }
     L18cf38:
         goto out;
     out:
@@ -2487,103 +2509,106 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18cf9c:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18cfb4;
-        r[2] = {};
-        goto L18d0fc;
-    L18cfb4:
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x18cfc4)) // GetStackInt
-            return;
-    L18cfc4:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18b320, 0x18cfd0)) // GetVillagerInfo
-            return;
-    L18cfd0:
-        r[17] = r[2];
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x18cfe4)) // GetStackString
-            return;
-    L18cfe4:
-        if (r[2].ud[0] != 0)
-            goto L18cff8;
-        r[2] = {};
-        goto L18d0fc;
-    L18cff8:
-        r[3].ud[0] = sx(r[20].uw[0] + 0x36);
-        word(call, r[16].uw[0] + 0x148c) = r[3].uw[0];
-        r[4] = r[2];
-        r[5] = r[16];
-        r[2].ud[0] = 0x1d20000;
-        r[6].ud[0] = 0x1d1b360;
-        if (call.callGuest(8, 0x186290, 0x18d018)) // EdLoadVillager
-            return;
-    L18d018:
-        r[2].ud[0] = sx(0xffffffff);
-        word(call, r[16].uw[0] + 0x1440) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x1444) = r[2].uw[0];
-        if (r[17].ud[0] == 0)
-            goto L18d030;
-        word(call, r[17].uw[0] + 0x44) = r[2].uw[0];
-    L18d030:
-        r[2].ud[0] = 1;
-        word(call, r[16].uw[0] + 0x1474) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x146c) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x1470) = r[2].uw[0];
-        word(call, r[16].uw[0] + 0x147c) = 0;
-        r[2].ud[0] = 0x43000000;
-        word(call, r[16].uw[0] + 0xcec) = r[2].uw[0];
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x269b80;
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x269b90;
-        r[3].ud[0] = sx(call.sp() + 0x70);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[1].ud[0] = sd(r[18].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L18d0b8;
-        r[4] = r[19];
-        if (call.callGuest(8, 0x18b5f0, 0x18d08c)) // GetPosition
-            return;
-    L18d08c:
-        r[19].ud[0] = sx(r[19].uw[0] + 0x18);
-        r[4] = r[19];
-        if (call.callGuest(8, 0x18a3a0, 0x18d09c)) // GetStackFloat
-            return;
-    L18d09c:
-        word(call, call.sp() + 0x74) = f[0];
-        word(call, call.sp() + 0x78) = 0;
-        word(call, call.sp() + 0x70) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x18b4d0, 0x18d0b8)) // GetWorldRot
-            return;
-    L18d0b8:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
-        if (call.callGuest(8, r[25].uw[0], 0x18d0d0))
-            return;
-    L18d0d0:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
-        if (call.callGuest(8, r[25].uw[0], 0x18d0e8))
-            return;
-    L18d0e8:
-        word(call, r[16].uw[0] + 0xc68) = 0;
-        word(call, r[16].uw[0] + 0xc64) = 0;
-        r[2].ud[0] = 0xffffffffbf800000ull;
-        word(call, r[16].uw[0] + 0xc60) = r[2].uw[0];
-        r[2].ud[0] = 1;
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x18cfc4)) // GetStackInt
+                return;
+        L18cfc4:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18b320, 0x18cfd0)) // GetVillagerInfo
+                return;
+        L18cfd0:
+            r[17] = r[2];
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x18cfe4)) // GetStackString
+                return;
+        L18cfe4:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18d0fc;
+            }
+            r[3].ud[0] = sx(r[20].uw[0] + 0x36);
+            word(call, r[16].uw[0] + 0x148c) = r[3].uw[0];
+            r[4] = r[2];
+            r[5] = r[16];
+            r[2].ud[0] = 0x1d20000;
+            r[6].ud[0] = 0x1d1b360;
+            if (call.callGuest(8, 0x186290, 0x18d018)) // EdLoadVillager
+                return;
+        L18d018:
+            r[2].ud[0] = sx(0xffffffff);
+            word(call, r[16].uw[0] + 0x1440) = r[2].uw[0];
+            word(call, r[16].uw[0] + 0x1444) = r[2].uw[0];
+            if (r[17].ud[0] != 0)
+            {
+                word(call, r[17].uw[0] + 0x44) = r[2].uw[0];
+            }
+            r[2].ud[0] = 1;
+            word(call, r[16].uw[0] + 0x1474) = r[2].uw[0];
+            word(call, r[16].uw[0] + 0x146c) = r[2].uw[0];
+            word(call, r[16].uw[0] + 0x1470) = r[2].uw[0];
+            word(call, r[16].uw[0] + 0x147c) = 0;
+            r[2].ud[0] = 0x43000000;
+            word(call, r[16].uw[0] + 0xcec) = r[2].uw[0];
+            r[2].ud[0] = 0x270000;
+            r[2].ud[0] = 0x269b80;
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            lq(call.ram, r[2].uw[0], &r[2]);
+            sq(call.ram, r[5].uw[0], &r[2]);
+            r[2].ud[0] = 0x270000;
+            r[2].ud[0] = 0x269b90;
+            r[3].ud[0] = sx(call.sp() + 0x70);
+            lq(call.ram, r[2].uw[0], &r[2]);
+            sq(call.ram, r[3].uw[0], &r[2]);
+            r[1].ud[0] = sd(r[18].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[4] = r[19];
+                if (call.callGuest(8, 0x18b5f0, 0x18d08c)) // GetPosition
+                    return;
+            L18d08c:
+                r[19].ud[0] = sx(r[19].uw[0] + 0x18);
+                r[4] = r[19];
+                if (call.callGuest(8, 0x18a3a0, 0x18d09c)) // GetStackFloat
+                    return;
+            L18d09c:
+                word(call, call.sp() + 0x74) = f[0];
+                word(call, call.sp() + 0x78) = 0;
+                word(call, call.sp() + 0x70) = 0;
+                r[4].ud[0] = sx(call.sp() + 0x70);
+                r[5] = r[4];
+                if (call.callGuest(8, 0x18b4d0, 0x18d0b8)) // GetWorldRot
+                    return;
+            }
+        L18d0b8:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            if (call.callGuest(8, r[25].uw[0], 0x18d0d0))
+                return;
+        L18d0d0:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x70);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            if (call.callGuest(8, r[25].uw[0], 0x18d0e8))
+                return;
+        L18d0e8:
+            word(call, r[16].uw[0] + 0xc68) = 0;
+            word(call, r[16].uw[0] + 0xc64) = 0;
+            r[2].ud[0] = 0xffffffffbf800000ull;
+            word(call, r[16].uw[0] + 0xc60) = r[2].uw[0];
+            r[2].ud[0] = 1;
+        }
     L18d0fc:
         goto out;
     out:
@@ -2846,34 +2871,35 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d398:
         r[17] = r[2];
-        if (r[17].ud[0] != 0)
-            goto L18d3b0;
-        r[2] = {};
-        goto L18d400;
-    L18d3b0:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x148c));
-        if (call.callGuest(8, 0x133700, 0x18d3c4)) // CTextureManager::DeleteTextureBlock
-            return;
-    L18d3c4:
-        r[4] = r[17];
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
-        if (call.callGuest(8, r[25].uw[0], 0x18d3d8))
-            return;
-    L18d3d8:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d284;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = 0;
-        r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d2c4;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = 0;
-        r[2].ud[0] = 1;
-    L18d400:
+        if (r[17].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x148c));
+            if (call.callGuest(8, 0x133700, 0x18d3c4)) // CTextureManager::DeleteTextureBlock
+                return;
+        L18d3c4:
+            r[4] = r[17];
+            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+            if (call.callGuest(8, r[25].uw[0], 0x18d3d8))
+                return;
+        L18d3d8:
+            r[3].ud[0] = sx(r[16].uw[0] << 2);
+            r[2].ud[0] = 0x1d40000;
+            r[2].ud[0] = 0x1d3d284;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            word(call, r[2].uw[0]) = 0;
+            r[2].ud[0] = 0x1d40000;
+            r[2].ud[0] = 0x1d3d2c4;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            word(call, r[2].uw[0]) = 0;
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -2908,13 +2934,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18b1c0, 0x18d464)) // GetNPC
             return;
     L18d464:
-        if (r[2].ud[0] == 0)
-            goto L18d480;
-        r[4] = r[2];
-        r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
-        if (call.callGuest(8, r[25].uw[0], 0x18d480))
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[4] = r[2];
+            r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xc4));
+            if (call.callGuest(8, r[25].uw[0], 0x18d480))
+                return;
+        }
     L18d480:
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
     L18d484:
@@ -3008,58 +3035,60 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d5c0:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18d5d8;
-        r[2] = {};
-        goto L18d678;
-    L18d5d8:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x18d5e8)) // GetStackString
-            return;
-    L18d5e8:
-        r[6] = r[2];
-        if (r[6].ud[0] != 0)
-            goto L18d600;
-        r[2] = {};
-        goto L18d678;
-    L18d600:
-        if (call.callGuest(8, 0x18c2a0, 0x18d608)) // get_pack_file
-            return;
-    L18d608:
-        r[5] = r[2];
-        if (r[5].ud[0] != 0)
-            goto L18d620;
-        r[2] = {};
-        goto L18d678;
-    L18d620:
-        if (call.callGuest(8, 0x18c2c0, 0x18d628)) // get_buffer
-            return;
-    L18d628:
-        r[7] = r[2];
-        if (call.callGuest(8, 0x18c2c0, 0x18d634)) // get_buffer
-            return;
-    L18d634:
-        r[4] = r[16];
-        r[8] = r[2];
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xb4));
-        if (call.callGuest(8, r[25].uw[0], 0x18d64c))
-            return;
-    L18d64c:
-        r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = 0x1d4a170;
-        word(call, r[16].uw[0] + 0x310) = r[2].uw[0];
-        r[2].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L18d674;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a3a0, 0x18d670)) // GetStackFloat
-            return;
-    L18d670:
-        word(call, r[16].uw[0] + 0xc60) = f[0];
-    L18d674:
-        r[2].ud[0] = 1;
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x18d5e8)) // GetStackString
+                return;
+        L18d5e8:
+            r[6] = r[2];
+            if (r[6].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18d678;
+            }
+            if (call.callGuest(8, 0x18c2a0, 0x18d608)) // get_pack_file
+                return;
+        L18d608:
+            r[5] = r[2];
+            if (r[5].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18d678;
+            }
+            if (call.callGuest(8, 0x18c2c0, 0x18d628)) // get_buffer
+                return;
+        L18d628:
+            r[7] = r[2];
+            if (call.callGuest(8, 0x18c2c0, 0x18d634)) // get_buffer
+                return;
+        L18d634:
+            r[4] = r[16];
+            r[8] = r[2];
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xb4));
+            if (call.callGuest(8, r[25].uw[0], 0x18d64c))
+                return;
+        L18d64c:
+            r[2].ud[0] = 0x1d50000;
+            r[2].ud[0] = 0x1d4a170;
+            word(call, r[16].uw[0] + 0x310) = r[2].uw[0];
+            r[2].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                r[4] = r[18];
+                if (call.callGuest(8, 0x18a3a0, 0x18d670)) // GetStackFloat
+                    return;
+            L18d670:
+                word(call, r[16].uw[0] + 0xc60) = f[0];
+            }
+            r[2].ud[0] = 1;
+        }
     L18d678:
         goto out;
     out:
@@ -3095,70 +3124,73 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d6cc:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18d6e4;
-        r[2] = {};
-        goto L18d7b4;
-    L18d6e4:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x18d6f4)) // GetStackString
-            return;
-    L18d6f4:
-        r[17] = r[2];
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a350, 0x18d704)) // GetStackInt
-            return;
-    L18d704:
-        r[1].ud[0] = 0x1d40000;
-        r[18].ud[0] = sx(edEventInfo(call.ram).player);
-        if (sd(r[2].ud[0]) < 0)
-            goto L18d724;
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18b1c0, 0x18d720)) // GetNPC
-            return;
-    L18d720:
-        r[18] = r[2];
-    L18d724:
-        if (r[18].ud[0] != 0)
-            goto L18d738;
-        r[2] = {};
-        goto L18d7b4;
-    L18d738:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        if (r[4].ud[0] != 0)
-            goto L18d750;
-        r[2] = {};
-        goto L18d7b4;
-    L18d750:
-        r[5] = r[17];
-        if (call.callGuest(8, 0x128700, 0x18d75c)) // CFrame::SearchFrame
-            return;
-    L18d75c:
-        r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18d774;
-        r[2] = {};
-        goto L18d7b4;
-    L18d774:
-        r[4].ud[0] = sx(word(call, r[18].uw[0] + 0xbc));
-        if (r[4].ud[0] != 0)
-            goto L18d78c;
-        r[2] = {};
-        goto L18d7b4;
-    L18d78c:
-        r[5] = r[16];
-        if (call.callGuest(8, 0x128180, 0x18d798)) // C::SetReference
-            return;
-    L18d798:
-        r[4].ud[0] = sx(word(call, r[18].uw[0] + 0xc0));
-        if (r[4].ud[0] == 0)
-            goto L18d7b0;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x128180, 0x18d7b0)) // C::SetReference
-            return;
-    L18d7b0:
-        r[2].ud[0] = 1;
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x18d6f4)) // GetStackString
+                return;
+        L18d6f4:
+            r[17] = r[2];
+            r[4] = r[18];
+            if (call.callGuest(8, 0x18a350, 0x18d704)) // GetStackInt
+                return;
+        L18d704:
+            r[1].ud[0] = 0x1d40000;
+            r[18].ud[0] = sx(edEventInfo(call.ram).player);
+            if (sd(r[2].ud[0]) >= 0)
+            {
+                r[4] = r[2];
+                if (call.callGuest(8, 0x18b1c0, 0x18d720)) // GetNPC
+                    return;
+            L18d720:
+                r[18] = r[2];
+            }
+            if (r[18].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18d7b4;
+            }
+            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+            if (r[4].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18d7b4;
+            }
+            r[5] = r[17];
+            if (call.callGuest(8, 0x128700, 0x18d75c)) // CFrame::SearchFrame
+                return;
+        L18d75c:
+            r[16] = r[2];
+            if (r[16].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18d7b4;
+            }
+            r[4].ud[0] = sx(word(call, r[18].uw[0] + 0xbc));
+            if (r[4].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18d7b4;
+            }
+            r[5] = r[16];
+            if (call.callGuest(8, 0x128180, 0x18d798)) // C::SetReference
+                return;
+        L18d798:
+            r[4].ud[0] = sx(word(call, r[18].uw[0] + 0xc0));
+            if (r[4].ud[0] != 0)
+            {
+                r[5] = r[16];
+                if (call.callGuest(8, 0x128180, 0x18d7b0)) // C::SetReference
+                    return;
+            }
+        L18d7b0:
+            r[2].ud[0] = 1;
+        }
     L18d7b4:
         goto out;
     out:
@@ -3187,24 +3219,25 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d7f0:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18d808;
-        r[2] = {};
-        goto L18d830;
-    L18d808:
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[4].ud[0] == 0)
-            goto L18d82c;
-        if (call.callGuest(8, 0x124b10, 0x18d820)) // CCamera::FollowOff
-            return;
-    L18d820:
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).camera);
-        word(call, r[16].uw[0] + 0x310) = r[2].uw[0];
-    L18d82c:
-        r[2].ud[0] = 1;
-    L18d830:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[4].ud[0] = sx(edEventInfo(call.ram).camera);
+            if (r[4].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x124b10, 0x18d820)) // CCamera::FollowOff
+                    return;
+            L18d820:
+                r[1].ud[0] = 0x1d40000;
+                r[2].ud[0] = sx(edEventInfo(call.ram).camera);
+                word(call, r[16].uw[0] + 0x310) = r[2].uw[0];
+            }
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -3230,33 +3263,36 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L18d864:
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).player);
-        if (sd(r[2].ud[0]) < 0)
-            goto L18d884;
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18b1c0, 0x18d880)) // GetNPC
-            return;
-    L18d880:
-        r[16] = r[2];
-    L18d884:
-        if (r[16].ud[0] != 0)
-            goto L18d898;
-        r[2] = {};
-        goto L18d8c4;
-    L18d898:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        if (r[4].ud[0] == 0)
-            goto L18d8ac;
-        if (call.callGuest(8, 0x1281a0, 0x18d8ac)) // C::DeleteReference
-            return;
-    L18d8ac:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xc0));
-        if (r[4].ud[0] == 0)
-            goto L18d8c0;
-        if (call.callGuest(8, 0x1281a0, 0x18d8c0)) // C::DeleteReference
-            return;
-    L18d8c0:
-        r[2].ud[0] = 1;
-    L18d8c4:
+        if (sd(r[2].ud[0]) >= 0)
+        {
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18b1c0, 0x18d880)) // GetNPC
+                return;
+        L18d880:
+            r[16] = r[2];
+        }
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+            if (r[4].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x1281a0, 0x18d8ac)) // C::DeleteReference
+                    return;
+            }
+        L18d8ac:
+            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xc0));
+            if (r[4].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x1281a0, 0x18d8c0)) // C::DeleteReference
+                    return;
+            }
+        L18d8c0:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -3282,16 +3318,17 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18b1b0, 0x18d8fc)) // GetScene
             return;
     L18d8fc:
-        if (r[2].ud[0] != 0)
-            goto L18d910;
-        r[2] = {};
-        goto L18d920;
-    L18d910:
-        r[3].ud[0] = 0x1d50000;
-        r[3].ud[0] = 0x1d4a170;
-        word(call, r[2].uw[0] + 0x310) = r[3].uw[0];
-        r[2].ud[0] = 1;
-    L18d920:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[3].ud[0] = 0x1d50000;
+            r[3].ud[0] = 0x1d4a170;
+            word(call, r[2].uw[0] + 0x310) = r[3].uw[0];
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x10, saves);
@@ -3321,25 +3358,26 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d958:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18d970;
-        r[2] = {};
-        goto L18d99c;
-    L18d970:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18b5f0, 0x18d980)) // GetPosition
-            return;
-    L18d980:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
-        if (call.callGuest(8, r[25].uw[0], 0x18d998))
-            return;
-    L18d998:
-        r[2].ud[0] = 1;
-    L18d99c:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18b5f0, 0x18d980)) // GetPosition
+                return;
+        L18d980:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            if (call.callGuest(8, r[25].uw[0], 0x18d998))
+                return;
+        L18d998:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x40, saves);
@@ -3369,25 +3407,26 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d9e8:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18da00;
-        r[2] = {};
-        goto L18da2c;
-    L18da00:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18b6d0, 0x18da10)) // GetRotation
-            return;
-    L18da10:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
-        if (call.callGuest(8, r[25].uw[0], 0x18da28))
-            return;
-    L18da28:
-        r[2].ud[0] = 1;
-    L18da2c:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18b6d0, 0x18da10)) // GetRotation
+                return;
+        L18da10:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            if (call.callGuest(8, r[25].uw[0], 0x18da28))
+                return;
+        L18da28:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x40, saves);
@@ -3420,11 +3459,11 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18db30:
         r[16] = r[2];
-        if (sd(r[16].ud[0]) < 0)
-            goto L18db44;
-        if (sd(r[16].ud[0]) <= 0)
-            goto L18db50;
-    L18db44:
+        if (sd(r[16].ud[0]) >= 0)
+        {
+            if (sd(r[16].ud[0]) <= 0)
+                goto L18db50;
+        }
         r[2] = {};
         goto L18dc54;
     L18db50:
@@ -3433,75 +3472,77 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18db5c:
         r[4] = r[2];
-        if (r[4].ud[0] != 0)
-            goto L18db74;
-        r[2] = {};
-        goto L18dc54;
-    L18db74:
-        r[17].ud[0] = sx(word(call, r[4].uw[0] + 0x90));
-        r[18].ud[0] = sx(word(call, r[4].uw[0] + 0x8c));
-        if (call.callGuest(8, 0x18c2c0, 0x18db84)) // get_buffer
-            return;
-    L18db84:
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 4));
-        r[5].ud[0] = sx(r[3].uw[0] + 0x1);
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1278a0, 0x18db98)) // CDataAlloc2_1_::Alloc
-            return;
-    L18db98:
-        r[19] = r[2];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6] = r[17];
-        if (call.callGuest(8, 0x1033b0, 0x18dbb0)) // memcpy
-            return;
-    L18dbb0:
-        r[5].ud[0] = 0x28;
-        word(call, call.sp() + 0x54) = r[5].uw[0];
-        word(call, call.sp() + 0x58) = 0;
-        word(call, call.sp() + 0x50) = r[19].uw[0];
-        word(call, call.sp() + 0x5c) = 0;
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x133700, 0x18dbd4)) // CTextureManager::DeleteTextureBlock
-            return;
-    L18dbd4:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x28;
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1340c0, 0x18dbec)) // CTextureManager::LoadTextureBlockEX
-            return;
-    L18dbec:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, 0x13ec60, 0x18dbf8)) // GetReadBGFile
-            return;
-    L18dbf8:
-        r[4] = r[2];
-        if (r[4].ud[0] != 0)
-            goto L18dc10;
-        r[2] = {};
-        goto L18dc54;
-    L18dc10:
-        if (call.callGuest(8, 0x18c2c0, 0x18dc18)) // get_buffer
-            return;
-    L18dc18:
-        r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x8c));
-        r[5] = r[2];
-        r[6] = {};
-        r[7] = {};
-        r[8] = {};
-        if (call.callGuest(8, 0x1262b0, 0x18dc34)) // LoadMDSFile
-            return;
-    L18dc34:
-        r[4].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = 0x1d40000;
-        r[3].ud[0] = 0x1d3d42c;
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        word(call, r[3].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = sx(word(call, r[3].uw[0]));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == 0) r[2].ud[0] = 0;
+        if (r[4].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[17].ud[0] = sx(word(call, r[4].uw[0] + 0x90));
+            r[18].ud[0] = sx(word(call, r[4].uw[0] + 0x8c));
+            if (call.callGuest(8, 0x18c2c0, 0x18db84)) // get_buffer
+                return;
+        L18db84:
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 4));
+            r[5].ud[0] = sx(r[3].uw[0] + 0x1);
+            r[4] = r[2];
+            if (call.callGuest(8, 0x1278a0, 0x18db98)) // CDataAlloc2_1_::Alloc
+                return;
+        L18db98:
+            r[19] = r[2];
+            r[4] = r[19];
+            r[5] = r[18];
+            r[6] = r[17];
+            if (call.callGuest(8, 0x1033b0, 0x18dbb0)) // memcpy
+                return;
+        L18dbb0:
+            r[5].ud[0] = 0x28;
+            word(call, call.sp() + 0x54) = r[5].uw[0];
+            word(call, call.sp() + 0x58) = 0;
+            word(call, call.sp() + 0x50) = r[19].uw[0];
+            word(call, call.sp() + 0x5c) = 0;
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            if (call.callGuest(8, 0x133700, 0x18dbd4)) // CTextureManager::DeleteTextureBlock
+                return;
+        L18dbd4:
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5].ud[0] = 0x28;
+            r[6].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x1340c0, 0x18dbec)) // CTextureManager::LoadTextureBlockEX
+                return;
+        L18dbec:
+            r[4].ud[0] = 1;
+            if (call.callGuest(8, 0x13ec60, 0x18dbf8)) // GetReadBGFile
+                return;
+        L18dbf8:
+            r[4] = r[2];
+            if (r[4].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18dc54;
+            }
+            if (call.callGuest(8, 0x18c2c0, 0x18dc18)) // get_buffer
+                return;
+        L18dc18:
+            r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x8c));
+            r[5] = r[2];
+            r[6] = {};
+            r[7] = {};
+            r[8] = {};
+            if (call.callGuest(8, 0x1262b0, 0x18dc34)) // LoadMDSFile
+                return;
+        L18dc34:
+            r[4].ud[0] = sx(r[16].uw[0] << 2);
+            r[3].ud[0] = 0x1d40000;
+            r[3].ud[0] = 0x1d3d42c;
+            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            word(call, r[3].uw[0]) = r[2].uw[0];
+            r[3].ud[0] = sx(word(call, r[3].uw[0]));
+            r[2].ud[0] = 1;
+            if (r[3].ud[0] == 0) r[2].ud[0] = 0;
+        }
     L18dc54:
         goto out;
     out:
@@ -3543,22 +3584,23 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18dcc0:
         r[17] = {};
-        if (r[2].ud[0] == 0)
-            goto L18dcec;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
-        if (r[3].ud[0] == 0)
-            goto L18dcec;
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        r[5] = r[2];
-        if (call.callGuest(8, 0x128700, 0x18dce8)) // CFrame::SearchFrame
-            return;
-    L18dce8:
-        r[17] = r[2];
-    L18dcec:
-        if (r[17].ud[0] != 0)
-            goto L18dcfc;
-        r[17].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-    L18dcfc:
+        if (r[2].ud[0] != 0)
+        {
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            if (r[3].ud[0] != 0)
+            {
+                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+                r[5] = r[2];
+                if (call.callGuest(8, 0x128700, 0x18dce8)) // CFrame::SearchFrame
+                    return;
+            L18dce8:
+                r[17] = r[2];
+            }
+        }
+        if (r[17].ud[0] == 0)
+        {
+            r[17].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+        }
         r[4] = r[18];
         if (call.callGuest(8, 0x18a350, 0x18dd08)) // GetStackInt
             return;
@@ -3567,18 +3609,19 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18b280, 0x18dd14)) // GetItemFrame
             return;
     L18dd14:
-        if (r[2].ud[0] != 0)
-            goto L18dd28;
-        r[2] = {};
-        goto L18dd3c;
-    L18dd28:
-        r[4] = r[2];
-        r[5] = r[17];
-        if (call.callGuest(8, 0x128180, 0x18dd38)) // C::SetReference
-            return;
-    L18dd38:
-        r[2].ud[0] = 1;
-    L18dd3c:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[2];
+            r[5] = r[17];
+            if (call.callGuest(8, 0x128180, 0x18dd38)) // C::SetReference
+                return;
+        L18dd38:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x40, saves);
@@ -3605,11 +3648,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18b280, 0x18dd7c)) // GetItemFrame
             return;
     L18dd7c:
-        if (r[2].ud[0] == 0)
-            goto L18dd90;
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1281a0, 0x18dd90)) // C::DeleteReference
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[4] = r[2];
+            if (call.callGuest(8, 0x1281a0, 0x18dd90)) // C::DeleteReference
+                return;
+        }
     L18dd90:
         r[2].ud[0] = 1;
         goto out;
@@ -3679,71 +3723,75 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18de28:
         r[5] = r[2];
-        if (r[5].ud[0] != 0)
-            goto L18de40;
-        r[2] = {};
-        goto L18df18;
-    L18de40:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x18de50)) // GetStackString
-            return;
-    L18de50:
-        if (r[2].ud[0] != 0)
-            goto L18de64;
-        r[2] = {};
-        goto L18df18;
-    L18de64:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
-        if (r[3].ud[0] == 0)
-            goto L18de88;
-        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0xbc));
-        r[5] = r[2];
-        if (call.callGuest(8, 0x128700, 0x18de80)) // CFrame::SearchFrame
-            return;
-    L18de80:
-        goto L18de90;
-    L18de88:
-        r[2].ud[0] = sx(word(call, r[5].uw[0] + 0xbc));
-    L18de90:
-        r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18dea8;
-        r[2] = {};
-        goto L18df18;
-    L18dea8:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a350, 0x18deb4)) // GetStackInt
-            return;
-    L18deb4:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18b210, 0x18dec0)) // GetChara
-            return;
-    L18dec0:
-        r[17] = r[2];
-        if (r[17].ud[0] != 0)
-            goto L18ded8;
-        r[2] = {};
-        goto L18df18;
-    L18ded8:
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xbc));
-        if (r[4].ud[0] != 0)
-            goto L18def0;
-        r[2] = {};
-        goto L18df18;
-    L18def0:
-        r[5] = r[16];
-        if (call.callGuest(8, 0x128180, 0x18defc)) // C::SetReference
-            return;
-    L18defc:
-        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xc0));
-        if (r[4].ud[0] == 0)
-            goto L18df14;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x128180, 0x18df14)) // C::SetReference
-            return;
-    L18df14:
-        r[2].ud[0] = 1;
+        if (r[5].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x18de50)) // GetStackString
+                return;
+        L18de50:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18df18;
+            }
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+            if (r[3].ud[0] != 0)
+            {
+                r[4].ud[0] = sx(word(call, r[5].uw[0] + 0xbc));
+                r[5] = r[2];
+                if (call.callGuest(8, 0x128700, 0x18de80)) // CFrame::SearchFrame
+                    return;
+            L18de80:
+            }
+            else
+            {
+                r[2].ud[0] = sx(word(call, r[5].uw[0] + 0xbc));
+            }
+            r[16] = r[2];
+            if (r[16].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18df18;
+            }
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a350, 0x18deb4)) // GetStackInt
+                return;
+        L18deb4:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18b210, 0x18dec0)) // GetChara
+                return;
+        L18dec0:
+            r[17] = r[2];
+            if (r[17].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18df18;
+            }
+            r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xbc));
+            if (r[4].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18df18;
+            }
+            r[5] = r[16];
+            if (call.callGuest(8, 0x128180, 0x18defc)) // C::SetReference
+                return;
+        L18defc:
+            r[4].ud[0] = sx(word(call, r[17].uw[0] + 0xc0));
+            if (r[4].ud[0] != 0)
+            {
+                r[5] = r[16];
+                if (call.callGuest(8, 0x128180, 0x18df14)) // C::SetReference
+                    return;
+            }
+        L18df14:
+            r[2].ud[0] = 1;
+        }
     L18df18:
         goto out;
     out:
@@ -3773,25 +3821,28 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18df50:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18df68;
-        r[2] = {};
-        goto L18df94;
-    L18df68:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        if (r[4].ud[0] == 0)
-            goto L18df7c;
-        if (call.callGuest(8, 0x1281a0, 0x18df7c)) // C::DeleteReference
-            return;
-    L18df7c:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xc0));
-        if (r[4].ud[0] == 0)
-            goto L18df90;
-        if (call.callGuest(8, 0x1281a0, 0x18df90)) // C::DeleteReference
-            return;
-    L18df90:
-        r[2].ud[0] = 1;
-    L18df94:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+            if (r[4].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x1281a0, 0x18df7c)) // C::DeleteReference
+                    return;
+            }
+        L18df7c:
+            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xc0));
+            if (r[4].ud[0] != 0)
+            {
+                if (call.callGuest(8, 0x1281a0, 0x18df90)) // C::DeleteReference
+                    return;
+            }
+        L18df90:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -3812,26 +3863,27 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[16] = r[4];
         r[1].ud[0] = sd(r[5].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L18dfd8;
-        r[2] = {};
-        goto L18e008;
-    L18dfd8:
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).player);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x18dff4))
-            return;
-    L18dff4:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x18b650, 0x18e004)) // SetPosition
-            return;
-    L18e004:
-        r[2].ud[0] = 1;
-    L18e008:
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[4].ud[0] = sx(edEventInfo(call.ram).player);
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+            if (call.callGuest(8, r[25].uw[0], 0x18dff4))
+                return;
+        L18dff4:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            if (call.callGuest(8, 0x18b650, 0x18e004)) // SetPosition
+                return;
+        L18e004:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -3853,30 +3905,31 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[16] = r[4];
         r[1].ud[0] = sd(r[5].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L18e048;
-        r[2] = {};
-        goto L18e084;
-    L18e048:
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).player);
-        r[5].ud[0] = sx(call.sp() + 0x28);
-        if (call.callGuest(8, 0x14c980, 0x18e05c)) // GetScrPosFromChar
-            return;
-    L18e05c:
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        r[5].ud[0] = sx(word(call, call.sp() + 0x28));
-        if (call.callGuest(8, 0x18a3e0, 0x18e070)) // SetStack
-            return;
-    L18e070:
-        r[4] = r[16];
-        r[5].ud[0] = sx(word(call, call.sp() + 0x2c));
-        if (call.callGuest(8, 0x18a3e0, 0x18e080)) // SetStack
-            return;
-    L18e080:
-        r[2].ud[0] = 1;
-    L18e084:
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[4].ud[0] = sx(edEventInfo(call.ram).player);
+            r[5].ud[0] = sx(call.sp() + 0x28);
+            if (call.callGuest(8, 0x14c980, 0x18e05c)) // GetScrPosFromChar
+                return;
+        L18e05c:
+            r[4] = r[16];
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            r[5].ud[0] = sx(word(call, call.sp() + 0x28));
+            if (call.callGuest(8, 0x18a3e0, 0x18e070)) // SetStack
+                return;
+        L18e070:
+            r[4] = r[16];
+            r[5].ud[0] = sx(word(call, call.sp() + 0x2c));
+            if (call.callGuest(8, 0x18a3e0, 0x18e080)) // SetStack
+                return;
+        L18e080:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -3932,28 +3985,29 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[17] = r[4];
         r[16] = r[5];
         r[2].ud[0] = 3;
-        if (r[16].ud[0] != r[2].ud[0])
-            goto L18e124;
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18b6d0, 0x18e120)) // GetRotation
-            return;
-    L18e120:
-        r[17].ud[0] = sx(r[17].uw[0] + 0x18);
-    L18e124:
+        if (r[16].ud[0] == r[2].ud[0])
+        {
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18b6d0, 0x18e120)) // GetRotation
+                return;
+        L18e120:
+            r[17].ud[0] = sx(r[17].uw[0] + 0x18);
+        }
         r[2].ud[0] = 1;
-        if (r[16].ud[0] != r[2].ud[0])
-            goto L18e158;
-        word(call, call.sp() + 0x38) = 0;
-        word(call, call.sp() + 0x30) = 0;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x18e144)) // GetStackFloat
-            return;
-    L18e144:
-        word(call, call.sp() + 0x34) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x18b4d0, 0x18e158)) // GetWorldRot
-            return;
+        if (r[16].ud[0] == r[2].ud[0])
+        {
+            word(call, call.sp() + 0x38) = 0;
+            word(call, call.sp() + 0x30) = 0;
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3a0, 0x18e144)) // GetStackFloat
+                return;
+        L18e144:
+            word(call, call.sp() + 0x34) = f[0];
+            r[4].ud[0] = sx(call.sp() + 0x30);
+            r[5] = r[4];
+            if (call.callGuest(8, 0x18b4d0, 0x18e158)) // GetWorldRot
+                return;
+        }
     L18e158:
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
@@ -3984,26 +4038,27 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[16] = r[4];
         r[1].ud[0] = sd(r[5].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L18e1b8;
-        r[2] = {};
-        goto L18e1e8;
-    L18e1b8:
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).player);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
-        if (call.callGuest(8, r[25].uw[0], 0x18e1d4))
-            return;
-    L18e1d4:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x18b730, 0x18e1e4)) // SetRotation
-            return;
-    L18e1e4:
-        r[2].ud[0] = 1;
-    L18e1e8:
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[4].ud[0] = sx(edEventInfo(call.ram).player);
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            r[25].ud[0] = sx(DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+            if (call.callGuest(8, r[25].uw[0], 0x18e1d4))
+                return;
+        L18e1d4:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            if (call.callGuest(8, 0x18b730, 0x18e1e4)) // SetRotation
+                return;
+        L18e1e4:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -4065,60 +4120,62 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x40, saves);
         r[17] = r[5];
         r[1].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L18e28c;
-        r[2] = {};
-        goto L18e338;
-    L18e28c:
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x18e298)) // GetStackInt
-            return;
-    L18e298:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L18e2bc;
-        r[5].ud[0] = sx(r[17].uw[0] - 0x1);
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18e020, 0x18e2b4)) // _GET_CHARA_TALK_POS
-            return;
-    L18e2b4:
-        goto L18e338;
-    L18e2bc:
-        if (sd(r[2].ud[0]) < 0)
-            goto L18e2d8;
-        r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(edEventInfo(call.ram).villagerCount);
-        r[3].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L18e2e4;
-    L18e2d8:
-        r[2] = {};
-        goto L18e338;
-    L18e2e4:
-        r[3].ud[0] = sx(r[2].uw[0] << 5);
-        r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 5);
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = sx(call.sp() + 0x38);
-        if (call.callGuest(8, 0x14c980, 0x18e310)) // GetScrPosFromChar
-            return;
-    L18e310:
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        r[5].ud[0] = sx(word(call, call.sp() + 0x38));
-        if (call.callGuest(8, 0x18a3e0, 0x18e324)) // SetStack
-            return;
-    L18e324:
-        r[4] = r[16];
-        r[5].ud[0] = sx(word(call, call.sp() + 0x3c));
-        if (call.callGuest(8, 0x18a3e0, 0x18e334)) // SetStack
-            return;
-    L18e334:
-        r[2].ud[0] = 1;
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x18e298)) // GetStackInt
+                return;
+        L18e298:
+            r[3].ud[0] = sx(0xffffffff);
+            if (r[2].ud[0] == r[3].ud[0])
+            {
+                r[5].ud[0] = sx(r[17].uw[0] - 0x1);
+                r[4] = r[16];
+                if (call.callGuest(8, 0x18e020, 0x18e2b4)) // _GET_CHARA_TALK_POS
+                    return;
+            L18e2b4:
+                goto L18e338;
+            }
+            if (sd(r[2].ud[0]) < 0)
+                goto L18e2d8;
+            r[1].ud[0] = 0x1d40000;
+            r[3].ud[0] = sx(edEventInfo(call.ram).villagerCount);
+            r[3].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
+            if (r[3].ud[0] == 0)
+            {
+            L18e2d8:
+                r[2] = {};
+                goto L18e338;
+            }
+            r[3].ud[0] = sx(r[2].uw[0] << 5);
+            r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[2].ud[0] = sx(r[3].uw[0] << 2);
+            r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+            r[3].ud[0] = sx(r[2].uw[0] << 5);
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
+            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[5].ud[0] = sx(call.sp() + 0x38);
+            if (call.callGuest(8, 0x14c980, 0x18e310)) // GetScrPosFromChar
+                return;
+        L18e310:
+            r[4] = r[16];
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            r[5].ud[0] = sx(word(call, call.sp() + 0x38));
+            if (call.callGuest(8, 0x18a3e0, 0x18e324)) // SetStack
+                return;
+        L18e324:
+            r[4] = r[16];
+            r[5].ud[0] = sx(word(call, call.sp() + 0x3c));
+            if (call.callGuest(8, 0x18a3e0, 0x18e334)) // SetStack
+                return;
+        L18e334:
+            r[2].ud[0] = 1;
+        }
     L18e338:
         goto out;
     out:
@@ -4145,64 +4202,67 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x40, saves);
         r[1].ud[0] = sd(r[5].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L18e378;
-        r[2] = {};
-        goto L18e430;
-    L18e378:
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x18e384)) // GetStackInt
-            return;
-    L18e384:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18b210, 0x18e390)) // GetChara
-            return;
-    L18e390:
-        r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18e3a8;
-        r[2] = {};
-        goto L18e430;
-    L18e3a8:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x18e3c0))
-            return;
-    L18e3c0:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        if (r[2].ud[0] == 0)
-            goto L18e41c;
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x110));
-        if (r[2].ud[0] == 0)
-            goto L18e41c;
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x30);
-        if (call.callGuest(8, 0x18a400, 0x18e3ec)) // SetStack
-            return;
-    L18e3ec:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x34);
-        if (call.callGuest(8, 0x18a400, 0x18e400)) // SetStack
-            return;
-    L18e400:
-        r[4] = r[17];
-        f[12] = word(call, call.sp() + 0x38);
-        if (call.callGuest(8, 0x18a400, 0x18e410)) // SetStack
-            return;
-    L18e410:
-        r[2].ud[0] = 1;
-        goto L18e430;
-    L18e41c:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18b650, 0x18e42c)) // SetPosition
-            return;
-    L18e42c:
-        r[2].ud[0] = 1;
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x18e384)) // GetStackInt
+                return;
+        L18e384:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18b210, 0x18e390)) // GetChara
+                return;
+        L18e390:
+            r[16] = r[2];
+            if (r[16].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18e430;
+            }
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+            if (call.callGuest(8, r[25].uw[0], 0x18e3c0))
+                return;
+        L18e3c0:
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x110));
+                if (r[2].ud[0] != 0)
+                {
+                    r[4] = r[17];
+                    r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+                    f[12] = word(call, call.sp() + 0x30);
+                    if (call.callGuest(8, 0x18a400, 0x18e3ec)) // SetStack
+                        return;
+                L18e3ec:
+                    r[4] = r[17];
+                    r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+                    f[12] = word(call, call.sp() + 0x34);
+                    if (call.callGuest(8, 0x18a400, 0x18e400)) // SetStack
+                        return;
+                L18e400:
+                    r[4] = r[17];
+                    f[12] = word(call, call.sp() + 0x38);
+                    if (call.callGuest(8, 0x18a400, 0x18e410)) // SetStack
+                        return;
+                L18e410:
+                    r[2].ud[0] = 1;
+                    goto L18e430;
+                }
+            }
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18b650, 0x18e42c)) // SetPosition
+                return;
+        L18e42c:
+            r[2].ud[0] = 1;
+        }
     L18e430:
         goto out;
     out:
@@ -4238,59 +4298,62 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18e478:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18e490;
-        r[2] = {};
-        goto L18e538;
-    L18e490:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        if (r[2].ud[0] == 0)
-            goto L18e50c;
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x110));
-        if (r[2].ud[0] == 0)
-            goto L18e50c;
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x18e4b8)) // GetStackFloat
-            return;
-    L18e4b8:
-        word(call, call.sp() + 0x30) = f[0];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x18e4cc)) // GetStackFloat
-            return;
-    L18e4cc:
-        word(call, call.sp() + 0x34) = f[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x18e4dc)) // GetStackFloat
-            return;
-    L18e4dc:
-        word(call, call.sp() + 0x38) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        word(call, call.sp() + 0x3c) = r[2].uw[0];
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
-        if (call.callGuest(8, r[25].uw[0], 0x18e500))
-            return;
-    L18e500:
-        r[2].ud[0] = 1;
-        goto L18e538;
-    L18e50c:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18b5f0, 0x18e51c)) // GetPosition
-            return;
-    L18e51c:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
-        if (call.callGuest(8, r[25].uw[0], 0x18e534))
-            return;
-    L18e534:
-        r[2].ud[0] = 1;
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x110));
+                if (r[2].ud[0] != 0)
+                {
+                    r[4] = r[17];
+                    r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+                    if (call.callGuest(8, 0x18a3a0, 0x18e4b8)) // GetStackFloat
+                        return;
+                L18e4b8:
+                    word(call, call.sp() + 0x30) = f[0];
+                    r[4] = r[17];
+                    r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+                    if (call.callGuest(8, 0x18a3a0, 0x18e4cc)) // GetStackFloat
+                        return;
+                L18e4cc:
+                    word(call, call.sp() + 0x34) = f[0];
+                    r[4] = r[17];
+                    if (call.callGuest(8, 0x18a3a0, 0x18e4dc)) // GetStackFloat
+                        return;
+                L18e4dc:
+                    word(call, call.sp() + 0x38) = f[0];
+                    r[2].ud[0] = 0x3f800000;
+                    word(call, call.sp() + 0x3c) = r[2].uw[0];
+                    r[4] = r[16];
+                    r[5].ud[0] = sx(call.sp() + 0x30);
+                    r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+                    r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+                    if (call.callGuest(8, r[25].uw[0], 0x18e500))
+                        return;
+                L18e500:
+                    r[2].ud[0] = 1;
+                    goto L18e538;
+                }
+            }
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18b5f0, 0x18e51c)) // GetPosition
+                return;
+        L18e51c:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            if (call.callGuest(8, r[25].uw[0], 0x18e534))
+                return;
+        L18e534:
+            r[2].ud[0] = 1;
+        }
     L18e538:
         goto out;
     out:
@@ -4329,75 +4392,79 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18e584:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18e59c;
-        r[2] = {};
-        goto L18e678;
-    L18e59c:
-        r[17] = {};
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        if (r[2].ud[0] == 0)
-            goto L18e5b4;
-        r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x110));
-    L18e5b4:
-        r[2].ud[0] = 4;
-        if (r[18].ud[0] != r[2].ud[0])
-            goto L18e620;
-        if (r[17].ud[0] == 0)
-            goto L18e60c;
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x18e5d8)) // GetStackFloat
-            return;
-    L18e5d8:
-        word(call, call.sp() + 0x50) = f[0];
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x18e5ec)) // GetStackFloat
-            return;
-    L18e5ec:
-        word(call, call.sp() + 0x54) = f[0];
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x18e600)) // GetStackFloat
-            return;
-    L18e600:
-        word(call, call.sp() + 0x58) = f[0];
-        goto L18e620;
-    L18e60c:
-        r[4] = r[19];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x18b6d0, 0x18e61c)) // GetRotation
-            return;
-    L18e61c:
-        r[19].ud[0] = sx(r[19].uw[0] + 0x18);
-    L18e620:
-        r[2].ud[0] = 2;
-        if (r[18].ud[0] != r[2].ud[0])
-            goto L18e65c;
-        word(call, call.sp() + 0x58) = 0;
-        word(call, call.sp() + 0x50) = 0;
-        r[4] = r[19];
-        if (call.callGuest(8, 0x18a3a0, 0x18e640)) // GetStackFloat
-            return;
-    L18e640:
-        word(call, call.sp() + 0x54) = f[0];
-        if (r[17].ud[0] != 0)
-            goto L18e65c;
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x18b4d0, 0x18e65c)) // GetWorldRot
-            return;
-    L18e65c:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
-        if (call.callGuest(8, r[25].uw[0], 0x18e674))
-            return;
-    L18e674:
-        r[2].ud[0] = 1;
-    L18e678:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[17] = {};
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+            if (r[2].ud[0] != 0)
+            {
+                r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x110));
+            }
+            r[2].ud[0] = 4;
+            if (r[18].ud[0] == r[2].ud[0])
+            {
+                if (r[17].ud[0] != 0)
+                {
+                    r[4] = r[19];
+                    r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+                    if (call.callGuest(8, 0x18a3a0, 0x18e5d8)) // GetStackFloat
+                        return;
+                L18e5d8:
+                    word(call, call.sp() + 0x50) = f[0];
+                    r[4] = r[19];
+                    r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+                    if (call.callGuest(8, 0x18a3a0, 0x18e5ec)) // GetStackFloat
+                        return;
+                L18e5ec:
+                    word(call, call.sp() + 0x54) = f[0];
+                    r[4] = r[19];
+                    r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+                    if (call.callGuest(8, 0x18a3a0, 0x18e600)) // GetStackFloat
+                        return;
+                L18e600:
+                    word(call, call.sp() + 0x58) = f[0];
+                    goto L18e620;
+                }
+                r[4] = r[19];
+                r[5].ud[0] = sx(call.sp() + 0x50);
+                if (call.callGuest(8, 0x18b6d0, 0x18e61c)) // GetRotation
+                    return;
+            L18e61c:
+                r[19].ud[0] = sx(r[19].uw[0] + 0x18);
+            }
+        L18e620:
+            r[2].ud[0] = 2;
+            if (r[18].ud[0] == r[2].ud[0])
+            {
+                word(call, call.sp() + 0x58) = 0;
+                word(call, call.sp() + 0x50) = 0;
+                r[4] = r[19];
+                if (call.callGuest(8, 0x18a3a0, 0x18e640)) // GetStackFloat
+                    return;
+            L18e640:
+                word(call, call.sp() + 0x54) = f[0];
+                if (r[17].ud[0] == 0)
+                {
+                    r[4].ud[0] = sx(call.sp() + 0x50);
+                    r[5] = r[4];
+                    if (call.callGuest(8, 0x18b4d0, 0x18e65c)) // GetWorldRot
+                        return;
+                }
+            }
+        L18e65c:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            if (call.callGuest(8, r[25].uw[0], 0x18e674))
+                return;
+        L18e674:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x60, saves);
@@ -4423,64 +4490,67 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x40, saves);
         r[1].ud[0] = sd(r[5].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L18e6c8;
-        r[2] = {};
-        goto L18e780;
-    L18e6c8:
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x18e6d4)) // GetStackInt
-            return;
-    L18e6d4:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18b210, 0x18e6e0)) // GetChara
-            return;
-    L18e6e0:
-        r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L18e6f8;
-        r[2] = {};
-        goto L18e780;
-    L18e6f8:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
-        if (call.callGuest(8, r[25].uw[0], 0x18e710))
-            return;
-    L18e710:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        if (r[2].ud[0] == 0)
-            goto L18e76c;
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x110));
-        if (r[2].ud[0] == 0)
-            goto L18e76c;
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x30);
-        if (call.callGuest(8, 0x18a400, 0x18e73c)) // SetStack
-            return;
-    L18e73c:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x34);
-        if (call.callGuest(8, 0x18a400, 0x18e750)) // SetStack
-            return;
-    L18e750:
-        r[4] = r[17];
-        f[12] = word(call, call.sp() + 0x38);
-        if (call.callGuest(8, 0x18a400, 0x18e760)) // SetStack
-            return;
-    L18e760:
-        r[2].ud[0] = 1;
-        goto L18e780;
-    L18e76c:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18b730, 0x18e77c)) // SetRotation
-            return;
-    L18e77c:
-        r[2].ud[0] = 1;
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x18e6d4)) // GetStackInt
+                return;
+        L18e6d4:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18b210, 0x18e6e0)) // GetChara
+                return;
+        L18e6e0:
+            r[16] = r[2];
+            if (r[16].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L18e780;
+            }
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+            if (call.callGuest(8, r[25].uw[0], 0x18e710))
+                return;
+        L18e710:
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x110));
+                if (r[2].ud[0] != 0)
+                {
+                    r[4] = r[17];
+                    r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+                    f[12] = word(call, call.sp() + 0x30);
+                    if (call.callGuest(8, 0x18a400, 0x18e73c)) // SetStack
+                        return;
+                L18e73c:
+                    r[4] = r[17];
+                    r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+                    f[12] = word(call, call.sp() + 0x34);
+                    if (call.callGuest(8, 0x18a400, 0x18e750)) // SetStack
+                        return;
+                L18e750:
+                    r[4] = r[17];
+                    f[12] = word(call, call.sp() + 0x38);
+                    if (call.callGuest(8, 0x18a400, 0x18e760)) // SetStack
+                        return;
+                L18e760:
+                    r[2].ud[0] = 1;
+                    goto L18e780;
+                }
+            }
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18b730, 0x18e77c)) // SetRotation
+                return;
+        L18e77c:
+            r[2].ud[0] = 1;
+        }
     L18e780:
         goto out;
     out:
@@ -4516,49 +4586,52 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18e7cc:
         r[3] = r[2];
-        if (r[3].ud[0] != 0)
-            goto L18e7e4;
-        r[2] = {};
-        goto L18e864;
-    L18e7e4:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x18e7f4)) // GetStackFloat
-            return;
-    L18e7f4:
-        f[12] = f[0];
-        r[2].ud[0] = 2;
-        if (r[16].ud[0] != r[2].ud[0])
-            goto L18e828;
-        r[4] = r[3];
-        f[13] = f[12];
-        f[14] = f[12];
-        r[25].ud[0] = sx(word(call, r[3].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x84));
-        if (call.callGuest(8, r[25].uw[0], 0x18e820))
-            return;
-    L18e820:
-        goto L18e860;
-    L18e828:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x18e838)) // GetStackFloat
-            return;
-    L18e838:
-        f[13] = f[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x18e848)) // GetStackFloat
-            return;
-    L18e848:
-        r[4] = r[3];
-        f[14] = f[0];
-        r[25].ud[0] = sx(word(call, r[3].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x84));
-        if (call.callGuest(8, r[25].uw[0], 0x18e860))
-            return;
-    L18e860:
-        r[2].ud[0] = 1;
-    L18e864:
+        if (r[3].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x18e7f4)) // GetStackFloat
+                return;
+        L18e7f4:
+            f[12] = f[0];
+            r[2].ud[0] = 2;
+            if (r[16].ud[0] == r[2].ud[0])
+            {
+                r[4] = r[3];
+                f[13] = f[12];
+                f[14] = f[12];
+                r[25].ud[0] = sx(word(call, r[3].uw[0] + 0xa0));
+                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x84));
+                if (call.callGuest(8, r[25].uw[0], 0x18e820))
+                    return;
+            L18e820:
+            }
+            else
+            {
+                r[4] = r[17];
+                r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+                if (call.callGuest(8, 0x18a3a0, 0x18e838)) // GetStackFloat
+                    return;
+            L18e838:
+                f[13] = f[0];
+                r[4] = r[17];
+                if (call.callGuest(8, 0x18a3a0, 0x18e848)) // GetStackFloat
+                    return;
+            L18e848:
+                r[4] = r[3];
+                f[14] = f[0];
+                r[25].ud[0] = sx(word(call, r[3].uw[0] + 0xa0));
+                r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x84));
+                if (call.callGuest(8, r[25].uw[0], 0x18e860))
+                    return;
+            }
+        L18e860:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -4590,37 +4663,38 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18b210, 0x18e8a4)) // GetChara
             return;
     L18e8a4:
-        if (r[2].ud[0] != 0)
-            goto L18e8b8;
-        r[2] = {};
-        goto L18e90c;
-    L18e8b8:
-        r[4] = r[2];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8c));
-        if (call.callGuest(8, r[25].uw[0], 0x18e8d0))
-            return;
-    L18e8d0:
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x20);
-        if (call.callGuest(8, 0x18a400, 0x18e8e4)) // SetStack
-            return;
-    L18e8e4:
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x24);
-        if (call.callGuest(8, 0x18a400, 0x18e8f8)) // SetStack
-            return;
-    L18e8f8:
-        r[4] = r[16];
-        f[12] = word(call, call.sp() + 0x28);
-        if (call.callGuest(8, 0x18a400, 0x18e908)) // SetStack
-            return;
-    L18e908:
-        r[2].ud[0] = 1;
-    L18e90c:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[2];
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x8c));
+            if (call.callGuest(8, r[25].uw[0], 0x18e8d0))
+                return;
+        L18e8d0:
+            r[4] = r[16];
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x20);
+            if (call.callGuest(8, 0x18a400, 0x18e8e4)) // SetStack
+                return;
+        L18e8e4:
+            r[4] = r[16];
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x24);
+            if (call.callGuest(8, 0x18a400, 0x18e8f8)) // SetStack
+                return;
+        L18e8f8:
+            r[4] = r[16];
+            f[12] = word(call, call.sp() + 0x28);
+            if (call.callGuest(8, 0x18a400, 0x18e908)) // SetStack
+                return;
+        L18e908:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -4663,21 +4737,22 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18e97c:
         r[19] = r[2];
-        if (r[19].ud[0] == 0)
-            goto L18e9b8;
-        r[4] = r[19];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, r[19].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
-        if (call.callGuest(8, r[25].uw[0], 0x18e9a0))
-            return;
-    L18e9a0:
-        r[4] = r[19];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, r[19].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
-        if (call.callGuest(8, r[25].uw[0], 0x18e9b8))
-            return;
+        if (r[19].ud[0] != 0)
+        {
+            r[4] = r[19];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            r[25].ud[0] = sx(word(call, r[19].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            if (call.callGuest(8, r[25].uw[0], 0x18e9a0))
+                return;
+        L18e9a0:
+            r[4] = r[19];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            r[25].ud[0] = sx(word(call, r[19].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x34));
+            if (call.callGuest(8, r[25].uw[0], 0x18e9b8))
+                return;
+        }
     L18e9b8:
         r[18].ud[0] = sx(r[18].uw[0] + 0x1);
     L18e9bc:
@@ -4710,35 +4785,37 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x20, saves);
         r[1].ud[0] = sd(r[5].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1900e4;
-        r[2] = {};
-        goto L190134;
-    L1900e4:
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x1900f0)) // GetStackInt
-            return;
-    L1900f0:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18f990, 0x1900fc)) // GetMes
-            return;
-    L1900fc:
-        if (r[2].ud[0] != 0)
-            goto L190110;
-        r[2] = {};
-        goto L190134;
-    L190110:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x14e080, 0x19011c)) // ClsMes::State
-            return;
-    L19011c:
-        r[2].ud[0] = r[2].ud[0] ^ 0x3;
-        r[5].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3e0, 0x190130)) // SetStack
-            return;
-    L190130:
-        r[2].ud[0] = 1;
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x1900f0)) // GetStackInt
+                return;
+        L1900f0:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18f990, 0x1900fc)) // GetMes
+                return;
+        L1900fc:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L190134;
+            }
+            r[4] = r[2];
+            if (call.callGuest(8, 0x14e080, 0x19011c)) // ClsMes::State
+                return;
+        L19011c:
+            r[2].ud[0] = r[2].ud[0] ^ 0x3;
+            r[5].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a3e0, 0x190130)) // SetStack
+                return;
+        L190130:
+            r[2].ud[0] = 1;
+        }
     L190134:
         goto out;
     out:
@@ -4761,35 +4838,37 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x20, saves);
         r[1].ud[0] = sd(r[5].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L190174;
-        r[2] = {};
-        goto L1901c4;
-    L190174:
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x190180)) // GetStackInt
-            return;
-    L190180:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18f990, 0x19018c)) // GetMes
-            return;
-    L19018c:
-        if (r[2].ud[0] != 0)
-            goto L1901a0;
-        r[2] = {};
-        goto L1901c4;
-    L1901a0:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x14e080, 0x1901ac)) // ClsMes::State
-            return;
-    L1901ac:
-        r[2].ud[0] = r[2].ud[0] ^ 0x5;
-        r[5].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3e0, 0x1901c0)) // SetStack
-            return;
-    L1901c0:
-        r[2].ud[0] = 1;
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x190180)) // GetStackInt
+                return;
+        L190180:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18f990, 0x19018c)) // GetMes
+                return;
+        L19018c:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L1901c4;
+            }
+            r[4] = r[2];
+            if (call.callGuest(8, 0x14e080, 0x1901ac)) // ClsMes::State
+                return;
+        L1901ac:
+            r[2].ud[0] = r[2].ud[0] ^ 0x5;
+            r[5].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a3e0, 0x1901c0)) // SetStack
+                return;
+        L1901c0:
+            r[2].ud[0] = 1;
+        }
     L1901c4:
         goto out;
     out:
@@ -4812,35 +4891,37 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x20, saves);
         r[1].ud[0] = sd(r[5].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L190204;
-        r[2] = {};
-        goto L190254;
-    L190204:
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x190210)) // GetStackInt
-            return;
-    L190210:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18f990, 0x19021c)) // GetMes
-            return;
-    L19021c:
-        if (r[2].ud[0] != 0)
-            goto L190230;
-        r[2] = {};
-        goto L190254;
-    L190230:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x14e080, 0x19023c)) // ClsMes::State
-            return;
-    L19023c:
-        r[5].ud[0] = r[2].ud[0] ^ 0;
-        r[5].ud[0] = r[5].ud[0] < 0x1 ? 1 : 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3e0, 0x190250)) // SetStack
-            return;
-    L190250:
-        r[2].ud[0] = 1;
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x190210)) // GetStackInt
+                return;
+        L190210:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18f990, 0x19021c)) // GetMes
+                return;
+        L19021c:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L190254;
+            }
+            r[4] = r[2];
+            if (call.callGuest(8, 0x14e080, 0x19023c)) // ClsMes::State
+                return;
+        L19023c:
+            r[5].ud[0] = r[2].ud[0] ^ 0;
+            r[5].ud[0] = r[5].ud[0] < 0x1 ? 1 : 0;
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a3e0, 0x190250)) // SetStack
+                return;
+        L190250:
+            r[2].ud[0] = 1;
+        }
     L190254:
         goto out;
     out:
@@ -4871,22 +4952,23 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190298:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L1902b0;
-        r[2] = {};
-        goto L1902d0;
-    L1902b0:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a350, 0x1902bc)) // GetStackInt
-            return;
-    L1902bc:
-        r[4] = r[16];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x14dbb0, 0x1902cc)) // ClsMes::SetMesFukidashi
-            return;
-    L1902cc:
-        r[2].ud[0] = 1;
-    L1902d0:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a350, 0x1902bc)) // GetStackInt
+                return;
+        L1902bc:
+            r[4] = r[16];
+            r[5] = r[2];
+            if (call.callGuest(8, 0x14dbb0, 0x1902cc)) // ClsMes::SetMesFukidashi
+                return;
+        L1902cc:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -4919,19 +5001,19 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x2255d0, 0x19032c)) // GetAddAttachItem
             return;
     L19032c:
-        if (r[2].ud[0] == 0)
-            goto L190338;
-        r[17].ud[0] = 3;
-    L190338:
+        if (r[2].ud[0] != 0)
+        {
+            r[17].ud[0] = 3;
+        }
         r[2].ud[0] = 2;
-        if (r[18].ud[0] != r[2].ud[0])
-            goto L190354;
-        r[4] = r[19];
-        if (call.callGuest(8, 0x18a350, 0x190350)) // GetStackInt
-            return;
-    L190350:
-        r[17] = r[2];
-    L190354:
+        if (r[18].ud[0] == r[2].ud[0])
+        {
+            r[4] = r[19];
+            if (call.callGuest(8, 0x18a350, 0x190350)) // GetStackInt
+                return;
+        L190350:
+            r[17] = r[2];
+        }
         r[4] = r[16];
         r[5] = r[17];
         r[6].ud[0] = 0x28;
@@ -5010,11 +5092,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a350, 0x190410)) // GetStackInt
             return;
     L190410:
-        if (sd(r[2].ud[0]) >= 0)
-            goto L190424;
-        r[4] = {};
-        if (call.callGuest(8, 0x173180, 0x190424)) // EdAddMaxItem
-            return;
+        if (sd(r[2].ud[0]) < 0)
+        {
+            r[4] = {};
+            if (call.callGuest(8, 0x173180, 0x190424)) // EdAddMaxItem
+                return;
+        }
     L190424:
         r[4] = r[2];
         r[5].ud[0] = 0x28;
@@ -5042,28 +5125,29 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x20, saves);
         r[1].ud[0] = sd(r[5].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L190474;
-        r[2] = {};
-        goto L1904a8;
-    L190474:
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x190480)) // GetStackInt
-            return;
-    L190480:
-        r[3].ud[0] = 0x1d20000;
-        r[4].ud[0] = 0x1d19bf0;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x19a020, 0x190494)) // CEditPartsInfo::CheckComplete
-            return;
-    L190494:
-        r[5] = r[2];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3e0, 0x1904a4)) // SetStack
-            return;
-    L1904a4:
-        r[2].ud[0] = 1;
-    L1904a8:
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x190480)) // GetStackInt
+                return;
+        L190480:
+            r[3].ud[0] = 0x1d20000;
+            r[4].ud[0] = 0x1d19bf0;
+            r[5] = r[2];
+            if (call.callGuest(8, 0x19a020, 0x190494)) // CEditPartsInfo::CheckComplete
+                return;
+        L190494:
+            r[5] = r[2];
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a3e0, 0x1904a4)) // SetStack
+                return;
+        L1904a4:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -5104,68 +5188,71 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1904f8:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L190510;
-        r[2] = {};
-        goto L1905d4;
-    L190510:
-        r[1].ud[0] = sd(r[17].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L190528;
-        r[2] = {};
-        goto L1905d4;
-    L190528:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x19a7b0, 0x190538)) // CMapParts::GetPosition
-            return;
-    L190538:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
-        if (call.callGuest(8, r[25].uw[0], 0x190550))
-            return;
-    L190550:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x40);
-        if (call.callGuest(8, 0x18a400, 0x190564)) // SetStack
-            return;
-    L190564:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x44);
-        if (call.callGuest(8, 0x18a400, 0x190578)) // SetStack
-            return;
-    L190578:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x48);
-        if (call.callGuest(8, 0x18a400, 0x19058c)) // SetStack
-            return;
-    L19058c:
-        r[2].ud[0] = 7;
-        if (r[17].ud[0] != r[2].ud[0])
-            goto L1905d0;
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x50);
-        if (call.callGuest(8, 0x18a400, 0x1905ac)) // SetStack
-            return;
-    L1905ac:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x54);
-        if (call.callGuest(8, 0x18a400, 0x1905c0)) // SetStack
-            return;
-    L1905c0:
-        r[4] = r[18];
-        f[12] = word(call, call.sp() + 0x58);
-        if (call.callGuest(8, 0x18a400, 0x1905d0)) // SetStack
-            return;
-    L1905d0:
-        r[2].ud[0] = 1;
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = sd(r[17].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2] = {};
+                goto L1905d4;
+            }
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x19a7b0, 0x190538)) // CMapParts::GetPosition
+                return;
+        L190538:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+            if (call.callGuest(8, r[25].uw[0], 0x190550))
+                return;
+        L190550:
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x40);
+            if (call.callGuest(8, 0x18a400, 0x190564)) // SetStack
+                return;
+        L190564:
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x44);
+            if (call.callGuest(8, 0x18a400, 0x190578)) // SetStack
+                return;
+        L190578:
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x48);
+            if (call.callGuest(8, 0x18a400, 0x19058c)) // SetStack
+                return;
+        L19058c:
+            r[2].ud[0] = 7;
+            if (r[17].ud[0] == r[2].ud[0])
+            {
+                r[4] = r[18];
+                r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+                f[12] = word(call, call.sp() + 0x50);
+                if (call.callGuest(8, 0x18a400, 0x1905ac)) // SetStack
+                    return;
+            L1905ac:
+                r[4] = r[18];
+                r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+                f[12] = word(call, call.sp() + 0x54);
+                if (call.callGuest(8, 0x18a400, 0x1905c0)) // SetStack
+                    return;
+            L1905c0:
+                r[4] = r[18];
+                f[12] = word(call, call.sp() + 0x58);
+                if (call.callGuest(8, 0x18a400, 0x1905d0)) // SetStack
+                    return;
+            }
+        L1905d0:
+            r[2].ud[0] = 1;
+        }
     L1905d4:
         goto out;
     out:
@@ -5445,60 +5532,62 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).fixParts);
-        if (r[2].ud[0] != 0)
-            goto L1908cc;
-        r[2].ud[0] = 1;
-        goto L19097c;
-    L1908cc:
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).fixPartsCount);
-        if (sd(r[2].ud[0]) > 0)
-            goto L1908e8;
-        r[2].ud[0] = 1;
-        goto L19097c;
-    L1908e8:
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x1908f4)) // GetStackInt
-            return;
-    L1908f4:
-        r[16] = r[2];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x190908)) // GetStackInt
-            return;
-    L190908:
-        r[5] = r[2];
-        if (sd(r[5].ud[0]) < 0)
-            goto L190928;
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).fixPartsCount);
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L190934;
-    L190928:
-        r[2] = {};
-        goto L19097c;
-    L190934:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3d0, 0x190940)) // GetStackString
-            return;
-    L190940:
-        r[3].ud[0] = sx(r[5].uw[0] << 3);
-        r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-        r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        r[4].ud[0] = sx(r[3].uw[0] << 5);
-        r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(edEventInfo(call.ram).fixParts);
-        r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[4] = r[16];
-        r[6] = r[2];
-        if (call.callGuest(8, 0x18a470, 0x190970)) // SetObjHandle
-            return;
-    L190970:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-        r[2] = r[3];
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 1;
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).fixPartsCount);
+            if (sd(r[2].ud[0]) <= 0)
+            {
+                r[2].ud[0] = 1;
+                goto L19097c;
+            }
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x1908f4)) // GetStackInt
+                return;
+        L1908f4:
+            r[16] = r[2];
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x190908)) // GetStackInt
+                return;
+        L190908:
+            r[5] = r[2];
+            if (sd(r[5].ud[0]) < 0)
+                goto L190928;
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).fixPartsCount);
+            r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+            L190928:
+                r[2] = {};
+                goto L19097c;
+            }
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3d0, 0x190940)) // GetStackString
+                return;
+        L190940:
+            r[3].ud[0] = sx(r[5].uw[0] << 3);
+            r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+            r[3].ud[0] = sx(r[4].uw[0] << 2);
+            r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
+            r[4].ud[0] = sx(r[3].uw[0] << 5);
+            r[1].ud[0] = 0x1d40000;
+            r[3].ud[0] = sx(edEventInfo(call.ram).fixParts);
+            r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[4] = r[16];
+            r[6] = r[2];
+            if (call.callGuest(8, 0x18a470, 0x190970)) // SetObjHandle
+                return;
+        L190970:
+            r[3].ud[0] = 1;
+            if (r[2].ud[0] == 0) r[3].ud[0] = 0;
+            r[2] = r[3];
+        }
     L19097c:
         goto out;
     out:
@@ -5522,60 +5611,62 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).editParts);
-        if (r[2].ud[0] != 0)
-            goto L1909cc;
-        r[2].ud[0] = 1;
-        goto L190a7c;
-    L1909cc:
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).editPartsCount);
-        if (sd(r[2].ud[0]) > 0)
-            goto L1909e8;
-        r[2].ud[0] = 1;
-        goto L190a7c;
-    L1909e8:
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x1909f4)) // GetStackInt
-            return;
-    L1909f4:
-        r[16] = r[2];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x190a08)) // GetStackInt
-            return;
-    L190a08:
-        r[5] = r[2];
-        if (sd(r[5].ud[0]) < 0)
-            goto L190a28;
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).editPartsCount);
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L190a34;
-    L190a28:
-        r[2] = {};
-        goto L190a7c;
-    L190a34:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3d0, 0x190a40)) // GetStackString
-            return;
-    L190a40:
-        r[3].ud[0] = sx(r[5].uw[0] << 3);
-        r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-        r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        r[4].ud[0] = sx(r[3].uw[0] << 5);
-        r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(edEventInfo(call.ram).editParts);
-        r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[4] = r[16];
-        r[6] = r[2];
-        if (call.callGuest(8, 0x18a470, 0x190a70)) // SetObjHandle
-            return;
-    L190a70:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-        r[2] = r[3];
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 1;
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).editPartsCount);
+            if (sd(r[2].ud[0]) <= 0)
+            {
+                r[2].ud[0] = 1;
+                goto L190a7c;
+            }
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x1909f4)) // GetStackInt
+                return;
+        L1909f4:
+            r[16] = r[2];
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x190a08)) // GetStackInt
+                return;
+        L190a08:
+            r[5] = r[2];
+            if (sd(r[5].ud[0]) < 0)
+                goto L190a28;
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).editPartsCount);
+            r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+            L190a28:
+                r[2] = {};
+                goto L190a7c;
+            }
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3d0, 0x190a40)) // GetStackString
+                return;
+        L190a40:
+            r[3].ud[0] = sx(r[5].uw[0] << 3);
+            r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+            r[3].ud[0] = sx(r[4].uw[0] << 2);
+            r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
+            r[4].ud[0] = sx(r[3].uw[0] << 5);
+            r[1].ud[0] = 0x1d40000;
+            r[3].ud[0] = sx(edEventInfo(call.ram).editParts);
+            r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[4] = r[16];
+            r[6] = r[2];
+            if (call.callGuest(8, 0x18a470, 0x190a70)) // SetObjHandle
+                return;
+        L190a70:
+            r[3].ud[0] = 1;
+            if (r[2].ud[0] == 0) r[3].ud[0] = 0;
+            r[2] = r[3];
+        }
     L190a7c:
         goto out;
     out:
@@ -5599,60 +5690,62 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).interiorParts);
-        if (r[2].ud[0] != 0)
-            goto L190acc;
-        r[2].ud[0] = 1;
-        goto L190b7c;
-    L190acc:
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).interiorPartsCount);
-        if (sd(r[2].ud[0]) > 0)
-            goto L190ae8;
-        r[2].ud[0] = 1;
-        goto L190b7c;
-    L190ae8:
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x190af4)) // GetStackInt
-            return;
-    L190af4:
-        r[16] = r[2];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x190b08)) // GetStackInt
-            return;
-    L190b08:
-        r[5] = r[2];
-        if (sd(r[5].ud[0]) < 0)
-            goto L190b28;
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).interiorPartsCount);
-        r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L190b34;
-    L190b28:
-        r[2] = {};
-        goto L190b7c;
-    L190b34:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3d0, 0x190b40)) // GetStackString
-            return;
-    L190b40:
-        r[3].ud[0] = sx(r[5].uw[0] << 3);
-        r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
-        r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        r[4].ud[0] = sx(r[3].uw[0] << 5);
-        r[1].ud[0] = 0x1d40000;
-        r[3].ud[0] = sx(edEventInfo(call.ram).interiorParts);
-        r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        r[4] = r[16];
-        r[6] = r[2];
-        if (call.callGuest(8, 0x18a470, 0x190b70)) // SetObjHandle
-            return;
-    L190b70:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-        r[2] = r[3];
+        if (r[2].ud[0] == 0)
+        {
+            r[2].ud[0] = 1;
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).interiorPartsCount);
+            if (sd(r[2].ud[0]) <= 0)
+            {
+                r[2].ud[0] = 1;
+                goto L190b7c;
+            }
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x190af4)) // GetStackInt
+                return;
+        L190af4:
+            r[16] = r[2];
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x190b08)) // GetStackInt
+                return;
+        L190b08:
+            r[5] = r[2];
+            if (sd(r[5].ud[0]) < 0)
+                goto L190b28;
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).interiorPartsCount);
+            r[2].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+            L190b28:
+                r[2] = {};
+                goto L190b7c;
+            }
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3d0, 0x190b40)) // GetStackString
+                return;
+        L190b40:
+            r[3].ud[0] = sx(r[5].uw[0] << 3);
+            r[4].ud[0] = sx(r[3].uw[0] - r[5].uw[0]);
+            r[3].ud[0] = sx(r[4].uw[0] << 2);
+            r[3].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
+            r[4].ud[0] = sx(r[3].uw[0] << 5);
+            r[1].ud[0] = 0x1d40000;
+            r[3].ud[0] = sx(edEventInfo(call.ram).interiorParts);
+            r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            r[4] = r[16];
+            r[6] = r[2];
+            if (call.callGuest(8, 0x18a470, 0x190b70)) // SetObjHandle
+                return;
+        L190b70:
+            r[3].ud[0] = 1;
+            if (r[2].ud[0] == 0) r[3].ud[0] = 0;
+            r[2] = r[3];
+        }
     L190b7c:
         goto out;
     out:
@@ -5690,24 +5783,25 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190bdc:
         r[5] = r[2];
-        if (r[5].ud[0] != 0)
-            goto L190bf4;
-        r[2] = {};
-        goto L190c1c;
-    L190bf4:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3d0, 0x190c00)) // GetStackString
-            return;
-    L190c00:
-        r[4] = r[16];
-        r[6] = r[2];
-        if (call.callGuest(8, 0x18a640, 0x190c10)) // SetObjHandle
-            return;
-    L190c10:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-        r[2] = r[3];
-    L190c1c:
+        if (r[5].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3d0, 0x190c00)) // GetStackString
+                return;
+        L190c00:
+            r[4] = r[16];
+            r[6] = r[2];
+            if (call.callGuest(8, 0x18a640, 0x190c10)) // SetObjHandle
+                return;
+        L190c10:
+            r[3].ud[0] = 1;
+            if (r[2].ud[0] == 0) r[3].ud[0] = 0;
+            r[2] = r[3];
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -5741,71 +5835,73 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190c74:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L190c8c;
-        r[2] = {};
-        goto L190d50;
-    L190c8c:
-        r[4] = r[16];
-        r[5] = {};
-        r[6].ud[0] = 0x38;
-        if (call.callGuest(8, 0x103568, 0x190ca0)) // memset
-            return;
-    L190ca0:
-        r[1].ud[0] = sd(r[18].ud[0]) < 13 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L190cb0;
-        r[18].ud[0] = 0xc;
-    L190cb0:
-        r[17] = {};
-        goto L190d3c;
-    L190cbc:
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x190ccc)) // GetStackInt
-            return;
-    L190ccc:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1bb200, 0x190cd8)) // GetObjHDL
-            return;
-    L190cd8:
-        if (r[2].ud[0] != 0)
-            goto L190cec;
-        r[2] = {};
-        goto L190d50;
-    L190cec:
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto L190d1c;
-        r[1].ud[0] = sd(r[18].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L190d14;
-        r[2] = {};
-        goto L190d50;
-    L190d14:
-        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
-    L190d1c:
-        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
-        if (r[3].ud[0] != 0)
-            goto L190d38;
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
-        r[2].ud[0] = sx(r[17].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
-    L190d38:
-        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-    L190d3c:
-        r[2].ud[0] = sx(r[18].uw[0] - 0x1);
-        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[16].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x190cbc))
-                return;
-            goto L190cbc;
+            r[2] = {};
         }
-        r[2].ud[0] = 1;
+        else
+        {
+            r[4] = r[16];
+            r[5] = {};
+            r[6].ud[0] = 0x38;
+            if (call.callGuest(8, 0x103568, 0x190ca0)) // memset
+                return;
+        L190ca0:
+            r[1].ud[0] = sd(r[18].ud[0]) < 13 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[18].ud[0] = 0xc;
+            }
+            r[17] = {};
+            goto L190d3c;
+        L190cbc:
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x190ccc)) // GetStackInt
+                return;
+        L190ccc:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x1bb200, 0x190cd8)) // GetObjHDL
+                return;
+        L190cd8:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L190d50;
+            }
+            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+            r[3].ud[0] = 1;
+            if (r[4].ud[0] == r[3].ud[0])
+            {
+                r[1].ud[0] = sd(r[18].ud[0]) < 3 ? 1 : 0;
+                if (r[1].ud[0] == 0)
+                {
+                    r[2] = {};
+                    goto L190d50;
+                }
+                r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
+                word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
+            }
+            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+            if (r[3].ud[0] == 0)
+            {
+                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(r[17].uw[0] << 2);
+                r[2].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
+                word(call, r[2].uw[0] + 0x8) = r[3].uw[0];
+            }
+            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        L190d3c:
+            r[2].ud[0] = sx(r[18].uw[0] - 0x1);
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x190cbc))
+                    return;
+                goto L190cbc;
+            }
+            r[2].ud[0] = 1;
+        }
     L190d50:
         goto out;
     out:
@@ -5840,20 +5936,21 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18b280, 0x190da8)) // GetItemFrame
             return;
     L190da8:
-        if (r[2].ud[0] != 0)
-            goto L190dbc;
-        r[2] = {};
-        goto L190dd8;
-    L190dbc:
-        r[4] = r[16];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x18a780, 0x190dcc)) // SetObjHandle
-            return;
-    L190dcc:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == 0) r[3].ud[0] = 0;
-        r[2] = r[3];
-    L190dd8:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[16];
+            r[5] = r[2];
+            if (call.callGuest(8, 0x18a780, 0x190dcc)) // SetObjHandle
+                return;
+        L190dcc:
+            r[3].ud[0] = 1;
+            if (r[2].ud[0] == 0) r[3].ud[0] = 0;
+            r[2] = r[3];
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -5895,11 +5992,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190e44:
         r[4] = r[2];
-        if (r[4].ud[0] == 0)
-            goto L190e5c;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x18a7f0, 0x190e5c)) // obj_draw
-            return;
+        if (r[4].ud[0] != 0)
+        {
+            r[5] = r[16];
+            if (call.callGuest(8, 0x18a7f0, 0x190e5c)) // obj_draw
+                return;
+        }
     L190e5c:
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L190e60:
@@ -5944,37 +6042,38 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190ec4:
         r[3] = r[2];
-        if (r[3].ud[0] != 0)
-            goto L190edc;
-        r[2] = {};
-        goto L190f30;
-    L190edc:
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x190eec)) // GetStackFloat
-            return;
-    L190eec:
-        word(call, call.sp() + 0x20) = f[0];
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x190f00)) // GetStackFloat
-            return;
-    L190f00:
-        word(call, call.sp() + 0x24) = f[0];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3a0, 0x190f10)) // GetStackFloat
-            return;
-    L190f10:
-        word(call, call.sp() + 0x28) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        word(call, call.sp() + 0x2c) = r[2].uw[0];
-        r[4] = r[3];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x18a870, 0x190f2c)) // set_obj_pos
-            return;
-    L190f2c:
-        r[2].ud[0] = 1;
-    L190f30:
+        if (r[3].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[16];
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x190eec)) // GetStackFloat
+                return;
+        L190eec:
+            word(call, call.sp() + 0x20) = f[0];
+            r[4] = r[16];
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x190f00)) // GetStackFloat
+                return;
+        L190f00:
+            word(call, call.sp() + 0x24) = f[0];
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a3a0, 0x190f10)) // GetStackFloat
+                return;
+        L190f10:
+            word(call, call.sp() + 0x28) = f[0];
+            r[2].ud[0] = 0x3f800000;
+            word(call, call.sp() + 0x2c) = r[2].uw[0];
+            r[4] = r[3];
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            if (call.callGuest(8, 0x18a870, 0x190f2c)) // set_obj_pos
+                return;
+        L190f2c:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -6010,48 +6109,49 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L191038:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L191050;
-        r[2] = {};
-        goto L1910c4;
-    L191050:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x191060)) // GetStackFloat
-            return;
-    L191060:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x123be0, 0x19106c)) // AngleLimit
-            return;
-    L19106c:
-        word(call, call.sp() + 0x30) = f[0];
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x191080)) // GetStackFloat
-            return;
-    L191080:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x123be0, 0x19108c)) // AngleLimit
-            return;
-    L19108c:
-        word(call, call.sp() + 0x34) = f[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x19109c)) // GetStackFloat
-            return;
-    L19109c:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x123be0, 0x1910a8)) // AngleLimit
-            return;
-    L1910a8:
-        word(call, call.sp() + 0x38) = f[0];
-        word(call, call.sp() + 0x3c) = 0;
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18aaa0, 0x1910c0)) // set_obj_rot
-            return;
-    L1910c0:
-        r[2].ud[0] = 1;
-    L1910c4:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x191060)) // GetStackFloat
+                return;
+        L191060:
+            f[12] = f[0];
+            if (call.callGuest(8, 0x123be0, 0x19106c)) // AngleLimit
+                return;
+        L19106c:
+            word(call, call.sp() + 0x30) = f[0];
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x191080)) // GetStackFloat
+                return;
+        L191080:
+            f[12] = f[0];
+            if (call.callGuest(8, 0x123be0, 0x19108c)) // AngleLimit
+                return;
+        L19108c:
+            word(call, call.sp() + 0x34) = f[0];
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3a0, 0x19109c)) // GetStackFloat
+                return;
+        L19109c:
+            f[12] = f[0];
+            if (call.callGuest(8, 0x123be0, 0x1910a8)) // AngleLimit
+                return;
+        L1910a8:
+            word(call, call.sp() + 0x38) = f[0];
+            word(call, call.sp() + 0x3c) = 0;
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18aaa0, 0x1910c0)) // set_obj_rot
+                return;
+        L1910c0:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x40, saves);
@@ -6084,40 +6184,42 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a430, 0x19110c)) // GetObjHandle
             return;
     L19110c:
-        if (r[2].ud[0] != 0)
-            goto L191120;
-        r[2] = {};
-        goto L191184;
-    L191120:
-        r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L191138;
-        r[2] = {};
-        goto L191184;
-    L191138:
-        r[4] = r[2];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18aba0, 0x191148)) // get_obj_rot
-            return;
-    L191148:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x30);
-        if (call.callGuest(8, 0x18a400, 0x19115c)) // SetStack
-            return;
-    L19115c:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x34);
-        if (call.callGuest(8, 0x18a400, 0x191170)) // SetStack
-            return;
-    L191170:
-        r[4] = r[17];
-        f[12] = word(call, call.sp() + 0x38);
-        if (call.callGuest(8, 0x18a400, 0x191180)) // SetStack
-            return;
-    L191180:
-        r[2].ud[0] = 1;
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2] = {};
+                goto L191184;
+            }
+            r[4] = r[2];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18aba0, 0x191148)) // get_obj_rot
+                return;
+        L191148:
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x30);
+            if (call.callGuest(8, 0x18a400, 0x19115c)) // SetStack
+                return;
+        L19115c:
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x34);
+            if (call.callGuest(8, 0x18a400, 0x191170)) // SetStack
+                return;
+        L191170:
+            r[4] = r[17];
+            f[12] = word(call, call.sp() + 0x38);
+            if (call.callGuest(8, 0x18a400, 0x191180)) // SetStack
+                return;
+        L191180:
+            r[2].ud[0] = 1;
+        }
     L191184:
         goto out;
     out:
@@ -6151,36 +6253,37 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1911c4:
         r[3] = r[2];
-        if (r[3].ud[0] != 0)
-            goto L1911dc;
-        r[2] = {};
-        goto L19122c;
-    L1911dc:
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x1911ec)) // GetStackFloat
-            return;
-    L1911ec:
-        word(call, call.sp() + 0x20) = f[0];
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x191200)) // GetStackFloat
-            return;
-    L191200:
-        word(call, call.sp() + 0x24) = f[0];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3a0, 0x191210)) // GetStackFloat
-            return;
-    L191210:
-        word(call, call.sp() + 0x28) = f[0];
-        word(call, call.sp() + 0x2c) = 0;
-        r[4] = r[3];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x18ac50, 0x191228)) // set_obj_scale
-            return;
-    L191228:
-        r[2].ud[0] = 1;
-    L19122c:
+        if (r[3].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[16];
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x1911ec)) // GetStackFloat
+                return;
+        L1911ec:
+            word(call, call.sp() + 0x20) = f[0];
+            r[4] = r[16];
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x191200)) // GetStackFloat
+                return;
+        L191200:
+            word(call, call.sp() + 0x24) = f[0];
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a3a0, 0x191210)) // GetStackFloat
+                return;
+        L191210:
+            word(call, call.sp() + 0x28) = f[0];
+            word(call, call.sp() + 0x2c) = 0;
+            r[4] = r[3];
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            if (call.callGuest(8, 0x18ac50, 0x191228)) // set_obj_scale
+                return;
+        L191228:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -6213,40 +6316,42 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a430, 0x19126c)) // GetObjHandle
             return;
     L19126c:
-        if (r[2].ud[0] != 0)
-            goto L191280;
-        r[2] = {};
-        goto L1912e4;
-    L191280:
-        r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L191298;
-        r[2] = {};
-        goto L1912e4;
-    L191298:
-        r[4] = r[2];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18ad10, 0x1912a8)) // get_obj_scale
-            return;
-    L1912a8:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x30);
-        if (call.callGuest(8, 0x18a400, 0x1912bc)) // SetStack
-            return;
-    L1912bc:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x34);
-        if (call.callGuest(8, 0x18a400, 0x1912d0)) // SetStack
-            return;
-    L1912d0:
-        r[4] = r[17];
-        f[12] = word(call, call.sp() + 0x38);
-        if (call.callGuest(8, 0x18a400, 0x1912e0)) // SetStack
-            return;
-    L1912e0:
-        r[2].ud[0] = 1;
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2] = {};
+                goto L1912e4;
+            }
+            r[4] = r[2];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18ad10, 0x1912a8)) // get_obj_scale
+                return;
+        L1912a8:
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x30);
+            if (call.callGuest(8, 0x18a400, 0x1912bc)) // SetStack
+                return;
+        L1912bc:
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            f[12] = word(call, call.sp() + 0x34);
+            if (call.callGuest(8, 0x18a400, 0x1912d0)) // SetStack
+                return;
+        L1912d0:
+            r[4] = r[17];
+            f[12] = word(call, call.sp() + 0x38);
+            if (call.callGuest(8, 0x18a400, 0x1912e0)) // SetStack
+                return;
+        L1912e0:
+            r[2].ud[0] = 1;
+        }
     L1912e4:
         goto out;
     out:
@@ -6278,30 +6383,32 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L191328:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L191340;
-        r[2] = {};
-        goto L191380;
-    L191340:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a350, 0x19134c)) // GetStackInt
-            return;
-    L19134c:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18a430, 0x191358)) // GetObjHandle
-            return;
-    L191358:
-        if (r[2].ud[0] != 0)
-            goto L19136c;
-        r[2] = {};
-        goto L191380;
-    L19136c:
-        r[4] = r[16];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x18aea0, 0x19137c)) // sync_obj_obj
-            return;
-    L19137c:
-        r[2].ud[0] = 1;
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a350, 0x19134c)) // GetStackInt
+                return;
+        L19134c:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18a430, 0x191358)) // GetObjHandle
+                return;
+        L191358:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L191380;
+            }
+            r[4] = r[16];
+            r[5] = r[2];
+            if (call.callGuest(8, 0x18aea0, 0x19137c)) // sync_obj_obj
+                return;
+        L19137c:
+            r[2].ud[0] = 1;
+        }
     L191380:
         goto out;
     out:
@@ -6329,17 +6436,18 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a430, 0x1913bc)) // GetObjHandle
             return;
     L1913bc:
-        if (r[2].ud[0] != 0)
-            goto L1913d0;
-        r[2] = {};
-        goto L1913e0;
-    L1913d0:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18af60, 0x1913dc)) // release_obj_obj
-            return;
-    L1913dc:
-        r[2].ud[0] = 1;
-    L1913e0:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18af60, 0x1913dc)) // release_obj_obj
+                return;
+        L1913dc:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x10, saves);
@@ -6371,34 +6479,35 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L191418:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L191430;
-        r[2] = {};
-        goto L191478;
-    L191430:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x127d40, 0x19143c)) // C::__ct
-            return;
-    L19143c:
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x19144c)) // GetStackInt
-            return;
-    L19144c:
-        byte(call, call.sp() + 0x3c) = static_cast<uint8_t>(r[2].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a350, 0x19145c)) // GetStackInt
-            return;
-    L19145c:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[6] = r[2];
-        r[7].ud[0] = 0x40;
-        if (call.callGuest(8, 0x18afd0, 0x191474)) // set_attr_obj
-            return;
-    L191474:
-        r[2].ud[0] = 1;
-    L191478:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x127d40, 0x19143c)) // C::__ct
+                return;
+        L19143c:
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x19144c)) // GetStackInt
+                return;
+        L19144c:
+            byte(call, call.sp() + 0x3c) = static_cast<uint8_t>(r[2].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a350, 0x19145c)) // GetStackInt
+                return;
+        L19145c:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            r[6] = r[2];
+            r[7].ud[0] = 0x40;
+            if (call.callGuest(8, 0x18afd0, 0x191474)) // set_attr_obj
+                return;
+        L191474:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x90, saves);
@@ -6418,21 +6527,22 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        if (sd(r[5].ud[0]) > 0)
-            goto L1914b4;
-        r[2] = {};
-        goto L1914d0;
-    L1914b4:
-        if (call.callGuest(8, 0x199080, 0x1914bc)) // EdNowTalkCharaInfoID
-            return;
-    L1914bc:
-        r[4] = r[16];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x18a3e0, 0x1914cc)) // SetStack
-            return;
-    L1914cc:
-        r[2].ud[0] = 1;
-    L1914d0:
+        if (sd(r[5].ud[0]) <= 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            if (call.callGuest(8, 0x199080, 0x1914bc)) // EdNowTalkCharaInfoID
+                return;
+        L1914bc:
+            r[4] = r[16];
+            r[5] = r[2];
+            if (call.callGuest(8, 0x18a3e0, 0x1914cc)) // SetStack
+                return;
+        L1914cc:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -6450,18 +6560,19 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         default: break;
         }
         call.open(0x10, saves);
-        if (sd(r[5].ud[0]) > 0)
-            goto L19150c;
-        r[2] = {};
-        goto L191520;
-    L19150c:
-        r[1].ud[0] = 0x1d40000;
-        r[5].ud[0] = sx(edEventInfo(call.ram).talkNpc);
-        if (call.callGuest(8, 0x18a3e0, 0x19151c)) // SetStack
-            return;
-    L19151c:
-        r[2].ud[0] = 1;
-    L191520:
+        if (sd(r[5].ud[0]) <= 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[5].ud[0] = sx(edEventInfo(call.ram).talkNpc);
+            if (call.callGuest(8, 0x18a3e0, 0x19151c)) // SetStack
+                return;
+        L19151c:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x10, saves);
@@ -6482,23 +6593,24 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         r[3].ud[0] = sx(edEventInfo(call.ram).talkNpc);
         r[5] = {};
-        if (sd(r[3].ud[0]) < 0)
-            goto L191588;
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).villagerCount);
-        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L191588;
-        r[2].ud[0] = sx(r[3].uw[0] << 5);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[3].ud[0] = sx(r[2].uw[0] << 5);
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x147c));
-    L191588:
+        if (sd(r[3].ud[0]) >= 0)
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).villagerCount);
+            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(r[3].uw[0] << 5);
+                r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = sx(r[3].uw[0] << 2);
+                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
+                r[3].ud[0] = sx(r[2].uw[0] << 5);
+                r[1].ud[0] = 0x1d40000;
+                r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
+                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x147c));
+            }
+        }
         if (call.callGuest(8, 0x18a3e0, 0x191590)) // SetStack
             return;
     L191590:
@@ -6580,10 +6692,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = sx(r[2].uw[0] << 5);
         r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x147c));
-        if (r[2].ud[0] != 0)
-            goto L191664;
-        r[16] = {};
-    L191664:
+        if (r[2].ud[0] == 0)
+        {
+            r[16] = {};
+        }
         r[4].ud[0] = sx(call.sp() + 0x70);
         r[5].ud[0] = sx(call.sp() + 0x60);
         r[6].ud[0] = sx(call.sp() + 0x50);
@@ -6617,24 +6729,25 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         word(call, r[18].uw[0]) = f[0];
         r[1].ud[0] = 0x1d40000;
         r[17].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[17].ud[0] == 0)
-            goto L19171c;
-        r[4] = r[17];
-        if (call.callGuest(8, 0x124b10, 0x1916f0)) // CCamera::FollowOff
-            return;
-    L1916f0:
-        r[4] = r[17];
-        r[5] = {};
-        f[12] = word(call, call.sp() + 0x80);
-        f[13] = word(call, r[18].uw[0]);
-        f[14] = word(call, call.sp() + 0x88);
-        if (call.callGuest(8, 0x124380, 0x19170c)) // CCamera::SetNextRef
-            return;
-    L19170c:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x124310, 0x19171c)) // CCamera::SetRef
-            return;
+        if (r[17].ud[0] != 0)
+        {
+            r[4] = r[17];
+            if (call.callGuest(8, 0x124b10, 0x1916f0)) // CCamera::FollowOff
+                return;
+        L1916f0:
+            r[4] = r[17];
+            r[5] = {};
+            f[12] = word(call, call.sp() + 0x80);
+            f[13] = word(call, r[18].uw[0]);
+            f[14] = word(call, call.sp() + 0x88);
+            if (call.callGuest(8, 0x124380, 0x19170c)) // CCamera::SetNextRef
+                return;
+        L19170c:
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x80);
+            if (call.callGuest(8, 0x124310, 0x19171c)) // CCamera::SetRef
+                return;
+        }
     L19171c:
         r[4].ud[0] = sx(call.sp() + 0xa0);
         if (call.callGuest(8, 0x1218a8, 0x191728)) // sceVu0UnitMatrix
@@ -6661,39 +6774,42 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x1217a0, 0x191770)) // sceVu0AddVector
             return;
     L191770:
-        if (r[17].ud[0] == 0)
-            goto L191788;
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x124290, 0x191788)) // CCamera::SetPos
-            return;
+        if (r[17].ud[0] != 0)
+        {
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x90);
+            if (call.callGuest(8, 0x124290, 0x191788)) // CCamera::SetPos
+                return;
+        }
     L191788:
-        if (r[17].ud[0] == 0)
-            goto L1917ac;
-        r[4] = r[17];
-        r[5] = {};
-        f[12] = word(call, call.sp() + 0x90);
-        f[13] = word(call, call.sp() + 0x94);
-        f[14] = word(call, call.sp() + 0x98);
-        if (call.callGuest(8, 0x1242d0, 0x1917ac)) // CCamera::SetNextPos
-            return;
+        if (r[17].ud[0] != 0)
+        {
+            r[4] = r[17];
+            r[5] = {};
+            f[12] = word(call, call.sp() + 0x90);
+            f[13] = word(call, call.sp() + 0x94);
+            f[14] = word(call, call.sp() + 0x98);
+            if (call.callGuest(8, 0x1242d0, 0x1917ac)) // CCamera::SetNextPos
+                return;
+        }
     L1917ac:
-        if (r[17].ud[0] == 0)
-            goto L1917e4;
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, 0x1243e0, 0x1917c4)) // CCamera::GetCameraMatrix
-            return;
-    L1917c4:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x120);
-        if (call.callGuest(8, 0x124670, 0x1917d4)) // CCamera::GetPos
-            return;
-    L1917d4:
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5].ud[0] = sx(call.sp() + 0x120);
-        if (call.callGuest(8, 0x12dfa0, 0x1917e4)) // MGSetViewMatrix
-            return;
+        if (r[17].ud[0] != 0)
+        {
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0xe0);
+            if (call.callGuest(8, 0x1243e0, 0x1917c4)) // CCamera::GetCameraMatrix
+                return;
+        L1917c4:
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x120);
+            if (call.callGuest(8, 0x124670, 0x1917d4)) // CCamera::GetPos
+                return;
+        L1917d4:
+            r[4].ud[0] = sx(call.sp() + 0xe0);
+            r[5].ud[0] = sx(call.sp() + 0x120);
+            if (call.callGuest(8, 0x12dfa0, 0x1917e4)) // MGSetViewMatrix
+                return;
+        }
     L1917e4:
         r[2].ud[0] = 1;
         f[20] = word(call, call.sp());
@@ -6741,32 +6857,33 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         goto L1918ac;
     L19186c:
         r[2].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L191884;
-        r[2] = {};
-        goto L1918bc;
-    L191884:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x191894)) // GetStackInt
-            return;
-    L191894:
-        r[4].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = 0x1d40000;
-        r[3].ud[0] = 0x1d3d434;
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        word(call, r[3].uw[0]) = r[2].uw[0];
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L1918ac:
-        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[2].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x19186c))
-                return;
-            goto L19186c;
+            r[2] = {};
         }
-        r[2].ud[0] = 1;
-    L1918bc:
+        else
+        {
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x191894)) // GetStackInt
+                return;
+        L191894:
+            r[4].ud[0] = sx(r[16].uw[0] << 2);
+            r[3].ud[0] = 0x1d40000;
+            r[3].ud[0] = 0x1d3d434;
+            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+            word(call, r[3].uw[0]) = r[2].uw[0];
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L1918ac:
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x19186c))
+                    return;
+                goto L19186c;
+            }
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x40, saves);
@@ -6824,25 +6941,25 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L191954:
         r[16] = r[2];
-        if (sd(r[16].ud[0]) < 0)
-            goto L19196c;
-        r[2].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L191978;
-    L19196c:
+        if (sd(r[16].ud[0]) >= 0)
+        {
+            r[2].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+                goto L191978;
+        }
         r[2] = {};
         goto L1919d8;
     L191978:
         r[5].ud[0] = sx(r[16].uw[0] + 0x104);
         r[1].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L191998;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a350, 0x191994)) // GetStackInt
-            return;
-    L191994:
-        r[5] = r[2];
-    L191998:
+        if (r[1].ud[0] == 0)
+        {
+            r[4] = r[18];
+            if (call.callGuest(8, 0x18a350, 0x191994)) // GetStackInt
+                return;
+        L191994:
+            r[5] = r[2];
+        }
         r[4] = {};
         goto L1919c0;
     L1919a4:
@@ -6850,10 +6967,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1919ac:
         r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x1444));
-        if (r[3].ud[0] != r[16].ud[0])
-            goto L1919bc;
-        word(call, r[2].uw[0] + 0x1490) = r[5].uw[0];
-    L1919bc:
+        if (r[3].ud[0] == r[16].ud[0])
+        {
+            word(call, r[2].uw[0] + 0x1490) = r[5].uw[0];
+        }
         r[4].ud[0] = sx(r[4].uw[0] + 0x1);
     L1919c0:
         r[1].ud[0] = 0x1d40000;
@@ -6886,17 +7003,18 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x20, saves);
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L191a28;
-        r[2] = {};
-        goto L191a38;
-    L191a28:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b10, 0x191a34)) // CCamera::FollowOff
-            return;
-    L191a34:
-        r[2] = r[16];
-    L191a38:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b10, 0x191a34)) // CCamera::FollowOff
+                return;
+        L191a34:
+            r[2] = r[16];
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -6917,28 +7035,30 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[16] = r[4];
         r[1].ud[0] = sd(r[5].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L191c38;
-        r[2] = {};
-        goto L191c74;
-    L191c38:
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[4].ud[0] != 0)
-            goto L191c54;
-        r[2] = {};
-        goto L191c74;
-    L191c54:
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x124670, 0x191c60)) // CCamera::GetPos
-            return;
-    L191c60:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x18b650, 0x191c70)) // SetPosition
-            return;
-    L191c70:
-        r[2].ud[0] = 1;
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[4].ud[0] = sx(edEventInfo(call.ram).camera);
+            if (r[4].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L191c74;
+            }
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            if (call.callGuest(8, 0x124670, 0x191c60)) // CCamera::GetPos
+                return;
+        L191c60:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            if (call.callGuest(8, 0x18b650, 0x191c70)) // SetPosition
+                return;
+        L191c70:
+            r[2].ud[0] = 1;
+        }
     L191c74:
         goto out;
     out:
@@ -6960,28 +7080,30 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x30, saves);
         r[16] = r[4];
         r[1].ud[0] = sd(r[5].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L191d48;
-        r[2] = {};
-        goto L191d84;
-    L191d48:
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[4].ud[0] != 0)
-            goto L191d64;
-        r[2] = {};
-        goto L191d84;
-    L191d64:
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x1246a0, 0x191d70)) // CCamera::GetRef
-            return;
-    L191d70:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x18b650, 0x191d80)) // SetPosition
-            return;
-    L191d80:
-        r[2].ud[0] = 1;
+        if (r[1].ud[0] != 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[1].ud[0] = 0x1d40000;
+            r[4].ud[0] = sx(edEventInfo(call.ram).camera);
+            if (r[4].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L191d84;
+            }
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            if (call.callGuest(8, 0x1246a0, 0x191d70)) // CCamera::GetRef
+                return;
+        L191d70:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            if (call.callGuest(8, 0x18b650, 0x191d80)) // SetPosition
+                return;
+        L191d80:
+            r[2].ud[0] = 1;
+        }
     L191d84:
         goto out;
     out:
@@ -7004,22 +7126,23 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x20, saves);
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L191dc8;
-        r[2] = {};
-        goto L191dec;
-    L191dc8:
-        if (call.callGuest(8, 0x18a350, 0x191dd0)) // GetStackInt
-            return;
-    L191dd0:
-        f[0] = r[2].uw[0];
-        f[12] = bozo::ps2f::fromInt(f[0]);
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124650, 0x191de8)) // CCamera::SetSpeed
-            return;
-    L191de8:
-        r[2].ud[0] = 1;
-    L191dec:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            if (call.callGuest(8, 0x18a350, 0x191dd0)) // GetStackInt
+                return;
+        L191dd0:
+            f[0] = r[2].uw[0];
+            f[12] = bozo::ps2f::fromInt(f[0]);
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124650, 0x191de8)) // CCamera::SetSpeed
+                return;
+        L191de8:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -7042,25 +7165,26 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x20, saves);
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L192018;
-        r[2] = {};
-        goto L192040;
-    L192018:
-        if (call.callGuest(8, 0x18a3a0, 0x192020)) // GetStackFloat
-            return;
-    L192020:
-        r[4] = r[16];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x124b50, 0x192030)) // CCameraFollow::AddAngle
-            return;
-    L192030:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b00, 0x19203c)) // CCamera::FollowOn
-            return;
-    L19203c:
-        r[2].ud[0] = 1;
-    L192040:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            if (call.callGuest(8, 0x18a3a0, 0x192020)) // GetStackFloat
+                return;
+        L192020:
+            r[4] = r[16];
+            f[12] = f[0];
+            if (call.callGuest(8, 0x124b50, 0x192030)) // CCameraFollow::AddAngle
+                return;
+        L192030:
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b00, 0x19203c)) // CCamera::FollowOn
+                return;
+        L19203c:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -7084,25 +7208,26 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x20, saves);
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L192088;
-        r[2] = {};
-        goto L1920b0;
-    L192088:
-        if (call.callGuest(8, 0x18a3a0, 0x192090)) // GetStackFloat
-            return;
-    L192090:
-        r[4] = r[16];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x124bd0, 0x1920a0)) // CCameraFollow::AddHeight
-            return;
-    L1920a0:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b00, 0x1920ac)) // CCamera::FollowOn
-            return;
-    L1920ac:
-        r[2].ud[0] = 1;
-    L1920b0:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            if (call.callGuest(8, 0x18a3a0, 0x192090)) // GetStackFloat
+                return;
+        L192090:
+            r[4] = r[16];
+            f[12] = f[0];
+            if (call.callGuest(8, 0x124bd0, 0x1920a0)) // CCameraFollow::AddHeight
+                return;
+        L1920a0:
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b00, 0x1920ac)) // CCamera::FollowOn
+                return;
+        L1920ac:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -7126,25 +7251,26 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x20, saves);
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L1920f8;
-        r[2] = {};
-        goto L192120;
-    L1920f8:
-        if (call.callGuest(8, 0x18a3a0, 0x192100)) // GetStackFloat
-            return;
-    L192100:
-        r[4] = r[16];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x124b90, 0x192110)) // CCameraFollow::AddDistance
-            return;
-    L192110:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b00, 0x19211c)) // CCamera::FollowOn
-            return;
-    L19211c:
-        r[2].ud[0] = 1;
-    L192120:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            if (call.callGuest(8, 0x18a3a0, 0x192100)) // GetStackFloat
+                return;
+        L192100:
+            r[4] = r[16];
+            f[12] = f[0];
+            if (call.callGuest(8, 0x124b90, 0x192110)) // CCameraFollow::AddDistance
+                return;
+        L192110:
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b00, 0x19211c)) // CCamera::FollowOn
+                return;
+        L19211c:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -7204,124 +7330,126 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         word(call, call.sp()) = f[20];
         r[1].ud[0] = 0x1d40000;
         r[16].ud[0] = sx(edEventInfo(call.ram).camera);
-        if (r[16].ud[0] != 0)
-            goto L192230;
-        r[2] = {};
-        goto L1923b0;
-    L192230:
-        if (call.callGuest(8, 0x18a3a0, 0x192238)) // GetStackFloat
-            return;
-    L192238:
-        f[20] = f[0];
-        f[0] = 0;
+        if (r[16].ud[0] == 0)
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L192260;
+            r[2] = {};
         }
-        r[2].ud[0] = 1;
-        goto L1923b0;
-    L192260:
-        r[2].ud[0] = 0x41200000;
-        f[0] = r[2].uw[0];
+        else
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L192280;
+            if (call.callGuest(8, 0x18a3a0, 0x192238)) // GetStackFloat
+                return;
+        L192238:
+            f[20] = f[0];
+            f[0] = 0;
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L192260;
+            }
+            r[2].ud[0] = 1;
+            goto L1923b0;
+        L192260:
+            r[2].ud[0] = 0x41200000;
+            f[0] = r[2].uw[0];
+            {
+                const bool c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L192280;
+            }
+            f[20] = f[0];
+        L192280:
+            r[4] = r[16];
+            if (call.callGuest(8, 0x124b10, 0x19228c)) // CCamera::FollowOff
+                return;
+        L19228c:
+            r[4].ud[0] = sx(0xffffffff);
+            if (call.callGuest(8, 0x18b210, 0x192298)) // GetChara
+                return;
+        L192298:
+            r[17] = r[2];
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+            if (call.callGuest(8, r[25].uw[0], 0x1922b4))
+                return;
+        L1922b4:
+            r[2].ud[0] = 0x3f800000;
+            word(call, call.sp() + 0x4c) = r[2].uw[0];
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
+            if (call.callGuest(8, r[25].uw[0], 0x1922d4))
+                return;
+        L1922d4:
+            r[4].ud[0] = sx(call.sp() + 0x60);
+            if (call.callGuest(8, 0x1218a8, 0x1922e0)) // sceVu0UnitMatrix
+                return;
+        L1922e0:
+            r[4].ud[0] = sx(call.sp() + 0x60);
+            r[5] = r[4];
+            f[12] = word(call, call.sp() + 0x54);
+            if (call.callGuest(8, 0x121a98, 0x1922f4)) // sceVu0RotMatrixY
+                return;
+        L1922f4:
+            r[4].ud[0] = sx(call.sp() + 0x90);
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x121830, 0x192304)) // sceVu0CopyVector
+                return;
+        L192304:
+            r[2].ud[0] = 0x270000;
+            r[2].ud[0] = 0x269bf0;
+            r[4].ud[0] = sx(call.sp() + 0xa0);
+            lq(call.ram, r[2].uw[0], &r[2]);
+            sq(call.ram, r[4].uw[0], &r[2]);
+            word(call, call.sp() + 0xa8) = f[20];
+            r[2].ud[0] = 0x270000;
+            r[2].ud[0] = 0x269c00;
+            r[3].ud[0] = sx(call.sp() + 0xb0);
+            lq(call.ram, r[2].uw[0], &r[2]);
+            sq(call.ram, r[3].uw[0], &r[2]);
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            r[6] = r[4];
+            if (call.callGuest(8, 0x121588, 0x192340)) // sceVu0ApplyMatrix
+                return;
+        L192340:
+            r[4].ud[0] = sx(call.sp() + 0xb0);
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            r[6] = r[4];
+            if (call.callGuest(8, 0x121588, 0x192354)) // sceVu0ApplyMatrix
+                return;
+        L192354:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0xa0);
+            if (call.callGuest(8, 0x124290, 0x192364)) // CCamera::SetPos
+                return;
+        L192364:
+            r[4] = r[16];
+            r[5] = {};
+            f[12] = word(call, call.sp() + 0xa0);
+            f[13] = word(call, call.sp() + 0xa4);
+            f[14] = word(call, call.sp() + 0xa8);
+            if (call.callGuest(8, 0x1242d0, 0x192380)) // CCamera::SetNextPos
+                return;
+        L192380:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0xb0);
+            if (call.callGuest(8, 0x124310, 0x192390)) // CCamera::SetRef
+                return;
+        L192390:
+            r[4] = r[16];
+            r[5] = {};
+            f[12] = word(call, call.sp() + 0xb0);
+            f[13] = word(call, call.sp() + 0xb4);
+            f[14] = word(call, call.sp() + 0xb8);
+            if (call.callGuest(8, 0x124380, 0x1923ac)) // CCamera::SetNextRef
+                return;
+        L1923ac:
+            r[2].ud[0] = 1;
         }
-        f[20] = f[0];
-    L192280:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b10, 0x19228c)) // CCamera::FollowOff
-            return;
-    L19228c:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x18b210, 0x192298)) // GetChara
-            return;
-    L192298:
-        r[17] = r[2];
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        r[25].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x1922b4))
-            return;
-    L1922b4:
-        r[2].ud[0] = 0x3f800000;
-        word(call, call.sp() + 0x4c) = r[2].uw[0];
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, r[17].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x58));
-        if (call.callGuest(8, r[25].uw[0], 0x1922d4))
-            return;
-    L1922d4:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x1218a8, 0x1922e0)) // sceVu0UnitMatrix
-            return;
-    L1922e0:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[4];
-        f[12] = word(call, call.sp() + 0x54);
-        if (call.callGuest(8, 0x121a98, 0x1922f4)) // sceVu0RotMatrixY
-            return;
-    L1922f4:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x121830, 0x192304)) // sceVu0CopyVector
-            return;
-    L192304:
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x269bf0;
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        word(call, call.sp() + 0xa8) = f[20];
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x269c00;
-        r[3].ud[0] = sx(call.sp() + 0xb0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6] = r[4];
-        if (call.callGuest(8, 0x121588, 0x192340)) // sceVu0ApplyMatrix
-            return;
-    L192340:
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6] = r[4];
-        if (call.callGuest(8, 0x121588, 0x192354)) // sceVu0ApplyMatrix
-            return;
-    L192354:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        if (call.callGuest(8, 0x124290, 0x192364)) // CCamera::SetPos
-            return;
-    L192364:
-        r[4] = r[16];
-        r[5] = {};
-        f[12] = word(call, call.sp() + 0xa0);
-        f[13] = word(call, call.sp() + 0xa4);
-        f[14] = word(call, call.sp() + 0xa8);
-        if (call.callGuest(8, 0x1242d0, 0x192380)) // CCamera::SetNextPos
-            return;
-    L192380:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x124310, 0x192390)) // CCamera::SetRef
-            return;
-    L192390:
-        r[4] = r[16];
-        r[5] = {};
-        f[12] = word(call, call.sp() + 0xb0);
-        f[13] = word(call, call.sp() + 0xb4);
-        f[14] = word(call, call.sp() + 0xb8);
-        if (call.callGuest(8, 0x124380, 0x1923ac)) // CCamera::SetNextRef
-            return;
-    L1923ac:
-        r[2].ud[0] = 1;
     L1923b0:
         f[20] = word(call, call.sp());
         goto out;
@@ -7368,117 +7496,118 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L192400:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L192418;
-        r[2] = {};
-        goto L192574;
-    L192418:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x192428)) // GetStackFloat
-            return;
-    L192428:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x123be0, 0x192434)) // AngleLimit
-            return;
-    L192434:
-        f[20] = f[0];
-        f[12] = f[20];
-        if (call.callGuest(8, 0x18b560, 0x192444)) // GetLocalRotY
-            return;
-    L192444:
-        f[20] = f[0];
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x124670, 0x192458)) // CCamera::GetPos
-            return;
-    L192458:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x1246a0, 0x192468)) // CCamera::GetRef
-            return;
-    L192468:
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1217b8, 0x19247c)) // sceVu0SubVector
-            return;
-    L19247c:
-        r[2].ud[0] = 1;
-        if (r[17].ud[0] != r[2].ud[0])
-            goto L19248c;
-        word(call, call.sp() + 0x74) = 0;
-    L19248c:
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x123560, 0x192498)) // DistVector
-            return;
-    L192498:
-        f[21] = f[0];
-        f[22] = 0;
-        r[2].ud[0] = 2;
-        if (r[17].ud[0] != r[2].ud[0])
-            goto L1924c8;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a3a0, 0x1924b8)) // GetStackFloat
-            return;
-    L1924b8:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x123be0, 0x1924c4)) // AngleLimit
-            return;
-    L1924c4:
-        f[22] = f[0];
-    L1924c8:
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x269c10;
-        r[3].ud[0] = sx(call.sp() + 0x80);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        word(call, call.sp() + 0x88) = f[21];
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x1218a8, 0x1924ec)) // sceVu0UnitMatrix
-            return;
-    L1924ec:
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        f[12] = f[22];
-        if (call.callGuest(8, 0x1219f0, 0x192500)) // sceVu0RotMatrixX
-            return;
-    L192500:
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5] = r[4];
-        f[12] = f[20];
-        if (call.callGuest(8, 0x121a98, 0x192514)) // sceVu0RotMatrixY
-            return;
-    L192514:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5].ud[0] = sx(call.sp() + 0xd0);
-        r[6] = r[4];
-        if (call.callGuest(8, 0x121588, 0x192528)) // sceVu0ApplyMatrix
-            return;
-    L192528:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5] = r[4];
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1217a0, 0x19253c)) // sceVu0AddVector
-            return;
-    L19253c:
-        f[0] = word(call, call.sp() + 0x80);
-        word(call, call.sp() + 0x60) = f[0];
-        f[0] = word(call, call.sp() + 0x88);
-        word(call, call.sp() + 0x68) = f[0];
-        r[2].ud[0] = 2;
-        if (r[17].ud[0] != r[2].ud[0])
-            goto L192560;
-        f[0] = word(call, call.sp() + 0x84);
-        word(call, call.sp() + 0x64) = f[0];
-    L192560:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x124310, 0x192570)) // CCamera::SetRef
-            return;
-    L192570:
-        r[2].ud[0] = 1;
-    L192574:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x192428)) // GetStackFloat
+                return;
+        L192428:
+            f[12] = f[0];
+            if (call.callGuest(8, 0x123be0, 0x192434)) // AngleLimit
+                return;
+        L192434:
+            f[20] = f[0];
+            f[12] = f[20];
+            if (call.callGuest(8, 0x18b560, 0x192444)) // GetLocalRotY
+                return;
+        L192444:
+            f[20] = f[0];
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x124670, 0x192458)) // CCamera::GetPos
+                return;
+        L192458:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            if (call.callGuest(8, 0x1246a0, 0x192468)) // CCamera::GetRef
+                return;
+        L192468:
+            r[4].ud[0] = sx(call.sp() + 0x70);
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            r[6].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x1217b8, 0x19247c)) // sceVu0SubVector
+                return;
+        L19247c:
+            r[2].ud[0] = 1;
+            if (r[17].ud[0] == r[2].ud[0])
+            {
+                word(call, call.sp() + 0x74) = 0;
+            }
+            r[4].ud[0] = sx(call.sp() + 0x70);
+            if (call.callGuest(8, 0x123560, 0x192498)) // DistVector
+                return;
+        L192498:
+            f[21] = f[0];
+            f[22] = 0;
+            r[2].ud[0] = 2;
+            if (r[17].ud[0] == r[2].ud[0])
+            {
+                r[4] = r[18];
+                if (call.callGuest(8, 0x18a3a0, 0x1924b8)) // GetStackFloat
+                    return;
+            L1924b8:
+                f[12] = f[0];
+                if (call.callGuest(8, 0x123be0, 0x1924c4)) // AngleLimit
+                    return;
+            L1924c4:
+                f[22] = f[0];
+            }
+            r[2].ud[0] = 0x270000;
+            r[2].ud[0] = 0x269c10;
+            r[3].ud[0] = sx(call.sp() + 0x80);
+            lq(call.ram, r[2].uw[0], &r[2]);
+            sq(call.ram, r[3].uw[0], &r[2]);
+            word(call, call.sp() + 0x88) = f[21];
+            r[4].ud[0] = sx(call.sp() + 0x90);
+            if (call.callGuest(8, 0x1218a8, 0x1924ec)) // sceVu0UnitMatrix
+                return;
+        L1924ec:
+            r[4].ud[0] = sx(call.sp() + 0xd0);
+            r[5].ud[0] = sx(call.sp() + 0x90);
+            f[12] = f[22];
+            if (call.callGuest(8, 0x1219f0, 0x192500)) // sceVu0RotMatrixX
+                return;
+        L192500:
+            r[4].ud[0] = sx(call.sp() + 0xd0);
+            r[5] = r[4];
+            f[12] = f[20];
+            if (call.callGuest(8, 0x121a98, 0x192514)) // sceVu0RotMatrixY
+                return;
+        L192514:
+            r[4].ud[0] = sx(call.sp() + 0x80);
+            r[5].ud[0] = sx(call.sp() + 0xd0);
+            r[6] = r[4];
+            if (call.callGuest(8, 0x121588, 0x192528)) // sceVu0ApplyMatrix
+                return;
+        L192528:
+            r[4].ud[0] = sx(call.sp() + 0x80);
+            r[5] = r[4];
+            r[6].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x1217a0, 0x19253c)) // sceVu0AddVector
+                return;
+        L19253c:
+            f[0] = word(call, call.sp() + 0x80);
+            word(call, call.sp() + 0x60) = f[0];
+            f[0] = word(call, call.sp() + 0x88);
+            word(call, call.sp() + 0x68) = f[0];
+            r[2].ud[0] = 2;
+            if (r[17].ud[0] == r[2].ud[0])
+            {
+                f[0] = word(call, call.sp() + 0x84);
+                word(call, call.sp() + 0x64) = f[0];
+            }
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            if (call.callGuest(8, 0x124310, 0x192570)) // CCamera::SetRef
+                return;
+        L192570:
+            r[2].ud[0] = 1;
+        }
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
@@ -7520,78 +7649,81 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1925cc:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L1925e4;
-        r[2] = {};
-        goto L1926c4;
-    L1925e4:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x124670, 0x1925f4)) // CCamera::GetPos
-            return;
-    L1925f4:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x1246a0, 0x192604)) // CCamera::GetRef
-            return;
-    L192604:
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1217b8, 0x192618)) // sceVu0SubVector
-            return;
-    L192618:
-        f[0] = word(call, call.sp() + 0x70);
-        word(call, call.sp() + 0x80) = f[0];
-        word(call, call.sp() + 0x84) = 0;
-        f[0] = word(call, call.sp() + 0x78);
-        r[16].ud[0] = sx(call.sp() + 0x88);
-        word(call, r[16].uw[0]) = f[0];
-        word(call, call.sp() + 0x8c) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x123560, 0x192640)) // DistVector
-            return;
-    L192640:
-        f[20] = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x121648, 0x192654)) // sceVu0Normalize
-            return;
-    L192654:
-        f[12] = word(call, call.sp() + 0x80);
-        f[13] = word(call, r[16].uw[0]);
-        if (call.callGuest(8, 0x11dd40, 0x192664)) // atan2f
-            return;
-    L192664:
-        f[21] = f[0];
-        f[12] = word(call, call.sp() + 0x74);
-        f[13] = f[20];
-        if (call.callGuest(8, 0x11dd40, 0x192678)) // atan2f
-            return;
-    L192678:
-        f[1] = f[0] ^ 0x80000000;
-        if (sd(r[17].ud[0]) <= 0)
-            goto L1926a4;
-        f[12] = f[21];
-        if (call.callGuest(8, 0x18b560, 0x192690)) // GetLocalRotY
-            return;
-    L192690:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = f[0];
-        if (call.callGuest(8, 0x18a400, 0x1926a4)) // SetStack
-            return;
-    L1926a4:
-        r[2].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L1926c0;
-        r[4] = r[18];
-        f[12] = f[1];
-        if (call.callGuest(8, 0x18a400, 0x1926c0)) // SetStack
-            return;
-    L1926c0:
-        r[2].ud[0] = 1;
-    L1926c4:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x124670, 0x1925f4)) // CCamera::GetPos
+                return;
+        L1925f4:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            if (call.callGuest(8, 0x1246a0, 0x192604)) // CCamera::GetRef
+                return;
+        L192604:
+            r[4].ud[0] = sx(call.sp() + 0x70);
+            r[5].ud[0] = sx(call.sp() + 0x60);
+            r[6].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x1217b8, 0x192618)) // sceVu0SubVector
+                return;
+        L192618:
+            f[0] = word(call, call.sp() + 0x70);
+            word(call, call.sp() + 0x80) = f[0];
+            word(call, call.sp() + 0x84) = 0;
+            f[0] = word(call, call.sp() + 0x78);
+            r[16].ud[0] = sx(call.sp() + 0x88);
+            word(call, r[16].uw[0]) = f[0];
+            word(call, call.sp() + 0x8c) = 0;
+            r[4].ud[0] = sx(call.sp() + 0x80);
+            if (call.callGuest(8, 0x123560, 0x192640)) // DistVector
+                return;
+        L192640:
+            f[20] = f[0];
+            r[4].ud[0] = sx(call.sp() + 0x80);
+            r[5] = r[4];
+            if (call.callGuest(8, 0x121648, 0x192654)) // sceVu0Normalize
+                return;
+        L192654:
+            f[12] = word(call, call.sp() + 0x80);
+            f[13] = word(call, r[16].uw[0]);
+            if (call.callGuest(8, 0x11dd40, 0x192664)) // atan2f
+                return;
+        L192664:
+            f[21] = f[0];
+            f[12] = word(call, call.sp() + 0x74);
+            f[13] = f[20];
+            if (call.callGuest(8, 0x11dd40, 0x192678)) // atan2f
+                return;
+        L192678:
+            f[1] = f[0] ^ 0x80000000;
+            if (sd(r[17].ud[0]) > 0)
+            {
+                f[12] = f[21];
+                if (call.callGuest(8, 0x18b560, 0x192690)) // GetLocalRotY
+                    return;
+            L192690:
+                r[4] = r[18];
+                r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+                f[12] = f[0];
+                if (call.callGuest(8, 0x18a400, 0x1926a4)) // SetStack
+                    return;
+            }
+        L1926a4:
+            r[2].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                r[4] = r[18];
+                f[12] = f[1];
+                if (call.callGuest(8, 0x18a400, 0x1926c0)) // SetStack
+                    return;
+            }
+        L1926c0:
+            r[2].ud[0] = 1;
+        }
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
         goto out;
@@ -7632,85 +7764,86 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L192710:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L192728;
-        r[2] = {};
-        goto L19281c;
-    L192728:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x192734)) // GetStackFloat
-            return;
-    L192734:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x123be0, 0x192740)) // AngleLimit
-            return;
-    L192740:
-        f[20] = f[0];
-        f[12] = f[20];
-        if (call.callGuest(8, 0x18b480, 0x192750)) // GetWorldRotY
-            return;
-    L192750:
-        f[20] = f[0];
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x124670, 0x192764)) // CCamera::GetPos
-            return;
-    L192764:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1246a0, 0x192774)) // CCamera::GetRef
-            return;
-    L192774:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[6].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1217b8, 0x192788)) // sceVu0SubVector
-            return;
-    L192788:
-        word(call, call.sp() + 0x64) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x123560, 0x192798)) // DistVector
-            return;
-    L192798:
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x269c20;
-        r[3].ud[0] = sx(call.sp() + 0x70);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        word(call, call.sp() + 0x78) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x1218a8, 0x1927bc)) // sceVu0UnitMatrix
-            return;
-    L1927bc:
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x121a98, 0x1927d0)) // sceVu0RotMatrixY
-            return;
-    L1927d0:
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5].ud[0] = sx(call.sp() + 0xc0);
-        r[6] = r[4];
-        if (call.callGuest(8, 0x121588, 0x1927e4)) // sceVu0ApplyMatrix
-            return;
-    L1927e4:
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5] = r[4];
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1217a0, 0x1927f8)) // sceVu0AddVector
-            return;
-    L1927f8:
-        f[0] = word(call, call.sp() + 0x70);
-        word(call, call.sp() + 0x40) = f[0];
-        f[0] = word(call, call.sp() + 0x78);
-        word(call, call.sp() + 0x48) = f[0];
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x124290, 0x192818)) // CCamera::SetPos
-            return;
-    L192818:
-        r[2].ud[0] = 1;
-    L19281c:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3a0, 0x192734)) // GetStackFloat
+                return;
+        L192734:
+            f[12] = f[0];
+            if (call.callGuest(8, 0x123be0, 0x192740)) // AngleLimit
+                return;
+        L192740:
+            f[20] = f[0];
+            f[12] = f[20];
+            if (call.callGuest(8, 0x18b480, 0x192750)) // GetWorldRotY
+                return;
+        L192750:
+            f[20] = f[0];
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x124670, 0x192764)) // CCamera::GetPos
+                return;
+        L192764:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x1246a0, 0x192774)) // CCamera::GetRef
+                return;
+        L192774:
+            r[4].ud[0] = sx(call.sp() + 0x60);
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            r[6].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x1217b8, 0x192788)) // sceVu0SubVector
+                return;
+        L192788:
+            word(call, call.sp() + 0x64) = 0;
+            r[4].ud[0] = sx(call.sp() + 0x60);
+            if (call.callGuest(8, 0x123560, 0x192798)) // DistVector
+                return;
+        L192798:
+            r[2].ud[0] = 0x270000;
+            r[2].ud[0] = 0x269c20;
+            r[3].ud[0] = sx(call.sp() + 0x70);
+            lq(call.ram, r[2].uw[0], &r[2]);
+            sq(call.ram, r[3].uw[0], &r[2]);
+            word(call, call.sp() + 0x78) = f[0];
+            r[4].ud[0] = sx(call.sp() + 0x80);
+            if (call.callGuest(8, 0x1218a8, 0x1927bc)) // sceVu0UnitMatrix
+                return;
+        L1927bc:
+            r[4].ud[0] = sx(call.sp() + 0xc0);
+            r[5].ud[0] = sx(call.sp() + 0x80);
+            f[12] = f[20];
+            if (call.callGuest(8, 0x121a98, 0x1927d0)) // sceVu0RotMatrixY
+                return;
+        L1927d0:
+            r[4].ud[0] = sx(call.sp() + 0x70);
+            r[5].ud[0] = sx(call.sp() + 0xc0);
+            r[6] = r[4];
+            if (call.callGuest(8, 0x121588, 0x1927e4)) // sceVu0ApplyMatrix
+                return;
+        L1927e4:
+            r[4].ud[0] = sx(call.sp() + 0x70);
+            r[5] = r[4];
+            r[6].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x1217a0, 0x1927f8)) // sceVu0AddVector
+                return;
+        L1927f8:
+            f[0] = word(call, call.sp() + 0x70);
+            word(call, call.sp() + 0x40) = f[0];
+            f[0] = word(call, call.sp() + 0x78);
+            word(call, call.sp() + 0x48) = f[0];
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x124290, 0x192818)) // CCamera::SetPos
+                return;
+        L192818:
+            r[2].ud[0] = 1;
+        }
         f[20] = word(call, call.sp());
         goto out;
     out:
@@ -7743,43 +7876,44 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19285c:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L192874;
-        r[2] = {};
-        goto L1928d8;
-    L192874:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x124670, 0x192884)) // CCamera::GetPos
-            return;
-    L192884:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1246a0, 0x192894)) // CCamera::GetRef
-            return;
-    L192894:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[6].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1217b8, 0x1928a8)) // sceVu0SubVector
-            return;
-    L1928a8:
-        f[12] = word(call, call.sp() + 0x50);
-        f[13] = word(call, call.sp() + 0x58);
-        if (call.callGuest(8, 0x11dd40, 0x1928b8)) // atan2f
-            return;
-    L1928b8:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x18b560, 0x1928c4)) // GetLocalRotY
-            return;
-    L1928c4:
-        r[4] = r[17];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x18a400, 0x1928d4)) // SetStack
-            return;
-    L1928d4:
-        r[2].ud[0] = 1;
-    L1928d8:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x124670, 0x192884)) // CCamera::GetPos
+                return;
+        L192884:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x1246a0, 0x192894)) // CCamera::GetRef
+                return;
+        L192894:
+            r[4].ud[0] = sx(call.sp() + 0x50);
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            r[6].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x1217b8, 0x1928a8)) // sceVu0SubVector
+                return;
+        L1928a8:
+            f[12] = word(call, call.sp() + 0x50);
+            f[13] = word(call, call.sp() + 0x58);
+            if (call.callGuest(8, 0x11dd40, 0x1928b8)) // atan2f
+                return;
+        L1928b8:
+            f[12] = f[0];
+            if (call.callGuest(8, 0x18b560, 0x1928c4)) // GetLocalRotY
+                return;
+        L1928c4:
+            r[4] = r[17];
+            f[12] = f[0];
+            if (call.callGuest(8, 0x18a400, 0x1928d4)) // SetStack
+                return;
+        L1928d4:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x60, saves);
@@ -7864,22 +7998,23 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L192b88:
         r[3] = r[2];
-        if (r[3].ud[0] != 0)
-            goto L192ba0;
-        r[2] = {};
-        goto L192bc0;
-    L192ba0:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3a0, 0x192bac)) // GetStackFloat
-            return;
-    L192bac:
-        r[4] = r[3];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x124660, 0x192bbc)) // CCamera::SetRoll
-            return;
-    L192bbc:
-        r[2].ud[0] = 1;
-    L192bc0:
+        if (r[3].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a3a0, 0x192bac)) // GetStackFloat
+                return;
+        L192bac:
+            r[4] = r[3];
+            f[12] = f[0];
+            if (call.callGuest(8, 0x124660, 0x192bbc)) // CCamera::SetRoll
+                return;
+        L192bbc:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -7904,22 +8039,23 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x191a00, 0x192bf8)) // GetCamera
             return;
     L192bf8:
-        if (r[2].ud[0] != 0)
-            goto L192c0c;
-        r[2] = {};
-        goto L192c2c;
-    L192c0c:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x1246e0, 0x192c18)) // CCamera::GetRoll
-            return;
-    L192c18:
-        r[4] = r[16];
-        f[12] = f[0];
-        if (call.callGuest(8, 0x18a400, 0x192c28)) // SetStack
-            return;
-    L192c28:
-        r[2].ud[0] = 1;
-    L192c2c:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[2];
+            if (call.callGuest(8, 0x1246e0, 0x192c18)) // CCamera::GetRoll
+                return;
+        L192c18:
+            r[4] = r[16];
+            f[12] = f[0];
+            if (call.callGuest(8, 0x18a400, 0x192c28)) // SetStack
+                return;
+        L192c28:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -7953,23 +8089,24 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[17] = {};
         r[16] = {};
         r[3].ud[0] = 4;
-        if (r[19].ud[0] != r[3].ud[0])
-            goto L192cbc;
-        r[4] = r[20];
-        r[20].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x192c98)) // GetStackInt
-            return;
-    L192c98:
-        r[16] = r[2];
-        r[4] = r[20];
-        r[20].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x192cac)) // GetStackInt
-            return;
-    L192cac:
-        r[17] = r[2];
-        r[4] = r[20];
-        if (call.callGuest(8, 0x18a350, 0x192cbc)) // GetStackInt
-            return;
+        if (r[19].ud[0] == r[3].ud[0])
+        {
+            r[4] = r[20];
+            r[20].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x192c98)) // GetStackInt
+                return;
+        L192c98:
+            r[16] = r[2];
+            r[4] = r[20];
+            r[20].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x192cac)) // GetStackInt
+                return;
+        L192cac:
+            r[17] = r[2];
+            r[4] = r[20];
+            if (call.callGuest(8, 0x18a350, 0x192cbc)) // GetStackInt
+                return;
+        }
     L192cbc:
         f[0] = r[16].uw[0];
         f[12] = bozo::ps2f::fromInt(f[0]);
@@ -8015,23 +8152,24 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[17] = {};
         r[16] = {};
         r[3].ud[0] = 4;
-        if (r[19].ud[0] != r[3].ud[0])
-            goto L192d9c;
-        r[4] = r[20];
-        r[20].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x192d78)) // GetStackInt
-            return;
-    L192d78:
-        r[16] = r[2];
-        r[4] = r[20];
-        r[20].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x192d8c)) // GetStackInt
-            return;
-    L192d8c:
-        r[17] = r[2];
-        r[4] = r[20];
-        if (call.callGuest(8, 0x18a350, 0x192d9c)) // GetStackInt
-            return;
+        if (r[19].ud[0] == r[3].ud[0])
+        {
+            r[4] = r[20];
+            r[20].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x192d78)) // GetStackInt
+                return;
+        L192d78:
+            r[16] = r[2];
+            r[4] = r[20];
+            r[20].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x192d8c)) // GetStackInt
+                return;
+        L192d8c:
+            r[17] = r[2];
+            r[4] = r[20];
+            if (call.callGuest(8, 0x18a350, 0x192d9c)) // GetStackInt
+                return;
+        }
     L192d9c:
         f[0] = r[16].uw[0];
         f[12] = bozo::ps2f::fromInt(f[0]);
@@ -8063,21 +8201,22 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        if (sd(r[5].ud[0]) > 0)
-            goto L192e24;
-        r[2] = {};
-        goto L192e40;
-    L192e24:
-        if (call.callGuest(8, 0x189810, 0x192e2c)) // EdFadeOutCheck
-            return;
-    L192e2c:
-        r[4] = r[16];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x18a3e0, 0x192e3c)) // SetStack
-            return;
-    L192e3c:
-        r[2].ud[0] = 1;
-    L192e40:
+        if (sd(r[5].ud[0]) <= 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            if (call.callGuest(8, 0x189810, 0x192e2c)) // EdFadeOutCheck
+                return;
+        L192e2c:
+            r[4] = r[16];
+            r[5] = r[2];
+            if (call.callGuest(8, 0x18a3e0, 0x192e3c)) // SetStack
+                return;
+        L192e3c:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -8181,24 +8320,25 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x1312d0, 0x192f54)) // CTextureManager::GetTexture
             return;
     L192f54:
-        if (r[2].ud[0] != 0)
-            goto L192f68;
-        r[2] = {};
-        goto L192f94;
-    L192f68:
-        r[7].ud[0] = sx(r[2].uw[0] + 0x28);
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = 0x1d48e70;
-        r[5] = r[16];
-        r[6] = r[17];
-        r[8].ud[0] = sx(call.sp() + 0x50);
-        r[9] = {};
-        r[10] = {};
-        if (call.callGuest(8, 0x12bff0, 0x192f90)) // CSpriteTable::AddTable
-            return;
-    L192f90:
-        r[2].ud[0] = 1;
-    L192f94:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[7].ud[0] = sx(r[2].uw[0] + 0x28);
+            r[2].ud[0] = 0x1d50000;
+            r[4].ud[0] = 0x1d48e70;
+            r[5] = r[16];
+            r[6] = r[17];
+            r[8].ud[0] = sx(call.sp() + 0x50);
+            r[9] = {};
+            r[10] = {};
+            if (call.callGuest(8, 0x12bff0, 0x192f90)) // CSpriteTable::AddTable
+                return;
+        L192f90:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x60, saves);
@@ -8273,24 +8413,25 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x1312d0, 0x193074)) // CTextureManager::GetTexture
             return;
     L193074:
-        if (r[2].ud[0] != 0)
-            goto L193088;
-        r[2] = {};
-        goto L1930b4;
-    L193088:
-        r[7].ud[0] = sx(r[2].uw[0] + 0x28);
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = 0x1d48f10;
-        r[5] = r[16];
-        r[6] = r[17];
-        r[8].ud[0] = sx(call.sp() + 0x50);
-        r[9] = {};
-        r[10] = {};
-        if (call.callGuest(8, 0x12bff0, 0x1930b0)) // CSpriteTable::AddTable
-            return;
-    L1930b0:
-        r[2].ud[0] = 1;
-    L1930b4:
+        if (r[2].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[7].ud[0] = sx(r[2].uw[0] + 0x28);
+            r[2].ud[0] = 0x1d50000;
+            r[4].ud[0] = 0x1d48f10;
+            r[5] = r[16];
+            r[6] = r[17];
+            r[8].ud[0] = sx(call.sp() + 0x50);
+            r[9] = {};
+            r[10] = {};
+            if (call.callGuest(8, 0x12bff0, 0x1930b0)) // CSpriteTable::AddTable
+                return;
+        L1930b0:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x60, saves);
@@ -8325,29 +8466,30 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 0xffffffffbf800000ull;
         f[1] = r[2].uw[0];
         r[1].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L19313c;
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x193138)) // GetStackFloat
-            return;
-    L193138:
-        f[1] = f[0];
-    L19313c:
+        if (r[1].ud[0] == 0)
+        {
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x193138)) // GetStackFloat
+                return;
+        L193138:
+            f[1] = f[0];
+        }
         f[0] = f[1];
         f[2] = f[1];
         r[2].ud[0] = 4;
-        if (r[16].ud[0] != r[2].ud[0])
-            goto L193170;
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x193160)) // GetStackFloat
-            return;
-    L193160:
-        f[2] = f[0];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x193170)) // GetStackFloat
-            return;
+        if (r[16].ud[0] == r[2].ud[0])
+        {
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x193160)) // GetStackFloat
+                return;
+        L193160:
+            f[2] = f[0];
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3a0, 0x193170)) // GetStackFloat
+                return;
+        }
     L193170:
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).backR = f[1];
@@ -8411,26 +8553,26 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[16].ud[0] = sx(r[16].uw[0] + 0x18);
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).ground);
-        if (r[2].ud[0] == 0)
-            goto L193260;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3a0, 0x193230)) // GetStackFloat
-            return;
-    L193230:
-        f[20] = f[0];
-        r[1].ud[0] = 0x1d40000;
-        r[16].ud[0] = sx(edEventInfo(call.ram).ground);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0x5f20;
-        r[4].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x121830, 0x193254)) // sceVu0CopyVector
-            return;
-    L193254:
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
-        word(call, r[1].uw[0] + 0x5f2c) = f[20];
-    L193260:
+        if (r[2].ud[0] != 0)
+        {
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a3a0, 0x193230)) // GetStackFloat
+                return;
+        L193230:
+            f[20] = f[0];
+            r[1].ud[0] = 0x1d40000;
+            r[16].ud[0] = sx(edEventInfo(call.ram).ground);
+            r[1].ud[0] = 0x10000;
+            r[1].ud[0] = r[1].ud[0] | 0x5f20;
+            r[4].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x121830, 0x193254)) // sceVu0CopyVector
+                return;
+        L193254:
+            r[1].ud[0] = 0x10000;
+            r[1].ud[0] = sx(r[16].uw[0] + r[1].uw[0]);
+            word(call, r[1].uw[0] + 0x5f2c) = f[20];
+        }
         r[2].ud[0] = 1;
         f[20] = word(call, call.sp());
         goto out;
@@ -8452,20 +8594,20 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x10, saves);
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).ground);
-        if (r[2].ud[0] == 0)
-            goto L1932c0;
-        if (call.callGuest(8, 0x18a350, 0x1932a0)) // GetStackInt
-            return;
-    L1932a0:
-        r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-        r[2].ud[0] = r[2].ud[0] ^ 0x1;
-        r[3].ud[0] = r[2].ud[0] & 0xff;
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).ground);
-        r[1].ud[0] = 0x20000;
-        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        word(call, r[1].uw[0] + 0x95c) = r[3].uw[0];
-    L1932c0:
+        if (r[2].ud[0] != 0)
+        {
+            if (call.callGuest(8, 0x18a350, 0x1932a0)) // GetStackInt
+                return;
+        L1932a0:
+            r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
+            r[2].ud[0] = r[2].ud[0] ^ 0x1;
+            r[3].ud[0] = r[2].ud[0] & 0xff;
+            r[1].ud[0] = 0x1d40000;
+            r[2].ud[0] = sx(edEventInfo(call.ram).ground);
+            r[1].ud[0] = 0x20000;
+            r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+            word(call, r[1].uw[0] + 0x95c) = r[3].uw[0];
+        }
         r[2].ud[0] = 1;
         goto out;
     out:
@@ -8498,30 +8640,32 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L193318:
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).ground);
-        if (r[2].ud[0] == 0)
-            goto L193378;
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193338)) // GetStackInt
-            return;
-    L193338:
-        if (sd(r[2].ud[0]) < 0)
-            goto L193378;
-        r[1].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L193378;
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).ground);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        r[3].ud[0] = sx(r[3].uw[0] << 2);
-        r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        word(call, r[1].uw[0] + 0x5060) = r[16].uw[0];
-    L193378:
+        if (r[2].ud[0] != 0)
+        {
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193338)) // GetStackInt
+                return;
+        L193338:
+            if (sd(r[2].ud[0]) >= 0)
+            {
+                r[1].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[1].ud[0] = 0x1d40000;
+                    r[4].ud[0] = sx(edEventInfo(call.ram).ground);
+                    r[3].ud[0] = sx(r[2].uw[0] << 4);
+                    r[3].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+                    r[3].ud[0] = sx(r[3].uw[0] << 2);
+                    r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
+                    r[2].ud[0] = sx(r[2].uw[0] << 4);
+                    r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+                    r[1].ud[0] = 0x10000;
+                    r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+                    word(call, r[1].uw[0] + 0x5060) = r[16].uw[0];
+                }
+            }
+        }
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L19337c:
         r[2].ud[0] = sx(r[18].uw[0] - 0x1);
@@ -8560,56 +8704,58 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1933d4:
         r[16] = r[2];
-        if (sd(r[16].ud[0]) >= 0)
-            goto L1933f4;
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).screenFilter = 0;
-        r[2].ud[0] = 1;
-        goto L1934a4;
-    L1933f4:
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193404)) // GetStackInt
-            return;
-    L193404:
-        r[17] = r[2];
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193418)) // GetStackInt
-            return;
-    L193418:
-        r[18] = r[2];
-        r[4] = r[19];
-        if (call.callGuest(8, 0x18a350, 0x193428)) // GetStackInt
-            return;
-    L193428:
-        if (sd(r[2].ud[0]) >= 0)
-            goto L193444;
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).screenFilter = 0;
-        r[2].ud[0] = 1;
-        goto L1934a4;
-    L193444:
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).screenFilter = r[3].uw[0];
-        f[0] = r[16].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).filterR = f[0];
-        f[0] = r[17].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).filterG = f[0];
-        f[0] = r[18].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).filterB = f[0];
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).filterA = f[0];
-        r[2] = r[3];
+        if (sd(r[16].ud[0]) < 0)
+        {
+            r[1].ud[0] = 0x1d40000;
+            edEventInfo(call.ram).screenFilter = 0;
+            r[2].ud[0] = 1;
+        }
+        else
+        {
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193404)) // GetStackInt
+                return;
+        L193404:
+            r[17] = r[2];
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193418)) // GetStackInt
+                return;
+        L193418:
+            r[18] = r[2];
+            r[4] = r[19];
+            if (call.callGuest(8, 0x18a350, 0x193428)) // GetStackInt
+                return;
+        L193428:
+            if (sd(r[2].ud[0]) < 0)
+            {
+                r[1].ud[0] = 0x1d40000;
+                edEventInfo(call.ram).screenFilter = 0;
+                r[2].ud[0] = 1;
+                goto L1934a4;
+            }
+            r[3].ud[0] = 1;
+            r[1].ud[0] = 0x1d40000;
+            edEventInfo(call.ram).screenFilter = r[3].uw[0];
+            f[0] = r[16].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            r[1].ud[0] = 0x1d40000;
+            edEventInfo(call.ram).filterR = f[0];
+            f[0] = r[17].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            r[1].ud[0] = 0x1d40000;
+            edEventInfo(call.ram).filterG = f[0];
+            f[0] = r[18].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            r[1].ud[0] = 0x1d40000;
+            edEventInfo(call.ram).filterB = f[0];
+            f[0] = r[2].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            r[1].ud[0] = 0x1d40000;
+            edEventInfo(call.ram).filterA = f[0];
+            r[2] = r[3];
+        }
     L1934a4:
         goto out;
     out:
@@ -8646,12 +8792,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193538:
         r[16] = r[2];
-        if (sd(r[16].ud[0]) < 0)
-            goto L193550;
-        r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L19355c;
-    L193550:
+        if (sd(r[16].ud[0]) >= 0)
+        {
+            r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+                goto L19355c;
+        }
         r[2] = {};
         goto L193664;
     L19355c:
@@ -8698,36 +8844,36 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         word(call, r[2].uw[0]) = f[0];
         r[1].ud[0] = sd(r[19].ud[0]) < 5 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L193660;
-        r[4] = r[20];
-        r[20].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x193610)) // GetStackFloat
-            return;
-    L193610:
-        r[3].ud[0] = sx(r[16].uw[0] << 4);
-        r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d540;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
-        r[4] = r[20];
-        r[20].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x193634)) // GetStackFloat
-            return;
-    L193634:
-        r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d544;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
-        r[4] = r[20];
-        if (call.callGuest(8, 0x18a3a0, 0x193650)) // GetStackFloat
-            return;
-    L193650:
-        r[2].ud[0] = 0x1d40000;
-        r[2].ud[0] = 0x1d3d548;
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
-    L193660:
+        if (r[1].ud[0] == 0)
+        {
+            r[4] = r[20];
+            r[20].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x193610)) // GetStackFloat
+                return;
+        L193610:
+            r[3].ud[0] = sx(r[16].uw[0] << 4);
+            r[2].ud[0] = 0x1d40000;
+            r[2].ud[0] = 0x1d3d540;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            word(call, r[2].uw[0]) = f[0];
+            r[4] = r[20];
+            r[20].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x193634)) // GetStackFloat
+                return;
+        L193634:
+            r[2].ud[0] = 0x1d40000;
+            r[2].ud[0] = 0x1d3d544;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            word(call, r[2].uw[0]) = f[0];
+            r[4] = r[20];
+            if (call.callGuest(8, 0x18a3a0, 0x193650)) // GetStackFloat
+                return;
+        L193650:
+            r[2].ud[0] = 0x1d40000;
+            r[2].ud[0] = 0x1d3d548;
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            word(call, r[2].uw[0]) = f[0];
+        }
         r[2].ud[0] = 1;
     L193664:
         goto out;
@@ -8759,12 +8905,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1936b4:
         r[3] = r[2];
-        if (sd(r[3].ud[0]) < 0)
-            goto L1936cc;
-        r[1].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1936d8;
-    L1936cc:
+        if (sd(r[3].ud[0]) >= 0)
+        {
+            r[1].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+                goto L1936d8;
+        }
         r[2] = {};
         goto L19373c;
     L1936d8:
@@ -8845,15 +8991,15 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).ambientA = r[2].uw[0];
         r[1].ud[0] = sd(r[5].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1937d4;
-        r[4] = r[3];
-        if (call.callGuest(8, 0x18a3a0, 0x1937cc)) // GetStackFloat
-            return;
-    L1937cc:
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).ambientA = f[0];
-    L1937d4:
+        if (r[1].ud[0] == 0)
+        {
+            r[4] = r[3];
+            if (call.callGuest(8, 0x18a3a0, 0x1937cc)) // GetStackFloat
+                return;
+        L1937cc:
+            r[1].ud[0] = 0x1d40000;
+            edEventInfo(call.ram).ambientA = f[0];
+        }
         r[2].ud[0] = 1;
         goto out;
     out:
@@ -8879,12 +9025,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193808:
         r[16] = r[2];
-        if (sd(r[16].ud[0]) < 0)
-            goto L193820;
-        r[1].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L19382c;
-    L193820:
+        if (sd(r[16].ud[0]) >= 0)
+        {
+            r[1].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+                goto L19382c;
+        }
         r[2] = {};
         goto L19388c;
     L19382c:
@@ -8943,56 +9089,58 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1938c8:
         r[16] = r[2];
-        if (sd(r[16].ud[0]) >= 0)
-            goto L193908;
-        r[2].ud[0] = 0x1d40000;
-        r[4].ud[0] = 0x1d3d500;
-        r[2].ud[0] = 0x1d40000;
-        r[5].ud[0] = 0x1d3d540;
-        if (call.callGuest(8, 0x12dcb0, 0x1938ec)) // MGGetPLight
-            return;
-    L1938ec:
-        r[2].ud[0] = 0x1d40000;
-        r[4].ud[0] = 0x1d3d580;
-        if (call.callGuest(8, 0x12dd30, 0x1938fc)) // MGGetAmbient
-            return;
-    L1938fc:
-        r[2].ud[0] = 1;
-        goto L193980;
-    L193908:
-        r[1].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L193920;
-        r[2] = {};
-        goto L193980;
-    L193920:
-        r[17].ud[0] = sx(r[16].uw[0] << 6);
-        r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = 0x1d4a510;
-        r[5].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[2].ud[0] = 0x1d40000;
-        r[4].ud[0] = 0x1d3d500;
-        if (call.callGuest(8, 0x121840, 0x193940)) // sceVu0CopyMatrix
-            return;
-    L193940:
-        r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = 0x1d4a590;
-        r[5].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-        r[2].ud[0] = 0x1d40000;
-        r[4].ud[0] = 0x1d3d540;
-        if (call.callGuest(8, 0x121840, 0x19395c)) // sceVu0CopyMatrix
-            return;
-    L19395c:
-        r[3].ud[0] = sx(r[16].uw[0] << 4);
-        r[2].ud[0] = 0x1d50000;
-        r[2].ud[0] = 0x1d4a610;
-        r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = 0x1d40000;
-        r[4].ud[0] = 0x1d3d580;
-        if (call.callGuest(8, 0x121830, 0x19397c)) // sceVu0CopyVector
-            return;
-    L19397c:
-        r[2].ud[0] = 1;
+        if (sd(r[16].ud[0]) < 0)
+        {
+            r[2].ud[0] = 0x1d40000;
+            r[4].ud[0] = 0x1d3d500;
+            r[2].ud[0] = 0x1d40000;
+            r[5].ud[0] = 0x1d3d540;
+            if (call.callGuest(8, 0x12dcb0, 0x1938ec)) // MGGetPLight
+                return;
+        L1938ec:
+            r[2].ud[0] = 0x1d40000;
+            r[4].ud[0] = 0x1d3d580;
+            if (call.callGuest(8, 0x12dd30, 0x1938fc)) // MGGetAmbient
+                return;
+        L1938fc:
+            r[2].ud[0] = 1;
+        }
+        else
+        {
+            r[1].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L193980;
+            }
+            r[17].ud[0] = sx(r[16].uw[0] << 6);
+            r[2].ud[0] = 0x1d50000;
+            r[2].ud[0] = 0x1d4a510;
+            r[5].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            r[2].ud[0] = 0x1d40000;
+            r[4].ud[0] = 0x1d3d500;
+            if (call.callGuest(8, 0x121840, 0x193940)) // sceVu0CopyMatrix
+                return;
+        L193940:
+            r[2].ud[0] = 0x1d50000;
+            r[2].ud[0] = 0x1d4a590;
+            r[5].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+            r[2].ud[0] = 0x1d40000;
+            r[4].ud[0] = 0x1d3d540;
+            if (call.callGuest(8, 0x121840, 0x19395c)) // sceVu0CopyMatrix
+                return;
+        L19395c:
+            r[3].ud[0] = sx(r[16].uw[0] << 4);
+            r[2].ud[0] = 0x1d50000;
+            r[2].ud[0] = 0x1d4a610;
+            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = 0x1d40000;
+            r[4].ud[0] = 0x1d3d580;
+            if (call.callGuest(8, 0x121830, 0x19397c)) // sceVu0CopyVector
+                return;
+        L19397c:
+            r[2].ud[0] = 1;
+        }
     L193980:
         goto out;
     out:
@@ -9045,42 +9193,44 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a350, 0x1939e4)) // GetStackInt
             return;
     L1939e4:
-        if (sd(r[2].ud[0]) >= 0)
-            goto L193a28;
-        r[16] = {};
-    L1939f0:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a150, 0x1939fc)) // GetSprite
-            return;
-    L1939fc:
-        if (r[2].ud[0] == 0)
-            goto L193a1c;
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18a190, 0x193a10)) // InitSprite
-            return;
-    L193a10:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        if (call.checkpoint(32, 0x1939f0))
-            return;
-        goto L1939f0;
-    L193a1c:
-        r[2].ud[0] = 1;
-        goto L193a58;
-    L193a28:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18a150, 0x193a34)) // GetSprite
-            return;
-    L193a34:
-        if (r[2].ud[0] != 0)
-            goto L193a48;
-        r[2] = {};
-        goto L193a58;
-    L193a48:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18a190, 0x193a54)) // InitSprite
-            return;
-    L193a54:
-        r[2].ud[0] = 1;
+        if (sd(r[2].ud[0]) < 0)
+        {
+            r[16] = {};
+        L1939f0:
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a150, 0x1939fc)) // GetSprite
+                return;
+        L1939fc:
+            if (r[2].ud[0] != 0)
+            {
+                r[4] = r[2];
+                if (call.callGuest(8, 0x18a190, 0x193a10)) // InitSprite
+                    return;
+            L193a10:
+                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                if (call.checkpoint(32, 0x1939f0))
+                    return;
+                goto L1939f0;
+            }
+            r[2].ud[0] = 1;
+        }
+        else
+        {
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18a150, 0x193a34)) // GetSprite
+                return;
+        L193a34:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L193a58;
+            }
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18a190, 0x193a54)) // InitSprite
+                return;
+        L193a54:
+            r[2].ud[0] = 1;
+        }
     L193a58:
         goto out;
     out:
@@ -9119,81 +9269,83 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193aa4:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L193abc;
-        r[2] = {};
-        goto L193ba0;
-    L193abc:
-        r[2].ud[0] = 1;
-        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3d0, 0x193ad4)) // GetStackString
-            return;
-    L193ad4:
-        r[17] = r[2];
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193ae8)) // GetStackInt
-            return;
-    L193ae8:
-        half(call, r[16].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193afc)) // GetStackInt
-            return;
-    L193afc:
-        half(call, r[16].uw[0] + 0x16) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193b10)) // GetStackInt
-            return;
-    L193b10:
-        half(call, r[16].uw[0] + 0x18) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193b24)) // GetStackInt
-            return;
-    L193b24:
-        half(call, r[16].uw[0] + 0x1a) = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = sd(r[18].ud[0]) < 7 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L193b44;
-        r[4] = r[19];
-        if (call.callGuest(8, 0x18a350, 0x193b40)) // GetStackInt
-            return;
-    L193b40:
-        half(call, r[16].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
-    L193b44:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[17];
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x193b5c)) // CTextureManager::GetTexture
-            return;
-    L193b5c:
-        if (r[2].ud[0] != 0)
-            goto L193b70;
-        r[2] = {};
-        goto L193ba0;
-    L193b70:
-        r[6].ud[0] = sx(r[16].uw[0] + 0x38);
-        r[5].ud[0] = 5;
-    L193b78:
-        r[4].ud[0] = dword(call, r[2].uw[0]);
-        r[3].ud[0] = dword(call, r[2].uw[0] + 0x8);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x10);
-        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-        dword(call, r[6].uw[0]) = r[4].ud[0];
-        dword(call, r[6].uw[0] + 0x8) = r[3].ud[0];
-        r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-        if (sd(r[5].ud[0]) > 0)
+        if (r[16].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x193b78))
-                return;
-            goto L193b78;
+            r[2] = {};
         }
-        r[2].ud[0] = 1;
+        else
+        {
+            r[2].ud[0] = 1;
+            half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3d0, 0x193ad4)) // GetStackString
+                return;
+        L193ad4:
+            r[17] = r[2];
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193ae8)) // GetStackInt
+                return;
+        L193ae8:
+            half(call, r[16].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193afc)) // GetStackInt
+                return;
+        L193afc:
+            half(call, r[16].uw[0] + 0x16) = static_cast<uint16_t>(r[2].uw[0]);
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193b10)) // GetStackInt
+                return;
+        L193b10:
+            half(call, r[16].uw[0] + 0x18) = static_cast<uint16_t>(r[2].uw[0]);
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193b24)) // GetStackInt
+                return;
+        L193b24:
+            half(call, r[16].uw[0] + 0x1a) = static_cast<uint16_t>(r[2].uw[0]);
+            r[1].ud[0] = sd(r[18].ud[0]) < 7 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[4] = r[19];
+                if (call.callGuest(8, 0x18a350, 0x193b40)) // GetStackInt
+                    return;
+            L193b40:
+                half(call, r[16].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
+            }
+            r[2].ud[0] = 0x1c70000;
+            r[4].ud[0] = 0x1c75870;
+            r[5] = r[17];
+            r[6].ud[0] = sx(0xffffffff);
+            if (call.callGuest(8, 0x1312d0, 0x193b5c)) // CTextureManager::GetTexture
+                return;
+        L193b5c:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L193ba0;
+            }
+            r[6].ud[0] = sx(r[16].uw[0] + 0x38);
+            r[5].ud[0] = 5;
+        L193b78:
+            r[4].ud[0] = dword(call, r[2].uw[0]);
+            r[3].ud[0] = dword(call, r[2].uw[0] + 0x8);
+            r[2].ud[0] = sx(r[2].uw[0] + 0x10);
+            r[5].ud[0] = sx(r[5].uw[0] - 0x1);
+            dword(call, r[6].uw[0]) = r[4].ud[0];
+            dword(call, r[6].uw[0] + 0x8) = r[3].ud[0];
+            r[6].ud[0] = sx(r[6].uw[0] + 0x10);
+            if (sd(r[5].ud[0]) > 0)
+            {
+                if (call.checkpoint(32, 0x193b78))
+                    return;
+                goto L193b78;
+            }
+            r[2].ud[0] = 1;
+        }
     L193ba0:
         goto out;
     out:
@@ -9229,51 +9381,52 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193bf0:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L193c08;
-        r[2] = {};
-        goto L193c94;
-    L193c08:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193c18)) // GetStackInt
-            return;
-    L193c18:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        word(call, r[16].uw[0] + 0x8) = f[0];
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193c38)) // GetStackInt
-            return;
-    L193c38:
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        word(call, r[16].uw[0] + 0xc) = f[0];
-        r[2].ud[0] = sx(0xffffffff);
-        half(call, r[16].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
-        half(call, r[16].uw[0] + 0x10) = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = sd(r[17].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L193c74;
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193c70)) // GetStackInt
-            return;
-    L193c70:
-        half(call, r[16].uw[0] + 0x10) = static_cast<uint16_t>(r[2].uw[0]);
-    L193c74:
-        r[1].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L193c90;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a350, 0x193c8c)) // GetStackInt
-            return;
-    L193c8c:
-        half(call, r[16].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
-    L193c90:
-        r[2].ud[0] = 1;
-    L193c94:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193c18)) // GetStackInt
+                return;
+        L193c18:
+            f[0] = r[2].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            word(call, r[16].uw[0] + 0x8) = f[0];
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193c38)) // GetStackInt
+                return;
+        L193c38:
+            f[0] = r[2].uw[0];
+            f[0] = bozo::ps2f::fromInt(f[0]);
+            word(call, r[16].uw[0] + 0xc) = f[0];
+            r[2].ud[0] = sx(0xffffffff);
+            half(call, r[16].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
+            half(call, r[16].uw[0] + 0x10) = static_cast<uint16_t>(r[2].uw[0]);
+            r[1].ud[0] = sd(r[17].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[4] = r[18];
+                r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+                if (call.callGuest(8, 0x18a350, 0x193c70)) // GetStackInt
+                    return;
+            L193c70:
+                half(call, r[16].uw[0] + 0x10) = static_cast<uint16_t>(r[2].uw[0]);
+            }
+            r[1].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[4] = r[18];
+                if (call.callGuest(8, 0x18a350, 0x193c8c)) // GetStackInt
+                    return;
+            L193c8c:
+                half(call, r[16].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
+            }
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x40, saves);
@@ -9306,42 +9459,43 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193ce0:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L193cf8;
-        r[2] = {};
-        goto L193d5c;
-    L193cf8:
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193d08)) // GetStackInt
-            return;
-    L193d08:
-        half(call, r[16].uw[0] + 0x1c) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193d1c)) // GetStackInt
-            return;
-    L193d1c:
-        half(call, r[16].uw[0] + 0x1e) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193d30)) // GetStackInt
-            return;
-    L193d30:
-        half(call, r[16].uw[0] + 0x20) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = 0x80;
-        half(call, r[16].uw[0] + 0x22) = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L193d58;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a350, 0x193d54)) // GetStackInt
-            return;
-    L193d54:
-        half(call, r[16].uw[0] + 0x22) = static_cast<uint16_t>(r[2].uw[0]);
-    L193d58:
-        r[2].ud[0] = 1;
-    L193d5c:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193d08)) // GetStackInt
+                return;
+        L193d08:
+            half(call, r[16].uw[0] + 0x1c) = static_cast<uint16_t>(r[2].uw[0]);
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193d1c)) // GetStackInt
+                return;
+        L193d1c:
+            half(call, r[16].uw[0] + 0x1e) = static_cast<uint16_t>(r[2].uw[0]);
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193d30)) // GetStackInt
+                return;
+        L193d30:
+            half(call, r[16].uw[0] + 0x20) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = 0x80;
+            half(call, r[16].uw[0] + 0x22) = static_cast<uint16_t>(r[2].uw[0]);
+            r[1].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[4] = r[18];
+                if (call.callGuest(8, 0x18a350, 0x193d54)) // GetStackInt
+                    return;
+            L193d54:
+                half(call, r[16].uw[0] + 0x22) = static_cast<uint16_t>(r[2].uw[0]);
+            }
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x40, saves);
@@ -9373,32 +9527,33 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193da8:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L193dc0;
-        r[2] = {};
-        goto L193e04;
-    L193dc0:
-        r[2].ud[0] = 1;
-        half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193dd8)) // GetStackInt
-            return;
-    L193dd8:
-        half(call, r[16].uw[0] + 0x24) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[17];
-        r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x193dec)) // GetStackInt
-            return;
-    L193dec:
-        half(call, r[16].uw[0] + 0x26) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x18a3a0, 0x193dfc)) // GetStackFloat
-            return;
-    L193dfc:
-        word(call, r[16].uw[0] + 0x28) = f[0];
-        r[2].ud[0] = 1;
-    L193e04:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[2].ud[0] = 1;
+            half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193dd8)) // GetStackInt
+                return;
+        L193dd8:
+            half(call, r[16].uw[0] + 0x24) = static_cast<uint16_t>(r[2].uw[0]);
+            r[4] = r[17];
+            r[17].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x193dec)) // GetStackInt
+                return;
+        L193dec:
+            half(call, r[16].uw[0] + 0x26) = static_cast<uint16_t>(r[2].uw[0]);
+            r[4] = r[17];
+            if (call.callGuest(8, 0x18a3a0, 0x193dfc)) // GetStackFloat
+                return;
+        L193dfc:
+            word(call, r[16].uw[0] + 0x28) = f[0];
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x30, saves);
@@ -9429,24 +9584,25 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193e44:
         r[3] = r[2];
-        if (r[3].ud[0] != 0)
-            goto L193e5c;
-        r[2] = {};
-        goto L193e84;
-    L193e5c:
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x193e6c)) // GetStackFloat
-            return;
-    L193e6c:
-        word(call, r[3].uw[0] + 0x2c) = f[0];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3a0, 0x193e7c)) // GetStackFloat
-            return;
-    L193e7c:
-        word(call, r[3].uw[0] + 0x30) = f[0];
-        r[2].ud[0] = 1;
-    L193e84:
+        if (r[3].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[16];
+            r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x193e6c)) // GetStackFloat
+                return;
+        L193e6c:
+            word(call, r[3].uw[0] + 0x2c) = f[0];
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18a3a0, 0x193e7c)) // GetStackFloat
+                return;
+        L193e7c:
+            word(call, r[3].uw[0] + 0x30) = f[0];
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x20, saves);
@@ -9486,10 +9642,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a150, 0x193ef4)) // GetSprite
             return;
     L193ef4:
-        if (r[2].ud[0] == 0)
-            goto L193f00;
-        half(call, r[2].uw[0] + 0x2) = static_cast<uint16_t>(r[16].uw[0]);
-    L193f00:
+        if (r[2].ud[0] != 0)
+        {
+            half(call, r[2].uw[0] + 0x2) = static_cast<uint16_t>(r[16].uw[0]);
+        }
         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
     L193f04:
         r[2].ud[0] = sx(r[18].uw[0] - 0x1);
@@ -9638,47 +9794,50 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L194068:
         r[16] = r[2];
-        if (sd(r[16].ud[0]) >= 0)
-            goto L1940bc;
-        r[17] = {};
-        goto L1940a4;
-    L194080:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18b090, 0x19408c)) // GetActSeq
-            return;
-    L19408c:
-        if (r[2].ud[0] == 0)
-            goto L1940a0;
-        r[4] = r[2];
-        if (call.callGuest(8, 0x154bc0, 0x1940a0)) // CActionSeq::ClearSeq
-            return;
-    L1940a0:
-        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-    L1940a4:
-        r[2].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (sd(r[16].ud[0]) < 0)
         {
-            if (call.checkpoint(32, 0x194080))
+            r[17] = {};
+            goto L1940a4;
+        L194080:
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18b090, 0x19408c)) // GetActSeq
                 return;
-            goto L194080;
+        L19408c:
+            if (r[2].ud[0] != 0)
+            {
+                r[4] = r[2];
+                if (call.callGuest(8, 0x154bc0, 0x1940a0)) // CActionSeq::ClearSeq
+                    return;
+            }
+        L1940a0:
+            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        L1940a4:
+            r[2].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x194080))
+                    return;
+                goto L194080;
+            }
+            r[2].ud[0] = 1;
         }
-        r[2].ud[0] = 1;
-        goto L1940ec;
-    L1940bc:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18b090, 0x1940c8)) // GetActSeq
-            return;
-    L1940c8:
-        if (r[2].ud[0] != 0)
-            goto L1940dc;
-        r[2] = {};
-        goto L1940ec;
-    L1940dc:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x154bc0, 0x1940e8)) // CActionSeq::ClearSeq
-            return;
-    L1940e8:
-        r[2].ud[0] = 1;
+        else
+        {
+            r[4] = r[16];
+            if (call.callGuest(8, 0x18b090, 0x1940c8)) // GetActSeq
+                return;
+        L1940c8:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L1940ec;
+            }
+            r[4] = r[2];
+            if (call.callGuest(8, 0x154bc0, 0x1940e8)) // CActionSeq::ClearSeq
+                return;
+        L1940e8:
+            r[2].ud[0] = 1;
+        }
     L1940ec:
         goto out;
     out:
@@ -9716,32 +9875,34 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19414c:
         r[6] = r[2];
-        if (r[6].ud[0] != 0)
-            goto L194164;
-        r[2] = {};
-        goto L1941b0;
-    L194164:
-        r[4] = r[5];
-        if (call.callGuest(8, 0x18b1c0, 0x194170)) // GetNPC
-            return;
-    L194170:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[5].ud[0] != r[3].ud[0])
-            goto L194188;
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).player);
-    L194188:
-        if (r[2].ud[0] != 0)
-            goto L19419c;
-        r[2] = {};
-        goto L1941b0;
-    L19419c:
-        r[4] = r[6];
-        r[5] = r[2];
-        if (call.callGuest(8, 0x154c70, 0x1941ac)) // CActionSeq::SyncChara
-            return;
-    L1941ac:
-        r[2].ud[0] = 1;
+        if (r[6].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[5];
+            if (call.callGuest(8, 0x18b1c0, 0x194170)) // GetNPC
+                return;
+        L194170:
+            r[3].ud[0] = sx(0xffffffff);
+            if (r[5].ud[0] == r[3].ud[0])
+            {
+                r[1].ud[0] = 0x1d40000;
+                r[2].ud[0] = sx(edEventInfo(call.ram).player);
+            }
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L1941b0;
+            }
+            r[4] = r[6];
+            r[5] = r[2];
+            if (call.callGuest(8, 0x154c70, 0x1941ac)) // CActionSeq::SyncChara
+                return;
+        L1941ac:
+            r[2].ud[0] = 1;
+        }
     L1941b0:
         goto out;
     out:
@@ -9772,23 +9933,24 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1941f8:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L194210;
-        r[2] = {};
-        goto L194234;
-    L194210:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x18b5f0, 0x194220)) // GetPosition
-            return;
-    L194220:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x154fc0, 0x194230)) // CActionSeq::SetPos
-            return;
-    L194230:
-        r[2].ud[0] = 1;
-    L194234:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x18b5f0, 0x194220)) // GetPosition
+                return;
+        L194220:
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x154fc0, 0x194230)) // CActionSeq::SetPos
+                return;
+        L194230:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x40, saves);
@@ -10028,24 +10190,24 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[17].ud[0] = sx(0xffffffff);
         r[18] = {};
         r[1].ud[0] = sd(r[19].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L195ee8;
-        r[4] = r[20];
-        r[20].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x195ee4)) // GetStackInt
-            return;
-    L195ee4:
-        r[17] = r[2];
-    L195ee8:
+        if (r[1].ud[0] == 0)
+        {
+            r[4] = r[20];
+            r[20].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x195ee4)) // GetStackInt
+                return;
+        L195ee4:
+            r[17] = r[2];
+        }
         r[1].ud[0] = sd(r[19].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L195f04;
-        r[4] = r[20];
-        if (call.callGuest(8, 0x18a350, 0x195f00)) // GetStackInt
-            return;
-    L195f00:
-        r[18] = r[2];
-    L195f04:
+        if (r[1].ud[0] == 0)
+        {
+            r[4] = r[20];
+            if (call.callGuest(8, 0x18a350, 0x195f00)) // GetStackInt
+                return;
+        L195f00:
+            r[18] = r[2];
+        }
         r[4] = r[16];
         r[5] = r[17];
         r[6] = r[18];
@@ -10080,11 +10242,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[16] = r[2];
         r[2] = {};
         r[1].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L195f84;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a350, 0x195f84)) // GetStackInt
-            return;
+        if (r[1].ud[0] == 0)
+        {
+            r[4] = r[18];
+            if (call.callGuest(8, 0x18a350, 0x195f84)) // GetStackInt
+                return;
+        }
     L195f84:
         r[4] = r[16];
         r[5] = r[2];
@@ -10225,56 +10388,59 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L1960b4:
         r[17] = r[2];
         r[2].ud[0] = sd(r[18].ud[0]) < 4 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L19613c;
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x18b5f0, 0x1960d4)) // GetPosition
-            return;
-    L1960d4:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x18);
-        r[2].ud[0] = 0xffffffffbf800000ull;
-        f[12] = r[2].uw[0];
-        f[13] = f[12];
-        r[2].ud[0] = sd(r[18].ud[0]) < 5 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L196108;
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x196104)) // GetStackFloat
-            return;
-    L196104:
-        f[12] = f[0];
-    L196108:
-        r[2].ud[0] = sd(r[18].ud[0]) < 6 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L196124;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a3a0, 0x196120)) // GetStackFloat
-            return;
-    L196120:
-        f[13] = f[0];
-    L196124:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x15a820, 0x196134)) // SndSePlay
-            return;
-    L196134:
-        goto L19616c;
-    L19613c:
-        r[2].ud[0] = sx(0xffffffff);
-        r[3].ud[0] = 2;
-        if (r[18].ud[0] != r[3].ud[0])
-            goto L196158;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x18a350, 0x196158)) // GetStackInt
-            return;
-    L196158:
-        r[4] = r[17];
-        r[5] = r[2];
-        r[6] = {};
-        if (call.callGuest(8, 0x15a6b0, 0x19616c)) // SndSePlay
-            return;
+        if (r[2].ud[0] == 0)
+        {
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x18b5f0, 0x1960d4)) // GetPosition
+                return;
+        L1960d4:
+            r[16].ud[0] = sx(r[16].uw[0] + 0x18);
+            r[2].ud[0] = 0xffffffffbf800000ull;
+            f[12] = r[2].uw[0];
+            f[13] = f[12];
+            r[2].ud[0] = sd(r[18].ud[0]) < 5 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                r[4] = r[16];
+                r[16].ud[0] = sx(r[4].uw[0] + 0x8);
+                if (call.callGuest(8, 0x18a3a0, 0x196104)) // GetStackFloat
+                    return;
+            L196104:
+                f[12] = f[0];
+            }
+            r[2].ud[0] = sd(r[18].ud[0]) < 6 ? 1 : 0;
+            if (r[2].ud[0] == 0)
+            {
+                r[4] = r[16];
+                if (call.callGuest(8, 0x18a3a0, 0x196120)) // GetStackFloat
+                    return;
+            L196120:
+                f[13] = f[0];
+            }
+            r[4] = r[17];
+            r[5].ud[0] = sx(call.sp() + 0x40);
+            if (call.callGuest(8, 0x15a820, 0x196134)) // SndSePlay
+                return;
+        L196134:
+        }
+        else
+        {
+            r[2].ud[0] = sx(0xffffffff);
+            r[3].ud[0] = 2;
+            if (r[18].ud[0] == r[3].ud[0])
+            {
+                r[4] = r[16];
+                if (call.callGuest(8, 0x18a350, 0x196158)) // GetStackInt
+                    return;
+            }
+        L196158:
+            r[4] = r[17];
+            r[5] = r[2];
+            r[6] = {};
+            if (call.callGuest(8, 0x15a6b0, 0x19616c)) // SndSePlay
+                return;
+        }
     L19616c:
         r[2].ud[0] = 1;
         goto out;
@@ -10366,11 +10532,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[16] = r[2];
         r[2].ud[0] = sx(0xffffffff);
         r[3].ud[0] = sd(r[17].ud[0]) < 2 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1962c4;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a350, 0x1962c4)) // GetStackInt
-            return;
+        if (r[3].ud[0] == 0)
+        {
+            r[4] = r[18];
+            if (call.callGuest(8, 0x18a350, 0x1962c4)) // GetStackInt
+                return;
+        }
     L1962c4:
         r[4] = r[16];
         r[5] = r[2];
@@ -10446,24 +10613,24 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 0x43fa0000;
         f[13] = r[2].uw[0];
         r[2].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L19639c;
-        r[4] = r[18];
-        r[18].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a3a0, 0x196398)) // GetStackFloat
-            return;
-    L196398:
-        f[12] = f[0];
-    L19639c:
+        if (r[2].ud[0] == 0)
+        {
+            r[4] = r[18];
+            r[18].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a3a0, 0x196398)) // GetStackFloat
+                return;
+        L196398:
+            f[12] = f[0];
+        }
         r[2].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L1963b8;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a3a0, 0x1963b4)) // GetStackFloat
-            return;
-    L1963b4:
-        f[13] = f[0];
-    L1963b8:
+        if (r[2].ud[0] == 0)
+        {
+            r[4] = r[18];
+            if (call.callGuest(8, 0x18a3a0, 0x1963b4)) // GetStackFloat
+                return;
+        L1963b4:
+            f[13] = f[0];
+        }
         r[4].ud[0] = sx(call.sp() + 0x58);
         r[5].ud[0] = sx(call.sp() + 0x5c);
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -10507,12 +10674,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(edEventInfo(call.ram).soundOffCount);
         r[1].ud[0] = sd(r[2].ud[0]) < 11 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L196448;
-        r[2].ud[0] = 0xa;
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).soundOffCount = r[2].uw[0];
-    L196448:
+        if (r[1].ud[0] == 0)
+        {
+            r[2].ud[0] = 0xa;
+            r[1].ud[0] = 0x1d40000;
+            edEventInfo(call.ram).soundOffCount = r[2].uw[0];
+        }
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).soundOffCount);
         if (call.callGuest(8, 0x177760, 0x196458)) // EdSetSoundOffCount
@@ -10544,12 +10711,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a350, 0x196490)) // GetStackInt
             return;
     L196490:
-        if (sd(r[2].ud[0]) < 0)
-            goto L1964a4;
-        r[3].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1964b0;
-    L1964a4:
+        if (sd(r[2].ud[0]) >= 0)
+        {
+            r[3].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
+            if (r[3].ud[0] != 0)
+                goto L1964b0;
+        }
         r[2] = {};
         goto L196500;
     L1964b0:
@@ -10602,12 +10769,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a350, 0x196538)) // GetStackInt
             return;
     L196538:
-        if (sd(r[2].ud[0]) < 0)
-            goto L19654c;
-        r[3].ud[0] = sd(r[2].ud[0]) < 8 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L196558;
-    L19654c:
+        if (sd(r[2].ud[0]) >= 0)
+        {
+            r[3].ud[0] = sd(r[2].ud[0]) < 8 ? 1 : 0;
+            if (r[3].ud[0] != 0)
+                goto L196558;
+        }
         r[2] = {};
         goto L19657c;
     L196558:
@@ -10644,12 +10811,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x18a350, 0x1965a8)) // GetStackInt
             return;
     L1965a8:
-        if (sd(r[2].ud[0]) < 0)
-            goto L1965bc;
-        r[3].ud[0] = sd(r[2].ud[0]) < 8 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1965c8;
-    L1965bc:
+        if (sd(r[2].ud[0]) >= 0)
+        {
+            r[3].ud[0] = sd(r[2].ud[0]) < 8 ? 1 : 0;
+            if (r[3].ud[0] != 0)
+                goto L1965c8;
+        }
         r[2] = {};
         goto L1965ec;
     L1965c8:
@@ -10715,52 +10882,53 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         call.open(0x250, saves);
         r[18] = r[5];
         r[1].ud[0] = sd(r[18].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L196664;
-        r[2] = {};
-        goto L1966e0;
-    L196664:
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x196670)) // GetStackInt
-            return;
-    L196670:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x18b210, 0x19667c)) // GetChara
-            return;
-    L19667c:
-        r[16] = r[2];
-        r[17] = {};
-        goto L1966ac;
-    L19668c:
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x18a350, 0x19669c)) // GetStackInt
-            return;
-    L19669c:
-        r[3].ud[0] = sx(r[17].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + call.sp());
-        word(call, r[3].uw[0] + 0x50) = r[2].uw[0];
-        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-    L1966ac:
-        r[2].ud[0] = sx(r[18].uw[0] - 0x1);
-        r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        if (r[1].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x19668c))
-                return;
-            goto L19668c;
+            r[2] = {};
         }
-        r[3].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = sx(r[17].uw[0] << 2);
-        r[2].ud[0] = sx(r[2].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0x50) = r[3].uw[0];
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1682b0, 0x1966dc)) // EBSetMotion
-            return;
-    L1966dc:
-        r[2].ud[0] = 1;
-    L1966e0:
+        else
+        {
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x196670)) // GetStackInt
+                return;
+        L196670:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x18b210, 0x19667c)) // GetChara
+                return;
+        L19667c:
+            r[16] = r[2];
+            r[17] = {};
+            goto L1966ac;
+        L19668c:
+            r[4] = r[19];
+            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
+            if (call.callGuest(8, 0x18a350, 0x19669c)) // GetStackInt
+                return;
+        L19669c:
+            r[3].ud[0] = sx(r[17].uw[0] << 2);
+            r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+            word(call, r[3].uw[0] + 0x50) = r[2].uw[0];
+            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+        L1966ac:
+            r[2].ud[0] = sx(r[18].uw[0] - 0x1);
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x19668c))
+                    return;
+                goto L19668c;
+            }
+            r[3].ud[0] = sx(0xffffffff);
+            r[2].ud[0] = sx(r[17].uw[0] << 2);
+            r[2].ud[0] = sx(r[2].uw[0] + call.sp());
+            word(call, r[2].uw[0] + 0x50) = r[3].uw[0];
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            if (call.callGuest(8, 0x1682b0, 0x1966dc)) // EBSetMotion
+                return;
+        L1966dc:
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x250, saves);
@@ -10797,11 +10965,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[16] = r[2];
         r[2] = {};
         r[3].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L19675c;
-        r[4] = r[18];
-        if (call.callGuest(8, 0x18a350, 0x19675c)) // GetStackInt
-            return;
+        if (r[3].ud[0] == 0)
+        {
+            r[4] = r[18];
+            if (call.callGuest(8, 0x18a350, 0x19675c)) // GetStackInt
+                return;
+        }
     L19675c:
         f[12] = f[20];
         r[4] = r[16];
@@ -11006,11 +11175,11 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L196950:
         r[6] = {};
         r[3].ud[0] = 1;
-        if (r[2].ud[0] != r[3].ud[0])
-            goto L196968;
-        r[2].ud[0] = 0x1d20000;
-        r[6].ud[0] = 0x1d1b360;
-    L196968:
+        if (r[2].ud[0] == r[3].ud[0])
+        {
+            r[2].ud[0] = 0x1d20000;
+            r[6].ud[0] = 0x1d1b360;
+        }
         r[4] = r[16];
         r[5] = r[17];
         if (call.callGuest(8, 0x181480, 0x196978)) // EdLoadMainChara
@@ -11125,33 +11294,34 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[16] = {};
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).ground);
-        if (r[4].ud[0] == 0)
-            goto L196af8;
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[6].ud[0] = sx(call.sp() + 0x30);
-        r[7] = {};
-        if (call.callGuest(8, 0x1a4f50, 0x196abc)) // CEditGround::PickUpPoly
-            return;
-    L196abc:
-        r[16] = r[2];
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29b100;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x104698, 0x196ad4)) // printf
-            return;
-    L196ad4:
-        r[1].ud[0] = sd(r[16].ud[0]) < 1025 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L196af8;
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29b110;
-        if (call.callGuest(8, 0x104698, 0x196af0)) // printf
-            return;
-    L196af0:
-        if (call.checkpoint(32, 0x196af0))
-            return;
-        goto L196af0;
-    L196af8:
+        if (r[4].ud[0] != 0)
+        {
+            r[5].ud[0] = sx(call.sp() + 0x50);
+            r[6].ud[0] = sx(call.sp() + 0x30);
+            r[7] = {};
+            if (call.callGuest(8, 0x1a4f50, 0x196abc)) // CEditGround::PickUpPoly
+                return;
+        L196abc:
+            r[16] = r[2];
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = 0x29b100;
+            r[5] = r[16];
+            if (call.callGuest(8, 0x104698, 0x196ad4)) // printf
+                return;
+        L196ad4:
+            r[1].ud[0] = sd(r[16].ud[0]) < 1025 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                r[2].ud[0] = 0x2a0000;
+                r[4].ud[0] = 0x29b110;
+                if (call.callGuest(8, 0x104698, 0x196af0)) // printf
+                    return;
+            L196af0:
+                if (call.checkpoint(32, 0x196af0))
+                    return;
+                goto L196af0;
+            }
+        }
         r[4].ud[0] = sx(call.sp() + 0x50);
         r[5] = r[16];
         if (call.callGuest(8, 0x1a91e0, 0x196b08)) // FishingSetCPoly
@@ -11190,49 +11360,52 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196b48:
         r[16] = r[2];
-        if (r[16].ud[0] != 0)
-            goto L196b60;
-        r[2] = {};
-        goto L196be4;
-    L196b60:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
-        r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x196b78))
-            return;
-    L196b78:
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        if (r[2].ud[0] == 0)
-            goto L196bd4;
-        r[2].ud[0] = 0x270000;
-        r[2].ud[0] = 0x269c40;
-        r[3].ud[0] = sx(call.sp() + 0x30);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29b130;
-        if (call.callGuest(8, 0x128700, 0x196bac)) // CFrame::SearchFrame
-            return;
-    L196bac:
-        if (r[2].ud[0] == 0)
-            goto L196bc8;
-        r[4] = r[2];
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[6].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x128d60, 0x196bc8)) // CFrame::GetWorldPosition
-            return;
-    L196bc8:
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x1a9bf0, 0x196bd4)) // FishLineInit
-            return;
-    L196bd4:
-        r[2].ud[0] = 0xb;
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).result = r[2].uw[0];
-        r[2].ud[0] = 1;
-    L196be4:
+        if (r[16].ud[0] == 0)
+        {
+            r[2] = {};
+        }
+        else
+        {
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x20);
+            r[25].ud[0] = sx(word(call, r[16].uw[0] + 0xa0));
+            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0xa0));
+            if (call.callGuest(8, r[25].uw[0], 0x196b78))
+                return;
+        L196b78:
+            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 0x270000;
+                r[2].ud[0] = 0x269c40;
+                r[3].ud[0] = sx(call.sp() + 0x30);
+                lq(call.ram, r[2].uw[0], &r[2]);
+                sq(call.ram, r[3].uw[0], &r[2]);
+                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+                r[2].ud[0] = 0x2a0000;
+                r[5].ud[0] = 0x29b130;
+                if (call.callGuest(8, 0x128700, 0x196bac)) // CFrame::SearchFrame
+                    return;
+            L196bac:
+                if (r[2].ud[0] != 0)
+                {
+                    r[4] = r[2];
+                    r[5].ud[0] = sx(call.sp() + 0x20);
+                    r[6].ud[0] = sx(call.sp() + 0x30);
+                    if (call.callGuest(8, 0x128d60, 0x196bc8)) // CFrame::GetWorldPosition
+                        return;
+                }
+            L196bc8:
+                r[4].ud[0] = sx(call.sp() + 0x20);
+                if (call.callGuest(8, 0x1a9bf0, 0x196bd4)) // FishLineInit
+                    return;
+            }
+        L196bd4:
+            r[2].ud[0] = 0xb;
+            r[1].ud[0] = 0x1d40000;
+            edEventInfo(call.ram).result = r[2].uw[0];
+            r[2].ud[0] = 1;
+        }
         goto out;
     out:
         call.close(0x40, saves);

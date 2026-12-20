@@ -358,28 +358,28 @@ namespace dc::game
         call.open(0x20, saves);
         r[2].ud[0] = sx(w.charaChangeStart);
         w.charaChangeBuffer = r[2].uw[0];
-        if (r[4].ud[0] == 0)
-            goto next;
-        r[4].ud[0] = sx(w.charaChangeBuffer);
-        if (call.callGuest(8, 0x22bc00, 0x20e8d4)) // MenuCalcBufAlignment
-            return;
-    aligned:
-        w.charaChangeBuffer = r[2].uw[0];
-        r[5].ud[0] = sx(w.charaChangeBuffer);
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x29e138);
-        if (call.callGuest(8, 0x22bab0, 0x20e8ec)) // LoadFileBGMenuData
-            return;
-    read:
-        word(call, call.sp() + 0x1c) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0x1c));
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(w.charaChangeBuffer);
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x10);
-        w.charaChangeBuffer = r[2].uw[0];
-    next:
+        if (r[4].ud[0] != 0)
+        {
+            r[4].ud[0] = sx(w.charaChangeBuffer);
+            if (call.callGuest(8, 0x22bc00, 0x20e8d4)) // MenuCalcBufAlignment
+                return;
+        aligned:
+            w.charaChangeBuffer = r[2].uw[0];
+            r[5].ud[0] = sx(w.charaChangeBuffer);
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = sx(0x29e138);
+            if (call.callGuest(8, 0x22bab0, 0x20e8ec)) // LoadFileBGMenuData
+                return;
+        read:
+            word(call, call.sp() + 0x1c) = r[2].uw[0];
+            r[2].ud[0] = sx(word(call, call.sp() + 0x1c));
+            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
+            r[3].ud[0] = sx(r[2].uw[0] << 4);
+            r[2].ud[0] = sx(w.charaChangeBuffer);
+            r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] + 0x10);
+            w.charaChangeBuffer = r[2].uw[0];
+        }
         r[2].ud[0] = sx(w.charaChangeBuffer);
         w.charaChangeVoice = r[2].uw[0];
         r[4].ud[0] = sx(w.charaChangeVoice);
@@ -724,39 +724,41 @@ namespace dc::game
             r[4].ud[0] = sx(0x29e120);
             if (call.callGuest(8, kPrintf, 0x20e818))
                 return;
-            goto noSave;
         }
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(w.charaChangeChara));
-        r[2].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x4340}));
-        r[2].ud[0] = 0xaa8;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x450c);
-        r[2].ud[0] = sx(r[3].uw[0] << 5);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 3);
-        r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x16}));
-        if (call.callGuest(8, 0x1dba060, 0x20e85c)) // Get_Main_EffectPtr (the dun overlay)
-            return;
-    effect:
-        w.wepEffectPointer = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29ddb0);
-        r[6].ud[0] = sx(w.wepEffectPointer);
-        if (call.callGuest(8, kSprintf, 0x20e878))
-            return;
-    effectNamed:
-        r[5].ud[0] = sx(w.wepEffectBuffer);
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[6].ud[0] = sx(call.sp() + 0xdc);
-        if (call.callGuest(8, kLoad, 0x20e88c))
-            return;
-    effectRead:
-        r[2].ud[0] = 1;
-        goto out;
+        else
+        {
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(w.charaChangeChara));
+            r[2].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x4340}));
+            r[2].ud[0] = 0xaa8;
+            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
+            r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+            r[5].ud[0] = sx(r[2].uw[0] + 0x450c);
+            r[2].ud[0] = sx(r[3].uw[0] << 5);
+            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 3);
+            r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x16}));
+            if (call.callGuest(8, 0x1dba060, 0x20e85c)) // Get_Main_EffectPtr (the dun overlay)
+                return;
+        effect:
+            w.wepEffectPointer = r[2].uw[0];
+            r[4].ud[0] = sx(call.sp() + 0xb0);
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = sx(0x29ddb0);
+            r[6].ud[0] = sx(w.wepEffectPointer);
+            if (call.callGuest(8, kSprintf, 0x20e878))
+                return;
+        effectNamed:
+            r[5].ud[0] = sx(w.wepEffectBuffer);
+            r[4].ud[0] = sx(call.sp() + 0xb0);
+            r[6].ud[0] = sx(call.sp() + 0xdc);
+            if (call.callGuest(8, kLoad, 0x20e88c))
+                return;
+        effectRead:
+            r[2].ud[0] = 1;
+            goto out;
+        }
     noSave:
         r[2].ud[0] = sx(0xffffffffu);
     out:

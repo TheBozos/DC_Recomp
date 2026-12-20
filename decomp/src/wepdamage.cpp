@@ -525,34 +525,35 @@ namespace dc::game
                     goto repair;
             }
         }
-        if (sd(r[22].ud[0]) <= 0)
-            goto repair;
-        twelfth(static_cast<uint32_t>(w.weaponSelectRepairFrame));
-        if (call.callGuest(8, kSinf, 0x1fc4a4))
-            return;
-    sine:
-        r[2].ud[0] = second ? 0x42200000 : 0x42480000;
-        f[1] = r[2].uw[0]; // 40.0f or 50.0f
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, kFptosi, second ? 0x1fc688 : 0x1fc4bc))
-            return;
-    truncated:
-        r[4] = r[2];
-        if (call.callGuest(8, kAbs, second ? 0x1fc694 : 0x1fc4c8))
-            return;
-    pulsed:
-        if (second)
+        if (sd(r[22].ud[0]) > 0)
         {
-            r[18].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            goto nextLine;
+            twelfth(static_cast<uint32_t>(w.weaponSelectRepairFrame));
+            if (call.callGuest(8, kSinf, 0x1fc4a4))
+                return;
+        sine:
+            r[2].ud[0] = second ? 0x42200000 : 0x42480000;
+            f[1] = r[2].uw[0]; // 40.0f or 50.0f
+            f[12] = bozo::fmul(call.ctx, f[1], f[0]);
+            if (call.callGuest(8, kFptosi, second ? 0x1fc688 : 0x1fc4bc))
+                return;
+        truncated:
+            r[4] = r[2];
+            if (call.callGuest(8, kAbs, second ? 0x1fc694 : 0x1fc4c8))
+                return;
+        pulsed:
+            if (second)
+            {
+                r[18].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
+                goto nextLine;
+            }
+            r[18].ud[0] = sx(r[2].uw[0] + 0x78);
+            r[2].ud[0] = sx(static_cast<uint32_t>(w.weaponSelectRepairFrame) + 1);
+            w.weaponSelectRepairFrame = static_cast<int32_t>(r[2].uw[0]);
+            r[2].ud[0] = sx(static_cast<uint32_t>(w.weaponSelectRepairFrame));
+            r[1].ud[0] = sd(r[2].ud[0]) < kWrap ? 1 : 0;
+            if (r[1].ud[0] == 0)
+                w.weaponSelectRepairFrame = 0;
         }
-        r[18].ud[0] = sx(r[2].uw[0] + 0x78);
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.weaponSelectRepairFrame) + 1);
-        w.weaponSelectRepairFrame = static_cast<int32_t>(r[2].uw[0]);
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.weaponSelectRepairFrame));
-        r[1].ud[0] = sd(r[2].ud[0]) < kWrap ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            w.weaponSelectRepairFrame = 0;
     repair:
         r[2].ud[0] = sx(r[17].uw[0] + 0x4f);
         rect(0x120, r[16].uw[0], r[2].uw[0], 0x60, 0x1f);
@@ -586,39 +587,41 @@ namespace dc::game
         r[4].ud[0] = sx(1u << (r[16].uw[0] & 31));
         r[3].ud[0] = sx(local(0xac));
         r[3].ud[0] &= r[4].ud[0];
-        if (r[3].ud[0] == 0)
-            goto lineSkipped;
-        if (tinted(0xc0, 0x1fc5ec))
-            return;
-    lineDrawn:
-        r[3].ud[0] = sx(word(call, r[17].uw[0]) + 0x1a);
-        word(call, r[17].uw[0]) = r[3].uw[0];
-    lineSkipped:
+        if (r[3].ud[0] != 0)
+        {
+            if (tinted(0xc0, 0x1fc5ec))
+                return;
+        lineDrawn:
+            r[3].ud[0] = sx(word(call, r[17].uw[0]) + 0x1a);
+            word(call, r[17].uw[0]) = r[3].uw[0];
+        }
         r[3].ud[0] = sx(word(call, r[20].uw[0]) + 0x20);
         word(call, r[20].uw[0]) = r[3].uw[0];
         r[3].ud[0] = 2;
-        if (r[16].ud[0] != r[3].ud[0])
-            goto nextLine;
-        r[2].ud[0] = sx(word(call, r[20].uw[0]) + 0x20);
-        word(call, r[20].uw[0]) = r[2].uw[0];
-        local(0x15c) = 0;
-        r[4] = r[19];
-        r[5].ud[0] = sx(call.sp() + 0x15c);
-        if (call.callGuest(8, 0x20ce70, 0x1fc630)) // WeaponStatusBuildUp
-            return;
-    builtUp:
-        r[4] = r[19];
-        if (call.callGuest(8, 0x231fd0, 0x1fc63c)) // GetNowWeaponAttachNum
-            return;
-    attachments:
-        r[3].ud[0] = sx(local(0x15c));
-        if (sd(r[3].ud[0]) <= 0 || r[2].ud[0] != 0)
-            goto nextLine;
-        twelfth(static_cast<uint32_t>(w.weaponSelectBuildFrame));
-        second = true;
-        if (call.callGuest(8, kSinf, 0x1fc670))
-            return;
-        goto sine;
+        if (r[16].ud[0] == r[3].ud[0])
+        {
+            r[2].ud[0] = sx(word(call, r[20].uw[0]) + 0x20);
+            word(call, r[20].uw[0]) = r[2].uw[0];
+            local(0x15c) = 0;
+            r[4] = r[19];
+            r[5].ud[0] = sx(call.sp() + 0x15c);
+            if (call.callGuest(8, 0x20ce70, 0x1fc630)) // WeaponStatusBuildUp
+                return;
+        builtUp:
+            r[4] = r[19];
+            if (call.callGuest(8, 0x231fd0, 0x1fc63c)) // GetNowWeaponAttachNum
+                return;
+        attachments:
+            r[3].ud[0] = sx(local(0x15c));
+            if (!(sd(r[3].ud[0]) <= 0 || r[2].ud[0] != 0))
+            {
+                twelfth(static_cast<uint32_t>(w.weaponSelectBuildFrame));
+                second = true;
+                if (call.callGuest(8, kSinf, 0x1fc670))
+                    return;
+                goto sine;
+            }
+        }
     nextLine:
         r[16].ud[0] = sx(r[16].uw[0] + 1);
     lines:
@@ -714,33 +717,34 @@ namespace dc::game
         r[18].ud[0] = sx(r[2].uw[0] + 0x450c);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
         r[2].ud[0] = 0x10c;
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1b5e3c;
-        r[4].ud[0] = sx(world().saveDataPtr);
-        r[5].ud[0] = 0x30;
-        if (call.callGuest(8, 0x158200, 0x1b5e28)) // CSaveData::GetGameFlag
-            return;
-    L1b5e28:
-        if (r[2].ud[0] != 0)
-            goto L1b5e3c;
-        r[2] = {};
-        goto L1b62d4;
-    L1b5e3c:
+        if (r[3].ud[0] == r[2].ud[0])
+        {
+            r[4].ud[0] = sx(world().saveDataPtr);
+            r[5].ud[0] = 0x30;
+            if (call.callGuest(8, 0x158200, 0x1b5e28)) // CSaveData::GetGameFlag
+                return;
+        L1b5e28:
+            if (r[2].ud[0] == 0)
+            {
+                r[2] = {};
+                goto L1b62d4;
+            }
+        }
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xee)));
         r[2].ud[0] = r[3].ud[0] & 0x200;
-        if (r[2].ud[0] == 0)
-            goto L1b5e5c;
-        r[2].ud[0] = 0x3f000000;
-        f[0] = r[2].uw[0];
-        f[21] = bozo::fmul(call.ctx, f[21], f[0]);
-    L1b5e5c:
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x3f000000;
+            f[0] = r[2].uw[0];
+            f[21] = bozo::fmul(call.ctx, f[21], f[0]);
+        }
         r[2].ud[0] = r[3].ud[0] & 0x100;
-        if (r[2].ud[0] == 0)
-            goto L1b5e78;
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[21] = bozo::fmul(call.ctx, f[21], f[0]);
-    L1b5e78:
+        if (r[2].ud[0] != 0)
+        {
+            r[2].ud[0] = 0x40000000;
+            f[0] = r[2].uw[0];
+            f[21] = bozo::fmul(call.ctx, f[21], f[0]);
+        }
         r[2].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = sx(r[2].uw[0] + call.sp());
         r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
@@ -753,301 +757,305 @@ namespace dc::game
         r[2].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
-        if (r[17].ud[0] != r[2].ud[0])
-            goto L1b5ebc;
-        r[2] = {};
-        goto L1b62d4;
-    L1b5ebc:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half06, call.ram, r[2].uw[0])));
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpWord(call, -0x7bec);
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x3fc00000;
-        f[0] = r[2].uw[0];
-        f[2] = bozo::fsub(call.ctx, f[0], f[1]);
-        f[20] = word(call, r[18].uw[0] + 0x10);
-        f[2] = bozo::fmul(call.ctx, f[2], f[21]);
-        f[0] = r[20].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpWord(call, -0x7f80);
-        f[0] = bozo::fmul(call.ctx, f[0], f[1]);
-        f[2] = bozo::fadd(call.ctx, f[2], f[0]);
-        f[1] = bozo::fsub(call.ctx, f[20], f[2]);
-        word(call, r[18].uw[0] + 0x10) = f[1];
-        f[0] = 0;
+        if (r[17].ud[0] == r[2].ud[0])
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b5f98;
+            r[2] = {};
         }
-        r[4].ud[0] = sx(world().dunStatus);
-        r[5].ud[0] = 0xb7;
-        if (call.callGuest(8, 0x1be460, 0x1b5f38)) // CDngStatusData::CheckActItemSlot
-            return;
-    L1b5f38:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] == r[3].ud[0])
-            goto L1b5f98;
-        r[4].ud[0] = sx(r[2].uw[0] + 0x1);
-        if (call.callGuest(8, 0x1dbf9d0, 0x1b5f50)) // DelActiveItem
-            return;
-    L1b5f50:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
-        f[0] = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(f[0]);
-        word(call, r[18].uw[0] + 0x10) = f[0];
-        r[2].ud[0] = 0xbc;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).messageId = r[2].uw[0];
-        r[2].ud[0] = 0xf0;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).altWindow = 0;
-        r[4].ud[0] = 0x18;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6] = {};
-        if (call.callGuest(8, 0x15a6b0, 0x1b5f98)) // SndSePlay
-            return;
-    L1b5f98:
-        f[1] = word(call, r[18].uw[0] + 0x10);
-        f[0] = 0;
+        else
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b61d8;
-        }
-        word(call, r[18].uw[0] + 0x10) = 0;
-        r[4].ud[0] = 0xe0;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6] = {};
-        if (call.callGuest(8, 0x15a6b0, 0x1b5fcc)) // SndSePlay
-            return;
-    L1b5fcc:
-        r[4].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x4340);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
-        r[2].ud[0] = sx(r[3].uw[0] << 5);
-        r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] << 3);
-        r[4].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
-        r[3].ud[0] = sx(r[17].uw[0] + 0x1);
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1b6074;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
-        if (call.callGuest(8, 0x1d1000, 0x1b600c)) // GetCommonItemDataSystemMsg
-            return;
-    L1b600c:
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemName1 = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
-        r[2].ud[0] = 0xa1;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).messageId = r[2].uw[0];
-        r[2].ud[0] = 0x1e0;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).altWindow = 0;
-        r[4] = r[17];
-        r[5] = r[18];
-        if (call.callGuest(8, 0x232490, 0x1b6050)) // WepDataListToHaveCopy
-            return;
-    L1b6050:
-        r[4].ud[0] = sx(world().nowWeaponHave);
-        if (call.callGuest(8, 0x225aa0, 0x1b605c)) // SetWeaponAttachStatus
-            return;
-    L1b605c:
-        r[2].ud[0] = sx(world().nowWeaponHave);
-        DC_FIELD(WeaponHave, word10, call.ram, r[2].uw[0]) = 0;
-        word(call, r[18].uw[0] + 0x10) = 0;
-        r[2].ud[0] = 1;
-        goto L1b62d4;
-    L1b6074:
-        r[2].ud[0] = r[2].ud[0] << 48;
-        r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0]) >> 48);
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1b61d8;
-        r[19].ud[0] = sx(r[4].uw[0] + 0x450c);
-        r[4] = {};
-        goto L1b61cc;
-    L1b6094:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
-        if (r[3].ud[0] != r[17].ud[0])
-            goto L1b6124;
-        byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-        r[4].ud[0] = sx(world().nowWeaponHave);
-        if (call.callGuest(8, 0x225aa0, 0x1b60b0)) // SetWeaponAttachStatus
-            return;
-    L1b60b0:
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
-        if (call.callGuest(8, 0x1d1000, 0x1b60bc)) // GetCommonItemDataSystemMsg
-            return;
-    L1b60bc:
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemName1 = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
-        if (call.callGuest(8, 0x1d1000, 0x1b60dc)) // GetCommonItemDataSystemMsg
-            return;
-    L1b60dc:
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemName2 = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemValue2 = r[2].uw[0];
-        r[2].ud[0] = 0xa0;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).messageId = r[2].uw[0];
-        r[2].ud[0] = 0x1e0;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).altWindow = 0;
-        r[2].ud[0] = sx(0xffffffff);
-        half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = 1;
-        goto L1b62d4;
-    L1b6124:
-        r[2].ud[0] = sx(r[17].uw[0] + 0x1);
-        if (r[3].ud[0] != r[2].ud[0])
-            goto L1b61c4;
-        byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-        r[4].ud[0] = sx(world().nowWeaponHave);
-        if (call.callGuest(8, 0x225aa0, 0x1b6140)) // SetWeaponAttachStatus
-            return;
-    L1b6140:
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
-        if (call.callGuest(8, 0x1d1000, 0x1b614c)) // GetCommonItemDataSystemMsg
-            return;
-    L1b614c:
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemName1 = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
-        if (call.callGuest(8, 0x1d1000, 0x1b616c)) // GetCommonItemDataSystemMsg
-            return;
-    L1b616c:
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemName2 = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemValue2 = r[2].uw[0];
-        r[2].ud[0] = 0xa0;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).messageId = r[2].uw[0];
-        r[2].ud[0] = 0x1e0;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).altWindow = 0;
-        r[2].ud[0] = 3;
-        if (r[16].ud[0] != r[2].ud[0])
-            goto L1b61b0;
-        byte(call, r[19].uw[0] + 0x16) = static_cast<uint8_t>(0);
-    L1b61b0:
-        r[2].ud[0] = sx(0xffffffff);
-        half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = 2;
-        goto L1b62d4;
-    L1b61c4:
-        r[19].ud[0] = sx(r[19].uw[0] + 0xf8);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-    L1b61cc:
-        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x1b6094))
+            r[2].ud[0] = sx(world().nowWeaponHave);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half06, call.ram, r[2].uw[0])));
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            f[0] = gpWord(call, -0x7bec);
+            f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+            r[2].ud[0] = 0x3fc00000;
+            f[0] = r[2].uw[0];
+            f[2] = bozo::fsub(call.ctx, f[0], f[1]);
+            f[20] = word(call, r[18].uw[0] + 0x10);
+            f[2] = bozo::fmul(call.ctx, f[2], f[21]);
+            f[0] = r[20].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            f[0] = gpWord(call, -0x7f80);
+            f[0] = bozo::fmul(call.ctx, f[0], f[1]);
+            f[2] = bozo::fadd(call.ctx, f[2], f[0]);
+            f[1] = bozo::fsub(call.ctx, f[20], f[2]);
+            word(call, r[18].uw[0] + 0x10) = f[1];
+            f[0] = 0;
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L1b5f98;
+            }
+            r[4].ud[0] = sx(world().dunStatus);
+            r[5].ud[0] = 0xb7;
+            if (call.callGuest(8, 0x1be460, 0x1b5f38)) // CDngStatusData::CheckActItemSlot
                 return;
-            goto L1b6094;
+        L1b5f38:
+            r[3].ud[0] = sx(0xffffffff);
+            if (r[2].ud[0] != r[3].ud[0])
+            {
+                r[4].ud[0] = sx(r[2].uw[0] + 0x1);
+                if (call.callGuest(8, 0x1dbf9d0, 0x1b5f50)) // DelActiveItem
+                    return;
+            L1b5f50:
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
+                f[0] = r[2].uw[0];
+                f[0] = bozo::ps2f::fromInt(f[0]);
+                word(call, r[18].uw[0] + 0x10) = f[0];
+                r[2].ud[0] = 0xbc;
+                r[1].ud[0] = 0x1ea0000;
+                dngMessMan(call.ram).messageId = r[2].uw[0];
+                r[2].ud[0] = 0xf0;
+                r[1].ud[0] = 0x1ea0000;
+                dngMessMan(call.ram).framesLeft = r[2].uw[0];
+                r[1].ud[0] = 0x1ea0000;
+                dngMessMan(call.ram).altWindow = 0;
+                r[4].ud[0] = 0x18;
+                r[5].ud[0] = sx(0xffffffff);
+                r[6] = {};
+                if (call.callGuest(8, 0x15a6b0, 0x1b5f98)) // SndSePlay
+                    return;
+            }
+        L1b5f98:
+            f[1] = word(call, r[18].uw[0] + 0x10);
+            f[0] = 0;
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L1b61d8;
+            }
+            word(call, r[18].uw[0] + 0x10) = 0;
+            r[4].ud[0] = 0xe0;
+            r[5].ud[0] = sx(0xffffffff);
+            r[6] = {};
+            if (call.callGuest(8, 0x15a6b0, 0x1b5fcc)) // SndSePlay
+                return;
+        L1b5fcc:
+            r[4].ud[0] = sx(world().dunStatus);
+            r[2].ud[0] = sx(r[16].uw[0] + r[4].uw[0]);
+            r[5].ud[0] = sx(r[2].uw[0] + 0x4340);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
+            r[2].ud[0] = sx(r[3].uw[0] << 5);
+            r[2].ud[0] = sx(r[2].uw[0] - r[3].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] << 3);
+            r[4].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
+            r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+            r[3].ud[0] = sx(r[17].uw[0] + 0x1);
+            if (r[3].ud[0] == r[2].ud[0])
+            {
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+                if (call.callGuest(8, 0x1d1000, 0x1b600c)) // GetCommonItemDataSystemMsg
+                    return;
+            L1b600c:
+                r[1].ud[0] = 0x1ea0000;
+                dngMessMan(call.ram).itemName1 = r[2].uw[0];
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+                r[1].ud[0] = 0x1ea0000;
+                dngMessMan(call.ram).itemValue1 = r[2].uw[0];
+                r[2].ud[0] = 0xa1;
+                r[1].ud[0] = 0x1ea0000;
+                dngMessMan(call.ram).messageId = r[2].uw[0];
+                r[2].ud[0] = 0x1e0;
+                r[1].ud[0] = 0x1ea0000;
+                dngMessMan(call.ram).framesLeft = r[2].uw[0];
+                r[1].ud[0] = 0x1ea0000;
+                dngMessMan(call.ram).altWindow = 0;
+                r[4] = r[17];
+                r[5] = r[18];
+                if (call.callGuest(8, 0x232490, 0x1b6050)) // WepDataListToHaveCopy
+                    return;
+            L1b6050:
+                r[4].ud[0] = sx(world().nowWeaponHave);
+                if (call.callGuest(8, 0x225aa0, 0x1b605c)) // SetWeaponAttachStatus
+                    return;
+            L1b605c:
+                r[2].ud[0] = sx(world().nowWeaponHave);
+                DC_FIELD(WeaponHave, word10, call.ram, r[2].uw[0]) = 0;
+                word(call, r[18].uw[0] + 0x10) = 0;
+                r[2].ud[0] = 1;
+                goto L1b62d4;
+            }
+            r[2].ud[0] = r[2].ud[0] << 48;
+            r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0]) >> 48);
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                r[19].ud[0] = sx(r[4].uw[0] + 0x450c);
+                r[4] = {};
+                goto L1b61cc;
+            L1b6094:
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                if (r[3].ud[0] == r[17].ud[0])
+                {
+                    byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+                    r[4].ud[0] = sx(world().nowWeaponHave);
+                    if (call.callGuest(8, 0x225aa0, 0x1b60b0)) // SetWeaponAttachStatus
+                        return;
+                L1b60b0:
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+                    if (call.callGuest(8, 0x1d1000, 0x1b60bc)) // GetCommonItemDataSystemMsg
+                        return;
+                L1b60bc:
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).itemName1 = r[2].uw[0];
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).itemValue1 = r[2].uw[0];
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                    if (call.callGuest(8, 0x1d1000, 0x1b60dc)) // GetCommonItemDataSystemMsg
+                        return;
+                L1b60dc:
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).itemName2 = r[2].uw[0];
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).itemValue2 = r[2].uw[0];
+                    r[2].ud[0] = 0xa0;
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).messageId = r[2].uw[0];
+                    r[2].ud[0] = 0x1e0;
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).framesLeft = r[2].uw[0];
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).altWindow = 0;
+                    r[2].ud[0] = sx(0xffffffff);
+                    half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                    r[2].ud[0] = 1;
+                    goto L1b62d4;
+                }
+                r[2].ud[0] = sx(r[17].uw[0] + 0x1);
+                if (r[3].ud[0] == r[2].ud[0])
+                {
+                    byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+                    r[4].ud[0] = sx(world().nowWeaponHave);
+                    if (call.callGuest(8, 0x225aa0, 0x1b6140)) // SetWeaponAttachStatus
+                        return;
+                L1b6140:
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+                    if (call.callGuest(8, 0x1d1000, 0x1b614c)) // GetCommonItemDataSystemMsg
+                        return;
+                L1b614c:
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).itemName1 = r[2].uw[0];
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).itemValue1 = r[2].uw[0];
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                    if (call.callGuest(8, 0x1d1000, 0x1b616c)) // GetCommonItemDataSystemMsg
+                        return;
+                L1b616c:
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).itemName2 = r[2].uw[0];
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).itemValue2 = r[2].uw[0];
+                    r[2].ud[0] = 0xa0;
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).messageId = r[2].uw[0];
+                    r[2].ud[0] = 0x1e0;
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).framesLeft = r[2].uw[0];
+                    r[1].ud[0] = 0x1ea0000;
+                    dngMessMan(call.ram).altWindow = 0;
+                    r[2].ud[0] = 3;
+                    if (r[16].ud[0] == r[2].ud[0])
+                    {
+                        byte(call, r[19].uw[0] + 0x16) = static_cast<uint8_t>(0);
+                    }
+                    r[2].ud[0] = sx(0xffffffff);
+                    half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                    r[2].ud[0] = 2;
+                    goto L1b62d4;
+                }
+                r[19].ud[0] = sx(r[19].uw[0] + 0xf8);
+                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
+            L1b61cc:
+                r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
+                if (r[2].ud[0] != 0)
+                {
+                    if (call.checkpoint(32, 0x1b6094))
+                        return;
+                    goto L1b6094;
+                }
+            }
+        L1b61d8:
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            f[0] = gpWord(call, -0x7f80);
+            f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+            {
+                const bool c = bozo::ps2f::le(f[1], f[20]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L1b6254;
+            }
+            f[0] = word(call, r[18].uw[0] + 0x10);
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L1b6254;
+            }
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+            if (call.callGuest(8, 0x1d1000, 0x1b6220)) // GetCommonItemDataSystemMsg
+                return;
+        L1b6220:
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).itemName1 = r[2].uw[0];
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).itemValue1 = r[2].uw[0];
+            r[2].ud[0] = 0x97;
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).messageId = r[2].uw[0];
+            r[2].ud[0] = 0xf0;
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).framesLeft = r[2].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).altWindow = 0;
+        L1b6254:
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
+            f[0] = r[2].uw[0];
+            f[1] = bozo::ps2f::fromInt(f[0]);
+            f[0] = gpWord(call, -0x7b40);
+            f[1] = bozo::fmul(call.ctx, f[0], f[1]);
+            {
+                const bool c = bozo::ps2f::le(f[1], f[20]);
+                call.leaveCondition(c);
+                if (!c)
+                    goto L1b62d0;
+            }
+            f[0] = word(call, r[18].uw[0] + 0x10);
+            {
+                const bool c = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(c);
+                if (c)
+                    goto L1b62d0;
+            }
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+            if (call.callGuest(8, 0x1d1000, 0x1b629c)) // GetCommonItemDataSystemMsg
+                return;
+        L1b629c:
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).itemName1 = r[2].uw[0];
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).itemValue1 = r[2].uw[0];
+            r[2].ud[0] = 0x98;
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).messageId = r[2].uw[0];
+            r[2].ud[0] = 0xf0;
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).framesLeft = r[2].uw[0];
+            r[1].ud[0] = 0x1ea0000;
+            dngMessMan(call.ram).altWindow = 0;
+        L1b62d0:
+            r[2] = {};
         }
-    L1b61d8:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpWord(call, -0x7f80);
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b6254;
-        }
-        f[0] = word(call, r[18].uw[0] + 0x10);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b6254;
-        }
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
-        if (call.callGuest(8, 0x1d1000, 0x1b6220)) // GetCommonItemDataSystemMsg
-            return;
-    L1b6220:
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemName1 = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
-        r[2].ud[0] = 0x97;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).messageId = r[2].uw[0];
-        r[2].ud[0] = 0xf0;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).altWindow = 0;
-    L1b6254:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
-        f[0] = r[2].uw[0];
-        f[1] = bozo::ps2f::fromInt(f[0]);
-        f[0] = gpWord(call, -0x7b40);
-        f[1] = bozo::fmul(call.ctx, f[0], f[1]);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b62d0;
-        }
-        f[0] = word(call, r[18].uw[0] + 0x10);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b62d0;
-        }
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
-        if (call.callGuest(8, 0x1d1000, 0x1b629c)) // GetCommonItemDataSystemMsg
-            return;
-    L1b629c:
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemName1 = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).itemValue1 = r[2].uw[0];
-        r[2].ud[0] = 0x98;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).messageId = r[2].uw[0];
-        r[2].ud[0] = 0xf0;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).framesLeft = r[2].uw[0];
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).altWindow = 0;
-    L1b62d0:
-        r[2] = {};
     L1b62d4:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
@@ -1073,59 +1081,63 @@ namespace dc::game
         r[17] = r[5];
         r[16] = {};
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[4].uw[0])));
-        if (r[2].ud[0] != r[6].ud[0])
-            goto L1fc184;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[18].uw[0])));
-        if (call.callGuest(8, 0x1fbfd0, 0x1fc148)) // EnableWeaponElemNone
-            return;
-    L1fc148:
-        if (r[2].ud[0] == 0)
-            goto L1fc174;
-        r[2].ud[0] = 0xb;
-        r[1].ud[0] = 0x1da0000;
-        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = 9;
-        r[1].ud[0] = 0x1da0000;
-        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
-        r[16].ud[0] = 1;
-        goto L1fc1b8;
-    L1fc174:
-        r[2].ud[0] = 5;
-        DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-        goto L1fc1b8;
-    L1fc184:
-        r[2].ud[0] = sx(r[6].uw[0] + r[17].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
-        if (sd(r[2].ud[0]) <= 0)
-            goto L1fc1a0;
-        DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
-        goto L1fc1b8;
-    L1fc1a0:
-        r[2].ud[0] = 0xb;
-        r[1].ud[0] = 0x1da0000;
-        wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1da0000;
-        wepMenu(call.ram).stepMessage = static_cast<uint8_t>(0);
-        r[16].ud[0] = 1;
+        if (r[2].ud[0] == r[6].ud[0])
+        {
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[18].uw[0])));
+            if (call.callGuest(8, 0x1fbfd0, 0x1fc148)) // EnableWeaponElemNone
+                return;
+        L1fc148:
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 0xb;
+                r[1].ud[0] = 0x1da0000;
+                wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
+                r[2].ud[0] = 9;
+                r[1].ud[0] = 0x1da0000;
+                wepMenu(call.ram).stepMessage = static_cast<uint8_t>(r[2].uw[0]);
+                r[16].ud[0] = 1;
+                goto L1fc1b8;
+            }
+            r[2].ud[0] = 5;
+            DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        }
+        else
+        {
+            r[2].ud[0] = sx(r[6].uw[0] + r[17].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
+            if (sd(r[2].ud[0]) > 0)
+            {
+                DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+                goto L1fc1b8;
+            }
+            r[2].ud[0] = 0xb;
+            r[1].ud[0] = 0x1da0000;
+            wepMenu(call.ram).step = static_cast<uint16_t>(r[2].uw[0]);
+            r[1].ud[0] = 0x1da0000;
+            wepMenu(call.ram).stepMessage = static_cast<uint8_t>(0);
+            r[16].ud[0] = 1;
+        }
     L1fc1b8:
-        if (r[18].ud[0] == 0)
-            goto L1fc1fc;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0])));
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29d8c8;
-        if (call.callGuest(8, 0x104698, 0x1fc1d4)) // printf
-            return;
-    L1fc1d4:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0])));
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1fc1fc;
-        r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29d8e0;
-        if (call.callGuest(8, 0x104698, 0x1fc1fc)) // printf
-            return;
+        if (r[18].ud[0] != 0)
+        {
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0])));
+            r[2].ud[0] = 0x2a0000;
+            r[4].ud[0] = 0x29d8c8;
+            if (call.callGuest(8, 0x104698, 0x1fc1d4)) // printf
+                return;
+        L1fc1d4:
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[18].uw[0])));
+            r[2].ud[0] = 5;
+            if (r[3].ud[0] != r[2].ud[0])
+            {
+                r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
+                r[2].ud[0] = 0x2a0000;
+                r[4].ud[0] = 0x29d8e0;
+                if (call.callGuest(8, 0x104698, 0x1fc1fc)) // printf
+                    return;
+            }
+        }
     L1fc1fc:
         r[2] = r[16];
         goto out;
@@ -1139,24 +1151,25 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, framesLeft, call.ram, r[4].uw[0]));
-        if (sd(r[3].ud[0]) > 0)
-            goto L1b5d88;
-        r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
-        DC_FIELD(CDngMessageMan, messageId, call.ram, r[4].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = 0xf0;
-        DC_FIELD(CDngMessageMan, framesLeft, call.ram, r[4].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = 1;
-        DC_FIELD(CDngMessageMan, altWindow, call.ram, r[4].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]));
-        r[1].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L1b5d88;
-        DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]) = 0;
-    L1b5d88:
+        if (sd(r[3].ud[0]) <= 0)
+        {
+            r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]));
+            r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
+            DC_FIELD(CDngMessageMan, messageId, call.ram, r[4].uw[0]) = r[3].uw[0];
+            r[3].ud[0] = 0xf0;
+            DC_FIELD(CDngMessageMan, framesLeft, call.ram, r[4].uw[0]) = r[3].uw[0];
+            r[3].ud[0] = 1;
+            DC_FIELD(CDngMessageMan, altWindow, call.ram, r[4].uw[0]) = r[3].uw[0];
+            r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]));
+            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
+            DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]) = r[3].uw[0];
+            r[3].ud[0] = sx(DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]));
+            r[1].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
+            if (r[1].ud[0] == 0)
+            {
+                DC_FIELD(CDngMessageMan, steevMesIndex, call.ram, r[4].uw[0]) = 0;
+            }
+        }
         return;
     }
 }

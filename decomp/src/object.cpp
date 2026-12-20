@@ -289,15 +289,16 @@ namespace dc::game
     DC_ROUTINE(0x1570c0, "SetFrame__12CObjectFrameFP9CFrameVu1i", leaf, v0)
     {
         auto &r = call.ctx->r;
-        if (sd(r[6].ud[0]) < 0)
-            goto L1570e0;
-        r[1].ud[0] = sd(r[6].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L1570e0;
-        r[3].ud[0] = sx(r[6].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        word(call, r[3].uw[0] + 0xb0) = r[5].uw[0];
-    L1570e0:
+        if (sd(r[6].ud[0]) >= 0)
+        {
+            r[1].ud[0] = sd(r[6].ud[0]) < 4 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[3].ud[0] = sx(r[6].uw[0] << 2);
+                r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
+                word(call, r[3].uw[0] + 0xb0) = r[5].uw[0];
+            }
+        }
         return;
     }
 
@@ -317,34 +318,35 @@ namespace dc::game
         r[19] = r[4];
         r[18] = r[5];
         r[17] = r[6];
-        if (r[18].ud[0] == 0)
-            goto L157164;
-        r[16] = {};
-        goto L157158;
-    L157128:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
-        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
-        if (r[4].ud[0] == 0)
-            goto L157154;
-        r[5] = r[18];
-        if (call.callGuest(8, 0x128700, 0x157148)) // CFrame::SearchFrame
-            return;
-    L157148:
-        if (r[2].ud[0] == 0)
-            goto L157154;
-        half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[17].uw[0]);
-    L157154:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L157158:
-        r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        if (r[18].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x157128))
-                return;
-            goto L157128;
+            r[16] = {};
+            goto L157158;
+        L157128:
+            r[3].ud[0] = sx(r[16].uw[0] << 2);
+            r[3].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
+            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
+            if (r[4].ud[0] != 0)
+            {
+                r[5] = r[18];
+                if (call.callGuest(8, 0x128700, 0x157148)) // CFrame::SearchFrame
+                    return;
+            L157148:
+                if (r[2].ud[0] != 0)
+                {
+                    half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[17].uw[0]);
+                }
+            }
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        L157158:
+            r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+            if (r[3].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x157128))
+                    return;
+                goto L157128;
+            }
         }
-    L157164:
         goto out;
     out:
         call.close(0x50, saves);
@@ -368,32 +370,34 @@ namespace dc::game
         call.open(0x20, saves);
         r[16] = r[4];
         r[3].ud[0] = sx(DC_FIELD(CObjectFrame, visible, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] == 0)
-            goto L157200;
-        r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[16].uw[0]));
-        if (r[4].ud[0] == 0)
-            goto L157200;
-        r[5].ud[0] = sx(r[16].uw[0] + 0x10);
-        if (call.callGuest(8, 0x127ee0, 0x1571c4)) // CFrame::SetPosition
-            return;
-    L1571c4:
-        r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[16].uw[0]));
-        f[12] = DC_FIELD(CObjectFrame, rotX, call.ram, r[16].uw[0]);
-        f[13] = DC_FIELD(CObjectFrame, rotY, call.ram, r[16].uw[0]);
-        f[14] = DC_FIELD(CObjectFrame, rotZ, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x128dc0, 0x1571dc)) // CFrame::SetRotation
-            return;
-    L1571dc:
-        r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[16].uw[0]));
-        f[12] = DC_FIELD(CObjectFrame, scaleX, call.ram, r[16].uw[0]);
-        f[13] = DC_FIELD(CObjectFrame, scaleY, call.ram, r[16].uw[0]);
-        f[14] = DC_FIELD(CObjectFrame, scaleZ, call.ram, r[16].uw[0]);
-        if (call.callGuest(8, 0x127f50, 0x1571f4)) // CFrame::SetScale
-            return;
-    L1571f4:
-        r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[16].uw[0]));
-        if (call.callGuest(8, 0x12ed80, 0x157200)) // MGDraw
-            return;
+        if (r[3].ud[0] != 0)
+        {
+            r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[16].uw[0]));
+            if (r[4].ud[0] != 0)
+            {
+                r[5].ud[0] = sx(r[16].uw[0] + 0x10);
+                if (call.callGuest(8, 0x127ee0, 0x1571c4)) // CFrame::SetPosition
+                    return;
+            L1571c4:
+                r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[16].uw[0]));
+                f[12] = DC_FIELD(CObjectFrame, rotX, call.ram, r[16].uw[0]);
+                f[13] = DC_FIELD(CObjectFrame, rotY, call.ram, r[16].uw[0]);
+                f[14] = DC_FIELD(CObjectFrame, rotZ, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x128dc0, 0x1571dc)) // CFrame::SetRotation
+                    return;
+            L1571dc:
+                r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[16].uw[0]));
+                f[12] = DC_FIELD(CObjectFrame, scaleX, call.ram, r[16].uw[0]);
+                f[13] = DC_FIELD(CObjectFrame, scaleY, call.ram, r[16].uw[0]);
+                f[14] = DC_FIELD(CObjectFrame, scaleZ, call.ram, r[16].uw[0]);
+                if (call.callGuest(8, 0x127f50, 0x1571f4)) // CFrame::SetScale
+                    return;
+            L1571f4:
+                r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[16].uw[0]));
+                if (call.callGuest(8, 0x12ed80, 0x157200)) // MGDraw
+                    return;
+            }
+        }
     L157200:
         goto out;
     out:
@@ -431,159 +435,165 @@ namespace dc::game
         r[18] = r[7];
         r[17] = r[8];
         r[3].ud[0] = sx(DC_FIELD(CObjectFrame, visible, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] == 0)
-            goto L157438;
-        r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[21].uw[0]));
-        if (r[4].ud[0] == 0)
-            goto L157438;
-        if (sd(r[19].ud[0]) >= 0)
-            goto L157278;
-        r[19] = {};
-    L157278:
-        r[3].ud[0] = sd(r[18].ud[0]) < 4 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L157288;
-        r[18].ud[0] = 3;
-    L157288:
-        r[1].ud[0] = sd(r[18].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L157298;
-        r[18] = r[19];
-    L157298:
-        if (r[19].ud[0] != r[18].ud[0])
-            goto L1572d4;
-        r[16] = r[19];
-        goto L1572c4;
-    L1572ac:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
-        if (r[3].ud[0] != 0)
-            goto L1573cc;
-        r[16].ud[0] = sx(r[16].uw[0] - 0x1);
-    L1572c4:
-        if (sd(r[16].ud[0]) >= 0)
-        {
-            if (call.checkpoint(32, 0x1572ac))
-                return;
-            goto L1572ac;
-        }
-        goto L1573cc;
-    L1572d4:
-        r[5].ud[0] = sx(r[21].uw[0] + 0x10);
-        if (call.callGuest(8, 0x127ee0, 0x1572e0)) // CFrame::SetPosition
-            return;
-    L1572e0:
-        r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[21].uw[0]));
-        f[12] = DC_FIELD(CObjectFrame, rotX, call.ram, r[21].uw[0]);
-        f[13] = DC_FIELD(CObjectFrame, rotY, call.ram, r[21].uw[0]);
-        f[14] = DC_FIELD(CObjectFrame, rotZ, call.ram, r[21].uw[0]);
-        if (call.callGuest(8, 0x128dc0, 0x1572f8)) // CFrame::SetRotation
-            return;
-    L1572f8:
-        r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[21].uw[0]));
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x1281b0, 0x157308)) // C::GetLWMatrix
-            return;
-    L157308:
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[2].ud[0] = 0x1c70000;
-        r[5].ud[0] = 0x1c75530;
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x1235d0, 0x157320)) // MulMatrix
-            return;
-    L157320:
-        f[0] = word(call, call.sp() + 0xe0);
-        f[1] = bozo::fmul(call.ctx, f[0], f[0]);
-        f[0] = word(call, call.sp() + 0xe4);
-        f[0] = bozo::fmul(call.ctx, f[0], f[0]);
-        call.ctx->facc = bozo::fadd(call.ctx, f[1], f[0]);
-        f[0] = word(call, call.sp() + 0xe8);
-        f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
-        r[4] = {};
-        r[16] = {};
-        goto L157374;
-    L15734c:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = sx(r[20].uw[0] + r[3].uw[0]);
-        f[0] = word(call, r[3].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[0], f[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L157380;
-        }
-        r[4] = r[16];
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L157374:
-        r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
         if (r[3].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x15734c))
-                return;
-            goto L15734c;
+            r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[21].uw[0]));
+            if (r[4].ud[0] != 0)
+            {
+                if (sd(r[19].ud[0]) < 0)
+                {
+                    r[19] = {};
+                }
+                r[3].ud[0] = sd(r[18].ud[0]) < 4 ? 1 : 0;
+                if (r[3].ud[0] == 0)
+                {
+                    r[18].ud[0] = 3;
+                }
+                r[1].ud[0] = sd(r[18].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[18] = r[19];
+                }
+                if (r[19].ud[0] == r[18].ud[0])
+                {
+                    r[16] = r[19];
+                    goto L1572c4;
+                L1572ac:
+                    r[3].ud[0] = sx(r[16].uw[0] << 2);
+                    r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
+                    r[3].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
+                    if (r[3].ud[0] != 0)
+                        goto L1573cc;
+                    r[16].ud[0] = sx(r[16].uw[0] - 0x1);
+                L1572c4:
+                    if (sd(r[16].ud[0]) >= 0)
+                    {
+                        if (call.checkpoint(32, 0x1572ac))
+                            return;
+                        goto L1572ac;
+                    }
+                }
+                else
+                {
+                    r[5].ud[0] = sx(r[21].uw[0] + 0x10);
+                    if (call.callGuest(8, 0x127ee0, 0x1572e0)) // CFrame::SetPosition
+                        return;
+                L1572e0:
+                    r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[21].uw[0]));
+                    f[12] = DC_FIELD(CObjectFrame, rotX, call.ram, r[21].uw[0]);
+                    f[13] = DC_FIELD(CObjectFrame, rotY, call.ram, r[21].uw[0]);
+                    f[14] = DC_FIELD(CObjectFrame, rotZ, call.ram, r[21].uw[0]);
+                    if (call.callGuest(8, 0x128dc0, 0x1572f8)) // CFrame::SetRotation
+                        return;
+                L1572f8:
+                    r[4].ud[0] = sx(DC_FIELD(CObjectFrame, frame, call.ram, r[21].uw[0]));
+                    r[5].ud[0] = sx(call.sp() + 0x70);
+                    if (call.callGuest(8, 0x1281b0, 0x157308)) // C::GetLWMatrix
+                        return;
+                L157308:
+                    r[4].ud[0] = sx(call.sp() + 0xb0);
+                    r[2].ud[0] = 0x1c70000;
+                    r[5].ud[0] = 0x1c75530;
+                    r[6].ud[0] = sx(call.sp() + 0x70);
+                    if (call.callGuest(8, 0x1235d0, 0x157320)) // MulMatrix
+                        return;
+                L157320:
+                    f[0] = word(call, call.sp() + 0xe0);
+                    f[1] = bozo::fmul(call.ctx, f[0], f[0]);
+                    f[0] = word(call, call.sp() + 0xe4);
+                    f[0] = bozo::fmul(call.ctx, f[0], f[0]);
+                    call.ctx->facc = bozo::fadd(call.ctx, f[1], f[0]);
+                    f[0] = word(call, call.sp() + 0xe8);
+                    f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
+                    r[4] = {};
+                    r[16] = {};
+                    goto L157374;
+                L15734c:
+                    r[3].ud[0] = sx(r[16].uw[0] << 2);
+                    r[3].ud[0] = sx(r[20].uw[0] + r[3].uw[0]);
+                    f[0] = word(call, r[3].uw[0]);
+                    f[0] = bozo::fmul(call.ctx, f[0], f[0]);
+                    {
+                        const bool c = bozo::ps2f::lt(f[1], f[0]);
+                        call.leaveCondition(c);
+                        if (c)
+                            goto L157380;
+                    }
+                    r[4] = r[16];
+                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                L157374:
+                    r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
+                    if (r[3].ud[0] != 0)
+                    {
+                        if (call.checkpoint(32, 0x15734c))
+                            return;
+                        goto L15734c;
+                    }
+                L157380:
+                    r[1].ud[0] = sd(r[19].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
+                    if (r[1].ud[0] == 0)
+                    {
+                        r[4] = r[19];
+                    }
+                    r[3].ud[0] = sd(r[4].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
+                    if (r[3].ud[0] == 0)
+                    {
+                        r[4] = r[18];
+                    }
+                    r[16] = r[4];
+                    goto L1573c4;
+                L1573ac:
+                    r[3].ud[0] = sx(r[16].uw[0] << 2);
+                    r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
+                    r[3].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
+                    if (r[3].ud[0] == 0)
+                    {
+                        r[16].ud[0] = sx(r[16].uw[0] - 0x1);
+                    L1573c4:
+                        if (sd(r[16].ud[0]) >= 0)
+                        {
+                            if (call.checkpoint(32, 0x1573ac))
+                                return;
+                            goto L1573ac;
+                        }
+                    }
+                }
+            L1573cc:
+                r[3].ud[0] = sx(r[16].uw[0] << 2);
+                r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
+                r[18].ud[0] = sx(r[3].uw[0] + 0xb0);
+                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
+                if (r[4].ud[0] != 0)
+                {
+                    r[5].ud[0] = sx(r[21].uw[0] + 0x10);
+                    if (call.callGuest(8, 0x127ee0, 0x1573f0)) // CFrame::SetPosition
+                        return;
+                L1573f0:
+                    r[4].ud[0] = sx(word(call, r[18].uw[0]));
+                    f[12] = DC_FIELD(CObjectFrame, rotX, call.ram, r[21].uw[0]);
+                    f[13] = DC_FIELD(CObjectFrame, rotY, call.ram, r[21].uw[0]);
+                    f[14] = DC_FIELD(CObjectFrame, rotZ, call.ram, r[21].uw[0]);
+                    if (call.callGuest(8, 0x128dc0, 0x157408)) // CFrame::SetRotation
+                        return;
+                L157408:
+                    r[4].ud[0] = sx(word(call, r[18].uw[0]));
+                    f[12] = DC_FIELD(CObjectFrame, scaleX, call.ram, r[21].uw[0]);
+                    f[13] = DC_FIELD(CObjectFrame, scaleY, call.ram, r[21].uw[0]);
+                    f[14] = DC_FIELD(CObjectFrame, scaleZ, call.ram, r[21].uw[0]);
+                    if (call.callGuest(8, 0x127f50, 0x157420)) // CFrame::SetScale
+                        return;
+                L157420:
+                    r[4].ud[0] = sx(word(call, r[18].uw[0]));
+                    if (call.callGuest(8, 0x12ed80, 0x15742c)) // MGDraw
+                        return;
+                }
+            L15742c:
+                if (r[17].ud[0] != 0)
+                {
+                    word(call, r[17].uw[0]) = r[16].uw[0];
+                }
+            }
         }
-    L157380:
-        r[1].ud[0] = sd(r[19].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L157390;
-        r[4] = r[19];
-    L157390:
-        r[3].ud[0] = sd(r[4].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L1573a0;
-        r[4] = r[18];
-    L1573a0:
-        r[16] = r[4];
-        goto L1573c4;
-    L1573ac:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
-        if (r[3].ud[0] != 0)
-            goto L1573cc;
-        r[16].ud[0] = sx(r[16].uw[0] - 0x1);
-    L1573c4:
-        if (sd(r[16].ud[0]) >= 0)
-        {
-            if (call.checkpoint(32, 0x1573ac))
-                return;
-            goto L1573ac;
-        }
-    L1573cc:
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + r[21].uw[0]);
-        r[18].ud[0] = sx(r[3].uw[0] + 0xb0);
-        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xb0));
-        if (r[4].ud[0] == 0)
-            goto L15742c;
-        r[5].ud[0] = sx(r[21].uw[0] + 0x10);
-        if (call.callGuest(8, 0x127ee0, 0x1573f0)) // CFrame::SetPosition
-            return;
-    L1573f0:
-        r[4].ud[0] = sx(word(call, r[18].uw[0]));
-        f[12] = DC_FIELD(CObjectFrame, rotX, call.ram, r[21].uw[0]);
-        f[13] = DC_FIELD(CObjectFrame, rotY, call.ram, r[21].uw[0]);
-        f[14] = DC_FIELD(CObjectFrame, rotZ, call.ram, r[21].uw[0]);
-        if (call.callGuest(8, 0x128dc0, 0x157408)) // CFrame::SetRotation
-            return;
-    L157408:
-        r[4].ud[0] = sx(word(call, r[18].uw[0]));
-        f[12] = DC_FIELD(CObjectFrame, scaleX, call.ram, r[21].uw[0]);
-        f[13] = DC_FIELD(CObjectFrame, scaleY, call.ram, r[21].uw[0]);
-        f[14] = DC_FIELD(CObjectFrame, scaleZ, call.ram, r[21].uw[0]);
-        if (call.callGuest(8, 0x127f50, 0x157420)) // CFrame::SetScale
-            return;
-    L157420:
-        r[4].ud[0] = sx(word(call, r[18].uw[0]));
-        if (call.callGuest(8, 0x12ed80, 0x15742c)) // MGDraw
-            return;
-    L15742c:
-        if (r[17].ud[0] == 0)
-            goto L157438;
-        word(call, r[17].uw[0]) = r[16].uw[0];
-    L157438:
         goto out;
     out:
         call.close(0xf0, saves);

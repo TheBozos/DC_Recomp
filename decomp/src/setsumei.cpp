@@ -342,202 +342,204 @@ namespace dc::game
                 return;
         drawn:;
         }
-        if (end == kPage5)
-            goto flying;
-        if (end == kPage6)
-            goto out;
-
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, kPage));
-        r[2].ud[0] = 5;
-        if (r[3].ud[0] == r[2].ud[0])
+        if (end != kPage5)
         {
-            i = kEvery;
-            end = kPage5;
-            goto sprites;
-        }
+            if (end == kPage6)
+                goto out;
 
-        // The homing objects.
-        first(call, w.setsumeiX1Started, w.setsumeiX1, 0x40c00000);       // 6
-        first(call, w.setsumeiY1Started, w.setsumeiY1, 0x43650000);       // 229
-        if (!w.setsumeiAngle1Started)
-            f[0] = word(call, call.gpRelative(-0x7be0));
-        first(call, w.setsumeiAngle1Started, w.setsumeiAngle1, f[0]);
-        first(call, w.setsumeiX2Started, w.setsumeiX2, 0x43380000);       // 184
-        first(call, w.setsumeiY2Started, w.setsumeiY2, 0x43650000);
-        if (!w.setsumeiAngle2Started)
-            f[0] = word(call, call.gpRelative(-0x7bdc));
-        first(call, w.setsumeiAngle2Started, w.setsumeiAngle2, f[0]);
-        first(call, w.setsumeiX3Started, w.setsumeiX3, 0x43b50000);       // 362
-        first(call, w.setsumeiY3Started, w.setsumeiY3, 0x43650000);
-        if (!w.setsumeiAngle3Started)
-            f[0] = word(call, call.gpRelative(-0x7bdc));
-        first(call, w.setsumeiAngle3Started, w.setsumeiAngle3, f[0]);
-        for (k = 0; k < 3; ++k)
-        {
-            at = kHoming[k].at;
-            r[2].ud[0] = sx(kHoming[k].target);
-            f[1] = r[2].uw[0];
-            f[0] = w.*kHoming[k].x;
-            f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-            r[2].ud[0] = sx(0xc2c80000); // -100
-            f[1] = r[2].uw[0];
-            f[0] = w.*kHoming[k].y;
-            f[13] = bozo::fsub(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, kAtan2f, homingRet(k, 0)))
-                return;
-        h0: // Turn toward the point by gp - 0x7C20's step.
-            f[2] = w.*kHoming[k].angle;
-            c = bozo::ps2f::lt(f[0], f[2]);
-            call.leaveCondition(c);
-            if (c)
+            r[1].ud[0] = 0x1de0000;
+            r[3].ud[0] = sx(word(call, kPage));
+            r[2].ud[0] = 5;
+            if (r[3].ud[0] == r[2].ud[0])
             {
-                f[1] = word(call, call.gpRelative(-0x7c20));
-                f[1] = bozo::fsub(call.ctx, f[2], f[1]);
-                w.*kHoming[k].angle = f[1];
+                i = kEvery;
+                end = kPage5;
+                goto sprites;
             }
-            f[1] = w.*kHoming[k].angle;
-            c = bozo::ps2f::le(f[0], f[1]);
-            call.leaveCondition(c);
-            if (!c)
+
+            // The homing objects.
+            first(call, w.setsumeiX1Started, w.setsumeiX1, 0x40c00000);       // 6
+            first(call, w.setsumeiY1Started, w.setsumeiY1, 0x43650000);       // 229
+            if (!w.setsumeiAngle1Started)
+                f[0] = word(call, call.gpRelative(-0x7be0));
+            first(call, w.setsumeiAngle1Started, w.setsumeiAngle1, f[0]);
+            first(call, w.setsumeiX2Started, w.setsumeiX2, 0x43380000);       // 184
+            first(call, w.setsumeiY2Started, w.setsumeiY2, 0x43650000);
+            if (!w.setsumeiAngle2Started)
+                f[0] = word(call, call.gpRelative(-0x7bdc));
+            first(call, w.setsumeiAngle2Started, w.setsumeiAngle2, f[0]);
+            first(call, w.setsumeiX3Started, w.setsumeiX3, 0x43b50000);       // 362
+            first(call, w.setsumeiY3Started, w.setsumeiY3, 0x43650000);
+            if (!w.setsumeiAngle3Started)
+                f[0] = word(call, call.gpRelative(-0x7bdc));
+            first(call, w.setsumeiAngle3Started, w.setsumeiAngle3, f[0]);
+            for (k = 0; k < 3; ++k)
             {
-                f[0] = word(call, call.gpRelative(-0x7c20));
+                at = kHoming[k].at;
+                r[2].ud[0] = sx(kHoming[k].target);
+                f[1] = r[2].uw[0];
+                f[0] = w.*kHoming[k].x;
+                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
+                r[2].ud[0] = sx(0xc2c80000); // -100
+                f[1] = r[2].uw[0];
+                f[0] = w.*kHoming[k].y;
+                f[13] = bozo::fsub(call.ctx, f[1], f[0]);
+                if (call.callGuest(8, kAtan2f, homingRet(k, 0)))
+                    return;
+            h0: // Turn toward the point by gp - 0x7C20's step.
+                f[2] = w.*kHoming[k].angle;
+                c = bozo::ps2f::lt(f[0], f[2]);
+                call.leaveCondition(c);
+                if (c)
+                {
+                    f[1] = word(call, call.gpRelative(-0x7c20));
+                    f[1] = bozo::fsub(call.ctx, f[2], f[1]);
+                    w.*kHoming[k].angle = f[1];
+                }
+                f[1] = w.*kHoming[k].angle;
+                c = bozo::ps2f::le(f[0], f[1]);
+                call.leaveCondition(c);
+                if (!c)
+                {
+                    f[0] = word(call, call.gpRelative(-0x7c20));
+                    f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                    w.*kHoming[k].angle = f[0];
+                }
+                f[12] = w.*kHoming[k].angle;
+                if (call.callGuest(8, kFpToDp, homingRet(k, 1)))
+                    return;
+            h1: // x += 4 sin(angle)
+                r[4] = r[2];
+                if (call.callGuest(8, kSin, homingRet(k, 2)))
+                    return;
+            h2:
+                times(call, 0x40100000);
+                if (call.callGuest(8, kDpMul, homingRet(k, 3)))
+                    return;
+            h3:
+                r[4] = r[2];
+                if (call.callGuest(8, kDpToFp, homingRet(k, 4)))
+                    return;
+            h4:
+                f[1] = w.*kHoming[k].x;
                 f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                w.*kHoming[k].angle = f[0];
-            }
-            f[12] = w.*kHoming[k].angle;
-            if (call.callGuest(8, kFpToDp, homingRet(k, 1)))
-                return;
-        h1: // x += 4 sin(angle)
-            r[4] = r[2];
-            if (call.callGuest(8, kSin, homingRet(k, 2)))
-                return;
-        h2:
-            times(call, 0x40100000);
-            if (call.callGuest(8, kDpMul, homingRet(k, 3)))
-                return;
-        h3:
-            r[4] = r[2];
-            if (call.callGuest(8, kDpToFp, homingRet(k, 4)))
-                return;
-        h4:
-            f[1] = w.*kHoming[k].x;
-            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-            w.*kHoming[k].x = f[0];
-            f[12] = w.*kHoming[k].angle;
-            if (call.callGuest(8, kFpToDp, homingRet(k, 5)))
-                return;
-        h5: // y += 4 cos(angle)
-            r[4] = r[2];
-            if (call.callGuest(8, kCos, homingRet(k, 6)))
-                return;
-        h6:
-            times(call, 0x40100000);
-            if (call.callGuest(8, kDpMul, homingRet(k, 7)))
-                return;
-        h7:
-            r[4] = r[2];
-            if (call.callGuest(8, kDpToFp, homingRet(k, 8)))
-                return;
-        h8: // Its alpha: 128 - 4 (32 - y) above y 32, else 128.
-            f[1] = w.*kHoming[k].y;
-            f[20] = bozo::fadd(call.ctx, f[1], f[0]);
-            w.*kHoming[k].y = f[20];
-            r[2].ud[0] = 0x42000000;
-            f[0] = 0x42000000;
-            c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-            {
-                r[2].ud[0] = 0x80;
-                goto h9;
-            }
-            r[2].ud[0] = 0x40800000;
-            f[1] = 0x40800000;
-            f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-            r[2].ud[0] = 0x43000000;
-            f[0] = 0x43000000;
-            f[12] = bozo::fsub(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, kFptosi, homingRet(k, 9)))
-                return;
-        h9:
-            r[16] = r[2];
-            if (sd(r[16].ud[0]) < 0)
-                r[16] = r[0];
-            f[0] = 0;
-            c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c) // Off the top: start again.
-            {
-                r[2].ud[0] = sx(kHoming[k].start);
-                w.*kHoming[k].x = kHoming[k].start;
+                w.*kHoming[k].x = f[0];
+                f[12] = w.*kHoming[k].angle;
+                if (call.callGuest(8, kFpToDp, homingRet(k, 5)))
+                    return;
+            h5: // y += 4 cos(angle)
+                r[4] = r[2];
+                if (call.callGuest(8, kCos, homingRet(k, 6)))
+                    return;
+            h6:
+                times(call, 0x40100000);
+                if (call.callGuest(8, kDpMul, homingRet(k, 7)))
+                    return;
+            h7:
+                r[4] = r[2];
+                if (call.callGuest(8, kDpToFp, homingRet(k, 8)))
+                    return;
+            h8: // Its alpha: 128 - 4 (32 - y) above y 32, else 128.
+                f[1] = w.*kHoming[k].y;
+                f[20] = bozo::fadd(call.ctx, f[1], f[0]);
+                w.*kHoming[k].y = f[20];
+                r[2].ud[0] = 0x42000000;
+                f[0] = 0x42000000;
+                c = bozo::ps2f::lt(f[20], f[0]);
+                call.leaveCondition(c);
+                if (!c)
+                {
+                    r[2].ud[0] = 0x80;
+                }
+                else
+                {
+                    r[2].ud[0] = 0x40800000;
+                    f[1] = 0x40800000;
+                    f[0] = bozo::fsub(call.ctx, f[0], f[20]);
+                    f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+                    r[2].ud[0] = 0x43000000;
+                    f[0] = 0x43000000;
+                    f[12] = bozo::fsub(call.ctx, f[0], f[1]);
+                    if (call.callGuest(8, kFptosi, homingRet(k, 9)))
+                        return;
+                }
+            h9:
+                r[16] = r[2];
+                if (sd(r[16].ud[0]) < 0)
+                    r[16] = r[0];
+                f[0] = 0;
+                c = bozo::ps2f::le(f[20], f[0]);
+                call.leaveCondition(c);
+                if (c) // Off the top: start again.
+                {
+                    r[2].ud[0] = sx(kHoming[k].start);
+                    w.*kHoming[k].x = kHoming[k].start;
+                    r[2].ud[0] = 0x43650000;
+                    w.*kHoming[k].y = 0x43650000;
+                }
                 r[2].ud[0] = 0x43650000;
-                w.*kHoming[k].y = 0x43650000;
+                f[0] = 0x43650000;
+                f[20] = w.*kHoming[k].y;
+                f[1] = bozo::fsub(call.ctx, f[0], f[20]);
+                r[2].ud[0] = 0x40000000;
+                f[0] = 0x40000000;
+                f[12] = bozo::fdiv(call.ctx, f[1], f[0]); // its height cut: (229 - y) / 2
+                if (call.callGuest(8, kFptosi, homingRet(k, 10)))
+                    return;
+            h10:
+                r[17] = r[2];
+                r[2].ud[0] = 0xd2;
+                word(call, call.sp() + at + 0x10) = 0xd2;
+                word(call, call.sp() + at + 0x14) = 0;
+                r[2].ud[0] = 0xb2;
+                word(call, call.sp() + at + 0x18) = 0xb2;
+                word(call, call.sp() + at + 0x1c) = 0xb2;
+                f[12] = f[20];
+                if (call.callGuest(8, kFptosi, homingRet(k, 11)))
+                    return;
+            h11:
+                f[21] = w.*kHoming[k].x;
+                f[12] = f[21];
+                if (call.callGuest(8, kFptosi, homingRet(k, 12)))
+                    return;
+            h12:
+                f[12] = f[21];
+                if (call.callGuest(8, kFptosi, homingRet(k, 13)))
+                    return;
+            h13:
+                word(call, call.sp() + at) = r[2].uw[0];
+                f[12] = f[20];
+                if (call.callGuest(8, kFptosi, homingRet(k, 14)))
+                    return;
+            h14:
+                word(call, call.sp() + at + 4) = r[2].uw[0];
+                r[2].ud[0] = 0xb2;
+                r[2].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
+                word(call, call.sp() + at + 8) = r[2].uw[0];
+                word(call, call.sp() + at + 0xc) = r[2].uw[0];
+                if (call.callGuest(8, kPacket, homingRet(k, 15)))
+                    return;
+            h15:
+                r[17] = r[2];
+                r[2].ud[0] = 0x1de0000;
+                r[4].ud[0] = sx(kTextures);
+                r[5].ud[0] = sx(kSheet);
+                r[6].ud[0] = sx(0xffffffff);
+                if (call.callGuest(8, kGetTexture, homingRet(k, 16)))
+                    return;
+            h16:
+                r[8].ud[0] = r[16].ud[0] & 0xff;
+                r[4] = r[17];
+                r[5] = r[2];
+                r[6].ud[0] = sx(call.sp() + at);
+                r[7].ud[0] = sx(call.sp() + at + 0x10);
+                if (call.callGuest(8, kSet2DSprite, homingRet(k, 17)))
+                    return;
+            h17:;
             }
-            r[2].ud[0] = 0x43650000;
-            f[0] = 0x43650000;
-            f[20] = w.*kHoming[k].y;
-            f[1] = bozo::fsub(call.ctx, f[0], f[20]);
-            r[2].ud[0] = 0x40000000;
-            f[0] = 0x40000000;
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]); // its height cut: (229 - y) / 2
-            if (call.callGuest(8, kFptosi, homingRet(k, 10)))
-                return;
-        h10:
-            r[17] = r[2];
-            r[2].ud[0] = 0xd2;
-            word(call, call.sp() + at + 0x10) = 0xd2;
-            word(call, call.sp() + at + 0x14) = 0;
-            r[2].ud[0] = 0xb2;
-            word(call, call.sp() + at + 0x18) = 0xb2;
-            word(call, call.sp() + at + 0x1c) = 0xb2;
-            f[12] = f[20];
-            if (call.callGuest(8, kFptosi, homingRet(k, 11)))
-                return;
-        h11:
-            f[21] = w.*kHoming[k].x;
-            f[12] = f[21];
-            if (call.callGuest(8, kFptosi, homingRet(k, 12)))
-                return;
-        h12:
-            f[12] = f[21];
-            if (call.callGuest(8, kFptosi, homingRet(k, 13)))
-                return;
-        h13:
-            word(call, call.sp() + at) = r[2].uw[0];
-            f[12] = f[20];
-            if (call.callGuest(8, kFptosi, homingRet(k, 14)))
-                return;
-        h14:
-            word(call, call.sp() + at + 4) = r[2].uw[0];
-            r[2].ud[0] = 0xb2;
-            r[2].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-            word(call, call.sp() + at + 8) = r[2].uw[0];
-            word(call, call.sp() + at + 0xc) = r[2].uw[0];
-            if (call.callGuest(8, kPacket, homingRet(k, 15)))
-                return;
-        h15:
-            r[17] = r[2];
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = sx(kTextures);
-            r[5].ud[0] = sx(kSheet);
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, kGetTexture, homingRet(k, 16)))
-                return;
-        h16:
-            r[8].ud[0] = r[16].ud[0] & 0xff;
-            r[4] = r[17];
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + at);
-            r[7].ud[0] = sx(call.sp() + at + 0x10);
-            if (call.callGuest(8, kSet2DSprite, homingRet(k, 17)))
-                return;
-        h17:;
-        }
 
-        // The flying objects.
-    flying:
+            // The flying objects.
+        }
         first(call, w.setsumeiX4Started, w.setsumeiX4, 0x43d50000); // 426
         first(call, w.setsumeiY4Started, w.setsumeiY4, 0xc34e0000); // -206
         if (!w.setsumeiX5Started)
@@ -617,22 +619,23 @@ namespace dc::game
             if (c)
             {
                 r[16].ud[0] = 0x80;
-                goto alpha;
             }
-            r[2].ud[0] = 0x40800000;
-            f[1] = 0x40800000;
-            f[0] = bozo::fsub(call.ctx, f[20], f[0]);
-            f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-            r[2].ud[0] = 0x43000000;
-            f[0] = 0x43000000;
-            f[12] = bozo::fsub(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, kFptosi, flyingRet(k, 9)))
-                return;
-        o9:
-            r[16] = r[2];
-            if (sd(r[16].ud[0]) < 0)
-                r[16] = r[0];
-        alpha:
+            else
+            {
+                r[2].ud[0] = 0x40800000;
+                f[1] = 0x40800000;
+                f[0] = bozo::fsub(call.ctx, f[20], f[0]);
+                f[1] = bozo::fmul(call.ctx, f[1], f[0]);
+                r[2].ud[0] = 0x43000000;
+                f[0] = 0x43000000;
+                f[12] = bozo::fsub(call.ctx, f[0], f[1]);
+                if (call.callGuest(8, kFptosi, flyingRet(k, 9)))
+                    return;
+            o9:
+                r[16] = r[2];
+                if (sd(r[16].ud[0]) < 0)
+                    r[16] = r[0];
+            }
             r[2].ud[0] = 0x43320000;
             f[0] = 0x43320000;
             c = bozo::ps2f::lt(f[20], f[0]);

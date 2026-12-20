@@ -128,39 +128,40 @@ namespace dc::game
         auto &r = call.ctx->r;
         const uint32_t from = call.from;
         const bool meeting = from <= 0x1232dc; // from 0, or from one of kMeet's calls
-        if (from == 0x123348)
-            goto done;
-        if (from == 0)
+        if (from != 0x123348)
         {
-            call.open(0xc0, kMeetSaves);
-            *Ptr<uint32_t>{call.ram, call.sp()} = call.ctx->fu[20];
-            r[21] = r[4], r[20] = r[6], r[19] = r[7], r[18] = r[8], r[17] = r[9], r[16] = r[10];
-        }
-        if (meeting)
-        {
-            if (!chain(call, kMeet, from))
-                return;
-            const float along = ps2::value(call.ctx->fu[0]); // n.(q - p)
-            call.leaveFBits(1, 0);
-            const bool parallel = ps2::equal(0.0f, along);
-            call.leaveCondition(parallel);
-            if (parallel)
+            if (from == 0)
             {
-                r[2] = {};
-                goto done;
+                call.open(0xc0, kMeetSaves);
+                *Ptr<uint32_t>{call.ram, call.sp()} = call.ctx->fu[20];
+                r[21] = r[4], r[20] = r[6], r[19] = r[7], r[18] = r[8], r[17] = r[9], r[16] = r[10];
             }
-            const uint32_t toPlane = call.ctx->fu[20] ^ 0x80000000u; // n.(a - p)
-            call.leaveFBits(1, toPlane);
-            call.leaveF(12, ps2::div(ps2::value(toPlane), along));
+            if (meeting)
+            {
+                if (!chain(call, kMeet, from))
+                    return;
+                const float along = ps2::value(call.ctx->fu[0]); // n.(q - p)
+                call.leaveFBits(1, 0);
+                const bool parallel = ps2::equal(0.0f, along);
+                call.leaveCondition(parallel);
+                if (parallel)
+                {
+                    r[2] = {};
+                    goto done;
+                }
+                const uint32_t toPlane = call.ctx->fu[20] ^ 0x80000000u; // n.(a - p)
+                call.leaveFBits(1, toPlane);
+                call.leaveF(12, ps2::div(ps2::value(toPlane), along));
+            }
+            if (!chain(call, kMeetPoint, meeting ? 0 : from))
+                return;
+            args(call, {16, 20, 19, 18, 17}); // Check_Point_Poly3_XYZ(out, a, b, c, normal)
+            if (call.callSite(8, 0x123380, 0x123348))
+                return;
+            insidePoly3(call, 0);
+            if (call.left())
+                return;
         }
-        if (!chain(call, kMeetPoint, meeting ? 0 : from))
-            return;
-        args(call, {16, 20, 19, 18, 17}); // Check_Point_Poly3_XYZ(out, a, b, c, normal)
-        if (call.callSite(8, 0x123380, 0x123348))
-            return;
-        insidePoly3(call, 0);
-        if (call.left())
-            return;
     done:
         call.ctx->fu[20] = *Ptr<uint32_t>{call.ram, call.sp()};
         call.close(0xc0, kMeetSaves);

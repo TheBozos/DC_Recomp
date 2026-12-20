@@ -37,21 +37,21 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[3].ud[0] = sx(world().loadingEnd);
-        if (r[3].ud[0] != 0)
-            goto L153f9c;
-        if (call.callGuest(8, 0x153f50, 0x153f8c)) // clear_now_loading_vsync_end
-            return;
-    L153f8c:
-        if (call.callGuest(8, 0x153f60, 0x153f94)) // check_now_loading_vsync_end
-            return;
-    L153f94:
-        if (r[2].ud[0] == 0)
+        if (r[3].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x153f8c))
+            if (call.callGuest(8, 0x153f50, 0x153f8c)) // clear_now_loading_vsync_end
                 return;
-            goto L153f8c;
+        L153f8c:
+            if (call.callGuest(8, 0x153f60, 0x153f94)) // check_now_loading_vsync_end
+                return;
+        L153f94:
+            if (r[2].ud[0] == 0)
+            {
+                if (call.checkpoint(32, 0x153f8c))
+                    return;
+                goto L153f8c;
+            }
         }
-    L153f9c:
         goto out;
     out:
         call.close(0x10, saves);

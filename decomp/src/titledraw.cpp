@@ -522,70 +522,70 @@ namespace dc::game
         r[1].ud[0] = 0x1e30000;
         r[3].ud[0] = sx(word(call, kMode));
         r[2].ud[0] = 9;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto backBuffer;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.titleBlinkStarted)));
-        if (r[2].ud[0] == 0)
+        if (r[3].ud[0] != r[2].ud[0])
         {
-            w.titleBlink = 0;
-            r[2].ud[0] = 1;
-            w.titleBlinkStarted = 1;
-        }
-        r[2].ud[0] = sx(w.titleMenuShown);
-        if (r[2].ud[0] == 0)
-            goto keys;
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = 0;
-        r[6].ud[0] = 0x14;
-        if (call.callGuest(8, kReloadTexture, 0x1dca06c))
-            return;
-    reloaded:
-        rect(call, 0x150, 0, 0, 0x100, 0x20);
-        r[4].ud[0] = 0x100;
-        r[3].ud[0] = 0x20;
-        rect(call, 0x140, 0xc0, 0x168, 0x100, 0x20);
-        r[2].ud[0] = 0x168;
-        if (call.callGuest(8, kGetVif1Packet, 0x1dca0a4))
-            return;
-    blinkPacket:
-        r[16] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1ddff28);
-        r[6].ud[0] = sx(0xffffffffu);
-        if (call.callGuest(8, kGetTexture, 0x1dca0c4))
-            return;
-    blinkTexture:
-        r[8].ud[0] = static_cast<uint8_t>(w.titleBlink);
-        r[4] = r[16];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x140);
-        r[7].ud[0] = sx(call.sp() + 0x150);
-        if (call.callGuest(8, kSprite, 0x1dca0e0))
-            return;
-    blinked:
-        r[2].ud[0] = sx(w.titleBlink + 2);
-        r[2].ud[0] = r[2].ud[0] & 0x7f;
-        w.titleBlink = r[2].uw[0];
-    keys:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(0x1cbc540);
-        r[5].ud[0] = 0xf0;
-        if (call.callGuest(8, 0x12b870, 0x1dca104)) // CGamePad::Down
-            return;
-    keyed:
-        if (r[2].ud[0] != 0)
-        {
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.titleBlinkStarted)));
+            if (r[2].ud[0] == 0)
+            {
+                w.titleBlink = 0;
+                r[2].ud[0] = 1;
+                w.titleBlinkStarted = 1;
+            }
             r[2].ud[0] = sx(w.titleMenuShown);
-            r[2].ud[0] = r[2].ud[0] ^ 1;
-            w.titleMenuShown = r[2].uw[0];
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = sx(kTextures);
+                r[5].ud[0] = 0;
+                r[6].ud[0] = 0x14;
+                if (call.callGuest(8, kReloadTexture, 0x1dca06c))
+                    return;
+            reloaded:
+                rect(call, 0x150, 0, 0, 0x100, 0x20);
+                r[4].ud[0] = 0x100;
+                r[3].ud[0] = 0x20;
+                rect(call, 0x140, 0xc0, 0x168, 0x100, 0x20);
+                r[2].ud[0] = 0x168;
+                if (call.callGuest(8, kGetVif1Packet, 0x1dca0a4))
+                    return;
+            blinkPacket:
+                r[16] = r[2];
+                r[2].ud[0] = 0x1c70000;
+                r[4].ud[0] = sx(kTextures);
+                r[2].ud[0] = 0x1de0000;
+                r[5].ud[0] = sx(0x1ddff28);
+                r[6].ud[0] = sx(0xffffffffu);
+                if (call.callGuest(8, kGetTexture, 0x1dca0c4))
+                    return;
+            blinkTexture:
+                r[8].ud[0] = static_cast<uint8_t>(w.titleBlink);
+                r[4] = r[16];
+                r[5] = r[2];
+                r[6].ud[0] = sx(call.sp() + 0x140);
+                r[7].ud[0] = sx(call.sp() + 0x150);
+                if (call.callGuest(8, kSprite, 0x1dca0e0))
+                    return;
+            blinked:
+                r[2].ud[0] = sx(w.titleBlink + 2);
+                r[2].ud[0] = r[2].ud[0] & 0x7f;
+                w.titleBlink = r[2].uw[0];
+            }
+            r[2].ud[0] = 0x1cc0000;
+            r[4].ud[0] = sx(0x1cbc540);
+            r[5].ud[0] = 0xf0;
+            if (call.callGuest(8, 0x12b870, 0x1dca104)) // CGamePad::Down
+                return;
+        keyed:
+            if (r[2].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(w.titleMenuShown);
+                r[2].ud[0] = r[2].ud[0] ^ 1;
+                w.titleMenuShown = r[2].uw[0];
+            }
+            r[2].ud[0] = sx(w.titleMenuShown);
+            if (r[2].ud[0] == 0)
+                w.titleBlink = 0;
         }
-        r[2].ud[0] = sx(w.titleMenuShown);
-        if (r[2].ud[0] == 0)
-            w.titleBlink = 0;
-    backBuffer:
         r[4].ud[0] = sx(call.sp() + 0x188);
         if (call.callGuest(8, 0x12f1a0, 0x1dca134)) // MGGetFBuffBackTex
             return;
@@ -713,202 +713,204 @@ namespace dc::game
         r[1].ud[0] = 0x1de0000;
         r[3].ud[0] = sx(word(call, kStep));
         r[2].ud[0] = 0x71;
-        if (r[3].ud[0] == 0x71)
-            goto rolling;
-        r[2].ud[0] = 0x70;
-        if (r[3].ud[0] != 0x70)
+        if (r[3].ud[0] != 0x71)
         {
-            r[2].ud[0] = 0x6f;
-            if (r[3].ud[0] != 0x6f)
-                goto set;
-        }
-        f[1] = sp(0x70);
-        f[0] = word(call, r[16].uw[0]);
-        f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        sp(0x100) = f[0];
-        f[0] = sp(0x74);
-        r[17].ud[0] = sx(call.sp() + 0x104);
-        word(call, r[17].uw[0]) = f[0];
-        f[1] = word(call, r[16].uw[0] + 8);
-        f[0] = sp(0x78);
-        f[0] = bozo::fsub(call.ctx, f[0], f[1]);
-        r[16].ud[0] = sx(call.sp() + 0x108);
-        word(call, r[16].uw[0]) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        r[5] = r[4];
-        if (call.callGuest(8, kNormalize, 0x1dc6a04))
-            return;
-    n1:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = sx(0x251b80);
-        if (call.callGuest(8, kCopyMatrix, 0x1dc6a18))
-            return;
-    c1:
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = sx(0x251bc0);
-        if (call.callGuest(8, kCopyMatrix, 0x1dc6a2c))
-            return;
-    c2:
-        f[0] = sp(0x100);
-        sp(0x84) = f[0];
-        f[0] = word(call, r[17].uw[0]);
-        sp(0x94) = f[0];
-        f[0] = word(call, r[16].uw[0]);
-        sp(0xa4) = f[0];
-        r[2].ud[0] = 0x437f0000;
-        sp(0xd0) = 0x437f0000;
-        sp(0xd4) = 0x437f0000;
-        sp(0xd8) = 0x437f0000;
-        goto set;
-    rolling:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.rollLightStarted)));
-        if (r[2].ud[0] == 0)
-        {
-            w.rollLightAngle = 0;
-            r[2].ud[0] = 1;
-            w.rollLightStarted = 1;
-        }
-        f[1] = w.rollLightAngle;
-        f[0] = gpWord(call, -0x7e10); // 0.03
-        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
-        w.rollLightAngle = f[1];
-        f[0] = gpWord(call, -0x7bf8); // 3.14
-        {
-            const bool le = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(le);
-            if (!le)
+            r[2].ud[0] = 0x70;
+            if (r[3].ud[0] != 0x70)
             {
-                f[1] = w.rollLightAngle;
-                f[0] = gpWord(call, -0x7c3c); // 6.28
-                f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-                w.rollLightAngle = f[0];
+                r[2].ud[0] = 0x6f;
+                if (r[3].ud[0] != 0x6f)
+                    goto set;
             }
+            f[1] = sp(0x70);
+            f[0] = word(call, r[16].uw[0]);
+            f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+            sp(0x100) = f[0];
+            f[0] = sp(0x74);
+            r[17].ud[0] = sx(call.sp() + 0x104);
+            word(call, r[17].uw[0]) = f[0];
+            f[1] = word(call, r[16].uw[0] + 8);
+            f[0] = sp(0x78);
+            f[0] = bozo::fsub(call.ctx, f[0], f[1]);
+            r[16].ud[0] = sx(call.sp() + 0x108);
+            word(call, r[16].uw[0]) = f[0];
+            r[4].ud[0] = sx(call.sp() + 0x100);
+            r[5] = r[4];
+            if (call.callGuest(8, kNormalize, 0x1dc6a04))
+                return;
+        n1:
+            r[4].ud[0] = sx(call.sp() + 0x80);
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = sx(0x251b80);
+            if (call.callGuest(8, kCopyMatrix, 0x1dc6a18))
+                return;
+        c1:
+            r[4].ud[0] = sx(call.sp() + 0xc0);
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = sx(0x251bc0);
+            if (call.callGuest(8, kCopyMatrix, 0x1dc6a2c))
+                return;
+        c2:
+            f[0] = sp(0x100);
+            sp(0x84) = f[0];
+            f[0] = word(call, r[17].uw[0]);
+            sp(0x94) = f[0];
+            f[0] = word(call, r[16].uw[0]);
+            sp(0xa4) = f[0];
+            r[2].ud[0] = 0x437f0000;
+            sp(0xd0) = 0x437f0000;
+            sp(0xd4) = 0x437f0000;
+            sp(0xd8) = 0x437f0000;
         }
-        f[12] = w.rollLightAngle;
-        if (call.callGuest(8, kToDouble, 0x1dc6ab4)) // fptodp
-            return;
-    r1:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x11d310, 0x1dc6ac0)) // sin
-            return;
-    r2:
-        r[3].ud[0] = 0x40390000;
-        r[4].ud[0] = k25;
-        r[5] = r[2];
-        if (call.callGuest(8, kMul, 0x1dc6ad4)) // dpmul
-            return;
-    r3:
-        r[17] = r[2];
-        f[12] = sp(0x70);
-        if (call.callGuest(8, kToDouble, 0x1dc6ae4))
-            return;
-    r4:
-        r[4] = r[2];
-        r[5] = r[17];
-        if (call.callGuest(8, kAdd, 0x1dc6af4)) // dpadd
-            return;
-    r5:
-        r[17] = r[2];
-        f[12] = word(call, r[16].uw[0]);
-        if (call.callGuest(8, kToDouble, 0x1dc6b04))
-            return;
-    r6:
-        r[4] = r[17];
-        r[5] = r[2];
-        if (call.callGuest(8, kSub, 0x1dc6b14)) // dpsub
-            return;
-    r7:
-        r[4] = r[2];
-        if (call.callGuest(8, kToFloat, 0x1dc6b20)) // dptofp
-            return;
-    r8:
-        sp(0x100) = f[0];
-        r[2].ud[0] = 0x40140000;
-        r[17].ud[0] = k5;
-        f[12] = sp(0x74);
-        if (call.callGuest(8, kToDouble, 0x1dc6b38))
-            return;
-    r9:
-        r[4] = r[17];
-        r[5] = r[2];
-        if (call.callGuest(8, kAdd, 0x1dc6b48))
-            return;
-    r10:
-        r[4] = r[2];
-        if (call.callGuest(8, kToFloat, 0x1dc6b54))
-            return;
-    r11:
-        r[18].ud[0] = sx(call.sp() + 0x104);
-        word(call, r[18].uw[0]) = f[0];
-        f[12] = w.rollLightAngle;
-        if (call.callGuest(8, kToDouble, 0x1dc6b68))
-            return;
-    r12:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x11cfd0, 0x1dc6b74)) // cos
-            return;
-    r13:
-        r[3].ud[0] = 0x40390000;
-        r[4].ud[0] = k25;
-        r[5] = r[2];
-        if (call.callGuest(8, kMul, 0x1dc6b88))
-            return;
-    r14:
-        r[17] = r[2];
-        f[12] = sp(0x78);
-        if (call.callGuest(8, kToDouble, 0x1dc6b98))
-            return;
-    r15:
-        r[4] = r[2];
-        r[5] = r[17];
-        if (call.callGuest(8, kAdd, 0x1dc6ba8))
-            return;
-    r16:
-        r[17] = r[2];
-        f[12] = word(call, r[16].uw[0] + 8);
-        if (call.callGuest(8, kToDouble, 0x1dc6bb8))
-            return;
-    r17:
-        r[4] = r[17];
-        r[5] = r[2];
-        if (call.callGuest(8, kSub, 0x1dc6bc8))
-            return;
-    r18:
-        r[4] = r[2];
-        if (call.callGuest(8, kToFloat, 0x1dc6bd4))
-            return;
-    r19:
-        r[16].ud[0] = sx(call.sp() + 0x108);
-        word(call, r[16].uw[0]) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        r[5] = r[4];
-        if (call.callGuest(8, kNormalize, 0x1dc6bec))
-            return;
-    n2:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = sx(0x251b80);
-        if (call.callGuest(8, kCopyMatrix, 0x1dc6c00))
-            return;
-    c3:
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = sx(0x251bc0);
-        if (call.callGuest(8, kCopyMatrix, 0x1dc6c14))
-            return;
-    c4:
-        f[0] = sp(0x100);
-        sp(0x84) = f[0];
-        f[0] = word(call, r[18].uw[0]);
-        sp(0x94) = f[0];
-        f[0] = word(call, r[16].uw[0]);
-        sp(0xa4) = f[0];
-        r[2].ud[0] = 0x43000000;
-        sp(0xd0) = 0x43000000;
-        sp(0xd4) = 0x43000000;
-        sp(0xd8) = 0x43000000;
+        else
+        {
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.rollLightStarted)));
+            if (r[2].ud[0] == 0)
+            {
+                w.rollLightAngle = 0;
+                r[2].ud[0] = 1;
+                w.rollLightStarted = 1;
+            }
+            f[1] = w.rollLightAngle;
+            f[0] = gpWord(call, -0x7e10); // 0.03
+            f[1] = bozo::fadd(call.ctx, f[1], f[0]);
+            w.rollLightAngle = f[1];
+            f[0] = gpWord(call, -0x7bf8); // 3.14
+            {
+                const bool le = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(le);
+                if (!le)
+                {
+                    f[1] = w.rollLightAngle;
+                    f[0] = gpWord(call, -0x7c3c); // 6.28
+                    f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+                    w.rollLightAngle = f[0];
+                }
+            }
+            f[12] = w.rollLightAngle;
+            if (call.callGuest(8, kToDouble, 0x1dc6ab4)) // fptodp
+                return;
+        r1:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x11d310, 0x1dc6ac0)) // sin
+                return;
+        r2:
+            r[3].ud[0] = 0x40390000;
+            r[4].ud[0] = k25;
+            r[5] = r[2];
+            if (call.callGuest(8, kMul, 0x1dc6ad4)) // dpmul
+                return;
+        r3:
+            r[17] = r[2];
+            f[12] = sp(0x70);
+            if (call.callGuest(8, kToDouble, 0x1dc6ae4))
+                return;
+        r4:
+            r[4] = r[2];
+            r[5] = r[17];
+            if (call.callGuest(8, kAdd, 0x1dc6af4)) // dpadd
+                return;
+        r5:
+            r[17] = r[2];
+            f[12] = word(call, r[16].uw[0]);
+            if (call.callGuest(8, kToDouble, 0x1dc6b04))
+                return;
+        r6:
+            r[4] = r[17];
+            r[5] = r[2];
+            if (call.callGuest(8, kSub, 0x1dc6b14)) // dpsub
+                return;
+        r7:
+            r[4] = r[2];
+            if (call.callGuest(8, kToFloat, 0x1dc6b20)) // dptofp
+                return;
+        r8:
+            sp(0x100) = f[0];
+            r[2].ud[0] = 0x40140000;
+            r[17].ud[0] = k5;
+            f[12] = sp(0x74);
+            if (call.callGuest(8, kToDouble, 0x1dc6b38))
+                return;
+        r9:
+            r[4] = r[17];
+            r[5] = r[2];
+            if (call.callGuest(8, kAdd, 0x1dc6b48))
+                return;
+        r10:
+            r[4] = r[2];
+            if (call.callGuest(8, kToFloat, 0x1dc6b54))
+                return;
+        r11:
+            r[18].ud[0] = sx(call.sp() + 0x104);
+            word(call, r[18].uw[0]) = f[0];
+            f[12] = w.rollLightAngle;
+            if (call.callGuest(8, kToDouble, 0x1dc6b68))
+                return;
+        r12:
+            r[4] = r[2];
+            if (call.callGuest(8, 0x11cfd0, 0x1dc6b74)) // cos
+                return;
+        r13:
+            r[3].ud[0] = 0x40390000;
+            r[4].ud[0] = k25;
+            r[5] = r[2];
+            if (call.callGuest(8, kMul, 0x1dc6b88))
+                return;
+        r14:
+            r[17] = r[2];
+            f[12] = sp(0x78);
+            if (call.callGuest(8, kToDouble, 0x1dc6b98))
+                return;
+        r15:
+            r[4] = r[2];
+            r[5] = r[17];
+            if (call.callGuest(8, kAdd, 0x1dc6ba8))
+                return;
+        r16:
+            r[17] = r[2];
+            f[12] = word(call, r[16].uw[0] + 8);
+            if (call.callGuest(8, kToDouble, 0x1dc6bb8))
+                return;
+        r17:
+            r[4] = r[17];
+            r[5] = r[2];
+            if (call.callGuest(8, kSub, 0x1dc6bc8))
+                return;
+        r18:
+            r[4] = r[2];
+            if (call.callGuest(8, kToFloat, 0x1dc6bd4))
+                return;
+        r19:
+            r[16].ud[0] = sx(call.sp() + 0x108);
+            word(call, r[16].uw[0]) = f[0];
+            r[4].ud[0] = sx(call.sp() + 0x100);
+            r[5] = r[4];
+            if (call.callGuest(8, kNormalize, 0x1dc6bec))
+                return;
+        n2:
+            r[4].ud[0] = sx(call.sp() + 0x80);
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = sx(0x251b80);
+            if (call.callGuest(8, kCopyMatrix, 0x1dc6c00))
+                return;
+        c3:
+            r[4].ud[0] = sx(call.sp() + 0xc0);
+            r[2].ud[0] = 0x250000;
+            r[5].ud[0] = sx(0x251bc0);
+            if (call.callGuest(8, kCopyMatrix, 0x1dc6c14))
+                return;
+        c4:
+            f[0] = sp(0x100);
+            sp(0x84) = f[0];
+            f[0] = word(call, r[18].uw[0]);
+            sp(0x94) = f[0];
+            f[0] = word(call, r[16].uw[0]);
+            sp(0xa4) = f[0];
+            r[2].ud[0] = 0x43000000;
+            sp(0xd0) = 0x43000000;
+            sp(0xd4) = 0x43000000;
+            sp(0xd8) = 0x43000000;
+        }
     set:
         r[4].ud[0] = sx(call.sp() + 0x80);
         r[5].ud[0] = sx(call.sp() + 0xc0);
@@ -1076,111 +1078,113 @@ namespace dc::game
             return;
     found:
         r[16] = r[2];
-        if (r[16].ud[0] == 0)
-            goto king;
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, kLW, 0x1dc66f0)) // CFrame::GetLWMatrix
-            return;
-    matrix1:
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(opScript(call.ram).step);
-        r[2].ud[0] = 0x70;
-        if (r[3].ud[0] != 0x70)
-            goto king;
-        r[17].ud[0] = sx(call.sp() + 0x60);
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5] = r[17];
-        if (call.callGuest(8, kCopyVector, 0x1dc6718))
-            return;
-    a1:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, kUnit, 0x1dc6724)) // sceVu0UnitMatrix
-            return;
-    a2:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5] = r[4];
-        f[12] = w.prizumAngle1;
-        if (call.callGuest(8, kRotY, 0x1dc6738)) // sceVu0RotMatrixY
-            return;
-    a3:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5] = r[4];
-        r[6].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, kMul, 0x1dc674c)) // sceVu0MulMatrix
-            return;
-    a4:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, kCopyVector, 0x1dc675c))
-            return;
-    a5:
-        r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(word(call, kPrismFrame));
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, kTrans, 0x1dc6770)) // CFrame::SetTransMatrix
-            return;
-    a6:
-        r[1].ud[0] = 0x1e30000;
-        titleEffect(call.ram).motionNo = 0;
-        titleEffect(call.ram).motionFlags = 0;
-        r[2].ud[0] = 0xffffffffbf800000ull;
-        titleEffect(call.ram).motionOverride = r[2].uw[0];
-        r[2].ud[0] = sx(world().opPause);
-        if (r[2].ud[0] == 0)
+        if (r[16].ud[0] != 0)
         {
-            r[2].ud[0] = 0x1e30000;
-            r[4].ud[0] = sx(kPrism);
-            if (call.callGuest(8, 0x138530, 0x1dc67a8)) // CCharacter::Step
+            r[4] = r[16];
+            r[5].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, kLW, 0x1dc66f0)) // CFrame::GetLWMatrix
                 return;
+        matrix1:
+            r[1].ud[0] = 0x1de0000;
+            r[3].ud[0] = sx(opScript(call.ram).step);
+            r[2].ud[0] = 0x70;
+            if (r[3].ud[0] == 0x70)
+            {
+                r[17].ud[0] = sx(call.sp() + 0x60);
+                r[4].ud[0] = sx(call.sp() + 0x80);
+                r[5] = r[17];
+                if (call.callGuest(8, kCopyVector, 0x1dc6718))
+                    return;
+            a1:
+                r[4].ud[0] = sx(call.sp() + 0x90);
+                if (call.callGuest(8, kUnit, 0x1dc6724)) // sceVu0UnitMatrix
+                    return;
+            a2:
+                r[4].ud[0] = sx(call.sp() + 0x90);
+                r[5] = r[4];
+                f[12] = w.prizumAngle1;
+                if (call.callGuest(8, kRotY, 0x1dc6738)) // sceVu0RotMatrixY
+                    return;
+            a3:
+                r[4].ud[0] = sx(call.sp() + 0x30);
+                r[5] = r[4];
+                r[6].ud[0] = sx(call.sp() + 0x90);
+                if (call.callGuest(8, kMul, 0x1dc674c)) // sceVu0MulMatrix
+                    return;
+            a4:
+                r[4] = r[17];
+                r[5].ud[0] = sx(call.sp() + 0x80);
+                if (call.callGuest(8, kCopyVector, 0x1dc675c))
+                    return;
+            a5:
+                r[1].ud[0] = 0x1e30000;
+                r[4].ud[0] = sx(word(call, kPrismFrame));
+                r[5].ud[0] = sx(call.sp() + 0x30);
+                if (call.callGuest(8, kTrans, 0x1dc6770)) // CFrame::SetTransMatrix
+                    return;
+            a6:
+                r[1].ud[0] = 0x1e30000;
+                titleEffect(call.ram).motionNo = 0;
+                titleEffect(call.ram).motionFlags = 0;
+                r[2].ud[0] = 0xffffffffbf800000ull;
+                titleEffect(call.ram).motionOverride = r[2].uw[0];
+                r[2].ud[0] = sx(world().opPause);
+                if (r[2].ud[0] == 0)
+                {
+                    r[2].ud[0] = 0x1e30000;
+                    r[4].ud[0] = sx(kPrism);
+                    if (call.callGuest(8, 0x138530, 0x1dc67a8)) // CCharacter::Step
+                        return;
+                }
+            stepped:
+                r[2].ud[0] = 0x1e30000;
+                r[4].ud[0] = sx(kPrism);
+                if (call.callGuest(8, 0x139310, 0x1dc67b8)) // CCharacter::Draw
+                    return;
+            drawn:
+                r[4] = r[16];
+                r[5].ud[0] = sx(call.sp() + 0x30);
+                if (call.callGuest(8, kLW, 0x1dc67c8))
+                    return;
+            b1:
+                r[4].ud[0] = sx(call.sp() + 0x80);
+                r[5] = r[17];
+                if (call.callGuest(8, kCopyVector, 0x1dc67d8))
+                    return;
+            b2:
+                r[4].ud[0] = sx(call.sp() + 0x90);
+                if (call.callGuest(8, kUnit, 0x1dc67e4))
+                    return;
+            b3:
+                r[4].ud[0] = sx(call.sp() + 0x90);
+                r[5] = r[4];
+                f[12] = w.prizumAngle2;
+                if (call.callGuest(8, kRotY, 0x1dc67f8))
+                    return;
+            b4:
+                r[4].ud[0] = sx(call.sp() + 0x30);
+                r[5] = r[4];
+                r[6].ud[0] = sx(call.sp() + 0x90);
+                if (call.callGuest(8, kMul, 0x1dc680c))
+                    return;
+            b5:
+                r[4] = r[17];
+                r[5].ud[0] = sx(call.sp() + 0x80);
+                if (call.callGuest(8, kCopyVector, 0x1dc681c))
+                    return;
+            b6:
+                r[1].ud[0] = 0x1e30000;
+                r[4].ud[0] = sx(word(call, kPrismFrame));
+                r[5].ud[0] = sx(call.sp() + 0x30);
+                if (call.callGuest(8, kTrans, 0x1dc6830))
+                    return;
+            b7:
+                r[1].ud[0] = 0x1e30000;
+                r[4].ud[0] = sx(word(call, kPrismFrame));
+                if (call.callGuest(8, 0x12ed80, 0x1dc6840)) // MGDraw
+                    return;
+            }
         }
-    stepped:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kPrism);
-        if (call.callGuest(8, 0x139310, 0x1dc67b8)) // CCharacter::Draw
-            return;
-    drawn:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, kLW, 0x1dc67c8))
-            return;
-    b1:
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5] = r[17];
-        if (call.callGuest(8, kCopyVector, 0x1dc67d8))
-            return;
-    b2:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, kUnit, 0x1dc67e4))
-            return;
-    b3:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5] = r[4];
-        f[12] = w.prizumAngle2;
-        if (call.callGuest(8, kRotY, 0x1dc67f8))
-            return;
-    b4:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5] = r[4];
-        r[6].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, kMul, 0x1dc680c))
-            return;
-    b5:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, kCopyVector, 0x1dc681c))
-            return;
-    b6:
-        r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(word(call, kPrismFrame));
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, kTrans, 0x1dc6830))
-            return;
-    b7:
-        r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(word(call, kPrismFrame));
-        if (call.callGuest(8, 0x12ed80, 0x1dc6840)) // MGDraw
-            return;
     king:
         r[2].ud[0] = sx(world().opPause);
         if (r[2].ud[0] == 0)

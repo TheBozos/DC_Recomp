@@ -59,158 +59,161 @@ namespace dc::game
         if (call.callGuest(8, 0x1d0e80, 0x207920)) // GetItemData
             return;
     item:
-        if (r[2].ud[0] == 0)
-            goto out;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0]}));
-        r[3].ud[0] = 2;
-        if (r[5].ud[0] == r[3].ud[0])
+        if (r[2].ud[0] != 0)
         {
-            r[4].ud[0] = 1;
-            flag(0x9d, 1);
-            r[3].ud[0] = sx(world().menuMode);
-            if (r[3].ud[0] != 0 || sd(r[16].ud[0]) < 166 || !(sd(r[16].ud[0]) < 171) || r[16].ud[0] == 0xa8)
-                goto shown;
-            flag(0x9c, 1);
-            goto shown;
-        }
-        r[3].ud[0] = 3;
-        if (r[5].ud[0] == r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[16].uw[0] - 177);
-            r[1].ud[0] = r[3].ud[0] < 2 ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0]}));
+            r[3].ud[0] = 2;
+            if (r[5].ud[0] == r[3].ud[0])
             {
-                r[3].ud[0] = 1;
-                flag(0x9e, 1);
-            }
-            r[3].ud[0] = 0xb0;
-            if (r[16].ud[0] != r[3].ud[0])
-                goto shown;
-            r[4].ud[0] = 1;
-            flag(0x9d, 1);
-            r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara)));
-            r[5].ud[0] = sx(world().menuUserStatus);
-            r[3].ud[0] = sx(r[3].uw[0] << 1);
-            r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x12}));
-            f[0] = r[3].uw[0];
-            f[1] = bozo::ps2f::fromInt(f[0]);
-            f[0] = 0;
-            call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
-            if (bozo::ps2f::le(f[1], f[0]))
+                r[4].ud[0] = 1;
+                flag(0x9d, 1);
+                r[3].ud[0] = sx(world().menuMode);
+                if (r[3].ud[0] != 0 || sd(r[16].ud[0]) < 166 || !(sd(r[16].ud[0]) < 171) || r[16].ud[0] == 0xa8)
+                    goto shown;
                 flag(0x9c, 1);
-            goto shown;
-        }
-        r[4].ud[0] = 1;
-        if (r[5].ud[0] == r[4].ud[0])
-        {
-            flag(0x9c, 1);
-            r[3].ud[0] = sd(r[16].ud[0]) < 145 ? 1 : 0;
-            if (r[3].ud[0] == 0)
+            }
+            else
             {
-                r[1].ud[0] = sd(r[16].ud[0]) < 156 ? 1 : 0;
-                if (r[1].ud[0] != 0)
+                r[3].ud[0] = 3;
+                if (r[5].ud[0] == r[3].ud[0])
+                {
+                    r[3].ud[0] = sx(r[16].uw[0] - 177);
+                    r[1].ud[0] = r[3].ud[0] < 2 ? 1 : 0;
+                    if (r[1].ud[0] != 0)
+                    {
+                        r[3].ud[0] = 1;
+                        flag(0x9e, 1);
+                    }
+                    r[3].ud[0] = 0xb0;
+                    if (r[16].ud[0] != r[3].ud[0])
+                        goto shown;
+                    r[4].ud[0] = 1;
+                    flag(0x9d, 1);
+                    r[1].ud[0] = 0x1da0000;
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara)));
+                    r[5].ud[0] = sx(world().menuUserStatus);
+                    r[3].ud[0] = sx(r[3].uw[0] << 1);
+                    r[3].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x12}));
+                    f[0] = r[3].uw[0];
+                    f[1] = bozo::ps2f::fromInt(f[0]);
+                    f[0] = 0;
+                    call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
+                    if (bozo::ps2f::le(f[1], f[0]))
+                        flag(0x9c, 1);
+                    goto shown;
+                }
+                r[4].ud[0] = 1;
+                if (r[5].ud[0] == r[4].ud[0])
+                {
+                    flag(0x9c, 1);
+                    r[3].ud[0] = sd(r[16].ud[0]) < 145 ? 1 : 0;
+                    if (r[3].ud[0] == 0)
+                    {
+                        r[1].ud[0] = sd(r[16].ud[0]) < 156 ? 1 : 0;
+                        if (r[1].ud[0] != 0)
+                            flag(0x9d, 1);
+                    }
+                    r[3].ud[0] = 0xaa;
+                    if (r[16].ud[0] != r[3].ud[0])
+                        goto shown;
+                    r[3].ud[0] = 1;
+                    flag(0x9d, 1);
+                    goto shown;
+                }
+                r[3].ud[0] = 0xeb;
+                if (r[16].ud[0] == r[3].ud[0])
                     flag(0x9d, 1);
             }
-            r[3].ud[0] = 0xaa;
-            if (r[16].ud[0] != r[3].ud[0])
-                goto shown;
-            r[3].ud[0] = 1;
-            flag(0x9d, 1);
-            goto shown;
+        shown:
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.itemNaviStarted)));
+            if (r[3].ud[0] == 0)
+            {
+                w.itemNaviFrame = 0;
+                r[3].ud[0] = 1;
+                w.itemNaviStarted = 1;
+            }
+            r[3].ud[0] = 0x290000;
+            r[5].ud[0] = sx(0x293590);
+            r[4].ud[0] = sx(call.sp() + 0x90);
+            r[3].ud[0] = *Ptr<uint64_t>{call.ram, r[5].uw[0]};
+            f[0] = word(call, r[5].uw[0] + 8);
+            *Ptr<uint64_t>{call.ram, r[4].uw[0]} = r[3].ud[0];
+            word(call, r[4].uw[0] + 8) = f[0];
+            r[3].ud[0] = sx(w.itemNaviFrame + 1);
+            w.itemNaviFrame = r[3].uw[0];
+            r[16] = {};
+            goto pairTest;
+        pair:
+            r[3].ud[0] = sx(r[16].uw[0] + call.sp());
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[3].uw[0] + 0x9c}));
+            if (r[3].ud[0] != 0)
+            {
+                r[4].ud[0] = sx(w.itemNaviFrame);
+                r[3].ud[0] = 0x3c;
+                bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
+                r[3].ud[0] = call.ctx->hi;
+                r[1].ud[0] = sd(r[3].ud[0]) < 30 ? 1 : 0;
+                if (r[1].ud[0] != 0)
+                {
+                    r[3].ud[0] = sx(r[16].uw[0] << 2);
+                    r[3].ud[0] = sx(r[3].uw[0] + call.sp());
+                    r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x90}));
+                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x92}));
+                    r[3].ud[0] = 0xd8;
+                    word(call, call.sp() + 0x70) = 0xd8;
+                    word(call, call.sp() + 0x74) = 0;
+                    r[3].ud[0] = 0x28;
+                    r[21].ud[0] = sx(call.sp() + 0x78);
+                    word(call, r[21].uw[0]) = 0x28;
+                    r[3].ud[0] = 0x14;
+                    r[20].ud[0] = sx(call.sp() + 0x7c);
+                    word(call, r[20].uw[0]) = 0x14;
+                    r[19] = {};
+                    goto arrowTest;
+                arrow:
+                    r[3].ud[0] = sx(word(call, r[20].uw[0]));
+                    r[2].ud[0] = sx(word(call, r[21].uw[0]));
+                    word(call, call.sp() + 0x80) = r[17].uw[0];
+                    word(call, call.sp() + 0x84) = r[18].uw[0];
+                    word(call, call.sp() + 0x88) = r[2].uw[0];
+                    word(call, call.sp() + 0x8c) = r[3].uw[0];
+                    r[4].ud[0] = sx(world().btStatus2Texture);
+                    r[5].ud[0] = sx(call.sp() + 0x80);
+                    r[6].ud[0] = sx(call.sp() + 0x70);
+                    r[7].ud[0] = 0x80;
+                    if (call.callGuest(8, 0x22cf20, 0x207b4c)) // DrawMenu2DSprite
+                        return;
+                drawn:
+                    r[19].ud[0] = sx(r[19].uw[0] + 1);
+                    r[18].ud[0] = sx(r[18].uw[0] - 20);
+                    r[3].ud[0] = sx(word(call, call.sp() + 0x70));
+                    r[3].ud[0] = sx(r[3].uw[0] - 40);
+                    word(call, call.sp() + 0x70) = r[3].uw[0];
+                arrowTest:
+                    r[3].ud[0] = sd(r[19].ud[0]) < 2 ? 1 : 0;
+                    if (r[3].ud[0] != 0)
+                    {
+                        if (call.checkpoint(32, 0x207b1c))
+                            return;
+                        goto arrow;
+                    }
+                }
+            }
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+        pairTest:
+            r[3].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
+            if (r[3].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x207aa8))
+                    return;
+                goto pair;
+            }
+            r[3].ud[0] = sx(w.itemNaviFrame);
+            r[3].ud[0] = sd(r[3].ud[0]) < 60 ? 1 : 0;
+            if (r[3].ud[0] == 0)
+                w.itemNaviFrame = 0;
         }
-        r[3].ud[0] = 0xeb;
-        if (r[16].ud[0] == r[3].ud[0])
-            flag(0x9d, 1);
-    shown:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.itemNaviStarted)));
-        if (r[3].ud[0] == 0)
-        {
-            w.itemNaviFrame = 0;
-            r[3].ud[0] = 1;
-            w.itemNaviStarted = 1;
-        }
-        r[3].ud[0] = 0x290000;
-        r[5].ud[0] = sx(0x293590);
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[3].ud[0] = *Ptr<uint64_t>{call.ram, r[5].uw[0]};
-        f[0] = word(call, r[5].uw[0] + 8);
-        *Ptr<uint64_t>{call.ram, r[4].uw[0]} = r[3].ud[0];
-        word(call, r[4].uw[0] + 8) = f[0];
-        r[3].ud[0] = sx(w.itemNaviFrame + 1);
-        w.itemNaviFrame = r[3].uw[0];
-        r[16] = {};
-        goto pairTest;
-    pair:
-        r[3].ud[0] = sx(r[16].uw[0] + call.sp());
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[3].uw[0] + 0x9c}));
-        if (r[3].ud[0] == 0)
-            goto nextPair;
-        r[4].ud[0] = sx(w.itemNaviFrame);
-        r[3].ud[0] = 0x3c;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-        r[3].ud[0] = call.ctx->hi;
-        r[1].ud[0] = sd(r[3].ud[0]) < 30 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto nextPair;
-        r[3].ud[0] = sx(r[16].uw[0] << 2);
-        r[3].ud[0] = sx(r[3].uw[0] + call.sp());
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x90}));
-        r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x92}));
-        r[3].ud[0] = 0xd8;
-        word(call, call.sp() + 0x70) = 0xd8;
-        word(call, call.sp() + 0x74) = 0;
-        r[3].ud[0] = 0x28;
-        r[21].ud[0] = sx(call.sp() + 0x78);
-        word(call, r[21].uw[0]) = 0x28;
-        r[3].ud[0] = 0x14;
-        r[20].ud[0] = sx(call.sp() + 0x7c);
-        word(call, r[20].uw[0]) = 0x14;
-        r[19] = {};
-        goto arrowTest;
-    arrow:
-        r[3].ud[0] = sx(word(call, r[20].uw[0]));
-        r[2].ud[0] = sx(word(call, r[21].uw[0]));
-        word(call, call.sp() + 0x80) = r[17].uw[0];
-        word(call, call.sp() + 0x84) = r[18].uw[0];
-        word(call, call.sp() + 0x88) = r[2].uw[0];
-        word(call, call.sp() + 0x8c) = r[3].uw[0];
-        r[4].ud[0] = sx(world().btStatus2Texture);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        r[7].ud[0] = 0x80;
-        if (call.callGuest(8, 0x22cf20, 0x207b4c)) // DrawMenu2DSprite
-            return;
-    drawn:
-        r[19].ud[0] = sx(r[19].uw[0] + 1);
-        r[18].ud[0] = sx(r[18].uw[0] - 20);
-        r[3].ud[0] = sx(word(call, call.sp() + 0x70));
-        r[3].ud[0] = sx(r[3].uw[0] - 40);
-        word(call, call.sp() + 0x70) = r[3].uw[0];
-    arrowTest:
-        r[3].ud[0] = sd(r[19].ud[0]) < 2 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x207b1c))
-                return;
-            goto arrow;
-        }
-    nextPair:
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-    pairTest:
-        r[3].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x207aa8))
-                return;
-            goto pair;
-        }
-        r[3].ud[0] = sx(w.itemNaviFrame);
-        r[3].ud[0] = sd(r[3].ud[0]) < 60 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-            w.itemNaviFrame = 0;
-    out:
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x2078e0, 0x207920, 0x207aa8, 0x207b1c, 0x207b4c);

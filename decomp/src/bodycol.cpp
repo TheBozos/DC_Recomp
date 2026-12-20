@@ -147,74 +147,76 @@ namespace dc::game
             printed:
                 r[2].ud[0] = ~0ull;
                 w.bodyColourSlot = -1;
-                goto next;
             }
-            r[4].ud[0] = 1;
-            slotWord(0x5450) = 1;
-            slotWord(0x5350) = r[2].uw[0];
+            else
             {
-                uint32_t &a = slotWord(0x5390);
-                r[2] = r[3];
-                a = f[20];
+                r[4].ud[0] = 1;
+                slotWord(0x5450) = 1;
+                slotWord(0x5350) = r[2].uw[0];
+                {
+                    uint32_t &a = slotWord(0x5390);
+                    r[2] = r[3];
+                    a = f[20];
+                }
+                {
+                    uint32_t &a = slotWord(0x53d0);
+                    r[2] = r[3];
+                    a = f[21];
+                }
+                {
+                    uint32_t &a = slotWord(0x5410);
+                    r[2] = r[3];
+                    a = f[22];
+                }
+                r[5] = {};
+                for (;;) // the slot's five parameters (20 bytes each slot) at 100
+                {
+                    r[2].ud[0] = sd(r[5].ud[0]) < 5 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x1e3b78))
+                        return;
+                first:
+                    r[4].ud[0] = 0x64;
+                    r[2].ud[0] = sx(world().nowMonstorUnit);
+                    r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
+                    r[2].ud[0] = sx(r[17].uw[0] << 2);
+                    r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+                    r[2].ud[0] = sx(r[2].uw[0] << 2);
+                    r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[2].ud[0] = sx(r[5].uw[0] << 2);
+                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[1].ud[0] = 0x50000;
+                    r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+                    word(call, r[1].uw[0] + 0x5490) = 0x64;
+                    r[5].ud[0] = sx(r[5].uw[0] + 1);
+                }
+                r[5] = {};
+                for (;;) // and its six (24 bytes each slot) at 100
+                {
+                    r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
+                    if (r[2].ud[0] == 0)
+                        break;
+                    if (call.checkpoint(32, 0x1e3bc4))
+                        return;
+                second:
+                    r[4].ud[0] = 0x64;
+                    r[2].ud[0] = sx(world().nowMonstorUnit);
+                    r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
+                    r[2].ud[0] = sx(r[17].uw[0] << 1);
+                    r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
+                    r[2].ud[0] = sx(r[2].uw[0] << 3);
+                    r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[2].ud[0] = sx(r[5].uw[0] << 2);
+                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[1].ud[0] = 0x50000;
+                    r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
+                    word(call, r[1].uw[0] + 0x55d0) = 0x64;
+                    r[5].ud[0] = sx(r[5].uw[0] + 1);
+                }
+                w.bodyColourSlot = static_cast<int32_t>(r[17].uw[0]);
+                goto out;
             }
-            {
-                uint32_t &a = slotWord(0x53d0);
-                r[2] = r[3];
-                a = f[21];
-            }
-            {
-                uint32_t &a = slotWord(0x5410);
-                r[2] = r[3];
-                a = f[22];
-            }
-            r[5] = {};
-            for (;;) // the slot's five parameters (20 bytes each slot) at 100
-            {
-                r[2].ud[0] = sd(r[5].ud[0]) < 5 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1e3b78))
-                    return;
-            first:
-                r[4].ud[0] = 0x64;
-                r[2].ud[0] = sx(world().nowMonstorUnit);
-                r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                r[2].ud[0] = sx(r[17].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-                r[2].ud[0] = sx(r[2].uw[0] << 2);
-                r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sx(r[5].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[1].ud[0] = 0x50000;
-                r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                word(call, r[1].uw[0] + 0x5490) = 0x64;
-                r[5].ud[0] = sx(r[5].uw[0] + 1);
-            }
-            r[5] = {};
-            for (;;) // and its six (24 bytes each slot) at 100
-            {
-                r[2].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1e3bc4))
-                    return;
-            second:
-                r[4].ud[0] = 0x64;
-                r[2].ud[0] = sx(world().nowMonstorUnit);
-                r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                r[2].ud[0] = sx(r[17].uw[0] << 1);
-                r[2].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-                r[2].ud[0] = sx(r[2].uw[0] << 3);
-                r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sx(r[5].uw[0] << 2);
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[1].ud[0] = 0x50000;
-                r[1].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                word(call, r[1].uw[0] + 0x55d0) = 0x64;
-                r[5].ud[0] = sx(r[5].uw[0] + 1);
-            }
-            w.bodyColourSlot = static_cast<int32_t>(r[17].uw[0]);
-            goto out;
         next:
             r[17].ud[0] = sx(r[17].uw[0] + 1);
         }

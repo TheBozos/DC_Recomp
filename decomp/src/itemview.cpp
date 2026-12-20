@@ -148,122 +148,124 @@ namespace dc::game
         if (call.callGuest(8, 0x13ee30, 0x22ad38)) // ReadBGSync
             return;
     synced:
-        if (r[2].ud[0] != 0)
-            goto no;
-        r[2].ud[0] = sx(world().itemViewOn);
-        if (r[2].ud[0] != 0)
-            goto no;
-        r[2].ud[0] = sx(world().itemViewLoaded);
-        if (r[2].ud[0] != 0)
-            goto no;
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = sx(0x294320);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[3].ud[0] = 2;
-    info:
-        lq(call.ram, r[5].uw[0], &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[3].ud[0] = sx(r[3].uw[0] - 1);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-        if (sd(r[3].ud[0]) > 0)
+        if (r[2].ud[0] == 0)
         {
-            if (call.checkpoint(32, 0x22ad68))
-                return;
-            goto info;
+            r[2].ud[0] = sx(world().itemViewOn);
+            if (r[2].ud[0] == 0)
+            {
+                r[2].ud[0] = sx(world().itemViewLoaded);
+                if (r[2].ud[0] == 0)
+                {
+                    r[2].ud[0] = 0x290000;
+                    r[5].ud[0] = sx(0x294320);
+                    r[4].ud[0] = sx(call.sp() + 0x30);
+                    r[3].ud[0] = 2;
+                info:
+                    lq(call.ram, r[5].uw[0], &r[2]);
+                    r[5].ud[0] = sx(r[5].uw[0] + 0x10);
+                    r[3].ud[0] = sx(r[3].uw[0] - 1);
+                    sq(call.ram, r[4].uw[0], &r[2]);
+                    r[4].ud[0] = sx(r[4].uw[0] + 0x10);
+                    if (sd(r[3].ud[0]) > 0)
+                    {
+                        if (call.checkpoint(32, 0x22ad68))
+                            return;
+                        goto info;
+                    }
+                    f[2] = word(call, r[5].uw[0]);
+                    word(call, r[4].uw[0]) = f[2];
+                    r[2].ud[0] = sx(world().itemMenuTexBlock);
+                    word(call, call.sp() + 0x34) = r[2].uw[0];
+                    word(call, call.sp() + 0x40) = r[2].uw[0];
+                    r[4] = {};
+                    if (call.callGuest(8, kGetReadBGFile, 0x22ada4))
+                        return;
+                model:
+                    r[16] = r[2];
+                    r[4].ud[0] = 1;
+                    if (call.callGuest(8, kGetReadBGFile, 0x22adb4))
+                        return;
+                textures:
+                    r[17] = r[2];
+                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+                    word(call, call.sp() + 0x3c) = r[2].uw[0];
+                    r[2].ud[0] = 0x1c70000;
+                    r[4].ud[0] = sx(kTextures);
+                    r[5].ud[0] = sx(world().itemMenuTexBlock);
+                    if (call.callGuest(8, 0x133700, 0x22add4)) // CTextureManager::DeleteTextureBlock
+                        return;
+                deleted:
+                    r[2].ud[0] = 0x1c70000;
+                    r[4].ud[0] = sx(kTextures);
+                    if (call.callGuest(8, 0x133a60, 0x22ade4)) // CTextureManager::CleanUpTextureList
+                        return;
+                cleaned:
+                    r[2].ud[0] = 0x1c70000;
+                    r[4].ud[0] = sx(kTextures);
+                    r[5].ud[0] = sx(0xffffffff);
+                    r[6].ud[0] = sx(call.sp() + 0x30);
+                    if (call.callGuest(8, 0x1340c0, 0x22adfc)) // CTextureManager::LoadTextureBlockEX
+                        return;
+                loaded:
+                    if (r[16].ud[0] == 0 || r[17].ud[0] == 0)
+                    {
+                        r[2] = {};
+                        goto out;
+                    }
+                    r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x90));
+                    r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
+                    r[3].ud[0] = sx(r[2].uw[0] << 4);
+                    r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x8c));
+                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+                    r[2].ud[0] = sx(r[2].uw[0] + 0x10);
+                    r[1].ud[0] = 0x1db0000;
+                    menuItemCashBuffer(call.ram).base = r[2].uw[0];
+                    r[2].ud[0] = 0x6080;
+                    menuItemCashBuffer(call.ram).size = 0x6080;
+                    menuItemCashBuffer(call.ram).used = 0;
+                    r[2].ud[0] = 1;
+                    world().itemViewLoaded = 1;
+                    r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                    r[2].ud[0] = 0x1db0000;
+                    r[5].ud[0] = sx(0x1da8d90);
+                    r[6] = {};
+                    r[7] = {};
+                    r[8] = {};
+                    if (call.callGuest(8, 0x1262b0, 0x22ae80)) // LoadMDSFile
+                        return;
+                modelLoaded:
+                    world().itemViewFrame = r[2].uw[0];
+                    r[2].ud[0] = 0x290000;
+                    r[2].ud[0] = sx(0x294350);
+                    r[5].ud[0] = sx(call.sp() + 0x60);
+                    lq(call.ram, r[2].uw[0], &r[2]);
+                    sq(call.ram, r[5].uw[0], &r[2]);
+                    for (const auto [from, to] : {std::pair<uint32_t, uint32_t>{0x294360, 0x70}, {0x294370, 0x80}})
+                    {
+                        r[2].ud[0] = 0x290000;
+                        r[4].ud[0] = sx(from);
+                        r[3].ud[0] = sx(call.sp() + to);
+                        r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[4].uw[0]};
+                        f[0] = word(call, r[4].uw[0] + 8);
+                        *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
+                        word(call, r[3].uw[0] + 8) = f[0];
+                    }
+                    if (copy(kPlace, 0x22aee4)) // r5: sp + 0x60
+                        return;
+                placed:
+                    r[5].ud[0] = sx(call.sp() + 0x70);
+                    if (copy(kTurn, 0x22aefc))
+                        return;
+                turned:
+                    r[5].ud[0] = sx(call.sp() + 0x80);
+                    if (copy(kScale, 0x22af14))
+                        return;
+                scaled:
+                    r[2].ud[0] = 1;
+                    goto out;
+                }
+            }
         }
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[2].ud[0] = sx(world().itemMenuTexBlock);
-        word(call, call.sp() + 0x34) = r[2].uw[0];
-        word(call, call.sp() + 0x40) = r[2].uw[0];
-        r[4] = {};
-        if (call.callGuest(8, kGetReadBGFile, 0x22ada4))
-            return;
-    model:
-        r[16] = r[2];
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kGetReadBGFile, 0x22adb4))
-            return;
-    textures:
-        r[17] = r[2];
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
-        word(call, call.sp() + 0x3c) = r[2].uw[0];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(world().itemMenuTexBlock);
-        if (call.callGuest(8, 0x133700, 0x22add4)) // CTextureManager::DeleteTextureBlock
-            return;
-    deleted:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        if (call.callGuest(8, 0x133a60, 0x22ade4)) // CTextureManager::CleanUpTextureList
-            return;
-    cleaned:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x1340c0, 0x22adfc)) // CTextureManager::LoadTextureBlockEX
-            return;
-    loaded:
-        if (r[16].ud[0] == 0 || r[17].ud[0] == 0)
-        {
-            r[2] = {};
-            goto out;
-        }
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x90));
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x8c));
-        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(r[2].uw[0] + 0x10);
-        r[1].ud[0] = 0x1db0000;
-        menuItemCashBuffer(call.ram).base = r[2].uw[0];
-        r[2].ud[0] = 0x6080;
-        menuItemCashBuffer(call.ram).size = 0x6080;
-        menuItemCashBuffer(call.ram).used = 0;
-        r[2].ud[0] = 1;
-        world().itemViewLoaded = 1;
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
-        r[2].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(0x1da8d90);
-        r[6] = {};
-        r[7] = {};
-        r[8] = {};
-        if (call.callGuest(8, 0x1262b0, 0x22ae80)) // LoadMDSFile
-            return;
-    modelLoaded:
-        world().itemViewFrame = r[2].uw[0];
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x294350);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        for (const auto [from, to] : {std::pair<uint32_t, uint32_t>{0x294360, 0x70}, {0x294370, 0x80}})
-        {
-            r[2].ud[0] = 0x290000;
-            r[4].ud[0] = sx(from);
-            r[3].ud[0] = sx(call.sp() + to);
-            r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[4].uw[0]};
-            f[0] = word(call, r[4].uw[0] + 8);
-            *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
-            word(call, r[3].uw[0] + 8) = f[0];
-        }
-        if (copy(kPlace, 0x22aee4)) // r5: sp + 0x60
-            return;
-    placed:
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        if (copy(kTurn, 0x22aefc))
-            return;
-    turned:
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (copy(kScale, 0x22af14))
-            return;
-    scaled:
-        r[2].ud[0] = 1;
-        goto out;
-    no:
         r[2] = {};
     out:
         call.close(0x90, saves);
@@ -386,68 +388,68 @@ namespace dc::game
         if (key(kOn2, 0x10, 0x22b078))
             return;
     grow:
-        if (r[2].ud[0] == 0)
-            goto shrinkKey;
-        r[4] = {};
-        goto growTest;
-    growing:
-        r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = sx(kScale);
-        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        f[1] = word(call, r[3].uw[0]);
-        r[2].ud[0] = 0x40a00000;
-        f[0] = 0x40a00000; // 5.0f
-        {
-            const bool le = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(le);
-            if (le)
-            {
-                f[0] = gpWord(call, -0x7f80);
-                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                word(call, r[3].uw[0]) = f[0];
-            }
-        }
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    growTest:
-        r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x22b08c))
-                return;
-            goto growing;
+            r[4] = {};
+            goto growTest;
+        growing:
+            r[3].ud[0] = sx(r[4].uw[0] << 2);
+            r[2].ud[0] = sx(kScale);
+            r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
+            f[1] = word(call, r[3].uw[0]);
+            r[2].ud[0] = 0x40a00000;
+            f[0] = 0x40a00000; // 5.0f
+            {
+                const bool le = bozo::ps2f::le(f[1], f[0]);
+                call.leaveCondition(le);
+                if (le)
+                {
+                    f[0] = gpWord(call, -0x7f80);
+                    f[0] = bozo::fadd(call.ctx, f[1], f[0]);
+                    word(call, r[3].uw[0]) = f[0];
+                }
+            }
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        growTest:
+            r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x22b08c))
+                    return;
+                goto growing;
+            }
         }
-    shrinkKey:
         if (key(kOn2, 0x80, 0x22b0ec))
             return;
     shrink:
-        if (r[2].ud[0] == 0)
-            goto draw;
-        r[4] = {};
-        goto shrinkTest;
-    shrinking:
-        r[3].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = sx(kScale + r[3].uw[0]);
-        f[1] = word(call, r[2].uw[0]);
-        f[0] = gpWord(call, -0x7f80);
-        {
-            const bool lt = bozo::ps2f::lt(f[0], f[1]);
-            call.leaveCondition(lt);
-            if (lt)
-            {
-                f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-                word(call, r[2].uw[0]) = f[0];
-            }
-        }
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    shrinkTest:
-        r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
-            if (call.checkpoint(32, 0x22b100))
-                return;
-            goto shrinking;
+            r[4] = {};
+            goto shrinkTest;
+        shrinking:
+            r[3].ud[0] = sx(r[4].uw[0] << 2);
+            r[2].ud[0] = sx(kScale + r[3].uw[0]);
+            f[1] = word(call, r[2].uw[0]);
+            f[0] = gpWord(call, -0x7f80);
+            {
+                const bool lt = bozo::ps2f::lt(f[0], f[1]);
+                call.leaveCondition(lt);
+                if (lt)
+                {
+                    f[0] = bozo::fsub(call.ctx, f[1], f[0]);
+                    word(call, r[2].uw[0]) = f[0];
+                }
+            }
+            r[4].ud[0] = sx(r[4].uw[0] + 1);
+        shrinkTest:
+            r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
+            if (r[2].ud[0] != 0)
+            {
+                if (call.checkpoint(32, 0x22b100))
+                    return;
+                goto shrinking;
+            }
         }
-    draw:
         r[4].ud[0] = sx(w.itemViewFrame);
         r[1].ud[0] = 0x290000;
         f[12] = word(call, kTurn);
@@ -579,30 +581,30 @@ namespace dc::game
         if (down(0x100, 0x22b33c))
             return;
     view:
-        if (r[2].ud[0] == 0)
-            goto page;
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, kView));
         if (r[2].ud[0] != 0)
         {
-            word(call, kView) = 0;
+            r[1].ud[0] = 0x1db0000;
+            r[2].ud[0] = sx(word(call, kView));
+            if (r[2].ud[0] != 0)
+            {
+                word(call, kView) = 0;
+            }
+            else
+            {
+                r[2].ud[0] = 1;
+                word(call, kView) = 1;
+            }
+            r[4].ud[0] = sx(word(call, kSelect));
+            if (call.callGuest(8, kConv, 0x22b380)) // ConvDebugSelectToExcelListNo
+                return;
+        viewItem:
+            r[4] = r[2];
+            r[5].ud[0] = sx(world().menuModelBuffer);
+            if (call.callGuest(8, 0x22ac30, 0x22b390)) // InitItemPolygonView
+                return;
+        viewStarted:
+            world().itemViewOn = r[2].uw[0];
         }
-        else
-        {
-            r[2].ud[0] = 1;
-            word(call, kView) = 1;
-        }
-        r[4].ud[0] = sx(word(call, kSelect));
-        if (call.callGuest(8, kConv, 0x22b380)) // ConvDebugSelectToExcelListNo
-            return;
-    viewItem:
-        r[4] = r[2];
-        r[5].ud[0] = sx(world().menuModelBuffer);
-        if (call.callGuest(8, 0x22ac30, 0x22b390)) // InitItemPolygonView
-            return;
-    viewStarted:
-        world().itemViewOn = r[2].uw[0];
-    page:
         if (down(5, 0x22b3a8))
             return;
     pageUp:
@@ -646,38 +648,40 @@ namespace dc::game
         if (down(0x40, 0x22b484))
             return;
     giveKey:
-        if (r[2].ud[0] == 0)
-            goto leave;
-        if (se(1, 0x22b498))
-            return;
-    giveSe:
-        if (call.callGuest(8, 0x1046f8, 0x22b4a0)) // rand
-            return;
-    random:
-        r[3].ud[0] = 3;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        r[6].ud[0] = sx(r[2].uw[0] + 1);
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(word(call, kSelect));
-        if (call.callGuest(8, kConv, 0x22b4c8))
-            return;
-    giveItem:
-        r[4].ud[0] = sx(world().menuUserStatus);
-        r[5] = r[2];
-        if (call.callGuest(8, kGetItem, 0x22b4d8)) // CDngStatusData::GetItem
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            if (se(1, 0x22b498))
+                return;
+        giveSe:
+            if (call.callGuest(8, 0x1046f8, 0x22b4a0)) // rand
+                return;
+        random:
+            r[3].ud[0] = 3;
+            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
+            r[2].ud[0] = call.ctx->hi;
+            r[6].ud[0] = sx(r[2].uw[0] + 1);
+            r[1].ud[0] = 0x1db0000;
+            r[4].ud[0] = sx(word(call, kSelect));
+            if (call.callGuest(8, kConv, 0x22b4c8))
+                return;
+        giveItem:
+            r[4].ud[0] = sx(world().menuUserStatus);
+            r[5] = r[2];
+            if (call.callGuest(8, kGetItem, 0x22b4d8)) // CDngStatusData::GetItem
+                return;
+        }
     leave:
         if (down(0x20, 0x22b4ec))
             return;
     leaveKey:
-        if (r[2].ud[0] == 0)
-            goto weapons;
-        r[16].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes2(call.ram).mesId = 0xffffffff;
-        if (se(2, 0x22b50c))
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[16].ud[0] = sx(0xffffffff);
+            r[1].ud[0] = 0x1da0000;
+            commonMenuMes2(call.ram).mesId = 0xffffffff;
+            if (se(2, 0x22b50c))
+                return;
+        }
     weapons:
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = sx(kPad);
@@ -694,19 +698,22 @@ namespace dc::game
         if (call.callGuest(8, 0x1d0f50, 0x22b540)) // GetWeaponData
             return;
     weaponData:
-        if (r[2].ud[0] == 0)
-            goto nextWeapon;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0x38}));
-        if (r[3].ud[0] == 0)
-            goto nextWeapon;
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto nextWeapon;
-        r[4].ud[0] = sx(world().menuUserStatus);
-        r[5] = r[17];
-        r[6] = {};
-        if (call.callGuest(8, kGetItem, 0x22b574))
-            return;
+        if (r[2].ud[0] != 0)
+        {
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0x38}));
+            if (r[3].ud[0] != 0)
+            {
+                r[2].ud[0] = 1;
+                if (r[3].ud[0] != r[2].ud[0])
+                {
+                    r[4].ud[0] = sx(world().menuUserStatus);
+                    r[5] = r[17];
+                    r[6] = {};
+                    if (call.callGuest(8, kGetItem, 0x22b574))
+                        return;
+                }
+            }
+        }
     nextWeapon:
         r[17].ud[0] = sx(r[17].uw[0] + 1);
     weaponsTest:
@@ -815,64 +822,64 @@ namespace dc::game
                 r[2].ud[0] = sx(r[17].uw[0] - 0x51);
         }
         r[2].ud[0] = sx(w.itemViewLoaded);
-        if (r[2].ud[0] != 0)
-            goto keys;
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(word(call, kMes + 0x18));
-        r[2].ud[0] = sx(kMes + r[3].uw[0]);
-        r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29f100); // "-----ItemData View-----\n"
-        if (call.callGuest(8, 0x105058, 0x22b8b4)) // sprintf
-            return;
-    titled:
-        append();
-        end();
-        r[2] = r[16];
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-        format(r[2].uw[0]);
-        r[6] = r[17];
-        if (call.callGuest(8, 0x105058, 0x22b908))
-            return;
-    line1:
-        append();
-        end();
-        format(r[16].uw[0]);
-        r[6].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x105058, 0x22b954))
-            return;
-    line2:
-        append();
-        *Ptr<uint8_t>{call.ram, call.sp() + 0x30} = 0;
-    keys:
+        if (r[2].ud[0] == 0)
+        {
+            r[1].ud[0] = 0x1db0000;
+            r[3].ud[0] = sx(word(call, kMes + 0x18));
+            r[2].ud[0] = sx(kMes + r[3].uw[0]);
+            r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
+            r[2].ud[0] = 0x2a0000;
+            r[5].ud[0] = sx(0x29f100); // "-----ItemData View-----\n"
+            if (call.callGuest(8, 0x105058, 0x22b8b4)) // sprintf
+                return;
+        titled:
+            append();
+            end();
+            r[2] = r[16];
+            r[16].ud[0] = sx(r[16].uw[0] + 1);
+            format(r[2].uw[0]);
+            r[6] = r[17];
+            if (call.callGuest(8, 0x105058, 0x22b908))
+                return;
+        line1:
+            append();
+            end();
+            format(r[16].uw[0]);
+            r[6].ud[0] = sx(call.sp() + 0x30);
+            if (call.callGuest(8, 0x105058, 0x22b954))
+                return;
+        line2:
+            append();
+            *Ptr<uint8_t>{call.ram, call.sp() + 0x30} = 0;
+        }
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = sx(kPad);
         r[5].ud[0] = 0x10;
         if (call.callGuest(8, 0x12b870, 0x22b980)) // CGamePad::Down
             return;
     key:
-        if (r[2].ud[0] == 0)
-            goto enter;
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(debugItemGet(call.ram).select);
-        if (call.callGuest(8, 0x22b1f0, 0x22b998)) // ConvDebugSelectToExcelListNo
-            return;
-    item:
-        r[4] = r[2];
-        r[5].ud[0] = sx(world().menuModelBuffer);
-        if (call.callGuest(8, 0x22ac30, 0x22b9a8)) // InitItemPolygonView
-            return;
-    started:
-        w.itemViewOn = r[2].uw[0];
-    enter:
+        if (r[2].ud[0] != 0)
+        {
+            r[1].ud[0] = 0x1db0000;
+            r[4].ud[0] = sx(debugItemGet(call.ram).select);
+            if (call.callGuest(8, 0x22b1f0, 0x22b998)) // ConvDebugSelectToExcelListNo
+                return;
+        item:
+            r[4] = r[2];
+            r[5].ud[0] = sx(world().menuModelBuffer);
+            if (call.callGuest(8, 0x22ac30, 0x22b9a8)) // InitItemPolygonView
+                return;
+        started:
+            w.itemViewOn = r[2].uw[0];
+        }
         r[3].ud[0] = sx(w.itemViewOn);
-        if (r[3].ud[0] != 0)
-            goto shown;
-        if (call.callGuest(8, 0x22ad20, 0x22b9c0)) // EnterItemPolygonView
-            return;
-    entered:
-        w.itemViewOn = r[2].uw[0];
-    shown:
+        if (r[3].ud[0] == 0)
+        {
+            if (call.callGuest(8, 0x22ad20, 0x22b9c0)) // EnterItemPolygonView
+                return;
+        entered:
+            w.itemViewOn = r[2].uw[0];
+        }
         r[3].ud[0] = sx(w.itemViewOn);
         if (r[3].ud[0] == 0)
             goto out;
@@ -1061,10 +1068,10 @@ namespace dc::game
         if (call.callGuest(8, 0x100160, 0x22ac08)) // _dpfgt
             return;
     L22ac08:
-        if (r[2].ud[0] == 0)
-            goto L22ac14;
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L22ac14:
+        if (r[2].ud[0] != 0)
+        {
+            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+        }
         r[2] = r[16];
         f[20] = word(call, call.sp());
         goto out;
@@ -1079,21 +1086,24 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[2].ud[0] = sx(r[4].uw[0] + 0x81);
         r[1].ud[0] = sd(r[2].ud[0]) < 353 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto L22b218;
-        r[1].ud[0] = sd(r[2].ud[0]) < 312 ? 1 : 0;
         if (r[1].ud[0] == 0)
-            goto L22b218;
-        r[2].ud[0] = sx(0xffffffff);
-        goto L22b234;
-    L22b218:
+        {
+            r[1].ud[0] = sd(r[2].ud[0]) < 312 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(0xffffffff);
+                goto L22b234;
+            }
+        }
         r[3].ud[0] = sd(r[4].ud[0]) < 248 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L22b234;
-        r[1].ud[0] = sd(r[4].ud[0]) < 288 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto L22b234;
-        r[2].ud[0] = sx(r[4].uw[0] - 0xa7);
+        if (r[3].ud[0] == 0)
+        {
+            r[1].ud[0] = sd(r[4].ud[0]) < 288 ? 1 : 0;
+            if (r[1].ud[0] != 0)
+            {
+                r[2].ud[0] = sx(r[4].uw[0] - 0xa7);
+            }
+        }
     L22b234:
         return;
     }

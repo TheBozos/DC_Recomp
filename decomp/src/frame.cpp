@@ -1003,7 +1003,7 @@ namespace dc::game
                 return;
         L12804c:
             r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-            r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
+            r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x13c));
         L128058:
             if (r[17].ud[0] == 0)
                 break;
@@ -2077,7 +2077,7 @@ namespace dc::game
                 return;
         }
     L1297b4:
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x260));
+        r[2].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xb0)));
@@ -2270,7 +2270,7 @@ namespace dc::game
                     {
                     L129a9c:
                         r[21] = {};
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0xba)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CFrameVu1, visualDirty, call.ram, r[18].uw[0])));
                         if (r[2].ud[0] != 0)
                         {
                             r[2].ud[0] = 0x40000000;

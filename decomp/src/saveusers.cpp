@@ -4837,12 +4837,12 @@ namespace dc::game
                         if (r[3].ud[0] == r[2].ud[0])
                         {
                             r[1].ud[0] = 0x1da0000;
-                            r[3].ud[0] = sx(commonMenuMes1(call.ram).textVar0);
+                            r[3].ud[0] = sx(commonMenuMes1(call.ram).textVars[0]);
                             r[2].ud[0] = sx(r[4].uw[0] + 0x64);
                             if (r[3].ud[0] == r[2].ud[0])
                             {
                                 r[1].ud[0] = 0x1da0000;
-                                r[3].ud[0] = sx(commonMenuMes1(call.ram).number0);
+                                r[3].ud[0] = sx(commonMenuMes1(call.ram).numbers[0]);
                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
                                 if (r[3].ud[0] == r[2].ud[0])
                                     goto L1f23b8;
@@ -4851,10 +4851,10 @@ namespace dc::game
                         r[1].ud[0] = 0x1da0000;
                         commonMenuMes1(call.ram).mesId = 0xffffffff;
                         r[1].ud[0] = 0x1da0000;
-                        commonMenuMes1(call.ram).textVar0 = r[4].uw[0] + 0x64;
+                        commonMenuMes1(call.ram).textVars[0] = r[4].uw[0] + 0x64;
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
                         r[1].ud[0] = 0x1da0000;
-                        commonMenuMes1(call.ram).number0 = r[2].uw[0];
+                        commonMenuMes1(call.ram).numbers[0] = r[2].uw[0];
                         r[2].ud[0] = 0x1da0000;
                         r[4].ud[0] = 0x1da0b90;
                         r[5].ud[0] = 0xca;
@@ -11645,18 +11645,18 @@ namespace dc::game
                 L235e24:
                     r[2].ud[0] = sx(r[16].uw[0] + r[21].uw[0]);
                     r[4].ud[0] = sx(r[2].uw[0] + 0x17);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, r[2].uw[0] + 0x17)));
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + call.sp()) + 0xb0)));
                     r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                     r[2].ud[0] = sd(r[3].ud[0]) < 99 ? 1 : 0;
                     if (r[2].ud[0] == 0)
                     {
                         r[2].ud[0] = 0x63;
-                        byte(call, r[4].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                        DC_ELEMENT(WeaponHave, elementValues, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
                     }
                     else
                     {
-                        byte(call, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                        DC_ELEMENT(WeaponHave, elementValues, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                     }
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L235e60:
@@ -11673,18 +11673,18 @@ namespace dc::game
                 L235e78:
                     r[2].ud[0] = sx(r[16].uw[0] + r[21].uw[0]);
                     r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1c)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, vsValues, call.ram, r[2].uw[0] + 0x1c)));
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + call.sp()) + 0xb5)));
                     r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                     r[2].ud[0] = sd(r[3].ud[0]) < 99 ? 1 : 0;
                     if (r[2].ud[0] == 0)
                     {
                         r[2].ud[0] = 0x63;
-                        byte(call, r[4].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                        DC_ELEMENT(WeaponHave, vsValues, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
                     }
                     else
                     {
-                        byte(call, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                        DC_ELEMENT(WeaponHave, vsValues, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                     }
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L235eb4:

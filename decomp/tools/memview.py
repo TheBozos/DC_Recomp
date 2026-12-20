@@ -44,6 +44,11 @@ def layouts():
         fields = {}
         for f in re.finditer(r'uint(8|16|32|64)_t (\w+); // \+ 0x([0-9A-Fa-f]+)', m.group(2)):
             fields[int(f.group(3), 16)] = (f.group(2), int(f.group(1)) // 8)
+        # an array of words (`uint32_t counts[8]; // + 0x40`): its elements, `counts[3]`
+        for f in re.finditer(r'uint(8|16|32|64)_t (\w+)\[(\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2)):
+            w = int(f.group(1)) // 8
+            for k in range(int(f.group(3))):
+                fields[int(f.group(4), 16) + k * w] = (f'{f.group(2)}[{k}]', w)
         size = re.search(r'static_assert\(sizeof\(' + m.group(1) + r'\) == 0x([0-9A-Fa-f]+)\)', text)
         out[m.group(1)] = (int(size.group(1), 16) if size else None, fields)
     # a view's member that is another view's object (`CCharacter chara; // + 0x10`, `CCharacter charas[8]; // + 0x11C0`):
@@ -69,7 +74,11 @@ def arrays(types):
     for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
         for f in re.finditer(r'^\s+(\w+) (\w+)\[(\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
             sub = types.get(f.group(1))
-            if sub and sub[0] and not f.group(1).startswith('uint'):
+            w = re.match(r'^uint(8|16|32|64)_t$', f.group(1))
+            if w:  # an array of words: its element type is the word
+                out.setdefault(m.group(1), []).append((int(f.group(4), 16), int(w.group(1)) // 8, int(f.group(3)),
+                                                       f.group(1), f.group(2)))
+            elif sub and sub[0]:
                 out.setdefault(m.group(1), []).append((int(f.group(4), 16), sub[0], int(f.group(3)), f.group(1),
                                                        f.group(2)))
     return out

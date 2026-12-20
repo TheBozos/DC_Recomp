@@ -164,8 +164,46 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
         code = line.split('//')[0]
         if not code.strip().startswith('case '):
             joins.update(re.findall(r'goto (\w+);', code))
+    # the loops (`for (;;)` and its block, structure.py's): their head is reached from before the loop and from the
+    # body's end, so a register the body writes (or, when the body calls out, one calls don't keep) has no type there;
+    # what follows the loop is reached from its `break`s, with no more than the head's types
+    loops = {}  # the for line -> (its block's closing line, the registers the body writes, whether it calls, stores)
+    for k, line in enumerate(body):
+        if line.split('//')[0].strip() == 'for (;;)' and k + 1 < len(body) and body[k + 1].strip() == '{':
+            depth, e = 0, None
+            for j in range(k + 1, len(body)):
+                c = body[j].split('//')[0].strip()
+                depth += c.count('{') - c.count('}')
+                if depth == 0:
+                    e = j
+                    break
+            if e is None:
+                continue
+            inside = [b.split('//')[0] for b in body[k + 1:e]]
+            loops[k] = (e, {int(w.group(1)) for b in inside for w in memview.WRITE.finditer(b)},
+                        any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in inside),
+                        any(re.search(r'\(call, call\.sp\(\)', b) for b in inside))
+    after = {}  # a loop's closing line -> the state at its head
     for k, line in enumerate(body):
         code, sep, comment = line.partition('//')
+        if k in loops:
+            e, writes, calls, stores = loops[k]
+            gone = set(writes)
+            if calls:
+                gone |= {r for r in range(32) if r not in memview.CALLEE_SAVED}
+            typed = {r: v for r, v in typed.items() if r not in gone}
+            shifted = {r: v for r, v in shifted.items() if r not in gone}
+            arrays = {r: v for r, v in arrays.items() if r not in gone}
+            stride = {r: v for r, v in stride.items() if r not in gone}
+            mults = {r: v for r, v in mults.items() if r not in gone}
+            kvals = {r: v for r, v in kvals.items() if r not in gone}
+            if stores or (calls and taken):
+                slots = {}
+            after[e] = (dict(typed), dict(shifted), dict(arrays), dict(stride), dict(mults), dict(kvals), dict(slots))
+        if k in after:
+            body[k] = line
+            typed, shifted, arrays, stride, mults, kvals, slots = after.pop(k)
+            continue
         if memview.LABEL.match(code):
             if code.strip()[:-1] in joins:
                 typed = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
@@ -189,18 +227,28 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 return m.group(0)
             T, off = typed[r]
             size, fields = types[T]
+            element = None
             o = int(m.group('o' + g) or '0', 16) * (-1 if m.group('s' + g) == '-' else 1)
             at = off + o
             if r in stride:
                 # an element of an array member with k-byte elements, at an index the text doesn't show: the member
                 # of the element's type at the access's offset inside it
-                el = [(st, es, n_, E) for st, es, n_, E, _ in inner.get(T, ()) if es == stride[r] and st <= at < st + es * n_]
+                el = [(st, es, n_, E, nm) for st, es, n_, E, nm in inner.get(T, ())
+                      if es == stride[r] and st <= at < st + es * n_]
                 if len(el) != 1:
                     counts['raw'] += 1
                     return m.group(0)
-                st, es, n_, E = el[0]
-                T, off, at = E, None, (at - st) % es
-                size, fields = types[T]
+                st, es, n_, E, nm = el[0]
+                if E.startswith('uint'):
+                    # an array of words: the element itself, when the access is at an element's start
+                    if (at - st) % es:
+                        counts['raw'] += 1
+                        return m.group(0)
+                    size, fields, at = None, {0: (nm, es)}, 0
+                    element = T
+                else:
+                    T, off, at = E, None, (at - st) % es
+                    size, fields = types[T]
             hit = fields.get(at)
             if hit is None or (size and at >= size):
                 counts['raw'] += 1
@@ -216,7 +264,9 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 w, signed = {'sbyte': 1, 'shalf': 2}[m.group('sx')], 'widen'
             reg = f'call.arg({m.group("a" + g)})' if m.group('a' + g) else f'r[{r}].uw[0]'
             f, fw = hit
-            if off == 0 and r not in stride:
+            if element:
+                ref = f'DC_ELEMENT({element}, {f}, call.ram, {reg}{(" + 0x%x" % o if o > 0 else " - 0x%x" % -o) if o else ""})'
+            elif off == 0 and r not in stride:
                 ref = f'DC_FIELD({T}, {f}, call.ram, {reg})'
             else:
                 ref = f'DC_MEMBER({T}, {f}, call.ram, {reg}{(" + 0x%x" % o if o > 0 else " - 0x%x" % -o) if o else ""})'

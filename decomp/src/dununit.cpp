@@ -901,7 +901,7 @@ namespace dc::game
             r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
             r[2].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            f[1] = bozo::fmul(call.ctx, word(call, r[1].uw[0] - 0x1b18), f[20]);
+            f[1] = bozo::fmul(call.ctx, DC_MEMBER(MonsterSlot, lockOnDist, call.ram, r[1].uw[0] - 0x1b18), f[20]);
             {
                 const bool c = bozo::ps2f::lt(f[0], f[1]);
                 call.leaveCondition(c);

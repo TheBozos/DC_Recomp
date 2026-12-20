@@ -3549,13 +3549,13 @@ namespace dc::game
                                 return;
                         L16cec4:
                             r[1].ud[0] = 0x1d20000;
-                            editMes1(call.ram).textVar0 = r[2].uw[0];
+                            editMes1(call.ram).textVars[0] = r[2].uw[0];
                             r[1].ud[0] = 0x1d20000;
-                            editMes1(call.ram).number0 = word(call, call.sp() + 0x7d8);
+                            editMes1(call.ram).numbers[0] = word(call, call.sp() + 0x7d8);
                             r[1].ud[0] = 0x1d20000;
-                            editMes1(call.ram).number1 = word(call, call.sp() + 0x7dc);
+                            editMes1(call.ram).numbers[1] = word(call, call.sp() + 0x7dc);
                             r[1].ud[0] = 0x1d20000;
-                            editMes1(call.ram).number2 = DC_FIELD(CSaveData, fishingPoints, call.ram, world().saveDataPtr);
+                            editMes1(call.ram).numbers[2] = DC_FIELD(CSaveData, fishingPoints, call.ram, world().saveDataPtr);
                             r[1].ud[0] = 0x1d20000;
                             editMes1(call.ram).tailOn = 0;
                             r[1].ud[0] = 0x1d20000;

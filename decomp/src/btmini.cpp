@@ -1167,7 +1167,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.btAtraShortRow);
         r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 4) + r[4].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x8d78) << 5);
+        r[17].ud[0] = sx(DC_MEMBER(DngEvent, index, call.ram, r[2].uw[0] + 0x8d78) << 5);
         r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
         r[2].ud[0] = 0x1eb0000;
         r[4].ud[0] = sx(kAtlaModel);
@@ -1201,7 +1201,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.btAtraShortRow);
         r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 4) + r[5].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        r[2].ud[0] = sx((word(call, r[2].uw[0] + 0x8d78) << 5) + r[5].uw[0]);
+        r[2].ud[0] = sx((DC_MEMBER(DngEvent, index, call.ram, r[2].uw[0] + 0x8d78) << 5) + r[5].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
         word(call, r[2].uw[0] + 0xbc94) = 0;
         r[6].ud[0] = sx(0xffffffff);
@@ -3535,12 +3535,12 @@ namespace dc::game
         r[8].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[8].uw[0])));
         r[3].ud[0] = sx((r[2].uw[0] << 2) + r[8].uw[0]);
-        f[1] = word(call, r[3].uw[0] + 0x4304);
-        f[2] = word(call, r[3].uw[0] + 0x42ec);
+        f[1] = DC_ELEMENT(CDngStatusData, water, call.ram, r[3].uw[0] + 0x4304);
+        f[2] = DC_ELEMENT(CDngStatusData, waterMax, call.ram, r[3].uw[0] + 0x42ec);
         r[2].ud[0] = sx((r[2].uw[0] << 1) + r[8].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x12)));
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
-        r[5].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[2].uw[0] + 0x12)));
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[2].uw[0] + 0x6)));
+        r[5].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8));
         r[2].ud[0] = 1;
         r[8].ud[0] = sx(r[8].uw[0] + 0x4360);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 1) + r[8].uw[0]) + 0x2)));

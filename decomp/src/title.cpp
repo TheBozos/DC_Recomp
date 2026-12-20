@@ -3238,7 +3238,7 @@ namespace dc::game
             for (;;)
             {
             L1dd3f24:
-                r[6].ud[0] = sx(DC_FIELD(CLogo, fadeFrame, call.ram, r[4].uw[0]));
+                r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x48));
                 r[5].ud[0] = sx(r[7].uw[0] << 2);
                 r[3].ud[0] = sx((r[5].uw[0] + r[7].uw[0]) << 1);
                 r[1].ud[0] = sd(r[3].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;

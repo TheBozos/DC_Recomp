@@ -72,6 +72,11 @@ def members(records_h):
     text = open(records_h, encoding='utf-8').read()
     for t, f, o in re.findall(r'static_assert\(offsetof\((\w+), (\w+)\) == 0x([0-9a-fA-F]+)\);', text):
         out.setdefault(t, {})[f] = int(o, 16)
+    # an array of words: its elements (`counts[3]`)
+    for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
+        for f in re.finditer(r'uint(8|16|32|64)_t (\w+)\[(\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2)):
+            for k in range(int(f.group(3))):
+                out.setdefault(m.group(1), {})[f'{f.group(2)}[{k}]'] = int(f.group(4), 16) + k * int(f.group(1)) // 8
     # a member that is another view's object: that view's fields through it (`chara.vtable`, `charas[2].posX`)
     sizes = {t: int(s, 16) for t, s in re.findall(r'static_assert\(sizeof\((\w+)\) == 0x([0-9A-Fa-f]+)\)', text)}
     for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
@@ -127,7 +132,12 @@ def main(src_dir, gen_dir):
     bodies = generated(gen_dir)
     typed = views(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
     layout = members(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'))
+    struct_text = dict(re.findall(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};',
+                                  open(os.path.join(src_dir, '..', 'include', 'dc', 'decomp', 'records.h'),
+                                       encoding='utf-8').read(), re.S))
     dc_field = re.compile(r'\bDC_FIELD\((\w+), ([\w.\[\]]+), call\.ram, ')
+    dc_element = re.compile(r'\bDC_ELEMENT\((\w+), (\w+), call\.ram, (?:r\[\d+\]\.uw\[0\]|call\.arg\(\d\))'
+                            r'(?: ([-+]) 0x([0-9a-f]+))?\)')
     dc_member = re.compile(r'\bDC_MEMBER\((\w+), ([\w.\[\]]+), call\.ram, (?:r\[\d+\]\.uw\[0\]|call\.arg\(\d\))(?: ([-+]) 0x([0-9a-f]+))?\)')
     view_ref = re.compile(r'\b(%s)\(call\.ram(?:, (\d+))?\)\.(\w+)' % '|'.join(sorted(typed, key=len, reverse=True)))
     # every code address the generated code knows (bodies and resume labels): a routine may pass another's
@@ -194,10 +204,22 @@ def main(src_dir, gen_dir):
                     findings.append(f'member {where}: {t}::{f} ' + ('(no such member)' if o is None else f'{o:#x}'))
             # DC_MEMBER: the address as the original forms it (its offset one the original takes), the member one the
             # type has
+            # (an offset the original forms in two: an upper half then a lower, + 0x10000 then - 0x7288 is + 0x8d78)
+            def split_ok(o):
+                o &= 0xffffffff
+                # the lower half a 16-bit immediate the original takes (the upper half a lui's)
+                return o in taken or any(((o - lo) & 0xffff) == 0 and (lo < 0x8000 or lo >= 0xffff8000) for lo in taken)
+
+            # DC_ELEMENT: an array member's element (the member an array of the type's), at an offset the original takes
+            for t, f, sign, x in sorted(set(dc_element.findall(code))):
+                o = (int(x, 16) if x else 0) * (-1 if sign == '-' else 1)
+                if not re.search(r'\b\w+ %s\[\d+\]; // \+ 0x' % re.escape(f), struct_text.get(t, '')) or \
+                        not split_ok(o):
+                    findings.append(f'element {where}: {t}::{f} at {o:+#x}')
             # (a negative offset is the original's 32-bit immediate: - 0x4214 is + 0xffffbdec)
             for t, f, sign, x in sorted(set(dc_member.findall(code))):
                 o = (int(x, 16) if x else 0) * (-1 if sign == '-' else 1)
-                if f not in layout.get(t, {}) or o & 0xffffffff not in taken:
+                if f not in layout.get(t, {}) or not split_ok(o):
                     findings.append(f'member {where}: {t}::{f} at {o:+#x}')
             for x in sorted(values):
                 if (0x100000 <= x < 0x20000000 and x not in known and x not in labels

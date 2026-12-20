@@ -2409,12 +2409,12 @@ namespace dc::game
                 if (r[2].ud[0] == r[16].ud[0])
                 {
                     r[1].ud[0] = 0x1da0000;
-                    r[3].ud[0] = sx(commonMenuMes1(call.ram).textVar0);
+                    r[3].ud[0] = sx(commonMenuMes1(call.ram).textVars[0]);
                     r[2].ud[0] = sx(word(call, call.sp() + 0x30));
                     if (r[3].ud[0] == r[2].ud[0])
                     {
                         r[1].ud[0] = 0x1da0000;
-                        r[3].ud[0] = sx(commonMenuMes1(call.ram).number0);
+                        r[3].ud[0] = sx(commonMenuMes1(call.ram).numbers[0]);
                         r[2].ud[0] = sx(word(call, call.sp() + 0x38));
                         if (r[3].ud[0] == r[2].ud[0])
                             goto L237fd0;
@@ -2457,9 +2457,9 @@ namespace dc::game
                 commonMenuMes1(call.ram).anchorMode = r[2].uw[0];
             L237f98:
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes1(call.ram).textVar0 = word(call, call.sp() + 0x30);
+                commonMenuMes1(call.ram).textVars[0] = word(call, call.sp() + 0x30);
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes1(call.ram).number0 = word(call, call.sp() + 0x38);
+                commonMenuMes1(call.ram).numbers[0] = word(call, call.sp() + 0x38);
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes1(call.ram).mesId = 0xffffffff;
                 r[2].ud[0] = 0x1da0000;

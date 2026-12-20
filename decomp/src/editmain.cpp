@@ -2528,7 +2528,7 @@ namespace dc::game
                 return;
         msgNo:
             r[1].ud[0] = 0x1d20000;
-            editNameMes(call.ram).textVar0 = r[2].uw[0];
+            editNameMes(call.ram).textVars[0] = r[2].uw[0];
             r[3].ud[0] = sx(world().edPartsWas);
             r[2].ud[0] = sx(world().nowFocusParts);
             if (r[3].ud[0] != r[2].ud[0])
@@ -7387,9 +7387,9 @@ namespace dc::game
                         r[4].ud[0] = sx(word(call, r[18].uw[0]));
                         r[5].ud[0] = sx(word(call, call.sp() + 0x40));
                         r[1].ud[0] = 0x1d20000;
-                        editNameMes(call.ram).line0X = r[5].uw[0] + r[17].uw[0];
+                        editNameMes(call.ram).lines[0].x = r[5].uw[0] + r[17].uw[0];
                         r[1].ud[0] = 0x1d20000;
-                        editNameMes(call.ram).line0Y = r[4].uw[0] + 0xe;
+                        editNameMes(call.ram).lines[0].y = r[4].uw[0] + 0xe;
                         word(call, call.sp() + 0x70) = 0;
                         word(call, call.sp() + 0x74) = r[16].uw[0];
                         r[3].ud[0] = 0xdc;

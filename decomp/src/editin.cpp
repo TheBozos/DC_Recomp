@@ -1804,7 +1804,7 @@ namespace dc::game
         for (;;)
         {
         box:
-            r[4].ud[0] = sx(DC_FIELD(EditPartFunction, kind, call.ram, r[5].uw[0]));
+            r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x10));
             r[3].ud[0] = 7;
             if (r[4].ud[0] == r[3].ud[0])
             {

@@ -4973,16 +4973,16 @@ namespace dc::game
                 r[16].ud[0] = sx(dngMessMan(call.ram).messageId);
                 r[1].ud[0] = 0x1ea0000;
                 r[1].ud[0] = 0x1eb0000;
-                dngMes1(call.ram).textVar0 = dngMessMan(call.ram).itemName1;
+                dngMes1(call.ram).textVars[0] = dngMessMan(call.ram).itemName1;
                 r[1].ud[0] = 0x1ea0000;
                 r[1].ud[0] = 0x1eb0000;
-                dngMes1(call.ram).textVar1 = dngMessMan(call.ram).itemName2;
+                dngMes1(call.ram).textVars[1] = dngMessMan(call.ram).itemName2;
                 r[1].ud[0] = 0x1ea0000;
                 r[1].ud[0] = 0x1eb0000;
-                dngMes1(call.ram).number0 = dngMessMan(call.ram).itemValue1;
+                dngMes1(call.ram).numbers[0] = dngMessMan(call.ram).itemValue1;
                 r[1].ud[0] = 0x1ea0000;
                 r[1].ud[0] = 0x1eb0000;
-                dngMes1(call.ram).number1 = dngMessMan(call.ram).itemValue2;
+                dngMes1(call.ram).numbers[1] = dngMessMan(call.ram).itemValue2;
                 r[3].ud[0] = 1;
                 r[1].ud[0] = 0x1eb0000;
                 dngMes1(call.ram).numberSigned = r[3].uw[0];
@@ -5339,7 +5339,7 @@ namespace dc::game
         byte(call, call.sp() + 0x4b) = static_cast<uint8_t>(0);
         DC_FIELD(CDngStatusData, chara, call.ram, world().dunStatus) = static_cast<uint8_t>(0);
         r[4].ud[0] = sx(world().dunStatus);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, weaponSlot0, call.ram, r[4].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, weaponSlots[0], call.ram, r[4].uw[0])));
         r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
         r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
         r[4].ud[0] = sx(call.sp() + 0xe0);
@@ -5348,7 +5348,7 @@ namespace dc::game
             return;
     L1dba99c:
         r[4].ud[0] = sx(world().dunStatus);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, weaponSlot0, call.ram, r[4].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, weaponSlots[0], call.ram, r[4].uw[0])));
         r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
         r[2].ud[0] = 0x1dc0000;

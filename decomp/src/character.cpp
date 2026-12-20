@@ -610,7 +610,7 @@ namespace dc::game
                 L138a64:
                     r[3].ud[0] = sx(r[17].uw[0] + (((r[16].uw[0] << 2) + r[16].uw[0]) << 2));
                     r[6].ud[0] = sx(r[3].uw[0] + 0xd60);
-                    r[3].ud[0] = sx(word(call, r[3].uw[0] + 0xd60));
+                    r[3].ud[0] = sx(DC_MEMBER(CharaFootSound, frame, call.ram, r[3].uw[0] + 0xd60));
                     f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
                     f[0] = 0;
                     {
@@ -619,7 +619,7 @@ namespace dc::game
                         if (c)
                             goto L138ae8;
                     }
-                    r[5].ud[0] = sx(word(call, r[6].uw[0] + 0xc));
+                    r[5].ud[0] = sx(DC_MEMBER(CharaFootSound, motion, call.ram, r[6].uw[0] + 0xc));
                     r[3].ud[0] = sx(word(call, call.sp() + 0x5c));
                     if (r[5].ud[0] == r[3].ud[0])
                     {
@@ -635,7 +635,7 @@ namespace dc::game
                             if (!c)
                                 goto L138ae8;
                         }
-                        r[5].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+                        r[5].ud[0] = sx(DC_MEMBER(CharaFootSound, foot, call.ram, r[6].uw[0] + 0x8));
                         r[6].ud[0] = sx(call.sp() + 0x40);
                         if (call.callGuest(8, 0x15ab90, 0x138ae0)) // SndPlayFootSound
                             return;
@@ -688,7 +688,7 @@ namespace dc::game
                 L138b68:
                     r[3].ud[0] = sx(r[17].uw[0] + (((r[16].uw[0] << 2) + r[16].uw[0]) << 2));
                     r[5].ud[0] = sx(r[3].uw[0] + 0xde8);
-                    r[3].ud[0] = sx(word(call, r[3].uw[0] + 0xde8));
+                    r[3].ud[0] = sx(DC_MEMBER(CharaEvent, frame, call.ram, r[3].uw[0] + 0xde8));
                     f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
                     f[0] = 0;
                     {
@@ -697,7 +697,7 @@ namespace dc::game
                         if (c)
                             goto L138c30;
                     }
-                    r[4].ud[0] = sx(word(call, r[5].uw[0] + 0xc));
+                    r[4].ud[0] = sx(DC_MEMBER(CharaEvent, motion, call.ram, r[5].uw[0] + 0xc));
                     r[3].ud[0] = sx(word(call, call.sp() + 0x5c));
                     if (r[4].ud[0] == r[3].ud[0])
                     {
@@ -713,7 +713,7 @@ namespace dc::game
                             if (!c)
                                 goto L138c30;
                         }
-                        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x4));
+                        r[4].ud[0] = sx(DC_MEMBER(CharaEvent, kind, call.ram, r[5].uw[0] + 0x4));
                         r[3].ud[0] = 1;
                         if (r[4].ud[0] == r[3].ud[0])
                             goto L138c1c;
@@ -725,7 +725,7 @@ namespace dc::game
                         if (r[3].ud[0] != 0)
                         {
                             r[4].ud[0] = sx(DC_FIELD(CCharacter, footSoundId, call.ram, r[17].uw[0]));
-                            r[5].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
+                            r[5].ud[0] = sx(DC_MEMBER(CharaEvent, sound, call.ram, r[5].uw[0] + 0x8));
                             r[6].ud[0] = sx(call.sp() + 0x40);
                             if (call.callGuest(8, 0x15ab90, 0x138c14)) // SndPlayFootSound
                                 return;
@@ -1253,8 +1253,8 @@ namespace dc::game
         L139c14:
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 2) + r[16].uw[0]);
-            word(call, r[2].uw[0] + 0xd68) = r[3].uw[0];
-            word(call, r[2].uw[0] + 0xd60) = r[3].uw[0];
+            DC_MEMBER(CharaFootSound, foot, call.ram, r[2].uw[0] + 0xd68) = r[3].uw[0];
+            DC_MEMBER(CharaFootSound, frame, call.ram, r[2].uw[0] + 0xd60) = r[3].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L139c34:
             r[2].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
@@ -1612,7 +1612,7 @@ namespace dc::game
         L138110:
             r[2].ud[0] = sx(r[17].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 2));
             r[18].ud[0] = sx(r[2].uw[0] + 0xd60);
-            f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0xd60));
+            f[1] = bozo::ps2f::fromInt(DC_MEMBER(CharaFootSound, frame, call.ram, r[2].uw[0] + 0xd60));
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1623,9 +1623,9 @@ namespace dc::game
             if (call.callGuest(8, 0x1110b0, 0x13814c)) // fptosi
                 return;
         L13814c:
-            word(call, r[18].uw[0]) = r[2].uw[0];
-            word(call, r[18].uw[0] + 0x8) = 0;
-            word(call, r[18].uw[0] + 0xc) = r[16].uw[0];
+            DC_MEMBER(CharaFootSound, frame, call.ram, r[18].uw[0]) = r[2].uw[0];
+            DC_MEMBER(CharaFootSound, foot, call.ram, r[18].uw[0] + 0x8) = 0;
+            DC_MEMBER(CharaFootSound, motion, call.ram, r[18].uw[0] + 0xc) = r[16].uw[0];
             goto L138170;
         L138160:
             r[3].ud[0] = sx(r[3].uw[0] + 0x1);
@@ -1644,7 +1644,7 @@ namespace dc::game
         L13817c:
             r[2].ud[0] = sx(r[17].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 2));
             r[18].ud[0] = sx(r[2].uw[0] + 0xd60);
-            f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0xd60));
+            f[1] = bozo::ps2f::fromInt(DC_MEMBER(CharaFootSound, frame, call.ram, r[2].uw[0] + 0xd60));
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1656,10 +1656,10 @@ namespace dc::game
             if (call.callGuest(8, 0x1110b0, 0x1381bc)) // fptosi
                 return;
         L1381bc:
-            word(call, r[18].uw[0]) = r[2].uw[0];
+            DC_MEMBER(CharaFootSound, frame, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
-            word(call, r[18].uw[0] + 0x8) = r[2].uw[0];
-            word(call, r[18].uw[0] + 0xc) = r[16].uw[0];
+            DC_MEMBER(CharaFootSound, foot, call.ram, r[18].uw[0] + 0x8) = r[2].uw[0];
+            DC_MEMBER(CharaFootSound, motion, call.ram, r[18].uw[0] + 0xc) = r[16].uw[0];
             goto L1381e4;
         L1381d4:
             r[3].ud[0] = sx(r[3].uw[0] + 0x1);
@@ -3255,7 +3255,7 @@ namespace dc::game
         {
         L138f7c:
             r[6].ud[0] = sx(r[7].uw[0] << 2);
-            r[3].ud[0] = sx(word(call, DC_FIELD(CCharacter, cloths, call.ram, r[4].uw[0]) + r[6].uw[0]));
+            r[3].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xc74) + r[6].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 word(call, r[3].uw[0] + 0x48) = r[5].uw[0];

@@ -1322,11 +1322,11 @@ namespace dc::game
         if (r[18].ud[0] == r[2].ud[0])
         {
             r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(commonMenuMes3(call.ram).textVar0);
+            r[2].ud[0] = sx(commonMenuMes3(call.ram).textVars[0]);
             if (r[2].ud[0] != r[17].ud[0])
             {
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes3(call.ram).textVar0 = r[17].uw[0];
+                commonMenuMes3(call.ram).textVars[0] = r[17].uw[0];
                 r[2].ud[0] = sx(0xffffffff);
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes3(call.ram).mesId = r[2].uw[0];
@@ -1337,11 +1337,11 @@ namespace dc::game
         if (r[1].ud[0] != 0)
         {
             r[1].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(commonMenuMes2(call.ram).textVar0);
+            r[2].ud[0] = sx(commonMenuMes2(call.ram).textVars[0]);
             if (r[2].ud[0] != r[17].ud[0])
             {
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).textVar0 = r[17].uw[0];
+                commonMenuMes2(call.ram).textVars[0] = r[17].uw[0];
                 r[2].ud[0] = 0x1da0000;
                 r[4].ud[0] = 0x1da2350;
                 r[5] = r[17];
@@ -1350,7 +1350,7 @@ namespace dc::game
             L208f5c:
                 r[19].ud[0] = 0x13a;
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).textVar0 = r[17].uw[0];
+                commonMenuMes2(call.ram).textVars[0] = r[17].uw[0];
                 r[2].ud[0] = sx(0xffffffff);
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes2(call.ram).mesId = r[2].uw[0];
@@ -1894,7 +1894,7 @@ namespace dc::game
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da3b10;
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = sx(commonMenuMes3(call.ram).textVar0);
+        r[5].ud[0] = sx(commonMenuMes3(call.ram).textVars[0]);
         if (call.callGuest(8, 0x14f320, 0x20970c)) // ClsMes::GetMesWidth_system
             return;
     L20970c:

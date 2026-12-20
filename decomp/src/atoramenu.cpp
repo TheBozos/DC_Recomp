@@ -518,9 +518,9 @@ namespace dc::game
                 slot() = r[6].uw[0];
                 r[2].ud[0] = 0x86;
                 r[1].ud[0] = 0x1da0000;
-                atoraNameMes(call.ram).line0X = 0x86;
+                atoraNameMes(call.ram).lines[0].x = 0x86;
                 r[1].ud[0] = 0x1da0000;
-                atoraNameMes(call.ram).line0Y = r[17].uw[0];
+                atoraNameMes(call.ram).lines[0].y = r[17].uw[0];
                 f[1] = bozo::ps2f::fromInt(r[17].uw[0]);
                 r[2].ud[0] = 0x43020000;
                 f[0] = r[2].uw[0];
@@ -3078,7 +3078,7 @@ namespace dc::game
                 r[22].ud[0] = sx(r[2].uw[0] + 0x24);
                 r[1].ud[0] = 0x1db0000;
                 r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-                r[5].ud[0] = sx(word(call, r[16].uw[0]));
+                r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[16].uw[0]));
                 if (call.callGuest(8, 0x158e00, 0x21d30c)) // GetEditAtraPartsData
                     return;
             L21d30c:
@@ -3120,7 +3120,7 @@ namespace dc::game
                         r[2] = {};
                         goto L21d494;
                     }
-                    r[4].ud[0] = sx(word(call, r[16].uw[0]));
+                    r[4].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[16].uw[0]));
                     if (call.callGuest(8, 0x218500, 0x21d3b4)) // AtoraAllTipGet
                         return;
                 L21d3b4:

@@ -1766,7 +1766,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[16].uw[0] << 2);
                     r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
                     r[6].ud[0] = sx(r[2].uw[0] + 0x3c00);
-                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x3c00));
+                    r[2].ud[0] = sx(DC_ELEMENT(CCollisionData, used, call.ram, r[2].uw[0] + 0x3c00));
                     if (r[2].ud[0] != 0)
                     {
                         r[5].ud[0] = sx((r[3].uw[0] + r[16].uw[0]) << 5);
@@ -1788,7 +1788,7 @@ namespace dc::game
                         r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x44));
                         if (sd(r[2].ud[0]) <= 0)
                         {
-                            word(call, r[6].uw[0]) = 0;
+                            DC_ELEMENT(CCollisionData, used, call.ram, r[6].uw[0]) = 0;
                             word(call, r[3].uw[0] + 0x38) = 0;
                             goto L1db7df8;
                         }
@@ -2070,8 +2070,8 @@ namespace dc::game
                 r[3].ud[0] = sx(r[4].uw[0] + 0x4);
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
                 r[2].ud[0] = sx((r[2].uw[0] << 2) + r[4].uw[0]);
-                f[20] = word(call, r[2].uw[0] + 0x42ec);
-                f[21] = word(call, r[2].uw[0] + 0x4304);
+                f[20] = DC_ELEMENT(CDngStatusData, waterMax, call.ram, r[2].uw[0] + 0x42ec);
+                f[21] = DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0] + 0x4304);
                 r[2].ud[0] = sb(w.motionRegenFramesSet);
                 if (r[2].ud[0] == 0)
                 {

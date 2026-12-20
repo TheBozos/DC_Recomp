@@ -1173,7 +1173,7 @@ namespace dc::game
                 return;
         }
         r[16].ud[0] = sx(r[7].uw[0] - 0x1);
-        r[6].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+        r[6].ud[0] = sx(DC_FIELD(MotionState, nextKey, call.ram, r[19].uw[0]));
         r[3].ud[0] = sx(r[8].uw[0] + 0x1);
         if (r[6].ud[0] == r[3].ud[0])
         {
@@ -1184,7 +1184,7 @@ namespace dc::game
             r[2].ud[0] = 0 < (r[5].ud[0] ^ sx(r[4].uw[0] + 0x1)) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
-                f[1] = word(call, r[19].uw[0]);
+                f[1] = DC_FIELD(MotionState, time, call.ram, r[19].uw[0]);
                 if (sd(r[4].ud[0]) >= 0)
                 {
                     f[0] = bozo::ps2f::fromInt(r[4].uw[0]);
@@ -1225,7 +1225,7 @@ namespace dc::game
                 f[20] = bozo::fdiv(call.ctx, f[2], f[0]);
                 goto L147f38;
             }
-            f[20] = word(call, r[19].uw[0] + 0x4);
+            f[20] = DC_FIELD(MotionState, blend, call.ram, r[19].uw[0]);
         }
         else
         {
@@ -1262,7 +1262,7 @@ namespace dc::game
                 }
                 r[17].ud[0] = sx(r[4].uw[0] - 0x1);
             }
-            f[20] = word(call, r[19].uw[0] + 0x4);
+            f[20] = DC_FIELD(MotionState, blend, call.ram, r[19].uw[0]);
         }
     L147f38:
         f[0] = 0;

@@ -61,7 +61,7 @@ namespace dc::game
             {
             L1abf78:
                 r[1].ud[0] = sx(((r[16].uw[0] << 1) + r[19].uw[0]) + 0x10000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x6000)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, partOn, call.ram, r[1].uw[0] - 0x6000)));
                 if (r[3].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x11b0;
@@ -75,7 +75,7 @@ namespace dc::game
                 L1abfb8:
                     r[2].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
                     r[18].ud[0] = sx((r[2].uw[0] + 0x20d8) + 0x7ff8);
-                    f[1] = word(call, r[18].uw[0]);
+                    f[1] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
                     f[0] = 0;
                     {
                         const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -89,7 +89,7 @@ namespace dc::game
                     if (call.callGuest(8, r[25].uw[0], 0x1abffc))
                         return;
                 L1abffc:
-                    f[20] = word(call, r[18].uw[0]);
+                    f[20] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1ac008)) // rand
                         return;
                 L1ac008:
@@ -98,7 +98,7 @@ namespace dc::game
                     f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x40000000u, f[1]), r[2].uw[0]);
                     f[0] = bozo::fsub(call.ctx, bozo::fadd(call.ctx, word(call, call.sp() + 0x60), f[1]), f[20]);
                     word(call, call.sp() + 0x70) = f[0];
-                    f[20] = word(call, r[18].uw[0]);
+                    f[20] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1ac054)) // rand
                         return;
                 L1ac054:
@@ -107,7 +107,7 @@ namespace dc::game
                     f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x40000000u, f[1]), r[2].uw[0]);
                     f[0] = bozo::fsub(call.ctx, bozo::fadd(call.ctx, word(call, call.sp() + 0x64), f[1]), f[20]);
                     word(call, call.sp() + 0x74) = f[0];
-                    f[20] = word(call, r[18].uw[0]);
+                    f[20] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1ac0a0)) // rand
                         return;
                 L1ac0a0:

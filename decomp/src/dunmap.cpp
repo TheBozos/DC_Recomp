@@ -578,7 +578,7 @@ namespace dc::game
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 4) + r[21].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x72a8) = r[3].uw[0];
+            DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8) = r[3].uw[0];
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
             word(call, r[1].uw[0] - 0x7284) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -596,11 +596,11 @@ namespace dc::game
         L1cb748:
             r[2].ud[0] = sx((r[4].uw[0] << 6) + r[21].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x49a0) = 0;
+            DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0) = 0;
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x4974) = 0;
+            DC_MEMBER(DngTreasureBox, angle, call.ram, r[1].uw[0] - 0x4974) = 0;
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x4970) = 0;
+            DC_MEMBER(DngTreasureBox, itemTrap, call.ram, r[1].uw[0] - 0x4970) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1cb778:
             r[2].ud[0] = sd(r[4].ud[0]) < 24 ? 1 : 0;
@@ -618,7 +618,7 @@ namespace dc::game
         L1cb79c:
             r[2].ud[0] = sx((r[4].uw[0] << 5) + r[21].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x436c) = 0;
+            DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1cb7b4:
             r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
@@ -1060,7 +1060,7 @@ namespace dc::game
                 r[4].ud[0] = sx(0x1d56da0u + r[6].uw[0]);
                 r[5].ud[0] = sx((r[5].uw[0] << 4) + r[21].uw[0]);
                 r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x63b0) = word(call, r[4].uw[0]);
+                DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0) = word(call, r[4].uw[0]);
                 r[4].ud[0] = 0x1d50000;
                 r[4].ud[0] = sx(0x1d56da4u + r[6].uw[0]);
                 r[4].ud[0] = sx(word(call, r[4].uw[0]));
@@ -1847,7 +1847,7 @@ namespace dc::game
             L1c7fec:
                 r[3].ud[0] = sx((r[18].uw[0] << 5) + r[17].uw[0]);
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x436c));
+                r[2].ud[0] = sx(DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c));
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = sx((r[3].uw[0] + 0x3c88) + 0x7ff8);
@@ -2267,7 +2267,7 @@ namespace dc::game
                         goto L1c8ab4;
                     L1c8a7c:
                         r[1].ud[0] = sx(((((r[4].uw[0] << 2) + r[4].uw[0]) << 4) + r[18].uw[0]) + 0x10000u);
-                        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x72a8));
+                        r[3].ud[0] = sx(DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8));
                         r[2].ud[0] = sx(0xffffffff);
                         if (r[3].ud[0] == r[2].ud[0])
                         {
@@ -2297,17 +2297,17 @@ namespace dc::game
                         r[17].ud[0] = sx(((r[22].uw[0] << 2) + r[22].uw[0]) << 4);
                         r[3].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        word(call, r[1].uw[0] - 0x72a8) = 3;
+                        DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8) = 3;
                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
                         word(call, r[1].uw[0] - 0x72a4) = 0;
                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        word(call, r[1].uw[0] - 0x72b0) = r[30].uw[0];
+                        DC_MEMBER(DngEvent, cellX, call.ram, r[1].uw[0] - 0x72b0) = r[30].uw[0];
                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        word(call, r[1].uw[0] - 0x72ac) = r[30].uw[0];
+                        DC_MEMBER(DngEvent, cellZ, call.ram, r[1].uw[0] - 0x72ac) = r[30].uw[0];
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
                         r[2].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280));
                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        word(call, r[1].uw[0] - 0x7288) = r[2].uw[0];
+                        DC_MEMBER(DngEvent, index, call.ram, r[1].uw[0] - 0x7288) = r[2].uw[0];
                         r[4].ud[0] = sx((r[3].uw[0] + 0xd68) + 0x7ff8);
                         r[5].ud[0] = sx(call.sp() + 0xb0);
                         if (call.callGuest(8, 0x121830, 0x1c8b4c)) // sceVu0CopyVector
@@ -2315,7 +2315,7 @@ namespace dc::game
                     L1c8b4c:
                         r[4].ud[0] = 0x41500000;
                         r[1].ud[0] = sx((r[17].uw[0] + r[18].uw[0]) + 0x10000u);
-                        word(call, r[1].uw[0] - 0x728c) = r[4].uw[0];
+                        DC_MEMBER(DngEvent, radius, call.ram, r[1].uw[0] - 0x728c) = r[4].uw[0];
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
                         r[3].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) + 0x1);
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
@@ -2940,9 +2940,9 @@ namespace dc::game
         L1c9f48:
             r[6].ud[0] = sx((r[7].uw[0] << 4) + r[21].uw[0]);
             r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-            r[4].ud[0] = sx((word(call, r[1].uw[0] - 0x4aac) + 0x1) << 4);
+            r[4].ud[0] = sx((DC_MEMBER(DngRoom, y, call.ram, r[1].uw[0] - 0x4aac) + 0x1) << 4);
             r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-            r[4].ud[0] = sx((word(call, r[1].uw[0] - 0x4ab0) + r[4].uw[0]) << 2);
+            r[4].ud[0] = sx((DC_MEMBER(DngRoom, x, call.ram, r[1].uw[0] - 0x4ab0) + r[4].uw[0]) << 2);
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d569a4u + r[4].uw[0]);
             r[3].ud[0] = sx(word(call, r[3].uw[0]));
@@ -4363,7 +4363,7 @@ namespace dc::game
                     r[6].ud[0] = sx(r[19].uw[0] + (((r[17].uw[0] << 2) + r[17].uw[0]) << 2));
                     r[2].ud[0] = sx((r[6].uw[0] << 2) + r[16].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x78f0));
+                    r[3].ud[0] = sx(DC_ELEMENT(DngMap, cellMarks, call.ram, r[1].uw[0] - 0x78f0));
                     if (r[21].ud[0] == 0)
                     {
                         if (r[3].ud[0] == 0)
@@ -4378,7 +4378,7 @@ namespace dc::game
                 L1c3304:
                     r[6].ud[0] = sx((r[6].uw[0] << 4) + r[16].uw[0]);
                     r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-                    r[7].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                    r[7].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                     r[2].ud[0] = sx(0xffffffff);
                     if (r[7].ud[0] != r[2].ud[0])
                     {
@@ -4485,7 +4485,7 @@ namespace dc::game
                 r[18].ud[0] = sx(r[21].uw[0] << 5);
                 r[6].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
                 r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-                r[3].ud[0] = sx(word(call, r[1].uw[0] + 0xac0));
+                r[3].ud[0] = sx(DC_MEMBER(DngTrapCircle, active, call.ram, r[1].uw[0] + 0xac0));
                 if (r[3].ud[0] != 0)
                 {
                     r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
@@ -4498,7 +4498,7 @@ namespace dc::game
                     r[17] = r[2];
                     r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    f[21] = word(call, r[1].uw[0] + 0xab8);
+                    f[21] = DC_MEMBER(DngTrapCircle, posZ, call.ram, r[1].uw[0] + 0xab8);
                     f[0] = gpWord(call, -0x7f80);
                     f[12] = bozo::fmul(call.ctx, f[0], f[21]);
                     if (call.callGuest(8, 0x1110b0, 0x1c353c)) // fptosi
@@ -4522,7 +4522,7 @@ namespace dc::game
                 L1c3594:
                     r[8].ud[0] = sx(r[19].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2));
                     r[1].ud[0] = sx(((r[8].uw[0] << 2) + r[16].uw[0]) + 0x10000u);
-                    r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x78f0));
+                    r[3].ud[0] = sx(DC_ELEMENT(DngMap, cellMarks, call.ram, r[1].uw[0] - 0x78f0));
                     r[7].ud[0] = sx(world().equipMasuisyou);
                     r[6].ud[0] = 1;
                     if (r[7].ud[0] == r[6].ud[0])
@@ -4530,7 +4530,7 @@ namespace dc::game
                         r[3] = r[6];
                     }
                     r[1].ud[0] = sx(((r[8].uw[0] << 4) + r[16].uw[0]) + 0x10000u);
-                    r[7].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                    r[7].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                     r[6].ud[0] = sx(0xffffffff);
                     if (r[7].ud[0] != r[6].ud[0])
                     {
@@ -4574,7 +4574,7 @@ namespace dc::game
                 r[18].ud[0] = sx(r[21].uw[0] << 6);
                 r[6].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
                 r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x49a0));
+                r[3].ud[0] = sx(DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0));
                 if (r[3].ud[0] != 0)
                 {
                     r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
@@ -4591,7 +4591,7 @@ namespace dc::game
                         r[17] = r[2];
                         r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                        f[21] = word(call, r[1].uw[0] - 0x4988);
+                        f[21] = DC_MEMBER(DngTreasureBox, posZ, call.ram, r[1].uw[0] - 0x4988);
                         f[0] = gpWord(call, -0x7f80);
                         f[12] = bozo::fmul(call.ctx, f[0], f[21]);
                         if (call.callGuest(8, 0x1110b0, 0x1c36d4)) // fptosi
@@ -4615,7 +4615,7 @@ namespace dc::game
                     L1c372c:
                         r[8].ud[0] = sx(r[19].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2));
                         r[1].ud[0] = sx(((r[8].uw[0] << 2) + r[16].uw[0]) + 0x10000u);
-                        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x78f0));
+                        r[3].ud[0] = sx(DC_ELEMENT(DngMap, cellMarks, call.ram, r[1].uw[0] - 0x78f0));
                         r[7].ud[0] = sx(world().equipMasuisyou);
                         r[6].ud[0] = 1;
                         if (r[7].ud[0] == r[6].ud[0])
@@ -4623,7 +4623,7 @@ namespace dc::game
                             r[3] = r[6];
                         }
                         r[1].ud[0] = sx(((r[8].uw[0] << 4) + r[16].uw[0]) + 0x10000u);
-                        r[7].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                        r[7].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                         r[6].ud[0] = sx(0xffffffff);
                         if (r[7].ud[0] != r[6].ud[0])
                         {
@@ -4668,7 +4668,7 @@ namespace dc::game
                 r[18].ud[0] = sx(r[21].uw[0] << 5);
                 r[6].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
                 r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x436c));
+                r[3].ud[0] = sx(DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c));
                 if (r[3].ud[0] != 0)
                 {
                     r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
@@ -4681,7 +4681,7 @@ namespace dc::game
                     r[17] = r[2];
                     r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    f[21] = word(call, r[1].uw[0] - 0x4378);
+                    f[21] = DC_MEMBER(DngAtlaBall, posZ, call.ram, r[1].uw[0] - 0x4378);
                     f[0] = gpWord(call, -0x7f80);
                     f[12] = bozo::fmul(call.ctx, f[0], f[21]);
                     if (call.callGuest(8, 0x1110b0, 0x1c3858)) // fptosi
@@ -4705,7 +4705,7 @@ namespace dc::game
                 L1c38b0:
                     r[8].ud[0] = sx(r[19].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2));
                     r[1].ud[0] = sx(((r[8].uw[0] << 2) + r[16].uw[0]) + 0x10000u);
-                    r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x78f0));
+                    r[3].ud[0] = sx(DC_ELEMENT(DngMap, cellMarks, call.ram, r[1].uw[0] - 0x78f0));
                     r[7].ud[0] = sx(world().equipMasuisyou);
                     r[6].ud[0] = 1;
                     if (r[7].ud[0] == r[6].ud[0])
@@ -4713,7 +4713,7 @@ namespace dc::game
                         r[3] = r[6];
                     }
                     r[1].ud[0] = sx(((r[8].uw[0] << 4) + r[16].uw[0]) + 0x10000u);
-                    r[7].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                    r[7].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                     r[6].ud[0] = sx(0xffffffff);
                     if (r[7].ud[0] != r[6].ud[0])
                     {
@@ -5148,7 +5148,7 @@ namespace dc::game
                 r[3].ud[0] = 0x1330;
                 r[18].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
                 r[1].ud[0] = sx((r[18].uw[0] + r[20].uw[0]) + 0x10000u);
-                r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x2ef0))) ? 1 : 0;
+                r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_MEMBER(DngNpc, drawCount, call.ram, r[1].uw[0] - 0x2ef0))) ? 1 : 0;
                 if (r[3].ud[0] != 0)
                 {
                     if (call.checkpoint(32, 0x1c1fbc))
@@ -5190,7 +5190,7 @@ namespace dc::game
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
             r[5].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
             r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x303c));
+            r[3].ud[0] = sx(DC_MEMBER(DngNpc, setUp, call.ram, r[1].uw[0] - 0x303c));
             if (r[3].ud[0] != 0)
             {
                 r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
@@ -5235,12 +5235,12 @@ namespace dc::game
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
         r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x35a8) = r[6].uw[0];
+        DC_MEMBER(DngNpc, chara.motionNo, call.ram, r[1].uw[0] - 0x35a8) = r[6].uw[0];
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x35ac) = 0;
+        DC_MEMBER(DngNpc, chara.motionFlags, call.ram, r[1].uw[0] - 0x35ac) = 0;
         r[3].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x35b0) = r[3].uw[0];
+        DC_MEMBER(DngNpc, chara.motionOverride, call.ram, r[1].uw[0] - 0x35b0) = r[3].uw[0];
         return;
     }
 
@@ -5253,13 +5253,13 @@ namespace dc::game
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
         r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x35a8) = r[6].uw[0];
+        DC_MEMBER(DngNpc, chara.motionNo, call.ram, r[1].uw[0] - 0x35a8) = r[6].uw[0];
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x35ac) = r[7].uw[0];
+        DC_MEMBER(DngNpc, chara.motionFlags, call.ram, r[1].uw[0] - 0x35ac) = r[7].uw[0];
         r[3].ud[0] = 0xffffffffbf800000ull;
         r[4].ud[0] = sx((r[4].uw[0] + 0x4a58) + 0x7ff8);
-        word(call, r[4].uw[0]) = r[3].uw[0];
-        word(call, r[4].uw[0]) = f[12];
+        DC_MEMBER(DngNpc, chara.motionOverride, call.ram, r[4].uw[0]) = r[3].uw[0];
+        DC_MEMBER(DngNpc, chara.motionOverride, call.ram, r[4].uw[0]) = f[12];
         return;
     }
 
@@ -5520,14 +5520,14 @@ namespace dc::game
         L1c2ff8:
             r[3].ud[0] = sx((r[16].uw[0] << 2) + r[18].uw[0]);
             r[17].ud[0] = sx(r[3].uw[0] + 0x478);
-            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x478));
+            r[4].ud[0] = sx(DC_ELEMENT(DngMap, bgModels, call.ram, r[3].uw[0] + 0x478));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x40);
                 if (call.callGuest(8, 0x127ee0, 0x1c301c)) // CFrame::SetPosition
                     return;
             L1c301c:
-                r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(DngMap, bgModels, call.ram, r[17].uw[0]));
                 if (call.callGuest(8, 0x12ed80, 0x1c3028)) // MGDraw
                     return;
             }
@@ -5663,7 +5663,7 @@ namespace dc::game
         L1c3a44:
             r[4].ud[0] = sx((r[5].uw[0] << 4) + r[18].uw[0]);
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x4ab0));
+            r[6].ud[0] = sx(DC_MEMBER(DngRoom, x, call.ram, r[1].uw[0] - 0x4ab0));
             r[3].ud[0] = sd(r[16].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
@@ -7096,7 +7096,7 @@ namespace dc::game
     L1c7a24:
         r[3].ud[0] = sx((r[16].uw[0] << 5) + r[19].uw[0]);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0xac0));
+        r[2].ud[0] = sx(DC_MEMBER(DngTrapCircle, active, call.ram, r[1].uw[0] + 0xac0));
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x10000;
@@ -7251,7 +7251,7 @@ namespace dc::game
             r[18].ud[0] = sx(r[17].uw[0] << 5);
             r[4].ud[0] = sx(r[18].uw[0] + r[20].uw[0]);
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] + 0xac0));
+            r[3].ud[0] = sx(DC_MEMBER(DngTrapCircle, active, call.ram, r[1].uw[0] + 0xac0));
             if (r[3].ud[0] != 0)
             {
                 r[1].ud[0] = 0x10000;
@@ -7481,7 +7481,7 @@ namespace dc::game
     L1c7f10:
         r[3].ud[0] = sx((r[16].uw[0] << 6) + r[18].uw[0]);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x49a0));
+        r[2].ud[0] = sx(DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0));
         if (r[2].ud[0] != 0)
         {
             r[4].ud[0] = sx((r[3].uw[0] + 0x3678) + 0x7ff8);
@@ -7559,7 +7559,7 @@ namespace dc::game
         goto L1c8170;
     L1c8138:
         r[1].ud[0] = sx(((((r[4].uw[0] << 2) + r[4].uw[0]) << 4) + r[19].uw[0]) + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x72a8));
+        r[3].ud[0] = sx(DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] == r[2].ud[0])
         {
@@ -7589,13 +7589,13 @@ namespace dc::game
         r[16].ud[0] = sx(((r[16].uw[0] << 2) + r[16].uw[0]) << 4);
         r[3].ud[0] = sx(r[16].uw[0] + r[19].uw[0]);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x72a8) = 3;
+        DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8) = 3;
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
         word(call, r[1].uw[0] - 0x72a4) = 0;
         r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
         r[2].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280));
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x7288) = r[2].uw[0];
+        DC_MEMBER(DngEvent, index, call.ram, r[1].uw[0] - 0x7288) = r[2].uw[0];
         r[4].ud[0] = sx((r[3].uw[0] + 0xd68) + 0x7ff8);
         r[5] = r[18];
         if (call.callGuest(8, 0x121830, 0x1c81f0)) // sceVu0CopyVector
@@ -7603,7 +7603,7 @@ namespace dc::game
     L1c81f0:
         r[4].ud[0] = 0x41500000;
         r[1].ud[0] = sx((r[16].uw[0] + r[19].uw[0]) + 0x10000u);
-        word(call, r[1].uw[0] - 0x728c) = r[4].uw[0];
+        DC_MEMBER(DngEvent, radius, call.ram, r[1].uw[0] - 0x728c) = r[4].uw[0];
         r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
         r[3].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) + 0x1);
         r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
@@ -7641,7 +7641,7 @@ namespace dc::game
         goto L1c82b4;
     L1c8288:
         r[1].ud[0] = sx(((r[4].uw[0] << 6) + r[22].uw[0]) + 0x10000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x49a0));
+        r[2].ud[0] = sx(DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0));
         if (r[2].ud[0] == 0)
         {
             r[3] = r[4];
@@ -7689,7 +7689,7 @@ namespace dc::game
             goto L1c8384;
         L1c834c:
             r[1].ud[0] = sx(((((r[6].uw[0] << 2) + r[6].uw[0]) << 4) + r[22].uw[0]) + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x72a8));
+            r[3].ud[0] = sx(DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8));
             r[2].ud[0] = sx(0xffffffff);
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -7720,7 +7720,7 @@ namespace dc::game
             r[17].ud[0] = sx(((r[16].uw[0] << 2) + r[16].uw[0]) << 4);
             r[2].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x72a8) = r[3].uw[0];
+            DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8) = r[3].uw[0];
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
             word(call, r[1].uw[0] - 0x72a4) = 0;
             f[12] = word(call, r[21].uw[0]);
@@ -7729,18 +7729,18 @@ namespace dc::game
         L1c83e4:
             r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x72b0) = r[2].uw[0];
+            DC_MEMBER(DngEvent, cellX, call.ram, r[1].uw[0] - 0x72b0) = r[2].uw[0];
             f[12] = word(call, r[21].uw[0] + 0x8);
             if (call.callGuest(8, 0x1110b0, 0x1c8400)) // fptosi
                 return;
         L1c8400:
             r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x72ac) = r[2].uw[0];
+            DC_MEMBER(DngEvent, cellZ, call.ram, r[1].uw[0] - 0x72ac) = r[2].uw[0];
             r[1].ud[0] = sx(r[22].uw[0] + 0x10000u);
             r[2].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxCount, call.ram, r[1].uw[0] - 0x43a0));
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x7288) = r[2].uw[0];
+            DC_MEMBER(DngEvent, index, call.ram, r[1].uw[0] - 0x7288) = r[2].uw[0];
             r[2].ud[0] = 1;
             if (r[19].ud[0] != r[2].ud[0])
             {
@@ -7819,7 +7819,7 @@ namespace dc::game
         goto L1c8c48;
     L1c8c1c:
         r[1].ud[0] = sx(((r[4].uw[0] << 6) + r[20].uw[0]) + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x49a0));
+        r[3].ud[0] = sx(DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0));
         if (r[3].ud[0] == 0)
         {
             r[16] = r[4];
@@ -7843,7 +7843,7 @@ namespace dc::game
             goto L1c8ca4;
         L1c8c6c:
             r[1].ud[0] = sx(((((r[5].uw[0] << 2) + r[5].uw[0]) << 4) + r[20].uw[0]) + 0x10000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x72a8));
+            r[4].ud[0] = sx(DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8));
             r[3].ud[0] = sx(0xffffffff);
             if (r[4].ud[0] == r[3].ud[0])
             {
@@ -8042,7 +8042,7 @@ namespace dc::game
         r[18].ud[0] = sx(((r[16].uw[0] << 2) + r[16].uw[0]) << 4);
         r[4].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x72a8));
+        r[3].ud[0] = sx(DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] != r[2].ud[0])
         {
@@ -8053,7 +8053,7 @@ namespace dc::game
         L1c8fb8:
             r[2].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            f[1] = word(call, r[1].uw[0] - 0x728c);
+            f[1] = DC_MEMBER(DngEvent, radius, call.ram, r[1].uw[0] - 0x728c);
             {
                 const bool c = bozo::ps2f::le(f[0], f[1]);
                 call.leaveCondition(c);

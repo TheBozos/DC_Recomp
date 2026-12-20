@@ -2067,9 +2067,9 @@ namespace dc::game
             if (r[2].ud[0] == 0)
             {
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x8)));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, byte4361, call.ram, r[5].uw[0] + 0x1)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x1)));
                 r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                DC_MEMBER(CDngStatusData, byte4361, call.ram, r[5].uw[0] + 0x1) = static_cast<uint8_t>(r[2].uw[0]);
+                byte(call, r[5].uw[0] + 0x1) = static_cast<uint8_t>(r[2].uw[0]);
             }
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1e7bec:
@@ -3772,7 +3772,7 @@ namespace dc::game
                 if (sd(r[20].ud[0]) > 0)
                 {
                     r[1].ud[0] = 0x1da0000;
-                    r[2].ud[0] = sx(commonMenuMes2(call.ram).textVar0);
+                    r[2].ud[0] = sx(commonMenuMes2(call.ram).textVars[0]);
                     if (r[2].ud[0] != r[20].ud[0])
                         goto L1e9e40;
                 }
@@ -3790,7 +3790,7 @@ namespace dc::game
             if (sd(r[20].ud[0]) > 0)
             {
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).textVar0 = r[20].uw[0];
+                commonMenuMes2(call.ram).textVars[0] = r[20].uw[0];
             }
             r[1].ud[0] = sd(r[17].ud[0]) < 501 ? 1 : 0;
             if (r[1].ud[0] != 0)
@@ -8181,7 +8181,7 @@ namespace dc::game
                                                                                     r[4].ud[0] = call.ctx->hi;
                                                                                     r[3].ud[0] = sx(w.shopParty);
                                                                                     r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                                                                                    byte(call, r[2].uw[0] + 0x4340) = static_cast<uint8_t>(r[4].uw[0]);
+                                                                                    DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, r[2].uw[0] + 0x4340) = static_cast<uint8_t>(r[4].uw[0]);
                                                                                 }
                                                                                 r[2].ud[0] = sx(w.shopHaveItems);
                                                                                 DC_FIELD(HaveItem, word00, call.ram, r[2].uw[0]) = r[19].uw[0];
@@ -8416,7 +8416,7 @@ namespace dc::game
                                                                             if (sd(r[18].ud[0]) > 0)
                                                                             {
                                                                                 r[1].ud[0] = 0x1da0000;
-                                                                                r[3].ud[0] = sx(commonMenuMes2(call.ram).textVar0);
+                                                                                r[3].ud[0] = sx(commonMenuMes2(call.ram).textVars[0]);
                                                                                 r[2].ud[0] = sx(r[18].uw[0] + 0x64);
                                                                                 if (r[3].ud[0] != r[2].ud[0])
                                                                                     goto L1f0768;
@@ -8438,7 +8438,7 @@ namespace dc::game
                                                                         {
                                                                             r[2].ud[0] = sx(r[18].uw[0] + 0x64);
                                                                             r[1].ud[0] = 0x1da0000;
-                                                                            commonMenuMes2(call.ram).textVar0 = r[2].uw[0];
+                                                                            commonMenuMes2(call.ram).textVars[0] = r[2].uw[0];
                                                                         }
                                                                         r[1].ud[0] = sd(r[16].ud[0]) < 501 ? 1 : 0;
                                                                         if (r[1].ud[0] != 0)

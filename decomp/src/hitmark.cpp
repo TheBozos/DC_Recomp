@@ -230,13 +230,13 @@ namespace dc::game
                                 goto L1b6948;
                         }
                         word(call, r[3].uw[0]) = f[0];
-                        r[3].ud[0] = sx(DC_FIELD(CHitValue, fadeDigit, call.ram, r[4].uw[0]));
+                        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x44));
                         if (r[7].ud[0] == r[3].ud[0])
                         {
                             f[1] = DC_FIELD(CHitValue, alphaStep, call.ram, r[4].uw[0]);
                             f[0] = bozo::fmul(call.ctx, f[1], gpWord(call, -0x7a4c));
                             DC_FIELD(CHitValue, alphaStep, call.ram, r[4].uw[0]) = f[0];
-                            DC_FIELD(CHitValue, fadeDigit, call.ram, r[4].uw[0]) = r[5].uw[0];
+                            word(call, r[4].uw[0] + 0x44) = r[5].uw[0];
                         }
                     }
                 L1b6948:
@@ -334,7 +334,7 @@ namespace dc::game
                 r[18].ud[0] = sx(r[17].uw[0] << 2);
                 r[3].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
                 r[19].ud[0] = sx(r[3].uw[0] + 0x410);
-                f[12] = word(call, r[3].uw[0] + 0x410);
+                f[12] = DC_ELEMENT(CHealEffect, phases, call.ram, r[3].uw[0] + 0x410);
                 f[0] = gpWord(call, -0x7f50);
                 {
                     const bool c = bozo::ps2f::lt(f[12], f[0]);
@@ -346,11 +346,11 @@ namespace dc::game
                     return;
             L1b2b84:
                 f[20] = f[0];
-                word(call, r[19].uw[0]) = bozo::fadd(call.ctx, word(call, r[19].uw[0]), gpWord(call, -0x7a64));
+                DC_ELEMENT(CHealEffect, phases, call.ram, r[19].uw[0]) = bozo::fadd(call.ctx, DC_ELEMENT(CHealEffect, phases, call.ram, r[19].uw[0]), gpWord(call, -0x7a64));
                 f[1] = bozo::fsub(call.ctx, bozo::fmul(call.ctx, 0x43000000u, f[20]), 0x42000000u);
                 r[2].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
                 r[3].ud[0] = sx(r[2].uw[0] + 0x390);
-                word(call, r[2].uw[0] + 0x390) = f[1];
+                DC_ELEMENT(CHealEffect, alphas, call.ram, r[2].uw[0] + 0x390) = f[1];
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -358,7 +358,7 @@ namespace dc::game
                     if (!c)
                         goto L1b2be0;
                 }
-                word(call, r[3].uw[0]) = 0;
+                DC_ELEMENT(CHealEffect, alphas, call.ram, r[3].uw[0]) = 0;
             L1b2be0:
                 r[2].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
                 r[19].ud[0] = sx(r[2].uw[0] + 0x210);
@@ -494,7 +494,7 @@ namespace dc::game
             L1b2dcc:
                 r[18].ud[0] = sx(r[17].uw[0] << 2);
                 r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-                f[1] = word(call, r[3].uw[0] + 0x410);
+                f[1] = DC_ELEMENT(CHealEffect, phases, call.ram, r[3].uw[0] + 0x410);
                 f[0] = gpWord(call, -0x7f50);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -503,21 +503,21 @@ namespace dc::game
                         goto L1b2e5c;
                 }
                 r[2].ud[0] = sx((r[17].uw[0] << 4) + r[19].uw[0]);
-                f[0] = bozo::fadd(call.ctx, DC_FIELD(CHealEffect, posX, call.ram, r[19].uw[0]), word(call, r[2].uw[0] + 0x10));
+                f[0] = bozo::fadd(call.ctx, DC_FIELD(CHealEffect, posX, call.ram, r[19].uw[0]), DC_MEMBER(FVector, x, call.ram, r[2].uw[0] + 0x10));
                 word(call, call.sp() + 0x50) = f[0];
-                f[0] = bozo::fadd(call.ctx, DC_FIELD(CHealEffect, posY, call.ram, r[19].uw[0]), word(call, r[2].uw[0] + 0x14));
+                f[0] = bozo::fadd(call.ctx, DC_FIELD(CHealEffect, posY, call.ram, r[19].uw[0]), DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x14));
                 word(call, call.sp() + 0x54) = f[0];
                 f[1] = DC_FIELD(CHealEffect, posZ, call.ram, r[19].uw[0]);
-                f[0] = bozo::fadd(call.ctx, f[1], word(call, r[2].uw[0] + 0x18));
+                f[0] = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[2].uw[0] + 0x18));
                 word(call, call.sp() + 0x58) = f[0];
-                f[12] = word(call, r[3].uw[0] + 0x390);
+                f[12] = DC_ELEMENT(CHealEffect, alphas, call.ram, r[3].uw[0] + 0x390);
                 if (call.callGuest(8, 0x1110b0, 0x1b2e30)) // fptosi
                     return;
             L1b2e30:
                 r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
                 r[4].ud[0] = sx(call.sp() + 0x50);
                 r[5] = r[16];
-                f[12] = word(call, r[3].uw[0] + 0x490);
+                f[12] = DC_ELEMENT(CHealEffect, sizes, call.ram, r[3].uw[0] + 0x490);
                 r[6].ud[0] = 0x10;
                 r[7] = {};
                 r[8].ud[0] = 0x20;

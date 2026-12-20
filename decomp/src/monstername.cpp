@@ -108,7 +108,7 @@ namespace dc::game
         slots1:
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[4].uw[0] << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x16e0) = 0xffffffff;
+            DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0] + 0x16e0) = 0xffffffff;
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         test1:
             r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
@@ -123,7 +123,7 @@ namespace dc::game
         {
         slots2:
             r[2].ud[0] = sx((r[3].uw[0] << 2) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x1708) = 0;
+            DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0] + 0x1708) = 0;
             r[3].ud[0] = sx(r[3].uw[0] + 1);
         test2:
             r[2].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
@@ -150,8 +150,8 @@ namespace dc::game
         slots3:
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[4].uw[0] << 3) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x1750) = 0xffffffff;
-            word(call, r[2].uw[0] + 0x1754) = 0xffffffff;
+            DC_MEMBER(MesLinePos, x, call.ram, r[2].uw[0] + 0x1750) = 0xffffffff;
+            DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0] + 0x1754) = 0xffffffff;
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         test3:
             r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;

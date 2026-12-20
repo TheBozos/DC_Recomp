@@ -532,9 +532,9 @@ namespace dc::game
             return;
     L238d14:
         r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).line0X = r[2].uw[0];
+        atoraNameMes(call.ram).lines[0].x = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).line0Y = 0x52;
+        atoraNameMes(call.ram).lines[0].y = 0x52;
         r[1].ud[0] = 0x1da0000;
         atoraNameMes(call.ram).alpha = r[16].uw[0];
         r[2].ud[0] = 0x1da0000;
@@ -1725,7 +1725,7 @@ namespace dc::game
                 r[1].ud[0] = 0x1db0000;
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
                 r[1].ud[0] = 0x1da0000;
-                atoraNameMes(call.ram).textVar0 = r[2].uw[0] + 0x3c;
+                atoraNameMes(call.ram).textVars[0] = r[2].uw[0] + 0x3c;
                 r[2].ud[0] = 0x1da0000;
                 r[4].ud[0] = 0x1da52d0;
                 r[5].ud[0] = 0x1e;

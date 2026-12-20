@@ -4132,22 +4132,22 @@ namespace dc::game
     L200968:
         r[4].ud[0] = sx(r[21].uw[0] + 0x36);
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).line0X = r[4].uw[0];
+        commonMenuMes3(call.ram).lines[0].x = r[4].uw[0];
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).line0Y = r[20].uw[0] + 0xc;
+        commonMenuMes3(call.ram).lines[0].y = r[20].uw[0] + 0xc;
         r[3].ud[0] = sx(r[21].uw[0] + 0x4a);
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).line1X = r[3].uw[0];
+        commonMenuMes3(call.ram).lines[1].x = r[3].uw[0];
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).line1Y = r[20].uw[0] + 0x1c;
+        commonMenuMes3(call.ram).lines[1].y = r[20].uw[0] + 0x1c;
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).line2X = r[4].uw[0];
+        commonMenuMes3(call.ram).lines[2].x = r[4].uw[0];
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).line2Y = r[20].uw[0] + 0x2e;
+        commonMenuMes3(call.ram).lines[2].y = r[20].uw[0] + 0x2e;
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).line3X = r[3].uw[0];
+        commonMenuMes3(call.ram).lines[3].x = r[3].uw[0];
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).line3Y = r[20].uw[0] + 0x3e;
+        commonMenuMes3(call.ram).lines[3].y = r[20].uw[0] + 0x3e;
         r[1].ud[0] = 0x1da0000;
         commonMenuMes3(call.ram).fitToText = 0;
         r[1].ud[0] = 0x1da0000;
@@ -5799,7 +5799,7 @@ namespace dc::game
                 if (r[4].ud[0] != r[3].ud[0])
                     goto L1fdbf0;
                 r[1].ud[0] = 0x1da0000;
-                r[4].ud[0] = sx(commonMenuMes2(call.ram).textVar0);
+                r[4].ud[0] = sx(commonMenuMes2(call.ram).textVars[0]);
                 r[3].ud[0] = sx(r[18].uw[0] + 0x64);
                 if (r[4].ud[0] == r[3].ud[0])
                 {
@@ -5817,7 +5817,7 @@ namespace dc::game
         {
             r[2].ud[0] = sx(r[18].uw[0] + 0x64);
             r[1].ud[0] = 0x1da0000;
-            commonMenuMes2(call.ram).textVar0 = r[2].uw[0];
+            commonMenuMes2(call.ram).textVars[0] = r[2].uw[0];
         }
         r[1].ud[0] = 0x1da0000;
         commonMenuMes2(call.ram).number = r[19].uw[0];
@@ -7658,16 +7658,16 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         commonMenuMes1(call.ram).fitToText = 0;
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes1(call.ram).line0X = r[20].uw[0];
+        commonMenuMes1(call.ram).lines[0].x = r[20].uw[0];
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes1(call.ram).line0Y = r[19].uw[0] - 0x6;
+        commonMenuMes1(call.ram).lines[0].y = r[19].uw[0] - 0x6;
         r[1].ud[0] = 0x1da0000;
         r[19].ud[0] = sx(r[19].uw[0] + commonMenuMes1(call.ram).cellH);
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes1(call.ram).line1X = r[20].uw[0];
+        commonMenuMes1(call.ram).lines[1].x = r[20].uw[0];
         r[2].ud[0] = sx(r[19].uw[0] - 0x6);
         r[1].ud[0] = 0x1da0000;
-        commonMenuMes1(call.ram).line1Y = r[2].uw[0];
+        commonMenuMes1(call.ram).lines[1].y = r[2].uw[0];
         r[19].ud[0] = sx(r[19].uw[0] + 0x1e);
         if (call.callGuest(8, 0x1f3f00, 0x200b54)) // GetNowSelectWeapon
             return;
@@ -9262,7 +9262,7 @@ namespace dc::game
             r[22] = {};
             r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
             word(call, call.sp() + 0xb0) = r[3].uw[0] + 0x17;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x17)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, r[3].uw[0] + 0x17)));
             word(call, call.sp() + 0xc0) = r[17].uw[0] << 2;
             r[2].ud[0] = sx(r[3].uw[0] + word(call, (word(call, call.sp() + 0xc0) + call.sp()) + 0xe0));
             r[18].ud[0] = sx(call.sp() + 0x164);
@@ -10397,7 +10397,7 @@ namespace dc::game
             L225e48:
                 r[2].ud[0] = sx(r[16].uw[0] + r[21].uw[0]);
                 r[17].ud[0] = sx(r[2].uw[0] + 0x17);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, r[2].uw[0] + 0x17)));
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + call.sp()) + 0xb0)));
                 r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                 f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -10409,11 +10409,11 @@ namespace dc::game
                 if (r[3].ud[0] == 0)
                 {
                     r[3].ud[0] = 0x63;
-                    byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                    DC_ELEMENT(WeaponHave, elementValues, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                 }
                 else
                 {
-                    byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                    DC_ELEMENT(WeaponHave, elementValues, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L225e9c:
@@ -10430,7 +10430,7 @@ namespace dc::game
             L225eb4:
                 r[2].ud[0] = sx(r[16].uw[0] + r[21].uw[0]);
                 r[17].ud[0] = sx(r[2].uw[0] + 0x1c);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1c)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, vsValues, call.ram, r[2].uw[0] + 0x1c)));
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + call.sp()) + 0xb5)));
                 r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                 f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -10442,11 +10442,11 @@ namespace dc::game
                 if (r[3].ud[0] == 0)
                 {
                     r[3].ud[0] = 0x63;
-                    byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                    DC_ELEMENT(WeaponHave, vsValues, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                 }
                 else
                 {
-                    byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                    DC_ELEMENT(WeaponHave, vsValues, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L225f08:
@@ -11379,7 +11379,7 @@ namespace dc::game
             r[17] = {};
             r[2].ud[0] = sx(r[16].uw[0] + r[21].uw[0]);
             r[30].ud[0] = sx(r[2].uw[0] + 0x1c);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1c)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, vsValues, call.ram, r[2].uw[0] + 0x1c)));
             r[23].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = sx(r[3].uw[0] + word(call, (r[23].uw[0] + call.sp()) + 0xe0));
             r[18].ud[0] = sx(call.sp() + 0x144);
@@ -11397,7 +11397,7 @@ namespace dc::game
                 r[2].ud[0] = 0x63;
                 word(call, r[18].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[30].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, vsValues, call.ram, r[30].uw[0])));
             r[3].ud[0] = sx(call.sp() + 0x148);
             word(call, r[3].uw[0]) = r[2].uw[0];
             r[2].ud[0] = sd(sx(word(call, r[3].uw[0]))) < 99 ? 1 : 0;
@@ -11426,7 +11426,7 @@ namespace dc::game
                 return;
         L1faf28:
             r[3].ud[0] = sx(word(call, (r[23].uw[0] + call.sp()) + 0x110));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[30].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, vsValues, call.ram, r[30].uw[0])));
             r[10].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
             r[7].ud[0] = sx(r[16].uw[0] + 0xc);
             r[4].ud[0] = sx(call.sp() + 0xd0);

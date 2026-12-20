@@ -1720,7 +1720,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = 0x1330;
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
         r[1].ud[0] = sx((r[2].uw[0] + r[4].uw[0]) + 0x10000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x4154));
+        r[2].ud[0] = sx(DC_MEMBER(DngNpc, chara.rootFrame, call.ram, r[1].uw[0] - 0x4154));
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = 1;
@@ -1781,7 +1781,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
         r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4154));
+        r[3].ud[0] = sx(DC_MEMBER(DngNpc, chara.rootFrame, call.ram, r[1].uw[0] - 0x4154));
         if (r[3].ud[0] == 0)
         {
             r[2].ud[0] = 1;
@@ -2204,7 +2204,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[19].ud[0] = sx(r[17].uw[0] << 2);
             r[3].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
             r[20].ud[0] = sx(r[3].uw[0] + 0x520);
-            f[1] = word(call, r[3].uw[0] + 0x520);
+            f[1] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -2212,7 +2212,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (c)
                     goto L1b9a70;
             }
-            f[1] = bozo::fmul(call.ctx, word(call, r[3].uw[0] + 0x420), word(call, r[3].uw[0] + 0x4a0));
+            f[1] = bozo::fmul(call.ctx, DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420), DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0));
             f[0] = DC_FIELD(CWeaponElement, sizeScale, call.ram, r[21].uw[0]);
             f[20] = bozo::fmul(call.ctx, f[0], f[1]);
             r[4].ud[0] = sx(call.sp() + 0x100);
@@ -2222,7 +2222,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
             r[4].ud[0] = sx(call.sp() + 0x140);
             r[5].ud[0] = sx(call.sp() + 0x100);
-            f[12] = word(call, r[2].uw[0] + 0x5b4);
+            f[12] = DC_ELEMENT(CWeaponElement, angles, call.ram, r[2].uw[0] + 0x5b4);
             if (call.callGuest(8, 0x121a98, 0x1b9960)) // sceVu0RotMatrixY
                 return;
         L1b9960:
@@ -2265,7 +2265,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 word(call, call.sp() + 0x188) = 0x40;
                 r[2].ud[0] = 0x30;
                 word(call, call.sp() + 0x18c) = r[2].uw[0];
-                f[12] = word(call, r[20].uw[0]);
+                f[12] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[20].uw[0]);
                 if (call.callGuest(8, 0x111140, 0x1b9a48)) // fptoui
                     return;
             L1b9a48:
@@ -2386,8 +2386,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         {
         L1b9bcc:
             r[3].ud[0] = sx((r[4].uw[0] << 2) + r[19].uw[0]);
-            word(call, r[3].uw[0] + 0x4a0) = 0;
-            word(call, r[3].uw[0] + 0x520) = 0;
+            DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0) = 0;
+            DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1b9be0:
             r[3].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
@@ -2409,9 +2409,9 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[0] = bozo::fadd(call.ctx, 0x40000000u, f[1]);
             r[17].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-            word(call, r[3].uw[0] + 0x420) = f[0];
+            DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420) = f[0];
             r[2].ud[0] = 0x3f800000;
-            word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
+            DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0) = r[2].uw[0];
             if (call.callGuest(8, 0x1046f8, 0x1b9c58)) // rand
                 return;
         L1b9c58:
@@ -2421,7 +2421,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             word(call, (r[17].uw[0] + r[19].uw[0]) + 0x520) = f[0];
             r[18].ud[0] = sx(r[16].uw[0] << 1);
             r[2].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-            half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
+            DC_ELEMENT(CWeaponElement, fading, call.ram, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
             f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[19].uw[0]);
             if (call.callGuest(8, 0x1046f8, 0x1b9cb4)) // rand
                 return;
@@ -2431,7 +2431,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[0] = bozo::fsub(call.ctx, bozo::fdiv(call.ctx, f[1], 0x4f000000u), f[20]);
             r[17].ud[0] = sx(r[16].uw[0] << 4);
             r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-            word(call, r[2].uw[0] + 0x20) = f[0];
+            DC_MEMBER(FVector, x, call.ram, r[2].uw[0] + 0x20) = f[0];
             f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[19].uw[0]);
             if (call.callGuest(8, 0x1046f8, 0x1b9d00)) // rand
                 return;
@@ -2440,7 +2440,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[1] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
             f[0] = bozo::fsub(call.ctx, f[1], bozo::fdiv(call.ctx, f[20], 0x40000000u));
             r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-            word(call, r[2].uw[0] + 0x24) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x24) = f[0];
             f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[19].uw[0]);
             if (call.callGuest(8, 0x1046f8, 0x1b9d48)) // rand
                 return;
@@ -2449,9 +2449,9 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[1] = bozo::fmul(call.ctx, 0x40000000u, f[1]);
             f[0] = bozo::fsub(call.ctx, bozo::fdiv(call.ctx, f[1], 0x4f000000u), f[20]);
             r[3].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-            word(call, r[3].uw[0] + 0x28) = f[0];
+            DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x28) = f[0];
             r[2].ud[0] = 0x3f800000;
-            word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
+            DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x2c) = r[2].uw[0];
             if (call.callGuest(8, 0x1046f8, 0x1b9d94)) // rand
                 return;
         L1b9d94:
@@ -2465,7 +2465,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         L1b9dc8:
             r[4].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 4);
             r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-            half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
+            DC_ELEMENT(CWeaponElement, cells, call.ram, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1b9de0:
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, count, call.ram, r[19].uw[0])));
@@ -2519,7 +2519,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[19].ud[0] = sx(r[18].uw[0] << 2);
             r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
             r[20].ud[0] = sx(r[3].uw[0] + 0x520);
-            f[1] = word(call, r[3].uw[0] + 0x520);
+            f[1] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -2535,8 +2535,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         L1b9e90:
             f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, gpWord(call, -0x7abc), bozo::ps2f::fromInt(r[2].uw[0])), 0x4f000000u);
             r[3].ud[0] = sx((r[18].uw[0] << 4) + r[16].uw[0]);
-            f[0] = bozo::fadd(call.ctx, word(call, r[3].uw[0] + 0x24), bozo::fadd(call.ctx, gpWord(call, -0x7bec), f[1]));
-            word(call, r[3].uw[0] + 0x24) = f[0];
+            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x24), bozo::fadd(call.ctx, gpWord(call, -0x7bec), f[1]));
+            DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x24) = f[0];
             r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
             r[4].ud[0] = sx(r[3].uw[0] + 0x4a0);
             f[1] = bozo::fsub(call.ctx, word(call, r[3].uw[0] + 0x4a0), gpWord(call, -0x7bec));
@@ -2568,11 +2568,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             L1b9f54:
                 r[4].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 4);
                 r[3].ud[0] = sx((r[18].uw[0] << 1) + r[16].uw[0]);
-                half(call, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
+                DC_ELEMENT(CWeaponElement, cells, call.ram, r[3].uw[0] + 0x6fa) = static_cast<uint16_t>(r[4].uw[0]);
             }
             r[3].ud[0] = sx((r[18].uw[0] << 1) + r[16].uw[0]);
             r[4].ud[0] = sx(r[3].uw[0] + 0x6ba);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6ba)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, fading, call.ram, r[3].uw[0] + 0x6ba)));
             if (r[3].ud[0] != 0)
             {
                 r[3].ud[0] = 0x41000000;
@@ -2600,7 +2600,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                         goto L1b9ffc;
                 }
                 r[3].ud[0] = 1;
-                half(call, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_ELEMENT(CWeaponElement, fading, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
             }
         L1b9ffc:
             r[18].ud[0] = sx(r[18].uw[0] + 0x1);
@@ -2636,7 +2636,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                     r[19].ud[0] = sx(r[18].uw[0] << 2);
                     r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
                     r[20].ud[0] = sx(r[3].uw[0] + 0x520);
-                    f[1] = word(call, r[3].uw[0] + 0x520);
+                    f[1] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520);
                     f[0] = 0;
                     {
                         const bool c = bozo::ps2f::eq(f[0], f[1]);
@@ -2651,19 +2651,19 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                     f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x40c00000u, f[1]), 0x4f000000u);
                     f[0] = bozo::fadd(call.ctx, 0x40000000u, f[1]);
                     r[3].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-                    word(call, r[3].uw[0] + 0x420) = f[0];
+                    DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420) = f[0];
                     r[2].ud[0] = 0x3f800000;
-                    word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
+                    DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0) = r[2].uw[0];
                     if (call.callGuest(8, 0x1046f8, 0x1ba0e8)) // rand
                         return;
                 L1ba0e8:
                     f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
                     f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42400000u, f[1]), 0x4f000000u);
                     f[0] = bozo::fadd(call.ctx, 0x3f800000u, f[1]);
-                    word(call, r[20].uw[0]) = f[0];
+                    DC_ELEMENT(CWeaponElement, alphas, call.ram, r[20].uw[0]) = f[0];
                     r[19].ud[0] = sx(r[18].uw[0] << 1);
                     r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-                    half(call, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
+                    DC_ELEMENT(CWeaponElement, fading, call.ram, r[2].uw[0] + 0x6ba) = static_cast<uint16_t>(0);
                     f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1ba140)) // rand
                         return;
@@ -2673,7 +2673,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                     f[0] = bozo::fsub(call.ctx, bozo::fdiv(call.ctx, f[1], 0x4f000000u), f[20]);
                     r[18].ud[0] = sx(r[18].uw[0] << 4);
                     r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-                    word(call, r[2].uw[0] + 0x20) = f[0];
+                    DC_MEMBER(FVector, x, call.ram, r[2].uw[0] + 0x20) = f[0];
                     f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1ba18c)) // rand
                         return;
@@ -2682,7 +2682,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                     f[1] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
                     f[0] = bozo::fsub(call.ctx, f[1], bozo::fdiv(call.ctx, f[20], 0x40000000u));
                     r[2].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-                    word(call, r[2].uw[0] + 0x24) = f[0];
+                    DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x24) = f[0];
                     f[20] = DC_FIELD(CWeaponElement, spread, call.ram, r[16].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1ba1d4)) // rand
                         return;
@@ -2691,9 +2691,9 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                     f[1] = bozo::fmul(call.ctx, 0x40000000u, f[1]);
                     f[0] = bozo::fsub(call.ctx, bozo::fdiv(call.ctx, f[1], 0x4f000000u), f[20]);
                     r[3].ud[0] = sx(r[18].uw[0] + r[16].uw[0]);
-                    word(call, r[3].uw[0] + 0x28) = f[0];
+                    DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x28) = f[0];
                     r[2].ud[0] = 0x3f800000;
-                    word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
+                    DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x2c) = r[2].uw[0];
                     if (call.callGuest(8, 0x1046f8, 0x1ba220)) // rand
                         return;
                 L1ba220:
@@ -2707,7 +2707,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 L1ba254:
                     r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 4);
                     r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-                    half(call, r[2].uw[0] + 0x6fa) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_ELEMENT(CWeaponElement, cells, call.ram, r[2].uw[0] + 0x6fa) = static_cast<uint16_t>(r[3].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1ba270)) // rand
                         return;
                 L1ba270:
@@ -2792,7 +2792,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[17].uw[0] << 1) + r[21].uw[0]) + 0x6fa)));
             r[3].ud[0] = sx((r[17].uw[0] << 2) + r[21].uw[0]);
             r[20].ud[0] = sx(r[3].uw[0] + 0x520);
-            f[1] = word(call, r[3].uw[0] + 0x520);
+            f[1] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -2801,11 +2801,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                     goto L1ba4a8;
             }
             f[0] = DC_FIELD(CWeaponElement, sizeScale, call.ram, r[21].uw[0]);
-            f[12] = bozo::fmul(call.ctx, f[0], bozo::fmul(call.ctx, word(call, r[3].uw[0] + 0x420), word(call, r[3].uw[0] + 0x4a0)));
+            f[12] = bozo::fmul(call.ctx, f[0], bozo::fmul(call.ctx, DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420), DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0)));
             r[2].ud[0] = sx((r[17].uw[0] << 4) + r[21].uw[0]);
-            word(call, call.sp() + 0xe0) = bozo::fadd(call.ctx, word(call, call.sp() + 0xd0), word(call, r[2].uw[0] + 0x20));
-            word(call, call.sp() + 0xe4) = bozo::fadd(call.ctx, word(call, call.sp() + 0xd4), word(call, r[2].uw[0] + 0x24));
-            f[1] = word(call, r[2].uw[0] + 0x28);
+            word(call, call.sp() + 0xe0) = bozo::fadd(call.ctx, word(call, call.sp() + 0xd0), DC_MEMBER(FVector, x, call.ram, r[2].uw[0] + 0x20));
+            word(call, call.sp() + 0xe4) = bozo::fadd(call.ctx, word(call, call.sp() + 0xd4), DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x24));
+            f[1] = DC_MEMBER(FVector, z, call.ram, r[2].uw[0] + 0x28);
             word(call, call.sp() + 0xe8) = bozo::fadd(call.ctx, word(call, call.sp() + 0xd8), f[1]);
             r[19].ud[0] = sx(call.sp() + 0xc0);
             r[2].ud[0] = 0x40000000;
@@ -2834,7 +2834,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 word(call, call.sp() + 0xf4) = r[18].uw[0];
                 word(call, call.sp() + 0xf8) = r[2].uw[0];
                 word(call, call.sp() + 0xfc) = r[2].uw[0];
-                f[12] = word(call, r[20].uw[0]);
+                f[12] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[20].uw[0]);
                 if (call.callGuest(8, 0x111140, 0x1ba480)) // fptoui
                     return;
             L1ba480:
@@ -2956,7 +2956,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[17].ud[0] = sx(r[16].uw[0] << 4);
             r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
             r[23].ud[0] = sx(r[2].uw[0] + 0x220);
-            word(call, r[2].uw[0] + 0x220) = f[0];
+            DC_MEMBER(FVector, x, call.ram, r[2].uw[0] + 0x220) = f[0];
             if (call.callGuest(8, 0x1046f8, 0x1ba604)) // rand
                 return;
         L1ba604:
@@ -2965,7 +2965,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[0] = bozo::fsub(call.ctx, f[1], 0x40000000u);
             r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
             r[22].ud[0] = sx(r[2].uw[0] + 0x224);
-            word(call, r[2].uw[0] + 0x224) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x224) = f[0];
             if (call.callGuest(8, 0x1046f8, 0x1ba654)) // rand
                 return;
         L1ba654:
@@ -2974,7 +2974,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[0] = bozo::fsub(call.ctx, f[1], 0x40800000u);
             r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
             r[18].ud[0] = sx(r[2].uw[0] + 0x228);
-            word(call, r[2].uw[0] + 0x228) = f[0];
+            DC_MEMBER(FVector, z, call.ram, r[2].uw[0] + 0x228) = f[0];
             r[19].ud[0] = sx(r[2].uw[0] + 0x220);
             r[4].ud[0] = sx(call.sp() + 0xa0);
             r[5] = r[19];
@@ -2993,29 +2993,29 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[1] = bozo::fmul(call.ctx, word(call, call.sp() + 0x90), bozo::ps2f::fromInt(r[2].uw[0]));
             f[2] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
             f[1] = word(call, r[20].uw[0]);
-            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[1], word(call, r[23].uw[0])), f[2]);
+            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, x, call.ram, r[23].uw[0])), f[2]);
             r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            word(call, r[2].uw[0] + 0x20) = f[0];
+            DC_MEMBER(FVector, x, call.ram, r[2].uw[0] + 0x20) = f[0];
             if (call.callGuest(8, 0x1046f8, 0x1ba710)) // rand
                 return;
         L1ba710:
             f[1] = bozo::fmul(call.ctx, word(call, call.sp() + 0x94), bozo::ps2f::fromInt(r[2].uw[0]));
             f[2] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
             f[1] = word(call, r[20].uw[0] + 0x4);
-            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[1], word(call, r[22].uw[0])), f[2]);
+            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, y, call.ram, r[22].uw[0])), f[2]);
             r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            word(call, r[2].uw[0] + 0x24) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x24) = f[0];
             if (call.callGuest(8, 0x1046f8, 0x1ba754)) // rand
                 return;
         L1ba754:
             f[1] = bozo::fmul(call.ctx, word(call, call.sp() + 0x98), bozo::ps2f::fromInt(r[2].uw[0]));
             f[2] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
             f[1] = word(call, r[20].uw[0] + 0x8);
-            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[1], word(call, r[18].uw[0])), f[2]);
+            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[18].uw[0])), f[2]);
             r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            word(call, r[3].uw[0] + 0x28) = f[0];
+            DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x28) = f[0];
             r[2].ud[0] = 0x3f800000;
-            word(call, r[3].uw[0] + 0x2c) = r[2].uw[0];
+            DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x2c) = r[2].uw[0];
             if (call.callGuest(8, 0x1046f8, 0x1ba7a0)) // rand
                 return;
         L1ba7a0:
@@ -3036,9 +3036,9 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[0] = bozo::fadd(call.ctx, 0x3f000000u, f[1]);
             r[17].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            word(call, r[3].uw[0] + 0x420) = f[0];
+            DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420) = f[0];
             r[2].ud[0] = 0x3f800000;
-            word(call, r[3].uw[0] + 0x4a0) = r[2].uw[0];
+            DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0) = r[2].uw[0];
             if (call.callGuest(8, 0x1046f8, 0x1ba834)) // rand
                 return;
         L1ba834:
@@ -3053,7 +3053,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
             f[0] = bozo::fadd(call.ctx, 0x42c00000u, f[1]);
             r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            word(call, r[3].uw[0] + 0x520) = f[0];
+            DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520) = f[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1ba890:
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, count, call.ram, r[21].uw[0])));
@@ -3082,7 +3082,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         L1ba8ec:
             r[17].ud[0] = sx(r[16].uw[0] << 1);
             r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            half(call, r[3].uw[0] + 0x73c) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_ELEMENT(CWeaponElement, boltFrom, call.ram, r[3].uw[0] + 0x73c) = static_cast<uint16_t>(r[2].uw[0]);
             if (call.callGuest(8, 0x1046f8, 0x1ba900)) // rand
                 return;
         L1ba900:
@@ -3096,7 +3096,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 return;
         L1ba938:
             r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            half(call, r[3].uw[0] + 0x75c) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_ELEMENT(CWeaponElement, boltTo, call.ram, r[3].uw[0] + 0x75c) = static_cast<uint16_t>(r[2].uw[0]);
             if (call.callGuest(8, 0x1046f8, 0x1ba948)) // rand
                 return;
         L1ba948:
@@ -3110,7 +3110,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         L1ba97c:
             r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) + 0x3);
             r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            half(call, r[2].uw[0] + 0x77c) = static_cast<uint16_t>(r[3].uw[0]);
+            DC_ELEMENT(CWeaponElement, boltTimes, call.ram, r[2].uw[0] + 0x77c) = static_cast<uint16_t>(r[3].uw[0]);
             if (call.callGuest(8, 0x1046f8, 0x1ba998)) // rand
                 return;
         L1ba998:
@@ -3123,7 +3123,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 return;
         L1ba9cc:
             r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            half(call, r[3].uw[0] + 0x79c) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_ELEMENT(CWeaponElement, boltFrames, call.ram, r[3].uw[0] + 0x79c) = static_cast<uint16_t>(r[2].uw[0]);
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1ba9d8:
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, boltCount, call.ram, r[21].uw[0])));
@@ -3172,7 +3172,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = sx(r[6].uw[0] << 2);
             r[4].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
             r[7].ud[0] = sx(r[4].uw[0] + 0x520);
-            f[1] = word(call, r[4].uw[0] + 0x520);
+            f[1] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[4].uw[0] + 0x520);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -3184,9 +3184,9 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             goto L1bab00;
         L1baa80:
             r[3].ud[0] = sx((r[6].uw[0] << 4) + r[19].uw[0]);
-            word(call, r[3].uw[0] + 0x20) = bozo::fadd(call.ctx, word(call, r[3].uw[0] + 0x20), word(call, r[3].uw[0] + 0x220));
-            word(call, r[3].uw[0] + 0x24) = bozo::fadd(call.ctx, word(call, r[3].uw[0] + 0x24), word(call, r[3].uw[0] + 0x224));
-            word(call, r[3].uw[0] + 0x28) = bozo::fadd(call.ctx, word(call, r[3].uw[0] + 0x28), word(call, r[3].uw[0] + 0x228));
+            DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x20) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x20), DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x220));
+            DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x24) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x24), DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x224));
+            DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x28) = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x28), DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x228));
             word(call, r[4].uw[0] + 0x4a0) = bozo::fsub(call.ctx, word(call, r[4].uw[0] + 0x4a0), gpWord(call, -0x7bec));
             f[1] = bozo::fsub(call.ctx, word(call, r[7].uw[0]), 0x40800000u);
             word(call, r[7].uw[0]) = f[1];
@@ -3224,10 +3224,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 r[18].ud[0] = sx(r[16].uw[0] << 1);
                 r[5].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
                 r[17].ud[0] = sx(r[5].uw[0] + 0x77c);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x77c)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, boltTimes, call.ram, r[5].uw[0] + 0x77c)));
                 r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                half(call, r[5].uw[0] + 0x77c) = static_cast<uint16_t>(r[3].uw[0]);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x77c)));
+                DC_ELEMENT(CWeaponElement, boltTimes, call.ram, r[5].uw[0] + 0x77c) = static_cast<uint16_t>(r[3].uw[0]);
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, boltTimes, call.ram, r[5].uw[0] + 0x77c)));
                 if (sd(r[4].ud[0]) <= 0)
                 {
                     if (call.callGuest(8, 0x1046f8, 0x1bab64)) // rand
@@ -3243,7 +3243,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                         return;
                 L1bab9c:
                     r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-                    half(call, r[3].uw[0] + 0x73c) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_ELEMENT(CWeaponElement, boltFrom, call.ram, r[3].uw[0] + 0x73c) = static_cast<uint16_t>(r[2].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1babac)) // rand
                         return;
                 L1babac:
@@ -3257,7 +3257,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                         return;
                 L1babe4:
                     r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-                    half(call, r[3].uw[0] + 0x75c) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_ELEMENT(CWeaponElement, boltTo, call.ram, r[3].uw[0] + 0x75c) = static_cast<uint16_t>(r[2].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1babf4)) // rand
                         return;
                 L1babf4:
@@ -3271,7 +3271,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 L1bac28:
                     r[3].ud[0] = sx(r[2].uw[0] << 1);
                     r[2].ud[0] = sx((r[3].uw[0] + r[2].uw[0]) + 0x3);
-                    half(call, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_ELEMENT(CWeaponElement, boltTimes, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                     if (call.callGuest(8, 0x1046f8, 0x1bac40)) // rand
                         return;
                 L1bac40:
@@ -3284,7 +3284,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                         return;
                 L1bac74:
                     r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-                    half(call, r[3].uw[0] + 0x79c) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_ELEMENT(CWeaponElement, boltFrames, call.ram, r[3].uw[0] + 0x79c) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 else
                 {
@@ -3370,7 +3370,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         L1bad68:
             r[3].ud[0] = sx((r[17].uw[0] << 2) + r[21].uw[0]);
             r[19].ud[0] = sx(r[3].uw[0] + 0x520);
-            f[1] = word(call, r[3].uw[0] + 0x520);
+            f[1] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -3378,8 +3378,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (c)
                     goto L1bae5c;
             }
-            f[1] = word(call, r[3].uw[0] + 0x420);
-            f[12] = bozo::fmul(call.ctx, f[1], word(call, r[3].uw[0] + 0x4a0));
+            f[1] = DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420);
+            f[12] = bozo::fmul(call.ctx, f[1], DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0));
             r[18].ud[0] = sx(call.sp() + 0xc0);
             r[3].ud[0] = sx(r[21].uw[0] + (r[17].uw[0] << 4));
             r[2].ud[0] = 0x40000000;
@@ -3408,7 +3408,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 r[2].ud[0] = 0x30;
                 word(call, call.sp() + 0x118) = r[2].uw[0];
                 word(call, call.sp() + 0x11c) = r[2].uw[0];
-                f[12] = word(call, r[19].uw[0]);
+                f[12] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[19].uw[0]);
                 if (call.callGuest(8, 0x111140, 0x1bae34)) // fptoui
                     return;
             L1bae34:
@@ -3448,7 +3448,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[19].ud[0] = sx(r[17].uw[0] << 1);
             r[2].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
             r[20].ud[0] = sx(r[2].uw[0] + 0x73c);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x73c)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, boltFrom, call.ram, r[2].uw[0] + 0x73c)));
             r[2].ud[0] = sx(r[21].uw[0] + (r[2].uw[0] << 4));
             r[4].ud[0] = sx(call.sp() + 0x100);
             r[5].ud[0] = sx(r[2].uw[0] + 0x20);
@@ -3514,10 +3514,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             word(call, call.sp() + 0x124) = r[2].uw[0];
             word(call, call.sp() + 0x128) = 0x18;
             word(call, call.sp() + 0x12c) = 0x68;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, boltFrom, call.ram, r[20].uw[0])));
             r[2].ud[0] = sx((r[2].uw[0] << 2) + r[21].uw[0]);
             f[1] = gpWord(call, -0x7bcc);
-            f[0] = word(call, r[2].uw[0] + 0x520);
+            f[0] = DC_ELEMENT(CWeaponElement, alphas, call.ram, r[2].uw[0] + 0x520);
             f[12] = bozo::fmul(call.ctx, f[1], f[0]);
             if (call.callGuest(8, 0x111140, 0x1baff0)) // fptoui
                 return;

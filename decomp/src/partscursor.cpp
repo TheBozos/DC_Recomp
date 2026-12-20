@@ -779,10 +779,10 @@ namespace dc::game
             r[3].ud[0] = sx(word(call, r[21].uw[0] + 0xe4));
             if (r[3].ud[0] == r[18].ud[0])
             {
-                r[3].ud[0] = sx(DC_FIELD(CMapParts, index, call.ram, r[21].uw[0]));
+                r[3].ud[0] = sx(word(call, r[21].uw[0] + 0xe8));
                 if (sd(r[3].ud[0]) >= 0)
                 {
-                    r[3].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[21].uw[0]));
+                    r[3].ud[0] = sx(word(call, r[21].uw[0] + 0xf4));
                     if (sd(r[3].ud[0]) >= 0)
                     {
                         r[3].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + r[19].uw[0]) + 0x14));
@@ -1738,10 +1738,10 @@ namespace dc::game
             r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xe4));
             if (sd(r[3].ud[0]) >= 0)
             {
-                r[3].ud[0] = sx(DC_FIELD(CMapParts, index, call.ram, r[17].uw[0]));
+                r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xe8));
                 if (sd(r[3].ud[0]) >= 0)
                 {
-                    r[3].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[17].uw[0]));
+                    r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xf4));
                     if (sd(r[3].ud[0]) >= 0)
                     {
                         r[3].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + r[19].uw[0]) + 0x14));
@@ -1983,7 +1983,7 @@ namespace dc::game
         for (;;)
         {
         L1a4650:
-            r[3].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[17].uw[0]));
+            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xf4));
             if (sd(r[3].ud[0]) >= 0)
             {
                 r[3].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + r[20].uw[0]) + 0x14));

@@ -570,8 +570,8 @@ namespace dc::game
                 L232544:
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, ((r[6].uw[0] << 1) + r[16].uw[0]) + 0x12)));
                     r[2].ud[0] = sx(r[6].uw[0] + r[17].uw[0]);
-                    byte(call, r[2].uw[0] + 0x17) = static_cast<uint8_t>(r[3].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
+                    DC_ELEMENT(WeaponHave, elementValues, call.ram, r[2].uw[0] + 0x17) = static_cast<uint8_t>(r[3].uw[0]);
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, r[2].uw[0] + 0x17)));
                     r[1].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                     if (r[1].ud[0] != 0)
                     {
@@ -594,7 +594,7 @@ namespace dc::game
                 L232590:
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, ((r[4].uw[0] << 1) + r[16].uw[0]) + 0x1c)));
                     r[2].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
-                    byte(call, r[2].uw[0] + 0x1c) = static_cast<uint8_t>(r[3].uw[0]);
+                    DC_ELEMENT(WeaponHave, vsValues, call.ram, r[2].uw[0] + 0x1c) = static_cast<uint8_t>(r[3].uw[0]);
                     r[4].ud[0] = sx(r[4].uw[0] + 0x1);
                 L2325a8:
                     r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;

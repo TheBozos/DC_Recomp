@@ -1983,13 +1983,13 @@ namespace dc::game
                     return;
             L22a0b0:
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes1(call.ram).line0X = 0xa0;
+                commonMenuMes1(call.ram).lines[0].x = 0xa0;
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes1(call.ram).line0Y = 0x14a;
+                commonMenuMes1(call.ram).lines[0].y = 0x14a;
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes1(call.ram).line1X = 0xaa;
+                commonMenuMes1(call.ram).lines[1].x = 0xaa;
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes1(call.ram).line1Y = 0x15e;
+                commonMenuMes1(call.ram).lines[1].y = 0x15e;
                 r[2].ud[0] = 0x1da0000;
                 r[4].ud[0] = 0x1da0b90;
                 if (call.callGuest(8, 0x14dd90, 0x22a0f0)) // ClsMes::Step

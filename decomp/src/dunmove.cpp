@@ -2815,7 +2815,7 @@ namespace dc::game
                                                     r[4].ud[0] = sx(world().nowDngMap);
                                                     r[3].ud[0] = sx(w.btBoxIndex);
                                                     r[1].ud[0] = sx(((((r[3].uw[0] << 2) + r[3].uw[0]) << 4) + r[4].uw[0]) + 0x10000u);
-                                                    word(call, r[1].uw[0] - 0x72a8) = r[5].uw[0];
+                                                    DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8) = r[5].uw[0];
                                                     r[1].ud[0] = 0x1d50000;
                                                     btEventInfo(call.ram).nextEvent = 0x10;
                                                     r[1].ud[0] = 0x1d50000;
@@ -2919,7 +2919,7 @@ namespace dc::game
                                                 r[3].ud[0] = sx(w.btBoxIndex);
                                                 r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 4) + r[4].uw[0]);
                                                 r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                                                word(call, r[1].uw[0] - 0x72a8) = r[5].uw[0];
+                                                DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8) = r[5].uw[0];
                                                 r[16].ud[0] = 1;
                                             }
                                         }
@@ -4028,7 +4028,7 @@ namespace dc::game
                             r[4].ud[0] = sx(world().nowDngMap);
                             r[3].ud[0] = sx((r[18].uw[0] << 6) + r[4].uw[0]);
                             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                            r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x49a0));
+                            r[2].ud[0] = sx(DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0));
                             if (r[2].ud[0] != 0)
                             {
                                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
@@ -4337,7 +4337,7 @@ namespace dc::game
                             r[4].ud[0] = sx(world().nowDngMap);
                             r[3].ud[0] = sx((r[18].uw[0] << 6) + r[4].uw[0]);
                             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                            r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x49a0));
+                            r[2].ud[0] = sx(DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0));
                             if (r[2].ud[0] != 0)
                             {
                                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
@@ -7749,9 +7749,9 @@ namespace dc::game
                                                         r[3].ud[0] = sx(world().dunStatus);
                                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
                                                         r[3].ud[0] = sx((r[2].uw[0] << 1) + r[3].uw[0]);
-                                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6)));
+                                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[3].uw[0] + 0x6)));
                                                         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-                                                        half(call, r[3].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
+                                                        DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
                                                         r[3].ud[0] = sx(world().dunStatus);
                                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0])));
                                                         word(call, ((r[2].uw[0] << 2) + r[3].uw[0]) + 0x42c8) = 0;
@@ -8033,8 +8033,8 @@ namespace dc::game
                                                     r[4].ud[0] = sx(world().dunStatus);
                                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
                                                     r[3].ud[0] = sx((r[2].uw[0] << 1) + r[4].uw[0]);
-                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6)));
-                                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x12)));
+                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[3].uw[0] + 0x6)));
+                                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12)));
                                                     r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
                                                     r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                                                     if (r[2].ud[0] == 0)

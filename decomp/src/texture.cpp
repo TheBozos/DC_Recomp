@@ -1,5 +1,6 @@
 // CTextureManager: the loaded textures by name or index (methods at 0x131180.. in SCUS_971.11).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -426,8 +427,8 @@ namespace dc::game
                 return;
         clutCopied:
             r[22].ud[0] = sx(r[22].uw[0] + 4);
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4e3c) + 0x40);
-            word(call, r[16].uw[0] + 0x4e3c) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_FIELD(CTextureManager, bufUsed, call.ram, r[16].uw[0]) + 0x40);
+            DC_FIELD(CTextureManager, bufUsed, call.ram, r[16].uw[0]) = r[2].uw[0];
             tex0(call, true);
         }
     registers:

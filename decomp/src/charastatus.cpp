@@ -262,7 +262,7 @@ namespace dc::game
         r[5].ud[0] = sx(0xffffffff);
         r[6].ud[0] = sx(world().menuUserStatus);
         r[3].ud[0] = sx((r[18].uw[0] << 2) + r[6].uw[0]);
-        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8));
+        r[4].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8));
         for (const auto [bit, icon] : {std::pair{0x40u, 5u}, {0x20u, 2u}, {0x10u, 4u}, {0x8u, 1u}, {0x4u, 3u}})
         {
             r[3].ud[0] = r[4].ud[0] & bit;
@@ -270,7 +270,7 @@ namespace dc::game
                 r[5].ud[0] = icon;
         }
         r[3].ud[0] = sx((r[18].uw[0] << 1) + r[6].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x12}));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12))));
         if (sd(r[3].ud[0]) <= 0)
             r[5] = {};
         else

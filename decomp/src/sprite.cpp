@@ -3059,7 +3059,7 @@ namespace dc::game
         L15e888:
             r[4] = r[19];
             r[5].ud[0] = 6;
-            r[6].ud[0] = dword(call, r[18].uw[0] + 0x28);
+            r[6].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[18].uw[0]);
             if (call.callGuest(8, 0x121028, 0x15e89c)) // sceVif1PkAddGsAD
                 return;
         L15e89c:

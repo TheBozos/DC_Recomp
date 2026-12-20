@@ -945,7 +945,7 @@ namespace dc::game
                 r[17].ud[0] = sx(r[16].uw[0] << 6);
                 r[4].ud[0] = sx(r[17].uw[0] + r[20].uw[0]);
                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x49a0));
+                r[3].ud[0] = sx(DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0));
                 if (r[3].ud[0] != 0)
                 {
                     r[18].ud[0] = sx((r[4].uw[0] + 0x3678) + 0x7ff8);
@@ -964,7 +964,7 @@ namespace dc::game
                             goto L1c50c4;
                     }
                     r[1].ud[0] = sx((r[17].uw[0] + r[20].uw[0]) + 0x10000u);
-                    r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x4978));
+                    r[4].ud[0] = sx(DC_MEMBER(DngTreasureBox, type, call.ram, r[1].uw[0] - 0x4978));
                     r[3].ud[0] = 1;
                     if (r[4].ud[0] != r[3].ud[0])
                     {
@@ -999,7 +999,7 @@ namespace dc::game
                         r[1].ud[0] = sx((r[17].uw[0] + r[20].uw[0]) + 0x10000u);
                         f[13] = 0;
                         f[14] = f[13];
-                        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), word(call, r[1].uw[0] - 0x4974));
+                        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), DC_MEMBER(DngTreasureBox, angle, call.ram, r[1].uw[0] - 0x4974));
                         r[2].ud[0] = 0x43340000;
                         f[0] = r[2].uw[0];
                         f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
@@ -1045,7 +1045,7 @@ namespace dc::game
                         return;
                 L1c5054:
                     r[1].ud[0] = sx((r[17].uw[0] + r[20].uw[0]) + 0x10000u);
-                    f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), word(call, r[1].uw[0] - 0x4974));
+                    f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), DC_MEMBER(DngTreasureBox, angle, call.ram, r[1].uw[0] - 0x4974));
                     r[2].ud[0] = 0x43340000;
                     f[0] = r[2].uw[0];
                     f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
@@ -1115,7 +1115,7 @@ namespace dc::game
                 r[17].ud[0] = sx(r[16].uw[0] << 5);
                 r[4].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x436c));
+                r[3].ud[0] = sx(DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c));
                 if (r[3].ud[0] != 0)
                 {
                     r[20].ud[0] = sx((r[4].uw[0] + 0x3c88) + 0x7ff8);
@@ -1140,7 +1140,7 @@ namespace dc::game
                 L1c51a8:
                     r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
                     r[17].ud[0] = sx((r[2].uw[0] + 0x3ca0) + 0x7ff8);
-                    f[12] = word(call, r[17].uw[0]);
+                    f[12] = DC_MEMBER(DngAtlaBall, bob, call.ram, r[17].uw[0]);
                     if (call.callGuest(8, 0x11d8a0, 0x1c51c0)) // sinf
                         return;
                 L1c51c0:
@@ -1158,7 +1158,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x12ed80, 0x1c51f8)) // MGDraw
                         return;
                 L1c51f8:
-                    f[1] = word(call, r[17].uw[0]);
+                    f[1] = DC_MEMBER(DngAtlaBall, bob, call.ram, r[17].uw[0]);
                     r[3].ud[0] = 0x43b40000;
                     f[0] = r[3].uw[0];
                     {
@@ -1168,7 +1168,7 @@ namespace dc::game
                             goto L1c522c;
                     }
                     f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7f80));
-                    word(call, r[17].uw[0]) = f[0];
+                    DC_MEMBER(DngAtlaBall, bob, call.ram, r[17].uw[0]) = f[0];
                     goto L1c5230;
                 L1c522c:
                     word(call, r[17].uw[0]) = 0;
@@ -1233,7 +1233,7 @@ namespace dc::game
             L1c52e8:
                 r[3].ud[0] = sx((r[17].uw[0] << 5) + r[20].uw[0]);
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x436c));
+                r[2].ud[0] = sx(DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c));
                 if (r[2].ud[0] != 0)
                 {
                     r[21].ud[0] = sx((r[3].uw[0] + 0x3c88) + 0x7ff8);

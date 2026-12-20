@@ -2940,6 +2940,66 @@ namespace dc::decomp
     inline Ukip &ukip(uint8_t *ram) { return *Ptr<Ukip>{ram, kUkip}; }
     // </view Ukip>
 
+    // <view CDungeonParts>
+    // A dungeon map part (CDungeonParts: a room or corridor piece's frames, direction, sub-parts and heal zone; 0x1D0 bytes each in the dungeon map; src/mapobject.cpp): a typed view.
+    struct CDungeonParts
+    {
+        uint16_t half000; // + 0x00: DrawMiniMap adds it to the cell's + 0x04 for the minimap's index
+        uint8_t gap002[0x2];
+        uint32_t extraFrame; // + 0x04: a further frame GetSearchFrame searches, after the others (CFrame *)
+        uint8_t gap008[0x4];
+        uint32_t mainFrame; // + 0x0C: the part's main frame (CFrame *)
+        uint16_t mainTurns; // + 0x10: the main frame's quarter turns (int16)
+        uint8_t gap012[0x7E];
+        uint32_t waterSet; // + 0x90: 1 once TEIGIMdsLoad has set the part's water box (+ 0xA0 on); CheckHealingWater takes the part while it is set
+        uint8_t gap094[0xC];
+        FVector waterCorners[4]; // + 0xA0: the water box's four corners (TEIGIMdsLoad copies them in; CheckHealingWater tests the place against the first's x, y, z and the fourth's x, z)
+        uint32_t waterR; // + 0xE0: a colour's red (TEIGIMdsLoad: the definition's float made a byte)
+        uint32_t waterG; // + 0xE4: its green (as waterR)
+        uint32_t waterB; // + 0xE8: its blue (as waterR)
+        uint32_t wordEC; // + 0xEC: 0 from TEIGIMdsLoad, with the colour
+        uint32_t posX; // + 0xF0: the part's place's x (float bits; DrawMap and DrawMapCalc: 160 x the cell's column)
+        uint32_t posY; // + 0xF4: its y (float bits; 0)
+        uint32_t posZ; // + 0xF8: its z (float bits; 160 x the cell's row)
+        uint32_t posW; // + 0xFC: its w (float bits; 1.0)
+        uint16_t turns; // + 0x100: the part's direction in quarter turns (int16)
+        uint8_t gap102[0xE];
+        uint32_t subOffset0X; // + 0x110: sub-part 0's x offset from the part's position (float bits; an array of 6 x,y,z,w vectors at +0x110)
+        uint32_t subOffset0Y; // + 0x114: sub-part 0's y offset (float bits)
+        uint32_t subOffset0Z; // + 0x118: sub-part 0's z offset (float bits)
+        uint8_t gap11C[0x54];
+        uint32_t subTurns0; // + 0x170: sub-part 0's extra quarter turns (float bits; an array of 6 floats at +0x170)
+        uint8_t gap174[0x2C];
+        uint32_t healZoneWidth; // + 0x1A0: the heal zone's size along x (float bits; centred on the point at +0x190)
+        uint32_t healZoneDepth; // + 0x1A4: the heal zone's size along z (float bits)
+        uint32_t hasHealZone; // + 0x1A8: flag: the part has a heal zone (SetHealZone sets 1; CheckHealZone reads it)
+        uint8_t gap1AC[0x24];
+    };
+    static_assert(sizeof(CDungeonParts) == 0x1D0);
+    static_assert(offsetof(CDungeonParts, extraFrame) == 0x4);
+    static_assert(offsetof(CDungeonParts, mainFrame) == 0xC);
+    static_assert(offsetof(CDungeonParts, mainTurns) == 0x10);
+    static_assert(offsetof(CDungeonParts, turns) == 0x100);
+    static_assert(offsetof(CDungeonParts, subOffset0X) == 0x110);
+    static_assert(offsetof(CDungeonParts, subOffset0Y) == 0x114);
+    static_assert(offsetof(CDungeonParts, subOffset0Z) == 0x118);
+    static_assert(offsetof(CDungeonParts, subTurns0) == 0x170);
+    static_assert(offsetof(CDungeonParts, healZoneWidth) == 0x1A0);
+    static_assert(offsetof(CDungeonParts, healZoneDepth) == 0x1A4);
+    static_assert(offsetof(CDungeonParts, hasHealZone) == 0x1A8);
+    static_assert(offsetof(CDungeonParts, half000) == 0x0);
+    static_assert(offsetof(CDungeonParts, waterSet) == 0x90);
+    static_assert(offsetof(CDungeonParts, waterCorners) == 0xA0);
+    static_assert(offsetof(CDungeonParts, waterR) == 0xE0);
+    static_assert(offsetof(CDungeonParts, waterG) == 0xE4);
+    static_assert(offsetof(CDungeonParts, waterB) == 0xE8);
+    static_assert(offsetof(CDungeonParts, wordEC) == 0xEC);
+    static_assert(offsetof(CDungeonParts, posX) == 0xF0);
+    static_assert(offsetof(CDungeonParts, posY) == 0xF4);
+    static_assert(offsetof(CDungeonParts, posZ) == 0xF8);
+    static_assert(offsetof(CDungeonParts, posW) == 0xFC);
+    // </view CDungeonParts>
+
     // A dungeon map's event (0x50 bytes; DngMap's 48 from + 0x8D50: buildEventData, SetTreasureBox and SetAtraBoll take a
     // free one, GetActiveIvent finds the one near a place): a typed view.
     struct DngEvent
@@ -3083,7 +3143,7 @@ namespace dc::decomp
         uint32_t dummyModel1; // + 0x470: the second dummy model's frame
         uint32_t dummyModel2; // + 0x474: the third dummy model's frame
         uint32_t bgModels[6]; // + 0x478: the BG models' frames (cleared by initalize; DrawBGModel draws them, bgModelCount of them)
-        uint8_t gap490[0x8280]; // 72 map parts (CDungeonParts) of 0x1D0 bytes
+        CDungeonParts parts[72]; // + 0x490: the floor's map parts (a cell's part indexes them: DrawMiniMap, CheckHealingWater)
         uint32_t cellMarks[400]; // + 0x8710: the 20 x 20 cells' minimap marks (FlushCheckMask and initalize clear them; DrawMiniMap reads each cell's)
         DngEvent events[48]; // + 0x8D50: the floor's events (treasure boxes, Atla balls)
         DngCell cells[400]; // + 0x9C50: the floor's 20 x 20 cells
@@ -3125,6 +3185,7 @@ namespace dc::decomp
     static_assert(offsetof(DngMap, dummyModel1) == 0x470);
     static_assert(offsetof(DngMap, dummyModel2) == 0x474);
     static_assert(offsetof(DngMap, bgModels) == 0x478);
+    static_assert(offsetof(DngMap, parts) == 0x490);
     static_assert(offsetof(DngMap, cellMarks) == 0x8710);
     static_assert(offsetof(DngMap, events) == 0x8D50);
     static_assert(offsetof(DngMap, cells) == 0x9C50);
@@ -4117,19 +4178,29 @@ namespace dc::decomp
     {
         uint8_t gap000[0xA0];
         uint32_t vtable; // + 0xA0: the vtable pointer (CHitMark's, 0x2A1720), set by the static constructor
-        uint8_t gap0A4[0x51C];
+        uint8_t gap0A4[0xC];
+        FVector sparkPos[32]; // + 0xB0: the sparks' places (Set starts them; Step adds the velocity each step and tests this y plus the y of the vector at + 0x10 against floorY)
+        FVector sparkVel[32]; // + 0x2B0: the sparks' velocities (Set sets them; Step adds them to the places and takes fallAccel off the y)
+        uint32_t sparkLife[32]; // + 0x4B0: the sparks' lives (float bits; Set sets them; Step takes fadeStep off; a spark ends at 0.1 or less)
+        uint8_t gap530[0x90];
         uint32_t fadeStep; // + 0x5C0: taken off each spark's life (+0x4B0) every step; a spark ends at 0.1 or less (Set's 2nd float, float bits)
         uint32_t spread; // + 0x5C4: the sparks' random velocity spread (Set's 1st float; Step takes gp-0x7F00 off it each step; float bits)
         uint32_t fallAccel; // + 0x5C8: taken off each spark's y velocity (+0x2B4) every step (Set's 3rd float; float bits)
         uint32_t speed; // + 0x5CC: scales the normalized direction the sparks fly in (Set's 4th float; float bits)
-        uint8_t gap5D0[0x84];
+        uint32_t word5D0; // + 0x5D0: 32 (Initialize sets it)
+        uint32_t sparkOn[32]; // + 0x5D4: flag per spark: it is live (Initialize clears them, Set sets them; Step clears one when its life runs out)
         uint32_t sparkCount; // + 0x654: the sparks Step and Draw run through (Set sets 32; Step takes 1 off as each ends)
         uint32_t kind; // + 0x658: the mark's kind (Set's int; Draw picks its sprite by 2, 3, 4 or other)
         uint32_t floorY; // + 0x65C: the floor's y: a spark at or below it has its y velocity scaled by gp-0x7F04 (Set's 5th float; float bits)
     };
     static_assert(sizeof(CHitMark) == 0x660);
     static_assert(offsetof(CHitMark, vtable) == 0xA0);
+    static_assert(offsetof(CHitMark, sparkPos) == 0xB0);
+    static_assert(offsetof(CHitMark, sparkVel) == 0x2B0);
+    static_assert(offsetof(CHitMark, sparkLife) == 0x4B0);
     static_assert(offsetof(CHitMark, fadeStep) == 0x5C0);
+    static_assert(offsetof(CHitMark, word5D0) == 0x5D0);
+    static_assert(offsetof(CHitMark, sparkOn) == 0x5D4);
     static_assert(offsetof(CHitMark, spread) == 0x5C4);
     static_assert(offsetof(CHitMark, fallAccel) == 0x5C8);
     static_assert(offsetof(CHitMark, speed) == 0x5CC);
@@ -4213,7 +4284,7 @@ namespace dc::decomp
     // </view CMainChara>
 
     // <view CMapParts>
-    // The interior's map parts (InteriorParts, 10 CMapParts of 0x2A0 bytes at 0x1D4D5F0 in .bss/.data; src/editin.cpp EditInLoop, LoadData): a typed view.
+    // A map part (CMapParts, 0x2A0 bytes: the interior's 10 (InteriorParts at 0x1D4D5F0 in .bss/.data; src/editin.cpp EditInLoop, LoadData), the town editor's in CEditGround): a typed view.
     struct CMapParts
     {
         uint8_t gap000[0x10];
@@ -4263,9 +4334,9 @@ namespace dc::decomp
         uint8_t gap150[0x80];
         uint32_t unitSize; // + 0x1D0: its edit area's grid unit size (float bits)
         uint32_t word1D4; // + 0x1D4: used by Initialize (0 there)
-        uint8_t gap1D8[0x1868];
+        uint8_t gap1D8[0xC8];
     };
-    static_assert(sizeof(CMapParts) == 0x1A40);
+    static_assert(sizeof(CMapParts) == 0x2A0);
     static_assert(offsetof(CMapParts, positionX) == 0x10);
     static_assert(offsetof(CMapParts, positionY) == 0x14);
     static_assert(offsetof(CMapParts, positionZ) == 0x18);
@@ -4302,8 +4373,8 @@ namespace dc::decomp
     static_assert(offsetof(CMapParts, unitSize) == 0x1D0);
     static_assert(offsetof(CMapParts, word1D4) == 0x1D4);
     // the interior's map parts (an array of 10 CMapParts, 0x2A0 bytes each)
-    constexpr uint32_t kInteriorMapParts = 0x1D4D5F0;
-    inline CMapParts &interiorMapParts(uint8_t *ram) { return *Ptr<CMapParts>{ram, kInteriorMapParts}; }
+    constexpr uint32_t kInteriorMapParts = 0x1D4D5F0; // 10 of them
+    inline CMapParts &interiorMapParts(uint8_t *ram, uint32_t i) { return *Ptr<CMapParts>{ram, kInteriorMapParts + i * 0x2A0}; }
     // </view CMapParts>
 
     // <view CRandomItem>
@@ -4347,7 +4418,8 @@ namespace dc::decomp
         uint8_t gap004[0xC];
         CCharacter chara; // + 0x10: the effect's own character (its vtable, CCharacter's 0x2A12B0, set by the static constructor)
         CCharacter charas[8]; // + 0x11C0: eight more characters (the effect's parts)
-        uint8_t gap9F40[0xC0];
+        FVector partVecs[8]; // + 0x9F40: a vector per part: Step adds its x, y and z to the part's place and passes it to checkCollision (its w set to 1.0 when the record's + 0x44 is 3)
+        uint8_t gap9FC0[0x40];
         uint16_t partOn[8]; // + 0xA000: the parts' on flags (1 from Set; 0 from Initialize and OffEffect; Draw and EndEffect read them)
         uint32_t damages[8]; // + 0xA010: the parts' damage (Set copies the record's + 0x3C; SetDmg)
         uint32_t wepStatus[8]; // + 0xA030: the parts' weapon status (1 from Set; SetWepStatus; Step copies it to the collision entry's + 0x6C)
@@ -4370,6 +4442,7 @@ namespace dc::decomp
     static_assert(offsetof(CShotEffect, shotData) == 0x0);
     static_assert(offsetof(CShotEffect, chara) == 0x10);
     static_assert(offsetof(CShotEffect, charas) == 0x11C0);
+    static_assert(offsetof(CShotEffect, partVecs) == 0x9F40);
     static_assert(offsetof(CShotEffect, partOn) == 0xA000);
     static_assert(offsetof(CShotEffect, damages) == 0xA010);
     static_assert(offsetof(CShotEffect, wepStatus) == 0xA030);
@@ -6929,8 +7002,16 @@ namespace dc::decomp
     static_assert(offsetof(CCandleEffect, scaleY) == 0x24);
     // </view CCandleEffect>
 
+    // A row of a cloth's grid (0x100 bytes: 16 points of 4 floats; CCloth's six grids of 16 rows from + 0x110, point (i, j) at
+    // a grid + i x 0x100 + j x 0x10): a typed view.
+    struct ClothRow
+    {
+        FVector points[16]; // + 0x00: the row's points (x, y, z, w; float bits), one per column
+    };
+    static_assert(sizeof(ClothRow) == 0x100);
+    static_assert(offsetof(ClothRow, points) == 0x0);
     // <view CCloth>
-    // A cloth simulated as a grid of points hung from an anchor frame and drawn on VU1 (a CVisualVu1).
+    // A cloth simulated as a grid of points hung from an anchor frame and drawn on VU1 (a CVisualVu1; 0x8550 bytes, the new in src/cloth.cpp: six grids of 16 x 16 points from + 0x110).
     struct CCloth
     {
         uint32_t word00; // + 0x00: zeroed by InitParam
@@ -6972,8 +7053,20 @@ namespace dc::decomp
         uint32_t anchorX; // + 0xF0: the anchor's last world x (the LW matrix applied to the local vector at +0x100; float bits)
         uint32_t anchorY; // + 0xF4: the anchor's last world y (float bits)
         uint32_t anchorZ; // + 0xF8: the anchor's last world z (float bits)
+        uint8_t gap0FC[0x4];
+        uint32_t anchorLocalX; // + 0x100: the anchor's point on its frame, x (float bits): Clear and Step apply the frame's LW matrix to it for anchorX..Z
+        uint32_t anchorLocalY; // + 0x104: its y (float bits)
+        uint32_t anchorLocalZ; // + 0x108: its z (float bits)
+        uint32_t anchorLocalW; // + 0x10C: its w (float bits)
+        ClothRow rest[16]; // + 0x110: the points' places on the anchor's frame (Clear and Step apply its LW matrix to them for the pinned points' places)
+        ClothRow pos[16]; // + 0x1110: the points' places in the world (Clear sets them from rest; Step moves them; the normals are crossed from them)
+        ClothRow prev[16]; // + 0x2110: the points' last places (Clear copies pos into them; Initialize too)
+        ClothRow links[16]; // + 0x3110: per point: x the rest distance to the next row's point, y to the next column's (Initialize, vuabs of the gap); w scales the velocity each step (Step)
+        ClothRow vel[16]; // + 0x4110: the points' velocities (Clear and Initialize zero them; Step adds the force, the wind and the pulls)
+        ClothRow normals[16]; // + 0x5110: the points' normals (Step: the summed cross products scaled by normalScale, normalized)
+        uint8_t gap6110[0x2440];
     };
-    static_assert(sizeof(CCloth) == 0xFC);
+    static_assert(sizeof(CCloth) == 0x8550);
     static_assert(offsetof(CCloth, word00) == 0x0);
     static_assert(offsetof(CCloth, vtable) == 0x8);
     static_assert(offsetof(CCloth, vuData) == 0x18);
@@ -7006,6 +7099,16 @@ namespace dc::decomp
     static_assert(offsetof(CCloth, anchorX) == 0xF0);
     static_assert(offsetof(CCloth, anchorY) == 0xF4);
     static_assert(offsetof(CCloth, anchorZ) == 0xF8);
+    static_assert(offsetof(CCloth, anchorLocalX) == 0x100);
+    static_assert(offsetof(CCloth, anchorLocalY) == 0x104);
+    static_assert(offsetof(CCloth, anchorLocalZ) == 0x108);
+    static_assert(offsetof(CCloth, anchorLocalW) == 0x10C);
+    static_assert(offsetof(CCloth, rest) == 0x110);
+    static_assert(offsetof(CCloth, pos) == 0x1110);
+    static_assert(offsetof(CCloth, prev) == 0x2110);
+    static_assert(offsetof(CCloth, links) == 0x3110);
+    static_assert(offsetof(CCloth, vel) == 0x4110);
+    static_assert(offsetof(CCloth, normals) == 0x5110);
     // </view CCloth>
 
     // <view CCollision>
@@ -7145,8 +7248,72 @@ namespace dc::decomp
     static_assert(offsetof(CDngMessageMan, messageId) == 0x24);
     // </view CDngMessageMan>
 
+    // <view AttachList>
+    // an attachment record (ATTACH_LIST, 0x20 bytes: copied whole by MenuDataSwap and the shop); here the shop's personal board's held attachment (0x1D90214: the board's + 0x13C)
+    struct AttachList
+    {
+        uint16_t itemId; // + 0x00: the attachment's item number (int16; 0x5A: a broken weapon's record)
+        uint16_t weaponId; // + 0x02: with item 0x5A, the broken weapon's kind (int16; ChargeShopKey, ItemShopKey2, DrawMenuVibeItem)
+        uint8_t gap004[0x1C];
+    };
+    static_assert(sizeof(AttachList) == 0x20);
+    static_assert(offsetof(AttachList, itemId) == 0x0);
+    static_assert(offsetof(AttachList, weaponId) == 0x2);
+    // </view AttachList>
+
+    // <view WeaponHave>
+    // a weapon owned (WEAPON_HAVE, 0xF8 bytes: its kind, level, values and status bits); here the equipped one (0x1EA7590 in the dungeon overlay, SetWeaponAttachStatus's argument)
+    struct WeaponHave
+    {
+        uint16_t weaponId; // + 0x00: the weapon's kind (its item number; GetWeaponData's argument); CSHOT::draw picks the shot by it
+        uint16_t level; // + 0x02: the weapon's level (int16): GetWeaponMaxExp adds the weapon data's + 0x32 once per level to its + 0x30 for the ABS needed (capped at 999); WeaponMenuSelect adds 1 at a level up
+        uint16_t half04; // + 0x04: used by BattleActionPlay_Jinn, BattleActionShotRuby, GoroKey_Play, ToanKey_Play (the first value SetLevelUpValue raises, capped by the weapon data's + 0x44)
+        uint16_t half06; // + 0x06: used by BattleSubWeaponDmg (scales the damage: 1.5 - it x a constant; the second value SetLevelUpValue raises, capped at 99)
+        uint16_t half08; // + 0x08: used by motionDrive (the third value SetLevelUpValue raises, capped at 99)
+        uint16_t half0A; // + 0x0A: used by BattleActionPlay_Ozumond, BattleActionShotRuby (the fourth value SetLevelUpValue raises, capped by the weapon data's + 0x46)
+        uint16_t maxWhp; // + 0x0C: the maximum WHp (int16; 'now MaxWHp is %d': the gate's WHp up/down moves it by 3..5 within 1..99; SetWeaponBuildValue raises it to the weapon data's + 0x00; the WHp at + 0x10, a float, is kept at or below it)
+        uint8_t gap00E[0x2];
+        uint32_t word10; // + 0x10: used by BattleSubWeaponDmg (cleared after the weapon list's copy)
+        uint16_t abs; // + 0x14: the ABS gathered (int16): at GetWeaponMaxExp or more NowWeaponStatusValue reports a level up; the gate's 'abs full' sets it to that maximum
+        uint8_t element; // + 0x16: the weapon's element (a signed byte: GetWeaponElementAttr's argument; SetWeaponColor colours the weapon by it)
+        uint8_t elementValues[5]; // + 0x17: the weapon's five element values (signed bytes; WepDataListToHaveCopy copies them from the weapon data's halves from + 0x12 and sets element to the largest's index; DrawWeaponElemTag draws them; WeaponLevelUpValueCalc and WeaponAllValueSet rewrite them)
+        uint8_t vsValues[10]; // + 0x1C: the weapon's ten values against the monster kinds (signed bytes; WepDataListToHaveCopy copies them from the weapon data's halves from + 0x1C; DrawWeaponVsMonster draws them; WeaponLevelUpValueCalc and WeaponAllValueSet rewrite them)
+        uint8_t gap026[0x2];
+        AttachList attach[6]; // + 0x28: the weapon's six attachments (GetWeaponAttachStatusUp sums a value of each, by its kind)
+        uint8_t attachBytes[6]; // + 0xE8: a signed byte per attachment: GetWeaponAttachStatusUp counts the attachment's value twice when it is 3
+        uint16_t statusFlags; // + 0xEE: the weapon's status bits (copied into the hit records at dunCollision's + 0x64 and + 0x6C by the attacks; CUserStatus::Step reads it)
+        uint32_t starTotal; // + 0xF0: a total WeaponStarDraw draws as the weapon's stars (at most 49): WeaponMenuSelect adds the level-up's gain (MenuWepLevelUp's expGain), WeaponLevelUpValueCalc the attachments of item 0x5A it applied
+        uint8_t gap0F4[0x4];
+    };
+    static_assert(sizeof(WeaponHave) == 0xF8);
+    static_assert(offsetof(WeaponHave, weaponId) == 0x0);
+    static_assert(offsetof(WeaponHave, level) == 0x2);
+    static_assert(offsetof(WeaponHave, half04) == 0x4);
+    static_assert(offsetof(WeaponHave, half06) == 0x6);
+    static_assert(offsetof(WeaponHave, half08) == 0x8);
+    static_assert(offsetof(WeaponHave, half0A) == 0xA);
+    static_assert(offsetof(WeaponHave, maxWhp) == 0xC);
+    static_assert(offsetof(WeaponHave, word10) == 0x10);
+    static_assert(offsetof(WeaponHave, abs) == 0x14);
+    static_assert(offsetof(WeaponHave, element) == 0x16);
+    static_assert(offsetof(WeaponHave, elementValues) == 0x17);
+    static_assert(offsetof(WeaponHave, vsValues) == 0x1C);
+    static_assert(offsetof(WeaponHave, attach) == 0x28);
+    static_assert(offsetof(WeaponHave, attachBytes) == 0xE8);
+    static_assert(offsetof(WeaponHave, statusFlags) == 0xEE);
+    static_assert(offsetof(WeaponHave, starTotal) == 0xF0);
+    // </view WeaponHave>
+
+    // A character's weapons (0xAA8 bytes: 11 WeaponHave; CDngStatusData's 6 from + 0x450C, one per character: the item menu and
+    // the battle take a character's by its index times 0xAA8, then a weapon slot's by its index times 0xF8): a typed view.
+    struct CharaWeapons
+    {
+        WeaponHave weapons[11]; // + 0x00: the character's weapons (its equipped one's slot in CDngStatusData's weaponSlots)
+    };
+    static_assert(sizeof(CharaWeapons) == 0xAA8);
+    static_assert(offsetof(CharaWeapons, weapons) == 0x0);
     // <view CDngStatusData>
-    // The dungeon's status data inside the save data (+0x540C): dungeon, floor, party, per-dungeon kills and floors, the item pack and money.
+    // The dungeon's status data inside the save data (+0x540C; the code reaches 0x8B14 bytes of it): dungeon, floor, party, per-dungeon kills and floors, the item pack, money and the characters' weapons.
     struct CDngStatusData
     {
         uint8_t dungeon; // + 0x00: the dungeon now (-1 at set-up); indexes the kills (dungeon*200 + floor*2 at +0x3C98), the zones at +0x4210 and the deepest floors at +0x42BF
@@ -7174,8 +7341,14 @@ namespace dc::decomp
         uint8_t packSize; // + 0x4360: the item pack's size (50); items at +0x436E (103 halves), counts at +0x443C
         uint8_t byte4361; // + 0x4361: the byte after the item pack's size; cleared by ShopMenuExit
         uint16_t slotItems[3]; // + 0x4362: the pack's slots 1 to 3's items (half; -1 empty; counts at +0x4368)
+        uint8_t gap4368[0x1A4];
+        CharaWeapons charaWeapons[6]; // + 0x450C: the characters' weapons (selectChrUnit, ItemMenuMainKey: the character's by its index, then its equipped slot's from weaponSlots)
+        uint8_t gap84FC[0x60C];
+        uint32_t word8B08; // + 0x8B08: set to 1 or 0 by MoveChara
+        uint32_t pickUpShown; // + 0x8B0C: 1 while a treasure box's or Atla's pick-up runs (BtGetTreasureboxSmall_Init, BtGetTreasureboxBig_Init, BtAtraGetShort_Init and BtSystemScriptInit set it; their loops clear it)
+        uint32_t limitZone; // + 0x8B10: the limit zone (the script's _SET_LIMMIT_ZONE and SetResLimmitZone set it, _LOAD_DUNGEON_MAP2 clears it to -1): StartQuickChange and BuildCharaSpecialParts take it when it is 0..5
     };
-    static_assert(sizeof(CDngStatusData) == 0x4368);
+    static_assert(sizeof(CDngStatusData) == 0x8B14);
     static_assert(offsetof(CDngStatusData, dungeon) == 0x0);
     static_assert(offsetof(CDngStatusData, byte01) == 0x1);
     static_assert(offsetof(CDngStatusData, floor) == 0x2);
@@ -7197,6 +7370,10 @@ namespace dc::decomp
     static_assert(offsetof(CDngStatusData, packSize) == 0x4360);
     static_assert(offsetof(CDngStatusData, byte4361) == 0x4361);
     static_assert(offsetof(CDngStatusData, slotItems) == 0x4362);
+    static_assert(offsetof(CDngStatusData, charaWeapons) == 0x450C);
+    static_assert(offsetof(CDngStatusData, word8B08) == 0x8B08);
+    static_assert(offsetof(CDngStatusData, pickUpShown) == 0x8B0C);
+    static_assert(offsetof(CDngStatusData, limitZone) == 0x8B10);
     // </view CDngStatusData>
 
     // <view CDungeonEventData>
@@ -7209,42 +7386,6 @@ namespace dc::decomp
     static_assert(sizeof(CDungeonEventData) == 0x38);
     static_assert(offsetof(CDungeonEventData, active) == 0x34);
     // </view CDungeonEventData>
-
-    // <view CDungeonParts>
-    // A dungeon map part (CDungeonParts: a room or corridor piece's frames, direction, sub-parts and heal zone; 0x1D0 bytes each in the dungeon map; src/mapobject.cpp): a typed view.
-    struct CDungeonParts
-    {
-        uint8_t gap000[0x4];
-        uint32_t extraFrame; // + 0x04: a further frame GetSearchFrame searches, after the others (CFrame *)
-        uint8_t gap008[0x4];
-        uint32_t mainFrame; // + 0x0C: the part's main frame (CFrame *)
-        uint16_t mainTurns; // + 0x10: the main frame's quarter turns (int16)
-        uint8_t gap012[0xEE];
-        uint16_t turns; // + 0x100: the part's direction in quarter turns (int16)
-        uint8_t gap102[0xE];
-        uint32_t subOffset0X; // + 0x110: sub-part 0's x offset from the part's position (float bits; an array of 6 x,y,z,w vectors at +0x110)
-        uint32_t subOffset0Y; // + 0x114: sub-part 0's y offset (float bits)
-        uint32_t subOffset0Z; // + 0x118: sub-part 0's z offset (float bits)
-        uint8_t gap11C[0x54];
-        uint32_t subTurns0; // + 0x170: sub-part 0's extra quarter turns (float bits; an array of 6 floats at +0x170)
-        uint8_t gap174[0x2C];
-        uint32_t healZoneWidth; // + 0x1A0: the heal zone's size along x (float bits; centred on the point at +0x190)
-        uint32_t healZoneDepth; // + 0x1A4: the heal zone's size along z (float bits)
-        uint32_t hasHealZone; // + 0x1A8: flag: the part has a heal zone (SetHealZone sets 1; CheckHealZone reads it)
-    };
-    static_assert(sizeof(CDungeonParts) == 0x1AC);
-    static_assert(offsetof(CDungeonParts, extraFrame) == 0x4);
-    static_assert(offsetof(CDungeonParts, mainFrame) == 0xC);
-    static_assert(offsetof(CDungeonParts, mainTurns) == 0x10);
-    static_assert(offsetof(CDungeonParts, turns) == 0x100);
-    static_assert(offsetof(CDungeonParts, subOffset0X) == 0x110);
-    static_assert(offsetof(CDungeonParts, subOffset0Y) == 0x114);
-    static_assert(offsetof(CDungeonParts, subOffset0Z) == 0x118);
-    static_assert(offsetof(CDungeonParts, subTurns0) == 0x170);
-    static_assert(offsetof(CDungeonParts, healZoneWidth) == 0x1A0);
-    static_assert(offsetof(CDungeonParts, healZoneDepth) == 0x1A4);
-    static_assert(offsetof(CDungeonParts, hasHealZone) == 0x1A8);
-    // </view CDungeonParts>
 
     // <view CEditArea>
     // The town editor's area (CEditArea: a grid of cells, 0x1C bytes each in rows of 0x1C0 from + 0x28, holding each cell's parts number, ID, extra, code and altitudes, with the grid's size, offset, unit size and grid frame; src/eddebug.cpp, src/editparts.cpp, src/riverchain.cpp): a typed view.
@@ -7298,25 +7439,71 @@ namespace dc::decomp
     // </view CEditArea>
 
     // <view CEditGround>
-    // The town editor's ground (CEditGround: the town being edited and its four edit areas; src/editparts.cpp): a typed view.
+    // The town editor's ground (CEditGround, 0x20960 bytes (CreateEditGround's new): the town being edited, its four edit areas, its map parts and waters; src/editparts.cpp): a typed view.
     struct CEditGround
     {
         uint32_t town; // + 0x00: the town being edited (0 Norune, 1 Matataki, 2 Queens, 3 Muska Lacka, 4 Yellow Drops; picks its request check)
-        uint32_t area0; // + 0x04: edit area 0 (CEditArea *; an array of 4 at +0x04)
-        uint32_t area1; // + 0x08: edit area 1 (CEditArea *)
-        uint32_t area2; // + 0x0C: edit area 2 (CEditArea *)
-        uint8_t gap010[0x4];
-        uint32_t area0Shown; // + 0x14: flag: edit area 0 is drawn (EditAreaClip; an array of 4 flags at +0x14)
-        uint8_t gap018[0x4];
-        uint32_t area2Shown; // + 0x1C: flag: edit area 2 is drawn
+        uint32_t areas[4]; // + 0x04: the edit areas (CEditArea *; MoveEditCursor and SetRoadParts take one by its number)
+        uint32_t areaShown[4]; // + 0x14: flags: each edit area is drawn (EditAreaClip)
+        uint8_t gap024[0xC];
+        CMapParts parts[128]; // + 0x30: the town's map parts (the constructor's __construct_array of 128 CMapParts)
+        uint32_t partsInfo; // + 0x15030: the town's parts info (CEditPartsInfo *; 0 by Initialize): Clear passes it to CEditPartsInfo::GetPartsInfo; DeleteMapParts and RequestCheck read it
+        uint8_t gap15034[0xECC]; // 0xC bytes, then from + 0x15040 4 CGroundWater of 0x3B0 bytes (the constructor's __construct_array; a CWater at each one's + 0x90)
+        uint32_t effectTime; // + 0x15F00: the build effect's frames left (SetBuildEffect: 15; EffectTask counts it down, then clears effectPart)
+        uint32_t effectPart; // + 0x15F04: the part the build effect is on (its index in parts; -1 none: Clear, EffectTask)
+        uint32_t effectFrom; // + 0x15F08: the build effect's first value (float bits; SetBuildEffect)
+        uint32_t effectTo; // + 0x15F0C: the build effect's last value (float bits; SetBuildEffect; EffectTask ends on it)
+        uint32_t effectStep; // + 0x15F10: (effectTo - effectFrom) / effectTime (float bits; SetBuildEffect): EffectTask adds it each frame
+        uint32_t focusPart; // + 0x15F14: the part in focus (SetFocusParts; -1 none: SetFocusParts and EditLoop clear it)
+        uint8_t gap15F18[0x8];
+        uint32_t clipX; // + 0x15F20: a point EditAreaClip keeps, x (float bits)
+        uint32_t clipY; // + 0x15F24: its y (float bits)
+        uint32_t clipZ; // + 0x15F28: its z (float bits)
+        uint32_t clipDist; // + 0x15F2C: set by EditAreaClip (1200.0, or -1.0) and EventMode (-1.0); EditAreaClip compares with it
+        uint32_t partsTable; // + 0x15F30: a table of CMapParts (0x2A0 bytes each; 0 by Initialize): SetMapParts, YellowRequest, Save and Load index it
+        uint32_t riverParts; // + 0x15F34: a table of CMapParts (0x2A0 bytes each; 0 by Initialize): SetRiverParts, SetMapParts and DeleteMapParts use it
+        uint32_t roadParts; // + 0x15F38: a table of CMapParts (0x2A0 bytes each; 0 by Initialize): SetRoadParts copies a road part's frames and bounds from it
+        uint8_t gap15F3C[0x4];
+        CMapParts moreParts[64]; // + 0x15F40: 64 more CMapParts (the constructor's second __construct_array of them)
+        uint8_t gap20740[0x4];
+        uint32_t groundModelState; // + 0x20744: 2 once LoadGroundData has loaded the ground models (0 from the constructor)
+        uint32_t word20748; // + 0x20748: 1.0 from the constructor (float bits)
+        uint32_t groundModel0; // + 0x2074C: a ground model LoadGroundData loads (LoadMDSFile; 0 for the maps it does not load them for)
+        uint32_t groundModel1; // + 0x20750: a second ground model (as groundModel0)
+        uint32_t groundModel2; // + 0x20754: a third ground model (as groundModel0)
+        uint32_t word20758; // + 0x20758: 0 from the constructor
+        uint8_t gap2075C[0x1FC];
+        uint32_t word20958; // + 0x20958: 0 from Initialize
+        uint32_t waterOff; // + 0x2095C: set by the script's _DRAW_EDIT_WATER (its argument 0), 0 from Initialize: DrawWater and DrawRipple skip the water while it is set
     };
-    static_assert(sizeof(CEditGround) == 0x20);
+    static_assert(sizeof(CEditGround) == 0x20960);
     static_assert(offsetof(CEditGround, town) == 0x0);
-    static_assert(offsetof(CEditGround, area0) == 0x4);
-    static_assert(offsetof(CEditGround, area1) == 0x8);
-    static_assert(offsetof(CEditGround, area2) == 0xC);
-    static_assert(offsetof(CEditGround, area0Shown) == 0x14);
-    static_assert(offsetof(CEditGround, area2Shown) == 0x1C);
+    static_assert(offsetof(CEditGround, areas) == 0x4);
+    static_assert(offsetof(CEditGround, areaShown) == 0x14);
+    static_assert(offsetof(CEditGround, parts) == 0x30);
+    static_assert(offsetof(CEditGround, moreParts) == 0x15F40);
+    static_assert(offsetof(CEditGround, partsInfo) == 0x15030);
+    static_assert(offsetof(CEditGround, effectTime) == 0x15F00);
+    static_assert(offsetof(CEditGround, effectPart) == 0x15F04);
+    static_assert(offsetof(CEditGround, effectFrom) == 0x15F08);
+    static_assert(offsetof(CEditGround, effectTo) == 0x15F0C);
+    static_assert(offsetof(CEditGround, effectStep) == 0x15F10);
+    static_assert(offsetof(CEditGround, focusPart) == 0x15F14);
+    static_assert(offsetof(CEditGround, clipX) == 0x15F20);
+    static_assert(offsetof(CEditGround, clipY) == 0x15F24);
+    static_assert(offsetof(CEditGround, clipZ) == 0x15F28);
+    static_assert(offsetof(CEditGround, clipDist) == 0x15F2C);
+    static_assert(offsetof(CEditGround, partsTable) == 0x15F30);
+    static_assert(offsetof(CEditGround, riverParts) == 0x15F34);
+    static_assert(offsetof(CEditGround, roadParts) == 0x15F38);
+    static_assert(offsetof(CEditGround, groundModelState) == 0x20744);
+    static_assert(offsetof(CEditGround, word20748) == 0x20748);
+    static_assert(offsetof(CEditGround, groundModel0) == 0x2074C);
+    static_assert(offsetof(CEditGround, groundModel1) == 0x20750);
+    static_assert(offsetof(CEditGround, groundModel2) == 0x20754);
+    static_assert(offsetof(CEditGround, word20758) == 0x20758);
+    static_assert(offsetof(CEditGround, word20958) == 0x20958);
+    static_assert(offsetof(CEditGround, waterOff) == 0x2095C);
     // </view CEditGround>
 
     // <view CEffect>
@@ -7702,7 +7889,7 @@ namespace dc::decomp
     // </view CFrame>
 
     // <view CFrameVu1>
-    // A frame drawn through VU1 (CFrameVu1: a CFrame, 0x254 bytes, with its CVisualVu1 visual at + 0x260; src/frame.cpp): a typed view.
+    // A frame drawn through VU1 (CFrameVu1, 0x270 bytes (InitBee and DrawBee step through an array of them 0x270 apart): a CFrame, 0x254 bytes, with its CVisualVu1 visual at + 0x260; src/frame.cpp): a typed view.
     struct CFrameVu1
     {
         uint8_t gap000[0xBA];
@@ -7713,8 +7900,9 @@ namespace dc::decomp
         uint32_t vtable; // + 0x250: the vtable pointer (CFrameVu1's, 0x2A1150; CFrame's slot), set by the constructor; DrawVu1 calls its + 8 entry
         uint8_t gap254[0xC];
         uint32_t visual; // + 0x260: the frame's visual (CVisualVu1 *; GetVisual, SetVisual; copied by __as; DrawVu1 draws through it)
+        uint8_t gap264[0xC];
     };
-    static_assert(sizeof(CFrameVu1) == 0x264);
+    static_assert(sizeof(CFrameVu1) == 0x270);
     static_assert(offsetof(CFrameVu1, visualDirty) == 0xBA);
     static_assert(offsetof(CFrameVu1, billboard) == 0x108);
     static_assert(offsetof(CFrameVu1, vtable) == 0x250);
@@ -7730,7 +7918,10 @@ namespace dc::decomp
         uint32_t leftX; // + 0x08: the left stick's x (raw 0..255; 0x80 when nothing is read)
         uint32_t rightY; // + 0x0C: the right stick's y (raw 0..255; 0x80 when nothing is read)
         uint32_t rightX; // + 0x10: the right stick's x (raw 0..255; 0x80 when nothing is read)
-        uint8_t gap014[0x1A];
+        uint32_t phase; // + 0x14: read_pad's setup step: 0 when scePadGetState answers 0 (no pad), stepped up one by one through scePadSetMainMode and scePadInfoAct, 0x28, 0x47 and 0x63 its special values (0x63 when the mode is set up; read_pad reads the buttons at 0x47)
+        uint32_t padState; // + 0x18: scePadGetState's answer (0: no pad; read_pad waits for 6, stable)
+        uint32_t padId; // + 0x1C: scePadInfoMode's answer (the pad's kind, which read_pad compares to its known ids)
+        uint8_t gap020[0xE];
         uint8_t actAlign0; // + 0x2E: the first byte of the motors' alignment given to scePadSetActAlign (0; the bytes after the second are 0xFF)
         uint8_t actAlign1; // + 0x2F: the second byte of the motors' alignment given to scePadSetActAlign (1)
         uint8_t gap030[0x1C];
@@ -7743,6 +7934,9 @@ namespace dc::decomp
     static_assert(offsetof(PadStatus, rightX) == 0x10);
     static_assert(offsetof(PadStatus, actAlign0) == 0x2E);
     static_assert(offsetof(PadStatus, actAlign1) == 0x2F);
+    static_assert(offsetof(PadStatus, phase) == 0x14);
+    static_assert(offsetof(PadStatus, padState) == 0x18);
+    static_assert(offsetof(PadStatus, padId) == 0x1C);
     // </view PadStatus>
 
     // <view CGamePad>
@@ -8065,42 +8259,104 @@ namespace dc::decomp
     struct MonsterSlot
     {
         uint32_t state; // + 0x00: -1 while the slot is free (SetupViewMonstor takes the first such), 1 once a unit is set up in it
-        uint8_t gap004[0xC];
+        uint32_t killedBy; // + 0x04: set on the killing blow (CheckDmg, life down to 0) to the attacker CheckDmg holds (btActStatus' wordA8 too); Step compares it to award the weapon's points, -1 none
+        uint32_t timer08; // + 0x08: a countdown (CheckDmg takes one off each frame while > 0, and sets it to 300): while it runs CheckDmg tints the unit grey (160, 160, 160 into + 0x150) and sets + 0xF4 when it ends; DrawMonstor tests it
+        uint32_t timer0C; // + 0x0C: a countdown (CheckDmg takes one off each frame while > 0, sets it to 180, clears it): while it runs CheckDmg tints the unit (47, 0.5, 63.75 into + 0x150)
         uint32_t bin2; // + 0x10: set by _SET_BIN2 and AllBin2
-        uint8_t gap014[0xC];
+        uint32_t timer14; // + 0x14: a value CheckDmg sets to 0 or 180: while > 0 CheckDmg tints the unit (25, 37.5, 63.75 into + 0x150), and _SET_MOTION and _SET_MOVE take another path
+        uint32_t word18; // + 0x18: a float CheckViewLevel compares the view distance with
+        uint32_t baseModel; // + 0x1C: the base model the unit was set up from (SetupViewMonstor's first int)
         uint32_t maxLife; // + 0x20: the life at full (SetupViewMonstor; _STATUS_GET_LIFE_RATE divides the life by it)
         uint32_t life; // + 0x24: the life left (SetupViewMonstor; CheckDmg takes damage off it; _STATUS_SET_LIFE sets it from a rate of maxLife)
-        uint8_t gap028[0x20];
+        uint16_t half028; // + 0x28: from the base model's parameters (SetupViewMonstor; 8 sets the unit up as a mimic, SetMimicEvent); SelectAttachi reads it
+        uint8_t gap02A[0xA];
+        uint32_t dropAmount; // + 0x34: from the parameters (SetupViewMonstor): Step adds a random part of it to what a kill drops while the roll is below + 0x38
+        uint32_t dropChance; // + 0x38: from the parameters (SetupViewMonstor): Step's random roll must be below it; cleared once Step drops + 0x3C's item
+        uint32_t dropItem; // + 0x3C: the item a kill drops (CRandomItem::Set at the unit's place when > 0; BtCheckDamageProc adds to it)
+        uint16_t half040; // + 0x40: from the parameters (SetupViewMonstor): Step, CheckDmg, CheckViewLevel and SoundCheck take another path when it is 2
+        uint16_t half042; // + 0x42: from the parameters (SetupViewMonstor): setTargetCursor rolls rand when it is above 0
+        uint32_t radius; // + 0x44: the unit's radius (float bits; from the parameters, as collisionWidth): setTargetCursor adds 8 to it, MoveCheck and MoveCheck2 6; Step and CWeaponElement::Set take it
         uint32_t collisionWidth; // + 0x48: the collision width (float bits; _SET_COLLISION_WIDTH; MoveChecMonster reads it)
-        uint8_t gap04C[0x34];
+        uint32_t polys; // + 0x4C: the polygons near the unit (0x7D0 bytes from the work buffer, CDataAlloc2::Alloc; Step's setCollisionData and PickUpNearPoly fill them; _CHK_MOVE_INFO reads it)
+        uint32_t polyCount; // + 0x50: the polygons in + 0x4C (setCollisionData's result, PickUpNearPoly's added; Step prints when it reaches 400; _CHK_MOVE_INFO reads it)
+        uint8_t gap054[0xC];
+        uint32_t dirX; // + 0x60: the move's direction x (float bits): Step, MoveCheck2 and MoveChecMonster add it times move to the place; cleared when blocked
+        uint32_t dirY; // + 0x64: the move's direction y (float bits; as dirX)
+        uint32_t dirZ; // + 0x68: the move's direction z (float bits; as dirX)
+        uint8_t gap06C[0x14];
         uint32_t move; // + 0x80: the move under way (float bits; _SET_MOVE sets it, _SET_MOVE_CANSEL and _SET_MONSTOR_MOVE_CANSEL clear it, _CHK_MOVE reads it)
         uint32_t rotation; // + 0x84: the turn under way (float bits; _SET_ROT_CANSEL clears it, _SET_ROTATION and _CHK_ROTATION read it)
         uint32_t fall; // + 0x88: _STATUS_SET_FALL's value (Step reads it)
-        uint8_t gap08C[0xC];
+        uint8_t gap08C[0x4];
+        uint16_t half090; // + 0x90: from the parameters (SetupViewMonstor): CheckDmg makes it a float (halved for one attack kind, 3)
+        uint16_t half092; // + 0x92: from the parameters (SetupViewMonstor): CheckDmg passes it to SwordDmgCheck1
+        uint8_t gap094[0x4];
         uint32_t muteki; // + 0x98: the invincibility setting (_STATUS_SET_MUTEKI; CheckDmg reads it)
-        uint8_t gap09C[0x8];
+        uint8_t gap09C[0x4];
+        uint16_t dropItem2; // + 0xA0: an item Step drops on a kill (-1 none; dunRandomItem): Step sets it from + 0xE0 on a 10% roll while + 0xDA is set
+        uint8_t gap0A2[0x2];
         uint32_t clipLevel; // + 0xA4: the clip level (float bits; _STATUS_SET_CLIPLEVEL)
         uint32_t colOff; // + 0xA8: the collision-off setting (_STATUS_SET_COL_OFF; Step reads it)
         uint16_t shot; // + 0xAC: the first shot (SetupViewMonstor; _SET_SHOT reads it)
         uint16_t shot2; // + 0xAE: the second shot (SetupViewMonstor; _SET_SHOT2 reads it)
-        uint8_t gap0B0[0x8];
+        uint32_t points; // + 0xB0: from the parameters (SetupViewMonstor): Step turns it into the points a kill gives the weapon (doubled on the back dungeon)
+        uint16_t half0B4; // + 0xB4: a count SetupViewMonstor builds (from 0, one up per part); _SET_MOTION_CHANGE_STEP and Step loop below it
+        uint8_t gap0B6[0x2];
         uint32_t height; // + 0xB8: the height (float bits; Step sets it, _STATUS_GET_HEIGHT returns it)
-        uint8_t gap0BC[0x8];
+        uint32_t groundY; // + 0xBC: the ground's y under the unit (float bits; Step, with height the unit's y above it); CheckDmg passes it to CHitMark::Set
+        uint32_t hitDmgVol; // + 0xC0: set by BtCheckDamageProc (-1 from _SET_MOTION); _STATUS_GET_HITDMG_VOL returns it
         uint32_t dmgId; // + 0xC4: the last damage's id (CheckDmg sets it, _STATUS_GET_DMG_ID returns it)
-        uint8_t gap0C8[0x4];
+        uint32_t wordC8; // + 0xC8: set by CheckDmg (5 and other values) as it takes a hit
         uint32_t shadowLen; // + 0xCC: the shadow length (float bits; _STATUS_SET_SHADOW_LEN; DrawShadowMonstor reads it)
-        uint8_t gap0D0[0x2];
+        uint16_t half0D0; // + 0xD0: PalletStep copies shadowFlag into it, 0 while the alpha at + 0x120 is 32 or less; DrawShadowMonstor draws the shadow while it is set
         uint16_t shadowFlag; // + 0xD2: the shadow flag (_SET_SHADOW_FLAG; PalletStep reads it)
-        uint8_t gap0D4[0x2];
+        uint16_t half0D4; // + 0xD4: -1 from SetupViewMonstor, 0 for a mimic (the parameters' 8); MoveChara sets it to 1 when the unit's treasure box is opened; Step, the draws, MoveCheck and SetBattleStyle test it
         uint16_t gravity; // + 0xD6: the gravity setting (_SET_GRAVITY; Step reads it)
-        uint8_t gap0D8[0x40];
+        uint16_t stealItem; // + 0xD8: the item a hit can steal (from the parameters; -1 none): CheckDmg's 10% roll checks it with CheckItemGet, sets it with CStealItem::Set, then clears it to -1
+        uint16_t half0DA; // + 0xDA: from the parameters (SetupViewMonstor): Step rolls for + 0xE0's item while it is set
+        uint16_t half0DC; // + 0xDC: from the parameters (SetupViewMonstor)
+        uint16_t half0DE; // + 0xDE: from the parameters (SetupViewMonstor): CheckDmg compares a float with it
+        uint16_t item0E0; // + 0xE0: from the parameters (SetupViewMonstor; -1 none): Step's 10% roll copies it to + 0xA0
+        uint8_t gap0E2[0x2];
+        uint32_t wordE4; // + 0xE4: read by _STATUS_SET_MUTEKI, cleared by CheckDmg
+        uint32_t wordE8; // + 0xE8: set by CheckViewLevel; DrawMonstorCursor tests it
+        uint16_t nextMotion; // + 0xEC: the motion Step sets on the unit's character (motionNo) when + 0xEE is 2
+        uint16_t nextMotionFlags; // + 0xEE: Step clears its bit 4 and, when it is 2, sets nextMotion with these flags (motionFlags)
+        uint32_t nextMotionOverride; // + 0xF0: with nextMotion: Step sets the character's motionOverride to it when it is not negative (float bits)
+        uint16_t half0F4; // + 0xF4: set by CheckDmg when + 0x08 runs out; Step clears + 0xEE's bit 4 while it is set, then clears it
+        uint16_t half0F6; // + 0xF6: SetupViewMonstor's second int (-1 none): CheckDmg sets + 0xF8 on the kill when it is set
+        uint16_t half0F8; // + 0xF8: set to 1 by CheckDmg on the kill when + 0xF6 is not -1
+        uint8_t gap0FA[0x2];
+        uint32_t lockOnTrg; // + 0xFC: set by _STATUS_SET_LOCKON_TRG; setTargetCursor tests it
+        uint8_t gap100[0x18];
         uint32_t lockOnDist; // + 0x118: the lock-on distance (float bits; _SET_LOCKON_DIST and _STATUS_SET_LOCKON_DIST; setTargetCursor reads it)
         uint16_t lockOnSw; // + 0x11C: the lock-on switch (_SET_LOCKON_SW)
-        uint8_t gap11E[0x6];
+        uint8_t gap11E[0x2];
+        uint32_t alphaNow; // + 0x120: the alpha (float bits; 0 to 128): PalletStep takes alpha (+ 0x124) off it each step once + 0x128 is 0; PalletSet passes it on; _STATUS_CHK_ALPHA compares it with 0 and 128
         uint32_t alpha; // + 0x124: the alpha (float bits; _STATUS_SET_ALPHA)
-        uint8_t gap128[0x3C];
+        uint32_t alphaWait; // + 0x128: PalletStep takes one off it while it is not 0, and only then moves alphaNow
+        uint8_t gap12C[0x4];
+        uint32_t flashR; // + 0x130: a colour's red (float bits; 255 from CheckDmg on a hit): PalletStep moves + 0x140 toward it by + 0x16C
+        uint32_t flashG; // + 0x134: its green (float bits; 0 from CheckDmg)
+        uint32_t flashB; // + 0x138: its blue (float bits; 0 from CheckDmg)
+        uint8_t gap13C[0x4];
+        uint32_t colorR; // + 0x140: the unit's colour's red (float bits): PalletSet passes it on (+ 0x150's tint instead while + 0x160 is set)
+        uint32_t colorG; // + 0x144: its green (float bits)
+        uint32_t colorB; // + 0x148: its blue (float bits)
+        uint8_t gap14C[0x4];
+        uint32_t tintR; // + 0x150: a tint's red (float bits): CheckDmg sets it for + 0x08, + 0x0C, + 0x14 and others, with + 0x160; PalletSet passes it on
+        uint32_t tintG; // + 0x154: the tint's green (float bits)
+        uint32_t tintB; // + 0x158: the tint's blue (float bits)
+        uint8_t gap15C[0x4];
+        uint32_t tintOn; // + 0x160: 1: PalletSet passes the tint at + 0x150 on, then clears it (CheckDmg sets it with the tint)
         uint32_t pallet; // + 0x164: the palette in use (_STATUS_SET_PALLET and CheckDmg set it; PalletSet and PalletStep read it)
-        uint8_t gap168[0x28];
+        uint32_t pulseStep; // + 0x168: added to + 0x16C each step while pallet is above 0 (PalletStep turns it round at 0 and 1, taking one off pallet each time it reaches 0)
+        uint32_t pulse; // + 0x16C: 0 to 1 (float bits): PalletStep moves the colour at + 0x140 toward + 0x130 by it
+        uint8_t gap170[0x10];
+        uint32_t push; // + 0x180: a push's speed (float bits; CheckDmg: 1.5 x the hit's + 0x90 x + 0x188): Step copies it to move and takes + 0x184 off it until 0
+        uint32_t pushDecel; // + 0x184: what Step takes off push each step (float bits; CheckDmg: the hit's + 0x94 x + 0x188)
+        uint32_t pushScale; // + 0x188: from the parameters (float bits; SetupViewMonstor): scales push and pushDecel
+        uint8_t gap18C[0x4];
     };
     static_assert(sizeof(MonsterSlot) == 0x190);
     static_assert(offsetof(MonsterSlot, state) == 0x0);
@@ -8125,6 +8381,217 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, lockOnSw) == 0x11C);
     static_assert(offsetof(MonsterSlot, alpha) == 0x124);
     static_assert(offsetof(MonsterSlot, pallet) == 0x164);
+    static_assert(offsetof(MonsterSlot, killedBy) == 0x4);
+    static_assert(offsetof(MonsterSlot, timer08) == 0x8);
+    static_assert(offsetof(MonsterSlot, timer0C) == 0xC);
+    static_assert(offsetof(MonsterSlot, timer14) == 0x14);
+    static_assert(offsetof(MonsterSlot, word18) == 0x18);
+    static_assert(offsetof(MonsterSlot, baseModel) == 0x1C);
+    static_assert(offsetof(MonsterSlot, half028) == 0x28);
+    static_assert(offsetof(MonsterSlot, dropAmount) == 0x34);
+    static_assert(offsetof(MonsterSlot, dropChance) == 0x38);
+    static_assert(offsetof(MonsterSlot, dropItem) == 0x3C);
+    static_assert(offsetof(MonsterSlot, half040) == 0x40);
+    static_assert(offsetof(MonsterSlot, half042) == 0x42);
+    static_assert(offsetof(MonsterSlot, radius) == 0x44);
+    static_assert(offsetof(MonsterSlot, polys) == 0x4C);
+    static_assert(offsetof(MonsterSlot, polyCount) == 0x50);
+    static_assert(offsetof(MonsterSlot, dirX) == 0x60);
+    static_assert(offsetof(MonsterSlot, dirY) == 0x64);
+    static_assert(offsetof(MonsterSlot, dirZ) == 0x68);
+    static_assert(offsetof(MonsterSlot, half090) == 0x90);
+    static_assert(offsetof(MonsterSlot, half092) == 0x92);
+    static_assert(offsetof(MonsterSlot, dropItem2) == 0xA0);
+    static_assert(offsetof(MonsterSlot, points) == 0xB0);
+    static_assert(offsetof(MonsterSlot, half0B4) == 0xB4);
+    static_assert(offsetof(MonsterSlot, groundY) == 0xBC);
+    static_assert(offsetof(MonsterSlot, hitDmgVol) == 0xC0);
+    static_assert(offsetof(MonsterSlot, wordC8) == 0xC8);
+    static_assert(offsetof(MonsterSlot, half0D0) == 0xD0);
+    static_assert(offsetof(MonsterSlot, half0D4) == 0xD4);
+    static_assert(offsetof(MonsterSlot, stealItem) == 0xD8);
+    static_assert(offsetof(MonsterSlot, half0DA) == 0xDA);
+    static_assert(offsetof(MonsterSlot, half0DC) == 0xDC);
+    static_assert(offsetof(MonsterSlot, half0DE) == 0xDE);
+    static_assert(offsetof(MonsterSlot, item0E0) == 0xE0);
+    static_assert(offsetof(MonsterSlot, wordE4) == 0xE4);
+    static_assert(offsetof(MonsterSlot, wordE8) == 0xE8);
+    static_assert(offsetof(MonsterSlot, nextMotion) == 0xEC);
+    static_assert(offsetof(MonsterSlot, nextMotionFlags) == 0xEE);
+    static_assert(offsetof(MonsterSlot, nextMotionOverride) == 0xF0);
+    static_assert(offsetof(MonsterSlot, half0F4) == 0xF4);
+    static_assert(offsetof(MonsterSlot, half0F6) == 0xF6);
+    static_assert(offsetof(MonsterSlot, half0F8) == 0xF8);
+    static_assert(offsetof(MonsterSlot, lockOnTrg) == 0xFC);
+    static_assert(offsetof(MonsterSlot, alphaNow) == 0x120);
+    static_assert(offsetof(MonsterSlot, alphaWait) == 0x128);
+    static_assert(offsetof(MonsterSlot, flashR) == 0x130);
+    static_assert(offsetof(MonsterSlot, flashG) == 0x134);
+    static_assert(offsetof(MonsterSlot, flashB) == 0x138);
+    static_assert(offsetof(MonsterSlot, colorR) == 0x140);
+    static_assert(offsetof(MonsterSlot, colorG) == 0x144);
+    static_assert(offsetof(MonsterSlot, colorB) == 0x148);
+    static_assert(offsetof(MonsterSlot, tintR) == 0x150);
+    static_assert(offsetof(MonsterSlot, tintG) == 0x154);
+    static_assert(offsetof(MonsterSlot, tintB) == 0x158);
+    static_assert(offsetof(MonsterSlot, tintOn) == 0x160);
+    static_assert(offsetof(MonsterSlot, pulseStep) == 0x168);
+    static_assert(offsetof(MonsterSlot, pulse) == 0x16C);
+    static_assert(offsetof(MonsterSlot, push) == 0x180);
+    static_assert(offsetof(MonsterSlot, pushDecel) == 0x184);
+    static_assert(offsetof(MonsterSlot, pushScale) == 0x188);
+    // <view CRunScript>
+    // The script interpreter (CRunScript: its extension table, value and call stacks, program counter and loaded program; src/runscript.cpp): a typed view.
+    struct CRunScript
+    {
+        uint32_t extCount; // + 0x00: the number of extension functions (ext_func sets it)
+        uint32_t extTable; // + 0x04: the extension functions' table (ext_func sets it; an extension call runs table[n])
+        uint32_t stackSize; // + 0x08: the value stack's size in slots
+        uint32_t stackBase; // + 0x0C: the value stack's first slot (RS_STACKDATA *, 8 bytes each)
+        uint32_t stackTop; // + 0x10: the value stack's top
+        uint32_t stackLimit; // + 0x14: the value stack's end (base + size * 8)
+        uint32_t callStackSize; // + 0x18: the call stack's size in entries
+        uint32_t callStackBase; // + 0x1C: the call stack's first entry (RS_CALLDATA *, 12 bytes each)
+        uint32_t callStackTop; // + 0x20: the call stack's top
+        uint32_t callStackLimit; // + 0x24: the call stack's end
+        uint32_t frameBase; // + 0x28: the current function's first stack slot
+        uint32_t curFunc; // + 0x2C: the current function (funcdata *)
+        uint32_t pc; // + 0x30: the next instruction (vmcode_t *, 12 bytes each; 0 stopped; resume runs exe when it is set)
+        uint32_t finished; // + 0x34: flag: the script ended (exit, or a return from the top function); run returns 1 while it is 0
+        uint32_t skipping; // + 0x38: flag set by skip(): exe passes over jumps, calls and extension calls until an instruction clears it
+        uint32_t program; // + 0x3C: the loaded program (RS_PROG_HEADER *; 0 none: run returns -1)
+        uint32_t code; // + 0x40: the program's code: the header plus the offset at its +8
+        uint32_t result; // + 0x44: the value the top function returned
+    };
+    static_assert(sizeof(CRunScript) == 0x48);
+    static_assert(offsetof(CRunScript, extCount) == 0x0);
+    static_assert(offsetof(CRunScript, extTable) == 0x4);
+    static_assert(offsetof(CRunScript, stackSize) == 0x8);
+    static_assert(offsetof(CRunScript, stackBase) == 0xC);
+    static_assert(offsetof(CRunScript, stackTop) == 0x10);
+    static_assert(offsetof(CRunScript, stackLimit) == 0x14);
+    static_assert(offsetof(CRunScript, callStackSize) == 0x18);
+    static_assert(offsetof(CRunScript, callStackBase) == 0x1C);
+    static_assert(offsetof(CRunScript, callStackTop) == 0x20);
+    static_assert(offsetof(CRunScript, callStackLimit) == 0x24);
+    static_assert(offsetof(CRunScript, frameBase) == 0x28);
+    static_assert(offsetof(CRunScript, curFunc) == 0x2C);
+    static_assert(offsetof(CRunScript, pc) == 0x30);
+    static_assert(offsetof(CRunScript, finished) == 0x34);
+    static_assert(offsetof(CRunScript, skipping) == 0x38);
+    static_assert(offsetof(CRunScript, program) == 0x3C);
+    static_assert(offsetof(CRunScript, code) == 0x40);
+    static_assert(offsetof(CRunScript, result) == 0x44);
+    // </view CRunScript>
+
+    // A base model's parameters (0x9C bytes; CMonstorUnit's 9 from + 0x1DE30: SetupBaseModel copies them in with a memcpy,
+    // SetupViewMonstor copies them into the unit's MonsterSlot): a typed view.
+    struct MonsterParams
+    {
+        uint8_t gap000[0x50];
+        uint32_t life; // + 0x50: the life (SetupViewMonstor: the slot's maxLife and life)
+        uint16_t half054; // + 0x54: the slot's half028 (8: SetupViewMonstor sets the unit up as a mimic)
+        uint16_t halves056[5]; // + 0x56: copied into the slot's 5 halves from + 0x2A
+        uint32_t radius; // + 0x60: the radius (float bits): the slot's radius and collisionWidth
+        uint16_t half064; // + 0x64: the slot's half090
+        uint16_t half066; // + 0x66: the slot's half092
+        uint16_t shot; // + 0x68: the slot's shot
+        uint16_t shot2; // + 0x6A: the slot's shot2
+        uint16_t points; // + 0x6C: the slot's points
+        uint8_t gap06E[0x2];
+        uint32_t dropAmount; // + 0x70: the slot's dropAmount
+        uint32_t dropChance; // + 0x74: the slot's dropChance
+        uint16_t half078; // + 0x78: the slot's half040 (SetupBaseModel takes another path when it is 2)
+        uint8_t gap07A[0x2];
+        uint16_t half07C; // + 0x7C: the slot's half042
+        uint8_t gap07E[0x2];
+        uint16_t stealItem; // + 0x80: the slot's stealItem
+        uint16_t half082; // + 0x82: the slot's half0DA
+        uint16_t half084; // + 0x84: the slot's half0DC
+        uint16_t half086; // + 0x86: the slot's half0DE
+        uint16_t item088; // + 0x88: the slot's item0E0
+        uint16_t halves08A[6]; // + 0x8A: 6 halves SetupViewMonstor copies to each of the 16 units
+        uint8_t gap096[0x2];
+        uint32_t pushScale; // + 0x98: the slot's pushScale (float bits)
+    };
+    static_assert(sizeof(MonsterParams) == 0x9C);
+    static_assert(offsetof(MonsterParams, life) == 0x50);
+    static_assert(offsetof(MonsterParams, half054) == 0x54);
+    static_assert(offsetof(MonsterParams, halves056) == 0x56);
+    static_assert(offsetof(MonsterParams, radius) == 0x60);
+    static_assert(offsetof(MonsterParams, half064) == 0x64);
+    static_assert(offsetof(MonsterParams, half066) == 0x66);
+    static_assert(offsetof(MonsterParams, shot) == 0x68);
+    static_assert(offsetof(MonsterParams, shot2) == 0x6A);
+    static_assert(offsetof(MonsterParams, points) == 0x6C);
+    static_assert(offsetof(MonsterParams, dropAmount) == 0x70);
+    static_assert(offsetof(MonsterParams, dropChance) == 0x74);
+    static_assert(offsetof(MonsterParams, half078) == 0x78);
+    static_assert(offsetof(MonsterParams, half07C) == 0x7C);
+    static_assert(offsetof(MonsterParams, stealItem) == 0x80);
+    static_assert(offsetof(MonsterParams, half082) == 0x82);
+    static_assert(offsetof(MonsterParams, half084) == 0x84);
+    static_assert(offsetof(MonsterParams, half086) == 0x86);
+    static_assert(offsetof(MonsterParams, item088) == 0x88);
+    static_assert(offsetof(MonsterParams, halves08A) == 0x8A);
+    static_assert(offsetof(MonsterParams, pushScale) == 0x98);
+    // A monster unit's shot (0x30 bytes; CMonstorUnit's 16 from + 0x5FF50 for SET_SHOT and 16 from + 0x60250 for SET_SHOT2, one
+    // per unit): a typed view.
+    struct MonsterShot
+    {
+        uint32_t offsetX; // + 0x00: the shot's place's x (float bits; the script's SET_SHOT / SET_SHOT2): Step passes the vector at + 0x00 to CSHOT_E::Set
+        uint32_t offsetY; // + 0x04: its y (float bits)
+        uint32_t offsetZ; // + 0x08: its z (float bits)
+        uint32_t offsetW; // + 0x0C: its w (1.0)
+        uint32_t vec10[4]; // + 0x10: a second vector Step passes to CSHOT_E::Set
+        uint32_t frame; // + 0x20: the model's frame the shot leaves from (CFrame::SearchFrame's result in SET_SHOT)
+        uint32_t state; // + 0x24: 1 once SET_SHOT has set the shot; Step fires it at 2 (CSHOT_E::Set), then clears it
+        uint32_t dmg; // + 0x28: -1, or the script's int (SET_SHOT's kind 5): Step passes it to CSHOT_E::SetDmg when it is not -1
+        uint8_t gap02C[0x4];
+    };
+    static_assert(sizeof(MonsterShot) == 0x30);
+    static_assert(offsetof(MonsterShot, offsetX) == 0x0);
+    static_assert(offsetof(MonsterShot, offsetY) == 0x4);
+    static_assert(offsetof(MonsterShot, offsetZ) == 0x8);
+    static_assert(offsetof(MonsterShot, offsetW) == 0xC);
+    static_assert(offsetof(MonsterShot, vec10) == 0x10);
+    static_assert(offsetof(MonsterShot, frame) == 0x20);
+    static_assert(offsetof(MonsterShot, state) == 0x24);
+    static_assert(offsetof(MonsterShot, dmg) == 0x28);
+    // A monster unit's sounds (0x110 bytes; CMonstorUnit's 16 from + 0x5EE50, one per unit): the script's frame sounds
+    // (SET_SND_FRM) and its loop sound, played by CMonstorUnit::SoundCheck against the model's motion frame: a typed view.
+    struct MonsterSounds
+    {
+        uint32_t frameFrom[16]; // + 0x00: per frame sound: the first motion frame it plays at (float bits; SET_SND_FRM's first float)
+        uint32_t frameTo[16]; // + 0x40: per frame sound: the motion frame it stops playing at (float bits; SET_SND_FRM's second float)
+        uint32_t frameSe[16]; // + 0x80: per frame sound: the sound effect (SET_SND_FRM's int; -1 a free entry): SoundCheck plays it (SndSePlay) while the frame is between the two
+        uint32_t frameWait[16]; // + 0xC0: per frame sound: steps before it may play again (SoundCheck sets 10 after playing it and counts it down; SET_SND_FRM skips a free entry while it is not 0)
+        uint32_t loopFrom; // + 0x100: the loop sound's first motion frame (float bits; the script's float)
+        uint32_t loopTo; // + 0x104: the motion frame the loop sound stops at (float bits)
+        uint32_t loopLength; // + 0x108: SndSeSeqPlayStop's length for the loop sound
+        uint32_t loopSe; // + 0x10C: the loop sound effect (-1 none: DEL_LOOP_SND; SoundCheck plays it with SndSeSeqPlayStop and sets its volume and pan)
+    };
+    static_assert(sizeof(MonsterSounds) == 0x110);
+    static_assert(offsetof(MonsterSounds, frameFrom) == 0x0);
+    static_assert(offsetof(MonsterSounds, frameTo) == 0x40);
+    static_assert(offsetof(MonsterSounds, frameSe) == 0x80);
+    static_assert(offsetof(MonsterSounds, frameWait) == 0xC0);
+    static_assert(offsetof(MonsterSounds, loopFrom) == 0x100);
+    static_assert(offsetof(MonsterSounds, loopTo) == 0x104);
+    static_assert(offsetof(MonsterSounds, loopLength) == 0x108);
+    static_assert(offsetof(MonsterSounds, loopSe) == 0x10C);
+    // A monster unit's hit record (0x510 bytes; CMonstorUnit's 16 from + 0x55250, one per unit: CheckDmg and Step take the
+    // unit's by its index times 0x510): a typed view.
+    struct MonsterUnitWork
+    {
+        uint8_t gap000[0x500]; // vectors of 0x10 bytes (CheckDmg and DrawMonstor pass one, by an index times 0x10, to CFrame::GetWorldPosition and the hit checks)
+        uint32_t word500; // + 0x500: set by CheckDmg from the hit it takes (a value it keeps at its stack + 0xB0)
+        uint32_t hitStatus; // + 0x504: the last hit's status bits (CheckDmg copies the hit record's + 0x6C, dunCollision's): CheckDmg and Step test its bits 0x10, 0x20, 0x40, 0x80, 0x400, 0x1000 and 0x2000
+        uint8_t gap508[0x8];
+    };
+    static_assert(sizeof(MonsterUnitWork) == 0x510);
+    static_assert(offsetof(MonsterUnitWork, word500) == 0x500);
+    static_assert(offsetof(MonsterUnitWork, hitStatus) == 0x504);
     // <view CMonstorUnit>
     // The dungeon's monsters (CMonstorUnit, 0x60750 bytes: 16 model allocator pointers at + 0, their base models and the 16 units on the floor, set up, moved, hit and drawn; one, MainMonstorUnit, reached through nowMonstorUnit; src/monstorunit.cpp, dunmain.cpp, dunmove.cpp): a typed view.
     struct CMonstorUnit
@@ -8134,21 +8601,35 @@ namespace dc::decomp
         uint32_t uraDungeon; // + 0x44: the floor is the back dungeon's (CleanViewMonstor's argument, btUraDungeon): Step and SetKey change the units' values with it
         uint32_t baseModelCount; // + 0x48: the base models set up (SetupBaseModel adds one); ArrangementPos picks a random one below it
         uint32_t liveCount; // + 0x4C: the units on the floor (SetupViewMonstor adds one, CheckDmg takes one on a kill, 0 from CleanViewMonstor); SetKey needs at least 2
-        uint8_t gap050[0x40];
+        uint32_t word50[16]; // + 0x50: a word per unit: SetupViewMonstor clears the unit's; Step runs the unit's script at label 0x32 (or 0x64) by it
         uint32_t currentUnit; // + 0x90: the unit Step, CheckDmg, the draws and the checks are working on (Step's loop index)
         uint32_t pendingEvent; // + 0x94: the battle event to run next (-1 none): set by the monster scripts' STATUS_SET_EVENT and RUN_SCRIPT, -1 by GameInit and MoveChara
         uint32_t stepHeld; // + 0x98: set by Step(1), which then skips the monsters' frame; the next Step(0) first runs a pass over the 16 units and clears it; DrawMonstor draws the units while it is set
         uint8_t gap09C[0x4];
         MonsterModel baseModels[9]; // + 0xA0: the base models (SetupBaseModel sets one up, CCharacter::InitializeTexAnime on its character; the units are copied from them)
-        uint8_t gap1DE30[0x5A0]; // 9 parameter copies of 0x9C bytes (a memcpy each), then a word per base model
+        MonsterParams params[9]; // + 0x1DE30: the base models' parameters (SetupBaseModel's memcpy; SetupViewMonstor copies the unit's base model's into its slot)
+        uint32_t baseData[9]; // + 0x1E3AC: where SetupBaseModel copies each base model's loaded file (the CDataAlloc2's free point: its + 0x00 plus its + 0x08 x 16, then Alloc)
         MonsterSlot slots[16]; // + 0x1E3D0: the 16 units' records
         MonsterModel units[16]; // + 0x1FCD0: the 16 units on the floor (CObject::operator= from a base model, then its character's members one by one)
-        uint8_t gap54DD0[0xB980]; // 16 records of 0x48 bytes (BtSetEventScript's), then the units' 0x510-byte records
+        CRunScript scripts[16]; // + 0x54DD0: the units' scripts (BtSetEventScript sets one up; Step and SetupViewMonstor run the unit's with CRunScript::run)
+        MonsterUnitWork work[16]; // + 0x55250: the units' hit records
+        uint8_t gap5A350[0x4B00];
+        MonsterSounds sounds[16]; // + 0x5EE50: the units' sounds (SoundCheck)
+        MonsterShot shots[16]; // + 0x5FF50: the units' SET_SHOT shots
+        MonsterShot shots2[16]; // + 0x60250: the units' SET_SHOT2 shots
+        uint8_t gap60550[0x200];
     };
     static_assert(sizeof(CMonstorUnit) == 0x60750);
     static_assert(offsetof(CMonstorUnit, baseModels) == 0xA0);
     static_assert(offsetof(CMonstorUnit, slots) == 0x1E3D0);
     static_assert(offsetof(CMonstorUnit, units) == 0x1FCD0);
+    static_assert(offsetof(CMonstorUnit, scripts) == 0x54DD0);
+    static_assert(offsetof(CMonstorUnit, work) == 0x55250);
+    static_assert(offsetof(CMonstorUnit, params) == 0x1DE30);
+    static_assert(offsetof(CMonstorUnit, baseData) == 0x1E3AC);
+    static_assert(offsetof(CMonstorUnit, sounds) == 0x5EE50);
+    static_assert(offsetof(CMonstorUnit, shots) == 0x5FF50);
+    static_assert(offsetof(CMonstorUnit, shots2) == 0x60250);
     // the dungeon's monster units' table (MainMonstorUnit, 0x1DF87D0 in the dungeon overlay's .bss; nowMonstorUnit)
     constexpr uint32_t kMainMonstorUnit = 0x1DF87D0;
     inline CMonstorUnit &mainMonstorUnit(uint8_t *ram) { return *Ptr<CMonstorUnit>{ram, kMainMonstorUnit}; }
@@ -8156,6 +8637,7 @@ namespace dc::decomp
     static_assert(offsetof(CMonstorUnit, uraDungeon) == 0x44);
     static_assert(offsetof(CMonstorUnit, baseModelCount) == 0x48);
     static_assert(offsetof(CMonstorUnit, liveCount) == 0x4C);
+    static_assert(offsetof(CMonstorUnit, word50) == 0x50);
     static_assert(offsetof(CMonstorUnit, currentUnit) == 0x90);
     static_assert(offsetof(CMonstorUnit, pendingEvent) == 0x94);
     static_assert(offsetof(CMonstorUnit, stepHeld) == 0x98);
@@ -8191,7 +8673,7 @@ namespace dc::decomp
     // </view CMotionModel>
 
     // <view CNPCharacter>
-    // A town villager (CNPCharacter: a CCharacter, 0x11B0 bytes, with a ring of 8 action sequences of 0x50 bytes from + 0x11C0 (walk to a place or wait), its name, flags and fade; src/character.cpp, src/misc.cpp): a typed view.
+    // A town villager (CNPCharacter, 0x14A0 bytes (the villagers are an array of them, src/editin.cpp kVillagerSize): a CCharacter, 0x11B0 bytes, with a ring of 8 action sequences of 0x50 bytes from + 0x11C0 (walk to a place or wait), its name, flags and fade; src/character.cpp, src/misc.cpp): a typed view.
     struct CNPCharacter
     {
         uint8_t gap000[0x64];
@@ -8231,8 +8713,9 @@ namespace dc::decomp
         uint32_t fadeStepOnce; // + 0x1488: a one-frame fade step (int; above 0 it is used instead of fadeStep, then Step sets it back to -1)
         uint32_t textureGroup; // + 0x148C: the villager's texture group (CTextureManager::ReloadTexture's; kept by EdLoadVillager; cleared by Initialize)
         uint32_t word1490; // + 0x1490: used by Initialize (set to -1)
+        uint8_t gap1494[0xC];
     };
-    static_assert(sizeof(CNPCharacter) == 0x1494);
+    static_assert(sizeof(CNPCharacter) == 0x14A0);
     static_assert(offsetof(CNPCharacter, rotY) == 0x64);
     static_assert(offsetof(CNPCharacter, vtable) == 0xA0);
     static_assert(offsetof(CNPCharacter, wordB0) == 0xB0);
@@ -8324,50 +8807,6 @@ namespace dc::decomp
     static_assert(sizeof(CRunEffect) == 0x4);
     static_assert(offsetof(CRunEffect, lit) == 0x0);
     // </view CRunEffect>
-
-    // <view CRunScript>
-    // The script interpreter (CRunScript: its extension table, value and call stacks, program counter and loaded program; src/runscript.cpp): a typed view.
-    struct CRunScript
-    {
-        uint32_t extCount; // + 0x00: the number of extension functions (ext_func sets it)
-        uint32_t extTable; // + 0x04: the extension functions' table (ext_func sets it; an extension call runs table[n])
-        uint32_t stackSize; // + 0x08: the value stack's size in slots
-        uint32_t stackBase; // + 0x0C: the value stack's first slot (RS_STACKDATA *, 8 bytes each)
-        uint32_t stackTop; // + 0x10: the value stack's top
-        uint32_t stackLimit; // + 0x14: the value stack's end (base + size * 8)
-        uint32_t callStackSize; // + 0x18: the call stack's size in entries
-        uint32_t callStackBase; // + 0x1C: the call stack's first entry (RS_CALLDATA *, 12 bytes each)
-        uint32_t callStackTop; // + 0x20: the call stack's top
-        uint32_t callStackLimit; // + 0x24: the call stack's end
-        uint32_t frameBase; // + 0x28: the current function's first stack slot
-        uint32_t curFunc; // + 0x2C: the current function (funcdata *)
-        uint32_t pc; // + 0x30: the next instruction (vmcode_t *, 12 bytes each; 0 stopped; resume runs exe when it is set)
-        uint32_t finished; // + 0x34: flag: the script ended (exit, or a return from the top function); run returns 1 while it is 0
-        uint32_t skipping; // + 0x38: flag set by skip(): exe passes over jumps, calls and extension calls until an instruction clears it
-        uint32_t program; // + 0x3C: the loaded program (RS_PROG_HEADER *; 0 none: run returns -1)
-        uint32_t code; // + 0x40: the program's code: the header plus the offset at its +8
-        uint32_t result; // + 0x44: the value the top function returned
-    };
-    static_assert(sizeof(CRunScript) == 0x48);
-    static_assert(offsetof(CRunScript, extCount) == 0x0);
-    static_assert(offsetof(CRunScript, extTable) == 0x4);
-    static_assert(offsetof(CRunScript, stackSize) == 0x8);
-    static_assert(offsetof(CRunScript, stackBase) == 0xC);
-    static_assert(offsetof(CRunScript, stackTop) == 0x10);
-    static_assert(offsetof(CRunScript, stackLimit) == 0x14);
-    static_assert(offsetof(CRunScript, callStackSize) == 0x18);
-    static_assert(offsetof(CRunScript, callStackBase) == 0x1C);
-    static_assert(offsetof(CRunScript, callStackTop) == 0x20);
-    static_assert(offsetof(CRunScript, callStackLimit) == 0x24);
-    static_assert(offsetof(CRunScript, frameBase) == 0x28);
-    static_assert(offsetof(CRunScript, curFunc) == 0x2C);
-    static_assert(offsetof(CRunScript, pc) == 0x30);
-    static_assert(offsetof(CRunScript, finished) == 0x34);
-    static_assert(offsetof(CRunScript, skipping) == 0x38);
-    static_assert(offsetof(CRunScript, program) == 0x3C);
-    static_assert(offsetof(CRunScript, code) == 0x40);
-    static_assert(offsetof(CRunScript, result) == 0x44);
-    // </view CRunScript>
 
     // <view CSHOT_FIREBAR>
     // The fire bar's shot (CSHOT_FIREBAR: 24 flames, each a position at + 16 i, a velocity at + 0x400 + 16 i, a turn at + 0x800 + 4 i, a size at + 0x900 + 4 i, a hit size at + 0xA00 + 4 i, a kind at + 0xB00 + 4 i and a state at + 0xC00 + 4 i; src/shotfirebar.cpp, src/btstatus.cpp): a typed view.
@@ -8691,11 +9130,8 @@ namespace dc::decomp
         uint32_t reloadedBlock; // + 0x0C: the texture block ReloadTexture last sent to the GS (-1 none: Initialize, or a block out of 0..71)
         uint32_t vramLimit; // + 0x10: the GS block address the blocks' textures may not pass (from + 0x8; EnterTexture and EnterTextureEX print and stop past it)
         uint32_t fixVramTop; // + 0x14: the fixed textures' GS address, counting down (Initialize's argument; EnterFixTexture takes each one's size off it; EndEnterTextureBlock stops when a block's end passes it)
-        uint8_t gap018[0x10E0];
-        uint16_t defaultTexId; // + 0x10F8: texture record 0's id (-1): the records (CTexture, 0x50 bytes each, 196) start here; record 0, named by Initialize, is the default texture
-        uint8_t gap10FA[0x26];
-        uint64_t defaultTexTex0; // + 0x1120: texture record 0's GS TEX0 (CTexture + 0x28; set by Initialize)
-        uint8_t gap1128[0x3D10];
+        CTextureBlock blocks[72]; // + 0x18: the texture blocks (Initialize sets each one up and its GS area to 0x1A40)
+        CTexture textures[196]; // + 0x10F8: the texture records (CTexture::Initialize each); record 0, named and given its id (-1) and GS TEX0 by Initialize, is the default texture
         uint32_t bufBase; // + 0x4E38: the pixel buffer's start (SetBuffer, aligned up to 128)
         uint32_t bufUsed; // + 0x4E3C: the pixel buffer's used 16-byte blocks (cleared by SetBuffer; the next free place is + 0x4E38 + this * 16)
         uint32_t bufSize; // + 0x4E40: the pixel buffer's size in 16-byte blocks (SetBuffer, less the alignment; EnterTexture stops when the used count reaches it)
@@ -8708,8 +9144,8 @@ namespace dc::decomp
     static_assert(offsetof(CTextureManager, reloadedBlock) == 0xC);
     static_assert(offsetof(CTextureManager, vramLimit) == 0x10);
     static_assert(offsetof(CTextureManager, fixVramTop) == 0x14);
-    static_assert(offsetof(CTextureManager, defaultTexId) == 0x10F8);
-    static_assert(offsetof(CTextureManager, defaultTexTex0) == 0x1120);
+    static_assert(offsetof(CTextureManager, blocks) == 0x18);
+    static_assert(offsetof(CTextureManager, textures) == 0x10F8);
     static_assert(offsetof(CTextureManager, bufBase) == 0x4E38);
     static_assert(offsetof(CTextureManager, bufUsed) == 0x4E3C);
     static_assert(offsetof(CTextureManager, bufSize) == 0x4E40);
@@ -9210,19 +9646,6 @@ namespace dc::decomp
     static_assert(offsetof(ShopIconMove, item) == 0x10);
     // </view ShopIconMove>
 
-    // <view AttachList>
-    // an attachment record (ATTACH_LIST, 0x20 bytes: copied whole by MenuDataSwap and the shop); here the shop's personal board's held attachment (0x1D90214: the board's + 0x13C)
-    struct AttachList
-    {
-        uint16_t itemId; // + 0x00: the attachment's item number (int16; 0x5A: a broken weapon's record)
-        uint16_t weaponId; // + 0x02: with item 0x5A, the broken weapon's kind (int16; ChargeShopKey, ItemShopKey2, DrawMenuVibeItem)
-        uint8_t gap004[0x1C];
-    };
-    static_assert(sizeof(AttachList) == 0x20);
-    static_assert(offsetof(AttachList, itemId) == 0x0);
-    static_assert(offsetof(AttachList, weaponId) == 0x2);
-    // </view AttachList>
-
     // <view EditMapInfo>
     // the town map's info (EDIT_MAP_INFO, 0x2C260 bytes from the town's allocator): what LoadEditMapData fills from the map's scene file (its tags' values: the time, sound, lights, fog, sky, ground, parts, entrances)
     struct EditMapInfo
@@ -9366,45 +9789,6 @@ namespace dc::decomp
     static_assert(offsetof(PersonalBoard, haveAttachWeaponId) == 0x13E);
     static_assert(offsetof(PersonalBoard, heldEquipSlot) == 0x15C);
     // </view PersonalBoard>
-
-    // <view WeaponHave>
-    // a weapon owned (WEAPON_HAVE, 0xF8 bytes: its kind, level, values and status bits); here the equipped one (0x1EA7590 in the dungeon overlay, SetWeaponAttachStatus's argument)
-    struct WeaponHave
-    {
-        uint16_t weaponId; // + 0x00: the weapon's kind (its item number; GetWeaponData's argument); CSHOT::draw picks the shot by it
-        uint16_t level; // + 0x02: the weapon's level (int16): GetWeaponMaxExp adds the weapon data's + 0x32 once per level to its + 0x30 for the ABS needed (capped at 999); WeaponMenuSelect adds 1 at a level up
-        uint16_t half04; // + 0x04: used by BattleActionPlay_Jinn, BattleActionShotRuby, GoroKey_Play, ToanKey_Play (the first value SetLevelUpValue raises, capped by the weapon data's + 0x44)
-        uint16_t half06; // + 0x06: used by BattleSubWeaponDmg (scales the damage: 1.5 - it x a constant; the second value SetLevelUpValue raises, capped at 99)
-        uint16_t half08; // + 0x08: used by motionDrive (the third value SetLevelUpValue raises, capped at 99)
-        uint16_t half0A; // + 0x0A: used by BattleActionPlay_Ozumond, BattleActionShotRuby (the fourth value SetLevelUpValue raises, capped by the weapon data's + 0x46)
-        uint16_t maxWhp; // + 0x0C: the maximum WHp (int16; 'now MaxWHp is %d': the gate's WHp up/down moves it by 3..5 within 1..99; SetWeaponBuildValue raises it to the weapon data's + 0x00; the WHp at + 0x10, a float, is kept at or below it)
-        uint8_t gap00E[0x2];
-        uint32_t word10; // + 0x10: used by BattleSubWeaponDmg (cleared after the weapon list's copy)
-        uint16_t abs; // + 0x14: the ABS gathered (int16): at GetWeaponMaxExp or more NowWeaponStatusValue reports a level up; the gate's 'abs full' sets it to that maximum
-        uint8_t element; // + 0x16: the weapon's element (a signed byte: GetWeaponElementAttr's argument; SetWeaponColor colours the weapon by it)
-        uint8_t elementValues[5]; // + 0x17: the weapon's five element values (signed bytes; WepDataListToHaveCopy copies them from the weapon data's halves from + 0x12 and sets element to the largest's index; DrawWeaponElemTag draws them; WeaponLevelUpValueCalc and WeaponAllValueSet rewrite them)
-        uint8_t vsValues[10]; // + 0x1C: the weapon's ten values against the monster kinds (signed bytes; WepDataListToHaveCopy copies them from the weapon data's halves from + 0x1C; DrawWeaponVsMonster draws them; WeaponLevelUpValueCalc and WeaponAllValueSet rewrite them)
-        uint8_t gap026[0xC8];
-        uint16_t statusFlags; // + 0xEE: the weapon's status bits (copied into the hit records at dunCollision's + 0x64 and + 0x6C by the attacks; CUserStatus::Step reads it)
-        uint32_t starTotal; // + 0xF0: a total WeaponStarDraw draws as the weapon's stars (at most 49): WeaponMenuSelect adds the level-up's gain (MenuWepLevelUp's expGain), WeaponLevelUpValueCalc the attachments of item 0x5A it applied
-        uint8_t gap0F4[0x4];
-    };
-    static_assert(sizeof(WeaponHave) == 0xF8);
-    static_assert(offsetof(WeaponHave, weaponId) == 0x0);
-    static_assert(offsetof(WeaponHave, level) == 0x2);
-    static_assert(offsetof(WeaponHave, half04) == 0x4);
-    static_assert(offsetof(WeaponHave, half06) == 0x6);
-    static_assert(offsetof(WeaponHave, half08) == 0x8);
-    static_assert(offsetof(WeaponHave, half0A) == 0xA);
-    static_assert(offsetof(WeaponHave, maxWhp) == 0xC);
-    static_assert(offsetof(WeaponHave, word10) == 0x10);
-    static_assert(offsetof(WeaponHave, abs) == 0x14);
-    static_assert(offsetof(WeaponHave, element) == 0x16);
-    static_assert(offsetof(WeaponHave, elementValues) == 0x17);
-    static_assert(offsetof(WeaponHave, vsValues) == 0x1C);
-    static_assert(offsetof(WeaponHave, statusFlags) == 0xEE);
-    static_assert(offsetof(WeaponHave, starTotal) == 0xF0);
-    // </view WeaponHave>
 
     // <view BoxCorners>
     // An axis-aligned box as two vu0 vectors, the maximum corner then the minimum corner (0x20 bytes, copied whole by CEditArea::GetPartsBox).
@@ -9798,11 +10182,20 @@ namespace dc::decomp
     {
         uint32_t present; // + 0x00: 1 once sceMcGetInfo's answer is read (SearchMcType); 0 no card: McCheckMCPs2 answers 0
         uint32_t cardType; // + 0x04: the card's type (sceMcGetInfo's type out); McCheckMCPs2 answers 1 for 2, a PS2 card
-        uint8_t gap008[0x1C];
+        uint32_t formatted; // + 0x08: sceMcGetInfo's format out: 0 after sceMcSync's -2 (unformatted), 1 after -1 (SearchMcType)
+        uint32_t formatChanged; // + 0x0C: SearchMcType: 1 when the card was unformatted when the search began and is now formatted, -1 the other way, else 0 (SaveMenuKeySaveCheck, SaveMenuKeyNewDir test it)
+        uint8_t gap010[0x8];
+        uint32_t freeClusters; // + 0x18: sceMcGetInfo's free out: SaveMenuKeySave wants 80 or more
+        uint8_t gap01C[0x4];
+        uint32_t result; // + 0x20: sceMcSync's result for the info (SearchMcType); the save menus take a negative one as an error
     };
     static_assert(sizeof(MemoryCardInfo) == 0x24);
     static_assert(offsetof(MemoryCardInfo, present) == 0x0);
     static_assert(offsetof(MemoryCardInfo, cardType) == 0x4);
+    static_assert(offsetof(MemoryCardInfo, formatted) == 0x8);
+    static_assert(offsetof(MemoryCardInfo, formatChanged) == 0xC);
+    static_assert(offsetof(MemoryCardInfo, freeClusters) == 0x18);
+    static_assert(offsetof(MemoryCardInfo, result) == 0x20);
     // </view MemoryCardInfo>
 
     // <view MotionFileInfo>
@@ -10010,10 +10403,15 @@ namespace dc::decomp
     struct SeSequence
     {
         uint16_t seNo; // + 0x00: the sound effect (-1: the entry is free; InitSeSeq sets it, SndSeSeqStep skips such entries)
-        uint8_t gap002[0x6];
+        uint16_t length; // + 0x02: the frames it lasts (SndSeSeqPlayStop's second argument): SndSeSeqStep stops it (SndSeStop, InitSeSeq) once count reaches it
+        uint16_t count; // + 0x04: the frames since it started (SndSeSeqStep adds 1 a frame and plays the effect at 0; SndSeSeqPlayStop sets 1 when the effect already has an entry)
+        uint16_t pan; // + 0x06: SndSeSeqPlayStop's third argument: SndSePlay's pan, SndSeStop's second; GetSeSeq matches entries by it and the effect
     };
     static_assert(sizeof(SeSequence) == 0x8);
     static_assert(offsetof(SeSequence, seNo) == 0x0);
+    static_assert(offsetof(SeSequence, length) == 0x2);
+    static_assert(offsetof(SeSequence, count) == 0x4);
+    static_assert(offsetof(SeSequence, pan) == 0x6);
     // </view SeSequence>
 
     // <view ShopListItem>

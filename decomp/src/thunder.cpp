@@ -75,7 +75,7 @@ namespace dc::game
             }
         }
         r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-        r[16].ud[0] = sx(word(call, r[1].uw[0] + 0x6290)); // the ground's frame
+        r[16].ud[0] = sx(DC_MEMBER(CEditGround, moreParts[1].frame, call.ram, r[1].uw[0] + 0x6290)); // the ground's frame
         if (r[16].ud[0] != 0)
         {
             r[4] = r[16];

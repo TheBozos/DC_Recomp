@@ -2265,7 +2265,7 @@ namespace dc::game
                                                 {
                                                 L1ff178:
                                                     r[2].ud[0] = sx((r[20].uw[0] << 5) + r[17].uw[0]);
-                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x28)));
+                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[2].uw[0] + 0x28)));
                                                     r[2].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
                                                     if (r[2].ud[0] == 0)
                                                     {
@@ -7874,7 +7874,7 @@ namespace dc::game
                         r[20].ud[0] = sx(r[16].uw[0] << 5);
                         r[2].ud[0] = sx(r[20].uw[0] + r[17].uw[0]);
                         r[19].ud[0] = sx(r[2].uw[0] + 0x28);
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x28)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[2].uw[0] + 0x28)));
                         if (sd(r[2].ud[0]) <= 0)
                         {
                             r[4].ud[0] = 2;
@@ -7888,7 +7888,7 @@ namespace dc::game
                             return;
                     L2002a0:
                         r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, w.menuHaveData)));
-                        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[19].uw[0])));
                         r[3].ud[0] = sx(r[17].uw[0] + r[20].uw[0]);
                         r[2].ud[0] = 0x1da0000;
                         r[4].ud[0] = 0x1d9ebc0;
@@ -7897,7 +7897,7 @@ namespace dc::game
                             return;
                     L2002c4:
                         DC_FIELD(HaveItem, itemId, call.ram, w.menuHaveData) = static_cast<uint16_t>(r[18].uw[0]);
-                        half(call, r[19].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
+                        DC_MEMBER(AttachList, itemId, call.ram, r[19].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
                         r[1].ud[0] = 0x1da0000;
                         DC_FIELD(HaveItem, fromSlot, call.ram, w.menuHaveData) = wepMenu(call.ram).boardCursor;
                         r[3].ud[0] = 9;
@@ -7940,7 +7940,7 @@ namespace dc::game
                 L200368:
                     r[2].ud[0] = sx((r[16].uw[0] << 5) + r[17].uw[0]);
                     r[16].ud[0] = sx(r[2].uw[0] + 0x28);
-                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x28)));
+                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[2].uw[0] + 0x28)));
                     r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, w.menuHaveData)));
                     r[4] = r[16];
                     r[2].ud[0] = 0x1da0000;

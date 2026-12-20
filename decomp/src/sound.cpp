@@ -2046,21 +2046,21 @@ namespace dc::game
             r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, seNo, call.ram, r[17].uw[0])));
             if (sd(r[4].ud[0]) >= 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, count, call.ram, r[17].uw[0])));
                 if (r[3].ud[0] == 0)
                 {
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x6)));
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, pan, call.ram, r[17].uw[0])));
                     r[5].ud[0] = sx(0xffffffff);
                     if (call.callGuest(8, 0x15a6b0, 0x15aff4)) // SndSePlay
                         return;
                 }
             L15aff4:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
-                r[3].ud[0] = sd(r[4].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x2)))) ? 1 : 0;
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, count, call.ram, r[17].uw[0])));
+                r[3].ud[0] = sd(r[4].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, length, call.ram, r[17].uw[0])))) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
                     r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, seNo, call.ram, r[17].uw[0])));
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x6)));
+                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, pan, call.ram, r[17].uw[0])));
                     if (call.callGuest(8, 0x15a8b0, 0x15b018)) // SndSeStop
                         return;
                 L15b018:
@@ -2069,9 +2069,9 @@ namespace dc::game
                         return;
                 }
             L15b024:
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, count, call.ram, r[17].uw[0])));
                 r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_FIELD(SeSequence, count, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L15b034:
@@ -2109,7 +2109,7 @@ namespace dc::game
             r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, seNo, call.ram, r[16].uw[0])));
             if (sd(r[4].ud[0]) >= 0)
             {
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x6)));
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, pan, call.ram, r[16].uw[0])));
                 if (call.callGuest(8, 0x15a8b0, 0x15b0a4)) // SndSeStop
                     return;
             L15b0a4:
@@ -2117,9 +2117,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x15ae00, 0x15b0b0)) // InitSeSeq
                     return;
             L15b0b0:
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, count, call.ram, r[16].uw[0])));
                 r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_FIELD(SeSequence, count, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
             }
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L15b0c0:

@@ -1419,7 +1419,7 @@ namespace dc::game
     followOn:
         r[2].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        word(call, r[2].uw[0] + 0x8b0c) = 0;
+        DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 0;
         r[1].ud[0] = 0x1dc0000;
         word(call, kEvent) = 0;
         word(call, kMessageOn) = 0;
@@ -1503,7 +1503,7 @@ namespace dc::game
             word(call, kPaused) = 1;
             r[2].ud[0] = sx(world().dunStatus);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            word(call, r[2].uw[0] + 0x8b0c) = 0;
+            DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 0;
             r[1].ud[0] = 0x1dc0000;
             word(call, kMessageOn) = 0;
         };
@@ -1960,7 +1960,7 @@ namespace dc::game
             r[3].ud[0] = sx(world().dunStatus);
             r[2].ud[0] = 1;
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            word(call, r[3].uw[0] + 0x8b0c) = 1;
+            DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 1;
             r[1].ud[0] = 0x1dc0000;
             word(call, kMessageOn) = 1;
             word(call, kEvent) = 0;
@@ -2065,7 +2065,7 @@ namespace dc::game
         word(call, kPaused) = 0;
         r[3].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[3].uw[0] + 0x8b0c) = r[2].uw[0];
+        DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = r[2].uw[0];
         r[1].ud[0] = 0x1dc0000;
         word(call, kMessageOn) = r[2].uw[0];
         word(call, kEvent) = 0;
@@ -2302,7 +2302,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().dunStatus);
         r[4].ud[0] = 1;
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[3].uw[0] + 0x8b0c) = 1;
+        DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 1;
         w.btAtraShortRow = world().btBoxIndex;
         r[3].ud[0] = sx(0xffffffff);
         world().btBoxIndex = 0xffffffff;
@@ -2382,7 +2382,7 @@ namespace dc::game
             word(call, kPaused) = 1;
             r[2].ud[0] = sx(world().dunStatus);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            word(call, r[2].uw[0] + 0x8b0c) = 0;
+            DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 0;
         };
         const auto modelAt = [&](uint32_t ret) {
             r[4].ud[0] = sx(world().btItemModel);
@@ -2916,7 +2916,7 @@ namespace dc::game
             r[3].ud[0] = sx(world().dunStatus);
             r[2].ud[0] = 1;
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            word(call, r[3].uw[0] + 0x8b0c) = 1;
+            DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 1;
             r[1].ud[0] = 0x1dc0000;
             word(call, kEvent) = 0;
             word(call, kMessageOn) = 1;

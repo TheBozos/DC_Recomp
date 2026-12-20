@@ -512,7 +512,7 @@ namespace dc::game
                         {
                             r[5].ud[0] = sx((r[16].uw[0] << 4) + r[21].uw[0]);
                             r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                            word(call, r[1].uw[0] - 0x60b4) = 0x3f800000;
+                            DC_MEMBER(FVector, w, call.ram, r[1].uw[0] - 0x60b4) = 0x3f800000;
                             r[3].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
                             r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
@@ -593,11 +593,11 @@ namespace dc::game
                 r[22].ud[0] = sx(r[16].uw[0] << 4);
                 r[2].ud[0] = sx(r[22].uw[0] + r[21].uw[0]);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                word(call, call.sp() + 0x120) = bozo::fadd(call.ctx, word(call, call.sp() + 0x120), word(call, r[1].uw[0] - 0x60c0));
+                word(call, call.sp() + 0x120) = bozo::fadd(call.ctx, word(call, call.sp() + 0x120), DC_MEMBER(FVector, x, call.ram, r[1].uw[0] - 0x60c0));
                 r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                word(call, call.sp() + 0x124) = bozo::fadd(call.ctx, word(call, call.sp() + 0x124), word(call, r[1].uw[0] - 0x60bc));
+                word(call, call.sp() + 0x124) = bozo::fadd(call.ctx, word(call, call.sp() + 0x124), DC_MEMBER(FVector, y, call.ram, r[1].uw[0] - 0x60bc));
                 r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                f[1] = word(call, r[1].uw[0] - 0x60b8);
+                f[1] = DC_MEMBER(FVector, z, call.ram, r[1].uw[0] - 0x60b8);
                 f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x128), f[1]);
                 word(call, call.sp() + 0x128) = f[0];
                 r[4] = r[19];

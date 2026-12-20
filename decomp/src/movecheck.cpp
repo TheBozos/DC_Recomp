@@ -1142,7 +1142,7 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x530)));
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr40, call.ram, r[3].uw[0]))));
                 half(call, call.sp() + 0x530) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
@@ -1154,7 +1154,7 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x4)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr44, call.ram, r[3].uw[0] + 0x4))));
                 half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -1277,7 +1277,7 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x340)));
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr40, call.ram, r[3].uw[0]))));
                 half(call, call.sp() + 0x340) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0])));
@@ -1289,7 +1289,7 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0])));
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x4)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr44, call.ram, r[3].uw[0] + 0x4))));
                 half(call, r[22].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);

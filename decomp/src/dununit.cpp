@@ -936,7 +936,7 @@ namespace dc::game
                 r[3].ud[0] = sx(w.dunLockOnIndex);
                 r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                 r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]) + 0x20000u);
-                f[2] = word(call, r[1].uw[0] - 0x1bec);
+                f[2] = DC_MEMBER(MonsterSlot, radius, call.ram, r[1].uw[0] - 0x1bec);
                 r[2].ud[0] = 0x41000000;
                 f[1] = bozo::fadd(call.ctx, r[2].uw[0], f[2]);
                 {
@@ -989,7 +989,7 @@ namespace dc::game
             r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
             r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x1b34));
+            r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, lockOnTrg, call.ram, r[1].uw[0] - 0x1b34));
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(call.sp() + 0x50);
@@ -1112,7 +1112,7 @@ namespace dc::game
                 r[4].ud[0] = sx(w.dunLockOnIndex);
                 r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
                 r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[5].uw[0]) + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1bee)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half042, call.ram, r[1].uw[0] - 0x1bee)));
                 if (sd(r[3].ud[0]) > 0)
                 {
                     if (call.callGuest(8, 0x1046f8, 0x1dc0cf0)) // rand

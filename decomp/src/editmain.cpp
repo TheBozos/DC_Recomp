@@ -3539,7 +3539,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().editGround);
         r[2].ud[0] = sx(0xffffffff);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] + 0x5f14) = r[2].uw[0];
+        DC_MEMBER(CEditGround, focusPart, call.ram, r[1].uw[0] + 0x5f14) = r[2].uw[0];
         r[4].ud[0] = sx(w.saveDataPtr);
         if (call.callGuest(8, 0x157b30, 0x179998)) // CSaveData::GetConfigData
             return;
@@ -6386,7 +6386,7 @@ namespace dc::game
             r[4].ud[0] = sx(w.editGround);
             r[3].ud[0] = 0xffffffffbf800000ull;
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
+            DC_MEMBER(CEditGround, clipDist, call.ram, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
         }
     L17ecc4:
     out:

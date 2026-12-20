@@ -1537,7 +1537,7 @@ namespace dc::game
                     word(call, r[6].uw[0] + 0x5ac) = r[3].uw[0];
                     f[0] = bozo::ps2f::fromInt(r[20].uw[0]);
                     word(call, r[7].uw[0] + 0x600) = f[0];
-                    half(call, r[8].uw[0] + 0x490) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_MEMBER(CDungeonParts, half000, call.ram, r[8].uw[0] + 0x490) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[2].ud[0] = sx(word(call, call.sp() + 0xc0) + 0x1);
                 word(call, call.sp() + 0xc0) = r[2].uw[0];
@@ -1714,8 +1714,8 @@ namespace dc::game
                 r[6].ud[0] = sx(w.teigiPartsCount);
                 r[7].ud[0] = sx(world().nowDngMap);
                 r[3].ud[0] = sx((((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[6].uw[0]) << 4) + r[7].uw[0]);
-                word(call, r[3].uw[0] + 0x49c) = r[21].uw[0];
-                half(call, r[3].uw[0] + 0x4a0) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_MEMBER(CDungeonParts, mainFrame, call.ram, r[3].uw[0] + 0x49c) = r[21].uw[0];
+                DC_MEMBER(CDungeonParts, mainTurns, call.ram, r[3].uw[0] + 0x4a0) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[1].ud[0] = 0x280000;
             r[20].ud[0] = sx(dunTeigiPtCam(call.ram).tagId);
@@ -1878,7 +1878,7 @@ namespace dc::game
                 r[6].ud[0] = sx(w.teigiPartsCount);
                 r[7].ud[0] = sx(world().nowDngMap);
                 r[3].ud[0] = sx((((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[6].uw[0]) << 4) + r[7].uw[0]);
-                word(call, r[3].uw[0] + 0x494) = r[20].uw[0];
+                DC_MEMBER(CDungeonParts, extraFrame, call.ram, r[3].uw[0] + 0x494) = r[20].uw[0];
                 half(call, r[3].uw[0] + 0x498) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[1].ud[0] = 0x280000;
@@ -2139,7 +2139,7 @@ namespace dc::game
                 r[3].ud[0] = 1;
                 r[23].ud[0] = sx(((((r[4].uw[0] << 3) - r[4].uw[0]) << 2) + r[4].uw[0]) << 4);
                 r[2].ud[0] = sx(r[23].uw[0] + r[30].uw[0]);
-                word(call, r[2].uw[0] + 0x520) = r[3].uw[0];
+                DC_MEMBER(CDungeonParts, waterSet, call.ram, r[2].uw[0] + 0x520) = r[3].uw[0];
                 r[20].ud[0] = sx(r[2].uw[0] + 0x490);
                 r[4].ud[0] = sx(r[20].uw[0] + 0xa0);
                 r[5].ud[0] = sx(call.sp() + 0x2c0);
@@ -2164,14 +2164,14 @@ namespace dc::game
                 r[2].ud[0] = byte(call, call.sp() + 0xd0);
                 r[2] = r[2];
                 r[3].ud[0] = sx(r[23].uw[0] + r[30].uw[0]);
-                word(call, r[3].uw[0] + 0x570) = r[2].uw[0];
+                DC_MEMBER(CDungeonParts, waterR, call.ram, r[3].uw[0] + 0x570) = r[2].uw[0];
                 r[2].ud[0] = byte(call, call.sp() + 0xe0);
                 r[2] = r[2];
-                word(call, r[3].uw[0] + 0x574) = r[2].uw[0];
+                DC_MEMBER(CDungeonParts, waterG, call.ram, r[3].uw[0] + 0x574) = r[2].uw[0];
                 r[2].ud[0] = byte(call, call.sp() + 0xf0);
                 r[2] = r[2];
-                word(call, r[3].uw[0] + 0x578) = r[2].uw[0];
-                word(call, r[3].uw[0] + 0x57c) = 0;
+                DC_MEMBER(CDungeonParts, waterB, call.ram, r[3].uw[0] + 0x578) = r[2].uw[0];
+                DC_MEMBER(CDungeonParts, wordEC, call.ram, r[3].uw[0] + 0x57c) = 0;
             }
             r[1].ud[0] = 0x280000;
             r[20].ud[0] = sx(dunTeigiPtMarker(call.ram).tagId);

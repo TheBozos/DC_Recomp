@@ -149,7 +149,7 @@ namespace dc::game
             changeMenu(call.ram).variant = static_cast<uint8_t>(0);
             r[2].ud[0] = sx(w.ccStatus);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x74f0));
+            r[3].ud[0] = sx(DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0));
             r[1].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
             if (r[1].ud[0] != 0)
             {

@@ -76,7 +76,7 @@ namespace dc::game
         if (r[5].ud[0] != r[3].ud[0])
         {
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x74f0) = r[5].uw[0];
+            DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0) = r[5].uw[0];
         }
         return;
     }
@@ -3381,7 +3381,7 @@ namespace dc::game
                                 else
                                 {
                                     r[3].ud[0] = sx((((((r[2].uw[0] << 3) - r[2].uw[0]) << 2) + r[2].uw[0]) << 4) + r[21].uw[0]);
-                                    r[19].ud[0] = sx(word(call, r[3].uw[0] + 0x49c));
+                                    r[19].ud[0] = sx(DC_MEMBER(CDungeonParts, mainFrame, call.ram, r[3].uw[0] + 0x49c));
                                 }
                                 if (r[19].ud[0] != 0)
                                 {

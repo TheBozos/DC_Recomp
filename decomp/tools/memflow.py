@@ -160,6 +160,22 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
     # elements, at an element the text doesn't show (stride: register -> k); an untyped register that holds some value
     # times k (mults), and one holding a known constant (kvals: `bozo::mult`'s other operand)
     stride, mults, kvals = {}, {}, {}
+    def fits(T, strides):
+        # whether T has an array of the largest stride's elements, their type one of the next's, and so on
+        cur = [T]
+        for i_, s_ in enumerate(sorted(strides, reverse=True)):
+            nxt = [E for t in cur for _, es, _, E, _ in inner.get(t, ()) if es == s_]
+            if not nxt or (i_ < len(strides) - 1 and all(E.startswith('uint') for E in nxt)):
+                return False
+            cur = [E for E in nxt if not E.startswith('uint')] or nxt
+        return True
+
+    # an index times k is (k, its origin): the index register and the line that last wrote it, so the terms of one
+    # index add up (i << 2, then + i: i * 5)
+    wver = {}
+
+    def scaled(x):
+        return mults.get(x) or (1, (x, wver.get(x)))
     # the stack's words that hold a typed register's value (a spill, a local): offset -> (Type, offset). A routine
     # that passes a stack address on (`sx(call.sp() + 0x40)`) may have a callee write there: its words forget at calls
     slots = {}
@@ -266,23 +282,26 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             at = off + o
             if r in stride:
                 # an element of an array member with k-byte elements, at an index the text doesn't show: the member
-                # of the element's type at the access's offset inside it
-                el = [(st, es, n_, E, nm) for st, es, n_, E, nm in inner.get(T, ())
-                      if es == stride[r] and st <= at < st + es * n_]
-                if len(el) != 1:
-                    counts['raw'] += 1
-                    return m.group(0)
-                st, es, n_, E, nm = el[0]
-                if E.startswith('uint'):
-                    # an array of words: the element itself, when the access is at an element's start
-                    if (at - st) % es:
+                # of the element's type at the access's offset inside it (an element of an array inside that element,
+                # for a second index: the larger stride the outer array's)
+                levels = sorted(stride[r], reverse=True)
+                for i_, s_ in enumerate(levels):
+                    el = [(st, es, n_, E, nm) for st, es, n_, E, nm in inner.get(T, ())
+                          if es == s_ and st <= at < st + es * n_]
+                    if len(el) != 1:
                         counts['raw'] += 1
                         return m.group(0)
-                    size, fields, at = None, {0: (nm, es)}, 0
-                    element = T
-                else:
-                    T, off, at = E, None, (at - st) % es
-                    size, fields = types[T]
+                    st, es, n_, E, nm = el[0]
+                    if E.startswith('uint'):
+                        # an array of words: the element itself, when the access is at an element's start
+                        if (at - st) % es or i_ != len(levels) - 1:
+                            counts['raw'] += 1
+                            return m.group(0)
+                        size, fields, at = None, {0: (nm, es)}, 0
+                        element = T
+                    else:
+                        T, off, at = E, None, (at - st) % es
+                        size, fields = types[T]
             hit = fields.get(at)
             if hit is None or (size and at >= size):
                 counts['raw'] += 1
@@ -412,7 +431,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 x, y = int(mm.group(1)), int(mm.group(2))
                 for p_, q_ in ((x, y), (y, x)):
                     if p_ in kvals and q_ not in typed:
-                        newmult = kvals[p_] * mults.get(q_, 1)
+                        newmult = (kvals[p_] * scaled(q_)[0], scaled(q_)[1])
                         break
             elif new is None:
                 lin = linear(src)
@@ -423,15 +442,20 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         c0 += regs.pop(x) * kvals[x]
                     t_ = [x for x in regs if x in typed]
                     idx = [x for x in regs if x not in typed]
-                    if not t_ and len(idx) == 1 and c0 == 0 and regs[idx[0]] > 1:
-                        newmult = regs[idx[0]] * mults.get(idx[0], 1)
-                    elif len(t_) == 1 and regs[t_[0]] == 1 and len(idx) == 1 and regs[idx[0]] > 0:
+                    origins = {scaled(x)[1] for x in idx}
+                    kk = sum(regs[x] * scaled(x)[0] for x in idx)
+                    if not t_ and idx and len(origins) == 1 and c0 == 0 and kk > 1:
+                        newmult = (kk, origins.pop())
+                    elif len(t_) == 1 and regs[t_[0]] == 1 and idx and len(origins) == 1 and kk > 0:
                         T, off = typed[t_[0]]
-                        kk = regs[idx[0]] * mults.get(idx[0], 1)
                         if t_[0] in stride:
-                            pass
+                            if fits(T, stride[t_[0]] + (kk,)):
+                                new, newstride = (T, off + c0), stride[t_[0]] + (kk,)
                         elif any(es == kk for _, es, _, _, _ in inner.get(T, ())):
-                            new, newstride = (T, off + c0), kk
+                            new, newstride = (T, off + c0), (kk,)
+                        elif kk == types[T][0] and 0 <= off + c0 < kk:
+                            # whole objects further on: an array of T, another of its elements
+                            new = (T, off + c0)
                     elif len(t_) == 1 and regs[t_[0]] == 1 and not idx and t_[0] in stride:
                         T, off = typed[t_[0]]
                         new, newstride = (T, off + c0), stride[t_[0]]
@@ -462,6 +486,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             stride.pop(r, None)
             mults.pop(r, None)
             kvals.pop(r, None)
+            wver[r] = k
             if r in pinned and k != pinned[r]:
                 del pinned[r]
         if a and new is not None:

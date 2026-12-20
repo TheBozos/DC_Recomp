@@ -1519,7 +1519,7 @@ namespace dc::game
         clear:
             r[3].ud[0] = sx(w.mapRecords);
             r[2].ud[0] = sx((((r[4].uw[0] << 1) + r[4].uw[0]) << 6) + r[3].uw[0]);
-            word(call, r[2].uw[0] + 0x10) = 0;
+            DC_FIELD(EditPartFunction, kind, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         clearTest:
             r[2].ud[0] = sd(r[4].ud[0]) < 128 ? 1 : 0;
@@ -1782,7 +1782,7 @@ namespace dc::game
                     r[2].ud[0] ^= 1;
                     r[7].ud[0] = r[2].ud[0] & 0xff;
                     save();
-                    r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x24));
+                    r[6].ud[0] = sx(DC_FIELD(EditPartFunction, mapFlag, call.ram, r[3].uw[0]));
                     if (call.callGuest(8, 0x158440, 0x19f314)) // CSaveData::SetMapFlag
                         return;
                 }
@@ -2566,7 +2566,7 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                 {
                     r[1].ud[0] = 0x1d50000;
-                    r[4].ud[0] = sx(interiorMapParts(call.ram).frame);
+                    r[4].ud[0] = sx(interiorMapParts(call.ram, 0).frame);
                     r[2].ud[0] = 0x1d50000;
                     r[5].ud[0] = 0x1d53ab0;
                     r[6].ud[0] = sx(world().interiorChara);

@@ -369,7 +369,7 @@ namespace dc::game
                         else
                         {
                             r[3].ud[0] = sx((((((r[5].uw[0] << 3) - r[5].uw[0]) << 2) + r[5].uw[0]) << 4) + r[2].uw[0]);
-                            r[16].ud[0] = sx(word(call, r[3].uw[0] + 0x494));
+                            r[16].ud[0] = sx(DC_MEMBER(CDungeonParts, extraFrame, call.ram, r[3].uw[0] + 0x494));
                         }
                         r[4].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
                         r[3].ud[0] = sx((r[4].uw[0] + 0x1c58) + 0x7ff8);

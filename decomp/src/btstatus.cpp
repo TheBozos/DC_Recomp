@@ -520,14 +520,14 @@ namespace dc::game
                     r[2].ud[0] = sx(r[4].uw[0] + (((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
                     r[3].ud[0] = sx(r[2].uw[0] + 0x490);
                     r[19].ud[0] = sx(r[3].uw[0] + 0x90);
-                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x520));
+                    r[2].ud[0] = sx(DC_MEMBER(CDungeonParts, waterSet, call.ram, r[2].uw[0] + 0x520));
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = 0x43200000;
                         f[1] = r[2].uw[0];
                         word(call, call.sp() + 0x90) = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[18].uw[0]));
                         r[20].ud[0] = sx(call.sp() + 0x94);
-                        word(call, r[20].uw[0]) = word(call, r[19].uw[0] + 0x14);
+                        word(call, r[20].uw[0]) = DC_MEMBER(CDungeonParts, waterCorners[0].y, call.ram, r[19].uw[0] + 0x14);
                         f[0] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[17].uw[0]));
                         r[21].ud[0] = sx(call.sp() + 0x98);
                         word(call, r[21].uw[0]) = f[0];
@@ -737,7 +737,7 @@ namespace dc::game
                     if (r[1].ud[0] != 0)
                     {
                         r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b5c)));
+                        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0D4, call.ram, r[1].uw[0] - 0x1b5c)));
                     }
                 }
                 if (r[17].ud[0] != 0)
@@ -2447,7 +2447,7 @@ namespace dc::game
             r[2].ud[0] = sx(r[4].uw[0] + (((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
             r[3].ud[0] = sx(r[2].uw[0] + 0x490);
             r[18].ud[0] = sx(r[3].uw[0] + 0x190);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x638));
+            r[2].ud[0] = sx(DC_MEMBER(CDungeonParts, hasHealZone, call.ram, r[2].uw[0] + 0x638));
             if (r[2].ud[0] == 0)
             {
                 r[2] = {};
@@ -2476,15 +2476,15 @@ namespace dc::game
                 return;
         L1af858:
             f[2] = 0x40000000;
-            f[0] = bozo::fsub(call.ctx, word(call, call.sp() + 0x70), bozo::fdiv(call.ctx, word(call, r[18].uw[0] + 0x10), f[2]));
+            f[0] = bozo::fsub(call.ctx, word(call, call.sp() + 0x70), bozo::fdiv(call.ctx, DC_MEMBER(CDungeonParts, healZoneWidth, call.ram, r[18].uw[0] + 0x10), f[2]));
             word(call, call.sp() + 0x70) = f[0];
             r[2].ud[0] = sx(call.sp() + 0x78);
-            f[0] = bozo::fsub(call.ctx, word(call, r[2].uw[0]), bozo::fdiv(call.ctx, word(call, r[18].uw[0] + 0x14), f[2]));
+            f[0] = bozo::fsub(call.ctx, word(call, r[2].uw[0]), bozo::fdiv(call.ctx, DC_MEMBER(CDungeonParts, healZoneDepth, call.ram, r[18].uw[0] + 0x14), f[2]));
             word(call, r[2].uw[0]) = f[0];
-            f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x80), bozo::fdiv(call.ctx, word(call, r[18].uw[0] + 0x10), f[2]));
+            f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x80), bozo::fdiv(call.ctx, DC_MEMBER(CDungeonParts, healZoneWidth, call.ram, r[18].uw[0] + 0x10), f[2]));
             word(call, call.sp() + 0x80) = f[0];
             r[3].ud[0] = sx(call.sp() + 0x88);
-            f[0] = bozo::fadd(call.ctx, word(call, r[3].uw[0]), bozo::fdiv(call.ctx, word(call, r[18].uw[0] + 0x14), f[2]));
+            f[0] = bozo::fadd(call.ctx, word(call, r[3].uw[0]), bozo::fdiv(call.ctx, DC_MEMBER(CDungeonParts, healZoneDepth, call.ram, r[18].uw[0] + 0x14), f[2]));
             word(call, r[3].uw[0]) = f[0];
             f[1] = word(call, call.sp() + 0x50);
             f[0] = word(call, call.sp() + 0x70);

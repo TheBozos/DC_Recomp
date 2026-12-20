@@ -3345,7 +3345,7 @@ namespace dc::game
                                                                         r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
                                                                         r[3].ud[0] = sx(r[2].uw[0] + 0x450c);
                                                                         r[17].ud[0] = sx(r[3].uw[0] + 0x9b0);
-                                                                        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4ebc)));
+                                                                        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CharaWeapons, weapons[10].weaponId, call.ram, r[2].uw[0] + 0x4ebc)));
                                                                         r[4] = r[17];
                                                                         r[2].ud[0] = 0x1da0000;
                                                                         r[5].ud[0] = 0x1d9ec54;
@@ -4305,7 +4305,7 @@ namespace dc::game
                         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
                         r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
                         r[16].ud[0] = sx((r[2].uw[0] + 0x450c) + 0x9b0);
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4ebc)));
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CharaWeapons, weapons[10].weaponId, call.ram, r[2].uw[0] + 0x4ebc)));
                         r[2].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {
@@ -4313,7 +4313,7 @@ namespace dc::game
                                 return;
                         L2055f8:
                             r[19].ud[0] = sx(r[2].uw[0] + 0x1f4);
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x2)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CharaWeapons, weapons[10].level, call.ram, r[16].uw[0] + 0x2)));
                             word(call, call.sp() + 0x218) = r[2].uw[0];
                             goto L2057ec;
                         }
@@ -6745,7 +6745,7 @@ namespace dc::game
                     r[19].ud[0] = sx(r[2].uw[0] + 0x9b0);
                     if (r[19].ud[0] != 0)
                     {
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CharaWeapons, weapons[10].weaponId, call.ram, r[19].uw[0])));
                         r[2].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {
@@ -6928,7 +6928,7 @@ namespace dc::game
         r[7].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[7].uw[0]);
         r[7].ud[0] = sx(r[8].uw[0] + r[7].uw[0]);
         r[9].ud[0] = sx(r[7].uw[0] + 0x450c);
-        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x4ebc)));
+        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CharaWeapons, weapons[10].weaponId, call.ram, r[7].uw[0] + 0x4ebc)));
         r[7].ud[0] = sd(r[8].ud[0]) < 257 ? 1 : 0;
         if (r[7].ud[0] == 0)
         {
@@ -6939,7 +6939,7 @@ namespace dc::game
             }
             if (r[5].ud[0] == 0)
                 goto L20f5b0;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[9].uw[0] + 0x9b2)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CharaWeapons, weapons[10].level, call.ram, r[9].uw[0] + 0x9b2)));
             word(call, r[5].uw[0] + 0xc) = r[3].uw[0];
         }
         else

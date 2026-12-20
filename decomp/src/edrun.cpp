@@ -8332,7 +8332,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         L193254:
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] + 0x5f2c) = f[20];
+            DC_MEMBER(CEditGround, clipDist, call.ram, r[1].uw[0] + 0x5f2c) = f[20];
         }
         r[2].ud[0] = 1;
         f[20] = word(call, call.sp());
@@ -8364,7 +8364,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[1].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(edEventInfo(call.ram).ground);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] + 0x95c) = r[3].uw[0];
+            DC_MEMBER(CEditGround, waterOff, call.ram, r[1].uw[0] + 0x95c) = r[3].uw[0];
         }
         r[2].ud[0] = 1;
     out:

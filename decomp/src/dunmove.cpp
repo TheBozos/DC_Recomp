@@ -1295,12 +1295,12 @@ namespace dc::game
                     r[3].ud[0] = sx(world().dunStatus);
                     r[2].ud[0] = 1;
                     r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                    word(call, r[1].uw[0] - 0x74f8) = r[2].uw[0];
+                    DC_MEMBER(CDngStatusData, word8B08, call.ram, r[1].uw[0] - 0x74f8) = r[2].uw[0];
                     goto L1db1204;
                 L1db11f4:
                     r[2].ud[0] = sx(world().dunStatus);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    word(call, r[1].uw[0] - 0x74f8) = 0;
+                    DC_MEMBER(CDngStatusData, word8B08, call.ram, r[1].uw[0] - 0x74f8) = 0;
                 L1db1204:
                     r[2].ud[0] = sx(world().dunStatus);
                     r[3].ud[0] = sx(r[2].uw[0] + 0x431c);
@@ -2909,7 +2909,7 @@ namespace dc::game
                                                         r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                                                         r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[5].uw[0]);
                                                         r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                                        half(call, r[1].uw[0] - 0x1b5c) = static_cast<uint16_t>(r[4].uw[0]);
+                                                        DC_MEMBER(MonsterSlot, half0D4, call.ram, r[1].uw[0] - 0x1b5c) = static_cast<uint16_t>(r[4].uw[0]);
                                                     }
                                                 }
                                                 r[1].ud[0] = sx((r[6].uw[0] + world().nowDngMap) + 0x10000u);
@@ -4222,7 +4222,7 @@ namespace dc::game
                                 else
                                 {
                                     r[3].ud[0] = sx((((((r[2].uw[0] << 3) - r[2].uw[0]) << 2) + r[2].uw[0]) << 4) + r[4].uw[0]);
-                                    r[16].ud[0] = sx(word(call, r[3].uw[0] + 0x49c));
+                                    r[16].ud[0] = sx(DC_MEMBER(CDungeonParts, mainFrame, call.ram, r[3].uw[0] + 0x49c));
                                 }
                                 r[5].ud[0] = sx(((r[4].uw[0] + r[6].uw[0]) + 0x1c58) + 0x7ff8);
                                 r[4].ud[0] = sx(world().dunNumber);
@@ -6360,7 +6360,7 @@ namespace dc::game
                                     r[2].ud[0] = sx(world().dunStatus);
                                     r[18].ud[0] = 1;
                                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                                    word(call, r[1].uw[0] - 0x74f8) = r[18].uw[0];
+                                    DC_MEMBER(CDngStatusData, word8B08, call.ram, r[1].uw[0] - 0x74f8) = r[18].uw[0];
                                     r[16] = {};
                                     r[17] = {};
                                     r[1].ud[0] = sx(world().nowDngMap + 0x10000u);
@@ -7667,7 +7667,7 @@ namespace dc::game
                                                 world().dunHudFlag4 = r[2].uw[0];
                                                 r[3].ud[0] = sx(world().dunStatus);
                                                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                                                word(call, r[1].uw[0] - 0x74f4) = r[2].uw[0];
+                                                DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = r[2].uw[0];
                                                 r[1].ud[0] = 0x1ea0000;
                                                 dngMessMan(call.ram).pending = 0;
                                                 r[2].ud[0] = sx(world().dunStatus);
@@ -7706,7 +7706,7 @@ namespace dc::game
                                                     r[3].ud[0] = sx(world().dunStatus);
                                                     r[2].ud[0] = 1;
                                                     r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                                                    word(call, r[1].uw[0] - 0x74f4) = r[2].uw[0];
+                                                    DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = r[2].uw[0];
                                                     r[1].ud[0] = 0x1dc0000;
                                                     btActStatus(call.ram).word6C = r[2].uw[0];
                                                     r[1].ud[0] = 0x1ea0000;
@@ -8040,7 +8040,7 @@ namespace dc::game
                                                     if (r[2].ud[0] == 0)
                                                     {
                                                         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                                                        word(call, r[1].uw[0] - 0x74f4) = 1;
+                                                        DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 1;
                                                         r[2].ud[0] = sx(w.dunMode);
                                                         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                                                         w.dunMode = r[2].uw[0];

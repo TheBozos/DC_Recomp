@@ -306,9 +306,9 @@ namespace dc::game
         r[2].ud[0] = arg(0x14c);
         r[3].ud[0] = sx((((r[2].uw[0] << 4) - r[2].uw[0]) << 2) + r[16].uw[0]);
         word(call, sp() + 0x110) = r[3].uw[0] + 0x38;
-        r[21].ud[0] = sx(word(call, r[3].uw[0] + 0x38));
+        r[21].ud[0] = sx(DC_MEMBER(CTextureBlock, vramStart, call.ram, r[3].uw[0] + 0x38));
         word(call, sp() + 0x120) = r[3].uw[0] + 0x3c;
-        r[22].ud[0] = sx(word(call, r[3].uw[0] + 0x3c));
+        r[22].ud[0] = sx(DC_MEMBER(CTextureBlock, vramEnd, call.ram, r[3].uw[0] + 0x3c));
         r[2].ud[0] = 0x13;
         if (!(r[18].ud[0] != r[2].ud[0] && r[18].ud[0] != 0 && (r[2].ud[0] = 1, r[18].ud[0] != r[2].ud[0])))
         {

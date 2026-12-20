@@ -1313,7 +1313,7 @@ namespace dc::game
                     {
                     L1841b8:
                         r[22].ud[0] = sx(r[18].uw[0] + (((r[2].uw[0] << 1) + r[2].uw[0]) << 6));
-                        r[6].ud[0] = sx(word(call, r[22].uw[0] + 0x10));
+                        r[6].ud[0] = sx(DC_FIELD(EditPartFunction, kind, call.ram, r[22].uw[0]));
                         r[3].ud[0] = 0x14;
                         if (r[6].ud[0] == r[3].ud[0])
                         {
@@ -1372,7 +1372,7 @@ namespace dc::game
                         {
                         L184288:
                             r[22].ud[0] = sx(r[18].uw[0] + (((r[2].uw[0] << 1) + r[2].uw[0]) << 6));
-                            r[6].ud[0] = sx(word(call, r[22].uw[0] + 0x10));
+                            r[6].ud[0] = sx(DC_FIELD(EditPartFunction, kind, call.ram, r[22].uw[0]));
                             r[3].ud[0] = 0x13;
                             if (r[6].ud[0] == r[3].ud[0])
                             {

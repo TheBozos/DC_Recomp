@@ -435,7 +435,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bb3a8:
         r[3].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x74f4) = 1;
+        DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 1;
         r[2].ud[0] = 0xffffffffbf800000ull;
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).projection = r[2].uw[0];
@@ -879,7 +879,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         call.open(0x10, saves);
         r[3].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x74f0) = 0xffffffff;
+        DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0) = 0xffffffff;
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d56980;
         if (call.callGuest(8, 0x1b20e0, 0x1bc53c)) // BtMapJumpLoad
@@ -982,7 +982,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bcf40:
         r[3].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x74f0) = r[2].uw[0];
+        DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0) = r[2].uw[0];
         r[4].ud[0] = 0x1b;
         if (call.callGuest(8, 0x15b6d0, 0x1bcf5c)) // SndSPSeLoad
             return;

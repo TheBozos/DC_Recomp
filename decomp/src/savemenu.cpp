@@ -1869,7 +1869,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x20));
+            r[2].ud[0] = sx(DC_FIELD(MemoryCardInfo, result, call.ram, r[16].uw[0]));
             if (sd(r[2].ud[0]) < 0)
             {
                 r[1].ud[0] = 0x1db0000;

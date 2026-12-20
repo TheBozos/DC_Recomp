@@ -6703,14 +6703,14 @@ namespace dc::game
             if (call.checkpoint(32, 0x13cdec))
                 return;
         }
-        word(call, r[16].uw[0] + 0x100) = bozo::fdiv(call.ctx, word(call, call.sp() + 0x90), bozo::ps2f::fromInt(r[4].uw[0]));
+        DC_FIELD(CCloth, anchorLocalX, call.ram, r[16].uw[0]) = bozo::fdiv(call.ctx, word(call, call.sp() + 0x90), bozo::ps2f::fromInt(r[4].uw[0]));
         f[0] = bozo::fdiv(call.ctx, word(call, call.sp() + 0x94), bozo::ps2f::fromInt(DC_FIELD(CCloth, rows, call.ram, r[16].uw[0])));
-        word(call, r[16].uw[0] + 0x104) = f[0];
+        DC_FIELD(CCloth, anchorLocalY, call.ram, r[16].uw[0]) = f[0];
         f[1] = bozo::ps2f::fromInt(DC_FIELD(CCloth, rows, call.ram, r[16].uw[0]));
         f[0] = bozo::fdiv(call.ctx, word(call, call.sp() + 0x98), f[1]);
-        word(call, r[16].uw[0] + 0x108) = f[0];
+        DC_FIELD(CCloth, anchorLocalZ, call.ram, r[16].uw[0]) = f[0];
         r[3].ud[0] = 0x3f800000;
-        word(call, r[16].uw[0] + 0x10c) = r[3].uw[0];
+        DC_FIELD(CCloth, anchorLocalW, call.ram, r[16].uw[0]) = r[3].uw[0];
         r[17] = {};
         goto L13d00c;
         for (;;)

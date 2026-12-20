@@ -258,7 +258,7 @@ namespace dc::game
                                     r[3].ud[0] = sx((r[18].uw[0] << 2) + r[18].uw[0]);
                                     r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]);
                                     r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                    word(call, r[1].uw[0] - 0x1b70) = r[17].uw[0];
+                                    DC_MEMBER(MonsterSlot, hitDmgVol, call.ram, r[1].uw[0] - 0x1b70) = r[17].uw[0];
                                 }
                             }
                             r[2].ud[0] = 0x3510;
@@ -322,9 +322,9 @@ namespace dc::game
                                         r[3].ud[0] = sx((r[18].uw[0] << 2) + r[18].uw[0]);
                                         r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]);
                                         r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x1bf4) + r[23].uw[0]);
+                                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, dropItem, call.ram, r[1].uw[0] - 0x1bf4) + r[23].uw[0]);
                                         r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                        word(call, r[1].uw[0] - 0x1bf4) = r[2].uw[0];
+                                        DC_MEMBER(MonsterSlot, dropItem, call.ram, r[1].uw[0] - 0x1bf4) = r[2].uw[0];
                                         r[1].ud[0] = 0x1ea0000;
                                         dngMessMan(call.ram).messageId = 0xb5;
                                         r[2].ud[0] = 0xb4;

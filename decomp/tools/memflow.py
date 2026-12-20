@@ -79,14 +79,76 @@ def conditional(body, k):
     return False
 
 
+def linear(src):
+    """An expression of registers, constants, +, - and << (`sx(((r[2].uw[0] << 2) + r[2].uw[0]) << 4) + r[17].uw[0])`)
+    as ({register: coefficient}, constant), or None for anything else."""
+    s = src.strip()
+    if s.startswith('sx(') and s.endswith(')'):
+        s = s[3:-1]
+    toks = re.findall(r'r\[\d+\]\.uw\[0\]|0x[0-9a-f]+u?|\d+u?|<<|[-+()]|\S', s)
+    pos = [0]
+
+    def peek():
+        return toks[pos[0]] if pos[0] < len(toks) else None
+
+    def atom():
+        t = peek()
+        pos[0] += 1
+        if t == '(':
+            v = expr()
+            if peek() != ')':
+                raise ValueError
+            pos[0] += 1
+            return v
+        if t and t.startswith('r['):
+            return ({int(t[2:t.index(']')]): 1}, 0)
+        if t and re.match(r'^(0x[0-9a-f]+|\d+)u?$', t):
+            return ({}, int(t.rstrip('u'), 0))
+        raise ValueError
+
+    def shift():
+        v = atom()
+        while peek() == '<<':
+            pos[0] += 1
+            c = atom()
+            if c[0]:
+                raise ValueError
+            v = ({r: k << c[1] for r, k in v[0].items()}, v[1] << c[1])
+        return v
+
+    def expr():
+        v = shift()
+        while peek() in ('+', '-'):
+            op = peek()
+            pos[0] += 1
+            w = shift()
+            sg = 1 if op == '+' else -1
+            regs = dict(v[0])
+            for r, k in w[0].items():
+                regs[r] = regs.get(r, 0) + sg * k
+            v = ({r: k for r, k in regs.items() if k}, v[1] + sg * w[1])
+        return v
+
+    try:
+        v = expr()
+    except (ValueError, IndexError):
+        return None
+    return v if pos[0] == len(toks) else None
+
+
 MISSES = {}  # (Type, offset) -> {access: [where]}: accesses through a typed register at no member's offset
 WHERE = ['']
 
 
 def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=None, acc=None, module=None, used=None,
-         byuse=None):
+         byuse=None, inner=None):
     """Rewrite one routine's lines (body) in place."""
     byuse = byuse or {}
+    inner = inner or {}
+    # a typed register plus an index times k (`this + i * 0x3510`): the register points into an array member of k-byte
+    # elements, at an element the text doesn't show (stride: register -> k); an untyped register that holds some value
+    # times k (mults), and one holding a known constant (kvals: `bozo::mult`'s other operand)
+    stride, mults, kvals = {}, {}, {}
     # the stack's words that hold a typed register's value (a spill, a local): offset -> (Type, offset). A routine
     # that passes a stack address on (`sx(call.sp() + 0x40)`) may have a callee write there: its words forget at calls
     slots = {}
@@ -108,11 +170,15 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             if code.strip()[:-1] in joins:
                 typed = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
                 shifted, arrays, slots = {}, {}, {}
+                stride, mults, kvals = {}, {}, {}
             continue
         if 'callGuest' in code or 'checkpoint' in code:
             typed = {r: v for r, v in typed.items() if r in memview.CALLEE_SAVED}
             shifted = {r: v for r, v in shifted.items() if r in memview.CALLEE_SAVED}
             arrays = {r: v for r, v in arrays.items() if r in memview.CALLEE_SAVED}
+            stride = {r: v for r, v in stride.items() if r in memview.CALLEE_SAVED}
+            mults = {r: v for r, v in mults.items() if r in memview.CALLEE_SAVED}
+            kvals = {r: v for r, v in kvals.items() if r in memview.CALLEE_SAVED}
             if taken:
                 slots = {}
 
@@ -125,6 +191,16 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             size, fields = types[T]
             o = int(m.group('o' + g) or '0', 16) * (-1 if m.group('s' + g) == '-' else 1)
             at = off + o
+            if r in stride:
+                # an element of an array member with k-byte elements, at an index the text doesn't show: the member
+                # of the element's type at the access's offset inside it
+                el = [(st, es, n_, E) for st, es, n_, E, _ in inner.get(T, ()) if es == stride[r] and st <= at < st + es * n_]
+                if len(el) != 1:
+                    counts['raw'] += 1
+                    return m.group(0)
+                st, es, n_, E = el[0]
+                T, off, at = E, None, (at - st) % es
+                size, fields = types[T]
             hit = fields.get(at)
             if hit is None or (size and at >= size):
                 counts['raw'] += 1
@@ -140,7 +216,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 w, signed = {'sbyte': 1, 'shalf': 2}[m.group('sx')], 'widen'
             reg = f'call.arg({m.group("a" + g)})' if m.group('a' + g) else f'r[{r}].uw[0]'
             f, fw = hit
-            if off == 0:
+            if off == 0 and r not in stride:
                 ref = f'DC_FIELD({T}, {f}, call.ram, {reg})'
             else:
                 ref = f'DC_MEMBER({T}, {f}, call.ram, {reg}{(" + 0x%x" % o if o > 0 else " - 0x%x" % -o) if o else ""})'
@@ -171,6 +247,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
         a = ASSIGN.match(code)
         new = None
         newshift = newarray = None
+        newstride = newmult = newk = newstride_copy = None
         if a:
             dst, src = int(a.group(1)), a.group(2).strip()
             sh = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] << (\d+)\)$', src)
@@ -205,6 +282,10 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             k2 = CONST.match(src)
             if c and int(c.group(1)) in typed:
                 new = typed[int(c.group(1))]
+                newstride_copy = stride.get(int(c.group(1)))
+            elif p and int(p.group(1)) in stride:
+                T, off = typed[int(p.group(1))]
+                new, newstride_copy = (T, off + int(p.group(2), 16)), stride[int(p.group(1))]
             elif p and int(p.group(1)) in typed:
                 T, off = typed[int(p.group(1))]
                 at = off + int(p.group(2), 16)
@@ -235,6 +316,35 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         new = (T, (x - base) % size)
                         count = next(c for b, c, s_, t_, a_ in objects if b == base and t_ == T)
                         newarray = size if count > 1 else None
+            newstride = newmult = newk = None
+            mm = re.match(r'^bozo::mult\(call\.ctx->hi, call\.ctx->lo, r\[(\d+)\]\.uw\[0\], r\[(\d+)\]\.uw\[0\]\)$', src)
+            kv = re.match(r'^(?:sx\()?(0x[0-9a-f]+|\d+)u?\)?$', src)
+            if kv:
+                newk = int(kv.group(1), 0)
+            elif mm:
+                x, y = int(mm.group(1)), int(mm.group(2))
+                for p_, q_ in ((x, y), (y, x)):
+                    if p_ in kvals and q_ not in typed:
+                        newmult = kvals[p_] * mults.get(q_, 1)
+                        break
+            elif new is None:
+                lin = linear(src)
+                if lin:
+                    regs, c0 = lin
+                    t_ = [x for x in regs if x in typed]
+                    idx = [x for x in regs if x not in typed]
+                    if not t_ and len(idx) == 1 and c0 == 0 and regs[idx[0]] > 1:
+                        newmult = regs[idx[0]] * mults.get(idx[0], 1)
+                    elif len(t_) == 1 and regs[t_[0]] == 1 and len(idx) == 1 and regs[idx[0]] > 0:
+                        T, off = typed[t_[0]]
+                        kk = regs[idx[0]] * mults.get(idx[0], 1)
+                        if t_[0] in stride:
+                            pass
+                        elif any(es == kk for _, es, _, _, _ in inner.get(T, ())):
+                            new, newstride = (T, off + c0), kk
+                    elif len(t_) == 1 and regs[t_[0]] == 1 and not idx and t_[0] in stride:
+                        T, off = typed[t_[0]]
+                        new, newstride = (T, off + c0), stride[t_[0]]
             if new is None and k in byuse:
                 new = (byuse[k], 0)
             if new is not None and conditional(body, k):
@@ -254,12 +364,24 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             typed.pop(r, None)
             shifted.pop(r, None)
             arrays.pop(r, None)
+            stride.pop(r, None)
+            mults.pop(r, None)
+            kvals.pop(r, None)
             if r in pinned and k != pinned[r]:
                 del pinned[r]
         if a and new is not None:
             typed[int(a.group(1))] = new
             if newarray:
                 arrays[int(a.group(1))] = newarray
+            if (newstride or newstride_copy) and not conditional(body, k):
+                stride[int(a.group(1))] = newstride or newstride_copy
+            elif newstride or newstride_copy:
+                del typed[int(a.group(1))]
+        if a and new is None and not conditional(body, k):
+            if newmult:
+                mults[int(a.group(1))] = newmult
+            if newk is not None:
+                kvals[int(a.group(1))] = newk
         if a and newshift is not None and not conditional(body, k):
             shifted[int(a.group(1))] = newshift
 
@@ -435,6 +557,7 @@ def main(args):
         return infer(args[1])
     text = open(memview.RECORDS, encoding='utf-8').read()
     types = memview.layouts()
+    inner = memview.arrays(types)
     objects, consts = instances(text)
     ptrs = json.load(open(args[args.index('--ptrs') + 1])) if '--ptrs' in args else {}
     ptrs = {f: memview.ALIAS.get(t, t) for f, t in ptrs.items() if memview.ALIAS.get(t, t) in types}
@@ -488,7 +611,7 @@ def main(args):
             module = 'main' if not mod.group(1) else mod.group(2)
             byuse = usetypes(body, names, kconst, types) if '--uses' in args else {}
             WHERE[0] = f'{os.path.basename(fn)}:{m.group(0)[:80]}'
-            flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees, acc, module, used, byuse)
+            flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees, acc, module, used, byuse, inner)
             lines[k:end] = body
         new = '\n'.join(lines)
         if new != src:

@@ -1111,7 +1111,7 @@ namespace dc::game
         r[2].ud[0] = 0x1ec7940;
         world().dunHitValues = r[2].uw[0];
         r[1].ud[0] = 0x1e00000;
-        mainMonstorUnit(call.ram).word48 = 0;
+        mainMonstorUnit(call.ram).baseModelCount = 0;
         r[1].ud[0] = 0x1e00000;
         mainMonstorUnit(call.ram).currentUnit = 0;
         r[5] = {};

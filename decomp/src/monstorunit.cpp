@@ -170,7 +170,7 @@ namespace dc::game
                     r[3].ud[0] = sx((r[2].uw[0] << 2) + r[2].uw[0]);
                     r[20].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
                     r[1].ud[0] = sx((r[20].uw[0] + r[21].uw[0]) + 0x20000u);
-                    r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+                    r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
                     r[2].ud[0] = sx(0xffffffff);
                     if (r[3].ud[0] != r[2].ud[0])
                         break;
@@ -393,14 +393,14 @@ namespace dc::game
     L1dff90:
         r[2] = r[23];
         r[21].ud[0] = sx(r[2].uw[0] + 0x15c);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x15c));
+        r[4].ud[0] = sx(DC_MEMBER(MonsterModel, chara.rootFrame, call.ram, r[2].uw[0] + 0x15c));
         r[5].ud[0] = sx(call.sp() + 0xe0);
         r[6].ud[0] = 1;
         r[7].ud[0] = 0x40;
         if (call.callGuest(8, 0x128b50, 0x1dffb0)) // C::SetAttr
             return;
     L1dffb0:
-        r[4].ud[0] = sx(word(call, r[21].uw[0]));
+        r[4].ud[0] = sx(DC_MEMBER(MonsterModel, chara.rootFrame, call.ram, r[21].uw[0]));
         r[5].ud[0] = 1;
         if (call.callGuest(8, 0x125ef0, 0x1dffc0)) // SetFrameAttr
             return;
@@ -707,7 +707,7 @@ namespace dc::game
                     r[4].ud[0] = sx((r[5].uw[0] + (r[5].uw[0] << 2)) << 4);
                     r[9].ud[0] = sx(r[4].uw[0] + r[21].uw[0]);
                     r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-                    r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+                    r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
                     r[8].ud[0] = 2;
                     if (r[5].ud[0] == r[8].ud[0])
                     {
@@ -879,7 +879,7 @@ namespace dc::game
             L1dd838:
                 r[4].ud[0] = sx((r[16].uw[0] << 2) + r[16].uw[0]);
                 r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+                r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
                 r[3].ud[0] = 2;
                 if (r[4].ud[0] == r[3].ud[0])
                 {
@@ -2068,7 +2068,7 @@ namespace dc::game
                         r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
                         r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
                         r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[21].uw[0]) + 0x20000u);
-                        r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+                        r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
                         r[3].ud[0] = sx(0xffffffff);
                         if (r[4].ud[0] == r[3].ud[0])
                         {
@@ -3051,7 +3051,7 @@ namespace dc::game
                     r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
                     r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    f[1] = word(call, r[1].uw[0] - 0x27c);
+                    f[1] = DC_MEMBER(MonsterModel, chara.shopTalkScale, call.ram, r[1].uw[0] - 0x27c);
                     f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x1c4), f[1]);
                     word(call, call.sp() + 0x1c4) = f[0];
                     f[12] = f[20];
@@ -3106,7 +3106,7 @@ namespace dc::game
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[2].uw[0]);
             r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            f[1] = word(call, r[1].uw[0] - 0x40);
+            f[1] = DC_MEMBER(MonsterModel, chara.motionFrame, call.ram, r[1].uw[0] - 0x40);
             {
                 const bool c = bozo::ps2f::lt(f[2], f[1]);
                 call.leaveCondition(c);
@@ -5480,7 +5480,7 @@ namespace dc::game
     L1e0300:
         r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
         r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+        r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] == r[2].ud[0])
         {
@@ -5884,7 +5884,7 @@ namespace dc::game
             r[1].ud[0] = r[1].ud[0] | 0xffb0;
             r[2].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] + 0x8f0) = r[2].uw[0];
+            DC_MEMBER(MonsterModel, chara.motionTypes, call.ram, r[1].uw[0] + 0x8f0) = r[2].uw[0];
             r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
             r[2].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[2].uw[0], r[4].uw[0]);
             r[2].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
@@ -6349,7 +6349,7 @@ namespace dc::game
             r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
             r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
             r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            word(call, r[1].uw[0] - 0x1c30) = 1;
+            DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30) = 1;
             r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
             r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
             r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
@@ -6730,7 +6730,7 @@ namespace dc::game
             r[17].ud[0] = sx((r[6].uw[0] + (r[6].uw[0] << 2)) << 4);
             r[5].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
             r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+            r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
             r[3].ud[0] = 2;
             if (r[4].ud[0] == r[3].ud[0])
             {
@@ -7106,7 +7106,7 @@ namespace dc::game
             r[16].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
             r[5].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
             r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+            r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
             r[3].ud[0] = 2;
             if (r[4].ud[0] == r[3].ud[0])
             {
@@ -7450,7 +7450,7 @@ namespace dc::game
             r[4].ud[0] = sx((r[16].uw[0] << 2) + r[16].uw[0]);
             r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[18].uw[0]);
             r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+            r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
             r[3].ud[0] = sx(0xffffffff);
             if (r[5].ud[0] != r[3].ud[0])
             {
@@ -9292,7 +9292,7 @@ namespace dc::game
         L1d7a50:
             r[5].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
             r[1].ud[0] = sx((((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[4].uw[0]) + 0x20000u);
-            r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+            r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
             r[3].ud[0] = sx(0xffffffff);
             if (r[5].ud[0] != r[3].ud[0])
             {
@@ -9327,7 +9327,7 @@ namespace dc::game
             r[3].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
             r[5].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]);
             r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
             r[2].ud[0] = 2;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -9470,7 +9470,7 @@ namespace dc::game
                             L1d80ec:
                                 r[3].ud[0] = sx((r[22].uw[0] << 2) + r[22].uw[0]);
                                 r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[17].uw[0]) + 0x20000u);
-                                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+                                r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
                                 r[2].ud[0] = sx(0xffffffff);
                                 if (r[3].ud[0] != r[2].ud[0])
                                 {
@@ -9519,7 +9519,7 @@ namespace dc::game
                                 L1d81a0:
                                     r[3].ud[0] = sx((r[22].uw[0] << 2) + r[22].uw[0]);
                                     r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[17].uw[0]) + 0x20000u);
-                                    r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+                                    r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
                                     r[2].ud[0] = sx(0xffffffff);
                                     if (r[3].ud[0] != r[2].ud[0])
                                     {
@@ -9990,7 +9990,7 @@ namespace dc::game
         r[3].ud[0] = 0x3510;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
         r[1].ud[0] = sx((r[3].uw[0] + r[18].uw[0]) + 0x20000u);
-        f[20] = word(call, r[1].uw[0] - 0x40);
+        f[20] = DC_MEMBER(MonsterModel, chara.motionFrame, call.ram, r[1].uw[0] - 0x40);
         f[21] = 0x42480000;
         f[22] = 0x43fa0000;
         r[4].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
@@ -10509,7 +10509,7 @@ namespace dc::game
             r[17].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
             r[5].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
             r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+            r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
             r[3].ud[0] = 2;
             if (r[4].ud[0] == r[3].ud[0])
             {
@@ -10973,7 +10973,7 @@ namespace dc::game
             r[4].ud[0] = sx((r[16].uw[0] << 2) + r[16].uw[0]);
             r[17].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
             r[1].ud[0] = sx((r[17].uw[0] + r[20].uw[0]) + 0x20000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+            r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
             r[3].ud[0] = 2;
             if (r[4].ud[0] == r[3].ud[0])
             {

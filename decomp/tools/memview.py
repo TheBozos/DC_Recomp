@@ -61,6 +61,20 @@ def layouts():
     return out
 
 
+def arrays(types):
+    """Type -> [(start, element size, count, element Type, member)]: a view's members that are arrays of another view's
+    objects (`MonsterModel units[16]; // + 0x1FCD0`)."""
+    text = open(RECORDS, encoding='utf-8').read()
+    out = {}
+    for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
+        for f in re.finditer(r'^\s+(\w+) (\w+)\[(\d+)\]; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
+            sub = types.get(f.group(1))
+            if sub and sub[0] and not f.group(1).startswith('uint'):
+                out.setdefault(m.group(1), []).append((int(f.group(4), 16), sub[0], int(f.group(3)), f.group(1),
+                                                       f.group(2)))
+    return out
+
+
 ROUTINE = re.compile(r'^\s*DC_(?:OVERLAY_)?ROUTINE\(')
 NAME = re.compile(r'"([^"]+)"')
 METHOD = re.compile(r'(\w+?)__(\d+)(.+)')

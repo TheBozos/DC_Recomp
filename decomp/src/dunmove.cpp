@@ -5657,7 +5657,7 @@ namespace dc::game
                         L1db5034:
                             r[5].ud[0] = sx(world().btUraDungeon);
                             r[1].ud[0] = 0x1e00000;
-                            mainMonstorUnit(call.ram).word48 = 0;
+                            mainMonstorUnit(call.ram).baseModelCount = 0;
                             r[1].ud[0] = 0x1e00000;
                             mainMonstorUnit(call.ram).currentUnit = 0;
                             r[6] = {};

@@ -112,7 +112,7 @@ namespace dc::game
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
             r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x274)); // the unit's frame
+            r[4].ud[0] = sx(DC_MEMBER(MonsterModel, chara.rootFrame, call.ram, r[1].uw[0] - 0x274)); // the unit's frame
             r[5] = r[16];
             if (call.callGuest(8, kSearchFrame, 0x1e3ae8))
                 return;

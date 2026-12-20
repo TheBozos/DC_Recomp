@@ -5191,25 +5191,6 @@ namespace dc::decomp
     inline LockOnReachTable &lockOnReachTable(uint8_t *ram) { return *Ptr<LockOnReachTable>{ram, kLockOnReachTable}; }
     // </view LockOnReachTable>
 
-    // <view MainMonstorUnit>
-    // The dungeon's monster units' table (MainMonstorUnit, a CMonstorUnit, 0x1DF87D0 in the dungeon overlay's .bss: 16 model allocator pointers at + 0, the units 0x510 bytes each; nowMonstorUnit; src/dunmain.cpp, src/dunmove.cpp): a typed view.
-    struct MainMonstorUnit
-    {
-        uint8_t gap000[0x48];
-        uint32_t word48; // + 0x48: used by GameInit, MoveChara (cleared with + 0x90 before CMonstorUnit::CleanViewMonstor)
-        uint8_t gap04C[0x44];
-        uint32_t currentUnit; // + 0x90: the current unit's index (cleared by GameInit and MoveChara)
-        uint32_t pendingEvent; // + 0x94: the battle event to run next (-1 none; copied into btEventInfo.nextEvent; set to -1 by GameInit and MoveChara)
-        uint8_t gap098[0x606B8];
-    };
-    static_assert(sizeof(MainMonstorUnit) == 0x60750);
-    static_assert(offsetof(MainMonstorUnit, word48) == 0x48);
-    static_assert(offsetof(MainMonstorUnit, currentUnit) == 0x90);
-    static_assert(offsetof(MainMonstorUnit, pendingEvent) == 0x94);
-    // the dungeon's monster units' table (nowMonstorUnit)
-    constexpr uint32_t kMainMonstorUnit = 0x1DF87D0;
-    inline MainMonstorUnit &mainMonstorUnit(uint8_t *ram) { return *Ptr<MainMonstorUnit>{ram, kMainMonstorUnit}; }
-    // </view MainMonstorUnit>
 
     // <view MapJumpName>
     // The edit map's last map jump name (mapjump_name, 0x1D19B30 in .bss; src/editmap.cpp): a typed view.
@@ -7802,8 +7783,25 @@ namespace dc::decomp
     static_assert(offsetof(CMenuItemStep, pendingSteps) == 0x28);
     // </view CMenuItemStep>
 
+    // A monster's model (0x3510 bytes: three characters; CMonstorUnit's base models and units): a typed view.
+    struct MonsterModel
+    {
+        CCharacter chara; // + 0x00: the model's character (CCharacter::InitializeTexAnime on it; CCharacter's vtable at its + 0xA0)
+        CCharacter parts[2]; // + 0x11B0: its sub-models
+    };
+    static_assert(sizeof(MonsterModel) == 0x3510);
+    static_assert(offsetof(MonsterModel, chara) == 0x0);
+    static_assert(offsetof(MonsterModel, parts) == 0x11B0);
+    // A monster unit's record (0x190 bytes; CMonstorUnit's slots, one per unit): a typed view.
+    struct MonsterSlot
+    {
+        uint32_t state; // + 0x00: -1 while the slot is free (SetupViewMonstor takes the first such), 1 once a unit is set up in it
+        uint8_t gap004[0x18C];
+    };
+    static_assert(sizeof(MonsterSlot) == 0x190);
+    static_assert(offsetof(MonsterSlot, state) == 0x0);
     // <view CMonstorUnit>
-    // The dungeon's monsters (CMonstorUnit: their base models and the 16 units on the floor, set up, moved, hit and drawn; one, MainMonstorUnit, reached through nowMonstorUnit; src/monstorunit.cpp): a typed view.
+    // The dungeon's monsters (CMonstorUnit, 0x60750 bytes: 16 model allocator pointers at + 0, their base models and the 16 units on the floor, set up, moved, hit and drawn; one, MainMonstorUnit, reached through nowMonstorUnit; src/monstorunit.cpp, dunmain.cpp, dunmove.cpp): a typed view.
     struct CMonstorUnit
     {
         uint8_t gap000[0x40];
@@ -7815,8 +7813,20 @@ namespace dc::decomp
         uint32_t currentUnit; // + 0x90: the unit Step, CheckDmg, the draws and the checks are working on (Step's loop index)
         uint32_t pendingEvent; // + 0x94: the battle event to run next (-1 none): set by the monster scripts' STATUS_SET_EVENT and RUN_SCRIPT, -1 by GameInit and MoveChara
         uint32_t stepHeld; // + 0x98: set by Step(1), which then skips the monsters' frame; the next Step(0) first runs a pass over the 16 units and clears it; DrawMonstor draws the units while it is set
+        uint8_t gap09C[0x4];
+        MonsterModel baseModels[9]; // + 0xA0: the base models (SetupBaseModel sets one up, CCharacter::InitializeTexAnime on its character; the units are copied from them)
+        uint8_t gap1DE30[0x5A0]; // 9 parameter copies of 0x9C bytes (a memcpy each), then a word per base model
+        MonsterSlot slots[16]; // + 0x1E3D0: the 16 units' records
+        MonsterModel units[16]; // + 0x1FCD0: the 16 units on the floor (CObject::operator= from a base model, then its character's members one by one)
+        uint8_t gap54DD0[0xB980]; // 16 records of 0x48 bytes (BtSetEventScript's), then the units' 0x510-byte records
     };
-    static_assert(sizeof(CMonstorUnit) == 0x9C);
+    static_assert(sizeof(CMonstorUnit) == 0x60750);
+    static_assert(offsetof(CMonstorUnit, baseModels) == 0xA0);
+    static_assert(offsetof(CMonstorUnit, slots) == 0x1E3D0);
+    static_assert(offsetof(CMonstorUnit, units) == 0x1FCD0);
+    // the dungeon's monster units' table (MainMonstorUnit, 0x1DF87D0 in the dungeon overlay's .bss; nowMonstorUnit)
+    constexpr uint32_t kMainMonstorUnit = 0x1DF87D0;
+    inline CMonstorUnit &mainMonstorUnit(uint8_t *ram) { return *Ptr<CMonstorUnit>{ram, kMainMonstorUnit}; }
     static_assert(offsetof(CMonstorUnit, frame) == 0x40);
     static_assert(offsetof(CMonstorUnit, uraDungeon) == 0x44);
     static_assert(offsetof(CMonstorUnit, baseModelCount) == 0x48);

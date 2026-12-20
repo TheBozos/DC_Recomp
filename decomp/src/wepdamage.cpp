@@ -149,7 +149,7 @@ namespace dc::game
         w.wepDamageFrame = static_cast<int32_t>(static_cast<uint32_t>(w.wepDamageFrame) + 1);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[21].uw[0]))));
         f[1] = bozo::fmul(call.ctx, gpWord(call, kTenth), bozo::ps2f::fromInt(r[2].uw[0]));
-        f[0] = DC_FIELD(WeaponHave, word10, call.ram, r[21].uw[0]);
+        f[0] = DC_FIELD(WeaponHave, whp, call.ram, r[21].uw[0]);
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
             call.leaveCondition(c);
@@ -459,7 +459,7 @@ namespace dc::game
         r[18].ud[0] = 0x80;
         if (sd(r[22].ud[0]) > 0)
         {
-            f[1] = DC_FIELD(WeaponHave, word10, call.ram, r[19].uw[0]);
+            f[1] = DC_FIELD(WeaponHave, whp, call.ram, r[19].uw[0]);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[19].uw[0]))));
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             const bool eq = bozo::ps2f::eq(f[1], f[0]);
@@ -718,7 +718,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half06, call.ram, world().nowWeaponHave)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, endurance, call.ram, world().nowWeaponHave)));
             f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7bec), bozo::ps2f::fromInt(r[2].uw[0]));
             r[2].ud[0] = 0x3fc00000;
             f[20] = word(call, r[18].uw[0] + 0x10);
@@ -812,7 +812,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x225aa0, 0x1b605c)) // SetWeaponAttachStatus
                     return;
             L1b605c:
-                DC_FIELD(WeaponHave, word10, call.ram, world().nowWeaponHave) = 0;
+                DC_FIELD(WeaponHave, whp, call.ram, world().nowWeaponHave) = 0;
                 word(call, r[18].uw[0] + 0x10) = 0;
                 r[2].ud[0] = 1;
                 goto L1b62d4;

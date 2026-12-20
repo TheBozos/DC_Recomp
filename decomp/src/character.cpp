@@ -1954,13 +1954,13 @@ namespace dc::game
         DC_FIELD(CNPCharacter, textureGroup, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CNPCharacter, word1468, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CNPCharacter, talkVariants, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CNPCharacter, word1470, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CNPCharacter, homeReady, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CNPCharacter, name, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[4] = r[16];
         if (call.callGuest(8, 0x156350, 0x156a44)) // CNPCharacter::ClearSeq
             return;
     L156a44:
-        DC_FIELD(CNPCharacter, word1440, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CNPCharacter, partsNo, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CNPCharacter, word1480, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CNPCharacter, stepHidden, call.ram, r[16].uw[0]) = 0;
         r[3].ud[0] = sx(0xffffffff);

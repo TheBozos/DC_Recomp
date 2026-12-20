@@ -1092,7 +1092,7 @@ namespace dc::game
                         bozo::div(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[2].uw[0]);
                         r[3].ud[0] = call.ctx->hi;
                         r[2].ud[0] = sx(r[6].uw[0] + (((r[3].uw[0] << 5) - r[3].uw[0]) << 3));
-                        r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                        r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0])));
                     }
                 L1f0e14:
                     r[2].ud[0] = 0x40c00000;
@@ -1623,7 +1623,7 @@ namespace dc::game
                         return;
                 L1e6d78:
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
-                    half(call, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_MEMBER(WeaponHave, weaponId, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
                     r[3].ud[0] = sx(r[2].uw[0] << 2);
                     r[2].ud[0] = sx(w.shopWeaponFlags);
@@ -1737,7 +1737,7 @@ namespace dc::game
             return;
     L1e6ffc:
         r[3].ud[0] = sx(w.shopHaveItems);
-        DC_FIELD(HaveItem, word00, call.ram, r[3].uw[0]) = 0;
+        DC_FIELD(HaveItem, source, call.ram, r[3].uw[0]) = 0;
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1e6fd0, 0x1e6fe4, 0x1e6ff0, 0x1e6ffc);
@@ -1817,7 +1817,7 @@ namespace dc::game
         {
         L1e789c:
             r[3].ud[0] = sx(r[18].uw[0] + (((r[5].uw[0] << 5) - r[5].uw[0]) << 3));
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[3].uw[0])));
             if (r[4].ud[0] != r[2].ud[0])
             {
                 r[3].ud[0] = sx(r[2].uw[0] + 0x1);
@@ -2672,7 +2672,7 @@ namespace dc::game
                             r[3].ud[0] = call.ctx->hi;
                             r[2].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);
                             r[20].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                            r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
+                            r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[20].uw[0])));
                             r[4].ud[0] = sx(call.sp() + 0x90);
                             r[5] = r[20];
                             r[6].ud[0] = 0xf8;
@@ -3133,7 +3133,7 @@ namespace dc::game
                                     if (r[2].ud[0] == 0)
                                     {
                                         r[2].ud[0] = 1;
-                                        DC_FIELD(HaveItem, word00, call.ram, r[3].uw[0]) = r[2].uw[0];
+                                        DC_FIELD(HaveItem, source, call.ram, r[3].uw[0]) = r[2].uw[0];
                                     }
                                     else
                                     {
@@ -3712,7 +3712,7 @@ namespace dc::game
                     r[3].ud[0] = call.ctx->hi;
                     r[2].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);
                     r[21].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0])));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[21].uw[0])));
                     if (call.callGuest(8, 0x1d0dd0, 0x1e9d68)) // GetCommonItemInfo
                         return;
                 L1e9d68:
@@ -3727,7 +3727,7 @@ namespace dc::game
                     if (sd(r[18].ud[0]) >= 0)
                     {
                         r[17].ud[0] = sx(r[18].uw[0] + 0x1f4);
-                        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x2)));
+                        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[21].uw[0] + 0x2)));
                         goto L1e9de4;
                     L1e9d98:
                         r[3].ud[0] = sx((w.shopParty + 0x504) + 0x7ff8);
@@ -4178,7 +4178,7 @@ namespace dc::game
                 }
             L1ea334:
                 r[2].ud[0] = sx(w.shopHaveItems);
-                DC_FIELD(HaveItem, word00, call.ram, r[2].uw[0]) = 0;
+                DC_FIELD(HaveItem, source, call.ram, r[2].uw[0]) = 0;
             L1ea33c:
                 r[3].ud[0] = sx(w.shopHaveItems);
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0])));
@@ -4587,7 +4587,7 @@ namespace dc::game
                     r[3].ud[0] = sx((r[3].uw[0] + r[2].uw[0]) + 0x450c);
                     r[2].ud[0] = sx(((r[10].uw[0] << 5) - r[10].uw[0]) << 3);
                     r[6].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[6].uw[0])));
                     r[5] = {};
                     if (call.callGuest(8, 0x1eb2d0, 0x1eb49c)) // CalItemMoney
                         return;
@@ -5567,7 +5567,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1e6fd0, 0x1ee12c)) // InitAllHaveData
             return;
     L1ee12c:
-        DC_FIELD(HaveItem, word00, call.ram, w.shopHaveItems) = 0;
+        DC_FIELD(HaveItem, source, call.ram, w.shopHaveItems) = 0;
         r[1].ud[0] = 0x1d90000;
         shopMenu(call.ram).cursor = 0;
         r[1].ud[0] = 0x1d90000;
@@ -5976,7 +5976,7 @@ namespace dc::game
             }
             r[22].ud[0] = sx(word(call, w.shopFlags + r[21].uw[0]));
             r[2].ud[0] = sx(w.shopHaveItems);
-            r[17].ud[0] = sx(DC_FIELD(HaveItem, word00, call.ram, r[2].uw[0]));
+            r[17].ud[0] = sx(DC_FIELD(HaveItem, source, call.ram, r[2].uw[0]));
             r[4].ud[0] = sx(call.sp() + 0x90);
             r[5] = {};
             r[6].ud[0] = 0x1f0;
@@ -6133,7 +6133,7 @@ namespace dc::game
         L1ee8f4:
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[23].uw[0])));
             half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-            DC_FIELD(HaveItem, word00, call.ram, w.shopHaveItems) = r[22].uw[0];
+            DC_FIELD(HaveItem, source, call.ram, w.shopHaveItems) = r[22].uw[0];
             word(call, w.shopFlags + r[21].uw[0]) = r[17].uw[0];
             r[3].ud[0] = sx(w.shopHaveItems);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0])));
@@ -6791,7 +6791,7 @@ namespace dc::game
                                             r[3].ud[0] = call.ctx->hi;
                                             r[2].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);
                                             r[20].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                                            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
+                                            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[20].uw[0])));
                                             r[19].ud[0] = sx(w.shopWeaponFlags);
                                         }
                                     L1ef014:
@@ -7208,7 +7208,7 @@ namespace dc::game
                                                         if (call.callGuest(8, 0x1033b0, 0x1ef668)) // memcpy
                                                             return;
                                                     L1ef668:
-                                                        half(call, r[19].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
+                                                        DC_MEMBER(WeaponHave, weaponId, call.ram, r[19].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
                                                         r[1].ud[0] = 0x1d90000;
                                                         r[2].ud[0] = sx(shopMenu(call.ram).heldGoods);
                                                         if (sd(r[2].ud[0]) >= 0)
@@ -7442,7 +7442,7 @@ namespace dc::game
                                                                                     r[2].ud[0] = 0x1d90000;
                                                                                     r[17].ud[0] = 0x1d900d8;
                                                                                     r[5].ud[0] = sx(w.shopHaveItems);
-                                                                                    r[20].ud[0] = sx(DC_FIELD(HaveItem, word00, call.ram, r[5].uw[0]));
+                                                                                    r[20].ud[0] = sx(DC_FIELD(HaveItem, source, call.ram, r[5].uw[0]));
                                                                                     r[2].ud[0] = sx(shopMenu(call.ram).sideColumn);
                                                                                     r[3].ud[0] = 1;
                                                                                     if (r[2].ud[0] != r[3].ud[0])
@@ -7535,7 +7535,7 @@ namespace dc::game
                                                                                         goto L1efee4;
                                                                                     }
                                                                                     r[2].ud[0] = sx(w.shopHaveItems);
-                                                                                    DC_FIELD(HaveItem, word00, call.ram, r[2].uw[0]) = r[18].uw[0];
+                                                                                    DC_FIELD(HaveItem, source, call.ram, r[2].uw[0]) = r[18].uw[0];
                                                                                     word(call, r[21].uw[0]) = r[20].uw[0];
                                                                                     r[3].ud[0] = sx(w.shopHaveItems);
                                                                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0])));
@@ -8184,7 +8184,7 @@ namespace dc::game
                                                                                     DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, r[2].uw[0] + 0x4340) = static_cast<uint8_t>(r[4].uw[0]);
                                                                                 }
                                                                                 r[2].ud[0] = sx(w.shopHaveItems);
-                                                                                DC_FIELD(HaveItem, word00, call.ram, r[2].uw[0]) = r[19].uw[0];
+                                                                                DC_FIELD(HaveItem, source, call.ram, r[2].uw[0]) = r[19].uw[0];
                                                                                 word(call, r[17].uw[0]) = r[16].uw[0];
                                                                                 goto L1f0488;
                                                                             }
@@ -8365,8 +8365,8 @@ namespace dc::game
                                                                                 r[3].ud[0] = call.ctx->hi;
                                                                                 r[2].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);
                                                                                 r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                                                                                r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-                                                                                r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2)));
+                                                                                r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0])));
+                                                                                r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[2].uw[0] + 0x2)));
                                                                                 goto L1f0704;
                                                                             }
                                                                             r[3].ud[0] = sx((w.shopParty + 0x504) + 0x7ff8);

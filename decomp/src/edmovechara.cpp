@@ -4885,7 +4885,7 @@ namespace dc::game
                 r[2].ud[0] = sx(DC_FIELD(CNPCharacter, on, call.ram, r[3].uw[0]));
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = sx(DC_FIELD(CNPCharacter, word1470, call.ram, r[3].uw[0]));
+                    r[2].ud[0] = sx(DC_FIELD(CNPCharacter, homeReady, call.ram, r[3].uw[0]));
                     if (r[2].ud[0] != 0)
                     {
                         r[4].ud[0] = 0 + 0x1;
@@ -4964,7 +4964,7 @@ namespace dc::game
                 r[3].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, on, call.ram, r[4].uw[0])) ? 1 : 0;
                 if (r[3].ud[0] != 0)
                 {
-                    r[3].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, word1470, call.ram, r[4].uw[0])) ? 1 : 0;
+                    r[3].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, homeReady, call.ram, r[4].uw[0])) ? 1 : 0;
                 }
                 r[3].ud[0] = r[3].ud[0] & 0xff;
                 if (r[3].ud[0] != 0)
@@ -5061,7 +5061,7 @@ namespace dc::game
                 r[2].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, on, call.ram, r[3].uw[0])) ? 1 : 0;
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, word1470, call.ram, r[3].uw[0])) ? 1 : 0;
+                    r[2].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, homeReady, call.ram, r[3].uw[0])) ? 1 : 0;
                 }
                 r[2].ud[0] = r[2].ud[0] & 0xff;
                 if (r[2].ud[0] != 0)

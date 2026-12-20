@@ -3542,7 +3542,7 @@ namespace dc::game
         if (r[1].ud[0] == 0)
         {
             DC_FIELD(CNPCharacter, on, call.ram, r[18].uw[0]) = r[3].uw[0];
-            DC_FIELD(CNPCharacter, word1470, call.ram, r[18].uw[0]) = r[3].uw[0];
+            DC_FIELD(CNPCharacter, homeReady, call.ram, r[18].uw[0]) = r[3].uw[0];
             DC_FIELD(CNPCharacter, talkVariants, call.ram, r[18].uw[0]) = 0;
             DC_FIELD(CNPCharacter, fade, call.ram, r[18].uw[0]) = 0x43000000;
             r[2].ud[0] = 0x270000;
@@ -3790,7 +3790,7 @@ namespace dc::game
                         return;
                 L186678:
                     r[3] = r[22];
-                    DC_FIELD(CNPCharacter, word1470, call.ram, r[3].uw[0]) = r[23].uw[0];
+                    DC_FIELD(CNPCharacter, homeReady, call.ram, r[3].uw[0]) = r[23].uw[0];
                 }
                 r[19].ud[0] = sx(r[19].uw[0] + 0x1);
             L186684:
@@ -4237,7 +4237,7 @@ namespace dc::game
                         return;
                 L186c88:
                     r[3] = r[22];
-                    DC_FIELD(CNPCharacter, word1470, call.ram, r[3].uw[0]) = r[21].uw[0];
+                    DC_FIELD(CNPCharacter, homeReady, call.ram, r[3].uw[0]) = r[21].uw[0];
                     DC_FIELD(CNPCharacter, motionNo, call.ram, r[3].uw[0]) = 0;
                     DC_FIELD(CNPCharacter, motionFlags, call.ram, r[3].uw[0]) = 0;
                     r[2].ud[0] = 0xffffffffbf800000ull;
@@ -5114,7 +5114,7 @@ namespace dc::game
                 r[3].ud[0] = sx(DC_FIELD(CNPCharacter, talkInfo, call.ram, r[4].uw[0]));
                 if (sd(r[3].ud[0]) < 0)
                     goto L186490;
-                DC_FIELD(CNPCharacter, word1440, call.ram, r[4].uw[0]) = r[5].uw[0];
+                DC_FIELD(CNPCharacter, partsNo, call.ram, r[4].uw[0]) = r[5].uw[0];
                 r[4] = r[19];
                 r[5].ud[0] = sx(DC_FIELD(VillagerInfo, partsNo, call.ram, r[17].uw[0]));
                 if (call.callGuest(8, 0x1a1880, 0x1863fc)) // CEditGround::GetPartsObject
@@ -5162,7 +5162,7 @@ namespace dc::game
                             L186490:
                                 r[4].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
                                 r[3].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 5) + r[21].uw[0]);
-                                DC_FIELD(CNPCharacter, word1440, call.ram, r[3].uw[0]) = r[5].uw[0];
+                                DC_FIELD(CNPCharacter, partsNo, call.ram, r[3].uw[0]) = r[5].uw[0];
                                 r[18].ud[0] = 1;
                             }
                         }
@@ -5171,7 +5171,7 @@ namespace dc::game
             L1864b0:
                 r[4].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
                 r[3].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 5) + r[21].uw[0]);
-                DC_FIELD(CNPCharacter, word1470, call.ram, r[3].uw[0]) = r[18].uw[0];
+                DC_FIELD(CNPCharacter, homeReady, call.ram, r[3].uw[0]) = r[18].uw[0];
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1864d0:

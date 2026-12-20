@@ -1532,7 +1532,7 @@ namespace dc::game
                     if (r[4].ud[0] == r[3].ud[0])
                     {
                         r[3].ud[0] = sx(r[22].uw[0] + (((r[21].uw[0] << 5) - r[21].uw[0]) << 3));
-                        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[3].uw[0])));
                         r[3].ud[0] = sd(r[9].ud[0]) < 257 ? 1 : 0;
                         if (r[3].ud[0] == 0)
                         {

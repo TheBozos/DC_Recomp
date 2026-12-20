@@ -228,7 +228,7 @@ namespace dc::game
                 return;
         searched:
             r[23] = r[2];
-            r[3].ud[0] = sx(DC_FIELD(CMapParts, word118, call.ram, r[20].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[20].uw[0]));
             r[2].ud[0] = 5;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -382,7 +382,7 @@ namespace dc::game
             r[3].ud[0] = arg(0xcc);
             if (r[4].ud[0] == r[3].ud[0])
             {
-                r[4].ud[0] = sx(DC_FIELD(CMapParts, word118, call.ram, r[20].uw[0]));
+                r[4].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[20].uw[0]));
                 if (r[22].ud[0] != 0)
                 {
                     r[3].ud[0] = 2;
@@ -2098,7 +2098,7 @@ namespace dc::game
             r[20].ud[0] = sx(DC_MEMBER(CMapParts, index, call.ram, r[2].uw[0] + 0x118));
             if (sd(r[20].ud[0]) >= 0)
             {
-                r[5].ud[0] = sx(DC_MEMBER(CMapParts, word118, call.ram, r[19].uw[0] + 0x118));
+                r[5].ud[0] = sx(DC_MEMBER(CMapParts, partsKind, call.ram, r[19].uw[0] + 0x118));
                 if (sd(r[5].ud[0]) > 0)
                 {
                     r[4] = {};
@@ -2457,7 +2457,7 @@ namespace dc::game
                 r[19].ud[0] = sx(DC_MEMBER(CMapParts, index, call.ram, r[3].uw[0] + 0x118));
                 if (sd(r[19].ud[0]) >= 0)
                 {
-                    r[5].ud[0] = sx(DC_MEMBER(CMapParts, word118, call.ram, r[18].uw[0] + 0x118));
+                    r[5].ud[0] = sx(DC_MEMBER(CMapParts, partsKind, call.ram, r[18].uw[0] + 0x118));
                     r[2].ud[0] = 3;
                     if (r[5].ud[0] != r[2].ud[0])
                     {

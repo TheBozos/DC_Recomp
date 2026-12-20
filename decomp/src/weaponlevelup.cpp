@@ -806,7 +806,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x22d0e0, 0x2379dc)) // MenuTextureReload
                     return;
             L2379dc:
-                r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, breakWeaponId, call.ram, r[19].uw[0])));
+                r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, breakRecord.weaponId, call.ram, r[19].uw[0])));
                 r[4].ud[0] = 0x5a;
                 r[5].ud[0] = 0x132;
                 r[6].ud[0] = 0xd0;
@@ -817,7 +817,7 @@ namespace dc::game
                     return;
             }
         L237a00:
-            r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, modelFrame, call.ram, r[19].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, model.rootFrame, call.ram, r[19].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, textureGroup, call.ram, r[19].uw[0])));
@@ -825,12 +825,12 @@ namespace dc::game
                     return;
             L237a18:
                 r[4].ud[0] = sx(r[19].uw[0] + 0x120);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CWeaponLevelUp, modelVtable, call.ram, r[19].uw[0]) + 0x8));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CWeaponLevelUp, model.vtable, call.ram, r[19].uw[0]) + 0x8));
                 if (call.callGuest(8, r[25].uw[0], 0x237a2c))
                     return;
             L237a2c:
                 r[4].ud[0] = sx(r[19].uw[0] + 0x120);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CWeaponLevelUp, modelVtable, call.ram, r[19].uw[0]) + 0xac));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CWeaponLevelUp, model.vtable, call.ram, r[19].uw[0]) + 0xac));
                 if (call.callGuest(8, r[25].uw[0], 0x237a40))
                     return;
             }
@@ -1065,13 +1065,13 @@ namespace dc::game
             if (call.callGuest(8, 0x103568, 0x236958)) // memset
                 return;
         L236958:
-            DC_FIELD(CWeaponLevelUp, breakItem, call.ram, r[20].uw[0]) = static_cast<uint16_t>(0x5a);
+            DC_FIELD(CWeaponLevelUp, breakRecord.itemId, call.ram, r[20].uw[0]) = static_cast<uint16_t>(0x5a);
             r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[20].uw[0]));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-            DC_FIELD(CWeaponLevelUp, breakWeaponId, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_FIELD(CWeaponLevelUp, breakRecord.weaponId, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[20].uw[0]));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x2)));
-            DC_FIELD(CWeaponLevelUp, breakLevel, call.ram, r[20].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_FIELD(CWeaponLevelUp, breakRecord.weaponLevel, call.ram, r[20].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             dword(call, call.sp() + 0x80) = dword(call, call.gpRelative(-0x7618));
             r[3].ud[0] = sx(DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[20].uw[0]));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x4)));
@@ -1161,7 +1161,7 @@ namespace dc::game
             if (call.callGuest(8, 0x103568, 0x236ab8)) // memset
                 return;
         L236ab8:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, breakWeaponId, call.ram, r[20].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, breakRecord.weaponId, call.ram, r[20].uw[0])));
             half(call, call.sp() + 0x62) = static_cast<uint16_t>(r[2].uw[0]);
             r[16] = {};
             goto L236b60;
@@ -1424,7 +1424,7 @@ namespace dc::game
         if (call.callGuest(8, 0x103568, 0x236224)) // memset
             return;
     L236224:
-        DC_FIELD(CWeaponLevelUp, modelFrame, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CWeaponLevelUp, model.rootFrame, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CWeaponLevelUp, loadBuffer, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CWeaponLevelUp, word12D0, call.ram, r[16].uw[0]) = 0;
@@ -1510,7 +1510,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1033b0, 0x236304)) // memcpy
                 return;
         L236304:
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weaponId, call.ram, r[20].uw[0])));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.weaponId, call.ram, r[20].uw[0])));
             if (call.callGuest(8, 0x1d0f50, 0x236310)) // GetWeaponData
                 return;
         L236310:
@@ -1522,7 +1522,7 @@ namespace dc::game
                 return;
         L236328:
             r[18].ud[0] = 1;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, statusFlags, call.ram, r[20].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.statusFlags, call.ram, r[20].uw[0])));
             r[18].ud[0] = r[18].ud[0] | r[2].ud[0];
             r[16] = {};
             goto L2363dc;
@@ -1582,48 +1582,48 @@ namespace dc::game
                 return;
         L2363f4:
             r[18] = r[2];
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, statusFlags, call.ram, r[20].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.statusFlags, call.ram, r[20].uw[0])));
             r[2].ud[0] = r[2].ud[0] | r[18].ud[0];
-            DC_FIELD(CWeaponLevelUp, statusFlags, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half04, call.ram, r[20].uw[0])));
+            DC_FIELD(CWeaponLevelUp, weapon.statusFlags, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.attack, call.ram, r[20].uw[0])));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x68)));
-            DC_FIELD(CWeaponLevelUp, half04, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half04, call.ram, r[20].uw[0])));
+            DC_FIELD(CWeaponLevelUp, weapon.attack, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.attack, call.ram, r[20].uw[0])));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x44)));
             r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
-                DC_FIELD(CWeaponLevelUp, half04, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(CWeaponLevelUp, weapon.attack, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half06, call.ram, r[20].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.endurance, call.ram, r[20].uw[0])));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x6a)));
-            DC_FIELD(CWeaponLevelUp, half06, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half06, call.ram, r[20].uw[0])));
+            DC_FIELD(CWeaponLevelUp, weapon.endurance, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.endurance, call.ram, r[20].uw[0])));
             r[1].ud[0] = sd(r[2].ud[0]) < 100 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
                 r[2].ud[0] = 0x63;
-                DC_FIELD(CWeaponLevelUp, half06, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(CWeaponLevelUp, weapon.endurance, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half08, call.ram, r[20].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.speed, call.ram, r[20].uw[0])));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x6c)));
-            DC_FIELD(CWeaponLevelUp, half08, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half08, call.ram, r[20].uw[0])));
+            DC_FIELD(CWeaponLevelUp, weapon.speed, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.speed, call.ram, r[20].uw[0])));
             r[1].ud[0] = sd(r[2].ud[0]) < 100 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
                 r[2].ud[0] = 0x63;
-                DC_FIELD(CWeaponLevelUp, half08, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(CWeaponLevelUp, weapon.speed, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half0A, call.ram, r[20].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.magic, call.ram, r[20].uw[0])));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x6e)));
-            DC_FIELD(CWeaponLevelUp, half0A, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half0A, call.ram, r[20].uw[0])));
+            DC_FIELD(CWeaponLevelUp, weapon.magic, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.magic, call.ram, r[20].uw[0])));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x46)));
             r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
-                DC_FIELD(CWeaponLevelUp, half0A, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(CWeaponLevelUp, weapon.magic, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[5] = {};
             goto L2364ec;
@@ -1681,12 +1681,12 @@ namespace dc::game
                 if (call.checkpoint(32, 0x236504))
                     return;
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half0C, call.ram, r[20].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.maxWhp, call.ram, r[20].uw[0])));
             r[2].ud[0] = sd(r[2].ud[0]) < 99 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = 0x63;
-                DC_FIELD(CWeaponLevelUp, half0C, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(CWeaponLevelUp, weapon.maxWhp, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[4].ud[0] = sx(r[20].uw[0] + 0x12ec);
             r[5] = {};
@@ -2323,25 +2323,25 @@ namespace dc::game
                                                         goto L237edc;
                                                     }
                                                     r[16].ud[0] = 0x190;
-                                                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weaponId, call.ram, r[17].uw[0])));
+                                                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.weaponId, call.ram, r[17].uw[0])));
                                                     if (call.callGuest(8, 0x1d0dd0, 0x237db0)) // GetCommonItemInfo
                                                         return;
                                                 L237db0:
                                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
                                                     word(call, call.sp() + 0x30) = r[2].uw[0] + 0x64;
-                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, level, call.ram, r[17].uw[0])));
+                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.level, call.ram, r[17].uw[0])));
                                                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                                                     word(call, call.sp() + 0x38) = r[2].uw[0];
                                                     goto L237edc;
                                                 }
                                                 r[16].ud[0] = 0x191;
-                                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, breakWeaponId, call.ram, r[17].uw[0])));
+                                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, breakRecord.weaponId, call.ram, r[17].uw[0])));
                                                 if (call.callGuest(8, 0x1d0dd0, 0x237de0)) // GetCommonItemInfo
                                                     return;
                                             L237de0:
                                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
                                                 word(call, call.sp() + 0x30) = r[2].uw[0] + 0x64;
-                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CWeaponLevelUp, breakLevel, call.ram, r[17].uw[0])));
+                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CWeaponLevelUp, breakRecord.weaponLevel, call.ram, r[17].uw[0])));
                                                 word(call, call.sp() + 0x38) = r[2].uw[0];
                                                 goto L237edc;
                                             }

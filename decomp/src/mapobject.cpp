@@ -145,7 +145,7 @@ namespace dc::game
         DC_FIELD(CMapParts, unitSize, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CMapParts, turns, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CMapParts, word114, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CMapParts, word118, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(CMapParts, partsKind, call.ram, r[16].uw[0]) = 0;
         r[3].ud[0] = sx(0xffffffff);
         DC_FIELD(CMapParts, areaNo, call.ram, r[16].uw[0]) = r[3].uw[0];
         DC_FIELD(CMapParts, partsNo, call.ram, r[16].uw[0]) = r[3].uw[0];

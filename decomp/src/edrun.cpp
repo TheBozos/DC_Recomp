@@ -2343,7 +2343,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[18].ud[0] == 0)
             {
                 r[2].ud[0] = sx(0xffffffff);
-                DC_FIELD(CNPCharacter, word1440, call.ram, r[17].uw[0]) = r[2].uw[0];
+                DC_FIELD(CNPCharacter, partsNo, call.ram, r[17].uw[0]) = r[2].uw[0];
                 DC_FIELD(CNPCharacter, talkInfo, call.ram, r[17].uw[0]) = r[2].uw[0];
             }
             else
@@ -2357,14 +2357,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x1033b0, 0x18ce5c)) // memcpy
                     return;
             L18ce5c:
-                DC_FIELD(CNPCharacter, word1440, call.ram, r[17].uw[0]) = word(call, r[18].uw[0] + 0x48);
+                DC_FIELD(CNPCharacter, partsNo, call.ram, r[17].uw[0]) = word(call, r[18].uw[0] + 0x48);
                 r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x44));
                 DC_FIELD(CNPCharacter, talkInfo, call.ram, r[17].uw[0]) = r[2].uw[0];
             }
             r[2].ud[0] = 1;
             DC_FIELD(CNPCharacter, shown, call.ram, r[17].uw[0]) = r[2].uw[0];
             DC_FIELD(CNPCharacter, on, call.ram, r[17].uw[0]) = r[2].uw[0];
-            DC_FIELD(CNPCharacter, word1470, call.ram, r[17].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, homeReady, call.ram, r[17].uw[0]) = r[2].uw[0];
             DC_FIELD(CNPCharacter, talkVariants, call.ram, r[17].uw[0]) = r[2].uw[0];
             DC_FIELD(CNPCharacter, fade, call.ram, r[17].uw[0]) = 0x43000000;
             r[2].ud[0] = 0x270000;
@@ -2494,7 +2494,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         L18d018:
             r[2].ud[0] = sx(0xffffffff);
-            DC_FIELD(CNPCharacter, word1440, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, partsNo, call.ram, r[16].uw[0]) = r[2].uw[0];
             DC_FIELD(CNPCharacter, talkInfo, call.ram, r[16].uw[0]) = r[2].uw[0];
             if (r[17].ud[0] != 0)
             {
@@ -2503,7 +2503,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
             DC_FIELD(CNPCharacter, shown, call.ram, r[16].uw[0]) = r[2].uw[0];
             DC_FIELD(CNPCharacter, on, call.ram, r[16].uw[0]) = r[2].uw[0];
-            DC_FIELD(CNPCharacter, word1470, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, homeReady, call.ram, r[16].uw[0]) = r[2].uw[0];
             DC_FIELD(CNPCharacter, talkVariants, call.ram, r[16].uw[0]) = 0;
             DC_FIELD(CNPCharacter, fade, call.ram, r[16].uw[0]) = 0x43000000;
             r[2].ud[0] = 0x270000;

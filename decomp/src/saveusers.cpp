@@ -10847,9 +10847,9 @@ namespace dc::game
         half(call, call.sp() + 0x11a) = static_cast<uint16_t>(r[2].uw[0]);
         f[0] = gpWord(call, -0x7624);
         word(call, call.sp() + 0x11c) = f[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half04, call.ram, r[16].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, attack, call.ram, r[16].uw[0])));
         half(call, call.sp() + 0x11c) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half0A, call.ram, r[16].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, magic, call.ram, r[16].uw[0])));
         half(call, call.sp() + 0x11e) = static_cast<uint16_t>(r[2].uw[0]);
         r[6] = {};
         goto L235158;
@@ -11040,19 +11040,19 @@ namespace dc::game
         if (call.callGuest(8, 0x1d0f50, 0x23533c)) // GetWeaponData
             return;
     L23533c:
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half06, call.ram, r[16].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, endurance, call.ram, r[16].uw[0])));
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
         {
-            DC_FIELD(WeaponHave, half06, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            DC_FIELD(WeaponHave, endurance, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half08, call.ram, r[16].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, speed, call.ram, r[16].uw[0])));
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
         {
-            DC_FIELD(WeaponHave, half08, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+            DC_FIELD(WeaponHave, speed, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[16].uw[0])));
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
@@ -11598,45 +11598,45 @@ namespace dc::game
             L235d68:
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0xa8)));
                 r[3].ud[0] = sx(r[2].uw[0] + 0x1);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half04, call.ram, r[21].uw[0])));
-                DC_FIELD(WeaponHave, half04, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[3].uw[0]);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half04, call.ram, r[21].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, attack, call.ram, r[21].uw[0])));
+                DC_FIELD(WeaponHave, attack, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[3].uw[0]);
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, attack, call.ram, r[21].uw[0])));
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x44)));
                 r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    DC_FIELD(WeaponHave, half04, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_FIELD(WeaponHave, attack, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0xaa)));
                 r[3].ud[0] = sx(r[2].uw[0] + 0x1);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half06, call.ram, r[21].uw[0])));
-                DC_FIELD(WeaponHave, half06, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half06, call.ram, r[21].uw[0])))) < 99 ? 1 : 0;
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, endurance, call.ram, r[21].uw[0])));
+                DC_FIELD(WeaponHave, endurance, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, endurance, call.ram, r[21].uw[0])))) < 99 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = 0x63;
-                    DC_FIELD(WeaponHave, half06, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_FIELD(WeaponHave, endurance, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0xac)));
                 r[3].ud[0] = sx(r[2].uw[0] + 0x1);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half08, call.ram, r[21].uw[0])));
-                DC_FIELD(WeaponHave, half08, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half08, call.ram, r[21].uw[0])))) < 99 ? 1 : 0;
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, speed, call.ram, r[21].uw[0])));
+                DC_FIELD(WeaponHave, speed, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, speed, call.ram, r[21].uw[0])))) < 99 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = 0x63;
-                    DC_FIELD(WeaponHave, half08, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_FIELD(WeaponHave, speed, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0xae)));
                 r[3].ud[0] = sx(r[2].uw[0] + 0x1);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half0A, call.ram, r[21].uw[0])));
-                DC_FIELD(WeaponHave, half0A, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half0A, call.ram, r[21].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, magic, call.ram, r[21].uw[0])));
+                DC_FIELD(WeaponHave, magic, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[3].uw[0]);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, magic, call.ram, r[21].uw[0])));
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x46)));
                 r[2].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
-                    DC_FIELD(WeaponHave, half0A, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_FIELD(WeaponHave, magic, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                 }
                 r[16] = {};
                 goto L235e60;

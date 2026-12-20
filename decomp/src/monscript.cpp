@@ -3171,7 +3171,7 @@ namespace dc::game
             r[7].ud[0] = sx(w.nowMonstorUnit);
             r[3].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
             r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[7].uw[0]) + 0x20000u);
-            r[2].ud[0] = sd(r[4].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0B4, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
+            r[2].ud[0] = sd(r[4].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x1e5800))

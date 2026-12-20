@@ -4204,7 +4204,7 @@ namespace dc::game
                         r[2].ud[0] = sx(0xffffffff);
                         if (r[18].ud[0] != r[2].ud[0])
                         {
-                            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x60));
+                            r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, word60, call.ram, r[3].uw[0] + 0x60));
                             if (r[18].ud[0] != r[2].ud[0])
                                 goto L1ccc8c;
                         }

@@ -1323,7 +1323,7 @@ namespace dc::game
         r[1].ud[0] = 0x1ea0000;
         f[20] = charaMain(call.ram).motionFrame;
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half04, call.ram, r[2].uw[0])));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, attack, call.ram, r[2].uw[0])));
         r[4].ud[0] = 8;
         if (call.callGuest(8, 0x1b1930, 0x2416c4)) // StatusErrCheck
             return;
@@ -3347,7 +3347,7 @@ namespace dc::game
         r[1].ud[0] = 0x1ea0000;
         f[20] = charaMain(call.ram).motionFrame;
         r[2].ud[0] = sx(world().nowWeaponHave);
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, half04, call.ram, r[2].uw[0])));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, attack, call.ram, r[2].uw[0])));
         r[4].ud[0] = 8;
         if (call.callGuest(8, 0x1b1930, 0x244160)) // StatusErrCheck
             return;

@@ -4319,7 +4319,7 @@ namespace dc::decomp
         uint32_t word10C; // + 0x10C: used by LoadPTS (a count from the PTS file's +0x74, of the 0xC0-byte entries at +0x110)
         uint32_t word110; // + 0x110: used by LoadPTS (a pointer from the PTS file's +0x70, to 0xC0-byte entries)
         uint32_t word114; // + 0x114: used by SetMapParts (a map record's +0x240)
-        uint32_t word118; // + 0x118: used by SetMapParts (a map record's +0x244; checked for 1 and 5)
+        uint32_t partsKind; // + 0x118: the part's kind (a map record's + 0x244, SetMapParts): CEditArea::CheckParts checks a kind 2 or 4 part's altitude (GetAlt_i) and a kind 5's extras (GetPartsExtra); SetMapParts treats 3 and 5 alike; the parts cursor and the map info read it
         uint32_t liftY; // + 0x11C: the raise DrawLOD draws it by (float bits; a map record's +0x264: above 1 a fixed lift, else the view depth / 1000 times this)
         uint32_t word120; // + 0x120: used by Initialize (-1.0 there)
         uint8_t gap124[0xC];
@@ -4361,7 +4361,7 @@ namespace dc::decomp
     static_assert(offsetof(CMapParts, word10C) == 0x10C);
     static_assert(offsetof(CMapParts, word110) == 0x110);
     static_assert(offsetof(CMapParts, word114) == 0x114);
-    static_assert(offsetof(CMapParts, word118) == 0x118);
+    static_assert(offsetof(CMapParts, partsKind) == 0x118);
     static_assert(offsetof(CMapParts, liftY) == 0x11C);
     static_assert(offsetof(CMapParts, word120) == 0x120);
     static_assert(offsetof(CMapParts, bboxMaxX) == 0x130);
@@ -7254,9 +7254,12 @@ namespace dc::decomp
     {
         uint16_t itemId; // + 0x00: the attachment's item number (int16; 0x5A: a broken weapon's record)
         uint16_t weaponId; // + 0x02: with item 0x5A, the broken weapon's kind (int16; ChargeShopKey, ItemShopKey2, DrawMenuVibeItem)
-        uint8_t gap004[0x1C];
+        uint8_t gap004[0x2];
+        uint8_t weaponLevel; // + 0x06: with item 0x5A, the broken weapon's level (a byte from its WEAPON_HAVE's + 2: SetStatusBreak; CWeaponLevelUp::DrawMes shows it)
+        uint8_t gap007[0x19];
     };
     static_assert(sizeof(AttachList) == 0x20);
+    static_assert(offsetof(AttachList, weaponLevel) == 0x6);
     static_assert(offsetof(AttachList, itemId) == 0x0);
     static_assert(offsetof(AttachList, weaponId) == 0x2);
     // </view AttachList>
@@ -7267,13 +7270,13 @@ namespace dc::decomp
     {
         uint16_t weaponId; // + 0x00: the weapon's kind (its item number; GetWeaponData's argument); CSHOT::draw picks the shot by it
         uint16_t level; // + 0x02: the weapon's level (int16): GetWeaponMaxExp adds the weapon data's + 0x32 once per level to its + 0x30 for the ABS needed (capped at 999); WeaponMenuSelect adds 1 at a level up
-        uint16_t half04; // + 0x04: used by BattleActionPlay_Jinn, BattleActionShotRuby, GoroKey_Play, ToanKey_Play (the first value SetLevelUpValue raises, capped by the weapon data's + 0x44)
-        uint16_t half06; // + 0x06: used by BattleSubWeaponDmg (scales the damage: 1.5 - it x a constant; the second value SetLevelUpValue raises, capped at 99)
-        uint16_t half08; // + 0x08: used by motionDrive (the third value SetLevelUpValue raises, capped at 99)
-        uint16_t half0A; // + 0x0A: used by BattleActionPlay_Ozumond, BattleActionShotRuby (the fourth value SetLevelUpValue raises, capped by the weapon data's + 0x46)
+        uint16_t attack; // + 0x04: the weapon's attack (int16; the first value SetLevelUpValue raises, capped by the weapon data's + 0x44; BattleActionPlay_Jinn, BattleActionShotRuby, GoroKey_Play, ToanKey_Play use it for the hit)
+        uint16_t endurance; // + 0x06: the weapon's endurance (int16; the second value SetLevelUpValue raises, capped at 99; BattleSubWeaponDmg scales the WHp a hit takes by 1.5 - it x a constant)
+        uint16_t speed; // + 0x08: the weapon's speed (int16; the third value SetLevelUpValue raises, capped at 99; motionDrive takes it / 30 as the attack motion's rate)
+        uint16_t magic; // + 0x0A: the weapon's magic (int16; the fourth value SetLevelUpValue raises, capped by the weapon data's + 0x46; BattleActionPlay_Ozumond, BattleActionShotRuby use it for the magic shot)
         uint16_t maxWhp; // + 0x0C: the maximum WHp (int16; 'now MaxWHp is %d': the gate's WHp up/down moves it by 3..5 within 1..99; SetWeaponBuildValue raises it to the weapon data's + 0x00; the WHp at + 0x10, a float, is kept at or below it)
         uint8_t gap00E[0x2];
-        uint32_t word10; // + 0x10: used by BattleSubWeaponDmg (cleared after the weapon list's copy)
+        uint32_t whp; // + 0x10: the weapon's WHp now (float bits; BattleSubWeaponDmg takes the hit's damage from it, maxWhp its ceiling; cleared after the weapon list's copy)
         uint16_t abs; // + 0x14: the ABS gathered (int16): at GetWeaponMaxExp or more NowWeaponStatusValue reports a level up; the gate's 'abs full' sets it to that maximum
         uint8_t element; // + 0x16: the weapon's element (a signed byte: GetWeaponElementAttr's argument; SetWeaponColor colours the weapon by it)
         uint8_t elementValues[5]; // + 0x17: the weapon's five element values (signed bytes; WepDataListToHaveCopy copies them from the weapon data's halves from + 0x12 and sets element to the largest's index; DrawWeaponElemTag draws them; WeaponLevelUpValueCalc and WeaponAllValueSet rewrite them)
@@ -7288,12 +7291,12 @@ namespace dc::decomp
     static_assert(sizeof(WeaponHave) == 0xF8);
     static_assert(offsetof(WeaponHave, weaponId) == 0x0);
     static_assert(offsetof(WeaponHave, level) == 0x2);
-    static_assert(offsetof(WeaponHave, half04) == 0x4);
-    static_assert(offsetof(WeaponHave, half06) == 0x6);
-    static_assert(offsetof(WeaponHave, half08) == 0x8);
-    static_assert(offsetof(WeaponHave, half0A) == 0xA);
+    static_assert(offsetof(WeaponHave, attack) == 0x4);
+    static_assert(offsetof(WeaponHave, endurance) == 0x6);
+    static_assert(offsetof(WeaponHave, speed) == 0x8);
+    static_assert(offsetof(WeaponHave, magic) == 0xA);
     static_assert(offsetof(WeaponHave, maxWhp) == 0xC);
-    static_assert(offsetof(WeaponHave, word10) == 0x10);
+    static_assert(offsetof(WeaponHave, whp) == 0x10);
     static_assert(offsetof(WeaponHave, abs) == 0x14);
     static_assert(offsetof(WeaponHave, element) == 0x16);
     static_assert(offsetof(WeaponHave, elementValues) == 0x17);
@@ -8264,7 +8267,7 @@ namespace dc::decomp
         uint32_t timer0C; // + 0x0C: a countdown (CheckDmg takes one off each frame while > 0, sets it to 180, clears it): while it runs CheckDmg tints the unit (47, 0.5, 63.75 into + 0x150)
         uint32_t bin2; // + 0x10: set by _SET_BIN2 and AllBin2
         uint32_t timer14; // + 0x14: a value CheckDmg sets to 0 or 180: while > 0 CheckDmg tints the unit (25, 37.5, 63.75 into + 0x150), and _SET_MOTION and _SET_MOVE take another path
-        uint32_t word18; // + 0x18: a float CheckViewLevel compares the view distance with
+        uint32_t viewDistance; // + 0x18: a float CheckViewLevel compares the view distance with
         uint32_t baseModel; // + 0x1C: the base model the unit was set up from (SetupViewMonstor's first int)
         uint32_t maxLife; // + 0x20: the life at full (SetupViewMonstor; _STATUS_GET_LIFE_RATE divides the life by it)
         uint32_t life; // + 0x24: the life left (SetupViewMonstor; CheckDmg takes damage off it; _STATUS_SET_LIFE sets it from a rate of maxLife)
@@ -8300,7 +8303,7 @@ namespace dc::decomp
         uint16_t shot; // + 0xAC: the first shot (SetupViewMonstor; _SET_SHOT reads it)
         uint16_t shot2; // + 0xAE: the second shot (SetupViewMonstor; _SET_SHOT2 reads it)
         uint32_t points; // + 0xB0: from the parameters (SetupViewMonstor): Step turns it into the points a kill gives the weapon (doubled on the back dungeon)
-        uint16_t half0B4; // + 0xB4: a count SetupViewMonstor builds (from 0, one up per part); _SET_MOTION_CHANGE_STEP and Step loop below it
+        uint16_t partCount; // + 0xB4: a count SetupViewMonstor builds (from 0, one up per part); _SET_MOTION_CHANGE_STEP and Step loop below it
         uint8_t gap0B6[0x2];
         uint32_t height; // + 0xB8: the height (float bits; Step sets it, _STATUS_GET_HEIGHT returns it)
         uint32_t groundY; // + 0xBC: the ground's y under the unit (float bits; Step, with height the unit's y above it); CheckDmg passes it to CHitMark::Set
@@ -8308,9 +8311,9 @@ namespace dc::decomp
         uint32_t dmgId; // + 0xC4: the last damage's id (CheckDmg sets it, _STATUS_GET_DMG_ID returns it)
         uint32_t wordC8; // + 0xC8: set by CheckDmg (5 and other values) as it takes a hit
         uint32_t shadowLen; // + 0xCC: the shadow length (float bits; _STATUS_SET_SHADOW_LEN; DrawShadowMonstor reads it)
-        uint16_t half0D0; // + 0xD0: PalletStep copies shadowFlag into it, 0 while the alpha at + 0x120 is 32 or less; DrawShadowMonstor draws the shadow while it is set
+        uint16_t shadowOn; // + 0xD0: PalletStep copies shadowFlag into it, 0 while the alpha at + 0x120 is 32 or less; DrawShadowMonstor draws the shadow while it is set
         uint16_t shadowFlag; // + 0xD2: the shadow flag (_SET_SHADOW_FLAG; PalletStep reads it)
-        uint16_t half0D4; // + 0xD4: -1 from SetupViewMonstor, 0 for a mimic (the parameters' 8); MoveChara sets it to 1 when the unit's treasure box is opened; Step, the draws, MoveCheck and SetBattleStyle test it
+        uint16_t mimicState; // + 0xD4: -1 from SetupViewMonstor, 0 for a mimic (the parameters' 8); MoveChara sets it to 1 when the unit's treasure box is opened; Step, the draws, MoveCheck and SetBattleStyle test it
         uint16_t gravity; // + 0xD6: the gravity setting (_SET_GRAVITY; Step reads it)
         uint16_t stealItem; // + 0xD8: the item a hit can steal (from the parameters; -1 none): CheckDmg's 10% roll checks it with CheckItemGet, sets it with CStealItem::Set, then clears it to -1
         uint16_t half0DA; // + 0xDA: from the parameters (SetupViewMonstor): Step rolls for + 0xE0's item while it is set
@@ -8319,7 +8322,7 @@ namespace dc::decomp
         uint16_t item0E0; // + 0xE0: from the parameters (SetupViewMonstor; -1 none): Step's 10% roll copies it to + 0xA0
         uint8_t gap0E2[0x2];
         uint32_t wordE4; // + 0xE4: read by _STATUS_SET_MUTEKI, cleared by CheckDmg
-        uint32_t wordE8; // + 0xE8: set by CheckViewLevel; DrawMonstorCursor tests it
+        uint32_t woken; // + 0xE8: set to 1, with state 1, when CheckViewLevel wakes a waiting unit (state 2, life above 0) that comes into view; DrawMonstorCursor draws the lock-on cursor's model for the units where it is set
         uint16_t nextMotion; // + 0xEC: the motion Step sets on the unit's character (motionNo) when + 0xEE is 2
         uint16_t nextMotionFlags; // + 0xEE: Step clears its bit 4 and, when it is 2, sets nextMotion with these flags (motionFlags)
         uint32_t nextMotionOverride; // + 0xF0: with nextMotion: Step sets the character's motionOverride to it when it is not negative (float bits)
@@ -8385,7 +8388,7 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, timer08) == 0x8);
     static_assert(offsetof(MonsterSlot, timer0C) == 0xC);
     static_assert(offsetof(MonsterSlot, timer14) == 0x14);
-    static_assert(offsetof(MonsterSlot, word18) == 0x18);
+    static_assert(offsetof(MonsterSlot, viewDistance) == 0x18);
     static_assert(offsetof(MonsterSlot, baseModel) == 0x1C);
     static_assert(offsetof(MonsterSlot, half028) == 0x28);
     static_assert(offsetof(MonsterSlot, dropAmount) == 0x34);
@@ -8403,19 +8406,19 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, half092) == 0x92);
     static_assert(offsetof(MonsterSlot, dropItem2) == 0xA0);
     static_assert(offsetof(MonsterSlot, points) == 0xB0);
-    static_assert(offsetof(MonsterSlot, half0B4) == 0xB4);
+    static_assert(offsetof(MonsterSlot, partCount) == 0xB4);
     static_assert(offsetof(MonsterSlot, groundY) == 0xBC);
     static_assert(offsetof(MonsterSlot, hitDmgVol) == 0xC0);
     static_assert(offsetof(MonsterSlot, wordC8) == 0xC8);
-    static_assert(offsetof(MonsterSlot, half0D0) == 0xD0);
-    static_assert(offsetof(MonsterSlot, half0D4) == 0xD4);
+    static_assert(offsetof(MonsterSlot, shadowOn) == 0xD0);
+    static_assert(offsetof(MonsterSlot, mimicState) == 0xD4);
     static_assert(offsetof(MonsterSlot, stealItem) == 0xD8);
     static_assert(offsetof(MonsterSlot, half0DA) == 0xDA);
     static_assert(offsetof(MonsterSlot, half0DC) == 0xDC);
     static_assert(offsetof(MonsterSlot, half0DE) == 0xDE);
     static_assert(offsetof(MonsterSlot, item0E0) == 0xE0);
     static_assert(offsetof(MonsterSlot, wordE4) == 0xE4);
-    static_assert(offsetof(MonsterSlot, wordE8) == 0xE8);
+    static_assert(offsetof(MonsterSlot, woken) == 0xE8);
     static_assert(offsetof(MonsterSlot, nextMotion) == 0xEC);
     static_assert(offsetof(MonsterSlot, nextMotionFlags) == 0xEE);
     static_assert(offsetof(MonsterSlot, nextMotionOverride) == 0xF0);
@@ -8698,13 +8701,13 @@ namespace dc::decomp
         uint32_t seqNow; // + 0x11B4: the sequence playing (0..7 in the ring from + 0x11C0; NextSeq moves it on while it differs from seqNext)
         uint32_t seqNext; // + 0x11B8: the ring's next free sequence (0..7; GetNextSeq hands it out and moves it on)
         uint8_t gap11BC[0x284];
-        uint32_t word1440; // + 0x1440: used by Initialize (cleared); the town sets it from its character entry's + 0x48 (editinit)
+        uint32_t partsNo; // + 0x1440: the map part the villager belongs to (its VillagerInfo's partsNo, copied by EdLoadVillager's callers and EdInitVillagerOnOff; -1 with no info; cleared by Initialize)
         uint32_t talkInfo; // + 0x1444: the villager's own talk info id: EdTalkModeInit returns 0 (no talk) when it is below 0 and uses it when its info argument is below 0
         uint8_t name; // + 0x1448: the villager's name (a string, EdLoadVillager copies it; its first byte cleared by Initialize)
         uint8_t gap1449[0x1F];
         uint32_t word1468; // + 0x1468: used by Initialize (cleared)
         uint32_t on; // + 0x146C: set while the villager is in use: Step, Draw, DrawShadow, PickUpPoly and the town skip it while clear
-        uint32_t word1470; // + 0x1470: used by Initialize (cleared); the town draws and steps a villager only with it and on above 0
+        uint32_t homeReady; // + 0x1470: whether the villager's part is in the town and ready (EdInitVillagerOnOff: 1 when the part is placed and its entry is set, or its completion event is done; edrun sets 1 on loading); the town draws and steps a villager only while it is above 0
         uint32_t shown; // + 0x1474: set: Step fades the villager in (else out), steps its motion and its shadow is drawn
         uint32_t stepHidden; // + 0x1478: set: Step steps the motion even while the villager is not shown
         uint32_t talkVariants; // + 0x147C: set: talking to the villager picks one of 3 variants of its talk by rand (edevent)
@@ -8730,12 +8733,12 @@ namespace dc::decomp
     static_assert(offsetof(CNPCharacter, seqOn) == 0x11B0);
     static_assert(offsetof(CNPCharacter, seqNow) == 0x11B4);
     static_assert(offsetof(CNPCharacter, seqNext) == 0x11B8);
-    static_assert(offsetof(CNPCharacter, word1440) == 0x1440);
+    static_assert(offsetof(CNPCharacter, partsNo) == 0x1440);
     static_assert(offsetof(CNPCharacter, talkInfo) == 0x1444);
     static_assert(offsetof(CNPCharacter, name) == 0x1448);
     static_assert(offsetof(CNPCharacter, word1468) == 0x1468);
     static_assert(offsetof(CNPCharacter, on) == 0x146C);
-    static_assert(offsetof(CNPCharacter, word1470) == 0x1470);
+    static_assert(offsetof(CNPCharacter, homeReady) == 0x1470);
     static_assert(offsetof(CNPCharacter, shown) == 0x1474);
     static_assert(offsetof(CNPCharacter, stepHidden) == 0x1478);
     static_assert(offsetof(CNPCharacter, talkVariants) == 0x147C);
@@ -9415,25 +9418,10 @@ namespace dc::decomp
     // The weapon menu's level-up effect (CWeaponLevelUp: a working copy of the weapon (its WEAPON_HAVE, 0xF8 bytes) at + 0, a status break's 0x20-byte attachment record at + 0xF8, the effect's model (a CCharacter) at + 0x120, then the kind, scene, timer and BGM fade; level-up, status break, build-up, recover and cure effects; src/weaponlevelup.cpp): a typed view.
     struct CWeaponLevelUp
     {
-        uint16_t weaponId; // + 0x00: the copied weapon's kind (half; the WEAPON_HAVE's first half: GetWeaponData's argument; DrawMes shows its item info)
-        uint16_t level; // + 0x02: the copied weapon's level (half; DrawMes shows it + 1)
-        uint16_t half04; // + 0x04: used by SetLevelUpValue (the copy's + 4: the attachments' first value added, capped by the weapon data's + 0x44)
-        uint16_t half06; // + 0x06: used by SetLevelUpValue (the copy's + 6: the attachments' second value added, capped at 99)
-        uint16_t half08; // + 0x08: used by SetLevelUpValue (the copy's + 8: the attachments' third value added, capped at 99)
-        uint16_t half0A; // + 0x0A: used by SetLevelUpValue (the copy's + 0xA: the attachments' fourth value added, capped by the weapon data's + 0x46)
-        uint16_t half0C; // + 0x0C: used by SetLevelUpValue (the copy's + 0xC, capped at 99)
-        uint8_t gap00E[0xE0];
-        uint16_t statusFlags; // + 0xEE: the copied weapon's status bits (half; SetLevelUpValue ORs in its attachments' bits through CheckWeaponOptionStatus)
-        uint8_t gap0F0[0x8];
-        uint16_t breakItem; // + 0xF8: the status break's record's item (half; SetStatusBreak sets 0x5A); the 0x20 bytes from here go to the board (GetBoardSpace)
-        uint16_t breakWeaponId; // + 0xFA: the broken weapon's kind (half; the WEAPON_HAVE's first half; Draw draws its icon, DrawMes its item info)
-        uint8_t gap0FC[0x2];
-        uint8_t breakLevel; // + 0xFE: the broken weapon's level (a byte from the WEAPON_HAVE's + 2; DrawMes shows it)
-        uint8_t gap0FF[0xC1];
-        uint32_t modelVtable; // + 0x1C0: the effect model's (the CCharacter at + 0x120) vtable pointer: Draw calls its + 8 and + 0xAC entries
-        uint8_t gap1C4[0x18];
-        uint32_t modelFrame; // + 0x1DC: the effect model's root frame (its CCharacter + 0xBC; 0 = no model: Draw skips it; cleared by Initialize)
-        uint8_t gap1E0[0x10F0];
+        WeaponHave weapon; // + 0x00: the working copy of the weapon (SetLevelUpValue copies weaponHave's 0xF8 bytes in, raises its values by the attachments' and copies it back out; DrawMes shows its kind and level)
+        AttachList breakRecord; // + 0xF8: a status break's attachment record (SetStatusBreak sets item 0x5A, the broken weapon's kind and level; its 0x20 bytes go to the board, GetBoardSpace; Draw draws the kind's icon)
+        uint8_t gap118[0x8];
+        CCharacter model; // + 0x120: the effect's model (Draw calls its vtable's + 8 and + 0xAC entries; no root frame: Draw skips it; Initialize clears the frame)
         uint32_t word12D0; // + 0x12D0: used by Initialize (cleared)
         uint32_t weaponHave; // + 0x12D4: the weapon worked on (WEAPON_HAVE *): copied in (0xF8 bytes) and back out by SetLevelUpValue; its values raised by SetLevelUpWeaponData
         uint32_t word12D8; // + 0x12D8: used by SetBuildUp, SetLevelUpValue, SetStatusBreak, WepRecover (their third argument kept)
@@ -9461,20 +9449,10 @@ namespace dc::decomp
         uint8_t gap131E[0xA];
         uint32_t loadBuffer; // + 0x1328: the effect files' load address (CMenuEffectDataLoad's argument, aligned, moved past each file it loads)
     };
+    static_assert(offsetof(CWeaponLevelUp, weapon) == 0x0);
+    static_assert(offsetof(CWeaponLevelUp, breakRecord) == 0xF8);
+    static_assert(offsetof(CWeaponLevelUp, model) == 0x120);
     static_assert(sizeof(CWeaponLevelUp) == 0x132C);
-    static_assert(offsetof(CWeaponLevelUp, weaponId) == 0x0);
-    static_assert(offsetof(CWeaponLevelUp, level) == 0x2);
-    static_assert(offsetof(CWeaponLevelUp, half04) == 0x4);
-    static_assert(offsetof(CWeaponLevelUp, half06) == 0x6);
-    static_assert(offsetof(CWeaponLevelUp, half08) == 0x8);
-    static_assert(offsetof(CWeaponLevelUp, half0A) == 0xA);
-    static_assert(offsetof(CWeaponLevelUp, half0C) == 0xC);
-    static_assert(offsetof(CWeaponLevelUp, statusFlags) == 0xEE);
-    static_assert(offsetof(CWeaponLevelUp, breakItem) == 0xF8);
-    static_assert(offsetof(CWeaponLevelUp, breakWeaponId) == 0xFA);
-    static_assert(offsetof(CWeaponLevelUp, breakLevel) == 0xFE);
-    static_assert(offsetof(CWeaponLevelUp, modelVtable) == 0x1C0);
-    static_assert(offsetof(CWeaponLevelUp, modelFrame) == 0x1DC);
     static_assert(offsetof(CWeaponLevelUp, word12D0) == 0x12D0);
     static_assert(offsetof(CWeaponLevelUp, weaponHave) == 0x12D4);
     static_assert(offsetof(CWeaponLevelUp, word12D8) == 0x12D8);
@@ -9671,17 +9649,17 @@ namespace dc::decomp
     // the entry held in a menu (IHAVEITEM, 0x14 bytes: InitHaveData clears it): the item, its count and where it came from; here the Atla menu's personal board's (0x1DA8114: the board at 0x1DA80E4's + 0x30)
     struct HaveItem
     {
-        uint32_t word00; // + 0x00: used by the Atla menu (AtoraBoardKey, AtoraTipKey: 0 taken from the board, 1 from the tips list; AtoraMenuTipCancel gives the entry back by it; AtoraTipInfoInit clears it), the shop (ChargeSelectKey, ChargeShopKey, InitAllHaveData, InitItemShop2, ItemShopKey2, ItemShopSelectKey2: cleared, or swapped with a shop flag), ItemMenuMainKey (cleared)
+        uint32_t source; // + 0x00: where the held entry came from: 0 the board, 1 the Atla menu's tips list (AtoraMenuTipCancel gives it back there), 4 or 5 in the item menu (5 from ItemTrushKey); the shops clear it or swap it with a shop flag
         uint32_t kind; // + 0x04: the held entry's kind: 0 an item, 1 a weapon, 2 an attachment (the personal board's pushes; PersonalBoardItemCancel gives it back by it); the shop's bag tab; 9 in the weapon menu's attachments
-        uint32_t word08; // + 0x08: used by AtoraTipInfoInit (-1), AtoraBoardKey (the menu's part), AtoraMenuTipCancel (the menu's part set back from it)
+        uint32_t menuPart; // + 0x08: the Atla menu's part the entry was taken in (AtoraBoardKey sets it; AtoraMenuTipCancel sets the menu back to it; -1 from AtoraTipInfoInit)
         uint32_t fromSlot; // + 0x0C: the slot the held entry was taken from (the board's, the bag's or the tips list's cursor; -1 from AtoraTipInfoInit)
         uint16_t itemId; // + 0x10: the held item's number (int16; -1 none; in the Atla menu the held tip)
         uint16_t count; // + 0x12: the held item's count (int16; swapped with the pack's counts at its + 0xDC)
     };
     static_assert(sizeof(HaveItem) == 0x14);
-    static_assert(offsetof(HaveItem, word00) == 0x0);
+    static_assert(offsetof(HaveItem, source) == 0x0);
     static_assert(offsetof(HaveItem, kind) == 0x4);
-    static_assert(offsetof(HaveItem, word08) == 0x8);
+    static_assert(offsetof(HaveItem, menuPart) == 0x8);
     static_assert(offsetof(HaveItem, fromSlot) == 0xC);
     static_assert(offsetof(HaveItem, itemId) == 0x10);
     static_assert(offsetof(HaveItem, count) == 0x12);

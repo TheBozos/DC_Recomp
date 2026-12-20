@@ -2909,7 +2909,7 @@ namespace dc::game
                                                         r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                                                         r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[5].uw[0]);
                                                         r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                                        DC_MEMBER(MonsterSlot, half0D4, call.ram, r[1].uw[0] - 0x1b5c) = static_cast<uint16_t>(r[4].uw[0]);
+                                                        DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c) = static_cast<uint16_t>(r[4].uw[0]);
                                                     }
                                                 }
                                                 r[1].ud[0] = sx((r[6].uw[0] + world().nowDngMap) + 0x10000u);
@@ -4265,7 +4265,7 @@ namespace dc::game
                                     {
                                         r[3].ud[0] = sx(((r[2].uw[0] << 3) - r[2].uw[0]) << 2);
                                         r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 4) + r[5].uw[0]);
-                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4a0)));
+                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, mainTurns, call.ram, r[2].uw[0] + 0x4a0)));
                                     }
                                     r[4].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
                                     r[1].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;

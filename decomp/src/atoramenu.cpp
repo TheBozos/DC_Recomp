@@ -2468,9 +2468,9 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         World &w = world();
-        DC_FIELD(HaveItem, word00, call.ram, w.atoraTipInfo) = 0;
+        DC_FIELD(HaveItem, source, call.ram, w.atoraTipInfo) = 0;
         r[4].ud[0] = sx(0xffffffff);
-        DC_FIELD(HaveItem, word08, call.ram, w.atoraTipInfo) = r[4].uw[0];
+        DC_FIELD(HaveItem, menuPart, call.ram, w.atoraTipInfo) = r[4].uw[0];
         DC_FIELD(HaveItem, fromSlot, call.ram, w.atoraTipInfo) = r[4].uw[0];
         r[3].ud[0] = sx(w.atoraTipInfo);
         DC_FIELD(HaveItem, itemId, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
@@ -3063,11 +3063,11 @@ namespace dc::game
                         half(call, r[7].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                         word(call, r[8].uw[0]) = 0;
                         DC_FIELD(HaveItem, fromSlot, call.ram, w.atoraTipInfo) = r[19].uw[0];
-                        DC_FIELD(HaveItem, word00, call.ram, w.atoraTipInfo) = 0;
+                        DC_FIELD(HaveItem, source, call.ram, w.atoraTipInfo) = 0;
                         r[1].ud[0] = 0x1db0000;
                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
                         r[2].ud[0] = sx(w.atoraTipInfo);
-                        DC_FIELD(HaveItem, word08, call.ram, r[2].uw[0]) = r[3].uw[0];
+                        DC_FIELD(HaveItem, menuPart, call.ram, r[2].uw[0]) = r[3].uw[0];
                         r[21].ud[0] = 6;
                         goto L21d460;
                     }
@@ -3364,10 +3364,10 @@ namespace dc::game
                     DC_FIELD(HaveItem, itemId, call.ram, w.atoraTipInfo) = static_cast<uint16_t>(r[3].uw[0]);
                     r[1].ud[0] = 0x1db0000;
                     DC_FIELD(HaveItem, fromSlot, call.ram, w.atoraTipInfo) = menuAtoraSel(call.ram).row;
-                    DC_FIELD(HaveItem, word00, call.ram, w.atoraTipInfo) = 1;
+                    DC_FIELD(HaveItem, source, call.ram, w.atoraTipInfo) = 1;
                     r[3].ud[0] = sx(0xffffffff);
                     r[2].ud[0] = sx(w.atoraTipInfo);
-                    DC_FIELD(HaveItem, word08, call.ram, r[2].uw[0]) = r[3].uw[0];
+                    DC_FIELD(HaveItem, menuPart, call.ram, r[2].uw[0]) = r[3].uw[0];
                 }
                 r[2] = {};
                 goto L21d78c;
@@ -3432,7 +3432,7 @@ namespace dc::game
         }
         call.open(0x10, saves);
         r[5].ud[0] = sx(w.atoraTipInfo);
-        r[4].ud[0] = sx(DC_FIELD(HaveItem, word00, call.ram, r[5].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(HaveItem, source, call.ram, r[5].uw[0]));
         if (r[4].ud[0] != 0)
         {
             r[3].ud[0] = 1;
@@ -3450,7 +3450,7 @@ namespace dc::game
         }
         else
         {
-            r[4].ud[0] = sx(DC_FIELD(HaveItem, word08, call.ram, r[5].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(HaveItem, menuPart, call.ram, r[5].uw[0]));
             if (call.callGuest(8, 0x218470, 0x21d828)) // SearchAtoraInfo
                 return;
         L21d828:
@@ -3469,7 +3469,7 @@ namespace dc::game
                 }
             }
             r[4].ud[0] = sx(w.atoraTipInfo);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(HaveItem, word08, call.ram, r[4].uw[0]))));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(HaveItem, menuPart, call.ram, r[4].uw[0]))));
             r[1].ud[0] = 0x1db0000;
             menuAtoraSel(call.ram).part = static_cast<uint16_t>(r[3].uw[0]);
             r[3].ud[0] = sx(0xffffffff);

@@ -218,8 +218,6 @@ namespace dc::game
         {
             r[2].ud[0] = 1;
         }
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x13ee30, 0x13ee40, 0x13ee54);
@@ -241,8 +239,6 @@ namespace dc::game
         if (call.callGuest(8, 0x13ea50, 0x13eed8)) // InitReadBG
             return;
     L13eed8:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x13eec0, 0x13eed0, 0x13eed8);

@@ -1884,7 +1884,6 @@ namespace dc::game
             r[2].ud[0] = 1;
         }
     L221718:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1991,7 +1990,6 @@ namespace dc::game
             r[2].ud[0] = 1;
         }
     L22215c:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -2035,7 +2033,6 @@ namespace dc::game
             world().saveMenu.slot = r[4].uw[0];
         }
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2073,7 +2070,6 @@ namespace dc::game
             mcAccess(call.ram).savedSlot = r[2].uw[0];
         }
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2139,7 +2135,6 @@ namespace dc::game
         }
     L2222d8:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2189,7 +2184,6 @@ namespace dc::game
         }
     L222358:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2216,7 +2210,6 @@ namespace dc::game
             return;
     L222398:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2253,7 +2246,6 @@ namespace dc::game
         }
     L2223f4:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2488,7 +2480,6 @@ namespace dc::game
         }
     L222628:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }

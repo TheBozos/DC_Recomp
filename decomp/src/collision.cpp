@@ -215,8 +215,6 @@ namespace dc::game
     L123200:
         f[0] = f[20];
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x123180, 0x1231b4, 0x1231d8, 0x1231ec, 0x123200);

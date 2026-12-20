@@ -237,8 +237,6 @@ namespace dc::game
                 DC_FIELD(EditEffectInfo, frame, call.ram, r[16].uw[0]) = r[17].uw[0];
             }
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x166970, 0x1669a4);
@@ -384,8 +382,6 @@ namespace dc::game
     L166b90:
         r[2].ud[0] = 1;
     L166b94:
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x1669d0, 0x166af8, 0x166b10, 0x166b1c, 0x166b2c, 0x166b3c, 0x166b90);
@@ -456,8 +452,6 @@ namespace dc::game
         if (call.callGuest(8, 0x161aa0, 0x166dc0)) // C::SetTexture
             return;
     L166dc0:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x166d10, 0x166d2c, 0x166d3c, 0x166d58, 0x166d6c, 0x166d88, 0x166da8, 0x166dc0);
@@ -478,8 +472,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1617c0, 0x166df8)) // CFireOmni::FireCreate
             return;
     L166df8:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x166de0, 0x166df8);
@@ -646,8 +638,6 @@ namespace dc::game
             r[2] = {};
         }
     L1740d8:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x173f00, 0x173f2c, 0x173f40, 0x173f54, 0x173fc4, 0x173ff4, 0x174020, 0x174074, 0x1740b0, 0x1740c8);

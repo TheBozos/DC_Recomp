@@ -141,8 +141,6 @@ namespace dc::game
                 return;
             goto L12559c;
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x125540, 0x1255f8, 0x125688, 0x12559c);
@@ -295,8 +293,6 @@ namespace dc::game
             goto L1257ec;
         }
     L125898:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1256c0, 0x1257ec);
@@ -358,8 +354,6 @@ namespace dc::game
                 return;
             goto L1258e4;
         }
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1258b0, 0x125938, 0x1258e4);
@@ -664,8 +658,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x130, saves);
     }
     DC_RESUMES(0x125120, 0x1251e8, 0x125354, 0x125368, 0x12537c, 0x125390, 0x125410, 0x125468, 0x125498, 0x12518c);

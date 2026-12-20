@@ -7270,7 +7270,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12eec0, 0x1dcb29c)) // MGSetGsZBUF
             return;
     L1dcb29c:
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -7458,7 +7457,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1652c0, 0x1dce67c)) // DepthOfField
             return;
     L1dce67c:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -7679,7 +7677,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1652c0, 0x1dcf700)) // DepthOfField
             return;
     L1dcf700:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -7860,7 +7857,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1652c0, 0x1dcfed8)) // DepthOfField
             return;
     L1dcfed8:
-        goto out;
     out:
         call.close(0x50, saves);
     }

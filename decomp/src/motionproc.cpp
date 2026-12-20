@@ -512,8 +512,6 @@ namespace dc::game
             DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]) = r[3].uw[0];
         }
         r[2].ud[0] = 1;
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x149090, 0x1490e0, 0x1490f8, 0x149120, 0x149160, 0x149184, 0x14910c, 0x1491bc, 0x149208, 0x149248,
@@ -756,8 +754,6 @@ namespace dc::game
             goto L149474;
         }
         r[2].ud[0] = 1;
-        goto out;
-    out:
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x1493a0, 0x1493e8, 0x149438, 0x1493f8, 0x1494b0, 0x149514, 0x149550, 0x14956c, 0x149594, 0x1495e4,
@@ -805,8 +801,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1493a0, 0x149378)) // AnimeDataInit
             return;
     L149378:
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x149300, 0x149330, 0x14935c, 0x149378);
@@ -1088,8 +1082,6 @@ namespace dc::game
             DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = f[0];
         }
     L14906c:
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x148d00, 0x148d70, 0x148e1c, 0x148e08, 0x148e50, 0x148e6c, 0x148e8c, 0x148e78, 0x148eb0, 0x148f28,
@@ -1145,8 +1137,6 @@ namespace dc::game
         {
             r[2] = r[16];
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1496c0, 0x14974c);
@@ -1255,8 +1245,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x149790, 0x1497c0, 0x1497d0, 0x1497f0, 0x149800);
@@ -1502,8 +1490,6 @@ namespace dc::game
     L149ba8:
         r[2] = {};
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x190, saves);
     }
     DC_RESUMES(0x149910, 0x149940, 0x149950, 0x14995c, 0x14996c, 0x149988, 0x1499a4, 0x1499bc, 0x1499dc, 0x1499ec,
@@ -1535,8 +1521,6 @@ namespace dc::game
         if (call.callGuest(8, 0x149910, 0x149c0c)) // LookAt
             return;
     L149c0c:
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x149bd0, 0x149bf8, 0x149c0c);
@@ -1617,8 +1601,6 @@ namespace dc::game
             goto L149c88;
         }
         r[2] = r[17];
-        goto out;
-    out:
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x149c30, 0x149ca4, 0x149d04, 0x149c88);

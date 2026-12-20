@@ -741,8 +741,6 @@ namespace dc::game
         if (call.callGuest(8, 0x13f560, 0x13f53c)) // CDRead
             return;
     L13f53c:
-        goto out;
-    out:
         call.close(0x260, saves);
     }
     DC_RESUMES(0x13f3d0, 0x13f430, 0x13f48c, 0x13f4b0, 0x13f4dc, 0x13f4f4, 0x13f528, 0x13f53c);
@@ -866,8 +864,6 @@ namespace dc::game
             r[2] = {};
         }
     L13e598:
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x13e4e0, 0x13e520, 0x13e564, 0x13e554);
@@ -1059,8 +1055,6 @@ namespace dc::game
             f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         }
     L13e7cc:
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x13e680, 0x13e760, 0x13e77c, 0x13e734, 0x13e728);
@@ -1177,8 +1171,6 @@ namespace dc::game
             f[0] = DC_FIELD(CDispCtrl, rate, call.ram, r[18].uw[0]);
         }
     L13e934:
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x13e7f0, 0x13e8cc, 0x13e8e8, 0x13e8a0, 0x13e894);
@@ -1225,8 +1217,6 @@ namespace dc::game
         }
     L13f3b4:
         r[2].ud[0] = 1;
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x13f360, 0x13f37c, 0x13f398, 0x13f3b4);
@@ -1269,8 +1259,6 @@ namespace dc::game
         L13f680:
             r[2].ud[0] = 1;
         }
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x13f620, 0x13f648, 0x13f674, 0x13f680);
@@ -1346,8 +1334,6 @@ namespace dc::game
             r[2] = {};
         }
     L13f7dc:
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x13f720, 0x13f758, 0x13f79c, 0x13f78c);

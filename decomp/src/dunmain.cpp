@@ -7743,7 +7743,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1d7fc0, 0x1db9318)) // CMonstorUnit::ArrangementPos
             return;
     L1db9318:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -7822,7 +7821,6 @@ namespace dc::game
         r[3].ud[0] = 1;
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).mapJumpBgmPlay = r[3].uw[0];
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -7917,7 +7915,6 @@ namespace dc::game
             return;
     L1dabfc8:
         r[2] = r[17];
-        goto out;
     out:
         call.close(0xc0, saves);
     }
@@ -7959,7 +7956,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1340c0, 0x1dac050)) // CTextureManager::LoadTextureBlockEX
             return;
     L1dac050:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -8074,7 +8070,6 @@ namespace dc::game
         if (call.callGuest(8, 0x134750, 0x1dac1ac)) // CTextureManager::print_buff_info
             return;
     L1dac1ac:
-        goto out;
     out:
         call.close(0x10, saves);
     }

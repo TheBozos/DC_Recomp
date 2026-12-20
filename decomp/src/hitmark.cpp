@@ -119,8 +119,6 @@ namespace dc::game
             f[0] = bozo::fsub(call.ctx, f[1], f[0]);
             DC_FIELD(CHitMark, spread, call.ram, r[16].uw[0]) = f[0];
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1b3490, 0x1b34b0, 0x1b34c8);
@@ -200,8 +198,6 @@ namespace dc::game
             }
         }
     L1b36f8:
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1b3610, 0x1b3654, 0x1b36d0, 0x1b36f8);
@@ -509,8 +505,6 @@ namespace dc::game
             }
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x110, saves);
     }
     DC_RESUMES(0x1b2b00, 0x1b2b84, 0x1b2c4c, 0x1b2ca0, 0x1b2cb4, 0x1b2cc8, 0x1b2cdc, 0x1b2d08, 0x1b2b58);
@@ -609,8 +603,6 @@ namespace dc::game
                 goto L1b2dcc;
             }
         }
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1b2d50, 0x1b2da8, 0x1b2dc0, 0x1b2e30, 0x1b2e5c, 0x1b2dcc);
@@ -811,8 +803,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x80, saves);
     }
     DC_RESUMES(0x1b2e90, 0x1b2ef4, 0x1b2f1c, 0x1b2f60, 0x1b2fa0, 0x1b2fdc, 0x1b3024, 0x1b3074, 0x1b30c4, 0x1b3110,
@@ -1028,8 +1018,6 @@ namespace dc::game
                 goto L1b3200;
             }
         }
-        goto out;
-    out:
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x1b31a0, 0x1b31d4, 0x1b31f0, 0x1b3280, 0x1b3338, 0x1b3380, 0x1b33c8, 0x1b3410, 0x1b345c, 0x1b3200);
@@ -1118,8 +1106,6 @@ namespace dc::game
         if (call.callGuest(8, 0x148d00, 0x1b6d28)) // SetMotionEX
             return;
     L1b6d28:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1b6cd0, 0x1b6d28);
@@ -1142,8 +1128,6 @@ namespace dc::game
                 return;
         }
     L1b6d5c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1b6d40, 0x1b6d5c);
@@ -1348,8 +1332,6 @@ namespace dc::game
         DC_FIELD(CMotionModel, motionLast, call.ram, r[22].uw[0]) = 0;
         DC_FIELD(CMotionModel, blending, call.ram, r[22].uw[0]) = 0;
         DC_FIELD(CMotionModel, motionRequest, call.ram, r[22].uw[0]) = 0;
-        goto out;
-    out:
         call.close(0x1e0, saves);
     }
     DC_RESUMES(0x1b6a30, 0x1b6a88, 0x1b6a98, 0x1b6aa8, 0x1b6ab8, 0x1b6acc, 0x1b6ae0, 0x1b6af4, 0x1b6b08, 0x1b6b2c,
@@ -1397,8 +1379,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1262b0, 0x1b6de0)) // LoadMDSFile
             return;
     L1b6de0:
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1b6d70, 0x1b6d98, 0x1b6db8, 0x1b6dc4, 0x1b6de0);

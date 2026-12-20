@@ -1315,7 +1315,6 @@ namespace dc::game
         if (call.callGuest(8, 0x217dc0, 0x219434)) // DrawMenuNumber
             return;
     L219434:
-        goto out;
     out:
         call.close(0x80, saves);
     }

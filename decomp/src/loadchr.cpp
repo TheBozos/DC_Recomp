@@ -340,7 +340,6 @@ namespace dc::game
             r[2].ud[0] = 1;
         }
     L18c6f4:
-        goto out;
     out:
         call.close(0xa0, saves);
     }
@@ -485,7 +484,6 @@ namespace dc::game
             r[2].ud[0] = 1;
         }
     L18c8ac:
-        goto out;
     out:
         call.close(0x160, saves);
     }
@@ -603,7 +601,6 @@ namespace dc::game
         L18ca1c:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x140, saves);
     }
@@ -721,7 +718,6 @@ namespace dc::game
         L18cb8c:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x140, saves);
     }
@@ -855,7 +851,6 @@ namespace dc::game
             r[2].ud[0] = 1;
         }
     L18cd34:
-        goto out;
     out:
         call.close(0x150, saves);
     }

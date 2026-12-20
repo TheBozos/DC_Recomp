@@ -150,6 +150,18 @@ call to it, direct or indirect, reaches the decompiled routine.
   such a pc while the other overlay is resident reaches the override first. `entry` then runs that overlay's function
   holding the pc from there (its resume entry), as the dispatcher would have with nothing bound.
 
+### The routines' shape
+
+A routine written from the generated code starts with one statement per instruction and its branches as jumps.
+`tools/structure.py --write` gives the forward ones the shape of blocks: `if (c) goto L; ... L:` becomes
+`if (!c) { ... }` (the condition turned round where it can be: `!=` for `==`, `>=` for `<`), innermost first; a
+block that ends in a jump past the code after it takes that code as its `else`; a jump to the next line goes, and a
+label nothing jumps to. A block does nothing at run time, so the resume dispatch's jumps to the labels inside one run
+on as before; braces must pair inside it and no `case` may be in it. 12,035 jumps became blocks (1,611 with an
+else) and 1,762 jumps to the next line went: 38518 gotos are left, 26638 of them the resume dispatch's `case`s, 2,518 the
+loops' back edges (each after its checkpoint), the rest forward jumps whose code isn't a block (a jump out of one
+block into another, a shared exit).
+
 ## Verifying
 
 Three checks, all needed before a routine counts as done:

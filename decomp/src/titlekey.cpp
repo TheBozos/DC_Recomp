@@ -465,7 +465,6 @@ namespace dc::game
         if (call.callGuest(8, 0x143bf0, 0x1daff00)) // CSound::StopVoice
             return;
     L1daff00:
-        goto out;
     out:
         call.close(0x10, saves);
     }

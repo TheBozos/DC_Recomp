@@ -1609,7 +1609,6 @@ namespace dc::game
                         goto L1aa440;
                 }
                 f[2] = f[2] ^ 0x80000000;
-                goto L1aa440;
             L1aa440:
                 f[1] = gpWord(call, -0x7d8c);
                 {
@@ -1674,7 +1673,6 @@ namespace dc::game
                         goto L1aa524;
                 }
                 f[1] = f[1] ^ 0x80000000;
-                goto L1aa524;
             L1aa524:
                 f[0] = gpWord(call, -0x7d8c);
                 {
@@ -2437,7 +2435,6 @@ namespace dc::game
                 goto L1aaf2c;
         }
         f[2] = f[4] ^ 0x80000000;
-        goto L1aaf2c;
     L1aaf2c:
         f[0] = word(call, r[19].uw[0]);
         f[1] = gpWord(call, -0x7f60);
@@ -2457,7 +2454,6 @@ namespace dc::game
                 goto L1aaf78;
         }
         f[4] = f[4] ^ 0x80000000;
-        goto L1aaf78;
     L1aaf78:
         f[0] = gpWord(call, -0x7f5c);
         {
@@ -2499,7 +2495,6 @@ namespace dc::game
                 goto L1ab000;
         }
         f[2] = f[2] ^ 0x80000000;
-        goto L1ab000;
     L1ab000:
         f[1] = bozo::fsub(call.ctx, f[3], f[4]);
         f[0] = 0;
@@ -2510,7 +2505,6 @@ namespace dc::game
                 goto L1ab028;
         }
         f[1] = f[1] ^ 0x80000000;
-        goto L1ab028;
     L1ab028:
         f[0] = gpWord(call, -0x7f5c);
         {
@@ -4890,7 +4884,6 @@ namespace dc::game
         L2412b8:
             DC_FIELD(CFish, kind, call.ram, r[20].uw[0]) = r[19].uw[0];
         }
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -4933,7 +4926,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12b930, 0x1f2ff0)) // CGamePad::MenuModeOff
             return;
     L1f2ff0:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -5250,7 +5242,6 @@ namespace dc::game
         }
     L1f35d4:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -5750,7 +5741,6 @@ namespace dc::game
                 }
             }
         }
-        goto out;
     out:
         call.close(0xe0, saves);
     }
@@ -6448,7 +6438,6 @@ namespace dc::game
                 goto L1a86d8;
             }
         }
-        goto out;
     out:
         call.close(0x1d0, saves);
     }
@@ -6480,7 +6469,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1033b0, 0x1a9290)) // memcpy
             return;
     L1a9290:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -6629,7 +6617,6 @@ namespace dc::game
             goto L1a9398;
         }
         r[2].ud[0] = 8;
-        goto out;
     out:
         call.close(0x150, saves);
     }
@@ -6651,7 +6638,6 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1a9bd8)) // sceVu0CopyVector
             return;
     L1a9bd8:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6673,7 +6659,6 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1aa198)) // sceVu0CopyVector
             return;
     L1aa198:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6695,7 +6680,6 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1aa1c8)) // sceVu0CopyVector
             return;
     L1aa1c8:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6820,7 +6804,6 @@ namespace dc::game
             r[2] = {};
         }
     L1aa328:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -6859,7 +6842,6 @@ namespace dc::game
                 return;
         }
     L240cc0:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6888,7 +6870,6 @@ namespace dc::game
     L240cfc:
         DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]) = f[20];
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -6995,7 +6976,6 @@ namespace dc::game
         f[0] = DC_FIELD(CFish, size, call.ram, r[16].uw[0]);
         f[0] = bozo::fdiv(call.ctx, f[0], f[1]);
         DC_FIELD(CFish, firstModelScale, call.ram, r[16].uw[0]) = f[0];
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -7052,7 +7032,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x240f24)) // fptosi
             return;
     L240f24:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -7099,7 +7078,6 @@ namespace dc::game
         if (call.callGuest(8, r[25].uw[0], 0x240fb4))
             return;
     L240fb4:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -7122,7 +7100,6 @@ namespace dc::game
         if (call.callGuest(8, r[25].uw[0], 0x240fec))
             return;
     L240fec:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -7155,7 +7132,6 @@ namespace dc::game
         if (call.callGuest(8, r[25].uw[0], 0x241044))
             return;
     L241044:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -7178,7 +7154,6 @@ namespace dc::game
         if (call.callGuest(8, r[25].uw[0], 0x24107c))
             return;
     L24107c:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -7213,7 +7188,6 @@ namespace dc::game
                 return;
         }
     L2410d4:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -7246,7 +7220,6 @@ namespace dc::game
                 return;
         }
     L241128:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -7298,7 +7271,6 @@ namespace dc::game
         DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = 0;
         r[3].ud[0] = 0xffffffffbf800000ull;
         DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]) = r[3].uw[0];
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -7430,7 +7402,6 @@ namespace dc::game
             return;
     L1a8f2c:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }

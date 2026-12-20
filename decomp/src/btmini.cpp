@@ -3982,7 +3982,6 @@ namespace dc::game
         }
         r[2] = {};
     L1d0fac:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -4008,7 +4007,6 @@ namespace dc::game
             r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
         }
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -4029,7 +4027,6 @@ namespace dc::game
             return;
     L1d1010:
         r[2].ud[0] = sx(r[2].uw[0] + 0x64);
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -4141,7 +4138,6 @@ namespace dc::game
                 return;
             goto L1d5394;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }

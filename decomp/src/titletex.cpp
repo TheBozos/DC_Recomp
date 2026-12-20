@@ -729,7 +729,6 @@ namespace dc::game
                 return;
         }
     L1dbbe74:
-        goto out;
     out:
         call.close(0xc0, saves);
     }

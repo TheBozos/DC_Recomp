@@ -846,7 +846,6 @@ namespace dc::game
     L1700bc:
         DC_FIELD(CEditArea, mapNo, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CEditArea, areaId, call.ram, r[16].uw[0]) = 0;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -961,7 +960,6 @@ namespace dc::game
         if (call.callGuest(8, 0x16dc50, 0x1701d8)) // CEditArea::SetAlt
             return;
     L1701d8:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -1331,7 +1329,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x330, saves);
     }
@@ -1522,7 +1519,6 @@ namespace dc::game
             }
         }
     L1711d8:
-        goto out;
     out:
         call.close(0x1c0, saves);
     }
@@ -1643,7 +1639,6 @@ namespace dc::game
     L1715b0:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -1675,7 +1670,6 @@ namespace dc::game
         if (call.callGuest(8, 0x15b110, 0x171600)) // SndAmbientPlay
             return;
     L171600:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -1694,7 +1688,6 @@ namespace dc::game
         if (call.callGuest(8, 0x15b240, 0x171620)) // SndAmbientSetVolf
             return;
     L171620:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -1716,7 +1709,6 @@ namespace dc::game
             return;
     L170238:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1899,7 +1891,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x171454)) // sceVif1PkCloseDirectCode
             return;
     L171454:
-        goto out;
     out:
         call.close(0xa0, saves);
     }

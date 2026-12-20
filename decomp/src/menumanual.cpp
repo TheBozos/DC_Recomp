@@ -1352,7 +1352,6 @@ namespace dc::game
             }
         }
     L233bb4:
-        goto out;
     out:
         call.close(0xa0, saves);
     }
@@ -1615,7 +1614,6 @@ namespace dc::game
         }
     L234fb0:
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x90, saves);
     }

@@ -1178,7 +1178,6 @@ namespace dc::game
         if (call.callGuest(8, 0x139310, 0x139cb0)) // CCharacter::Draw
             return;
     L139cb0:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -1206,7 +1205,6 @@ namespace dc::game
         DC_FIELD(CMainChara, word11C4, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CMainChara, word11C8, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CMainChara, word11CC, call.ram, r[16].uw[0]) = 0;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1293,8 +1291,6 @@ namespace dc::game
             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
             r[2].ud[0] = 1;
             if (r[1].ud[0] != 0) r[2].ud[0] = 0;
-            goto L13adc8;
-        L13adc8:
             if (r[2].ud[0] == 0)
             {
                 r[2] = {};
@@ -1467,7 +1463,6 @@ namespace dc::game
             r[2].ud[0] = 1;
         }
     L13afec:
-        goto out;
     out:
         call.close(0x180, saves);
     }

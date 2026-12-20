@@ -5984,8 +5984,6 @@ namespace dc::game
         if (call.callGuest(8, 0x128180, 0x1db9640)) // CFrame::SetReference
             return;
     L1db9640:
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_OVERLAY_RESUMES(dun, 0x1db9590, 0x1db95c4, 0x1db95e4, 0x1db960c, 0x1db9630, 0x1db9640);

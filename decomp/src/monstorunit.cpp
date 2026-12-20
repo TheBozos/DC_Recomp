@@ -8515,8 +8515,6 @@ namespace dc::game
             DC_FIELD(CMonstorUnit, liveCount, call.ram, r[22].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
-        goto out;
-    out:
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x1e02b0, 0x1e0300, 0x1e03c0, 0x1e03f4, 0x1e045c, 0x1e04a0, 0x1e04d4, 0x1e0508, 0x1e053c, 0x1e0570,
@@ -8968,8 +8966,6 @@ namespace dc::game
     L1dcd8c:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x150, saves);
     }
     DC_RESUMES(0x1dc820, 0x1dc86c, 0x1dc8bc, 0x1dc8d4, 0x1dc8e4, 0x1dc9dc, 0x1dc9f4, 0x1dca1c, 0x1dcb3c, 0x1dcb4c,
@@ -9383,8 +9379,6 @@ namespace dc::game
                 return;
             goto L1d8d38;
         }
-        goto out;
-    out:
         call.close(0x90, saves);
     }
     DC_RESUMES(0x1d8cd0, 0x1d8d14, 0x1d8d2c, 0x1d8da8, 0x1d8db4, 0x1d8e1c, 0x1d8ea8, 0x1d8ebc, 0x1d8f14, 0x1d8ec8,
@@ -9535,8 +9529,6 @@ namespace dc::game
         }
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x80, saves);
     }
     DC_RESUMES(0x1d7aa0, 0x1d7adc, 0x1d7bac, 0x1d7bc4, 0x1d7bdc, 0x1d7c04, 0x1d7c18, 0x1d7c44, 0x1d7aec);
@@ -9581,8 +9573,6 @@ namespace dc::game
                 return;
             goto L1d4960;
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1d4940, 0x1d4990, 0x1d4960);
@@ -9655,8 +9645,6 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         word(call, r[3].uw[0] + 0x30) = r[2].uw[0];
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1d49c0, 0x1d49f8, 0x1d4a24, 0x1d4a50, 0x1d4a6c);
@@ -9924,8 +9912,6 @@ namespace dc::game
                 return;
             goto L1d4b18;
         }
-        goto out;
-    out:
         call.close(0x80, saves);
     }
     DC_RESUMES(0x1d4ad0, 0x1d4b08, 0x1d4b84, 0x1d4bb0, 0x1d4bc0, 0x1d4bdc, 0x1d4c00, 0x1d4c1c, 0x1d4c34, 0x1d4c5c,
@@ -9997,8 +9983,6 @@ namespace dc::game
             DC_FIELD(CShockWave, active, call.ram, r[16].uw[0]) = 0;
         }
     L1d65a4:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1d64e0, 0x1d652c);
@@ -10035,8 +10019,6 @@ namespace dc::game
         L1d6614:
             DC_FIELD(CWeaponEffect, frameB, call.ram, r[18].uw[0]) = r[2].uw[0];
         }
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x1d65c0, 0x1d6600, 0x1d6614);
@@ -10124,8 +10106,6 @@ namespace dc::game
                 DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) = 0;
             }
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1d6640, 0x1d66b8, 0x1d66e0);
@@ -10274,8 +10254,6 @@ namespace dc::game
                 goto L1d68d0;
             }
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1d6760, 0x1d6850, 0x1d6878, 0x1d68d0);
@@ -10485,8 +10463,6 @@ namespace dc::game
                 return;
         }
     L1d6bb4:
-        goto out;
-    out:
         call.close(0xc0, saves);
     }
     DC_RESUMES(0x1d6940, 0x1d69f4, 0x1d6a20, 0x1d6a88, 0x1d6ab4, 0x1d6ad8, 0x1d6b04, 0x1d6b20, 0x1d6b30, 0x1d6b48,
@@ -10645,8 +10621,6 @@ namespace dc::game
                 return;
             goto L1d6c04;
         }
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1d6be0, 0x1d6c54, 0x1d6c64, 0x1d6cd4, 0x1d6ce4, 0x1d6d04, 0x1d6cf4, 0x1d6d70, 0x1d6c04);
@@ -10743,8 +10717,6 @@ namespace dc::game
                 return;
             goto L1d6dec;
         }
-        goto out;
-    out:
         call.close(0x80, saves);
     }
     DC_RESUMES(0x1d6da0, 0x1d6ddc, 0x1d6e3c, 0x1d6e68, 0x1d6eb4, 0x1d6dec);
@@ -10879,8 +10851,6 @@ namespace dc::game
             word(call, r[4].uw[0] + 0x410) = 0;
             word(call, r[4].uw[0] + 0x514) = 0;
         }
-        goto out;
-    out:
         call.close(0x80, saves);
     }
     DC_RESUMES(0x1d71f0, 0x1d7230, 0x1d7258);
@@ -11068,8 +11038,6 @@ namespace dc::game
                 return;
             goto L1d73d0;
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1d7380, 0x1d7468, 0x1d7480, 0x1d73d0);
@@ -11167,8 +11135,6 @@ namespace dc::game
             word(call, r[4].uw[0] + 0x134) = r[17].uw[0];
             DC_FIELD(CStealItem, spinAngle, call.ram, r[19].uw[0]) = 0;
         }
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1d7520, 0x1d7554, 0x1d75ac);
@@ -11398,8 +11364,6 @@ namespace dc::game
                 return;
             goto L1d768c;
         }
-        goto out;
-    out:
         call.close(0xc0, saves);
     }
     DC_RESUMES(0x1d7600, 0x1d7644, 0x1d76f4, 0x1d7788, 0x1d779c, 0x1d7814, 0x1d78b8, 0x1d78cc, 0x1d768c);
@@ -11457,8 +11421,6 @@ namespace dc::game
                 return;
             goto L1d7960;
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1d7940, 0x1d7990, 0x1d79ac, 0x1d79b8, 0x1d7960);
@@ -11885,8 +11847,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1d7c80, 0x1d8324)) // CMonstorUnit::SetKey
             return;
     L1d8324:
-        goto out;
-    out:
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x1d7fc0, 0x1d8008, 0x1d807c, 0x1d8094, 0x1d80b4, 0x1d80d4, 0x1d8148, 0x1d8158, 0x1d80ec, 0x1d81fc,
@@ -12048,8 +12008,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12dd00, 0x1d855c)) // MGSetAmbient
             return;
     L1d855c:
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1d83b0, 0x1d83cc, 0x1d855c);
@@ -12343,8 +12301,6 @@ namespace dc::game
                 goto L1d88fc;
             }
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1d8570, 0x1d8710, 0x1d8744, 0x1d88fc);
@@ -12591,8 +12547,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1d8990, 0x1d89e4, 0x1d8abc, 0x1d8ad8, 0x1d8b08, 0x1d8b38, 0x1d8be4, 0x1d8c00, 0x1d8c34, 0x1d8c68,
@@ -12673,8 +12627,6 @@ namespace dc::game
         }
     L1d93ec:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0xd0, saves);
     }
     DC_RESUMES(0x1d92f0, 0x1d9340, 0x1d9378, 0x1d93ec);
@@ -12782,8 +12734,6 @@ namespace dc::game
         if (call.callGuest(8, 0x104698, 0x1d9560)) // printf
             return;
     L1d9560:
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x1d9420, 0x1d944c, 0x1d9464, 0x1d9478, 0x1d94c0, 0x1d94f4, 0x1d9470, 0x1d9524, 0x1d9560);
@@ -12968,8 +12918,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12eec0, 0x1d97d0)) // MGSetGsZBUF
             return;
     L1d97d0:
-        goto out;
-    out:
         call.close(0x130, saves);
     }
     DC_RESUMES(0x1d9590, 0x1d95c8, 0x1d95f8, 0x1d9674, 0x1d96ac, 0x1d96bc, 0x1d9704, 0x1d9728, 0x1d9764, 0x1d96c8,
@@ -13095,8 +13043,6 @@ namespace dc::game
                 return;
             goto L1d9840;
         }
-        goto out;
-    out:
         call.close(0x90, saves);
     }
     DC_RESUMES(0x1d9800, 0x1d98dc, 0x1d98f4, 0x1d990c, 0x1d991c, 0x1d9938, 0x1d9968, 0x1d9840);
@@ -13228,8 +13174,6 @@ namespace dc::game
             }
         }
     L1d9efc:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1d9d60, 0x1d9d78, 0x1d9dac, 0x1d9dcc, 0x1d9e00, 0x1d9e14);
@@ -13472,10 +13416,7 @@ namespace dc::game
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         word(call, r[1].uw[0] - 0x1bb0) = 0;
-        goto L1dd120;
     L1dd120:
-        goto out;
-    out:
         call.close(0xc0, saves);
     }
     DC_RESUMES(0x1dcdd0, 0x1dcdfc, 0x1dce2c, 0x1dcf38, 0x1dcf6c, 0x1dcf7c, 0x1dcf8c, 0x1dcfa8, 0x1dd050, 0x1dd060);
@@ -13762,8 +13703,6 @@ namespace dc::game
             goto L1dd2f4;
         }
     L1dd518:
-        goto out;
-    out:
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x1dd140, 0x1dd190, 0x1dd29c, 0x1dd2d0, 0x1dd2e0, 0x1dd35c, 0x1dd36c, 0x1dd384, 0x1dd438, 0x1dd448,

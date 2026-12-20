@@ -283,7 +283,6 @@ namespace dc::game
     L154b58:
         DC_FIELD(CActionSeq, seqPool, call.ram, r[18].uw[0]) = r[17].uw[0];
         DC_FIELD(CActionSeq, seqCount, call.ram, r[18].uw[0]) = r[16].uw[0];
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -396,7 +395,6 @@ namespace dc::game
                 return;
         }
     L154ce4:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -436,7 +434,6 @@ namespace dc::game
                 DC_FIELD(CActionSeq, moveHead, call.ram, r[16].uw[0]) = r[2].uw[0];
             }
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -476,7 +473,6 @@ namespace dc::game
                 DC_FIELD(CActionSeq, motionHead, call.ram, r[16].uw[0]) = r[2].uw[0];
             }
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -516,7 +512,6 @@ namespace dc::game
                 DC_FIELD(CActionSeq, animeHead, call.ram, r[16].uw[0]) = r[2].uw[0];
             }
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -559,7 +554,6 @@ namespace dc::game
         L154eb0:
             word(call, r[16].uw[0] + 0x4) = r[17].uw[0];
         }
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -618,7 +612,6 @@ namespace dc::game
             return;
     L154f70:
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -640,7 +633,6 @@ namespace dc::game
         if (call.callGuest(8, 0x154e50, 0x154fa8)) // CActionSeq::MoveSeq
             return;
     L154fa8:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -964,7 +956,6 @@ namespace dc::game
             world().loadingVSyncEnd = r[2].uw[0];
             r[2] = {};
         }
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -990,7 +981,6 @@ namespace dc::game
             return;
     L154ba0:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1130,7 +1120,6 @@ namespace dc::game
         r[3].ud[0] = r[6].ud[0] & r[3].ud[0];
         r[3].ud[0] = r[3].ud[0] | r[5].ud[0];
         dword(call, r[16].uw[0]) = r[3].ud[0];
-        goto out;
     out:
         call.close(0xb0, saves);
     }
@@ -1271,7 +1260,6 @@ namespace dc::game
         r[3].ud[0] = r[6].ud[0] & r[3].ud[0];
         r[3].ud[0] = r[3].ud[0] | r[5].ud[0];
         dword(call, r[16].uw[0]) = r[3].ud[0];
-        goto out;
     out:
         call.close(0xb0, saves);
     }

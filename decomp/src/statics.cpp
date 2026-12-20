@@ -87,8 +87,6 @@ namespace dc::game
         if (call.callGuest(8, 0x127b40, 0x29ff30)) // CDataAlloc2_1_::__ct
             return;
     L29ff30:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x29fe80, 0x29fe9c, 0x29feb0, 0x29fec4, 0x29fed8, 0x29feec, 0x29ff00, 0x29ff14, 0x29ff30);
@@ -170,8 +168,6 @@ namespace dc::game
         if (call.callGuest(8, 0x130fc0, 0x2a003c)) // CTextureManager::Initialize
             return;
     L2a003c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x29ff40, 0x2a0004, 0x2a0028, 0x2a003c);
@@ -211,8 +207,6 @@ namespace dc::game
         if (call.callGuest(8, 0x143820, 0x2a0098)) // CDataAlloc2_1_::__ct
             return;
     L2a0098:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0050, 0x2a0068, 0x2a0078, 0x2a0088, 0x2a0098);
@@ -239,8 +233,6 @@ namespace dc::game
         if (call.callGuest(8, 0x130ef0, 0x2a00d8)) // CTexture::CTexture
             return;
     L2a00d8:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a00b0, 0x2a00c8, 0x2a00d8);
@@ -261,8 +253,6 @@ namespace dc::game
         if (call.callGuest(8, 0x127d40, 0x2a0108)) // C::__ct
             return;
     L2a0108:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a00f0, 0x2a0108);
@@ -283,8 +273,6 @@ namespace dc::game
         if (call.callGuest(8, 0x14d7c0, 0x2a0138)) // ClsMes::ClsMes
             return;
     L2a0138:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0120, 0x2a0138);
@@ -311,8 +299,6 @@ namespace dc::game
         if (call.callGuest(8, 0x163a60, 0x2a0178)) // CCandleEffect::__ct
             return;
     L2a0178:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0150, 0x2a0168, 0x2a0178);
@@ -358,8 +344,6 @@ namespace dc::game
         if (call.callGuest(8, 0x130ef0, 0x2a01f8)) // CTexture::CTexture
             return;
     L2a01f8:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a01e0, 0x2a01f8);
@@ -806,8 +790,6 @@ namespace dc::game
         if (call.callGuest(8, 0x127b40, 0x2a073c)) // CDataAlloc2_1_::__ct
             return;
     L2a073c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0210, 0x2a022c, 0x2a0240, 0x2a0254, 0x2a0268, 0x2a027c, 0x2a0290, 0x2a02a4, 0x2a02b8, 0x2a02cc,
@@ -971,8 +953,6 @@ namespace dc::game
         if (call.callGuest(8, 0x23d940, 0x2a0920)) // CRunScript::__ct
             return;
     L2a0920:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0750, 0x2a077c, 0x2a07a0, 0x2a07c4, 0x2a07e8, 0x2a0820, 0x2a0848, 0x2a086c, 0x2a0890, 0x2a08b4,
@@ -1143,8 +1123,6 @@ namespace dc::game
         if (call.callGuest(8, 0x122930, 0x2a0b1c)) // __register_global_object
             return;
     L2a0b1c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0930, 0x2a0950, 0x2a0974, 0x2a0984, 0x2a09a8, 0x2a09cc, 0x2a09dc, 0x2a0a08, 0x2a0a24, 0x2a0a50,
@@ -1229,8 +1207,6 @@ namespace dc::game
         if (call.callGuest(8, r[25].uw[0], 0x2a0c0c))
             return;
     L2a0c0c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0b30, 0x2a0b48, 0x2a0b60, 0x2a0b88, 0x2a0bac, 0x2a0bd0, 0x2a0bf4, 0x2a0c0c);
@@ -1256,8 +1232,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x2a0c4c)) // __construct_array
             return;
     L2a0c4c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0c20, 0x2a0c4c);
@@ -1283,8 +1257,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x2a0c8c)) // __construct_array
             return;
     L2a0c8c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0c60, 0x2a0c8c);
@@ -1313,8 +1285,6 @@ namespace dc::game
         if (call.callGuest(8, 0x127b40, 0x2a0cd0)) // CDataAlloc2_1_::__ct
             return;
     L2a0cd0:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0ca0, 0x2a0cbc, 0x2a0cd0);
@@ -1410,8 +1380,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x2a0de4)) // __construct_array
             return;
     L2a0de4:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0ce0, 0x2a0cfc, 0x2a0d14, 0x2a0d3c, 0x2a0d60, 0x2a0d84, 0x2a0da8, 0x2a0dc0, 0x2a0de4);
@@ -1478,8 +1446,6 @@ namespace dc::game
         r[3].ud[0] = 0x1c0;
         r[1].ud[0] = 0x1da0000;
         menuDispRc(call.ram).h = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0e00, 0x2a0e20, 0x2a0e3c, 0x2a0e4c, 0x2a0e5c, 0x2a0e6c, 0x2a0e7c);
@@ -1501,8 +1467,6 @@ namespace dc::game
         if (call.callGuest(8, 0x127b40, 0x2a0edc)) // CDataAlloc2_1_::__ct
             return;
     L2a0edc:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0ec0, 0x2a0edc);
@@ -1523,8 +1487,6 @@ namespace dc::game
         if (call.callGuest(8, 0x14d7c0, 0x2a0f08)) // ClsMes::ClsMes
             return;
     L2a0f08:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0ef0, 0x2a0f08);
@@ -1609,8 +1571,6 @@ namespace dc::game
         if (call.callGuest(8, r[25].uw[0], 0x2a1000))
             return;
     L2a1000:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x2a0f20, 0x2a0f3c, 0x2a0f54, 0x2a0f7c, 0x2a0fa0, 0x2a0fc4, 0x2a0fe8, 0x2a1000);

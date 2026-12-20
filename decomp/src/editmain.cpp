@@ -6058,7 +6058,6 @@ namespace dc::game
         }
     L17b7a8:
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x3f0, saves);
     }
@@ -6109,7 +6108,6 @@ namespace dc::game
         if (call.callGuest(8, 0x17f460, 0x17dd2c)) // MoveChara
             return;
     L17dd2c:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6280,7 +6278,6 @@ namespace dc::game
             }
         }
     L17e958:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -6603,7 +6600,6 @@ namespace dc::game
             word(call, r[1].uw[0] + 0x5f2c) = r[3].uw[0];
         }
     L17ecc4:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -6706,7 +6702,6 @@ namespace dc::game
                 return;
         }
     L17e75c:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -6741,7 +6736,6 @@ namespace dc::game
         if (call.callGuest(8, 0x17ddb0, 0x17de90)) // EditPartsObjectOnOff
             return;
     L17de90:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6805,7 +6799,6 @@ namespace dc::game
         {
             w.gotoReturnMenu = 0;
         }
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6906,7 +6899,6 @@ namespace dc::game
         world().startEvent = r[16].uw[0];
         r[2].ud[0] = 1;
     L177aa8:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -6967,7 +6959,6 @@ namespace dc::game
         L177b4c:
             w.startSystemEvent = r[16].uw[0];
         }
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -7009,7 +7000,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1a4ee0, 0x17f444)) // CEditGround::PickUpPoly
             return;
     L17f444:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -7272,7 +7262,6 @@ namespace dc::game
                 return;
             goto L17f9d4;
         }
-        goto out;
     out:
         call.close(0x120, saves);
     }
@@ -7467,7 +7456,6 @@ namespace dc::game
                 goto L17ffb4;
         }
         f[1] = f[1] ^ 0x80000000;
-        goto L17ffb4;
     L17ffb4:
         f[0] = gpWord(call, -0x7f80);
         {
@@ -7537,7 +7525,6 @@ namespace dc::game
     L180084:
         r[2] = r[18];
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x110, saves);
     }
@@ -7704,7 +7691,6 @@ namespace dc::game
             }
         }
     L17cbb8:
-        goto out;
     out:
         call.close(0x80, saves);
     }
@@ -7868,7 +7854,6 @@ namespace dc::game
         {
             w.edSystemEventData = 0;
         }
-        goto out;
     out:
         call.close(0xc0, saves);
     }
@@ -7913,7 +7898,6 @@ namespace dc::game
             r[2].ud[0] = sx(w.readBuffer);
         }
     L177670:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -7977,7 +7961,6 @@ namespace dc::game
                 goto L1776b8;
         }
         f[1] = f[1] ^ 0x80000000;
-        goto L1776b8;
     L1776b8:
         r[2].ud[0] = 0x3fc00000;
         f[0] = r[2].uw[0];
@@ -8035,7 +8018,6 @@ namespace dc::game
                 return;
         }
     L177740:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -8071,7 +8053,6 @@ namespace dc::game
         {
             byte(call, r[4].uw[0]) = static_cast<uint8_t>(0);
         }
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -8093,7 +8074,6 @@ namespace dc::game
         if (call.callGuest(8, 0x105568, 0x1777e8)) // strcpy
             return;
     L1777e8:
-        goto out;
     out:
         call.close(0x10, saves);
     }

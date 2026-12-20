@@ -659,7 +659,6 @@ namespace dc::game
             r[2].ud[0] = 1;
         }
     L165db0:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -745,7 +744,6 @@ namespace dc::game
         L165ea8:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -847,7 +845,6 @@ namespace dc::game
         L165fe0:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -964,7 +961,6 @@ namespace dc::game
             DC_FIELD(OBJ_ANIME_SEQ, word88, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -1026,7 +1022,6 @@ namespace dc::game
             return;
     L165cc8:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }

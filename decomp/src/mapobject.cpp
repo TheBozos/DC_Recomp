@@ -60,8 +60,6 @@ namespace dc::game
             return;
     L1579c4:
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x157970, 0x157990, 0x1579ac, 0x1579c4);
@@ -91,8 +89,6 @@ namespace dc::game
         DC_FIELD(CMapObject, collisionFrame2, call.ram, r[16].uw[0]) = 0;
         r[3].ud[0] = 0xffffffffc1000000ull;
         DC_FIELD(CMapObject, shadowY, call.ram, r[16].uw[0]) = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x157910, 0x15792c);
@@ -121,8 +117,6 @@ namespace dc::game
             return;
     L19a990:
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x19a960, 0x19a978, 0x19a990);
@@ -176,8 +170,6 @@ namespace dc::game
         }
         DC_FIELD(CMapParts, word10C, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CMapParts, word110, call.ram, r[16].uw[0]) = 0;
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x19a8c0, 0x19a8d8, 0x19a920);
@@ -224,8 +216,6 @@ namespace dc::game
         DC_FIELD(CObjectFrame, scaleX, call.ram, r[17].uw[0]) = r[3].uw[0];
         DC_FIELD(CObjectFrame, scaleY, call.ram, r[17].uw[0]) = r[3].uw[0];
         DC_FIELD(CObjectFrame, scaleZ, call.ram, r[17].uw[0]) = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x157460, 0x157488, 0x1574a0);
@@ -375,8 +365,6 @@ namespace dc::game
     L19b070:
         r[2].ud[0] = 1;
     L19b074:
-        goto out;
-    out:
         call.close(0x100, saves);
     }
     DC_RESUMES(0x19aec0, 0x19aef4, 0x19af04, 0x19af18, 0x19af2c, 0x19af40, 0x19af60, 0x19af84, 0x19af98, 0x19afac,
@@ -513,8 +501,6 @@ namespace dc::game
             }
         }
     L19b234:
-        goto out;
-    out:
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x19b0a0, 0x19b0f8, 0x19b108, 0x19b118, 0x19b154, 0x19b1f8, 0x19b208, 0x19b224, 0x19b234);
@@ -616,8 +602,6 @@ namespace dc::game
             }
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x90, saves);
     }
     DC_RESUMES(0x19b550, 0x19b5dc, 0x19b5f4, 0x19b604, 0x19b61c, 0x19b634, 0x19b648, 0x19b5a4);
@@ -730,8 +714,6 @@ namespace dc::game
                 return;
             goto L1c16f8;
         }
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x1c16d0, 0x1c1730, 0x1c17b0, 0x1c17c0, 0x1c1810, 0x1c181c, 0x1c16f8);
@@ -820,8 +802,6 @@ namespace dc::game
         DC_FIELD(CFrame, rotType, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CFrame, touched, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CFrame, isReference, call.ram, r[16].uw[0]) = 0;
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x127d70, 0x127df4, 0x127e00, 0x127e0c, 0x127e18, 0x127e50);
@@ -894,8 +874,6 @@ namespace dc::game
         }
         r[2] = {};
     L1c164c:
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x1c1590, 0x1c15d8, 0x1c15b8, 0x1c1610, 0x1c1638);
@@ -927,8 +905,6 @@ namespace dc::game
         DC_FIELD(CDungeonParts, hasHealZone, call.ram, r[16].uw[0]) = r[3].uw[0];
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1c1670, 0x1c169c);
@@ -1156,8 +1132,6 @@ namespace dc::game
                 return;
         }
     L1c1b68:
-        goto out;
-    out:
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x1c1850, 0x1c18d0, 0x1c1950, 0x1c1960, 0x1c19b0, 0x1c1898, 0x1c1a48, 0x1c1a80, 0x1c1aa8, 0x1c1b10,
@@ -1318,8 +1292,6 @@ namespace dc::game
         if (call.callGuest(8, r[25].uw[0], 0x19a89c))
             return;
     L19a89c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x19a850, 0x19a89c);
@@ -1362,8 +1334,6 @@ namespace dc::game
                 half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(r[16].uw[0]);
             }
         }
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x19a9b0, 0x19a9d8, 0x19a9f0);
@@ -1521,8 +1491,6 @@ namespace dc::game
         L19ac18:
             r[2] = r[20];
         }
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x19aae0, 0x19ab2c, 0x19ab3c);
@@ -1740,8 +1708,6 @@ namespace dc::game
     L19ae98:
         r[2].ud[0] = 1;
     L19ae9c:
-        goto out;
-    out:
         call.close(0x90, saves);
     }
     DC_RESUMES(0x19ad80, 0x19ada8, 0x19adb8, 0x19addc, 0x19adf0, 0x19ae08);
@@ -1979,8 +1945,6 @@ namespace dc::game
         }
     L19b518:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x210, saves);
     }
     DC_RESUMES(0x19b260, 0x19b2ec, 0x19b368, 0x19b390, 0x19b3a0, 0x19b3b0, 0x19b3c0, 0x19b3d0, 0x19b3e0, 0x19b3f0,
@@ -2155,8 +2119,6 @@ namespace dc::game
             }
         }
     L157850:
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x157760, 0x1577bc, 0x1577d8, 0x1577e8, 0x1577f8, 0x157824, 0x157850);
@@ -2213,8 +2175,6 @@ namespace dc::game
             }
         }
     L1578f0:
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x157870, 0x1578ac, 0x1578c4, 0x1578d4, 0x1578e4, 0x1578f0);
@@ -2405,8 +2365,6 @@ namespace dc::game
             word(call, r[1].uw[0] - 0x35b0) = r[3].uw[0];
         }
     L1c1e38:
-        goto out;
-    out:
         call.close(0x130, saves);
     }
     DC_RESUMES(0x1c1c00, 0x1c1c94, 0x1c1ce8, 0x1c1ca8, 0x1c1d34, 0x1c1d64, 0x1c1d8c, 0x1c1da4, 0x1c1db4, 0x1c1dc8,
@@ -2428,8 +2386,6 @@ namespace dc::game
         sq(call.ram, (r[4].uw[0] + 0x50), &r[3]);
         r[3].ud[0] = 1;
         DC_FIELD(CObjectFrame, changed, call.ram, r[4].uw[0]) = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
 
@@ -2449,8 +2405,6 @@ namespace dc::game
         sq(call.ram, (r[4].uw[0] + 0x60), &r[3]);
         r[3].ud[0] = 1;
         DC_FIELD(CObjectFrame, changed, call.ram, r[4].uw[0]) = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
 
@@ -2470,8 +2424,6 @@ namespace dc::game
         sq(call.ram, (r[4].uw[0] + 0x70), &r[3]);
         r[3].ud[0] = 1;
         DC_FIELD(CObjectFrame, changed, call.ram, r[4].uw[0]) = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
 
@@ -2641,8 +2593,6 @@ namespace dc::game
         L19b968:
             DC_FIELD(CMapParts, collisionFrame2, call.ram, r[20].uw[0]) = r[2].uw[0];
         }
-        goto out;
-    out:
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x19b790, 0x19b7cc, 0x19b7d8, 0x19b824, 0x19b834, 0x19b7f8, 0x19b868, 0x19b878, 0x19b8a0, 0x19b884,
@@ -2664,8 +2614,6 @@ namespace dc::game
             return;
     L127d58:
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x127d40, 0x127d58);

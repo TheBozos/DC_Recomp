@@ -3305,7 +3305,6 @@ namespace dc::game
         r[3].ud[0] = sx(r[3].uw[0] << 3);
         r[3].ud[0] = sx(r[3].uw[0] + 0x4a);
         word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -3435,7 +3434,6 @@ namespace dc::game
             r[18].ud[0] = 1;
         }
         r[2] = r[18];
-        goto out;
     out:
         call.close(0x90, saves);
     }
@@ -3593,7 +3591,6 @@ namespace dc::game
     L21198c:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -3612,7 +3609,6 @@ namespace dc::game
         if (call.callGuest(8, 0x2104f0, 0x211d50)) // DrawMoveMenuIcon
             return;
     L211d50:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3642,7 +3638,6 @@ namespace dc::game
         r[1].ud[0] = 0x1d20000;
         world().editMenuStatus.mode = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }

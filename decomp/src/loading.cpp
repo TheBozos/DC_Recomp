@@ -52,8 +52,6 @@ namespace dc::game
                 goto L153f8c;
             }
         }
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x153f70, 0x153f8c, 0x153f94);

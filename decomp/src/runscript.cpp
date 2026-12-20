@@ -278,8 +278,6 @@ namespace dc::game
         {
             r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
         }
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1e1640, 0x1e1664);
@@ -382,8 +380,6 @@ namespace dc::game
                 return;
             goto L23d878;
         }
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x23d850, 0x23d898, 0x23d8c0, 0x23d8e0, 0x23d8f4, 0x23d908, 0x23d878);
@@ -510,8 +506,6 @@ namespace dc::game
             }
         }
     L23d6a4:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23d580, 0x23d594, 0x23d5a0, 0x23d5c0, 0x23d5dc, 0x23d5f4, 0x23d624, 0x23d69c, 0x23d634, 0x23d664,
@@ -542,8 +536,6 @@ namespace dc::game
         if (call.callGuest(8, 0x101770, 0x23d6f4)) // exit
             return;
     L23d6f4:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23d6c0, 0x23d6e8, 0x23d6f4);
@@ -564,8 +556,6 @@ namespace dc::game
         if (call.callGuest(8, 0x23d6c0, 0x23d728)) // runerror
             return;
     L23d728:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23d710, 0x23d728);
@@ -606,8 +596,6 @@ namespace dc::game
         L23d794:
             r[2] = {};
         }
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x23d740, 0x23d788, 0x23d794);
@@ -628,8 +616,6 @@ namespace dc::game
         if (call.callGuest(8, 0x23d6c0, 0x23d808)) // runerror
             return;
     L23d808:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23d7f0, 0x23d808);
@@ -650,8 +636,6 @@ namespace dc::game
         if (call.callGuest(8, 0x23d6c0, 0x23d838)) // runerror
             return;
     L23d838:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23d820, 0x23d838);
@@ -679,8 +663,6 @@ namespace dc::game
         r[3].ud[0] = sx(r[4].uw[0] + 0x8);
         DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[3].uw[0];
         DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]) = r[16].uw[0];
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x23da60, 0x23da80);
@@ -758,8 +740,6 @@ namespace dc::game
         r[3].ud[0] = sx(DC_FIELD(ScriptFunction, codeOffset, call.ram, r[16].uw[0]));
         r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]));
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x23dbb0, 0x23dbf4, 0x23dc00, 0x23dc84, 0x23dc90);
@@ -945,8 +925,6 @@ namespace dc::game
             if (r[4].ud[0] == 0) r[2].ud[0] = r[3].ud[0];
         }
     L23dfdc:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x23de70, 0x23dee4, 0x23df38, 0x23df7c, 0x23dfa8, 0x23dfcc);
@@ -1006,8 +984,6 @@ namespace dc::game
         if (call.callGuest(8, 0x23de40, 0x23e068)) // CRunScript::resume
             return;
     L23e068:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23e050, 0x23e068);
@@ -2844,8 +2820,6 @@ namespace dc::game
     L23f568:
         f[21] = word(call, call.sp() + 0x14);
         f[20] = word(call, call.sp() + 0x10);
-        goto out;
-    out:
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x23e080, 0x23f554, 0x23e0d0, 0x23e32c, 0x23e560, 0x23e5d8, 0x23e510, 0x23e9e8, 0x23eb28, 0x23ec68,
@@ -2886,8 +2860,6 @@ namespace dc::game
                 return;
         }
     L23de5c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23de40, 0x23de5c);

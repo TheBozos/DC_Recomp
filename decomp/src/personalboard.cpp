@@ -3062,7 +3062,6 @@ namespace dc::game
         f[0] = word(call, r[2].uw[0] + 0x5c);
         word(call, r[16].uw[0]) = f[0];
         r[2] = {};
-        goto out;
     out:
         call.close(0xc0, saves);
     }
@@ -3101,7 +3100,6 @@ namespace dc::game
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x31)));
         word(call, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -3123,7 +3121,6 @@ namespace dc::game
         if (call.callGuest(8, 0x103568, 0x22e458)) // memset
             return;
     L22e458:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3148,7 +3145,6 @@ namespace dc::game
     L22e490:
         r[3].ud[0] = sx(0xffffffff);
         DC_FIELD(WeaponHave, weaponId, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -3170,7 +3166,6 @@ namespace dc::game
         if (call.callGuest(8, 0x103568, 0x22e4c8)) // memset
             return;
     L22e4c8:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3254,7 +3249,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1033b0, 0x22e5ac)) // memcpy
             return;
     L22e5ac:
-        goto out;
     out:
         call.close(0x130, saves);
     }
@@ -3300,7 +3294,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1033b0, 0x22e63c)) // memcpy
             return;
     L22e63c:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -3389,7 +3382,6 @@ namespace dc::game
         if (call.callGuest(8, 0x103568, 0x22e730)) // memset
             return;
     L22e730:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3416,7 +3408,6 @@ namespace dc::game
         if (call.callGuest(8, 0x22ec80, 0x22ef80)) // PersonalBoardKeySub
             return;
     L22ef80:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3522,7 +3513,6 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x23011c)) // DrawMenu2DSprite
             return;
     L23011c:
-        goto out;
     out:
         call.close(0xd0, saves);
     }
@@ -3694,7 +3684,6 @@ namespace dc::game
             return;
     L23097c:
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0xf0, saves);
     }
@@ -3816,7 +3805,6 @@ namespace dc::game
                 goto L230ce8;
             }
         }
-        goto out;
     out:
         call.close(0xf0, saves);
     }
@@ -4008,7 +3996,6 @@ namespace dc::game
                 goto L230e14;
             }
         }
-        goto out;
     out:
         call.close(0x110, saves);
     }

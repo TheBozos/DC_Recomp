@@ -2663,7 +2663,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x520, saves);
     }
@@ -2863,7 +2862,6 @@ namespace dc::game
             if (r[3].ud[0] == 0) r[2].ud[0] = 0;
         }
     L1af95c:
-        goto out;
     out:
         call.close(0x90, saves);
     }
@@ -2994,7 +2992,6 @@ namespace dc::game
             return;
     L1b0224:
         r[2].ud[0] = sx(r[16].uw[0] + 0x2);
-        goto out;
     out:
         call.close(0xf0, saves);
     }
@@ -3107,7 +3104,6 @@ namespace dc::game
                 return;
             goto L1af214;
         }
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -3300,7 +3296,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12eec0, 0x1afd38)) // MGSetGsZBUF
             return;
     L1afd38:
-        goto out;
     out:
         call.close(0x100, saves);
     }
@@ -3541,7 +3536,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x1b2094)) // sceVif1PkCloseDirectCode
             return;
     L1b2094:
-        goto out;
     out:
         call.close(0xa0, saves);
     }

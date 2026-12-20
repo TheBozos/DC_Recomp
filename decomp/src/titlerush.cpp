@@ -2617,7 +2617,6 @@ namespace dc::game
             }
         }
     L1dc9e50:
-        goto out;
     out:
         call.close(0x100, saves);
     }
@@ -3108,7 +3107,6 @@ namespace dc::game
                 return;
         }
     L1dc8c28:
-        goto out;
     out:
         call.close(0xa0, saves);
     }

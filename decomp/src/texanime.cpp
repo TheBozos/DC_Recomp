@@ -418,8 +418,6 @@ namespace dc::game
         DC_FIELD(CTexAnimeData, scrollU, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CTexAnimeData, next, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CTexAnimeData, enableSlot, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1670d0, 0x167104, 0x167120);
@@ -536,8 +534,6 @@ namespace dc::game
                 return;
             goto L167b00;
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x167ae0, 0x167b10, 0x167b00);
@@ -649,8 +645,6 @@ namespace dc::game
             r[2] = r[17];
         }
     L1679c0:
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x167900, 0x167944, 0x167968);
@@ -724,8 +718,6 @@ namespace dc::game
             word(call, r[2].uw[0] + 0x48) = f[0];
             r[2].ud[0] = 1;
         }
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1679e0, 0x1679fc);
@@ -1244,8 +1236,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x1677f0)) // sceVif1PkCloseDirectCode
             return;
     L1677f0:
-        goto out;
-    out:
         call.close(0x100, saves);
     }
     DC_RESUMES(0x167170, 0x1671b0, 0x1671c0, 0x1671d8, 0x1671ec, 0x1671f8, 0x167204, 0x16724c, 0x167210, 0x1672f0,
@@ -1268,8 +1258,6 @@ namespace dc::game
             return;
     L1670b8:
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1670a0, 0x1670b8);
@@ -1290,8 +1278,6 @@ namespace dc::game
             return;
     L167888:
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x167870, 0x167888);

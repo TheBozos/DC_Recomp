@@ -697,8 +697,6 @@ namespace dc::game
         }
     L164320:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1640c0, 0x16411c, 0x164130, 0x16417c, 0x1641bc, 0x1641fc, 0x16427c, 0x1642bc);
@@ -783,8 +781,6 @@ namespace dc::game
         sq(call.ram, (r[16].uw[0] + 0xc0), &r[3]);
         DC_FIELD(CEffectParam, texAnimeLoop, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CEffectParam, texAnime, call.ram, r[16].uw[0]) = 0;
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x164770, 0x1647c8, 0x1647d8, 0x1647e8, 0x1647f8, 0x164814, 0x164824, 0x164834);
@@ -872,8 +868,6 @@ namespace dc::game
         sq(call.ram, (r[16].uw[0] + 0xe0), &r[3]);
         DC_FIELD(CEffect, animList, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CEffect, animPeriod, call.ram, r[16].uw[0]) = 0;
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x164870, 0x1648d4, 0x1648e4, 0x1648f4, 0x164904, 0x164920, 0x164930, 0x164940);
@@ -919,8 +913,6 @@ namespace dc::game
             }
             r[2] = {};
         }
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x164980, 0x1649b8, 0x164994);
@@ -958,8 +950,6 @@ namespace dc::game
                 return;
             goto L164a10;
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1649f0, 0x164a28, 0x164a10);
@@ -996,8 +986,6 @@ namespace dc::game
                 return;
             goto L164a80;
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x164a60, 0x164a94, 0x164a80);
@@ -1034,8 +1022,6 @@ namespace dc::game
                 return;
             goto L164ae0;
         }
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x164ac0, 0x164af4, 0x164ae0);
@@ -1371,8 +1357,6 @@ namespace dc::game
     L164744:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x110, saves);
     }
     DC_RESUMES(0x164340, 0x1643cc, 0x1643b4, 0x164478, 0x16445c, 0x1644b8, 0x164504, 0x1645f4, 0x164650, 0x1646b0,
@@ -2160,8 +2144,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x165c5c)) // sceVif1PkCloseDirectCode
             return;
     L165c5c:
-        goto out;
-    out:
         call.close(0x1c0, saves);
     }
     DC_RESUMES(0x1652c0, 0x165308, 0x165324, 0x165388, 0x1653cc, 0x1653dc, 0x165460, 0x165480, 0x165440, 0x1654a8,

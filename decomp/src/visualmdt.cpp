@@ -90,8 +90,6 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
         DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[22].uw[0]) = r[2].uw[0];
         r[2] = r[23];
-        goto out;
-    out:
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x1360e0, 0x136160, 0x136188, 0x1361b0);
@@ -116,8 +114,6 @@ namespace dc::game
         if (call.callGuest(8, 0x134bc0, 0x136224)) // CVisualVu1::DrawVu1
             return;
     L136224:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x136200, 0x136224);
@@ -247,8 +243,6 @@ namespace dc::game
                 return;
         }
     L13627c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x136240, 0x13627c);
@@ -335,8 +329,6 @@ namespace dc::game
                 return;
         }
     L1364f0:
-        goto out;
-    out:
         call.close(0xb0, saves);
     }
     DC_RESUMES(0x1363e0, 0x136458, 0x136484, 0x136494, 0x1364cc, 0x1364f0);
@@ -367,8 +359,6 @@ namespace dc::game
                 return;
         }
     L136878:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x136840, 0x136878);
@@ -1196,8 +1186,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x560, saves);
     }
     DC_RESUMES(0x136890, 0x13691c, 0x136930, 0x136944, 0x136958, 0x13696c, 0x13697c, 0x13698c, 0x13699c, 0x1369c8,
@@ -1464,8 +1452,6 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, call.sp() + 0x12c));
         word(call, r[2].uw[0] + 0x1c) = r[3].uw[0];
         r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1c));
-        goto out;
-    out:
         call.close(0x140, saves);
     }
     DC_RESUMES(0x135aa0, 0x135bc4, 0x135bdc, 0x135bf4, 0x135c10, 0x135c28, 0x135cd0, 0x135c48, 0x135b7c);
@@ -1656,8 +1642,6 @@ namespace dc::game
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 2));
         DC_FIELD(CVisualVu1, vuDataSize, call.ram, r[23].uw[0]) = r[2].uw[0];
         r[2].ud[0] = sx(DC_FIELD(CVisualVu1, vuDataSize, call.ram, r[23].uw[0]));
-        goto out;
-    out:
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x135e50, 0x135f30, 0x135fa4, 0x135fec, 0x135f4c, 0x135ee8);
@@ -1747,8 +1731,6 @@ namespace dc::game
             r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
             r[2] = r[19];
         }
-        goto out;
-    out:
         call.close(0xb0, saves);
     }
     DC_RESUMES(0x136290, 0x136308, 0x136334, 0x136344, 0x13637c, 0x1363a0);
@@ -1970,8 +1952,6 @@ namespace dc::game
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[7].uw[0]) >> 2));
         word(call, r[4].uw[0] + 0x1c) = r[2].uw[0];
         r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x1c));
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x136530, 0x136668, 0x1365b0, 0x136584);

@@ -385,8 +385,6 @@ namespace dc::game
         }
     L217a24:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x1e0, saves);
     }
     DC_RESUMES(0x217710, 0x217764, 0x217774, 0x2177e0, 0x217828, 0x21786c, 0x2178b4, 0x217900, 0x217948, 0x217990,
@@ -434,8 +432,6 @@ namespace dc::game
     L217ad8:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x217a60, 0x217aac, 0x217ad8);
@@ -469,8 +465,6 @@ namespace dc::game
         if (call.callGuest(8, 0x217fd0, 0x217e08)) // DrawMenuNumber
             return;
     L217e08:
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x217dc0, 0x217e08);
@@ -585,8 +579,6 @@ namespace dc::game
             }
             r[2] = r[21];
         }
-        goto out;
-    out:
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x217e20, 0x217ea8, 0x217f14, 0x217f6c, 0x217eb4);

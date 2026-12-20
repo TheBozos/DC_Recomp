@@ -6305,7 +6305,6 @@ namespace dc::game
                 if (!c)
                     goto L2072a0;
             }
-            goto L2072a0;
         L2072a0:
             r[4].ud[0] = 0x19;
             if (call.callGuest(8, 0x1f3ee0, 0x2072ac)) // GetGradationColorInfo2
@@ -8292,7 +8291,6 @@ namespace dc::game
             }
         }
         r[2] = {};
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -8349,7 +8347,6 @@ namespace dc::game
         if (call.callGuest(8, 0x20e170, 0x206b24)) // SetItemMenuOldAmbient
             return;
     L206b24:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -8485,7 +8482,6 @@ namespace dc::game
             }
         }
     L22d74c:
-        goto out;
     out:
         call.close(0xd0, saves);
     }
@@ -8522,7 +8518,6 @@ namespace dc::game
         if (call.callGuest(8, 0x15e120, 0x22d428)) // set2DSpriteC4
             return;
     L22d428:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -8555,7 +8550,6 @@ namespace dc::game
         if (call.callGuest(8, 0x15e120, 0x22d498)) // set2DSpriteC4
             return;
     L22d498:
-        goto out;
     out:
         call.close(0x40, saves);
     }

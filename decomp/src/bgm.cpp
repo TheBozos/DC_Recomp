@@ -682,8 +682,6 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x15977c)) // sceVu0CopyVector
             return;
     L15977c:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x159740, 0x159768, 0x15977c);
@@ -725,8 +723,6 @@ namespace dc::game
         if (call.callGuest(8, 0x105058, 0x1597f4)) // sprintf
             return;
     L1597f4:
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x159790, 0x1597c4, 0x1597dc, 0x1597f4);
@@ -792,8 +788,6 @@ namespace dc::game
     L159cdc:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x159c50, 0x159c6c, 0x159ca0, 0x159cb0, 0x159cbc, 0x159cc4, 0x159c94, 0x159cdc);
@@ -830,8 +824,6 @@ namespace dc::game
             return;
     L159dcc:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x159d90, 0x159da8, 0x159dc0, 0x159dcc);
@@ -966,8 +958,6 @@ namespace dc::game
     L1b7918:
         r[3].ud[0] = 1;
         DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1b7840, 0x1b78c8, 0x1b78dc, 0x1b78f0, 0x1b7904, 0x1b7918);
@@ -1033,8 +1023,6 @@ namespace dc::game
                 return;
         }
     L1b79e0:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1b7940, 0x1b79a0, 0x1b79b0, 0x1b79c0, 0x1b79d0, 0x1b79e0);
@@ -1100,8 +1088,6 @@ namespace dc::game
                 return;
         }
     L1b7a90:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1b79f0, 0x1b7a50, 0x1b7a60, 0x1b7a70, 0x1b7a80, 0x1b7a90);
@@ -1329,8 +1315,6 @@ namespace dc::game
             goto L1b7bc4;
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x1b7aa0, 0x1b7ad8, 0x1b7af8, 0x1b7b18, 0x1b7b44, 0x1b7b54, 0x1b7b60, 0x1b7b98, 0x1b7bcc, 0x1b7c24,
@@ -1652,8 +1636,6 @@ namespace dc::game
             DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1b7de0, 0x1b7eac, 0x1b7ee0, 0x1b7e14, 0x1b8020, 0x1b8074, 0x1b80cc, 0x1b8118, 0x1b8160, 0x1b81ac,
@@ -1791,8 +1773,6 @@ namespace dc::game
                 return;
             goto L1b8300;
         }
-        goto out;
-    out:
         call.close(0x100, saves);
     }
     DC_RESUMES(0x1b8290, 0x1b82d8, 0x1b82ec, 0x1b83ac, 0x1b8414, 0x1b843c, 0x1b8300);
@@ -2020,8 +2000,6 @@ namespace dc::game
             goto L1b85a4;
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x1b8480, 0x1b84b8, 0x1b84d8, 0x1b84f8, 0x1b8524, 0x1b8534, 0x1b8540, 0x1b8578, 0x1b85ac, 0x1b8604,
@@ -2356,8 +2334,6 @@ namespace dc::game
             DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1b87c0, 0x1b8830, 0x1b88c0, 0x1b88f4, 0x1b87f4, 0x1b8a34, 0x1b8a88, 0x1b8ae0, 0x1b8b2c, 0x1b8b74,
@@ -2495,8 +2471,6 @@ namespace dc::game
                 return;
             goto L1b8d10;
         }
-        goto out;
-    out:
         call.close(0x100, saves);
     }
     DC_RESUMES(0x1b8ca0, 0x1b8ce8, 0x1b8cfc, 0x1b8dbc, 0x1b8e24, 0x1b8e4c, 0x1b8d10);
@@ -2789,8 +2763,6 @@ namespace dc::game
             goto L1b8fc0;
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1b8e90, 0x1b8ecc, 0x1b8eec, 0x1b8f0c, 0x1b8f38, 0x1b8f48, 0x1b8f54, 0x1b8f94, 0x1b8fc8, 0x1b9020,
@@ -3185,8 +3157,6 @@ namespace dc::game
             DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1b92d0, 0x1b93d8, 0x1b940c, 0x1b9304, 0x1b952c, 0x1b9580, 0x1b95d8, 0x1b9624, 0x1b966c, 0x1b96c4,

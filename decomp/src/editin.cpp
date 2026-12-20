@@ -2608,8 +2608,6 @@ namespace dc::game
                 r[2].ud[0] = 6;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
-                    goto L19c408;
-                L19c408:
                     r[2].ud[0] = sx(world().interiorInfo);
                     r[17].ud[0] = sx(r[2].uw[0] + 0xb30);
                     r[16] = {};
@@ -3164,7 +3162,6 @@ namespace dc::game
                                 goto L19caf4;
                         }
                         f[1] = f[1] ^ 0x80000000;
-                        goto L19caf4;
                     L19caf4:
                         f[0] = gpWord(call, -0x7f5c);
                         {
@@ -3182,7 +3179,6 @@ namespace dc::game
                                 goto L19cb30;
                         }
                         f[1] = f[1] ^ 0x80000000;
-                        goto L19cb30;
                     L19cb30:
                         f[0] = gpWord(call, -0x7f5c);
                         {
@@ -3776,7 +3772,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x230, saves);
     }
@@ -3857,7 +3852,6 @@ namespace dc::game
         L19bcd8:
             w.interiorStartEvent = r[16].uw[0];
         }
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -3916,7 +3910,6 @@ namespace dc::game
         L19bd84:
             w.interiorSystemEvent = r[17].uw[0];
         }
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -3978,7 +3971,6 @@ namespace dc::game
             goto L19e950;
         }
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -4193,7 +4185,6 @@ namespace dc::game
                 return;
             goto L19ea14;
         }
-        goto out;
     out:
         call.close(0x120, saves);
     }
@@ -4418,7 +4409,6 @@ namespace dc::game
         {
             w.edSystemEventData = 0;
         }
-        goto out;
     out:
         call.close(0x140, saves);
     }
@@ -4580,7 +4570,6 @@ namespace dc::game
                 return;
             goto L19d9dc;
         }
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -4740,7 +4729,6 @@ namespace dc::game
                 return;
             goto L19db18;
         }
-        goto out;
     out:
         call.close(0x80, saves);
     }
@@ -4918,7 +4906,6 @@ namespace dc::game
         L19ee98:
             r[2] = {};
         }
-        goto out;
     out:
         call.close(0x60, saves);
     }

@@ -1076,8 +1076,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x2f0, saves);
     }
     DC_RESUMES(0x188d50, 0x188db0, 0x188dc0, 0x188e28, 0x188e44, 0x188ed0, 0x188ee8, 0x188efc, 0x188f10, 0x188f24,
@@ -1188,8 +1186,6 @@ namespace dc::game
         r[2].ud[0] = sx(r[16].uw[0] - r[18].uw[0]);
         DC_FIELD(EditPartsInfoHeader, totalSize, call.ram, r[18].uw[0]) = r[2].uw[0];
         r[2].ud[0] = sx(DC_FIELD(EditPartsInfoHeader, totalSize, call.ram, r[18].uw[0]));
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x189570, 0x1895c4, 0x189604, 0x189668, 0x189674, 0x189640);
@@ -1333,8 +1329,6 @@ namespace dc::game
             f[0] = r[2].uw[0];
             f[0] = bozo::ps2f::fromInt(f[0]);
         }
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x189a10, 0x189a38, 0x189b44, 0x189aac);
@@ -1612,7 +1606,6 @@ namespace dc::game
                     goto L189e9c;
             }
             f[1] = f[1] ^ 0x80000000;
-            goto L189e9c;
         L189e9c:
             f[0] = word(call, r[18].uw[0] + 0x10);
             f[2] = bozo::fsub(call.ctx, f[5], f[0]);
@@ -1624,7 +1617,6 @@ namespace dc::game
                     goto L189ec8;
             }
             f[2] = f[2] ^ 0x80000000;
-            goto L189ec8;
         L189ec8:
             f[6] = word(call, r[19].uw[0] + 0x8);
             f[0] = word(call, r[18].uw[0] + 0x8);
@@ -1637,7 +1629,6 @@ namespace dc::game
                     goto L189ef8;
             }
             f[4] = f[4] ^ 0x80000000;
-            goto L189ef8;
         L189ef8:
             f[0] = word(call, r[18].uw[0] + 0x18);
             f[3] = bozo::fsub(call.ctx, f[6], f[0]);
@@ -1649,7 +1640,6 @@ namespace dc::game
                     goto L189f24;
             }
             f[3] = f[3] ^ 0x80000000;
-            goto L189f24;
         L189f24:
             {
                 const bool c = bozo::ps2f::lt(f[4], f[3]);
@@ -1690,7 +1680,6 @@ namespace dc::game
                     goto L189fac;
             }
             f[1] = f[1] ^ 0x80000000;
-            goto L189fac;
         L189fac:
             f[0] = word(call, r[18].uw[0] + 0x10);
             f[2] = bozo::fsub(call.ctx, f[5], f[0]);
@@ -1702,7 +1691,6 @@ namespace dc::game
                     goto L189fd8;
             }
             f[2] = f[2] ^ 0x80000000;
-            goto L189fd8;
         L189fd8:
             f[0] = word(call, r[18].uw[0] + 0x8);
             f[4] = bozo::fsub(call.ctx, f[6], f[0]);
@@ -1714,7 +1702,6 @@ namespace dc::game
                     goto L18a004;
             }
             f[4] = f[4] ^ 0x80000000;
-            goto L18a004;
         L18a004:
             f[0] = word(call, r[18].uw[0] + 0x18);
             f[3] = bozo::fsub(call.ctx, f[6], f[0]);
@@ -1726,7 +1713,6 @@ namespace dc::game
                     goto L18a030;
             }
             f[3] = f[3] ^ 0x80000000;
-            goto L18a030;
         L18a030:
             {
                 const bool c = bozo::ps2f::lt(f[4], f[3]);
@@ -1792,8 +1778,6 @@ namespace dc::game
         }
     L18a0e0:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x189b80, 0x189bb8, 0x189bcc, 0x189bd8, 0x189cc8, 0x189c4c, 0x189d80, 0x189d94, 0x189da8, 0x189db8,
@@ -1816,8 +1800,6 @@ namespace dc::game
         if (call.callGuest(8, 0x160290, 0x173a8c)) // ItemGetMes
             return;
     L173a8c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x173a70, 0x173a8c);

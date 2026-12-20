@@ -706,8 +706,6 @@ namespace dc::game
                             r[2].ud[0] = 5;
                             if (r[3].ud[0] != r[2].ud[0])
                             {
-                                goto L208630;
-                            L208630:
                                 world().battleMenuFlag = r[2].uw[0];
                             }
                             r[1].ud[0] = 0x1da0000;
@@ -3015,7 +3013,6 @@ namespace dc::game
                 return;
             goto L2083bc;
         }
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -3082,7 +3079,6 @@ namespace dc::game
                 return;
         }
     L20a024:
-        goto out;
     out:
         call.close(0x90, saves);
     }
@@ -3128,7 +3124,6 @@ namespace dc::game
         if (call.callGuest(8, 0x139310, 0x20a3cc)) // CCharacter::Draw
             return;
     L20a3cc:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3158,7 +3153,6 @@ namespace dc::game
         if (call.callGuest(8, 0x22be90, 0x20a414)) // MenuPolygonDraw
             return;
     L20a414:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -3197,7 +3191,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1033b0, 0x20a484)) // memcpy
             return;
     L20a484:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -3493,7 +3486,6 @@ namespace dc::game
         }
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x1d0, saves);
     }

@@ -1680,7 +1680,6 @@ namespace dc::game
                 return;
         }
     L21dff8:
-        goto out;
     out:
         call.close(0x70, saves);
     }

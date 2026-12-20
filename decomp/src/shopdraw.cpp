@@ -1085,8 +1085,6 @@ namespace dc::game
                 r[2].ud[0] = 0x19;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
-                    goto L1ea928;
-                L1ea928:
                     r[1].ud[0] = 0x1d90000;
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).focus));
                     r[2].ud[0] = 1;
@@ -1786,7 +1784,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1ec870, 0x1eccfc)) // DrawSmallSellTicket
             return;
     L1eccfc:
-        goto out;
     out:
         call.close(0x10, saves);
     }

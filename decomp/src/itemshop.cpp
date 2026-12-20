@@ -9040,7 +9040,6 @@ namespace dc::game
                 return;
         }
     L1e6918:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -9077,7 +9076,6 @@ namespace dc::game
         DC_FIELD(ShopIconMove, y, call.ram, r[16].uw[0]) = f[20];
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -9150,7 +9148,6 @@ namespace dc::game
             }
         }
     L1e6ec8:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -9292,7 +9289,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1391e0, 0x1e71c0)) // CCharacter::SetRotation
             return;
     L1e71c0:
-        goto out;
     out:
         call.close(0x430, saves);
     }
@@ -9384,7 +9380,6 @@ namespace dc::game
                 return;
             goto L1e727c;
         }
-        goto out;
     out:
         call.close(0xb0, saves);
     }
@@ -9595,7 +9590,6 @@ namespace dc::game
         }
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x80, saves);
     }
@@ -9678,7 +9672,6 @@ namespace dc::game
             shopMenu(call.ram).phaseFrames = r[3].uw[0];
         }
     L1e7f88:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -9737,7 +9730,6 @@ namespace dc::game
             shopMenu(call.ram).keeperState = static_cast<uint16_t>(0);
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -9933,7 +9925,6 @@ namespace dc::game
             r[2].ud[0] = 2;
         }
     L1e8288:
-        goto out;
     out:
         call.close(0xe0, saves);
     }
@@ -10003,7 +9994,6 @@ namespace dc::game
                 return;
         }
     L1e8358:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -10032,7 +10022,6 @@ namespace dc::game
         if (call.callGuest(8, 0x22be90, 0x1e839c)) // MenuPolygonDraw
             return;
     L1e839c:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10111,7 +10100,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1391e0, 0x1e8474)) // CCharacter::SetRotation
             return;
     L1e8474:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -10312,7 +10300,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1e7ba0, 0x1e88b0)) // ShopMenuExit
             return;
     L1e88b0:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10349,7 +10336,6 @@ namespace dc::game
         }
     L1e88f8:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -10379,7 +10365,6 @@ namespace dc::game
             r[2].ud[0] = r[2].ud[0] << 48;
             r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0]) >> 48);
         }
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10434,7 +10419,6 @@ namespace dc::game
             }
             r[2] = r[6];
         }
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10471,7 +10455,6 @@ namespace dc::game
         }
     L1ec158:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -10644,7 +10627,6 @@ namespace dc::game
         }
     L1ed6c4:
         r[2] = r[9];
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10789,8 +10771,6 @@ namespace dc::game
                     r[2].ud[0] = 2;
                     if (r[3].ud[0] != r[2].ud[0])
                     {
-                        goto L1ed8a0;
-                    L1ed8a0:
                         r[1].ud[0] = 0x1d90000;
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperState));
                         if (r[2].ud[0] != 0)
@@ -10870,7 +10850,6 @@ namespace dc::game
                 menuCharaFrame(call.ram).motionOverride = r[3].uw[0];
             }
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -10934,7 +10913,6 @@ namespace dc::game
         if (call.callGuest(8, 0x14d030, 0x1eda64)) // ClsMes::AutoSet
             return;
     L1eda64:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -11016,7 +10994,6 @@ namespace dc::game
         if (call.callGuest(8, 0x105568, 0x1edb44)) // strcpy
             return;
     L1edb44:
-        goto out;
     out:
         call.close(0x110, saves);
     }
@@ -11069,7 +11046,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1052f0, 0x1edbd8)) // strcat
             return;
     L1edbd8:
-        goto out;
     out:
         call.close(0xb0, saves);
     }

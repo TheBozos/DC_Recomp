@@ -657,7 +657,6 @@ namespace dc::game
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1e30000;
         titleScript(call.ram).initAct = r[3].uw[0];
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -726,7 +725,6 @@ namespace dc::game
         if (call.callGuest(8, 0x133f20, 0x1dd17ec)) // CTextureManager::LoadTextureBlock
             return;
     L1dd17ec:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -796,7 +794,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1db7a80, 0x1db7a60)) // DrawShadow
             return;
     L1db7a60:
-        goto out;
     out:
         call.close(0x80, saves);
     }
@@ -1035,7 +1032,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1652c0, 0x1dd174c)) // DepthOfField
             return;
     L1dd174c:
-        goto out;
     out:
         call.close(0xb0, saves);
     }

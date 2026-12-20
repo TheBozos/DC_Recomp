@@ -188,8 +188,6 @@ namespace dc::game
             }
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x80, saves);
     }
     DC_RESUMES(0x1abf20, 0x1abf6c, 0x1abfb8, 0x1abffc, 0x1ac008, 0x1ac054, 0x1ac0a0, 0x1ac100, 0x1ac114, 0x1ac148,

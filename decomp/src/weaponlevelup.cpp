@@ -1452,7 +1452,6 @@ namespace dc::game
         if (call.callGuest(8, 0x13ece0, 0x2361c4)) // ReadBG
             return;
     L2361c4:
-        goto out;
     out:
         call.close(0xf0, saves);
     }
@@ -1501,7 +1500,6 @@ namespace dc::game
         DC_FIELD(CWeaponLevelUp, half12EA, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
         DC_FIELD(CWeaponLevelUp, byte12E0, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
         DC_FIELD(CWeaponLevelUp, byte12E1, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1903,7 +1901,6 @@ namespace dc::game
             r[3].ud[0] = 1;
             DC_FIELD(CWeaponLevelUp, scene, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         }
-        goto out;
     out:
         call.close(0x80, saves);
     }
@@ -2003,7 +2000,6 @@ namespace dc::game
         }
         r[3].ud[0] = sx(DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[16].uw[0]));
         half(call, r[3].uw[0] + 0x14) = static_cast<uint16_t>(0);
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -2071,7 +2067,6 @@ namespace dc::game
                 return;
         }
     L236ce0:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -2115,7 +2110,6 @@ namespace dc::game
         DC_FIELD(CWeaponLevelUp, word12D8, call.ram, r[18].uw[0]) = r[16].uw[0];
         DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[18].uw[0]) = r[17].uw[0];
     L236d70:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -2185,7 +2179,6 @@ namespace dc::game
         f[0] = r[17].uw[0];
         f[0] = bozo::ps2f::fromInt(f[0]);
         DC_FIELD(CWeaponLevelUp, cureY, call.ram, r[19].uw[0]) = f[0];
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -2272,7 +2265,6 @@ namespace dc::game
                 }
             }
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -2320,7 +2312,6 @@ namespace dc::game
         if (call.callGuest(8, 0x236e90, 0x236ff4)) // CWeaponLevelUp::InitSnd
             return;
     L236ff4:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -2632,7 +2623,6 @@ namespace dc::game
             }
         }
     L23808c:
-        goto out;
     out:
         call.close(0x40, saves);
     }

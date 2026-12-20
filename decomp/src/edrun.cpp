@@ -1715,7 +1715,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1907e4:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -1738,7 +1737,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L195e40:
         w.edBeforeInBgm = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -1761,7 +1759,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195e74:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -1795,7 +1792,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x1599f0, 0x195ca8)) // SndBgmLoadBG
             return;
     L195ca8:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1829,7 +1825,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x15a580, 0x195c08)) // SndSoundLoadBG
             return;
     L195c08:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1863,7 +1858,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x15b480, 0x195c58)) // SndVoiceLoadBG
             return;
     L195c58:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1898,7 +1892,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196268:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1964,7 +1957,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L18daec:
         r[2].ud[0] = 1;
     L18daf0:
-        goto out;
     out:
         call.close(0x130, saves);
     }
@@ -2033,7 +2025,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L190ff4:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -2054,7 +2045,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18bd80:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2077,7 +2067,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).exitCode = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2113,7 +2102,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).result = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2134,7 +2122,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18bfc0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2177,7 +2164,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).result = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -2203,7 +2189,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18c0ac:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2226,7 +2211,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).fadeoutEvent = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2249,7 +2233,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).mapJumpBgmStop = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2272,7 +2255,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).mapJumpBgmPlay = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2307,7 +2289,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18c288:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2467,7 +2448,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L18cf38:
-        goto out;
     out:
         call.close(0x80, saves);
     }
@@ -2610,7 +2590,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L18d0fc:
-        goto out;
     out:
         call.close(0x80, saves);
     }
@@ -2660,7 +2639,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d18c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2699,7 +2677,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d1ec:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -2726,7 +2703,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d230:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2753,7 +2729,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d270:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2780,7 +2755,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d2b0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2807,7 +2781,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d2f0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2842,7 +2815,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18d350:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -2900,7 +2872,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             word(call, r[2].uw[0]) = 0;
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -2953,7 +2924,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             goto L18d448;
         }
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -3090,7 +3060,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L18d678:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -3192,7 +3161,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L18d7b4:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -3238,7 +3206,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -3293,7 +3260,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18d8c0:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -3329,7 +3295,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             word(call, r[2].uw[0] + 0x310) = r[3].uw[0];
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3378,7 +3343,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18d998:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -3427,7 +3391,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18da28:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -3544,7 +3507,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[3].ud[0] == 0) r[2].ud[0] = 0;
         }
     L18dc54:
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -3622,7 +3584,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18dd38:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -3656,7 +3617,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
     L18dd90:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3689,7 +3649,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18dde0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3793,7 +3752,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L18df18:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -3843,7 +3801,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18df90:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -3884,7 +3841,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e004:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -3930,7 +3886,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e080:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -3961,7 +3916,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18e0d0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -4018,7 +3972,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18e174:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -4059,7 +4012,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e1e4:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -4097,7 +4049,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L18e244:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -4177,7 +4128,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L18e338:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -4264,7 +4214,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L18e430:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -4355,7 +4304,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L18e538:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -4465,7 +4413,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e674:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -4552,7 +4499,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L18e780:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -4632,7 +4578,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e860:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -4695,7 +4640,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e908:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -4764,7 +4708,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             goto L18e960;
         }
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -4817,7 +4760,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L190134:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -4870,7 +4812,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L1901c4:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -4923,7 +4864,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L190254:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -4969,7 +4909,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L1902cc:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -5022,7 +4961,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19036c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -5043,7 +4981,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1903a0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -5070,7 +5007,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1903e0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -5105,7 +5041,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190434:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -5148,7 +5083,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L1904a4:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -5254,7 +5188,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L1905d4:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -5286,7 +5219,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190620:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -5313,7 +5245,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19065c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -5342,7 +5273,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190698:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -5377,7 +5307,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1906ec:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -5413,7 +5342,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190754:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -5448,7 +5376,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1907ac:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -5489,7 +5416,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190854:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -5510,7 +5436,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L190880:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -5589,7 +5514,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2] = r[3];
         }
     L19097c:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -5668,7 +5592,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2] = r[3];
         }
     L190a7c:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -5747,7 +5670,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2] = r[3];
         }
     L190b7c:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -5802,7 +5724,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[2].ud[0] == 0) r[3].ud[0] = 0;
             r[2] = r[3];
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -5903,7 +5824,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L190d50:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -5951,7 +5871,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[2].ud[0] == 0) r[3].ud[0] = 0;
             r[2] = r[3];
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -6010,7 +5929,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             goto L190e28;
         }
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -6074,7 +5992,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L190f2c:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -6152,7 +6069,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L1910c0:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -6221,7 +6137,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L191184:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -6284,7 +6199,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L191228:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -6353,7 +6267,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L1912e4:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -6410,7 +6323,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L191380:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -6448,7 +6360,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L1913dc:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6508,7 +6419,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L191474:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x90, saves);
     }
@@ -6543,7 +6453,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L1914cc:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -6573,7 +6482,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L19151c:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6615,7 +6523,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L191590:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -6813,7 +6720,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L1917e4:
         r[2].ud[0] = 1;
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x130, saves);
     }
@@ -6884,7 +6790,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -6915,7 +6820,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).talkSelectPage = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -6984,7 +6888,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         r[2].ud[0] = 1;
     L1919d8:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -7015,7 +6918,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L191a34:
             r[2] = r[16];
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -7060,7 +6962,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L191c74:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -7105,7 +7006,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L191d84:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -7143,7 +7043,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L191de8:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -7185,7 +7084,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L19203c:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -7228,7 +7126,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L1920ac:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -7271,7 +7168,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L19211c:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -7295,7 +7191,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).projection = f[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -7452,7 +7347,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
     L1923b0:
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0xc0, saves);
     }
@@ -7611,7 +7505,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x110, saves);
     }
@@ -7726,7 +7619,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x90, saves);
     }
@@ -7845,7 +7737,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x100, saves);
     }
@@ -7914,7 +7805,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L1928d4:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -7941,7 +7831,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).resetCameraAngle = f[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -7973,7 +7862,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).resetCameraAngle = f[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -8015,7 +7903,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L192bbc:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -8056,7 +7943,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L192c28:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -8119,7 +8005,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L192cec:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -8182,7 +8067,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L192dcc:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -8217,7 +8101,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L192e3c:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -8246,7 +8129,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L192e88:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -8339,7 +8221,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L192f90:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -8432,7 +8313,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L1930b0:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -8498,7 +8378,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).backB = f[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -8524,7 +8403,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).drawShadow = r[2].uw[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -8575,7 +8453,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         r[2].ud[0] = 1;
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -8609,7 +8486,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             word(call, r[1].uw[0] + 0x95c) = r[3].uw[0];
         }
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -8677,7 +8553,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             goto L193318;
         }
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -8757,7 +8632,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2] = r[3];
         }
     L1934a4:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -8876,7 +8750,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         r[2].ud[0] = 1;
     L193664:
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -8943,7 +8816,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         word(call, r[2].uw[0]) = f[0];
         r[2].ud[0] = 1;
     L19373c:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -9001,7 +8873,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             edEventInfo(call.ram).ambientA = f[0];
         }
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -9062,7 +8933,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L193888:
         r[2].ud[0] = 1;
     L19388c:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -9142,7 +9012,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L193980:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -9168,7 +9037,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1939bc:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -9232,7 +9100,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L193a58:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -9347,7 +9214,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L193ba0:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -9427,7 +9293,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -9496,7 +9361,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -9554,7 +9418,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             word(call, r[16].uw[0] + 0x28) = f[0];
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -9603,7 +9466,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             word(call, r[3].uw[0] + 0x30) = f[0];
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -9657,7 +9519,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             goto L193ed8;
         }
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -9678,7 +9539,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193f50:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -9699,7 +9559,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193f80:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -9720,7 +9579,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L193fb0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -9768,7 +9626,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).windW = f[0];
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -9839,7 +9696,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L1940ec:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -9904,7 +9760,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = 1;
         }
     L1941b0:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -9951,7 +9806,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L194230:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -9979,7 +9833,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195bb8:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -10004,7 +9857,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195cd8:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10030,7 +9882,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195d0c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10051,7 +9902,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195d30:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10077,7 +9927,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195d6c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10104,7 +9953,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195d9c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10132,7 +9980,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195dd8:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -10160,7 +10007,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195e18:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -10215,7 +10061,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195f18:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -10255,7 +10100,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195f94:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -10283,7 +10127,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L195fe8:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -10309,7 +10152,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19601c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10330,7 +10172,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196040:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10357,7 +10198,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19607c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10443,7 +10283,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
     L19616c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -10470,7 +10309,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1961b0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10505,7 +10343,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196210:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -10545,7 +10382,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1962d4:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -10571,7 +10407,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19631c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10648,7 +10483,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1963ec:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -10686,7 +10520,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196458:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10747,7 +10580,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         }
         r[2].ud[0] = 1;
     L196500:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -10789,7 +10621,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L196578:
         r[2].ud[0] = 1;
     L19657c:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -10831,7 +10662,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L1965e8:
         r[2].ud[0] = 1;
     L1965ec:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -10858,7 +10688,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19661c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -10929,7 +10758,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L1966dc:
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x250, saves);
     }
@@ -10980,7 +10808,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L196770:
         r[2].ud[0] = 1;
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -11008,7 +10835,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1967c8:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -11029,7 +10855,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1967f0:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -11057,7 +10882,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196838:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -11078,7 +10902,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196860:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -11104,7 +10927,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L19689c:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -11138,7 +10960,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1968ec:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -11186,7 +11007,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196978:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -11406,7 +11226,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             edEventInfo(call.ram).result = r[2].uw[0];
             r[2].ud[0] = 1;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -11458,7 +11277,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196c68:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -11479,7 +11297,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196c90:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -11508,7 +11325,6 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196cd8:
         r[2].ud[0] = 1;
-        goto out;
     out:
         call.close(0x10, saves);
     }

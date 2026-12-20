@@ -1259,8 +1259,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12b560, 0x141e48)) // CGamePad::SetAutoRepeat
             return;
     L141e48:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x141d40, 0x141d50, 0x141d68, 0x141d7c, 0x141d90, 0x141da8, 0x141dc0, 0x141de4, 0x141e48);
@@ -1377,8 +1375,6 @@ namespace dc::game
         gpWord(call, -0x6818) = 0;
         world().langsetCursor = 0;
         world().langsetProc = 0;
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x244b30, 0x244b40, 0x244b58, 0x244b70, 0x244b88, 0x244b9c, 0x244bb8, 0x244bc8, 0x244c08, 0x244c24,
@@ -1457,8 +1453,6 @@ namespace dc::game
         {
             r[2] = {};
         }
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x244d60, 0x244d7c, 0x244da4, 0x244df4, 0x244e10);
@@ -1753,8 +1747,6 @@ namespace dc::game
         if (call.callGuest(8, 0x15f090, 0x2451c4)) // set2DSprite
             return;
     L2451c4:
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x244e40, 0x244e68, 0x244e74, 0x244ec0, 0x244ed8, 0x244f10, 0x244f1c, 0x244f3c, 0x244f58, 0x244f8c,
@@ -1828,8 +1820,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x2452a8)) // fptosi
             return;
     L2452a8:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x245270, 0x2452a8);
@@ -1920,8 +1910,6 @@ namespace dc::game
     L244d40:
         r[2] = {};
     L244d44:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x244c70, 0x244c90, 0x244c9c, 0x244cd4, 0x244cf4, 0x244d18, 0x244d40);

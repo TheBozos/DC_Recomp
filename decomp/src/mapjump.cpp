@@ -688,7 +688,6 @@ namespace dc::game
             }
         }
     L185088:
-        goto out;
     out:
         call.close(0xa0, saves);
     }
@@ -860,7 +859,6 @@ namespace dc::game
         r[2] = {};
     L184e84:
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0xc0, saves);
     }
@@ -1020,7 +1018,6 @@ namespace dc::game
                 return;
             goto L1850f4;
         }
-        goto out;
     out:
         call.close(0x510, saves);
     }
@@ -1203,7 +1200,6 @@ namespace dc::game
                 goto L1853cc;
             }
         }
-        goto out;
     out:
         call.close(0xa0, saves);
     }
@@ -1253,7 +1249,6 @@ namespace dc::game
             goto L1854ec;
         }
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -1460,7 +1455,6 @@ namespace dc::game
                 return;
         }
     L1b28d0:
-        goto out;
     out:
         call.close(0xc0, saves);
     }
@@ -1594,7 +1588,6 @@ namespace dc::game
                 return;
             goto L1b2934;
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }

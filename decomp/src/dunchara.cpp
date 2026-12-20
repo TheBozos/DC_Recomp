@@ -880,7 +880,6 @@ namespace dc::game
                 }
             }
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }

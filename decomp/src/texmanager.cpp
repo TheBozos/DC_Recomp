@@ -44,8 +44,6 @@ namespace dc::game
             return;
     L130f08:
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x130ef0, 0x130f08);
@@ -86,8 +84,6 @@ namespace dc::game
             return;
     L130f78:
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x130f60, 0x130f78);
@@ -221,8 +217,6 @@ namespace dc::game
         r[3].ud[0] = sx(0xffffffff);
         DC_FIELD(CTextureManager, defaultTexId, call.ram, r[18].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
         DC_FIELD(CTextureManager, reloadedBlock, call.ram, r[18].uw[0]) = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x130fc0, 0x13100c, 0x131034, 0x131018, 0x13106c, 0x131050, 0x131098, 0x1310e8);
@@ -299,8 +293,6 @@ namespace dc::game
             return;
     L13138c:
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x131320, 0x131358, 0x13133c, 0x13138c);
@@ -702,8 +694,6 @@ namespace dc::game
             DC_FIELD(CTextureManager, lastRecord, call.ram, r[22].uw[0]) = r[3].uw[0];
         }
     L1320a8:
-        goto out;
-    out:
         call.close(0xb0, saves);
     }
     DC_RESUMES(0x131b60, 0x131bc4, 0x131c4c, 0x131c70, 0x131c9c, 0x131cc0, 0x131ff8, 0x132010, 0x132028);
@@ -914,8 +904,6 @@ namespace dc::game
                 goto L132c1c;
             }
         }
-        goto out;
-    out:
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x132ba0, 0x132c00, 0x132d10, 0x132d8c, 0x132de8, 0x132e3c, 0x132c1c);
@@ -1037,8 +1025,6 @@ namespace dc::game
                 goto L1336dc;
             }
         }
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x133620, 0x1336ac, 0x1336dc);
@@ -1116,8 +1102,6 @@ namespace dc::game
             }
             r[2].ud[0] = 1;
         }
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x133700, 0x133764, 0x1337bc, 0x13377c);
@@ -1334,8 +1318,6 @@ namespace dc::game
             goto L1338c8;
         }
         r[2].ud[0] = 1;
-        goto out;
-    out:
         call.close(0x240, saves);
     }
     DC_RESUMES(0x1337f0, 0x133800, 0x13384c, 0x133840, 0x133940, 0x133998, 0x13396c, 0x1338c8);
@@ -1468,8 +1450,6 @@ namespace dc::game
             goto L1340f8;
         }
         r[2] = {};
-        goto out;
-    out:
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x1340c0, 0x13414c, 0x134180, 0x1341d0, 0x1341f4, 0x134110, 0x134218, 0x1340f8);
@@ -1606,8 +1586,6 @@ namespace dc::game
             goto L133da0;
         }
         r[2] = {};
-        goto out;
-    out:
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x133d60, 0x133df4, 0x133e28, 0x133e78, 0x133e98, 0x133ebc, 0x133db8, 0x133ee0, 0x133da0);
@@ -1731,8 +1709,6 @@ namespace dc::game
             goto L133f58;
         }
         r[2] = {};
-        goto out;
-    out:
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x133f20, 0x133fac, 0x133fe0, 0x134030, 0x134054, 0x133f70, 0x134078, 0x133f58);
@@ -1753,8 +1729,6 @@ namespace dc::game
         if (call.callGuest(8, 0x133d60, 0x133d48)) // CTextureManager::LoadTextureBlock
             return;
     L133d48:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x133d30, 0x133d48);
@@ -1860,8 +1834,6 @@ namespace dc::game
             goto L133a80;
         }
         r[2].ud[0] = 1;
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x133a60, 0x133ad4, 0x133b00, 0x133aac, 0x133a80);
@@ -2015,8 +1987,6 @@ namespace dc::game
             word(call, r[23].uw[0]) = r[18].uw[0];
             r[2].ud[0] = 1;
         }
-        goto out;
-    out:
         call.close(0xd0, saves);
     }
     DC_RESUMES(0x133bb0, 0x133c40, 0x133c64, 0x133c80, 0x133c94, 0x133cb0, 0x133cc4, 0x133cdc, 0x133cf0);
@@ -2188,8 +2158,6 @@ namespace dc::game
             goto L134348;
         }
         r[2] = {};
-        goto out;
-    out:
         call.close(0x3b0, saves);
     }
     DC_RESUMES(0x134270, 0x1342c0, 0x1342b4, 0x134328, 0x13433c, 0x1343a4, 0x134390, 0x1343cc, 0x134410, 0x1343fc,
@@ -2422,8 +2390,6 @@ namespace dc::game
             goto L134608;
         }
         r[2] = {};
-        goto out;
-    out:
         call.close(0x40d0, saves);
     }
     DC_RESUMES(0x134530, 0x134580, 0x134594, 0x134654, 0x134640, 0x134688, 0x1346cc, 0x1346b8, 0x134614, 0x134608);
@@ -2606,8 +2572,6 @@ namespace dc::game
         }
     L167038:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x166e10, 0x166e68, 0x166ec0, 0x166ed4, 0x166eec, 0x166efc, 0x166fe4, 0x167014, 0x167038);
@@ -2777,8 +2741,6 @@ namespace dc::game
                 return;
         }
     L1304b8:
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x1303b0, 0x1303e0, 0x1303f4, 0x13042c, 0x130468, 0x130480, 0x130498, 0x1304b8);
@@ -2869,8 +2831,6 @@ namespace dc::game
                 return;
         }
     L1305d8:
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x1304d0, 0x130500, 0x130514, 0x13054c, 0x130588, 0x1305a0, 0x1305b8, 0x1305d8);
@@ -2989,8 +2949,6 @@ namespace dc::game
                 return;
         }
     L130748:
-        goto out;
-    out:
         call.close(0xc0, saves);
     }
     DC_RESUMES(0x1305f0, 0x130620, 0x130634, 0x13066c, 0x1306a8, 0x1306c0, 0x1306e0, 0x1306f4, 0x130700, 0x130714,
@@ -3085,8 +3043,6 @@ namespace dc::game
             r[1].ud[0] = 0x1c70000;
             mgRenderInfo(call.ram).drawMode = 0;
         }
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x130760, 0x1307b0, 0x1307ec, 0x130864, 0x13087c);
@@ -3333,8 +3289,6 @@ namespace dc::game
             r[3].ud[0] = r[4].ud[0] | r[3].ud[0];
             DC_FIELD(CTexture, tex0, call.ram, r[22].uw[0]) = r[3].ud[0];
         }
-        goto out;
-    out:
         call.close(0x90, saves);
     }
     DC_RESUMES(0x134760, 0x13487c, 0x1348b0, 0x1348cc, 0x134908, 0x13492c, 0x134958, 0x13497c);
@@ -3415,8 +3369,6 @@ namespace dc::game
                 return;
             goto L12f9ac;
         }
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x12f970, 0x12f994, 0x12f9a0, 0x12fa00, 0x12fa44, 0x12f9ac);
@@ -3626,8 +3578,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x12fd0c)) // sceVif1PkCloseDirectCode
             return;
     L12fd0c:
-        goto out;
-    out:
         call.close(0x80, saves);
     }
     DC_RESUMES(0x12fa70, 0x12fab8, 0x12fac8, 0x12fae0, 0x12faf4, 0x12fb08, 0x12fb1c, 0x12fbb0, 0x12fbe8, 0x12fc30,
@@ -3855,8 +3805,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x12ffec)) // sceVif1PkCloseDirectCode
             return;
     L12ffec:
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x12fd30, 0x12fd50, 0x12fd60, 0x12fd78, 0x12fd8c, 0x12fda0, 0x12fe20, 0x12fe58, 0x12fed8, 0x12fef4,
@@ -4158,8 +4106,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x13038c)) // sceVif1PkCloseDirectCode
             return;
     L13038c:
-        goto out;
-    out:
         call.close(0x70, saves);
     }
     DC_RESUMES(0x130000, 0x130038, 0x130048, 0x130060, 0x130074, 0x130080, 0x13008c, 0x13009c, 0x1300ac, 0x1300c4,
@@ -4366,8 +4312,6 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x38);
         r[3].ud[0] = dword(call, r[3].uw[0]);
         dword(call, call.gpRelative(-0x7388)) = r[3].ud[0];
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1308a0, 0x130974, 0x130984, 0x130994, 0x1309a4, 0x1309bc, 0x1309d0, 0x130a1c, 0x130a34, 0x130a4c,
@@ -4661,8 +4605,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x130ed0)) // sceVif1PkCloseDirectCode
             return;
     L130ed0:
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x130b30, 0x130b4c, 0x130c84, 0x130c94, 0x130cac, 0x130cc0, 0x130d0c, 0x130d48, 0x130d60, 0x130d78,
@@ -5280,8 +5222,6 @@ namespace dc::game
             DC_FIELD(CTextureManager, lastRecord, call.ram, r[22].uw[0]) = r[3].uw[0];
         }
     L1328f4:
-        goto out;
-    out:
         call.close(0x190, saves);
     }
     DC_RESUMES(0x1320e0, 0x13213c, 0x1321c8, 0x1321ec, 0x13221c, 0x132240, 0x132378, 0x132384, 0x1323ac, 0x13246c,
@@ -5468,8 +5408,6 @@ namespace dc::game
             }
         }
     L132b68:
-        goto out;
-    out:
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x132930, 0x1329b4, 0x1329c8, 0x132a0c, 0x132a18, 0x132a40, 0x132a74, 0x132aa8, 0x132ac0, 0x132ad8,
@@ -5755,7 +5693,6 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x38));
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0) r[19].ud[0] = r[5].ud[0];
-        goto L133220;
     L133220:
         word(call, r[6].uw[0]) = 0;
         r[3].ud[0] = sx(r[4].uw[0] + r[22].uw[0]);
@@ -5988,8 +5925,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x13354c)) // sceVif1PkCloseDirectCode
             return;
     L13354c:
-        goto out;
-    out:
         call.close(0x110, saves);
     }
     DC_RESUMES(0x133070, 0x133104, 0x133114, 0x13312c, 0x133140, 0x13314c, 0x133158, 0x133164, 0x13317c, 0x133368,

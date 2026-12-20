@@ -734,8 +734,6 @@ namespace dc::game
             r[3].ud[0] = 1;
             if (r[4].ud[0] != r[3].ud[0])
             {
-                goto L238f60;
-            L238f60:
                 r[1].ud[0] = 0x1db0000;
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
                 r[1].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
@@ -2195,8 +2193,6 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
-                    goto L23a328;
-                L23a328:
                     r[1].ud[0] = 0x1db0000;
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
                     r[2].ud[0] = 4;
@@ -4925,8 +4921,6 @@ namespace dc::game
                 return;
             goto L2383bc;
         }
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x238390, 0x2383e0, 0x2383f4, 0x238418, 0x2383bc);
@@ -4959,8 +4953,6 @@ namespace dc::game
                 return;
             goto L238468;
         }
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x238450, 0x238474, 0x238468);
@@ -5004,8 +4996,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12b930, 0x238688)) // CGamePad::MenuModeOff
             return;
     L238688:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x238630, 0x238658, 0x238668, 0x238678, 0x238688);

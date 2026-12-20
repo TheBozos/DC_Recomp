@@ -1615,8 +1615,6 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x157b14)) // sceVu0CopyVector
             return;
     L157b14:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x157b00, 0x157b14);
@@ -1711,8 +1709,6 @@ namespace dc::game
         if (call.callGuest(8, 0x158d80, 0x158e94)) // GetEditAtraData
             return;
     L158e94:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x158e80, 0x158e94);
@@ -1928,8 +1924,6 @@ namespace dc::game
         }
     L15915c:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x140, saves);
     }
     DC_RESUMES(0x158eb0, 0x158f08, 0x158f7c, 0x158fa0, 0x158fcc, 0x159018, 0x159054, 0x158f58, 0x15911c, 0x159140,
@@ -1951,8 +1945,6 @@ namespace dc::game
         sq(call.ram, (r[4].uw[0] + 0x80), &r[3]);
         r[3].ud[0] = 1;
         DC_FIELD(CObjectFrame, changed, call.ram, r[4].uw[0]) = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
 }

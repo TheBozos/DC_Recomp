@@ -546,8 +546,6 @@ namespace dc::game
         world().openBook.fade = static_cast<uint16_t>(r[3].uw[0]);
         r[1].ud[0] = 0x1db0000;
         world().openBook.windowWord = static_cast<uint16_t>(0);
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x23ce60, 0x23ce94, 0x23cea0, 0x23ceb4);

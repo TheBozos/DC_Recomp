@@ -565,8 +565,6 @@ namespace dc::game
         if (call.callGuest(8, 0x160650, 0x1603a4)) // SetSystemMes
             return;
     L1603a4:
-        goto out;
-    out:
         call.close(0x80, saves);
     }
     DC_RESUMES(0x160290, 0x160354, 0x160370, 0x1603a4);
@@ -602,8 +600,6 @@ namespace dc::game
         if (call.callGuest(8, 0x160650, 0x160420)) // SetSystemMes
             return;
     L160420:
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1603d0, 0x1603fc, 0x160420);
@@ -633,8 +629,6 @@ namespace dc::game
         if (call.callGuest(8, 0x160650, 0x16047c)) // SetSystemMes
             return;
     L16047c:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x160440, 0x16047c);
@@ -663,8 +657,6 @@ namespace dc::game
         if (call.callGuest(8, 0x160650, 0x1604c8)) // SetSystemMes
             return;
     L1604c8:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x160490, 0x1604c8);
@@ -702,8 +694,6 @@ namespace dc::game
         if (call.callGuest(8, 0x160650, 0x160534)) // SetSystemMes
             return;
     L160534:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1604e0, 0x160534);
@@ -728,8 +718,6 @@ namespace dc::game
         if (call.callGuest(8, 0x160650, 0x160578)) // SetSystemMes
             return;
     L160578:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x160550, 0x160578);
@@ -767,8 +755,6 @@ namespace dc::game
         if (call.callGuest(8, 0x160650, 0x1605e4)) // SetSystemMes
             return;
     L1605e4:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x160590, 0x1605e4);
@@ -799,8 +785,6 @@ namespace dc::game
         if (call.callGuest(8, 0x160650, 0x16063c)) // SetSystemMes
             return;
     L16063c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x160600, 0x16063c);

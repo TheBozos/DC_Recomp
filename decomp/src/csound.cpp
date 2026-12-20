@@ -384,7 +384,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1455f0, 0x145810)) // CSound::SE_Play
             return;
     L145810:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -524,7 +523,6 @@ namespace dc::game
                 return;
         }
     L1453d4:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -1334,7 +1332,6 @@ namespace dc::game
             goto L14413c;
         }
         r[2] = {};
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -1532,7 +1529,6 @@ namespace dc::game
             goto L144c40;
         }
         r[2].ud[0] = sx(word(call, call.sp() + 0x28));
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -1638,7 +1634,6 @@ namespace dc::game
             goto L144b08;
         }
         r[2].ud[0] = sx(word(call, call.sp() + 0x28));
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -1671,7 +1666,6 @@ namespace dc::game
         if (call.callGuest(8, 0x104698, 0x143c30)) // printf
             return;
     L143c30:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -1763,7 +1757,6 @@ namespace dc::game
         if (call.callGuest(8, 0x121380, 0x143d54)) // sceSdRemote
             return;
     L143d54:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -1885,7 +1878,6 @@ namespace dc::game
                 return;
             goto L143dd0;
         }
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -2050,7 +2042,6 @@ namespace dc::game
             r[2] = {};
         }
     L1440a8:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -2183,7 +2174,6 @@ namespace dc::game
                 return;
         }
     L14557c:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -2212,7 +2202,6 @@ namespace dc::game
         if (call.callGuest(8, 0x147a00, 0x1455d0)) // ezMidi
             return;
     L1455d0:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -2354,7 +2343,6 @@ namespace dc::game
         if (call.callGuest(8, 0x11f3b8, 0x145784)) // sceMSIn_PutHsMsg
             return;
     L145784:
-        goto out;
     out:
         call.close(0xb0, saves);
     }
@@ -2379,7 +2367,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1455f0, 0x145840)) // CSound::SE_Play
             return;
     L145840:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2403,7 +2390,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1455f0, 0x145870)) // CSound::SE_Play
             return;
     L145870:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2502,7 +2488,6 @@ namespace dc::game
         if (call.callGuest(8, 0x11f3b8, 0x145968)) // sceMSIn_PutHsMsg
             return;
     L145968:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -2602,7 +2587,6 @@ namespace dc::game
         if (call.callGuest(8, 0x11f3b8, 0x145a7c)) // sceMSIn_PutHsMsg
             return;
     L145a7c:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -2634,7 +2618,6 @@ namespace dc::game
         if (call.callGuest(8, 0x145990, 0x145ae0)) // CSound::SE_SetPan
             return;
     L145ae0:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2732,7 +2715,6 @@ namespace dc::game
         if (call.callGuest(8, 0x11f3b8, 0x145bd4)) // sceMSIn_PutHsMsg
             return;
     L145bd4:
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -2956,7 +2938,6 @@ namespace dc::game
             midiState(call.ram).fadeChBVolume = f[0];
         }
     L145f04:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2986,7 +2967,6 @@ namespace dc::game
         if (call.callGuest(8, 0x104698, 0x146944)) // printf
             return;
     L146944:
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -3008,7 +2988,6 @@ namespace dc::game
         if (call.callGuest(8, 0x147a00, 0x146978)) // ezMidi
             return;
     L146978:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3029,7 +3008,6 @@ namespace dc::game
         if (call.callGuest(8, 0x147a00, 0x1469a4)) // ezMidi
             return;
     L1469a4:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -3152,7 +3130,6 @@ namespace dc::game
             return;
     L146b10:
         r[2] = {};
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -3333,7 +3310,6 @@ namespace dc::game
             return;
     L146d3c:
         r[2] = {};
-        goto out;
     out:
         call.close(0x70, saves);
     }

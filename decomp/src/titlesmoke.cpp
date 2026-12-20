@@ -864,7 +864,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12eec0, 0x1dc3460)) // MGSetGsZBUF
             return;
     L1dc3460:
-        goto out;
     out:
         call.close(0x60, saves);
     }
@@ -1156,7 +1155,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0xc0, saves);
     }

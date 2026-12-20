@@ -496,7 +496,6 @@ namespace dc::game
                 return;
         }
     L232df0:
-        goto out;
     out:
         call.close(0x10, saves);
     }

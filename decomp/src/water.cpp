@@ -173,8 +173,6 @@ namespace dc::game
         L1610dc:
             r[2] = r[17];
         }
-        goto out;
-    out:
         call.close(0x90, saves);
     }
     DC_RESUMES(0x160f20, 0x160f48, 0x160f6c, 0x160f7c, 0x160f94, 0x160fe4, 0x160ff0, 0x160ffc, 0x16100c, 0x16103c,
@@ -238,8 +236,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12ec80, 0x1611a4)) // MGClipBox
             return;
     L1611a4:
-        goto out;
-    out:
         call.close(0xb0, saves);
     }
     DC_RESUMES(0x161100, 0x161130, 0x161148, 0x161160, 0x161178, 0x161198, 0x1611a4);
@@ -371,8 +367,6 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x161344)) // sceVu0CopyVector
             return;
     L161344:
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1612e0, 0x161314, 0x161324, 0x161334, 0x161344);
@@ -550,8 +544,6 @@ namespace dc::game
     L161588:
         r[3].ud[0] = 1;
         DC_FIELD(CWater, vuDataBuilt, call.ram, r[19].uw[0]) = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x3b0, saves);
     }
     DC_RESUMES(0x161410, 0x161468, 0x16147c, 0x161494, 0x161524, 0x16154c, 0x161560, 0x161570, 0x161588);

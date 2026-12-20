@@ -1692,7 +1692,6 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x224a2c)) // DrawMenu2DSprite
             return;
     L224a2c:
-        goto out;
     out:
         call.close(0xf0, saves);
     }

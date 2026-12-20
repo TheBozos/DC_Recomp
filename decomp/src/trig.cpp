@@ -267,8 +267,6 @@ namespace dc::game
             return;
     L1237c0:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x1236d0, 0x1236f8, 0x123708, 0x123718, 0x123728, 0x123738, 0x123748, 0x1237c0);
@@ -404,8 +402,6 @@ namespace dc::game
     L123c98:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x123be0, 0x123c3c, 0x123c48);
@@ -430,8 +426,6 @@ namespace dc::game
         r[2].ud[0] = 0x4f000000;
         f[0] = r[2].uw[0];
         f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x123cb0, 0x123cc0);
@@ -512,8 +506,6 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x123cf0, 0x123d04, 0x123d10, 0x123d1c, 0x123d28, 0x123d34, 0x123d40, 0x123d4c, 0x123d58, 0x123d64,
@@ -752,8 +744,6 @@ namespace dc::game
             f[0] = f[0] ^ 0x80000000;
             DC_FIELD(CCamera, angleV, call.ram, r[16].uw[0]) = f[0];
         }
-        goto out;
-    out:
         call.close(0x60, saves);
     }
     DC_RESUMES(0x123f30, 0x123f8c, 0x123fd4, 0x123fc8, 0x124170, 0x1241a0, 0x1241b8, 0x1241d4, 0x1241e4);

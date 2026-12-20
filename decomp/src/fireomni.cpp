@@ -235,8 +235,6 @@ namespace dc::game
                 return;
         }
     L161a7c:
-        goto out;
-    out:
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x1617c0, 0x1617f4, 0x161818, 0x161850, 0x161898, 0x1618dc, 0x1618fc, 0x161950, 0x161974, 0x16198c,
@@ -409,8 +407,6 @@ namespace dc::game
                 return;
         }
     L162558:
-        goto out;
-    out:
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x162310, 0x162388, 0x162438, 0x162498, 0x1624f4, 0x162540, 0x162558);
@@ -989,8 +985,6 @@ namespace dc::game
     L16224c:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x170, saves);
     }
     DC_RESUMES(0x161ac0, 0x161b34, 0x161b60, 0x161b74, 0x161b84, 0x161b98, 0x161ba8, 0x161bbc, 0x161be4, 0x161bf4,
@@ -1058,8 +1052,6 @@ namespace dc::game
             return;
     L1617a8:
         DC_FIELD(CFireOmni, seed, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1616f0, 0x161770, 0x1617a8);
@@ -1112,8 +1104,6 @@ namespace dc::game
         }
         DC_FIELD(CFireOmni, rasterPhase, call.ram, r[16].uw[0]) = 0;
     L1622f0:
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x162280, 0x162298);
@@ -1160,8 +1150,6 @@ namespace dc::game
         DC_FIELD(CWater, heightScale, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CWater, slopeScale, call.ram, r[16].uw[0]) = 0;
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1615c0, 0x1615dc, 0x1615f4);
@@ -1207,8 +1195,6 @@ namespace dc::game
         DC_FIELD(CFireOmni, texture0, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CFireOmni, texSet, call.ram, r[16].uw[0]) = 0;
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x161650, 0x161680, 0x1616b4);
@@ -1748,8 +1734,6 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x162c88)) // sceVif1PkCloseDirectCode
             return;
     L162c88:
-        goto out;
-    out:
         call.close(0xd0, saves);
     }
     DC_RESUMES(0x162580, 0x1625e8, 0x1625f8, 0x162608, 0x162620, 0x162634, 0x162648, 0x162660, 0x16269c, 0x162704,

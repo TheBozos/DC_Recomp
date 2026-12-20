@@ -2417,8 +2417,6 @@ namespace dc::game
         if (call.callGuest(8, 0x105568, 0x1741bc)) // strcpy
             return;
     L1741bc:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1741a0, 0x1741bc);
@@ -2514,8 +2512,6 @@ namespace dc::game
         if (call.callGuest(8, 0x175060, 0x175120)) // CommandIMGSub
             return;
     L175120:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x175100, 0x175120);
@@ -2538,8 +2534,6 @@ namespace dc::game
         if (call.callGuest(8, 0x175060, 0x175150)) // CommandIMGSub
             return;
     L175150:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x175130, 0x175150);
@@ -2576,8 +2570,6 @@ namespace dc::game
                 return;
         }
     L1751ac:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x175160, 0x1751ac);
@@ -2600,8 +2592,6 @@ namespace dc::game
         if (call.callGuest(8, 0x175060, 0x1751e0)) // CommandIMGSub
             return;
     L1751e0:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1751c0, 0x1751e0);
@@ -2624,8 +2614,6 @@ namespace dc::game
         if (call.callGuest(8, 0x175060, 0x175210)) // CommandIMGSub
             return;
     L175210:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1751f0, 0x175210);
@@ -2648,8 +2636,6 @@ namespace dc::game
         if (call.callGuest(8, 0x175060, 0x175240)) // CommandIMGSub
             return;
     L175240:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x175220, 0x175240);
@@ -2672,8 +2658,6 @@ namespace dc::game
         if (call.callGuest(8, 0x175060, 0x175270)) // CommandIMGSub
             return;
     L175270:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x175250, 0x175270);
@@ -2696,8 +2680,6 @@ namespace dc::game
         if (call.callGuest(8, 0x175060, 0x1752a0)) // CommandIMGSub
             return;
     L1752a0:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x175280, 0x1752a0);
@@ -2829,8 +2811,6 @@ namespace dc::game
         if (call.callGuest(8, 0x105058, 0x175c74)) // sprintf
             return;
     L175c74:
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x175b00, 0x175b2c, 0x175b70, 0x175bb0, 0x175bd0, 0x175be8, 0x175c00, 0x175c18, 0x175c30, 0x175c48,

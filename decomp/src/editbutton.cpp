@@ -1685,7 +1685,6 @@ namespace dc::game
             }
         }
     L169330:
-        goto out;
     out:
         call.close(0x10, saves);
     }

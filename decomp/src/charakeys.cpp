@@ -4347,8 +4347,6 @@ namespace dc::game
         if (call.callGuest(8, 0x15a6b0, 0x241358)) // SndSePlay
             return;
     L241358:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x241320, 0x241358);

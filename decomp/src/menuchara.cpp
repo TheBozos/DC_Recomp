@@ -944,7 +944,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12dd00, 0x20e188)) // MGSetAmbient
             return;
     L20e188:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -985,7 +984,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1052f0, 0x20e58c)) // strcat
             return;
     L20e58c:
-        goto out;
     out:
         call.close(0x30, saves);
     }

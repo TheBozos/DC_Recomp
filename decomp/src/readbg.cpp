@@ -168,7 +168,6 @@ namespace dc::game
         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[3].ud[0] = sx(word(call, r[2].uw[0]));
         if (r[3].ud[0] == 0) r[2].ud[0] = 0;
-        goto L13ecb0;
     L13ecb0:
         return;
     }
@@ -186,8 +185,6 @@ namespace dc::game
         if (call.callGuest(8, 0x13ea50, 0x13ecd0)) // InitReadBG
             return;
     L13ecd0:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x13ecc0, 0x13ecd0);

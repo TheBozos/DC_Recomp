@@ -527,8 +527,6 @@ namespace dc::game
                 return;
         }
     L1733c8:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x173380, 0x1733a0, 0x1733b8, 0x1733c8);

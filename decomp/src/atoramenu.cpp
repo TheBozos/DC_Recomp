@@ -3766,7 +3766,6 @@ namespace dc::game
                 return;
         }
     L21a044:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -4058,7 +4057,6 @@ namespace dc::game
                 return;
         }
     L21dc40:
-        goto out;
     out:
         call.close(0x160, saves);
     }

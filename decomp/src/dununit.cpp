@@ -1051,7 +1051,6 @@ namespace dc::game
                         goto L1dc09f8;
                 }
                 f[1] = f[1] ^ 0x80000000;
-                goto L1dc09f8;
             L1dc09f8:
                 r[2].ud[0] = 0x42a00000;
                 f[0] = r[2].uw[0];

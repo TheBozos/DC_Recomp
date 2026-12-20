@@ -934,7 +934,6 @@ namespace dc::game
                 return;
             goto L126d7c;
         }
-        goto out;
     out:
         call.close(0x70c0, saves);
     }
@@ -990,7 +989,6 @@ namespace dc::game
                 return;
             goto L126eec;
         }
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -1225,7 +1223,6 @@ namespace dc::game
             }
             r[2] = r[16];
         }
-        goto out;
     out:
         call.close(0xd0, saves);
     }

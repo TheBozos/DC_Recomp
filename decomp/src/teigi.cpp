@@ -4171,7 +4171,6 @@ namespace dc::game
             }
             r[2] = r[17];
         }
-        goto out;
     out:
         call.close(0x70, saves);
     }
@@ -4231,7 +4230,6 @@ namespace dc::game
                 goto L1cd754;
             }
         }
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -4331,7 +4329,6 @@ namespace dc::game
                 goto L1cd80c;
             }
         }
-        goto out;
     out:
         call.close(0x50, saves);
     }
@@ -4426,7 +4423,6 @@ namespace dc::game
                 goto L1cd934;
             }
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -4525,7 +4521,6 @@ namespace dc::game
                 return;
         }
     L1cd4f0:
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -4611,7 +4606,6 @@ namespace dc::game
                 return;
         }
     L1cd70c:
-        goto out;
     out:
         call.close(0x20, saves);
     }

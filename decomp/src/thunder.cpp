@@ -460,8 +460,6 @@ namespace dc::game
         if (call.callGuest(8, 0x171630, 0x171854)) // init_sound_src
             return;
     L171854:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x171800, 0x171814, 0x171854);
@@ -668,8 +666,6 @@ namespace dc::game
             goto L171a58;
         }
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x171870, 0x171894, 0x1718f4, 0x171914, 0x171924, 0x171970, 0x1719e8, 0x171a3c, 0x1718c4, 0x171a98,
@@ -725,8 +721,6 @@ namespace dc::game
         if (call.callGuest(8, 0x15a8b0, 0x171b4c)) // SndSeStop
             return;
     L171b4c:
-        goto out;
-    out:
         call.close(0x30, saves);
     }
     DC_RESUMES(0x171ad0, 0x171b14, 0x171aec, 0x171b3c, 0x171b4c);
@@ -866,8 +860,6 @@ namespace dc::game
     L171cec:
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x171b70, 0x171bb0, 0x171bc4, 0x171bd8, 0x171be4, 0x171bfc, 0x171c48, 0x171c5c, 0x171c80, 0x171c9c,
@@ -1186,8 +1178,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x100, saves);
     }
     DC_RESUMES(0x171d20, 0x171d78, 0x171d80, 0x171db8, 0x171dc8, 0x171de0, 0x171df8, 0x171e6c, 0x171e88, 0x171ebc,
@@ -1225,8 +1215,6 @@ namespace dc::game
                 return;
         }
     L172148:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x172100, 0x172148);
@@ -1262,8 +1250,6 @@ namespace dc::game
                 return;
         }
     L1721a8:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x172160, 0x1721a8);
@@ -1338,8 +1324,6 @@ namespace dc::game
             r[1].ud[0] = 0x1d20000;
             dof(call.ram).word18 = 0;
         }
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x172210, 0x172234, 0x17224c);
@@ -1376,8 +1360,6 @@ namespace dc::game
         if (call.callGuest(8, 0x172210, 0x1722e0)) // EdSetDOFLevel
             return;
     L1722e0:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1722a0, 0x1722b8, 0x1722e0);
@@ -1412,8 +1394,6 @@ namespace dc::game
                 return;
         }
     L172338:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1722f0, 0x172338);

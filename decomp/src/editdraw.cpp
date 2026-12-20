@@ -2584,8 +2584,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x160, saves);
     }
     DC_RESUMES(0x187f90, 0x187ff0, 0x18801c, 0x1880b0, 0x1880f0, 0x18812c, 0x188154, 0x188160, 0x188178, 0x1881a4,
@@ -2717,8 +2715,6 @@ namespace dc::game
         }
     L17dcec:
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x90, saves);
     }
     DC_RESUMES(0x17db60, 0x17dbb4, 0x17dbc0, 0x17dbf8, 0x17dc18, 0x17dc34, 0x17dca4, 0x17dcc4, 0x17dcec);
@@ -2987,8 +2983,6 @@ namespace dc::game
         f[22] = word(call, call.sp() + 0x8);
         f[21] = word(call, call.sp() + 0x4);
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x90, saves);
     }
     DC_RESUMES(0x188a20, 0x188a64, 0x188a84, 0x188ad4, 0x188af8, 0x188b1c, 0x188b3c, 0x188b68, 0x188b94, 0x188bf0,
@@ -3009,8 +3003,6 @@ namespace dc::game
         if (call.callGuest(8, 0x174150, 0x178154)) // InvertTime
             return;
     L178154:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x178140, 0x178154);
@@ -3050,8 +3042,6 @@ namespace dc::game
     L1781bc:
         world().editNowTime = f[0];
     L1781c0:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_RESUMES(0x178170, 0x1781bc);

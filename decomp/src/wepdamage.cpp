@@ -1140,7 +1140,6 @@ namespace dc::game
         }
     L1fc1fc:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x40, saves);
     }

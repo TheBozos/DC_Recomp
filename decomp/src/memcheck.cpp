@@ -395,7 +395,6 @@ namespace dc::game
             return;
     L142c34:
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -509,7 +508,6 @@ namespace dc::game
         r[2].ud[0] = sx(DC_FIELD(MAP_NPC_MODEL, word1320, call.ram, r[16].uw[0]));
         DC_FIELD(MAP_NPC_MODEL, word1320, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[2] = r[17];
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -879,7 +877,6 @@ namespace dc::game
             goto L14319c;
         }
         r[2] = r[17];
-        goto out;
     out:
         call.close(0x30, saves);
     }

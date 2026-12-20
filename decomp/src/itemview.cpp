@@ -1074,7 +1074,6 @@ namespace dc::game
         }
         r[2] = r[16];
         f[20] = word(call, call.sp());
-        goto out;
     out:
         call.close(0x30, saves);
     }

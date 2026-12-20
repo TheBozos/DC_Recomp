@@ -216,7 +216,6 @@ namespace dc::game
         if (call.callGuest(8, 0x16f730, 0x16fb2c)) // CEditArea::PickUpPoly
             return;
     L16fb2c:
-        goto out;
     out:
         call.close(0xa0, saves);
     }
@@ -332,7 +331,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12ed80, 0x16ffac)) // MGDraw
             return;
     L16ffac:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -438,7 +436,6 @@ namespace dc::game
             goto L16fb94;
         }
         r[2] = r[18];
-        goto out;
     out:
         call.close(0x80, saves);
     }

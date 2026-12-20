@@ -440,7 +440,6 @@ namespace dc::game
             }
         }
     L172b6c:
-        goto out;
     out:
         call.close(0x30, saves);
     }
@@ -459,7 +458,6 @@ namespace dc::game
         if (call.callGuest(8, 0x225600, 0x172ba0)) // TransWepNo
             return;
     L172ba0:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -478,7 +476,6 @@ namespace dc::game
         if (call.callGuest(8, 0x2256e0, 0x172bc0)) // TransWepNoNewToOld
             return;
     L172bc0:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -537,7 +534,6 @@ namespace dc::game
                 goto L172c24;
             }
         }
-        goto out;
     out:
         call.close(0x40, saves);
     }
@@ -558,7 +554,6 @@ namespace dc::game
         if (call.callGuest(8, 0x172bb0, 0x172c94)) // InvertItemNo
             return;
     L172c94:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -591,7 +586,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12d6d0, 0x172f64)) // MGFlipWaitVSync
             return;
     L172f64:
-        goto out;
     out:
         call.close(0x10, saves);
     }

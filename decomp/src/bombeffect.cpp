@@ -409,8 +409,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12eec0, 0x1d5e70)) // MGSetGsZBUF
             return;
     L1d5e70:
-        goto out;
-    out:
         call.close(0x130, saves);
     }
     DC_RESUMES(0x1d5b30, 0x1d5b70, 0x1d5be4, 0x1d5c10, 0x1d5cc8, 0x1d5d90, 0x1d5e0c, 0x1d5e20, 0x1d5e48, 0x1d5c1c,
@@ -610,8 +608,6 @@ namespace dc::game
         r[3].ud[0] = 1;
         DC_FIELD(CItemBombEffect, puffPhase1, call.ram, r[18].uw[0]) = r[3].uw[0];
         f[20] = word(call, call.sp());
-        goto out;
-    out:
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1d60a0, 0x1d60e4, 0x1d60d0);
@@ -911,8 +907,6 @@ namespace dc::game
             }
         }
     L1d64c0:
-        goto out;
-    out:
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x1d61e0, 0x1d6210, 0x1d624c, 0x1d627c, 0x1d62ac, 0x1d62dc, 0x1d630c, 0x1d6340, 0x1d635c, 0x1d6378,

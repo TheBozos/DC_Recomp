@@ -362,8 +362,6 @@ namespace dc::game
             }
             r[2] = r[21];
         }
-        goto out;
-    out:
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x217fd0, 0x218058, 0x2180c4, 0x218110, 0x218064);
@@ -403,8 +401,6 @@ namespace dc::game
             }
         }
         r[2] = r[16];
-        goto out;
-    out:
         call.close(0x20, saves);
     }
     DC_RESUMES(0x218170, 0x218188, 0x218190);
@@ -525,8 +521,6 @@ namespace dc::game
             }
         }
     L218444:
-        goto out;
-    out:
         call.close(0xb0, saves);
     }
     DC_RESUMES(0x2182c0, 0x218374, 0x2183a4, 0x218410, 0x218444);
@@ -588,8 +582,6 @@ namespace dc::game
                 }
             }
         }
-        goto out;
-    out:
         call.close(0x40, saves);
     }
     DC_RESUMES(0x219000, 0x219034);
@@ -651,8 +643,6 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf90, 0x21919c)) // DrawMenu2DSprite
             return;
     L21919c:
-        goto out;
-    out:
         call.close(0x80, saves);
     }
     DC_RESUMES(0x2190e0, 0x21911c, 0x21919c);

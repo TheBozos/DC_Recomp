@@ -134,8 +134,6 @@ namespace dc::game
         if (call.callGuest(8, 0x14d7c0, 0x1de10c0)) // __ct__6ClsMesFv
             return;
     L1de10c0:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1de0f80, 0x1de0fac, 0x1de0fc0, 0x1de0fe4, 0x1de0ff8, 0x1de100c, 0x1de1020, 0x1de1044,
@@ -320,8 +318,6 @@ namespace dc::game
         if (call.callGuest(8, 0x164b20, 0x1de12ec)) // Initialize__12CEffectGroupFP7CEffecti
             return;
     L1de12ec:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1de10d0, 0x1de10fc, 0x1de1120, 0x1de1130, 0x1de1154, 0x1de1178, 0x1de1188, 0x1de11ac,
@@ -467,8 +463,6 @@ namespace dc::game
         if (call.callGuest(8, 0x157970, 0x1de149c)) // __ct__10CMapObjectFv
             return;
     L1de149c:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1de1300, 0x1de132c, 0x1de1350, 0x1de1360, 0x1de1378, 0x1de13a0, 0x1de13c4, 0x1de13e8,
@@ -565,8 +559,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1222d0, 0x1de15b0)) // __construct_array
             return;
     L1de15b0:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1de14b0, 0x1de14c8, 0x1de14ec, 0x1de14fc, 0x1de1520, 0x1de1530, 0x1de1554, 0x1de1578,
@@ -680,8 +672,6 @@ namespace dc::game
         }
         r[3].ud[0] = 0x43000000;
         seireiKing(call.ram).ripple128 = r[3].uw[0];
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1de15c0, 0x1de15d8, 0x1de15f0, 0x1de1618, 0x1de163c, 0x1de1660, 0x1de1684, 0x1de169c,
@@ -795,8 +785,6 @@ namespace dc::game
         if (call.callGuest(8, 0x1639f0, 0x1de1848)) // __ct__10CRunEffectFv
             return;
     L1de1848:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1de1720, 0x1de1754, 0x1de1770, 0x1de1780, 0x1de1790, 0x1de17a0, 0x1de17b4, 0x1de17d8,
@@ -1958,8 +1946,6 @@ namespace dc::game
         if (call.callGuest(8, 0x127b40, 0x1dc43fc)) // __ct__14CDataAlloc2<1>Fi
             return;
     L1dc43fc:
-        goto out;
-    out:
         call.close(0x10, saves);
     }
     DC_OVERLAY_RESUMES(dun, 0x1dc3580, 0x1dc35b4, 0x1dc35d0, 0x1dc35fc, 0x1dc3618, 0x1dc3628, 0x1dc3638, 0x1dc365c,

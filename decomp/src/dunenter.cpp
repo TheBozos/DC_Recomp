@@ -2626,7 +2626,6 @@ namespace dc::game
         if (call.callGuest(8, 0x133700, 0x226580)) // CTextureManager::DeleteTextureBlock
             return;
     L226580:
-        goto out;
     out:
         call.close(0x10, saves);
     }
@@ -2684,7 +2683,6 @@ namespace dc::game
             r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).picked));
         }
         r[2] = r[16];
-        goto out;
     out:
         call.close(0x20, saves);
     }
@@ -2737,7 +2735,6 @@ namespace dc::game
         if (call.callGuest(8, 0x12fa70, 0x2283d8)) // MGFillBox
             return;
     L2283d8:
-        goto out;
     out:
         call.close(0x30, saves);
     }
